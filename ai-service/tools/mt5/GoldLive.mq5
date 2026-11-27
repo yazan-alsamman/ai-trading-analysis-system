@@ -14,6 +14,11 @@
 //| trades and stops it to the next day; a drawdown of MaxDrawdownPct  |
 //| from the equity peak closes them and stops it until ResetGuards.   |
 //|                                                                   |
+//| Sizing (Fadi, 2026-11-26, GOLD_V1.md): Sizing = ERC uses one       |
+//| risk per strategy (ERC_PCT, equal risk contribution from INZO      |
+//| 2012-2021) times RiskScale; Sizing = BASE uses RiskPct for v1 and  |
+//| ShadowRiskPct for the shadows, as before.                          |
+//|                                                                   |
 //| Expert Advisor on GOLD (any chart timeframe), a hedging account.  |
 //| Writes <Common>/Files/<LogFile>: every signal, fill, SL move and  |
 //| exit, read by python -m app research gold-live check.             |
@@ -33,7 +38,10 @@
 //+------------------------------------------------------------------+
 #include <Trade\Trade.mqh>
 
-input double RiskPct     = 0.5;                  // % of equity a trade (fixed fractional)
+enum ESizing { SIZE_BASE = 0, SIZE_ERC = 1 };
+input ESizing Sizing     = SIZE_ERC;              // ERC: ERC_PCT x RiskScale; BASE: RiskPct / ShadowRiskPct
+input double RiskScale   = 1.0;                   // ERC only: multiplies every strategy's ERC risk
+input double RiskPct     = 0.5;                  // BASE: % of equity a v1 trade (fixed fractional)
 input double FixedLots   = 0.0;                  // > 0: this size instead (tests)
 input bool   TradeLVL4H  = true;
 input bool   TradePIVOT  = true;
@@ -43,7 +51,7 @@ input bool   TradePWHL   = true;                 // shadow: the previous week's 
 input bool   TradeROUND  = true;                 // shadow: the $50 multiples around yesterday's close
 input bool   TradePWREJ  = true;                 // shadow: fade the previous week's levels (GOLD_PWREJ.md)
 input double PwrejMaxRiskPct = 1.5;              // PWREJ: the minimum lot when its size rounds below it, up to this % risk
-input double ShadowRiskPct  = 0.25;              // % of equity a shadow trade
+input double ShadowRiskPct  = 0.25;              // BASE: % of equity a shadow trade
 input double MaxOpenRiskPct = 2.0;               // cap on the open risk of the EA (0: none; tests)
 input double DailyLossPct   = 2.0;               // stop for the day at this loss (0: none; tests)
 input double MaxDrawdownPct = 10.0;              // stop at this drawdown from the peak (0: none; tests)
@@ -56,6 +64,9 @@ input int    Bars5m      = 8000;                 // M5 history for the ATRs (abo
 #define NS 7
 #define NK 7
 string   SNAME[NS]   = {"LVL4H", "PIVOT", "PIVW", "ASIA", "PWHL", "ROUND", "PWREJ"};
+// % of equity a trade under Sizing = ERC (GOLD_V1.md, "Sizing, 2026-11-26"): equal risk
+// contribution of the seven's daily net R on INZO 2012-2021, scaled to the demo's sum of 2.25
+double   ERC_PCT[NS] = {0.250, 0.155, 0.284, 0.233, 0.627, 0.392, 0.309};
 string   KNAME[NS][NK] = {{"PDH", "PDL", "5DH", "5DL", "", "", ""}, {"R1", "S1", "", "", "", "", ""},
                           {"R1", "S1", "", "", "", "", ""}, {"ASH", "ASL", "", "", "", "", ""},
                           {"PWH", "PWL", "", "", "", "", ""}, {"RU", "RD", "", "", "", "", ""},
@@ -435,11 +446,19 @@ void Touched(const long key, double &lv[][NK], bool &done[][NK], int &last_touch
      }
   }
 
+// % of equity a trade of strategy s risks
+double RiskOf(const int s)
+  {
+   if(Sizing == SIZE_ERC)
+      return ERC_PCT[s] * RiskScale;
+   return s >= 2 ? ShadowRiskPct : RiskPct;
+  }
+
 double Lots(const int s, const double risk)
   {
    if(FixedLots > 0)
       return FixedLots;
-   double money = AccountInfoDouble(ACCOUNT_EQUITY) * (s >= 2 ? ShadowRiskPct : RiskPct) / 100.0;
+   double money = AccountInfoDouble(ACCOUNT_EQUITY) * RiskOf(s) / 100.0;
    double per_lot = risk * SymbolInfoDouble(_Symbol, SYMBOL_TRADE_CONTRACT_SIZE);
    double step = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP);
    double lots = MathFloor(money / per_lot / step) * step;
@@ -975,8 +994,10 @@ int OnInit()
       GlobalVariableSet(G_PEAK, AccountInfoDouble(ACCOUNT_EQUITY));
      }
    Log("START", -1, "", 0, 0, 0.0, 0.0, 0.0, 0.0, FixedLots, 0, RiskPct,
-       StringFormat("v1 risk %.2f%%; shadow %.2f%%; open risk cap %.2f%%; daily loss %.2f%%; "
-                    "drawdown %.2f%%; signals only %s", RiskPct, ShadowRiskPct, MaxOpenRiskPct,
+       StringFormat("sizing %s (LVL4H %.3f, PIVOT %.3f, PIVW %.3f, ASIA %.3f, PWHL %.3f, ROUND %.3f, "
+                    "PWREJ %.3f%%); open risk cap %.2f%%; daily loss %.2f%%; drawdown %.2f%%; "
+                    "signals only %s", Sizing == SIZE_ERC ? "ERC" : "BASE", RiskOf(0), RiskOf(1),
+                    RiskOf(2), RiskOf(3), RiskOf(4), RiskOf(5), RiskOf(6), MaxOpenRiskPct,
                     DailyLossPct, MaxDrawdownPct, SignalsOnly ? "yes" : "no"));
    return INIT_SUCCEEDED;
   }

@@ -48,7 +48,7 @@ EA_ON = {
     "ASIA": "2026.11.10 20:40:00",
     "PWHL": "2026.11.10 20:40:00",
     "ROUND": "2026.11.12 14:10:00",  # added to the EA (89ff5f2): first order 2026.11.12 14:10:00
-    "PWREJ": "9999.12.31 00:00:00",  # GOLD_PWREJ.md: set to its first order once on the VPS
+    "PWREJ": "2026.11.16 16:55:00",  # added to the EA (05f3432): first order 2026.11.16 16:55:00
 }
 
 

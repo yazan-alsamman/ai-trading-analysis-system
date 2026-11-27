@@ -2,7 +2,7 @@
 
 _`python -m app research gold-demo check`: `ReportHistory-592239561.xlsx` against the five strategies in Python on `GOLD_M1_202609100100_202611132359.csv` (FxPro GOLD). Trades placed 2026-11-10 02:00 to 2026-11-13 00:00 (server time). Matched on strategy and the 5-minute bar of the fill._
 
-Turned on in the EA later than the start (server time; Python's earlier trades are not expected): PIVW 2026.11.10 20:40, ASIA 2026.11.10 20:40, PWHL 2026.11.10 20:40, ROUND 2026.11.12 14:10.
+Turned on in the EA later than the start (server time; Python's earlier trades are not expected): PIVW 2026.11.10 20:40, ASIA 2026.11.10 20:40, PWHL 2026.11.10 20:40, ROUND 2026.11.12 14:10, PWREJ 2026.11.16 16:55.
 
 | Item | Value |
 | --- | --- |
@@ -24,6 +24,7 @@ Turned on in the EA later than the start (server time; Python's earlier trades a
 | ASIA | 3 | 3 | 3 | +0.062 / +0.058 | +0.054 / +0.046 |
 | PWHL | 1 | 1 | 1 | +0.277 / +0.553 | +0.269 / +0.546 |
 | ROUND | 0 | 0 | 0 | - / - | - / - |
+| PWREJ | 0 | 0 | 0 | - / - | - / - |
 
 ## The stop rules (`GOLD_V1.md`): demo trades, mean net R
 
@@ -35,6 +36,7 @@ Turned on in the EA later than the start (server time; Python's earlier trades a
 | ASIA | 3 | +0.046 | first check at 100 (97 to go) |
 | PWHL | 1 | +0.546 | first check at 100 (99 to go) |
 | ROUND | 0 | - | first check at 100 (100 to go) |
+| PWREJ | 0 | - | first check at 100 (100 to go) |
 | All | 9 | +0.514 | first check at 100 (91 to go) |
 
 ## Python only (0)
