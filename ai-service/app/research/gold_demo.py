@@ -50,6 +50,13 @@ EA_ON = {
     "ROUND": "2026.11.12 14:10:00",  # added to the EA (89ff5f2): first order 2026.11.12 14:10:00
     "PWREJ": "2026.11.16 16:55:00",  # added to the EA (05f3432): first order 2026.11.16 16:55:00
 }
+# Server days on which something other than the EA stopped it: Python's trades of those days are
+# not expected (the demo's own trades still count). Positions without a strategy comment are not
+# the EA's: they are left out of every number and listed apart. Add a line with the reason.
+EXCLUDED_DAYS = {
+    "2026.11.20": "two 4-lot trades opened by hand by mistake (Fadi, 2026-11-27) tripped the "
+    "EA's daily loss guard, so it placed no order that day",
+}
 
 
 # --- the account history report (MT5 HTML, UTF-16) -------------------------------------------
@@ -181,6 +188,46 @@ def _num(s: pd.Series) -> pd.Series:
     return pd.to_numeric(s.astype(str).str.replace(" ", "").str.replace(" ", ""), errors="coerce")
 
 
+def commented(tables: dict[str, pd.DataFrame], symbol: str = "GOLD") -> pd.DataFrame:
+    """The positions of ``symbol``, each with its comment (the .xlsx report has none on
+    positions: the opening order's, same id)."""
+    pos = tables["Positions"]
+    pos = pos[pos["Symbol"] == symbol].copy()
+    o = tables["Orders"].set_index("Order")
+    own = pos["Comment"] if "Comment" in pos else pd.Series("", index=pos.index)
+    pos["Comment"] = own.where(own.astype(bool), pos["Position"].map(o["Comment"]).fillna(""))
+    return pos
+
+
+def is_ea(pos: pd.DataFrame) -> pd.Series:
+    return pos["Comment"].str.split().str[0].isin(STRATEGIES)
+
+
+def manual_positions(tables: dict[str, pd.DataFrame], symbol: str = "GOLD") -> pd.DataFrame:
+    """The closed positions the EA did not open (no strategy comment): time, side, lots, money."""
+    if tables["Positions"].empty:
+        return pd.DataFrame(columns=["Time", "Type", "lots", "money"])
+    pos = commented(tables, symbol)
+    pos = pos[~is_ea(pos)].copy()
+    pos["lots"] = _num(pos["Volume"])
+    pos["money"] = _num(pos["Profit"]) + _num(pos["Commission"]) + _num(pos["Swap"])
+    return pos[["Time", "Type", "lots", "money"]].reset_index(drop=True)
+
+
+def left_out(tables: dict[str, pd.DataFrame]) -> list[str]:
+    """The report's lines on what is not the EA's."""
+    man = manual_positions(tables)
+    lines = []
+    if len(man):
+        trades = "; ".join(f"{r.Time} {r.Type} {r.lots:g} lots {r.money:+,.2f}"
+                           for r in man.itertuples())  # fmt: skip
+        lines.append(f"Left out: {len(man)} positions not opened by the EA ({trades}; "
+                     f"{man['money'].sum():+,.2f} in all).")  # fmt: skip
+    for day, why in EXCLUDED_DAYS.items():
+        lines.append(f"Python's trades of {day} are not expected: {why}.")
+    return lines
+
+
 def demo_trades(tables: dict[str, pd.DataFrame], symbol: str = "GOLD") -> pd.DataFrame:
     """One row per closed EA position: strategy, kind, dir, bar_server, level (the stop order's
     price; NaN for a market entry), fill, first SL, D, lots, exit price and time, exit (sl / ea),
@@ -188,13 +235,9 @@ def demo_trades(tables: dict[str, pd.DataFrame], symbol: str = "GOLD") -> pd.Dat
     pos, orders, deals = tables["Positions"], tables["Orders"], tables.get("Deals")
     if pos.empty:
         return pd.DataFrame()
-    pos = pos[pos["Symbol"] == symbol].copy()
+    pos = commented(tables, symbol)
     o = orders.set_index("Order")
-    # the .xlsx report has no comment on positions: take the opening order's (same id)
-    own = pos["Comment"] if "Comment" in pos else pd.Series("", index=pos.index)
-    pos["Comment"] = own.where(own.astype(bool), pos["Position"].map(o["Comment"]).fillna(""))
-    first = pos["Comment"].str.split().str[0]
-    pos = pos[first.isin(STRATEGIES)].copy()
+    pos = pos[is_ea(pos)].copy()
     if pos.empty:
         return pd.DataFrame()
     pos["strategy"] = pos["Comment"].str.split().str[0]
@@ -255,6 +298,11 @@ def after_ea_on(py: pd.DataFrame, ea_on: dict[str, str] = EA_ON) -> pd.DataFrame
     return py[py["bar_server"] >= on].reset_index(drop=True)  # same format: text order is time
 
 
+def without_excluded(py: pd.DataFrame, days: dict[str, str] = EXCLUDED_DAYS) -> pd.DataFrame:
+    """Python's trades outside the days the EA was stopped by something else."""
+    return py[~py["bar_server"].str[:10].isin(days)].reset_index(drop=True)
+
+
 def match(py: pd.DataFrame, demo: pd.DataFrame) -> pd.DataFrame:
     k = ["strategy", "bar_server"]
     keep = ["strategy", "bar_server", "dir", "level", "risk", "gross", "net", "net_slip", "exit"]
@@ -297,6 +345,7 @@ def render(j: pd.DataFrame, demo: pd.DataFrame, meta: dict) -> str:
         "Turned on in the EA later than the start (server time; Python's earlier trades are not "
         "expected): " + ", ".join(f"{k} {v[:16]}" for k, v in EA_ON.items()) + ".",
         "",
+        *[x for line in meta.get("left_out", []) for x in (line, "")],
         "| Item | Value |",
         "| --- | --- |",
         f"| Python trades | {(j['_merge'] != 'right_only').sum()} |",
@@ -404,9 +453,11 @@ def demo_only(tables: dict[str, pd.DataFrame], demo: pd.DataFrame, meta: dict) -
         f"_`python -m app research gold-demo check` without `--export`: `{meta['report']}`. "
         "No GOLD export covers these days yet, so Python's trades are not compared._",
         "",
-        f"## Orders by strategy (balance {meta['balance']:,.2f})",
+        *[x for line in meta.get("left_out", []) for x in (line, "")],
+        f"## Orders by strategy (balance {meta['balance']:,.2f}, the EA's own: "
+        f"{meta.get('ea_balance', meta['balance']):,.2f})",
         "",
-        *orders_table(tables, meta["balance"]),
+        *orders_table(tables, meta.get("ea_balance", meta["balance"])),
         "",
         "## Closed trades",
         "",
@@ -471,17 +522,23 @@ def check(report: Path, export: Path | None, start: pd.Timestamp) -> str:
     demo = demo_trades(tables)
     from app.research import gold_monitor as gm
 
+    out = left_out(tables)
     if export is None:
-        text = demo_only(tables, demo, {"report": report.name, "balance": balance_of(tables)})
+        balance = balance_of(tables)
+        ea_balance = balance - float(manual_positions(tables)["money"].sum())
+        meta = {"report": report.name, "balance": balance, "ea_balance": ea_balance,
+                "left_out": out}  # fmt: skip
+        text = demo_only(tables, demo, meta)
         return text + "\n" + "\n".join(gm.health(monitored(demo), None))
     py, end = python_trades(export, start)
     s0 = start.tz_convert(SERVER_TZ).tz_localize(None)
     if len(demo):
         demo = demo[(demo["opened"] >= s0) & (demo["opened"] < end)].reset_index(drop=True)
     py = after_ea_on(py[pd.to_datetime(py["bar_server"], format="%Y.%m.%d %H:%M:%S") < end])
+    py = without_excluded(py)
     j = match(py, demo if len(demo) else pd.DataFrame(columns=["strategy", "bar_server"]))
     meta = {"report": report.name, "export": export.name, "start": f"{s0:%Y-%m-%d %H:%M}",
-            "end": f"{end:%Y-%m-%d %H:%M}"}  # fmt: skip
+            "end": f"{end:%Y-%m-%d %H:%M}", "left_out": out}  # fmt: skip
     m = j["_merge"].value_counts()
     matched = (int(m.get("both", 0)), int(m.get("right_only", 0)), int(m.get("left_only", 0)))
     return render(j, demo, meta) + "\n" + "\n".join(gm.health(monitored(demo), matched))

@@ -1,53 +1,62 @@
 # Gold demo against Python
 
-_`python -m app research gold-demo check`: `ReportHistory-592239561.xlsx` against the five strategies in Python on `GOLD_M1_202609100100_202611132359.csv` (FxPro GOLD). Trades placed 2026-11-10 02:00 to 2026-11-13 00:00 (server time). Matched on strategy and the 5-minute bar of the fill._
+_`python -m app research gold-demo check`: `ReportHistory-592239561.xlsx` against the five strategies in Python on `GOLD_M1_202609100100_202611262124.csv` (FxPro GOLD). Trades placed 2026-11-10 02:00 to 2026-11-26 00:00 (server time). Matched on strategy and the 5-minute bar of the fill._
 
 Turned on in the EA later than the start (server time; Python's earlier trades are not expected): PIVW 2026.11.10 20:40, ASIA 2026.11.10 20:40, PWHL 2026.11.10 20:40, ROUND 2026.11.12 14:10, PWREJ 2026.11.16 16:55.
 
+Left out: 2 positions not opened by the EA (2026.11.20 05:40:15 sell 4 lots -4,300.00; 2026.11.20 17:03:12 sell 4 lots +4,260.00; -40.00 in all).
+
+Python's trades of 2026.11.20 are not expected: two 4-lot trades opened by hand by mistake (Fadi, 2026-11-27) tripped the EA's daily loss guard, so it placed no order that day.
+
 | Item | Value |
 | --- | --- |
-| Python trades | 9 |
-| Demo trades | 9 |
-| Matched | 9 |
-| Same direction | 9 |
+| Python trades | 47 |
+| Demo trades | 46 |
+| Matched | 44 |
+| Same direction | 44 |
 | Largest level difference ($) | 0.00 |
 | D, demo / Python (median) | 1.0000 |
-| Gross R, matched: Python / demo | +0.524 / +0.550 |
-| Net R, all: Python / demo | +0.514 / +0.514 |
-| Entry slippage, stop fills ($, mean / worst) | +0.89 / +6.73 |
+| Gross R, matched: Python / demo | +0.510 / +0.509 |
+| Net R, all: Python / demo | +0.465 / +0.492 |
+| Entry slippage, stop fills ($, mean / worst) | +0.23 / +6.73 |
 
 | Strategy | Python | Demo | Matched | Gross R matched, Python / demo | Net R, Python / demo |
 | --- | --- | --- | --- | --- | --- |
-| LVL4H | 2 | 2 | 2 | +0.942 / +0.937 | +0.934 / +0.807 |
-| PIVOT | 2 | 2 | 2 | +1.054 / +1.046 | +1.039 / +1.038 |
-| PIVW | 1 | 1 | 1 | +0.260 / +0.256 | +0.251 / +0.252 |
-| ASIA | 3 | 3 | 3 | +0.062 / +0.058 | +0.054 / +0.046 |
-| PWHL | 1 | 1 | 1 | +0.277 / +0.553 | +0.269 / +0.546 |
-| ROUND | 0 | 0 | 0 | - / - | - / - |
-| PWREJ | 0 | 0 | 0 | - / - | - / - |
+| LVL4H | 8 | 8 | 8 | +0.882 / +0.871 | +0.875 / +0.833 |
+| PIVOT | 7 | 7 | 7 | +0.504 / +0.505 | +0.493 / +0.498 |
+| PIVW | 6 | 6 | 6 | +0.537 / +0.524 | +0.529 / +0.519 |
+| ASIA | 11 | 11 | 10 | +0.575 / +0.566 | +0.424 / +0.513 |
+| PWHL | 5 | 5 | 5 | +0.240 / +0.290 | +0.232 / +0.282 |
+| ROUND | 6 | 6 | 5 | +0.463 / +0.453 | +0.502 / +0.496 |
+| PWREJ | 4 | 3 | 3 | -0.212 / -0.212 | -0.151 / -0.214 |
 
 ## The stop rules (`GOLD_V1.md`): demo trades, mean net R
 
 | Strategy | Demo trades | Mean net R | Reading |
 | --- | --- | --- | --- |
-| LVL4H | 2 | +0.807 | first check at 100 (98 to go) |
-| PIVOT | 2 | +1.038 | first check at 100 (98 to go) |
-| PIVW | 1 | +0.252 | first check at 100 (99 to go) |
-| ASIA | 3 | +0.046 | first check at 100 (97 to go) |
-| PWHL | 1 | +0.546 | first check at 100 (99 to go) |
-| ROUND | 0 | - | first check at 100 (100 to go) |
-| PWREJ | 0 | - | first check at 100 (100 to go) |
-| All | 9 | +0.514 | first check at 100 (91 to go) |
+| LVL4H | 8 | +0.833 | first check at 100 (92 to go) |
+| PIVOT | 7 | +0.498 | first check at 100 (93 to go) |
+| PIVW | 6 | +0.519 | first check at 100 (94 to go) |
+| ASIA | 11 | +0.513 | first check at 100 (89 to go) |
+| PWHL | 5 | +0.282 | first check at 100 (95 to go) |
+| ROUND | 6 | +0.496 | first check at 100 (94 to go) |
+| PWREJ | 3 | -0.214 | first check at 100 (97 to go) |
+| All | 46 | +0.492 | first check at 100 (54 to go) |
 
-## Python only (0)
+## Python only (3)
 
 | Strategy | Signal bar (server) | Dir | Level |
 | --- | --- | --- | --- |
+| ASIA | 2026.11.17 15:35:00 | -1 | 3843.41 |
+| PWREJ | 2026.11.25 15:20:00 | +1 | 3502.81 |
+| ROUND | 2026.11.25 21:05:00 | +1 | 3550.00 |
 
-## Demo only (0)
+## Demo only (2)
 
 | Strategy | Signal bar (server) | Kind | Dir | Fill | Net R |
 | --- | --- | --- | --- | --- | --- |
+| ASIA | 2026.11.25 22:15:00 | ASH | +1 | 3575.33 | +0.048 |
+| ROUND | 2026.11.25 20:45:00 | RD | +1 | 3550.00 | +0.733 |
 
 ## Every demo trade
 
@@ -62,10 +71,47 @@ Turned on in the EA later than the start (server time; Python's earlier trades a
 | 2026.11.12 09:32:21 | PIVOT | S1 | -1 | 3957.88 | 3957.84 | 13.82 | 0.03 | sl | +0.450 | +0.442 | +18.32 |
 | 2026.11.12 09:32:21 | PIVW | S1 | -1 | 3957.88 | 3957.84 | 24.26 | 0.02 | sl | +0.256 | +0.252 | +12.22 |
 | 2026.11.12 16:47:44 | PWHL | PWL | -1 | 3881.57 | 3881.48 | 27.51 | 0.01 | ea | +0.553 | +0.546 | +15.03 |
+| 2026.11.13 09:03:23 | ROUND | RU | -1 | 3900.00 | 3900.00 | 27.32 | 0.01 | sl | +0.625 | +0.622 | +16.99 |
+| 2026.11.13 15:18:38 | PWHL | PWL | -1 | 3881.57 | 3881.51 | 26.30 | 0.01 | ea | +0.156 | +0.151 | +3.96 |
+| 2026.11.13 15:50:32 | ASIA | ASL | -1 | 3879.08 | 3879.08 | 26.30 | 0.01 | ea | +0.062 | +0.059 | +1.55 |
+| 2026.11.16 09:00:12 | LVL4H | 5DL | +1 | 3852.41 | 3852.44 | 26.72 | 0.01 | sl | +0.314 | +0.310 | +8.27 |
+| 2026.11.16 09:00:12 | PWHL | PWL | +1 | 3852.41 | 3852.44 | 26.72 | 0.01 | sl | +0.314 | +0.310 | +8.27 |
+| 2026.11.16 09:00:56 | ROUND | RD | -1 | 3850.00 | 3849.99 | 26.72 | 0.01 | sl | -1.001 | -1.004 | -26.83 |
+| 2026.11.16 09:28:34 | PIVOT | S1 | +1 | 3859.66 | 3859.67 | 19.86 | 0.02 | ea | +0.731 | +0.727 | +28.86 |
+| 2026.11.16 09:28:34 | PIVW | S1 | +1 | 3859.66 | 3859.67 | 26.72 | 0.01 | sl | +0.042 | +0.039 | +1.04 |
+| 2026.11.16 16:55:00 | PWREJ | PWC | +1 | nan | 3883.48 | 15.50 | 0.03 | sl | -1.001 | -1.006 | -46.78 |
+| 2026.11.17 15:31:57 | PWHL | PWL | -1 | 3852.41 | 3852.04 | 23.93 | 0.02 | sl | -1.004 | -1.022 | -48.92 |
+| 2026.11.17 15:32:10 | ROUND | RD | -1 | 3850.00 | 3849.96 | 23.93 | 0.02 | sl | -1.003 | -1.008 | -48.24 |
+| 2026.11.17 15:35:00 | PWREJ | PWL | +1 | nan | 3852.39 | 148.02 | 0.01 | ea | +0.211 | +0.210 | +31.13 |
+| 2026.11.17 17:42:55 | ASIA | ASH | +1 | 3886.68 | 3886.81 | 24.04 | 0.02 | sl | -1.000 | -1.009 | -48.50 |
+| 2026.11.17 17:45:00 | PWREJ | PWC | -1 | nan | 3883.61 | 132.41 | 0.01 | ea | +0.155 | +0.154 | +20.40 |
+| 2026.11.18 09:00:08 | ASIA | ASL | -1 | 3776.01 | 3776.01 | 24.79 | 0.02 | sl | +0.086 | +0.083 | +4.10 |
+| 2026.11.19 13:59:46 | LVL4H | PDL | -1 | 3719.88 | 3719.55 | 26.49 | 0.01 | ea | +3.533 | +3.517 | +93.17 |
+| 2026.11.19 17:16:02 | ROUND | RD | -1 | 3700.00 | 3700.03 | 26.06 | 0.01 | ea | +2.819 | +2.817 | +73.41 |
+| 2026.11.19 17:29:07 | ASIA | ASL | -1 | 3693.38 | 3693.33 | 26.06 | 0.01 | ea | +2.553 | +2.548 | +66.41 |
+| 2026.11.19 17:56:04 | PIVOT | S1 | -1 | 3677.64 | 3677.62 | 17.35 | 0.02 | ea | +0.556 | +0.551 | +19.12 |
+| 2026.11.19 17:56:04 | PIVW | S1 | -1 | 3677.64 | 3677.62 | 26.06 | 0.01 | ea | +1.956 | +1.952 | +50.88 |
+| 2026.11.23 09:03:26 | ASIA | ASH | +1 | 3630.57 | 3630.76 | 35.41 | 0.01 | sl | +0.860 | +0.853 | +30.19 |
+| 2026.11.23 09:16:16 | LVL4H | PDH | +1 | 3636.43 | 3636.52 | 35.41 | 0.01 | sl | -1.000 | -1.005 | -35.58 |
+| 2026.11.23 10:02:53 | PIVOT | R1 | -1 | 3616.25 | 3616.11 | 26.77 | 0.01 | ea | -0.138 | -0.146 | -3.92 |
+| 2026.11.23 10:02:53 | PIVW | R1 | -1 | 3616.25 | 3616.11 | 35.41 | 0.01 | sl | -1.004 | -1.010 | -35.77 |
+| 2026.11.24 10:26:52 | ASIA | ASL | -1 | 3613.82 | 3613.74 | 34.10 | 0.01 | sl | +1.192 | +1.187 | +40.48 |
+| 2026.11.24 17:15:23 | ROUND | RD | -1 | 3600.00 | 3599.71 | 32.43 | 0.01 | sl | +0.827 | +0.816 | +26.45 |
+| 2026.11.24 18:19:01 | PIVOT | S1 | -1 | 3562.28 | 3562.22 | 22.66 | 0.02 | ea | +0.288 | +0.282 | +12.78 |
+| 2026.11.24 18:19:01 | PIVW | S1 | -1 | 3562.28 | 3562.22 | 32.43 | 0.01 | ea | +0.265 | +0.261 | +8.45 |
+| 2026.11.24 20:45:40 | LVL4H | PDL | -1 | 3553.81 | 3553.69 | 34.03 | 0.01 | ea | +0.004 | -0.002 | -0.08 |
+| 2026.11.25 13:36:47 | ASIA | ASL | -1 | 3512.57 | 3512.57 | 31.99 | 0.01 | sl | +1.736 | +1.733 | +55.44 |
+| 2026.11.25 13:37:19 | PIVOT | S1 | -1 | 3509.10 | 3509.03 | 18.73 | 0.02 | sl | +0.007 | -0.001 | -0.02 |
+| 2026.11.25 13:37:19 | PIVW | S1 | -1 | 3509.10 | 3509.03 | 31.99 | 0.01 | sl | +1.627 | +1.622 | +51.90 |
+| 2026.11.25 13:58:47 | LVL4H | 5DL | -1 | 3502.81 | 3502.67 | 31.99 | 0.01 | sl | +1.430 | +1.424 | +45.54 |
+| 2026.11.25 13:58:47 | PWHL | PWL | -1 | 3502.81 | 3502.67 | 31.99 | 0.01 | sl | +1.430 | +1.424 | +45.54 |
+| 2026.11.25 20:46:06 | LVL4H | PDL | +1 | 3546.68 | 3546.68 | 36.39 | 0.01 | ea | +0.813 | +0.811 | +29.52 |
+| 2026.11.25 20:48:18 | ROUND | RD | +1 | 3550.00 | 3550.00 | 36.39 | 0.01 | ea | +0.736 | +0.733 | +26.69 |
+| 2026.11.25 22:16:27 | ASIA | ASH | +1 | 3575.29 | 3575.33 | 36.39 | 0.01 | ea | +0.051 | +0.048 | +1.73 |
 
 ## Health (`GOLD_MONITOR.md`)
 
-**Status: AMBER** (amber: A4 cost, last 9 (R)).
+**Status: GREEN**.
 
 Red, process (A1): pause the EA until fixed. Red, edge (B, C, D): no move to real money on these rules; nothing is changed in reaction.
 
@@ -73,27 +119,27 @@ Red, process (A1): pause the EA until fixed. Red, edge (B, C, D): no move to rea
 
 | Check | Value | Flag |
 | --- | --- | --- |
-| A1 match with Python | demo 100%, Python 100% | ok |
-| A2 entry slippage, last 9 (R) | +0.032 | ok |
-| A3 trades in the last full week | no full week yet | - |
-| A4 cost, last 9 (R) | +0.036 | amber |
+| A1 match with Python | demo 96%, Python 94% | ok |
+| A2 entry slippage, last 30 (R) | +0.003 | ok |
+| A3 trades in the last full week | 14 (week of 2026-11-16; expected 22, 11-35) | ok |
+| A4 cost, last 30 (R) | +0.006 | ok |
 
 ### B. Edge estimate (prior: half the reference mean, SD 0.10 R)
 
 | Pool | Demo trades | Demo mean | Estimate (90%) | P(edge > 0) | Flag |
 | --- | --- | --- | --- | --- | --- |
-| LVL4H | 2 | +0.807 | +0.052 (-0.111 to +0.215) | 70% | ok |
-| PIVOT | 2 | +1.038 | +0.002 (-0.162 to +0.165) | 51% | ok |
-| PIVW | 1 | +0.252 | +0.014 (-0.149 to +0.178) | 56% | ok |
-| ASIA | 3 | +0.046 | +0.021 (-0.142 to +0.184) | 58% | ok |
-| PWHL | 1 | +0.546 | +0.057 (-0.107 to +0.220) | 71% | ok |
-| ROUND | 0 | - | +0.066 (-0.099 to +0.231) | 75% | ok |
-| ALL6 | 9 | +0.514 | +0.049 (-0.111 to +0.209) | 69% | ok |
+| LVL4H | 8 | +0.833 | +0.084 (-0.076 to +0.244) | 81% | ok |
+| PIVOT | 7 | +0.498 | +0.009 (-0.152 to +0.170) | 54% | ok |
+| PIVW | 6 | +0.519 | +0.035 (-0.126 to +0.196) | 64% | ok |
+| ASIA | 11 | +0.513 | +0.057 (-0.101 to +0.215) | 72% | ok |
+| PWHL | 5 | +0.282 | +0.061 (-0.101 to +0.223) | 73% | ok |
+| ROUND | 6 | +0.496 | +0.084 (-0.077 to +0.245) | 81% | ok |
+| ALL6 | 43 | +0.542 | +0.138 (-0.007 to +0.283) | 94% | ok |
 
 ### C. CUSUM (ALL6; good +0.042, broken −0.058)
 
-S now 0.00, highest 0.07, red at h = 3.75 (false alarm on average every 2,030 trades; an edge 0.10 R worse found in about 579). Flag: ok.
+S now 0.00, highest 0.22, red at h = 3.75 (false alarm on average every 2,030 trades; an edge 0.10 R worse found in about 579). Flag: ok.
 
 ### D. Drawdown against history (ALL6)
 
-Current drawdown 0.0 R; worse than 0% of 10,000 historical paths of the same length (95th: 6.7 R, 99th: 8.5 R). Flag: ok.
+Current drawdown 0.0 R; worse than 0% of 10,000 historical paths of the same length (95th: 17.4 R, 99th: 22.0 R). Flag: ok.
