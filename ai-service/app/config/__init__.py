@@ -30,6 +30,8 @@ class Instrument:
     cost_extra_frac: float | None = None  # costs are configured per instrument
     cost_extra_min: float | None = None
     sl_slippage: float | None = None
+    # the broker's commission, price units per round trip (``/v1/trade/check``); None: unknown
+    commission: float | None = None
 
 
 @dataclass(frozen=True)

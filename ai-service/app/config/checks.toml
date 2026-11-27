@@ -1,0 +1,24 @@
+# Decision-support checks (docs/phase7/TRADE_CHECK_PROPOSAL.md; user stories 1, 2, 6, 7, 11).
+# Information for the user: no check changes a setup, a size or an order.
+
+version = "trade-check-v1"
+
+[cost]
+# cost in R = (spread + commission + stop slippage) / |entry - sl|
+support_below_r = 0.05
+against_above_r = 0.10
+
+[range]
+# the distance to the target against the day's expected range (vol-m3-15m-v1, range_usd)
+caution_above = "p80"
+
+[exposure]
+# the open risk on one currency, % of the balance, when the request sends no limit
+max_currency_risk_pct = 3.0
+
+[review]
+min_trades = 30
+block_weeks = 1   # weekly blocks: trades of one week move together
+boot = 2000
+seed = 20261127
+t_target = 2.0

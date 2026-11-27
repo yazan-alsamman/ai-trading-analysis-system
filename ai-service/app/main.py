@@ -4,11 +4,23 @@ POST /v1/evaluate   the bar that just closed -> new setups, transitions, abstent
 POST /v1/size       lots for one setup and one account (P6)
 GET  /health        status and versions
 
-POST /v1/explain    the setup in Arabic or English: the template (P7 F2), every number checked"""
+POST /v1/explain    the setup in Arabic or English: the template (P7 F2), every number checked
+
+Proposed, not in the contract yet (docs/phase7/TRADE_CHECK_PROPOSAL.md):
+POST /v1/trade/check       cost, range, size and exposure of a trade the user is about to open
+POST /v1/strategy/review   a strategy's record: edge shown, not yet, or none"""
 
 from fastapi import FastAPI, HTTPException
 
 from app.agent.explain import explain
+from app.check.models import (
+    StrategyReviewRequest,
+    StrategyReviewResponse,
+    TradeCheckRequest,
+    TradeCheckResponse,
+)
+from app.check.review import review
+from app.check.trade import UnknownInstrument, check_trade
 from app.contract import (
     EvaluateRequest,
     ExplainRequest,
@@ -60,6 +72,22 @@ def size_setup(req: SizeRequest) -> SizeResponse:
     except UnknownSetup as e:
         detail = [{"loc": ["body", "setup", "setup_id"], "msg": str(e), "type": "value_error"}]
         raise HTTPException(status_code=422, detail=detail) from e
+
+
+@app.post("/v1/trade/check", response_model=TradeCheckResponse)
+def trade_check(req: TradeCheckRequest) -> TradeCheckResponse:
+    """Stories 1, 2, 6, 7 (``docs/phase7/TRADE_CHECK_PROPOSAL.md``): not in the contract yet."""
+    try:
+        return check_trade(req)
+    except UnknownInstrument as e:
+        detail = [{"loc": ["body", e.field], "msg": str(e), "type": "value_error"}]
+        raise HTTPException(status_code=422, detail=detail) from e
+
+
+@app.post("/v1/strategy/review", response_model=StrategyReviewResponse)
+def strategy_review(req: StrategyReviewRequest) -> StrategyReviewResponse:
+    """Story 11 (``docs/phase7/TRADE_CHECK_PROPOSAL.md``): not in the contract yet."""
+    return review(req)
 
 
 @app.post("/v1/explain", response_model=ExplainResponse)
