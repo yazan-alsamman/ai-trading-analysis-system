@@ -20,6 +20,8 @@ import numpy as np
 import pandas as pd
 from pydantic import BaseModel
 
+from app.scoring.cost_regime import CostRegime
+
 NY = "America/New_York"
 W_FROM, W_END = 2 * 60, 16 * 60 + 45  # window: bar opens >= 02:00, closes <= 16:45 New York
 MIN_SHARE, MAX_GAP = 0.9, 30  # share of window bars, longest missing time (minutes)
@@ -161,6 +163,7 @@ class VolatilityOutlook(BaseModel):
     range_usd: Range | None = None
     level: Literal["quiet", "normal", "lively", "very_lively"] | None = None
     news: list[NewsItem] = []
+    cost_regime: CostRegime | None = None  # docs/vol/COST_REGIME.md; set by the caller
 
 
 @cache

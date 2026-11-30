@@ -50,6 +50,7 @@ from app.contract import (
 )
 from app.live.frames import DataQualityError, build_frames
 from app.live.scanner import LiveSetup, Step, scan
+from app.scoring import cost_regime as cr
 from app.scoring import volatility as vol
 
 SERVICE_VERSION = "0.1.0"
@@ -196,8 +197,13 @@ def volatility_from_bars(instrument: str, bars: dict, calendar: list,
     ts = pd.to_datetime([b.ts for b in b15], utc=True)
     m = pd.DataFrame({"ts_utc": ts, "close_utc": ts + pd.Timedelta(minutes=15),
                       "open": [b.o for b in b15], "high": [b.h for b in b15],
-                      "low": [b.l for b in b15], "close": [b.c for b in b15]})  # fmt: skip
-    return vol.outlook(m, vol.calendar_frame(calendar), pd.Timestamp(as_of).tz_convert("UTC"))
+                      "low": [b.l for b in b15], "close": [b.c for b in b15],
+                      "spread": [float("nan") if b.spread is None else b.spread
+                                 for b in b15]})  # fmt: skip
+    at = pd.Timestamp(as_of).tz_convert("UTC")
+    vo = vol.outlook(m, vol.calendar_frame(calendar), at)
+    vo.cost_regime = cr.regime(m, at, instruments()[instrument].commission)
+    return vo
 
 
 def with_vol(setup: dict[str, Any], vo: vol.VolatilityOutlook) -> dict[str, Any]:

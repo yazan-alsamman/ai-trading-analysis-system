@@ -315,3 +315,38 @@ before its one run; not committed). Its daily sums of risk% × net R:
 under BASE and 32% under ERC (added, not compounded, % of starting equity). Drawdowns scale with
 `RiskScale`.
 
+
+## Lot rounding, 2026-11-30 (Fadi: "ACC + regime alarm")
+
+At $10,000 and today's gold the 0.01 minimum lot, not ERC, decides most sizes
+(`lab/results/account10k.md`: 368 of 999 trades of 2026 skipped at RiskScale 1). The idea comes
+from TRIAD P3 (Fadi's other research project, `D:\trading_senior\docs\TRIAD_SIZING.md`).
+
+**`Rounding = ACC` (new input, the default; `FLOOR` is the old rule):**
+- Each strategy keeps the wanted lots it has not traded (terminal global variable
+  `GL.acc.<strategy>`, so a restart keeps it).
+- A trade opens floor(acc + wanted) lots.
+- A touch skipped for size adds its wanted lots. A fill adds wanted − opened. Skips for the open
+  risk cap, cost cap or a busy strategy add nothing.
+- PWREJ under ACC: no 0.01-lot rule; below the minimum it adds its wanted lots. A trade that
+  risks more than `PwrejMaxRiskPct` is still skipped (without adding).
+- The START line of the log says `rounding ACC` or `FLOOR`. TOUCH and SKIP notes show `acc`.
+- Compiled 0 errors, 0 warnings (2026-11-30). **Not on the VPS and not run in the tester yet.**
+
+**Check on the seven (`lab/results/acc10k.md`, rule written before the run, as TRIAD's):** for
+each deposit, the method closest to IDEAL by daily correlation among those with max DD ≤ 1.25 ×
+IDEAL's. ACC wins 4 of 4 deposits ($3k-25k) on 2016-2026 and 3 of 4 on 2026 (FLOOR at $3k).
+
+| 2026, $10,000, ERC × 1 | Return | Max DD | Trades | Risk opened ÷ wanted (min-max of the seven) |
+| --- | --- | --- | --- | --- |
+| IDEAL (exact lots) | +22.3% | 14.6% | 999 | 1.00 |
+| FLOOR (old EA) | +12.0% | 11.7% | 631 | 0.38-1.72 |
+| ACC | +23.3% | 15.6% | 874 | 0.97-1.00 |
+
+- **ACC keeps the chosen ERC weights.** FLOOR silently under-risks some strategies, and PWREJ's
+  0.01 rule over-risks PWREJ (1.72 ×).
+- **ACC trades the intended risk, so the drawdown is the intended one too** (15.6% vs 11.7%).
+- **Small accounts are luck-heavy:** at $3,000-5,000 in 2026 ACC opens a third to half of the
+  trades, and its result (+1.5% to +3.5%) is far from IDEAL's (+22.3%) though the risk matches.
+- **The demo check is not affected.** It matches trades, not lots. More trades open, so fewer
+  "Python-only" trades are expected.
