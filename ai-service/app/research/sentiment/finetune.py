@@ -214,6 +214,36 @@ def nonfinite_grads(model) -> list[str]:
     ]
 
 
+def postmortem(model, optimizer, inputs: dict, y, w) -> dict:
+    """What is non-finite when the loss is: weights, optimizer state, or only this forward pass."""
+    import torch
+
+    state = optimizer.state
+    bad_state = [
+        n
+        for n, p in model.named_parameters()
+        if any(
+            torch.is_tensor(v) and v.is_floating_point() and not torch.isfinite(v).all()
+            for v in state.get(p, {}).values()
+        )
+    ]
+    out: dict = {
+        "nonfinite_weights": [
+            n for n, p in model.named_parameters() if not torch.isfinite(p).all()
+        ][:8],
+        "nonfinite_adam_state": bad_state[:8],
+        "lengths": [int(inputs["attention_mask"].sum(1).min()), inputs["input_ids"].shape[1]],
+    }
+    with torch.no_grad():
+        for mode in ("train", "eval"):
+            model.train(mode == "train")
+            logits = model(**inputs).logits.float()
+            out[f"{mode}_logits_finite"] = bool(torch.isfinite(logits).all())
+            out[f"{mode}_loss"] = float(torch.nn.functional.cross_entropy(logits, y, weight=w))
+    model.train()
+    return out
+
+
 def check_finite(model, inputs: dict, cid: str) -> None:
     """Fail before training when a weight or the first batch's logits are not finite."""
     import torch
@@ -333,9 +363,10 @@ def finetune(cfg: Config, cid: str, smoke: bool = False) -> dict:
                     logits = model(**batch(x, ix)).logits
                 loss = torch.nn.functional.cross_entropy(logits.float(), y[ix.tolist()], weight=w)
                 if not use_scaler and not torch.isfinite(loss):
+                    found = postmortem(model, optimizer, batch(x, ix), y[ix.tolist()], w)
                     raise FloatingPointError(
                         f"{cid}: non-finite loss at epoch {epoch} step {step} "
-                        f"(lr {schedule.get_last_lr()[0]:.3g})"
+                        f"(lr {schedule.get_last_lr()[0]:.3g}): {json.dumps(found)}"
                     )
                 scaler.scale(loss).backward()
                 scaler.unscale_(optimizer)
@@ -509,14 +540,65 @@ def diagnose(cfg: Config, cid: str = "D1") -> dict:
             report["runs"][name] = {"error": tail[:500]}
         print(name, report["runs"][name], flush=True)
 
+    def steps(name, device, foreach, n=4, rate=2e-5):
+        """A few real AdamW steps on fixed batches, each run from a fresh checkpoint load."""
+        fresh, info2 = AutoModelForSequenceClassification.from_pretrained(
+            folder, local_files_only=True, num_labels=3, output_loading_info=True
+        )
+        init_missing(fresh, info2["missing_keys"], fresh.config.initializer_range)
+        fresh = fresh.to(device).train()
+        opt = torch.optim.AdamW(
+            fresh.parameters(), lr=rate, weight_decay=WEIGHT_DECAY, foreach=foreach
+        )
+        torch.manual_seed(SEEDS[0])
+        log = []
+        for k in range(n):
+            g = list(range((k * 8) % BATCH, (k * 8) % BATCH + 8))
+            opt.zero_grad(set_to_none=True)
+            loss = torch.nn.functional.cross_entropy(
+                fresh(**make([ids[i] for i in g], device)).logits.float(), y_all[g].to(device)
+            )
+            if not torch.isfinite(loss):
+                log.append(
+                    {
+                        "step": k,
+                        "loss": "nan",
+                        **postmortem(
+                            fresh, opt, make([ids[i] for i in g], device), y_all[g].to(device), None
+                        ),
+                    }
+                )
+                break
+            loss.backward()
+            norm = float(torch.nn.utils.clip_grad_norm_(fresh.parameters(), 1.0))
+            opt.step()
+            bad = [n for n, p in fresh.named_parameters() if not torch.isfinite(p).all()]
+            log.append(
+                {
+                    "step": k,
+                    "loss": round(float(loss), 4),
+                    "grad_norm": round(norm, 3),
+                    "nonfinite_weights_after": bad[:5],
+                }
+            )
+        report["runs"][name] = log
+        print(name, log, flush=True)
+        fresh.to("cpu")
+        del fresh, opt
+        if device.type == "cuda":
+            torch.cuda.empty_cache()
+
     gpu = torch.device("cuda") if torch.cuda.is_available() else None
     if gpu is not None:
+        steps("gpu_adamw_foreach", gpu, foreach=True)
+        steps("gpu_adamw_plain", gpu, foreach=False)
         run("gpu_train_tf32", gpu)
         run("gpu_train_no_tf32", gpu, tf32=False)
         run("gpu_eval_no_dropout", gpu, train_mode=False, tf32=False)
         run("gpu_unpadded", gpu, tf32=False, one_by_one=True)
         run("gpu_anomaly", gpu, tf32=False, anomaly=True)
     run("cpu_train", torch.device("cpu"))
+    steps("cpu_adamw", torch.device("cpu"), foreach=False, n=3)
     return report
 
 
