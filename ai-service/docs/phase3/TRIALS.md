@@ -191,9 +191,10 @@ Notebooks under `notebooks/sentiment/`.
 | 2026-11-30 (`50c65fd`) | FinBERT as released vs the selected Qwen pipeline and C2 | `10_finbert_validation.ipynb` | FinBERT 0.7274, Qwen 0.8649, C2 0.8644 |
 | 2026-11 (`50c65fd`) | Five Finnhub batches of 70 live headlines; reference = AI (Codex) labels, not human; rules revised between batches | `05`-`09_finnhub_*.ipynb` | Last batch: Qwen 57/70 (macro-F1 0.7383), C2 43/70 (0.4598). Agreement with an AI annotator only; the human benchmark (`09_finnhub_treasury_human.ipynb`) has not been run |
 | 2026-12-01 (runs at `b92e767`) | Fine-tuning F1, F2, D1 on train, chosen on validation (PREREG §4.2, §12.4), Colab GPU | `notebooks/sentiment/11_finetune_colab.ipynb`, results in Yazan's Drive | F1 mean macro-F1 0.8853 (SD 0.0053, lr 3e-5); F2 0.8903 (SD 0.0019, lr 5e-5); D1 0.8895 (SD 0.0068, lr 5e-5) after three failed attempts with no score (bf16 collapse, then non-finite loss at step 1; cause: transformers 5 loaded the fp16-stored DeBERTa weights as fp16; fixed by loading fp32). **Chosen: F2** (PREREG_SENTIMENT §12.5). D1 settings frozen. Still validation only |
+| 2026-12-01 (`780396d`) | **S1 / S3 test read, once** (PREREG_SENTIMENT §4.3, §8; approved at `a9df605`). Guards passed first: 42 trial-file hashes, 15 models reproduce validation (one row changed for one D1 seed), C2 validation 0.8644 | `notebooks/sentiment/12_s1_test_colab.ipynb`; `docs/sentiment/classifier_result.md` | Test macro-F1: F2 0.8911, F1 0.8883, D1 0.8966, C2 0.8626, C3 0.7282, C0 0.1864 (C1 not run). **S1 passes**: F2 − C2 +0.0285 (95% +0.0191 to +0.0379). S3: F2 − F1 +0.0028 (−0.0007 to +0.0064), no clear gain |
 
-Not yet run: the S1 test read (after approval), the daily index study (S2), the live human-labelled
-set (S6). The sentiment test split and every lockbox file are untouched.
+Not yet run: the daily index study (S2), the live human-labelled set (S6), C4-L / C4-LT on test.
+The sentiment test split has been read once, for S1 / S3; every lockbox file is untouched.
 
 ## Outcome mix of E1 by horizon
 
