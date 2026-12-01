@@ -199,6 +199,15 @@ export const endpoints = {
     trades: '/me/ai/trades', // Page<AITradeRead>
     // Setups the user was told about: GET /me/notifications?type=ai_setup (no other user-facing list exists).
   },
+  ai: {
+    chat: '/ai/chat', // POST {messages, language?, instrument_id?} → reply (Gemini, docs/ai-chat.md)
+    chatQuota: '/ai/chat/quota',
+    predictions: '/predictions', // Page<PredictionRead> ?source=ai|strategy (docs/predictions.md)
+    volatilityToday: '/ai/volatility/today', // ?instrument_id → today's expected move
+    recommendations: '/me/recommendations', // [RecommendationRead] (docs/recommendations.md)
+    chartAnalysis: '/analysis/chart-image', // POST multipart {image, language?, symbol?, timeframe?} · GET history
+    chartQuota: '/analysis/chart-image/quota',
+  },
   calendar: {
     events: '/calendar/events', // ?start&end (≤ 31 days)&currencies&min_impact&as_of
     history: (eventKey: string) => `/calendar/events/${id(eventKey)}/history`,

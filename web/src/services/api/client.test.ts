@@ -295,15 +295,15 @@ describe('API adapter request shapes (verified contract)', () => {
     expect(saved).toMatchObject({ capital: 25000, riskPerTradePct: 0.5, dailyLossLimitPct: 3 });
   });
 
-  it('password change uses the backend field names; the AI model output is reported as not available', async () => {
+  it('password change uses the backend field names; the AI opportunity feed is reported as not available', async () => {
     const fetchMock = route({ 'POST /api/v1/users/me/password': () => json(204, null) });
     vi.stubGlobal('fetch', fetchMock);
     const s = services();
     await s.account.changePassword({ currentPassword: 'old-pass1', newPassword: 'new-pass2' });
     expect(JSON.parse(String((fetchMock.mock.calls[0] as [string, RequestInit])[1].body))).toEqual({ current_password: 'old-pass1', new_password: 'new-pass2' });
     await expect(s.opportunities.list()).rejects.toMatchObject({ kind: 'not_available' });
-    await expect(s.predictions.listHistory()).rejects.toMatchObject({ kind: 'not_available' });
-    expect(s.assistant.describe()).toMatchObject({ provider: 'demo-rules', label: 'Rule-based' });
+    // prediction history and the assistant now come from the backend (/predictions, /ai/chat: aiInsightsApi.test.ts)
+    expect(s.assistant.describe()).toMatchObject({ provider: 'remote' });
   });
 });
 

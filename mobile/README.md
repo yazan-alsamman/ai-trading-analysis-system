@@ -306,3 +306,15 @@ dependencies:
 [⭐ Star](https://github.com/your-username/trading_app) | [🐛 Report Bug](https://github.com/your-username/trading_app/issues) | [💡 Request Feature](https://github.com/your-username/trading_app/issues)
 
 </div>
+
+## Connecting to the backend (real API)
+
+Every feature runs on simulated data unless it is named in `USE_REAL_API` at build time:
+
+```
+flutter run --dart-define=API_BASE_URL=https://<host>/api/v1 --dart-define=USE_REAL_API=auth,assistant
+```
+
+- `auth`: log in with `POST /auth/login` and `GET /users/me`; tokens go to secure storage and are refreshed by `AuthInterceptor`. Sign-up and OTP are still simulated.
+- `assistant`: questions go to `POST /ai/chat` (the backend's Gemini assistant, docs/ai-chat.md). If the model is off or busy (503), or today's quota is used up, the app shows the rule-based answer and says why. Chart-image analysis is still simulated.
+- `assistant` needs `auth`: the chat endpoint requires a signed-in user.

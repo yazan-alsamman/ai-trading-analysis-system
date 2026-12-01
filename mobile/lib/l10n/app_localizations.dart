@@ -787,6 +787,8 @@ class AppLocalizations {
       'asstKindUnknown': 'What I can answer',
       'asstNoContext': 'Choose an instrument in Context above and I can answer about its chart, the model’s read and your risk.',
       'asstUnknown': 'I can explain the model’s read, say what would invalidate it and size the risk with your limits. I can’t predict prices or tell you to buy or sell.',
+      'asstModelUnavailable': 'The AI model is unavailable right now, so this answer is rule-based.',
+      'asstQuotaUsed': 'You have used today’s AI questions, so this answer is rule-based.',
       'asstExplain': '{symbol} on {timeframe}: the model leans {direction}, with a {probability} chance that the target is reached before the stop. {agree} of {analysed} timeframes agree.\n\nEntry around {entry}, stop at {stop}, target at {target} (reward-to-risk {rr}).',
       'asstExplainNone': 'The model has no current setup on {symbol}: nothing on 15m, 1h or 4h passes its threshold right now. No setup is an answer too.',
       'asstInvalidate': 'This read is invalidated if price trades through the stop zone at {stop}. It also expires at {time} UTC; after that it is out of date even if price never moved.\n\nA higher timeframe turning the other way would weaken it too.',
@@ -1896,6 +1898,8 @@ class AppLocalizations {
       'asstKindUnknown': 'ما يمكنني الإجابة عنه',
       'asstNoContext': 'اختر أداة من «السياق» في الأعلى لأجيب عن رسمها وقراءة النموذج ومخاطرك.',
       'asstUnknown': 'أستطيع شرح قراءة النموذج، وتوضيح ما قد يُلغيها، وحساب المخاطرة وفق حدودك. لا أستطيع توقّع الأسعار ولا أن أطلب منك الشراء أو البيع.',
+      'asstModelUnavailable': 'نموذج الذكاء الاصطناعي غير متاح الآن، لذا هذا الجواب مبني على القواعد.',
+      'asstQuotaUsed': 'استخدمت أسئلة الذكاء الاصطناعي المتاحة لك اليوم، لذا هذا الجواب مبني على القواعد.',
       'asstExplain': '{symbol} على إطار {timeframe}: يميل النموذج إلى {direction}، مع احتمال {probability} أن يُبلَغ الهدف قبل الوقف. {agree} من {analysed} أطر زمنية متفقة.\n\nالدخول حوالي {entry}، والوقف عند {stop}، والهدف عند {target} (العائد إلى المخاطرة {rr}).',
       'asstExplainNone': 'لا يوجد لدى النموذج إعداد حالي على {symbol}: لا شيء على 15m أو 1h أو 4h يتجاوز عتبته الآن. وغياب الإعداد إجابة أيضًا.',
       'asstInvalidate': 'تُلغى هذه القراءة إذا تجاوز السعر منطقة الوقف عند {stop}. وتنتهي صلاحيتها عند {time} بتوقيت UTC، وبعدها تصبح قديمة حتى لو لم يتحرك السعر.\n\nوانقلاب إطار زمني أعلى إلى الاتجاه المعاكس يُضعفها أيضًا.',
@@ -2937,6 +2941,8 @@ class AppLocalizations {
   String get asstKindUnknown => _v('asstKindUnknown');
   String get asstNoContext => _v('asstNoContext');
   String get asstUnknown => _v('asstUnknown');
+  String get asstModelUnavailable => _v('asstModelUnavailable');
+  String get asstQuotaUsed => _v('asstQuotaUsed');
   String asstExplain(String symbol, String timeframe, String direction, String probability, String agree, String analysed, String entry, String stop, String target, String rr) => _f('asstExplain', {'symbol': symbol, 'timeframe': timeframe, 'direction': direction, 'probability': probability, 'agree': agree, 'analysed': analysed, 'entry': entry, 'stop': stop, 'target': target, 'rr': rr});
   String asstExplainNone(String symbol) => _f('asstExplainNone', {'symbol': symbol});
   String asstInvalidate(String stop, String time) => _f('asstInvalidate', {'stop': stop, 'time': time});

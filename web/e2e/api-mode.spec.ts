@@ -429,3 +429,40 @@ test('economic calendar: week of events with impact filter and revision history'
   await expect(page.getByRole('region', { name: 'Event versions' })).toBeVisible();
   expect(api.unexpected).toEqual([]);
 });
+
+test('AI insights: expected move, recommendations and a chart-image analysis come from the backend', async ({ page }) => {
+  const api = await mockBackend(page);
+  await seedSession(page);
+  await page.goto('/ai-insights');
+  await expect(page.getByRole('heading', { name: 'AI insights', level: 1 })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Today’s expected move' })).toBeVisible();
+  await expect.poll(() => api.calls.some((c) => c.path === '/ai/volatility/today')).toBe(true);
+  await expect(page.getByRole('region', { name: 'Recommended for you' })).toBeVisible();
+  await expect(page.getByText(/not financial advice/).first()).toBeVisible();
+
+  const png = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000', 'hex');
+  await page.getByLabel('Chart screenshot').setInputFiles({ name: 'chart.png', mimeType: 'image/png', buffer: png });
+  await page.getByRole('button', { name: 'Analyse chart' }).click();
+  await expect.poll(() => api.calls.filter((c) => c.method === 'POST' && c.path === '/analysis/chart-image').length).toBe(1);
+  expect(api.unexpected).toEqual([]);
+});
+
+test('assistant answers from the backend model; prediction history lists the AI engine’s setups', async ({ page }) => {
+  const api = await mockBackend(page);
+  await seedSession(page);
+  await page.goto('/assistant');
+  await expect(page.getByText('AI model').first()).toBeVisible();
+  await page.getByRole('textbox').last().fill('What moves gold today?');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => api.calls.filter((c) => c.method === 'POST' && c.path === '/ai/chat').length).toBe(1);
+  const sent = api.calls.find((c) => c.path === '/ai/chat')?.body as { messages: { role: string }[]; language: string };
+  expect(sent.messages.at(-1)?.role).toBe('user');
+  expect(sent.language).toBe('en');
+
+  await page.goto('/insights');
+  await expect.poll(() => api.calls.some((c) => c.path === '/predictions')).toBe(true);
+  // a setup without a probability shows "—"; one with a probability shows it
+  await expect(page.getByRole('row', { name: /XAU\/USD 15m Long — Stop reached/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /XAU\/USD 15m .* 55%/ }).first()).toBeVisible();
+  expect(api.unexpected).toEqual([]);
+});
