@@ -170,11 +170,15 @@ is a registered model (B1-B3, QL, QG, CQR). Notebooks under `notebooks/news/`.
 
 | Date (commit) | Look | Notebook | Result |
 | --- | --- | --- | --- |
-| 2026-11-30 (`50c65fd`) | Development 2012-2017: same-event historical quantiles vs linear quantile regression (4 price features + event flag, L1 0.01); then interval calibration variants (symmetric expanding, symmetric last-16, separate tails, p20 only; lookback 12/16/24 as sensitivity) chosen on development | `02_stage_a_temporal_evaluation.ipynb` | Candidates frozen: 15 min = quantile regression + p20 calibration (last 16 errors); 60 min = historical quantiles + p20 calibration |
+| 2026-11-30 (`50c65fd`) | Development 2012-2017: same-event historical quantiles vs linear quantile regression (4 price features + event flag, L1 0.01); then 60-minute interval calibration variants (symmetric expanding, symmetric last-16, separate tails, p20 only; lookback 12/16/24 as sensitivity) chosen on development | `02_stage_a_temporal_evaluation.ipynb` | Frozen: 15 min = quantile regression (no calibration yet); 60 min = historical quantiles + p20 calibration (last 16 errors) |
+| 2026-11-30 (`50c65fd`) | **2018 used for a choice:** after 2018 showed 6/24 coverage at 15 min, an exploratory p20-only calibration of the 15-minute model was added, then kept "fixed from 2018" for 2019 onward (correction of 2026-12-01 after Fadi's review: the first version of this log said all calibration was chosen on development) | `03_stage_a_2018_validation.ipynb`, `04_stage_a_2019_15m_validation.ipynb` | 15 min = quantile regression + p20 calibration (last 16 errors), from 2019 |
 | 2026-11-30 (`50c65fd`) | **Walk-forward years 2018, 2019, 2020, 2021, 2022, 2023** scored one year at a time with the frozen candidates (each run replays earlier years) | `03`-`08_stage_a_*_validation.ipynb` | 2022: coverage 9/24 (15 min) and 8/24 (60 min). 2023: 12/23 and 13/23 vs historical 12/23 and 15/23; nominal 60%. Other years in the notebooks |
 
-Consequence: walk-forward 2018-01 to 2023-12 has been read for stage A. Only 2024-01 to 2024-06,
-the secondary holdout and the 2026 cTrader final test remain unread for this track.
+Consequence: walk-forward 2018-01 to 2023-12 has been read for stage A. 2024-01 to 2024-06 has not
+been read at any level; the secondary holdout was read at the daily level by `docs/vol/VOL_FORECAST.md`
+(not the minutes after a release). Only the 2026 cTrader final test is fully unread. Decision
+2026-12-01 (PREREG_NEWS_REVISED, end of §13): E1 takes Option 1 (judged on 2024-01-01 to
+2026-01-09); E2 stays on the registered walk-forward with a disclosure line.
 
 **Sentiment (validation split 2013-2015, 1,813 headlines; test split 2016+ never opened).**
 Notebooks under `notebooks/sentiment/`.
@@ -182,13 +186,12 @@ Notebooks under `notebooks/sentiment/`.
 | Date (commit) | Look | Notebook | Result |
 | --- | --- | --- | --- |
 | 2026-11-19 to 30 (`50c65fd`) | Baselines C0-C3 on validation (C1 and C2 tuned on it) | `03_baselines.ipynb` | C2 macro-F1 0.8644 |
-| 2026-11-19 to 30 (`50c65fd`) | Qwen3.5-4B (C4-L): frozen Appendix C prompt, then about ten successive prompt, few-shot and review-rule revisions, each designed from validation errors (row-level inspection) | `04_qwen_validation.ipynb` | 0.6955 (frozen prompt) to 0.8762 (last revision). **Development-biased**; not evidence against C2 |
+| 2026-11-19 to 30 (`50c65fd`) | Qwen3.5-4B (C4-L): frozen Appendix C prompt, then about twelve successive prompt, few-shot and review-rule versions, each designed from validation errors (row-level inspection), most aimed by name at the headlines C2 got right and Qwen did not | `04_qwen_validation.ipynb` | 0.6955 (frozen prompt) to 0.8762 (last revision). **Development-biased**; not evidence against C2 |
 | 2026-11-30 (`50c65fd`) | FinBERT as released vs the selected Qwen pipeline and C2 | `10_finbert_validation.ipynb` | FinBERT 0.7274, Qwen 0.8649, C2 0.8644 |
 | 2026-11 (`50c65fd`) | Five Finnhub batches of 70 live headlines; reference = AI (Codex) labels, not human; rules revised between batches | `05`-`09_finnhub_*.ipynb` | Last batch: Qwen 57/70 (macro-F1 0.7383), C2 43/70 (0.4598). Agreement with an AI annotator only; the human benchmark (`09_finnhub_treasury_human.ipynb`) has not been run |
+| 2026-12-01 (runs at `b92e767`) | Fine-tuning F1, F2, D1 on train, chosen on validation (PREREG §4.2, §12.4), Colab GPU | `notebooks/sentiment/11_finetune_colab.ipynb`, results in Yazan's Drive | F1 mean macro-F1 0.8853 (SD 0.0053, lr 3e-5); F2 0.8903 (SD 0.0019, lr 5e-5); D1 0.8895 (SD 0.0068, lr 5e-5) after three failed attempts with no score (bf16 collapse, then non-finite loss at step 1; cause: transformers 5 loaded the fp16-stored DeBERTa weights as fp16; fixed by loading fp32). **Chosen: F2** (PREREG_SENTIMENT §12.5). D1 settings frozen. Still validation only |
 
-| 2026-12-01 (`d703f8c` + precision fix) | Fine-tuning F1, F2, D1 on train, chosen on validation (PREREG §4.2, §12.4), Colab GPU | `notebooks/sentiment/11_finetune_colab.ipynb`, results in Yazan's Drive | F1 mean macro-F1 0.8853 (SD 0.0053, lr 3e-5); F2 0.8903 (SD 0.0019, lr 5e-5); D1 failed (bf16 collapse to one class, 0.1832 everywhere); later reruns stopped on a non-finite loss at step 1 with no score. Cause: transformers 5 loaded the fp16-stored DeBERTa weights as fp16, so AdamW turned them NaN; weights now forced to fp32. D1 rerun pending. Registered model choice; still validation only |
-
-Not yet run: a finished D1, the daily index study (S2), the live human-labelled
+Not yet run: the S1 test read (after approval), the daily index study (S2), the live human-labelled
 set (S6). The sentiment test split and every lockbox file are untouched.
 
 ## Outcome mix of E1 by horizon

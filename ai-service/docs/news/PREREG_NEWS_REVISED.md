@@ -1,6 +1,7 @@
 # Gold's reaction to scheduled US news: size forecast (registration draft)
 
-**Status: revised draft, 2026-11-30, awaiting Fadi’s signature in §13.**
+**Status: revised draft, 2026-11-30; disclosure and Option 1 decision 2026-12-01 (end of §13);
+awaiting Fadi’s signature in §13.**
 Author: Yazan (with Claude). Reviewer: Fadi. Repository home once approved:
 `ai-service/docs/news/PREREG_NEWS.md`. No outcome may be computed before Fadi approves this text
 (the date and the approving commit are written in §13). Changes after approval are dated addenda,
@@ -241,24 +242,60 @@ Before model training or evaluation, separately exclude a release if either sour
 
 The amended development audit yielded 132/133 eligible releases at zero lag, 9/9 eligible DST-mismatch releases at zero, and median zero-lag correlation 0.9956. On the original 138 assessable releases it yielded 137/138, so Fadi's expected 138/138 is not reproduced with common support and the exclusion applied to both feeds. All eleven coverage exclusions lacked the release close. Five also had fewer than 55 paired returns. The remaining eligible nonzero case is NFP on 2014-09-05 at 12:30 UTC. Its preferred lag is −3 in the trimmed release window (correlation 0.5176 versus 0.3500 at zero), and zero in the preceding and following hour-centered windows (0.9840 and 0.9815). It remains in the eligible denominator without a timestamp correction. The gate analysis used the pinned Dukascopy mirror already documented in the notebook.
 
-### Disclosure of looks before approval · 2026-12-01
+### Disclosure of looks before approval · 2026-12-01 (corrected after Fadi's review the same day)
 
 Before this text was signed, exploratory stage A forecasts were scored on development 2012-2017
 **and on walk-forward years 2018 to 2023** (`notebooks/news/02`-`08`; logged in
 `docs/phase3/TRIALS.md`). The models used there are not the registered ones: NFP and CPI only,
 same-event historical quantiles or a 4-feature linear quantile regression, p20-only calibration on
 the last 16 settled errors, no M3. Reported coverage fell short of 60% (2022: 9/24 and 8/24;
-2023: 12/23 and 13/23). G1 as first written failed (90/144 exact, 103/144 within one minute); the
-clock amendment above was written after that result.
+2023: 12/23 and 13/23).
 
-For the reviewer to decide before signing (proposal, not yet applied):
+- **2018 was used for a choice, not only for scoring.** Notebook 02 calibrates the 60-minute
+  forecast only. The 15-minute p20 calibration first appears in notebook 03 as an exploratory step,
+  after 2018 had shown 6/24 coverage, and notebook 04 keeps it "fixed from 2018".
+- **G1.** As first written it failed (90/144 exact, 103/144 within one minute). The clock
+  amendment above was written after that result; the amended check gave 132/133 at lag zero.
+- **When §5 to §7 were written is unknown.** This text and notebooks 02-08 entered the repository
+  in one commit (`50c65fd`), both dated 2026-11-30, and Yazan does not know whether the registered
+  models, CQR and the 60% target were written before or after the 2018-2023 looks. They are treated
+  as possibly written after seeing those results.
+- **Unread data.** The secondary holdout (2024-07 to 2026-01-09) is not fresh: `research.toml`
+  already discloses prior exposure, §7.1 point 3 calls it "consistency, not fresh evidence", and
+  `docs/vol/VOL_FORECAST.md` read news days to 2024 and on the holdout at the daily level (not the
+  minutes after a release). Walk-forward 2024-01 to 2024-06 has not been read at any level for this
+  question. **The 2026 cTrader final test is the only data that nobody has read.**
 
-- **Option 1.** Treat 2012-2023 as development for this registration. E1 and E2 are judged on the
-  remaining unread data only: walk-forward 2024-01 to 2024-06 plus the secondary holdout
-  (2024-07 to 2026-01-09), read once, with the 2026 cTrader final test as before. Pass rule 2 of
-  §7.1 (5 of 7 years) and rule 3 of §7.2 then cannot apply and need a dated replacement.
-- **Option 2.** Keep the registered walk-forward, state in every report that 2018-2023 were seen
-  by the exploratory stage A models, and treat E1 as exploratory evidence only.
+### Decision on the looks · 2026-12-01 (Yazan; Fadi recommended the same in his review)
+
+- **E1 (stage A): Option 1.** 2012-2023 are development for E1. E1 is judged on 2024-01-01 to
+  2026-01-09 only (walk-forward window 13 plus the secondary holdout, read once in the same run),
+  with the replacement pass rules below. The 2026 cTrader test stays the out-of-sample figure (§9).
+- **E2 (stage B): stays on the registered walk-forward and pass rules (§7.2).** No notebook used
+  the surprise, so stage B has not been looked at. Every E2 report states that stage A for NFP and
+  CPI was read on 2018-2023 by the exploratory models above.
+
+**E1 pass rules under Option 1 (replace §7.1; draft for Fadi's review, to be complete before
+signature).** The candidate (QL or QG) and the CQR settings are chosen on 2012-2023 by inner
+walk-forward before 2024 is read. Window 13 (2024-01 to 2024-06) is forecast by models fitted on
+2012-2023 (purge + 1-day embargo, as §7); the secondary holdout by models refitted on all data to
+2024-06-30, as registered. **E1 passes** if all hold on the pooled 2024-01-01 to 2026-01-09 clusters:
+
+1. mean pinball loss on y_60 below each of B1, B2 and B3, Holm-adjusted one-sided p < 0.05 (block
+   bootstrap as §7, 4-week blocks);
+2. below the best baseline in each of the two periods 2024-01-01 to 2024-12-31 and 2025-01-01 to
+   2026-01-09 (replaces "5 of 7 years");
+3. conformal 20-80 coverage on the pooled period between 55% and 65%;
+4. the placebo check of §7.3 on the same period.
+
+**Power statement (numbers to be filled before signature, counts and development data only).**
+`python -m app research news-impact count --start 2024-01-01 --end 2026-01-10` reads only the
+calendar and bar timestamps (no price, target or feature); the count of usable E1 clusters (G3 pass,
+no 60-minute overlap) is entered here: **n = ___**. The smallest detectable relative reduction in mean pinball loss is
+computed from 2012-2023 per-cluster loss differences (candidate minus best baseline, development
+only) as (1.645 + 0.84) × SD / √n_eff, with n_eff = n / (mean clusters per 4-week block):
+**MDE = ___ % at 80% power**. A negative E1 with an MDE above the effect of interest is reported as
+inconclusive, not as no effect.
 
 Code for the registered run will move from the notebooks into `app/research/news_impact.py`
 (§10) before any registered run.

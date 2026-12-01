@@ -611,6 +611,21 @@ def diagnose(cfg: Config, cid: str = "D1") -> dict:
     return report
 
 
+def trial_hashes(cfg: Config, results: dict[str, list[dict]]) -> dict:
+    """SHA-256 of each final trial's result.json and validation predictions, so the choice can be
+    checked against the files kept outside the repository (they hold no headline text)."""
+    out: dict = {}
+    for cid, final in results.items():
+        for r in final:
+            folder = out_dir(cfg, cid) / f"lr-{r['rate']:g}-seed-{r['seed']}"
+            out[f"{cid}/{folder.name}"] = {
+                name: hashlib.sha256((folder / name).read_bytes()).hexdigest()
+                for name in ("result.json", "validation.csv")
+                if (folder / name).exists()
+            }
+    return out
+
+
 def select(cfg: Config) -> dict:
     results = {}
     for cid in CANDIDATES:
@@ -621,5 +636,6 @@ def select(cfg: Config) -> dict:
         raise FileNotFoundError("no candidate has finished; run `sentiment finetune` first")
     summary = summarise(results)
     summary["missing"] = [c for c in CANDIDATES if c not in results]
+    summary["files"] = trial_hashes(cfg, results)
     (cfg.root / "finetune" / "summary.json").write_text(json.dumps(summary, indent=2))
     return summary

@@ -1,6 +1,8 @@
 # Gold-news sentiment (FinBERT) and next-day volatility (registration draft)
 
-**Status: DRAFT, 2026-11-18. Data gates have been run. Model and volatility outcomes are pending.**
+**Status: DRAFT, 2026-11-18; amendments §12.1-12.5 to 2026-12-01. Data gates have been run. The S1
+candidates were trained and chosen on validation (§12.5); the test split is unopened and the
+volatility study (S2) has not started. Awaiting Fadi's approval in §13.**
 Author: Yazan (with Claude). Reviewer: Fadi. Repository home once approved:
 `ai-service/docs/sentiment/PREREG_SENTIMENT.md`. No model may be scored on the test years, and no
 volatility outcome may be computed, before Fadi approves this text (date and approving commit in
@@ -247,7 +249,8 @@ was made after seeing this result. Keep that comparison as descriptive evidence,
 different instrument and session-close conventions.
 
 Use the existing [FxPro vs Dukascopy check](../data_quality/dukascopy.md#xauusd)
-for the classifier test years (2016–2019). On its sampled bid M1 data, the reported correlations
+for the classifier test years (2016–2019; the headline data end on 2019-02-01, so this covers the
+whole test split). On its sampled bid M1 data, the reported correlations
 range from 0.9954 to 0.9985 and the best lag is zero in each of those years. Apply that report's
 existing per-year criterion (correlation ≥ 0.9 and zero lag) within the stated years.
 
@@ -264,6 +267,9 @@ score was produced. C0–C3 validation results were already available when this 
 Add C4-L as a descriptive zero-shot baseline using
 [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B), whose weights are Apache-2.0 licensed.
 Use the unchanged Appendix C text with deterministic decoding and the model's non-thinking mode.
+**This, and only this, is C4-L on the test split** (decided 2026-12-01 after Fadi's review). The
+Qwen pipeline tuned on validation (§12.3) is a separate model, **C4-LT**, reported on the test
+descriptively and deciding nothing.
 Record the runtime version, checkpoint revision, quantization and weight checksum before scoring.
 Evaluate the same validation records and label order as C0–C3. Report invalid responses separately
 as classification failures and include them in the evaluation denominator.
@@ -273,15 +279,20 @@ The baseline requires inference only. FinBERT F1/F2 and DeBERTa D1 remain the su
 under §4.2. Any Qwen fine-tuning would require a separate dated amendment before training.
 The held-out split and the S1 comparison against C2 remain governed by §4.3 and §13.
 
-### 12.3 Disclosure of validation use · 2026-12-01
+### 12.3 Disclosure of validation use · 2026-12-01 (corrected after Fadi's review the same day)
 
-Before approval, the validation split (2013-2015, 1,813 headlines) was used for about ten
-successive Qwen prompt and review-rule revisions designed from its own errors
-(`notebooks/sentiment/04_qwen_validation.ipynb`). Qwen's validation scores (0.6955 frozen prompt,
-up to 0.8762) are therefore development-biased and are not compared with C2 as evidence. C4-L is
-reported on the test split only with one pipeline frozen before the test is opened. Five Finnhub
-pilot batches were scored against AI (Codex) labels, not human labels; they inform no hypothesis.
-All looks are logged in `docs/phase3/TRIALS.md`. The test split has not been opened.
+Before approval, the validation split (2013-2015, 1,813 headlines) was used for about twelve
+successive Qwen prompt, few-shot and review-rule versions designed from its own errors
+(`notebooks/sentiment/04_qwen_validation.ipynb`). Most of them targeted, by name, the headlines C2
+classified correctly and Qwen did not (groups of 63, then 27, 22, 19 and 15 headlines), so the tuning
+aimed at overtaking C2. Qwen's validation scores (0.6955 frozen prompt, up to 0.8762) are therefore
+development-biased and are not compared with C2 as evidence. On the test split, C4-L is the
+unchanged Appendix C prompt (§12.2); the tuned pipeline is reported only as C4-LT, frozen before the
+test is opened. Notebook 10 calls that pipeline "approved": it was Yazan's internal choice, not an
+approval under §13. Five Finnhub pilot batches were scored against AI (Codex) labels, not human
+labels; they inform no hypothesis. The F1, F2 and D1 runs of §12.4 also took place before approval
+(train and validation only, which §4.3 allows); their outcome is in §12.5. All looks are logged in
+`docs/phase3/TRIALS.md`. The test split has not been opened.
 
 ### 12.4 Fine-tuning details fixed before training · 2026-12-01 (pending Fadi's review)
 
@@ -328,6 +339,28 @@ nothing in §4.2 or §4.3 changes.
    once, after this choice and after Fadi's approval (§13).
 7. **Compute.** Runs on a rented Colab GPU from Yazan's account, with the processed train /
    validation files uploaded privately; weights and predictions are never published.
+
+Note added 2026-12-01: points 1 and 3 were changed twice after F1 and F2 had finished (D1
+precision, tokenizer, head initialisation, fp32 loading). They fixed a failure that produced no D1
+score, and the diagnosis read train rows only.
+
+### 12.5 S1 choice on validation · 2026-12-01
+
+Run on Colab (NVIDIA L4, torch 2.14.1+cu130, transformers 5.22.1) at commit `b92e767`. Mean
+validation macro-F1 over the five registered seeds:
+
+| Candidate | Rate | Mean | SD | Seeds 20261118-22 |
+| --- | --- | --- | --- | --- |
+| **F2** | 5e-5 | **0.8903** | 0.0019 | 0.8915, 0.8893, 0.8897, 0.8930, 0.8881 |
+| D1 | 5e-5 | 0.8895 | 0.0068 | 0.8969, 0.8910, 0.8786, 0.8922, 0.8887 |
+| F1 | 3e-5 | 0.8853 | 0.0053 | 0.8925, 0.8841, 0.8812, 0.8890, 0.8797 |
+
+**Chosen model: F2** (§4.3). For reference, C2 scored 0.8644 on the same split; this is not the S1
+test. S3 on validation (F2 minus F1): +0.0050, reported only; S3 is decided on the test. D1's grid:
+0.8957 / 0.8969 / 0.8969 at 2e-5 / 3e-5 / 5e-5 with seed 20261118. **D1's settings are frozen as
+run here**: any further failure is reported as failed, with no more changes. The SHA-256 of each
+final trial's `result.json` and validation predictions (row id, label, prediction; no headline
+text) are committed in `docs/sentiment/finetune_summary.json` before the test split is opened.
 
 ## 13. Approval
 

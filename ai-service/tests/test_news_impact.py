@@ -229,3 +229,17 @@ def test_build_end_to_end_on_synthetic_data():
     assert len(frame) == 12 and frame.ok.all()
     assert {"y15", "y60", "log_rv_hour", "z_net_usd", "c_log_range5"} <= set(frame.columns)
     assert sum(counts["clusters"].values()) == 12
+
+
+def test_count_uses_timestamps_only_and_matches_build():
+    days = pd.date_range("2015-01-02 13:30", periods=12, freq="7D", tz="UTC")
+    m = pd.concat([bars(d - pd.Timedelta(days=1, hours=2), 1440 + 240) for d in days])
+    m = m[~m.index.duplicated()].sort_index()
+    c = cal(all_leads() + [[d, "USD", "Initial Jobless Claims", 3, 300, 290] for d in days])
+    m = m.drop(index=days[0] + pd.Timedelta(minutes=1))  # one release loses its +1 minute bar
+    stamps = pd.DataFrame(index=m.index)  # no prices at all
+    counts = ni.count(stamps, c, "2015-01-01", "2015-04-01")
+    frame, _ = ni.build(m, c, "2015-01-01", "2015-04-01")
+    assert sum(counts["clusters"].values()) == 12
+    assert sum(counts["pass_g3"].values()) == int(frame.ok.sum()) == 11
+    assert counts["usable_y60"] == 11

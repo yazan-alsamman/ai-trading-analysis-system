@@ -450,6 +450,33 @@ def build(
     return frame, counts
 
 
+def count(
+    minutes: pd.DataFrame, calendar: pd.DataFrame, start: str, end: str, importance: int = 3
+) -> dict:
+    """Clusters in [start, end) and how many pass G3, from the calendar and bar timestamps only.
+    No price, target or feature is computed, so it may run on periods not yet read (the E1
+    power statement under Option 1)."""
+    s, e = pd.Timestamp(start, tz="UTC"), pd.Timestamp(end, tz="UTC")
+    check_names(calendar, importance)
+    stamps = pd.DataFrame(index=minutes.index)  # bar presence only
+    sparse = set(sparse_days(stamps))
+    stamps = stamps.loc[~stamps.index.floor("D").isin(sparse)]
+    rows = clusters(calendar, importance)
+    rows = rows[(rows.t0 >= s) & (rows.t0 < e)].reset_index(drop=True)
+    ok = pd.Series([g3(stamps, t)["ok"] for t in rows.t0], dtype=bool)
+    usable = ok & ~rows.overlap_60.astype(bool)
+    year = rows.t0.dt.year
+    blocks = rows.t0.dt.floor("D").sub(s).dt.days // 28
+    return {
+        "clusters": rows.groupby(year).size().to_dict(),
+        "pass_g3": ok.groupby(year).sum().to_dict(),
+        "usable_y60": int(usable.sum()),
+        "four_week_blocks_with_a_cluster": int(blocks[usable].nunique()),
+        "mean_clusters_per_block": float(usable.sum() / max(blocks[usable].nunique(), 1)),
+        "sparse_days_dropped": len(sparse),
+    }
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="python -m app research news-impact", description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -459,8 +486,24 @@ def main(argv: list[str]) -> int:
     b.add_argument("--start", default="2012-01-01")
     b.add_argument("--end", default="2018-01-01", help="exclusive; default = development only")
     b.add_argument("--out", type=Path, default=Path("data/processed/news-impact/clusters.parquet"))
+    c = sub.add_parser("count", help="cluster and G3 counts only: no prices, targets or models")
+    c.add_argument("--calendar", type=Path, required=True, help="calendar.parquet")
+    c.add_argument("--minutes", type=Path, required=True, help="UTC M1 bars parquet")
+    c.add_argument("--start", required=True)
+    c.add_argument("--end", required=True, help="exclusive")
     args = ap.parse_args(argv)
     end = pd.Timestamp(args.end, tz="UTC")
+    if args.cmd == "count":
+        calendar = pd.read_parquet(args.calendar)
+        calendar = calendar[calendar.ts_utc < end + pd.Timedelta(days=1)]
+        stamps = pd.read_parquet(
+            args.minutes,
+            columns=["ts_utc"],
+            filters=[("ts_utc", "<", end + pd.Timedelta(hours=2))],
+        )
+        stamps = stamps.set_index("ts_utc").sort_index()
+        print(json.dumps(count(stamps, calendar, args.start, args.end), indent=2, default=str))
+        return 0
     calendar = pd.read_parquet(args.calendar)
     calendar = calendar[calendar.ts_utc < end + pd.Timedelta(days=1)]
     minutes = pd.read_parquet(args.minutes, filters=[("ts_utc", "<", end + pd.Timedelta(hours=2))])
