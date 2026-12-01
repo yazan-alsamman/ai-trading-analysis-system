@@ -241,6 +241,28 @@ Before model training or evaluation, separately exclude a release if either sour
 
 The amended development audit yielded 132/133 eligible releases at zero lag, 9/9 eligible DST-mismatch releases at zero, and median zero-lag correlation 0.9956. On the original 138 assessable releases it yielded 137/138, so Fadi's expected 138/138 is not reproduced with common support and the exclusion applied to both feeds. All eleven coverage exclusions lacked the release close. Five also had fewer than 55 paired returns. The remaining eligible nonzero case is NFP on 2014-09-05 at 12:30 UTC. Its preferred lag is −3 in the trimmed release window (correlation 0.5176 versus 0.3500 at zero), and zero in the preceding and following hour-centered windows (0.9840 and 0.9815). It remains in the eligible denominator without a timestamp correction. The gate analysis used the pinned Dukascopy mirror already documented in the notebook.
 
+### Disclosure of looks before approval · 2026-12-01
+
+Before this text was signed, exploratory stage A forecasts were scored on development 2012-2017
+**and on walk-forward years 2018 to 2023** (`notebooks/news/02`-`08`; logged in
+`docs/phase3/TRIALS.md`). The models used there are not the registered ones: NFP and CPI only,
+same-event historical quantiles or a 4-feature linear quantile regression, p20-only calibration on
+the last 16 settled errors, no M3. Reported coverage fell short of 60% (2022: 9/24 and 8/24;
+2023: 12/23 and 13/23). G1 as first written failed (90/144 exact, 103/144 within one minute); the
+clock amendment above was written after that result.
+
+For the reviewer to decide before signing (proposal, not yet applied):
+
+- **Option 1.** Treat 2012-2023 as development for this registration. E1 and E2 are judged on the
+  remaining unread data only: walk-forward 2024-01 to 2024-06 plus the secondary holdout
+  (2024-07 to 2026-01-09), read once, with the 2026 cTrader final test as before. Pass rule 2 of
+  §7.1 (5 of 7 years) and rule 3 of §7.2 then cannot apply and need a dated replacement.
+- **Option 2.** Keep the registered walk-forward, state in every report that 2018-2023 were seen
+  by the exploratory stage A models, and treat E1 as exploratory evidence only.
+
+Code for the registered run will move from the notebooks into `app/research/news_impact.py`
+(§10) before any registered run.
+
 ## Appendix A: USD sign of a positive surprise (actual above forecast)
 
 | Event | Sign | Event | Sign |

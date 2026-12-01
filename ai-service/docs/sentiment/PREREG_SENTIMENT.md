@@ -273,6 +273,16 @@ The baseline requires inference only. FinBERT F1/F2 and DeBERTa D1 remain the su
 under §4.2. Any Qwen fine-tuning would require a separate dated amendment before training.
 The held-out split and the S1 comparison against C2 remain governed by §4.3 and §13.
 
+### 12.3 Disclosure of validation use · 2026-12-01
+
+Before approval, the validation split (2013-2015, 1,813 headlines) was used for about ten
+successive Qwen prompt and review-rule revisions designed from its own errors
+(`notebooks/sentiment/04_qwen_validation.ipynb`). Qwen's validation scores (0.6955 frozen prompt,
+up to 0.8762) are therefore development-biased and are not compared with C2 as evidence. C4-L is
+reported on the test split only with one pipeline frozen before the test is opened. Five Finnhub
+pilot batches were scored against AI (Codex) labels, not human labels; they inform no hypothesis.
+All looks are logged in `docs/phase3/TRIALS.md`. The test split has not been opened.
+
 ## 13. Approval
 
 Approved by: — Date: — Commit: —
