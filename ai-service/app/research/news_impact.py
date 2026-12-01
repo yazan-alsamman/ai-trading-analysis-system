@@ -482,6 +482,10 @@ def main(argv: list[str]) -> int:
         from app.research import news_models
 
         return news_models.main(argv[1:])
+    if argv[:1] == ["run"]:  # the registered run (PREREG_NEWS_REVISED, approved at a9df605)
+        from app.research import news_run
+
+        return news_run.main(argv[1:])
     ap = argparse.ArgumentParser(prog="python -m app research news-impact", description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build", help="clusters, gates, targets, stage inputs (no model)")

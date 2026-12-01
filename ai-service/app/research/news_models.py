@@ -71,9 +71,31 @@ def pinball(y: np.ndarray, q: np.ndarray) -> np.ndarray:
     return np.where(err >= 0, tau * err, (tau - 1) * err).mean(axis=1)
 
 
-def design(frame: pd.DataFrame, leads: list[str]) -> np.ndarray:
-    x = frame[NUMERIC].astype(float).copy()
+Z_COLS = ["z_lead", "z_max_abs", "z_net_usd", "z_net_usd_abs", "z_missing"]  # §5.3
+C_COLS = ["c_log_range5", "c_log_move5", "c_available"]  # §5.4
+
+
+def vol_cols(frame: pd.DataFrame) -> list[str]:
+    """The stage A volatility terms; M3 (column ``m3``) when it has been joined (§5.2)."""
+    return VOL + (["m3"] if "m3" in frame.columns else [])
+
+
+def columns(frame: pd.DataFrame, stage: str = "A") -> list[str]:
+    cols = [c for c in NUMERIC if c not in VOL]
+    cols[cols.index("spread_p") : cols.index("spread_p")] = vol_cols(frame)
+    if stage in ("B", "C"):
+        cols += Z_COLS
+    if stage == "C":
+        cols += C_COLS
+    return cols
+
+
+def design(frame: pd.DataFrame, leads: list[str], stage: str = "A") -> np.ndarray:
+    x = frame[columns(frame, stage)].astype(float).copy()
     x["past_median_y60"] = x["past_median_y60"].fillna(0.0)  # the no_history flag carries it
+    for c in ("z_lead", "z_max_abs", "z_net_usd", "z_net_usd_abs"):
+        if c in x:
+            x[c] = x[c].fillna(0.0)  # the z_missing flag carries it
     dummies = [frame.lead.eq(lead).astype(float).rename(f"lead={lead}") for lead in leads]
     return pd.concat([x, *dummies], axis=1).to_numpy()
 
@@ -85,11 +107,11 @@ def _sorted(q: np.ndarray) -> np.ndarray:
 # ------------------------------------------------------------------------------- baselines
 
 
-def b1(train: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
-    pooled = np.quantile(train[TARGET], QUANTILES)
+def b1(train: pd.DataFrame, test: pd.DataFrame, target: str = TARGET) -> np.ndarray:
+    pooled = np.quantile(train[target], QUANTILES)
     out = []
     for lead in test.lead:
-        past = train.loc[train.lead.eq(lead), TARGET]
+        past = train.loc[train.lead.eq(lead), target]
         out.append(np.quantile(past, QUANTILES) if len(past) >= ni.MIN_HISTORY else pooled)
     return np.array(out)
 
@@ -103,22 +125,23 @@ def _ols(xtr: np.ndarray, ytr: np.ndarray, xte: np.ndarray) -> np.ndarray:
     return np.column_stack([mean + lo, mean, mean + hi])
 
 
-def b2(train: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
+def b2(train: pd.DataFrame, test: pd.DataFrame, target: str = TARGET) -> np.ndarray:
     # B1's value for a train row is its expanding past median (stage A's past_median_y60)
     def x(f: pd.DataFrame, med: np.ndarray) -> np.ndarray:
-        return np.column_stack([med, f.log_rv_hour.fillna(f.log_rv_hour.median())])
+        return np.column_stack([med, f.log_rv_hour.fillna(train.log_rv_hour.median())])
 
-    med_tr = train.past_median_y60.fillna(train[TARGET].median()).to_numpy()
-    med_te = b1(train, test)[:, 1]
-    return _ols(x(train, med_tr), train[TARGET].to_numpy(), x(test, med_te))
+    med_tr = train.past_median_y60.fillna(train[target].median()).to_numpy()
+    med_te = b1(train, test, target)[:, 1]
+    return _ols(x(train, med_tr), train[target].to_numpy(), x(test, med_te))
 
 
-def b3(train: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
-    fill = train[VOL].median()
+def b3(train: pd.DataFrame, test: pd.DataFrame, target: str = TARGET) -> np.ndarray:
+    cols = vol_cols(train)
+    fill = train[cols].median()
     return _ols(
-        train[VOL].fillna(fill).to_numpy(),
-        train[TARGET].to_numpy(),
-        test[VOL].fillna(fill).to_numpy(),
+        train[cols].fillna(fill).to_numpy(),
+        train[target].to_numpy(),
+        test[cols].fillna(fill).to_numpy(),
     )
 
 
@@ -168,40 +191,60 @@ def _qg_fit_predict(xtr: np.ndarray, ytr: np.ndarray, xte: np.ndarray) -> np.nda
     return np.column_stack(cols)
 
 
-def cqr(train: pd.DataFrame, test: pd.DataFrame, kind: str, leads: list[str]) -> np.ndarray:
+def cqr(
+    train: pd.DataFrame,
+    test: pd.DataFrame,
+    kind: str,
+    leads: list[str],
+    stage: str = "A",
+    target: str = TARGET,
+    alpha: float | None = None,
+    info: dict | None = None,
+) -> np.ndarray:
     """Fit on the first 75% of train (by time), calibrate 20/80 on the last 25% after a 1-day
-    purge, to 60% coverage (§6)."""
+    purge, to 60% coverage (§6). ``alpha``: a QL penalty to use instead of the inner CV;
+    ``info`` receives the penalty used and the conformal shift."""
     train = train.sort_values("t0")
     cut = train.t0.iloc[int(len(train) * 0.75)]
     fit = train[(train.t0 + 60 * ni.MIN) <= cut - pd.Timedelta(days=1)]
     cal = train[train.t0 >= cut]
-    xfit, yfit = design(fit, leads), fit[TARGET].to_numpy()
-    xcal, xte = design(cal, leads), design(test, leads)
+    xfit, yfit = design(fit, leads, stage), fit[target].to_numpy()
+    xcal, xte = design(cal, leads, stage), design(test, leads, stage)
     if kind == "QL":
-        alpha = ql_alpha(xfit, yfit)
+        alpha = ql_alpha(xfit, yfit) if alpha is None else alpha
         both = _ql_fit_predict(xfit, yfit, np.vstack([xcal, xte]), alpha)
     else:
         both = _qg_fit_predict(xfit, yfit, np.vstack([xcal, xte]))
     both = _sorted(both)
     qcal, qte = both[: len(cal)], both[len(cal) :]
-    ycal = cal[TARGET].to_numpy()
+    ycal = cal[target].to_numpy()
     scores = np.maximum(qcal[:, 0] - ycal, ycal - qcal[:, 2])
     level = min(1.0, np.ceil((len(ycal) + 1) * COVERAGE) / len(ycal))
     c = float(np.quantile(scores, level, method="higher"))
+    if info is not None:
+        info.update(alpha=alpha, conformal_shift=c)
     return _sorted(qte + np.array([-c, 0.0, c]))
 
 
 MODELS = ("B1", "B2", "B3", "QL", "QG")
 
 
-def predict(name: str, train: pd.DataFrame, test: pd.DataFrame, leads: list[str]) -> np.ndarray:
+def predict(
+    name: str,
+    train: pd.DataFrame,
+    test: pd.DataFrame,
+    leads: list[str],
+    stage: str = "A",
+    target: str = TARGET,
+    **kw,
+) -> np.ndarray:
     if name == "B1":
-        return _sorted(b1(train, test))
+        return _sorted(b1(train, test, target))
     if name == "B2":
-        return _sorted(b2(train, test))
+        return _sorted(b2(train, test, target))
     if name == "B3":
-        return _sorted(b3(train, test))
-    return cqr(train, test, name, leads)
+        return _sorted(b3(train, test, target))
+    return cqr(train, test, name, leads, stage, target, **kw)
 
 
 # ------------------------------------------------------------------------------- power
