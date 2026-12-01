@@ -1,0 +1,409 @@
+import { ImageUp, RotateCw, ShieldAlert } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { usePreferences, useServices } from '@/app/contexts';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Field, FormError, Input, Select } from '@/components/ui/Form';
+import { Page, PageHeader, Panel, Stat } from '@/components/ui/Panel';
+import { EmptyState, ErrorState, Loading, SkeletonRows } from '@/components/ui/StateViews';
+import { TableRegion, Td, Th } from '@/components/ui/Table';
+import { VOLATILITY_PENDING_TEXT, type ChartAnalysis, type DailyQuota, type Quantiles, type VolatilityToday } from '@/domain/aiInsights';
+import type { BackendInstrument } from '@/domain/strategies';
+import { usePageTitle } from '@/hooks/usePageTitle';
+import { useResource } from '@/hooks/useResource';
+import { formatDateTime, formatNumber, formatPercent } from '@/lib/format';
+import { isApiError, userMessage } from '@/services/errors';
+
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+
+/** A 503 from a Gemini feature means the server has it switched off or the model is busy. */
+function aiErrorMessage(e: unknown): string {
+  if (isApiError(e) && e.status === 503) return 'This AI feature is not available on the server right now (switched off or busy). Try again later.';
+  if (isApiError(e) && e.kind === 'rate_limited') return 'You have used today’s quota for this feature. It resets at 00:00 UTC.';
+  return userMessage(e);
+}
+
+const pct = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${formatNumber(v, 2)}%`);
+const range = (q: Quantiles | null, fmt: (v: number | null) => string) => (q ? `${fmt(q.p20)} · ${fmt(q.p50)} · ${fmt(q.p80)}` : '—');
+
+/**
+ * AI outputs the backend serves next to AI setups: today's expected move,
+ * personal recommendations and chart-image analysis. Values are shown as the
+ * backend sends them. Nothing here is financial advice.
+ */
+export function AIInsightsPage() {
+  usePageTitle('AI insights');
+  const services = useServices();
+  const instruments = useResource('instruments:all', (signal) => services.instruments.list({ signal }));
+
+  return (
+    <Page>
+      <PageHeader
+        eyebrow="Research · AI"
+        title="AI insights"
+        description="What the platform’s AI engine and models publish today. Educational information, not financial advice: every figure is an estimate and none is guaranteed."
+      />
+      <div className="grid gap-5 xl:grid-cols-2">
+        <VolatilityPanel instruments={instruments.data ?? []} />
+        <RecommendationsPanel />
+      </div>
+      <ChartAnalysisPanel />
+    </Page>
+  );
+}
+
+/* ------------------------------------------------------- expected move */
+
+function VolatilityPanel({ instruments }: { instruments: BackendInstrument[] }) {
+  const services = useServices();
+  const { timeZone } = usePreferences();
+  const active = instruments.filter((i) => i.isActive);
+  const gold = active.find((i) => i.symbol.replace('/', '').toUpperCase() === 'XAUUSD');
+  const [picked, setPicked] = useState('');
+  const instrumentId = picked || gold?.id || active[0]?.id || '';
+  const res = useResource(`ai:volatility:${instrumentId}`, (signal) =>
+    instrumentId ? services.aiInsights.volatilityToday(instrumentId, { signal }) : Promise.resolve(null),
+  );
+
+  return (
+    <Panel
+      title="Today’s expected move"
+      meta={<span>New York trading day, 02:00–16:45</span>}
+      actions={
+        active.length > 1 && (
+          <Select aria-label="Instrument" value={instrumentId} onChange={(e) => setPicked(e.target.value)} className="w-36">
+            {active.map((i) => (
+              <option key={i.id} value={i.id}>
+                {i.symbol}
+              </option>
+            ))}
+          </Select>
+        )
+      }
+    >
+      {res.status === 'loading' ? (
+        <Loading label="Loading today’s expected move">
+          <SkeletonRows rows={3} />
+        </Loading>
+      ) : res.status === 'error' && !res.data ? (
+        <ErrorState error={res.error} onRetry={res.reload} compact />
+      ) : !res.data ? (
+        <EmptyState title="No instrument" description="No active instrument on the backend yet." compact />
+      ) : (
+        <VolatilityCard v={res.data} timeZone={timeZone} />
+      )}
+    </Panel>
+  );
+}
+
+function VolatilityCard({ v, timeZone }: { v: VolatilityToday; timeZone: string }) {
+  if (v.status !== 'ok') {
+    return (
+      <EmptyState
+        title={`Not published yet for ${v.day}`}
+        description={v.reason ? VOLATILITY_PENDING_TEXT[v.reason] : 'The AI engine has not published today’s expected move.'}
+        compact
+      />
+    );
+  }
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-2">
+        {v.levelLabel && (
+          <Badge tone="forecast">
+            {v.levelLabel.en} · <span dir="rtl">{v.levelLabel.ar}</span>
+          </Badge>
+        )}
+        <span className="text-xs text-fg-3">
+          {v.day} · model {v.model ?? '—'} · published {formatDateTime(v.createdAt, timeZone)}
+        </span>
+      </div>
+      <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <Stat label="Expected move" value={<span className="num">{pct(v.expectedMovePct)}</span>} hint="Typical size of today’s move, not its direction" />
+        <Stat label="Range % (p20 · p50 · p80)" value={<span className="num text-sm">{range(v.rangePct, pct)}</span>} />
+        <Stat label="Range USD (p20 · p50 · p80)" value={<span className="num text-sm">{range(v.rangeUsd, (x) => formatNumber(x, 2))}</span>} />
+      </dl>
+      <p className="text-xs text-fg-3">An estimate of how much the price may move today, with no up or down call. If the model is well calibrated, about 60% of days fall between p20 and p80.</p>
+    </div>
+  );
+}
+
+/* ----------------------------------------------------- recommendations */
+
+function RecommendationsPanel() {
+  const services = useServices();
+  const { timeZone } = usePreferences();
+  const res = useResource('ai:recommendations', (signal) => services.aiInsights.recommendations(10, { signal }));
+  const items = res.data ?? [];
+
+  return (
+    <Panel
+      title="Recommended for you"
+      meta={<span>Ranked by track record · advisory only</span>}
+      actions={<Button size="sm" icon={RotateCw} onClick={res.reload} loading={res.isRefreshing} disabled={res.status === 'loading'} aria-label="Refresh recommendations" />}
+      flush
+    >
+      {res.status === 'loading' ? (
+        <Loading label="Loading recommendations">
+          <SkeletonRows rows={4} className="p-4" />
+        </Loading>
+      ) : res.status === 'error' && !res.data ? (
+        <ErrorState error={res.error} onRetry={res.reload} compact />
+      ) : items.length === 0 ? (
+        <EmptyState
+          title="Nothing actionable right now"
+          description="Recommendations come from the AI setups of instruments you follow (AI setups page) and the strategies you activated."
+          compact
+        />
+      ) : (
+        <TableRegion label="Recommendations">
+          <thead>
+            <tr>
+              <Th>Market</Th>
+              <Th>Source</Th>
+              <Th>Side</Th>
+              <Th numeric>Score</Th>
+              <Th numeric>Track record</Th>
+              <Th>Why</Th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((r) => (
+              <tr key={r.id} className="hover:bg-hover">
+                <Td className="font-medium">
+                  {r.symbol} <span className="text-fg-3">{r.timeframe}</span>
+                  <div className="text-xs font-normal text-fg-3">{formatDateTime(r.generatedAt, timeZone)}</div>
+                </Td>
+                <Td className="text-fg-2">{r.source === 'ai' ? `AI · ${r.strategyKey}` : r.strategyKey}</Td>
+                <Td>
+                  <Badge tone={r.direction === 'buy' ? 'up' : 'down'}>{r.direction === 'buy' ? 'Buy' : 'Sell'}</Badge>
+                </Td>
+                <Td numeric className="text-forecast">
+                  {formatPercent(r.score)}
+                </Td>
+                <Td numeric className="text-fg-2">
+                  {r.trackRecord.decided > 0 ? `${formatPercent(r.trackRecord.hitRate)} of ${r.trackRecord.decided}` : 'No history'}
+                </Td>
+                <Td className="text-xs text-fg-2">{r.scoreReasons.join(' · ') || '—'}</Td>
+              </tr>
+            ))}
+          </tbody>
+        </TableRegion>
+      )}
+      <p className="border-t border-line px-4 py-2 text-xs text-fg-3">The score ranks what is open now by its past results. It is not a probability of profit and not a promise.</p>
+    </Panel>
+  );
+}
+
+/* ------------------------------------------------------ chart analysis */
+
+function QuotaText({ quota }: { quota: DailyQuota | undefined }) {
+  if (!quota) return null;
+  return (
+    <span>
+      {quota.remaining} of {quota.limit} left today
+    </span>
+  );
+}
+
+function ChartAnalysisPanel() {
+  const services = useServices();
+  const { timeZone } = usePreferences();
+  const quota = useResource('ai:chart-quota', (signal) => services.aiInsights.chartQuota({ signal }));
+  const history = useResource('ai:chart-history', (signal) => services.aiInsights.chartHistory(5, { signal }));
+  const [file, setFile] = useState<File | null>(null);
+  const [symbol, setSymbol] = useState('');
+  const [timeframe, setTimeframe] = useState('');
+  const [language, setLanguage] = useState<'' | 'ar' | 'en'>('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [shown, setShown] = useState<ChartAnalysis | null>(null);
+  const latest = shown ?? history.data?.[0] ?? null;
+
+  const fileError = useMemo(() => {
+    if (!file) return null;
+    if (!IMAGE_TYPES.includes(file.type)) return 'Use a PNG, JPEG or WebP image.';
+    if (file.size > MAX_IMAGE_BYTES) return 'The image must be 5 MB or smaller.';
+    return null;
+  }, [file]);
+
+  const analyse = async () => {
+    if (!file || fileError) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const a = await services.aiInsights.analyseChart({
+        image: file,
+        fileName: file.name,
+        language: language || null,
+        symbol: symbol.trim() || null,
+        timeframe: timeframe.trim() || null,
+      });
+      setShown(a);
+      quota.reload();
+      history.reload();
+    } catch (e) {
+      setError(aiErrorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Panel title="Chart image analysis" meta={<QuotaText quota={quota.data} />}>
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+        <form
+          className="flex flex-col gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void analyse();
+          }}
+        >
+          <Field label="Chart screenshot" hint="PNG, JPEG or WebP, up to 5 MB. The image itself is not stored." error={fileError ?? undefined}>
+            {({ id, describedBy, invalid }) => (
+              <Input
+                id={id}
+                type="file"
+                accept={IMAGE_TYPES.join(',')}
+                aria-describedby={describedBy}
+                invalid={invalid}
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              />
+            )}
+          </Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Symbol" optional>
+              {({ id }) => <Input id={id} value={symbol} maxLength={32} placeholder="XAU/USD" onChange={(e) => setSymbol(e.target.value)} />}
+            </Field>
+            <Field label="Timeframe" optional>
+              {({ id }) => <Input id={id} value={timeframe} maxLength={8} placeholder="1h" onChange={(e) => setTimeframe(e.target.value)} />}
+            </Field>
+          </div>
+          <Field label="Answer language">
+            {({ id }) => (
+              <Select id={id} value={language} onChange={(e) => setLanguage(e.target.value as '' | 'ar' | 'en')}>
+                <option value="">My profile’s language</option>
+                <option value="ar">العربية</option>
+                <option value="en">English</option>
+              </Select>
+            )}
+          </Field>
+          <FormError message={error} />
+          <Button type="submit" variant="primary" icon={ImageUp} loading={busy} disabled={!file || !!fileError || busy}>
+            Analyse chart
+          </Button>
+          {quota.status === 'error' && <p className="text-xs text-fg-3">{aiErrorMessage(quota.error)}</p>}
+        </form>
+
+        <div className="min-w-0">
+          {latest ? (
+            <ChartAnalysisView a={latest} timeZone={timeZone} />
+          ) : history.status === 'loading' ? (
+            <Loading label="Loading your analyses">
+              <SkeletonRows rows={4} />
+            </Loading>
+          ) : (
+            <EmptyState title="No analysis yet" description="Upload a chart screenshot to get the model’s reading of trend, patterns and levels." compact />
+          )}
+          {(history.data?.length ?? 0) > 1 && (
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-fg-3">
+              Recent:
+              {history.data?.map((h) => (
+                <button key={h.id} type="button" className="rounded border border-line px-2 py-0.5 hover:bg-hover" onClick={() => setShown(h)}>
+                  {formatDateTime(h.createdAt, timeZone)}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
+const ACTION_LABEL = { buy: 'Buy idea', sell: 'Sell idea', wait: 'Wait' } as const;
+const TREND_LABEL = { up: 'Up', down: 'Down', sideways: 'Sideways' } as const;
+
+export function ChartAnalysisView({ a, timeZone }: { a: ChartAnalysis; timeZone: string }) {
+  const r = a.result;
+  const header = (
+    <p className="mb-3 text-xs text-fg-3">
+      {formatDateTime(a.createdAt, timeZone)} · model {a.model}
+      {a.cached ? ' · same image as earlier (no quota used)' : ''}
+    </p>
+  );
+  if (a.status === 'refused' || a.status === 'error' || !r) {
+    return (
+      <div>
+        {header}
+        <EmptyState icon={ShieldAlert} title="No analysis" description={a.error?.message ?? 'The model gave no usable answer for this image.'} compact />
+      </div>
+    );
+  }
+  if (!r.isChart) {
+    return (
+      <div>
+        {header}
+        <EmptyState title="This does not look like a price chart" description={r.summary || 'Upload a screenshot of a candlestick or line chart.'} compact />
+      </div>
+    );
+  }
+  return (
+    <div dir="auto" className="flex flex-col gap-4">
+      {header}
+      {r.summary && <p className="text-sm text-fg">{r.summary}</p>}
+      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <Stat label="Trend" value={r.trend ? TREND_LABEL[r.trend] : '—'} hint={r.trendStrength !== null ? `strength ${formatPercent(r.trendStrength)}` : undefined} />
+        <Stat label="Seen as" value={[r.symbolGuess, r.timeframeGuess].filter(Boolean).join(' ') || '—'} />
+        <Stat label="Support" value={<span className="num text-sm">{r.supportLevels.map((x) => formatNumber(x, 2)).join(' · ') || '—'}</span>} />
+        <Stat label="Resistance" value={<span className="num text-sm">{r.resistanceLevels.map((x) => formatNumber(x, 2)).join(' · ') || '—'}</span>} />
+      </dl>
+      {r.idea && (
+        <div className="rounded-md border border-line bg-inset p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone={r.idea.action === 'buy' ? 'up' : r.idea.action === 'sell' ? 'down' : 'neutral'}>{ACTION_LABEL[r.idea.action]}</Badge>
+            <span className="text-xs text-fg-3">model confidence {formatPercent(r.idea.confidence)} (the model’s own estimate, not a probability of profit)</span>
+          </div>
+          {r.idea.action !== 'wait' && (
+            <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <Stat label="Entry" value={<span className="num">{formatNumber(r.idea.entry, 2)}</span>} />
+              <Stat label="Stop" value={<span className="num">{formatNumber(r.idea.stopLoss, 2)}</span>} />
+              <Stat label="Target" value={<span className="num">{formatNumber(r.idea.takeProfit, 2)}</span>} />
+              <Stat label="Reward : risk" value={<span className="num">{r.idea.riskReward === null ? '—' : `${formatNumber(r.idea.riskReward, 2)} : 1`}</span>} />
+            </dl>
+          )}
+        </div>
+      )}
+      {r.patterns.length > 0 && (
+        <ul className="flex flex-col gap-1 text-sm">
+          {r.patterns.map((p) => (
+            <li key={p.name}>
+              <span className="font-medium">{p.name}</span> <span className="text-xs text-fg-3">({formatPercent(p.confidence)})</span> — <span className="text-fg-2">{p.description}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {r.indicatorsSeen.length > 0 && (
+        <p className="text-sm text-fg-2">
+          {r.indicatorsSeen.map((i) => `${i.name}: ${i.reading}`).join(' · ')}
+        </p>
+      )}
+      {r.reasoning.length > 0 && (
+        <ul className="list-disc ps-5 text-sm text-fg-2">
+          {r.reasoning.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ul>
+      )}
+      {r.warnings.length > 0 && (
+        <ul className="list-disc ps-5 text-sm text-warning">
+          {r.warnings.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ul>
+      )}
+      <p className="text-xs text-fg-3">{r.disclaimer}</p>
+    </div>
+  );
+}

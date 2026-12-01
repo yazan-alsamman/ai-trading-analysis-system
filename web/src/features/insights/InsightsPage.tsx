@@ -80,6 +80,8 @@ export function InsightsPage() {
   };
 
   const gap = stats.hitRate !== null && stats.meanPredicted !== null ? stats.hitRate - stats.meanPredicted : null;
+  // The backend's rules-only engine (v1) publishes setups without a probability.
+  const withoutProbability = !isDemo && records.length > 0 && records.every((r) => r.probability === null);
 
   return (
     <Page>
@@ -126,16 +128,23 @@ export function InsightsPage() {
             <Kpi
               label="Calibration gap"
               value={formatPercentChange(gap, 1)}
-              hint={gap !== null && gap < 0 ? 'Model over-confident' : 'Model under-confident'}
+              hint={gap === null ? 'Needs stated probabilities' : gap < 0 ? 'Model over-confident' : 'Model under-confident'}
             />
             <Kpi label="Brier score" value={formatNumber(stats.brierScore, 3)} hint="Lower is better · 0.250 = coin flip" />
           </dl>
+
+          {withoutProbability && (
+            <p className="rounded-lg border border-line bg-surface px-4 py-3 text-sm text-fg-2">
+              These are the AI engine’s published setups. The current engine is rules-only and states no probability, so mean predicted, calibration
+              and Brier score stay empty; hit rate and realised R are measured from real outcomes. Past results do not guarantee future ones.
+            </p>
+          )}
 
           <details className="group rounded-lg border border-line bg-surface">
             <summary className="flex cursor-pointer list-none items-center gap-1.5 px-4 py-3 text-sm font-medium text-fg-2 hover:text-fg">
               <ChevronRight aria-hidden className="size-4 transition-transform group-open:rotate-90" />
               How these metrics are defined
-              <span className="ml-auto text-xs font-normal text-fg-3">Source: {isDemo ? 'simulated prediction history' : 'GET /predictions/history'} · window: all records loaded</span>
+              <span className="ml-auto text-xs font-normal text-fg-3">Source: {isDemo ? 'simulated prediction history' : 'GET /predictions?source=ai'} · window: all records loaded</span>
             </summary>
             <dl className="grid gap-x-8 gap-y-3 border-t border-line px-4 py-4 text-sm sm:grid-cols-2">
               {METRIC_DEFINITIONS.map(([term, def]) => (
