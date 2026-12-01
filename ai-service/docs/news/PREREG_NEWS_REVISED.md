@@ -301,9 +301,15 @@ windows 2015-01-01 to 2023-12-31, each on all earlier clusters with the §7 purg
 the candidate (QL or QG) with the lower development loss and the best baseline; and computes the
 per-cluster loss difference d. With SD_b the standard deviation of four-week block means of d,
 MDE = (1.645 + 0.8416) × SD_b / √27 (one-sided 5%, 80% power, 27 E1 blocks), reported in loss units
-and relative to the best baseline's development loss: **MDE = ___ (___ % of B_best) at 80%
-power**. A negative E1 with an MDE above the effect of interest is reported as
-inconclusive, not as no effect.
+and relative to the best baseline's development loss: **MDE = 0.0052 (3.6% of B_best) at 80%
+power** (run 2026-12-01 at `3dd0708` on Yazan's PC, INZO M1 to 2024-01-01: development mean loss
+B1 0.1596, B2 0.1453, B3 0.1676, QL 0.1425, QG 0.1490; candidate QL, best baseline B2; SD_b 0.0108
+over 118 development blocks). The development difference QL minus B2 is -0.0028 (2.0% of B2),
+about half the MDE: if the E1 effect is the size seen in development, E1 has well under 80% power
+to detect it. A negative E1 with an MDE above the effect of interest is reported as
+inconclusive, not as no effect. The run also showed that the calendar has no forecast values
+before late 2017 (no surprise z for every cluster 2012-2016 and 293 of 343 in 2017; about 55-66 a
+year from 2018); this does not touch E1 (stage A has no surprise) and E2 starts in 2018.
 
 Code for the registered run will move from the notebooks into `app/research/news_impact.py`
 (§10) before any registered run.
