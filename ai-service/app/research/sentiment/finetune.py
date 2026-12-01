@@ -1,0 +1,385 @@
+"""Fine-tuned candidates F1, F2 and D1 (PREREG_SENTIMENT.md §4.2, §12.4) on train / validation.
+
+    python -m app research sentiment pin deberta           # fetch + pin a checkpoint
+    python -m app research sentiment finetune F1 [--smoke] # learning-rate grid, then 5 seeds
+    python -m app research sentiment select                # mean validation macro-F1 per candidate
+
+Only the train and validation splits are read (``baselines.load_development``); the test split is
+never loaded here. Checkpoints come from ``data/sentiment/model-cache/<revision>/`` and are checked
+against the SHA-256 in ``app/config/sentiment.toml`` before any training. Weights and per-row
+predictions stay under ``data/sentiment/finetune/`` (git-ignored, never published)."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import os
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from app.research.sentiment import baselines as b
+from app.research.sentiment.data import ChecksumError, Config
+
+SEEDS = tuple(range(20261118, 20261123))  # PREREG §4.2
+RATES = (2e-5, 3e-5, 5e-5)
+BATCH = 32
+EPOCHS = 5
+MAX_LEN = 64
+WARMUP = 0.1
+WEIGHT_DECAY = 0.01
+# F2 stage 1 on FinancialPhraseBank AllAgree (§12.4): fixed, no early stopping, no gold data
+STAGE1_RATE = 2e-5
+STAGE1_EPOCHS = 2
+
+
+@dataclass(frozen=True)
+class Candidate:
+    id: str
+    model: str  # key of [models.*] in sentiment.toml
+    stage1_fpb: bool
+
+
+CANDIDATES = {
+    "F1": Candidate("F1", "finbert", stage1_fpb=False),
+    "F2": Candidate("F2", "finbert", stage1_fpb=True),
+    "D1": Candidate("D1", "deberta", stage1_fpb=False),
+}
+
+
+@dataclass(frozen=True)
+class Checkpoint:
+    key: str
+    repo: str
+    revision: str
+    weights: str  # file name of the weights inside the snapshot
+    sha256: str
+
+
+def checkpoints(cfg: Config) -> dict[str, Checkpoint]:
+    raw = tomllib.loads(cfg.path.read_text(encoding="utf-8")).get("models", {})
+    return {
+        key: Checkpoint(key, v["repo"], v.get("revision", ""), v["weights"], v.get("sha256", ""))
+        for key, v in raw.items()
+    }
+
+
+def snapshot(cfg: Config, ck: Checkpoint) -> Path:
+    if not ck.revision or not ck.sha256:
+        raise ChecksumError(f"{ck.key}: revision not pinned; run `sentiment pin` and the addendum")
+    folder = cfg.root / "model-cache" / ck.revision
+    with (folder / ck.weights).open("rb") as f:
+        if hashlib.file_digest(f, "sha256").hexdigest() != ck.sha256:
+            raise ChecksumError(f"{ck.key}: weights do not match the pinned SHA-256")
+    return folder
+
+
+def pin(cfg: Config, key: str) -> dict:
+    """Fetch a checkpoint into the model cache and pin it before any training.
+
+    A model with a recorded revision is downloaded at that revision and checked against its
+    SHA-256. A model without one (D1) is pinned to the hub's current ``main`` commit: the revision
+    and SHA-256 are written to sentiment.toml and to ``model-cache/pins.json``, then copied into
+    the §12.4 addendum."""
+    from huggingface_hub import HfApi, snapshot_download
+
+    ck = checkpoints(cfg)[key]
+    revision = ck.revision or HfApi().model_info(ck.repo, revision="main").sha
+    folder = cfg.root / "model-cache" / revision
+    if not (folder / ck.weights).is_file():
+        snapshot_download(ck.repo, revision=revision, local_dir=folder)
+    with (folder / ck.weights).open("rb") as f:
+        digest = hashlib.file_digest(f, "sha256").hexdigest()
+    if ck.sha256:
+        if digest != ck.sha256:
+            raise ChecksumError(f"{key}: downloaded weights do not match the pinned SHA-256")
+        return {
+            "model": key,
+            "repo": ck.repo,
+            "revision": revision,
+            "sha256": digest,
+            "status": "verified",
+        }
+    write_pin(cfg.path, key, revision, digest)
+    record = {
+        "model": key,
+        "repo": ck.repo,
+        "revision": revision,
+        "sha256": digest,
+        "status": "pinned",
+    }
+    pins = cfg.root / "model-cache" / "pins.json"
+    saved = json.loads(pins.read_text()) if pins.exists() else []
+    pins.write_text(json.dumps(saved + [record], indent=2))
+    return record
+
+
+def write_pin(path: Path, key: str, revision: str, digest: str) -> None:
+    """Set ``revision`` and ``sha256`` inside ``[models.<key>]`` of the TOML file, in place."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    try:
+        start = lines.index(f"[models.{key}]")
+    except ValueError as e:
+        raise ValueError(f"[models.{key}] missing from {path.name}") from e
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("[")), len(lines))
+    body = [ln for ln in lines[start + 1 : end] if not ln.startswith(("revision =", "sha256 ="))]
+    while body and not body[-1].strip():
+        body.pop()
+    body += [f'revision = "{revision}"', f'sha256 = "{digest}"', ""]
+    path.write_text("\n".join(lines[: start + 1] + body + lines[end:]) + "\n", encoding="utf-8")
+
+
+def class_weights(labels: list[int], k: int = 3) -> np.ndarray:
+    """w_c = n / (k * n_c) on the given (train) labels, as in gates G4."""
+    counts = np.bincount(labels, minlength=k).astype(float)
+    if (counts == 0).any():
+        raise ValueError("a class is missing from the training labels")
+    return len(labels) / (k * counts)
+
+
+def head_order(id2label: dict) -> list[int]:
+    """Row of the released head for each of ``LABELS``.
+
+    FinBERT's released order is 0 positive, 1 negative, 2 neutral."""
+    released = {str(v).lower(): int(k) for k, v in id2label.items()}
+    if set(released) != set(b.LABELS):
+        raise ValueError(f"unexpected label map {id2label}")
+    return [released[label] for label in b.LABELS]
+
+
+def stop_early(history: list[float]) -> bool:
+    """Stop after the first epoch whose validation macro-F1 does not beat the best so far."""
+    return len(history) >= 2 and history[-1] <= max(history[:-1])
+
+
+def choose_rate(grid: list[dict]) -> float:
+    """Best validation macro-F1 at the first seed; ties go to the smaller rate."""
+    return min(grid, key=lambda r: (-r["macro_f1"], r["rate"]))["rate"]
+
+
+def summarise(results: dict[str, list[dict]]) -> dict:
+    """Mean and SD of the 5 final seeds per candidate; the chosen model is the best mean (§4.3)."""
+    rows = {}
+    for cid, final in results.items():
+        if sorted(r["seed"] for r in final) != list(SEEDS):
+            raise ValueError(f"{cid}: needs exactly the five registered seeds")
+        scores = np.array([r["macro_f1"] for r in final])
+        rows[cid] = {
+            "rate": final[0]["rate"],
+            "mean_macro_f1": float(scores.mean()),
+            "sd_macro_f1": float(scores.std(ddof=1)),
+            "seeds": {str(r["seed"]): r["macro_f1"] for r in final},
+        }
+    chosen = max(rows, key=lambda c: (rows[c]["mean_macro_f1"], -list(CANDIDATES).index(c)))
+    out = {"candidates": rows, "chosen": chosen}
+    if {"F1", "F2"} <= rows.keys():  # S3, reported on validation here, decided on test later
+        out["s3_validation_f2_minus_f1"] = rows["F2"]["mean_macro_f1"] - rows["F1"]["mean_macro_f1"]
+    return out
+
+
+def fingerprint(frame: pd.DataFrame, cols: list[str]) -> str:
+    return hashlib.sha256(frame[cols].to_csv(index=False).encode()).hexdigest()
+
+
+def out_dir(cfg: Config, cid: str) -> Path:
+    return cfg.root / "finetune" / cid
+
+
+def finetune(cfg: Config, cid: str, smoke: bool = False) -> dict:
+    """Grid over RATES with the first seed, then the chosen rate with all five seeds.
+
+    ``smoke`` runs one rate, one seed, one epoch on 256 train rows to check the setup; its output
+    goes to a separate folder and is never read by ``select``."""
+    import torch
+    from transformers import (
+        AutoModelForSequenceClassification,
+        AutoTokenizer,
+        get_linear_schedule_with_warmup,
+        set_seed,
+    )
+
+    cand = CANDIDATES[cid]
+    folder = snapshot(cfg, checkpoints(cfg)[cand.model])
+    train, validation = b.load_development(cfg)
+    assert set(train.row_id).isdisjoint(validation.row_id)
+    fpb = pd.read_parquet(cfg.processed / "fpb.parquet") if cand.stage1_fpb else None
+    if smoke:
+        train = train.sample(n=min(256, len(train)), random_state=SEEDS[0]).sort_values("row_id")
+    labels = list(b.LABELS)
+    label_ids = {label: i for i, label in enumerate(labels)}
+    tokenizer = AutoTokenizer.from_pretrained(folder, local_files_only=True)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    # DeBERTa-v3 overflows in fp16; use bf16 where the GPU has it, else full precision
+    if device.type != "cuda":
+        dtype = None
+    elif cand.model == "deberta":
+        dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else None
+    else:
+        dtype = torch.float16
+    use_scaler = dtype == torch.float16
+
+    def encode(texts: list[str]) -> list[list[int]]:
+        return tokenizer(texts, truncation=True, max_length=MAX_LEN)["input_ids"]
+
+    x_train, x_val = encode(train.headline.tolist()), encode(validation.headline.tolist())
+    y_train = torch.tensor(train.label.map(label_ids).tolist(), dtype=torch.long, device=device)
+    w_train = torch.tensor(class_weights(y_train.tolist()), dtype=torch.float, device=device)
+    if fpb is not None:
+        x_fpb = encode(fpb.sentence.tolist())
+        y_fpb = torch.tensor(fpb.label.map(label_ids).tolist(), dtype=torch.long, device=device)
+        w_fpb = torch.tensor(class_weights(y_fpb.tolist()), dtype=torch.float, device=device)
+
+    def batch(inputs, idx):
+        seqs = [inputs[i] for i in idx]
+        width = max(map(len, seqs))
+        ids = torch.tensor(
+            [s + [tokenizer.pad_token_id] * (width - len(s)) for s in seqs], device=device
+        )
+        return {"input_ids": ids, "attention_mask": ids.ne(tokenizer.pad_token_id).long()}
+
+    def load_model():
+        if cand.model == "finbert":  # keep the released head, reordered to our label order
+            model = AutoModelForSequenceClassification.from_pretrained(
+                folder, local_files_only=True
+            )
+            order = torch.tensor(head_order(model.config.id2label))
+            head = model.classifier
+            with torch.no_grad():
+                head.weight.copy_(head.weight[order])
+                head.bias.copy_(head.bias[order])
+            model.config.id2label = dict(enumerate(labels))
+            model.config.label2id = label_ids
+        else:  # new 3-way head
+            model = AutoModelForSequenceClassification.from_pretrained(
+                folder,
+                local_files_only=True,
+                num_labels=3,
+                id2label=dict(enumerate(labels)),
+                label2id=label_ids,
+            )
+        return model.to(device)
+
+    def train_epochs(model, x, y, w, rate, epochs, seed, evaluate_each):
+        optimizer = torch.optim.AdamW(model.parameters(), lr=rate, weight_decay=WEIGHT_DECAY)
+        steps = math.ceil(len(x) / BATCH) * epochs
+        schedule = get_linear_schedule_with_warmup(optimizer, math.ceil(WARMUP * steps), steps)
+        scaler = torch.amp.GradScaler(device.type, enabled=use_scaler)
+        rng = np.random.default_rng(seed)
+        for epoch in range(1, epochs + 1):
+            model.train()
+            order = rng.permutation(len(x))
+            for start in range(0, len(order), BATCH):
+                ix = order[start : start + BATCH]
+                optimizer.zero_grad(set_to_none=True)
+                with torch.autocast(device.type, dtype=dtype, enabled=dtype is not None):
+                    logits = model(**batch(x, ix)).logits
+                loss = torch.nn.functional.cross_entropy(logits.float(), y[ix.tolist()], weight=w)
+                scaler.scale(loss).backward()
+                scaler.unscale_(optimizer)
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                scale = scaler.get_scale()
+                scaler.step(optimizer)
+                scaler.update()
+                if scaler.get_scale() >= scale:
+                    schedule.step()
+            if evaluate_each is not None and evaluate_each(epoch):
+                return
+
+    def predict(model) -> list[str]:
+        model.eval()
+        out: list[str] = []
+        with torch.inference_mode():
+            for start in range(0, len(x_val), BATCH):
+                logits = model(**batch(x_val, range(start, min(start + BATCH, len(x_val))))).logits
+                out.extend(labels[i] for i in logits.argmax(1).tolist())
+        return out
+
+    root = out_dir(cfg, cid + ("-smoke" if smoke else ""))
+    root.mkdir(parents=True, exist_ok=True)
+    signature = {
+        "candidate": cid,
+        "checkpoint": checkpoints(cfg)[cand.model].sha256,
+        "train": fingerprint(train, ["row_id", "headline", "label"]),
+        "validation": fingerprint(validation, ["row_id", "headline", "label"]),
+        "fpb": fingerprint(fpb, ["sentence", "label"]) if fpb is not None else None,
+        "code": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "torch": str(torch.__version__),
+        "device": str(device),
+        "dtype": str(dtype),
+    }
+    epochs = 1 if smoke else EPOCHS
+    print(f"{cid} on {device} ({dtype}): train={len(train)} validation={len(validation)}")
+
+    def trial(rate: float, seed: int) -> dict:
+        folder_t = root / f"lr-{rate:g}-seed-{seed}"
+        result_file = folder_t / "result.json"
+        if result_file.exists():
+            saved = json.loads(result_file.read_text())
+            if saved["signature"] == signature:
+                return saved
+        folder_t.mkdir(exist_ok=True)
+        set_seed(seed)
+        model = load_model()
+        if fpb is not None:  # F2 stage 1, fixed settings, no gold data, no evaluation
+            train_epochs(model, x_fpb, y_fpb, w_fpb, STAGE1_RATE, STAGE1_EPOCHS, seed, None)
+        history: list[float] = []
+        best: dict = {}
+
+        def after_epoch(epoch: int) -> bool:
+            predicted = predict(model)
+            score = b.evaluate(validation.label, predicted)["macro_f1"]
+            history.append(score)
+            print(f"{cid} lr {rate:g} seed {seed} epoch {epoch}: macro-F1 {score:.5f}", flush=True)
+            if stop_early(history):
+                return True
+            best.update(epoch=epoch, macro_f1=score)
+            model.save_pretrained(folder_t)
+            tokenizer.save_pretrained(folder_t)
+            pd.DataFrame(
+                {"row_id": validation.row_id, "label": validation.label, "prediction": predicted}
+            ).to_csv(folder_t / "validation.csv", index=False)
+            return False
+
+        train_epochs(model, x_train, y_train, w_train, rate, epochs, seed, after_epoch)
+        result = {
+            "rate": rate,
+            "seed": seed,
+            "best_epoch": best["epoch"],
+            "macro_f1": best["macro_f1"],
+            "history": history,
+            "signature": signature,
+        }
+        tmp = result_file.with_suffix(".tmp")
+        tmp.write_text(json.dumps(result, indent=2))
+        os.replace(tmp, result_file)
+        model.to("cpu")
+        if device.type == "cuda":
+            torch.cuda.empty_cache()
+        return result
+
+    if smoke:
+        return {"smoke": trial(RATES[0], SEEDS[0])}
+    grid = [trial(rate, SEEDS[0]) for rate in RATES]
+    rate = choose_rate(grid)
+    final = [trial(rate, seed) for seed in SEEDS]
+    selection = {"candidate": cid, "grid": grid, "rate": rate, "final": final}
+    (root / "selection.json").write_text(json.dumps(selection, indent=2))
+    return selection
+
+
+def select(cfg: Config) -> dict:
+    results = {}
+    for cid in CANDIDATES:
+        path = out_dir(cfg, cid) / "selection.json"
+        if path.exists():
+            results[cid] = json.loads(path.read_text())["final"]
+    if not results:
+        raise FileNotFoundError("no candidate has finished; run `sentiment finetune` first")
+    summary = summarise(results)
+    summary["missing"] = [c for c in CANDIDATES if c not in results]
+    (cfg.root / "finetune" / "summary.json").write_text(json.dumps(summary, indent=2))
+    return summary

@@ -89,3 +89,17 @@ g2_list = 20
 negative = 0.956556
 neutral = 1.708039
 positive = 0.730398
+
+# Checkpoints for the fine-tuned candidates (PREREG §4.2, §12.4), cached under
+# data/sentiment/model-cache/<revision>/ by `python -m app research sentiment pin <key>`.
+# A missing revision is pinned once to the hub's main commit, before any training, and copied
+# into the §12.4 addendum. Training stops if the weights differ from the SHA-256.
+[models.finbert]
+repo = "ProsusAI/finbert"
+weights = "model.safetensors"
+revision = "0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031"
+sha256 = "e5897858ff819aad7629b96ce521ae5477952d03634ef5dd30ed2d76357a9f00"
+
+[models.deberta]
+repo = "microsoft/deberta-v3-base"
+weights = "pytorch_model.bin"

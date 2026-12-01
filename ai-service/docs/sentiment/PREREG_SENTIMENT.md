@@ -283,6 +283,39 @@ reported on the test split only with one pipeline frozen before the test is open
 pilot batches were scored against AI (Codex) labels, not human labels; they inform no hypothesis.
 All looks are logged in `docs/phase3/TRIALS.md`. The test split has not been opened.
 
+### 12.4 Fine-tuning details fixed before training · 2026-12-01 (pending Fadi's review)
+
+Written before any F1, F2 or D1 model is trained by `app/research/sentiment/finetune.py`
+(`python -m app research sentiment pin | finetune | select`). It fills in what §4.2 leaves open;
+nothing in §4.2 or §4.3 changes.
+
+1. **Checkpoints.** FinBERT: `ProsusAI/finbert` at `0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031`
+   (weights SHA-256 `e5897858…9f00`, already used for C3). DeBERTa: `microsoft/deberta-v3-base`,
+   pinned by `sentiment pin deberta` to the hub's `main` commit at the time of the run, before any
+   D1 training; the revision and SHA-256 are written to `app/config/sentiment.toml` and copied
+   here before the test split is opened. Training stops if the weights differ from the pin.
+2. **Heads.** F1 and F2 keep FinBERT's released 3-way head (rows reordered to negative, neutral,
+   positive). D1 gets a new 3-way head.
+3. **Shared settings.** Max length 64, AdamW (weight decay 0.01), batch 32, linear schedule with
+   10% warm-up, gradient clipping 1.0, class-weighted cross-entropy with w_c = n / (3 n_c) on the
+   gold train split, up to 5 epochs. Early stopping: training ends at the first epoch whose
+   validation macro-F1 does not beat the best so far; the best epoch's weights are kept.
+   Precision: fp16 mixed precision for FinBERT on GPU; bf16 for DeBERTa where the GPU supports it,
+   else fp32 (DeBERTa-v3 is unstable in fp16).
+4. **Grid and seeds.** Each candidate's learning rate is chosen from {2e-5, 3e-5, 5e-5} with seed
+   20261118 by validation macro-F1 (ties to the smaller rate); the chosen rate is then trained
+   with the five seeds 20261118-20261122.
+5. **F2 stage 1.** FinancialPhraseBank AllAgree (all 2,264 sentences), learning rate 2e-5,
+   2 epochs, same batch, warm-up and clipping, class weights from FPB, no early stopping and no
+   gold data. Stage 2 is then exactly F1. Note for S3: `ProsusAI/finbert` was itself fine-tuned on
+   FinancialPhraseBank, so F2 repeats a stage its starting point has already seen; a small F2-F1
+   difference is expected and is reported as found.
+6. **Choice.** The chosen model is the candidate with the best mean validation macro-F1 over its
+   five seeds (§4.3). Only the train and validation splits are read; the test split is opened
+   once, after this choice and after Fadi's approval (§13).
+7. **Compute.** Runs on a rented Colab GPU from Yazan's account, with the processed train /
+   validation files uploaded privately; weights and predictions are never published.
+
 ## 13. Approval
 
 Approved by: — Date: — Commit: —

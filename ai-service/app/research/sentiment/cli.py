@@ -3,6 +3,9 @@
     python -m app research sentiment download [--prices-from PATH]  # raw files + SHA-256 check
     python -m app research sentiment data    # verify, clean, dedupe, split, prices -> processed/
     python -m app research sentiment gates   # G1-G5 -> docs/sentiment/gates.md, class weights
+    python -m app research sentiment pin deberta        # fetch + pin a checkpoint
+    python -m app research sentiment finetune F1        # F1 / F2 / D1, train + validation only
+    python -m app research sentiment select             # chosen model by mean validation F1
 
 Every command stops if a raw file differs from its SHA-256 in ``app/config/sentiment.toml``."""
 
@@ -37,6 +40,12 @@ def main(argv: list[str]) -> int:
         "--run-gemini", action="store_true", help="send validation headlines to the Gemini API"
     )
     sub.add_parser("gemini-check", help="check Gemini using a synthetic headline")
+    pn = sub.add_parser("pin", help="fetch a checkpoint and pin its revision (before training)")
+    pn.add_argument("model", choices=("finbert", "deberta"))
+    ft = sub.add_parser("finetune", help="F1 / F2 / D1 on train, chosen on validation only")
+    ft.add_argument("candidate", choices=("F1", "F2", "D1"))
+    ft.add_argument("--smoke", action="store_true", help="1 rate, 1 seed, 1 epoch, 256 rows")
+    sub.add_parser("select", help="mean validation macro-F1 per candidate -> the chosen model")
     baseline.add_argument(
         "--models",
         nargs="+",
@@ -82,6 +91,16 @@ def main(argv: list[str]) -> int:
 
             results = baselines.run(cfg, tuple(args.models), run_gemini=args.run_gemini)
             print(json.dumps(results, indent=2))
+        elif args.cmd in ("pin", "finetune", "select"):
+            from app.research.sentiment import finetune as ft
+
+            if args.cmd == "pin":
+                result = ft.pin(cfg, args.model)
+            elif args.cmd == "finetune":
+                result = ft.finetune(cfg, args.candidate, smoke=args.smoke)
+            else:
+                result = ft.select(cfg)
+            print(json.dumps(result, indent=2, default=str))
         else:
             from app.research.sentiment import baselines
 
