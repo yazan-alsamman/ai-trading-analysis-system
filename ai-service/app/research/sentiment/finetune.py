@@ -204,6 +204,16 @@ def init_missing(model, missing: list[str], std: float) -> list[str]:
     return done
 
 
+def nonfinite_grads(model) -> list[str]:
+    import torch
+
+    return [
+        n
+        for n, p in model.named_parameters()
+        if p.grad is not None and not torch.isfinite(p.grad).all()
+    ]
+
+
 def check_finite(model, inputs: dict, cid: str) -> None:
     """Fail before training when a weight or the first batch's logits are not finite."""
     import torch
@@ -329,7 +339,12 @@ def finetune(cfg: Config, cid: str, smoke: bool = False) -> dict:
                     )
                 scaler.scale(loss).backward()
                 scaler.unscale_(optimizer)
-                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                if not use_scaler and not torch.isfinite(norm):
+                    raise FloatingPointError(
+                        f"{cid}: non-finite gradients at epoch {epoch} step {step} "
+                        f"(loss {float(loss):.4f}): {nonfinite_grads(model)[:5]}"
+                    )
                 scale = scaler.get_scale()
                 scaler.step(optimizer)
                 scaler.update()
@@ -422,6 +437,87 @@ def finetune(cfg: Config, cid: str, smoke: bool = False) -> dict:
     selection = {"candidate": cid, "grid": grid, "rate": rate, "final": final}
     (root / "selection.json").write_text(json.dumps(selection, indent=2))
     return selection
+
+
+def diagnose(cfg: Config, cid: str = "D1") -> dict:
+    """One forward/backward on the first train batch under several settings; no weight update,
+    no validation read. Says which settings give non-finite gradients and where."""
+    import traceback
+
+    import torch
+    import transformers
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+    cand = CANDIDATES[cid]
+    folder = snapshot(cfg, checkpoints(cfg)[cand.model])
+    train, _ = b.load_development(cfg)
+    labels = list(b.LABELS)
+    tokenizer = AutoTokenizer.from_pretrained(
+        folder, local_files_only=True, use_fast=cand.model == "finbert"
+    )
+    model, info = AutoModelForSequenceClassification.from_pretrained(
+        folder, local_files_only=True, num_labels=3, output_loading_info=True
+    )
+    if cand.model != "finbert":
+        init_missing(model, info["missing_keys"], model.config.initializer_range)
+    rows = train.sample(n=BATCH, random_state=SEEDS[0])
+    ids = [tokenizer(t, truncation=True, max_length=MAX_LEN)["input_ids"] for t in rows.headline]
+    y_all = torch.tensor([labels.index(v) for v in rows.label])
+    pad = tokenizer.pad_token_id
+    report: dict = {
+        "torch": torch.__version__,
+        "transformers": transformers.__version__,
+        "tokenizer": type(tokenizer).__name__,
+        "pad_token_id": pad,
+        "max_token_id": max(max(s) for s in ids),
+        "vocab_size": model.config.vocab_size,
+        "lengths": [min(map(len, ids)), max(map(len, ids))],
+        "unk_share": float(np.mean([t == tokenizer.unk_token_id for s in ids for t in s])),
+        "max_abs_weight": max(float(p.abs().max()) for p in model.parameters()),
+        "nonfinite_weights": [
+            n for n, p in model.named_parameters() if not torch.isfinite(p).all()
+        ],
+        "missing_keys": sorted(info["missing_keys"]),
+        "runs": {},
+    }
+
+    def make(seqs, device):
+        width = max(map(len, seqs))
+        x = torch.tensor([s + [pad] * (width - len(s)) for s in seqs], device=device)
+        return {"input_ids": x, "attention_mask": x.ne(pad).long()}
+
+    def run(name, device, train_mode=True, tf32=True, one_by_one=False, anomaly=False):
+        torch.backends.cuda.matmul.allow_tf32 = tf32
+        torch.backends.cudnn.allow_tf32 = tf32
+        m = model.to(device)
+        m.train(train_mode)
+        m.zero_grad(set_to_none=True)
+        torch.manual_seed(SEEDS[0])
+        try:
+            with torch.autograd.set_detect_anomaly(anomaly):
+                groups = [[i] for i in range(4)] if one_by_one else [list(range(BATCH))]
+                losses = []
+                for g in groups:
+                    logits = m(**make([ids[i] for i in g], device)).logits
+                    loss = torch.nn.functional.cross_entropy(logits.float(), y_all[g].to(device))
+                    loss.backward()
+                    losses.append(float(loss))
+            bad = nonfinite_grads(m)
+            report["runs"][name] = {"loss": losses, "nonfinite_grads": len(bad), "first": bad[:5]}
+        except Exception as exc:  # anomaly mode raises at the op that made the NaN
+            tail = traceback.format_exception_only(type(exc), exc)[-1].strip()
+            report["runs"][name] = {"error": tail[:500]}
+        print(name, report["runs"][name], flush=True)
+
+    gpu = torch.device("cuda") if torch.cuda.is_available() else None
+    if gpu is not None:
+        run("gpu_train_tf32", gpu)
+        run("gpu_train_no_tf32", gpu, tf32=False)
+        run("gpu_eval_no_dropout", gpu, train_mode=False, tf32=False)
+        run("gpu_unpadded", gpu, tf32=False, one_by_one=True)
+        run("gpu_anomaly", gpu, tf32=False, anomaly=True)
+    run("cpu_train", torch.device("cpu"))
+    return report
 
 
 def select(cfg: Config) -> dict:

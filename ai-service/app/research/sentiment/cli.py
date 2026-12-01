@@ -46,6 +46,8 @@ def main(argv: list[str]) -> int:
     ft.add_argument("candidate", choices=("F1", "F2", "D1"))
     ft.add_argument("--smoke", action="store_true", help="1 rate, 1 seed, 1 epoch, 256 rows")
     sub.add_parser("select", help="mean validation macro-F1 per candidate -> the chosen model")
+    dg = sub.add_parser("diagnose", help="one train batch, gradients under several settings")
+    dg.add_argument("candidate", choices=("F1", "F2", "D1"), nargs="?", default="D1")
     baseline.add_argument(
         "--models",
         nargs="+",
@@ -91,13 +93,15 @@ def main(argv: list[str]) -> int:
 
             results = baselines.run(cfg, tuple(args.models), run_gemini=args.run_gemini)
             print(json.dumps(results, indent=2))
-        elif args.cmd in ("pin", "finetune", "select"):
+        elif args.cmd in ("pin", "finetune", "select", "diagnose"):
             from app.research.sentiment import finetune as ft
 
             if args.cmd == "pin":
                 result = ft.pin(cfg, args.model)
             elif args.cmd == "finetune":
                 result = ft.finetune(cfg, args.candidate, smoke=args.smoke)
+            elif args.cmd == "diagnose":
+                result = ft.diagnose(cfg, args.candidate)
             else:
                 result = ft.select(cfg)
             print(json.dumps(result, indent=2, default=str))
