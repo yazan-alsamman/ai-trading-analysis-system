@@ -25,7 +25,7 @@ const TRADES_PAGE = 20;
  * instruments they follow.
  */
 export function AISetupsPage() {
-  usePageTitle('AI setups');
+  usePageTitle('Rule-based setups');
   const services = useServices();
   const { timeZone } = usePreferences();
   const instruments = useResource('instruments:all', (signal) => services.instruments.list({ signal }));
@@ -66,9 +66,9 @@ export function AISetupsPage() {
   return (
     <Page>
       <PageHeader
-        title="AI setups"
+        title="Rule-based setups"
         meta={<SourceTag kind="live" />}
-        description="Trade setups (entry, stop, target) proposed by the AI engine's rules. Version 1 has no trained model: probability, expected value and grade are not provided. Analysis only: the platform never places trades."
+        description="Trade setups (entry, stop, target) proposed by the AI engine's rules. Version 1 has no trained model and its rules are not validated after costs: no probability, expected value, grade or win rate is shown. Analysis only: the platform never places trades."
       />
 
       <FollowsPanel follows={follows} instruments={instruments} />
@@ -100,7 +100,7 @@ export function AISetupsPage() {
             description="When the AI engine arms a setup on an instrument you follow, it appears here and in your notifications. Outcomes are sent for setups you record as taken."
           />
         ) : (
-          <TableRegion label="AI setups">
+          <TableRegion label="Rule-based setups">
             <thead>
               <tr>
                 <Th>Instrument</Th>

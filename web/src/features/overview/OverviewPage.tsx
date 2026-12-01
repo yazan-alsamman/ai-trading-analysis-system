@@ -9,7 +9,7 @@ import { SectionHeading } from '@/components/ui/Panel';
 import { Skeleton } from '@/components/ui/StateViews';
 import { SourceTag } from '@/components/ui/SourceTag';
 import { getInstrument } from '@/domain/instruments';
-import { computePredictionStats } from '@/domain/predictions';
+import { computePredictionStats, MIN_DECIDED_FOR_METRICS, trackRecordView } from '@/domain/predictions';
 import { evaluateLimits, remainingRiskCapacity } from '@/domain/risk';
 import { sessionSummary } from '@/domain/sessions';
 import { evaluateSignal } from '@/domain/signalProfile';
@@ -88,6 +88,7 @@ export function OverviewPage() {
   const changeRatio = quote ? (quote.price - quote.reference) / quote.reference : null;
   const main = byTf.get(FOCUS_TF) ?? null;
   const stats = useMemo(() => (history.data ? computePredictionStats(history.data) : null), [history.data]);
+  const track = useMemo(() => trackRecordView(history.data ?? []), [history.data]);
   const risk = prefs.riskProfile;
   const capacity = remainingRiskCapacity(risk);
   // `now` ticks every second; signal freshness only needs minute precision.
@@ -379,13 +380,20 @@ export function OverviewPage() {
 
             <GlanceCard
               eyebrow="06 · Insights"
-              title="Model track record"
+              title={track.ruleBased ? 'Rule-based setups' : 'Model track record'}
               to="/insights"
               cta="See calibration"
               tag={history.data?.[0]?.provenance === 'demo' ? <SourceTag kind="demo" /> : <SourceTag kind="historical" />}
             >
               {history.status === 'loading' ? (
                 <Skeleton className="h-24 w-full" />
+              ) : stats && stats.total > 0 && !track.metricsReady ? (
+                <p className="text-sm text-fg-2">
+                  {stats.total} {track.ruleBased ? 'setups' : 'predictions'} published, {stats.resolved} resolved.{' '}
+                  {track.ruleBased
+                    ? 'The current engine is rule-based and not validated, so no win rate or score is shown.'
+                    : `Hit rate and Brier score appear after ${MIN_DECIDED_FOR_METRICS} decided setups (now ${track.decidedWithProbability}).`}
+                </p>
               ) : stats && stats.resolved > 0 ? (
                 <>
                   <dl className="grid grid-cols-2 gap-4">

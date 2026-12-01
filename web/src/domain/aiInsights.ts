@@ -34,7 +34,7 @@ export interface VolatilityToday {
 export const VOLATILITY_PENDING_TEXT: Record<VolatilityPendingReason, string> = {
   before_window: 'Published after 02:00 New York time.',
   weekend: 'No trading day today (weekend).',
-  not_received: 'The AI engine has not published today’s expected move yet. It needs enough 15-minute history first.',
+  not_received: 'The AI engine has not published today’s typical range yet. It needs enough 15-minute history first.',
 };
 
 export interface TrackRecord {

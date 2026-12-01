@@ -25,7 +25,8 @@ function aiErrorMessage(e: unknown): string {
 }
 
 const pct = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${formatNumber(v, 2)}%`);
-const range = (q: Quantiles | null, fmt: (v: number | null) => string) => (q ? `${fmt(q.p20)} · ${fmt(q.p50)} · ${fmt(q.p80)}` : '—');
+/** p20–p80: where about 60% of past days' ranges fell. Not a target, not an expected high/low. */
+const typical = (q: Quantiles | null, fmt: (v: number | null) => string) => (q ? `${fmt(q.p20)} – ${fmt(q.p80)}` : '—');
 
 /**
  * AI outputs the backend serves next to AI setups: today's expected move,
@@ -68,7 +69,7 @@ function VolatilityPanel({ instruments }: { instruments: BackendInstrument[] }) 
 
   return (
     <Panel
-      title="Today’s expected move"
+      title="Today’s typical range"
       meta={<span>New York trading day, 02:00–16:45</span>}
       actions={
         active.length > 1 && (
@@ -83,7 +84,7 @@ function VolatilityPanel({ instruments }: { instruments: BackendInstrument[] }) 
       }
     >
       {res.status === 'loading' ? (
-        <Loading label="Loading today’s expected move">
+        <Loading label="Loading today’s typical range">
           <SkeletonRows rows={3} />
         </Loading>
       ) : res.status === 'error' && !res.data ? (
@@ -102,7 +103,7 @@ function VolatilityCard({ v, timeZone }: { v: VolatilityToday; timeZone: string 
     return (
       <EmptyState
         title={`Not published yet for ${v.day}`}
-        description={v.reason ? VOLATILITY_PENDING_TEXT[v.reason] : 'The AI engine has not published today’s expected move.'}
+        description={v.reason ? VOLATILITY_PENDING_TEXT[v.reason] : 'The AI engine has not published today’s typical range.'}
         compact
       />
     );
@@ -111,7 +112,7 @@ function VolatilityCard({ v, timeZone }: { v: VolatilityToday; timeZone: string 
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         {v.levelLabel && (
-          <Badge tone="forecast">
+          <Badge tone="neutral" title="Describes how active the day may be. No direction, no trade.">
             {v.levelLabel.en} · <span dir="rtl">{v.levelLabel.ar}</span>
           </Badge>
         )}
@@ -120,11 +121,18 @@ function VolatilityCard({ v, timeZone }: { v: VolatilityToday; timeZone: string 
         </span>
       </div>
       <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Stat label="Expected move" value={<span className="num">{pct(v.expectedMovePct)}</span>} hint="Typical size of today’s move, not its direction" />
-        <Stat label="Range % (p20 · p50 · p80)" value={<span className="num text-sm">{range(v.rangePct, pct)}</span>} />
-        <Stat label="Range USD (p20 · p50 · p80)" value={<span className="num text-sm">{range(v.rangeUsd, (x) => formatNumber(x, 2))}</span>} />
+        <Stat label="Typical move size" value={<span className="num">{pct(v.expectedMovePct)}</span>} hint="Size of the day’s range, not its direction" />
+        <Stat label="Typical range % (p20–p80)" value={<span className="num text-sm">{typical(v.rangePct, pct)}</span>} hint={`median ${pct(v.rangePct?.p50)}`} />
+        <Stat
+          label="Typical range USD (p20–p80)"
+          value={<span className="num text-sm">{typical(v.rangeUsd, (x) => formatNumber(x, 2))}</span>}
+          hint={`median ${formatNumber(v.rangeUsd?.p50, 2)}`}
+        />
       </dl>
-      <p className="text-xs text-fg-3">An estimate of how much the price may move today, with no up or down call. If the model is well calibrated, about 60% of days fall between p20 and p80.</p>
+      <p className="text-xs text-fg-3">
+        The typical range is where the day’s high-to-low range fell on about 60% of past days. It is not a target and not an expected high or low. The
+        activity label (quiet, normal, lively, very lively) is a description only: it implies no direction and no trade.
+      </p>
     </div>
   );
 }
@@ -153,7 +161,7 @@ function RecommendationsPanel() {
       ) : items.length === 0 ? (
         <EmptyState
           title="Nothing actionable right now"
-          description="Recommendations come from the AI setups of instruments you follow (AI setups page) and the strategies you activated."
+          description="Recommendations come from the rule-based setups of instruments you follow (Rule-based setups page) and the strategies you activated."
           compact
         />
       ) : (
@@ -175,23 +183,36 @@ function RecommendationsPanel() {
                   {r.symbol} <span className="text-fg-3">{r.timeframe}</span>
                   <div className="text-xs font-normal text-fg-3">{formatDateTime(r.generatedAt, timeZone)}</div>
                 </Td>
-                <Td className="text-fg-2">{r.source === 'ai' ? `AI · ${r.strategyKey}` : r.strategyKey}</Td>
+                <Td className="text-fg-2">{r.source === 'ai' ? `Rule-based setup · ${r.strategyKey}` : r.strategyKey}</Td>
                 <Td>
                   <Badge tone={r.direction === 'buy' ? 'up' : 'down'}>{r.direction === 'buy' ? 'Buy' : 'Sell'}</Badge>
                 </Td>
-                <Td numeric className="text-forecast">
-                  {formatPercent(r.score)}
-                </Td>
-                <Td numeric className="text-fg-2">
-                  {r.trackRecord.decided > 0 ? `${formatPercent(r.trackRecord.hitRate)} of ${r.trackRecord.decided}` : 'No history'}
-                </Td>
-                <Td className="text-xs text-fg-2">{r.scoreReasons.join(' · ') || '—'}</Td>
+                {r.source === 'ai' ? (
+                  // v1 setups are rule-based and unvalidated: no score and no win rate next to them
+                  <>
+                    <Td numeric className="text-fg-3">—</Td>
+                    <Td numeric className="text-fg-3">—</Td>
+                    <Td className="text-xs text-fg-2">Rule-based setup, not validated: no score or win rate is shown.</Td>
+                  </>
+                ) : (
+                  <>
+                    <Td numeric className="text-forecast">
+                      {formatPercent(r.score)}
+                    </Td>
+                    <Td numeric className="text-fg-2">
+                      {r.trackRecord.decided > 0 ? `${formatPercent(r.trackRecord.hitRate)} of ${r.trackRecord.decided}` : 'No history'}
+                    </Td>
+                    <Td className="text-xs text-fg-2">{r.scoreReasons.join(' · ') || '—'}</Td>
+                  </>
+                )}
               </tr>
             ))}
           </tbody>
         </TableRegion>
       )}
-      <p className="border-t border-line px-4 py-2 text-xs text-fg-3">The score ranks what is open now by its past results. It is not a probability of profit and not a promise.</p>
+      <p className="border-t border-line px-4 py-2 text-xs text-fg-3">
+        The score ranks your strategies’ open signals by their past results. It is not a probability of profit and not a promise.
+      </p>
     </Panel>
   );
 }
