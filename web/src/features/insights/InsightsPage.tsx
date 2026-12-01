@@ -9,7 +9,7 @@ import { Page, PageHeader, Panel } from '@/components/ui/Panel';
 import { EmptyState, ErrorState, Loading, Skeleton, SkeletonRows } from '@/components/ui/StateViews';
 import { TableRegion, Td, Th } from '@/components/ui/Table';
 import { getInstrument, INSTRUMENTS } from '@/domain/instruments';
-import { computePredictionStats, OUTCOME_LABELS, predictionError, type PredictionOutcome, type PredictionRecord } from '@/domain/predictions';
+import { computePredictionStats, MIN_DECIDED_FOR_METRICS, OUTCOME_LABELS, predictionError, PROBABILITY_LABEL, trackRecordView, type PredictionOutcome, type PredictionRecord } from '@/domain/predictions';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useResource } from '@/hooks/useResource';
 import { formatDateTime, formatNumber, formatPercent, formatPercentChange, formatR } from '@/lib/format';
@@ -80,16 +80,22 @@ export function InsightsPage() {
   };
 
   const gap = stats.hitRate !== null && stats.meanPredicted !== null ? stats.hitRate - stats.meanPredicted : null;
-  // The backend's rules-only engine (v1) publishes setups without a probability.
-  const withoutProbability = !isDemo && records.length > 0 && records.every((r) => r.probability === null);
+  // v1 is rules-only: its setups are shown with outcomes only, no win rate or score.
+  // Probabilities, hit rate, calibration and Brier appear only with enough decided setups.
+  const view = useMemo(() => trackRecordView(records), [records]);
+  const { ruleBased, metricsReady } = view;
 
   return (
     <Page>
       <PageHeader
         eyebrow="06 · Performance insights"
-        title="Insights"
+        title={ruleBased ? 'Rule-based setups' : 'Insights'}
         meta={isDemo && <DemoBadge label="Demo statistics" />}
-        description="How the AI's predictions have performed: overall statistics, calibration, and the outcome of every prediction."
+        description={
+          ruleBased
+            ? 'The setups published by the AI engine’s rules (version 1, no trained model) and how each one ended. No win rate or score is shown: the rules are not validated after costs.'
+            : 'How the model’s predictions have performed: overall statistics, calibration, and the outcome of every prediction.'
+        }
         actions={
           <Button icon={RotateCw} onClick={res.reload} loading={res.isRefreshing} disabled={res.status === 'loading'}>
             Refresh
@@ -121,6 +127,20 @@ export function InsightsPage() {
         <EmptyState title="No predictions yet" description="Statistics appear once the AI has produced and resolved predictions." />
       ) : (
         <>
+          {!metricsReady ? (
+            <>
+              <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+                <Kpi label={ruleBased ? 'Setups' : 'Predictions'} value={formatNumber(stats.total)} hint={`${stats.resolved} resolved · ${stats.open} open`} />
+              </dl>
+              <p className="rounded-lg border border-line bg-surface px-4 py-3 text-sm text-fg-2">
+                {ruleBased
+                  ? 'These are rule-based setups: the current engine states no probability and its rules have not been validated, so no win rate, score, calibration or Brier score is shown. Each setup’s outcome is listed below.'
+                  : `Hit rate, calibration and Brier score appear after ${MIN_DECIDED_FOR_METRICS} decided setups with a stated probability (now ${view.decidedWithProbability}; model ${view.modelVersions.join(', ') || '—'}).`}{' '}
+                Past outcomes do not guarantee future ones.
+              </p>
+            </>
+          ) : (
+          <>
           <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">
             <Kpi label="Predictions" value={formatNumber(stats.total)} hint={`${stats.resolved} resolved · ${stats.open} open`} />
             <Kpi label="Hit rate" value={formatPercent(stats.hitRate, 1)} hint="Target reached before stop" />
@@ -133,12 +153,6 @@ export function InsightsPage() {
             <Kpi label="Brier score" value={formatNumber(stats.brierScore, 3)} hint="Lower is better · 0.250 = coin flip" />
           </dl>
 
-          {withoutProbability && (
-            <p className="rounded-lg border border-line bg-surface px-4 py-3 text-sm text-fg-2">
-              These are the AI engine’s published setups. The current engine is rules-only and states no probability, so mean predicted, calibration
-              and Brier score stay empty; hit rate and realised R are measured from real outcomes. Past results do not guarantee future ones.
-            </p>
-          )}
 
           <details className="group rounded-lg border border-line bg-surface">
             <summary className="flex cursor-pointer list-none items-center gap-1.5 px-4 py-3 text-sm font-medium text-fg-2 hover:text-fg">
@@ -194,9 +208,12 @@ export function InsightsPage() {
             </Panel>
           </div>
 
+          </>
+          )}
+
           <Panel
-            title="Prediction history"
-            meta={<span aria-live="polite">{filtered.length} predictions</span>}
+            title={ruleBased ? 'Setup history' : 'Prediction history'}
+            meta={<span aria-live="polite">{filtered.length} {ruleBased ? 'setups' : 'predictions'}</span>}
             flush
           >
             <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5">
@@ -216,10 +233,10 @@ export function InsightsPage() {
                     </option>
                   ))}
                 </Select>
-                <Checkbox label="Requested by me" checked={mineOnly} onChange={(e) => setFilter(() => setMineOnly(e.target.checked))} />
+                <Checkbox label={isDemo ? 'Requested by me' : 'Taken by me'} checked={mineOnly} onChange={(e) => setFilter(() => setMineOnly(e.target.checked))} />
             </div>
             {filtered.length === 0 ? (
-              <EmptyState title="No predictions match these filters" compact />
+              <EmptyState title={ruleBased ? 'No setups match these filters' : 'No predictions match these filters'} compact />
             ) : (
               <>
                 <TableRegion label="Prediction history table">
@@ -233,12 +250,18 @@ export function InsightsPage() {
                       <Th>Instrument</Th>
                       <Th>TF</Th>
                       <Th>Direction</Th>
-                      <Th numeric>Probability</Th>
+                      {!ruleBased && (
+                        <Th numeric title={PROBABILITY_LABEL}>
+                          Est. chance
+                        </Th>
+                      )}
                       <Th>Outcome</Th>
                       <Th numeric>Result</Th>
-                      <Th numeric title="Squared error between the stated probability and the outcome (0 = perfect)">
-                        Error
-                      </Th>
+                      {!ruleBased && (
+                        <Th numeric title="Squared error between the stated probability and the outcome (0 = perfect)">
+                          Error
+                        </Th>
+                      )}
                       <Th>Source</Th>
                     </tr>
                   </thead>
@@ -251,17 +274,21 @@ export function InsightsPage() {
                         <Td>
                           <DirectionBadge direction={r.direction} />
                         </Td>
-                        <Td numeric className="text-forecast">
-                          {formatPercent(r.probability)}
-                        </Td>
+                        {!ruleBased && (
+                          <Td numeric className="text-forecast">
+                            {formatPercent(r.probability)}
+                          </Td>
+                        )}
                         <Td>
                           <OutcomeBadge outcome={r.outcome} />
                         </Td>
                         <Td numeric>{r.realizedR === undefined ? '—' : <ChangeText value={r.realizedR} text={formatR(r.realizedR)} showIcon={false} />}</Td>
-                        <Td numeric className="text-fg-2">
-                          {formatNumber(predictionError(r), 3)}
-                        </Td>
-                        <Td className="text-fg-2">{r.requestedByUser ? 'My request' : 'Automatic'}</Td>
+                        {!ruleBased && (
+                          <Td numeric className="text-fg-2">
+                            {formatNumber(predictionError(r), 3)}
+                          </Td>
+                        )}
+                        <Td className="text-fg-2">{r.requestedByUser ? (isDemo ? 'My request' : 'Taken') : 'Automatic'}</Td>
                       </tr>
                     ))}
                   </tbody>

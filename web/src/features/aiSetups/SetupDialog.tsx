@@ -88,7 +88,7 @@ export function SetupDialog({ setup, onClose, onTakenChange }: { setup: AISetup;
           <Stat label="Stop" value={<span className="num">{formatSetupPrice(setup.sl, p)}</span>} />
           <Stat label="Target" value={<span className="num">{formatSetupPrice(setup.tp, p)}</span>} />
           <Stat label="Reward / risk" value={<span className="num">{setup.rMultiple === null ? MISSING : `${formatNumber(setup.rMultiple, 2)}R`}</span>} />
-          <Stat label="Probability" value={<span title={setup.probability === null ? NO_MODEL_HINT : undefined}>{setup.probability === null ? 'Not provided' : formatPct(setup.probability * 100, 0)}</span>} />
+          <Stat label="Est. chance TP before SL" value={<span title={setup.probability === null ? NO_MODEL_HINT : undefined}>{setup.probability === null ? 'Not provided' : formatPct(setup.probability * 100, 0)}</span>} />
           <Stat label="Expected value" value={<span title={setup.evR === null ? NO_MODEL_HINT : undefined}>{setup.evR === null ? 'Not provided' : formatR(setup.evR)}</span>} />
           <Stat label="Grade" value={<span title={setup.grade === null ? NO_MODEL_HINT : undefined}>{setup.grade ?? 'Not provided'}</span>} />
           <Stat label="Result" value={<span className="num">{formatR(setup.realizedR)}</span>} />

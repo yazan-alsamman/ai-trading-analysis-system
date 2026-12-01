@@ -105,3 +105,40 @@ export function computePredictionStats(records: readonly PredictionRecord[], bin
     calibration: bins,
   };
 }
+
+/**
+ * How live records may be presented (ai-service owner's rules, 2026-12-01):
+ * - v1 setups carry no probability: they are "rule-based setups", shown with
+ *   their outcomes only, never with a win rate or score;
+ * - a probability or grade is shown only with the model version and the number
+ *   of decided setups behind it;
+ * - hit rate, calibration and Brier only once enough decided setups exist.
+ * Demo records are simulated and always show the full evaluation method.
+ */
+export const MIN_DECIDED_FOR_METRICS = 100;
+
+export interface TrackRecordView {
+  /** No record carries a probability (rules-only engine). */
+  ruleBased: boolean;
+  /** Resolved records with a probability whose target or stop was hit. */
+  decidedWithProbability: number;
+  /** Hit rate, calibration and Brier may be shown. */
+  metricsReady: boolean;
+  /** Model versions behind the records that carry a probability. */
+  modelVersions: string[];
+}
+
+export function trackRecordView(records: readonly PredictionRecord[], minDecided = MIN_DECIDED_FOR_METRICS): TrackRecordView {
+  const demo = records.length > 0 && records.every((r) => r.provenance === 'demo');
+  const scored = records.filter((r) => r.probability !== null);
+  const decided = scored.filter((r) => r.outcome === 'tp_hit' || r.outcome === 'sl_hit').length;
+  return {
+    ruleBased: !demo && scored.length === 0,
+    decidedWithProbability: decided,
+    metricsReady: demo || decided >= minDecided,
+    modelVersions: [...new Set(scored.map((r) => r.modelVersion))],
+  };
+}
+
+/** The only wording for a model probability: a chance, never a promise. */
+export const PROBABILITY_LABEL = 'Estimated chance TP is hit before SL';
