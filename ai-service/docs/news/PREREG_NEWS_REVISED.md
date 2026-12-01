@@ -1,8 +1,7 @@
 # Gold's reaction to scheduled US news: size forecast (registration)
 
 **Status: revised 2026-11-30; disclosure, Option 1 decision, E2 family rule and power statement
-2026-12-01 (end of §13). Submitted to Fadi for approval; his approval and the approved commit are
-recorded in §13.**
+2026-12-01 (end of §13). Approved by Fadi on 2026-12-01 at commit `a9df605` (§13).**
 Author: Yazan (with Claude). Reviewer: Fadi. Repository home once approved:
 `ai-service/docs/news/PREREG_NEWS.md`. No outcome may be computed before Fadi approves this text
 (the date and the approving commit are written in §13). Changes after approval are dated addenda,
@@ -233,7 +232,10 @@ ForexFactory is display only. A frozen model version changes only by a new regis
 
 Fadi’s November 27 review confirmed Appendix A and accepted the draft subject to amendments. The reviewer reported zero USD high-importance forecast coverage through April 2017, around 70% for May–December 2017 and 82–87% from 2018. Verify these on receipt. Stage A is the development track and MT5 stays the primary forecast source. ForexFactory remains a comparison source. FOMC text and live MT5 service details are separate from this development intake. The threshold ‘tick volume in the thousands’ is represented provisionally as at least 1,000 for the diagnostic hourly-bar flag. The daily-gap exclusion does not depend on that threshold.
 
-Approved by: — Date: — Commit: —
+Approved by: **Fadi** · Date: **2026-12-01** · Commit: **`a9df605b8a18a5d07cd041a82f28a68e52e6deb3`**
+(email to Yazan, 2026-12-01 16:52 UTC: "I checked a9df605 and approve both registrations as written
+at that commit"). Any later change to this text is a dated addendum written before the run it
+affects.
 
 ### Post-hoc clock amendment · 2026-11-30
 

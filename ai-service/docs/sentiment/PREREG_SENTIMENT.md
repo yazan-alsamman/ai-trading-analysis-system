@@ -1,8 +1,8 @@
 # Gold-news sentiment (FinBERT) and next-day volatility (registration)
 
-**Status: written 2026-11-18; amendments §12.1-12.5 to 2026-12-01. Submitted to Fadi for approval. Data gates have been run. The S1
+**Status: written 2026-11-18; amendments §12.1-12.5 to 2026-12-01. Approved by Fadi on 2026-12-01 at commit `a9df605` (§13). Data gates have been run. The S1
 candidates were trained and chosen on validation (§12.5); the test split is unopened and the
-volatility study (S2) has not started. Awaiting Fadi's approval in §13.**
+volatility study (S2) has not started.**
 Author: Yazan (with Claude). Reviewer: Fadi. Repository home once approved:
 `ai-service/docs/sentiment/PREREG_SENTIMENT.md`. No model may be scored on the test years, and no
 volatility outcome may be computed, before Fadi approves this text (date and approving commit in
@@ -383,7 +383,10 @@ macro-F1 0.1832).
 
 ## 13. Approval
 
-Approved by: — Date: — Commit: —
+Approved by: **Fadi** · Date: **2026-12-01** · Commit: **`a9df605b8a18a5d07cd041a82f28a68e52e6deb3`**
+(email to Yazan, 2026-12-01 16:52 UTC: "I checked a9df605 and approve both registrations as written
+at that commit"). Any later change to this text is a dated addendum written before the run it
+affects.
 
 ## Appendix A: live keyword filter (case-insensitive, whole word)
 
