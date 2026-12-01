@@ -61,9 +61,9 @@ const STRATEGIES: NavItem = {
 };
 const AI_SETUPS: NavItem = {
   to: '/ai-setups',
-  label: 'AI setups',
+  label: 'Rule-based setups',
   icon: Crosshair,
-  description: 'Follow instruments, see setups the AI engine armed, size and record them',
+  description: 'Follow instruments, see the setups the AI engine’s rules armed (v1, no trained model), size and record them',
   shortcut: 'g e',
   backendOnly: true,
 };
@@ -71,7 +71,7 @@ const AI_INSIGHTS: NavItem = {
   to: '/ai-insights',
   label: 'AI insights',
   icon: Sparkles,
-  description: 'Today’s expected move, recommendations and chart-image analysis',
+  description: 'Today’s typical range, recommendations and chart-image analysis',
   shortcut: 'g x',
   backendOnly: true,
 };

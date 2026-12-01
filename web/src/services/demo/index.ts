@@ -394,7 +394,7 @@ const demoApiKeys = (): ApiKeyService => {
 };
 
 const demoAISetups = (): AISetupService => {
-  const no = backendOnly('AI setups');
+  const no = backendOnly('Rule-based setups');
   // Demo mode streams nothing: there is no simulated stand-in for the AI engine.
   return { follows: no, follow: no, unfollow: no, recent: no, size: no, explanation: no, take: no, untake: no, trades: no, subscribe: () => () => undefined };
 };
