@@ -158,6 +158,13 @@ Near-duplicate examples, classifier set (first 2 in date order):
 
 ## G2 prices
 
+**2026-11-19 review addendum.** Yazan accepted G2 by reference to the sampled bid M1
+[FxPro vs Dukascopy check](../data_quality/dukascopy.md#xauusd) for 2016–2019 only
+(correlation 0.9954–0.9985 and zero best lag in each year). Fadi's review is pending.
+This amendment follows the original daily result below and covers source agreement in the
+sampled years. See [the registration amendment](PREREG_SENTIMENT.md#121-g2-amendment-2026-11-19-accepted-by-yazan-pending-fadis-review)
+for the limits of the evidence.
+
 Source used: **Yahoo Finance GC=F (COMEX gold futures, front contract) daily** (PREREG §2.3 order: the MT5 D1 export if present, else `GC=F`; MT5 export present: no). Yahoo daily bars are dated by the exchange's trading day (New York), not 00:00 UTC (the lead / lag below points to a close earlier than Dukascopy's); futures also carry a contract roll and carry over spot; the series are aligned **by date only**, so part of every daily return is measured over different hours.
 
 Dukascopy (Sunday merged) vs this series, 5,784 common dates 2003-01-02 to 2026-01-09: log-return correlation 0.8826, close correlation 0.99994, days with |log-return difference| > 0.5%: 1124 (19.4%). **FAIL** (rule for this source: log-return correlation >= 0.95).

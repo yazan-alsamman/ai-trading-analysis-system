@@ -1,0 +1,257 @@
+# Gold's reaction to scheduled US news: size forecast (registration draft)
+
+**Status: revised draft, 2026-11-30, awaiting Fadi’s signature in §13.**
+Author: Yazan (with Claude). Reviewer: Fadi. Repository home once approved:
+`ai-service/docs/news/PREREG_NEWS.md`. No outcome may be computed before Fadi approves this text
+(the date and the approving commit are written in §13). Changes after approval are dated addenda,
+written before the run they affect.
+
+This continues `docs/vol/VOL_FORECAST.md` (part 1 passed: the scheduled calendar is the gain in
+forecasting gold's daily volatility). That work read only the **time, currency and importance** of
+each release and never its values. This registration asks whether the **size** of gold's move in
+the minutes after a release can be forecast better, before the release (from what is scheduled) and
+after it (from the surprise, actual minus forecast). Direction is not the product: the research
+record says gold's direction is not forecastable for trading, and nothing here changes that claim.
+No trade is simulated.
+
+## 1. Questions and hypotheses
+
+| Id | Stage | Question | Role |
+| --- | --- | --- | --- |
+| **E1** | A, before the release | A model of the 60-minute reaction size beats the three baselines (§7) | **primary** |
+| **E2** | B, at the release | Adding the surprise (§5.3) to stage A improves the size forecast | **primary** |
+| E3 | B | The sign of the USD-signed surprise explains the sign of gold's first 1 and 15 minutes (expected: USD-positive surprise, gold down) | secondary, descriptive; **no trading claim** |
+| E4 | C, 5 minutes after | The first 5 minutes' realised move improves the forecast of the rest of the hour | secondary |
+| E5 | FOMC only | The tone of the Fed statement (§5.5) adds to the FOMC reaction size | secondary, exploratory (few events) |
+| E6 | A and B | E1 and E2 hold on EURUSD (only if Fadi provides the data) | secondary, generalisation |
+
+H0 for every row: no improvement. Primary results decide what is served (§11); secondary results are
+reported whatever they show.
+
+## 2. Data
+
+- **Prices:** INZO MT5 XAUUSD M1 history (bid OHLC, spread in points in the raw export and dollars in the processed handoff), read only through
+  `app.data.raw.HistoryExport` (stops at the lockbox start, 2026-01-10), or Fadi's research store
+  `data/processed/XAUUSD/` built from it. Server clock Europe/Athens, converted to UTC before use.
+  Fadi reports no GOLD-style daily summary bars in the INZO data. See G2 for hourly bars recorded as minutes.
+- **Calendar (primary):** the MT5 calendar export of `tools/mt5/ExportCalendar.mq5`
+  (`calendar_history.csv`, 2010-2026, `time_utc`, importance, actual, forecast, previous, revised),
+  read with `app.discovery.calendar.read`.
+- **Calendar (comparison only):** ForexFactory history (Kaggle dataset; licence to be checked before
+  use, §12). Used only for the forecast-quality comparison (§3, G4) and the robustness rerun (§8.5).
+- **Fed statements (E5 only):** the FOMC statement texts from federalreserve.gov, 2012 onward.
+- **Splits (D23, `app/config/research.toml`):** development 2012-01-01 to 2018-01-01; walk-forward
+  2018-01-01 to 2024-07-01 (thirteen 6-month test windows, expanding train from 2012, purge +
+  1-day embargo); secondary holdout 2024-07-01 to 2026-01-10 (prior exposure of gold data disclosed).
+- **Final test:** the platform's own XAUUSD 1-minute candles from the cTrader feed (backend
+  `candles_1m`), 2026-01-12 onward, with the MT5 calendar. Read **once**, after the models are frozen
+  (§9). Fadi's 2026 lockbox files are not used.
+
+## 3. Data gates (run on the development period only, before any model; each must pass)
+
+| Gate | Check | Pass rule |
+| --- | --- | --- |
+| G1 clock | For NFP and CPI m/m release days 2012-2017: the unique largest 1-minute high-low in the 21-minute window occurs on the MT5 release minute or the next minute. Report exact-minute share separately and report departures from 08:30 New York. Incomplete windows and ties are reported and do not count as matches. | ≥ 95% of assessed releases |
+| G2 summary bars | Flag top-of-hour bars with a 60-minute next gap, tick volume in the thousands and zero spread. Report counts by year and exclude UTC days whose median within-day gap is ≥ 30 minutes. | reported and excluded |
+| G3 gaps | At most one missing minute in [t0 − 60m, t0 + 60m) and all 21 bars in [t0 − 10m, t0 + 10m] present. Apply to event, placebo and final cTrader windows. | count exclusions per year for all three rules. Sensitivity: original outer-window limit plus release bar only. Also report counts for the original limit alone |
+| G4 forecast quality | Per event: forecast coverage per year; share of releases with forecast exactly equal to actual; MT5 vs ForexFactory surprise correlation and sign agreement on matched releases | events with coverage < 80% of their releases are dropped from stage B; an equality share far above the event's history is investigated before any model |
+| G5 sanity | For NFP and CPI: sign of the USD-signed surprise against the sign of gold's first-minute return | reported; a near-zero association means the forecast does not represent expectations and E2 is run with this stated |
+
+If G1 fails, the work stops until the clock is fixed. Gates read prices only in the development
+period and only around releases; they compute no model loss.
+
+## 4. Events and release clusters
+
+- **Scope:** USD releases of MT5 importance 3 (high). If fewer than 1,200 clusters remain in
+  2012 to 2024-07 after the gates, importance 2 is added (decided on the count, before any outcome).
+- **Cluster:** all in-scope USD releases with the same `time_utc` minute form one row (for example
+  NFP, unemployment rate and average hourly earnings at 08:30). t0 = the open of that minute.
+- **Lead event:** the first present in this fixed priority list: Fed Interest Rate Decision,
+  Nonfarm Payrolls, Core CPI m/m, CPI m/m, Core PCE Price Index m/m, GDP q/q, Retail Sales m/m,
+  ISM Manufacturing PMI, ISM Non-Manufacturing PMI, Durable Goods Orders m/m, Initial Jobless Claims, then any other (alphabetical).
+- **Overlap:** if another importance-3 USD cluster falls inside (t0, t0 + 60m), the row is kept for
+  the 15-minute target and dropped from the 60-minute target. Exception: for an FOMC cluster the
+  press conference (t0 + 30m) is part of the event, not an overlap.
+- **Unscheduled:** releases or Fed decisions not in the calendar a day before (for example the
+  March 2020 emergency cuts) are excluded.
+- **Non-USD:** an importance-3 release of EUR, GBP, JPY or CNY inside [t0 − 15m, t0 + 60m) is a
+  0/1 feature, not an exclusion.
+- Validate exact priority-list and Appendix A names against the MT5 calendar before clustering. Fail with the missing names rather than silently using alphabetical fallback for a configured name. Core PPI m/m, Prelim UoM Consumer Sentiment, Building Permits, Housing Starts and Trade Balance enter only if importance 2 is enabled and the rows qualify.
+- **USD sign table (Appendix A):** for each event, whether an actual above forecast is
+  USD-positive (+1) or USD-negative (−1). Frozen with this text.
+
+## 5. Targets and features
+
+### 5.1 Targets (scale-free)
+
+For window W in {15, 60} minutes, with P the close of the last bar before t0:
+
+- **Primary target:** y_W = log( (max high − min low over [t0, t0 + W)) / P ).
+- Second readout (never decisive): log of |close(t0 + W − 1m) − P| / P (less sensitive to spread
+  spikes).
+- E3 target: the signed log return over [t0, t0 + 1m) and [t0, t0 + 15m).
+- E4 target: log range over [t0 + 5m, t0 + 60m) / P.
+- Dollar ranges are computed only for display (§11).
+
+### 5.2 Stage A features (known before t0)
+
+Lead event (categorical), number of releases in the cluster, number of importance-3 releases,
+`fomc`, `fomc_sep` (March / June / September / December meeting), `fomc_presser` (a press conference
+scheduled), log realised variance of 1-minute returns over [t0 − 60m, t0) and over the previous
+New York day, log(ATR(14, 15m) / P), Fadi's M3 daily volatility forecast for the day
+(`vol-m3-15m-v1` inputs, no news value read), hour of day (New York), weekday, the lead event's
+median past y_60 (expanding, past releases only, at least 8, else a 0/1 "no history" flag), the mean
+spread over [t0 − 15m, t0) in units of P, the non-USD flag (§4).
+
+### 5.3 Stage B features (stage A + the release)
+
+For each release, z = (actual − forecast) / sd of that event's past surprises (expanding window,
+past releases only, at least 8; otherwise z is missing with a flag). Cluster features: z of the lead
+event, max |z|, net USD z = sum of sign × z (Appendix A), |net USD z|.
+
+### 5.4 Stage C features (stage B + the first 5 minutes)
+
+Stage C runs at **t0 + 5 minutes**. Use the five completed M1 bars with opens at t0 through t0 + 4m. P is the close at t0 − 1m. Compute log((max high − min low) / P) and log(|close(t0 + 4m) − P| / P). A missing reference close or any missing input bar leaves the features unavailable. Zero range or zero absolute move makes its respective log feature undefined and is counted separately. No imputation is applied in the development audit.
+
+The primary 15- and 60-minute range windows still start at t0. The Stage C E4 target starts at t0 + 5m. The bar opening at t0 + 5m is the first possible E4 bar and is outside the feature window. Neither feature uses the minute at which a maximum occurs.
+
+### 5.5 Fed statement tone (E5)
+
+Hawkish-minus-dovish score of each FOMC statement, sentence-level, with the FOMC-RoBERTa classifier
+released with "Trillion Dollar Words" (Shah, Paturi and Chava, ACL 2023), averaged over sentences;
+feature = this score minus the previous statement's score. Model and version are pinned in the
+addendum that confirms availability, before any run.
+
+## 6. Models (all frozen here)
+
+| Id | Model |
+| --- | --- |
+| **B1** | Lead event's median past y (expanding), no fit |
+| **B2** | OLS of y on B1's value and the pre-event log realised variance |
+| **B3** | Volatility only: OLS of y on the stage A volatility terms (pre-event RV, previous day RV, ATR, M3), no event information |
+| **QL** | Linear quantile regression, quantiles 0.2 / 0.5 / 0.8, stage features, L1 penalty chosen by inner time-series CV on the train set only |
+| **QG** | LightGBM quantile (0.2 / 0.5 / 0.8): num_leaves 7, n_estimators 300, learning_rate 0.03, min_child_samples 50, subsample 0.8, colsample 0.8, seed 20261118, no early stopping |
+| QN (secondary) | MLP, two hidden layers of 32, pinball loss, fixed 200 epochs, seed 20261118 |
+
+Each candidate is fitted per stage (A, B, C) on that stage's features. Quantile crossing is fixed by
+sorting the three predictions. **Calibration:** split-conformal quantile regression (CQR) on the last
+25% of each train set (by time, purged), adjusting the 0.2 and 0.8 quantiles to 60% nominal coverage.
+
+## 7. Evaluation
+
+- Walk-forward as §2: each test window is forecast by models fitted on every earlier cluster whose
+  60-minute window ended at least 1 day before the window starts.
+- **Loss:** the mean pinball loss over the three quantiles, per cluster, on y_60 (primary) and y_15.
+- **Block bootstrap:** 4-week blocks, 10,000 resamples, seed 20261119, one-sided.
+
+### 7.1 E1 (stage A)
+
+The candidate (QL or QG, whichever has the lower development-period loss, chosen on 2012-2017 by
+inner walk-forward **before** the walk-forward is read) against each of B1, B2 and B3.
+**E1 passes** if all hold:
+
+1. mean pinball loss below each baseline with Holm-adjusted p < 0.05 (three comparisons);
+2. below the best baseline in at least 5 of the 7 test years 2018-2024 (2024 = its first half);
+3. below the best baseline on the secondary holdout alone (consistency, not fresh evidence);
+4. conformal 20-80 coverage on the walk-forward between 55% and 65%.
+
+### 7.2 E2 (stage B)
+
+Stage B of the same model family against its stage A, on clusters with a valid z. **E2 passes** if:
+
+1. mean pinball loss lower, one-sided p < 0.05 (Holm with E1's family);
+2. **permutation check:** z shuffled within each lead event type (1,000 permutations, refit each)
+   gives a loss gain below the real one in at least 95% of permutations;
+3. lower in at least 5 of the 6 years 2019–2024 (2024 is partial). Stage B inherits the Stage A model family. Build surprise history with eligible prior MT5 observations, with the existing minimum history rule. Fed chair speeches and testimonies without numeric actuals are excluded from E2.
+
+### 7.3 Placebo (both primaries)
+
+The final stage A model is run at placebo times: the same New York clock time and weekday, one and
+two weeks before each real cluster, where no importance-2 or -3 USD release falls inside the window,
+with the event features set as if the event had occurred. Its gain over B3 on placebo rows must not
+be significant (p > 0.05). A significant placebo gain fails E1.
+
+### 7.4 Secondary
+
+- E3: OLS of the signed return on net USD z with weekly block bootstrap intervals; per lead event.
+  Reported as association only.
+- E4: stage C against stage B on the E4 target; same test as §7.2 point 1.
+- E5: on FOMC clusters only, stage A + tone vs stage A; bootstrap by meeting; reported with its
+  small sample (about 8 meetings a year).
+- E6: §7.1 and §7.2 rerun on EURUSD with its own costs-free targets, if the data arrive.
+
+## 8. Reported with it (decide nothing)
+
+1. Event study: mean and median y_15 / y_60 per lead event and year; average absolute return
+   path from t0 − 30m to t0 + 120m for NFP, CPI and FOMC.
+2. Gate results G1-G5 in full.
+3. Feature importance (SHAP) of the final QG per stage.
+4. Calibration: coverage per year and per lead event.
+5. Robustness: E1 and E2 rerun with ForexFactory forecasts in place of MT5's (stage B only), with
+   targets winsorised at the train set's 0.5% / 99.5%, and on the second-readout target.
+6. Counts dropped by every rule, per year.
+
+## 9. Data use
+
+- 2012-2017: gates, feature checks, choosing between QL and QG (§7.1), any debugging. No look at the
+  walk-forward or later before §7's code is committed.
+- Walk-forward: one run of the registered comparisons. A rerun only after a dated addendum (bug fix),
+  logged as a new look.
+- Secondary holdout: read once, in the same run.
+- Final test (2026 FxPro cTrader, a separate source from INZO MT5; verify bid bars and apply G3): read once, after the frozen models and their code commit are recorded.
+  Reported as the out-of-sample figure; decides nothing about the registered pass rules.
+
+## 10. Bookkeeping
+
+Code: `app/research/news_impact.py`, `python -m app research news-impact gates|run|final`, committed
+before each run. Reports: `docs/news/gates.md`, `docs/news/result.md`, `docs/news/final_test.md`.
+Every run is logged in `docs/phase3/TRIALS.md` as a forecast look: it simulates no trade and adds
+nothing to N for the Deflated Sharpe of any strategy.
+
+## 11. Serving (after the result; not part of the test)
+
+Served only for stages that pass. Output per upcoming cluster: expected 15 / 60-minute range in
+dollars (p20 / p50 / p80) before t0; updated at the release (stage B) when the actual arrives within
+5 minutes, otherwise at t0 + 5m (stage C, if E4 passes); each forecast stored with its stage, model
+version, source of the actual and its arrival time. Live actual source: an MQL5 service on the MT5
+terminal pushing calendar values to a backend endpoint; official BLS / BEA / Census APIs as backup;
+ForexFactory is display only. A frozen model version changes only by a new registration.
+
+## 12. Open before approval
+
+1. Fadi: confirm the data (XAUUSD M1 history, `calendar_history.csv`), and whether XAUUSD has
+   summary bars.
+2. Fadi: check Appendix A and the lead priority list.
+3. Check the ForexFactory Kaggle dataset's licence.
+4. Confirm the FOMC-RoBERTa model is available and pin its version (else E5 uses a registered
+   alternative in an addendum).
+5. Fadi: agree to run the MQL5 calendar service on the MetaTrader VPS (serving only).
+
+## 13. Approval
+
+Fadi’s November 27 review confirmed Appendix A and accepted the draft subject to amendments. The reviewer reported zero USD high-importance forecast coverage through April 2017, around 70% for May–December 2017 and 82–87% from 2018. Verify these on receipt. Stage A is the development track and MT5 stays the primary forecast source. ForexFactory remains a comparison source. FOMC text and live MT5 service details are separate from this development intake. The threshold ‘tick volume in the thousands’ is represented provisionally as at least 1,000 for the diagnostic hourly-bar flag. The daily-gap exclusion does not depend on that threshold.
+
+Approved by: — Date: — Commit: —
+
+### Post-hoc clock amendment · 2026-11-30
+
+Fadi's follow-up accepts the INZO clock for research with a documented exception to the original clock gate. Preserve the original independent M1 result of 134/144 at zero lag and 8/10 in DST-mismatch weeks. Reassess clock alignment after excluding the release minute and the two minutes on either side. Use common UTC return timestamps across lags −3 to +3 and exclude comparisons if either return is in that interval. Peak timing stays descriptive.
+
+Before model training or evaluation, separately exclude a release if either source lacks the release-minute close or if fewer than 55 of the 61 inclusive ±30-minute close-to-close return pairs are present. Do not impute. Save excluded releases and reasons. Keep the full-window G3 checks documented separately. Fadi advised against a tick investigation and against features or labels based on the exact peak minute. The research choice is fixed at **+5 minutes** on 2026-11-30, using the Stage C horizon already specified in §5.4.
+
+The amended development audit yielded 132/133 eligible releases at zero lag, 9/9 eligible DST-mismatch releases at zero, and median zero-lag correlation 0.9956. On the original 138 assessable releases it yielded 137/138, so Fadi's expected 138/138 is not reproduced with common support and the exclusion applied to both feeds. All eleven coverage exclusions lacked the release close. Five also had fewer than 55 paired returns. The remaining eligible nonzero case is NFP on 2014-09-05 at 12:30 UTC. Its preferred lag is −3 in the trimmed release window (correlation 0.5176 versus 0.3500 at zero), and zero in the preceding and following hour-centered windows (0.9840 and 0.9815). It remains in the eligible denominator without a timestamp correction. The gate analysis used the pinned Dukascopy mirror already documented in the notebook.
+
+## Appendix A: USD sign of a positive surprise (actual above forecast)
+
+| Event | Sign | Event | Sign |
+| --- | --- | --- | --- |
+| Nonfarm Payrolls | +1 | Unemployment Rate | −1 |
+| Average Hourly Earnings m/m | +1 | ADP Nonfarm Employment Change | +1 |
+| Initial Jobless Claims | −1 | JOLTS Job Openings | +1 |
+| CPI m/m, Core CPI m/m, CPI y/y | +1 | PPI m/m, Core PPI m/m | +1 |
+| Core PCE Price Index m/m | +1 | GDP q/q | +1 |
+| Retail Sales m/m, Core Retail Sales m/m | +1 | Durable Goods Orders m/m | +1 |
+| ISM Manufacturing PMI | +1 | ISM Non-Manufacturing PMI | +1 |
+| CB Consumer Confidence Index | +1 | Prelim UoM Consumer Sentiment | +1 |
+| Building Permits, Housing Starts | +1 | Fed Interest Rate Decision | +1 |
+| Trade Balance (less negative = above forecast) | +1 | any event not listed | excluded from net USD z |

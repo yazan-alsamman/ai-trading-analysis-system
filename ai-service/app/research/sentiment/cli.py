@@ -1,5 +1,4 @@
-"""``python -m app research sentiment download|data|gates`` (``docs/sentiment/PREREG_SENTIMENT.md``
-§2-§3; data work only, no model).
+"""Gold headline dataset commands and validation-only baselines.
 
     python -m app research sentiment download [--prices-from PATH]  # raw files + SHA-256 check
     python -m app research sentiment data    # verify, clean, dedupe, split, prices -> processed/
@@ -10,6 +9,7 @@ Every command stops if a raw file differs from its SHA-256 in ``app/config/senti
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -32,6 +32,17 @@ def main(argv: list[str]) -> int:
     )
     sub.add_parser("data", help="verify, clean, dedupe, split, prices -> data/sentiment/processed")
     sub.add_parser("gates", help="G1-G5 -> docs/sentiment/gates.md")
+    baseline = sub.add_parser("baselines", help="score C0-C4 on the validation split only")
+    baseline.add_argument(
+        "--run-gemini", action="store_true", help="send validation headlines to the Gemini API"
+    )
+    sub.add_parser("gemini-check", help="check Gemini using a synthetic headline")
+    baseline.add_argument(
+        "--models",
+        nargs="+",
+        choices=("C0", "C1", "C2", "C3", "C4"),
+        default=("C0", "C1", "C2", "C3", "C4"),
+    )
     args = ap.parse_args(argv)
     cfg = sd.load_config()
     try:
@@ -61,11 +72,35 @@ def main(argv: list[str]) -> int:
                 f"{pr['ohlc_violations']} OHLC violations, {pr['gk_nonpositive']} gk_var <= 0"
             )
             print(f"wrote {cfg.processed}")
-        else:
+        elif args.cmd == "gates":
             from app.research.sentiment import gates
 
             gates.run(cfg)
             print(f"wrote {cfg.report} and the class weights in {cfg.path.name}")
+        elif args.cmd == "baselines":
+            from app.research.sentiment import baselines
+
+            results = baselines.run(cfg, tuple(args.models), run_gemini=args.run_gemini)
+            print(json.dumps(results, indent=2))
+        else:
+            from app.research.sentiment import baselines
+
+            key = baselines.gemini_key(cfg)
+            if not key:
+                print("Gemini research key is missing", file=sys.stderr)
+                return 1
+            try:
+                labels, version = baselines.gemini_requests(
+                    ["Gold rose as the dollar weakened."], key
+                )
+            except RuntimeError as exc:
+                print(str(exc), file=sys.stderr)
+                return 1
+            print(
+                json.dumps(
+                    {"model": baselines.GEMINI_MODEL, "version": version, "label": labels[0]}
+                )
+            )
     except sd.ChecksumError as e:
         print(f"stopped: {e}", file=sys.stderr)
         return 1

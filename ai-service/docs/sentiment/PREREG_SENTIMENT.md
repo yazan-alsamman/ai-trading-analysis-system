@@ -1,6 +1,6 @@
 # Gold-news sentiment (FinBERT) and next-day volatility (registration draft)
 
-**Status: DRAFT, 2026-11-18. Not approved. Nothing below has been run; no outcome has been seen.**
+**Status: DRAFT, 2026-11-18. Data gates have been run. Model and volatility outcomes are pending.**
 Author: Yazan (with Claude). Reviewer: Fadi. Repository home once approved:
 `ai-service/docs/sentiment/PREREG_SENTIMENT.md`. No model may be scored on the test years, and no
 volatility outcome may be computed, before Fadi approves this text (date and approving commit in
@@ -118,6 +118,8 @@ train ≤ 2011 / validation 2012-2014 / test 2015+ (decided on the count, before
 | C3 | ProsusAI/finbert, no fine-tuning, labels used as given |
 | C4 | Gemini zero-shot with the frozen prompt in Appendix C (temperature 0) |
 
+The proposed local replacement and the status of the original C4 attempt are in §12.2.
+
 ### 4.2 Candidates
 
 | Id | Model |
@@ -230,12 +232,46 @@ simulates no trade and adds nothing to N for any strategy's Deflated Sharpe.
 
 ## 12. Open before approval
 
-1. G2: Fadi's MT5 D1 export (asked 2026-11-18), else Yahoo `GC=F`. Dukascopy file obtained and gated (2026-11-19, `docs/sentiment/gates.md`).
+1. G2: Yazan accepted the scoped amendment in §12.1 on 2026-11-19. Fadi's review is pending.
 2. Confirm the Kaggle file's exact row count and date range; set the split boundaries by §2.5.
 3. Pin Hugging Face model revisions (ProsusAI/finbert, microsoft/deberta-v3-base) in an addendum
    before training.
 4. Finnhub free-tier terms and rate limit checked before the live feed.
 5. Name the second annotator for the live test set.
+
+### 12.1 G2 amendment (2026-11-19, accepted by Yazan, pending Fadi's review)
+
+The original Dukascopy D1 vs Yahoo `GC=F` daily return check failed (0.8826 vs a 0.95 threshold).
+The result and flagged-day investigation are recorded in [gates.md](gates.md#g2-prices). The proposal
+was made after seeing this result. Keep that comparison as descriptive evidence, including its
+different instrument and session-close conventions.
+
+Use the existing [FxPro vs Dukascopy check](../data_quality/dukascopy.md#xauusd)
+for the classifier test years (2016–2019). On its sampled bid M1 data, the reported correlations
+range from 0.9954 to 0.9985 and the best lag is zero in each of those years. Apply that report's
+existing per-year criterion (correlation ≥ 0.9 and zero lag) within the stated years.
+
+This checks source agreement in the sampled years. The full-history XAUUSD check failed, and the
+sampled M1 result does not independently validate the D1 file, its UTC boundaries, or its Sunday
+aggregation. The gate report records Yazan's scoped acceptance and the original daily result.
+
+### 12.2 Local zero-shot baseline (2026-11-19, pending Fadi's review)
+
+Yazan decided to drop the external Gemini dependency after the published model accepted a synthetic
+headline but the validation run returned its free-tier daily request quota error. No C4 validation
+score was produced. C0–C3 validation results were already available when this change was proposed.
+
+Add C4-L as a descriptive zero-shot baseline using
+[Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B), whose weights are Apache-2.0 licensed.
+Use the unchanged Appendix C text with deterministic decoding and the model's non-thinking mode.
+Record the runtime version, checkpoint revision, quantization and weight checksum before scoring.
+Evaluate the same validation records and label order as C0–C3. Report invalid responses separately
+as classification failures and include them in the evaluation denominator.
+
+Run this baseline as a private research job on a server with sufficient measured spare capacity.
+The baseline requires inference only. FinBERT F1/F2 and DeBERTa D1 remain the supervised candidates
+under §4.2. Any Qwen fine-tuning would require a separate dated amendment before training.
+The held-out split and the S1 comparison against C2 remain governed by §4.3 and §13.
 
 ## 13. Approval
 
