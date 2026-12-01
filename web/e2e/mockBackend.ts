@@ -203,6 +203,13 @@ const RECORDED_ROUTES: [string, RegExp, string, number][] = (
     ['POST', '/admin/ai/models', 'admin_ai_model_register', 200],
     ['POST', `/admin/ai/models/${ID}/activate`, 'admin_ai_model_activate', 200],
     ['GET', `/calendar/events/${ID}/history`, 'calendar_event_history', 200],
+    ['POST', '/ai/chat', 'ai_chat_ask', 200],
+    ['GET', '/ai/chat/quota', 'ai_chat_quota', 200],
+    ['GET', '/ai/volatility/today', 'ai_volatility_today', 200],
+    ['GET', '/me/recommendations', 'me_recommendations', 200],
+    ['GET', '/analysis/chart-image/quota', 'chart_analysis_quota', 200],
+    ['GET', '/analysis/chart-image', 'chart_analysis_history', 200],
+    ['POST', '/analysis/chart-image', 'chart_analysis_create', 200],
   ] as const
 ).map(([m, p, name, status]) => [m, new RegExp(`^${p}$`), name, status]);
 
@@ -405,6 +412,13 @@ export async function mockBackend(page: Page, opts: { nowMs?: number; role?: str
     if (method === 'GET' && /^\/me\/workspaces\/[^/]+$/.test(path)) return reply(route, 200, { ...rec('ws_get'), version: workspaceVersion });
     if (method === 'GET' && path === '/backtests/' + BACKTEST_ID + '/trades.csv')
       return route.fulfill({ status: 200, contentType: 'text/csv', body: examples.backtests_trades_csv?.[0]?.body ?? '' });
+
+    // Y16 prediction history: the recording filtered on source=ai (XAU/USD setups)
+    if (method === 'GET' && path === '/predictions') {
+      const all = (examples.predictions_list ?? []).map((e) => JSON.parse(e.body) as { items: { source: string; instrument_id: string }[] });
+      const ai = all.find((p) => p.items.some((i) => i.source === 'ai')) ?? { items: [], total: 0 };
+      return reply(route, 200, { ...ai, items: ai.items.map((i) => ({ ...i, instrument_id: 'i-xau' })) });
+    }
 
     const recorded = RECORDED_ROUTES.find(([m, re]) => m === method && re.test(path));
     if (recorded) {

@@ -266,7 +266,7 @@ test('AI setups: follow, setups from notifications and live frames, server size 
   const api = await mockBackend(page);
   await seedSession(page);
   await page.goto('/ai-setups');
-  await expect(page.getByRole('heading', { name: 'AI setups', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Rule-based setups', level: 1 })).toBeVisible();
   await expect(page.getByText(/no trained model/).first()).toBeVisible();
 
   // Follow: the backend contract, and the honest warning about grades in v1.
@@ -278,7 +278,7 @@ test('AI setups: follow, setups from notifications and live frames, server size 
   await expect(page.getByRole('list', { name: 'Your follows' }).getByText('EUR/USD', { exact: true })).toBeVisible();
 
   // The setup the server told the user about (ai_setup notification).
-  const table = page.getByRole('region', { name: 'AI setups' });
+  const table = page.getByRole('region', { name: 'Rule-based setups' });
   await expect(table.getByText('XAU/USD')).toBeVisible();
   await expect(table.getByText('Armed: entry valid')).toBeVisible();
   await expect(table.getByText('2,400.00')).toBeVisible();
@@ -427,5 +427,45 @@ test('economic calendar: week of events with impact filter and revision history'
   await expect.poll(() => api.calls.filter((c) => c.path === '/calendar/events').length).toBeGreaterThan(1);
   await events.getByRole('button', { name: /Revisions of USD Federal Funds Rate/ }).first().click();
   await expect(page.getByRole('region', { name: 'Event versions' })).toBeVisible();
+  expect(api.unexpected).toEqual([]);
+});
+
+test('AI insights: typical range, recommendations and a chart-image analysis come from the backend', async ({ page }) => {
+  const api = await mockBackend(page);
+  await seedSession(page);
+  await page.goto('/ai-insights');
+  await expect(page.getByRole('heading', { name: 'AI insights', level: 1 })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Today’s typical range' })).toBeVisible();
+  await expect.poll(() => api.calls.some((c) => c.path === '/ai/volatility/today')).toBe(true);
+  await expect(page.getByRole('region', { name: 'Recommended for you' })).toBeVisible();
+  await expect(page.getByText(/not financial advice/).first()).toBeVisible();
+
+  const png = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000', 'hex');
+  await page.getByLabel('Chart screenshot').setInputFiles({ name: 'chart.png', mimeType: 'image/png', buffer: png });
+  await page.getByRole('button', { name: 'Analyse chart' }).click();
+  await expect.poll(() => api.calls.filter((c) => c.method === 'POST' && c.path === '/analysis/chart-image').length).toBe(1);
+  expect(api.unexpected).toEqual([]);
+});
+
+test('assistant answers from the backend model; prediction history lists the AI engine’s setups', async ({ page }) => {
+  const api = await mockBackend(page);
+  await seedSession(page);
+  await page.goto('/assistant');
+  await expect(page.getByText('AI model').first()).toBeVisible();
+  await page.getByRole('textbox').last().fill('What moves gold today?');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => api.calls.filter((c) => c.method === 'POST' && c.path === '/ai/chat').length).toBe(1);
+  const sent = api.calls.find((c) => c.path === '/ai/chat')?.body as { messages: { role: string }[]; language: string };
+  expect(sent.messages.at(-1)?.role).toBe('user');
+  expect(sent.language).toBe('en');
+
+  await page.goto('/insights');
+  await expect.poll(() => api.calls.some((c) => c.path === '/predictions')).toBe(true);
+  // a setup without a probability shows "—"; one with a probability shows it
+  await expect(page.getByRole('row', { name: /XAU\/USD 15m Long — Stop reached/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /XAU\/USD 15m .* 55%/ }).first()).toBeVisible();
+  // too few decided setups with a probability: no hit rate, calibration or Brier yet
+  await expect(page.getByText(/appear after 100 decided setups/)).toBeVisible();
+  await expect(page.getByRole('term').filter({ hasText: /^(Hit rate|Brier score)$/ })).toHaveCount(0);
   expect(api.unexpected).toEqual([]);
 });

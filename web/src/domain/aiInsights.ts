@@ -1,0 +1,124 @@
+/**
+ * AI outputs the backend already serves, shown on the AI insights page:
+ * today's expected move (ai-service daily volatility, docs/ai-contract.md §14),
+ * ranked recommendations (Y17, docs/recommendations.md) and chart-image
+ * analysis (Y14, docs/chart-analysis.md). Every value comes from the backend;
+ * the client never fills one in. None of it is financial advice.
+ */
+
+export interface Quantiles {
+  p20: number | null;
+  p50: number | null;
+  p80: number | null;
+}
+
+export type VolatilityPendingReason = 'before_window' | 'weekend' | 'not_received';
+
+export interface VolatilityToday {
+  instrumentId: string;
+  /** New York trading day, YYYY-MM-DD. */
+  day: string;
+  /** `ok` once ai-service answered for the day, else `pending` (or what ai-service sent). */
+  status: string;
+  reason: VolatilityPendingReason | null;
+  window: string;
+  model: string | null;
+  expectedMovePct: number | null;
+  rangePct: Quantiles | null;
+  rangeUsd: Quantiles | null;
+  level: string | null;
+  levelLabel: { ar: string; en: string } | null;
+  createdAt: number | null;
+}
+
+export const VOLATILITY_PENDING_TEXT: Record<VolatilityPendingReason, string> = {
+  before_window: 'Published after 02:00 New York time.',
+  weekend: 'No trading day today (weekend).',
+  not_received: 'The AI engine has not published today’s typical range yet. It needs enough 15-minute history first.',
+};
+
+export interface TrackRecord {
+  resolved: number;
+  decided: number;
+  hitRate: number | null;
+  hitRateLower: number | null;
+  meanReturnPct: number | null;
+  meanRealizedR: number | null;
+}
+
+export interface Recommendation {
+  /** The prediction id (`ai:<setup>` or `sig:<uuid>`). */
+  id: string;
+  source: 'ai' | 'strategy';
+  instrumentId: string;
+  symbol: string;
+  timeframe: string;
+  strategyKey: string;
+  direction: 'buy' | 'sell';
+  generatedAt: number;
+  ageBars: number;
+  trackRecord: TrackRecord;
+  /** 0..1, advisory ranking only: never a promise. */
+  score: number;
+  scoreReasons: string[];
+  planMissingReason: 'no_plan_stored' | 'not_sized_yet' | null;
+}
+
+export type ChartAnalysisStatus = 'ok' | 'not_chart' | 'refused' | 'error';
+
+export interface ChartIdea {
+  action: 'buy' | 'sell' | 'wait';
+  confidence: number;
+  entry: number | null;
+  stopLoss: number | null;
+  takeProfit: number | null;
+  riskReward: number | null;
+}
+
+export interface ChartAnalysisResult {
+  isChart: boolean;
+  symbolGuess: string | null;
+  timeframeGuess: string | null;
+  trend: 'up' | 'down' | 'sideways' | null;
+  trendStrength: number | null;
+  patterns: { name: string; confidence: number; description: string }[];
+  supportLevels: number[];
+  resistanceLevels: number[];
+  indicatorsSeen: { name: string; reading: string }[];
+  idea: ChartIdea | null;
+  summary: string;
+  reasoning: string[];
+  warnings: string[];
+  disclaimer: string;
+}
+
+export interface ChartAnalysis {
+  id: string;
+  createdAt: number;
+  status: ChartAnalysisStatus;
+  language: 'ar' | 'en';
+  model: string;
+  result: ChartAnalysisResult | null;
+  error: { code: string | null; message: string | null } | null;
+  cached: boolean;
+}
+
+export interface DailyQuota {
+  limit: number;
+  used: number;
+  remaining: number;
+  resetsAt: number;
+}
+
+export interface ChartAnalysisInput {
+  image: Blob;
+  fileName: string;
+  language: 'ar' | 'en' | null;
+  symbol: string | null;
+  timeframe: string | null;
+}
+
+/** Arabic when the text holds Arabic letters, else English (the backend answers in that language). */
+export function detectLanguage(text: string): 'ar' | 'en' {
+  return /[؀-ۿ]/.test(text) ? 'ar' : 'en';
+}

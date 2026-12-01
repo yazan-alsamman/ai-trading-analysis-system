@@ -13,6 +13,7 @@ import {
   Scale,
   Settings,
   ShieldCheck,
+  Sparkles,
   type LucideIcon,
 } from 'lucide-react';
 import type { DataSource } from '@/services/config';
@@ -60,10 +61,18 @@ const STRATEGIES: NavItem = {
 };
 const AI_SETUPS: NavItem = {
   to: '/ai-setups',
-  label: 'AI setups',
+  label: 'Rule-based setups',
   icon: Crosshair,
-  description: 'Follow instruments, see setups the AI engine armed, size and record them',
+  description: 'Follow instruments, see the setups the AI engine’s rules armed (v1, no trained model), size and record them',
   shortcut: 'g e',
+  backendOnly: true,
+};
+const AI_INSIGHTS: NavItem = {
+  to: '/ai-insights',
+  label: 'AI insights',
+  icon: Sparkles,
+  description: 'Today’s typical range, recommendations and chart-image analysis',
+  shortcut: 'g x',
   backendOnly: true,
 };
 const CALENDAR: NavItem = { to: '/calendar', label: 'Economic calendar', icon: CalendarDays, description: 'Scheduled macro events by currency and impact', shortcut: 'g n', backendOnly: true };
@@ -71,7 +80,7 @@ const BACKTESTS: NavItem = { to: '/backtests', label: 'Backtests', icon: FlaskCo
 
 /** Primary navigation, grouped by the research workflow. */
 export const NAV_GROUPS: readonly NavGroup[] = [
-  { label: 'Research', items: [WORKSPACE, SIGNALS, AI_SETUPS, STRATEGIES, ASSISTANT] },
+  { label: 'Research', items: [WORKSPACE, SIGNALS, AI_SETUPS, AI_INSIGHTS, STRATEGIES, ASSISTANT] },
   { label: 'Risk & monitoring', items: [RISK, ALERTS] },
   { label: 'Review', items: [BACKTESTS, INSIGHTS] },
   { label: 'Market intelligence', items: [CALENDAR, COMMUNITY] },

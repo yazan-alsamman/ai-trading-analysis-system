@@ -7,6 +7,7 @@ import type { Opportunity } from '@/domain/opportunity';
 import type { PredictionRecord } from '@/domain/predictions';
 import type { StrategySignal } from '@/domain/strategySignals';
 import type { LoginInput, RegisterInput, Session, User } from '@/domain/user';
+import type { ChartAnalysis, ChartAnalysisInput, DailyQuota, Recommendation, VolatilityToday } from '@/domain/aiInsights';
 import type { AIExplanation, AIFollow, AIGrade, AISetup, AISetupEvent, AISetupInstrument, AISetupSize, AITake, AITrade } from '@/domain/aiSetups';
 import type { ApiKey, ApiKeyInput, ApiKeyScope, ApiKeyUsageDay } from '@/domain/apiKeys';
 import type { CalendarEvent, CalendarQuery, CalendarResult } from '@/domain/calendar';
@@ -390,6 +391,20 @@ export interface AISetupService {
   subscribe(instrument: AISetupInstrument, onEvent: (event: AISetupEvent) => void): Unsubscribe;
 }
 
+/**
+ * AI outputs on the AI insights page: today's expected move, recommendations,
+ * chart-image analysis and the daily quotas of the two Gemini features.
+ */
+export interface AIInsightsService {
+  volatilityToday(instrumentId: string, options?: CallOptions): Promise<VolatilityToday>;
+  recommendations(limit: number, options?: CallOptions): Promise<Recommendation[]>;
+  /** One image, analysed synchronously; uses one unit of the daily quota unless the result was cached. */
+  analyseChart(input: ChartAnalysisInput): Promise<ChartAnalysis>;
+  chartHistory(limit: number, options?: CallOptions): Promise<ChartAnalysis[]>;
+  chartQuota(options?: CallOptions): Promise<DailyQuota>;
+  chatQuota(options?: CallOptions): Promise<DailyQuota>;
+}
+
 /** Economic calendar (docs/economic-calendar.md). */
 export interface CalendarService {
   events(query: CalendarQuery, options?: CallOptions): Promise<CalendarResult>;
@@ -484,6 +499,7 @@ export interface Services {
   expertStudio: ExpertStudioService;
   apiKeys: ApiKeyService;
   aiSetups: AISetupService;
+  aiInsights: AIInsightsService;
   calendar: CalendarService;
   marketContext: MarketContextService;
   admin: AdminService;

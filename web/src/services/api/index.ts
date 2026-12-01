@@ -1,9 +1,7 @@
 import { z } from 'zod';
-import type { AssistantDescription } from '@/domain/assistant';
 import { getInstrument, type InstrumentSymbol } from '@/domain/instruments';
 import type { Quote, Timeframe } from '@/domain/market';
 import type { Session } from '@/domain/user';
-import { composeReply } from '../demo/assistant';
 import type { AppConfig } from '../config';
 import { ApiError, isApiError } from '../errors';
 import { TokenPairSchema } from '../schemas';
@@ -37,6 +35,7 @@ import { apiAlertHistory, apiExpertStudio, apiKeyService, apiNotificationSetting
 import { apiBacktestService, apiInstrumentDirectory, apiStrategyService } from './labApi';
 import { apiAdminService } from './adminApi';
 import { apiAISetupService, apiCalendarService } from './aiApi';
+import { apiAIInsightsService, apiAssistantService, apiPredictionService } from './aiInsightsApi';
 import { apiMarketContextService } from './extrasApi';
 import { apiSocialService } from './socialApi';
 
@@ -199,13 +198,6 @@ function apiAuthService(http: HttpClient): Services['auth'] {
   };
 }
 
-/** The assistant has no backend provider yet: the rule-based composer runs locally on the context shown. */
-const RULES_ASSISTANT: AssistantDescription = {
-  provider: 'demo-rules',
-  label: 'Rule-based',
-  description: 'No AI provider is connected to the backend yet. Answers are assembled with fixed rules from the data listed under “Context”, in your browser.',
-};
-
 /** risk config paths the web client edits; everything else in the server config is preserved. */
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const obj = (v: unknown): Record<string, unknown> => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
@@ -251,9 +243,7 @@ export function createApiServices(cfg: AppConfig, store: SessionStore, onUnautho
       getLatest: missing('The AI model’s analysis (probability, zones, evidence) is not exposed by the backend yet.'),
       list: missing('The AI model’s signals are not exposed by the backend yet. Strategy-engine signals are listed instead.'),
     },
-    predictions: {
-      listHistory: missing('Prediction history and model analytics are not available from the backend yet.'),
-    },
+    predictions: apiPredictionService(http),
     alerts: {
       list: async (o) => {
         const p = await http.request('GET', endpoints.alerts.list, { query: { limit: 100 }, schema: page(PriceAlertRead), ...(o?.signal ? { signal: o.signal } : {}) });
@@ -432,17 +422,12 @@ export function createApiServices(cfg: AppConfig, store: SessionStore, onUnautho
         };
       },
     },
-    assistant: {
-      describe: () => RULES_ASSISTANT,
-      async reply(messages, context) {
-        const question = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
-        return composeReply(question, context, Date.now());
-      },
-    },
+    assistant: apiAssistantService(http, async (symbol) => (await registry.load()).bySymbol.get(symbol)?.id ?? null),
     instruments: apiInstrumentDirectory(http),
     strategies: apiStrategyService(http),
     backtests: apiBacktestService(http, socket),
     aiSetups: apiAISetupService(http, socket),
+    aiInsights: apiAIInsightsService(http),
     calendar: apiCalendarService(http),
     marketContext: apiMarketContextService(http),
     admin: apiAdminService(http),
