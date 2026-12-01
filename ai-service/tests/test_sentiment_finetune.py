@@ -108,3 +108,33 @@ def test_chosen_model_is_best_mean_over_five_seeds():
 def test_summary_needs_all_registered_seeds():
     with pytest.raises(ValueError):
         ft.summarise({"F1": _final(2e-5, [0.9] * 5)[:4]})
+
+
+def test_init_missing_and_check_finite():
+    torch = pytest.importorskip("torch")
+
+    class Out:
+        def __init__(self, logits):
+            self.logits = logits
+
+    class Net(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.body = torch.nn.Linear(4, 4)
+            self.classifier = torch.nn.Linear(4, 3)
+
+        def forward(self, input_ids, attention_mask=None):
+            return Out(self.classifier(self.body(input_ids.float())))
+
+    net = Net()
+    with torch.no_grad():
+        net.classifier.weight.fill_(float("nan"))
+        net.classifier.bias.fill_(float("inf"))
+    inputs = {"input_ids": torch.ones(2, 4, dtype=torch.long)}
+    with pytest.raises(FloatingPointError, match="non-finite weights"):
+        ft.check_finite(net, inputs, "D1")
+    done = ft.init_missing(net, ["classifier.weight", "classifier.bias", "absent"], 0.02)
+    assert done == ["classifier.weight", "classifier.bias"]
+    assert torch.all(net.classifier.bias == 0)
+    assert net.classifier.weight.abs().max() < 0.2
+    ft.check_finite(net, inputs, "D1")

@@ -186,9 +186,9 @@ Notebooks under `notebooks/sentiment/`.
 | 2026-11-30 (`50c65fd`) | FinBERT as released vs the selected Qwen pipeline and C2 | `10_finbert_validation.ipynb` | FinBERT 0.7274, Qwen 0.8649, C2 0.8644 |
 | 2026-11 (`50c65fd`) | Five Finnhub batches of 70 live headlines; reference = AI (Codex) labels, not human; rules revised between batches | `05`-`09_finnhub_*.ipynb` | Last batch: Qwen 57/70 (macro-F1 0.7383), C2 43/70 (0.4598). Agreement with an AI annotator only; the human benchmark (`09_finnhub_treasury_human.ipynb`) has not been run |
 
-| 2026-12-01 (`d703f8c` + precision fix) | Fine-tuning F1, F2, D1 on train, chosen on validation (PREREG §4.2, §12.4), Colab GPU | `notebooks/sentiment/11_finetune_colab.ipynb`, results in Yazan's Drive | F1 mean macro-F1 0.8853 (SD 0.0053, lr 3e-5); F2 0.8903 (SD 0.0019, lr 5e-5); D1 failed (bf16 collapse to one class, 0.1832 everywhere), rerun in fp32 pending. Registered model choice; still validation only |
+| 2026-12-01 (`d703f8c` + precision fix) | Fine-tuning F1, F2, D1 on train, chosen on validation (PREREG §4.2, §12.4), Colab GPU | `notebooks/sentiment/11_finetune_colab.ipynb`, results in Yazan's Drive | F1 mean macro-F1 0.8853 (SD 0.0053, lr 3e-5); F2 0.8903 (SD 0.0019, lr 5e-5); D1 failed (bf16 collapse to one class, 0.1832 everywhere); the fp32 rerun stopped on a non-finite loss in epoch 1 with no score; rerun with slow tokenizer and explicit head init pending. Registered model choice; still validation only |
 
-Not yet run: D1 in fp32, the daily index study (S2), the live human-labelled
+Not yet run: a finished D1, the daily index study (S2), the live human-labelled
 set (S6). The sentiment test split and every lockbox file are untouched.
 
 ## Outcome mix of E1 by horizon

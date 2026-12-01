@@ -185,6 +185,41 @@ def fingerprint(frame: pd.DataFrame, cols: list[str]) -> str:
     return hashlib.sha256(frame[cols].to_csv(index=False).encode()).hexdigest()
 
 
+def init_missing(model, missing: list[str], std: float) -> list[str]:
+    """Normal(0, std) weights and zero biases for every parameter the checkpoint did not hold."""
+    import torch
+
+    params = dict(model.named_parameters())
+    done = []
+    with torch.no_grad():
+        for name in missing:
+            if name not in params:
+                continue
+            p = params[name]
+            if name.endswith("bias") or p.dim() == 1:
+                p.zero_()
+            else:
+                p.normal_(0.0, std)
+            done.append(name)
+    return done
+
+
+def check_finite(model, inputs: dict, cid: str) -> None:
+    """Fail before training when a weight or the first batch's logits are not finite."""
+    import torch
+
+    bad = [n for n, p in model.named_parameters() if not torch.isfinite(p).all()]
+    if bad:
+        raise FloatingPointError(f"{cid}: non-finite weights after loading: {bad[:5]}")
+    was_training = model.training
+    model.eval()
+    with torch.inference_mode():
+        logits = model(**inputs).logits
+    model.train(was_training)
+    if not torch.isfinite(logits).all():
+        raise FloatingPointError(f"{cid}: non-finite logits on the first batch before training")
+
+
 def out_dir(cfg: Config, cid: str) -> Path:
     return cfg.root / "finetune" / cid
 
@@ -211,7 +246,11 @@ def finetune(cfg: Config, cid: str, smoke: bool = False) -> dict:
         train = train.sample(n=min(256, len(train)), random_state=SEEDS[0]).sort_values("row_id")
     labels = list(b.LABELS)
     label_ids = {label: i for i, label in enumerate(labels)}
-    tokenizer = AutoTokenizer.from_pretrained(folder, local_files_only=True)
+    # DeBERTa-v3: the slow SentencePiece tokenizer it was released with; the converted fast one
+    # warns about a wrong regex on recent transformers (2026-12-01 Colab run)
+    tokenizer = AutoTokenizer.from_pretrained(
+        folder, local_files_only=True, use_fast=cand.model == "finbert"
+    )
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     # FinBERT: fp16 mixed precision on GPU. DeBERTa-v3 runs in fp32 (TF32 matmuls on GPU): its
     # first bf16 run collapsed to one class with non-finite logits (§12.4, 2026-12-01).
@@ -253,14 +292,20 @@ def finetune(cfg: Config, cid: str, smoke: bool = False) -> dict:
             model.config.id2label = dict(enumerate(labels))
             model.config.label2id = label_ids
         else:  # new 3-way head
-            model = AutoModelForSequenceClassification.from_pretrained(
+            model, info = AutoModelForSequenceClassification.from_pretrained(
                 folder,
                 local_files_only=True,
                 num_labels=3,
                 id2label=dict(enumerate(labels)),
                 label2id=label_ids,
+                output_loading_info=True,
             )
-        return model.to(device)
+            # initialise the new modules ourselves: some transformers versions leave them as
+            # uninitialised memory, which gave D1 non-finite logits at the first step
+            init_missing(model, info["missing_keys"], model.config.initializer_range)
+        model = model.to(device)
+        check_finite(model, batch(x_train, range(min(BATCH, len(x_train)))), cid)
+        return model
 
     def train_epochs(model, x, y, w, rate, epochs, seed, evaluate_each):
         optimizer = torch.optim.AdamW(model.parameters(), lr=rate, weight_decay=WEIGHT_DECAY)
@@ -271,14 +316,17 @@ def finetune(cfg: Config, cid: str, smoke: bool = False) -> dict:
         for epoch in range(1, epochs + 1):
             model.train()
             order = rng.permutation(len(x))
-            for start in range(0, len(order), BATCH):
+            for step, start in enumerate(range(0, len(order), BATCH)):
                 ix = order[start : start + BATCH]
                 optimizer.zero_grad(set_to_none=True)
                 with torch.autocast(device.type, dtype=dtype, enabled=dtype is not None):
                     logits = model(**batch(x, ix)).logits
                 loss = torch.nn.functional.cross_entropy(logits.float(), y[ix.tolist()], weight=w)
                 if not use_scaler and not torch.isfinite(loss):
-                    raise FloatingPointError(f"{cid}: non-finite loss at epoch {epoch}")
+                    raise FloatingPointError(
+                        f"{cid}: non-finite loss at epoch {epoch} step {step} "
+                        f"(lr {schedule.get_last_lr()[0]:.3g})"
+                    )
                 scaler.scale(loss).backward()
                 scaler.unscale_(optimizer)
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -366,6 +414,8 @@ def finetune(cfg: Config, cid: str, smoke: bool = False) -> dict:
 
     if smoke:
         return {"smoke": trial(RATES[0], SEEDS[0])}
+    # a failed run must not leave an earlier selection behind for `select` to read
+    (root / "selection.json").unlink(missing_ok=True)
     grid = [trial(rate, SEEDS[0]) for rate in RATES]
     rate = choose_rate(grid)
     final = [trial(rate, seed) for seed in SEEDS]

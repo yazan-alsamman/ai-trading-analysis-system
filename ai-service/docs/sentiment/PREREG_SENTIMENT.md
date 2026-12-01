@@ -304,7 +304,12 @@ nothing in §4.2 or §4.3 changes.
    GPU). Change of 2026-12-01: the first D1 run used bf16 and collapsed in every trial to a single
    class (validation macro-F1 0.1832 at every rate and seed, the signature of non-finite logits);
    it is a failed run, not a result, and is rerun in fp32 with a stop on any non-finite loss. No
-   other setting changes, and F1 / F2 are not retrained.
+   other setting changes, and F1 / F2 are not retrained. Second change, same day: the fp32 rerun
+   also stopped with a non-finite loss in the first epoch, so the cause is not precision. D1 now
+   uses DeBERTa-v3's slow SentencePiece tokenizer (the converted fast one warned of a wrong
+   regex), initialises its new pooler and head itself (Normal(0, 0.02) weights, zero biases),
+   and checks that all weights and the first batch's logits are finite before training. The
+   failed attempts produced no validation scores.
 4. **Grid and seeds.** Each candidate's learning rate is chosen from {2e-5, 3e-5, 5e-5} with seed
    20261118 by validation macro-F1 (ties to the smaller rate); the chosen rate is then trained
    with the five seeds 20261118-20261122.
