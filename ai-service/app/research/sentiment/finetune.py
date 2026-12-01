@@ -248,6 +248,9 @@ def check_finite(model, inputs: dict, cid: str) -> None:
     """Fail before training when a weight or the first batch's logits are not finite."""
     import torch
 
+    low = sorted({str(p.dtype) for p in model.parameters()} - {"torch.float32"})
+    if low:  # transformers 5 loads a checkpoint in its stored dtype unless told otherwise
+        raise TypeError(f"{cid}: weights must be float32 for training, found {low}")
     bad = [n for n, p in model.named_parameters() if not torch.isfinite(p).all()]
     if bad:
         raise FloatingPointError(f"{cid}: non-finite weights after loading: {bad[:5]}")
@@ -322,7 +325,7 @@ def finetune(cfg: Config, cid: str, smoke: bool = False) -> dict:
     def load_model():
         if cand.model == "finbert":  # keep the released head, reordered to our label order
             model = AutoModelForSequenceClassification.from_pretrained(
-                folder, local_files_only=True
+                folder, local_files_only=True, dtype=torch.float32
             )
             order = torch.tensor(head_order(model.config.id2label))
             head = model.classifier
@@ -335,6 +338,7 @@ def finetune(cfg: Config, cid: str, smoke: bool = False) -> dict:
             model, info = AutoModelForSequenceClassification.from_pretrained(
                 folder,
                 local_files_only=True,
+                dtype=torch.float32,
                 num_labels=3,
                 id2label=dict(enumerate(labels)),
                 label2id=label_ids,
@@ -487,7 +491,7 @@ def diagnose(cfg: Config, cid: str = "D1") -> dict:
         folder, local_files_only=True, use_fast=cand.model == "finbert"
     )
     model, info = AutoModelForSequenceClassification.from_pretrained(
-        folder, local_files_only=True, num_labels=3, output_loading_info=True
+        folder, local_files_only=True, num_labels=3, output_loading_info=True, dtype=torch.float32
     )
     if cand.model != "finbert":
         init_missing(model, info["missing_keys"], model.config.initializer_range)
@@ -499,6 +503,7 @@ def diagnose(cfg: Config, cid: str = "D1") -> dict:
         "torch": torch.__version__,
         "transformers": transformers.__version__,
         "tokenizer": type(tokenizer).__name__,
+        "weight_dtypes": sorted({str(p.dtype) for p in model.parameters()}),
         "pad_token_id": pad,
         "max_token_id": max(max(s) for s in ids),
         "vocab_size": model.config.vocab_size,
@@ -543,7 +548,11 @@ def diagnose(cfg: Config, cid: str = "D1") -> dict:
     def steps(name, device, foreach, n=4, rate=2e-5):
         """A few real AdamW steps on fixed batches, each run from a fresh checkpoint load."""
         fresh, info2 = AutoModelForSequenceClassification.from_pretrained(
-            folder, local_files_only=True, num_labels=3, output_loading_info=True
+            folder,
+            local_files_only=True,
+            num_labels=3,
+            output_loading_info=True,
+            dtype=torch.float32,
         )
         init_missing(fresh, info2["missing_keys"], fresh.config.initializer_range)
         fresh = fresh.to(device).train()

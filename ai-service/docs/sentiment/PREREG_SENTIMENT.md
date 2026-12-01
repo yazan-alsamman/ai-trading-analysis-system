@@ -309,7 +309,12 @@ nothing in §4.2 or §4.3 changes.
    uses DeBERTa-v3's slow SentencePiece tokenizer (the converted fast one warned of a wrong
    regex), initialises its new pooler and head itself (Normal(0, 0.02) weights, zero biases),
    and checks that all weights and the first batch's logits are finite before training. The
-   failed attempts produced no validation scores.
+   failed attempts produced no validation scores. Cause found the same day (one-batch diagnose
+   on train rows only): transformers 5 loads a checkpoint in its stored dtype, and the DeBERTa-v3
+   weights are stored in fp16, so AdamW ran on fp16 weights and every weight became NaN after the
+   first step (eps 1e-8 underflows; 0/0 for rows with no gradient). This was also the cause of the
+   first "bf16" collapse. All checkpoints are now loaded explicitly as fp32 and training refuses
+   any other weight dtype. FinBERT is stored in fp32, so F1 / F2 are unaffected and not retrained.
 4. **Grid and seeds.** Each candidate's learning rate is chosen from {2e-5, 3e-5, 5e-5} with seed
    20261118 by validation macro-F1 (ties to the smaller rate); the chosen rate is then trained
    with the five seeds 20261118-20261122.
