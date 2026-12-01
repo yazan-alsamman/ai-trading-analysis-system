@@ -1,6 +1,7 @@
 # TRIAD → backend push (contract `triad-push/0.1`)
 
-Status: agreed with Yazan (backend) on 2026-12-01, with his two changes (X-API-Key header, admin-only reads).
+Status: agreed with Yazan (backend) on 2026-12-01, with his changes (X-API-Key header; read endpoints open to
+every signed-in user, labelled demo / forward test, accepted by Fadi the same day).
 TRIAD's side is built and tested against a mock endpoint (`src/tsr/live/push.py`, `scripts/triad_push.py`,
 `tests/test_push.py`); the backend PR is in progress (Yazan); not running on the VPS yet.
 
@@ -26,9 +27,9 @@ VPS: run_live.py / run_intra5.py / run_intraf.py ──emit()──► data/live
   what already happened, so a backend outage or bug cannot change a trade.
 - Events carry prices, R and lots, never the account number, balance, password or the Telegram token.
 - The backend shows TRIAD as "demo / forward test" signals, separate from ai-service setups.
-- TRIAD's buy/sell signals are direction calls, and the project rules say no direction model. During the
-  forward test they are therefore visible to the team (admins) only. Showing them to users later needs an
-  explicit decision by both Fadi and Yazan.
+- TRIAD's buy/sell signals are direction calls, an explicit exception to ai-service's "direction stays
+  unforecastable" research finding. Fadi and Yazan agreed on 2026-12-01 to show them to every signed-in
+  user, always labelled **demo / forward test**. They stay out of ai-service's own setups and models.
 
 ## 3. Transport
 
@@ -120,13 +121,12 @@ byte-identical trades; with push on it emits 377 events with unique ids, and the
    `received_at`) and a current-state view per `setup_id`. Not mixed into the existing signals tables:
    raw events have a different lifecycle, and it keeps TRIAD apart from ai-service setups.
 3. `POST /api/v1/triad/events` as in section 3, rate limit 60/min.
-4. Admin-only read endpoints (not `signals:read`): open setups, closed trades with R, service health from the
-   last heartbeat (stale after 3 min). Regular users and their API keys do not see TRIAD.
+4. Read endpoints for every signed-in user: open setups, closed trades with R, service health from the last
+   heartbeat (stale after 3 min). The app and website label everything TRIAD as demo / forward test.
 
 ## 7. Decided and open
 
-- Decided: separate table; admin-only during the forward test; public HTTPS via Nginx with the key as the
-  only credential (+ IP allow-list if the VPS IP is fixed); `X-API-Key` header.
-- Open: whether TRIAD signals are ever shown to users (direction calls vs the no-direction-model rule):
-  a joint decision by Fadi and Yazan, not before the forward test ends.
+- Decided (2026-12-01, Fadi + Yazan): separate table; reads open to all signed-in users with the demo /
+  forward-test label; `triad:write` key on admin accounts only; public HTTPS via Nginx with the key as the
+  only credential (+ IP allow-list if the VPS IP is fixed); `X-API-Key` header; 60 requests/min.
 - Open: the VPS's fixed IP for the allow-list (Fadi to check with the VPS provider).
