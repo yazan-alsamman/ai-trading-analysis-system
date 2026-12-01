@@ -291,7 +291,9 @@ walk-forward before 2024 is read. Window 13 (2024-01 to 2024-06) is forecast by 
 **Power statement (numbers to be filled before signature, counts and development data only).**
 `python -m app research news-impact count --start 2024-01-01 --end 2026-01-10` reads only the
 calendar and bar timestamps (no price, target or feature); the count of usable E1 clusters (G3 pass,
-no 60-minute overlap) is entered here: **n = ___**. The smallest detectable relative reduction in mean pinball loss is
+no 60-minute overlap) is entered here: **n = 551** (counted 2026-12-01 at `5cebe4d` on Yazan's
+PC, INZO M1 timestamps only: 643 clusters, 635 pass G3, 551 usable for y_60; they fall in 27
+four-week blocks, 20.4 per block, so n_eff ≈ 27; 32 sparse days dropped). The smallest detectable relative reduction in mean pinball loss is
 computed from 2012-2023 per-cluster loss differences (candidate minus best baseline, development
 only) as (1.645 + 0.84) × SD / √n_eff, with n_eff = n / (mean clusters per 4-week block):
 **MDE = ___ % at 80% power**. A negative E1 with an MDE above the effect of interest is reported as
