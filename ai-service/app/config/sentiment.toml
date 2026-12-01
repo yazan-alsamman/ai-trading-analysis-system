@@ -103,3 +103,5 @@ sha256 = "e5897858ff819aad7629b96ce521ae5477952d03634ef5dd30ed2d76357a9f00"
 [models.deberta]
 repo = "microsoft/deberta-v3-base"
 weights = "pytorch_model.bin"
+revision = "8ccc9b6f36199bec6961081d44eb72fb3f7353f3"
+sha256 = "691d48a2800b926a19e3051def466fc2cca4f59a15e42ce4a0cf7f1b380b5e33"

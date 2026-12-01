@@ -291,17 +291,20 @@ nothing in §4.2 or §4.3 changes.
 
 1. **Checkpoints.** FinBERT: `ProsusAI/finbert` at `0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031`
    (weights SHA-256 `e5897858…9f00`, already used for C3). DeBERTa: `microsoft/deberta-v3-base`,
-   pinned by `sentiment pin deberta` to the hub's `main` commit at the time of the run, before any
-   D1 training; the revision and SHA-256 are written to `app/config/sentiment.toml` and copied
-   here before the test split is opened. Training stops if the weights differ from the pin.
+   pinned on 2026-12-01 before any D1 training at `8ccc9b6f36199bec6961081d44eb72fb3f7353f3`
+   (`pytorch_model.bin` SHA-256 `691d48a2800b926a19e3051def466fc2cca4f59a15e42ce4a0cf7f1b380b5e33`).
+   Training stops if the weights differ from the pin.
 2. **Heads.** F1 and F2 keep FinBERT's released 3-way head (rows reordered to negative, neutral,
    positive). D1 gets a new 3-way head.
 3. **Shared settings.** Max length 64, AdamW (weight decay 0.01), batch 32, linear schedule with
    10% warm-up, gradient clipping 1.0, class-weighted cross-entropy with w_c = n / (3 n_c) on the
    gold train split, up to 5 epochs. Early stopping: training ends at the first epoch whose
    validation macro-F1 does not beat the best so far; the best epoch's weights are kept.
-   Precision: fp16 mixed precision for FinBERT on GPU; bf16 for DeBERTa where the GPU supports it,
-   else fp32 (DeBERTa-v3 is unstable in fp16).
+   Precision: fp16 mixed precision for FinBERT on GPU; DeBERTa in fp32 (TF32 matrix products on
+   GPU). Change of 2026-12-01: the first D1 run used bf16 and collapsed in every trial to a single
+   class (validation macro-F1 0.1832 at every rate and seed, the signature of non-finite logits);
+   it is a failed run, not a result, and is rerun in fp32 with a stop on any non-finite loss. No
+   other setting changes, and F1 / F2 are not retrained.
 4. **Grid and seeds.** Each candidate's learning rate is chosen from {2e-5, 3e-5, 5e-5} with seed
    20261118 by validation macro-F1 (ties to the smaller rate); the chosen rate is then trained
    with the five seeds 20261118-20261122.

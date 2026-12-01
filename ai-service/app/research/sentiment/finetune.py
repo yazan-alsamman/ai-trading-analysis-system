@@ -213,13 +213,12 @@ def finetune(cfg: Config, cid: str, smoke: bool = False) -> dict:
     label_ids = {label: i for i, label in enumerate(labels)}
     tokenizer = AutoTokenizer.from_pretrained(folder, local_files_only=True)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    # DeBERTa-v3 overflows in fp16; use bf16 where the GPU has it, else full precision
-    if device.type != "cuda":
-        dtype = None
-    elif cand.model == "deberta":
-        dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else None
-    else:
-        dtype = torch.float16
+    # FinBERT: fp16 mixed precision on GPU. DeBERTa-v3 runs in fp32 (TF32 matmuls on GPU): its
+    # first bf16 run collapsed to one class with non-finite logits (§12.4, 2026-12-01).
+    dtype = torch.float16 if device.type == "cuda" and cand.model == "finbert" else None
+    if device.type == "cuda":
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
     use_scaler = dtype == torch.float16
 
     def encode(texts: list[str]) -> list[list[int]]:
@@ -278,6 +277,8 @@ def finetune(cfg: Config, cid: str, smoke: bool = False) -> dict:
                 with torch.autocast(device.type, dtype=dtype, enabled=dtype is not None):
                     logits = model(**batch(x, ix)).logits
                 loss = torch.nn.functional.cross_entropy(logits.float(), y[ix.tolist()], weight=w)
+                if not use_scaler and not torch.isfinite(loss):
+                    raise FloatingPointError(f"{cid}: non-finite loss at epoch {epoch}")
                 scaler.scale(loss).backward()
                 scaler.unscale_(optimizer)
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -306,7 +307,6 @@ def finetune(cfg: Config, cid: str, smoke: bool = False) -> dict:
         "train": fingerprint(train, ["row_id", "headline", "label"]),
         "validation": fingerprint(validation, ["row_id", "headline", "label"]),
         "fpb": fingerprint(fpb, ["sentence", "label"]) if fpb is not None else None,
-        "code": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "torch": str(torch.__version__),
         "device": str(device),
         "dtype": str(dtype),
@@ -319,7 +319,9 @@ def finetune(cfg: Config, cid: str, smoke: bool = False) -> dict:
         result_file = folder_t / "result.json"
         if result_file.exists():
             saved = json.loads(result_file.read_text())
-            if saved["signature"] == signature:
+            # the code hash is recorded, not matched: fixes that leave a candidate's run unchanged
+            # (such as D1's precision) must not retrain the others
+            if {k: v for k, v in saved["signature"].items() if k != "code"} == signature:
                 return saved
         folder_t.mkdir(exist_ok=True)
         set_seed(seed)
@@ -352,6 +354,7 @@ def finetune(cfg: Config, cid: str, smoke: bool = False) -> dict:
             "macro_f1": best["macro_f1"],
             "history": history,
             "signature": signature,
+            "code": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         }
         tmp = result_file.with_suffix(".tmp")
         tmp.write_text(json.dumps(result, indent=2))
