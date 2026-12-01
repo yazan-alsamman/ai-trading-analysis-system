@@ -5,6 +5,9 @@ A logged-in user uploads a screenshot of a price chart and gets a structured, ch
 - an idea (buy, sell or wait, with a confidence);
 - a short summary in Arabic or English.
 
+With `AI_LLM_PROVIDER=qwen` a self-hosted Qwen analyses the image first and Gemini is the
+fallback: see `docs/ai-providers.md`.
+
 It is an educational aid and **not financial advice**: every result carries a fixed disclaimer
 added by the backend.
 

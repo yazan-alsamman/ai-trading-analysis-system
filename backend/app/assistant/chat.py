@@ -1,5 +1,6 @@
 """The AI assistant chat (docs/ai-chat.md): Gemini text answers with the platform's market
-context.
+context. With ``AI_LLM_PROVIDER=qwen`` a self-hosted Qwen answers first and Gemini takes over
+when it fails (docs/ai-providers.md); the API is the same.
 
 - Stateless: the app sends the conversation (at most 20 turns) with every question; nothing
   of the conversation is stored. Only a log line with the token usage.
@@ -33,6 +34,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
+from app.llm import ollama
 from app.models.candle import Timeframe
 from app.models.instrument import Instrument
 from app.models.user import User
@@ -71,13 +73,19 @@ def model_name() -> str:
     return settings.ai_chat_model.strip() or settings.chart_vision_model
 
 
+def gemini_configured() -> bool:
+    return bool(get_settings().gemini_api_key.strip())
+
+
 def configured() -> tuple[bool, str | None]:
     settings = get_settings()
     if not settings.ai_chat_enabled:
         return False, "AI_CHAT_ENABLED=false"
-    if not settings.gemini_api_key.strip():
-        return False, "GEMINI_API_KEY is not set"
-    return True, None
+    if ollama.configured()[0] or gemini_configured():
+        return True, None
+    if ollama.provider() == "qwen":
+        return False, "OLLAMA_URL and GEMINI_API_KEY are not set"
+    return False, "GEMINI_API_KEY is not set"
 
 
 def require_enabled() -> None:
@@ -351,7 +359,72 @@ def _unavailable(code: str, message: str) -> HTTPException:
     )
 
 
+ACK = "Understood. I will use only this context."
+
+
 async def ask(messages: list[dict[str, str]], context: str, *, client: Any = None) -> ChatAnswer:
+    """The answer from the configured provider: Qwen first when it is on, then Gemini (if it has
+    a key) with the rest of ``AI_CHAT_TIMEOUT_SECONDS``."""
+    settings = get_settings()
+    started = time.monotonic()
+    deadline = started + settings.ai_chat_timeout_seconds
+    if ollama.configured()[0]:
+        fallback = gemini_configured()
+        budget = settings.ai_chat_timeout_seconds
+        if fallback:
+            budget = min(settings.ollama_chat_timeout_seconds, budget)
+        try:
+            return await _ask_qwen(messages, context, budget)
+        except ollama.OllamaError as exc:
+            if not fallback:
+                raise _qwen_error(exc) from None
+            logger.warning("ai chat: qwen failed (%s), falling back to Gemini", exc.code)
+    return await _ask_gemini(messages, context, client, started, deadline)
+
+
+async def _ask_qwen(messages: list[dict[str, str]], context: str, budget: float) -> ChatAnswer:
+    settings = get_settings()
+    chat_messages: list[dict[str, Any]] = [
+        {"role": "system", "content": prompt()},
+        {"role": "user", "content": context},
+        {"role": "assistant", "content": ACK},
+        *({"role": m["role"], "content": m["content"]} for m in messages),
+    ]
+    started = time.monotonic()
+    reply = await ollama.chat(
+        chat_messages,
+        timeout=budget,
+        max_tokens=settings.ai_chat_max_output_tokens,
+        temperature=TEMPERATURE,
+    )
+    latency_ms = round((time.monotonic() - started) * 1000)
+    logger.info(
+        "ai chat provider=qwen model=%s tokens_in=%s tokens_out=%s latency_ms=%d",
+        reply.model, reply.input_tokens, reply.output_tokens, latency_ms,
+    )  # fmt: skip
+    return ChatAnswer(
+        reply.content, reply.model, reply.input_tokens, reply.output_tokens, latency_ms
+    )
+
+
+def _qwen_error(exc: ollama.OllamaError) -> HTTPException:
+    """Qwen alone (no Gemini key) failed: the same codes as a Gemini failure."""
+    if exc.code == "timeout":
+        return _unavailable("timeout", "the assistant did not answer in time, try again later")
+    if exc.code == "empty_answer":
+        return _error(422, "empty_answer", "the model returned an empty answer")
+    if exc.code == "rejected":
+        return _error(422, "could_not_answer", "the model rejected the question")
+    return _unavailable("model_unavailable", "the assistant is unavailable, try again later")
+
+
+async def _ask_gemini(
+    messages: list[dict[str, str]],
+    context: str,
+    client: Any,
+    started: float,
+    deadline: float,
+) -> ChatAnswer:
     from google.genai import errors, types  # noqa: PLC0415
 
     settings = get_settings()
@@ -366,14 +439,12 @@ async def ask(messages: list[dict[str, str]], context: str, *, client: Any = Non
         types.Content(role="user", parts=[types.Part.from_text(text=context)]),
         types.Content(
             role="model",
-            parts=[types.Part.from_text(text="Understood. I will use only this context.")],
+            parts=[types.Part.from_text(text=ACK)],
         ),
     ]
     for m in messages:
         role = "model" if m["role"] == "assistant" else "user"
         contents.append(types.Content(role=role, parts=[types.Part.from_text(text=m["content"])]))
-    started = time.monotonic()
-    deadline = started + settings.ai_chat_timeout_seconds
     response, attempt = None, 0
     while response is None:
         attempt += 1

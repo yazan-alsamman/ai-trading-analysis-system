@@ -135,6 +135,21 @@ services:
     mem_limit: 512m  # B7: models and features in memory (approved; was 256m)
     cpus: 0.5
 
+  # Self-hosted Qwen (docs/ai-providers.md). OFF: it starts only with COMPOSE_PROFILES=qwen in
+  # the server .env, and the backend uses it only with AI_LLM_PROVIDER=qwen and OLLAMA_URL. The
+  # current 2 vCPU VPS has ~3.5 GB free for a ~3.3 GB model: do not turn it on there. Internal
+  # network only, never a published port.
+  ollama:
+    profiles: ["qwen"]
+    image: ollama/ollama:0.40.17
+    restart: unless-stopped
+    logging: *logging
+    cpu_shares: 512
+    volumes:
+      - ollama_models:/root/.ollama
+    mem_limit: 6g
+    cpus: 2
+
   nginx:
     # nginx:1.27-alpine plus the built web client (web/Dockerfile)
     image: ${WEB_IMAGE:-ghcr.io/yazan-alsamman/ai-trading-web}:${IMAGE_TAG:?}
@@ -169,3 +184,4 @@ networks:
 
 volumes:
   db_data:
+  ollama_models:

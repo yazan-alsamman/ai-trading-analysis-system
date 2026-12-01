@@ -284,6 +284,19 @@ class Settings(BaseSettings):
     ai_chat_daily_limit_expert: int = 100
     ai_chat_daily_limit_admin: int = 300
     ai_chat_cost: int = 3  # rate-limit cost of POST /ai/chat
+    # The model provider of the assistant chat and the chart analysis (docs/ai-providers.md):
+    # "gemini" (default) or "qwen", a self-hosted model through Ollama at OLLAMA_URL (internal
+    # address only). With qwen, a failed or slow Qwen call falls back to Gemini when
+    # GEMINI_API_KEY is set; without a key, Qwen alone answers
+    ai_llm_provider: str = "gemini"
+    ollama_url: str = ""
+    ollama_model: str = "qwen3.5:4b-q4_K_M"
+    ollama_num_ctx: int = 4096
+    ollama_keep_alive: str = "30m"  # how long Ollama keeps the model in memory after a call
+    # the share of each feature's budget (AI_CHAT_ / CHART_VISION_TIMEOUT_SECONDS) Qwen may use
+    # when Gemini can take over; the rest is left for the fallback
+    ollama_chat_timeout_seconds: float = 25
+    ollama_chart_timeout_seconds: float = 30
     # Paper trading (docs/paper-trading.md): simulated orders on live prices, no real money
     paper_trading_enabled: bool = True
     paper_initial_balance: float = 10_000.0  # USD, for a new or reset account

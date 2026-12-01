@@ -192,6 +192,18 @@ services:
     volumes:
       - ./tools/fake_gemini:/fake:ro
 
+  # Self-hosted Qwen for the assistant chat and the chart analysis (docs/ai-providers.md).
+  # Only with its profile: docker compose --profile qwen up -d ollama, then once
+  #   docker compose exec ollama ollama pull qwen3.5:4b-q4_K_M
+  # and AI_LLM_PROVIDER=qwen, OLLAMA_URL=http://ollama:11434 in .env. No published port.
+  ollama:
+    profiles: ["qwen"]
+    image: ollama/ollama:0.40.17
+    volumes:
+      - ollama_models:/root/.ollama
+    mem_limit: 6g  # the 4B Q4 model is ~3.3 GB plus the 4096-token context and image encoder
+    cpus: 4
+
   nginx:
     image: nginx:1.27-alpine
     volumes:
@@ -216,3 +228,4 @@ networks:
 
 volumes:
   db_data:
+  ollama_models:
