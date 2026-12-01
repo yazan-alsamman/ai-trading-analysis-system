@@ -612,8 +612,8 @@ def diagnose(cfg: Config, cid: str = "D1") -> dict:
 
 
 def trial_hashes(cfg: Config, results: dict[str, list[dict]]) -> dict:
-    """SHA-256 of each final trial's result.json and validation predictions, so the choice can be
-    checked against the files kept outside the repository (they hold no headline text)."""
+    """SHA-256 of each trial's result.json and validation predictions (grid and final), so the
+    choice can be checked against the files kept outside the repository (no headline text)."""
     out: dict = {}
     for cid, final in results.items():
         for r in final:
@@ -627,15 +627,18 @@ def trial_hashes(cfg: Config, results: dict[str, list[dict]]) -> dict:
 
 
 def select(cfg: Config) -> dict:
-    results = {}
+    results, grids = {}, {}
     for cid in CANDIDATES:
         path = out_dir(cfg, cid) / "selection.json"
         if path.exists():
-            results[cid] = json.loads(path.read_text())["final"]
+            saved = json.loads(path.read_text())
+            results[cid], grids[cid] = saved["final"], saved.get("grid", [])
     if not results:
         raise FileNotFoundError("no candidate has finished; run `sentiment finetune` first")
     summary = summarise(results)
     summary["missing"] = [c for c in CANDIDATES if c not in results]
-    summary["files"] = trial_hashes(cfg, results)
+    keep = ("rate", "seed", "best_epoch", "macro_f1")
+    summary["grid"] = {c: [{k: r[k] for k in keep} for r in g] for c, g in grids.items()}
+    summary["files"] = trial_hashes(cfg, {c: grids[c] + results[c] for c in results})
     (cfg.root / "finetune" / "summary.json").write_text(json.dumps(summary, indent=2))
     return summary

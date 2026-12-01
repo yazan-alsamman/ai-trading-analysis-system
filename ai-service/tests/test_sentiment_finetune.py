@@ -1,3 +1,4 @@
+import json
 from dataclasses import replace
 
 import numpy as np
@@ -138,3 +139,30 @@ def test_init_missing_and_check_finite():
     assert torch.all(net.classifier.bias == 0)
     assert net.classifier.weight.abs().max() < 0.2
     ft.check_finite(net, inputs, "D1")
+
+
+def test_select_hashes_grid_and_final_trials(tmp_path):
+    cfg = replace(load_config(), root=tmp_path)
+
+    def trial(cid, rate, seed, f1):
+        folder = ft.out_dir(cfg, cid) / f"lr-{rate:g}-seed-{seed}"
+        folder.mkdir(parents=True, exist_ok=True)
+        r = {"rate": rate, "seed": seed, "best_epoch": 1, "macro_f1": f1}
+        (folder / "result.json").write_text(json.dumps(r))
+        (folder / "validation.csv").write_text("row_id,label,prediction\n1,positive,positive\n")
+        return r
+
+    grid = [trial("F1", rate, 20261118, f1) for rate, f1 in ((2e-5, 0.80), (3e-5, 0.85))]
+    final = [grid[1]] + [trial("F1", 3e-5, s, 0.84) for s in range(20261119, 20261123)]
+    (ft.out_dir(cfg, "F1") / "selection.json").write_text(
+        json.dumps({"grid": grid, "final": final})
+    )
+    summary = ft.select(cfg)
+    assert summary["grid"]["F1"][0] == {
+        "rate": 2e-5,
+        "seed": 20261118,
+        "best_epoch": 1,
+        "macro_f1": 0.80,
+    }
+    assert "F1/lr-2e-05-seed-20261118" in summary["files"]
+    assert len(summary["files"]) == 6 and all(len(v) == 2 for v in summary["files"].values())

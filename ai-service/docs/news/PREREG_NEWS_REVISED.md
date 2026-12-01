@@ -1,7 +1,8 @@
-# Gold's reaction to scheduled US news: size forecast (registration draft)
+# Gold's reaction to scheduled US news: size forecast (registration)
 
-**Status: revised draft, 2026-11-30; disclosure and Option 1 decision 2026-12-01 (end of §13);
-awaiting Fadi’s signature in §13.**
+**Status: revised 2026-11-30; disclosure, Option 1 decision, E2 family rule and power statement
+2026-12-01 (end of §13). Submitted to Fadi for approval; his approval and the approved commit are
+recorded in §13.**
 Author: Yazan (with Claude). Reviewer: Fadi. Repository home once approved:
 `ai-service/docs/news/PREREG_NEWS.md`. No outcome may be computed before Fadi approves this text
 (the date and the approving commit are written in §13). Changes after approval are dated addenda,
@@ -163,7 +164,7 @@ Stage B of the same model family against its stage A, on clusters with a valid z
 1. mean pinball loss lower, one-sided p < 0.05 (Holm with E1's family);
 2. **permutation check:** z shuffled within each lead event type (1,000 permutations, refit each)
    gives a loss gain below the real one in at least 95% of permutations;
-3. lower in at least 5 of the 6 years 2019–2024 (2024 is partial). Stage B inherits the Stage A model family. Build surprise history with eligible prior MT5 observations, with the existing minimum history rule. Fed chair speeches and testimonies without numeric actuals are excluded from E2.
+3. lower in at least 5 of the 6 years 2019–2024 (2024 is partial). Stage B inherits the Stage A model family, chosen on 2012-2017 only as in §7.1 (see the decision at the end of §13). Build surprise history with eligible prior MT5 observations, with the existing minimum history rule. Fed chair speeches and testimonies without numeric actuals are excluded from E2.
 
 ### 7.3 Placebo (both primaries)
 
@@ -274,9 +275,17 @@ the last 16 settled errors, no M3. Reported coverage fell short of 60% (2022: 9/
 - **E2 (stage B): stays on the registered walk-forward and pass rules (§7.2).** No notebook used
   the surprise, so stage B has not been looked at. Every E2 report states that stage A for NFP and
   CPI was read on 2018-2023 by the exploratory models above.
+- **E2's model family is chosen on 2012-2017 only**, by §7.1's original rule (lower development
+  loss of QL or QG at stage A, inner walk-forward), and not on 2012-2023 as E1 now is. E1 and E2
+  may therefore use different families; each is fixed before its own test period is read.
+- **E2 disclosure, the power run.** The E1 power run below (2026-12-01, `3dd0708`) fitted the
+  registered stage A models, both families, on six-month windows 2015-2023, which include E2's
+  test years 2018-2023. On those years QL had lower loss than QG (0.1425 against 0.1490) and than
+  every baseline. That is a look at stage A, not at the surprise, on E2's test years; every E2
+  report states it, together with the exploratory looks above.
 
-**E1 pass rules under Option 1 (replace §7.1; draft for Fadi's review, to be complete before
-signature).** The candidate (QL or QG) and the CQR settings are chosen on 2012-2023 by inner
+**E1 pass rules under Option 1 (replace §7.1 for E1 only).** E1's candidate (QL or QG) and the
+CQR settings are chosen on 2012-2023 by inner
 walk-forward before 2024 is read. Window 13 (2024-01 to 2024-06) is forecast by models fitted on
 2012-2023 (purge + 1-day embargo, as §7); the secondary holdout by models refitted on all data to
 2024-06-30, as registered. **E1 passes** if all hold on the pooled 2024-01-01 to 2026-01-09 clusters:
@@ -288,7 +297,7 @@ walk-forward before 2024 is read. Window 13 (2024-01 to 2024-06) is forecast by 
 3. conformal 20-80 coverage on the pooled period between 55% and 65%;
 4. the placebo check of §7.3 on the same period.
 
-**Power statement (numbers to be filled before signature, counts and development data only).**
+**Power statement (counts and development data only).**
 `python -m app research news-impact count --start 2024-01-01 --end 2026-01-10` reads only the
 calendar and bar timestamps (no price, target or feature); the count of usable E1 clusters (G3 pass,
 no 60-minute overlap) is entered here: **n = 551** (counted 2026-12-01 at `5cebe4d` on Yazan's

@@ -1,6 +1,6 @@
-# Gold-news sentiment (FinBERT) and next-day volatility (registration draft)
+# Gold-news sentiment (FinBERT) and next-day volatility (registration)
 
-**Status: DRAFT, 2026-11-18; amendments §12.1-12.5 to 2026-12-01. Data gates have been run. The S1
+**Status: written 2026-11-18; amendments §12.1-12.5 to 2026-12-01. Submitted to Fadi for approval. Data gates have been run. The S1
 candidates were trained and chosen on validation (§12.5); the test split is unopened and the
 volatility study (S2) has not started. Awaiting Fadi's approval in §13.**
 Author: Yazan (with Claude). Reviewer: Fadi. Repository home once approved:
@@ -234,14 +234,14 @@ simulates no trade and adds nothing to N for any strategy's Deflated Sharpe.
 
 ## 12. Open before approval
 
-1. G2: Yazan accepted the scoped amendment in §12.1 on 2026-11-19. Fadi's review is pending.
+1. G2: Yazan accepted the scoped amendment in §12.1 on 2026-11-19. Fadi approves it with this text (§13).
 2. Confirm the Kaggle file's exact row count and date range; set the split boundaries by §2.5.
 3. Pin Hugging Face model revisions (ProsusAI/finbert, microsoft/deberta-v3-base) in an addendum
    before training.
 4. Finnhub free-tier terms and rate limit checked before the live feed.
 5. Name the second annotator for the live test set.
 
-### 12.1 G2 amendment (2026-11-19, accepted by Yazan, pending Fadi's review)
+### 12.1 G2 amendment (2026-11-19, accepted by Yazan)
 
 The original Dukascopy D1 vs Yahoo `GC=F` daily return check failed (0.8826 vs a 0.95 threshold).
 The result and flagged-day investigation are recorded in [gates.md](gates.md#g2-prices). The proposal
@@ -258,7 +258,7 @@ This checks source agreement in the sampled years. The full-history XAUUSD check
 sampled M1 result does not independently validate the D1 file, its UTC boundaries, or its Sunday
 aggregation. The gate report records Yazan's scoped acceptance and the original daily result.
 
-### 12.2 Local zero-shot baseline (2026-11-19, pending Fadi's review)
+### 12.2 Local zero-shot baseline (2026-11-19)
 
 Yazan decided to drop the external Gemini dependency after the published model accepted a synthetic
 headline but the validation run returned its free-tier daily request quota error. No C4 validation
@@ -294,7 +294,7 @@ labels; they inform no hypothesis. The F1, F2 and D1 runs of §12.4 also took pl
 (train and validation only, which §4.3 allows); their outcome is in §12.5. All looks are logged in
 `docs/phase3/TRIALS.md`. The test split has not been opened.
 
-### 12.4 Fine-tuning details fixed before training · 2026-12-01 (pending Fadi's review)
+### 12.4 Fine-tuning details fixed before training · 2026-12-01
 
 Written before any F1, F2 or D1 model is trained by `app/research/sentiment/finetune.py`
 (`python -m app research sentiment pin | finetune | select`). It fills in what §4.2 leaves open;
@@ -363,6 +363,23 @@ final trial's `result.json` and validation predictions (row id, label, predictio
 text) are committed in `docs/sentiment/finetune_summary.json` (15 trials, from `select` run at
 `5cebe4d` on the trial files trained at `b92e767`, unchanged scores) before the test split is
 opened. The test read recomputes these hashes first and stops if any differs.
+
+Learning-rate grid (§4.2: seed 20261118, best epoch by validation macro-F1, unrounded; the rule
+takes the highest value and goes to the smaller rate only on an exact tie):
+
+| Candidate | 2e-5 | 3e-5 | 5e-5 | Chosen |
+| --- | --- | --- | --- | --- |
+| F1 | 0.8902204405020688 | **0.8924648581500213** | 0.8830387249615731 | 3e-5 |
+| F2 | 0.8820668209357271 | 0.8845852281340223 | **0.8915228976480695** | 5e-5 |
+| D1 | 0.8957035035530932 | 0.8968945669472369 | **0.896923844742472** | 5e-5 |
+
+D1's 3e-5 and 5e-5 agree to four decimals but are not tied: 5e-5 is higher by 0.0000293, so the
+registered rule chose it. The grid trials' `result.json` and `validation.csv` hashes are in the same
+file (`grid` and `files`, 21 trials; the three chosen-rate grid trials are the first final seed).
+They were computed from the copies in Yazan's Drive on 2026-12-01; for the three shared trials they
+equal the hashes `select` produced, and `select` now writes the grid hashes itself. The file also
+lists, as not used, the four files left from D1's first failed attempt (bf16, one class predicted,
+macro-F1 0.1832).
 
 ## 13. Approval
 

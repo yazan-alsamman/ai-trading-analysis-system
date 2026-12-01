@@ -40,10 +40,80 @@
   "chosen": "F2",
   "s3_validation_f2_minus_f1": 0.005019611654412559,
   "missing": [],
+  "grid": {
+    "F1": [
+      {
+        "rate": 2e-05,
+        "seed": 20261118,
+        "best_epoch": 3,
+        "macro_f1": 0.8902204405020688
+      },
+      {
+        "rate": 3e-05,
+        "seed": 20261118,
+        "best_epoch": 2,
+        "macro_f1": 0.8924648581500213
+      },
+      {
+        "rate": 5e-05,
+        "seed": 20261118,
+        "best_epoch": 2,
+        "macro_f1": 0.8830387249615731
+      }
+    ],
+    "F2": [
+      {
+        "rate": 2e-05,
+        "seed": 20261118,
+        "best_epoch": 1,
+        "macro_f1": 0.8820668209357271
+      },
+      {
+        "rate": 3e-05,
+        "seed": 20261118,
+        "best_epoch": 4,
+        "macro_f1": 0.8845852281340223
+      },
+      {
+        "rate": 5e-05,
+        "seed": 20261118,
+        "best_epoch": 3,
+        "macro_f1": 0.8915228976480695
+      }
+    ],
+    "D1": [
+      {
+        "rate": 2e-05,
+        "seed": 20261118,
+        "best_epoch": 2,
+        "macro_f1": 0.8957035035530932
+      },
+      {
+        "rate": 3e-05,
+        "seed": 20261118,
+        "best_epoch": 3,
+        "macro_f1": 0.8968945669472369
+      },
+      {
+        "rate": 5e-05,
+        "seed": 20261118,
+        "best_epoch": 1,
+        "macro_f1": 0.896923844742472
+      }
+    ]
+  },
   "files": {
+    "F1/lr-2e-05-seed-20261118": {
+      "result.json": "d3795db73beb920d81456afbbbb0a49d1f902189c72d3be1ae5da30783862fc8",
+      "validation.csv": "58a02c6ecc7d22b08e6d0c375521ebf47e8216e7c00c393d2a386d40ee78ed48"
+    },
     "F1/lr-3e-05-seed-20261118": {
       "result.json": "53e316c0b92d43f82c911dc52de296be71d185b0fda4c54f2d2e01e160f26d45",
       "validation.csv": "9bea8ae38e74d74b2a6811b3820ef6a39d9a97bf7bd504c81a57a28dc44c644e"
+    },
+    "F1/lr-5e-05-seed-20261118": {
+      "result.json": "5f80d7a91cdfe07bdc63c5b776d45b727fbea493ce38ae041409791292617b22",
+      "validation.csv": "241e90a008cea1fe0fe35dd03bc53d8ba2cf50c902cbb4083c8ca2a20c3b3158"
     },
     "F1/lr-3e-05-seed-20261119": {
       "result.json": "c47a73beaccd5dbe8f9c9a56e73153493c6c78ecd6d39a401a70e61c659bc1f0",
@@ -60,6 +130,14 @@
     "F1/lr-3e-05-seed-20261122": {
       "result.json": "036a3c8e2f61bb3db36d09f2173d0feff6d5728e0454dff6073ba649089b2018",
       "validation.csv": "6bc829e1ac0fa861e0185836f840293a4fa5ed2aefe7e8fcd4975cd08f2ece82"
+    },
+    "F2/lr-2e-05-seed-20261118": {
+      "result.json": "5706a304be588b1a29e5d6b233fed25a5274fcb566a17c818cee47d2b76f0532",
+      "validation.csv": "b842e9741ef8dbabc90256ffb11b119cde0a5508b97485599837eadc3197a00b"
+    },
+    "F2/lr-3e-05-seed-20261118": {
+      "result.json": "302b3a25db28ce5738be40c7956ffd7c5d666d633608e47b61ba8ed6c0705706",
+      "validation.csv": "ac7aa395b83a00bc8d756c07926ed85f3a736d510341e1549426206fd9c6ae04"
     },
     "F2/lr-5e-05-seed-20261118": {
       "result.json": "39f97f5d3a942d1c06fe3c9d7e0c16d9928d095c94a9a238c2650ec764cd3bbd",
@@ -81,6 +159,14 @@
       "result.json": "7cd2211f915120c24326087f867a93ed6b378e6d0f9cc312261490e2d91b9d08",
       "validation.csv": "54f6eb506a0391af1b4acea997efaceeff0b02a13ea7e47fbe7dd7bd04f208e0"
     },
+    "D1/lr-2e-05-seed-20261118": {
+      "result.json": "4508856e2c39833fd7e91960281fed7a4149cef2c1b93b56eaf3d9616a52ff6a",
+      "validation.csv": "a14b6799e0ca907858781cc26491f0bdfd649b7d32781b1a7d3f431ab3d62ebc"
+    },
+    "D1/lr-3e-05-seed-20261118": {
+      "result.json": "dcdb1701ebdcc306ae1372e50a8940e116612a908fd3e7284fb2329f71661c19",
+      "validation.csv": "82539e294fe7740fc454e84a5dba3b395ef1b917a4227b183a058ad91d479fcb"
+    },
     "D1/lr-5e-05-seed-20261118": {
       "result.json": "273d7b110a89a8a8e289351bc32f561425cbe46d42aa52eca2448a0446f9cf88",
       "validation.csv": "756c0d5b464a5526d756c0acd1727f9b2b6d21da8bf1e19946a651160ac59333"
@@ -100,6 +186,27 @@
     "D1/lr-5e-05-seed-20261122": {
       "result.json": "5ab1903d849c27c34140fbe03c837ac249661bf05d84d926bd70bf7a97239b5e",
       "validation.csv": "83b5106f155f38ba91de0ff23517d4e2bd5af0806ed7f25dbe88fca672311ca4"
+    }
+  },
+  "d1_failed_bf16_attempt": {
+    "note": "Not used. Files left from D1's first failed attempt (bf16 autocast; every run predicted one class, macro-F1 0.1832). Its seed-20261118 grid folders were overwritten by the final D1 run. Listed so every trial file kept is accounted for.",
+    "files": {
+      "D1/lr-2e-05-seed-20261119": {
+        "result.json": "e0d5a2135c4c0b29ed24560b364952f52185dc043c49630c6a265c806fc0dcae",
+        "validation.csv": "34797ab60d0129d5990f1a8014aa2b18dc9806ea30c21e8a5d1020844b89fc2b"
+      },
+      "D1/lr-2e-05-seed-20261120": {
+        "result.json": "66754bc1e4b8ce1d4dbf0e5d4936318f0c544409122042e636f41092025b6109",
+        "validation.csv": "34797ab60d0129d5990f1a8014aa2b18dc9806ea30c21e8a5d1020844b89fc2b"
+      },
+      "D1/lr-2e-05-seed-20261121": {
+        "result.json": "2ca73de637964a8948440035f8a0502f940f285423fc273a2149a18504118a7a",
+        "validation.csv": "34797ab60d0129d5990f1a8014aa2b18dc9806ea30c21e8a5d1020844b89fc2b"
+      },
+      "D1/lr-2e-05-seed-20261122": {
+        "result.json": "a41367b23646e8767f02388d426a6da9112d44f4d5d9e6f37ccc346a50ea9734",
+        "validation.csv": "34797ab60d0129d5990f1a8014aa2b18dc9806ea30c21e8a5d1020844b89fc2b"
+      }
     }
   }
 }
