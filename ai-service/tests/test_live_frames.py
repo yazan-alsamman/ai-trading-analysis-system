@@ -118,6 +118,37 @@ def test_missing_spread() -> None:
     assert e.value.reason == "missing_spread"
 
 
+def test_spread_is_checked_only_in_the_rules_window() -> None:
+    """Bars older than the last ``strategy_bars_15m`` (kept for the volatility outlook) may lack a
+    spread; the frames are those of the window alone."""
+    bars = synthetic(days=30)
+    n, w = len(bars), PROF.strategy_bars_15m
+    assert n > w + 1000
+    bars.loc[: n - w - 1, "spread_mean"] = np.nan
+    inst = instruments()["XAUUSD"]
+    live = build_frames(request(bars), inst, P, PROF)
+    window = build_frames(request(bars.iloc[n - w :].reset_index(drop=True)), inst, P, PROF)
+    assert live.as_of == window.as_of and list(live.frames) == list(window.frames)
+    for name, f in live.frames.items():
+        pd.testing.assert_frame_equal(f, window.frames[name], check_exact=True)
+    assert live.frames["15m"]["ts_utc"].iloc[0] == bars["ts_utc"].iloc[n - w]
+
+    bars.loc[n - w, "spread_mean"] = np.nan  # the window's oldest bar
+    with pytest.raises(DataQualityError) as e:
+        build_frames(request(bars), inst, P, PROF)
+    assert e.value.reason == "missing_spread"
+    assert e.value.detail == {"timeframe": "15m", "bars_without_spread": 1}
+
+
+def test_older_bars_are_still_checked_for_alignment() -> None:
+    bars = synthetic(days=30)
+    bars.loc[5, "ts_utc"] += pd.Timedelta(minutes=1)
+    bars.loc[5, "close_utc"] += pd.Timedelta(minutes=1)
+    with pytest.raises(DataQualityError) as e:
+        build_frames(request(bars), instruments()["XAUUSD"], P, PROF)
+    assert e.value.reason == "misaligned_bars"
+
+
 def test_gap_inside_trading_hours() -> None:
     bars = synthetic()
     n = len(bars)

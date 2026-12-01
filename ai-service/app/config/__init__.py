@@ -158,12 +158,13 @@ def strategy(rule_set: str = "v1") -> Strategy:
 
 @dataclass(frozen=True)
 class Profile:
-    """A live evaluation profile (``serving.toml``): which rule set runs, and how much history
-    the request must carry."""
+    """A live evaluation profile (``serving.toml``): which rule set runs, how much history
+    the request must carry and how much of it the rules read."""
 
     name: str
     rules: str
     history_trading_days: int
+    strategy_bars_15m: int
     max_gap_minutes: int
     gap_window_hours: int
 
