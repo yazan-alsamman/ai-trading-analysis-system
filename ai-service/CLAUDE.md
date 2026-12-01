@@ -12,6 +12,7 @@ Backend contract: `../docs/ai-contract.md`, `../docs/api/ai-service.openapi.yaml
 
 A **Hybrid Intelligent Trading Decision Support System** for XAU/USD and major FX pairs.
 Advisory only: it never places, changes or closes an order.
+**TRIAD exception (Fadi + Yazan, 2026-12-01):** `triad/` is the MT5 gold engine that runs on the VPS and places orders on the demo account through its own EAs; it is not part of this service or its image. Its buy/sell direction signals are pushed to the backend (`triad/docs/BACKEND_PUSH.md`) and shown to every signed-in user, always labelled **demo / forward test**. This does not change ai-service itself: its setups and models stay advisory, and "direction stays unforecastable" remains its own research finding.
 
 Principle: **code computes, the model scores, the LLM explains.** Every number comes from
 deterministic, tested code; ML only estimates probabilities; the LLM never produces a number.
