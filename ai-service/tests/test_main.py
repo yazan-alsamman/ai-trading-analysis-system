@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import contract as c
-from app.config import instruments
+from app.config import instruments, profiles
 from app.data.sessions import is_open
 from app.main import app
 from tests.test_contract import load
@@ -161,6 +161,47 @@ def test_data_quality_failure() -> None:
     assert resp.status == c.EvaluateStatus.data_quality_failed
     assert [a.reason for a in resp.abstentions] == ["missing_spread"]
     assert resp.new_setups == [] and resp.transitions == []
+
+
+def with_older_bars(b: dict, n: int, spread_from: int) -> dict:
+    """``b`` with ``n`` flat bars of trading hours before its first; those before index
+    ``spread_from`` of the new list have no spread (a feed backfilled without it)."""
+    first = pd.Timestamp(b["bars"]["15m"][0]["ts"])
+    grid = pd.date_range(end=first - pd.Timedelta(minutes=15), periods=3 * n, freq="15min")
+    grid = grid[is_open(grid, XAU)][-n:]
+    older = [
+        {"ts": c.iso_z(t.to_pydatetime()), "o": 101.0, "h": 102.0, "l": 100.0, "c": 100.5 + i % 2}
+        for i, t in enumerate(grid)
+    ]
+    bars = older + b["bars"]["15m"]
+    for i, bar in enumerate(bars):
+        bar["spread"] = None if i < spread_from else 0.3
+    return b | {"bars": {"15m": bars}}
+
+
+def test_older_bars_without_spread_do_not_fail_the_request() -> None:
+    """2,500 bars for the volatility outlook, the oldest without spread: the rules read the last
+    ``strategy_bars_15m`` only, so the answer is the one for those bars alone."""
+    w = profiles()["intraday"].strategy_bars_15m
+    b = with_older_bars(body(), 2500 - len(body()["bars"]["15m"]), spread_from=2500 - w)
+    assert len(b["bars"]["15m"]) == 2500
+    window = b | {"bars": {"15m": b["bars"]["15m"][-w:]}}
+    r, r_window = (client.post("/v1/evaluate", json=x).json() for x in (b, window))
+    assert r["status"] == "ok" and r["new_setups"]
+    assert r["volatility"]["status"] == "ok"  # it reads all 2,500 bars
+    assert r_window["volatility"]["status"] == "insufficient_history"
+    for s in r["new_setups"]:
+        assert s["evidence"].pop("volatility")["status"] == "ok"
+    assert {k: v for k, v in r.items() if k != "volatility"} == {
+        k: v for k, v in r_window.items() if k != "volatility"
+    }
+
+    b = with_older_bars(body(), 2500 - len(body()["bars"]["15m"]), spread_from=2500 - w + 1)
+    resp = post(b)
+    assert resp.status == c.EvaluateStatus.data_quality_failed
+    assert [(a.reason, a.detail) for a in resp.abstentions] == [
+        ("missing_spread", {"timeframe": "15m", "bars_without_spread": 1})
+    ]
 
 
 def test_too_little_history() -> None:

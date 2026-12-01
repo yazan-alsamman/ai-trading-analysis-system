@@ -11,6 +11,12 @@ in the request are not used; the store builds every frame from M1 the same way, 
 an aggregated bucket equals the store's (the spread statistics of higher frames differ: they are
 means of 15m means, and no rule reads them).
 
+The rules read only the span of the last ``strategy_bars_15m`` 15m bars of the request's entry
+frame (``serving.toml``; the window of the P6 replay). Older bars are there for the volatility
+outlook (``app.scoring.volatility``), which reads no spread, so the spread check covers the rules'
+window only: a bar older than it without a spread fails nothing. The other checks keep their
+scope (bar alignment: every bar; gaps: the last ``gap_window_hours``).
+
 Spread is in price units in both the contract and the store: no conversion. With a rule set that
 treats the daily break as a gap (L1), entry bars opening in closed hours are removed after the
 aggregation, as ``app.setups.counts.history_frames`` does.
@@ -108,6 +114,8 @@ def frames_for(
         raise DataQualityError(
             "misaligned_bars", {"timeframe": tf, "first_off_grid": first.isoformat()}
         )
+    n_rules = prof.strategy_bars_15m * pd.Timedelta(minutes=15) // step
+    bars = bars.iloc[-n_rules:].reset_index(drop=True)  # the rules' window
     if bars["spread"].isna().any():
         n = int(bars["spread"].isna().sum())
         raise DataQualityError("missing_spread", {"timeframe": tf, "bars_without_spread": n})

@@ -9,6 +9,12 @@ rules = "L1"
 # its start after a few hundred bars, so 7 days (about 650 bars) also covers its warm-up.
 # Verified by the replay of P6 task 5.
 history_trading_days = 7
+# The rules run on the last strategy_bars_15m 15m bars of the request (the same span of 5m bars
+# for a 5m entry frame), and only these must carry a
+# spread. Older bars are for the volatility outlook (docs/vol/SERVING.md, about 2,500 bars), which
+# reads no spread: a bar there without one fails nothing. 1000 is the window of the P6 replay
+# (docs/phase6/replay.md: zero differences from research), about 10.8 trading days.
+strategy_bars_15m = 1000
 # The longest run of missing 15m bars inside trading hours (US market holidays excluded) allowed
 # in the last gap_window_hours before the evaluated bar; longer means a broken feed:
 # data_quality_failed. Older gaps are left to the rules, as in research (a bar after a gap is
