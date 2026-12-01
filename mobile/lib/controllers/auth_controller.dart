@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import '../core/network/token_store.dart';
+import '../core/network/api_exception.dart';
+import '../features/auth/data/auth_api.dart';
 import '../features/auth/data/session_store.dart';
 import '../models/user_model.dart';
 
@@ -37,9 +39,13 @@ enum AuthStatus {
 /// ⚠️ IMPORTANT: الواجهة (View) لا تتواصل مع الخدمات مباشرة
 /// يجب أن تمر جميع العمليات عبر هذا المتحكم
 final class AuthController extends ChangeNotifier {
-  AuthController({ImagePicker? picker, SessionStore? sessionStore})
+  AuthController({ImagePicker? picker, SessionStore? sessionStore, AuthApi Function()? authApi})
       : _picker = picker ?? ImagePicker(),
-        _sessionStore = sessionStore;
+        _sessionStore = sessionStore,
+        _authApi = authApi;
+
+  /// الدخول الحقيقي (USE_REAL_API فيها auth)؛ null = المحاكاة
+  final AuthApi Function()? _authApi;
 
   /// أداة اختيار الصور (لصورة البروفايل) - نفس نمط
   /// [AiChartAnalyzerController]، الواجهة ما بتلمسها مباشرة
@@ -165,6 +171,16 @@ final class AuthController extends ChangeNotifier {
     _setLoading();
     
     try {
+      final api = _authApi;
+      if (api != null) {
+        // API حقيقي: الـ tokens والمستخدم من السيرفر
+        final result = await api().login(email: email, password: password);
+        _currentUser = result.user;
+        await persistSession(tokens: result.tokens);
+        _setStatus(AuthStatus.success);
+        return;
+      }
+
       // TODO: استبدال هذا بـ API call حقيقي عبر AuthService
       await Future.delayed(const Duration(seconds: 2));
       
@@ -392,6 +408,11 @@ final class AuthController extends ChangeNotifier {
   
   /// تحويل الخطأ إلى رسالة مفهومة
   String _parseError(dynamic error) {
+    if (error is ApiException) {
+      if (error.kind == ApiErrorKind.unauthorized) return 'The email or password is incorrect';
+      if (error.isOffline) return 'Network error. Please check your connection';
+      if (error.kind == ApiErrorKind.rateLimited) return 'Too many attempts. Please wait and try again';
+    }
     // TODO: تحسين معالجة الأخطاء بناءً على نوع الخطأ
     if (error.toString().contains('network')) {
       return 'Network error. Please check your connection';
