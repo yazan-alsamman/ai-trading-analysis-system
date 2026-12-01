@@ -19,6 +19,7 @@ import pandas as pd
 
 from tsr import calendar as cal_mod
 from tsr import config, intra5
+from tsr.live import push
 from tsr.live.feed import MT5Feed
 from tsr.live.notify import Notifier
 
@@ -45,6 +46,7 @@ def ensure_month(art, nt):
     subprocess.run([sys.executable, str(config.ROOT / "scripts" / "intra5_train_live.py"), "--month", cur], check=True)
     art = load_model()
     nt.send(f"✅ INTRA-5: نموذج {art['month']} جاهز — العتبة {art['thr']:.4f} (حوالي {intra5.PER_DAY} صفقات باليوم)")
+    push.emit(push.model_event("TREND", art))
     return art
 
 
@@ -72,6 +74,8 @@ def main():
     ap.add_argument("--interval", type=float, default=3.0)
     a = ap.parse_args()
     nt = Notifier(dry_run=a.dry_run, log_path=config.DATA / "live" / "intra5_messages.log")
+    push.enable()                       # outbox only; scripts/triad_push.py sends it
+    hb = push.Heartbeat("TREND", "run_intra5")
     cal = cal_mod.load_all()
     art = load_model() if MODEL.exists() else None
     art = ensure_month(art, nt)
@@ -104,11 +108,20 @@ def main():
                         f.write(line + "\n")
                     with open(LOG, "a", encoding="ascii") as f:
                         f.write(line + f",{r.ctype},{r.with_trigger}\n")
+                    push.emit(push.event("TREND", "signal", {
+                        "side": "buy" if r.side > 0 else "sell", "ref_price": float(r.ref_price), "sl_dist": float(r.sl_dist),
+                        "exit_utc": push.iso(r.force_exit), "score": float(r.score), "threshold": float(art["thr"]),
+                        "weight": 1.0, "executed_by_ea": True,
+                        "detail": {"ctype": int(r.ctype), "with_trigger": int(r.with_trigger), "model_month": art["month"]}},
+                        ts=r.sig_close, sid=push.setup_id("TREND", sid), seq=1))
                     nt.send(f"{'🟢 شراء' if r.side > 0 else '🔴 بيع'} INTRA-5 GOLD @ {r.ref_price:.2f} — ستوب ${r.sl_dist:.2f} "
                             f"({'كسر مستوى' if r.ctype else 'تراجع بترند'})، بدون هدف، خروج "
                             f"{pd.Timestamp(r.force_exit).tz_convert('America/New_York'):%H:%M} NY — R متوقع {r.score:+.3f}")
+            hb.tick(last_bar_utc=push.iso(feed.bars.index[-1]), model_month=art["month"])
         except Exception as e:  # noqa: BLE001
             nt.send(f"⚠️ INTRA-5 خطأ: {type(e).__name__}: {e}")
+            hb.error()
+            push.emit(push.alert_event("TREND", "error", f"{type(e).__name__}: {e}"))
             time.sleep(30)
         time.sleep(a.interval)
 

@@ -21,6 +21,7 @@ import pandas as pd
 
 from tsr import calendar as cal_mod
 from tsr import config, intra5, intraf
+from tsr.live import push
 from tsr.live.feed import MT5Feed
 from tsr.live.notify import Notifier
 
@@ -57,6 +58,7 @@ def ensure_month(art, nt):
                    cwd=str(config.ROOT))
     art = load_model()
     nt.send(f"✅ INTRA-F: نماذج {art['month']} جاهزة — العتبة {art['thr']:.4f} (حوالي {intraf.PER_DAY} صفقات باليوم)")
+    push.emit(push.model_event("SWARM", art))
     return art
 
 
@@ -81,9 +83,12 @@ def main():
     ap.add_argument("--interval", type=float, default=3.0)
     a = ap.parse_args()
     nt = Notifier(dry_run=a.dry_run, log_path=config.DATA / "live" / "intraf_messages.log")
+    push.enable()                       # outbox only; scripts/triad_push.py sends it
+    hb = push.Heartbeat("SWARM", "run_intraf")
     cal = cal_mod.load_all()
     if cal.ts.max() < pd.Timestamp.now(tz="UTC") + pd.Timedelta(days=7):
         nt.send(f"⚠️ INTRA-F: ملف الأخبار بينتهي {cal.ts.max():%Y-%m-%d} — صدّر التقويم من MT5 من جديد")
+        push.emit(push.alert_event("SWARM", "warn", f"news calendar ends {cal.ts.max():%Y-%m-%d}: re-export it from MT5"))
     art = ensure_month(load_model() if MODEL.exists() else None, nt)
     feed = MT5Feed(days=WORK_DAYS)
     common = Path(feed.mt5.terminal_info().commondata_path) / "Files"
@@ -117,11 +122,21 @@ def main():
                         f.write(line + "\n")
                     with open(LOG, "a", encoding="ascii") as f:
                         f.write(line + f",{r.family},{r.stop_atr:.3f},{sun}\n")
+                    push.emit(push.event("SWARM", "signal", {
+                        "side": "buy" if r.side > 0 else "sell", "ref_price": float(r.ref_price), "sl_dist": float(r.sl_dist),
+                        "exit_utc": push.iso(r.force_exit), "score": float(r.score), "threshold": float(art["thr"]),
+                        "weight": 1.0, "executed_by_ea": True,
+                        "detail": {"family": str(r.family), "stop_atr": float(r.stop_atr), "sunday_eve": sun,
+                                   "model_month": art["month"]}},
+                        ts=r.sig_close, sid=push.setup_id("SWARM", sid), seq=1))
                     nt.send(f"{'🟢 شراء' if r.side > 0 else '🔴 بيع'} INTRA-F GOLD @ {r.ref_price:.2f} — ستوب $15 ({r.family})، "
                             f"بدون هدف، خروج {pd.Timestamp(r.force_exit).tz_convert('America/New_York'):%H:%M} NY — "
                             f"R متوقع {r.score:+.3f}")
+            hb.tick(last_bar_utc=push.iso(feed.bars.index[-1]), model_month=art["month"])
         except Exception as e:  # noqa: BLE001
             nt.send(f"⚠️ INTRA-F خطأ: {type(e).__name__}: {e}")
+            hb.error()
+            push.emit(push.alert_event("SWARM", "error", f"{type(e).__name__}: {e}"))
             time.sleep(30)
         time.sleep(a.interval)
 

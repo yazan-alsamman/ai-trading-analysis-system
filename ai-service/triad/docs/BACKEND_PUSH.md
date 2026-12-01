@@ -1,6 +1,8 @@
-# TRIAD → backend push (proposal, contract `triad-push/0.1`)
+# TRIAD → backend push (contract `triad-push/0.1`)
 
-Status: draft for Yazan's agreement (2026-12-01). Nothing is implemented yet.
+Status: agreed with Yazan (backend) on 2026-12-01, with his two changes (X-API-Key header, admin-only reads).
+TRIAD's side is built and tested against a mock endpoint (`src/tsr/live/push.py`, `scripts/triad_push.py`,
+`tests/test_push.py`); the backend PR is in progress (Yazan); not running on the VPS yet.
 
 ## 1. Decision
 
@@ -24,13 +26,18 @@ VPS: run_live.py / run_intra5.py / run_intraf.py ──emit()──► data/live
   what already happened, so a backend outage or bug cannot change a trade.
 - Events carry prices, R and lots, never the account number, balance, password or the Telegram token.
 - The backend shows TRIAD as "demo / forward test" signals, separate from ai-service setups.
+- TRIAD's buy/sell signals are direction calls, and the project rules say no direction model. During the
+  forward test they are therefore visible to the team (admins) only. Showing them to users later needs an
+  explicit decision by both Fadi and Yazan.
 
 ## 3. Transport
 
 | Item | Rule |
 | --- | --- |
-| Endpoint | `POST /api/v1/triad/events` (new, backend) |
-| Auth | `Authorization: Bearer tk_…`, an API key with the new scope `triad:write` only |
+| Endpoint | `POST /api/v1/triad/events` (new, backend), public HTTPS through Nginx |
+| Auth | `X-API-Key: tk_…` (the backend's API-key header; `Authorization: Bearer` is for user JWTs), a key with the new scope `triad:write` only, created by an admin account (like `news:write`) |
+| Rate limit | 60 requests/min on the backend; the sender waits ≥ 1 s between requests and backs off on `429` |
+| Network | optional second layer: an Nginx IP allow-list on this path if the VPS has a fixed IP |
 | Body | `{"events": [ … ]}`, 1–500 events, JSON, UTF-8 |
 | Idempotency | every event has a deterministic `event_id`; the backend upserts on it, so a resend is a no-op |
 | Response | `200 {"accepted": n, "duplicates": m}`; `422` with the index of each bad event |
@@ -44,62 +51,82 @@ Common fields:
 
 ```json
 {
-  "event_id": "triad-trend-20261201T1342-buy-signal",
+  "event_id": "triad-trend-17645977202-signal",
   "schema": "triad-push/0.1",
   "type": "signal",
   "brain": "TREND",
   "engine_version": "TRIAD v2",
   "magic": 550005,
   "symbol": "XAUUSD",
-  "setup_id": "triad-trend-20261201T1342-buy",
+  "setup_id": "triad-trend-17645977202",
   "seq": 1,
-  "ts": "2026-12-01T13:42:00Z",
-  "data": { }
+  "ts": "2026-12-01T14:02:00Z",
+  "data": {"side": "buy", "ref_price": 2650.4, "sl_dist": 9.8, "exit_utc": "2026-12-01T21:55:00Z",
+           "score": 0.21, "threshold": 0.15, "weight": 1.0, "executed_by_ea": true,
+           "detail": {"ctype": 1, "with_trigger": 0, "model_month": "2026-12"}}
 }
 ```
 
-`brain`: `LEVELS` (magic 550012), `TREND` (550005), `SWARM` (550020).
-`setup_id` is the id TRIAD already writes to the EA bridge files, prefixed with the brain.
+`brain`: `LEVELS` (magic 550012), `TREND` (550005), `SWARM` (550020). `symbol` is always `XAUUSD`
+(the broker calls it `GOLD`).
+`setup_id` = `triad-<brain>-<bridge id>`: the id TRIAD writes to the EA bridge file, which the EA also puts in the
+MT5 order comment (`I5_<id>` / `IF_<id>`), so MT5 deals join their signal. LEVELS' observation books
+(COMPRESS, REV2, ADD: Telegram only, no EA) use `triad-levels-<book>-<tracker id>`.
+`seq`: 1 signal, 2 trade_opened, 3 trade_closed, 4 paper_closed.
 
 | `type` | When | `data` |
 | --- | --- | --- |
-| `signal` | a brain accepts a signal (same moment it writes the EA bridge row) | `side` (`buy`/`sell`), `ref_price`, `sl_dist`, `exit_utc` (time stop), `score`, `threshold`, `weight`, `detail` (brain-specific: level / ctype / family) |
-| `signal_skipped` | LEVELS sees a signal but the tracker refuses it | `side`, `ref_price`, `reason` |
-| `trade_opened` | MT5 shows the EA's deal for that `setup_id` | `ticket`, `side`, `lots`, `entry_price`, `sl`, `tp` (null if none) |
-| `trade_closed` | MT5 shows the closing deal | `ticket`, `exit_price`, `exit_reason` (`sl`, `tp`, `time`, `manual`), `r`, `profit_usd`, `costs_usd` |
-| `heartbeat` | every 60 s per service | `service`, `last_bar_utc`, `model_month`, `open_positions`, `errors_since_last` |
-| `model_retrained` | first poll of a new month | `model_month`, `threshold`, `data_end` |
-| `alert` | the service catches an error, or the regime alarm changes | `level` (`info`/`warn`/`error`), `message` |
+| `signal` | a brain accepts a signal (same moment it writes the EA bridge row) | `side` (`buy`/`sell`), `ref_price`, `sl_dist`, `exit_utc` (time stop), `score`, `threshold` (TREND/SWARM), `weight`, `executed_by_ea`, `book` (LEVELS), `detail` (brain-specific: level / ctype / family) |
+| `signal_skipped` | LEVELS sees a signal but the tracker refuses it (no `setup_id`) | `book`, `side`, `ref_price`, `reason`, `detail` |
+| `trade_opened` | MT5 shows the EA's entry deal | `ticket` (MT5 position id), `side`, `lots`, `entry_price` |
+| `trade_closed` | MT5 shows the closing deal | `ticket`, `exit_price`, `exit_reason` (`sl`, `tp`, `ea` = EA close at the time stop or cap, `manual`, `stop_out`), `r` (null when the stop is unknown), `profit_usd`, `costs_usd` (commission + swap + fee) |
+| `paper_closed` | LEVELS' virtual tracker closes a position (all books; for V12 the real result is `trade_closed`) | `book`, `entry_price`, `exit_price`, `exit_reason`, `r`, `weight` |
+| `heartbeat` | at most once a minute per service, after a healthy loop | `service`, `last_bar_utc`, `model_month` or `open_positions`, `errors_since_last` |
+| `model_retrained` | first poll of a new month (TREND, SWARM) | `model_month`, `threshold`, `data_end` |
+| `alert` | the service catches an error; SWARM's news calendar runs out | `level` (`warn`/`error`), `message` |
 
 `event_id` rules: `<setup_id>-<type>` for setup events, `triad-<brain>-hb-<yyyymmddHHMM>` for heartbeats,
-`triad-<brain>-model-<yyyy-mm>` for retrains.
+`triad-<brain>-model-<yyyy-mm>` for retrains, `triad-<brain>-<type>-<ts>-<hash of data>` for skips and alerts.
+A health view should treat a brain as down when its last heartbeat is older than 3 minutes.
 
-## 5. Where it hooks into TRIAD
+## 5. Where it hooks into TRIAD (built)
 
-- New module `src/tsr/live/push.py`: `emit(event)` appends one JSON line to
-  `data/live/outbox/<brain>.jsonl` (append + fsync). It never does network I/O, so the trading loop
-  cannot be slowed or broken by the backend.
-- `scripts/run_live.py`: `emit` next to `bridge_v12` (signal), the skip message and `close_text`.
-- `scripts/run_intra5.py` and `scripts/run_intraf.py`: `emit` next to the bridge row write
-  (signal), `ensure_month` (model_retrained) and the error handler (alert).
-- New `scripts/triad_push.py` (fourth service in `vps/start_triad.bat`, same auto-restart):
-  reads the outboxes from its last sent offset, POSTs batches, keeps offsets in
-  `data/live/outbox/sent.json`; every 30 s reads MT5 `history_deals_get` for the three magics and
-  emits `trade_opened` / `trade_closed`; writes heartbeats.
+- `src/tsr/live/push.py`: `emit(event)` appends one JSON line to `data/live/outbox/<brain>.jsonl`
+  (append + fsync). It never does network I/O and never raises, so the trading loop cannot be slowed or
+  broken by the backend. It is off unless the live service calls `push.enable()`; replays never emit.
+- `scripts/run_live.py`: signal / signal_skipped next to each Telegram signal message, paper_closed next to
+  `close_text`, heartbeat after each healthy step, alert in the error handler.
+- `scripts/run_intra5.py`, `scripts/run_intraf.py`: signal right after the EA bridge row and the log row,
+  model_retrained in `ensure_month`, heartbeat, alert.
+- `scripts/triad_push.py` (fourth service in `vps/start_triad.bat`, same auto-restart): every 5 s reads MT5
+  `history_deals_get` for the three magics (read-only) and emits trade_opened / trade_closed (R from the
+  signal's `sl_dist`), then sends every complete outbox line after the last acknowledged byte offset
+  (`data/live/outbox/sent.json`) in batches of ≤ 500. A torn last line waits; an unreadable line is skipped.
+  Failures: 401/403/429/5xx/network keep the batch and back off 5 s → 5 min; 422 moves the batch to
+  `rejected.jsonl` so one bad event cannot block the queue.
 - Config in the VPS `.env` (never in git): `TSR_BACKEND_URL`, `TSR_BACKEND_KEY`.
   Without them the outbox still fills and nothing is sent.
+- Not handled yet: outbox rotation (≈ 4,500 heartbeat lines a day; a monthly rotation is a later step).
 
-## 6. Backend side (Yazan)
+Checked (2026-12-01): 13 push tests against a local mock (X-API-Key, batches, 503 then retry, lost
+offsets → resend deduped, crash between batches, bad key, network down, 422, torn line, 60/min spacing,
+heartbeat rate, MT5 deal mapping); all 67 TRIAD tests pass; LEVELS replay 2025-10..12 with push off gives
+byte-identical trades; with push on it emits 377 events with unique ids, and the mock accepts all 377.
 
-1. Scope `triad:write` for API keys; one key, held only on the VPS.
-2. Table `triad_events` (`event_id` unique, `type`, `brain`, `setup_id`, `ts`, `data` JSONB, `received_at`)
-   and a view of current setups (latest state per `setup_id`).
-3. `POST /api/v1/triad/events` as in section 3, with a rate limit (e.g. 60/min).
-4. Read endpoints for the app and website (`signals:read`): open setups, closed trades with R,
-   service health from the last heartbeat (stale after 3 min).
+## 6. Backend side (Yazan, agreed 2026-12-01)
 
-## 7. Open questions for Yazan
+1. Scope `triad:write` for API keys, restricted to admin accounts; one key, held only on the VPS.
+2. A separate table `triad_events` (`event_id` unique, `type`, `brain`, `setup_id`, `ts`, `data` JSONB,
+   `received_at`) and a current-state view per `setup_id`. Not mixed into the existing signals tables:
+   raw events have a different lifecycle, and it keeps TRIAD apart from ai-service setups.
+3. `POST /api/v1/triad/events` as in section 3, rate limit 60/min.
+4. Admin-only read endpoints (not `signals:read`): open setups, closed trades with R, service health from the
+   last heartbeat (stale after 3 min). Regular users and their API keys do not see TRIAD.
 
-- Reuse the existing `signals` tables, or keep TRIAD in its own table?
-- Which users can see TRIAD signals (admins only during the forward test?)
-- Push to the backend's public URL through Nginx, or a VPN/IP allow-list for the VPS?
+## 7. Decided and open
+
+- Decided: separate table; admin-only during the forward test; public HTTPS via Nginx with the key as the
+  only credential (+ IP allow-list if the VPS IP is fixed); `X-API-Key` header.
+- Open: whether TRIAD signals are ever shown to users (direction calls vs the no-direction-model rule):
+  a joint decision by Fadi and Yazan, not before the forward test ends.
+- Open: the VPS's fixed IP for the allow-list (Fadi to check with the VPS provider).
