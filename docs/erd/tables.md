@@ -985,9 +985,8 @@ One event of the TRIAD engine, stored as sent. ``event_id`` is the engine's own 
 
 **Indexes**
 
-- `ix_triad_events_brain_type_ts` (triad_events.brain, triad_events.type, triad_events.ts)
 - `ix_triad_events_setup_id` (triad_events.setup_id)
-- `ix_triad_events_ts` (triad_events.ts)
+- `ix_triad_events_type_ts` (triad_events.type, triad_events.ts)
 
 ## Workspaces
 

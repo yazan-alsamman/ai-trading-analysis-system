@@ -372,8 +372,9 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/docs   # 404
 
 ## استقبال أحداث TRIAD (محرك الذهب على VPS فادي)
 - Migration **0027** إضافية فقط: جدول جديد `triad_events` و view `triad_setups` (آخر حالة لكل `setup_id`). لا تغيّر أي جدول موجود.
-- إعدادات جديدة في `.env.example`: `TRIAD_ENABLED=false` (مطفأ: `POST /api/v1/triad/events` يعيد 503)، `TRIAD_PUSH_PER_MINUTE=60`، `TRIAD_HEARTBEAT_STALE_SECONDS=180`.
-- بلا خدمة جديدة وبلا منفذ عام وبلا مهمة Celery. الـ VPS يرسل عبر الرابط العام الحالي (Nginx، حد الجسم 1m يكفي 500 حدث).
+- إعدادات جديدة في `.env.example`: `TRIAD_ENABLED=false` (مطفأ: `POST /api/v1/triad/events` يعيد 503)، `TRIAD_READS_FOR_ALL_USERS=true`، `TRIAD_PUSH_PER_MINUTE=60`، `TRIAD_HEARTBEAT_STALE_SECONDS=180`.
+- بلا خدمة جديدة وبلا منفذ عام وبلا مهمة Celery. الـ VPS يرسل عبر HTTPS على الاسم العام فقط. Nginx الحاوية: `location` خاص بالمسار بحد 2m. Nginx المضيف (يُركَّب يدوياً): `location` خاص فيه allow-list معلّقة لـ IP الـ VPS، تُفعَّل حين يكون IP ثابتاً.
+- القراءة لكل مستخدم مسجّل تحت `/api/v1/triad/*` مع تنبيه "ديمو، استشاري، غير مضمون" (قرار يزن). `TRIAD_READS_FOR_ALL_USERS=false` يجعلها للأدمن فقط. الأحداث الخام `/api/v1/admin/triad/events` للأدمن دائماً.
 - التفعيل: أنشئ من حساب أدمن مفتاح API بصلاحية `triad:write` فقط و`rate_limit_per_minute: 60`، وسلّمه لفادي ليضعه في `.env` على الـ VPS فقط (لا يوضع في git)، ثم `TRIAD_ENABLED=true` في `/opt/trading/.env` وأعد تشغيل `backend`. التفاصيل في docs/triad.md.
 
 ## الفحص بعد النشر: Prod smoke (Y20)

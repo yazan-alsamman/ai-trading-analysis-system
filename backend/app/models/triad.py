@@ -56,8 +56,7 @@ class TriadEvent(Base):
         ),
         UniqueConstraint("event_id", name="uq_triad_events_event_id"),
         Index("ix_triad_events_setup_id", "setup_id"),
-        Index("ix_triad_events_brain_type_ts", "brain", "type", "ts"),
-        Index("ix_triad_events_ts", "ts"),
+        Index("ix_triad_events_type_ts", "type", "ts"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)

@@ -1,6 +1,6 @@
 """TRIAD push (docs/triad.md): triad:write (admin keys only), the feature flag, validation of
 the whole batch (422 with indexes, nothing stored), idempotent upserts, out-of-order events,
-the per-key push limit, and the reads (setups and status for every login, raw events for admins)."""
+the per-key push limit, and who reads (every login, or admins only by setting)."""
 
 from datetime import UTC, datetime, timedelta
 
@@ -195,13 +195,14 @@ async def test_open_setups_and_expiry(client: AsyncClient, pusher, admin) -> Non
 
 
 async def test_status_marks_stale_services(client: AsyncClient, pusher, admin) -> None:
-    fresh = event("heartbeat", setup=None, event_id="triad-trend-hb-1", ts=iso(NOW))
+    now = datetime.now(UTC)  # NOW is set at import: minutes old in a full run
+    fresh = event("heartbeat", setup=None, event_id="triad-trend-hb-1", ts=iso(now))
     stale = event(
         "heartbeat",
         setup=None,
         event_id="triad-swarm-hb-1",
         brain="SWARM",
-        ts=iso(NOW - timedelta(minutes=10)),
+        ts=iso(now - timedelta(minutes=10)),
     )
     batch = [fresh, stale, event("model_retrained", setup=None), event("alert", setup=None)]
     assert (await client.post(PUSH, json={"events": batch}, headers=pusher)).status_code == 200
@@ -239,7 +240,19 @@ async def test_triad_write_is_admin_only(client: AsyncClient, make_user, login, 
     body = {"events": [event("signal")]}
     assert (await client.post(PUSH, json=body, headers=xkey(reader["key"]))).status_code == 403
     assert (await client.post(PUSH, json=body, headers=analyst)).status_code == 403
-    assert (await client.post(PUSH, json=body)).status_code == 401
+    assert (await client.post(PUSH, json=body)).status_code == 401  # no key
+
+
+async def test_push_takes_the_key_in_x_api_key_only(client: AsyncClient, admin, pusher) -> None:
+    """Bearer is refused: a triad key sent as a bearer token is not a JWT (401), and even an
+    admin's own login token cannot push (403)."""
+    body = {"events": [event("signal")]}
+    key = pusher["X-API-Key"]
+    res = await client.post(PUSH, json=body, headers={"Authorization": f"Bearer {key}"})
+    assert res.status_code == 401
+    res = await client.post(PUSH, json=body, headers=admin[1])
+    assert res.status_code == 403 and "X-API-Key" in res.json()["detail"]
+    assert (await client.post(PUSH, json=body, headers=pusher)).status_code == 200
 
 
 async def test_key_stops_when_owner_is_no_longer_admin(
@@ -251,26 +264,55 @@ async def test_key_stops_when_owner_is_no_longer_admin(
     assert res.status_code == 403
 
 
-async def test_every_login_reads_setups_admins_read_events(
-    client: AsyncClient, admin, trader_headers, pusher
+@pytest.fixture
+async def regular_users(make_user, login) -> list[dict[str, str]]:
+    users = []
+    for role in (UserRole.trader, UserRole.analyst, UserRole.expert):
+        await make_user(f"{role.value}@example.com", role=role)
+        users.append(bearer((await login(f"{role.value}@example.com"))["access_token"]))
+    return users
+
+
+READS = ("/status", "/setups/open", "/setups/closed")
+
+
+async def test_every_login_reads_with_the_notice(
+    client: AsyncClient, admin, regular_users, pusher
 ) -> None:
     batch = [event("signal"), event("alert", setup=None)]
     assert (await client.post(PUSH, json={"events": batch}, headers=pusher)).status_code == 200
-    for path in ("/status", "/setups/open", "/setups/closed"):
-        res = await client.get(READ + path, headers=trader_headers)
-        assert res.status_code == 200, res.text
-        assert "not guaranteed" in res.json().get("advisory", "") or path == "/setups/open"
-        assert (await client.get(READ + path, headers=pusher)).status_code == 403  # no keys
+    reader = await create_key(client, admin[1], scopes=("signals:read", "market:read"))
+    for path in READS:
+        for headers in regular_users:
+            res = await client.get(READ + path, headers=headers)
+            assert res.status_code == 200, res.text
+        # never with an API key (not even signals:read), never anonymous
+        assert (await client.get(READ + path, headers=xkey(reader["key"]))).status_code == 403
+        assert (await client.get(READ + path, headers=pusher)).status_code == 403
         assert (await client.get(READ + path)).status_code == 401
-    page = (await client.get(f"{READ}/setups/open", headers=trader_headers)).json()
+    trader = regular_users[0]
+    page = (await client.get(f"{READ}/setups/open", headers=trader)).json()
     assert "Advisory only" in page["items"][0]["advisory"]
-    # the engine's alert messages are for admins
-    trader_status = (await client.get(f"{READ}/status", headers=trader_headers)).json()
+    closed = (await client.get(f"{READ}/setups/closed", headers=trader)).json()
+    assert "not guaranteed" in closed["advisory"]
+    # the engine's alert messages and the raw events are for admins
+    trader_status = (await client.get(f"{READ}/status", headers=trader)).json()
     admin_status = (await client.get(f"{READ}/status", headers=admin[1])).json()
     assert trader_status["alerts"] == [] and len(admin_status["alerts"]) == 1
-    assert (await client.get(f"{ADMIN}/events", headers=trader_headers)).status_code == 403
+    assert (await client.get(f"{ADMIN}/events", headers=trader)).status_code == 403
     assert (await client.get(f"{ADMIN}/events", headers=pusher)).status_code == 403
     assert (await client.get(f"{ADMIN}/events", headers=admin[1])).status_code == 200
+
+
+async def test_reads_can_be_admin_only(
+    client: AsyncClient, admin, regular_users, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(get_settings(), "triad_reads_for_all_users", False)
+    for path in (*READS, "/setups/triad-trend-x"):
+        for headers in regular_users:
+            assert (await client.get(READ + path, headers=headers)).status_code == 403
+    for path in READS:
+        assert (await client.get(READ + path, headers=admin[1])).status_code == 200
 
 
 async def test_push_limit_per_key(client: AsyncClient, pusher, rate_limits, monkeypatch) -> None:

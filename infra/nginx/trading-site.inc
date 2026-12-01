@@ -46,6 +46,13 @@ location /api/v1/ingest/ {
     proxy_pass $backend;
 }
 
+# TRIAD push (docs/triad.md): up to 500 events per request from the gold engine on the VPS.
+# Reached over HTTPS through the host proxy (infra/host-nginx, where the VPS allow-list lives).
+location = /api/v1/triad/events {
+    client_max_body_size 2m;
+    proxy_pass $backend;
+}
+
 # chart image analysis (Y14, docs/chart-analysis.md): uploads up to 5 MB (6m with the multipart
 # overhead) and a synchronous model call of up to 45 s; every other route keeps its limits
 location /api/v1/analysis/chart-image {

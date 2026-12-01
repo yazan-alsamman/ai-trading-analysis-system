@@ -1,9 +1,10 @@
 """TRIAD (docs/triad.md): the MT5 gold engine on the VPS pushes its events here; the app and the
 website read them.
 
-Advisory and demo only. The push needs an API key with ``triad:write`` (admin keys only). Every
-logged-in user can read the setups, closed trades and service health; the raw events (with the
-engine's alert messages) are for admins. Nothing here sends anything back to the engine."""
+Advisory and demo only. The push needs an API key with ``triad:write`` (admin keys only) in
+``X-API-Key``. The reads need a login (never an API key, never ``signals:read``): every user
+when ``TRIAD_READS_FOR_ALL_USERS`` is on, otherwise admins only. The raw events and the engine's
+alert messages are always admin-only. Nothing here sends anything back to the engine."""
 
 from datetime import datetime
 from typing import Annotated
@@ -16,7 +17,7 @@ from app.core import rate_limit
 from app.core.config import get_settings
 from app.core.rate_limit import LimiterUnavailable
 from app.core.redis import get_redis
-from app.models.user import UserRole
+from app.models.user import User, UserRole
 from app.schemas.common import Page
 from app.schemas.triad import (
     ID_PATTERN,
@@ -32,6 +33,16 @@ from app.schemas.triad import (
 from app.services import triad_service
 
 router = APIRouter(prefix="/triad", tags=["triad"])
+
+
+async def get_triad_reader(user: CurrentUser) -> User:
+    """A login; regular users only while ``TRIAD_READS_FOR_ALL_USERS`` is on."""
+    if user.role != UserRole.admin and not get_settings().triad_reads_for_all_users:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "TRIAD signals are for admins only")
+    return user
+
+
+TriadReader = Annotated[User, Depends(get_triad_reader)]
 admin_router = APIRouter(prefix="/admin/triad", tags=["triad"])
 
 
@@ -79,10 +90,10 @@ async def push_events(
 
 
 @router.get("/status", response_model=TriadStatus)
-async def triad_status(user: CurrentUser, session: SessionDep):
-    """Service health from the last heartbeat of each service (stale after
+async def triad_status(user: TriadReader, session: SessionDep):
+    """Service health from the last heartbeat of each brain and service (stale after
     ``TRIAD_HEARTBEAT_STALE_SECONDS``) and the latest model per brain. ``alerts`` (the engine's
-    own error messages) are filled for admins only."""
+    own messages) are filled for admins only."""
     settings = get_settings()
     return await triad_service.status(
         session,
@@ -94,7 +105,7 @@ async def triad_status(user: CurrentUser, session: SessionDep):
 
 @router.get("/setups/open", response_model=Page[TriadSetupRead])
 async def open_setups(
-    _: CurrentUser,
+    _: TriadReader,
     session: SessionDep,
     brain: Brain | None = None,
     symbol: Annotated[str | None, Query(max_length=20)] = None,
@@ -111,7 +122,7 @@ async def open_setups(
 
 @router.get("/setups/closed", response_model=TriadClosedPage)
 async def closed_setups(
-    _: CurrentUser,
+    _: TriadReader,
     session: SessionDep,
     brain: Brain | None = None,
     symbol: Annotated[str | None, Query(max_length=20)] = None,
@@ -129,7 +140,7 @@ async def closed_setups(
 @router.get("/setups/{setup_id}", response_model=TriadSetupRead)
 async def get_setup(
     setup_id: Annotated[str, Path(max_length=200, pattern=ID_PATTERN)],
-    _: CurrentUser,
+    _: TriadReader,
     session: SessionDep,
 ):
     setup = await triad_service.get_setup(session, setup_id)

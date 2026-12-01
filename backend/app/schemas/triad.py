@@ -211,8 +211,6 @@ class TriadStatus(BaseModel):
     stale_after_seconds: int
     services: list[TriadServiceStatus]
     models: list[TriadEventRead] = Field(description="latest model_retrained per brain")
-    alerts: list[TriadEventRead] = Field(
-        description="latest 20 alerts (admins only; empty otherwise)"
-    )
+    alerts: list[TriadEventRead] = Field(description="latest 20 alerts (admins only)")
     last_event_at: datetime | None
     open_setups: int

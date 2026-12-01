@@ -152,8 +152,12 @@ NewsWriter = Annotated[Principal, Depends(get_news_writer)]
 async def get_triad_writer(
     principal: Annotated[Principal, Depends(require_scope(Scope.triad_write))],
 ) -> Principal:
-    """The TRIAD push (docs/triad.md): an API key with ``triad:write`` (only admins can put it
-    on a key) or an admin's own login. The owner must still be an admin when the key is used."""
+    """The TRIAD push (docs/triad.md): only an API key (``X-API-Key``) with ``triad:write``, which
+    only admins can put on a key; a login token is refused. The owner must still be an admin."""
+    if principal.api_key is None:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, "Use an API key with triad:write in the X-API-Key header"
+        )
     if principal.user.role != UserRole.admin:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "triad:write needs an admin account")
     return principal

@@ -100,14 +100,12 @@ def upgrade() -> None:
         ),
     )
     op.create_index("ix_triad_events_setup_id", "triad_events", ["setup_id"])
-    op.create_index("ix_triad_events_brain_type_ts", "triad_events", ["brain", "type", "ts"])
-    op.create_index("ix_triad_events_ts", "triad_events", ["ts"])
+    op.create_index("ix_triad_events_type_ts", "triad_events", ["type", "ts"])
     op.execute(SETUPS_VIEW)
 
 
 def downgrade() -> None:
     op.execute("DROP VIEW IF EXISTS triad_setups")
-    op.drop_index("ix_triad_events_ts", table_name="triad_events")
-    op.drop_index("ix_triad_events_brain_type_ts", table_name="triad_events")
+    op.drop_index("ix_triad_events_type_ts", table_name="triad_events")
     op.drop_index("ix_triad_events_setup_id", table_name="triad_events")
     op.drop_table("triad_events")

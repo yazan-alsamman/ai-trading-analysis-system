@@ -95,7 +95,7 @@ answer also has `last_closed_bar`), as a model that trades on closed bars needs
 | `backtests:read` | `GET /backtests`, `GET /backtests/{id}`, `GET /backtests/{id}/trades`, `GET /backtests/{id}/trades.csv` (your own backtests; creating, cancelling and comparing need a login) |
 | `news:read` | `GET /news`, `GET /news/{id}`, `GET /news/sentiment`, and the WebSocket `news` topics ([news-posts.md](news-posts.md)) |
 | `news:write` | `POST /ingest/news`, `POST /ingest/news/sentiment` ([news-ingestion.md](news-ingestion.md)). **Admins only**: only an admin can put it on a key (403 otherwise), and the key stops working if its owner is no longer an admin |
-| `triad:write` | `POST /triad/events` ([triad.md](triad.md)): the TRIAD engine on the VPS pushes its events. **Admins only**, like `news:write`; give the key this one scope and `rate_limit_per_minute: 60` |
+| `triad:write` | `POST /triad/events` ([triad.md](triad.md)): the TRIAD engine on the VPS pushes its events. **Admins only**, like `news:write`; give the key this one scope and `rate_limit_per_minute: 60`. The TRIAD reads need a login, never a key |
 
 `GET /me/api-keys/scopes` lists every scope with its description, `admin_only` and `grantable`
 (whether you may put it on a key), for the key forms of the apps.

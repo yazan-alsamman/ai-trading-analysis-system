@@ -240,6 +240,9 @@ class Settings(BaseSettings):
     # TRIAD (docs/triad.md): the MT5 gold engine on the VPS pushes its events to
     # POST /triad/events. Off: that route answers 503 (the reads keep working)
     triad_enabled: bool = False
+    # who reads the TRIAD setups and status (GET /triad/*): every logged-in user (true) or
+    # admins only (false). The raw events (GET /admin/triad/events) are always admin-only
+    triad_reads_for_all_users: bool = True
     # pushes per minute per key on POST /triad/events (on top of the key's normal limit)
     triad_push_per_minute: int = 60
     # a service whose last heartbeat is older than this is shown as stale

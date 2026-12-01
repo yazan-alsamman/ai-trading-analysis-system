@@ -20364,7 +20364,7 @@
           "triad"
         ],
         "summary": "Triad Status",
-        "description": "Service health from the last heartbeat of each service (stale after\n``TRIAD_HEARTBEAT_STALE_SECONDS``) and the latest model per brain. ``alerts`` (the engine's\nown error messages) are filled for admins only.",
+        "description": "Service health from the last heartbeat of each brain and service (stale after\n``TRIAD_HEARTBEAT_STALE_SECONDS``) and the latest model per brain. ``alerts`` (the engine's\nown messages) are filled for admins only.",
         "operationId": "triad_triad_status",
         "responses": {
           "200": {
@@ -36882,7 +36882,7 @@
             },
             "type": "array",
             "title": "Alerts",
-            "description": "latest 20 alerts (admins only; empty otherwise)"
+            "description": "latest 20 alerts (admins only)"
           },
           "last_event_at": {
             "anyOf": [
@@ -38321,7 +38321,7 @@
     },
     {
       "name": "triad",
-      "description": "TRIAD gold engine (demo forward test, advisory only): the engine pushes its events (triad:write, admin keys only); admins read setups, closed trades and status."
+      "description": "TRIAD gold engine (demo forward test, advisory only): the engine pushes its events (X-API-Key with triad:write, admin keys only); logged-in users read them (admins only when TRIAD_READS_FOR_ALL_USERS=false)."
     }
   ]
 }

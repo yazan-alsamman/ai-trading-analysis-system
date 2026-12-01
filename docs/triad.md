@@ -7,14 +7,20 @@ the website. The engine side (outbox, `triad_push.py`) is described in
 
 **Advisory only.** Data flows one way. The backend never sends anything to the engine: no
 endpoint on the VPS, no command channel. Orders are placed only by the EAs on the demo account.
-Every read answer carries an `advisory` text: demo forward test, not financial advice, results
-not guaranteed.
+
+**Who reads.** Every logged-in user sees the setups, closed trades and service health (Yazan's
+decision, 2026-12-01); `TRIAD_READS_FOR_ALL_USERS=false` makes them admin-only without a code
+change. The reads need a login and are never reachable with an API key (not even one with
+`signals:read`). The raw events and the engine's alert messages are always admin-only. Every read
+answer carries an `advisory` text: demo forward test, not financial advice, results not
+guaranteed.
 
 ## 1. Switch it on
 
 | Setting | Default | |
 |---|---|---|
 | `TRIAD_ENABLED` | `false` | off: `POST /triad/events` answers 503 (reads still work, empty) |
+| `TRIAD_READS_FOR_ALL_USERS` | `true` | `false`: the `/triad/*` reads answer 403 to non-admins |
 | `TRIAD_PUSH_PER_MINUTE` | `60` | pushes per minute per key, on top of the key's normal limit |
 | `TRIAD_HEARTBEAT_STALE_SECONDS` | `180` | a service without a heartbeat for longer is `stale` |
 
@@ -32,13 +38,14 @@ not guaranteed.
 
 | | |
 |---|---|
-| Auth | `X-API-Key: tk_…` (scope `triad:write`); an admin's own login also works for tests |
+| Auth | `X-API-Key: tk_…` (scope `triad:write`) **only**. `Authorization: Bearer` is refused, even with an admin's login token |
 | Body | `{"events": [ … ]}`, 1–500 events, JSON. Keep a batch under 1 MB (Nginx limit) |
 | Idempotency | upsert on `event_id`: an event stored exactly as sent counts as a `duplicate`; a changed one replaces the stored version (`updated`) |
 | Order | any order: the state of a setup is computed from `ts`, not from arrival or `seq` |
 | `200` | `{"accepted": n, "duplicates": m, "updated": u}` (`accepted` = new + changed) |
 | `422` | one or more bad events: **nothing is stored**; each error's `loc` is `["body", "events", <index>, …]`. Fix or set aside those lines and resend |
-| `403` | key without `triad:write`, or its owner is not an admin |
+| `401` | no key, an unknown/revoked key, or the key sent as `Bearer` |
+| `403` | key without `triad:write`, its owner is not an admin, or a login token instead of a key |
 | `429` | more than `TRIAD_PUSH_PER_MINUTE` pushes in a minute (`Retry-After`) |
 | `503` | `TRIAD_ENABLED=false` |
 
@@ -84,23 +91,33 @@ as sent. Keys that look like account details (`account`, `login`, `password`, `b
 
 ## 3. Read
 
-Every logged-in user (any role; a login, not an API key):
+Every logged-in user (admins only when `TRIAD_READS_FOR_ALL_USERS=false`):
 
 | | |
 |---|---|
 | `GET /triad/setups/open` | signalled (no trade yet; `expired` once the signal's `exit_utc` passed) or with an open trade. `brain`, `symbol`, `limit`, `offset` |
 | `GET /triad/setups/closed` | closed demo trades with R, newest first, and a `summary` (trades, wins, losses, total and mean R, profit in USD) over every match. `brain`, `symbol`, `since` |
 | `GET /triad/setups/{setup_id}` | one setup |
-| `GET /triad/status` | last heartbeat per brain and service (`stale` after 3 min), latest model per brain, `open_setups`. `alerts` is filled for admins only |
+| `GET /triad/status` | service health: last heartbeat per brain and service (`stale` after 3 min), latest model per brain, `open_setups`. `alerts` (latest 20) is filled for admins only |
 
-Admins only: `GET /admin/triad/events` (raw events as sent; `type`, `brain`, `setup_id`, `since`).
+Admins only: `GET /admin/triad/events`, the raw events as sent (`type`, `brain`, `setup_id`,
+`since`).
 
 A setup (view `triad_setups`) has `state`: `closed` > `open` > `skipped` > `signalled`, and the
 `data` of the latest `signal`, `signal_skipped`, `trade_opened` and `trade_closed` event.
 
-## 4. Open question
+## 4. Network
 
-The project rule is "no direction model" for user-facing AI. TRIAD signals are buy/sell
-directions, and they are now visible to every logged-in user (Yazan's decision, 2026-12-01).
-The answers say "advisory only, demo account, not guaranteed"; whether that is enough is for
-Yazan and Fadi to settle.
+The VPS posts to the public HTTPS name (`https://<PUBLIC_HOSTNAME>/api/v1/triad/events`), never
+to plain `http://…:8080`, so the key is never sent in clear. The host proxy
+(`infra/host-nginx/trading.yazanalsamman.com.conf`) has its own `location` for this path with a
+commented `allow <TRIAD_VPS_IP>; deny all;`: once the VPS has a fixed IP, fill it in and
+uncomment (installed by hand, `nginx -t`, then reload; docs/https.md). The container Nginx
+allows 2 MB bodies on this path.
+
+## 5. Open question
+
+The project rule is "no direction model" for anything shown to users. TRIAD signals are buy/sell
+directions on a demo account, and they are visible to every logged-in user by Yazan's decision.
+The answers say "advisory, demo, not guaranteed"; whether that is enough under the rule is for
+Yazan and Fadi to settle (the setting above switches it to admins only).
