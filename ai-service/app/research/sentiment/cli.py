@@ -6,6 +6,7 @@
     python -m app research sentiment pin deberta        # fetch + pin a checkpoint
     python -m app research sentiment finetune F1        # F1 / F2 / D1, train + validation only
     python -m app research sentiment select             # chosen model by mean validation F1
+    python -m app research sentiment s1-test            # the one S1 / S3 test read (approved)
 
 Every command stops if a raw file differs from its SHA-256 in ``app/config/sentiment.toml``."""
 
@@ -46,6 +47,7 @@ def main(argv: list[str]) -> int:
     ft.add_argument("candidate", choices=("F1", "F2", "D1"))
     ft.add_argument("--smoke", action="store_true", help="1 rate, 1 seed, 1 epoch, 256 rows")
     sub.add_parser("select", help="mean validation macro-F1 per candidate -> the chosen model")
+    sub.add_parser("s1-test", help="the one S1 / S3 read of the test split (PREREG §4.3, §8)")
     dg = sub.add_parser("diagnose", help="one train batch, gradients under several settings")
     dg.add_argument("candidate", choices=("F1", "F2", "D1"), nargs="?", default="D1")
     baseline.add_argument(
@@ -93,6 +95,10 @@ def main(argv: list[str]) -> int:
 
             results = baselines.run(cfg, tuple(args.models), run_gemini=args.run_gemini)
             print(json.dumps(results, indent=2))
+        elif args.cmd == "s1-test":
+            from app.research.sentiment import heldout
+
+            print(json.dumps(heldout.run(cfg), indent=2, default=str))
         elif args.cmd in ("pin", "finetune", "select", "diagnose"):
             from app.research.sentiment import finetune as ft
 
