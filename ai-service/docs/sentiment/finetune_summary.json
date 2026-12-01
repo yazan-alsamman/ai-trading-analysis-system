@@ -1,0 +1,105 @@
+{
+  "candidates": {
+    "F1": {
+      "rate": 3e-05,
+      "mean_macro_f1": 0.8852820217693583,
+      "sd_macro_f1": 0.005348268087533411,
+      "seeds": {
+        "20261118": 0.8924648581500213,
+        "20261119": 0.8840789809880775,
+        "20261120": 0.8811796985978875,
+        "20261121": 0.8889684306228437,
+        "20261122": 0.8797181404879622
+      }
+    },
+    "F2": {
+      "rate": 5e-05,
+      "mean_macro_f1": 0.8903016334237709,
+      "sd_macro_f1": 0.0019342545346330356,
+      "seeds": {
+        "20261118": 0.8915228976480695,
+        "20261119": 0.8892934963103367,
+        "20261120": 0.8896789843140468,
+        "20261121": 0.8929544538205952,
+        "20261122": 0.8880583350258061
+      }
+    },
+    "D1": {
+      "rate": 5e-05,
+      "mean_macro_f1": 0.8894722230786671,
+      "sd_macro_f1": 0.006791916347053506,
+      "seeds": {
+        "20261118": 0.896923844742472,
+        "20261119": 0.8910055366872826,
+        "20261120": 0.8785760514077326,
+        "20261121": 0.8921728090785815,
+        "20261122": 0.888682873477267
+      }
+    }
+  },
+  "chosen": "F2",
+  "s3_validation_f2_minus_f1": 0.005019611654412559,
+  "missing": [],
+  "files": {
+    "F1/lr-3e-05-seed-20261118": {
+      "result.json": "53e316c0b92d43f82c911dc52de296be71d185b0fda4c54f2d2e01e160f26d45",
+      "validation.csv": "9bea8ae38e74d74b2a6811b3820ef6a39d9a97bf7bd504c81a57a28dc44c644e"
+    },
+    "F1/lr-3e-05-seed-20261119": {
+      "result.json": "c47a73beaccd5dbe8f9c9a56e73153493c6c78ecd6d39a401a70e61c659bc1f0",
+      "validation.csv": "902794d27a1d5aad040e235909247fb630c111632ea7699a3b7d085ad6ddccd8"
+    },
+    "F1/lr-3e-05-seed-20261120": {
+      "result.json": "0b55725f4ce72f9191484d426c140b480cec9fa9cf2eb2552f0700349b977707",
+      "validation.csv": "d9c9d29bdc07df9ca982895bbf1307cd883b54bae82af0010df996d34c86e359"
+    },
+    "F1/lr-3e-05-seed-20261121": {
+      "result.json": "1c8c0dee36f56c616ba283b3a315f7d5de013e32603da801976f4fda265e8d6f",
+      "validation.csv": "2cb2adc49a6ffed5f63615c654b8235cb7f129c8ed14404e4024ad7d6e4398d6"
+    },
+    "F1/lr-3e-05-seed-20261122": {
+      "result.json": "036a3c8e2f61bb3db36d09f2173d0feff6d5728e0454dff6073ba649089b2018",
+      "validation.csv": "6bc829e1ac0fa861e0185836f840293a4fa5ed2aefe7e8fcd4975cd08f2ece82"
+    },
+    "F2/lr-5e-05-seed-20261118": {
+      "result.json": "39f97f5d3a942d1c06fe3c9d7e0c16d9928d095c94a9a238c2650ec764cd3bbd",
+      "validation.csv": "2621ad6bf0d9626e3fcd2da2c09d4cb221f0fb3bcc8717d8424bd768373fcb68"
+    },
+    "F2/lr-5e-05-seed-20261119": {
+      "result.json": "452c1013e4371b2cabfa186e4e6ce035d2133abb1d2f4ee12d1ccb5ac38e4674",
+      "validation.csv": "e9da53f813347446ad4274a6b4a63103585e1c3bcb7d091498cae1710fabeb70"
+    },
+    "F2/lr-5e-05-seed-20261120": {
+      "result.json": "cd32201982b98e42264685633a14f33b179cbdf9a46d9e31a043a7d51b97071c",
+      "validation.csv": "22e500465015adb0519001b3b5af44d633bb068905e5474108a10974c087e676"
+    },
+    "F2/lr-5e-05-seed-20261121": {
+      "result.json": "d9e9143f849c8d590aeca282fca710a83c0efe9d438ab39aab1e8e2f6745cbc4",
+      "validation.csv": "a9b5ffe11dd194bc9b77f2193fc8046c203d59d295f357dd5455bc27ab9a95ed"
+    },
+    "F2/lr-5e-05-seed-20261122": {
+      "result.json": "7cd2211f915120c24326087f867a93ed6b378e6d0f9cc312261490e2d91b9d08",
+      "validation.csv": "54f6eb506a0391af1b4acea997efaceeff0b02a13ea7e47fbe7dd7bd04f208e0"
+    },
+    "D1/lr-5e-05-seed-20261118": {
+      "result.json": "273d7b110a89a8a8e289351bc32f561425cbe46d42aa52eca2448a0446f9cf88",
+      "validation.csv": "756c0d5b464a5526d756c0acd1727f9b2b6d21da8bf1e19946a651160ac59333"
+    },
+    "D1/lr-5e-05-seed-20261119": {
+      "result.json": "733df72b5b58634207c1446264a984f25b55f4c8f78b0a17f280b7a7c0a97bf9",
+      "validation.csv": "35b36e47016385af6aafd99612b4636fdd2f55d9d201b0b8d28bdf79fea140e1"
+    },
+    "D1/lr-5e-05-seed-20261120": {
+      "result.json": "b7214c66764f08a13167bcc752f2394354daf6f0d7bed503075ddf22a568dc80",
+      "validation.csv": "fbd43470a9c2587b5fddc1268215f342430df183683314c915487add04eb3c00"
+    },
+    "D1/lr-5e-05-seed-20261121": {
+      "result.json": "1cfd10028ae5594eab8fa590f9c85ae81f0424c9482c235a100274dbed22b3ee",
+      "validation.csv": "c8cf1a40c1cf501ec2b8764954a0e1a9a73ca9c44535a523623b81225de3853e"
+    },
+    "D1/lr-5e-05-seed-20261122": {
+      "result.json": "5ab1903d849c27c34140fbe03c837ac249661bf05d84d926bd70bf7a97239b5e",
+      "validation.csv": "83b5106f155f38ba91de0ff23517d4e2bd5af0806ed7f25dbe88fca672311ca4"
+    }
+  }
+}

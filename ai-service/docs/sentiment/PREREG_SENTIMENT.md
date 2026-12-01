@@ -360,7 +360,9 @@ test. S3 on validation (F2 minus F1): +0.0050, reported only; S3 is decided on t
 0.8957 / 0.8969 / 0.8969 at 2e-5 / 3e-5 / 5e-5 with seed 20261118. **D1's settings are frozen as
 run here**: any further failure is reported as failed, with no more changes. The SHA-256 of each
 final trial's `result.json` and validation predictions (row id, label, prediction; no headline
-text) are committed in `docs/sentiment/finetune_summary.json` before the test split is opened.
+text) are committed in `docs/sentiment/finetune_summary.json` (15 trials, from `select` run at
+`5cebe4d` on the trial files trained at `b92e767`, unchanged scores) before the test split is
+opened. The test read recomputes these hashes first and stops if any differs.
 
 ## 13. Approval
 
