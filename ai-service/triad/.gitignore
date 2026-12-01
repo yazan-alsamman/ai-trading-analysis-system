@@ -1,0 +1,12 @@
+.venv/
+data/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+# trained models (retrained monthly by the live services) and research reports stay on disk only
+models/
+reports/
+
+# secrets for the live service
+.env
+data/live/
