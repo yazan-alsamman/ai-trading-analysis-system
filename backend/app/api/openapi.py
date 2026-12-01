@@ -88,6 +88,8 @@ TAG_DESCRIPTIONS = {
     "calendar": "Economic calendar: point-in-time events (market:read); history import "
     "and live refresh (admin).",
     "chat": "Expert chat (REST; live delivery on the WebSocket, see asyncapi.yaml).",
+    "triad": "TRIAD gold engine (demo forward test, advisory only): the engine pushes its "
+    "events (triad:write, admin keys only); admins read setups, closed trades and status.",
 }
 STATUS_RE = re.compile(r"HTTP_(\d{3})_|status_code\s*=\s*(\d{3})")
 

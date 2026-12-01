@@ -1,0 +1,106 @@
+# TRIAD events (backend side)
+
+TRIAD is the MT5 gold engine that runs on the Windows VPS next to MT5 and trades a **demo
+account**. It pushes what it does to the backend, which stores it and shows it in the app and
+the website. The engine side (outbox, `triad_push.py`) is described in
+`ai-service/triad/docs/BACKEND_PUSH.md` (contract `triad-push/0.1`).
+
+**Advisory only.** Data flows one way. The backend never sends anything to the engine: no
+endpoint on the VPS, no command channel. Orders are placed only by the EAs on the demo account.
+Every read answer carries an `advisory` text: demo forward test, not financial advice, results
+not guaranteed.
+
+## 1. Switch it on
+
+| Setting | Default | |
+|---|---|---|
+| `TRIAD_ENABLED` | `false` | off: `POST /triad/events` answers 503 (reads still work, empty) |
+| `TRIAD_PUSH_PER_MINUTE` | `60` | pushes per minute per key, on top of the key's normal limit |
+| `TRIAD_HEARTBEAT_STALE_SECONDS` | `180` | a service without a heartbeat for longer is `stale` |
+
+1. An admin creates the VPS key with **only** this scope:
+   ```bash
+   curl -s -X POST "$BASE/api/v1/me/api-keys" -H "Authorization: Bearer $ADMIN_TOKEN" \
+     -H 'Content-Type: application/json' \
+     -d '{"name":"triad vps","scopes":["triad:write"],"rate_limit_per_minute":60}'
+   ```
+   `triad:write` can only be put on a key by an admin, and the key stops working if its owner
+   is no longer an admin. The key goes into the VPS `.env` (`TSR_BACKEND_KEY`), never into git.
+2. `TRIAD_ENABLED=true` in the server `.env`, restart `backend`.
+
+## 2. Push: `POST /api/v1/triad/events`
+
+| | |
+|---|---|
+| Auth | `X-API-Key: tk_…` (scope `triad:write`); an admin's own login also works for tests |
+| Body | `{"events": [ … ]}`, 1–500 events, JSON. Keep a batch under 1 MB (Nginx limit) |
+| Idempotency | upsert on `event_id`: an event stored exactly as sent counts as a `duplicate`; a changed one replaces the stored version (`updated`) |
+| Order | any order: the state of a setup is computed from `ts`, not from arrival or `seq` |
+| `200` | `{"accepted": n, "duplicates": m, "updated": u}` (`accepted` = new + changed) |
+| `422` | one or more bad events: **nothing is stored**; each error's `loc` is `["body", "events", <index>, …]`. Fix or set aside those lines and resend |
+| `403` | key without `triad:write`, or its owner is not an admin |
+| `429` | more than `TRIAD_PUSH_PER_MINUTE` pushes in a minute (`Retry-After`) |
+| `503` | `TRIAD_ENABLED=false` |
+
+> The sender should not retry a `422` unchanged (it will fail forever). Move the bad lines to a
+> side file and send the rest.
+
+Event (as in BACKEND_PUSH.md §4):
+
+```json
+{
+  "event_id": "triad-trend-20261201T1342-buy-signal",
+  "schema": "triad-push/0.1",
+  "type": "signal",
+  "brain": "TREND",
+  "engine_version": "TRIAD v2",
+  "magic": 550005,
+  "symbol": "XAUUSD",
+  "setup_id": "triad-trend-20261201T1342-buy",
+  "seq": 1,
+  "ts": "2026-12-01T13:42:00Z",
+  "data": {"side": "buy", "ref_price": 2650.5, "sl_dist": 6.2, "exit_utc": "2026-12-01T17:42:00Z"}
+}
+```
+
+Checks: `event_id` and `setup_id` use `A-Z a-z 0-9 . _ : -` (≤ 200); `schema` is
+`triad-push/0.x`; `brain` is `LEVELS`, `TREND` or `SWARM`; `ts` has a time zone and is at most
+5 minutes in the future; `data` is at most 4 KB; no unknown top-level fields.
+`signal`, `signal_skipped`, `trade_opened` and `trade_closed` need a `setup_id`.
+
+| `type` | `data` must have | checked values |
+|---|---|---|
+| `signal` | `side`, `ref_price`, `sl_dist` | `side` buy/sell |
+| `signal_skipped` | `side`, `reason` | |
+| `trade_opened` | `ticket`, `side`, `lots`, `entry_price` | |
+| `trade_closed` | `ticket`, `exit_price`, `exit_reason`, `r` | `exit_reason` sl/tp/time/manual |
+| `heartbeat` | `service` | |
+| `model_retrained` | `model_month` | |
+| `alert` | `level`, `message` | `level` info/warn/error |
+
+Prices, lots, R, `profit_usd` and `costs_usd` must be numbers when present. Other keys are kept
+as sent. Keys that look like account details (`account`, `login`, `password`, `balance`,
+`token`, …) are refused at any depth.
+
+## 3. Read
+
+Every logged-in user (any role; a login, not an API key):
+
+| | |
+|---|---|
+| `GET /triad/setups/open` | signalled (no trade yet; `expired` once the signal's `exit_utc` passed) or with an open trade. `brain`, `symbol`, `limit`, `offset` |
+| `GET /triad/setups/closed` | closed demo trades with R, newest first, and a `summary` (trades, wins, losses, total and mean R, profit in USD) over every match. `brain`, `symbol`, `since` |
+| `GET /triad/setups/{setup_id}` | one setup |
+| `GET /triad/status` | last heartbeat per brain and service (`stale` after 3 min), latest model per brain, `open_setups`. `alerts` is filled for admins only |
+
+Admins only: `GET /admin/triad/events` (raw events as sent; `type`, `brain`, `setup_id`, `since`).
+
+A setup (view `triad_setups`) has `state`: `closed` > `open` > `skipped` > `signalled`, and the
+`data` of the latest `signal`, `signal_skipped`, `trade_opened` and `trade_closed` event.
+
+## 4. Open question
+
+The project rule is "no direction model" for user-facing AI. TRIAD signals are buy/sell
+directions, and they are now visible to every logged-in user (Yazan's decision, 2026-12-01).
+The answers say "advisory only, demo account, not guaranteed"; whether that is enough is for
+Yazan and Fadi to settle.

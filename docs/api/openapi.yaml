@@ -12526,6 +12526,426 @@ paths:
                 $ref: '#/components/schemas/Error'
       security:
       - BearerJWT: []
+  /api/v1/triad/events:
+    post:
+      tags:
+      - triad
+      summary: Push Events
+      description: 'Store 1-500 TRIAD events (contract ``triad-push/0.1``), upserting on ``event_id``:
+        a
+
+        resend is a no-op (``duplicates``). Events may arrive in any ``seq`` order. One bad event
+
+        rejects the whole batch with 422 and its index in ``loc``; nothing is stored then.'
+      operationId: triad_push_events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TriadPushRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TriadPushResult'
+        '503':
+          description: TRIAD_ENABLED=false
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+      - ApiKey: []
+  /api/v1/triad/status:
+    get:
+      tags:
+      - triad
+      summary: Triad Status
+      description: 'Service health from the last heartbeat of each service (stale after
+
+        ``TRIAD_HEARTBEAT_STALE_SECONDS``) and the latest model per brain. ``alerts`` (the engine''s
+
+        own error messages) are filled for admins only.'
+      operationId: triad_triad_status
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TriadStatus'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+  /api/v1/triad/setups/open:
+    get:
+      tags:
+      - triad
+      summary: Open Setups
+      description: 'Open signals: signalled (``expired`` once the time stop passed with no trade) or with
+        an
+
+        open trade on the demo account. Newest activity first.'
+      operationId: triad_open_setups
+      parameters:
+      - name: brain
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - LEVELS
+            - TREND
+            - SWARM
+            type: string
+          - type: 'null'
+          title: Brain
+      - name: symbol
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 20
+          - type: 'null'
+          title: Symbol
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page_TriadSetupRead_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+  /api/v1/triad/setups/closed:
+    get:
+      tags:
+      - triad
+      summary: Closed Setups
+      description: Closed demo trades with R, newest first, and a summary over every match.
+      operationId: triad_closed_setups
+      parameters:
+      - name: brain
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - LEVELS
+            - TREND
+            - SWARM
+            type: string
+          - type: 'null'
+          title: Brain
+      - name: symbol
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 20
+          - type: 'null'
+          title: Symbol
+      - name: since
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Since
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TriadClosedPage'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+  /api/v1/triad/setups/{setup_id}:
+    get:
+      tags:
+      - triad
+      summary: Get Setup
+      operationId: triad_get_setup
+      parameters:
+      - name: setup_id
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 200
+          pattern: ^[A-Za-z0-9][A-Za-z0-9._:-]*$
+          title: Setup Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TriadSetupRead'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found (or not visible to you)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+  /api/v1/admin/triad/events:
+    get:
+      tags:
+      - triad
+      summary: List Events
+      description: The raw events as sent, newest ``ts`` first.
+      operationId: triad_list_events
+      parameters:
+      - name: type
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - signal
+            - signal_skipped
+            - trade_opened
+            - trade_closed
+            - heartbeat
+            - model_retrained
+            - alert
+            type: string
+          - type: 'null'
+          title: Type
+      - name: brain
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - LEVELS
+            - TREND
+            - SWARM
+            type: string
+          - type: 'null'
+          title: Brain
+      - name: setup_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          title: Setup Id
+      - name: since
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Since
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page_TriadEventRead_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
 components:
   schemas:
     AIChatQuota:
@@ -18654,6 +19074,52 @@ components:
       - limit
       - offset
       title: Page[TradeRead]
+    Page_TriadEventRead_:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/TriadEventRead'
+          type: array
+          title: Items
+        total:
+          type: integer
+          title: Total
+        limit:
+          type: integer
+          title: Limit
+        offset:
+          type: integer
+          title: Offset
+      type: object
+      required:
+      - items
+      - total
+      - limit
+      - offset
+      title: Page[TriadEventRead]
+    Page_TriadSetupRead_:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/TriadSetupRead'
+          type: array
+          title: Items
+        total:
+          type: integer
+          title: Total
+        limit:
+          type: integer
+          title: Limit
+        offset:
+          type: integer
+          title: Offset
+      type: object
+      required:
+      - items
+      - total
+      - limit
+      - offset
+      title: Page[TriadSetupRead]
     Page_UserRead_:
       properties:
         items:
@@ -21320,6 +21786,7 @@ components:
       - backtests:read
       - news:read
       - news:write
+      - triad:write
       title: Scope
       description: What an API key may read. The single source of truth for scope names.
     ScopeInfo:
@@ -22631,6 +23098,435 @@ components:
       - entry_reason
       - exit_reason
       title: TradeRead
+    TriadClosedPage:
+      properties:
+        advisory:
+          type: string
+          title: Advisory
+          default: 'TRIAD forward test on a demo account. Advisory only, not financial advice: results
+            are not guaranteed and past R does not predict future R.'
+        items:
+          items:
+            $ref: '#/components/schemas/TriadSetupRead'
+          type: array
+          title: Items
+        total:
+          type: integer
+          title: Total
+        limit:
+          type: integer
+          title: Limit
+        offset:
+          type: integer
+          title: Offset
+        summary:
+          $ref: '#/components/schemas/TriadClosedSummary'
+          description: over every closed trade the filters match
+      type: object
+      required:
+      - items
+      - total
+      - limit
+      - offset
+      - summary
+      title: TriadClosedPage
+    TriadClosedSummary:
+      properties:
+        trades:
+          type: integer
+          title: Trades
+        wins:
+          type: integer
+          title: Wins
+        losses:
+          type: integer
+          title: Losses
+        total_r:
+          type: number
+          title: Total R
+        mean_r:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Mean R
+        profit_usd:
+          type: number
+          title: Profit Usd
+      type: object
+      required:
+      - trades
+      - wins
+      - losses
+      - total_r
+      - mean_r
+      - profit_usd
+      title: TriadClosedSummary
+    TriadEventIn:
+      properties:
+        event_id:
+          type: string
+          maxLength: 200
+          minLength: 1
+          pattern: ^[A-Za-z0-9][A-Za-z0-9._:-]*$
+          title: Event Id
+        schema:
+          type: string
+          maxLength: 32
+          pattern: ^triad-push/0\.\d+$
+          title: Schema
+        type:
+          type: string
+          enum:
+          - signal
+          - signal_skipped
+          - trade_opened
+          - trade_closed
+          - heartbeat
+          - model_retrained
+          - alert
+          title: Type
+        brain:
+          type: string
+          enum:
+          - LEVELS
+          - TREND
+          - SWARM
+          title: Brain
+        engine_version:
+          anyOf:
+          - type: string
+            maxLength: 64
+          - type: 'null'
+          title: Engine Version
+        magic:
+          anyOf:
+          - type: integer
+            minimum: 0.0
+          - type: 'null'
+          title: Magic
+        symbol:
+          type: string
+          maxLength: 20
+          minLength: 1
+          title: Symbol
+        setup_id:
+          anyOf:
+          - type: string
+            maxLength: 200
+            minLength: 1
+            pattern: ^[A-Za-z0-9][A-Za-z0-9._:-]*$
+          - type: 'null'
+          title: Setup Id
+        seq:
+          anyOf:
+          - type: integer
+            minimum: 0.0
+          - type: 'null'
+          title: Seq
+        ts:
+          type: string
+          format: date-time
+          title: Ts
+        data:
+          additionalProperties: true
+          type: object
+          title: Data
+      additionalProperties: false
+      type: object
+      required:
+      - event_id
+      - schema
+      - type
+      - brain
+      - symbol
+      - ts
+      title: TriadEventIn
+    TriadEventRead:
+      properties:
+        event_id:
+          type: string
+          title: Event Id
+        schema:
+          type: string
+          title: Schema
+        type:
+          type: string
+          title: Type
+        brain:
+          type: string
+          title: Brain
+        engine_version:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Engine Version
+        magic:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Magic
+        symbol:
+          type: string
+          title: Symbol
+        setup_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Setup Id
+        seq:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Seq
+        ts:
+          type: string
+          format: date-time
+          title: Ts
+        data:
+          additionalProperties: true
+          type: object
+          title: Data
+        received_at:
+          type: string
+          format: date-time
+          title: Received At
+      type: object
+      required:
+      - event_id
+      - schema
+      - type
+      - brain
+      - engine_version
+      - magic
+      - symbol
+      - setup_id
+      - seq
+      - ts
+      - data
+      - received_at
+      title: TriadEventRead
+    TriadPushRequest:
+      properties:
+        events:
+          items:
+            $ref: '#/components/schemas/TriadEventIn'
+          type: array
+          maxItems: 500
+          minItems: 1
+          title: Events
+      additionalProperties: false
+      type: object
+      required:
+      - events
+      title: TriadPushRequest
+    TriadPushResult:
+      properties:
+        accepted:
+          type: integer
+          title: Accepted
+          description: events stored new or changed by this batch
+        duplicates:
+          type: integer
+          title: Duplicates
+          description: events already stored exactly as sent (no change)
+        updated:
+          type: integer
+          title: Updated
+          description: 'of accepted: events that replaced an earlier version'
+          default: 0
+      type: object
+      required:
+      - accepted
+      - duplicates
+      title: TriadPushResult
+    TriadServiceStatus:
+      properties:
+        brain:
+          type: string
+          title: Brain
+        service:
+          type: string
+          title: Service
+        last_heartbeat:
+          type: string
+          format: date-time
+          title: Last Heartbeat
+        age_seconds:
+          type: integer
+          title: Age Seconds
+        stale:
+          type: boolean
+          title: Stale
+        data:
+          additionalProperties: true
+          type: object
+          title: Data
+      type: object
+      required:
+      - brain
+      - service
+      - last_heartbeat
+      - age_seconds
+      - stale
+      - data
+      title: TriadServiceStatus
+    TriadSetupRead:
+      properties:
+        advisory:
+          type: string
+          title: Advisory
+          default: 'TRIAD forward test on a demo account. Advisory only, not financial advice: results
+            are not guaranteed and past R does not predict future R.'
+        setup_id:
+          type: string
+          title: Setup Id
+        brain:
+          type: string
+          title: Brain
+        symbol:
+          type: string
+          title: Symbol
+        magic:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Magic
+        state:
+          type: string
+          enum:
+          - signalled
+          - open
+          - skipped
+          - closed
+          title: State
+        expired:
+          type: boolean
+          title: Expired
+          description: signalled, no trade, and the signal's exit_utc (time stop) has passed
+        signal_ts:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Signal Ts
+        signal:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Signal
+        skipped:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Skipped
+        opened_ts:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Opened Ts
+        opened:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Opened
+        closed_ts:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Closed Ts
+        closed:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Closed
+        first_ts:
+          type: string
+          format: date-time
+          title: First Ts
+        last_ts:
+          type: string
+          format: date-time
+          title: Last Ts
+        events:
+          type: integer
+          title: Events
+      type: object
+      required:
+      - setup_id
+      - brain
+      - symbol
+      - magic
+      - state
+      - expired
+      - signal_ts
+      - signal
+      - skipped
+      - opened_ts
+      - opened
+      - closed_ts
+      - closed
+      - first_ts
+      - last_ts
+      - events
+      title: TriadSetupRead
+      description: 'The latest state of one setup (view ``triad_setups``). ``signal``, ``skipped``,
+
+        ``opened`` and ``closed`` are the ``data`` of the latest event of that type.'
+    TriadStatus:
+      properties:
+        enabled:
+          type: boolean
+          title: Enabled
+        advisory:
+          type: string
+          title: Advisory
+          default: 'TRIAD forward test on a demo account. Advisory only, not financial advice: results
+            are not guaranteed and past R does not predict future R.'
+        stale_after_seconds:
+          type: integer
+          title: Stale After Seconds
+        services:
+          items:
+            $ref: '#/components/schemas/TriadServiceStatus'
+          type: array
+          title: Services
+        models:
+          items:
+            $ref: '#/components/schemas/TriadEventRead'
+          type: array
+          title: Models
+          description: latest model_retrained per brain
+        alerts:
+          items:
+            $ref: '#/components/schemas/TriadEventRead'
+          type: array
+          title: Alerts
+          description: latest 20 alerts (admins only; empty otherwise)
+        last_event_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Event At
+        open_setups:
+          type: integer
+          title: Open Setups
+      type: object
+      required:
+      - enabled
+      - stale_after_seconds
+      - services
+      - models
+      - alerts
+      - last_event_at
+      - open_setups
+      title: TriadStatus
     UnreadCount:
       properties:
         count:
@@ -23547,3 +24443,6 @@ tags:
     (admin).'
 - name: chat
   description: Expert chat (REST; live delivery on the WebSocket, see asyncapi.yaml).
+- name: triad
+  description: 'TRIAD gold engine (demo forward test, advisory only): the engine pushes its events (triad:write,
+    admin keys only); admins read setups, closed trades and status.'

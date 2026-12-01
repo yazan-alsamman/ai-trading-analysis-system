@@ -33,6 +33,7 @@ from app.api.v1 import (
     risk,
     strategies,
     subscriptions,
+    triad,
     users,
     workspaces,
 )
@@ -82,6 +83,8 @@ limited_router.include_router(recommendations.router)
 limited_router.include_router(chart_analysis.router)
 limited_router.include_router(ai_chat.router)
 limited_router.include_router(paper.router)
+limited_router.include_router(triad.router)
+limited_router.include_router(triad.admin_router)
 
 api_router = APIRouter()
 api_router.include_router(health.router)

@@ -149,6 +149,19 @@ async def get_news_writer(
 NewsWriter = Annotated[Principal, Depends(get_news_writer)]
 
 
+async def get_triad_writer(
+    principal: Annotated[Principal, Depends(require_scope(Scope.triad_write))],
+) -> Principal:
+    """The TRIAD push (docs/triad.md): an API key with ``triad:write`` (only admins can put it
+    on a key) or an admin's own login. The owner must still be an admin when the key is used."""
+    if principal.user.role != UserRole.admin:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "triad:write needs an admin account")
+    return principal
+
+
+TriadWriter = Annotated[Principal, Depends(get_triad_writer)]
+
+
 async def deny_api_keys(request: Request) -> None:
     """For routers without user auth (/auth/*): refuse requests that carry an API key."""
     if request.headers.get(API_KEY_HEADER) is not None:

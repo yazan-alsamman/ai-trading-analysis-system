@@ -237,6 +237,13 @@ class Settings(BaseSettings):
     ctrader_client_secret: str = ""
     # development and CI only: the mock server (tools/fake_ctrader); empty: the official host
     ctrader_ws_url: str = ""
+    # TRIAD (docs/triad.md): the MT5 gold engine on the VPS pushes its events to
+    # POST /triad/events. Off: that route answers 503 (the reads keep working)
+    triad_enabled: bool = False
+    # pushes per minute per key on POST /triad/events (on top of the key's normal limit)
+    triad_push_per_minute: int = 60
+    # a service whose last heartbeat is older than this is shown as stale
+    triad_heartbeat_stale_seconds: int = 180
     # Chart image analysis (Y14, docs/chart-analysis.md) with Gemini. GEMINI_API_KEY is written
     # by the deploy from the GitHub secret (never in git); empty: the feature is off (503) and
     # the rest of the platform is unaffected

@@ -370,6 +370,12 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/docs   # 404
 - بلا خدمة جديدة وبلا منفذ عام. التفعيل: أضف سر GitHub `GEMINI_API_KEY`، ثم ادمج أو أعد تشغيل Deploy، وتحقق أن `/admin/system/status` يعرض `chart_analysis.enabled: true`.
 
 
+## استقبال أحداث TRIAD (محرك الذهب على VPS فادي)
+- Migration **0027** إضافية فقط: جدول جديد `triad_events` و view `triad_setups` (آخر حالة لكل `setup_id`). لا تغيّر أي جدول موجود.
+- إعدادات جديدة في `.env.example`: `TRIAD_ENABLED=false` (مطفأ: `POST /api/v1/triad/events` يعيد 503)، `TRIAD_PUSH_PER_MINUTE=60`، `TRIAD_HEARTBEAT_STALE_SECONDS=180`.
+- بلا خدمة جديدة وبلا منفذ عام وبلا مهمة Celery. الـ VPS يرسل عبر الرابط العام الحالي (Nginx، حد الجسم 1m يكفي 500 حدث).
+- التفعيل: أنشئ من حساب أدمن مفتاح API بصلاحية `triad:write` فقط و`rate_limit_per_minute: 60`، وسلّمه لفادي ليضعه في `.env` على الـ VPS فقط (لا يوضع في git)، ثم `TRIAD_ENABLED=true` في `/opt/trading/.env` وأعد تشغيل `backend`. التفاصيل في docs/triad.md.
+
 ## الفحص بعد النشر: Prod smoke (Y20)
 workflow يدوي فقط (`.github/workflows/prod-smoke.yml`، لا يعمل تلقائياً أبداً): Actions ← Prod smoke ← Run workflow. يشغّله يزن
 **بعد كل نشر، ويوم العرض** (انظر [demo-day.md](demo-day.md)).

@@ -1,0 +1,280 @@
+"""TRIAD push (docs/triad.md): triad:write (admin keys only), the feature flag, validation of
+the whole batch (422 with indexes, nothing stored), idempotent upserts, out-of-order events,
+the per-key push limit, and the reads (setups and status for every login, raw events for admins)."""
+
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from httpx import AsyncClient
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.config import get_settings
+from app.core.security import create_access_token
+from app.models.triad import TriadEvent
+from app.models.user import UserRole
+from tests.api_key_utils import create_key, xkey
+from tests.utils import bearer
+
+PUSH = "/api/v1/triad/events"
+READ = "/api/v1/triad"
+ADMIN = "/api/v1/admin/triad"
+NOW = datetime.now(UTC).replace(microsecond=0)
+
+
+def iso(moment: datetime) -> str:
+    return moment.isoformat().replace("+00:00", "Z")
+
+
+def event(type_: str, setup: str | None = "triad-trend-20261201T1342-buy", **over) -> dict:
+    data = {
+        "signal": {
+            "side": "buy",
+            "ref_price": 2650.5,
+            "sl_dist": 6.2,
+            "exit_utc": iso(NOW + timedelta(hours=4)),
+            "score": 0.71,
+            "threshold": 0.6,
+            "weight": 1.0,
+            "detail": {"ctype": "pullback"},
+        },
+        "signal_skipped": {"side": "sell", "ref_price": 2650.5, "reason": "tracker full"},
+        "trade_opened": {
+            "ticket": 1001,
+            "side": "buy",
+            "lots": 0.1,
+            "entry_price": 2650.7,
+            "sl": 2644.5,
+            "tp": None,
+        },
+        "trade_closed": {
+            "ticket": 1001,
+            "exit_price": 2659.0,
+            "exit_reason": "time",
+            "r": 1.3,
+            "profit_usd": 83.0,
+            "costs_usd": 2.1,
+        },
+        "heartbeat": {
+            "service": "run_intra5",
+            "last_bar_utc": iso(NOW),
+            "model_month": "2026-12",
+            "open_positions": 1,
+            "errors_since_last": 0,
+        },
+        "model_retrained": {"model_month": "2026-12", "threshold": 0.6, "data_end": "2026-11-30"},
+        "alert": {"level": "warn", "message": "regime alarm on"},
+    }[type_]
+    body = {
+        "event_id": f"{setup}-{type_}" if setup else f"triad-trend-{type_}-{NOW:%Y%m%d%H%M}",
+        "schema": "triad-push/0.1",
+        "type": type_,
+        "brain": "TREND",
+        "engine_version": "TRIAD v2",
+        "magic": 550005,
+        "symbol": "XAUUSD",
+        "setup_id": setup,
+        "seq": {"signal": 1, "trade_opened": 2, "trade_closed": 3}.get(type_),
+        "ts": iso(NOW - timedelta(minutes=10)),
+        "data": data,
+    }
+    body.update(over)
+    return body
+
+
+@pytest.fixture(autouse=True)
+def enabled(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(get_settings(), "triad_enabled", True)
+
+
+@pytest.fixture
+async def admin(make_user):
+    user = await make_user("admin@example.com", role=UserRole.admin)
+    return user, bearer(create_access_token(user))
+
+
+@pytest.fixture
+async def pusher(client: AsyncClient, admin) -> dict[str, str]:
+    """The VPS key: an admin's key with triad:write only."""
+    key = await create_key(client, admin[1], scopes=("triad:write",), rate_limit_per_minute=60)
+    return xkey(key["key"])
+
+
+async def count(session: AsyncSession) -> int:
+    return await session.scalar(select(func.count()).select_from(TriadEvent))
+
+
+# --- push -----------------------------------------------------------------------------------------
+
+
+async def test_push_is_idempotent(client: AsyncClient, session: AsyncSession, pusher) -> None:
+    batch = [event("signal"), event("heartbeat", setup=None)]
+    res = await client.post(PUSH, json={"events": batch}, headers=pusher)
+    assert res.status_code == 200, res.text
+    assert res.json() == {"accepted": 2, "duplicates": 0, "updated": 0}
+
+    res = await client.post(PUSH, json={"events": batch}, headers=pusher)
+    assert res.json() == {"accepted": 0, "duplicates": 2, "updated": 0}
+    assert await count(session) == 2
+
+    changed = event("signal", data={**batch[0]["data"], "score": 0.8})
+    res = await client.post(PUSH, json={"events": [changed, changed]}, headers=pusher)
+    assert res.json() == {"accepted": 1, "duplicates": 1, "updated": 1}
+    stored = await session.scalar(select(TriadEvent).where(TriadEvent.type == "signal"))
+    assert stored.data["score"] == 0.8 and stored.schema == "triad-push/0.1"
+
+
+async def test_bad_events_reject_the_batch_with_their_index(
+    client: AsyncClient, session: AsyncSession, pusher
+) -> None:
+    good = event("signal")
+    no_setup = event("trade_opened", setup=None, event_id="x-opened")
+    account = event("heartbeat", setup=None, data={"service": "a", "balance": 1000})
+    naive_ts = event("alert", setup=None, ts="2026-12-01T10:00:00")
+    bad_side = event("signal", setup="s2", data={**good["data"], "side": "long"})
+    res = await client.post(
+        PUSH, json={"events": [good, no_setup, account, naive_ts, bad_side]}, headers=pusher
+    )
+    assert res.status_code == 422
+    bad = sorted({e["loc"][2] for e in res.json()["detail"]})
+    assert bad == [1, 2, 3, 4]
+    assert await count(session) == 0  # nothing stored, the good event included
+
+    for body in ({"events": []}, {"events": [good] * 501}):
+        assert (await client.post(PUSH, json=body, headers=pusher)).status_code == 422
+
+
+async def test_out_of_order_events_give_the_right_state(client: AsyncClient, pusher, admin):
+    closed, opened, signal = event("trade_closed"), event("trade_opened"), event("signal")
+    closed["ts"] = iso(NOW - timedelta(minutes=1))
+    opened["ts"] = iso(NOW - timedelta(minutes=9))
+    for e in (closed, opened, signal):  # newest first
+        res = await client.post(PUSH, json={"events": [e]}, headers=pusher)
+        assert res.status_code == 200, res.text
+
+    res = await client.get(f"{READ}/setups/closed", headers=admin[1])
+    assert res.status_code == 200, res.text
+    page = res.json()
+    assert page["total"] == 1 and page["items"][0]["state"] == "closed"
+    item = page["items"][0]
+    assert item["signal"]["side"] == "buy" and item["closed"]["r"] == 1.3 and item["events"] == 3
+    assert page["summary"] == {
+        "trades": 1,
+        "wins": 1,
+        "losses": 0,
+        "total_r": 1.3,
+        "mean_r": 1.3,
+        "profit_usd": 83.0,
+    }
+    assert (await client.get(f"{READ}/setups/open", headers=admin[1])).json()["total"] == 0
+
+
+async def test_open_setups_and_expiry(client: AsyncClient, pusher, admin) -> None:
+    live = event("signal", setup="triad-levels-1")
+    old = event("signal", setup="triad-levels-2")
+    old["data"] = {**old["data"], "exit_utc": iso(NOW - timedelta(minutes=1))}
+    trade = event("trade_opened", setup="triad-levels-3")
+    skipped = event("signal_skipped", setup="triad-levels-4")
+    for e in (live, old, trade, skipped):
+        e["brain"] = "LEVELS"
+    res = await client.post(PUSH, json={"events": [live, old, trade, skipped]}, headers=pusher)
+    assert res.status_code == 200, res.text
+
+    page = (await client.get(f"{READ}/setups/open?brain=LEVELS", headers=admin[1])).json()
+    states = {i["setup_id"]: (i["state"], i["expired"]) for i in page["items"]}
+    assert states == {
+        "triad-levels-1": ("signalled", False),
+        "triad-levels-2": ("signalled", True),
+        "triad-levels-3": ("open", False),
+    }
+    one = await client.get(f"{READ}/setups/triad-levels-4", headers=admin[1])
+    assert one.status_code == 200 and one.json()["state"] == "skipped"
+    assert (await client.get(f"{READ}/setups/nope", headers=admin[1])).status_code == 404
+    events = (await client.get(f"{ADMIN}/events?type=signal", headers=admin[1])).json()
+    assert events["total"] == 2 and events["items"][0]["schema"] == "triad-push/0.1"
+
+
+async def test_status_marks_stale_services(client: AsyncClient, pusher, admin) -> None:
+    fresh = event("heartbeat", setup=None, event_id="triad-trend-hb-1", ts=iso(NOW))
+    stale = event(
+        "heartbeat",
+        setup=None,
+        event_id="triad-swarm-hb-1",
+        brain="SWARM",
+        ts=iso(NOW - timedelta(minutes=10)),
+    )
+    batch = [fresh, stale, event("model_retrained", setup=None), event("alert", setup=None)]
+    assert (await client.post(PUSH, json={"events": batch}, headers=pusher)).status_code == 200
+
+    res = await client.get(f"{READ}/status", headers=admin[1])
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["enabled"] is True and body["stale_after_seconds"] == 180
+    stale_by_brain = {s["brain"]: s["stale"] for s in body["services"]}
+    assert stale_by_brain == {"SWARM": True, "TREND": False}
+    assert [m["data"]["model_month"] for m in body["models"]] == ["2026-12"]
+    assert body["alerts"][0]["data"]["level"] == "warn"
+
+
+# --- access ---------------------------------------------------------------------------------------
+
+
+async def test_push_is_off_by_default(
+    client: AsyncClient, pusher, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(get_settings(), "triad_enabled", False)
+    res = await client.post(PUSH, json={"events": [event("signal")]}, headers=pusher)
+    assert res.status_code == 503
+
+
+async def test_triad_write_is_admin_only(client: AsyncClient, make_user, login, admin) -> None:
+    await make_user("analyst@example.com", role=UserRole.analyst)
+    analyst = bearer((await login("analyst@example.com"))["access_token"])
+    res = await client.post(
+        "/api/v1/me/api-keys", json={"name": "x", "scopes": ["triad:write"]}, headers=analyst
+    )
+    assert res.status_code == 403 and "triad:write" in res.json()["detail"]
+    # a key without the scope, and a non-admin login, cannot push
+    reader = await create_key(client, admin[1], scopes=("market:read",))
+    body = {"events": [event("signal")]}
+    assert (await client.post(PUSH, json=body, headers=xkey(reader["key"]))).status_code == 403
+    assert (await client.post(PUSH, json=body, headers=analyst)).status_code == 403
+    assert (await client.post(PUSH, json=body)).status_code == 401
+
+
+async def test_key_stops_when_owner_is_no_longer_admin(
+    client: AsyncClient, session: AsyncSession, admin, pusher
+) -> None:
+    admin[0].role = UserRole.trader
+    await session.commit()
+    res = await client.post(PUSH, json={"events": [event("signal")]}, headers=pusher)
+    assert res.status_code == 403
+
+
+async def test_every_login_reads_setups_admins_read_events(
+    client: AsyncClient, admin, trader_headers, pusher
+) -> None:
+    batch = [event("signal"), event("alert", setup=None)]
+    assert (await client.post(PUSH, json={"events": batch}, headers=pusher)).status_code == 200
+    for path in ("/status", "/setups/open", "/setups/closed"):
+        res = await client.get(READ + path, headers=trader_headers)
+        assert res.status_code == 200, res.text
+        assert "not guaranteed" in res.json().get("advisory", "") or path == "/setups/open"
+        assert (await client.get(READ + path, headers=pusher)).status_code == 403  # no keys
+        assert (await client.get(READ + path)).status_code == 401
+    page = (await client.get(f"{READ}/setups/open", headers=trader_headers)).json()
+    assert "Advisory only" in page["items"][0]["advisory"]
+    # the engine's alert messages are for admins
+    trader_status = (await client.get(f"{READ}/status", headers=trader_headers)).json()
+    admin_status = (await client.get(f"{READ}/status", headers=admin[1])).json()
+    assert trader_status["alerts"] == [] and len(admin_status["alerts"]) == 1
+    assert (await client.get(f"{ADMIN}/events", headers=trader_headers)).status_code == 403
+    assert (await client.get(f"{ADMIN}/events", headers=pusher)).status_code == 403
+    assert (await client.get(f"{ADMIN}/events", headers=admin[1])).status_code == 200
+
+
+async def test_push_limit_per_key(client: AsyncClient, pusher, rate_limits, monkeypatch) -> None:
+    monkeypatch.setattr(rate_limits, "triad_push_per_minute", 2)
+    body = {"events": [event("heartbeat", setup=None)]}
+    codes = [(await client.post(PUSH, json=body, headers=pusher)).status_code for _ in range(3)]
+    assert codes == [200, 200, 429]
