@@ -1,7 +1,7 @@
 # S1 / S3 result: gold headline sentiment on the test split
 
 The one read of the test split under PREREG_SENTIMENT.md §4.3 and §8, approved by Fadi at
-`a9df605`. Run 2026-12-01 17:3x UTC on Colab (Tesla T4, torch 2.14.1+cu130) with
+`a9df605`. Run 2026-12-01 (result saved 17:38 UTC) on Colab (Tesla T4, torch 2.14.1+cu130) with
 `notebooks/sentiment/12_s1_test_colab.ipynb` at commit `780396d`
 (`python -m app research sentiment s1-test`, `app/research/sentiment/heldout.py`). Full numbers:
 [`s1_result.json`](s1_result.json) (no headline text; SHA-256 `0c2248d5…c6425`). Per-row
@@ -46,8 +46,9 @@ validation, the same model that scored 0.8644 there.
 - D1 scored higher than F2 on test (0.8966 against 0.8911). F2 stays the chosen model: the choice
   was fixed on validation before the test was read (§4.3), and this is not a reason to change it.
 - Calibration of F2 (top-class probability, pooled over seeds): expected calibration error 0.058.
-  The model is overconfident below 0.95: at a stated 0.84 it was right 65% of the time, at 0.91
-  73%; 84% of its predictions are at 0.95 or above, and those were right 94.5% of the time.
+  The model is overconfident below 0.93: at a stated 0.84 it was right 65% of the time, at 0.91
+  73%; 84% of its predictions are at 0.93 or above (mean 0.99), and those were right 94.5% of the
+  time.
 - C1 (Loughran-McDonald) was not run: the dictionary file was not on Colab. Scoring it now would be
   a second look at the test labels, so it is reported as not run.
 - C4-L (Qwen, Appendix C prompt) and C4-LT (tuned Qwen pipeline) are descriptive (§12.2) and were
