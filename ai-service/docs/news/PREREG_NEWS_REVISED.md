@@ -293,10 +293,16 @@ walk-forward before 2024 is read. Window 13 (2024-01 to 2024-06) is forecast by 
 calendar and bar timestamps (no price, target or feature); the count of usable E1 clusters (G3 pass,
 no 60-minute overlap) is entered here: **n = 551** (counted 2026-12-01 at `5cebe4d` on Yazan's
 PC, INZO M1 timestamps only: 643 clusters, 635 pass G3, 551 usable for y_60; they fall in 27
-four-week blocks, 20.4 per block, so n_eff ≈ 27; 32 sparse days dropped). The smallest detectable relative reduction in mean pinball loss is
-computed from 2012-2023 per-cluster loss differences (candidate minus best baseline, development
-only) as (1.645 + 0.84) × SD / √n_eff, with n_eff = n / (mean clusters per 4-week block):
-**MDE = ___ % at 80% power**. A negative E1 with an MDE above the effect of interest is reported as
+four-week blocks, 20.4 per block; 32 sparse days dropped). The smallest detectable effect is
+computed by `python -m app research news-impact power --clusters <build output ending 2023-12-31>`
+(`app/research/news_models.py`), which refuses any cluster from 2024-01-01 on. It fits the stage A
+models of §6 (B1, B2, B3, QL, QG with CQR; without M3, not yet joined) on six-month walk-forward
+windows 2015-01-01 to 2023-12-31, each on all earlier clusters with the §7 purge and embargo; takes
+the candidate (QL or QG) with the lower development loss and the best baseline; and computes the
+per-cluster loss difference d. With SD_b the standard deviation of four-week block means of d,
+MDE = (1.645 + 0.8416) × SD_b / √27 (one-sided 5%, 80% power, 27 E1 blocks), reported in loss units
+and relative to the best baseline's development loss: **MDE = ___ (___ % of B_best) at 80%
+power**. A negative E1 with an MDE above the effect of interest is reported as
 inconclusive, not as no effect.
 
 Code for the registered run will move from the notebooks into `app/research/news_impact.py`

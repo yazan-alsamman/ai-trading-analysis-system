@@ -478,6 +478,10 @@ def count(
 
 
 def main(argv: list[str]) -> int:
+    if argv[:1] == ["power"]:  # stage A models and the E1 power statement (development only)
+        from app.research import news_models
+
+        return news_models.main(argv[1:])
     ap = argparse.ArgumentParser(prog="python -m app research news-impact", description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build", help="clusters, gates, targets, stage inputs (no model)")
