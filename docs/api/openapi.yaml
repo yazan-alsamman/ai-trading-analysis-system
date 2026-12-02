@@ -15499,6 +15499,21 @@ components:
           - $ref: '#/components/schemas/ModelReading'
           - type: 'null'
           description: the vision model's own reading when the engine's replaced it
+        triad:
+          anyOf:
+          - $ref: '#/components/schemas/TriadExplainView'
+          - type: 'null'
+          description: 'TRIAD''s own reading of an aligned gold chart (triad-explain/0.1): its verdict
+            on the last candle, signals and near misses with SHAP factors, levels. Demo / forward test;
+            the trigger conditions are left out on NO_TRADE'
+        triad_skipped:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Triad Skipped
+          description: why there is no TRIAD reading (off, not_gold, unsupported_timeframe, not_aligned,
+            busy, timeout, unavailable, no_bars, alignment_failed, rejected, bad_response); the platform's
+            levels engine answers instead
       type: object
       required:
       - is_chart
@@ -23534,6 +23549,28 @@ components:
       - mean_r
       - profit_usd
       title: TriadClosedSummary
+    TriadConditionView:
+      properties:
+        text:
+          type: string
+          title: Text
+        side:
+          anyOf:
+          - type: string
+            enum:
+            - buy
+            - sell
+          - type: 'null'
+          title: Side
+        status:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Status
+      type: object
+      required:
+      - text
+      title: TriadConditionView
     TriadEventIn:
       properties:
         event_id:
@@ -23680,6 +23717,186 @@ components:
       - data
       - received_at
       title: TriadEventRead
+    TriadExplainView:
+      properties:
+        label:
+          type: string
+          title: Label
+          default: demo / forward test
+        disclaimer:
+          type: string
+          title: Disclaimer
+        verdict:
+          type: string
+          enum:
+          - SIGNAL
+          - NO_TRADE
+          title: Verdict
+        candle_utc:
+          type: string
+          format: date-time
+          title: Candle Utc
+        timeframe:
+          type: string
+          title: Timeframe
+        signals_now:
+          items:
+            $ref: '#/components/schemas/TriadSignalView'
+          type: array
+          title: Signals Now
+        price:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Price
+        session:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Session
+        levels:
+          items:
+            $ref: '#/components/schemas/TriadLevelView'
+          type: array
+          title: Levels
+        next_release:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Release
+        range_signals:
+          items:
+            $ref: '#/components/schemas/TriadSignalView'
+          type: array
+          title: Range Signals
+        near_misses:
+          items:
+            $ref: '#/components/schemas/TriadNearMissView'
+          type: array
+          title: Near Misses
+        conditions:
+          items:
+            $ref: '#/components/schemas/TriadConditionView'
+          type: array
+          title: Conditions
+          description: TRIAD's trigger rules near price; only with a SIGNAL (hidden on NO_TRADE)
+        latency_ms:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Latency Ms
+      type: object
+      required:
+      - disclaimer
+      - verdict
+      - candle_utc
+      - timeframe
+      title: TriadExplainView
+      description: 'TRIAD''s own reading of the chart (triad-explain/0.1), trimmed for display. A demo
+        /
+
+        forward test: a description of the engine, never an entry suggestion.'
+    TriadFactorView:
+      properties:
+        feature:
+          type: string
+          title: Feature
+        meaning:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Meaning
+        meaning_ar:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Meaning Ar
+        value:
+          title: Value
+        shap:
+          type: number
+          title: Shap
+        effect:
+          type: string
+          enum:
+          - for
+          - against
+          title: Effect
+      type: object
+      required:
+      - feature
+      - shap
+      - effect
+      title: TriadFactorView
+    TriadLevelView:
+      properties:
+        name:
+          type: string
+          title: Name
+        price:
+          type: number
+          title: Price
+        where:
+          anyOf:
+          - type: string
+            enum:
+            - above
+            - below
+            - at
+          - type: 'null'
+          title: Where
+        distance_usd:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Distance Usd
+      type: object
+      required:
+      - name
+      - price
+      title: TriadLevelView
+    TriadNearMissView:
+      properties:
+        brain:
+          type: string
+          title: Brain
+        time_ny:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Time Ny
+        side:
+          anyOf:
+          - type: string
+            enum:
+            - buy
+            - sell
+          - type: 'null'
+          title: Side
+        score:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Score
+        threshold:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Threshold
+        gap:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Gap
+        factors:
+          items:
+            $ref: '#/components/schemas/TriadFactorView'
+          type: array
+          title: Factors
+      type: object
+      required:
+      - brain
+      title: TriadNearMissView
     TriadPushRequest:
       properties:
         events:
@@ -23870,6 +24087,48 @@ components:
       description: 'The latest state of one setup (view ``triad_setups``). ``signal``, ``skipped``,
 
         ``opened`` and ``closed`` are the ``data`` of the latest event of that type.'
+    TriadSignalView:
+      properties:
+        brain:
+          type: string
+          title: Brain
+        time_ny:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Time Ny
+        side:
+          anyOf:
+          - type: string
+            enum:
+            - buy
+            - sell
+          - type: 'null'
+          title: Side
+        book:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Book
+        score:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Score
+        threshold:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Threshold
+        factors:
+          items:
+            $ref: '#/components/schemas/TriadFactorView'
+          type: array
+          title: Factors
+      type: object
+      required:
+      - brain
+      title: TriadSignalView
     TriadStatus:
       properties:
         enabled:

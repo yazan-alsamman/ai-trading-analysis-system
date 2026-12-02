@@ -72,7 +72,7 @@ from app.models.social import (
     ReportTarget,
 )
 from app.models.strategy import Signal, SignalSide, UserStrategy
-from app.models.triad import TriadEvent
+from app.models.triad import TriadEvent, TriadExplain
 from app.models.user import User, UserRole
 from app.models.workspace import Workspace
 
@@ -162,4 +162,5 @@ __all__ = [
     "PaperOrder",
     "PaperPosition",
     "TriadEvent",
+    "TriadExplain",
 ]

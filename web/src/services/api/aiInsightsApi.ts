@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { detectLanguage, type ChartAnalysis, type DailyQuota, type Recommendation, type TriadFactor, type TriadSetup, type VolatilityToday } from '@/domain/aiInsights';
+import { detectLanguage, type ChartAnalysis, type DailyQuota, type Recommendation, type TriadChartReading, type TriadFactor, type TriadSetup, type VolatilityToday } from '@/domain/aiInsights';
 import type { AssistantContext, AssistantDescription, AssistantMessage, AssistantReply } from '@/domain/assistant';
 import type { InstrumentSymbol } from '@/domain/instruments';
 import { TIMEFRAMES, type Timeframe } from '@/domain/market';
@@ -300,7 +300,69 @@ const ChartResult = z.object({
     .nullable()
     .optional()
     .transform((v) => v ?? null),
+  triad: z.unknown().optional(),
+  triad_skipped: str,
 });
+
+/* TRIAD explain inside a chart analysis (docs/chart-analysis.md "TRIAD explain") */
+const TriadSide = z.enum(['buy', 'sell']).nullable().optional().catch(null).transform((v) => v ?? null);
+const TriadChartFactorRead = z.object({ feature: z.string(), meaning: str, meaning_ar: str, shap: z.number(), effect: z.enum(['for', 'against']).catch('for') });
+const TriadChartSignalRead = z.object({
+  brain: z.string(),
+  time_ny: str,
+  side: TriadSide,
+  score: num,
+  threshold: num,
+  gap: num,
+  factors: z.array(TriadChartFactorRead).default([]),
+});
+const TriadChartRead = z.object({
+  label: z.string(),
+  disclaimer: z.string(),
+  verdict: z.enum(['SIGNAL', 'NO_TRADE']),
+  timeframe: z.string(),
+  candle_utc: str,
+  signals_now: z.array(TriadChartSignalRead).default([]),
+  price: num,
+  session: str,
+  levels: z.array(z.object({ name: z.string(), price: z.number(), where: z.enum(['above', 'below', 'at']).nullable().optional().catch(null), distance_usd: num })).default([]),
+  next_release: str,
+  range_signals: z.array(TriadChartSignalRead).default([]),
+  near_misses: z.array(TriadChartSignalRead).default([]),
+  conditions: z.array(z.object({ text: z.string(), side: TriadSide, status: str })).default([]),
+});
+type TriadSignalIn = z.infer<typeof TriadChartSignalRead>;
+const toTriadSignal = (s: TriadSignalIn) => ({
+  brain: s.brain,
+  timeNy: s.time_ny,
+  side: s.side,
+  score: s.score,
+  threshold: s.threshold,
+  gap: s.gap,
+  factors: s.factors.map((f) => ({ feature: f.feature, meaning: f.meaning, meaningAr: f.meaning_ar, shap: f.shap, effect: f.effect })),
+});
+/** A malformed TRIAD block is dropped, never the whole analysis. */
+export function toTriadChartReading(raw: unknown): TriadChartReading | null {
+  const parsed = TriadChartRead.safeParse(raw);
+  if (!parsed.success) return null;
+  const t = parsed.data;
+  return {
+    label: t.label,
+    disclaimer: t.disclaimer,
+    verdict: t.verdict,
+    timeframe: t.timeframe,
+    candleAt: ms(t.candle_utc),
+    signalsNow: t.signals_now.map(toTriadSignal),
+    price: t.price,
+    session: t.session,
+    levels: t.levels.map((l) => ({ name: l.name, price: l.price, where: l.where ?? null, distanceUsd: l.distance_usd })),
+    nextRelease: t.next_release,
+    rangeSignals: t.range_signals.map(toTriadSignal),
+    nearMisses: t.near_misses.map(toTriadSignal),
+    // shown with a SIGNAL only (Yazan): the backend already leaves them out on NO_TRADE
+    conditions: t.verdict === 'SIGNAL' ? t.conditions : [],
+  };
+}
 const ChartAnalysisRead = z.object({
   id: z.string(),
   created_at: z.string(),
@@ -370,6 +432,8 @@ export function toChartAnalysis(a: z.infer<typeof ChartAnalysisRead>): ChartAnal
                 summary: r.model_reading.summary,
               }
             : null,
+          triad: toTriadChartReading(r.triad),
+          triadSkipped: r.triad_skipped,
         }
       : null,
   };

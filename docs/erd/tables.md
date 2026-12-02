@@ -989,6 +989,35 @@ One event of the TRIAD engine, stored as sent. ``event_id`` is the engine's own 
 - `ix_triad_events_setup_id` (triad_events.setup_id)
 - `ix_triad_events_type_ts` (triad_events.type, triad_events.ts)
 
+### `triad_explain`
+
+One call of TRIAD's ``POST /explain`` (triad-explain/0.1, TRIAD_EXPLAIN.md §6) for a chart analysis: what was sent, what TRIAD answered or the error, and how long it took. Kept to review cases; deleted with the analysis (and so with the user).
+
+| Column | Type | Null | Default | Keys |
+|---|---|---|---|---|
+| `id` | bigint | no | `Identity()` | PK |
+| `chart_analysis_id` | uuid | no |  | FK, UK |
+| `created_at` | timestamp with time zone | no | `clock_timestamp()` |  |
+| `extraction` | jsonb | yes |  |  |
+| `request` | jsonb | no |  |  |
+| `response` | jsonb | yes |  |  |
+| `http_status` | integer | yes |  |  |
+| `error` | varchar(64) | yes |  |  |
+| `verdict` | varchar(16) | yes |  |  |
+| `candle_utc` | timestamp with time zone | no |  |  |
+| `latency_ms` | integer | no |  |  |
+
+**Constraints**
+
+- PK `pk` (id)
+- FK (chart_analysis_id) → chart_analyses (id) ON DELETE CASCADE
+- UNIQUE `None` (chart_analysis_id)
+- UNIQUE (chart_analysis_id)
+
+**Indexes**
+
+- `ix_triad_explain_created` (triad_explain.created_at)
+
 ## Workspaces
 
 ### `workspaces`

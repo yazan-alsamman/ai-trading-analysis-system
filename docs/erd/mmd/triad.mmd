@@ -15,3 +15,18 @@ erDiagram
         timestamptz received_at
         timestamptz updated_at
     }
+    triad_explain {
+        bigint id PK
+        uuid chart_analysis_id FK, UK
+        timestamptz created_at
+        jsonb extraction
+        jsonb request
+        jsonb response
+        int http_status
+        varchar error
+        varchar verdict
+        timestamptz candle_utc
+        int latency_ms
+    }
+    chart_analyses
+    triad_explain |o--|| chart_analyses : "chart_analysis_id"

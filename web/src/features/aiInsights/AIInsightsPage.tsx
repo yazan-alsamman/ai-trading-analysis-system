@@ -14,6 +14,7 @@ import { useResource } from '@/hooks/useResource';
 import { formatDateTime, formatNumber, formatPercent } from '@/lib/format';
 import { isApiError, userMessage } from '@/services/errors';
 import { ChartAnnotations } from './ChartAnnotations';
+import { TriadChartReading } from './TriadChartReading';
 import { TriadPanel } from './TriadPanel';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -396,6 +397,7 @@ export function ChartAnalysisView({ a, timeZone, imageUrl = null }: { a: ChartAn
         </p>
       )}
       <LevelsSource r={r} timeZone={timeZone} />
+      <TriadChartReading r={r} timeZone={timeZone} lang={a.language} />
       <ChartAnnotations r={r} imageUrl={imageUrl} />
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Stat label="Trend" value={r.trend ? TREND_LABEL[r.trend] : '—'} hint={r.trendStrength !== null ? `strength ${formatPercent(r.trendStrength)}` : undefined} />
