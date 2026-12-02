@@ -1,6 +1,6 @@
 """The chart image analysis with a hosted open-weight model (docs/ai-providers.md).
 
-Same prompt (``prompts/chart_v1.md``), same request text and the same ``ModelChartAnalysis``
+Same prompt (``prompts/<PROMPT_VERSION>.md``), same request text and the same ``ModelChartAnalysis``
 answer as Gemini, validated again with Pydantic. The schema is sent with every key required
 (``LLM_RESPONSE_FORMAT``), and the request text adds compactness rules: without them small open
 models left the structured fields empty or ran out of tokens
