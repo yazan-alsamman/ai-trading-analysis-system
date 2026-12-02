@@ -3,7 +3,8 @@
 A text assistant in the apps that answers questions about the markets on the platform, using
 Gemini (the same `GEMINI_API_KEY` as chart analysis). Code: `backend/app/assistant/chat.py`,
 prompt `backend/app/assistant/prompts/assistant_v1.md`, routes `backend/app/api/v1/ai_chat.py`.
-Tests: `backend/tests/test_ai_chat.py` (Gemini is never called in tests).
+Tests: `backend/tests/test_ai_chat.py` (Gemini is never called in tests). A hosted open-weight
+model (OpenRouter) can answer first, with Gemini as the fallback: see `docs/ai-providers.md`.
 
 It is educational, **not financial advice**: every answer carries a disclaimer added by the
 backend, and the prompt tells the model it is not a financial adviser.

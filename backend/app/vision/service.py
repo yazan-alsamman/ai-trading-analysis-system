@@ -238,7 +238,6 @@ async def _analyse_new(
     timeframe: str | None,
     client: Any,
 ) -> ChartAnalysisRecord:
-    settings = get_settings()
     key = await _take_quota(redis, user)
     row = ChartAnalysisRecord(
         user_id=user.id,
@@ -250,7 +249,7 @@ async def _analyse_new(
         language=language,
         symbol_hint=symbol,
         timeframe_hint=timeframe,
-        model=settings.chart_vision_model,
+        model=gemini.model_name(),
         prompt_version=gemini.PROMPT_VERSION,
     )
     try:
@@ -318,7 +317,6 @@ async def delete_own(session: AsyncSession, user: User, analysis_id: uuid.UUID) 
 async def status_view(session: AsyncSession) -> dict[str, Any]:
     """``chart_analysis`` of /admin/system/status: disabled is a state, not an error."""
     enabled, reason = gemini.configured()
-    settings = get_settings()
     since = utcnow() - timedelta(hours=24)
     rows = await session.execute(
         select(
@@ -336,7 +334,7 @@ async def status_view(session: AsyncSession) -> dict[str, Any]:
     return {
         "enabled": enabled,
         "disabled_reason": reason,
-        "model": settings.chart_vision_model,
+        "model": gemini.model_name(),
         "prompt_version": gemini.PROMPT_VERSION,
         "last_24h": last,
     }
