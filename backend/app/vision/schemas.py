@@ -18,6 +18,8 @@ schema stays inside what structured output supports. ``finalize`` turns it into 
   the levels on the uploaded image) is kept only when it is usable: at least two ticks with
   0 <= y <= 1, distinct prices, a higher price always higher in the image, and the ticks at least
   10% of the image height apart. Otherwise it is emptied;
+- ``last_candle`` (the OHLC of the newest candle, the key the engine aligns on) is kept only
+  when it is a real bar;
 - ``is_chart = false`` empties every other field;
 - the disclaimer is added by code, in the requested language, never by the model.
 """
@@ -25,6 +27,8 @@ schema stays inside what structured output supports. ``finalize`` turns it into 
 from __future__ import annotations
 
 import math
+import uuid
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -82,12 +86,20 @@ class ModelAxisTick(BaseModel):
     y: float
 
 
+class ModelCandle(BaseModel):
+    open: float
+    high: float
+    low: float
+    close: float
+
+
 class ModelChartAnalysis(BaseModel):
     is_chart: bool
     symbol_guess: str | None = None
     timeframe_guess: str | None = None
     # before the levels: the model writes keys in schema order, and the levels are read with it
     price_axis: list[ModelAxisTick] = Field(default_factory=list)
+    last_candle: ModelCandle | None = None
     trend: Literal["up", "down", "sideways"] | None = None
     trend_strength: float | None = None
     patterns: list[ModelPattern] = Field(default_factory=list)
@@ -116,7 +128,9 @@ class Indicator(BaseModel):
 
 class Idea(BaseModel):
     action: Literal["buy", "sell", "wait"]
-    confidence: float = Field(ge=0, le=1)
+    confidence: float | None = Field(
+        default=None, ge=0, le=1, description="the model's own estimate; null for the engine"
+    )
     entry: float | None = None
     entry_low: float | None = Field(default=None, description="entry zone, the model's reading")
     entry_high: float | None = None
@@ -130,6 +144,45 @@ class Idea(BaseModel):
 class AxisTick(BaseModel):
     price: float = Field(gt=0)
     y: float = Field(ge=0, le=1, description="fraction of the image height, 0 = top")
+
+
+class Candle(BaseModel):
+    open: float
+    high: float
+    low: float
+    close: float
+
+
+class EngineInfo(BaseModel):
+    """Where the engine's levels come from (docs/chart-analysis.md, "engine")."""
+
+    instrument_id: uuid.UUID
+    symbol: str
+    source: str
+    timeframe: str
+    bars: int
+    as_of: datetime = Field(
+        description="open time of our bar that matched the screenshot's last candle (the last "
+        "bar used)"
+    )
+    last_close: float
+    atr: float
+    setup_source: Literal["ai_setup", "triad", "levels"] = Field(
+        description="the idea: an open rule-based setup of the AI engine or TRIAD, or a zone to "
+        "watch from the levels"
+    )
+    setup_id: str | None = None
+
+
+class ModelReading(BaseModel):
+    """The vision model's own levels, kept when the engine's replace them."""
+
+    trend: Literal["up", "down", "sideways"] | None = None
+    trend_strength: float | None = None
+    support_levels: list[float] = Field(default_factory=list)
+    resistance_levels: list[float] = Field(default_factory=list)
+    idea: Idea | None = None
+    summary: str = ""
 
 
 class ChartAnalysis(BaseModel):
@@ -153,6 +206,25 @@ class ChartAnalysis(BaseModel):
         default_factory=list,
         description="read axis labels with their height in the image (empty when unusable)",
     )
+    levels_source: Literal["engine", "model"] = Field(
+        default="model",
+        description="engine: trend, levels and idea computed from the platform's real candles; "
+        "model: read from the image by the vision model",
+    )
+    last_candle: Candle | None = Field(
+        default=None, description="the last candle's OHLC as the model read it (the alignment key)"
+    )
+    engine: EngineInfo | None = None
+    engine_skipped: Literal["not_covered", "no_last_candle", "no_alignment", "error"] | None = (
+        Field(
+            default=None,
+            description="why the engine did not replace the model's levels: no recent candles for "
+            "this symbol/timeframe, no readable last candle, or no bar of ours matches it",
+        )
+    )
+    model_reading: ModelReading | None = Field(
+        default=None, description="the vision model's own reading when the engine's replaced it"
+    )
 
 
 def clamp01(value: float | None) -> float | None:
@@ -172,6 +244,16 @@ def _levels(values: list[float]) -> list[float]:
 
 
 MIN_AXIS_SPREAD = 0.1
+
+
+def _candle(c: ModelCandle | None) -> Candle | None:
+    """The read last candle, or None unless it is a real bar (low <= open, close <= high)."""
+    if c is None:
+        return None
+    o, h, lo, cl = (_price(v) for v in (c.open, c.high, c.low, c.close))
+    if None in (o, h, lo, cl) or not lo <= min(o, cl) <= max(o, cl) <= h:
+        return None
+    return Candle(open=o, high=h, low=lo, close=cl)
 
 
 def _axis(ticks: list[ModelAxisTick]) -> list[AxisTick]:
@@ -261,4 +343,5 @@ def finalize(raw: ModelChartAnalysis, language: str) -> ChartAnalysis:
         warnings=[*[w for w in raw.warnings if w.strip()], *extra],
         disclaimer=disclaimer,
         price_axis=_axis(raw.price_axis),
+        last_candle=_candle(raw.last_candle),
     )

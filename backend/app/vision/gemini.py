@@ -47,7 +47,7 @@ from app.vision.schemas import ModelChartAnalysis
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "chart_v3"
+PROMPT_VERSION = "chart_v4"
 PROMPTS = Path(__file__).parent / "prompts"
 RETRIES = 2  # after the first attempt, for 429 / 5xx / network errors
 BACKOFF_SECONDS = (1.0, 3.0)

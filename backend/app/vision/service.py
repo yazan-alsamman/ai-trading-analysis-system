@@ -37,7 +37,7 @@ from app.core.config import get_settings
 from app.models.chart_analysis import ChartAnalysisRecord
 from app.models.notification import NotificationPreference
 from app.models.user import User
-from app.vision import gemini
+from app.vision import engine, gemini
 from app.vision.images import ImageRejected, prepare
 from app.vision.schemas import finalize
 
@@ -229,6 +229,35 @@ class _slot:
         self.sem.release()
 
 
+async def _with_engine(
+    session: AsyncSession, user: User, analysis, language: str, symbol, timeframe
+):
+    """The engine's levels when the platform has real candles for this chart (vision/engine.py);
+    otherwise, or on any error, the model's own reading unchanged."""
+    try:
+        async with session.begin_nested():  # a failed query must not spoil the row's commit
+            reading = await engine.read(
+                session,
+                user,
+                symbols=[analysis.symbol_guess, symbol],
+                timeframes=[analysis.timeframe_guess, timeframe],
+                last_candle=analysis.last_candle,
+                language=language,
+            )
+    except Exception:  # noqa: BLE001 - the model's reading is still a valid answer
+        logger.exception("chart vision: the engine reading failed")
+        return analysis.model_copy(update={"engine_skipped": "error"})
+    if isinstance(reading, str):
+        logger.info("chart vision engine skipped: %s", reading)
+        return analysis.model_copy(update={"engine_skipped": reading})
+    logger.info(
+        "chart vision engine=%s/%s tf=%s bars=%d setup=%s",
+        reading.instrument.source, reading.instrument.symbol, reading.timeframe.value,
+        reading.bars, reading.setup_source,
+    )  # fmt: skip
+    return engine.apply(analysis, reading)
+
+
 async def _analyse_new(
     session: AsyncSession,
     redis: Redis,
@@ -268,6 +297,8 @@ async def _analyse_new(
             exc.status, exc.code, exc.message, retry_after=exc.retry_after, analysis_id=str(row.id)
         ) from None
     analysis = finalize(result.analysis, language)
+    if analysis.is_chart:
+        analysis = await _with_engine(session, user, analysis, language, symbol, timeframe)
     row.status = "ok" if analysis.is_chart else "not_chart"
     row.result = json.loads(analysis.model_dump_json())
     row.model = result.model
