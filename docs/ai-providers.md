@@ -27,6 +27,8 @@ and dropped: the model (~3.3 GB) does not fit the 2 vCPU production VPS.
 | `LLM_API_KEY` | empty | one key, or several separated by commas (tried in order); **server `.env` only, never in git**; never logged |
 | `LLM_MODEL` | empty | a model that accepts images, e.g. `google/gemma-4-31b-it:free`; several separated by commas are sent as OpenRouter's `models` fallback list |
 | `LLM_KEY_REST_SECONDS` | `600` | how long a key that answered 429/401/402/403 is skipped |
+| `LLM_REASONING` | `off` | thinking of reasoning models (OpenRouter's `reasoning` field): `off`, `low`/`medium`/`high`, or `default` (not sent) |
+| `LLM_MIN_OUTPUT_TOKENS` | `4096` | the smallest `max_tokens` sent; thinking counts against it |
 | `LLM_RESPONSE_FORMAT` | `json_schema` | how the chart JSON is asked for: `json_schema`, `json_object` or `none` |
 | `LLM_CHAT_TIMEOUT_SECONDS` | `25` | the hosted model's share of `AI_CHAT_TIMEOUT_SECONDS` (40) |
 | `LLM_CHART_TIMEOUT_SECONDS` | `30` | its share of `CHART_VISION_TIMEOUT_SECONDS` (45) |
