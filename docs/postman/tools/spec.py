@@ -2794,6 +2794,26 @@ FOLDERS: list[Folder] = [
                 variants=[Variant("422 Unknown window", 422, query={"window": "30d"})],
             ),
             Req(
+                "news_classify",
+                "Classify headline sentiment (FinBERT)",
+                "POST",
+                "/news/sentiment/classify",
+                "Type a headline and get its sentiment **for gold**: `positive`, `negative` or "
+                "`neutral`, with the probability of each class and `score` = P(positive) - "
+                "P(negative). The model is the frozen F2 FinBERT (`finbert-gold-v1`, macro-F1 0.891 "
+                "on the held-out test split; docs/news-nlp.md). Send one headline in `text` or up "
+                "to 32 in `texts`. Nothing is stored. The probabilities are overconfident, so the "
+                "product shows the label only. 503 while `NEWS_NLP_ENABLED=false` or the model is "
+                "not loaded. Login or an API key with `news:read`.",
+                body={"text": "Gold rises as dollar weakens after soft US jobs data"},
+                cost=5,
+                variants=[
+                    Variant(
+                        "422 Both text and texts", 422, body={"text": "a", "texts": ["b"]}
+                    ),
+                ],
+            ),
+            Req(
                 "news_sources",
                 "List news sources",
                 "GET",
