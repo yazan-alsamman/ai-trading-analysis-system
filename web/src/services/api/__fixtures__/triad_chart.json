@@ -112,36 +112,42 @@
   "levels": [
    {
     "name": "previous 4-hour block low",
+    "code": "h4l",
     "price": 4172.77,
     "where": "above",
     "distance_usd": 0.87
    },
    {
     "name": "round number above ($25 step)",
+    "code": "rnd_up",
     "price": 4175.0,
     "where": "above",
     "distance_usd": 3.1
    },
    {
     "name": "previous day high",
+    "code": "pdh",
     "price": 4168.73,
     "where": "below",
     "distance_usd": -3.17
    },
    {
     "name": "Asia session low",
+    "code": "asl",
     "price": 4158.32,
     "where": "below",
     "distance_usd": -13.58
    },
    {
     "name": "previous 4-hour block high",
+    "code": "h4h",
     "price": 4191.72,
     "where": "above",
     "distance_usd": 19.82
    },
    {
     "name": "Asia session high",
+    "code": "ash",
     "price": 4193.09,
     "where": "above",
     "distance_usd": 21.19
@@ -666,41 +672,49 @@
    {
     "text": "a 1-minute candle CLOSES above 4172.77",
     "side": "buy",
+    "price": 4172.77,
     "status": "already broken this way today: LEVELS takes only the first close-through, no new candidate"
    },
    {
     "text": "a 1-minute candle CLOSES above 4175.00",
     "side": "buy",
+    "price": 4175.0,
     "status": "already broken this way today: LEVELS takes only the first close-through, no new candidate"
    },
    {
     "text": "a 1-minute candle CLOSES above 4191.72",
     "side": "buy",
+    "price": 4191.72,
     "status": "would be a level-break candidate"
    },
    {
     "text": "a 1-minute candle CLOSES above 4193.09",
     "side": "buy",
+    "price": 4193.09,
     "status": "would be a level-break candidate"
    },
    {
     "text": "a 1-minute candle CLOSES below 4168.73",
     "side": "sell",
+    "price": 4168.73,
     "status": "already broken this way today: LEVELS takes only the first close-through, no new candidate"
    },
    {
     "text": "a 1-minute candle CLOSES below 4158.32",
     "side": "sell",
+    "price": 4158.32,
     "status": "already broken this way today: LEVELS takes only the first close-through, no new candidate"
    },
    {
     "text": "a 1-minute candle CLOSES below 4150.00",
     "side": "sell",
+    "price": 4150.0,
     "status": "would be a level-break candidate"
    },
    {
     "text": "a 1-minute candle CLOSES below 4142.71",
     "side": "sell",
+    "price": 4142.71,
     "status": "would be a level-break candidate"
    }
   ],
@@ -718,36 +732,42 @@
   "levels": [
    {
     "name": "previous day high",
+    "code": "pdh",
     "price": 4139.89,
     "where": "below",
     "distance_usd": -1.83
    },
    {
     "name": "round number above ($25 step)",
+    "code": "rnd_up",
     "price": 4150.0,
     "where": "above",
     "distance_usd": 8.28
    },
    {
     "name": "previous week high",
+    "code": "pwh",
     "price": 4132.85,
     "where": "below",
     "distance_usd": -8.87
    },
    {
     "name": "previous 4-hour block high",
+    "code": "h4h",
     "price": 4155.89,
     "where": "above",
     "distance_usd": 14.17
    },
    {
     "name": "round number below ($25 step)",
+    "code": "rnd_dn",
     "price": 4125.0,
     "where": "below",
     "distance_usd": -16.72
    },
    {
     "name": "previous 4-hour block low",
+    "code": "h4l",
     "price": 4122.72,
     "where": "below",
     "distance_usd": -19.0
@@ -1113,36 +1133,42 @@
   "levels": [
    {
     "name": "previous day high",
+    "code": "pdh",
     "price": 4139.89,
     "where": "below",
     "distance_usd": -1.83
    },
    {
     "name": "round number above ($25 step)",
+    "code": "rnd_up",
     "price": 4150.0,
     "where": "above",
     "distance_usd": 8.28
    },
    {
     "name": "previous week high",
+    "code": "pwh",
     "price": 4132.85,
     "where": "below",
     "distance_usd": -8.87
    },
    {
     "name": "previous 4-hour block high",
+    "code": "h4h",
     "price": 4155.89,
     "where": "above",
     "distance_usd": 14.17
    },
    {
     "name": "round number below ($25 step)",
+    "code": "rnd_dn",
     "price": 4125.0,
     "where": "below",
     "distance_usd": -16.72
    },
    {
     "name": "previous 4-hour block low",
+    "code": "h4l",
     "price": 4122.72,
     "where": "below",
     "distance_usd": -19.0
@@ -1497,41 +1523,49 @@
    {
     "text": "a 1-minute candle CLOSES above 4172.77",
     "side": "buy",
+    "price": 4172.77,
     "status": "already broken this way today: LEVELS takes only the first close-through, no new candidate"
    },
    {
     "text": "a 1-minute candle CLOSES above 4175.00",
     "side": "buy",
+    "price": 4175.0,
     "status": "already broken this way today: LEVELS takes only the first close-through, no new candidate"
    },
    {
     "text": "a 1-minute candle CLOSES above 4191.72",
     "side": "buy",
+    "price": 4191.72,
     "status": "would be a level-break candidate"
    },
    {
     "text": "a 1-minute candle CLOSES above 4193.09",
     "side": "buy",
+    "price": 4193.09,
     "status": "would be a level-break candidate"
    },
    {
     "text": "a 1-minute candle CLOSES below 4168.73",
     "side": "sell",
+    "price": 4168.73,
     "status": "already broken this way today: LEVELS takes only the first close-through, no new candidate"
    },
    {
     "text": "a 1-minute candle CLOSES below 4158.32",
     "side": "sell",
+    "price": 4158.32,
     "status": "already broken this way today: LEVELS takes only the first close-through, no new candidate"
    },
    {
     "text": "a 1-minute candle CLOSES below 4150.00",
     "side": "sell",
+    "price": 4150.0,
     "status": "would be a level-break candidate"
    },
    {
     "text": "a 1-minute candle CLOSES below 4142.71",
     "side": "sell",
+    "price": 4142.71,
     "status": "would be a level-break candidate"
    }
   ],

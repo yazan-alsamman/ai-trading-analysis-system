@@ -164,11 +164,15 @@ jobs:
       - name: TRIAD explain key into .env (only when missing or empty; never printed)
         # ai-service/triad/docs/TRIAD_EXPLAIN.md. Same rule as the Gemini key: stdin over SSH,
         # never argv or the log; a value already on the server is kept. Not set in GitHub:
-        # skipped (chart analysis keeps the platform's own levels engine). TRIAD_EXPLAIN_URL is
-        # not a secret: it is set by hand in /opt/trading/.env.
+        # skipped (chart analysis keeps the platform's own levels engine). The VPS address and
+        # its pinned certificate (in the backend image) are not secrets: written here when
+        # missing, and a value already set by hand in /opt/trading/.env is kept.
         env:
           TRIAD_EXPLAIN_KEY: ${{ secrets.TRIAD_EXPLAIN_KEY }}
         run: |
+          printf '%s\n' 'TRIAD_EXPLAIN_URL=https://162.35.107.117:8443' \
+            'TRIAD_EXPLAIN_CA_FILE=/app/app/certs/triad_explain.pem' \
+            | ssh vps 'bash /opt/trading/set-env-secrets.sh'
           if [ -z "$TRIAD_EXPLAIN_KEY" ]; then
             echo "TRIAD_EXPLAIN_KEY not set in GitHub: skipped"
             exit 0

@@ -1,5 +1,5 @@
 import type { ChartAnalysisResult } from '@/domain/aiInsights';
-import { fitAxis, levelsOf, spreadLabels } from './chartLevels';
+import { fitAxis, levelsOf, spreadLabels, TRIAD_LEVELS_DRAWN, triadLevelsOf } from './chartLevels';
 
 const base: ChartAnalysisResult = {
   isChart: true,
@@ -78,5 +78,48 @@ describe('spreadLabels', () => {
     expect(out[1]).toBeCloseTo(0.2);
     expect(out[2]).toBeCloseTo(0.5);
     expect(out[3]).toBeCloseTo(0.98);
+  });
+});
+
+describe('TRIAD on the chart', () => {
+  const triad = (verdict: 'SIGNAL' | 'NO_TRADE'): ChartAnalysisResult['triad'] => ({
+    label: 'demo / forward test',
+    disclaimer: 'd',
+    verdict,
+    timeframe: 'M15',
+    candleAt: null,
+    signalsNow: [],
+    price: 4171.9,
+    session: null,
+    levels: [
+      { name: 'previous 4-hour block low', code: 'h4l', price: 4172.77, where: 'above', distanceUsd: 0.87 },
+      { name: 'round number above', code: 'rnd_up', price: 4175, where: 'above', distanceUsd: 3.1 },
+      { name: 'previous week low', code: 'pwl', price: 3997.93, where: 'below', distanceUsd: -173.97 },
+    ],
+    nextRelease: null,
+    rangeSignals: [],
+    nearMisses: [],
+    conditions: [{ text: 'a 1-minute candle CLOSES above 4172.77', side: 'buy', price: 4172.77, status: null }],
+  });
+
+  it('draws the trigger level with a SIGNAL, in place of the plain level under it', () => {
+    const lv = triadLevelsOf({ ...base, triad: triad('SIGNAL') });
+    expect(lv.find((l) => l.kind === 'trigger')).toMatchObject({ price: 4172.77, label: 'TRIAD buy trigger' });
+    expect(lv.filter((l) => l.price === 4172.77)).toHaveLength(1);
+    expect(lv.find((l) => l.price === 4175)?.label).toBe('TRIAD RND_UP');
+  });
+
+  it('draws no trigger on NO_TRADE, even if conditions arrive', () => {
+    const lv = triadLevelsOf({ ...base, triad: triad('NO_TRADE') });
+    expect(lv.some((l) => l.kind === 'trigger')).toBe(false);
+    expect(lv.map((l) => l.price)).toContain(4172.77);
+  });
+
+  it('keeps only the nearest levels and adds nothing without TRIAD', () => {
+    const t = triad('NO_TRADE')!;
+    const many = { ...t, levels: Array.from({ length: 10 }, (_, i) => ({ ...t.levels[0]!, code: `l${i}`, price: 4170 + i * 10, distanceUsd: i * 10 })) };
+    expect(triadLevelsOf({ ...base, triad: many })).toHaveLength(TRIAD_LEVELS_DRAWN);
+    expect(triadLevelsOf(base)).toEqual([]);
+    expect(levelsOf({ ...base, triad: t }).levels.filter((l) => l.kind === 'triad').length).toBe(3);
   });
 });

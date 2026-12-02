@@ -22,10 +22,13 @@ const STROKE: Record<LevelKind, string> = {
   entry: 'var(--accent)',
   stop: 'var(--down)',
   target: 'var(--up)',
+  triad: 'var(--accent)',
+  trigger: 'var(--accent)',
 };
 const DASH: Partial<Record<LevelKind, string>> = {
   support: '6 4',
   resistance: '6 4',
+  triad: '2 3',
 };
 const BAND_FILL: Record<Band['kind'], string> = {
   entry: 'rgb(226 189 114 / 0.28)',
@@ -38,6 +41,8 @@ const CHIP: Record<LevelKind, string> = {
   entry: 'bg-accent text-accent-fg',
   stop: 'bg-down text-white',
   target: 'bg-up text-white',
+  triad: 'border border-accent bg-surface/90 text-fg',
+  trigger: 'bg-accent text-accent-fg',
 };
 
 /** A price scale that holds every level with some room: the fallback when the image is not usable. */
@@ -84,7 +89,8 @@ export function ChartAnnotations({ r, imageUrl }: { r: ChartAnalysisResult; imag
   }, [imageUrl]);
   if (!toY && !trend && r.patterns.length === 0) return null;
 
-  const outside = toY ? levels.filter((l) => !inside(toY(l.price))) : [];
+  // TRIAD's far levels are simply not drawn; only ours are listed when off the image
+  const outside = toY ? levels.filter((l) => l.kind !== 'triad' && !inside(toY(l.price))) : [];
   const visible = toY ? levels.filter((l) => inside(toY(l.price))) : [];
   const chipY = toY
     ? spreadLabels(
@@ -144,7 +150,7 @@ export function ChartAnnotations({ r, imageUrl }: { r: ChartAnalysisResult; imag
                 y1={toY(l.price) * 100}
                 y2={toY(l.price) * 100}
                 stroke={STROKE[l.kind]}
-                strokeWidth={l.kind === 'support' || l.kind === 'resistance' ? 1.5 : 2}
+                strokeWidth={l.kind === 'support' || l.kind === 'resistance' || l.kind === 'triad' ? 1.5 : 2}
                 strokeDasharray={DASH[l.kind]}
                 vectorEffect="non-scaling-stroke"
               />
@@ -206,6 +212,8 @@ export function ChartAnnotations({ r, imageUrl }: { r: ChartAnalysisResult; imag
         {r.engine
           ? 'The levels and the zone are computed by the platform’s rule-based engine from real candles and drawn where the model read the price axis. Not a trading signal.'
           : 'The levels and the entry zone are the model’s own reading of the image, not a trading signal.'}
+        {r.triad &&
+          ` Dotted lines are TRIAD’s own levels (demo / forward test)${r.triad.verdict === 'SIGNAL' ? ', and the solid TRIAD line is the level whose close-through triggers its signal' : ''}.`}
         {levels.length === 0 && bands.length === 0 && ' The model gave no price levels for this image; analyse it again or crop it closer to the price axis.'}
         {outside.length > 0 && ` Outside the visible area: ${outside.map((l) => `${l.label} ${formatNumber(l.price, 2)}`).join(', ')}.`}
       </figcaption>

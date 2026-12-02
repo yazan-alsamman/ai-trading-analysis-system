@@ -148,11 +148,12 @@ export interface TriadChartReading {
   signalsNow: TriadChartSignal[];
   price: number | null;
   session: string | null;
-  levels: { name: string; price: number; where: 'above' | 'below' | 'at' | null; distanceUsd: number | null }[];
+  levels: { name: string; code: string | null; price: number; where: 'above' | 'below' | 'at' | null; distanceUsd: number | null }[];
   nextRelease: string | null;
   rangeSignals: TriadChartSignal[];
   nearMisses: TriadChartSignal[];
-  conditions: { text: string; side: 'buy' | 'sell' | null; status: string | null }[];
+  /** price: the level whose close-through triggers the condition (drawn on the chart with a SIGNAL). */
+  conditions: { text: string; side: 'buy' | 'sell' | null; price: number | null; status: string | null }[];
 }
 
 export interface ChartEngineInfo {

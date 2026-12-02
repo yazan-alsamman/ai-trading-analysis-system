@@ -266,6 +266,10 @@ class Settings(BaseSettings):
     triad_explain_key: SecretStr = SecretStr("")
     triad_explain_timeout_seconds: float = 20
     triad_explain_per_minute: int = 10
+    # TRIAD's /explain uses a self-signed certificate: the PEM file to trust for it, and nothing
+    # else (pinned; app/certs/triad_explain.pem, SHA-256 B5:52:32:...:E1:CA). Empty: the system
+    # CAs. TLS verification is never turned off.
+    triad_explain_ca_file: str = ""
     # Chart image analysis (Y14, docs/chart-analysis.md) with Gemini. GEMINI_API_KEY is written
     # by the deploy from the GitHub secret (never in git); empty: the feature is off (503) and
     # the rest of the platform is unaffected

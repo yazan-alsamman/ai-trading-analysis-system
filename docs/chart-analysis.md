@@ -289,9 +289,21 @@ engine's own reading (contract: ai-service/triad/docs/TRIAD_EXPLAIN.md; code:
   the latency, one row per analysis, deleted with it (and so with the user). For reviewing
   cases with Fadi.
 
-To switch it on: set `TRIAD_EXPLAIN_URL` (the VPS's HTTPS address) in `/opt/trading/.env` and
-the GitHub secret `TRIAD_EXPLAIN_KEY` (the deploy writes it to `.env`, never printed), then
-deploy. Our server's IP must be on TRIAD's allow-list.
+- **Drawn on the chart** (web, `chartLevels.ts` `triadLevelsOf`): TRIAD's 6 nearest levels as
+  dotted lines labelled `TRIAD <code>` (PDH, ASL, H4L, ...), and with a `SIGNAL` the level whose
+  close-through triggers it as a solid `TRIAD buy/sell trigger` line. On `NO_TRADE` no trigger
+  and no entry is drawn. TRIAD's contract has no entry, stop or target prices, so none are drawn
+  for it; the zone and levels of our engine are drawn as before.
+
+**Connection (2026-12-02).** `https://162.35.107.117:8443` (Fadi's VPS). Its certificate is
+self-signed, so it is **pinned**: `TRIAD_EXPLAIN_CA_FILE=/app/app/certs/triad_explain.pem` (in
+the backend image) is the only certificate trusted for this call, with the IP checked against
+its SAN; SHA-256 `B5:52:32:01:A2:EF:27:F3:20:CC:AE:38:F7:6A:01:12:C0:81:79:2F:55:79:86:C4:8A:8C:6C:F2:EA:DA:E1:CA`
+(a test checks the file against it). TLS verification is never turned off. TRIAD lets only our
+server (187.127.76.76) in, and wants `X-API-Key` on `GET /health` as well as on `/explain`.
+The deploy writes the URL and CA file into `/opt/trading/.env` when missing, and the key from
+the GitHub secret `TRIAD_EXPLAIN_KEY` (never printed). A new certificate from Fadi: replace the
+file and the fingerprint in the test, then deploy.
 
 **Model id.** `CHART_VISION_MODEL` (`gemini-3.6-flash`). To see the ids a key can use, run this
 locally, never at startup in production:
