@@ -53,8 +53,13 @@ dataset is **in** (decided 2026-12-02).
 | Train | pool rows dated to 2019-12-31 + undated | Reuters (25,287), multisource 2014-2019 (17,081), twitter topic (2,662) | 2 LLMs + human review (§6) |
 | Validation V1 | pool rows dated 2020-01-01 to 2025-12-31 | multisource 2020-2024 (8,708), Zenodo 2023 (1,953) | 2 LLMs + human review |
 | Validation V2 | the 361 investingLive rows (2026-10-15 to 2026-12-02) | already seen by served F2 | 2 LLMs + human review |
-| **Test** | **400** | **forward only**: macro headlines from the frozen feed list of `rss_forward.py` (investingLive news, MarketWatch top stories, Bloomberg markets, NYT economy, Guardian economics, BBC business, Investing.com economy; polled every 30 minutes from 2026-12-02; rows from feeds not on this list are never test rows) published **after the approval commit's time**, filtered by the same keywords, deduplicated (also against every earlier split), the first 400 in time order | two humans, blind, read once |
+| **Test** | **400** | **forward only**: macro headlines from the frozen feed list of `rss_forward.py` (investingLive news, MarketWatch top stories, Bloomberg markets, NYT economy, Guardian economics, BBC business, Investing.com economy; polled every 30 minutes from 2026-12-02; rows from feeds not on this list are never test rows) with **both `published_at` and `fetched_at` after the approval commit's time** (RSS dates can be backdated or updated), filtered by the same keywords, deduplicated (also against every earlier split), the first 400 in time order | two humans, blind, read once |
 
+- **Overlap with the gold dataset (decided 2026-12-02, Fadi):** before sampling, every macro row
+  (all splits, including the test) whose normalised text (G1 normalisation) equals, or is a
+  near-duplicate (token Jaccard >= 0.8) of, any row of the gold dataset (all splits) is dropped,
+  and the count per source and split is reported in TRIALS.md. This keeps F2's gold validation
+  (2013-2015, the 0.8803 guardrail) and the S1 test years (2016-2019) free of copies.
 - A normalised headline found in an earlier split is dropped from later ones (G1 rule). Any
   headline that is in the S6 live gold set is removed from the macro test.
 - Expected wait for the test: investingLive alone gives about 7.5 macro headlines a day (361 in
@@ -113,8 +118,12 @@ without `not_macro` rows is reported descriptively.
 
 ## 8. Evaluation (each read once)
 
+The decisions in §8 and §9 compare the **served M1 (seed 20261202) with the served F2 (seed
+20261118)**; the five-seed means of M1 and of the chosen grid point are reported beside them.
+Every bootstrap here is headline-level, 10,000 resamples, **seed 20261203**.
+
 - **Macro test (primary, M1 vs F2):** M1 minus F2 macro-F1 on the 400 test rows, with a
-  bootstrap 95% interval (10,000 resamples, as S1).
+  bootstrap 95% interval (10,000 resamples, seed 20261203, as S1).
 - **Gold check on S6:** S6 is read once, in one run with F2, C2 and M1. Rule: M1 minus F2 macro-F1
   on S6 is at least **−0.02**.
 - The S1 test may be reported for M1 descriptively only; it decides nothing.
