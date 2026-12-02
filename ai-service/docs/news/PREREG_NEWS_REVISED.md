@@ -332,7 +332,7 @@ has been executed. Nothing in E1-E6, their models, splits or pass rules changes.
 **Approved by Fadi on 2026-12-02** (reported by Yazan at 11:00 UTC; text at `dd14c39`), before the
 registered run. Code: `app/research/news_e7.py` (features, no-look-ahead tests in
 `tests/test_news_e7.py`) and stage `E7` in `app/research/news_models.py`. Results go in the run's
-result file under `E7`; SHAP is not computed (as for E1, §8.3) and is reported as not run.
+result file under `E7`; E7's y_15 loss and SHAP are not computed and are reported as not run.
 
 **Question.** E7: adding four pre-release market-uncertainty features to stage A improves the
 60-minute reaction-size forecast. Secondary: reported whatever it shows; it decides nothing served.
