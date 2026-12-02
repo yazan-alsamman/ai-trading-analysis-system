@@ -37,7 +37,8 @@ from app.core.config import get_settings
 from app.llm import hosted
 from app.models.candle import Timeframe
 from app.models.instrument import Instrument
-from app.models.user import User
+from app.models.user import User, UserRole
+from app.services import triad_why
 
 logger = logging.getLogger(__name__)
 
@@ -182,6 +183,18 @@ async def _give_back(redis: Redis, key: str) -> None:
 # --- market context ------------------------------------------------------------------------------
 
 
+@dataclass(frozen=True)
+class TriadQuestion:
+    """A question about a TRIAD setup or minute (docs/ai-chat.md, WHY_SHAP.md §5)."""
+
+    setup_id: str | None = None
+    at: datetime | None = None
+
+
+def triad_readable(user: User) -> bool:
+    return user.role == UserRole.admin or get_settings().triad_reads_for_all_users
+
+
 async def _instrument(session: AsyncSession, instrument_id: uuid.UUID | None) -> Instrument | None:
     if instrument_id is not None:
         instrument = await session.get(Instrument, instrument_id)
@@ -284,7 +297,10 @@ async def _calendar_lines(session: AsyncSession) -> list[str]:
 
 
 async def build_context(
-    session: AsyncSession, language: str, instrument_id: uuid.UUID | None
+    session: AsyncSession,
+    language: str,
+    instrument_id: uuid.UUID | None,
+    triad: TriadQuestion | None = None,
 ) -> str:
     instrument = await _instrument(session, instrument_id)
     parts = [
@@ -296,6 +312,13 @@ async def build_context(
         builders.append(("price", lambda: _price_lines(session, instrument)))
     builders.append(("news", lambda: _news_lines(session, instrument)))
     builders.append(("calendar", lambda: _calendar_lines(session)))
+    if triad is not None:
+        builders.append(
+            (
+                "triad",
+                lambda: triad_why.context_lines(session, setup_id=triad.setup_id, at=triad.at),
+            )
+        )
     for name, build in builders:
         try:
             # a savepoint: a failing query does not abort the other parts
@@ -509,10 +532,13 @@ async def answer(
     language: str,
     instrument_id: uuid.UUID | None,
     *,
+    triad: TriadQuestion | None = None,
     client: Any = None,
 ) -> dict[str, Any]:
     require_enabled()
-    context = await build_context(session, language, instrument_id)
+    if triad is not None and not triad_readable(user):
+        triad = None  # TRIAD reads are for admins only (TRIAD_READS_FOR_ALL_USERS=false)
+    context = await build_context(session, language, instrument_id, triad)
     key = await _take_quota(redis, user)
     try:
         result = await ask(messages, context, client=client)

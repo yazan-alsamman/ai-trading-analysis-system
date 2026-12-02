@@ -447,6 +447,29 @@ test('AI insights: typical range, recommendations and a chart-image analysis com
   expect(api.unexpected).toEqual([]);
 });
 
+test('TRIAD: demo-account signals with their SHAP factors, explained by the assistant on request', async ({ page }) => {
+  const api = await mockBackend(page);
+  await seedSession(page);
+  const closedRequest = page.waitForRequest((r) => r.url().includes('/triad/setups/closed'));
+  await page.goto('/ai-insights');
+  const triad = page.getByRole('region', { name: 'TRIAD (demo forward test)' });
+  await expect(triad).toBeVisible();
+  await expect(triad.getByText(/Advisory only, not financial advice/)).toBeVisible();
+  // the closed list and its summary are the demo account's, never the paper tracker's
+  expect(new URL((await closedRequest).url()).searchParams.get('source')).toBe('demo_account');
+  await expect(triad.getByText('+1.30 R').first()).toBeVisible();
+
+  await triad.getByRole('button', { name: 'Why?' }).first().click();
+  const why = triad.getByLabel('Top factors');
+  await expect(why.getByText('yesterday’s move ÷ daily ATR (trade-relative)')).toBeVisible();
+  await expect(why.getByText('Against')).toBeVisible();
+  await expect(why.getByText('rng_15')).toHaveCount(0); // only the top factors
+  await triad.getByRole('button', { name: 'Explain with the assistant' }).click();
+  await expect.poll(() => api.calls.filter((c) => c.method === 'POST' && c.path === '/ai/chat').length).toBe(1);
+  expect((api.calls.find((c) => c.path === '/ai/chat')?.body as { triad_setup_id: string }).triad_setup_id).toBe('triad-trend-open');
+  expect(api.unexpected).toEqual([]);
+});
+
 test('news sentiment: a typed headline is classified by the backend and only the label is shown', async ({ page }) => {
   const api = await mockBackend(page);
   await seedSession(page);

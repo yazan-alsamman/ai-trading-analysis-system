@@ -30,11 +30,18 @@ async def ask(data: AIChatRequest, user: CurrentUser, session: SessionDep):
     """Ask the AI assistant. Send the whole conversation (at most 20 turns) each time; nothing
     is stored. The answer uses the platform's live context (price, news sentiment and headlines,
     upcoming high-impact USD events) and is educational, not investment advice. One unit of the
-    daily quota per answer (`GET /ai/chat/quota`); a failed model call does not count."""
+    daily quota per answer (`GET /ai/chat/quota`); a failed model call does not count.
+    With `triad_setup_id` or `triad_at`, TRIAD's pushed signal or near miss and its SHAP
+    factors are added, so the answer explains that decision (demo / forward test)."""
     chat.require_enabled()
     language = data.language or await default_language(session, user)
     messages = [m.model_dump() for m in data.messages]
-    return await chat.answer(session, get_redis(), user, messages, language, data.instrument_id)
+    triad = None
+    if data.triad_setup_id is not None or data.triad_at is not None:
+        triad = chat.TriadQuestion(setup_id=data.triad_setup_id, at=data.triad_at)
+    return await chat.answer(
+        session, get_redis(), user, messages, language, data.instrument_id, triad=triad
+    )
 
 
 @router.get("/quota", response_model=AIChatQuota)

@@ -33,6 +33,18 @@ class AIChatRequest(_Strict):
         default=None,
         description="the instrument the question is about (price context); default XAU/USD",
     )
+    triad_setup_id: str | None = Field(
+        default=None,
+        max_length=200,
+        pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+        description="a TRIAD setup the question is about: its signal and SHAP `why` are added "
+        "to the context (when TRIAD reads are open to the user)",
+    )
+    triad_at: datetime | None = Field(
+        default=None,
+        description="a minute (UTC) the question is about: every TRIAD signal or near miss "
+        "within one minute of it is added to the context",
+    )
 
     @model_validator(mode="after")
     def _last_is_user(self) -> Self:
@@ -40,6 +52,8 @@ class AIChatRequest(_Strict):
             raise ValueError("the last message must be the user's question")
         if not self.messages[-1].content.strip():
             raise ValueError("the question is empty")
+        if self.triad_at is not None and self.triad_at.tzinfo is None:
+            raise ValueError("triad_at must be UTC with a 'Z' (or an offset)")
         return self
 
 

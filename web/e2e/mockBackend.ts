@@ -214,6 +214,46 @@ const RECORDED_ROUTES: [string, RegExp, string, number][] = (
   ] as const
 ).map(([m, p, name, status]) => [m, new RegExp(`^${p}$`), name, status]);
 
+const TRIAD_ADVISORY = 'TRIAD forward test on a demo account. Advisory only, not financial advice: results are not guaranteed and past R does not predict future R.';
+
+/** A TRIAD setup as `GET /triad/setups/*` sends it (TriadSetupRead), with the SHAP `why` TRIAD pushes. */
+function triadSetup(state: 'open' | 'closed', nowMs: number) {
+  const at = new Date(nowMs - 3_600_000).toISOString();
+  const why = {
+    schema: 'triad-why/0.1',
+    output: 'expected_net_R',
+    score_unit: 'expected net R',
+    score: 0.495,
+    threshold: 0.463,
+    factors: [
+      { feature: 'prev_day_ret', value: -0.1, shap: 0.217, effect: 'for', top: true, meaning: 'yesterday’s move ÷ daily ATR (trade-relative)' },
+      { feature: 'side', value: 1, value_text: 'buy', shap: -0.05, effect: 'against', top: true, meaning: 'trade direction (+1 buy, -1 sell)' },
+      { feature: 'rng_15', value: 0.41, shap: 0.001, effect: 'for', top: false },
+    ],
+  };
+  return {
+    advisory: TRIAD_ADVISORY,
+    setup_id: `triad-trend-${state}`,
+    brain: 'TREND',
+    symbol: 'XAUUSD',
+    magic: 550005,
+    state,
+    expired: false,
+    signal_ts: at,
+    signal: { side: 'buy', ref_price: 4084.15, sl_dist: 9.8, score: 0.495, threshold: 0.463, why },
+    skipped: null,
+    opened_ts: at,
+    opened: { ticket: 7, side: 'buy', lots: 0.1, entry_price: 4084.3 },
+    closed_ts: state === 'closed' ? new Date(nowMs - 600_000).toISOString() : null,
+    closed: state === 'closed' ? { ticket: 7, exit_price: 4097, exit_reason: 'tp', r: 1.3 } : null,
+    first_ts: at,
+    last_ts: at,
+    events: state === 'closed' ? 3 : 2,
+    result_source: state === 'closed' ? 'demo_account' : null,
+    paper: null,
+  };
+}
+
 export const INSTRUMENTS = [
   { symbol: 'XAU/USD', id: 'i-xau', market: 'commodity', base: 'XAU', quote: 'USD', pp: 2, price: 2400 },
   { symbol: 'EUR/USD', id: 'i-eur', market: 'forex', base: 'EUR', quote: 'USD', pp: 5, price: 1.08 },
@@ -326,6 +366,14 @@ export async function mockBackend(page: Page, opts: { nowMs?: number; role?: str
     }
 
     if (method === 'GET' && path === '/health/data') return reply(route, 200, { status: 'ok', instruments: [] });
+    // TRIAD reads (docs/triad.md): one open signal with its SHAP `why`, one closed demo trade
+    if (method === 'GET' && path === '/triad/setups/open') return reply(route, 200, page_([triadSetup('open', nowMs)]));
+    if (method === 'GET' && path === '/triad/setups/closed')
+      return reply(route, 200, {
+        ...page_([triadSetup('closed', nowMs)]),
+        advisory: TRIAD_ADVISORY,
+        summary: { trades: 1, wins: 1, losses: 0, total_r: 1.3, mean_r: 1.3, profit_usd: 83 },
+      });
 
     // --- everything else needs a currently valid access token
     const token = authHeader?.replace(/^Bearer /, '') ?? '';

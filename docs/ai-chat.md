@@ -19,7 +19,13 @@ backend, and the prompt tells the model it is not a financial adviser.
    - the instrument (`instrument_id` in the request, else the gold feed instrument): latest
      price and 24 h change;
    - news sentiment and the 5 latest headlines;
-   - high-impact USD economic events in the next 48 h.
+   - high-impact USD economic events in the next 48 h;
+   - with `triad_setup_id` or `triad_at` (UTC): the TRIAD events TRIAD already pushed for that
+     setup, or every brain's signal or near miss within one minute of that time, with the SHAP
+     `why` cut to its top factors, plus Fadi's rules for explaining it (demo / forward test,
+     no causality, no buy/sell advice; ai-service/triad/docs/WHY_SHAP.md §5-6,
+     `app/assistant/prompts/triad_why_v1.md`). Nothing found: the model is told no brain had a
+     candidate there. Left out when TRIAD reads are for admins only and the user is not one.
    Each part is optional; a part that fails is left out.
 3. **Model.** `AI_CHAT_MODEL` (empty: the chart-analysis model), timeout
    `AI_CHAT_TIMEOUT_SECONDS` (40), at most `AI_CHAT_MAX_OUTPUT_TOKENS` (1200), one retry.
@@ -36,7 +42,7 @@ a call is `AI_CHAT_COST` (3).
 
 | Method | Path | |
 |---|---|---|
-| POST | `/api/v1/ai/chat` | `{messages, language?, instrument_id?}` → `{reply, language, model, usage, quota, disclaimer}` |
+| POST | `/api/v1/ai/chat` | `{messages, language?, instrument_id?, triad_setup_id?, triad_at?}` → `{reply, language, model, usage, quota, disclaimer}` |
 | GET | `/api/v1/ai/chat/quota` | `{limit, used, remaining, resets_at}` |
 
 ## Errors (`detail.code`)
