@@ -106,11 +106,11 @@ def test_alignment_on_the_last_candle() -> None:
 NOW = datetime.now(UTC).replace(second=0, microsecond=0)
 
 
-async def gold(session: AsyncSession, n: int = 200, base: float = 3600.0):
+async def gold(session: AsyncSession, n: int = 200, base: float = 3600.0, drift: float = 0.0):
     instrument = await make_instrument(
         session, "XAU/USD", source="fxpro", market=MarketType.commodity, price_precision=2
     )
-    bars = wave(n, base)
+    bars = wave(n, base, drift)
     start = NOW - timedelta(minutes=n - 1)
     opens = [bars.close[i - 1] if i else bars.close[0] for i in range(n)]
     candles = [
@@ -200,7 +200,7 @@ async def test_an_open_ai_setup_is_the_idea(session: AsyncSession, make_user) ->
 
 
 async def test_why_the_engine_is_skipped(session: AsyncSession, make_user) -> None:
-    instrument = await gold(session)
+    instrument = await gold(session, drift=0.2)  # no bar repeats an older one
     user = await make_user("eng3@example.com")
     last = SimpleNamespace(**await last_bar(session, instrument))
     old = SimpleNamespace(**await last_bar(session, instrument, back=150))
@@ -224,7 +224,9 @@ async def test_why_the_engine_is_skipped(session: AsyncSession, make_user) -> No
     assert await read(now=NOW + timedelta(days=10)) == "not_covered"  # our data is too old
     # an older candle of the same chart: aligned on that bar, without the open setups
     reading = await read(candle=old)
-    assert not isinstance(reading, str) and reading.as_of < NOW - timedelta(minutes=100)
+    ours = await market_service.get_candles(session, instrument.id, Timeframe.m1, limit=500)
+    expected = ours[engine.align(ours, old)].ts  # the newest bar that matches it
+    assert not isinstance(reading, str) and reading.as_of == expected < ours[-1].ts
     assert reading.setup_source == "levels"
 
 
