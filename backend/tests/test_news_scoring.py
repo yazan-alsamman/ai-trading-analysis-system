@@ -68,7 +68,13 @@ async def test_scores_only_unscored_english_gold_headlines(session_factory, sess
     )
     btc = await make_instrument(session, "BTC/USDT")
     up = await add(session, "g1", "Gold rises as dollar slips", [gold])
-    down = await add(session, "g2", "Gold falls on strong jobs data", [gold, btc])
+    down = await add(
+        session,
+        "g2",
+        "Gold falls on strong jobs data",
+        [gold, btc],
+        published_at=NOW - timedelta(minutes=5),
+    )
     kept = await add(
         session,
         "g3",
