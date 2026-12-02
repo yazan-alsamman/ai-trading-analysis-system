@@ -14563,6 +14563,23 @@ components:
       - display_name
       - role
       title: AuthorRead
+    AxisTick:
+      properties:
+        price:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Price
+        y:
+          type: number
+          maximum: 1.0
+          minimum: 0.0
+          title: Y
+          description: fraction of the image height, 0 = top
+      type: object
+      required:
+      - price
+      - y
+      title: AxisTick
     BackfillIn:
       properties:
         from:
@@ -15382,6 +15399,12 @@ components:
           type: string
           title: Disclaimer
           description: fixed per language, added by the backend
+        price_axis:
+          items:
+            $ref: '#/components/schemas/AxisTick'
+          type: array
+          title: Price Axis
+          description: read axis labels with their height in the image (empty when unusable)
       type: object
       required:
       - is_chart
@@ -17120,6 +17143,17 @@ components:
           - type: number
           - type: 'null'
           title: Entry
+        entry_low:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Entry Low
+          description: entry zone, the model's reading
+        entry_high:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Entry High
         stop_loss:
           anyOf:
           - type: number

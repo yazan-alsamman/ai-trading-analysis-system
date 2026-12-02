@@ -151,6 +151,7 @@ async def _duplicate(
             ChartAnalysisRecord.symbol_hint.is_not_distinct_from(symbol),
             ChartAnalysisRecord.timeframe_hint.is_not_distinct_from(timeframe),
             ChartAnalysisRecord.status.in_(("ok", "not_chart")),
+            ChartAnalysisRecord.prompt_version == gemini.PROMPT_VERSION,
             ChartAnalysisRecord.created_at >= utcnow() - DUPLICATE_WINDOW,
         )
         .order_by(ChartAnalysisRecord.created_at.desc())

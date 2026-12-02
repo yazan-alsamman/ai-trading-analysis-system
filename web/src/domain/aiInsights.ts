@@ -70,9 +70,18 @@ export interface ChartIdea {
   action: 'buy' | 'sell' | 'wait';
   confidence: number;
   entry: number | null;
+  /** The entry zone the model reads on the chart (its own reading, not a signal). */
+  entryLow: number | null;
+  entryHigh: number | null;
   stopLoss: number | null;
   takeProfit: number | null;
   riskReward: number | null;
+}
+
+/** A labelled price-axis value and its height in the image (0 = top, 1 = bottom). */
+export interface AxisTick {
+  price: number;
+  y: number;
 }
 
 export interface ChartAnalysisResult {
@@ -90,6 +99,8 @@ export interface ChartAnalysisResult {
   reasoning: string[];
   warnings: string[];
   disclaimer: string;
+  /** Read by the model so its levels can be drawn on the uploaded image; empty when unusable. */
+  priceAxis: AxisTick[];
 }
 
 export interface ChartAnalysis {

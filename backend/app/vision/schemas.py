@@ -9,7 +9,14 @@ schema stays inside what structured output supports. ``finalize`` turns it into 
 - the idea's prices must be on the right side (buy: stop < entry < target; sell: target <
   entry < stop). If they are not, the prices are dropped with a warning, and the rest of the
   result is kept;
+- the idea's entry zone (``entry_low`` .. ``entry_high``, the price area the model reads as the
+  place to enter) must be a real range that holds the entry (when there is one) and stays on the
+  right side of the stop and the target. Otherwise only the zone is dropped, with a warning;
 - ``risk_reward`` is computed by code from the kept prices, never taken from the model;
+- ``price_axis`` (labelled axis values with their height in the image, so the web app can draw
+  the levels on the uploaded image) is kept only when it is usable: at least two ticks with
+  0 <= y <= 1, distinct prices, a higher price always higher in the image, and the ticks at least
+  10% of the image height apart. Otherwise it is emptied;
 - ``is_chart = false`` empties every other field;
 - the disclaimer is added by code, in the requested language, never by the model.
 """
@@ -33,10 +40,13 @@ WARNINGS: dict[str, dict[str, str]] = {
     "ar": {
         "prices_dropped": "أُزيلت أسعار الفكرة لأنها غير متسقة مع اتجاه الصفقة "
         "(الشراء: الوقف < الدخول < الهدف؛ البيع: الهدف < الدخول < الوقف).",
+        "zone_dropped": "أُزيلت منطقة الدخول لأنها غير متسقة مع سعر الدخول أو الوقف أو الهدف.",
     },
     "en": {
         "prices_dropped": "The idea's prices were removed because they are inconsistent with "
         "its direction (buy: stop < entry < target; sell: target < entry < stop).",
+        "zone_dropped": "The entry zone was removed because it is inconsistent with the entry, "
+        "the stop or the target.",
     },
 }
 
@@ -59,9 +69,16 @@ class ModelIdea(BaseModel):
     action: Literal["buy", "sell", "wait"]
     confidence: float
     entry: float | None = None
+    entry_low: float | None = None
+    entry_high: float | None = None
     stop_loss: float | None = None
     take_profit: float | None = None
     risk_reward: float | None = None
+
+
+class ModelAxisTick(BaseModel):
+    price: float
+    y: float
 
 
 class ModelChartAnalysis(BaseModel):
@@ -78,6 +95,7 @@ class ModelChartAnalysis(BaseModel):
     summary: str = ""
     reasoning: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
+    price_axis: list[ModelAxisTick] = Field(default_factory=list)
 
 
 # --- what is stored and returned -----------------------------------------------------------------
@@ -98,11 +116,18 @@ class Idea(BaseModel):
     action: Literal["buy", "sell", "wait"]
     confidence: float = Field(ge=0, le=1)
     entry: float | None = None
+    entry_low: float | None = Field(default=None, description="entry zone, the model's reading")
+    entry_high: float | None = None
     stop_loss: float | None = None
     take_profit: float | None = None
     risk_reward: float | None = Field(
         default=None, description="computed from entry, stop and target (null without all three)"
     )
+
+
+class AxisTick(BaseModel):
+    price: float = Field(gt=0)
+    y: float = Field(ge=0, le=1, description="fraction of the image height, 0 = top")
 
 
 class ChartAnalysis(BaseModel):
@@ -122,6 +147,10 @@ class ChartAnalysis(BaseModel):
     reasoning: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     disclaimer: str = Field(description="fixed per language, added by the backend")
+    price_axis: list[AxisTick] = Field(
+        default_factory=list,
+        description="read axis labels with their height in the image (empty when unusable)",
+    )
 
 
 def clamp01(value: float | None) -> float | None:
@@ -140,6 +169,33 @@ def _levels(values: list[float]) -> list[float]:
     return [float(v) for v in values if v is not None and math.isfinite(v) and v > 0]
 
 
+MIN_AXIS_SPREAD = 0.1
+
+
+def _axis(ticks: list[ModelAxisTick]) -> list[AxisTick]:
+    """The ticks sorted by price, or [] unless they can place a price in the image."""
+    kept: dict[float, float] = {}
+    for t in ticks:
+        if math.isfinite(t.price) and t.price > 0 and math.isfinite(t.y) and 0 <= t.y <= 1:
+            kept.setdefault(float(t.price), float(t.y))
+    ordered = sorted(kept.items())
+    if len(ordered) < 2:
+        return []
+    ys = [y for _, y in ordered]
+    if any(b >= a for a, b in zip(ys, ys[1:], strict=False)) or ys[0] - ys[-1] < MIN_AXIS_SPREAD:
+        return []
+    return [AxisTick(price=p, y=y) for p, y in ordered]
+
+
+def _zone_fits(action: str, low: float, high: float, entry: float | None, stop, target) -> bool:
+    """low < high, the entry inside, the stop beyond the zone and the target past it."""
+    if not low < high or (entry is not None and not low <= entry <= high):
+        return False
+    if action == "buy":
+        return (stop is None or stop < low) and (target is None or target > high)
+    return (stop is None or stop > high) and (target is None or target < low)
+
+
 def _idea(idea: ModelIdea, language: str) -> tuple[Idea, list[str]]:
     entry, stop, target = _price(idea.entry), _price(idea.stop_loss), _price(idea.take_profit)
     # the known prices in the order they must rise: buy stop < entry < target, sell the reverse
@@ -152,6 +208,12 @@ def _idea(idea: ModelIdea, language: str) -> tuple[Idea, list[str]]:
     if not consistent:
         entry = stop = target = None
         warnings.append(WARNINGS[language]["prices_dropped"])
+    low, high = _price(idea.entry_low), _price(idea.entry_high)
+    if idea.action == "wait" or not consistent or low is None or high is None:
+        low = high = None
+    elif not _zone_fits(idea.action, low, high, entry, stop, target):
+        low = high = None
+        warnings.append(WARNINGS[language]["zone_dropped"])
     rr = None
     if None not in (entry, stop, target) and idea.action != "wait" and entry != stop:
         rr = round(abs(target - entry) / abs(entry - stop), 2)
@@ -160,6 +222,8 @@ def _idea(idea: ModelIdea, language: str) -> tuple[Idea, list[str]]:
             action=idea.action,
             confidence=clamp01(idea.confidence) or 0.0,
             entry=entry,
+            entry_low=low,
+            entry_high=high,
             stop_loss=stop,
             take_profit=target,
             risk_reward=rr,
@@ -192,4 +256,5 @@ def finalize(raw: ModelChartAnalysis, language: str) -> ChartAnalysis:
         reasoning=[r for r in raw.reasoning if r.strip()],
         warnings=[*[w for w in raw.warnings if w.strip()], *extra],
         disclaimer=disclaimer,
+        price_axis=_axis(raw.price_axis),
     )

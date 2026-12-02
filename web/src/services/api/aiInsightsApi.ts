@@ -252,6 +252,8 @@ const Idea = z.object({
   action: z.enum(['buy', 'sell', 'wait']),
   confidence: z.number(),
   entry: num,
+  entry_low: num,
+  entry_high: num,
   stop_loss: num,
   take_profit: num,
   risk_reward: num,
@@ -271,6 +273,7 @@ const ChartResult = z.object({
   reasoning: z.array(z.string()).default([]),
   warnings: z.array(z.string()).default([]),
   disclaimer: z.string(),
+  price_axis: z.array(z.object({ price: z.number(), y: z.number() })).default([]),
 });
 const ChartAnalysisRead = z.object({
   id: z.string(),
@@ -306,12 +309,19 @@ export function toChartAnalysis(a: z.infer<typeof ChartAnalysisRead>): ChartAnal
           resistanceLevels: r.resistance_levels,
           indicatorsSeen: r.indicators_seen,
           idea: r.idea
-            ? { action: r.idea.action, confidence: r.idea.confidence, entry: r.idea.entry, stopLoss: r.idea.stop_loss, takeProfit: r.idea.take_profit, riskReward: r.idea.risk_reward }
+            ? {
+              action: r.idea.action,
+              confidence: r.idea.confidence,
+              entry: r.idea.entry,
+              entryLow: r.idea.entry_low,
+              entryHigh: r.idea.entry_high,
+              stopLoss: r.idea.stop_loss, takeProfit: r.idea.take_profit, riskReward: r.idea.risk_reward }
             : null,
           summary: r.summary,
           reasoning: r.reasoning,
           warnings: r.warnings,
           disclaimer: r.disclaimer,
+          priceAxis: r.price_axis,
         }
       : null,
   };

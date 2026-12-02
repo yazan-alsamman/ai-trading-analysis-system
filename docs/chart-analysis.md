@@ -16,7 +16,7 @@ added by the backend.
 - `gemini.py`: the model call;
 - `schemas.py`: the result and its checks;
 - `service.py`: duplicates, quota, storage, history;
-- `prompts/chart_v1.md`: the prompt.
+- `prompts/chart_v2.md`: the prompt (`chart_v1.md` is kept for the rows it produced).
 
 The API is `app/api/v1/chart_analysis.py`, and the table is `chart_analyses` (migration 0023).
 It runs in the backend only; ai-service is not involved.
@@ -86,7 +86,7 @@ Checks by code (`schemas.finalize`). These never reject a whole result:
 {
   "id": "6f1c…", "created_at": "2026-10-27T09:12:44Z", "status": "ok", "language": "en",
   "symbol_hint": "XAU/USD", "timeframe_hint": "15m",
-  "model": "gemini-3.6-flash", "prompt_version": "chart_v1",
+  "model": "gemini-3.6-flash", "prompt_version": "chart_v2",
   "image": {"sha256": "9b2e…", "bytes": 412337, "width": 1920, "height": 1080, "mime": "image/png"},
   "result": {
     "is_chart": true, "symbol_guess": "XAU/USD", "timeframe_guess": "15m",
@@ -182,8 +182,8 @@ Service failures (503) do not.
 
 ## 5. Prompt versioning
 
-The system instruction is `backend/app/vision/prompts/<version>.md`; today that is `chart_v1`.
-Every row stores `prompt_version`. A change to the wording is a **new file** (`chart_v2.md`)
+The system instruction is `backend/app/vision/prompts/<version>.md`; today that is `chart_v2`.
+Every row stores `prompt_version`. A change to the wording is a **new file** (`chart_v3.md`)
 and a new `PROMPT_VERSION` in `gemini.py`, never an edit of an old one, so stored results
 always say which prompt produced them.
 
@@ -196,6 +196,20 @@ The `chart_v1` rules:
 - answer in the requested language;
 - set `is_chart=false` for anything that is not a price chart;
 - do not add a disclaimer (the backend adds it).
+
+`chart_v2` (2026-12-02) adds two things so the web app can draw the answer on the screenshot:
+- `idea.entry_low` / `idea.entry_high`: the entry zone the model reads (a buy or sell idea
+  only). Kept only when low < high, the entry is inside and the stop and target are outside
+  on the right sides; otherwise the zone alone is dropped with a warning. Yazan decided on
+  2026-12-02 to show it for this feature, labelled as the model's own reading, not a signal.
+- `price_axis`: two or three labelled axis values with their height in the image (`y`, 0 =
+  top, 1 = bottom). Kept only with two or more ticks, a higher price always higher in the
+  image and at least 10% of the height between the first and last tick. The browser fits a
+  line through them and draws support, resistance, the entry zone, stop and target on the
+  image the user just uploaded (it never leaves the browser again). When the axis is unusable,
+  or for an older analysis whose image is gone, the same levels are drawn on a plain price
+  scale. Positions on the image are approximate and the UI says so.
+- The 24 h duplicate cache only reuses a row made with the current prompt version.
 
 **Model id.** `CHART_VISION_MODEL` (`gemini-3.6-flash`). To see the ids a key can use, run this
 locally, never at startup in production:

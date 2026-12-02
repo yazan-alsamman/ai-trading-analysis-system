@@ -1,5 +1,5 @@
 import { ImageUp, RotateCw, ShieldAlert } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePreferences, useServices } from '@/app/contexts';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -13,6 +13,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { useResource } from '@/hooks/useResource';
 import { formatDateTime, formatNumber, formatPercent } from '@/lib/format';
 import { isApiError, userMessage } from '@/services/errors';
+import { ChartAnnotations } from './ChartAnnotations';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
@@ -240,6 +241,10 @@ function ChartAnalysisPanel() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [shown, setShown] = useState<ChartAnalysis | null>(null);
+  /** Screenshots uploaded in this visit, by analysis id: kept in the browser only, never sent back. */
+  const [images, setImages] = useState<Record<string, string>>({});
+  const imageUrls = useRef<string[]>([]);
+  useEffect(() => () => imageUrls.current.forEach((u) => URL.revokeObjectURL(u)), []);
   const latest = shown ?? history.data?.[0] ?? null;
 
   const fileError = useMemo(() => {
@@ -261,6 +266,9 @@ function ChartAnalysisPanel() {
         symbol: symbol.trim() || null,
         timeframe: timeframe.trim() || null,
       });
+      const url = URL.createObjectURL(file);
+      imageUrls.current.push(url);
+      setImages((m) => ({ ...m, [a.id]: url }));
       setShown(a);
       quota.reload();
       history.reload();
@@ -319,7 +327,7 @@ function ChartAnalysisPanel() {
 
         <div className="min-w-0">
           {latest ? (
-            <ChartAnalysisView a={latest} timeZone={timeZone} />
+            <ChartAnalysisView a={latest} timeZone={timeZone} imageUrl={images[latest.id] ?? null} />
           ) : history.status === 'loading' ? (
             <Loading label="Loading your analyses">
               <SkeletonRows rows={4} />
@@ -346,8 +354,10 @@ function ChartAnalysisPanel() {
 const ACTION_LABEL = { buy: 'Buy idea', sell: 'Sell idea', wait: 'Wait' } as const;
 const TREND_LABEL = { up: 'Up', down: 'Down', sideways: 'Sideways' } as const;
 
-export function ChartAnalysisView({ a, timeZone }: { a: ChartAnalysis; timeZone: string }) {
+export function ChartAnalysisView({ a, timeZone, imageUrl = null }: { a: ChartAnalysis; timeZone: string; imageUrl?: string | null }) {
   const r = a.result;
+  /** The model writes in the analysis language: Arabic text needs its own direction or the dots and numbers jump. */
+  const textDir = a.language === 'ar' ? 'rtl' : 'ltr';
   const header = (
     <p className="mb-3 text-xs text-fg-3">
       {formatDateTime(a.createdAt, timeZone)} · model {a.model}
@@ -371,9 +381,14 @@ export function ChartAnalysisView({ a, timeZone }: { a: ChartAnalysis; timeZone:
     );
   }
   return (
-    <div dir="auto" className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
       {header}
-      {r.summary && <p className="text-sm text-fg">{r.summary}</p>}
+      {r.summary && (
+        <p dir={textDir} className="text-sm text-fg">
+          {r.summary}
+        </p>
+      )}
+      <ChartAnnotations r={r} imageUrl={imageUrl} />
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Stat label="Trend" value={r.trend ? TREND_LABEL[r.trend] : '—'} hint={r.trendStrength !== null ? `strength ${formatPercent(r.trendStrength)}` : undefined} />
         <Stat label="Seen as" value={[r.symbolGuess, r.timeframeGuess].filter(Boolean).join(' ') || '—'} />
@@ -387,8 +402,16 @@ export function ChartAnalysisView({ a, timeZone }: { a: ChartAnalysis; timeZone:
             <span className="text-xs text-fg-3">model confidence {formatPercent(r.idea.confidence)} (the model’s own estimate, not a probability of profit)</span>
           </div>
           {r.idea.action !== 'wait' && (
-            <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
               <Stat label="Entry" value={<span className="num">{formatNumber(r.idea.entry, 2)}</span>} />
+              <Stat
+                label="Entry zone"
+                value={
+                  <span className="num">
+                    {r.idea.entryLow !== null && r.idea.entryHigh !== null ? `${formatNumber(r.idea.entryLow, 2)} – ${formatNumber(r.idea.entryHigh, 2)}` : '—'}
+                  </span>
+                }
+              />
               <Stat label="Stop" value={<span className="num">{formatNumber(r.idea.stopLoss, 2)}</span>} />
               <Stat label="Target" value={<span className="num">{formatNumber(r.idea.takeProfit, 2)}</span>} />
               <Stat label="Reward : risk" value={<span className="num">{r.idea.riskReward === null ? '—' : `${formatNumber(r.idea.riskReward, 2)} : 1`}</span>} />
@@ -399,32 +422,38 @@ export function ChartAnalysisView({ a, timeZone }: { a: ChartAnalysis; timeZone:
       {r.patterns.length > 0 && (
         <ul className="flex flex-col gap-1 text-sm">
           {r.patterns.map((p) => (
-            <li key={p.name}>
+            <li key={p.name} dir={textDir}>
               <span className="font-medium">{p.name}</span> <span className="text-xs text-fg-3">({formatPercent(p.confidence)})</span> — <span className="text-fg-2">{p.description}</span>
             </li>
           ))}
         </ul>
       )}
       {r.indicatorsSeen.length > 0 && (
-        <p className="text-sm text-fg-2">
+        <p dir={textDir} className="text-sm text-fg-2">
           {r.indicatorsSeen.map((i) => `${i.name}: ${i.reading}`).join(' · ')}
         </p>
       )}
       {r.reasoning.length > 0 && (
         <ul className="list-disc ps-5 text-sm text-fg-2">
           {r.reasoning.map((x) => (
-            <li key={x}>{x}</li>
+            <li key={x} dir={textDir}>
+              {x}
+            </li>
           ))}
         </ul>
       )}
       {r.warnings.length > 0 && (
         <ul className="list-disc ps-5 text-sm text-warning">
           {r.warnings.map((x) => (
-            <li key={x}>{x}</li>
+            <li key={x} dir={textDir}>
+              {x}
+            </li>
           ))}
         </ul>
       )}
-      <p className="text-xs text-fg-3">{r.disclaimer}</p>
+      <p dir={textDir} className="text-xs text-fg-3">
+        {r.disclaimer}
+      </p>
     </div>
   );
 }
