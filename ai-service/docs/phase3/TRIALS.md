@@ -228,3 +228,16 @@ version and a new trial.
 | 2026-11-13 | Live monitor reference (`docs/strategies/GOLD_MONITOR.md`, registered before it read the demo; not a trial) | `data/processed/gold_monitor_reference.json` | FxPro 2016-02 to 2026-11-05, 7,236 trades, as registered; CUSUM h = 3.75 (false alarm every 2,030 trades, a 0.10 R worse edge found in about 579) |
 | 2026-11-12 | Volatility outlook, 15m serving form (`docs/vol/SERVING.md`, registered before the check; a measurement of the served form, no trade) | `docs/vol/serving_check.md` | M3 passes part 1's three conditions on 15m bars: QLIKE 0.148 vs ATR 0.170, Holm p 0.002, 6 of 8 years; frozen as `vol-m3-15m-v1` |
 | 2026-11-11 | Tool check with planted edges (`docs/discovery/INJECT.md`, registered before the run; planted data, not a trial) | `docs/discovery/inject_result.md` | Simulator exact (planted 0.03-0.20 R recovered within 0.2 SE; cost exact). Map: every planted lift measured exactly, never flags 1x cost, flags 2-3x cost at 15-30 minutes; **fails its registered power at 60 minutes and beyond** (noise about 3.5x the `PREREG_2` §11 statement); COMEX E0 thin; the "false alarms" are cells sharing the planted events |
+
+## Macro headlines for gold: collection and labelling runs (Addendum 2 to PREREG_SENTIMENT)
+
+Data collection only: no label, no model and no price. `docs/sentiment/ADDENDUM_MACRO_HEADLINES.md`.
+Before this work the served F2 had scored the platform's investingLive headlines live, and the idea
+came from its errors there (disclosed in the addendum, §1); those rows are validation V2, not test.
+
+| Date (collector commit) | Run | Result |
+| --- | --- | --- |
+| 2026-12-02 (`a07535e`) | Collector on the server; GDELT DOC API, every request HTTP 429 | 30,247 rows; Reuters dates unparsed (bug); GDELT 0 rows |
+| 2026-12-02 (`646c379`) | Rerun with Reuters New York time to UTC and tag fixes, `--skip-gdelt` | 30,267 rows (Reuters 25,287, twitter 2,666, Zenodo 1,953, investingLive 361); `pool.csv` SHA-256 `4e71013484c7f1c8bd0a02bf79ab132545fdb6627aef363fc0b683c8d7e27a3f` |
+| 2026-12-02 (`multisource.py --inspect`) | Schema of the gated multisource dataset (131 files, 21.4 GB, columns date / text / extra_fields) | Full read would be 18.4 GB; narrowed to four headline subsets |
+| 2026-12-02 (`0530c23`) | Multisource extraction (`headlines_10sites_2007_2022`, `nyt_headlines_1990_2020`, `cnbc_headlines`, first line, 3,000 a year max), 16 files, 0.55 GB read; then the collector with it | `ms.csv` 27,075 rows (2014-2022 3,000 a year; 2023 70; 2024 5). Pool 56,052 rows (multisource 25,989 after dedup); `pool.csv` SHA-256 `7f13607dbf83c82119b37da01da87afdb35856e40d4c13fe2037f17b5fd7c132`. `nyt_headlines_2010_2021` left out (first line is the abstract) |

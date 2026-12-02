@@ -289,7 +289,8 @@ def multisource(path: Path) -> list[dict]:
     with path.open(newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             when = datetime.fromisoformat(r["published_at"].replace("Z", "+00:00"))
-            x = row("multisource_2014_2025", when, "minute", r["title"], r.get("url", ""),
+            prec = "day" if when.hour == 0 and when.minute == 0 and when.second == 0 else "minute"
+            x = row("multisource_2014_2025", when, prec, r["title"], r.get("url", ""),
                     f"HF financial-news-multisource ({r.get('subset', '')}); research only")
             if x:
                 out.append(x)
