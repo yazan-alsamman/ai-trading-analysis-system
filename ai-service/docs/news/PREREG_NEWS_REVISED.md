@@ -348,7 +348,8 @@ day (the value dated the day before t0's New York date):
 | `lead_absz_3` | mean \|z\| (z as §5.3) of the lead event's previous 3 releases with a valid z; missing with a 0/1 flag if fewer than 3 | MT5 calendar |
 
 A FRED value missing on that day takes the last earlier value up to 5 trading days back; otherwise
-missing with a 0/1 flag. FRED CSVs are downloaded once, stored untracked with their SHA-256 and download
+missing with a 0/1 flag. `lead_absz_3` uses z after the G4 coverage rule (the same z as stage B);
+clarified 2026-12-02 before the run. FRED CSVs are downloaded once, stored untracked with their SHA-256 and download
 date in the run log; no revised-vintage issue applies (market series, not revised). Each feature gets an
 append-future-rows no-look-ahead test before the run.
 
