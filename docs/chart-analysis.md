@@ -16,7 +16,7 @@ added by the backend.
 - `gemini.py`: the model call;
 - `schemas.py`: the result and its checks;
 - `service.py`: duplicates, quota, storage, history;
-- `prompts/chart_v4.md`: the prompt (older versions are kept for the rows they produced).
+- `prompts/chart_v5.md`: the prompt (older versions are kept for the rows they produced).
 
 The API is `app/api/v1/chart_analysis.py`, and the table is `chart_analyses` (migration 0023).
 It runs in the backend only; ai-service is not involved.
@@ -182,7 +182,7 @@ Service failures (503) do not.
 
 ## 5. Prompt versioning
 
-The system instruction is `backend/app/vision/prompts/<version>.md`; today that is `chart_v4`.
+The system instruction is `backend/app/vision/prompts/<version>.md`; today that is `chart_v5`.
 Every row stores `prompt_version`. A change to the wording is a **new file** (`chart_v5.md`)
 and a new `PROMPT_VERSION` in `gemini.py`, never an edit of an old one, so stored results
 always say which prompt produced them.
@@ -228,12 +228,18 @@ platform's own data:
    (`XAUUSD`, `XAU/USD`, `OANDA:XAUUSD`, `XAUUSDm` all match `XAU/USD`; real feeds first:
    fxpro, binance, twelvedata) and to a stored timeframe (`M5` -> 5m, `30m` -> 15m, `W` -> 1d).
 2. Alignment, as in Fadi's triad-explain/0.1 draft (2026-12-02): never analyse misaligned
-   data. `chart_v4` asks the model for the OHLC of the last candle (`last_candle`, read from
-   the legend). Among our bars of the last 3 days (7 for 1d), the newest whose close is within
+   data. The prompt asks the model for the OHLC of the last candle (`last_candle`, read from
+   the legend; `chart_v5` asks for it first, before the axis, with the TradingView legend as
+   the example, after nemotron returned none on a real TradingView screenshot). 5m and 15m
+   bars are built from our 1m candles, so the bar still forming (usually the screenshot's last
+   candle) is there too. Among our bars of the last 3 days (7 for 1d), the newest whose close is within
    0.03% of the price (about $1 on gold) and whose high and low are within twice that is the
    screenshot's last candle, and the 300 bars up to it are used. Otherwise `engine_skipped`
    says why (`not_covered`, `no_last_candle`, `no_alignment`, `error`) and the model's reading
-   is shown.
+   is shown. One exception (Yazan, 2026-12-02): for gold, when the model could not read the
+   last candle at all, the screenshot is taken as current and our newest bar is used
+   (`engine.alignment = "latest"`, said in the reasoning and on the page; no open setup is
+   shown for it).
 3. Trend from EMA 20/50 and the slow EMA's move over 50 bars in ATRs; ATR 14; support and
    resistance from swing pivots (extreme of 3 bars on each side, plus the window's high and
    low), merged within 0.35 ATR, the nearest level then the nearest levels touched twice, up

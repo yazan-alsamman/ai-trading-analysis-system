@@ -97,9 +97,9 @@ class ModelChartAnalysis(BaseModel):
     is_chart: bool
     symbol_guess: str | None = None
     timeframe_guess: str | None = None
-    # before the levels: the model writes keys in schema order, and the levels are read with it
-    price_axis: list[ModelAxisTick] = Field(default_factory=list)
+    # first the legend, then the axis, then the levels: the model writes keys in schema order
     last_candle: ModelCandle | None = None
+    price_axis: list[ModelAxisTick] = Field(default_factory=list)
     trend: Literal["up", "down", "sideways"] | None = None
     trend_strength: float | None = None
     patterns: list[ModelPattern] = Field(default_factory=list)
@@ -172,6 +172,11 @@ class EngineInfo(BaseModel):
         "watch from the levels"
     )
     setup_id: str | None = None
+    alignment: Literal["matched", "latest"] = Field(
+        default="matched",
+        description="matched: our bar matched the screenshot's last candle; latest: the model "
+        "could not read it, so the screenshot was taken as current and our newest bar was used",
+    )
 
 
 class ModelReading(BaseModel):

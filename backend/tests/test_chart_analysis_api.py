@@ -66,7 +66,7 @@ async def test_analyse_and_store_without_the_image(
     body = res.json()
     assert (body["status"], body["language"], body["cached"]) == ("ok", "en", False)
     assert (body["symbol_hint"], body["timeframe_hint"]) == ("XAU/USD", "15m")
-    assert (body["model"], body["prompt_version"]) == ("gemini-3.6-flash", "chart_v4")
+    assert (body["model"], body["prompt_version"]) == ("gemini-3.6-flash", "chart_v5")
     result = body["result"]
     assert result["trend"] == "up" and result["idea"]["risk_reward"] == 2.0
     assert result["disclaimer"] == DISCLAIMERS["en"] and body["error"] is None

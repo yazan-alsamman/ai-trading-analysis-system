@@ -92,6 +92,21 @@ def bar(o, h, lo, c):
     return SimpleNamespace(open=o, high=h, low=lo, close=c)
 
 
+def test_resample_keeps_the_forming_bar() -> None:
+    t0 = datetime(2026, 12, 2, 12, 3, tzinfo=UTC)  # 12:03: the 12:00 bucket is partial
+    rows = [
+        SimpleNamespace(
+            ts=t0 + timedelta(minutes=i), open=10 + i, high=11 + i, low=9 + i, close=10.5 + i
+        )
+        for i in range(9)  # 12:03 .. 12:11
+    ]
+    bars = engine.resample(rows, 5)
+    assert [b.ts.minute for b in bars] == [5, 10]  # partial oldest dropped, forming 12:10 kept
+    first, forming = bars
+    assert (first.open, first.high, first.low, first.close) == (12, 17, 11, 16.5)
+    assert (forming.open, forming.high, forming.close) == (17, 19, 18.5)
+
+
 def test_alignment_on_the_last_candle() -> None:
     ours = [bar(3600, 3602, 3599, 3601), bar(3601, 3605, 3600, 3604), bar(3604, 3606, 3603, 3603)]
     assert engine.align(ours, bar(3601.2, 3605.4, 3600.3, 3604.3)) == 1  # another broker, ~$0.3
@@ -199,7 +214,7 @@ async def test_an_open_ai_setup_is_the_idea(session: AsyncSession, make_user) ->
     assert "ليس توصية" in " ".join(result.reasoning)
 
 
-async def test_why_the_engine_is_skipped(session: AsyncSession, make_user) -> None:
+async def test_why_the_engine_is_skipped(session: AsyncSession, make_user, monkeypatch) -> None:
     instrument = await gold(session, drift=0.2)  # no bar repeats an older one
     user = await make_user("eng3@example.com")
     last = SimpleNamespace(**await last_bar(session, instrument))
@@ -218,16 +233,42 @@ async def test_why_the_engine_is_skipped(session: AsyncSession, make_user) -> No
         )
 
     assert await read(candle=far) == "no_alignment"  # another market, or not our data
-    assert await read(candle=None) == "no_last_candle"
+    # no readable last candle: gold is taken as current, on our newest bar, without setups
+    latest = await read(candle=None)
+    ours = await market_service.get_candles(session, instrument.id, Timeframe.m1, limit=500)
+    assert not isinstance(latest, str) and latest.alignment == "latest"
+    assert latest.as_of == ours[-1].ts and latest.setup_source == "levels"
+    assert "could not be read" in latest.reasoning[2]
+    monkeypatch.setattr(engine, "LATEST_FALLBACK", ())
+    assert await read(candle=None) == "no_last_candle"  # other instruments keep the model's
     assert await read(symbol="EURUSD") == "not_covered"
     assert await read(tf=None) == "not_covered"
     assert await read(now=NOW + timedelta(days=10)) == "not_covered"  # our data is too old
     # an older candle of the same chart: aligned on that bar, without the open setups
     reading = await read(candle=old)
-    ours = await market_service.get_candles(session, instrument.id, Timeframe.m1, limit=500)
     expected = ours[engine.align(ours, old)].ts  # the newest bar that matches it
     assert not isinstance(reading, str) and reading.as_of == expected < ours[-1].ts
     assert reading.setup_source == "levels"
+
+
+async def test_five_minutes_from_one_minute(session: AsyncSession, make_user) -> None:
+    instrument = await gold(session, n=1200, drift=0.01)
+    user = await make_user("eng5@example.com")
+    ours = await market_service.get_candles(session, instrument.id, Timeframe.m1, limit=10)
+    k = int(ours[-1].ts.timestamp()) // 300 * 300  # the 5m bar still forming
+    part = [c for c in ours if int(c.ts.timestamp()) >= k]
+    forming = SimpleNamespace(
+        open=part[0].open,
+        high=max(c.high for c in part),
+        low=min(c.low for c in part),
+        close=part[-1].close,
+    )
+    reading = await engine.read(
+        session, user, symbols=["XAUUSD"], timeframes=["M5"], last_candle=forming, language="en"
+    )
+    assert not isinstance(reading, str) and reading.timeframe == Timeframe.m5
+    assert reading.alignment == "matched" and int(reading.as_of.timestamp()) == k
+    assert reading.bars >= engine.MIN_BARS
 
 
 async def test_the_model_reading_stays_without_candles(

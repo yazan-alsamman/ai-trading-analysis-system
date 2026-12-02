@@ -340,7 +340,7 @@ async def test_real_sdk_request_over_a_mocked_transport(enabled, caplog) -> None
 
 def test_prompt_is_versioned() -> None:
     text = gemini.prompt()
-    assert gemini.PROMPT_VERSION == "chart_v4"
+    assert gemini.PROMPT_VERSION == "chart_v5"
     for rule in ("is_chart", "Never invent a price", "wait", "guaranteed", "Arabic (ar)"):
         assert rule in text
 

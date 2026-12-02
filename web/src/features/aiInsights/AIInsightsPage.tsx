@@ -510,6 +510,9 @@ function LevelsSource({ r, timeZone }: { r: NonNullable<ChartAnalysis['result']>
       <span className="num">
         {e.symbol} {e.timeframe} · {e.bars} real candles to {formatDateTime(e.asOf, timeZone)} · last close {formatNumber(e.lastClose, 2)}
       </span>
+      {e.alignment === 'latest' && (
+        <span>The image’s last candle could not be read, so the chart is taken as current and the latest candle is used: for an older chart these are today’s levels.</span>
+      )}
     </p>
   );
 }
