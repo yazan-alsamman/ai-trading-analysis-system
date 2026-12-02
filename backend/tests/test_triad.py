@@ -63,6 +63,15 @@ def event(type_: str, setup: str | None = "triad-trend-20261201T1342-buy", **ove
             "errors_since_last": 0,
         },
         "model_retrained": {"model_month": "2026-12", "threshold": 0.6, "data_end": "2026-11-30"},
+        "paper_closed": {
+            "book": "V12",
+            "entry_price": 2650.7,
+            "exit_price": 2659.0,
+            "exit_reason": "time",
+            "r": 1.2,
+            "weight": 1.0,
+        },
+        "candidate_scored": {"side": "buy", "score": 0.4, "threshold": 0.46, "reason": "x"},
         "alert": {"level": "warn", "message": "regime alarm on"},
     }[type_]
     body = {
@@ -192,6 +201,162 @@ async def test_open_setups_and_expiry(client: AsyncClient, pusher, admin) -> Non
     assert (await client.get(f"{READ}/setups/nope", headers=admin[1])).status_code == 404
     events = (await client.get(f"{ADMIN}/events?type=signal", headers=admin[1])).json()
     assert events["total"] == 2 and events["items"][0]["schema"] == "triad-push/0.1"
+
+
+def why(brain: str = "TREND", factors: int = 8) -> dict:
+    """A SHAP `why` the size TRIAD sends (ai-service/triad/docs/WHY_SHAP.md §3)."""
+    return {
+        "schema": "triad-why/0.1",
+        "method": "TreeSHAP (LightGBM pred_contrib, exact)",
+        "brain": brain,
+        "output": "expected_net_R",
+        "base_value": -0.019,
+        "score": 0.495,
+        "threshold": 0.463,
+        "sum_for": 0.594,
+        "sum_against": -0.08,
+        "factors": [
+            {
+                "feature": f"feature_{i}",
+                "value": 0.1 * i,
+                "shap": 0.2 / (i + 1),
+                "effect": "for",
+                "top": True,
+                "meaning": "yesterday's move divided by the daily ATR (trade-relative)" * 2,
+            }
+            for i in range(factors)
+        ],
+    }
+
+
+async def test_events_of_the_agreed_contract_are_accepted(
+    client: AsyncClient, session: AsyncSession, pusher
+) -> None:
+    """triad-push/0.1 as TRIAD sends it now: SHAP `why` on signals (over 4 KB with the rest),
+    near misses, paper results, MT5 closes by the EA or a stop-out, and r unknown."""
+    signal = event("signal", setup="triad-trend-7")
+    signal["data"] = {**signal["data"], "why": why(factors=24)}
+    assert len(str(signal["data"])) > 4096
+    near = event(
+        "candidate_scored",
+        setup=None,
+        event_id=f"triad-trend-cand-{NOW:%Y%m%d%H%M}",
+        seq=None,
+        data={
+            "side": "buy",
+            "score": -0.015,
+            "threshold": 0.463,
+            "gap": -0.478,
+            "ref_price": 4084.15,
+            "reason": "below threshold",
+            "detail": {"ctype": 0, "with_trigger": 1, "model_month": "2026-11"},
+            "why": why(),
+        },
+    )
+    blocked = event(
+        "candidate_scored",
+        setup=None,
+        brain="SWARM",
+        event_id=f"triad-swarm-cand-{NOW:%Y%m%d%H%M}",
+        data={
+            "side": "sell",
+            "score": 0.02,
+            "threshold": 0.11,
+            "gap": -0.09,
+            "ref_price": 4084.0,
+            "reason": "blocked: news release within 5 min",
+            "detail": {},
+            "why": None,
+        },
+    )
+    paper = event(
+        "paper_closed",
+        setup="triad-levels-compress-12",
+        brain="LEVELS",
+        seq=4,
+        data={
+            "book": "COMPRESS",
+            "entry_price": 4080.0,
+            "exit_price": 4090.0,
+            "exit_reason": "time",
+            "r": 0.8,
+            "weight": 1.0,
+        },
+    )
+    closes = [
+        event(
+            "trade_closed",
+            setup=f"triad-trend-{reason}",
+            data={"ticket": 7, "exit_price": 4090.0, "exit_reason": reason, "r": r},
+        )
+        for reason, r in (("ea", 0.4), ("stop_out", None), ("manual", -0.2))
+    ]
+    batch = [signal, near, blocked, paper, *closes]
+    res = await client.post(PUSH, json={"events": batch}, headers=pusher)
+    assert res.status_code == 200, res.text
+    assert res.json()["accepted"] == len(batch)
+    stored = await session.scalar(select(TriadEvent).where(TriadEvent.type == "candidate_scored"))
+    assert stored.setup_id is None and stored.data["why"]["schema"] == "triad-why/0.1"
+
+    # still refused: a paper result without its setup, an unknown exit reason, a non-numeric gap
+    bad = [
+        event("paper_closed", setup=None, event_id="p-1", data=paper["data"]),
+        event("trade_closed", setup="s-9", data={**closes[0]["data"], "exit_reason": "tp1"}),
+        event("candidate_scored", setup=None, event_id="c-1", data={**near["data"], "gap": "x"}),
+    ]
+    res = await client.post(PUSH, json={"events": bad}, headers=pusher)
+    assert res.status_code == 422
+    assert sorted({e["loc"][2] for e in res.json()["detail"]}) == [0, 1, 2]
+
+
+async def test_paper_results_close_setups_apart_from_the_demo_account(
+    client: AsyncClient, pusher, admin
+) -> None:
+    """LEVELS' observation books close on paper only; V12 has both, and MT5 wins. The closed
+    list and its summary show the demo account unless asked for paper or all."""
+    paper_data = {"book": "COMPRESS", "entry_price": 4080.0, "exit_price": 4090.0}
+    obs = [
+        event("signal", setup="triad-levels-compress-1", brain="LEVELS"),
+        event(
+            "paper_closed",
+            setup="triad-levels-compress-1",
+            brain="LEVELS",
+            data={**paper_data, "exit_reason": "tp", "r": 1.5, "weight": 1.0},
+        ),
+    ]
+    v12 = [
+        event("signal", setup="triad-levels-178", brain="LEVELS"),
+        event("trade_opened", setup="triad-levels-178", brain="LEVELS"),
+        event("trade_closed", setup="triad-levels-178", brain="LEVELS"),
+        event(
+            "paper_closed",
+            setup="triad-levels-178",
+            brain="LEVELS",
+            data={**paper_data, "book": "V12", "exit_reason": "sl", "r": -1.0, "weight": 1.0},
+        ),
+    ]
+    assert (await client.post(PUSH, json={"events": obs + v12}, headers=pusher)).status_code == 200
+
+    assert (await client.get(f"{READ}/setups/open", headers=admin[1])).json()["total"] == 0
+    one = (await client.get(f"{READ}/setups/triad-levels-compress-1", headers=admin[1])).json()
+    assert one["state"] == "closed" and one["result_source"] == "paper"
+    assert one["closed"]["r"] == 1.5 and one["paper"]["r"] == 1.5
+    real = (await client.get(f"{READ}/setups/triad-levels-178", headers=admin[1])).json()
+    assert real["result_source"] == "demo_account"
+    assert real["closed"]["r"] == 1.3 and real["paper"]["r"] == -1.0
+
+    def closed(source: str | None = None):
+        query = "" if source is None else f"?source={source}"
+        return client.get(f"{READ}/setups/closed{query}", headers=admin[1])
+
+    default = (await closed()).json()
+    assert [i["setup_id"] for i in default["items"]] == ["triad-levels-178"]
+    assert default["summary"]["total_r"] == 1.3
+    paper = (await closed("paper")).json()
+    assert [i["setup_id"] for i in paper["items"]] == ["triad-levels-compress-1"]
+    assert paper["summary"]["total_r"] == 1.5 and paper["summary"]["profit_usd"] == 0.0
+    assert (await closed("all")).json()["summary"]["trades"] == 2
+    assert (await closed("live")).status_code == 422
 
 
 async def test_status_marks_stale_services(client: AsyncClient, pusher, admin) -> None:

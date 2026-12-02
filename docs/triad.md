@@ -72,20 +72,23 @@ Event (as in BACKEND_PUSH.md §4):
 
 Checks: `event_id` and `setup_id` use `A-Z a-z 0-9 . _ : -` (≤ 200); `schema` is
 `triad-push/0.x`; `brain` is `LEVELS`, `TREND` or `SWARM`; `ts` has a time zone and is at most
-5 minutes in the future; `data` is at most 4 KB; no unknown top-level fields.
-`signal`, `signal_skipped`, `trade_opened` and `trade_closed` need a `setup_id`.
+5 minutes in the future; `data` is at most 32 KB (a signal carries its SHAP `why`, about 3-4 KB,
+ai-service/triad/docs/WHY_SHAP.md); no unknown top-level fields.
+`signal`, `signal_skipped`, `trade_opened`, `trade_closed` and `paper_closed` need a `setup_id`.
 
 | `type` | `data` must have | checked values |
 |---|---|---|
 | `signal` | `side`, `ref_price`, `sl_dist` | `side` buy/sell |
 | `signal_skipped` | `side`, `reason` | |
 | `trade_opened` | `ticket`, `side`, `lots`, `entry_price` | |
-| `trade_closed` | `ticket`, `exit_price`, `exit_reason`, `r` | `exit_reason` sl/tp/time/manual |
+| `trade_closed` | `ticket`, `exit_price`, `exit_reason` (`r` may be null: stop unknown) | `exit_reason` sl/tp/time/ea/manual/stop_out |
+| `paper_closed` | `book`, `exit_price`, `exit_reason` | LEVELS' virtual tracker result (every book; V12 also gets `trade_closed`) |
 | `heartbeat` | `service` | |
 | `model_retrained` | `model_month` | |
+| `candidate_scored` | `side`, `score`, `reason` | a near miss: the best rejected candidate of a brain and minute, no `setup_id`, with `why` (WHY_SHAP.md §6) |
 | `alert` | `level`, `message` | `level` info/warn/error |
 
-Prices, lots, R, `profit_usd` and `costs_usd` must be numbers when present. Other keys are kept
+Prices, lots, R, `profit_usd`, `costs_usd`, `score`, `threshold` and `gap` must be numbers when present. Other keys are kept
 as sent. Keys that look like account details (`account`, `login`, `password`, `balance`,
 `token`, …) are refused at any depth.
 
@@ -96,15 +99,18 @@ Every logged-in user (admins only when `TRIAD_READS_FOR_ALL_USERS=false`):
 | | |
 |---|---|
 | `GET /triad/setups/open` | signalled (no trade yet; `expired` once the signal's `exit_utc` passed) or with an open trade. `brain`, `symbol`, `limit`, `offset` |
-| `GET /triad/setups/closed` | closed demo trades with R, newest first, and a `summary` (trades, wins, losses, total and mean R, profit in USD) over every match. `brain`, `symbol`, `since` |
+| `GET /triad/setups/closed` | closed trades with R, newest first, and a `summary` (trades, wins, losses, total and mean R, profit in USD) over every match. `brain`, `symbol`, `since`, `source`: `demo_account` (MT5 fills, the default), `paper` (LEVELS' tracker, incl. the observation books) or `all` |
 | `GET /triad/setups/{setup_id}` | one setup |
 | `GET /triad/status` | service health: last heartbeat per brain and service (`stale` after 3 min), latest model per brain, `open_setups`. `alerts` (latest 20) is filled for admins only |
 
 Admins only: `GET /admin/triad/events`, the raw events as sent (`type`, `brain`, `setup_id`,
 `since`).
 
-A setup (view `triad_setups`) has `state`: `closed` > `open` > `skipped` > `signalled`, and the
-`data` of the latest `signal`, `signal_skipped`, `trade_opened` and `trade_closed` event.
+A setup (view `triad_setups`, migration 0028) has `state`: `closed` > `open` > `skipped` >
+`signalled`, and the `data` of the latest `signal`, `signal_skipped`, `trade_opened` and closing
+event. `closed` is the MT5 `trade_closed` when there is one, else the `paper_closed`;
+`result_source` says which (`demo_account` / `paper`) and `paper` always holds the paper result.
+The signal's SHAP `why` is inside `signal`.
 
 ## 4. Network
 

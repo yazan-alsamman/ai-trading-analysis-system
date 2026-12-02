@@ -12763,7 +12763,11 @@ paths:
       tags:
       - triad
       summary: Closed Setups
-      description: Closed demo trades with R, newest first, and a summary over every match.
+      description: 'Closed trades with R, newest first, and a summary over every match. ``source``:
+
+        ``demo_account`` (MT5 fills on the demo account, the default), ``paper`` (LEVELS'' virtual
+
+        tracker, incl. the observation books) or ``all``. Never mix them in one figure unless asked.'
       operationId: triad_closed_setups
       parameters:
       - name: brain
@@ -12796,6 +12800,17 @@ paths:
             format: date-time
           - type: 'null'
           title: Since
+      - name: source
+        in: query
+        required: false
+        schema:
+          enum:
+          - demo_account
+          - paper
+          - all
+          type: string
+          default: demo_account
+          title: Source
       - name: limit
         in: query
         required: false
@@ -12918,8 +12933,10 @@ paths:
             - signal_skipped
             - trade_opened
             - trade_closed
+            - paper_closed
             - heartbeat
             - model_retrained
+            - candidate_scored
             - alert
             type: string
           - type: 'null'
@@ -23507,8 +23524,10 @@ components:
           - signal_skipped
           - trade_opened
           - trade_closed
+          - paper_closed
           - heartbeat
           - model_retrained
+          - candidate_scored
           - alert
           title: Type
         brain:
@@ -23782,6 +23801,23 @@ components:
         events:
           type: integer
           title: Events
+        result_source:
+          anyOf:
+          - type: string
+            enum:
+            - demo_account
+            - paper
+          - type: 'null'
+          title: Result Source
+          description: 'which result ``closed`` shows: the demo account''s MT5 fill, else LEVELS'' paper
+            tracker (observation books never reach MT5)'
+        paper:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Paper
+          description: data of the latest paper_closed (V12 has it next to the MT5 result)
       type: object
       required:
       - setup_id

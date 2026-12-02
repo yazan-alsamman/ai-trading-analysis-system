@@ -46,7 +46,10 @@ setups = Table(
     Column("first_ts", DateTime(timezone=True)),
     Column("last_ts", DateTime(timezone=True)),
     Column("events", BigInteger),
+    Column("result_source", String),
+    Column("paper", JSONB),
 )
+
 
 _STORED = (
     "schema",
@@ -162,9 +165,13 @@ async def closed_setups(
     since: datetime | None,
     limit: int,
     offset: int,
+    source: str = "demo_account",
 ) -> tuple[list[dict[str, Any]], int, dict[str, Any]]:
-    """Closed trades, newest first, with a summary in R over every match."""
+    """Closed trades, newest first, with a summary in R over every match. ``source``:
+    ``demo_account`` (MT5 fills, the default), ``paper`` (LEVELS' virtual tracker) or ``all``."""
     filters = [setups.c.state == "closed", *_setup_filters(brain, symbol)]
+    if source != "all":
+        filters.append(setups.c.result_source == source)
     if since is not None:
         filters.append(setups.c.closed_ts >= since)
     where = and_(*filters)

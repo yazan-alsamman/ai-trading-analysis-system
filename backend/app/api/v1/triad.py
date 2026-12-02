@@ -7,7 +7,7 @@ when ``TRIAD_READS_FOR_ALL_USERS`` is on, otherwise admins only. The raw events 
 alert messages are always admin-only. Nothing here sends anything back to the engine."""
 
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, status
 
@@ -127,12 +127,21 @@ async def closed_setups(
     brain: Brain | None = None,
     symbol: Annotated[str | None, Query(max_length=20)] = None,
     since: datetime | None = None,
+    source: Literal["demo_account", "paper", "all"] = "demo_account",
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ):
-    """Closed demo trades with R, newest first, and a summary over every match."""
+    """Closed trades with R, newest first, and a summary over every match. ``source``:
+    ``demo_account`` (MT5 fills on the demo account, the default), ``paper`` (LEVELS' virtual
+    tracker, incl. the observation books) or ``all``. Never mix them in one figure unless asked."""
     items, total, summary = await triad_service.closed_setups(
-        session, brain=brain, symbol=symbol, since=since, limit=limit, offset=offset
+        session,
+        brain=brain,
+        symbol=symbol,
+        since=since,
+        limit=limit,
+        offset=offset,
+        source=source,
     )
     return TriadClosedPage(items=items, total=total, limit=limit, offset=offset, summary=summary)
 
