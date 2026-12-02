@@ -140,7 +140,12 @@ def test_gold_levels_lifecycle_and_volatility(http, world, make_account):
     # 4. the day's volatility: stored once, from the first ok answer
     res = http.get("/ai/volatility", params={"instrument_id": market.id}, headers=trader.h)
     assert res.status_code == 200, res.text
-    [day] = res.json()["items"]
+    # one stored day, or two when the five bars straddle the New York day's start (17:00 NY,
+    # 22:00 UTC in winter: CI on 2026-12-02 at 21:58 and 22:12 UTC); each day's first ok is kept
+    items = res.json()["items"]
+    assert 1 <= len(items) <= 2, items
+    assert len({d["day"] for d in items}) == len(items), items
+    day = max(items, key=lambda d: d["day"])
     assert day["status"] == "ok" and day["level"] == "normal"
     assert day["level_label"] == {"ar": "عادي", "en": "Normal"}
     assert day["range_usd"]["p50"] is not None
