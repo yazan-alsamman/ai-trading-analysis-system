@@ -284,6 +284,7 @@ const ChartResult = z.object({
       as_of: z.string(),
       last_close: z.number(),
       setup_source: z.enum(['ai_setup', 'triad', 'levels']).catch('levels'),
+      alignment: z.enum(['matched', 'latest']).catch('matched').optional(),
     })
     .nullable()
     .optional()
@@ -357,6 +358,7 @@ export function toChartAnalysis(a: z.infer<typeof ChartAnalysisRead>): ChartAnal
                 asOf: ms(r.engine.as_of) ?? 0,
                 lastClose: r.engine.last_close,
                 setupSource: r.engine.setup_source,
+                alignment: r.engine.alignment ?? 'matched',
               }
             : null,
           engineSkipped: r.engine_skipped,

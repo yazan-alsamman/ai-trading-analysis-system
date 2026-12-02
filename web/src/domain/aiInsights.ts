@@ -125,6 +125,8 @@ export interface ChartEngineInfo {
   lastClose: number;
   /** ai_setup / triad: an open rule-based setup of that engine; levels: a zone to watch. */
   setupSource: 'ai_setup' | 'triad' | 'levels';
+  /** matched: our bar matched the image's last candle; latest: it could not be read, so our newest bar was used. */
+  alignment: 'matched' | 'latest';
 }
 
 export interface ChartAnalysis {
