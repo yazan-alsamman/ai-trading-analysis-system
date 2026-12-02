@@ -29,6 +29,7 @@ from redis.asyncio import Redis
 
 from app.core.config import get_settings
 from app.models.triad import TriadExplain
+from app.services import triad_text
 
 logger = logging.getLogger(__name__)
 
@@ -129,6 +130,10 @@ class TriadExplainView(BaseModel):
         description="TRIAD's trigger rules near price; only with a SIGNAL (hidden on NO_TRADE)",
     )
     latency_ms: int | None = None
+    text: str | None = Field(
+        None, description="A short plain-text explanation (the language model, else a template)"
+    )
+    text_source: Literal["llm", "template"] | None = None
 
 
 # --- request ---------------------------------------------------------------------------------
@@ -428,4 +433,5 @@ async def explain(
     text = localized_disclaimer(payload, language)
     if text:
         shown.disclaimer = text
+    shown.text, shown.text_source = await triad_text.write(shown, language)
     return shown, None, row

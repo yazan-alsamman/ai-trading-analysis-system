@@ -100,6 +100,8 @@ describe('TRIAD on the chart', () => {
     rangeSignals: [],
     nearMisses: [],
     conditions: [{ text: 'a 1-minute candle CLOSES above 4172.77', side: 'buy', price: 4172.77, status: null }],
+    text: null,
+    textSource: null,
   });
 
   it('draws the trigger level with a SIGNAL, in place of the plain level under it', () => {

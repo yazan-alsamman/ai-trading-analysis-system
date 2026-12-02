@@ -59,10 +59,11 @@ location = /api/v1/triad/events {
 }
 
 # chart image analysis (Y14, docs/chart-analysis.md): uploads up to 5 MB (6m with the multipart
-# overhead) and a synchronous model call of up to 45 s; every other route keeps its limits
+# overhead) and synchronous calls: the vision model (up to 45 s), TRIAD explain (20 s) and its
+# text by the language model (up to 60 s); every other route keeps its limits
 location /api/v1/analysis/chart-image {
     client_max_body_size 6m;
-    proxy_read_timeout 60s;
+    proxy_read_timeout 150s;
     proxy_pass $backend;
 }
 
