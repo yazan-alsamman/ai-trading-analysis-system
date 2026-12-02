@@ -180,6 +180,14 @@ describe('toTriadChartReading', () => {
     expect(t.conditions).toEqual([]);
   });
 
+  it('keeps the model paragraph and its source; an unknown source becomes null', () => {
+    const t = toTriadChartReading({ ...views.no_trade, text: 'TRIAD لا يرى صفقة.', text_source: 'llm' })!;
+    expect(t.text).toBe('TRIAD لا يرى صفقة.');
+    expect(t.textSource).toBe('llm');
+    expect(toTriadChartReading({ ...views.no_trade, text_source: 'other' })!.textSource).toBeNull();
+    expect(toTriadChartReading({ ...views.no_trade, text: undefined, text_source: undefined })!.text).toBeNull();
+  });
+
   it('drops a malformed block instead of the analysis', () => {
     expect(toTriadChartReading({ verdict: 'MAYBE' })).toBeNull();
     expect(toTriadChartReading(undefined)).toBeNull();
