@@ -355,7 +355,7 @@ const ACTION_LABEL = { buy: 'Buy idea', sell: 'Sell idea', wait: 'Wait' } as con
 const ENGINE_IDEA = {
   ai_setup: 'An open setup of the platform’s AI engine. Rule-based and not validated: not a recommendation.',
   triad: 'An open TRIAD setup (demo-account forward test). Advisory only, not a recommendation.',
-  levels: 'No open engine setup: the zone to watch comes from the nearest level.',
+  levels: 'No open setup in the platform’s engines for this chart, so no entry is suggested.',
 } as const;
 const TREND_LABEL = { up: 'Up', down: 'Down', sideways: 'Sideways' } as const;
 
@@ -487,12 +487,19 @@ export function ChartAnalysisView({ a, timeZone, imageUrl = null }: { a: ChartAn
   );
 }
 
+const SKIPPED = {
+  not_covered: 'The platform has no recent candles for this symbol and timeframe, so the levels are the vision model’s reading of the image.',
+  no_last_candle: 'The model could not read the last candle, so the chart could not be matched to the platform’s data; the levels are the model’s reading.',
+  no_alignment: 'The last candle on the image matches none of the platform’s recent candles (another market, broker or time), so the levels are the model’s reading.',
+  error: 'The platform’s engine was not available for this analysis, so the levels are the model’s reading.',
+} as const;
+
 function LevelsSource({ r, timeZone }: { r: NonNullable<ChartAnalysis['result']>; timeZone: string }) {
   if (!r.engine) {
     return (
       <p className="flex flex-wrap items-center gap-2 text-xs text-fg-3">
         <Badge tone="neutral">Levels read by the model</Badge>
-        The platform has no recent candles for this chart, so the levels are the vision model’s reading of the image.
+        {SKIPPED[r.engineSkipped ?? 'not_covered']}
       </p>
     );
   }

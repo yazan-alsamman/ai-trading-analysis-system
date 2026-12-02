@@ -105,6 +105,8 @@ export interface ChartAnalysisResult {
   /** engine: trend, levels and idea from the platform's real candles; model: read from the image. */
   levelsSource: 'engine' | 'model';
   engine: ChartEngineInfo | null;
+  /** Why the engine did not replace the model's levels (null when it did, or for older rows). */
+  engineSkipped: 'not_covered' | 'no_last_candle' | 'no_alignment' | 'error' | null;
   /** The vision model's own reading, kept when the engine's replaced it. */
   modelReading: {
     trend: 'up' | 'down' | 'sideways' | null;

@@ -24350,6 +24350,34 @@
         ],
         "title": "CalibrationBin"
       },
+      "Candle": {
+        "properties": {
+          "open": {
+            "type": "number",
+            "title": "Open"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "close": {
+            "type": "number",
+            "title": "Close"
+          }
+        },
+        "type": "object",
+        "required": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ],
+        "title": "Candle"
+      },
       "CandleBatch": {
         "properties": {
           "candles": {
@@ -24795,6 +24823,17 @@
             "description": "engine: trend, levels and idea computed from the platform's real candles; model: read from the image by the vision model",
             "default": "model"
           },
+          "last_candle": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Candle"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the last candle's OHLC as the model read it (the alignment key)"
+          },
           "engine": {
             "anyOf": [
               {
@@ -24804,6 +24843,24 @@
                 "type": "null"
               }
             ]
+          },
+          "engine_skipped": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "not_covered",
+                  "no_last_candle",
+                  "no_alignment",
+                  "error"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engine Skipped",
+            "description": "why the engine did not replace the model's levels: no recent candles for this symbol/timeframe, no readable last candle, or no bar of ours matches it"
           },
           "model_reading": {
             "anyOf": [
@@ -26533,7 +26590,7 @@
             "type": "string",
             "format": "date-time",
             "title": "As Of",
-            "description": "open time of the last bar used"
+            "description": "open time of our bar that matched the screenshot's last candle (the last bar used)"
           },
           "last_close": {
             "type": "number",

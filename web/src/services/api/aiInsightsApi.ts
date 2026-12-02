@@ -288,6 +288,7 @@ const ChartResult = z.object({
     .nullable()
     .optional()
     .transform((v) => v ?? null),
+  engine_skipped: z.enum(['not_covered', 'no_last_candle', 'no_alignment', 'error']).nullable().optional().catch(null).transform((v) => v ?? null),
   model_reading: z
     .object({
       trend: z.enum(['up', 'down', 'sideways']).nullable().optional().catch(null),
@@ -358,6 +359,7 @@ export function toChartAnalysis(a: z.infer<typeof ChartAnalysisRead>): ChartAnal
                 setupSource: r.engine.setup_source,
               }
             : null,
+          engineSkipped: r.engine_skipped,
           modelReading: r.model_reading
             ? {
                 trend: r.model_reading.trend ?? null,

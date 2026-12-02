@@ -19,6 +19,7 @@ const base: ChartAnalysisResult = {
   priceAxis: [],
   levelsSource: 'model',
   engine: null,
+  engineSkipped: null,
   modelReading: null,
 };
 

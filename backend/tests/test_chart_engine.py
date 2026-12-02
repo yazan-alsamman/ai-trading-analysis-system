@@ -4,6 +4,7 @@ the platform has real candles for the uploaded chart."""
 
 import math
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 
 import pytest
 from httpx import AsyncClient
@@ -11,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import create_access_token
 from app.models.ai import AISetup
+from app.models.candle import Timeframe
 from app.models.instrument import MarketType
 from app.schemas.market import CandleIn
 from app.services import market_service
@@ -81,21 +83,21 @@ def test_levels_from_repeated_swings() -> None:
     assert len(lv.support) <= engine.MAX_LEVELS and len(lv.resistance) <= engine.MAX_LEVELS
 
 
-def test_trend_and_the_zone_to_watch() -> None:
-    up = engine.compute_levels(wave(drift=0.5))
-    assert up.trend == "up" and up.trend_strength > 0
-    kind, low, high = engine.zone_to_watch(up)
-    assert kind == "support" and low < up.support[0] < high
-    down = engine.compute_levels(wave(drift=-0.5))
-    assert down.trend == "down"
-    assert engine.zone_to_watch(down)[0] == "resistance"
+def test_trend() -> None:
+    assert engine.compute_levels(wave(drift=0.5)).trend == "up"
+    assert engine.compute_levels(wave(drift=-0.5)).trend == "down"
 
 
-def test_the_axis_must_hold_the_last_close() -> None:
-    axis = [type("T", (), {"price": p})() for p in (3560.0, 3710.0)]
-    assert engine._fits_axis(3650.0, axis)
-    assert not engine._fits_axis(2400.0, axis)  # another market or an old chart
-    assert engine._fits_axis(2400.0, [])  # nothing to compare
+def bar(o, h, lo, c):
+    return SimpleNamespace(open=o, high=h, low=lo, close=c)
+
+
+def test_alignment_on_the_last_candle() -> None:
+    ours = [bar(3600, 3602, 3599, 3601), bar(3601, 3605, 3600, 3604), bar(3604, 3606, 3603, 3603)]
+    assert engine.align(ours, bar(3601.2, 3605.4, 3600.3, 3604.3)) == 1  # another broker, ~$0.3
+    assert engine.align(ours, bar(3603, 3606, 3603, 3603)) == 2  # the newest match wins
+    assert engine.align(ours, bar(3610, 3612, 3609, 3611)) is None  # not our chart
+    assert engine.align(ours, bar(3601, 3609, 3600, 3604)) is None  # close fits, high does not
 
 
 # --- against the database -----------------------------------------------------------------------
@@ -131,13 +133,26 @@ def axis(lo: float, hi: float) -> list[dict]:
     return [{"price": hi, "y": 0.1}, {"price": lo, "y": 0.9}]
 
 
+async def last_bar(session: AsyncSession, instrument, back: int = 0) -> dict:
+    c = (await market_service.get_candles(session, instrument.id, Timeframe.m1, limit=back + 1))[0]
+    return {"open": c.open, "high": c.high, "low": c.low, "close": c.close}
+
+
 async def test_engine_levels_replace_the_model_levels(
     client: AsyncClient, session: AsyncSession, make_user, fake
 ) -> None:
     instrument = await gold(session)
     user = await make_user("eng@example.com")
+    last = await last_bar(session, instrument)
     fake.answers = [
-        response(answer(symbol_guess="XAUUSD", timeframe_guess="1m", price_axis=axis(3560, 3640)))
+        response(
+            answer(
+                symbol_guess="XAUUSD",
+                timeframe_guess="1m",
+                price_axis=axis(3560, 3640),
+                last_candle={k: v + 0.3 for k, v in last.items()},  # another broker's feed
+            )
+        )
     ]
     body = (await post(client, bearer(create_access_token(user)))).json()
     r = body["result"]
@@ -145,8 +160,10 @@ async def test_engine_levels_replace_the_model_levels(
     assert r["engine"]["instrument_id"] == str(instrument.id)
     assert (r["engine"]["timeframe"], r["engine"]["setup_source"]) == ("1m", "levels")
     assert r["support_levels"] and r["resistance_levels"]
+    # no open engine setup: wait, and no zone or price that would suggest an entry
     assert r["idea"]["action"] == "wait" and r["idea"]["confidence"] is None
-    assert r["idea"]["entry_low"] < r["idea"]["entry_high"]
+    assert r["idea"]["entry_low"] is None and r["idea"]["entry"] is None
+    assert r["engine_skipped"] is None
     # the model's own reading is kept aside
     assert r["model_reading"]["support_levels"] == [2380.5, 2391.0]
     assert r["model_reading"]["idea"]["action"] == "buy"
@@ -171,42 +188,44 @@ async def test_an_open_ai_setup_is_the_idea(session: AsyncSession, make_user) ->
         )
     )
     await session.commit()
+    last = SimpleNamespace(**await last_bar(session, instrument))
     reading = await engine.read(
-        session, user, symbols=["XAUUSD"], timeframes=["1m"], price_axis=[], language="ar"
+        session, user, symbols=["XAUUSD"], timeframes=["1m"], last_candle=last, language="ar"
     )
-    assert reading is not None and reading.setup_source == "ai_setup"
+    assert not isinstance(reading, str) and reading.setup_source == "ai_setup"
     assert reading.idea["action"] == "buy" and reading.idea["stop_loss"] == 3585.0
     result = engine.apply(finalize(answer(), "ar"), reading)
     assert result.idea.entry == 3595.0 and result.idea.confidence is None
     assert "ليس توصية" in " ".join(result.reasoning)
 
 
-async def test_no_engine_for_another_market_or_old_chart(session: AsyncSession, make_user) -> None:
-    await gold(session)
+async def test_why_the_engine_is_skipped(session: AsyncSession, make_user) -> None:
+    instrument = await gold(session)
     user = await make_user("eng3@example.com")
-    far = [type("T", (), {"price": p})() for p in (2380.0, 2420.0)]
-    kw = {"language": "en"}
-    assert (
-        await engine.read(
-            session, user, symbols=["XAUUSD"], timeframes=["1m"], price_axis=far, **kw
+    last = SimpleNamespace(**await last_bar(session, instrument))
+    old = SimpleNamespace(**await last_bar(session, instrument, back=150))
+    far = SimpleNamespace(open=2400.0, high=2401.0, low=2399.0, close=2400.5)
+
+    async def read(symbol="XAUUSD", tf="1m", candle=last, **kw):
+        return await engine.read(
+            session,
+            user,
+            symbols=[symbol],
+            timeframes=[tf],
+            last_candle=candle,
+            language="en",
+            **kw,
         )
-        is None
-    )
-    assert (
-        await engine.read(session, user, symbols=["EURUSD"], timeframes=["1m"], price_axis=[], **kw)
-        is None
-    )
-    assert (
-        await engine.read(session, user, symbols=["XAUUSD"], timeframes=[None], price_axis=[], **kw)
-        is None
-    )
-    later = NOW + timedelta(days=10)
-    assert (
-        await engine.read(
-            session, user, symbols=["XAUUSD"], timeframes=["1m"], price_axis=[], now=later, **kw
-        )
-        is None
-    )
+
+    assert await read(candle=far) == "no_alignment"  # another market, or not our data
+    assert await read(candle=None) == "no_last_candle"
+    assert await read(symbol="EURUSD") == "not_covered"
+    assert await read(tf=None) == "not_covered"
+    assert await read(now=NOW + timedelta(days=10)) == "not_covered"  # our data is too old
+    # an older candle of the same chart: aligned on that bar, without the open setups
+    reading = await read(candle=old)
+    assert not isinstance(reading, str) and reading.as_of < NOW - timedelta(minutes=100)
+    assert reading.setup_source == "levels"
 
 
 async def test_the_model_reading_stays_without_candles(
@@ -216,3 +235,4 @@ async def test_the_model_reading_stays_without_candles(
     fake.answers = [response(answer(symbol_guess="XAUUSD", timeframe_guess="1m"))]
     body = (await post(client, bearer(create_access_token(user)))).json()
     assert body["result"]["levels_source"] == "model" and body["result"]["engine"] is None
+    assert body["result"]["engine_skipped"] == "not_covered"

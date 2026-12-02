@@ -241,14 +241,15 @@ async def _with_engine(
                 user,
                 symbols=[analysis.symbol_guess, symbol],
                 timeframes=[analysis.timeframe_guess, timeframe],
-                price_axis=analysis.price_axis,
+                last_candle=analysis.last_candle,
                 language=language,
             )
     except Exception:  # noqa: BLE001 - the model's reading is still a valid answer
         logger.exception("chart vision: the engine reading failed")
-        return analysis
-    if reading is None:
-        return analysis
+        return analysis.model_copy(update={"engine_skipped": "error"})
+    if isinstance(reading, str):
+        logger.info("chart vision engine skipped: %s", reading)
+        return analysis.model_copy(update={"engine_skipped": reading})
     logger.info(
         "chart vision engine=%s/%s tf=%s bars=%d setup=%s",
         reading.instrument.source, reading.instrument.symbol, reading.timeframe.value,

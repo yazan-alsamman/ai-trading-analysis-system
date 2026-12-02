@@ -7,18 +7,19 @@ candles for, the numbers come from those candles instead of the model:
 1. ``match_instrument``: the model's (or the user's) symbol and timeframe are matched to an
    active instrument and one of the stored timeframes (``30m`` is read as ``15m``, ``2h`` as
    ``1h`` and so on: the nearest stored one below).
-2. The latest ``LOOKBACK`` closed-or-forming bars are read. They are used only when they are
-   *the same chart*: fresh (the last bar is at most ``MAX_AGE`` old) and, when the model read
-   the price axis, the last close lies inside the visible price range (with a margin). A
-   screenshot of an old chart, another broker far away in price, or demo candles fail this, and
-   the model's own reading is kept (``levels_source = "model"``).
+2. Alignment (Fadi's rule for triad-explain/0.1: never analyse misaligned data). The model
+   reads the OHLC of the screenshot's last candle. Among our bars of the last ``MAX_AGE``
+   days, the newest one whose close is within ``ALIGN_FRAC`` of the price (about $1 on gold)
+   and whose high and low are within twice that is the screenshot's last candle; the
+   ``LOOKBACK`` bars up to it are used. No readable last candle, or no matching bar, and the
+   model's own reading is kept (``levels_source = "model"``, ``engine_skipped`` says why).
 3. ``compute_levels``: trend from EMA 20/50, ATR 14, and support / resistance from swing pivots
    (a high or low that is the extreme of ``PIVOT`` bars on each side), merged when closer than
    ``MERGE_ATR`` x ATR and ranked by touches; the nearest three on each side of the last close.
 4. The idea is an open rule-based setup of the platform's engines for that instrument when
-   there is one (an AI-engine setup, else a TRIAD setup if this user may read TRIAD). Otherwise
-   it is ``wait`` with a zone to watch: the nearest support band in an uptrend, the nearest
-   resistance band in a downtrend, the nearest of the two sideways.
+   there is one (an AI-engine setup, else a TRIAD setup if this user may read TRIAD).
+   Otherwise it is ``wait`` with no zone and no prices: without an engine setup nothing may
+   suggest an entry (Fadi, 2026-12-02).
 
 Nothing here is a validated model: setups are labelled "rule-based" and the result keeps the
 disclaimer. ai-service is only read through the stored setups, never changed.
@@ -49,7 +50,8 @@ PIVOT = 3
 MERGE_ATR = 0.35
 ZONE_ATR = 0.25
 MAX_LEVELS = 3
-AXIS_MARGIN = 0.15  # of the visible range, on each side
+LIVE_BARS = 3  # the matched bar is among our newest three: the screenshot is current
+ALIGN_FRAC = 0.0003  # of the price: about $1.1 on gold at 3,650
 SOURCE_ORDER = ("fxpro", "binance", "twelvedata")  # real feeds first
 AI_OPEN_STATES = ("ARMED", "ACTIVE")
 MINUTES = {"1m": 1, "5m": 5, "15m": 15, "1h": 60, "4h": 240, "1d": 1440}
@@ -67,9 +69,8 @@ TEXT = {
         "{entry}. Rule-based, not validated: not a recommendation.",
         "triad": "An open TRIAD setup ({brain}, demo forward test): {side} near {entry}. "
         "Advisory only, not a recommendation.",
-        "watch": "No open engine setup: the zone to watch is the {kind} band {low} - {high}.",
+        "no_setup": "No open engine setup: no entry is suggested.",
         "trend_names": {"up": "up", "down": "down", "sideways": "sideways"},
-        "kinds": {"support": "nearest support", "resistance": "nearest resistance"},
     },
     "ar": {
         "source": "المستويات من محرّك المنصة على شموع {symbol} {tf} الحقيقية ({bars} شمعة، آخر "
@@ -81,9 +82,8 @@ TEXT = {
         "قائم على قواعد وغير مُختبَر: ليس توصية.",
         "triad": "إعداد TRIAD مفتوح ({brain}، اختبار على حساب تجريبي): {side} قرب {entry}. "
         "استرشادي فقط وليس توصية.",
-        "watch": "لا يوجد إعداد مفتوح في المحرّك: منطقة المراقبة هي نطاق {kind} {low} - {high}.",
+        "no_setup": "لا يوجد إعداد مفتوح في المحرّك: لا نقترح أي دخول.",
         "trend_names": {"up": "صاعد", "down": "هابط", "sideways": "عرضي"},
-        "kinds": {"support": "أقرب دعم", "resistance": "أقرب مقاومة"},
     },
 }
 SIDES = {"en": {"buy": "buy", "sell": "sell"}, "ar": {"buy": "شراء", "sell": "بيع"}}
@@ -241,23 +241,6 @@ def compute_levels(bars: Bars, precision: int = 2) -> Levels:
     return Levels(last, a, trend, round(strength, 2), pick(below), pick(above))
 
 
-def zone_to_watch(levels: Levels) -> tuple[Literal["support", "resistance"], float, float] | None:
-    s = levels.support[0] if levels.support else None
-    r = levels.resistance[0] if levels.resistance else None
-    if levels.trend == "up" and s is not None:
-        kind, centre = "support", s
-    elif levels.trend == "down" and r is not None:
-        kind, centre = "resistance", r
-    elif s is not None and (r is None or levels.last_close - s <= r - levels.last_close):
-        kind, centre = "support", s
-    elif r is not None:
-        kind, centre = "resistance", r
-    else:
-        return None
-    half = ZONE_ATR * levels.atr
-    return kind, centre - half, centre + half
-
-
 # --- the reading --------------------------------------------------------------------------------
 
 
@@ -274,13 +257,18 @@ class EngineReading:
     reasoning: list[str] = field(default_factory=list)
 
 
-def _fits_axis(close: float, axis: list[Any]) -> bool:
-    if len(axis) < 2:
-        return True  # nothing to compare: freshness alone decides
-    prices = [t.price for t in axis]
-    lo, hi = min(prices), max(prices)
-    margin = (hi - lo) * AXIS_MARGIN
-    return lo - margin <= close <= hi + margin
+def align(candles: list[Any], last: Any) -> int | None:
+    """Index of the newest bar that matches the screenshot's last candle, or None."""
+    tol = last.close * ALIGN_FRAC
+    for i in range(len(candles) - 1, -1, -1):
+        c = candles[i]
+        if (
+            abs(c.close - last.close) <= tol
+            and abs(c.high - last.high) <= 2 * tol
+            and abs(c.low - last.low) <= 2 * tol
+        ):
+            return i
+    return None
 
 
 async def _ai_setup(session: AsyncSession, instrument: Instrument) -> AISetup | None:
@@ -313,37 +301,56 @@ def _num(value: Any) -> float | None:
     return f if math.isfinite(f) and f > 0 else None
 
 
+Skipped = Literal["not_covered", "no_last_candle", "no_alignment"]
+
+
 async def read(
     session: AsyncSession,
     user: User,
     *,
     symbols: list[str | None],
     timeframes: list[str | None],
-    price_axis: list[Any],
+    last_candle: Any,
     language: str,
     now: datetime | None = None,
-) -> EngineReading | None:
-    """The engine's reading, or None when the screenshot is not a chart the platform has."""
+) -> EngineReading | Skipped:
+    """The engine's reading, or why there is none (module docstring, step 2)."""
     tf = next((t for t in (normalize_timeframe(x) for x in timeframes) if t), None)
     if tf is None:
-        return None
+        return "not_covered"
     now = now or datetime.now(UTC)
+    window = MAX_AGE[tf.value] * 1440 // MINUTES[tf.value]
+    covered = False
     for instrument in await match_instrument(session, symbols):
-        candles = await market_service.get_candles(session, instrument.id, tf, limit=LOOKBACK)
+        start = now - timedelta(days=MAX_AGE[tf.value])
+        recent = await market_service.get_candles(
+            session, instrument.id, tf, limit=min(window, market_service.MAX_CANDLES_LIMIT)
+        )
+        recent = [c for c in recent if c.ts >= start]
+        if not recent:
+            continue
+        covered = True
+        if last_candle is None:
+            return "no_last_candle"
+        i = align(recent, last_candle)
+        if i is None:
+            continue
+        candles = await market_service.get_candles(
+            session, instrument.id, tf, end=recent[i].ts, limit=LOOKBACK
+        )
         if len(candles) < MIN_BARS:
-            continue
-        if now - candles[-1].ts > timedelta(days=MAX_AGE[tf.value]):
-            continue
-        if not _fits_axis(candles[-1].close, price_axis):
             continue
         bars = Bars([c.high for c in candles], [c.low for c in candles], [c.close for c in candles])
         precision = instrument.price_precision if instrument.price_precision is not None else 2
         levels = compute_levels(bars, precision)
-        return await _reading(session, user, instrument, tf, candles, levels, precision, language)
-    return None
+        live = i >= len(recent) - LIVE_BARS  # open setups only describe a current screenshot
+        return await _reading(
+            session, user, instrument, tf, candles, levels, precision, language, live
+        )
+    return "no_alignment" if covered else "not_covered"
 
 
-async def _reading(session, user, instrument, tf, candles, levels, precision, language):
+async def _reading(session, user, instrument, tf, candles, levels, precision, language, live):
     t = TEXT[language]
     fmt = lambda v: f"{v:,.{precision}f}"  # noqa: E731
     reasoning = [
@@ -356,8 +363,8 @@ async def _reading(session, user, instrument, tf, candles, levels, precision, la
     idea: dict[str, Any] = {"action": "wait", "confidence": 0.0}
     source: Literal["ai_setup", "triad", "levels"] = "levels"
     setup_id = None
-    ai = await _ai_setup(session, instrument)
-    triad = None if ai else await _triad(session, user, instrument)
+    ai = await _ai_setup(session, instrument) if live else None
+    triad = None if ai or not live else await _triad(session, user, instrument)
     if ai is not None and _num(ai.entry):
         idea = {
             "action": ai.direction,
@@ -399,11 +406,7 @@ async def _reading(session, user, instrument, tf, candles, levels, precision, la
                 )
             )
     if source == "levels":
-        zone = zone_to_watch(levels)
-        if zone is not None:
-            kind, low, high = zone
-            idea["entry_low"], idea["entry_high"] = low, high
-            reasoning.append(t["watch"].format(kind=t["kinds"][kind], low=fmt(low), high=fmt(high)))
+        reasoning.append(t["no_setup"])
     for key in ("entry", "entry_low", "entry_high", "stop_loss", "take_profit"):
         if idea.get(key) is not None:
             idea[key] = round(float(idea[key]), precision)

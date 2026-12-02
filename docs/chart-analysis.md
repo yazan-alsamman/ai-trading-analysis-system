@@ -16,7 +16,7 @@ added by the backend.
 - `gemini.py`: the model call;
 - `schemas.py`: the result and its checks;
 - `service.py`: duplicates, quota, storage, history;
-- `prompts/chart_v3.md`: the prompt (older versions are kept for the rows they produced).
+- `prompts/chart_v4.md`: the prompt (older versions are kept for the rows they produced).
 
 The API is `app/api/v1/chart_analysis.py`, and the table is `chart_analyses` (migration 0023).
 It runs in the backend only; ai-service is not involved.
@@ -86,7 +86,7 @@ Checks by code (`schemas.finalize`). These never reject a whole result:
 {
   "id": "6f1c…", "created_at": "2026-10-27T09:12:44Z", "status": "ok", "language": "en",
   "symbol_hint": "XAU/USD", "timeframe_hint": "15m",
-  "model": "gemini-3.6-flash", "prompt_version": "chart_v3",
+  "model": "gemini-3.6-flash", "prompt_version": "chart_v4",
   "image": {"sha256": "9b2e…", "bytes": 412337, "width": 1920, "height": 1080, "mime": "image/png"},
   "result": {
     "is_chart": true, "symbol_guess": "XAU/USD", "timeframe_guess": "15m",
@@ -182,8 +182,8 @@ Service failures (503) do not.
 
 ## 5. Prompt versioning
 
-The system instruction is `backend/app/vision/prompts/<version>.md`; today that is `chart_v3`.
-Every row stores `prompt_version`. A change to the wording is a **new file** (`chart_v4.md`)
+The system instruction is `backend/app/vision/prompts/<version>.md`; today that is `chart_v4`.
+Every row stores `prompt_version`. A change to the wording is a **new file** (`chart_v5.md`)
 and a new `PROMPT_VERSION` in `gemini.py`, never an edit of an old one, so stored results
 always say which prompt produced them.
 
@@ -227,18 +227,24 @@ platform's own data:
 1. The model's (or the user's) symbol and timeframe are matched to an active instrument
    (`XAUUSD`, `XAU/USD`, `OANDA:XAUUSD`, `XAUUSDm` all match `XAU/USD`; real feeds first:
    fxpro, binance, twelvedata) and to a stored timeframe (`M5` -> 5m, `30m` -> 15m, `W` -> 1d).
-2. The latest 300 bars are used only when they are the same chart: the last bar is recent
-   (3 days for intraday, 7 for 1d) and, when the model read the price axis, the last close is
-   inside the visible price range (plus 15% on each side).
+2. Alignment, as in Fadi's triad-explain/0.1 draft (2026-12-02): never analyse misaligned
+   data. `chart_v4` asks the model for the OHLC of the last candle (`last_candle`, read from
+   the legend). Among our bars of the last 3 days (7 for 1d), the newest whose close is within
+   0.03% of the price (about $1 on gold) and whose high and low are within twice that is the
+   screenshot's last candle, and the 300 bars up to it are used. Otherwise `engine_skipped`
+   says why (`not_covered`, `no_last_candle`, `no_alignment`, `error`) and the model's reading
+   is shown.
 3. Trend from EMA 20/50 and the slow EMA's move over 50 bars in ATRs; ATR 14; support and
    resistance from swing pivots (extreme of 3 bars on each side, plus the window's high and
    low), merged within 0.35 ATR, the nearest level then the nearest levels touched twice, up
    to three a side.
 4. The idea is an open setup of the AI engine for that instrument (state ARMED / ACTIVE),
-   else an open TRIAD setup (when this user may read TRIAD), else `wait` with a zone to watch
-   (nearest support in an uptrend, nearest resistance in a downtrend, ±0.25 ATR). Its
-   `confidence` is null: the engine gives no probability. The text says rule-based and not a
-   recommendation.
+   else an open TRIAD setup (when this user may read TRIAD), and only when the matched bar is
+   among our newest three (a current screenshot). Otherwise it is `wait` with no zone and no
+   prices: without an engine setup nothing suggests an entry (Fadi's rule). Its `confidence`
+   is null: the engine gives no probability. The text says rule-based and not a
+   recommendation. This is the interim until TRIAD's own explain endpoint exists, and stays as
+   the fallback after it.
 
 The result then has `levels_source = "engine"`, `engine` (instrument, timeframe, bars, last
 bar time, last close, ATR, where the idea came from) and `model_reading` (the model's own
