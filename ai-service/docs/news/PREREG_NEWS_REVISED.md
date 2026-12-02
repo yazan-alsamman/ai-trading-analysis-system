@@ -325,6 +325,49 @@ year from 2018); this does not touch E1 (stage A has no surprise) and E2 starts 
 Code for the registered run will move from the notebooks into `app/research/news_impact.py`
 (§10) before any registered run.
 
+### Addendum 1: E7, market-uncertainty features (secondary) · 2026-12-02, before the registered run
+
+Written by Yazan (with Claude) after approval at `a9df605` and before the registered run at `3eefc6e`
+has been executed. Nothing in E1-E6, their models, splits or pass rules changes. **Not in force until
+Fadi approves it; if he does not, the run goes ahead as approved and E7 is not run.**
+
+**Question.** E7: adding four pre-release market-uncertainty features to stage A improves the
+60-minute reaction-size forecast. Secondary: reported whatever it shows; it decides nothing served.
+
+**Features (stage A + E7).** All known before t0, from free data, as-of the previous completed New York
+day (the value dated the day before t0's New York date):
+
+| Name | Definition | Source |
+| --- | --- | --- |
+| `gvz_log` | log of the CBOE Gold ETF Volatility Index close | FRED `GVZCLS` |
+| `gvz_chg5` | log(GVZ) minus log(GVZ) five trading days earlier | FRED `GVZCLS` |
+| `ust2y_vol20` | SD of daily changes of the 2-year Treasury yield over the previous 20 trading days | FRED `DGS2` |
+| `lead_absz_3` | mean \|z\| (z as §5.3) of the lead event's previous 3 releases with a valid z; missing with a 0/1 flag if fewer than 3 | MT5 calendar |
+
+A FRED value missing on that day takes the last earlier value up to 5 trading days back; otherwise
+missing with a 0/1 flag. FRED CSVs are downloaded once, stored untracked with their SHA-256 and download
+date in the run log; no revised-vintage issue applies (market series, not revised). Each feature gets an
+append-future-rows no-look-ahead test before the run.
+
+Considered and left out, decided now: nowcast gaps (Cleveland Fed, GDPNow; archived vintages not
+verified), F2 headline sentiment (no point-in-time headline history for 2012-2023), Fed funds futures
+probabilities (licensed CME data).
+
+**Model and test.** The family E1 selects (QL or QG) with its registered settings, refitted on stage A
++ E7 features on exactly E1's folds (window 13 and the secondary holdout, §"E1 pass rules under
+Option 1"), with the same CQR. E7 is computed **in the same run** as E1, so 2024-01-01 to 2026-01-09 is
+read once. Statistic: mean pinball loss on y_60 of (stage A + E7) minus stage A, one-sided 4-week block
+bootstrap (10,000 resamples, seed 20261202). E7 is supported if p < 0.05 and the difference is negative
+in both periods 2024 and 2025-01-01 to 2026-01-09. Also reported: y_15, SHAP of the four features,
+coverage. No E7 feature is chosen, dropped or transformed after this text.
+
+**Power.** E1's MDE (0.0052, 3.6% of B2, 27 blocks) applies to E7 as well; a negative E7 below that
+size is reported as inconclusive.
+
+**Use of a pass.** E7 changes nothing in §11 serving. A supported E7 motivates a new registration
+whose model is scored once on the 2026 cTrader final test; in this run the final test reports E7's
+model beside E1's, decides nothing, as §9.
+
 ## Appendix A: USD sign of a positive surprise (actual above forecast)
 
 | Event | Sign | Event | Sign |
