@@ -29,7 +29,7 @@ def test_snapshot_without_models():
     c = s["context"]
     d = [abs(x["distance_usd"]) for x in c["levels"]]
     assert d == sorted(d) and all((x["where"] == "above") == (x["distance_usd"] > 0) for x in c["levels"])
-    assert len(s["scenarios"]) <= 4
+    assert len(s["scenarios"]) <= 8
     for sc in s["scenarios"]:
         assert (sc["side"] == "buy") == (sc["level_price"] > c["price"])
         assert sc["status"]

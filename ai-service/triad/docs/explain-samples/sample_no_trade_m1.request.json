@@ -1,0 +1,15 @@
+{
+ "schema": "triad-explain/0.1",
+ "chart_analysis_id": "demo-sample_no_trade_m1",
+ "symbol": "XAUUSD",
+ "timeframe": "M1",
+ "last_candle": {
+  "open_utc": "2025-11-25T06:30:00Z",
+  "open": 4140.89,
+  "high": 4142.22,
+  "low": 4140.84,
+  "close": 4141.72
+ },
+ "range_start_utc": "2025-11-25T00:31:00Z",
+ "lang": "ar"
+}

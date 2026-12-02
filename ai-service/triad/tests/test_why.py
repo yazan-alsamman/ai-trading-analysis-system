@@ -55,7 +55,7 @@ def test_every_live_feature_has_a_meaning():
     lv = ["group", "side", "hour", "dow", "mins", "vol_regime", "m1_vs_h1_atr", "h1_vs_d1_atr", "day_range_rel", "day_move",
           "prev_day_ret", "trend_h1", "trend_h4", "slope_h4", "break_strength", "break_body", "tickvol_rel", "spread_rel",
           "breaks_before", "mom_15", "mom_60", "mom_240", "pos_in_prev_day", "room"]
-    missing = [f for f in set(intra5.FEAT) | set(intraf.FEAT) | set(lv) if f not in W.FEATURES]
+    missing = [f for f in set(intra5.FEAT) | set(intraf.FEAT) | set(lv) if f not in W.FEATURES or f not in W.FEATURES_AR]
     assert not missing, missing
 
 

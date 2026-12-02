@@ -133,8 +133,14 @@ def _expected_range(bars, cal, lv, a, i, vol) -> dict | None:
         return None
 
 
+def _top4(w):
+    w = W.top_only(w)
+    return {**w, "factors": w["factors"][:4]} if w and "factors" in w else w
+
+
 def scenarios(bars, lv, a, i: int, levels_art: dict | None, trend_art: dict | None, per_side: int = 2) -> list[dict]:
-    """Nearest `per_side` levels above and below: what a 1-minute close through them would make, scored as if now."""
+    """Nearest `per_side` live levels above and below (levels already broken that way today are listed, max 2 a side,
+    and skipped): what a 1-minute close through them would make, scored as if it happened now."""
     c = float(a["close"][i])
     mins = int(a["mins"][i])
     broken = _broken_today(bars, lv, i)
@@ -146,8 +152,17 @@ def scenarios(bars, lv, a, i: int, levels_art: dict | None, trend_art: dict | No
             cand.append((abs(L - c), col, L, 1 if L > c else -1))
     out = []
     for where in (1, -1):
-        for _, col, L, side in sorted([x for x in cand if x[3] == where])[:per_side]:
+        n_ok = n_broken = 0
+        for _, col, L, side in sorted([x for x in cand if x[3] == where]):
+            if n_ok >= per_side:
+                break
             dir_ = "up" if side > 0 else "down"
+            if (col, dir_, round(L, 2)) in broken:   # shown (max 2 a side) but the search goes on to a live level
+                n_broken += 1
+                if n_broken > 2:
+                    continue
+            else:
+                n_ok += 1
             sc = {"if": f"a 1-minute candle CLOSES {'above' if side > 0 else 'below'} {L:.2f}",
                   "level": col, "level_name": LEVEL_NAME[col], "level_price": _r(L), "side": "buy" if side > 0 else "sell",
                   "distance_usd": _r(L - c)}
@@ -167,7 +182,7 @@ def scenarios(bars, lv, a, i: int, levels_art: dict | None, trend_art: dict | No
                                    np.array([GROUP_CODE[GROUP_OF[col]]]), np.array([breaks_today]))[v["features"]]
                 p = float(v["model"].predict_proba(X)[:, 1][0])
                 sc["levels"] = {"what_if_score": _r(p, 4), "threshold": _r(v["thr5"], 4), "would_pass": p >= v["thr5"],
-                                "why": W.top_only(W.why_levels(v["model"], X, 0, p, v["thr5"]))}
+                                "why": _top4(W.why_levels(v["model"], X, 0, p, v["thr5"]))}
             if trend_art is not None:
                 ctx = context_features(b, np.array([0]), np.array([side]))
                 X5 = pd.DataFrame({"ctype": [1], "lgroup": [intra5.GC.get(GROUP_OF[col], -1)], "bbefore": [breaks_today],
@@ -177,7 +192,7 @@ def scenarios(bars, lv, a, i: int, levels_art: dict | None, trend_art: dict | No
                 s5 = float(intra5.predict(models, X5)[0])
                 sc["trend"] = {"what_if_score": _r(s5, 4), "threshold": _r(trend_art["thr"], 4),
                                "would_pass": s5 >= trend_art["thr"],
-                               "why": W.top_only(W.why_trend(models, X5, s5, trend_art["thr"], trend_art.get("month")))}
+                               "why": _top4(W.why_trend(models, X5, s5, trend_art["thr"], trend_art.get("month")))}
             out.append(sc)
     return out
 

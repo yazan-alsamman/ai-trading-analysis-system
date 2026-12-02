@@ -165,11 +165,12 @@ def _script(name):
 def _short(w: dict | None, n: int = 3) -> list | None:
     if not w or "factors" not in w:
         return None
-    return [{"feature": f["feature"], "meaning": f.get("meaning"), "value": f.get("value_text", f["value"]),
-             "shap": f["shap"]} for f in w["factors"][:n]]
+    return [{"feature": f["feature"], "meaning": f.get("meaning"), "meaning_ar": f.get("meaning_ar"),
+             "value": f.get("value_text", f["value"]), "shap": f["shap"], "effect": f["effect"]} for f in w["factors"][:n]]
 
 
-def recent(bars: pd.DataFrame, cal, arts: dict, minutes: int = 120, mom_fn=None) -> dict:
+def recent(bars: pd.DataFrame, cal, arts: dict, minutes: int = 120, mom_fn=None, keep_near: int = 5,
+           n_top_signal: int = 3) -> dict:
     """Signals and near misses of each brain in the last `minutes` (same code as the live services)."""
     from tsr.live.engine import SignalEngine
     t_end = bars.index[-1]
@@ -181,7 +182,8 @@ def recent(bars: pd.DataFrame, cal, arts: dict, minutes: int = 120, mom_fn=None)
         eng.art, eng.cal, eng.round_step, eng.near = arts["LEVELS"], cal, 25.0, []
         sigs, _ = eng.evaluate(bars, bars.index[pos[0]] - pd.Timedelta(minutes=1))
         out["LEVELS"] = {"signals": [{"time_ny": ny(s.ts), "book": s.book, "side": "buy" if s.side > 0 else "sell",
-                                      "score": round(s.info.get("score", float("nan")), 4), "top": _short(s.why)}
+                                      "score": round(s.info.get("score", float("nan")), 4),
+                                      "threshold": round(arts["LEVELS"]["v12"]["thr5"], 4), "top": _short(s.why, n_top_signal)}
                                      for s in sigs if s.book == "V12"],
                          "near_misses": [{"time_ny": ny(t), "side": d["side"], "score": d["score"], "gap": d["gap"],
                                           "level": d["detail"].get("level_name"), "top": _short(d["why"])}
@@ -190,7 +192,8 @@ def recent(bars: pd.DataFrame, cal, arts: dict, minutes: int = 120, mom_fn=None)
         near = []
         S = _script("run_intra5").signals_at(bars, pos, cal, arts["TREND"], near=near)
         out["TREND"] = {"signals": [{"time_ny": ny(r.sig_close), "side": "buy" if r.side > 0 else "sell",
-                                     "score": round(r.score, 4), "top": _short(r.why)} for r in S.itertuples()],
+                                     "score": round(r.score, 4), "threshold": round(arts["TREND"]["thr"], 4),
+                                     "top": _short(r.why, n_top_signal)} for r in S.itertuples()],
                         "near_misses": [{"time_ny": ny(t), "side": d["side"], "score": d["score"], "gap": d["gap"],
                                          "top": _short(d["why"])} for t, d in near]}
     if "SWARM" in arts:
@@ -198,15 +201,20 @@ def recent(bars: pd.DataFrame, cal, arts: dict, minutes: int = 120, mom_fn=None)
         rif = _script("run_intraf")
         S = rif.signals_at(bars, pos, cal, arts["SWARM"], mom_fn=mom_fn, near=near)
         out["SWARM"] = {"signals": [{"time_ny": ny(r.sig_close), "side": "buy" if r.side > 0 else "sell",
-                                     "family": r.family, "score": round(r.score, 4), "top": _short(r.why)}
+                                     "family": r.family, "score": round(r.score, 4), "threshold": round(arts["SWARM"]["thr"], 4),
+                                     "top": _short(r.why, n_top_signal)}
                                     for r in S.itertuples()],
                         "near_misses": [{"time_ny": ny(t), "side": d["side"], "score": d["score"], "gap": d["gap"],
                                          "reason": d["reason"], "family": d["detail"].get("family"), "top": _short(d["why"])}
                                         for t, d in near]}
-    for br in ("LEVELS", "TREND", "SWARM"):     # keep the LLM input short: the 5 closest near misses per brain
+    for br in ("LEVELS", "TREND", "SWARM"):     # keep the LLM input short: the `keep_near` closest near misses per brain
         if br in out:
             nm = [x for x in out[br]["near_misses"] if x["gap"] is not None]
-            out[br]["near_misses"] = sorted(nm, key=lambda x: -x["gap"])[:5]
+            out[br]["summary"] = {"signals": len(out[br]["signals"]), "candidate_minutes_without_signal":
+                                  len(out[br]["near_misses"]),
+                                  "blocked_minutes": len(out[br]["near_misses"]) - len(nm),
+                                  "closest_gap": max((x["gap"] for x in nm), default=None)}
+            out[br]["near_misses"] = sorted(nm, key=lambda x: -x["gap"])[:keep_near]
     return out
 
 

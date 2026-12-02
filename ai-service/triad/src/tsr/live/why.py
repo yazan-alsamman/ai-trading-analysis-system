@@ -75,6 +75,53 @@ for _g, _txt in (("lab", "research-lab"), ("strat", "classic-strategy"), ("level
     FEATURES[f"same_{_g}"] = f"signals of the user's old {_txt} strategies on the SAME side in the last 30 min"
     FEATURES[f"opp_{_g}"] = f"signals of the user's old {_txt} strategies on the OPPOSITE side in the last 30 min"
 
+# Arabic labels (the site shows both languages); same keys as FEATURES
+FEATURES_AR: dict[str, str] = {
+    "side": "اتجاه الصفقة (+1 شراء، -1 بيع)",
+    "group": "نوع المستوى المكسور",
+    "lgroup": "نوع المستوى المكسور (-1 = مش كسر مستوى)",
+    "ctype": "نوع المرشح",
+    "bbefore": "عدد كسرات المستويات اليوم قبل هاد الكسر",
+    "breaks_before": "عدد كسرات المستويات اليوم قبل هاد الكسر",
+    "with_trigger": "1 إذا الصفقة بنفس اتجاه حركة الإشارة، 0 إذا عكسها",
+    "hour": "الساعة (UTC)",
+    "dow": "يوم الأسبوع (يوم التداول)",
+    "mins": "الدقائق من افتتاح نيويورك 18:00",
+    "mins_open": "الدقائق من افتتاح نيويورك 18:00",
+    "vol_regime": "ATR الساعة ÷ وسيطه لآخر 20 يوم (أكبر من 1 = تذبذب أعلى من العادي)",
+    "m1_vs_h1_atr": "ATR الدقيقة ÷ ATR الساعة (سرعة الحركة بآخر الدقائق)",
+    "h1_vs_d1_atr": "ATR الساعة ÷ ATR اليوم",
+    "day_range_rel": "مدى اليوم لهلق ÷ ATR اليوم (قديش استُهلك من يوم عادي)",
+    "day_move": "الحركة من افتتاح اليوم ÷ ATR اليوم (نسبةً لاتجاه الصفقة)",
+    "prev_day_ret": "حركة مبارح ÷ ATR اليوم (نسبةً لاتجاه الصفقة)",
+    "trend_h1": "السعر ناقص EMA50 على الساعة، بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)",
+    "trend_h4": "السعر ناقص EMA20 على 4 ساعات، بوحدات ATR اليوم (نسبةً لاتجاه الصفقة)",
+    "slope_h4": "ميل EMA20 على 4 ساعات، بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)",
+    "break_strength": "قديش السعر سكّر بعد المستوى المكسور، بوحدات ATR الدقيقة (نسبةً لاتجاه الصفقة)",
+    "break_body": "جسم شمعة الإشارة ÷ مداها (نسبةً لاتجاه الصفقة)",
+    "candle_body": "جسم شمعة الإشارة ÷ مداها (نسبةً لاتجاه الصفقة)",
+    "tickvol_rel": "حجم التك ÷ متوسطه لآخر 60 دقيقة",
+    "spread_rel": "السبريد ÷ وسيطه لآخر يوم (أكبر من 1 = أعرض من العادي)",
+    "mom_15": "حركة آخر 15 دقيقة بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)",
+    "mom_60": "حركة آخر ساعة بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)",
+    "mom_240": "حركة آخر 4 ساعات بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)",
+    "pos_in_prev_day": "مكان السعر بمدى مبارح نسبةً للصفقة (0 = الطرف العكسي، 1 = الطرف مع الصفقة، أكبر من 1 = تجاوزه)",
+    "room": "المسافة لأقرب مستوى قدّام الصفقة، بوحدات ATR الساعة (أقصى 5)",
+    "ahead_1": "المسافة لأقرب مستوى قدّام الصفقة، بوحدات ATR الساعة (أقصى 5)",
+    "ahead_2": "المسافة لتاني مستوى قدّام الصفقة، بوحدات ATR الساعة (أقصى 5)",
+    "behind_1": "المسافة لأقرب مستوى ورا الصفقة، بوحدات ATR الساعة (أقصى 5)",
+    "behind_2": "المسافة لتاني مستوى ورا الصفقة، بوحدات ATR الساعة (أقصى 5)",
+    "rng_15": "مدى آخر 15 دقيقة بوحدات ATR الساعة",
+    "rng_60": "مدى آخر ساعة بوحدات ATR الساعة",
+    "stop_atr": "الستوب الثابت $15 ÷ ATR الساعة",
+    "noise": "ATR الخمس دقائق ÷ الستوب $15",
+    "inv": "المسافة عن طرف آخر 15 دقيقة العكسي، بوحدات الستوب",
+}
+for _g, _txt in (("lab", "استراتيجيات المختبر"), ("strat", "الاستراتيجيات الكلاسيكية"), ("levels", "استراتيجيات المستويات"),
+                 ("six", "استراتيجيات العائلات الست")):
+    FEATURES_AR[f"same_{_g}"] = f"إشارات {_txt} القديمة بنفس الاتجاه بآخر 30 دقيقة"
+    FEATURES_AR[f"opp_{_g}"] = f"إشارات {_txt} القديمة بالاتجاه المعاكس بآخر 30 دقيقة"
+
 
 def describe_value(name: str, v) -> str | None:
     """Readable form of coded values; None when the number speaks for itself."""
@@ -122,6 +169,7 @@ def build(row: pd.Series, contrib: np.ndarray, *, brain: str, output: str, score
              "top": rank < top_k}
         if rank < top_k:                       # meanings only on the top factors: keeps a signal event ≈ 3 KB
             f["meaning"] = FEATURES.get(n, n)
+            f["meaning_ar"] = FEATURES_AR.get(n, n)
         t = describe_value(n, v)
         if t is not None:
             f["value_text"] = t
