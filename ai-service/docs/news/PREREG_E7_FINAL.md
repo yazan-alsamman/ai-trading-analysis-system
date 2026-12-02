@@ -79,19 +79,37 @@ reply.
 
 ## 6. Power (from timestamps only)
 
-Counted from the calendar and the `candles_1m` timestamps (no prices): **[to fill: clusters per month,
-G3 pass, usable y_60 clusters, four-week blocks with a cluster]** from 2026-01-12 to D.
+Counted on 2026-12-02 from the calendar and the `candles_1m` timestamps only (read-only query
+`power_count_2026.sql`, approved by Yazan; no price column selected), 2026-01-12 to 2026-11-10:
+
+| | Count |
+| --- | --- |
+| Bars (source `fxpro_ctrader`, symbol `XAU/USD`), 2026-01-11 23:00 to 2026-11-11 23:59 UTC | 298,279 |
+| Sparse days (median gap ≥ 30 min) | 0 |
+| Clusters (USD importance 3) | 259 |
+| With a 60-minute overlap (no y_60) | 32 |
+| G3 failures (no bars: 2026-03-21 Saturday; 2026-04-03 Good Friday ×3, one with overlap) | 4 |
+| **Usable for y_60** | **224** |
+| **Four-week blocks with a usable cluster** | **12** |
+
+Usable clusters per month (Jan to Nov 10): 18, 23, 23, 23, 20, 21, 23, 20, 24, 21, 8.
+`spread` is missing on 93.97% of the bars, so the spread rule of §2 applies; with every window
+complete this suggests most bars were backfilled from cTrader history rather than captured live,
+which the bid-bar check must settle (§2).
 
 MDE (one-sided 5%, 80% power, four-week blocks), from the spread of the block-mean loss differences
 in the registered run (2024-01-01 to 2026-01-09, 27 blocks): F1 (E7 model − B2) per-block SD ≈ 0.0140
 (taken from E1's QL − B2, the closest measured pair), F2 (E7 − stage A) ≈ 0.0037. With K blocks,
-MDE = 2.49 × SD / √K. For K = 11 (about ten months): **F1 ≈ 0.010, F2 ≈ 0.0028**, both above E7's
-0.0018. Exact values with the real K: **[to fill]**.
+MDE = 2.49 × SD / √K. With K = 12: **F1 MDE 0.0101, F2 MDE 0.0026**, both above E7's 0.0018.
+Blocks needed for an MDE of 0.0018: F1 about 376 (decades: F1 cannot be powered for an effect of
+E7's size), F2 about 26 (late 2027 at the current rate).
 
 Decision on timing (to be agreed with Fadi before the read): (a) read once at D = 2026-11-10 and
-report any non-pass as **inconclusive** (the MDE is far above the effect sizes seen), or (b) wait
-for more live data until F2's MDE is at or below 0.0018 (about K = 26, i.e. late 2027), then read once.
-Yazan's choice: **[to fill]**.
+report any non-pass as **inconclusive** (the MDEs are well above the effect sizes seen), or (b) wait
+for more live data until F2's MDE is at or below 0.0018 (about K = 26, late 2027), then read once.
+F1 against B2 stays primary as Fadi asked, but on this power a non-pass of F1 says nothing; only a
+pass would be informative. Proposed: **(a)**, because waiting does not rescue F1 and the project
+needs the out-of-sample figure now; to be confirmed by Fadi.
 
 ## 7. Evaluation
 
