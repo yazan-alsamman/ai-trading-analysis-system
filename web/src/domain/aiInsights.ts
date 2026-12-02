@@ -122,3 +122,25 @@ export interface ChartAnalysisInput {
 export function detectLanguage(text: string): 'ar' | 'en' {
   return /[؀-ۿ]/.test(text) ? 'ar' : 'en';
 }
+
+/**
+ * Headline sentiment toward gold from the frozen F2 FinBERT model
+ * (`finbert-gold-v1`, docs/news-nlp.md). The label is what the product shows:
+ * the model's probabilities are overconfident, so no confidence percentage.
+ */
+export type HeadlineLabel = 'positive' | 'neutral' | 'negative';
+
+export interface ClassifiedHeadline {
+  text: string;
+  label: HeadlineLabel;
+  /** P(positive) − P(negative), from −1 to 1; kept for ordering, not shown as a percentage. */
+  score: number;
+}
+
+export interface HeadlineClassification {
+  model: string;
+  results: ClassifiedHeadline[];
+}
+
+/** The classifier reads English headlines up to this length (backend limit). */
+export const HEADLINE_MAX_CHARS = 1000;

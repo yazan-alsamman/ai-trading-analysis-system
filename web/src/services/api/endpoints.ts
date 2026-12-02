@@ -207,6 +207,7 @@ export const endpoints = {
     recommendations: '/me/recommendations', // [RecommendationRead] (docs/recommendations.md)
     chartAnalysis: '/analysis/chart-image', // POST multipart {image, language?, symbol?, timeframe?} · GET history
     chartQuota: '/analysis/chart-image/quota',
+    classifyHeadlines: '/news/sentiment/classify', // POST {text} | {texts} → label per headline (F2 FinBERT, docs/news-nlp.md)
   },
   calendar: {
     events: '/calendar/events', // ?start&end (≤ 31 days)&currencies&min_impact&as_of
