@@ -110,12 +110,13 @@ async def gold(session: AsyncSession, n: int = 200, base: float = 3600.0):
     )
     bars = wave(n, base)
     start = NOW - timedelta(minutes=n - 1)
+    opens = [bars.close[i - 1] if i else bars.close[0] for i in range(n)]
     candles = [
         CandleIn(
             ts=start + timedelta(minutes=i),
-            open=bars.close[i - 1] if i else bars.close[0],
-            high=bars.high[i],
-            low=bars.low[i],
+            open=opens[i],
+            high=max(bars.high[i], opens[i] + 1),
+            low=min(bars.low[i], opens[i] - 1),
             close=bars.close[i],
             volume=1,
         )
