@@ -111,11 +111,13 @@ def test_an_inconsistent_entry_zone_is_dropped(zone: dict) -> None:
     assert result.warnings == [WARNINGS["en"]["zone_dropped"]]
 
 
-def test_a_sell_zone_and_no_zone_for_wait() -> None:
+def test_a_sell_zone_and_a_zone_to_watch_for_wait() -> None:
     sell = {"action": "sell", "confidence": 0.5, "entry": 2400.0, "entry_low": 2398.0,
             "entry_high": 2404.0, "stop_loss": 2410.0, "take_profit": 2380.0}  # fmt: skip
     assert finalize(answer(idea=sell), "en").idea.entry_high == 2404.0
     wait = {"action": "wait", "confidence": 0.2, "entry_low": 2398.0, "entry_high": 2404.0}
+    assert finalize(answer(idea=wait), "en").idea.entry_low == 2398.0  # the zone to watch
+    wait["entry_low"] = 2405.0
     assert finalize(answer(idea=wait), "en").idea.entry_low is None
 
 
@@ -338,7 +340,7 @@ async def test_real_sdk_request_over_a_mocked_transport(enabled, caplog) -> None
 
 def test_prompt_is_versioned() -> None:
     text = gemini.prompt()
-    assert gemini.PROMPT_VERSION == "chart_v2"
+    assert gemini.PROMPT_VERSION == "chart_v3"
     for rule in ("is_chart", "Never invent a price", "wait", "guaranteed", "Arabic (ar)"):
         assert rule in text
 

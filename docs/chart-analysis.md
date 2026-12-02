@@ -16,7 +16,7 @@ added by the backend.
 - `gemini.py`: the model call;
 - `schemas.py`: the result and its checks;
 - `service.py`: duplicates, quota, storage, history;
-- `prompts/chart_v2.md`: the prompt (`chart_v1.md` is kept for the rows it produced).
+- `prompts/chart_v3.md`: the prompt (older versions are kept for the rows they produced).
 
 The API is `app/api/v1/chart_analysis.py`, and the table is `chart_analyses` (migration 0023).
 It runs in the backend only; ai-service is not involved.
@@ -86,7 +86,7 @@ Checks by code (`schemas.finalize`). These never reject a whole result:
 {
   "id": "6f1c…", "created_at": "2026-10-27T09:12:44Z", "status": "ok", "language": "en",
   "symbol_hint": "XAU/USD", "timeframe_hint": "15m",
-  "model": "gemini-3.6-flash", "prompt_version": "chart_v2",
+  "model": "gemini-3.6-flash", "prompt_version": "chart_v3",
   "image": {"sha256": "9b2e…", "bytes": 412337, "width": 1920, "height": 1080, "mime": "image/png"},
   "result": {
     "is_chart": true, "symbol_guess": "XAU/USD", "timeframe_guess": "15m",
@@ -182,8 +182,8 @@ Service failures (503) do not.
 
 ## 5. Prompt versioning
 
-The system instruction is `backend/app/vision/prompts/<version>.md`; today that is `chart_v2`.
-Every row stores `prompt_version`. A change to the wording is a **new file** (`chart_v3.md`)
+The system instruction is `backend/app/vision/prompts/<version>.md`; today that is `chart_v3`.
+Every row stores `prompt_version`. A change to the wording is a **new file** (`chart_v4.md`)
 and a new `PROMPT_VERSION` in `gemini.py`, never an edit of an old one, so stored results
 always say which prompt produced them.
 
@@ -210,6 +210,13 @@ The `chart_v1` rules:
   or for an older analysis whose image is gone, the same levels are drawn on a plain price
   scale. Positions on the image are approximate and the UI says so.
 - The 24 h duplicate cache only reuses a row made with the current prompt version.
+
+`chart_v3` (2026-12-02): on a real TradingView screenshot `chart_v2` read the axis but gave no
+levels (rule 3 "never invent a price" made the model too shy). Now the model reads
+`price_axis` first (it is also the 4th key of the schema, so it is written before the levels),
+must give at least one support and one resistance from the visible swing lows/highs whenever
+the axis is readable (a height between two labels is read, not invented), and gives a zone to
+watch for `wait` (entry, stop and target stay null).
 
 **Model id.** `CHART_VISION_MODEL` (`gemini-3.6-flash`). To see the ids a key can use, run this
 locally, never at startup in production:

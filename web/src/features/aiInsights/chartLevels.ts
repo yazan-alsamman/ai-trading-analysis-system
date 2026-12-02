@@ -47,6 +47,9 @@ export function levelsOf(r: ChartAnalysisResult): {
   ];
   const bands: Band[] = [];
   const idea = r.idea;
+  // wait: only the zone to watch, no entry, stop or target
+  if (idea && idea.action === 'wait' && idea.entryLow !== null && idea.entryHigh !== null)
+    bands.push({ kind: 'entry', low: idea.entryLow, high: idea.entryHigh });
   if (idea && idea.action !== 'wait') {
     const { entry, entryLow, entryHigh, stopLoss, takeProfit } = idea;
     if (entryLow !== null && entryHigh !== null) bands.push({ kind: 'entry', low: entryLow, high: entryHigh });
