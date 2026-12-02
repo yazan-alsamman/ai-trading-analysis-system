@@ -164,6 +164,11 @@ class Settings(BaseSettings):
     news_fetch_timeout_seconds: float = 10.0  # per feed, whole request
     news_fetch_max_bytes: int = 2 * 1024 * 1024  # larger feeds are refused
     news_retention_days: int = 180
+    # Headline sentiment classifier (docs/news-nlp.md): the news-nlp container with the frozen F2
+    # FinBERT model (PREREG_SENTIMENT §11). Off by default; the weights are only on the server.
+    news_nlp_enabled: bool = False
+    news_nlp_url: str = "http://news-nlp:8003"
+    news_nlp_timeout_seconds: float = 15.0
     # Posts and comments (Y18)
     post_roles: str = "analyst,expert,admin"  # who may publish posts (everyone may comment)
     post_edit_window_hours: int = 24  # authors edit their posts within this time; admins always

@@ -21,6 +21,7 @@ env:
   BACKEND_IMAGE: ghcr.io/yazan-alsamman/ai-trading-backend
   AI_IMAGE: ghcr.io/yazan-alsamman/ai-trading-ai-service
   WEB_IMAGE: ghcr.io/yazan-alsamman/ai-trading-web
+  NEWS_NLP_IMAGE: ghcr.io/yazan-alsamman/ai-trading-news-nlp
 
 jobs:
   build:
@@ -68,6 +69,15 @@ jobs:
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha,scope=ai-service
           cache-to: type=gha,scope=ai-service,mode=max
+      - name: Build and push news-nlp (headline classifier; no weights in the image)
+        uses: docker/build-push-action@v6
+        with:
+          context: news-nlp
+          push: true
+          tags: ${{ env.NEWS_NLP_IMAGE }}:${{ steps.meta.outputs.tag }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=news-nlp
+          cache-to: type=gha,scope=news-nlp,mode=max
       - name: Build and push web (Nginx with the web client)
         uses: docker/build-push-action@v6
         with:

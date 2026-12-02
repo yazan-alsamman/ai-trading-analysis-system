@@ -11440,6 +11440,97 @@
         ]
       }
     },
+    "/api/v1/news/sentiment/classify": {
+      "post": {
+        "tags": [
+          "news"
+        ],
+        "summary": "Classify Sentiment",
+        "description": "Classify headlines as positive / negative / neutral **for gold** with the frozen F2\nFinBERT model (finbert-gold-v1, docs/news-nlp.md). Nothing is stored. 503 while the\nclassifier is off or its model is not loaded.",
+        "operationId": "news_classify_sentiment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassifyResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed: role, API-key scope, or the resource's rules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded (Retry-After header)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-rate-limit-cost": 5,
+        "security": [
+          {
+            "BearerJWT": []
+          },
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
     "/api/v1/news/sources": {
       "get": {
         "tags": [
@@ -25022,6 +25113,101 @@
           }
         ]
       },
+      "ClassifiedHeadline": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "label": {
+            "$ref": "#/components/schemas/SentimentLabel"
+          },
+          "probabilities": {
+            "$ref": "#/components/schemas/SentimentProbabilities"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score",
+            "description": "P(positive) - P(negative), as stored in sentiment_score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "label",
+          "probabilities",
+          "score"
+        ],
+        "title": "ClassifiedHeadline"
+      },
+      "ClassifyRequest": {
+        "properties": {
+          "text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text",
+            "examples": [
+              "Gold rises as dollar weakens after soft US jobs data"
+            ]
+          },
+          "texts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 1000,
+                  "minLength": 1
+                },
+                "type": "array",
+                "maxItems": 32,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Texts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ClassifyRequest",
+        "description": "One headline in ``text``, or up to 32 in ``texts``."
+      },
+      "ClassifyResult": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ClassifiedHeadline"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": "Sentiment toward gold. The probabilities are overconfident (ECE 0.058 on the test split): show the label, not the percentage, in the product."
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "results"
+        ],
+        "title": "ClassifyResult"
+      },
       "CodeIn": {
         "properties": {
           "code": {
@@ -34467,6 +34653,29 @@
           "negative"
         ],
         "title": "SentimentLabel"
+      },
+      "SentimentProbabilities": {
+        "properties": {
+          "negative": {
+            "type": "number",
+            "title": "Negative"
+          },
+          "neutral": {
+            "type": "number",
+            "title": "Neutral"
+          },
+          "positive": {
+            "type": "number",
+            "title": "Positive"
+          }
+        },
+        "type": "object",
+        "required": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "title": "SentimentProbabilities"
       },
       "SentimentRead": {
         "properties": {

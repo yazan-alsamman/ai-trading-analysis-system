@@ -15,3 +15,7 @@ mlruns/
 data/raw/
 *.egg-info/
 dump.rdb
+# headline classifier weights: only on the server (docs/news-nlp.md), never in this public repo
+news-nlp/model/
+*.onnx
+*.safetensors

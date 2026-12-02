@@ -123,6 +123,54 @@ class SentimentResult(BaseModel):
 # --- reading ---------------------------------------------------------------------------------
 
 
+class ClassifyRequest(_Strict):
+    """One headline in ``text``, or up to 32 in ``texts``."""
+
+    text: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=1000,
+        examples=["Gold rises as dollar weakens after soft US jobs data"],
+    )
+    texts: list[Annotated[str, Field(min_length=1, max_length=1000)]] | None = Field(
+        default=None, min_length=1, max_length=32
+    )
+
+    @model_validator(mode="after")
+    def _one_of(self) -> Self:
+        if (self.text is None) == (self.texts is None):
+            raise ValueError("send either 'text' or 'texts'")
+        values = [self.text] if self.text is not None else self.texts or []
+        if any(not v.strip() for v in values):
+            raise ValueError("a headline cannot be blank")
+        return self
+
+    def headlines(self) -> list[str]:
+        return [self.text] if self.text is not None else list(self.texts or [])
+
+
+class SentimentProbabilities(BaseModel):
+    negative: float
+    neutral: float
+    positive: float
+
+
+class ClassifiedHeadline(BaseModel):
+    text: str
+    label: SentimentLabel
+    probabilities: SentimentProbabilities
+    score: float = Field(description="P(positive) - P(negative), as stored in sentiment_score")
+
+
+class ClassifyResult(BaseModel):
+    model: str
+    results: list[ClassifiedHeadline]
+    note: str = (
+        "Sentiment toward gold. The probabilities are overconfident (ECE 0.058 on the test "
+        "split): show the label, not the percentage, in the product."
+    )
+
+
 class SourceRef(BaseModel):
     key: str
     name: str
