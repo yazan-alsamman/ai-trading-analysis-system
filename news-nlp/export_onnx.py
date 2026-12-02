@@ -14,6 +14,7 @@ probability difference between ONNX and PyTorch is 1e-4 or more (PREREG_SENTIMEN
 from __future__ import annotations
 
 import argparse
+import gc
 import hashlib
 import json
 import shutil
@@ -100,12 +101,17 @@ def main() -> int:
     with torch.no_grad():
         torch_p = torch.softmax(model(**{k: enc[k] for k in names}).logits.float(), -1).numpy()
 
+    labels = [model.config.id2label[i].lower() for i in range(model.config.num_labels)]
     with tempfile.TemporaryDirectory() as tmp:
         onnx_file = Path(tmp) / "model.onnx"
         axes = {0: "batch", 1: "sequence"}
+        # trace with a tiny input (2 x 8 tokens): the graph is the same, the peak memory is not
+        dummy = tokenizer(
+            PARITY_TEXTS[:2], truncation=True, max_length=8, padding=True, return_tensors="pt"
+        )
         torch.onnx.export(
             model,
-            (enc["input_ids"], enc["attention_mask"], enc["token_type_ids"]),
+            (dummy["input_ids"], dummy["attention_mask"], dummy["token_type_ids"]),
             str(onnx_file),
             input_names=names,
             output_names=["logits"],
@@ -114,7 +120,11 @@ def main() -> int:
             do_constant_folding=True,
             dynamo=False,
         )
-        session = ort.InferenceSession(str(onnx_file), providers=["CPUExecutionProvider"])
+        del model, dummy  # free the PyTorch copy before onnxruntime loads its own
+        gc.collect()
+        options = ort.SessionOptions()
+        options.enable_cpu_mem_arena = False
+        session = ort.InferenceSession(str(onnx_file), options, providers=["CPUExecutionProvider"])
         feed = {n: enc[n].numpy().astype(np.int64) for n in names}
         logits = session.run(None, feed)[0].astype(np.float64)
         logits -= logits.max(axis=1, keepdims=True)
@@ -146,7 +156,7 @@ def main() -> int:
         "rate": args.rate,
         "seed": args.seed,
         "max_length": MAX_LEN,
-        "labels": [model.config.id2label[i].lower() for i in range(model.config.num_labels)],
+        "labels": labels,
         "weights_sha256": sha256(args.weights / "model.safetensors"),
         "onnx_sha256": sha256(args.out / "model.onnx"),
         "parity_max_abs_diff": diff,
