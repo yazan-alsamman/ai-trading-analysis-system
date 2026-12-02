@@ -33,6 +33,6 @@ final ChangeNotifierProvider<AuthController> authControllerProvider = ChangeNoti
     sessionStore: ref.read(sessionStoreProvider),
     // E1: USE_REAL_API فيها auth → /auth/login. بيتقرا وقت الدخول (apiClientProvider
     // بيقرا هالـ provider لما الـ refresh ينرفض، فما في حلقة وقت البناء)
-    authApi: ref.read(useRealApiProvider(ApiFeature.auth)) ? () => AuthApi(ref.read(apiClientProvider)) : null,
+    authApi: ref.read(useRealApiProvider(ApiFeature.auth)) ? () => AuthApi(ref.read(apiClientProvider), tokens: ref.read(tokenStoreProvider)) : null,
   ),
 );

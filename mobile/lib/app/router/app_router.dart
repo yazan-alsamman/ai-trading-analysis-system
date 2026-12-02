@@ -19,6 +19,7 @@ import '../../features/community/views/expert_chat_screen.dart';
 import '../../features/help/views/help_about_screen.dart';
 import '../../features/help/views/legal_screen.dart';
 import '../../features/home/views/home_screen.dart';
+import '../../features/ai_insights/views/ai_insights_screen.dart';
 import '../../features/insights/views/insights_screen.dart';
 import '../../features/markets/views/market_screen.dart';
 import '../../features/membership/views/plans_screen.dart';
@@ -146,6 +147,7 @@ List<RouteBase> _routes() => [
                 builder: (context, state) => const SignalsScreen(),
                 routes: [
                   GoRoute(path: 'insights', builder: (context, state) => const InsightsScreen()),
+                  GoRoute(path: 'ai-insights', builder: (context, state) => const AiInsightsScreen()),
                   // فوق sheet الـ Strategy (الجذر)، فالرجوع بيرجّع للـ sheet المفتوحة
                   GoRoute(
                     path: 'backtest',
@@ -153,7 +155,7 @@ List<RouteBase> _routes() => [
                     builder: (context, state) => const BacktestScreen(),
                   ),
                   _marketRoute(),
-                  // آخر شي: ':id' ما لازم يبلع 'insights' / 'backtest'
+                  // آخر شي: ':id' ما لازم يبلع 'insights' / 'ai-insights' / 'backtest'
                   _signalDetailRoute(':id'),
                 ],
               ),

@@ -7,6 +7,7 @@ import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../providers/app_providers.dart';
 import '../../../utils/validators.dart';
 import '../view_models/auth_view_models.dart';
 import '../widgets/auth_scaffold.dart';
@@ -56,7 +57,12 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
         );
     if (ok && mounted) {
       TextInput.finishAutofillContext();
-      context.pushOtpVerification(email: email);
+      // بالـ API الحقيقي ما في تأكيد بريد: الحساب انفتح والجلسة انحفظت
+      if (ref.read(authControllerProvider).needsEmailVerification) {
+        context.pushOtpVerification(email: email);
+      } else {
+        context.pushHomeAndClearStack();
+      }
     }
   }
 

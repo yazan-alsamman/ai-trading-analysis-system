@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/router/app_navigator.dart';
 import '../../../app/shell/widgets/back_to_home_button.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/not_advice_notice.dart';
 import '../../../core/widgets/source_tag.dart';
 import '../../../l10n/app_localizations.dart';
@@ -82,6 +84,8 @@ class SignalsScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       AccuracyLine(),
+                      SizedBox(height: AppSpacing.xs),
+                      AiInsightsLink(),
                       SizedBox(height: AppSpacing.md),
                       StrategyBar(),
                     ],
@@ -124,6 +128,30 @@ class SignalsScreen extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// مدخل AI insights (النطاق المعتاد لليوم، الـ rule-based setups، إشارات TRIAD)
+class AiInsightsLink extends StatelessWidget {
+  const AiInsightsLink({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final c = context.colors;
+    return AppCard(
+      onTap: context.pushAiInsights,
+      semanticLabel: l10n.aiInsightsOpen,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      child: Row(
+        children: [
+          ExcludeSemantics(child: Icon(Icons.auto_awesome_outlined, size: AppSizes.iconMd, color: c.accent)),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(child: Text(l10n.aiInsightsTitle, style: context.textTheme.titleSmall)),
+          ExcludeSemantics(child: Icon(Icons.chevron_right_rounded, size: AppSizes.iconMd, color: c.fg3)),
+        ],
       ),
     );
   }

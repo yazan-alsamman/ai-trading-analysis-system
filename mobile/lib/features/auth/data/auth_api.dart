@@ -19,9 +19,57 @@ import '../../../models/user_model.dart';
 typedef LoginResult = ({TokenPair tokens, UserModel user});
 
 final class AuthApi {
-  AuthApi(this._client);
+  AuthApi(this._client, {TokenStore? tokens}) : _tokens = tokens;
 
   final ApiClient _client;
+
+  /// الـ refresh token المحفوظ (لـ `/auth/logout`)؛ null = ما منبعت logout للخادم
+  final TokenStore? _tokens;
+
+  /// `POST /auth/register` (الخادم ما عنده تأكيد بريد) وبعدها دخول عادي.
+  /// 409 = البريد مستعمل، 422 = كلمة سر ضعيفة أو بريد غلط.
+  Future<LoginResult> register({required String fullName, required String email, required String password}) async {
+    await _client.post<void>(
+      '/auth/register',
+      body: {
+        'email': email.trim(),
+        'password': password,
+        if (fullName.trim().isNotEmpty) 'full_name': fullName.trim(),
+      },
+      options: Options(extra: {AuthInterceptor.skipAuth: true}),
+      decode: (_) {},
+    );
+    return login(email: email, password: password);
+  }
+
+  /// `POST /auth/logout`: بيسكّر جلسة هالجهاز بالخادم. فشل الشبكة ما بيوقف الخروج المحلي.
+  Future<void> logout() async {
+    final refresh = await _tokens?.refreshToken();
+    if (refresh == null || refresh.isEmpty) return;
+    await _client.post<void>('/auth/logout', body: {'refresh_token': refresh}, decode: (_) {});
+  }
+
+  /// `PATCH /users/me` {full_name} → المستخدم بعد التعديل
+  Future<UserModel> updateName(String fullName) => _client.patch<UserModel>(
+        '/users/me',
+        body: {'full_name': fullName.trim()},
+        decode: userFromJson,
+      );
+
+  /// `POST /users/me/password`. الخادم بيسكّر كل الجلسات بعدها، فمنرجع
+  /// نفوت بكلمة السر الجديدة (tokens جديدة لهالجهاز).
+  Future<LoginResult> changePassword({
+    required String email,
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    await _client.post<void>(
+      '/users/me/password',
+      body: {'current_password': currentPassword, 'new_password': newPassword},
+      decode: (_) {},
+    );
+    return login(email: email, password: newPassword);
+  }
 
   Future<LoginResult> login({required String email, required String password}) async {
     final tokens = await _client.post<TokenPair>(

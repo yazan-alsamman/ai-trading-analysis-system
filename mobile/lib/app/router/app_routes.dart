@@ -80,6 +80,7 @@ abstract final class AppRoutes {
   }
 
   static const String insights = '$signals/insights';
+  static const String aiInsights = '$signals/ai-insights';
   static const String backtest = '$signals/backtest';
 
   static const String notifications = '$home/notifications';

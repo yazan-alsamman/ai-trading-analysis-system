@@ -1163,6 +1163,50 @@ class AppLocalizations {
       'pushWhyContinue': 'Continue',
       'pushWhyNotNow': 'Not now',
       'pushTurnedOn': 'Push notifications on',
+      'aiInsightsTitle': 'AI insights',
+      'aiInsightsOpen': 'Open AI insights',
+      'aiInsightsIntro': 'What the platform’s AI engine published. Analysis only: the platform never places trades.',
+      'typicalRangeTitle': 'Today’s typical range',
+      'typicalRangeWindow': 'New York trading day, 02:00–16:45',
+      'typicalRangeMove': 'Typical move size',
+      'typicalRangeMoveHint': 'Size of the day’s range, not its direction',
+      'typicalRangePct': 'Typical range % (p20–p80)',
+      'typicalRangeUsd': 'Typical range USD (p20–p80)',
+      'typicalRangeMedian': 'median {value}',
+      'typicalRangeNote': 'The typical range is where the day’s high-to-low range fell on about 60% of past days. It is not a target and not an expected high or low. The activity label is a description only: no direction, no trade.',
+      'typicalRangePending': 'Not published yet for {day}',
+      'typicalRangeBeforeWindow': 'The New York trading day starts at 02:00 New York time.',
+      'typicalRangeWeekend': 'No trading day today (weekend).',
+      'typicalRangeNotReceived': 'The AI engine has not published today’s typical range yet.',
+      'typicalRangeNoInstrument': 'This instrument is not on the server yet.',
+      'ruleSetupsTitle': 'Rule-based setups',
+      'ruleSetupsNote': 'Setups proposed by the AI engine’s rules. Version 1 has no trained model and its rules are not validated after costs, so no probability, score or win rate is shown.',
+      'ruleSetupsEmpty': 'No setups published yet.',
+      'setupBuy': 'Buy',
+      'setupSell': 'Sell',
+      'outcomeOpen': 'Open',
+      'outcomeTp': 'Target reached',
+      'outcomeSl': 'Stop reached',
+      'outcomeExpired': 'Expired',
+      'triadTitle': 'TRIAD signals',
+      'triadOpen': 'Open now',
+      'triadClosed': 'Recently closed',
+      'triadEmpty': 'No TRIAD signals yet.',
+      'triadSignalled': 'Signalled',
+      'triadOpened': 'Trade open',
+      'triadSkipped': 'Skipped',
+      'triadExpired': 'Expired, no trade',
+      'triadClosedState': 'Closed',
+      'triadRef': 'Ref. price {price}',
+      'triadEntry': 'Entry {price}',
+      'triadStopDist': 'Stop distance {value}',
+      'triadExit': 'Exit: {reason}',
+      'triadR': '{value} R',
+      'exitSl': 'stop',
+      'exitTp': 'target',
+      'exitTime': 'time',
+      'exitManual': 'manual',
+      'aiSectionError': 'Could not load this section.',
     },
     'ar': {
       // Common
@@ -2274,6 +2318,50 @@ class AppLocalizations {
       'pushWhyContinue': 'متابعة',
       'pushWhyNotNow': 'ليس الآن',
       'pushTurnedOn': 'الإشعارات الفورية مفعّلة',
+      'aiInsightsTitle': 'تحليلات الذكاء الاصطناعي',
+      'aiInsightsOpen': 'فتح تحليلات الذكاء الاصطناعي',
+      'aiInsightsIntro': 'يلي نشره محرّك الذكاء الاصطناعي بالمنصّة. تحليل بس: المنصّة ما بتفتح صفقات.',
+      'typicalRangeTitle': 'النطاق المعتاد لليوم',
+      'typicalRangeWindow': 'يوم تداول نيويورك، 02:00–16:45',
+      'typicalRangeMove': 'حجم الحركة المعتاد',
+      'typicalRangeMoveHint': 'حجم نطاق اليوم، مش اتجاهه',
+      'typicalRangePct': 'النطاق المعتاد % (p20–p80)',
+      'typicalRangeUsd': 'النطاق المعتاد بالدولار (p20–p80)',
+      'typicalRangeMedian': 'الوسيط {value}',
+      'typicalRangeNote': 'النطاق المعتاد هو المكان يلي وقع فيه مدى اليوم (من الأعلى للأدنى) بحوالي 60% من الأيام الماضية. مش هدف، ومش أعلى أو أدنى متوقع. وصف النشاط وصف بس: بدون اتجاه وبدون صفقة.',
+      'typicalRangePending': 'لسّا ما انتشر ليوم {day}',
+      'typicalRangeBeforeWindow': 'يوم تداول نيويورك بيبلّش الساعة 02:00 بتوقيت نيويورك.',
+      'typicalRangeWeekend': 'ما في يوم تداول اليوم (عطلة).',
+      'typicalRangeNotReceived': 'محرّك الذكاء الاصطناعي لسّا ما نشر نطاق اليوم.',
+      'typicalRangeNoInstrument': 'هالأداة لسّا مش موجودة عالخادم.',
+      'ruleSetupsTitle': 'Setups مبنية على قواعد',
+      'ruleSetupsNote': 'Setups بيقترحها محرّك الذكاء الاصطناعي من قواعده. النسخة الأولى ما فيها نموذج مدرّب وقواعدها مش متحقّق منها بعد التكاليف، فما منعرض احتمال ولا تقييم ولا نسبة نجاح.',
+      'ruleSetupsEmpty': 'لسّا ما في setups منشورة.',
+      'setupBuy': 'شراء',
+      'setupSell': 'بيع',
+      'outcomeOpen': 'مفتوح',
+      'outcomeTp': 'وصل للهدف',
+      'outcomeSl': 'وصل للوقف',
+      'outcomeExpired': 'انتهى',
+      'triadTitle': 'إشارات TRIAD',
+      'triadOpen': 'مفتوحة هلّق',
+      'triadClosed': 'مسكّرة مؤخرًا',
+      'triadEmpty': 'لسّا ما في إشارات TRIAD.',
+      'triadSignalled': 'إشارة',
+      'triadOpened': 'صفقة مفتوحة',
+      'triadSkipped': 'متجاوزة',
+      'triadExpired': 'انتهت بدون صفقة',
+      'triadClosedState': 'مسكّرة',
+      'triadRef': 'السعر المرجعي {price}',
+      'triadEntry': 'الدخول {price}',
+      'triadStopDist': 'مسافة الوقف {value}',
+      'triadExit': 'الخروج: {reason}',
+      'triadR': '{value} R',
+      'exitSl': 'الوقف',
+      'exitTp': 'الهدف',
+      'exitTime': 'الوقت',
+      'exitManual': 'يدوي',
+      'aiSectionError': 'ما قدرنا نحمّل هالقسم.',
     },
   };
 
@@ -3108,6 +3196,52 @@ class AppLocalizations {
 
   // Insights
   String get insightsTitle => _v('insightsTitle');
+
+  // ── AI insights ──
+  String get aiInsightsTitle => _v('aiInsightsTitle');
+  String get aiInsightsOpen => _v('aiInsightsOpen');
+  String get aiInsightsIntro => _v('aiInsightsIntro');
+  String get typicalRangeTitle => _v('typicalRangeTitle');
+  String get typicalRangeWindow => _v('typicalRangeWindow');
+  String get typicalRangeMove => _v('typicalRangeMove');
+  String get typicalRangeMoveHint => _v('typicalRangeMoveHint');
+  String get typicalRangePct => _v('typicalRangePct');
+  String get typicalRangeUsd => _v('typicalRangeUsd');
+  String typicalRangeMedian(String value) => _f('typicalRangeMedian', {'value': value});
+  String get typicalRangeNote => _v('typicalRangeNote');
+  String typicalRangePending(String day) => _f('typicalRangePending', {'day': day});
+  String get typicalRangeBeforeWindow => _v('typicalRangeBeforeWindow');
+  String get typicalRangeWeekend => _v('typicalRangeWeekend');
+  String get typicalRangeNotReceived => _v('typicalRangeNotReceived');
+  String get typicalRangeNoInstrument => _v('typicalRangeNoInstrument');
+  String get ruleSetupsTitle => _v('ruleSetupsTitle');
+  String get ruleSetupsNote => _v('ruleSetupsNote');
+  String get ruleSetupsEmpty => _v('ruleSetupsEmpty');
+  String get setupBuy => _v('setupBuy');
+  String get setupSell => _v('setupSell');
+  String get outcomeOpen => _v('outcomeOpen');
+  String get outcomeTp => _v('outcomeTp');
+  String get outcomeSl => _v('outcomeSl');
+  String get outcomeExpired => _v('outcomeExpired');
+  String get triadTitle => _v('triadTitle');
+  String get triadOpen => _v('triadOpen');
+  String get triadClosed => _v('triadClosed');
+  String get triadEmpty => _v('triadEmpty');
+  String get triadSignalled => _v('triadSignalled');
+  String get triadOpened => _v('triadOpened');
+  String get triadSkipped => _v('triadSkipped');
+  String get triadExpired => _v('triadExpired');
+  String get triadClosedState => _v('triadClosedState');
+  String triadRef(String price) => _f('triadRef', {'price': price});
+  String triadEntry(String price) => _f('triadEntry', {'price': price});
+  String triadStopDist(String value) => _f('triadStopDist', {'value': value});
+  String triadExit(String reason) => _f('triadExit', {'reason': reason});
+  String triadR(String value) => _f('triadR', {'value': value});
+  String get exitSl => _v('exitSl');
+  String get exitTp => _v('exitTp');
+  String get exitTime => _v('exitTime');
+  String get exitManual => _v('exitManual');
+  String get aiSectionError => _v('aiSectionError');
   String get insightsPeriodsLabel => _v('insightsPeriodsLabel');
   String get insightsPeriod7 => _v('insightsPeriod7');
   String get insightsPeriod30 => _v('insightsPeriod30');
