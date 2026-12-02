@@ -106,6 +106,22 @@ describe('HTTP client', () => {
     await expect(http.request('GET', '/q', { schema: z.object({ price: z.number() }) })).rejects.toMatchObject({ kind: 'contract' });
   });
 
+  it('lets one call wait longer than the default timeout', async () => {
+    // a fetch that answers after 30 ms, or rejects when its signal aborts
+    const slow = (_url: string, init: RequestInit) =>
+      new Promise((resolve, reject) => {
+        const t = setTimeout(() => resolve(json(200, { ok: true })), 30);
+        init.signal?.addEventListener('abort', () => {
+          clearTimeout(t);
+          reject(new DOMException('timed out', 'TimeoutError'));
+        });
+      });
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(slow));
+    const http = createHttpClient({ ...base, timeoutMs: 5, getToken: () => undefined });
+    await expect(http.request('GET', '/slow', { schema: z.unknown() })).rejects.toMatchObject({ kind: 'timeout' });
+    await expect(http.request('GET', '/slow', { schema: z.object({ ok: z.boolean() }), timeoutMs: 1000 })).resolves.toEqual({ ok: true });
+  });
+
   it('maps network failure, timeout and cancellation', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
     const http = createHttpClient({ ...base, getToken: () => undefined });
