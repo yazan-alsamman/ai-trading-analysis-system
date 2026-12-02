@@ -283,6 +283,19 @@ def investinglive(path: Path) -> list[dict]:
     return out
 
 
+def multisource(path: Path) -> list[dict]:
+    """CSV from multisource.py (published_at, title, url, subset); research-only terms."""
+    out = []
+    with path.open(newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            when = datetime.fromisoformat(r["published_at"].replace("Z", "+00:00"))
+            x = row("multisource_2014_2025", when, "minute", r["title"], r.get("url", ""),
+                    f"HF financial-news-multisource ({r.get('subset', '')}); research only")
+            if x:
+                out.append(x)
+    return out
+
+
 # ------------------------------------------------------------------------------------- main
 
 
@@ -290,6 +303,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--investinglive-csv", type=Path)
+    ap.add_argument("--multisource-csv", type=Path)
     ap.add_argument("--skip-gdelt", action="store_true")
     ap.add_argument("--gdelt-days", type=int, default=90, help="days back (~3 months max)")
     args = ap.parse_args(argv)
@@ -303,6 +317,8 @@ def main(argv: list[str] | None = None) -> int:
     }
     if args.investinglive_csv:
         sources["investinglive_db"] = lambda: investinglive(args.investinglive_csv)
+    if args.multisource_csv:
+        sources["multisource_2014_2025"] = lambda: multisource(args.multisource_csv)
     if not args.skip_gdelt:
         sources["gdelt_doc"] = lambda: gdelt(args.gdelt_days * 2)
 
