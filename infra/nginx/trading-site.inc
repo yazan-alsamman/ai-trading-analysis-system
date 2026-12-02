@@ -47,8 +47,13 @@ location /api/v1/ingest/ {
 }
 
 # TRIAD push (docs/triad.md): up to 500 events per request from the gold engine on the VPS.
-# Reached over HTTPS through the host proxy (infra/host-nginx, where the VPS allow-list lives).
+# Only Fadi's VPS may post here (his request, 2026-12-02: the sender uses plain HTTP on :8080).
+# $remote_addr is the real client on both entries: port 80 directly, and 8090 through the host
+# proxy (real_ip from our compose subnet only, default.conf), so a spoofed X-Forwarded-For on
+# port 80 cannot pass. A new VPS address: change it here and redeploy.
 location = /api/v1/triad/events {
+    allow 162.35.107.117;
+    deny all;
     client_max_body_size 2m;
     proxy_pass $backend;
 }

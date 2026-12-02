@@ -3,7 +3,9 @@ from our aligned candle, the per-timeframe range limits, the call and its errors
 analysis shows (conditions hidden on NO_TRADE), and the chart-analysis flow end to end with the
 VPS replaced by a mock transport, against Fadi's recorded samples."""
 
+import hashlib
 import json
+import ssl
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
@@ -103,6 +105,8 @@ def test_signal_view_keeps_conditions_and_no_trade_hides_them() -> None:
     assert first.brain == "LEVELS" and first.side == "buy" and first.score > first.threshold
     assert 0 < len(first.factors) <= 5 and first.factors[0].meaning_ar
     assert signal.conditions and signal.levels and signal.near_misses
+    assert signal.conditions[0].price == 4172.77  # drawn on the chart with a SIGNAL
+    assert signal.levels[0].code == "h4l"
     assert signal.label == "demo / forward test"
 
     quiet = triad_explain.view(sample("no_trade_m1"), at, "M1")
@@ -254,3 +258,31 @@ async def test_no_call_when_the_chart_is_not_aligned(
     ]
     r = (await post(client, bearer(create_access_token(user)))).json()["result"]
     assert r["triad"] is None and called == []
+
+
+# --- the pinned certificate ---------------------------------------------------------------------
+
+CERT = Path(triad_explain.__file__).parent.parent / "certs" / "triad_explain.pem"
+
+
+def test_the_bundled_certificate_is_fadis() -> None:
+    # the fingerprint Fadi sent with it (email of 2026-12-02); a swapped file fails here
+    der = ssl.PEM_cert_to_DER_cert(CERT.read_text(encoding="ascii"))
+    assert hashlib.sha256(der).hexdigest().upper() == (
+        "B5523201A2EF27F320CCAE38F76A0112C081792F557986C48A8C6CF2EADAE1CA"
+    )
+
+
+def test_only_the_pinned_certificate_is_trusted(monkeypatch: pytest.MonkeyPatch) -> None:
+    settings = get_settings()
+    monkeypatch.setattr(settings, "triad_explain_ca_file", str(CERT))
+    ctx = triad_explain.tls_context()
+    assert ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname
+    trusted = ctx.get_ca_certs()
+    assert len(trusted) == 1 and "triad-explain" in str(trusted[0]["subject"])
+
+
+async def test_a_missing_certificate_file_falls_back(monkeypatch, on) -> None:
+    monkeypatch.setattr(on, "triad_explain_ca_file", "/nonexistent/triad.pem")
+    status, _, skip, _ = await triad_explain.call({"schema": triad_explain.SCHEMA})
+    assert status is None and skip == "unavailable"

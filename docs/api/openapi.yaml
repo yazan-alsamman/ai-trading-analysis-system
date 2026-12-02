@@ -23562,6 +23562,11 @@ components:
             - sell
           - type: 'null'
           title: Side
+        price:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Price
         status:
           anyOf:
           - type: string
@@ -23833,6 +23838,11 @@ components:
         name:
           type: string
           title: Name
+        code:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Code
         price:
           type: number
           title: Price

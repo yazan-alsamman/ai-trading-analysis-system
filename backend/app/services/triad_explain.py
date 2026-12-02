@@ -17,6 +17,7 @@ Rules (agreed with Fadi, 2026-12-02):
 Advisory only: TRIAD is a demo / forward test. Nothing here places or suggests an order."""
 
 import logging
+import ssl
 import time
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -94,6 +95,7 @@ class TriadNearMissView(BaseModel):
 
 class TriadLevelView(BaseModel):
     name: str
+    code: str | None = None  # TRIAD's short id (pdh, asl, h4l, ...), the chart label
     price: float
     where: Literal["above", "below", "at"] | None = None
     distance_usd: float | None = None
@@ -102,6 +104,7 @@ class TriadLevelView(BaseModel):
 class TriadConditionView(BaseModel):
     text: str  # TRIAD's "if"
     side: Literal["buy", "sell"] | None = None
+    price: float | None = None  # the level whose close-through triggers it (drawn on SIGNAL)
     status: str | None = None
 
 
@@ -199,6 +202,14 @@ ERRORS: dict[str, Skip] = {
 }
 
 
+def tls_context() -> ssl.SSLContext:
+    """Certificate checks for the VPS: with TRIAD_EXPLAIN_CA_FILE, that certificate is the only
+    one trusted (TRIAD's is self-signed, CA:TRUE, IP SAN), so any other server fails the
+    handshake. Hostname (IP) checks stay on."""
+    ca = get_settings().triad_explain_ca_file
+    return ssl.create_default_context(cafile=ca) if ca else ssl.create_default_context()
+
+
 async def call(
     body: dict[str, Any], *, transport: httpx.AsyncBaseTransport | None = None
 ) -> tuple[int | None, dict[str, Any] | None, Skip | None, int]:
@@ -208,7 +219,7 @@ async def call(
     started = time.monotonic()
     try:
         async with httpx.AsyncClient(
-            timeout=s.triad_explain_timeout_seconds, transport=transport
+            timeout=s.triad_explain_timeout_seconds, transport=transport, verify=tls_context()
         ) as client:
             res = await client.post(
                 url, json=body, headers={"X-API-Key": s.triad_explain_key.get_secret_value()}
@@ -217,6 +228,9 @@ async def call(
         return None, None, "timeout", int((time.monotonic() - started) * 1000)
     except httpx.HTTPError:
         logger.warning("triad explain: the VPS did not answer", exc_info=True)
+        return None, None, "unavailable", int((time.monotonic() - started) * 1000)
+    except OSError:  # TRIAD_EXPLAIN_CA_FILE missing or unreadable
+        logger.error("triad explain: cannot load TRIAD_EXPLAIN_CA_FILE", exc_info=True)
         return None, None, "unavailable", int((time.monotonic() - started) * 1000)
     latency = int((time.monotonic() - started) * 1000)
     try:
@@ -296,6 +310,7 @@ def view(response: dict[str, Any], candle_utc: datetime, timeframe: str) -> Tria
             levels.append(
                 TriadLevelView(
                     name=str(lv.get("name") or lv.get("level") or "level"),
+                    code=str(lv["level"]) if lv.get("level") else None,
                     price=float(lv["price"]),
                     where=where,
                     distance_usd=_num(lv.get("distance_usd")),
@@ -334,7 +349,7 @@ def view(response: dict[str, Any], candle_utc: datetime, timeframe: str) -> Tria
             if isinstance(c, dict) and c.get("if"):
                 conditions.append(
                     TriadConditionView(text=str(c["if"]), side=_side(c.get("side")),
-                                       status=c.get("status"))
+                                       price=_num(c.get("level_price")), status=c.get("status"))
                 )  # fmt: skip
     now_raw = response.get("signals_now") or []
     latency = response.get("latency_ms")

@@ -36972,6 +36972,17 @@
             ],
             "title": "Side"
           },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
           "status": {
             "anyOf": [
               {
@@ -37383,6 +37394,17 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
           },
           "price": {
             "type": "number",

@@ -2,7 +2,8 @@ import type { AxisTick, ChartAnalysisResult } from '@/domain/aiInsights';
 
 /** What the chart-image model read, as lines and bands to draw (ChartAnnotations). */
 
-export type LevelKind = 'support' | 'resistance' | 'entry' | 'stop' | 'target';
+/** triad: one of TRIAD's own levels; trigger: TRIAD's trigger level, only with a SIGNAL. */
+export type LevelKind = 'support' | 'resistance' | 'entry' | 'stop' | 'target' | 'triad' | 'trigger';
 
 export interface Level {
   kind: LevelKind;
@@ -69,7 +70,41 @@ export function levelsOf(r: ChartAnalysisResult): {
     if (stopLoss !== null) levels.push({ kind: 'stop', price: stopLoss, label: 'Stop' });
     if (takeProfit !== null) levels.push({ kind: 'target', price: takeProfit, label: 'Target' });
   }
-  return { levels, bands };
+  return { levels: [...levels, ...triadLevelsOf(r)], bands };
+}
+
+/** TRIAD's levels drawn with ours: the nearest few to its price, so the scale stays readable. */
+export const TRIAD_LEVELS_DRAWN = 6;
+
+/**
+ * TRIAD's reading as lines: its nearest levels, and with a SIGNAL the level whose close-through
+ * triggers it. On NO_TRADE no trigger (or entry) is drawn (Yazan): the backend sends no
+ * conditions then, and they are ignored here too.
+ */
+export function triadLevelsOf(r: ChartAnalysisResult): Level[] {
+  const t = r.triad;
+  if (!t) return [];
+  const near = [...t.levels]
+    .sort((a, b) => Math.abs(a.distanceUsd ?? a.price - (t.price ?? a.price)) - Math.abs(b.distanceUsd ?? b.price - (t.price ?? b.price)))
+    .slice(0, TRIAD_LEVELS_DRAWN);
+  const out: Level[] = near.map((l) => ({ kind: 'triad', price: l.price, label: `TRIAD ${(l.code ?? l.name).toUpperCase()}` }));
+  if (t.verdict === 'SIGNAL') {
+    for (const c of t.conditions) {
+      if (c.price === null) continue;
+      const side = c.side === 'buy' ? ' buy' : c.side === 'sell' ? ' sell' : '';
+      out.push({ kind: 'trigger', price: c.price, label: `TRIAD${side} trigger` });
+    }
+  }
+  // one line per price: a trigger replaces the plain level it sits on
+  const triggers = new Set(out.filter((l) => l.kind === 'trigger').map((l) => l.price));
+  const seen = new Set<string>();
+  return out.filter((l) => {
+    if (l.kind === 'triad' && triggers.has(l.price)) return false;
+    const key = `${l.kind}-${l.price}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 /**

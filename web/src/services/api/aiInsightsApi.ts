@@ -325,11 +325,11 @@ const TriadChartRead = z.object({
   signals_now: z.array(TriadChartSignalRead).default([]),
   price: num,
   session: str,
-  levels: z.array(z.object({ name: z.string(), price: z.number(), where: z.enum(['above', 'below', 'at']).nullable().optional().catch(null), distance_usd: num })).default([]),
+  levels: z.array(z.object({ name: z.string(), code: str, price: z.number(), where: z.enum(['above', 'below', 'at']).nullable().optional().catch(null), distance_usd: num })).default([]),
   next_release: str,
   range_signals: z.array(TriadChartSignalRead).default([]),
   near_misses: z.array(TriadChartSignalRead).default([]),
-  conditions: z.array(z.object({ text: z.string(), side: TriadSide, status: str })).default([]),
+  conditions: z.array(z.object({ text: z.string(), side: TriadSide, price: num, status: str })).default([]),
 });
 type TriadSignalIn = z.infer<typeof TriadChartSignalRead>;
 const toTriadSignal = (s: TriadSignalIn) => ({
@@ -355,7 +355,7 @@ export function toTriadChartReading(raw: unknown): TriadChartReading | null {
     signalsNow: t.signals_now.map(toTriadSignal),
     price: t.price,
     session: t.session,
-    levels: t.levels.map((l) => ({ name: l.name, price: l.price, where: l.where ?? null, distanceUsd: l.distance_usd })),
+    levels: t.levels.map((l) => ({ name: l.name, code: l.code, price: l.price, where: l.where ?? null, distanceUsd: l.distance_usd })),
     nextRelease: t.next_release,
     rangeSignals: t.range_signals.map(toTriadSignal),
     nearMisses: t.near_misses.map(toTriadSignal),

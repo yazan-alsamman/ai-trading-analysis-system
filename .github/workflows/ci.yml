@@ -281,6 +281,13 @@ jobs:
           if docker compose logs backend | grep -q 'client=198.51.100.9'; then
             echo "::error::a spoofed X-Forwarded-For on port 80 reached the backend"; exit 1
           fi
+          # TRIAD push: only Fadi's VPS (162.35.107.117) gets past nginx, on either entry
+          code() { curl -sS -o /dev/null -w '%{http_code}' -X POST "$@"; }
+          [ "$(code -H 'X-Forwarded-For: 203.0.113.7' http://127.0.0.1:8090/api/v1/triad/events)" = 403 ]
+          [ "$(code -H 'X-Forwarded-For: 162.35.107.117' http://localhost/api/v1/triad/events)" = 403 ]
+          vps="$(code -H 'X-Forwarded-For: 162.35.107.117' http://127.0.0.1:8090/api/v1/triad/events)"
+          echo "TRIAD push from the VPS address: $vps (the backend answers, not nginx)"
+          [ "$vps" != 403 ]
       - name: Stack logs
         if: failure()
         run: >-
