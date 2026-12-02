@@ -1,0 +1,414 @@
+{
+  "registration": "docs/news/PREREG_NEWS_REVISED.md at a9df605",
+  "clusters": {
+    "all": 4719,
+    "usable_y60": 3939,
+    "usable_y15": 4627
+  },
+  "m3_joined": true,
+  "family_e1": {
+    "family": "QL",
+    "mean_loss": {
+      "QL": 0.13882137329983144,
+      "QG": 0.14431462302095835
+    },
+    "windows": "2015-01-01 to 2024-01-01"
+  },
+  "family_e2": {
+    "family": "QL",
+    "mean_loss": {
+      "QL": 0.13775792422894165,
+      "QG": 0.14730074064528412
+    },
+    "windows": "2015-01-01 to 2018-01-01"
+  },
+  "E1": {
+    "candidate": "QL",
+    "clusters": 551,
+    "mean_loss": {
+      "B1": 0.14344410985189024,
+      "B2": 0.1349017391228124,
+      "B3": 0.15767105455386793,
+      "QL": 0.13711531265342192
+    },
+    "difference": {
+      "B1": -0.006328797198468322,
+      "B2": 0.002213573530609525,
+      "B3": -0.020555741900446012
+    },
+    "p_one_sided": {
+      "B1": 0.07999200079992001,
+      "B2": 0.7853214678532147,
+      "B3": 9.999000099990002e-05
+    },
+    "p_holm": {
+      "B3": 0.00029997000299970003,
+      "B1": 0.15998400159984003,
+      "B2": 0.7853214678532147
+    },
+    "ci95_difference": {
+      "B1": [
+        -0.01514428373012611,
+        0.0023990445679248776
+      ],
+      "B2": [
+        -0.0028681725436782808,
+        0.007716595542071804
+      ],
+      "B3": [
+        -0.028786175245944675,
+        -0.012083709975254953
+      ]
+    },
+    "best_baseline": "B2",
+    "periods_candidate_vs_best": {
+      "2024": [
+        0.14250199440905142,
+        0.13896648948015833
+      ],
+      "2025-01-01 to 2026-01-09": [
+        0.1315900030584931,
+        0.13073238121950534
+      ]
+    },
+    "coverage": 0.6243194192377496,
+    "coverage_by_year": {
+      "2024": 0.6165,
+      "2025": 0.6226,
+      "2026": 1.0
+    },
+    "coverage_by_lead": {
+      "10-Year Note Auction": {
+        "mean": 0.5417,
+        "size": 24
+      },
+      "30-Year Bond Auction": {
+        "mean": 0.625,
+        "size": 24
+      },
+      "ADP Nonfarm Employment Change": {
+        "mean": 0.7059,
+        "size": 17
+      },
+      "CB Consumer Confidence Index": {
+        "mean": 0.7083,
+        "size": 24
+      },
+      "Core CPI m/m": {
+        "mean": 0.3182,
+        "size": 22
+      },
+      "Core PCE Price Index m/m": {
+        "mean": 0.6316,
+        "size": 19
+      },
+      "Durable Goods Orders m/m": {
+        "mean": 0.6667,
+        "size": 15
+      },
+      "EIA Crude Oil Stocks Change": {
+        "mean": 0.6,
+        "size": 105
+      },
+      "Existing Home Sales": {
+        "mean": 0.9,
+        "size": 20
+      },
+      "FOMC Press Conference": {
+        "mean": 0.625,
+        "size": 16
+      },
+      "Fed Chair Powell Speech": {
+        "mean": 0.65,
+        "size": 20
+      },
+      "Fed Chair Powell Testimony": {
+        "mean": 0.5,
+        "size": 4
+      },
+      "Fed Interest Rate Decision": {
+        "mean": 0.4375,
+        "size": 16
+      },
+      "GDP q/q": {
+        "mean": 0.6316,
+        "size": 19
+      },
+      "ISM Manufacturing PMI": {
+        "mean": 0.5652,
+        "size": 23
+      },
+      "ISM Non-Manufacturing PMI": {
+        "mean": 0.6,
+        "size": 15
+      },
+      "Initial Jobless Claims": {
+        "mean": 0.7576,
+        "size": 66
+      },
+      "JOLTS Job Openings": {
+        "mean": 0.7,
+        "size": 10
+      },
+      "MNI Chicago Business Barometer": {
+        "mean": 0.5294,
+        "size": 17
+      },
+      "New Home Sales": {
+        "mean": 0.5,
+        "size": 12
+      },
+      "Nonfarm Payrolls": {
+        "mean": 0.5417,
+        "size": 24
+      },
+      "PPI m/m": {
+        "mean": 0.4,
+        "size": 10
+      },
+      "Philadelphia Fed Manufacturing Index": {
+        "mean": 0.5,
+        "size": 2
+      },
+      "Retail Sales m/m": {
+        "mean": 0.8,
+        "size": 20
+      },
+      "S&P Global Manufacturing PMI": {
+        "mean": 0.6667,
+        "size": 3
+      },
+      "S&P Global Services PMI": {
+        "mean": 0.75,
+        "size": 4
+      }
+    },
+    "loss_by_year": {
+      "2024": {
+        "B1": 0.14288,
+        "B2": 0.13897,
+        "B3": 0.15996,
+        "QL": 0.1425
+      },
+      "2025": {
+        "B1": 0.14509,
+        "B2": 0.13207,
+        "B3": 0.15701,
+        "QL": 0.13294
+      },
+      "2026": {
+        "B1": 0.10357,
+        "B2": 0.08004,
+        "B3": 0.09152,
+        "QL": 0.08064
+      }
+    },
+    "placebo": {
+      "rows": 490,
+      "candidate_loss": 0.171772601166138,
+      "B3_loss": 0.16406260578226534,
+      "p_one_sided": 0.9335066493350664,
+      "ci95_difference": [
+        -0.002832239453074927,
+        0.017076301666903
+      ]
+    },
+    "rules": {
+      "1_below_each_baseline_holm": false,
+      "2_below_best_in_both_periods": false,
+      "3_coverage_55_65": true,
+      "4_placebo_not_significant": true
+    },
+    "passes": false,
+    "y15_mean_loss_reported": {
+      "B1": 0.1523613012236875,
+      "B2": 0.21354423375344878,
+      "B3": 0.1768861881680016,
+      "QL": 0.14691544044491223
+    },
+    "fit_info": [
+      {
+        "alpha": 0.01,
+        "conformal_shift": 0.00867882497093575
+      },
+      {
+        "alpha": 0.01,
+        "conformal_shift": 0.012546022993116246
+      }
+    ]
+  },
+  "E2": {
+    "family": "QL",
+    "clusters_with_z": 1410,
+    "mean_loss": {
+      "stage_A": 0.1349414373313935,
+      "stage_B": 0.13534015701351945
+    },
+    "difference": 0.0003987196821259762,
+    "p_one_sided": 0.9121087891210878,
+    "p_holm_with_e1": 1.0,
+    "ci95_difference": [
+      -0.00015589874701091517,
+      0.0010305024597348307
+    ],
+    "loss_by_year": {
+      "2018": {
+        "A": 0.13538,
+        "B": 0.13538
+      },
+      "2019": {
+        "A": 0.1251,
+        "B": 0.1251
+      },
+      "2020": {
+        "A": 0.13386,
+        "B": 0.13574
+      },
+      "2021": {
+        "A": 0.12965,
+        "B": 0.13001
+      },
+      "2022": {
+        "A": 0.13464,
+        "B": 0.13347
+      },
+      "2023": {
+        "A": 0.14441,
+        "B": 0.14543
+      },
+      "2024": {
+        "A": 0.15016,
+        "B": 0.15065
+      }
+    },
+    "years_lower_2019_2024": 1,
+    "real_gain": -0.0003987196821259762,
+    "permutations": 1000,
+    "permutation_share_below_real": 0.772,
+    "permutation_note": "stage B refitted for every permutation; QL's L1 penalty per window is the one the real run chose (the inner CV is not repeated)",
+    "rules": {
+      "1_lower_holm_with_e1": false,
+      "2_permutation_95": false,
+      "3_lower_in_5_of_2019_2024": false
+    },
+    "passes": false
+  },
+  "E7": {
+    "family": "QL",
+    "clusters": 551,
+    "mean_loss": {
+      "stage_A": 0.13711531265342192,
+      "stage_A_E7": 0.13527906472304527
+    },
+    "difference": -0.001836247930376631,
+    "p_one_sided": 0.0032996700329967,
+    "ci95_difference": [
+      -0.003291198073230913,
+      -0.0005337410111749304
+    ],
+    "difference_by_period": {
+      "2024": -0.0025208823210859164,
+      "2025-01-01 to 2026-01-09": -0.0011339942722593862
+    },
+    "coverage_E7": 0.6225045372050817,
+    "supported": true,
+    "feature_missing_share": {
+      "gvz_missing": 0.0,
+      "ust2y_missing": 0.0,
+      "lead_absz_missing": 0.570957095709571
+    },
+    "not_run": {
+      "y15": "not computed (Addendum 1)",
+      "SHAP": "not computed (Addendum 1)"
+    },
+    "fred_files": {
+      "GVZCLS.csv": {
+        "sha256": "dba75e14d81d87e926d9a049fab4d291a214b15d219db4cae1bbcb7f58ad52d0",
+        "modified_utc": "2026-12-02T13:14:56.025327682+00:00"
+      },
+      "DGS2.csv": {
+        "sha256": "028a088b57fe5da24a6f6aae392aab41411038049cc3d3c5199b0e72cf966588",
+        "modified_utc": "2026-12-02T13:14:57.714716911+00:00"
+      }
+    }
+  },
+  "E4_reported": {
+    "clusters": 1410,
+    "stage_B": 0.1291894091706583,
+    "stage_C": 0.12069821860355288,
+    "difference": -0.008491190567105426,
+    "p_one_sided": 9.999000099990002e-05,
+    "ci95_difference": [
+      -0.010560177165079804,
+      -0.006468863889490551
+    ]
+  },
+  "E3_reported": {
+    "all:ret1": {
+      "n": 972,
+      "slope": -8.127905720903147e-06,
+      "ci95": [
+        -0.00013631255620333432,
+        -1.3006075091231191e-06
+      ],
+      "sign_agreement": 0.6090534979423868
+    },
+    "all:ret15": {
+      "n": 972,
+      "slope": -1.2455464197098931e-06,
+      "ci95": [
+        -0.00012109410863415965,
+        1.0567488960455318e-05
+      ],
+      "sign_agreement": 0.5473251028806584
+    },
+    "Nonfarm Payrolls:ret1": {
+      "n": 68,
+      "slope": -2.7528361241403465e-06,
+      "ci95": [
+        -0.00024453145539929204,
+        5.690684234406956e-06
+      ],
+      "sign_agreement": 0.5735294117647058
+    },
+    "Nonfarm Payrolls:ret15": {
+      "n": 68,
+      "slope": 3.5194225404139117e-06,
+      "ci95": [
+        -0.0005173070622762494,
+        2.1897152052600868e-05
+      ],
+      "sign_agreement": 0.5294117647058824
+    }
+  },
+  "not_run": {
+    "E5": "FOMC-RoBERTa not pinned (§12 item 4)",
+    "QN": "secondary model not built",
+    "SHAP": "not computed",
+    "robustness_8_5": "ForexFactory licence unchecked (§12 item 3); winsorised and second-readout reruns not built"
+  },
+  "event_study_reported": "omitted here (per lead event and year, y15/y60 mean, median, n); kept on the run machine as es.txt beside run_result.json",
+  "_provenance": {
+    "commit": "997772a",
+    "machine": "Yazan's PC (Windows), --jobs 15",
+    "started_utc": "2026-12-02T13:16:23Z",
+    "ended_utc": "2026-12-02T14:04:01Z",
+    "original_file": {
+      "name": "run_result.json",
+      "bytes": 81953,
+      "sha256": "951661c121eebf1f96930f708397719e449af400b39d1058de4967dbc2735f23"
+    },
+    "run_permutations_sha256": "37b491fb3573e08cead34e9b0acb0919bf71111d5a584a3b64d8c6035bb08e32",
+    "note": "This copy was transcribed key by key from the original (numbers unchanged); it is not byte-identical, so its own hash differs.",
+    "python": "3.13.16",
+    "packages": {
+      "numpy": "2.5.4",
+      "pandas": "3.1.0",
+      "pyarrow": "26.0.0",
+      "joblib": "1.6.0",
+      "lightgbm": "4.7.0",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1"
+    }
+  }
+}

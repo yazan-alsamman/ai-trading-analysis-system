@@ -174,12 +174,15 @@ is a registered model (B1-B3, QL, QG, CQR). Notebooks under `notebooks/news/`.
 | 2026-11-30 (`50c65fd`) | **2018 used for a choice:** after 2018 showed 6/24 coverage at 15 min, an exploratory p20-only calibration of the 15-minute model was added, then kept "fixed from 2018" for 2019 onward (correction of 2026-12-01 after Fadi's review: the first version of this log said all calibration was chosen on development) | `03_stage_a_2018_validation.ipynb`, `04_stage_a_2019_15m_validation.ipynb` | 15 min = quantile regression + p20 calibration (last 16 errors), from 2019 |
 | 2026-11-30 (`50c65fd`) | **Walk-forward years 2018, 2019, 2020, 2021, 2022, 2023** scored one year at a time with the frozen candidates (each run replays earlier years) | `03`-`08_stage_a_*_validation.ipynb` | 2022: coverage 9/24 (15 min) and 8/24 (60 min). 2023: 12/23 and 13/23 vs historical 12/23 and 15/23; nominal 60%. Other years in the notebooks |
 | 2026-12-01 (`3dd0708`) | **Registered stage A models (B1-B3, QL, QG with CQR; no M3) on development 2012-2023**, six-month walk-forward 2015-2023, for the E1 power statement; under Option 1 it is also E1's development comparison. For E2 it is a look at stage A on its test years 2018-2023 (disclosed; E2's family is chosen on 2012-2017 only) | `news-impact power` on Yazan's PC | Mean pinball (y_60): B1 0.1596, B2 0.1453, B3 0.1676, QL 0.1425, QG 0.1490; QL minus B2 -0.0028 (-2.0%); MDE 0.0052 (3.6% of B2) |
+| 2026-12-02 (`997772a`) | **Registered run, once** (E1 Option 1, E2, Addendum 1 E7; approved at `a9df605` and 2026-12-02), on Yazan's PC | `docs/news/result.md`, `docs/news/run_result.json` | **E1 does not pass**: QL 0.1371 vs B2 0.1349 (Holm p 0.79; inconclusive under the MDE). **E2 does not pass**: +0.0004, p 0.91, permutations 77.2%, 1/6 years. **E7 supported**: −0.0018 (95% −0.0033 to −0.0005), p 0.003, both periods. E4 reported C − B −0.0085 |
 
 Consequence: walk-forward 2018-01 to 2023-12 has been read for stage A. 2024-01 to 2024-06 has not
 been read at any level; the secondary holdout was read at the daily level by `docs/vol/VOL_FORECAST.md`
 (not the minutes after a release). Only the 2026 cTrader final test is fully unread. Decision
 2026-12-01 (PREREG_NEWS_REVISED, end of §13): E1 takes Option 1 (judged on 2024-01-01 to
 2026-01-09); E2 stays on the registered walk-forward with a disclosure line.
+On 2026-12-02 the registered run read 2024-01-01 to 2026-01-09 once (row above); only the
+lockbox (2026-01-10 on) and the 2026 cTrader final test remain unread.
 
 **Sentiment (validation split 2013-2015, 1,813 headlines; test split 2016+ never opened).**
 Notebooks under `notebooks/sentiment/`.
