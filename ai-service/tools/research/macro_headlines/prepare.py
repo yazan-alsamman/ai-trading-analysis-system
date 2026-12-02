@@ -182,10 +182,12 @@ def main(argv: list[str] | None = None) -> int:
         "cross_split_dups_removed": dict(cross),
         "available": {k: len(v) for k, v in by_split.items()},
         "sampled": {k: len(v) for k, v in samples.items()},
-        "sampled_gold_mention": {k: sum(r["gold_mention"] == "1" for r in v)
-                                 for k, v in samples.items()},  # fmt: skip
-        "sampled_by_source": {k: dict(Counter(r["source"] for r in v))
-                              for k, v in samples.items()},  # fmt: skip
+        "sampled_gold_mention": {
+            k: sum(r["gold_mention"] == "1" for r in v) for k, v in samples.items()
+        },  # fmt: skip
+        "sampled_by_source": {
+            k: dict(Counter(r["source"] for r in v)) for k, v in samples.items()
+        },  # fmt: skip
         "sample_sha256": hashes,
     }
     (args.out / "manifest.json").write_text(json.dumps(manifest, indent=2))

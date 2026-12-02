@@ -48,12 +48,21 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--to-year", type=int, default=2025)
     ap.add_argument("--per-year", type=int, default=3000)
     ap.add_argument("--max-len", type=int, default=200, help="longer texts are not headlines")
-    ap.add_argument("--subsets", default="",
-                    help="comma list; only files whose path contains one of these are read")
-    ap.add_argument("--raw", action="store_true",
-                    help="no macro filter, length cap or per-year sample (gold dataset)")
-    ap.add_argument("--first-line", action="store_true",
-                    help="text is headline + body joined by newlines: keep the first line")
+    ap.add_argument(
+        "--subsets",
+        default="",
+        help="comma list; only files whose path contains one of these are read",
+    )
+    ap.add_argument(
+        "--raw",
+        action="store_true",
+        help="no macro filter, length cap or per-year sample (gold dataset)",
+    )
+    ap.add_argument(
+        "--first-line",
+        action="store_true",
+        help="text is headline + body joined by newlines: keep the first line",
+    )
     args = ap.parse_args(argv)
 
     import pyarrow.parquet as pq

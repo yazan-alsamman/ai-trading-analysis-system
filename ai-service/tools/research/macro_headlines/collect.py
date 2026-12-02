@@ -39,7 +39,9 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 UA = "research-headline-collector/1.0 (non-commercial academic project)"
-ZENODO_URL = "https://zenodo.org/records/7976208/files/sentiment_annotated_with_texts.csv?download=1"
+ZENODO_URL = (
+    "https://zenodo.org/records/7976208/files/sentiment_annotated_with_texts.csv?download=1"
+)
 HF_PARQUET_API = "https://huggingface.co/api/datasets/{repo}/parquet"
 HF_REUTERS = "danidanou/Reuters_Financial_News"
 HF_TOPIC = "zeroshot/twitter-financial-news-topic"
@@ -63,26 +65,26 @@ GDELT_TERMS = ("dollar", "fed", "yields", "inflation", "payrolls", "treasury", "
 TAGS: dict[str, str] = {
     "usd": r"\b(dollar|greenback|usd|dxy|dollar index|buck)\b",
     "fx": r"\b(usd/jpy|usdjpy|eur/usd|eurusd|gbp/usd|gbpusd|aud/usd|usd/chf|usd/cad|yen|euro|"
-          r"sterling|pound|swiss franc|yuan|renminbi|loonie|aussie|kiwi)\b",
+    r"sterling|pound|swiss franc|yuan|renminbi|loonie|aussie|kiwi)\b",
     "fed": r"\b(fed|fomc|powell|federal reserve|rate cut|rate hike|rate cuts|rate hikes|"
-           r"interest rates?|dot plot|taper|qe|quantitative|balance sheet|central bank)\b",
+    r"interest rates?|dot plot|taper|qe|quantitative|balance sheet|central bank)\b",
     "other_cb": r"\b(ecb|boj|bank of japan|boe|bank of england|snb|rba|boc|pboc|lagarde|ueda|"
-                r"kuroda|bailey)\b",
+    r"kuroda|bailey)\b",
     "yields": r"\b(yields?|treasur(y|ies)|bonds?|t-notes?|10-year|2-year|real rates?|tips|"
-              r"bund|jgb|gilts?)\b",
+    r"bund|jgb|gilts?)\b",
     "inflation": r"\b(inflation|cpi|pce|ppi|prices rose|price pressures|deflation|"
-                 r"stagflation|core prices)\b",
+    r"stagflation|core prices)\b",
     "jobs": r"\b(payrolls?|nfp|jobs|jobless|unemployment|employment|labor market|labour market|"
-            r"wages|adp|claims)\b",
+    r"wages|adp|claims)\b",
     "growth": r"\b(gdp|recession|ism|pmi|retail sales|consumer confidence|sentiment index|"
-              r"industrial production|durable goods|housing starts|slowdown|soft landing)\b",
+    r"industrial production|durable goods|housing starts|slowdown|soft landing)\b",
     "risk": r"\b(stocks?|equities|s&p|nasdaq|dow|wall street|risk appetite|risk-on|risk-off|"
-            r"risk aversion|sell-?off|rally|vix|volatility|safe[- ]haven|haven)\b",
+    r"risk aversion|sell-?off|rally|vix|volatility|safe[- ]haven|haven)\b",
     "geopolitics": r"\b(war|missile|strike|attack|invasion|troops|sanctions?|conflict|"
-                   r"ceasefire|nuclear|iran|israel|russia|ukraine|north korea|taiwan|"
-                   r"middle east|geopolitic\w*)\b",
+    r"ceasefire|nuclear|iran|israel|russia|ukraine|north korea|taiwan|"
+    r"middle east|geopolitic\w*)\b",
     "trade_fiscal": r"\b(tariffs?|trade war|trade deal|debt ceiling|shutdown|deficit|"
-                    r"stimulus|fiscal|downgrade)\b",
+    r"stimulus|fiscal|downgrade)\b",
     "commodities": r"\b(oil|crude|brent|wti|opec|silver|copper|platinum|commodit(y|ies))\b",
 }
 GOLD = re.compile(r"\b(gold|bullion|xau|xau/usd|xauusd|precious metals?)\b", re.I)
@@ -194,8 +196,9 @@ def reuters_dates(values):
 
     text = values.astype(str).str.replace(r"\s+(EST|EDT|ET)$", "", regex=True).str.strip()
     local = pd.to_datetime(text, format="%a %b %d, %Y %I:%M%p", errors="coerce")
-    return local.dt.tz_localize("America/New_York", ambiguous="NaT",
-                                nonexistent="shift_forward").dt.tz_convert("UTC")
+    return local.dt.tz_localize(
+        "America/New_York", ambiguous="NaT", nonexistent="shift_forward"
+    ).dt.tz_convert("UTC")
 
 
 def reuters(raw: Path) -> list[dict]:
@@ -290,8 +293,14 @@ def multisource(path: Path) -> list[dict]:
         for r in csv.DictReader(f):
             when = datetime.fromisoformat(r["published_at"].replace("Z", "+00:00"))
             prec = "day" if when.hour == 0 and when.minute == 0 and when.second == 0 else "minute"
-            x = row("multisource_2014_2025", when, prec, r["title"], r.get("url", ""),
-                    f"HF financial-news-multisource ({r.get('subset', '')}); research only")
+            x = row(
+                "multisource_2014_2025",
+                when,
+                prec,
+                r["title"],
+                r.get("url", ""),
+                f"HF financial-news-multisource ({r.get('subset', '')}); research only",
+            )
             if x:
                 out.append(x)
     return out
