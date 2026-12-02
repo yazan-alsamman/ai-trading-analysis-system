@@ -388,6 +388,9 @@ Approved by: **Fadi** · Date: **2026-12-01** · Commit: **`a9df605b8a18a5d07cd0
 at that commit"). Any later change to this text is a dated addendum written before the run it
 affects.
 
+Addenda: **Addendum 2** (macro headlines labelled for gold, model M1, 2026-12-02):
+`ADDENDUM_MACRO_HEADLINES.md`, with its own approval line (§10 there).
+
 ## Appendix A: live keyword filter (case-insensitive, whole word)
 
 gold, bullion, XAU, XAUUSD, precious metal(s), Comex gold, SPDR Gold, GLD, central bank gold,
