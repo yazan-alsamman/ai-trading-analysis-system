@@ -53,7 +53,7 @@ dataset is **in** (decided 2026-12-02).
 | Train | pool rows dated to 2019-12-31 + undated | Reuters (25,287), multisource 2014-2019 (17,081), twitter topic (2,662) | 2 LLMs + human review (§6) |
 | Validation V1 | pool rows dated 2020-01-01 to 2025-12-31 | multisource 2020-2024 (8,708), Zenodo 2023 (1,953) | 2 LLMs + human review |
 | Validation V2 | the 361 investingLive rows (2026-10-15 to 2026-12-02) | already seen by served F2 | 2 LLMs + human review |
-| **Test** | **400** | **forward only**: macro headlines from the frozen feed list of `rss_forward.py` (FXStreet news, CNBC Economy, CNBC Finance, MarketWatch top stories, Federal Reserve press releases, investingLive news; polled every 30 minutes from 2026-12-02) published **after the approval commit's time**, filtered by the same keywords, deduplicated (also against every earlier split), the first 400 in time order | two humans, blind, read once |
+| **Test** | **400** | **forward only**: macro headlines from the frozen feed list of `rss_forward.py` (investingLive news, MarketWatch top stories, Bloomberg markets, NYT economy, Guardian economics, BBC business, Investing.com economy; polled every 30 minutes from 2026-12-02; rows from feeds not on this list are never test rows) published **after the approval commit's time**, filtered by the same keywords, deduplicated (also against every earlier split), the first 400 in time order | two humans, blind, read once |
 
 - A normalised headline found in an earlier split is dropped from later ones (G1 rule). Any
   headline that is in the S6 live gold set is removed from the macro test.

@@ -32,7 +32,6 @@ FEEDS = {  # frozen list; changes after the approval commit need a dated note in
     "nyt_economy": "https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml",
     "guardian_economics": "https://www.theguardian.com/business/economics/rss",
     "bbc_business": "https://feeds.bbci.co.uk/news/business/rss.xml",
-    "yahoo_finance": "https://finance.yahoo.com/news/rssindex",
     "investing_economy": "https://www.investing.com/rss/news_14.rss",
 }  # fmt: skip
 FIELDS = ("published_at", "fetched_at", "feed", "headline", "url", "tags", "gold_mention")
