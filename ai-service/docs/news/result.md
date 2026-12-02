@@ -2,7 +2,8 @@
 
 **Run once on 2026-12-02** (13:16 to 14:04 UTC) at commit `997772a`, under
 `PREREG_NEWS_REVISED.md` approved by Fadi at `a9df605` and Addendum 1 (E7, approved 2026-12-02).
-Numbers: [`run_result.json`](run_result.json) (original file SHA-256 `951661c1…2735f23`).
+Numbers: [`run_result.json`](run_result.json) (the original file, SHA-256 `951661c1…2735f23`),
+[`run_permutations.json`](run_permutations.json) and [`event_study.txt`](event_study.txt), committed byte-for-byte in `4f77006`.
 The lockbox (from 2026-01-10) was not read; the build stopped at 2026-01-09.
 
 ## Summary
@@ -47,6 +48,18 @@ Stage A 0.13494, stage B 0.13534: difference +0.00040 (95% −0.00016 to +0.0010
 0.912, Holm with E1 1.0. 1,000 permutations of z within lead event (stage B refitted): the real gain
 beats 77.2% of them. Stage B is lower only in 2022. All three rules fail.
 
+**Why stage B equals stage A exactly in 2018 and 2019** (asked by Fadi, 2026-12-02). CQR fits each
+model on the first 75% of the training rows by time and calibrates on the last 25% (§6). The
+calendar has forecasts only from late 2017, and a z needs 8 earlier surprises, so the first valid z
+values fall in late 2017. For the four windows with test starts 2018-01 to 2019-07 the training set
+ends at most at 2019-06-30, and its first 75% (about 1,570 of 2,090 clusters) ends around 2017-08:
+the fitting rows hold no valid z. Every z column is then constant (z filled with 0, `z_missing` all
+1), scales to zero, and gets a zero coefficient, so the inner CV picks the same L1 penalty and the
+quantiles, the conformal shift and the losses are identical to stage A. From the 2020-01 window on,
+the fitting rows include late-2017 z values and the two stages differ. Consequence, disclosed and
+not changing the verdict: E2 was in effect tested on 2020 to 2024-06, and its rule 3 ("lower in at
+least 5 of 2019-2024") had only five years in which stage B could differ.
+
 ## E7 (Addendum 1; E1's folds and family)
 
 Stage A + E7 0.13528 vs stage A 0.13712: −0.00184 (95% −0.00329 to −0.00053), one-sided p 0.0033
@@ -61,7 +74,7 @@ FRED files: GVZCLS `dba75e14…52d0`, DGS2 `028a088b…6588`, downloaded 2026-12
   (−0.0106 to −0.0065), p 0.0001, 1,410 clusters.
 - E3: slope of the signed 1-minute return on net USD z is negative (−8.1e-6, 95% −1.4e-4 to
   −1.3e-6; sign agreement 61%, n 972); 15-minute slope not different from zero.
-- Event study per lead event and year: kept beside the run output, not committed.
+- Event study per lead event and year: [`event_study.txt`](event_study.txt).
 - Not run: E5 (FOMC-RoBERTa not pinned), QN, SHAP, §8.5 robustness reruns.
 
 ## Reproduction
