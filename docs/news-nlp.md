@@ -4,7 +4,7 @@ The frozen F2 FinBERT model from the sentiment study (`ai-service/docs/sentiment
 result in `classifier_result.md`) served on the production server, as registered in §11:
 
 - a separate container `news-nlp` (`news-nlp/`), **no torch**: the ONNX export of the model, fp32,
-  onnxruntime on CPU (1 thread, `mem_limit 900m`);
+  onnxruntime on CPU (1 thread, `mem_limit 1200m`);
 - weights only on the server in `/opt/trading/models/finbert-gold-v1/`, mounted read-only; never
   in the image or in this public repository (`.gitignore` refuses `*.onnx` and `*.safetensors`);
 - off by default: `NEWS_NLP_ENABLED=false` in `.env`.
