@@ -25,7 +25,7 @@ and dropped: the model (~3.3 GB) does not fit the 2 vCPU production VPS.
 | `AI_LLM_PROVIDER` | `gemini` | `gemini` or `hosted` |
 | `LLM_BASE_URL` | empty | e.g. `https://openrouter.ai/api/v1` |
 | `LLM_API_KEY` | empty | one key, or several separated by commas (tried in order); **server `.env` only, never in git**; never logged |
-| `LLM_MODEL` | empty | a model that accepts images, e.g. `google/gemma-4-31b-it:free` |
+| `LLM_MODEL` | empty | a model that accepts images, e.g. `google/gemma-4-31b-it:free`; several separated by commas are sent as OpenRouter's `models` fallback list |
 | `LLM_KEY_REST_SECONDS` | `600` | how long a key that answered 429/401/402/403 is skipped |
 | `LLM_RESPONSE_FORMAT` | `json_schema` | how the chart JSON is asked for: `json_schema`, `json_object` or `none` |
 | `LLM_CHAT_TIMEOUT_SECONDS` | `25` | the hosted model's share of `AI_CHAT_TIMEOUT_SECONDS` (40) |
@@ -46,7 +46,11 @@ Pydantic in every mode, and a Markdown code fence around the JSON is removed.
    image is sent as a base64 `data:` URL in an `image_url` part of the user message.
 2. **Several keys.** With `LLM_API_KEY=key1,key2` the first key is used until it answers 429
    (its quota is used up), 401, 402 or 403; then the second key is tried at once, inside the same
-   time budget, and the first rests for `LLM_KEY_REST_SECONDS` before it is tried again. Each
+   time budget. A key rests for `LLM_KEY_REST_SECONDS` only when its daily free quota is used
+   up (`free-models-per-day`) or it is refused (401/402/403). A 429 because the model is
+   rate limited upstream (OpenRouter's shared pool for popular free models) is the same for
+   every key, so no key rests; list several models in `LLM_MODEL` for that case. The provider's
+   reason is logged with each 429. Each
    backend worker keeps this in memory. Keys appear in logs by position (`key #1`), never by value.
 3. **Fallback.** When the hosted model times out, is unreachable, answers 5xx, 401/402/403 or
    **429 (the free quota of every key is used up)**, returns an error object, empty or invalid JSON, or hits
