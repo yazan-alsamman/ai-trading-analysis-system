@@ -73,6 +73,10 @@ def pinball(y: np.ndarray, q: np.ndarray) -> np.ndarray:
 
 Z_COLS = ["z_lead", "z_max_abs", "z_net_usd", "z_net_usd_abs", "z_missing"]  # §5.3
 C_COLS = ["c_log_range5", "c_log_move5", "c_available"]  # §5.4
+E7_COLS = [  # Addendum 1 (E7); values filled with 0 where their flag is 1
+    "gvz_log", "gvz_chg5", "gvz_missing", "ust2y_vol20", "ust2y_missing",
+    "lead_absz_3", "lead_absz_missing",
+]  # fmt: skip
 
 
 def vol_cols(frame: pd.DataFrame) -> list[str]:
@@ -83,6 +87,8 @@ def vol_cols(frame: pd.DataFrame) -> list[str]:
 def columns(frame: pd.DataFrame, stage: str = "A") -> list[str]:
     cols = [c for c in NUMERIC if c not in VOL]
     cols[cols.index("spread_p") : cols.index("spread_p")] = vol_cols(frame)
+    if stage == "E7":  # Addendum 1: stage A + the four E7 features and their flags
+        cols += E7_COLS
     if stage in ("B", "C"):
         cols += Z_COLS
     if stage == "C":
@@ -93,7 +99,7 @@ def columns(frame: pd.DataFrame, stage: str = "A") -> list[str]:
 def design(frame: pd.DataFrame, leads: list[str], stage: str = "A") -> np.ndarray:
     x = frame[columns(frame, stage)].astype(float).copy()
     x["past_median_y60"] = x["past_median_y60"].fillna(0.0)  # the no_history flag carries it
-    for c in ("z_lead", "z_max_abs", "z_net_usd", "z_net_usd_abs"):
+    for c in ("z_lead", "z_max_abs", "z_net_usd", "z_net_usd_abs", *E7_COLS):
         if c in x:
             x[c] = x[c].fillna(0.0)  # the z_missing flag carries it
     dummies = [frame.lead.eq(lead).astype(float).rename(f"lead={lead}") for lead in leads]

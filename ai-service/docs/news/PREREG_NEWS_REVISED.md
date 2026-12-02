@@ -328,8 +328,11 @@ Code for the registered run will move from the notebooks into `app/research/news
 ### Addendum 1: E7, market-uncertainty features (secondary) · 2026-12-02, before the registered run
 
 Written by Yazan (with Claude) after approval at `a9df605` and before the registered run at `3eefc6e`
-has been executed. Nothing in E1-E6, their models, splits or pass rules changes. **Not in force until
-Fadi approves it; if he does not, the run goes ahead as approved and E7 is not run.**
+has been executed. Nothing in E1-E6, their models, splits or pass rules changes.
+**Approved by Fadi on 2026-12-02** (reported by Yazan at 11:00 UTC; text at `dd14c39`), before the
+registered run. Code: `app/research/news_e7.py` (features, no-look-ahead tests in
+`tests/test_news_e7.py`) and stage `E7` in `app/research/news_models.py`. Results go in the run's
+result file under `E7`; SHAP is not computed (as for E1, §8.3) and is reported as not run.
 
 **Question.** E7: adding four pre-release market-uncertainty features to stage A improves the
 60-minute reaction-size forecast. Secondary: reported whatever it shows; it decides nothing served.
