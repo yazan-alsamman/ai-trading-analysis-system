@@ -25,6 +25,8 @@ import { toSymbol } from './mappers';
  * client timeout (10 s) would give up long before the answer arrives.
  */
 export const AI_TIMEOUT_MS = 55_000;
+/** A chart analysis adds TRIAD explain (20 s) and its text by the model (up to 60 s): Nginx waits 150 s. */
+export const CHART_TIMEOUT_MS = 145_000;
 const opt = (signal?: AbortSignal): { signal?: AbortSignal } => (signal ? { signal } : {});
 const ms = (iso: string | null | undefined): number | null => {
   if (!iso) return null;
@@ -330,6 +332,8 @@ const TriadChartRead = z.object({
   range_signals: z.array(TriadChartSignalRead).default([]),
   near_misses: z.array(TriadChartSignalRead).default([]),
   conditions: z.array(z.object({ text: z.string(), side: TriadSide, price: num, status: str })).default([]),
+  text: str,
+  text_source: z.enum(['llm', 'template']).nullable().optional().catch(null).transform((v) => v ?? null),
 });
 type TriadSignalIn = z.infer<typeof TriadChartSignalRead>;
 const toTriadSignal = (s: TriadSignalIn) => ({
@@ -361,6 +365,8 @@ export function toTriadChartReading(raw: unknown): TriadChartReading | null {
     nearMisses: t.near_misses.map(toTriadSignal),
     // shown with a SIGNAL only (Yazan): the backend already leaves them out on NO_TRADE
     conditions: t.verdict === 'SIGNAL' ? t.conditions : [],
+    text: t.text,
+    textSource: t.text_source,
   };
 }
 const ChartAnalysisRead = z.object({
@@ -538,7 +544,7 @@ export function apiAIInsightsService(http: HttpClient): AIInsightsService {
       const a = await http.request('POST', endpoints.ai.chartAnalysis, {
         formData: form,
         schema: ChartAnalysisRead,
-        timeoutMs: AI_TIMEOUT_MS,
+        timeoutMs: CHART_TIMEOUT_MS,
       });
       return toChartAnalysis(a);
     },

@@ -270,6 +270,10 @@ class Settings(BaseSettings):
     # else (pinned; app/certs/triad_explain.pem, SHA-256 B5:52:32:...:E1:CA). Empty: the system
     # CAs. TLS verification is never turned off.
     triad_explain_ca_file: str = ""
+    # the plain-text explanation under TRIAD's reading: the language model's budget (OpenRouter,
+    # then Gemini; Yazan: up to a minute); 0 or a miss: a fixed template writes it. Nginx and the
+    # clients wait up to 150 s for a chart analysis because of it (vision 45 + TRIAD 20 + 60)
+    triad_explain_text_timeout_seconds: float = 60
     # Chart image analysis (Y14, docs/chart-analysis.md) with Gemini. GEMINI_API_KEY is written
     # by the deploy from the GitHub secret (never in git); empty: the feature is off (503) and
     # the rest of the platform is unaffected

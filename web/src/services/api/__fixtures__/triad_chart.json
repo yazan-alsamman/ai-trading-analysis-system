@@ -718,7 +718,9 @@
     "status": "would be a level-break candidate"
    }
   ],
-  "latency_ms": 4602
+  "latency_ms": 4602,
+  "text": "عند هذه الشمعة أعطى TRIAD إشارة شراء من LEVELS، درجته 0.550 فوق العتبة 0.494. أكثر ما رفع الدرجة: مكان السعر بمدى مبارح نسبةً للصفقة، السبريد ÷ وسيطه لآخر يوم، المسافة لأقرب مستوى قدّام الصفقة، بوحدات ATR الساعة. أقرب مستويات TRIAD: previous 4-hour block low عند 4172.77 (0.87$ فوق)، previous day high عند 4168.73 (3.17$ تحت).",
+  "text_source": "template"
  },
  "no_trade": {
   "label": "demo / forward test",
@@ -1119,7 +1121,9 @@
    }
   ],
   "conditions": [],
-  "latency_ms": 1784
+  "latency_ms": 1784,
+  "text": "لا توجد صفقة لدى TRIAD عند هذه الشمعة؛ أقرب محاولة كانت شراء من LEVELS الساعة 20:19 بتوقيت نيويورك وبقيت تحت عتبتها. أقرب مستويات TRIAD: round number above ($25 step) عند 4150.00 (8.28$ فوق)، previous day high عند 4139.89 (1.83$ تحت).",
+  "text_source": "template"
  },
  "no_trade_with_conditions": {
   "label": "demo / forward test",
@@ -1569,6 +1573,8 @@
     "status": "would be a level-break candidate"
    }
   ],
-  "latency_ms": 1784
+  "latency_ms": 1784,
+  "text": "لا توجد صفقة لدى TRIAD عند هذه الشمعة؛ أقرب محاولة كانت شراء من LEVELS الساعة 20:19 بتوقيت نيويورك وبقيت تحت عتبتها. أقرب مستويات TRIAD: round number above ($25 step) عند 4150.00 (8.28$ فوق)، previous day high عند 4139.89 (1.83$ تحت).",
+  "text_source": "template"
  }
 }

@@ -169,6 +169,8 @@ describe('toTriadChartReading', () => {
     expect(t.signalsNow[0]?.factors[0]?.meaningAr).toBeTruthy();
     expect(t.conditions.length).toBeGreaterThan(0);
     expect(t.candleAt).toBe(Date.UTC(2025, 10, 28, 10));
+    expect(t.text).toMatch(/^عند هذه الشمعة أعطى TRIAD/);
+    expect(t.textSource).toBe('template');
   });
 
   it('never shows conditions on NO_TRADE, even if they arrive', () => {
@@ -176,6 +178,14 @@ describe('toTriadChartReading', () => {
     expect(t.verdict).toBe('NO_TRADE');
     expect(t.signalsNow).toEqual([]);
     expect(t.conditions).toEqual([]);
+  });
+
+  it('keeps the model paragraph and its source; an unknown source becomes null', () => {
+    const t = toTriadChartReading({ ...views.no_trade, text: 'TRIAD لا يرى صفقة.', text_source: 'llm' })!;
+    expect(t.text).toBe('TRIAD لا يرى صفقة.');
+    expect(t.textSource).toBe('llm');
+    expect(toTriadChartReading({ ...views.no_trade, text_source: 'other' })!.textSource).toBeNull();
+    expect(toTriadChartReading({ ...views.no_trade, text: undefined, text_source: undefined })!.text).toBeNull();
   });
 
   it('drops a malformed block instead of the analysis', () => {
