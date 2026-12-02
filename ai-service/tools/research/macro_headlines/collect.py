@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import html
 import json
 import re
 import sys
@@ -101,7 +102,7 @@ def get(url: str, timeout: float = 60.0) -> bytes:
 
 
 def norm(text: str) -> str:
-    return re.sub(r"\s+", " ", (text or "").replace(" ", " ")).strip()
+    return re.sub(r"\s+", " ", html.unescape(text or "").replace(" ", " ")).strip()
 
 
 def tags_of(headline: str) -> list[str]:
@@ -126,7 +127,7 @@ def row(source: str, when: datetime | None, precision: str, headline: str, url: 
         "headline": headline,
         "url": url or "",
         "gold_mention": int(gold),
-        "tags": "|".join(tags),
+        "tags": ";".join(tags),
         "license": license_,
     }
 
@@ -187,6 +188,16 @@ def hf_frames(repo: str, raw: Path):
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
 
+def reuters_dates(values):
+    """Reuters dates look like "Mon Nov 13, 2006 3:16am EST" (New York time) -> UTC."""
+    import pandas as pd
+
+    text = values.astype(str).str.replace(r"\s+(EST|EDT|ET)$", "", regex=True).str.strip()
+    local = pd.to_datetime(text, format="%a %b %d, %Y %I:%M%p", errors="coerce")
+    return local.dt.tz_localize("America/New_York", ambiguous="NaT",
+                                nonexistent="shift_forward").dt.tz_convert("UTC")
+
+
 def reuters(raw: Path) -> list[dict]:
     import pandas as pd
 
@@ -195,7 +206,7 @@ def reuters(raw: Path) -> list[dict]:
     hcol = next(c for c in df.columns if c.lower() in ("headline", "title"))
     dcol = next(c for c in df.columns if c.lower() in ("date", "published", "published_at"))
     ucol = next((c for c in df.columns if c.lower() in ("link", "url")), None)
-    dates = pd.to_datetime(df[dcol], utc=True, errors="coerce")
+    dates = reuters_dates(df[dcol])
     out = []
     for h, d, u in zip(df[hcol], dates, df[ucol] if ucol else [""] * len(df), strict=True):
         when = None if pd.isna(d) else d.to_pydatetime()
@@ -216,7 +227,8 @@ def twitter_topic(raw: Path) -> list[dict]:
         clean = re.sub(r"https?://\S+", "", str(text))
         x = row("twitter_topic", None, "none", clean, "", "MIT")
         if x:
-            x["tags"] = (x["tags"] + "|topic:" + TOPIC_KEEP[int(label)]).strip("|")
+            topic = TOPIC_KEEP[int(label)].replace(" | ", "/")
+            x["tags"] = (x["tags"] + ";topic:" + topic).strip(";")
             out.append(x)
     return out
 
@@ -332,7 +344,7 @@ def main(argv: list[str] | None = None) -> int:
         counts[r["source"]][year] += 1
     tag_counts: dict[str, int] = {}
     for r in pool:
-        for t in filter(None, r["tags"].split("|")):
+        for t in filter(None, r["tags"].split(";")):
             if not t.startswith("topic:"):
                 tag_counts[t] = tag_counts.get(t, 0) + 1
     manifest = {
