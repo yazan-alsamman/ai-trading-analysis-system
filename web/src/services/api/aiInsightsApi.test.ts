@@ -130,3 +130,26 @@ describe('AI insights', () => {
     expect((await svc.chatQuota()).limit).toBeGreaterThan(0);
   });
 });
+
+describe('news sentiment → POST /news/sentiment/classify', () => {
+  it('sends one headline as `text`, several as `texts`, and keeps the label (not the probabilities)', async () => {
+    const f = respond(200, rec('news_classify'));
+    vi.stubGlobal('fetch', f);
+    const svc = apiAIInsightsService(http());
+    const res = await svc.classifyHeadlines(['Gold rises as dollar weakens after soft US jobs data']);
+    expect(lastUrl(f).pathname).toBe('/api/v1/news/sentiment/classify');
+    expect(lastInit(f).method).toBe('POST');
+    expect(JSON.parse(String(lastInit(f).body))).toEqual({ text: 'Gold rises as dollar weakens after soft US jobs data' });
+    expect(res.model).toBe('finbert-gold-v1');
+    expect(res.results[0]).toEqual({ text: 'Gold rises as dollar weakens after soft US jobs data', label: 'positive', score: expect.any(Number) as number });
+    expect(res.results[0]).not.toHaveProperty('probabilities');
+
+    await svc.classifyHeadlines(['a', 'b']).catch(() => undefined); // recorded answer has one result; only the request matters
+    expect(JSON.parse(String(lastInit(f).body))).toEqual({ texts: ['a', 'b'] });
+  });
+
+  it('surfaces a 503 when the classifier is off', async () => {
+    vi.stubGlobal('fetch', respond(503, { detail: 'The news classifier is turned off (NEWS_NLP_ENABLED=false)' }));
+    await expect(apiAIInsightsService(http()).classifyHeadlines(['gold'])).rejects.toMatchObject({ status: 503 });
+  });
+});

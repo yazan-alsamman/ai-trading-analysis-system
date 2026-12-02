@@ -447,6 +447,20 @@ test('AI insights: typical range, recommendations and a chart-image analysis com
   expect(api.unexpected).toEqual([]);
 });
 
+test('news sentiment: a typed headline is classified by the backend and only the label is shown', async ({ page }) => {
+  const api = await mockBackend(page);
+  await seedSession(page);
+  await page.goto('/news-sentiment');
+  await expect(page.getByRole('heading', { name: 'News sentiment', level: 1 })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Headline' }).fill('Gold rises as dollar weakens after soft US jobs data');
+  await page.getByRole('button', { name: 'Classify headline' }).click();
+  await expect.poll(() => api.calls.filter((c) => c.method === 'POST' && c.path === '/news/sentiment/classify').length).toBe(1);
+  expect(api.calls.find((c) => c.path === '/news/sentiment/classify')?.body).toEqual({ text: 'Gold rises as dollar weakens after soft US jobs data' });
+  await expect(page.getByText('Positive for gold')).toBeVisible();
+  await expect(page.getByText('إيجابي للذهب')).toBeVisible();
+  expect(api.unexpected).toEqual([]);
+});
+
 test('assistant answers from the backend model; prediction history lists the AI engine’s setups', async ({ page }) => {
   const api = await mockBackend(page);
   await seedSession(page);

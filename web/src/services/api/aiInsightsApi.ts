@@ -310,6 +310,19 @@ export function toChartAnalysis(a: z.infer<typeof ChartAnalysisRead>): ChartAnal
   };
 }
 
+/* ------------------------------------------------- headline sentiment */
+
+const ClassifyResponse = z.object({
+  model: z.string(),
+  results: z.array(
+    z.object({
+      text: z.string(),
+      label: z.enum(['positive', 'neutral', 'negative']),
+      score: z.number(),
+    }),
+  ),
+});
+
 export function apiAIInsightsService(http: HttpClient): AIInsightsService {
   return {
     async volatilityToday(instrumentId, options) {
@@ -340,6 +353,12 @@ export function apiAIInsightsService(http: HttpClient): AIInsightsService {
     async chatQuota(options) {
       const q = await http.request('GET', endpoints.ai.chatQuota, { schema: ChatQuota, ...opt(options?.signal) });
       return toQuota(q);
+    },
+    async classifyHeadlines(texts, options) {
+      const body = texts.length === 1 ? { text: texts[0] } : { texts };
+      // The probabilities in the answer are not read: the product shows the label only (docs/news-nlp.md).
+      const res = await http.request('POST', endpoints.ai.classifyHeadlines, { body, schema: ClassifyResponse, ...opt(options?.signal) });
+      return { model: res.model, results: res.results.map((r) => ({ text: r.text, label: r.label, score: r.score })) };
     },
   };
 }

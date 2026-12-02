@@ -7,7 +7,7 @@ import type { Opportunity } from '@/domain/opportunity';
 import type { PredictionRecord } from '@/domain/predictions';
 import type { StrategySignal } from '@/domain/strategySignals';
 import type { LoginInput, RegisterInput, Session, User } from '@/domain/user';
-import type { ChartAnalysis, ChartAnalysisInput, DailyQuota, Recommendation, VolatilityToday } from '@/domain/aiInsights';
+import type { ChartAnalysis, ChartAnalysisInput, DailyQuota, HeadlineClassification, Recommendation, VolatilityToday } from '@/domain/aiInsights';
 import type { AIExplanation, AIFollow, AIGrade, AISetup, AISetupEvent, AISetupInstrument, AISetupSize, AITake, AITrade } from '@/domain/aiSetups';
 import type { ApiKey, ApiKeyInput, ApiKeyScope, ApiKeyUsageDay } from '@/domain/apiKeys';
 import type { CalendarEvent, CalendarQuery, CalendarResult } from '@/domain/calendar';
@@ -403,6 +403,8 @@ export interface AIInsightsService {
   chartHistory(limit: number, options?: CallOptions): Promise<ChartAnalysis[]>;
   chartQuota(options?: CallOptions): Promise<DailyQuota>;
   chatQuota(options?: CallOptions): Promise<DailyQuota>;
+  /** Gold sentiment of 1–32 headlines (news-nlp classifier); nothing is stored. */
+  classifyHeadlines(texts: string[], options?: CallOptions): Promise<HeadlineClassification>;
 }
 
 /** Economic calendar (docs/economic-calendar.md). */

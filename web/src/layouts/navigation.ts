@@ -9,6 +9,7 @@ import {
   Compass,
   Gauge,
   MessagesSquare,
+  Newspaper,
   Radar,
   Scale,
   Settings,
@@ -75,12 +76,20 @@ const AI_INSIGHTS: NavItem = {
   shortcut: 'g x',
   backendOnly: true,
 };
+const NEWS_SENTIMENT: NavItem = {
+  to: '/news-sentiment',
+  label: 'News sentiment',
+  icon: Newspaper,
+  description: 'Type a headline and see whether the news model reads it as positive, negative or neutral for gold',
+  shortcut: 'g h',
+  backendOnly: true,
+};
 const CALENDAR: NavItem = { to: '/calendar', label: 'Economic calendar', icon: CalendarDays, description: 'Scheduled macro events by currency and impact', shortcut: 'g n', backendOnly: true };
 const BACKTESTS: NavItem = { to: '/backtests', label: 'Backtests', icon: FlaskConical, description: 'Replay a strategy on historical candles', shortcut: 'g b', backendOnly: true };
 
 /** Primary navigation, grouped by the research workflow. */
 export const NAV_GROUPS: readonly NavGroup[] = [
-  { label: 'Research', items: [WORKSPACE, SIGNALS, AI_SETUPS, AI_INSIGHTS, STRATEGIES, ASSISTANT] },
+  { label: 'Research', items: [WORKSPACE, SIGNALS, AI_SETUPS, AI_INSIGHTS, NEWS_SENTIMENT, STRATEGIES, ASSISTANT] },
   { label: 'Risk & monitoring', items: [RISK, ALERTS] },
   { label: 'Review', items: [BACKTESTS, INSIGHTS] },
   { label: 'Market intelligence', items: [CALENDAR, COMMUNITY] },

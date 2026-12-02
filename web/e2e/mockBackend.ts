@@ -210,6 +210,7 @@ const RECORDED_ROUTES: [string, RegExp, string, number][] = (
     ['GET', '/analysis/chart-image/quota', 'chart_analysis_quota', 200],
     ['GET', '/analysis/chart-image', 'chart_analysis_history', 200],
     ['POST', '/analysis/chart-image', 'chart_analysis_create', 200],
+    ['POST', '/news/sentiment/classify', 'news_classify', 200],
   ] as const
 ).map(([m, p, name, status]) => [m, new RegExp(`^${p}$`), name, status]);
 
