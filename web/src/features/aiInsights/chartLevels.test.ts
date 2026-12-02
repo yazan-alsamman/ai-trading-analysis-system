@@ -17,6 +17,9 @@ const base: ChartAnalysisResult = {
   warnings: [],
   disclaimer: 'd',
   priceAxis: [],
+  levelsSource: 'model',
+  engine: null,
+  modelReading: null,
 };
 
 describe('fitAxis', () => {

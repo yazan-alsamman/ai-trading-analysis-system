@@ -93,7 +93,7 @@ export function ChartAnnotations({ r, imageUrl }: { r: ChartAnalysisResult; imag
       )
     : [];
   const note = onImage
-    ? 'Drawn by the model’s reading of the price axis: positions are approximate.'
+    ? 'Placed on your image by the model’s reading of the price axis: positions are approximate.'
     : imageUrl
       ? 'The model could not read the price axis well enough to place levels on your image, so they are shown on a plain price scale.'
       : 'The screenshot is not stored, so the levels are shown on a plain price scale.';
@@ -202,7 +202,10 @@ export function ChartAnnotations({ r, imageUrl }: { r: ChartAnalysisResult; imag
         )}
       </div>
       <figcaption className="text-xs text-fg-3">
-        {note} The levels and the entry zone are the model’s own reading of the image, not a trading signal.
+        {note}{' '}
+        {r.engine
+          ? 'The levels and the zone are computed by the platform’s rule-based engine from real candles and drawn where the model read the price axis. Not a trading signal.'
+          : 'The levels and the entry zone are the model’s own reading of the image, not a trading signal.'}
         {levels.length === 0 && bands.length === 0 && ' The model gave no price levels for this image; analyse it again or crop it closer to the price axis.'}
         {outside.length > 0 && ` Outside the visible area: ${outside.map((l) => `${l.label} ${formatNumber(l.price, 2)}`).join(', ')}.`}
       </figcaption>

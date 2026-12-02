@@ -1,0 +1,217 @@
+"""The chart-analysis engine (app/vision/engine.py): symbol and timeframe matching, the levels
+from swing pivots, the zone to watch, and the swap of the model's levels for the engine's when
+the platform has real candles for the uploaded chart."""
+
+import math
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from httpx import AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.security import create_access_token
+from app.models.ai import AISetup
+from app.models.instrument import MarketType
+from app.schemas.market import CandleIn
+from app.services import market_service
+from app.vision import engine
+from app.vision.schemas import finalize
+from tests.market_utils import make_instrument
+from tests.test_chart_analysis_api import fake as fake  # noqa: F401 - the fixture
+from tests.test_chart_analysis_api import post
+from tests.test_chart_vision import answer, response
+from tests.utils import bearer
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("XAU/USD", "XAUUSD"),
+        ("xauusd", "XAUUSD"),
+        ("OANDA:XAUUSD", "XAUUSD"),
+        ("XAUUSD.r", "XAUUSD"),
+        ("XAUUSDm", "XAUUSD"),
+        ("Gold Spot / U.S. Dollar", "GOLD"),
+        ("BTC/USDT", "BTCUSDT"),
+        ("", None),
+        (None, None),
+    ],
+)
+def test_normalize_symbol(text, expected) -> None:
+    assert engine.normalize_symbol(text) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("M5", "5m"),
+        ("5m", "5m"),
+        ("5", "5m"),
+        ("1m", "1m"),
+        ("H1", "1h"),
+        ("1H", "1h"),
+        ("30m", "15m"),  # not stored: the nearest below
+        ("2h", "1h"),
+        ("4H", "4h"),
+        ("D", "1d"),
+        ("1D", "1d"),
+        ("W", "1d"),
+        ("tick", None),
+        (None, None),
+    ],
+)
+def test_normalize_timeframe(text, expected) -> None:
+    tf = engine.normalize_timeframe(text)
+    assert (tf.value if tf else None) == expected
+
+
+def wave(n: int = 200, base: float = 3600.0, drift: float = 0.0) -> engine.Bars:
+    """A sine wave of period 40 bars (swing highs near base+10, lows near base-10)."""
+    close = [base + 10 * math.sin(2 * math.pi * i / 40) + drift * i for i in range(n)]
+    return engine.Bars([c + 1 for c in close], [c - 1 for c in close], close)
+
+
+def test_levels_from_repeated_swings() -> None:
+    lv = engine.compute_levels(wave())
+    assert lv.trend == "sideways"
+    assert lv.resistance and abs(lv.resistance[0] - 3611) < 1.5  # the repeated swing highs
+    assert lv.support and abs(lv.support[0] - 3589) < 1.5
+    assert all(r > lv.last_close for r in lv.resistance)
+    assert all(s < lv.last_close for s in lv.support)
+    assert len(lv.support) <= engine.MAX_LEVELS and len(lv.resistance) <= engine.MAX_LEVELS
+
+
+def test_trend_and_the_zone_to_watch() -> None:
+    up = engine.compute_levels(wave(drift=0.5))
+    assert up.trend == "up" and up.trend_strength > 0
+    kind, low, high = engine.zone_to_watch(up)
+    assert kind == "support" and low < up.support[0] < high
+    down = engine.compute_levels(wave(drift=-0.5))
+    assert down.trend == "down"
+    assert engine.zone_to_watch(down)[0] == "resistance"
+
+
+def test_the_axis_must_hold_the_last_close() -> None:
+    axis = [type("T", (), {"price": p})() for p in (3560.0, 3710.0)]
+    assert engine._fits_axis(3650.0, axis)
+    assert not engine._fits_axis(2400.0, axis)  # another market or an old chart
+    assert engine._fits_axis(2400.0, [])  # nothing to compare
+
+
+# --- against the database -----------------------------------------------------------------------
+
+
+NOW = datetime.now(UTC).replace(second=0, microsecond=0)
+
+
+async def gold(session: AsyncSession, n: int = 200, base: float = 3600.0):
+    instrument = await make_instrument(
+        session, "XAU/USD", source="fxpro", market=MarketType.commodity, price_precision=2
+    )
+    bars = wave(n, base)
+    start = NOW - timedelta(minutes=n - 1)
+    candles = [
+        CandleIn(
+            ts=start + timedelta(minutes=i),
+            open=bars.close[i - 1] if i else bars.close[0],
+            high=bars.high[i],
+            low=bars.low[i],
+            close=bars.close[i],
+            volume=1,
+        )
+        for i in range(n)
+    ]
+    await market_service.upsert_candles(session, instrument.id, candles)
+    await session.commit()
+    return instrument
+
+
+def axis(lo: float, hi: float) -> list[dict]:
+    return [{"price": hi, "y": 0.1}, {"price": lo, "y": 0.9}]
+
+
+async def test_engine_levels_replace_the_model_levels(
+    client: AsyncClient, session: AsyncSession, make_user, fake
+) -> None:
+    instrument = await gold(session)
+    user = await make_user("eng@example.com")
+    fake.answers = [
+        response(answer(symbol_guess="XAUUSD", timeframe_guess="1m", price_axis=axis(3560, 3640)))
+    ]
+    body = (await post(client, bearer(create_access_token(user)))).json()
+    r = body["result"]
+    assert r["levels_source"] == "engine"
+    assert r["engine"]["instrument_id"] == str(instrument.id)
+    assert (r["engine"]["timeframe"], r["engine"]["setup_source"]) == ("1m", "levels")
+    assert r["support_levels"] and r["resistance_levels"]
+    assert r["idea"]["action"] == "wait" and r["idea"]["confidence"] is None
+    assert r["idea"]["entry_low"] < r["idea"]["entry_high"]
+    # the model's own reading is kept aside
+    assert r["model_reading"]["support_levels"] == [2380.5, 2391.0]
+    assert r["model_reading"]["idea"]["action"] == "buy"
+
+
+async def test_an_open_ai_setup_is_the_idea(session: AsyncSession, make_user) -> None:
+    instrument = await gold(session)
+    user = await make_user("eng2@example.com")
+    session.add(
+        AISetup(
+            setup_id="s-1",
+            instrument_id=instrument.id,
+            profile="gold_levels",
+            direction="buy",
+            state="ACTIVE",
+            entry=3595.0,
+            sl=3585.0,
+            tp=None,
+            last_payload={},
+            first_request_id="r",
+            last_request_id="r",
+        )
+    )
+    await session.commit()
+    reading = await engine.read(
+        session, user, symbols=["XAUUSD"], timeframes=["1m"], price_axis=[], language="ar"
+    )
+    assert reading is not None and reading.setup_source == "ai_setup"
+    assert reading.idea["action"] == "buy" and reading.idea["stop_loss"] == 3585.0
+    result = engine.apply(finalize(answer(), "ar"), reading)
+    assert result.idea.entry == 3595.0 and result.idea.confidence is None
+    assert "ليس توصية" in " ".join(result.reasoning)
+
+
+async def test_no_engine_for_another_market_or_old_chart(session: AsyncSession, make_user) -> None:
+    await gold(session)
+    user = await make_user("eng3@example.com")
+    far = [type("T", (), {"price": p})() for p in (2380.0, 2420.0)]
+    kw = {"language": "en"}
+    assert (
+        await engine.read(
+            session, user, symbols=["XAUUSD"], timeframes=["1m"], price_axis=far, **kw
+        )
+        is None
+    )
+    assert (
+        await engine.read(session, user, symbols=["EURUSD"], timeframes=["1m"], price_axis=[], **kw)
+        is None
+    )
+    assert (
+        await engine.read(session, user, symbols=["XAUUSD"], timeframes=[None], price_axis=[], **kw)
+        is None
+    )
+    later = NOW + timedelta(days=10)
+    assert (
+        await engine.read(
+            session, user, symbols=["XAUUSD"], timeframes=["1m"], price_axis=[], now=later, **kw
+        )
+        is None
+    )
+
+
+async def test_the_model_reading_stays_without_candles(
+    client: AsyncClient, make_user, fake
+) -> None:
+    user = await make_user("eng4@example.com")
+    fake.answers = [response(answer(symbol_guess="XAUUSD", timeframe_guess="1m"))]
+    body = (await post(client, bearer(create_access_token(user)))).json()
+    assert body["result"]["levels_source"] == "model" and body["result"]["engine"] is None

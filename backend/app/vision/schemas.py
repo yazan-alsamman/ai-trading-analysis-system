@@ -25,6 +25,8 @@ schema stays inside what structured output supports. ``finalize`` turns it into 
 from __future__ import annotations
 
 import math
+import uuid
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -116,7 +118,9 @@ class Indicator(BaseModel):
 
 class Idea(BaseModel):
     action: Literal["buy", "sell", "wait"]
-    confidence: float = Field(ge=0, le=1)
+    confidence: float | None = Field(
+        default=None, ge=0, le=1, description="the model's own estimate; null for the engine"
+    )
     entry: float | None = None
     entry_low: float | None = Field(default=None, description="entry zone, the model's reading")
     entry_high: float | None = None
@@ -130,6 +134,35 @@ class Idea(BaseModel):
 class AxisTick(BaseModel):
     price: float = Field(gt=0)
     y: float = Field(ge=0, le=1, description="fraction of the image height, 0 = top")
+
+
+class EngineInfo(BaseModel):
+    """Where the engine's levels come from (docs/chart-analysis.md, "engine")."""
+
+    instrument_id: uuid.UUID
+    symbol: str
+    source: str
+    timeframe: str
+    bars: int
+    as_of: datetime = Field(description="open time of the last bar used")
+    last_close: float
+    atr: float
+    setup_source: Literal["ai_setup", "triad", "levels"] = Field(
+        description="the idea: an open rule-based setup of the AI engine or TRIAD, or a zone to "
+        "watch from the levels"
+    )
+    setup_id: str | None = None
+
+
+class ModelReading(BaseModel):
+    """The vision model's own levels, kept when the engine's replace them."""
+
+    trend: Literal["up", "down", "sideways"] | None = None
+    trend_strength: float | None = None
+    support_levels: list[float] = Field(default_factory=list)
+    resistance_levels: list[float] = Field(default_factory=list)
+    idea: Idea | None = None
+    summary: str = ""
 
 
 class ChartAnalysis(BaseModel):
@@ -152,6 +185,15 @@ class ChartAnalysis(BaseModel):
     price_axis: list[AxisTick] = Field(
         default_factory=list,
         description="read axis labels with their height in the image (empty when unusable)",
+    )
+    levels_source: Literal["engine", "model"] = Field(
+        default="model",
+        description="engine: trend, levels and idea computed from the platform's real candles; "
+        "model: read from the image by the vision model",
+    )
+    engine: EngineInfo | None = None
+    model_reading: ModelReading | None = Field(
+        default=None, description="the vision model's own reading when the engine's replaced it"
     )
 
 

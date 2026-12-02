@@ -68,7 +68,8 @@ export type ChartAnalysisStatus = 'ok' | 'not_chart' | 'refused' | 'error';
 
 export interface ChartIdea {
   action: 'buy' | 'sell' | 'wait';
-  confidence: number;
+  /** The vision model's own estimate; null when the idea comes from the platform's engine. */
+  confidence: number | null;
   entry: number | null;
   /** The entry zone the model reads on the chart (its own reading, not a signal). */
   entryLow: number | null;
@@ -101,6 +102,27 @@ export interface ChartAnalysisResult {
   disclaimer: string;
   /** Read by the model so its levels can be drawn on the uploaded image; empty when unusable. */
   priceAxis: AxisTick[];
+  /** engine: trend, levels and idea from the platform's real candles; model: read from the image. */
+  levelsSource: 'engine' | 'model';
+  engine: ChartEngineInfo | null;
+  /** The vision model's own reading, kept when the engine's replaced it. */
+  modelReading: {
+    trend: 'up' | 'down' | 'sideways' | null;
+    supportLevels: number[];
+    resistanceLevels: number[];
+    summary: string;
+  } | null;
+}
+
+export interface ChartEngineInfo {
+  symbol: string;
+  source: string;
+  timeframe: string;
+  bars: number;
+  asOf: number;
+  lastClose: number;
+  /** ai_setup / triad: an open rule-based setup of that engine; levels: a zone to watch. */
+  setupSource: 'ai_setup' | 'triad' | 'levels';
 }
 
 export interface ChartAnalysis {

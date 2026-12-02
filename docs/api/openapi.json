@@ -24784,6 +24784,37 @@
             "type": "array",
             "title": "Price Axis",
             "description": "read axis labels with their height in the image (empty when unusable)"
+          },
+          "levels_source": {
+            "type": "string",
+            "enum": [
+              "engine",
+              "model"
+            ],
+            "title": "Levels Source",
+            "description": "engine: trend, levels and idea computed from the platform's real candles; model: read from the image by the vision model",
+            "default": "model"
+          },
+          "engine": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EngineInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model_reading": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelReading"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the vision model's own reading when the engine's replaced it"
           }
         },
         "type": "object",
@@ -26475,6 +26506,80 @@
         ],
         "title": "EarningsRead"
       },
+      "EngineInfo": {
+        "properties": {
+          "instrument_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Instrument Id"
+          },
+          "symbol": {
+            "type": "string",
+            "title": "Symbol"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "timeframe": {
+            "type": "string",
+            "title": "Timeframe"
+          },
+          "bars": {
+            "type": "integer",
+            "title": "Bars"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "title": "As Of",
+            "description": "open time of the last bar used"
+          },
+          "last_close": {
+            "type": "number",
+            "title": "Last Close"
+          },
+          "atr": {
+            "type": "number",
+            "title": "Atr"
+          },
+          "setup_source": {
+            "type": "string",
+            "enum": [
+              "ai_setup",
+              "triad",
+              "levels"
+            ],
+            "title": "Setup Source",
+            "description": "the idea: an open rule-based setup of the AI engine or TRIAD, or a zone to watch from the levels"
+          },
+          "setup_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Setup Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "instrument_id",
+          "symbol",
+          "source",
+          "timeframe",
+          "bars",
+          "as_of",
+          "last_close",
+          "atr",
+          "setup_source"
+        ],
+        "title": "EngineInfo",
+        "description": "Where the engine's levels come from (docs/chart-analysis.md, \"engine\")."
+      },
       "EventHistory": {
         "properties": {
           "event_key": {
@@ -27298,10 +27403,18 @@
             "title": "Action"
           },
           "confidence": {
-            "type": "number",
-            "maximum": 1.0,
-            "minimum": 0.0,
-            "title": "Confidence"
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence",
+            "description": "the model's own estimate; null for the engine"
           },
           "entry": {
             "anyOf": [
@@ -27374,8 +27487,7 @@
         },
         "type": "object",
         "required": [
-          "action",
-          "confidence"
+          "action"
         ],
         "title": "Idea"
       },
@@ -29111,6 +29223,69 @@
           "body"
         ],
         "title": "MessageUpdate"
+      },
+      "ModelReading": {
+        "properties": {
+          "trend": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "up",
+                  "down",
+                  "sideways"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trend"
+          },
+          "trend_strength": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trend Strength"
+          },
+          "support_levels": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Support Levels"
+          },
+          "resistance_levels": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Resistance Levels"
+          },
+          "idea": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Idea"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "ModelReading",
+        "description": "The vision model's own levels, kept when the engine's replace them."
       },
       "MonthRevenue": {
         "properties": {

@@ -352,6 +352,11 @@ function ChartAnalysisPanel() {
 }
 
 const ACTION_LABEL = { buy: 'Buy idea', sell: 'Sell idea', wait: 'Wait' } as const;
+const ENGINE_IDEA = {
+  ai_setup: 'An open setup of the platform’s AI engine. Rule-based and not validated: not a recommendation.',
+  triad: 'An open TRIAD setup (demo-account forward test). Advisory only, not a recommendation.',
+  levels: 'No open engine setup: the zone to watch comes from the nearest level.',
+} as const;
 const TREND_LABEL = { up: 'Up', down: 'Down', sideways: 'Sideways' } as const;
 
 export function ChartAnalysisView({ a, timeZone, imageUrl = null }: { a: ChartAnalysis; timeZone: string; imageUrl?: string | null }) {
@@ -388,6 +393,7 @@ export function ChartAnalysisView({ a, timeZone, imageUrl = null }: { a: ChartAn
           {r.summary}
         </p>
       )}
+      <LevelsSource r={r} timeZone={timeZone} />
       <ChartAnnotations r={r} imageUrl={imageUrl} />
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Stat label="Trend" value={r.trend ? TREND_LABEL[r.trend] : '—'} hint={r.trendStrength !== null ? `strength ${formatPercent(r.trendStrength)}` : undefined} />
@@ -399,7 +405,13 @@ export function ChartAnalysisView({ a, timeZone, imageUrl = null }: { a: ChartAn
         <div className="rounded-md border border-line bg-inset p-3">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={r.idea.action === 'buy' ? 'up' : r.idea.action === 'sell' ? 'down' : 'neutral'}>{ACTION_LABEL[r.idea.action]}</Badge>
-            <span className="text-xs text-fg-3">model confidence {formatPercent(r.idea.confidence)} (the model’s own estimate, not a probability of profit)</span>
+            {r.engine ? (
+              <span className="text-xs text-fg-3">{ENGINE_IDEA[r.engine.setupSource]}</span>
+            ) : (
+              r.idea.confidence !== null && (
+                <span className="text-xs text-fg-3">model confidence {formatPercent(r.idea.confidence)} (the model’s own estimate, not a probability of profit)</span>
+              )
+            )}
           </div>
           {r.idea.action === 'wait' && r.idea.entryLow !== null && r.idea.entryHigh !== null && (
             <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
@@ -456,9 +468,41 @@ export function ChartAnalysisView({ a, timeZone, imageUrl = null }: { a: ChartAn
           ))}
         </ul>
       )}
+      {r.modelReading && (
+        <details className="rounded-md border border-line p-3 text-sm">
+          <summary className="cursor-pointer text-xs text-fg-3">What the vision model read from the image</summary>
+          <div className="mt-2 flex flex-col gap-1 text-fg-2">
+            {r.modelReading.summary && <p dir={textDir}>{r.modelReading.summary}</p>}
+            <p className="num text-xs">
+              Trend {r.modelReading.trend ? TREND_LABEL[r.modelReading.trend] : '—'} · Support {r.modelReading.supportLevels.map((x) => formatNumber(x, 2)).join(' · ') || '—'} · Resistance{' '}
+              {r.modelReading.resistanceLevels.map((x) => formatNumber(x, 2)).join(' · ') || '—'}
+            </p>
+          </div>
+        </details>
+      )}
       <p dir={textDir} className="text-xs text-fg-3">
         {r.disclaimer}
       </p>
     </div>
+  );
+}
+
+function LevelsSource({ r, timeZone }: { r: NonNullable<ChartAnalysis['result']>; timeZone: string }) {
+  if (!r.engine) {
+    return (
+      <p className="flex flex-wrap items-center gap-2 text-xs text-fg-3">
+        <Badge tone="neutral">Levels read by the model</Badge>
+        The platform has no recent candles for this chart, so the levels are the vision model’s reading of the image.
+      </p>
+    );
+  }
+  const e = r.engine;
+  return (
+    <p className="flex flex-wrap items-center gap-2 text-xs text-fg-3">
+      <Badge tone="accent">Levels from the platform’s engine</Badge>
+      <span className="num">
+        {e.symbol} {e.timeframe} · {e.bars} real candles to {formatDateTime(e.asOf, timeZone)} · last close {formatNumber(e.lastClose, 2)}
+      </span>
+    </p>
   );
 }

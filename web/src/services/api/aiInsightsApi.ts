@@ -250,7 +250,7 @@ const toRecommendation = (r: z.infer<typeof RecommendationRead>): Recommendation
 
 const Idea = z.object({
   action: z.enum(['buy', 'sell', 'wait']),
-  confidence: z.number(),
+  confidence: num,
   entry: num,
   entry_low: num,
   entry_high: num,
@@ -274,6 +274,30 @@ const ChartResult = z.object({
   warnings: z.array(z.string()).default([]),
   disclaimer: z.string(),
   price_axis: z.array(z.object({ price: z.number(), y: z.number() })).default([]),
+  levels_source: z.enum(['engine', 'model']).catch('model').default('model'),
+  engine: z
+    .object({
+      symbol: z.string(),
+      source: z.string(),
+      timeframe: z.string(),
+      bars: z.number(),
+      as_of: z.string(),
+      last_close: z.number(),
+      setup_source: z.enum(['ai_setup', 'triad', 'levels']).catch('levels'),
+    })
+    .nullable()
+    .optional()
+    .transform((v) => v ?? null),
+  model_reading: z
+    .object({
+      trend: z.enum(['up', 'down', 'sideways']).nullable().optional().catch(null),
+      support_levels: z.array(z.number()).default([]),
+      resistance_levels: z.array(z.number()).default([]),
+      summary: z.string().default(''),
+    })
+    .nullable()
+    .optional()
+    .transform((v) => v ?? null),
 });
 const ChartAnalysisRead = z.object({
   id: z.string(),
@@ -322,6 +346,26 @@ export function toChartAnalysis(a: z.infer<typeof ChartAnalysisRead>): ChartAnal
           warnings: r.warnings,
           disclaimer: r.disclaimer,
           priceAxis: r.price_axis,
+          levelsSource: r.levels_source,
+          engine: r.engine
+            ? {
+                symbol: r.engine.symbol,
+                source: r.engine.source,
+                timeframe: r.engine.timeframe,
+                bars: r.engine.bars,
+                asOf: ms(r.engine.as_of) ?? 0,
+                lastClose: r.engine.last_close,
+                setupSource: r.engine.setup_source,
+              }
+            : null,
+          modelReading: r.model_reading
+            ? {
+                trend: r.model_reading.trend ?? null,
+                supportLevels: r.model_reading.support_levels,
+                resistanceLevels: r.model_reading.resistance_levels,
+                summary: r.model_reading.summary,
+              }
+            : null,
         }
       : null,
   };

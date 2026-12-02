@@ -218,6 +218,35 @@ must give at least one support and one resistance from the visible swing lows/hi
 the axis is readable (a height between two labels is read, not invented), and gives a zone to
 watch for `wait` (entry, stop and target stay null).
 
+### The engine (2026-12-02)
+
+Yazan's call: the numbers should come from the platform, not from the vision model's guess.
+After the model's answer is checked, `app/vision/engine.py` looks for the same chart in the
+platform's own data:
+
+1. The model's (or the user's) symbol and timeframe are matched to an active instrument
+   (`XAUUSD`, `XAU/USD`, `OANDA:XAUUSD`, `XAUUSDm` all match `XAU/USD`; real feeds first:
+   fxpro, binance, twelvedata) and to a stored timeframe (`M5` -> 5m, `30m` -> 15m, `W` -> 1d).
+2. The latest 300 bars are used only when they are the same chart: the last bar is recent
+   (3 days for intraday, 7 for 1d) and, when the model read the price axis, the last close is
+   inside the visible price range (plus 15% on each side).
+3. Trend from EMA 20/50 and the slow EMA's move over 50 bars in ATRs; ATR 14; support and
+   resistance from swing pivots (extreme of 3 bars on each side, plus the window's high and
+   low), merged within 0.35 ATR, the nearest level then the nearest levels touched twice, up
+   to three a side.
+4. The idea is an open setup of the AI engine for that instrument (state ARMED / ACTIVE),
+   else an open TRIAD setup (when this user may read TRIAD), else `wait` with a zone to watch
+   (nearest support in an uptrend, nearest resistance in a downtrend, ±0.25 ATR). Its
+   `confidence` is null: the engine gives no probability. The text says rule-based and not a
+   recommendation.
+
+The result then has `levels_source = "engine"`, `engine` (instrument, timeframe, bars, last
+bar time, last close, ATR, where the idea came from) and `model_reading` (the model's own
+trend, levels, idea and summary). Otherwise it stays `levels_source = "model"`. Any error in
+the engine is logged and the model's answer is kept. The web draws the engine's levels on the
+screenshot through the model's `price_axis`, so placement is still approximate while the
+prices are exact.
+
 **Model id.** `CHART_VISION_MODEL` (`gemini-3.6-flash`). To see the ids a key can use, run this
 locally, never at startup in production:
 `python -c "from google import genai; print([m.name for m in genai.Client(api_key='…').models.list()])"`
