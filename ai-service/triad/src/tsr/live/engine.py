@@ -25,6 +25,7 @@ from ..features import context_arrays, event_features, next_news_utc
 from ..levels import build_levels, day_end_utc
 from ..pipeline import GROUP_CODE
 from ..setups import level_events
+from . import why as why_mod
 
 MODEL_PATH = config.ROOT / "models" / "live_gold.pkl"
 
@@ -41,6 +42,7 @@ class Signal:
     weight: float             # risk multiplier in R units of that book
     force_exit: pd.Timestamp
     info: dict = field(default_factory=dict)
+    why: dict | None = None   # SHAP explanation for the backend (tsr/live/why.py); never used for trading
 
 
 class SignalEngine:
@@ -49,6 +51,7 @@ class SignalEngine:
             self.art = pickle.load(f)
         self.cal = cal
         self.round_step = round_step
+        self.near: list = []      # after evaluate(): (decision time, candidate_scored data) per break minute without V12
 
     # ------------------------------------------------------------------ helpers
     def _news_exit(self, sig_close: pd.DatetimeIndex, day: np.ndarray) -> pd.DatetimeIndex:
@@ -63,6 +66,7 @@ class SignalEngine:
         idx = bars.index
         new_i0 = int(idx.searchsorted(after, side="right"))
         sigs: list[Signal] = []
+        self.near = []
 
         # ---- v1.2 and REV2 (shared candidate breaks)
         ev = level_events(bars, lv)
@@ -76,6 +80,10 @@ class SignalEngine:
             X = event_features(arr, i, side, ev.level.to_numpy(), ev.group.map(GROUP_CODE).to_numpy(),
                                ev.breaks_before.to_numpy())[v["features"]]
             p = v["model"].predict_proba(X)[:, 1]
+            try:
+                shap_c = why_mod.contributions(v["model"], X)
+            except Exception:  # noqa: BLE001 — explanations are optional
+                shap_c = None
             conf = v["calibration"].predict(p)
             cs = v.get("conf_size")             # confidence sizing — observation only (S-KELLY-CAP2)
             conf_w = (np.clip(np.clip(cs["iso_er"].predict(p), 0, None) / cs["norm"] * cs["scale"], cs["lo"], cs["hi"])
@@ -92,13 +100,31 @@ class SignalEngine:
                             force_exit=fe[k])
                 info = {"level": float(ev.level[k]), "level_name": ev.level_col[k], "group": ev.group[k],
                         "score": float(p[k]), "confidence": float(conf[k]), "conf_size": float(conf_w[k])}
+                if p[k] >= v["thr5"] or p[k] <= v["thr_bottom2"]:
+                    base["why"] = (why_mod.why_levels(v["model"], X, int(k), float(p[k]), v["thr5"], contrib=shap_c)
+                                   if shap_c is not None else None)
                 if p[k] >= v["thr5"]:
                     sigs.append(Signal("V12", side=int(side[k]), sl_dist=v["stop_atr"] * atr[k], tp_dist=None,
                                        weight=2.0 if p[k] >= v["thr2"] else 1.0, info=info, **base))
                 elif p[k] <= v["thr_bottom2"] and (i[k], -int(side[k])) not in rev_seen:
                     rev_seen.add((i[k], -int(side[k])))
+                    if base.get("why") and "error" not in base["why"]:
+                        base["why"]["note"] = "REV2 trades AGAINST this break: the factors explain the break's low score"
                     sigs.append(Signal("REV2", side=-int(side[k]), sl_dist=1.5 * atr[k], tp_dist=1.5 * atr[k],
                                        weight=0.5, info=info, **base))
+            if shap_c is not None:
+                try:                      # near misses for the backend; never used for trading
+                    for i_ in np.unique(i):
+                        ks = np.flatnonzero(i == i_)
+                        k = int(ks[np.argmax(p[ks])])
+                        if p[k] >= v["thr5"] or not np.isfinite(atr[k]):
+                            continue
+                        w = why_mod.why_levels(v["model"], X, k, float(p[k]), v["thr5"], contrib=shap_c)
+                        self.near.append((close_ts[k], why_mod.near_miss(
+                            "LEVELS", int(side[k]), float(p[k]), v["thr5"], float(arr["close"][i_]), w,
+                            {"level": float(ev.level[k]), "level_name": ev.level_col[k], "group": ev.group[k]})))
+                except Exception:  # noqa: BLE001
+                    self.near = []
 
         # ---- COMPRESS (first qualifying breakout of the trading day)
         ctx = Ctx(bars, self.cal, self.round_step)

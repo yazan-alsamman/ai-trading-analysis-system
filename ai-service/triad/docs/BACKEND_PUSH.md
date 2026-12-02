@@ -77,16 +77,17 @@ MT5 order comment (`I5_<id>` / `IF_<id>`), so MT5 deals join their signal. LEVEL
 
 | `type` | When | `data` |
 | --- | --- | --- |
-| `signal` | a brain accepts a signal (same moment it writes the EA bridge row) | `side` (`buy`/`sell`), `ref_price`, `sl_dist`, `exit_utc` (time stop), `score`, `threshold` (TREND/SWARM), `weight`, `executed_by_ea`, `book` (LEVELS), `detail` (brain-specific: level / ctype / family) |
+| `signal` | a brain accepts a signal (same moment it writes the EA bridge row) | `side` (`buy`/`sell`), `ref_price`, `sl_dist`, `exit_utc` (time stop), `score`, `threshold` (TREND/SWARM), `weight`, `executed_by_ea`, `book` (LEVELS), `detail` (brain-specific: level / ctype / family), `why` (SHAP explanation, docs/WHY_SHAP.md; also on `signal_skipped`) |
 | `signal_skipped` | LEVELS sees a signal but the tracker refuses it (no `setup_id`) | `book`, `side`, `ref_price`, `reason`, `detail` |
 | `trade_opened` | MT5 shows the EA's entry deal | `ticket` (MT5 position id), `side`, `lots`, `entry_price` |
 | `trade_closed` | MT5 shows the closing deal | `ticket`, `exit_price`, `exit_reason` (`sl`, `tp`, `ea` = EA close at the time stop or cap, `manual`, `stop_out`), `r` (null when the stop is unknown), `profit_usd`, `costs_usd` (commission + swap + fee) |
 | `paper_closed` | LEVELS' virtual tracker closes a position (all books; for V12 the real result is `trade_closed`) | `book`, `entry_price`, `exit_price`, `exit_reason`, `r`, `weight` |
 | `heartbeat` | at most once a minute per service, after a healthy loop | `service`, `last_bar_utc`, `model_month` or `open_positions`, `errors_since_last` |
 | `model_retrained` | first poll of a new month (TREND, SWARM) | `model_month`, `threshold`, `data_end` |
+| `candidate_scored` | a brain scored candidates in a minute but took no signal (near miss; one per brain and minute, `setup_id` null) | `side`, `score`, `threshold`, `gap`, `ref_price`, `reason`, `detail`, `why` (top SHAP factors), see docs/WHY_SHAP.md §6 |
 | `alert` | the service catches an error; SWARM's news calendar runs out | `level` (`warn`/`error`), `message` |
 
-`event_id` rules: `<setup_id>-<type>` for setup events, `triad-<brain>-hb-<yyyymmddHHMM>` for heartbeats,
+`event_id` rules: `<setup_id>-<type>` for setup events, `triad-<brain>-cand-<yyyymmddHHMM>` for near misses, `triad-<brain>-hb-<yyyymmddHHMM>` for heartbeats,
 `triad-<brain>-model-<yyyy-mm>` for retrains, `triad-<brain>-<type>-<ts>-<hash of data>` for skips and alerts.
 A health view should treat a brain as down when its last heartbeat is older than 3 minutes.
 

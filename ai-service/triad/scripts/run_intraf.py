@@ -22,6 +22,7 @@ import pandas as pd
 from tsr import calendar as cal_mod
 from tsr import config, intra5, intraf
 from tsr.live import push
+from tsr.live import why as why_mod
 from tsr.live.feed import MT5Feed
 from tsr.live.notify import Notifier
 
@@ -62,7 +63,9 @@ def ensure_month(art, nt):
     return art
 
 
-def signals_at(bars: pd.DataFrame, new_idx: np.ndarray, cal, art, mom_fn=None) -> pd.DataFrame:
+def signals_at(bars: pd.DataFrame, new_idx: np.ndarray, cal, art, mom_fn=None, near: list | None = None) -> pd.DataFrame:
+    """Selected signals on the given bar positions. `near` (optional list): gets (decision time, candidate_scored data)
+    for each candidate minute without a signal (best scored family, or the entry rule that blocked it)."""
     b = intra5.base(bars)
     F = intraf.families(bars, b, start_i=int(new_idx.min()))
     F = F[F.i.isin(new_idx)]
@@ -70,9 +73,33 @@ def signals_at(bars: pd.DataFrame, new_idx: np.ndarray, cal, art, mom_fn=None) -
         return pd.DataFrame(columns=["i", "side", "score", "family", "sl_dist", "force_exit", "sig_close", "stop_atr", "ref_price"])
     R = intraf.rows(bars, b, F, cal)
     R = intraf.add_consensus(R, (mom_fn or moments_for)(bars))
-    S = intraf.select(intraf.best_scores(art["models"], R, F), art["thr"])
+    best = intraf.best_scores(art["models"], R, F)
+    S = intraf.select(best, art["thr"])
+    if near is not None:
+        try:
+            close, taken = bars.close.to_numpy(), set(S.i.tolist())
+            for i_ in sorted(set(R.i.tolist()) - taken):
+                g = best[best.i == i_]
+                if len(g):
+                    k = g.score.idxmax(); fam = str(g.at[k, "family"])
+                    w = why_mod.why_swarm(art["models"][fam], g.loc[[k], intraf.FEAT], fam, float(g.at[k, "score"]),
+                                          art["thr"], art.get("month"))
+                    near.append((g.at[k, "sig_close"], why_mod.near_miss(
+                        "SWARM", int(g.at[k, "side"]), float(g.at[k, "score"]), art["thr"], float(close[i_]), w,
+                        {"family": fam, "stop_atr": float(g.at[k, "stop_atr"]), "model_month": art["month"]})))
+                else:                                   # every side blocked by the Phase F entry rules
+                    r0 = R[R.i == i_].iloc[0]
+                    why_blocked = ("news release within 5 min" if r0.news_block else
+                                   f"$15 stop is only {r0.stop_atr:.2f} H1 ATR (< {intraf.SKIP_STOP_ATR})")
+                    near.append((r0.sig_close, {"side": None, "score": None, "threshold": round(float(art["thr"]), 5),
+                                                "gap": None, "ref_price": float(close[i_]), "reason": "blocked: " + why_blocked,
+                                                "detail": {"model_month": art["month"]}, "why": None}))
+        except Exception:  # noqa: BLE001 — near misses are optional; never cost a signal
+            near.clear()
     if len(S):
         S = S.assign(ref_price=bars.close.to_numpy()[S.i.to_numpy()])
+        S["why"] = [why_mod.why_swarm(art["models"][S.at[k, "family"]], S.loc[[k], intraf.FEAT], str(S.at[k, "family"]),
+                                      float(S.at[k, "score"]), art["thr"], art.get("month")) for k in S.index]
     return S
 
 
@@ -111,7 +138,11 @@ def main():
                 if age > 180:                      # stale catch-up bars: never signal the past
                     continue
                 pos = np.arange(len(bars) - len(new), len(bars))
-                for r in signals_at(bars, pos, cal, art).itertuples():
+                near = []
+                S = signals_at(bars, pos, cal, art, near=near)
+                for t_, d_ in near:                 # near misses: the app can answer "why no trade?" for these minutes
+                    push.emit(push.candidate_event("SWARM", t_, d_))
+                for r in S.itertuples():
                     sig = int(pd.Timestamp(r.sig_close).timestamp())
                     sid = sig * 10 + (r.side + 1)
                     line = (f"{sid},{sig},{r.side},{r.sl_dist:.3f},{int(pd.Timestamp(r.force_exit).timestamp())},"
@@ -127,7 +158,8 @@ def main():
                         "exit_utc": push.iso(r.force_exit), "score": float(r.score), "threshold": float(art["thr"]),
                         "weight": 1.0, "executed_by_ea": True,
                         "detail": {"family": str(r.family), "stop_atr": float(r.stop_atr), "sunday_eve": sun,
-                                   "model_month": art["month"]}},
+                                   "model_month": art["month"]},
+                        "why": r.why},
                         ts=r.sig_close, sid=push.setup_id("SWARM", sid), seq=1))
                     nt.send(f"{'🟢 شراء' if r.side > 0 else '🔴 بيع'} INTRA-F GOLD @ {r.ref_price:.2f} — ستوب $15 ({r.family})، "
                             f"بدون هدف، خروج {pd.Timestamp(r.force_exit).tz_convert('America/New_York'):%H:%M} NY — "

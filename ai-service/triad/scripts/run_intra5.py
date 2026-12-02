@@ -20,6 +20,7 @@ import pandas as pd
 from tsr import calendar as cal_mod
 from tsr import config, intra5
 from tsr.live import push
+from tsr.live import why as why_mod
 from tsr.live.feed import MT5Feed
 from tsr.live.notify import Notifier
 
@@ -50,20 +51,37 @@ def ensure_month(art, nt):
     return art
 
 
-def signals_at(bars: pd.DataFrame, new_idx: np.ndarray, cal, art) -> pd.DataFrame:
-    """Scored candidates on the given bar positions; returns the selected (one side per minute) rows."""
+def signals_at(bars: pd.DataFrame, new_idx: np.ndarray, cal, art, near: list | None = None) -> pd.DataFrame:
+    """Scored candidates on the given bar positions; returns the selected (one side per minute) rows.
+    `near` (optional list): gets (decision time, candidate_scored data) for each minute with candidates but no signal."""
     b = intra5.base(bars)
     C = intra5.candidates(bars, b, start_i=int(new_idx.min()))
     C = C[C.i.isin(new_idx)]
     if C.empty:
         return C
     R = intra5.rows(bars, b, C, cal)
-    R["score"] = intra5.predict(art.get("models", art.get("model")), R[intra5.FEAT])
+    models = art.get("models", art.get("model"))
+    R["score"] = intra5.predict(models, R[intra5.FEAT])
+    if near is not None:
+        try:
+            close = bars.close.to_numpy()
+            for i_, g in R.groupby("i", sort=True):
+                if (g.score >= art["thr"]).any():
+                    continue
+                k = g.score.idxmax()
+                w = why_mod.why_trend(models, R.loc[[k], intra5.FEAT], float(R.at[k, "score"]), art["thr"], art.get("month"))
+                near.append((R.at[k, "sig_close"], why_mod.near_miss(
+                    "TREND", int(R.at[k, "side"]), float(R.at[k, "score"]), art["thr"], float(close[i_]), w,
+                    {"ctype": int(R.at[k, "ctype"]), "with_trigger": int(R.at[k, "with_trigger"]), "model_month": art["month"]})))
+        except Exception:  # noqa: BLE001 — near misses are optional; never cost a signal
+            near.clear()
     R = R[R.score >= art["thr"]]
     if R.empty:
         return R
     R = R.sort_values(["i", "score"], ascending=[True, False]).drop_duplicates("i")
     R["ref_price"] = bars.close.to_numpy()[R.i.to_numpy()]
+    R["why"] = [why_mod.why_trend(models, R.loc[[k], intra5.FEAT], float(R.at[k, "score"]), art["thr"], art.get("month"))
+                for k in R.index]
     return R
 
 
@@ -99,7 +117,10 @@ def main():
                 if age > 180:                      # stale catch-up bars: never signal the past
                     continue
                 pos = np.arange(len(bars) - len(new), len(bars))
-                S = signals_at(bars, pos, cal, art)
+                near = []
+                S = signals_at(bars, pos, cal, art, near=near)
+                for t_, d_ in near:                 # near misses: the app can answer "why no trade?" for these minutes
+                    push.emit(push.candidate_event("TREND", t_, d_))
                 for r in S.itertuples():
                     sig = int(pd.Timestamp(r.sig_close).timestamp())
                     sid = sig * 10 + (r.side + 1)
@@ -112,7 +133,8 @@ def main():
                         "side": "buy" if r.side > 0 else "sell", "ref_price": float(r.ref_price), "sl_dist": float(r.sl_dist),
                         "exit_utc": push.iso(r.force_exit), "score": float(r.score), "threshold": float(art["thr"]),
                         "weight": 1.0, "executed_by_ea": True,
-                        "detail": {"ctype": int(r.ctype), "with_trigger": int(r.with_trigger), "model_month": art["month"]}},
+                        "detail": {"ctype": int(r.ctype), "with_trigger": int(r.with_trigger), "model_month": art["month"]},
+                        "why": r.why},
                         ts=r.sig_close, sid=push.setup_id("TREND", sid), seq=1))
                     nt.send(f"{'🟢 شراء' if r.side > 0 else '🔴 بيع'} INTRA-5 GOLD @ {r.ref_price:.2f} — ستوب ${r.sl_dist:.2f} "
                             f"({'كسر مستوى' if r.ctype else 'تراجع بترند'})، بدون هدف، خروج "

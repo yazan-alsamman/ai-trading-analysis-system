@@ -112,6 +112,14 @@ def model_event(brain: str, art: dict) -> dict:
                  event_id=f"triad-{brain.lower()}-model-{art.get('month')}")
 
 
+def candidate_event(brain: str, ts, data: dict) -> dict:
+    """Near miss (docs/WHY_SHAP.md §6): the best candidate of a minute in which this brain took no signal, with its SHAP
+    `why` (top factors only). One per brain and minute; `ts` = the decision time (bar close)."""
+    t = pd.Timestamp(ts)
+    t = t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
+    return event(brain, "candidate_scored", data, ts=t, event_id=f"triad-{brain.lower()}-cand-{t:%Y%m%d%H%M}")
+
+
 def alert_event(brain: str, level: str, message: str) -> dict:
     return event(brain, "alert", {"level": level, "message": message[:500]})
 

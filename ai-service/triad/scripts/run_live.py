@@ -55,13 +55,13 @@ def push_signal(sig: Signal, pos, why) -> None:
     side = "buy" if sig.side > 0 else "sell"
     if pos is None:
         push.emit(push.event("LEVELS", "signal_skipped", {"book": sig.book, "side": side, "ref_price": sig.ref_price,
-                                                          "reason": why, "detail": sig.info}, ts=sig.ts))  # detail
+                                                          "reason": why, "detail": sig.info, "why": sig.why}, ts=sig.ts))  # detail
         # (level, group…) keeps two skips of the same minute apart: their event_id hashes the data
         return
     push.emit(push.event("LEVELS", "signal", {
         "book": sig.book, "side": side, "ref_price": sig.ref_price, "sl_dist": sig.sl_dist, "tp_dist": sig.tp_dist,
         "exit_utc": push.iso(sig.force_exit), "score": sig.info.get("score"), "weight": sig.weight,
-        "executed_by_ea": sig.book == "V12", "detail": sig.info}, ts=sig.ts, sid=levels_sid(sig, pos), seq=1))
+        "executed_by_ea": sig.book == "V12", "detail": sig.info, "why": sig.why}, ts=sig.ts, sid=levels_sid(sig, pos), seq=1))
 
 
 def push_paper_close(p) -> None:
@@ -93,6 +93,8 @@ def step(feed, engine: SignalEngine, tr: Tracker, nt: Notifier, replay: bool = F
     bars = feed.bars
     after = new.index[0] - pd.Timedelta(minutes=1)
     sigs, brief = engine.evaluate(bars, after)
+    for t_, d_ in engine.near:                 # near misses (push is off in replays)
+        push.emit(push.candidate_event("LEVELS", t_, d_))
     by_bar = {}
     for s in sigs:
         by_bar.setdefault(s.bar_ts, []).append(s)
