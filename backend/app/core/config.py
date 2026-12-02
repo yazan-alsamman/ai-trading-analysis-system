@@ -299,6 +299,23 @@ class Settings(BaseSettings):
     ai_chat_daily_limit_expert: int = 100
     ai_chat_daily_limit_admin: int = 300
     ai_chat_cost: int = 3  # rate-limit cost of POST /ai/chat
+    # The model provider of the assistant chat and the chart analysis (docs/ai-providers.md):
+    # "gemini" (default) or "hosted", an open-weight model behind an OpenAI-compatible API
+    # (OpenRouter, ...). With hosted, a failed, rate-limited or slow call falls back to Gemini
+    # when GEMINI_API_KEY is set; without a key, the hosted model alone answers. LLM_API_KEY
+    # belongs only in the server .env, never in git
+    ai_llm_provider: str = "gemini"
+    llm_base_url: str = ""
+    llm_api_key: str = ""  # one key, or several separated by commas: tried in order
+    # how long a key that answered 429/401/402/403 is skipped before it is tried again
+    llm_key_rest_seconds: int = 600
+    llm_model: str = ""
+    # how a JSON answer (the chart analysis) is asked for: json_schema | json_object | none
+    llm_response_format: str = "json_schema"
+    # the share of each feature's budget (AI_CHAT_ / CHART_VISION_TIMEOUT_SECONDS) the hosted
+    # model may use when Gemini can take over; the rest is left for the fallback
+    llm_chat_timeout_seconds: float = 25
+    llm_chart_timeout_seconds: float = 30
     # Paper trading (docs/paper-trading.md): simulated orders on live prices, no real money
     paper_trading_enabled: bool = True
     paper_initial_balance: float = 10_000.0  # USD, for a new or reset account
