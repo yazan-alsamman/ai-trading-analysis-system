@@ -36,6 +36,8 @@ export interface RequestOptions<T> {
   acceptStatus?: readonly number[];
   /** `text`: the body is returned as a string (CSV exports) and validated by `schema`. */
   responseType?: 'json' | 'text';
+  /** Overrides the client's default timeout for this call (e.g. the slower AI model calls). */
+  timeoutMs?: number;
 }
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -108,7 +110,7 @@ function errorFromResponse(status: number, body: unknown, requestId: string | nu
 
 export function createHttpClient(options: HttpClientOptions): HttpClient {
   async function send<T>(method: HttpMethod, path: string, opts: RequestOptions<T>, token: string | undefined): Promise<{ response: Response; payload: unknown }> {
-    const timeout = AbortSignal.timeout(options.timeoutMs);
+    const timeout = AbortSignal.timeout(opts.timeoutMs ?? options.timeoutMs);
     const combined = opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout;
     let response: Response;
     try {

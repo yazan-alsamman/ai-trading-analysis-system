@@ -19,6 +19,12 @@ import { toSymbol } from './mappers';
  * sends them; a missing value stays missing.
  */
 
+/**
+ * The model calls (chat, chart image analysis) take up to 40–45 s on the backend (hosted model
+ * first, then Gemini as the fallback, docs/ai-providers.md); Nginx allows 60 s. The default
+ * client timeout (10 s) would give up long before the answer arrives.
+ */
+export const AI_TIMEOUT_MS = 55_000;
 const opt = (signal?: AbortSignal): { signal?: AbortSignal } => (signal ? { signal } : {});
 const ms = (iso: string | null | undefined): number | null => {
   if (!iso) return null;
@@ -74,6 +80,7 @@ export function apiAssistantService(http: HttpClient, instrumentId: (symbol: Ins
         const res = await http.request('POST', endpoints.ai.chat, {
           body: { messages: turns, language: detectLanguage(question), ...(id ? { instrument_id: id } : {}) },
           schema: ChatResponse,
+          timeoutMs: AI_TIMEOUT_MS,
           ...opt(options?.signal),
         });
         return {
@@ -339,7 +346,11 @@ export function apiAIInsightsService(http: HttpClient): AIInsightsService {
       if (input.language) form.append('language', input.language);
       if (input.symbol) form.append('symbol', input.symbol);
       if (input.timeframe) form.append('timeframe', input.timeframe);
-      const a = await http.request('POST', endpoints.ai.chartAnalysis, { formData: form, schema: ChartAnalysisRead });
+      const a = await http.request('POST', endpoints.ai.chartAnalysis, {
+        formData: form,
+        schema: ChartAnalysisRead,
+        timeoutMs: AI_TIMEOUT_MS,
+      });
       return toChartAnalysis(a);
     },
     async chartHistory(limit, options) {
