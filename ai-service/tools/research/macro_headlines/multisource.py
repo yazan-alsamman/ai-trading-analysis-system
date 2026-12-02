@@ -50,6 +50,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-len", type=int, default=200, help="longer texts are not headlines")
     ap.add_argument("--subsets", default="",
                     help="comma list; only files whose path contains one of these are read")
+    ap.add_argument("--raw", action="store_true",
+                    help="no macro filter, length cap or per-year sample (gold dataset)")
     ap.add_argument("--first-line", action="store_true",
                     help="text is headline + body joined by newlines: keep the first line")
     args = ap.parse_args(argv)
@@ -93,23 +95,27 @@ def main(argv: list[str] | None = None) -> int:
             df = batch.to_pandas()
             dates = collect_dates(df[args.date_col])
             for i, (text, when) in enumerate(zip(df[tcol], dates, strict=True)):
-                if when is None or not (args.from_year <= when.year <= args.to_year):
+                if when is None and not args.raw:
+                    continue
+                if when is not None and not (args.from_year <= when.year <= args.to_year):
                     continue
                 text = str(text or "")
                 if args.first_line:
                     text = text.strip().split("\n", 1)[0]
                 text = collect.norm(text)
-                if not (15 <= len(text) <= args.max_len) or "\n" in text:
-                    continue
-                if not collect.tags_of(text) and not collect.GOLD.search(text):
-                    continue
+                if not args.raw:
+                    if not (15 <= len(text) <= args.max_len) or "\n" in text:
+                        continue
+                    if not collect.tags_of(text) and not collect.GOLD.search(text):
+                        continue
                 url = str(df[cols[2]].iloc[i]) if len(cols) > 2 else ""
-                item = {"published_at": when.strftime("%Y-%m-%dT%H:%M:%SZ"), "title": text,
+                stamp = when.strftime("%Y-%m-%dT%H:%M:%SZ") if when else ""
+                item = {"published_at": stamp, "title": text,
                         "url": url, "subset": subset}  # fmt: skip
-                y = when.year
+                y = when.year if when else 0
                 seen_per_year[y] = seen_per_year.get(y, 0) + 1
                 bucket = keep.setdefault(y, [])
-                if len(bucket) < args.per_year:  # reservoir sample per year
+                if args.raw or len(bucket) < args.per_year:  # reservoir sample per year
                     bucket.append(item)
                 else:
                     j = rng.randrange(seen_per_year[y])

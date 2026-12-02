@@ -1,7 +1,6 @@
 # Addendum 2: macro headlines labelled for gold (M1, retraining F2)
 
-**Status: draft 2026-12-02, revised the same day after Fadi's review of `efcfca0`; awaiting his
-approval.** Addendum to `PREREG_SENTIMENT.md` (approved 2026-12-01 at `a9df605`). Author: Yazan
+**Status: approved by Fadi 2026-12-02 at `c6e2b79` (§10).** Addendum to `PREREG_SENTIMENT.md` (approved 2026-12-01 at `a9df605`). Author: Yazan
 (with Claude). Nothing below is labelled, trained or scored before approval; the approving commit
 and date go in §10. Collection runs are logged in `docs/phase3/TRIALS.md`.
 
@@ -136,8 +135,13 @@ served as **`finbert-gold-v2`**; `finbert-gold-v1` is kept. S2 stays on F2.
 
 ## 10. Approval
 
-Approved by: — Date: — Commit: —
+Approved by: **Fadi** · Date: **2026-12-02** · Commit: **`c6e2b7921ce525c2ca3cf67bab001818750acf1d`**
+(committed 2026-12-02T14:33:58Z; Fadi's OK reported by Yazan in the project chat at 15:23 UTC;
+no email copy found when this was written). **The forward test window opens at
+2026-12-02T14:33:58Z**: a test row needs `published_at` and `fetched_at` after it.
 
 ## Appendix A: labelling guide
 
-To be copied in, frozen and hashed before the first label (§6.1).
+Frozen 2026-12-02 before the first label: `MACRO_LABEL_GUIDE_v1.md`, SHA-256 `a59593f00556c29bc1df2fa92bbee3c0b5991fa68dd9f6264a9a1bc127c9dd88`.
+It expands §5 (examples, a gold-itself row, rules for "gold" in another sense and "as expected"
+data) without changing any label rule.
