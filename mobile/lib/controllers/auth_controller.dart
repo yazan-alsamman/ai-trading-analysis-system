@@ -89,6 +89,10 @@ final class AuthController extends ChangeNotifier {
   // Public Getters - القيم العامة (للقراءة فقط)
   // ═══════════════════════════════════════════════════════════
   
+  /// حساب جديد بدّه تأكيد بريد (شاشة الرمز)؟ بس بالمحاكاة: الخادم ما عنده
+  /// تأكيد بريد، فبالـ API الحقيقي الحساب الجديد بيفوت عالرئيسية مباشرة.
+  bool get needsEmailVerification => _authApi == null;
+
   /// الحصول على حالة المصادقة الحالية
   AuthStatus get status => _status;
   
@@ -137,7 +141,16 @@ final class AuthController extends ChangeNotifier {
     _setLoading();
     
     try {
-      // TODO: استبدال هذا بـ API call حقيقي عبر AuthService
+      final api = _authApi;
+      if (api != null) {
+        // API حقيقي: /auth/register ثم /auth/login، والجلسة بتنحفظ هلّق
+        final result = await api().register(fullName: fullName, email: email, password: password);
+        _currentUser = result.user;
+        await persistSession(tokens: result.tokens);
+        _setStatus(AuthStatus.success);
+        return;
+      }
+
       await Future.delayed(const Duration(seconds: 2));
       
       // محاكاة إنشاء مستخدم جديد
@@ -209,8 +222,17 @@ final class AuthController extends ChangeNotifier {
     _setLoading();
     
     try {
-      // TODO: استبدال هذا بـ API call حقيقي عبر AuthService
-      await Future.delayed(const Duration(seconds: 1));
+      final api = _authApi;
+      if (api != null) {
+        // الخادم بيسكّر جلسة هالجهاز؛ إذا فشل (ما في نت) منطلع محليًا بكل الأحوال
+        try {
+          await api().logout();
+        } catch (error) {
+          debugPrint('AuthController: server logout failed: $error');
+        }
+      } else {
+        await Future.delayed(const Duration(seconds: 1));
+      }
 
       await endSession();
     } catch (error) {
@@ -293,13 +315,21 @@ final class AuthController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // TODO: استبدال هذا بـ API call حقيقي عبر AuthService
-      await Future.delayed(const Duration(milliseconds: 900));
-
-      _currentUser = _currentUser!.copyWith(
-        displayName: displayName,
-        email: email,
-      );
+      final api = _authApi;
+      if (api != null) {
+        // الخادم بيغيّر الاسم بس (تغيير البريد مش مدعوم بالـ API)
+        if (email != null && email.trim().toLowerCase() != _currentUser!.email.toLowerCase()) {
+          throw const ApiException(ApiErrorKind.validation, message: 'email_change_not_supported');
+        }
+        final updated = await api().updateName(displayName ?? _currentUser!.displayName ?? '');
+        _currentUser = _currentUser!.copyWith(displayName: updated.displayName);
+      } else {
+        await Future.delayed(const Duration(milliseconds: 900));
+        _currentUser = _currentUser!.copyWith(
+          displayName: displayName,
+          email: email,
+        );
+      }
       // الجلسة المحفوظة بتاخد الاسم/البريد الجديد (الإقلاع الجاي بيعرضهن)
       if (_sessionSaved) await persistSession();
 
@@ -368,9 +398,20 @@ final class AuthController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // TODO: استبدال هذا بـ API call حقيقي عبر AuthService، واللي
-      // بيتحقق فعليًا من currentPassword قبل تعيين الجديدة
-      await Future.delayed(const Duration(milliseconds: 900));
+      final api = _authApi;
+      final user = _currentUser;
+      if (api != null && user != null) {
+        // الخادم بيتحقق من الحالية، وبيسكّر كل الجلسات → tokens جديدة لهالجهاز
+        final result = await api().changePassword(
+          email: user.email,
+          currentPassword: currentPassword,
+          newPassword: newPassword,
+        );
+        _currentUser = result.user;
+        await persistSession(tokens: result.tokens);
+      } else {
+        await Future.delayed(const Duration(milliseconds: 900));
+      }
 
       _isChangingPassword = false;
       notifyListeners();
@@ -410,6 +451,9 @@ final class AuthController extends ChangeNotifier {
   String _parseError(dynamic error) {
     if (error is ApiException) {
       if (error.kind == ApiErrorKind.unauthorized) return 'The email or password is incorrect';
+      if (error.message == 'email_change_not_supported') return 'Changing the email is not available yet';
+      if (error.kind == ApiErrorKind.conflict) return 'An account with this email already exists';
+      if (error.kind == ApiErrorKind.validation) return 'Please check the details and try again';
       if (error.isOffline) return 'Network error. Please check your connection';
       if (error.kind == ApiErrorKind.rateLimited) return 'Too many attempts. Please wait and try again';
     }

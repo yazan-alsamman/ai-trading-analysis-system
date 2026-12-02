@@ -18,6 +18,7 @@ import '../../../core/database/user_cache_guard.dart';
 import '../models/market_models.dart';
 import 'caching_market_data_repository.dart';
 import 'market_cache.dart';
+import 'api_market_data_repository.dart';
 import 'market_data_repository.dart';
 import 'simulated_market_source.dart';
 import '../../../core/network/api_config.dart';
@@ -53,8 +54,12 @@ final marketSourceRepositoryProvider = Provider<MarketDataRepository>(
       source: ref.watch(simulatedMarketSourceProvider),
       latency: const Duration(milliseconds: 350),
     ),
+    real: () => ApiMarketDataRepository(ref.watch(apiClientProvider), index: ref.watch(instrumentIndexProvider)),
   ),
 );
+
+/// أدوات الخادم (رمز → UUID) - مشتركة بين السوق والتذبذب
+final instrumentIndexProvider = Provider<InstrumentIndex>((ref) => InstrumentIndex(ref.watch(apiClientProvider)));
 
 /// يلي بتقرأه الشاشات: المصدر، وفوقه طبقة الكاش (H5a) إذا [kMarketOfflineCache]،
 /// فالمحاكاة والـ API الحقيقي الاتنين بينحفظوا.

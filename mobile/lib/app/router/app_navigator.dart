@@ -107,6 +107,12 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.insights);
   }
 
+  /// AI insights (النطاق المعتاد، الـ rule-based setups، TRIAD) من تبويب Signals
+  Future<void> pushAiInsights() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.aiInsights);
+  }
+
   /// Backtest من "Test on past data" بـ Strategy (بيقرأ الاستراتيجية المحفوظة)
   /// - على الجذر فوق الـ sheet، والرجوع بيرجّع لها. نفس حماية الضغطة المزدوجة.
   Future<void> pushBacktest() async {

@@ -14,6 +14,8 @@ import '../../markets/data/market_providers.dart';
 import 'caching_news_repository.dart';
 import '../../../core/network/api_config.dart';
 import '../../../core/network/api_providers.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_exception.dart';
 
 /// `ArticleRead` (backend/app/schemas/news.py) → domain.
 /// `body` و `comments_count` مش بـ ArticleRead لسّا (الملخص بس) - لما
@@ -239,6 +241,7 @@ final newsSourceRepositoryProvider = Provider<NewsRepository>(
     ref,
     ApiFeature.news,
     simulated: () => SimulatedNewsRepository(latency: const Duration(milliseconds: 350)),
+    real: () => ApiNewsRepository(ref.watch(apiClientProvider)),
   ),
 );
 
@@ -267,3 +270,75 @@ final newsSavedAtProvider = Provider.family<DateTime?, String>((ref, key) {
   final repo = ref.watch(newsRepositoryProvider);
   return watchSavedAt(ref, repo is CachingNewsRepository ? repo.savedAt : null, key);
 });
+
+/// الأخبار الحقيقية (USE_REAL_API فيها news):
+/// `GET /news` (آخر 30)، `GET /news/sentiment?window=24h`، و `/news/{id}/comments`.
+/// المزاج بيبيّن التسمية والعدد بس (بدون نسبة ثقة).
+/// الحذف بالخادم نهائي: "تراجع" بيرجع ينشر نفس النص كتعليق جديد.
+class ApiNewsRepository implements NewsRepository {
+  ApiNewsRepository(this._client);
+
+  final ApiClient _client;
+
+  /// نص كل تعليق انقرا أو انكتب (لـ "تراجع" بعد الحذف)
+  final Map<String, String> _bodies = {};
+
+  Comment _remember(Comment c) {
+    _bodies[c.id] = c.body;
+    return c;
+  }
+
+  @override
+  Future<List<NewsArticle>> articles({required String languageCode}) => _client.get<List<NewsArticle>>(
+        '/news',
+        query: {'limit': 30},
+        decode: (raw) => mapValid(Json.from(raw)?.objects('items') ?? const <Json>[], newsArticleFromJson),
+      );
+
+  @override
+  Future<MarketMood> mood() => _client.get<MarketMood>(
+        '/news/sentiment',
+        query: {'window': '24h'},
+        decode: (raw) {
+          final json = Json.from(raw);
+          final mood = json == null ? null : marketMoodFromJson(json);
+          if (mood == null) throw const ApiException(ApiErrorKind.server, message: 'Sentiment response without overall');
+          return mood;
+        },
+      );
+
+  @override
+  Future<List<Comment>> comments(String articleId, {required String languageCode}) => _client.get<List<Comment>>(
+        '/news/$articleId/comments',
+        query: {'limit': 100},
+        decode: (raw) => [
+          for (final c in mapValid(Json.from(raw)?.objects('items') ?? const <Json>[], commentFromJson)) _remember(c),
+        ],
+      );
+
+  @override
+  Future<Comment> addComment(String articleId, String body) {
+    final trimmed = body.trim();
+    if (trimmed.isEmpty) throw ArgumentError.value(body, 'body', 'empty');
+    return _client.post<Comment>(
+      '/news/$articleId/comments',
+      body: {'body': trimmed},
+      decode: (raw) {
+        final json = Json.from(raw);
+        final comment = json == null ? null : commentFromJson(json);
+        if (comment == null) throw const ApiException(ApiErrorKind.server, message: 'Comment response not readable');
+        return _remember(comment);
+      },
+    );
+  }
+
+  @override
+  Future<void> deleteComment(String articleId, String commentId) =>
+      _client.delete<void>('/news/comments/$commentId', decode: (_) {});
+
+  @override
+  Future<void> restoreComment(String articleId, String commentId) async {
+    final body = _bodies.remove(commentId);
+    if (body != null) await addComment(articleId, body);
+  }
+}

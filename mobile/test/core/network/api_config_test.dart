@@ -9,6 +9,7 @@ import 'package:trading_app/core/network/api_providers.dart';
 import 'package:trading_app/core/network/auth_interceptor.dart';
 import 'package:trading_app/core/storage/preferences_provider.dart';
 import 'package:trading_app/features/alerts/data/alerts_repository.dart';
+import 'package:trading_app/features/markets/data/api_market_data_repository.dart';
 import 'package:trading_app/features/markets/data/caching_market_data_repository.dart';
 import 'package:trading_app/features/markets/data/market_data_repository.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
@@ -52,14 +53,16 @@ void main() {
     expect(_container({ApiFeature.auth}).read(_probe(true)), 'simulated', reason: 'another feature’s flag');
   });
 
-  test('feature providers go through the switch and stay simulated (no repository connected in E1)', () async {
+  test('feature providers go through the switch: still-simulated ones stay simulated, connected ones go real', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final c = _container(ApiFeature.values.toSet(), [sharedPreferencesProvider.overrideWithValue(prefs)]);
     // H4a: simulated alerts are stored locally (LocalAlertsRepository extends the in-memory one)
     expect(c.read(alertsRepositoryProvider), isA<LocalAlertsRepository>());
     // H5a: the switch is on the source; the offline cache sits on top of it
-    expect(c.read(marketSourceRepositoryProvider), isA<SimulatedMarketDataRepository>());
+    // markets is connected: the real source sits under the cache
+    expect(c.read(marketSourceRepositoryProvider), isA<ApiMarketDataRepository>());
+    expect(_container({}).read(marketSourceRepositoryProvider), isA<SimulatedMarketDataRepository>());
     final market = c.read(marketDataRepositoryProvider);
     expect(market, isA<CachingMarketDataRepository>());
     expect((market as CachingMarketDataRepository).source, same(c.read(marketSourceRepositoryProvider)));

@@ -1,13 +1,17 @@
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/data/json.dart';
 import '../../../core/network/api_config.dart';
 import '../../../core/network/api_providers.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/storage/preferences_provider.dart';
 import '../../auth/auth_state.dart';
+import '../../../providers/locale_provider.dart';
 import '../../markets/models/market_models.dart';
 import '../models/chart_analysis.dart';
 import 'chart_analysis_dto.dart';
@@ -149,6 +153,142 @@ final class SimulatedChartAnalysisRepository implements ChartAnalysisRepository 
   }
 }
 
+/// تحليل الصور الحقيقي (USE_REAL_API فيها assistant): `POST /analysis/chart-image`
+/// (multipart، Gemini vision بالخادم) و `GET /analysis/chart-image/quota`.
+///
+/// الخادم بيرجّع قراءة أغنى (أنماط، مستويات، فكرة صفقة)، بس الشاشة بتاخد منها
+/// نفس يلي بتاخده من المحاكاة: الأداة والإطار، الشكل، وحركة الصورة. الاحتمال
+/// والمستويات بيضلّوا من الاستراتيجية المحفوظة. النتائج بتنحفظ على الجهاز
+/// ببصمة الصورة متل المحاكاة (والخادم كمان ما بيحسب نفس الصورة خلال 24 ساعة).
+final class ApiChartAnalysisRepository implements ChartAnalysisRepository {
+  ApiChartAnalysisRepository(this._client, this.prefs, {required this.userId, required this.languageCode, DateTime Function()? clock})
+      : _clock = clock ?? DateTime.now;
+
+  final ApiClient _client;
+  final SharedPreferences prefs;
+  final String userId;
+  final String languageCode;
+  final DateTime Function() _clock;
+
+  String get _cacheKey => '${SimulatedChartAnalysisRepository.cacheKeyPrefix}api.$userId';
+
+  List<ChartImageAnalysis> _readCache() {
+    final raw = prefs.getString(_cacheKey);
+    if (raw == null) return const [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const [];
+      return [
+        for (final item in decoded)
+          if (Json.from(item) case final json?)
+            if (ChartAnalysisDto.fromJson(json) case final a?) a,
+      ];
+    } on FormatException {
+      return const [];
+    }
+  }
+
+  Future<void> _remember(ChartImageAnalysis analysis) {
+    final list = [..._readCache().where((a) => a.imageSha256 != analysis.imageSha256), analysis];
+    final kept = list.length > SimulatedChartAnalysisRepository.maxCached
+        ? list.sublist(list.length - SimulatedChartAnalysisRepository.maxCached)
+        : list;
+    return prefs.setString(_cacheKey, jsonEncode([for (final a in kept) ChartAnalysisDto.toJson(a)]));
+  }
+
+  @override
+  Future<ChartAnalysisQuota> quota() => _client
+      .get<ChartAnalysisQuota>('/analysis/chart-image/quota', decode: _quotaFromJson)
+      .mapChartAnalysisErrors(_clock);
+
+  static ChartAnalysisQuota _quotaFromJson(Object? raw) {
+    final json = Json.from(raw);
+    final limit = json?.integer('limit');
+    final used = json?.integer('used');
+    final resetAt = json?.dateTime('resets_at');
+    if (limit == null || limit <= 0 || used == null || used < 0 || resetAt == null) {
+      throw const ApiException(ApiErrorKind.server, message: 'Chart quota response not readable');
+    }
+    return ChartAnalysisQuota(used: used, limit: limit, resetAt: resetAt.toLocal());
+  }
+
+  @override
+  Future<ChartImageAnalysis?> cached(String sha256) async =>
+      _readCache().where((a) => a.imageSha256 == sha256).firstOrNull;
+
+  @override
+  Future<ChartAnalysisOutcome> analyze(ChartImageUpload image, {ChartAnalysisCancelToken? cancel}) async {
+    final hit = await cached(image.sha256);
+    if (hit != null) {
+      final q = await quota().catchError((Object _) => ChartAnalysisQuota.fresh(_clock()));
+      return ChartAnalysisOutcome(analysis: hit, quota: q, fromCache: true);
+    }
+    final form = FormData.fromMap({
+      'image': MultipartFile.fromBytes(image.bytes, filename: image.fileName),
+      'language': languageCode == 'ar' ? 'ar' : 'en',
+    });
+    final analysis = await _client
+        .post<ChartImageAnalysis>(
+          '/analysis/chart-image',
+          body: form,
+          // الموديل بياخد وقت أطول من الطلبات العادية
+          options: Options(
+            contentType: 'multipart/form-data',
+            sendTimeout: const Duration(seconds: 60),
+            receiveTimeout: const Duration(seconds: 90),
+          ),
+          decode: (raw) => analysisFromServer(Json.from(raw), sha256: image.sha256, now: _clock()),
+        )
+        .mapChartAnalysisErrors(_clock);
+    if (cancel?.isCancelled ?? false) throw const ChartAnalysisCancelledException();
+    await _remember(analysis);
+    final q = await quota().catchError((Object _) => ChartAnalysisQuota.fresh(_clock()));
+    return ChartAnalysisOutcome(analysis: analysis, quota: q, fromCache: false);
+  }
+
+  /// `ChartAnalysisRead` → [ChartImageAnalysis]. غير `ok` (مش شارت، مرفوض، خطأ) =
+  /// [ApiException] (الشاشة بتعرض "ما زبط التحليل").
+  static ChartImageAnalysis analysisFromServer(Json? json, {required String sha256, required DateTime now}) {
+    final result = json?.object('result');
+    if (json == null || json.string('status') != 'ok' || result == null || result.boolean('is_chart') == false) {
+      throw ApiException(ApiErrorKind.server, message: 'chart analysis status ${json?.string('status')}');
+    }
+    final trend = switch (result.string('trend')) {
+      'up' => PictureTrend.rising,
+      'down' => PictureTrend.falling,
+      _ => PictureTrend.sideways,
+    };
+    final names = [for (final p in result.objects('patterns')) (p.string('name') ?? '').toLowerCase()];
+    ChartPattern? pattern;
+    for (final name in names) {
+      pattern = ChartPattern.values.where((p) => name.contains(p.apiValue)).firstOrNull;
+      if (pattern != null) break;
+    }
+    pattern ??= trend == PictureTrend.sideways ? ChartPattern.range : ChartPattern.channel;
+    final symbol = normalizeSymbol(result.string('symbol_guess'));
+    final timeframe = Timeframe.fromApi(result.string('timeframe_guess'));
+    final known = symbol != null && timeframe != null;
+    return ChartImageAnalysis(
+      imageSha256: sha256,
+      symbol: known ? symbol : null,
+      timeframe: known ? timeframe : null,
+      pattern: pattern,
+      trend: trend,
+      analysedAt: json.dateTime('created_at') ?? now.toUtc(),
+    );
+  }
+
+  /// "xauusd" / "XAU/USD" / "GOLD" → رمز من أدوات المنتج، أو null
+  static String? normalizeSymbol(String? raw) {
+    if (raw == null) return null;
+    final letters = raw.toUpperCase().replaceAll(RegExp('[^A-Z]'), '');
+    if (letters == 'GOLD') return 'XAU/USD';
+    if (letters.length != 6) return null;
+    final symbol = '${letters.substring(0, 3)}/${letters.substring(3)}';
+    return kProductSymbols.contains(symbol) ? symbol : null;
+  }
+}
+
 /// المستخدم الحالي بيحدّد العدّاد والنتائج (تبديل الحساب = عدّاد تاني)
 final chartAnalysisRepositoryProvider = Provider<ChartAnalysisRepository>((ref) {
   final auth = ref.watch(authStateProvider);
@@ -160,6 +300,12 @@ final chartAnalysisRepositoryProvider = Provider<ChartAnalysisRepository>((ref) 
       ref.watch(sharedPreferencesProvider),
       userId: userId,
       latency: const Duration(milliseconds: 1400),
+    ),
+    real: () => ApiChartAnalysisRepository(
+      ref.watch(apiClientProvider),
+      ref.watch(sharedPreferencesProvider),
+      userId: userId,
+      languageCode: ref.watch(localeProvider).languageCode,
     ),
   );
 });
