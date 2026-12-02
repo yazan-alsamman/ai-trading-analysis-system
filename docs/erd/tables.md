@@ -979,12 +979,13 @@ One event of the TRIAD engine, stored as sent. ``event_id`` is the engine's own 
 
 - PK `pk` (id)
 - CHECK `ck_triad_events_brain`: `brain IN ('LEVELS', 'TREND', 'SWARM')`
-- CHECK `ck_triad_events_setup_id`: `setup_id IS NOT NULL OR NOT (type IN ('signal', 'signal_skipped', 'trade_opened', 'trade_closed'))`
-- CHECK `ck_triad_events_type`: `type IN ('signal', 'signal_skipped', 'trade_opened', 'trade_closed', 'heartbeat', 'model_retrained', 'alert')`
+- CHECK `ck_triad_events_setup_id`: `setup_id IS NOT NULL OR NOT (type IN ('signal', 'signal_skipped', 'trade_opened', 'trade_closed', 'paper_closed'))`
+- CHECK `ck_triad_events_type`: `type IN ('signal', 'signal_skipped', 'trade_opened', 'trade_closed', 'paper_closed', 'heartbeat', 'model_retrained', 'candidate_scored', 'alert')`
 - UNIQUE `uq_triad_events_event_id` (event_id)
 
 **Indexes**
 
+- `ix_triad_events_brain_ts` (triad_events.brain, triad_events.ts)
 - `ix_triad_events_setup_id` (triad_events.setup_id)
 - `ix_triad_events_type_ts` (triad_events.type, triad_events.ts)
 

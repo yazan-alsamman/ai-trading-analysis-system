@@ -13,7 +13,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from app.models.triad import TRIAD_SETUP_EVENT_TYPES
 
 MAX_EVENTS = 500
-MAX_DATA_BYTES = 4096
+# a signal carries its SHAP `why` (about 3-4 KB, ai-service/triad/docs/WHY_SHAP.md)
+MAX_DATA_BYTES = 32_768
 # events may be stamped a little ahead of the server clock, never further
 MAX_FUTURE = timedelta(minutes=5)
 ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._:-]*$"
@@ -27,8 +28,10 @@ EventType = Literal[
     "signal_skipped",
     "trade_opened",
     "trade_closed",
+    "paper_closed",
     "heartbeat",
     "model_retrained",
+    "candidate_scored",
     "alert",
 ]
 Brain = Literal["LEVELS", "TREND", "SWARM"]
@@ -39,18 +42,34 @@ REQUIRED_DATA: dict[str, tuple[str, ...]] = {
     "signal": ("side", "ref_price", "sl_dist"),
     "signal_skipped": ("side", "reason"),
     "trade_opened": ("ticket", "side", "lots", "entry_price"),
-    "trade_closed": ("ticket", "exit_price", "exit_reason", "r"),
+    # r is null when the stop is unknown (BACKEND_PUSH.md §4)
+    "trade_closed": ("ticket", "exit_price", "exit_reason"),
+    "paper_closed": ("book", "exit_price", "exit_reason"),
     "heartbeat": ("service",),
     "model_retrained": ("model_month",),
+    "candidate_scored": ("side", "score", "reason"),
     "alert": ("level", "message"),
 }
 ENUM_DATA: dict[str, tuple[str, ...]] = {
     "side": ("buy", "sell"),
-    "exit_reason": ("sl", "tp", "time", "manual"),
+    # time: LEVELS' paper tracker; ea: the EA closed at the time stop or cap; stop_out: broker
+    "exit_reason": ("sl", "tp", "time", "ea", "manual", "stop_out"),
     "level": ("info", "warn", "error"),
 }
 NUMERIC_DATA = frozenset(
-    {"ref_price", "sl_dist", "lots", "entry_price", "exit_price", "r", "profit_usd", "costs_usd"}
+    {
+        "ref_price",
+        "sl_dist",
+        "lots",
+        "entry_price",
+        "exit_price",
+        "r",
+        "profit_usd",
+        "costs_usd",
+        "score",
+        "threshold",
+        "gap",
+    }
 )
 
 
@@ -145,6 +164,7 @@ class TriadEventRead(BaseModel):
 
 
 SetupState = Literal["signalled", "open", "skipped", "closed"]
+ResultSource = Literal["demo_account", "paper"]
 
 
 ADVISORY = (
@@ -176,6 +196,14 @@ class TriadSetupRead(BaseModel):
     first_ts: datetime
     last_ts: datetime
     events: int
+    result_source: ResultSource | None = Field(
+        None,
+        description="which result ``closed`` shows: the demo account's MT5 fill, else LEVELS' "
+        "paper tracker (observation books never reach MT5)",
+    )
+    paper: dict[str, Any] | None = Field(
+        None, description="data of the latest paper_closed (V12 has it next to the MT5 result)"
+    )
 
 
 class TriadClosedSummary(BaseModel):

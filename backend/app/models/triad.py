@@ -29,11 +29,19 @@ TRIAD_EVENT_TYPES = (
     "signal_skipped",
     "trade_opened",
     "trade_closed",
+    "paper_closed",
     "heartbeat",
     "model_retrained",
+    "candidate_scored",
     "alert",
 )
-TRIAD_SETUP_EVENT_TYPES = ("signal", "signal_skipped", "trade_opened", "trade_closed")
+TRIAD_SETUP_EVENT_TYPES = (
+    "signal",
+    "signal_skipped",
+    "trade_opened",
+    "trade_closed",
+    "paper_closed",
+)
 TRIAD_BRAINS = ("LEVELS", "TREND", "SWARM")
 
 
@@ -57,6 +65,7 @@ class TriadEvent(Base):
         UniqueConstraint("event_id", name="uq_triad_events_event_id"),
         Index("ix_triad_events_setup_id", "setup_id"),
         Index("ix_triad_events_type_ts", "type", "ts"),
+        Index("ix_triad_events_brain_ts", "brain", "ts"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
