@@ -48,6 +48,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--to-year", type=int, default=2025)
     ap.add_argument("--per-year", type=int, default=3000)
     ap.add_argument("--max-len", type=int, default=200, help="longer texts are not headlines")
+    ap.add_argument("--subsets", default="",
+                    help="comma list; only files whose path contains one of these are read")
+    ap.add_argument("--first-line", action="store_true",
+                    help="text is headline + body joined by newlines: keep the first line")
     args = ap.parse_args(argv)
 
     import pyarrow.parquet as pq
@@ -67,6 +71,11 @@ def main(argv: list[str] | None = None) -> int:
         print(pf.read_row_group(0).slice(0, 3).to_pylist())
         return 0
 
+    wanted = [x.strip() for x in args.subsets.split(",") if x.strip()]
+    if wanted:
+        files = [f for f in files if any(f"/{w}/" in f or f"/{w}-" in f or f"/{w}." in f
+                                         or f"/{w}_" in f for w in wanted)]  # fmt: skip
+        collect.log(f"{len(files)} files after the subset filter: {files}")
     rng = random.Random(SEED)
     seen_per_year: dict[int, int] = {}
     keep: dict[int, list[dict]] = {}
@@ -86,7 +95,10 @@ def main(argv: list[str] | None = None) -> int:
             for i, (text, when) in enumerate(zip(df[tcol], dates, strict=True)):
                 if when is None or not (args.from_year <= when.year <= args.to_year):
                     continue
-                text = collect.norm(str(text or ""))
+                text = str(text or "")
+                if args.first_line:
+                    text = text.strip().split("\n", 1)[0]
+                text = collect.norm(text)
                 if not (15 <= len(text) <= args.max_len) or "\n" in text:
                     continue
                 if not collect.tags_of(text) and not collect.GOLD.search(text):
