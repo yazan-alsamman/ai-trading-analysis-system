@@ -292,7 +292,8 @@ engine's own reading (contract: ai-service/triad/docs/TRIAD_EXPLAIN.md; code:
 - **Plain text first** (Yazan, 2026-12-02): `result.triad.text` is a short paragraph in the
   analysis language, written by the language model from TRIAD's numbers only (OpenRouter, then
   Gemini, like the assistant; prompt `app/services/prompts/triad_chart_text_v1.md`, Fadi's
-  contract §5) within `TRIAD_EXPLAIN_TEXT_TIMEOUT_SECONDS` (12). The model never sees
+  contract §5) within `TRIAD_EXPLAIN_TEXT_TIMEOUT_SECONDS` (60, Yazan; Nginx and the clients wait up to 150 s
+  for a chart analysis because of it). The model never sees
   conditions on `NO_TRADE`. When no model answers, `app/services/triad_text.py` writes one or
   two sentences from the same data (`text_source`: `llm` or `template`). The page shows the
   text, and the signals, SHAP factors, levels and near misses behind a collapsed "تفاصيل".

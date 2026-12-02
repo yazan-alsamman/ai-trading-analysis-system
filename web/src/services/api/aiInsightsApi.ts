@@ -25,6 +25,8 @@ import { toSymbol } from './mappers';
  * client timeout (10 s) would give up long before the answer arrives.
  */
 export const AI_TIMEOUT_MS = 55_000;
+/** A chart analysis adds TRIAD explain (20 s) and its text by the model (up to 60 s): Nginx waits 150 s. */
+export const CHART_TIMEOUT_MS = 145_000;
 const opt = (signal?: AbortSignal): { signal?: AbortSignal } => (signal ? { signal } : {});
 const ms = (iso: string | null | undefined): number | null => {
   if (!iso) return null;
@@ -542,7 +544,7 @@ export function apiAIInsightsService(http: HttpClient): AIInsightsService {
       const a = await http.request('POST', endpoints.ai.chartAnalysis, {
         formData: form,
         schema: ChartAnalysisRead,
-        timeoutMs: AI_TIMEOUT_MS,
+        timeoutMs: CHART_TIMEOUT_MS,
       });
       return toChartAnalysis(a);
     },

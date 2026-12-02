@@ -235,7 +235,8 @@ final class ApiChartAnalysisRepository implements ChartAnalysisRepository {
           options: Options(
             contentType: 'multipart/form-data',
             sendTimeout: const Duration(seconds: 60),
-            receiveTimeout: const Duration(seconds: 90),
+            // TRIAD explain وشرحه بالـ LLM ممكن ياخدوا لدقيقة ونص زيادة
+            receiveTimeout: const Duration(seconds: 150),
           ),
           decode: (raw) => analysisFromServer(Json.from(raw), sha256: image.sha256, now: _clock()),
         )
