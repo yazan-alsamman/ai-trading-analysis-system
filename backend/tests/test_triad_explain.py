@@ -218,7 +218,7 @@ async def test_chart_analysis_adds_triads_reading_and_stores_the_call(
     assert stored.extraction["symbol_guess"] == "XAUUSD"
 
     # TRIAD's candle differs: the analysis says why and keeps the engine's levels
-    fake.answers = [response({**reading, "summary": "another chart"})]
+    fake.answers = [response(reading.model_copy(update={"summary": "another chart"}))]
     other = (await post(client, headers, colors(2)[1])).json()
     assert other["result"]["triad"] is None
     assert other["result"]["triad_skipped"] == "alignment_failed"
