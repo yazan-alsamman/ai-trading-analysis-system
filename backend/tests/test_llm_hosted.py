@@ -110,7 +110,8 @@ def key_quota(used_up: set[str]):
 
     def respond(request: httpx.Request) -> httpx.Response:
         if request.headers["authorization"].removeprefix("Bearer ") in used_up:
-            return httpx.Response(429, json={"error": {"message": "rate limited"}})
+            message = "Rate limit exceeded: free-models-per-day"
+            return httpx.Response(429, json={"error": {"code": 429, "message": message}})
         return httpx.Response(200, json=completion("ok"))
 
     return respond
@@ -130,6 +131,37 @@ async def test_second_key_takes_over_when_the_first_is_used_up(hosted_on, monkey
     monkeypatch.setattr(hosted, "_now", lambda: 10**9)
     await hosted.chat(HI, timeout=5, max_tokens=10, temperature=0)
     assert server.headers[-2]["authorization"] == "Bearer key-one"
+
+
+async def test_an_upstream_rate_limit_does_not_rest_the_key(hosted_on, monkeypatch, caplog) -> None:
+    monkeypatch.setattr(get_settings(), "llm_api_key", "key-one,key-two")
+    upstream = {
+        "error": {
+            "code": 429,
+            "message": "Provider returned error",
+            "metadata": {"raw": "google/gemma:free is temporarily rate-limited upstream"},
+        }
+    }
+    server = hosted_on(
+        lambda r: httpx.Response(429, json=upstream), completion("ok"), completion("ok")
+    )
+    reply = await hosted.chat(HI, timeout=5, max_tokens=10, temperature=0)
+    assert reply.content == "ok" and hosted._RESTING == {}
+    assert "rate-limited upstream" in caplog.text and "key-one" not in caplog.text
+    await hosted.chat(HI, timeout=5, max_tokens=10, temperature=0)
+    assert server.headers[-1]["authorization"] == "Bearer key-one"
+
+
+async def test_several_models_are_sent_as_a_fallback_list(hosted_on, monkeypatch) -> None:
+    monkeypatch.setattr(get_settings(), "llm_model", f"{MODEL}, other/vl:free")
+    server = hosted_on(completion("ok"))
+    assert hosted.model_name() == MODEL and hosted.configured() == (True, None)
+    await hosted.chat(HI, timeout=5, max_tokens=10, temperature=0)
+    sent = server.requests[0]
+    assert sent["model"] == MODEL and sent["models"] == [MODEL, "other/vl:free"]
+    monkeypatch.setattr(get_settings(), "llm_model", MODEL)
+    await hosted.chat(HI, timeout=5, max_tokens=10, temperature=0)
+    assert "models" not in server.requests[1]
 
 
 async def test_gemini_answers_when_every_key_is_used_up(hosted_on, monkeypatch) -> None:

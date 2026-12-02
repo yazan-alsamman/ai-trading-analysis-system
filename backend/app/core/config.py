@@ -309,7 +309,7 @@ class Settings(BaseSettings):
     llm_api_key: str = ""  # one key, or several separated by commas: tried in order
     # how long a key that answered 429/401/402/403 is skipped before it is tried again
     llm_key_rest_seconds: int = 600
-    llm_model: str = ""
+    llm_model: str = ""  # one model, or several separated by commas (OpenRouter fallback order)
     # how a JSON answer (the chart analysis) is asked for: json_schema | json_object | none
     llm_response_format: str = "json_schema"
     # the share of each feature's budget (AI_CHAT_ / CHART_VISION_TIMEOUT_SECONDS) the hosted

@@ -83,13 +83,22 @@ def configured() -> tuple[bool, str | None]:
         return False, "LLM_BASE_URL is not set"
     if not api_keys():
         return False, "LLM_API_KEY is not set"
-    if not settings.llm_model.strip():
+    if not models():
         return False, "LLM_MODEL is not set"
     return True, None
 
 
+def models() -> list[str]:
+    """``LLM_MODEL``: one model, or several separated by commas. With several, OpenRouter's
+    ``models`` list routes a request to the next one when the first is rate limited or down."""
+    return [m.strip() for m in get_settings().llm_model.split(",") if m.strip()]
+
+
 def model_name() -> str:
-    return get_settings().llm_model.strip()
+    """The model asked first (the stored row and the admin status; an answer carries the model
+    that actually answered)."""
+    names = models()
+    return names[0] if names else ""
 
 
 def _with_image(message: dict[str, Any], image: bytes) -> dict[str, Any]:
@@ -133,6 +142,7 @@ async def chat(
         messages = [*messages[:-1], _with_image(messages[-1], image)]
     payload: dict[str, Any] = {
         "model": model_name(),
+        **({"models": models()} if len(models()) > 1 else {}),
         "messages": messages,
         "max_tokens": max_tokens,
         "temperature": temperature,
@@ -204,12 +214,34 @@ async def _post_with_keys(url: str, payload: dict[str, Any], timeout: float) -> 
         if response.status_code not in QUOTA_STATUSES:
             _RESTING.pop(i, None)
             return response
-        _RESTING[i] = _now() + rest
+        reason = _error_message(response)
+        # Only a used-up daily quota or a refused key makes the key rest. A per-minute limit or a
+        # model that is rate limited upstream (common for popular free models) passes on its own
+        # and is the same for every key.
+        resting = response.status_code != 429 or "per-day" in reason.lower()
+        if resting:
+            _RESTING[i] = _now() + rest
         logger.warning(
-            "hosted model: key #%d answered %d, resting %ds", i + 1, response.status_code, rest
-        )
+            "hosted model: key #%d answered %d (%s)%s",
+            i + 1, response.status_code, reason, f", resting {rest}s" if resting else "",
+        )  # fmt: skip
     assert response is not None
     return response
+
+
+def _error_message(response: httpx.Response) -> str:
+    """The provider's short reason (e.g. "Rate limit exceeded: free-models-per-day" or "... is
+    temporarily rate-limited upstream"), for the log. Never holds the key: keys travel only in
+    the request header."""
+    try:
+        error = response.json().get("error") or {}
+        message = str(error.get("message") or "")
+        raw = (error.get("metadata") or {}).get("raw")
+        if raw:
+            message = f"{message}: {raw}"
+    except (ValueError, AttributeError):
+        message = ""
+    return " ".join(message.split())[:200] or "no reason given"
 
 
 def _strip_fence(content: str) -> str:
