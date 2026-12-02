@@ -11,8 +11,13 @@ candles for, the numbers come from those candles instead of the model:
    reads the OHLC of the screenshot's last candle. Among our bars of the last ``MAX_AGE``
    days, the newest one whose close is within ``ALIGN_FRAC`` of the price (about $1 on gold)
    and whose high and low are within twice that is the screenshot's last candle; the
-   ``LOOKBACK`` bars up to it are used. No readable last candle, or no matching bar, and the
-   model's own reading is kept (``levels_source = "model"``, ``engine_skipped`` says why).
+   ``LOOKBACK`` bars up to it are used. No matching bar, and the model's own reading is kept
+   (``levels_source = "model"``, ``engine_skipped`` says why). When the model could not read
+   the last candle at all and the instrument is one of ``LATEST_FALLBACK`` (gold, Yazan
+   2026-12-02), the screenshot is taken as current and our newest bar is used instead
+   (``alignment = "latest"``, said in the reasoning; no open setup is shown for it).
+   ``5m`` and ``15m`` bars are built from our ``1m`` candles (``FROM_M1``), so the bar still
+   forming, which is usually the screenshot's last candle, is there too.
 3. ``compute_levels``: trend from EMA 20/50, ATR 14, and support / resistance from swing pivots
    (a high or low that is the extreme of ``PIVOT`` bars on each side), merged when closer than
    ``MERGE_ATR`` x ATR and ranked by touches; the nearest three on each side of the last close.
@@ -50,6 +55,8 @@ PIVOT = 3
 MERGE_ATR = 0.35
 ZONE_ATR = 0.25
 MAX_LEVELS = 3
+LATEST_FALLBACK = ("XAU/USD",)  # no readable last candle: take our newest bar (step 2)
+FROM_M1 = {Timeframe.m5: 5, Timeframe.m15: 15}  # built from 1m, forming bar included
 LIVE_BARS = 3  # the matched bar is among our newest three: the screenshot is current
 ALIGN_FRAC = 0.0003  # of the price: about $1.1 on gold at 3,650
 SOURCE_ORDER = ("fxpro", "binance", "twelvedata")  # real feeds first
@@ -70,6 +77,9 @@ TEXT = {
         "triad": "An open TRIAD setup ({brain}, demo forward test): {side} near {entry}. "
         "Advisory only, not a recommendation.",
         "no_setup": "No open engine setup: no entry is suggested.",
+        "latest": "The chart's last candle could not be read, so the screenshot is taken as "
+        "current and our latest {symbol} candle ({time} UTC) is used: if it is an older chart, "
+        "these levels are today's, not the screenshot's.",
         "trend_names": {"up": "up", "down": "down", "sideways": "sideways"},
     },
     "ar": {
@@ -83,6 +93,9 @@ TEXT = {
         "triad": "إعداد TRIAD مفتوح ({brain}، اختبار على حساب تجريبي): {side} قرب {entry}. "
         "استرشادي فقط وليس توصية.",
         "no_setup": "لا يوجد إعداد مفتوح في المحرّك: لا نقترح أي دخول.",
+        "latest": "تعذّرت قراءة آخر شمعة في الصورة، فاعتبرنا الشارت حالياً واستخدمنا آخر شمعة "
+        "{symbol} عندنا ({time} UTC): إذا كانت الصورة قديمة فهذه مستويات اليوم وليست مستويات "
+        "الصورة.",
         "trend_names": {"up": "صاعد", "down": "هابط", "sideways": "عرضي"},
     },
 }
@@ -255,6 +268,10 @@ class EngineReading:
     setup_source: Literal["ai_setup", "triad", "levels"]
     setup_id: str | None
     reasoning: list[str] = field(default_factory=list)
+    alignment: Literal["matched", "latest"] = "matched"
+    aligned: Any = (
+        None  # our bar taken as the screenshot's last candle (ts, open, high, low, close)
+    )
 
 
 def align(candles: list[Any], last: Any) -> int | None:
@@ -323,31 +340,82 @@ async def read(
     covered = False
     for instrument in await match_instrument(session, symbols):
         start = now - timedelta(days=MAX_AGE[tf.value])
-        recent = await market_service.get_candles(
-            session, instrument.id, tf, limit=min(window, market_service.MAX_CANDLES_LIMIT)
-        )
+        recent = await candles_for(session, instrument.id, tf, limit=window)
         recent = [c for c in recent if c.ts >= start]
         if not recent:
             continue
         covered = True
-        if last_candle is None:
+        if last_candle is not None:
+            i = align(recent, last_candle)
+            alignment = "matched"
+        elif instrument.symbol in LATEST_FALLBACK:
+            i, alignment = len(recent) - 1, "latest"
+        else:
             return "no_last_candle"
-        i = align(recent, last_candle)
         if i is None:
             continue
-        candles = await market_service.get_candles(
-            session, instrument.id, tf, end=recent[i].ts, limit=LOOKBACK
-        )
+        candles = await candles_for(session, instrument.id, tf, end=recent[i].ts, limit=LOOKBACK)
         if len(candles) < MIN_BARS:
             continue
         bars = Bars([c.high for c in candles], [c.low for c in candles], [c.close for c in candles])
         precision = instrument.price_precision if instrument.price_precision is not None else 2
         levels = compute_levels(bars, precision)
-        live = i >= len(recent) - LIVE_BARS  # open setups only describe a current screenshot
-        return await _reading(
+        # open setups only describe a current screenshot we are sure of
+        live = alignment == "matched" and i >= len(recent) - LIVE_BARS
+        reading = await _reading(
             session, user, instrument, tf, candles, levels, precision, language, live
         )
+        reading.alignment, reading.aligned = alignment, candles[-1]
+        if alignment == "latest":
+            when = candles[-1].ts.astimezone(UTC).strftime("%Y-%m-%d %H:%M")
+            text = TEXT[language]["latest"].format(symbol=instrument.symbol, time=when)
+            reading.reasoning.insert(2, text)
+        return reading
     return "no_alignment" if covered else "not_covered"
+
+
+@dataclass(frozen=True)
+class Bar:
+    ts: datetime
+    open: float
+    high: float
+    low: float
+    close: float
+
+
+def resample(rows: list[Any], minutes: int) -> list[Bar]:
+    """1m rows (ascending) as ``minutes`` bars on the epoch grid; the oldest, maybe partial, bucket
+    is dropped, the newest (the bar still forming) is kept."""
+    out: list[Bar] = []
+    step = minutes * 60
+    for r in rows:
+        bucket = datetime.fromtimestamp(int(r.ts.timestamp()) // step * step, tz=UTC)
+        if out and out[-1].ts == bucket:
+            b = out[-1]
+            out[-1] = Bar(bucket, b.open, max(b.high, r.high), min(b.low, r.low), r.close)
+        else:
+            out.append(Bar(bucket, r.open, r.high, r.low, r.close))
+    return out[1:] if len(out) > 1 else out
+
+
+async def candles_for(
+    session: AsyncSession, instrument_id, tf: Timeframe, *, limit: int, end: datetime | None = None
+) -> list[Any]:
+    """The latest ``limit`` bars of ``tf`` (up to the bar that opens at ``end``); ``FROM_M1``
+    timeframes are built from 1m candles."""
+    k = FROM_M1.get(tf)
+    if k is None:
+        return await market_service.get_candles(
+            session, instrument_id, tf, end=end, limit=min(limit, market_service.MAX_CANDLES_LIMIT)
+        )
+    rows = await market_service.get_candles(
+        session,
+        instrument_id,
+        Timeframe.m1,
+        end=None if end is None else end + timedelta(minutes=k - 1),
+        limit=min((limit + 1) * k, market_service.MAX_CANDLES_LIMIT),
+    )
+    return resample(rows, k)[-limit:]
 
 
 async def _reading(session, user, instrument, tf, candles, levels, precision, language, live):
@@ -445,6 +513,7 @@ def apply(analysis: ChartAnalysis, reading: EngineReading) -> ChartAnalysis:
         atr=round(lv.atr, 6),
         setup_source=reading.setup_source,
         setup_id=reading.setup_id,
+        alignment=reading.alignment,
     )
     idea = Idea(**{k: v for k, v in reading.idea.items() if k != "confidence"}, confidence=None)
     return analysis.model_copy(

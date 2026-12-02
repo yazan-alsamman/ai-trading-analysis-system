@@ -16707,6 +16707,15 @@ components:
           - type: string
           - type: 'null'
           title: Setup Id
+        alignment:
+          type: string
+          enum:
+          - matched
+          - latest
+          title: Alignment
+          description: 'matched: our bar matched the screenshot''s last candle; latest: the model could
+            not read it, so the screenshot was taken as current and our newest bar was used'
+          default: matched
       type: object
       required:
       - instrument_id
