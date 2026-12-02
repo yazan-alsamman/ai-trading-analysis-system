@@ -400,7 +400,7 @@ const demoAISetups = (): AISetupService => {
 };
 const demoAIInsights = (): AIInsightsService => {
   const no = backendOnly('AI insights');
-  return { volatilityToday: no, recommendations: no, analyseChart: no, chartHistory: no, chartQuota: no, chatQuota: no, classifyHeadlines: no };
+  return { volatilityToday: no, recommendations: no, analyseChart: no, chartHistory: no, chartQuota: no, chatQuota: no, classifyHeadlines: no, triadBoard: no, explainTriad: no };
 };
 
 /** Every method rejects with `not_available`: an admin console has no meaning without a backend. */

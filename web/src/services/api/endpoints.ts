@@ -200,13 +200,15 @@ export const endpoints = {
     // Setups the user was told about: GET /me/notifications?type=ai_setup (no other user-facing list exists).
   },
   ai: {
-    chat: '/ai/chat', // POST {messages, language?, instrument_id?} → reply (Gemini, docs/ai-chat.md)
+    chat: '/ai/chat', // POST {messages, language?, instrument_id?, triad_setup_id?, triad_at?} → reply (Gemini, docs/ai-chat.md)
     chatQuota: '/ai/chat/quota',
     predictions: '/predictions', // Page<PredictionRead> ?source=ai|strategy (docs/predictions.md)
     volatilityToday: '/ai/volatility/today', // ?instrument_id → today's expected move
     recommendations: '/me/recommendations', // [RecommendationRead] (docs/recommendations.md)
     chartAnalysis: '/analysis/chart-image', // POST multipart {image, language?, symbol?, timeframe?} · GET history
     chartQuota: '/analysis/chart-image/quota',
+    triadOpen: '/triad/setups/open', // Page<TriadSetupRead> (docs/triad.md; demo / forward test)
+    triadClosed: '/triad/setups/closed', // ?source=demo_account|paper|all → items + summary
     classifyHeadlines: '/news/sentiment/classify', // POST {text} | {texts} → label per headline (F2 FinBERT, docs/news-nlp.md)
   },
   calendar: {

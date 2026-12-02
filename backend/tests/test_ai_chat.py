@@ -14,6 +14,7 @@ from app.assistant import chat
 from app.core.config import get_settings
 from app.core.security import create_access_token
 from app.models.instrument import MarketType
+from app.models.triad import TriadEvent
 from app.schemas.market import CandleIn
 from app.services import market_service
 from tests.market_utils import make_instrument
@@ -182,3 +183,73 @@ async def test_unknown_instrument(client: AsyncClient, alice, fake) -> None:
         "instrument_id": "00000000-0000-0000-0000-000000000000",
     }
     assert (await client.post(URL, json=body, headers=headers)).status_code == 404
+
+
+# --- TRIAD decisions (WHY_SHAP.md §5) ---------------------------------------------------------
+
+
+def _triad_event(type_: str, ts: datetime, **data) -> TriadEvent:
+    why = {
+        "schema": "triad-why/0.1",
+        "output": "expected_net_R",
+        "base_value": -0.02,
+        "score": data.get("score", 0.49),
+        "threshold": 0.46,
+        "sum_for": 0.59,
+        "sum_against": -0.08,
+        "factors": [
+            {"feature": "prev_day_ret", "shap": 0.21, "effect": "for", "top": True,
+             "meaning": "yesterday's move / daily ATR"},
+            {"feature": "rng_15", "shap": 0.001, "effect": "for", "top": False},
+        ],
+    }  # fmt: skip
+    setup = "triad-trend-42" if type_ == "signal" else None
+    return TriadEvent(
+        event_id=f"{type_}-{ts:%H%M}",
+        schema="triad-push/0.1",
+        type=type_,
+        brain="TREND",
+        symbol="XAUUSD",
+        setup_id=setup,
+        ts=ts,
+        data={"side": "buy", "ref_price": 4084.1, "why": why, **data},
+    )
+
+
+async def test_triad_questions_get_the_pushed_shap(
+    client: AsyncClient, session: AsyncSession, alice, fake, monkeypatch
+) -> None:
+    at = datetime(2026, 12, 1, 14, 2, tzinfo=UTC)
+    session.add_all(
+        [
+            _triad_event("signal", at, score=0.49, threshold=0.46),
+            _triad_event("candidate_scored", at + timedelta(minutes=1), score=0.1, gap=-0.36),
+            _triad_event("candidate_scored", at + timedelta(minutes=30), score=0.2),
+        ]
+    )
+    await session.commit()
+    _, headers = alice
+    ask = {"messages": [{"role": "user", "content": "Why did TRIAD buy?"}], "language": "en"}
+
+    res = await client.post(URL, json={**ask, "triad_setup_id": "triad-trend-42"}, headers=headers)
+    assert res.status_code == 200, res.text
+    context = _texts(fake.calls[-1])[0]
+    assert "DEMO / FORWARD TEST" in context and "setup triad-trend-42" in context
+    assert "prev_day_ret" in context and "rng_15" not in context  # top factors only
+    assert "candidate_scored" not in context.split("Events:")[1]
+
+    res = await client.post(URL, json={**ask, "triad_at": "2026-12-01T14:02:00Z"}, headers=headers)
+    assert res.status_code == 200, res.text
+    events = _texts(fake.calls[-1])[0].split("Events:")[1]
+    assert events.count('"type"') == 2 and "-0.36" in events  # the signal and the near miss
+
+    res = await client.post(URL, json={**ask, "triad_at": "2026-12-01T03:10:00Z"}, headers=headers)
+    assert "no brain had a candidate" in _texts(fake.calls[-1])[0]
+
+    # not when TRIAD reads are for admins only
+    monkeypatch.setattr(get_settings(), "triad_reads_for_all_users", False)
+    res = await client.post(URL, json={**ask, "triad_setup_id": "triad-trend-42"}, headers=headers)
+    assert res.status_code == 200 and "TRIAD" not in _texts(fake.calls[-1])[0]
+
+    naive = await client.post(URL, json={**ask, "triad_at": "2026-12-01T14:02"}, headers=headers)
+    assert naive.status_code == 422

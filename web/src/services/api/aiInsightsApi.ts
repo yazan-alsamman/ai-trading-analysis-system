@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { detectLanguage, type ChartAnalysis, type DailyQuota, type Recommendation, type VolatilityToday } from '@/domain/aiInsights';
+import { detectLanguage, type ChartAnalysis, type DailyQuota, type Recommendation, type TriadFactor, type TriadSetup, type VolatilityToday } from '@/domain/aiInsights';
 import type { AssistantContext, AssistantDescription, AssistantMessage, AssistantReply } from '@/domain/assistant';
 import type { InstrumentSymbol } from '@/domain/instruments';
 import { TIMEFRAMES, type Timeframe } from '@/domain/market';
@@ -386,6 +386,73 @@ const ClassifyResponse = z.object({
   ),
 });
 
+/* --------------------------------------------- TRIAD (docs/triad.md, WHY_SHAP.md) */
+
+const TriadFactorRead = z.object({ feature: z.string(), shap: z.number(), top: z.boolean().optional(), meaning: str, value_text: str });
+const TriadWhyRead = z
+  .object({ score: num, threshold: num, score_unit: str, output: str, factors: z.array(z.unknown()).optional() })
+  .nullable()
+  .optional()
+  .catch(null);
+const TriadData = z.record(z.string(), z.unknown()).nullable().optional().transform((v) => v ?? null);
+const TriadSetupRead = z.object({
+  setup_id: z.string(),
+  brain: z.string(),
+  state: z.enum(['signalled', 'open', 'skipped', 'closed']),
+  expired: z.boolean().optional().default(false),
+  signal_ts: str,
+  closed_ts: str,
+  signal: TriadData,
+  closed: TriadData,
+  result_source: z.enum(['demo_account', 'paper']).nullable().optional().catch(null),
+});
+const TriadSetupPage = z.object({ items: z.array(TriadSetupRead), total: z.number().int() });
+const TriadClosedPage = TriadSetupPage.extend({
+  advisory: z.string(),
+  summary: z.object({ trades: z.number().int(), wins: z.number().int(), losses: z.number().int(), total_r: z.number(), mean_r: num }),
+});
+const numOf = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const strOf = (v: unknown): string | null => (typeof v === 'string' && v.length > 0 ? v : null);
+
+/** The top SHAP factors, largest first (at most 5), as TRIAD pushed them. */
+export function triadFactors(why: unknown): TriadFactor[] {
+  const parsed = TriadWhyRead.parse(why);
+  if (!parsed?.factors) return [];
+  return parsed.factors
+    .map((f) => TriadFactorRead.safeParse(f))
+    .flatMap((r) => (r.success && r.data.top !== false ? [r.data] : []))
+    .sort((a, b) => Math.abs(b.shap) - Math.abs(a.shap))
+    .slice(0, 5)
+    .map((f) => ({ feature: f.feature, meaning: f.meaning, valueText: f.value_text, shap: f.shap, effect: f.shap < 0 ? 'against' : 'for' }));
+}
+
+const toTriadSetup = (s: z.infer<typeof TriadSetupRead>): TriadSetup => {
+  const sig = s.signal ?? {};
+  const why = TriadWhyRead.parse(sig.why);
+  return {
+    setupId: s.setup_id,
+    brain: s.brain,
+    state: s.state,
+    expired: s.expired,
+    side: sig.side === 'buy' || sig.side === 'sell' ? sig.side : null,
+    refPrice: numOf(sig.ref_price),
+    signalAt: ms(s.signal_ts),
+    closedAt: ms(s.closed_ts),
+    r: numOf(s.closed?.r),
+    exitReason: strOf(s.closed?.exit_reason),
+    resultSource: s.result_source ?? null,
+    score: numOf(sig.score) ?? why?.score ?? null,
+    threshold: numOf(sig.threshold) ?? why?.threshold ?? null,
+    scoreUnit: why?.score_unit ?? why?.output ?? null,
+    factors: triadFactors(sig.why),
+  };
+};
+
+const TRIAD_QUESTION = {
+  en: 'Explain this TRIAD setup: why did the engine take it, which factors argued for and against, and how far was the score from the threshold?',
+  ar: 'اشرح هذه الإشارة من TRIAD: لماذا أخذها المحرك، وما العوامل التي دعمتها أو عارضتها، وكم كانت الدرجة بعيدة عن العتبة؟',
+};
+
 export function apiAIInsightsService(http: HttpClient): AIInsightsService {
   return {
     async volatilityToday(instrumentId, options) {
@@ -426,6 +493,27 @@ export function apiAIInsightsService(http: HttpClient): AIInsightsService {
       // The probabilities in the answer are not read: the product shows the label only (docs/news-nlp.md).
       const res = await http.request('POST', endpoints.ai.classifyHeadlines, { body, schema: ClassifyResponse, ...opt(options?.signal) });
       return { model: res.model, results: res.results.map((r) => ({ text: r.text, label: r.label, score: r.score })) };
+    },
+    async triadBoard(limit, options) {
+      const [open, closed] = await Promise.all([
+        http.request('GET', endpoints.ai.triadOpen, { query: { limit }, schema: TriadSetupPage, ...opt(options?.signal) }),
+        http.request('GET', endpoints.ai.triadClosed, { query: { limit, source: 'demo_account' }, schema: TriadClosedPage, ...opt(options?.signal) }),
+      ]);
+      const s = closed.summary;
+      return {
+        advisory: closed.advisory,
+        open: open.items.map(toTriadSetup),
+        closed: closed.items.map(toTriadSetup),
+        summary: { trades: s.trades, wins: s.wins, losses: s.losses, totalR: s.total_r, meanR: s.mean_r },
+      };
+    },
+    async explainTriad(setupId, language) {
+      const res = await http.request('POST', endpoints.ai.chat, {
+        body: { messages: [{ role: 'user', content: TRIAD_QUESTION[language] }], language, triad_setup_id: setupId },
+        schema: ChatResponse,
+        timeoutMs: AI_TIMEOUT_MS,
+      });
+      return { text: res.reply, disclaimer: res.disclaimer };
     },
   };
 }

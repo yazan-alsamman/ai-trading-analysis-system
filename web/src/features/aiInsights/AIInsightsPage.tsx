@@ -14,6 +14,7 @@ import { useResource } from '@/hooks/useResource';
 import { formatDateTime, formatNumber, formatPercent } from '@/lib/format';
 import { isApiError, userMessage } from '@/services/errors';
 import { ChartAnnotations } from './ChartAnnotations';
+import { TriadPanel } from './TriadPanel';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
@@ -51,6 +52,7 @@ export function AIInsightsPage() {
         <RecommendationsPanel />
       </div>
       <ChartAnalysisPanel />
+      <TriadPanel />
     </Page>
   );
 }

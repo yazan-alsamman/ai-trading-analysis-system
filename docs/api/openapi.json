@@ -19438,7 +19438,7 @@
           "ai-chat"
         ],
         "summary": "Ask",
-        "description": "Ask the AI assistant. Send the whole conversation (at most 20 turns) each time; nothing\nis stored. The answer uses the platform's live context (price, news sentiment and headlines,\nupcoming high-impact USD events) and is educational, not investment advice. One unit of the\ndaily quota per answer (`GET /ai/chat/quota`); a failed model call does not count.",
+        "description": "Ask the AI assistant. Send the whole conversation (at most 20 turns) each time; nothing\nis stored. The answer uses the platform's live context (price, news sentiment and headlines,\nupcoming high-impact USD events) and is educational, not investment advice. One unit of the\ndaily quota per answer (`GET /ai/chat/quota`); a failed model call does not count.\nWith `triad_setup_id` or `triad_at`, TRIAD's pushed signal or near miss and its SHAP\nfactors are added, so the answer explains that decision (demo / forward test).",
         "operationId": "ai_chat_ask",
         "requestBody": {
           "content": {
@@ -21141,6 +21141,33 @@
             ],
             "title": "Instrument Id",
             "description": "the instrument the question is about (price context); default XAU/USD"
+          },
+          "triad_setup_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Triad Setup Id",
+            "description": "a TRIAD setup the question is about: its signal and SHAP `why` are added to the context (when TRIAD reads are open to the user)"
+          },
+          "triad_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Triad At",
+            "description": "a minute (UTC) the question is about: every TRIAD signal or near miss within one minute of it is added to the context"
           }
         },
         "additionalProperties": false,

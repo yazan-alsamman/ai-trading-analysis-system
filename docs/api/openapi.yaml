@@ -12015,7 +12015,11 @@ paths:
 
         upcoming high-impact USD events) and is educational, not investment advice. One unit of the
 
-        daily quota per answer (`GET /ai/chat/quota`); a failed model call does not count.'
+        daily quota per answer (`GET /ai/chat/quota`); a failed model call does not count.
+
+        With `triad_setup_id` or `triad_at`, TRIAD''s pushed signal or near miss and its SHAP
+
+        factors are added, so the answer explains that decision (demo / forward test).'
       operationId: ai_chat_ask
       requestBody:
         content:
@@ -13074,6 +13078,23 @@ components:
           - type: 'null'
           title: Instrument Id
           description: the instrument the question is about (price context); default XAU/USD
+        triad_setup_id:
+          anyOf:
+          - type: string
+            maxLength: 200
+            pattern: ^[A-Za-z0-9][A-Za-z0-9._:-]*$
+          - type: 'null'
+          title: Triad Setup Id
+          description: 'a TRIAD setup the question is about: its signal and SHAP `why` are added to the
+            context (when TRIAD reads are open to the user)'
+        triad_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Triad At
+          description: 'a minute (UTC) the question is about: every TRIAD signal or near miss within one
+            minute of it is added to the context'
       additionalProperties: false
       type: object
       required:

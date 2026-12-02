@@ -179,3 +179,48 @@ export interface HeadlineClassification {
 
 /** The classifier reads English headlines up to this length (backend limit). */
 export const HEADLINE_MAX_CHARS = 1000;
+
+/**
+ * TRIAD: Fadi's automated gold engine, a demo-account forward test (docs/triad.md). Its
+ * buy/sell signals are shown with the advisory the backend sends, never as a recommendation.
+ * `factors` are the top SHAP inputs of the brain's own model for that signal: how much each
+ * pushed the model's score up or down. They are not causes and not a forecast.
+ */
+export interface TriadFactor {
+  feature: string;
+  meaning: string | null;
+  valueText: string | null;
+  shap: number;
+  effect: 'for' | 'against';
+}
+
+export interface TriadSetup {
+  setupId: string;
+  brain: string;
+  state: 'signalled' | 'open' | 'skipped' | 'closed';
+  expired: boolean;
+  side: 'buy' | 'sell' | null;
+  refPrice: number | null;
+  signalAt: number | null;
+  closedAt: number | null;
+  r: number | null;
+  exitReason: string | null;
+  resultSource: 'demo_account' | 'paper' | null;
+  score: number | null;
+  threshold: number | null;
+  scoreUnit: string | null;
+  factors: TriadFactor[];
+}
+
+export interface TriadBoard {
+  advisory: string;
+  open: TriadSetup[];
+  closed: TriadSetup[];
+  /** Demo-account trades only (MT5 fills); paper results are never added in. */
+  summary: { trades: number; wins: number; losses: number; totalR: number; meanR: number | null };
+}
+
+export interface TriadExplanation {
+  text: string;
+  disclaimer: string;
+}
