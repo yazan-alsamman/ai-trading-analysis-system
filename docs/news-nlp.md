@@ -68,7 +68,24 @@ rm -rf /opt/trading/models/work           # keep only the exported folder
 
 Then, after a `.env` backup, `NEWS_NLP_ENABLED=true` and recreate `backend` and `news-nlp`.
 
+## Automatic scoring of stored headlines
+
+`news.classify` (Celery beat, minutes 2, 7, 12, ... so it runs 2 minutes after each `news.fetch`,
+on the `maintenance` queue served by `worker-backtest`) labels new headlines when
+`NEWS_NLP_ENABLED=true` (`backend/app/news/scoring.py`):
+
+- It picks English articles tagged to a gold instrument (`XAU/USD` or `XAUUSD`) with no
+  `sentiment_label` yet, published in the last 30 days, newest first, at most 64 per run.
+- It sends the titles to news-nlp in batches of 32 and stores `sentiment_label`,
+  `sentiment_score` (P(positive) - P(negative)), `sentiment_model` (`finbert-gold-v1`) and
+  `sentiment_at`.
+- It never overwrites a stored label (one pushed through `POST /ingest/news/sentiment` wins).
+- Headlines of other markets stay unscored: the labels mean "good or bad for gold".
+- If news-nlp is down, the run logs a warning and the next run retries.
+
+These labels feed `GET /news/sentiment` and the assistant's "News sentiment (FinBERT)" line.
+
 ## Not done yet (§11)
 
-- The Celery task that scores unscored gold-tagged articles every 5 minutes and the daily index.
+- The daily sentiment index.
 - Showing the label in the web and mobile news screens.
