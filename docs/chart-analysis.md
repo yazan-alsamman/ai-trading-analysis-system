@@ -225,7 +225,7 @@ After the model's answer is checked, `app/vision/engine.py` looks for the same c
 platform's own data:
 
 1. The model's (or the user's) symbol and timeframe are matched to an active instrument
-   (`XAUUSD`, `XAU/USD`, `OANDA:XAUUSD`, `XAUUSDm` all match `XAU/USD`; real feeds first:
+   (`XAUUSD`, `XAU/USD`, `OANDA:XAUUSD`, `XAUUSDm`, and the broker names `GOLD`, `GOLD#`, `GOLDm` all match `XAU/USD`; real feeds first:
    fxpro, binance, twelvedata) and to a stored timeframe (`M5` -> 5m, `30m` -> 15m, `W` -> 1d).
 2. Alignment, as in Fadi's triad-explain/0.1 draft (2026-12-02): never analyse misaligned
    data. The prompt asks the model for the OHLC of the last candle (`last_candle`, read from

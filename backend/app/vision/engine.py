@@ -105,6 +105,13 @@ SIDES = {"en": {"buy": "buy", "sell": "sell"}, "ar": {"buy": "شراء", "sell":
 # --- matching -----------------------------------------------------------------------------------
 
 
+# brokers' names for the same market ("GOLD, M1" on MT5, "GOLD#", "GOLDm", "SILVER.s")
+ALIASES = (
+    (r"GOLD(SPOT|M|MICRO|PRO|ECN|RAW|S)?|XAU", "XAUUSD"),
+    (r"SILVER(SPOT|M|MICRO|PRO|ECN|RAW|S)?|XAG", "XAGUSD"),
+)
+
+
 def normalize_symbol(text: str | None) -> str | None:
     """'XAU/USD', 'xauusd.r', 'OANDA:XAUUSD', 'XAUUSDm' -> 'XAUUSD'; None when nothing usable."""
     if not text:
@@ -114,6 +121,9 @@ def normalize_symbol(text: str | None) -> str | None:
     s = re.split(r"[\s,·|]", s)[0]
     s = re.sub(r"[^A-Z0-9]", "", s)
     s = re.sub(r"(M|PRO|ECN|RAW|R|I|C|X)$", "", s) if len(s) > 6 else s  # broker suffixes
+    for alias, symbol in ALIASES:
+        if re.fullmatch(alias, s):
+            return symbol
     return s or None
 
 
