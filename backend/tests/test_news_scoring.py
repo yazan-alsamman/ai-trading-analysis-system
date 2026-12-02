@@ -149,3 +149,48 @@ def test_task_wiring():
     assert entry["task"] == "news.classify"
     assert celery_app.conf.task_routes["news.*"] == {"queue": "maintenance"}
     assert tasks.classify.time_limit == 120
+
+
+@pytest.mark.parametrize(
+    ("scope", "expected"),
+    [
+        ("gold_strict", ["Spot XAU/USD slips", "Gold climbs to a record"]),
+        (
+            "gold",
+            [
+                "Spot XAU/USD slips",
+                "Goldman Sachs upgrades stocks",
+                "Asia session wrap: yields rise",
+                "Gold climbs to a record",
+            ],
+        ),
+        (
+            "all",
+            [
+                "Bitcoin rallies",
+                "Spot XAU/USD slips",
+                "Goldman Sachs upgrades stocks",
+                "Asia session wrap: yields rise",
+                "Gold climbs to a record",
+            ],
+        ),
+    ],
+)
+async def test_scope(session_factory, session, nlp, monkeypatch, scope, expected):
+    on = get_settings().model_copy(update={"news_nlp_enabled": True, "news_nlp_scope": scope})
+    monkeypatch.setattr(scoring, "get_settings", lambda: on)
+    gold = await make_instrument(
+        session, "XAU/USD", source="twelvedata", market=MarketType.commodity
+    )
+    btc = await make_instrument(session, "BTC/USDT")
+    titles = [
+        ("Gold climbs to a record", [gold]),
+        ("Asia session wrap: yields rise", [gold]),
+        ("Goldman Sachs upgrades stocks", [gold]),
+        ("Spot XAU/USD slips", [gold]),
+        ("Bitcoin rallies", [btc]),
+    ]
+    for i, (title, tags) in enumerate(titles):
+        await add(session, f"s{i}", title, tags, published_at=NOW - timedelta(minutes=50 - i))
+    assert await scoring.score_pending(session_factory, now=NOW) == {"scored": len(expected)}
+    assert nlp == [expected]

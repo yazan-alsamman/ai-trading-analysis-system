@@ -74,13 +74,18 @@ Then, after a `.env` backup, `NEWS_NLP_ENABLED=true` and recreate `backend` and 
 on the `maintenance` queue served by `worker-backtest`) labels new headlines when
 `NEWS_NLP_ENABLED=true` (`backend/app/news/scoring.py`):
 
-- It picks English articles tagged to a gold instrument (`XAU/USD` or `XAUUSD`) with no
-  `sentiment_label` yet, published in the last 30 days, newest first, at most 64 per run.
+- It picks English articles with no `sentiment_label` yet, published in the last 30 days, newest
+  first, at most 64 per run, within `NEWS_NLP_SCOPE`:
+  - `gold_strict` (default): tagged to a gold instrument (`XAU/USD` or `XAUUSD`) and the title
+    names gold (gold, bullion, XAU, precious metals). General market wraps the tagger linked to
+    gold are left out.
+  - `gold`: tagged to a gold instrument.
+  - `all`: every English article (labels outside gold are only a rough tone).
+  Switching the scope never deletes stored labels; set it in `.env` and restart `worker-backtest`.
 - It sends the titles to news-nlp in batches of 32 and stores `sentiment_label`,
   `sentiment_score` (P(positive) - P(negative)), `sentiment_model` (`finbert-gold-v1`) and
   `sentiment_at`.
 - It never overwrites a stored label (one pushed through `POST /ingest/news/sentiment` wins).
-- Headlines of other markets stay unscored: the labels mean "good or bad for gold".
 - If news-nlp is down, the run logs a warning and the next run retries.
 
 These labels feed `GET /news/sentiment` and the assistant's "News sentiment (FinBERT)" line.

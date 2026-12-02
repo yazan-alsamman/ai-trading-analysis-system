@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -169,6 +170,10 @@ class Settings(BaseSettings):
     news_nlp_enabled: bool = False
     news_nlp_url: str = "http://news-nlp:8003"
     news_nlp_timeout_seconds: float = 15.0
+    # Which stored headlines news.classify labels: "gold_strict" (tagged to XAU/USD and the title
+    # names gold), "gold" (tagged to XAU/USD) or "all" (every English headline). Switching it
+    # never deletes stored labels.
+    news_nlp_scope: Literal["gold_strict", "gold", "all"] = "gold_strict"
     # Posts and comments (Y18)
     post_roles: str = "analyst,expert,admin"  # who may publish posts (everyone may comment)
     post_edit_window_hours: int = 24  # authors edit their posts within this time; admins always
