@@ -28,6 +28,10 @@ What it does (section numbers of the registration):
   block bootstrap), E4 (stage C against stage B on the E4 target), coverage per year and lead
   event, the event study of y_15 / y_60 per lead event and year, E1 on y_15.
 
+- **E7 (Addendum 1, approved 2026-12-02):** stage A + four market-uncertainty features
+  (``news_e7``) against stage A of E1's family on E1's two folds, in this same run; the lead's
+  previous |z| uses the G4-applied z of stage B. FRED files are logged by SHA-256.
+
 Not run here, and reported as such: E5 (the FOMC-RoBERTa model is not pinned, §12 item 4), QN,
 SHAP, the ForexFactory robustness rerun (licence not checked, §12 item 3), and the winsorised and
 second-readout reruns (§8.5)."""
@@ -35,6 +39,7 @@ second-readout reruns (§8.5)."""
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -85,15 +90,20 @@ def with_m3(frame: pd.DataFrame, u: pd.DataFrame, train_end: pd.Timestamp) -> pd
 # ------------------------------------------------------------------------------- inputs
 
 
-def restage_b(frame: pd.DataFrame, calendar: pd.DataFrame) -> pd.DataFrame:
-    """Stage B features again with G4 applied: an event-year below 80% forecast coverage gives
-    no z (§3 G4)."""
+def g4_calendar(calendar: pd.DataFrame) -> pd.DataFrame:
+    """The calendar with forecasts removed for event-years below 80% coverage (§3 G4)."""
     cov = ni.g4_coverage(calendar)
     low = {(e, y) for (e, y), c in cov.coverage.items() if c < G4_MIN}
     cal = calendar.copy()
-    year = cal.ts_utc.dt.year
-    drop = [(e, y) in low for e, y in zip(cal.event, year, strict=True)]
+    drop = [(e, y) in low for e, y in zip(cal.event, cal.ts_utc.dt.year, strict=True)]
     cal.loc[drop, "forecast"] = np.nan
+    return cal
+
+
+def restage_b(frame: pd.DataFrame, calendar: pd.DataFrame) -> pd.DataFrame:
+    """Stage B features again with G4 applied: an event-year below 80% forecast coverage gives
+    no z (§3 G4)."""
+    cal = g4_calendar(calendar)
     rows = frame[["t0", "events", "lead"]].copy()
     rows["events"] = rows.events.map(tuple)
     b = ni.stage_b(rows, ni.surprise_z(cal))
@@ -432,13 +442,43 @@ def event_study(frame: pd.DataFrame) -> dict:
 # ------------------------------------------------------------------------------- run
 
 
-def run(frame, minutes, calendar, u, out: Path, permutations: int, jobs: int) -> dict:
+def e7_result(data, u, fam, leads, table) -> dict | str:
+    if table is None:
+        return "not run: no FRED files given"
+    from app.research import news_e7
+
+    res = news_e7.e7(data, u, fam, leads)
+    res["not_run"] = {"y15": "not computed (Addendum 1)", "SHAP": "not computed (Addendum 1)"}
+    res["fred_files"] = table.attrs.get("files", {})
+    return res
+
+
+def e7_table(gvz: Path, dgs2: Path) -> pd.DataFrame:
+    """The E7 daily table from the two FRED CSVs, with their SHA-256 for the result file."""
+    from app.research import news_e7
+
+    t = news_e7.daily_table(news_e7.read_fred(gvz), news_e7.read_fred(dgs2))
+    t.attrs["files"] = {
+        p.name: {"sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+                 "modified_utc": pd.Timestamp(p.stat().st_mtime, unit="s", tz="UTC").isoformat()}
+        for p in (gvz, dgs2)
+    }  # fmt: skip
+    return t
+
+
+def run(
+    frame, minutes, calendar, u, out: Path, permutations: int, jobs: int, e7_table=None
+) -> dict:
     result_file = out / "run_result.json"
     if result_file.exists():
         raise RuntimeError(f"{result_file} exists: the registered run is read once (§9)")
     if frame.t0.max() >= LOCKBOX:
         raise ValueError("clusters from 2026-01-10 on are the lockbox: build with --end 2026-01-10")
     frame = restage_b(frame, calendar)
+    if e7_table is not None:  # Addendum 1: as-of features, nothing fitted, joined before the folds
+        from app.research import news_e7
+
+        frame = news_e7.add_features(frame, e7_table, ni.surprise_z(g4_calendar(calendar)))
     data = nm.usable(frame)  # G3 pass, a y_60, no 60-minute overlap
     frame15 = frame[frame.ok.astype(bool) & frame.y15.notna()].sort_values("t0")
     frame15 = frame15.reset_index(drop=True)
@@ -459,6 +499,7 @@ def run(frame, minutes, calendar, u, out: Path, permutations: int, jobs: int) ->
         "family_e2": fam_e2,
         "E1": res_e1,
         "E2": res_e2,
+        "E7": e7_result(data, u, fam_e1["family"], leads, e7_table),
         "E4_reported": e4(data, u, fam_e2["family"], leads),
         "E3_reported": e3(frame),
         "event_study_reported": event_study(frame),
@@ -502,6 +543,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--m3-calendar", type=Path, default=None, help="default: vol_forecast.CAL")
     ap.add_argument("--permutations", type=int, default=PERMUTATIONS)
     ap.add_argument("--jobs", type=int, default=-1)
+    ap.add_argument("--gvz", type=Path, required=True, help="FRED GVZCLS csv (Addendum 1, E7)")
+    ap.add_argument("--dgs2", type=Path, required=True, help="FRED DGS2 csv (Addendum 1, E7)")
     args = ap.parse_args(argv)
     frame = pd.read_parquet(args.clusters)
     calendar = pd.read_parquet(args.calendar)
@@ -517,8 +560,12 @@ def main(argv: list[str]) -> int:
     sparse = set(ni.sparse_days(minutes))
     minutes = minutes.loc[~minutes.index.floor("D").isin(sparse)]
     u = m3_days(args.m3_calendar)
-    res = run(frame, minutes, calendar, u, args.clusters.parent, args.permutations, args.jobs)
+    table = e7_table(args.gvz, args.dgs2)
+    out = args.clusters.parent
+    res = run(frame, minutes, calendar, u, out, args.permutations, args.jobs, table)
     print(json.dumps({k: res[k] for k in ("family_e1", "family_e2")}, indent=2))
     for k in ("E1", "E2"):
         print(k, "passes" if res[k]["passes"] else "does not pass", json.dumps(res[k]["rules"]))
+    e7 = res["E7"]
+    print("E7", e7 if isinstance(e7, str) else f"supported={e7['supported']} p={e7['p_one_sided']}")
     return 0
