@@ -14,3 +14,7 @@ timeout /t 10 /nobreak > nul
 REM reports signals, trades and health to the backend (docs/BACKEND_PUSH.md); never touches orders.
 REM Without TSR_BACKEND_URL / TSR_BACKEND_KEY in .env it only collects events in data\live\outbox.
 start "TRIAD PUSH (backend)" cmd /c vps\run_service.bat triad_push.py
+timeout /t 10 /nobreak > nul
+REM answers the backend's chart analyses (docs/TRIAD_EXPLAIN.md); read-only, one request at a time.
+REM Without TSR_EXPLAIN_KEY / TSR_EXPLAIN_ALLOW in .env it refuses to start (and run_service retries every 30 s).
+start "TRIAD EXPLAIN (/explain)" cmd /c vps\run_service.bat triad_explain_server.py

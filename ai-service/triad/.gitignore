@@ -10,3 +10,6 @@ reports/
 # secrets for the live service
 .env
 data/live/
+
+# /explain TLS key (scripts/triad_explain_cert.py): never in git
+vps/explain_key.pem

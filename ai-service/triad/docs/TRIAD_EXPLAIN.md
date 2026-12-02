@@ -5,14 +5,22 @@ One request per chart analysis on the website / app. The backend's vision model 
 **Every number in the answer comes from TRIAD** (its M1 bars and models). The LLM only phrases it and never decides:
 on `NO_TRADE` it must not suggest an entry. Everything is labelled demo / forward test.
 
-Code: `scripts/triad_explain.py` (builds the response), `scripts/triad_why.py`, `src/tsr/live/chart.py`, `src/tsr/live/why.py`.
-Samples: `docs/explain-samples/` (real 2025 bars, models of 2026-11). The HTTP service around it is the next step.
+Code: `scripts/triad_explain_server.py` (the HTTP service), `scripts/triad_explain.py` (builds the response),
+`scripts/triad_why.py`, `src/tsr/live/chart.py`, `src/tsr/live/why.py`. Samples: `docs/explain-samples/` (real 2025 bars,
+models of 2026-11). Tests: `tests/test_explain_server.py`.
+
+**Running it on the VPS** (fourth window of `vps/start_triad.bat`, auto-restart): `https://162.35.107.117:8443/explain`.
+`.env`: `TSR_EXPLAIN_KEY=tx_…` (made on the VPS, given to the backend privately) and `TSR_EXPLAIN_ALLOW=187.127.76.76`;
+without them it refuses to start. TLS: `scripts/triad_explain_cert.py --ip 162.35.107.117` makes a self-signed
+certificate; `vps/explain_cert.pem` goes to the backend (verify with it, e.g. `verify="explain_cert.pem"`), the key stays
+on the VPS (git-ignored). Windows firewall: inbound TCP 8443 from 187.127.76.76 only. Log: `data/live/explain.log`
+(one line per request: IP, status, verdict or error, ms, chart_analysis_id). `GET /health` (same key) lists the models.
 
 ## 1. Transport
 
 | Item | Rule |
 |---|---|
-| Endpoint | `POST https://<vps>/explain` on the TRIAD VPS |
+| Endpoint | `POST https://162.35.107.117:8443/explain` (self-signed certificate, see above); `GET /health` |
 | Auth | `X-API-Key: tx_…`, one key, held only by the backend server; separate from the push key |
 | Network | IP allow-list: the backend server only (Windows firewall + the reverse proxy) |
 | Timeout | backend gives up after 20 s and falls back to its own levels engine, saying so |
@@ -108,4 +116,4 @@ response or error, the resolved time, latency. Deleted with the analysis or the 
 - Vision: the free NVIDIA model via OpenRouter (its use is logged by NVIDIA, not linked to identity; accepted because
   the images are public chart screenshots), Gemini as fallback. Backend's choice.
 - Open: Fadi sends 5-10 real gold screenshots with the right answer (symbol, timeframe, last candle OHLC + UTC);
-  TRIAD side still to build: the HTTP service on the VPS and `open_positions`.
+  HTTP service and `open_positions` built 2026-12-02 (`scripts/triad_explain_server.py`).
