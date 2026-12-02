@@ -144,11 +144,18 @@ async def chat(
         "model": model_name(),
         **({"models": models()} if len(models()) > 1 else {}),
         "messages": messages,
-        "max_tokens": max_tokens,
+        # reasoning models spend output tokens on thinking first; never cut the answer short
+        "max_tokens": max(max_tokens, settings.llm_min_output_tokens),
         "temperature": temperature,
         "stream": False,
         "seed": SEED,
     }
+    reasoning = settings.llm_reasoning.strip().lower()
+    if reasoning in ("off", "none", "false"):
+        # OpenRouter's unified switch; a model that cannot turn thinking off ignores it
+        payload["reasoning"] = {"enabled": False}
+    elif reasoning in ("low", "medium", "high"):
+        payload["reasoning"] = {"effort": reasoning, "exclude": True}
     if schema is not None and response_format == "json_schema":
         payload["response_format"] = {
             "type": "json_schema",

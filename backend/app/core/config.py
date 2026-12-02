@@ -312,6 +312,11 @@ class Settings(BaseSettings):
     llm_model: str = ""  # one model, or several separated by commas (OpenRouter fallback order)
     # how a JSON answer (the chart analysis) is asked for: json_schema | json_object | none
     llm_response_format: str = "json_schema"
+    # thinking of reasoning models (OpenRouter's "reasoning" field): off (default, fastest),
+    # low | medium | high, or default (the field is not sent, e.g. for a non-OpenRouter API)
+    llm_reasoning: str = "off"
+    # the smallest max_tokens sent: thinking counts against it, and a cut answer is "too_long"
+    llm_min_output_tokens: int = 4096
     # the share of each feature's budget (AI_CHAT_ / CHART_VISION_TIMEOUT_SECONDS) the hosted
     # model may use when Gemini can take over; the rest is left for the fallback
     llm_chat_timeout_seconds: float = 25

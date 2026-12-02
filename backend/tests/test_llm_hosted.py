@@ -187,7 +187,8 @@ async def test_chart_with_hosted_model(hosted_on, monkeypatch) -> None:
     sent = server.requests[0]
     assert server.headers[0]["authorization"] == f"Bearer {KEY}"
     assert sent["model"] == MODEL and sent["temperature"] == 0 and sent["stream"] is False
-    assert sent["seed"] == hosted.SEED
+    assert sent["seed"] == hosted.SEED and sent["reasoning"] == {"enabled": False}
+    assert sent["max_tokens"] == get_settings().llm_min_output_tokens  # 1536 asked, raised
     assert sent["response_format"]["type"] == "json_schema"
     assert sent["response_format"]["json_schema"]["schema"] == open_model.schema()
     assert sent["messages"][0] == {"role": "system", "content": gemini.prompt()}
@@ -302,3 +303,18 @@ async def test_chat_hosted_alone_timeout_gives_the_unit_back(
     assert res.status_code == 503 and res.json()["detail"]["code"] == "timeout"
     assert res.headers["Retry-After"]
     assert (await client.get(f"{CHAT_URL}/quota", headers=headers)).json()["used"] == 0
+
+
+@pytest.mark.parametrize(
+    ("setting", "sent"),
+    [
+        ("off", {"enabled": False}),
+        ("low", {"effort": "low", "exclude": True}),
+        ("default", None),
+    ],
+)
+async def test_reasoning_setting(hosted_on, monkeypatch, setting, sent) -> None:
+    monkeypatch.setattr(get_settings(), "llm_reasoning", setting)
+    server = hosted_on(completion("ok"))
+    await hosted.chat(HI, timeout=5, max_tokens=10, temperature=0)
+    assert server.requests[0].get("reasoning") == sent
