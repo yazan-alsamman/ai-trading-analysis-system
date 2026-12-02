@@ -1,0 +1,354 @@
+lead|year: y15_mean y15_median y15_n / y60_mean y60_median y60_n
+10-Year Note Auction|2012: -6.4934 -6.4329 7 / -5.8721 -5.7389 7
+10-Year Note Auction|2013: -6.4896 -6.6184 12 / -5.7133 -5.8326 12
+10-Year Note Auction|2014: -6.8734 -6.8164 12 / -6.1488 -6.2695 12
+10-Year Note Auction|2015: -6.679 -6.7252 12 / -5.8901 -5.7662 12
+10-Year Note Auction|2016: -6.4386 -6.422 12 / -5.8029 -5.8501 12
+10-Year Note Auction|2017: -6.6234 -6.5251 12 / -6.0721 -6.1884 12
+10-Year Note Auction|2018: -6.8291 -6.7721 13 / -6.2186 -6.1864 13
+10-Year Note Auction|2019: -6.725 -6.5588 12 / -6.2288 -6.4194 12
+10-Year Note Auction|2020: -6.4733 -6.5335 12 / -5.7144 -5.767 12
+10-Year Note Auction|2021: -6.5203 -6.6779 12 / -6.2038 -6.3173 12
+10-Year Note Auction|2022: -6.5742 -6.5262 12 / -6.0837 -6.1136 12
+10-Year Note Auction|2023: -6.6894 -6.6964 12 / -6.227 -6.1819 12
+10-Year Note Auction|2024: -6.5856 -6.7634 12 / -5.9812 -6.1814 12
+10-Year Note Auction|2025: -6.6515 -6.7718 12 / -5.9221 -6.2256 12
+30-Year Bond Auction|2012: -6.4508 -6.6772 9 / -5.7354 -6.0088 9
+30-Year Bond Auction|2013: -6.6227 -6.6855 12 / -6.0928 -6.0612 12
+30-Year Bond Auction|2014: -6.6249 -6.6566 12 / -6.2268 -6.2117 12
+30-Year Bond Auction|2015: -6.7728 -6.7257 12 / -6.0595 -6.1734 12
+30-Year Bond Auction|2016: -6.3562 -6.2049 12 / -5.9191 -6.0627 12
+30-Year Bond Auction|2017: -6.7722 -6.8611 12 / -6.2351 -6.2235 12
+30-Year Bond Auction|2018: -6.7031 -6.6623 13 / -6.1785 -6.1718 13
+30-Year Bond Auction|2019: -6.6307 -6.6192 12 / -6.0891 -6.2902 12
+30-Year Bond Auction|2020: -6.1602 -6.2343 12 / -5.6983 -5.8475 12
+30-Year Bond Auction|2021: -6.2556 -6.2556 12 / -5.9754 -5.9486 12
+30-Year Bond Auction|2022: -6.4739 -6.5461 12 / -6.0081 -6.0974 12
+30-Year Bond Auction|2023: -6.6598 -6.5856 12 / -6.0199 -6.0231 12
+30-Year Bond Auction|2024: -6.2718 -6.3178 12 / -5.9819 -6.0077 12
+30-Year Bond Auction|2025: -6.4053 -6.6578 12 / -5.7313 -5.7181 12
+ADP Nonfarm Employment Change|2012: -5.591 -5.5779 11 / -5.4182 -5.4035 11
+ADP Nonfarm Employment Change|2013: -5.457 -5.4608 12 / -5.3132 -5.2491 12
+ADP Nonfarm Employment Change|2014: -5.6065 -5.7427 12 / -5.2597 -5.1973 12
+ADP Nonfarm Employment Change|2015: -5.6576 -5.6353 12 / -5.4474 -5.5663 12
+ADP Nonfarm Employment Change|2016: -5.6799 -5.8824 12 / -5.264 -5.1238 12
+ADP Nonfarm Employment Change|2017: -5.8877 -5.882 12 / -5.5825 -5.5867 12
+ADP Nonfarm Employment Change|2018: -6.1824 -6.3002 12 / -5.8822 -5.9223 12
+ADP Nonfarm Employment Change|2019: -5.9201 -5.9119 12 / -5.5938 -5.5847 12
+ADP Nonfarm Employment Change|2020: -5.6638 -5.7126 12 / -5.0784 -5.1147 12
+ADP Nonfarm Employment Change|2021: -5.7481 -5.6588 12 / -5.2816 -5.338 12
+ADP Nonfarm Employment Change|2022: -5.7525 -5.7878 10 / -5.396 -5.4837 10
+ADP Nonfarm Employment Change|2023: -5.8438 -5.8308 12 / -5.75 -5.6632 12
+ADP Nonfarm Employment Change|2024: -6.0889 -6.1441 12 / -5.5358 -5.5181 12
+ADP Nonfarm Employment Change|2025: -5.9131 -5.8608 12 / -5.3134 -5.3544 12
+ADP Nonfarm Employment Change|2026: -5.556 -5.556 1 / -5.2101 -5.2101 1
+CB Consumer Confidence Index|2012: -5.907 -5.8753 11 / -5.3862 -5.4318 11
+CB Consumer Confidence Index|2013: -5.6163 -5.7027 12 / -5.189 -5.3882 12
+CB Consumer Confidence Index|2014: -6.0637 -6.0254 12 / -5.7685 -5.8708 12
+CB Consumer Confidence Index|2015: -5.8701 -5.9362 11 / -5.3817 -5.4556 11
+CB Consumer Confidence Index|2016: -6.2167 -6.2391 12 / -5.7702 -5.7889 12
+CB Consumer Confidence Index|2017: -6.3519 -6.3839 12 / -5.8034 -5.8041 12
+CB Consumer Confidence Index|2018: -6.2933 -6.3338 12 / -5.6639 -5.8028 12
+CB Consumer Confidence Index|2019: -6.122 -6.1326 12 / -5.6851 -5.7651 12
+CB Consumer Confidence Index|2020: -5.799 -5.8383 12 / -5.193 -5.12 12
+CB Consumer Confidence Index|2021: -5.8474 -5.78 12 / -5.3198 -5.3463 12
+CB Consumer Confidence Index|2022: -5.8765 -6.0211 11 / -5.3488 -5.383 11
+CB Consumer Confidence Index|2023: -5.7701 -5.7729 12 / -5.4396 -5.3943 12
+CB Consumer Confidence Index|2024: -5.8882 -5.9948 12 / -5.477 -5.5403 12
+CB Consumer Confidence Index|2025: -5.8191 -5.8457 12 / -5.3342 -5.2821 12
+Core CPI m/m|2012: -5.8519 -5.9621 11 / -5.4742 -5.4772 11
+Core CPI m/m|2013: -5.6856 -5.6169 12 / -5.4369 -5.4688 12
+Core CPI m/m|2014: -5.5195 -5.608 12 / -5.3053 -5.1656 12
+Core CPI m/m|2015: -5.4109 -5.5042 12 / -5.2073 -5.2768 12
+Core CPI m/m|2016: -5.498 -5.563 12 / -5.2349 -5.3642 12
+Core CPI m/m|2017: -5.4785 -5.3063 11 / -5.2132 -5.1143 11
+Core CPI m/m|2018: -5.6634 -5.8102 12 / -5.3926 -5.546 12
+Core CPI m/m|2019: -5.8833 -6.1639 12 / -5.6091 -5.5796 12
+Core CPI m/m|2020: -5.857 -5.9506 11 / -5.3955 -5.3066 11
+Core CPI m/m|2021: -4.9116 -4.9072 12 / -4.6719 -4.6777 12
+Core CPI m/m|2022: -4.6631 -4.5485 12 / -4.4745 -4.5485 12
+Core CPI m/m|2023: -4.9209 -4.9099 12 / -4.8386 -4.7782 12
+Core CPI m/m|2024: -5.0831 -4.9457 12 / -4.8059 -4.6947 12
+Core CPI m/m|2025: -5.4035 -5.4646 10 / -4.9652 -5.0479 10
+Core PCE Price Index m/m|2012: -5.9028 -5.9652 10 / -5.5463 -5.5933 10
+Core PCE Price Index m/m|2013: -5.7129 -5.6171 8 / -5.3266 -5.3748 8
+Core PCE Price Index m/m|2014: -6.1478 -6.0111 9 / -5.5719 -5.6768 9
+Core PCE Price Index m/m|2015: -6.0048 -6.0431 12 / -5.3416 -5.471 12
+Core PCE Price Index m/m|2016: -6.0588 -5.9995 12 / -5.521 -5.4679 12
+Core PCE Price Index m/m|2017: -6.4262 -6.6479 12 / -5.7242 -5.5521 12
+Core PCE Price Index m/m|2018: -6.3217 -6.4706 12 / -5.8156 -5.9155 12
+Core PCE Price Index m/m|2019: -6.2111 -6.2597 11 / -5.7248 -5.6975 11
+Core PCE Price Index m/m|2020: -5.8769 -6.0148 12 / -5.1923 -5.1522 12
+Core PCE Price Index m/m|2021: -5.7368 -5.7555 12 / -5.3624 -5.4257 12
+Core PCE Price Index m/m|2022: -5.6642 -5.7013 11 / -5.2776 -5.2463 11
+Core PCE Price Index m/m|2023: -5.6532 -5.6158 12 / -5.3064 -5.3432 12
+Core PCE Price Index m/m|2024: -5.9593 -5.7353 11 / -5.4949 -5.4462 11
+Core PCE Price Index m/m|2025: -6.0186 -6.0494 10 / -5.5109 -5.4384 10
+Durable Goods Orders m/m|2012: -6.0391 -6.2175 10 / -5.5455 -5.7552 10
+Durable Goods Orders m/m|2013: -5.7082 -5.6039 12 / -5.482 -5.4184 12
+Durable Goods Orders m/m|2014: -5.8379 -5.8581 9 / -5.5655 -5.5413 9
+Durable Goods Orders m/m|2015: -5.7027 -5.7804 8 / -5.1761 -5.0355 8
+Durable Goods Orders m/m|2016: -5.9555 -5.9243 11 / -5.1726 -5.042 11
+Durable Goods Orders m/m|2017: -6.3477 -6.2349 9 / -5.643 -5.7759 9
+Durable Goods Orders m/m|2018: -6.3831 -6.3988 9 / -5.8038 -5.7594 9
+Durable Goods Orders m/m|2019: -6.3135 -6.3698 10 / -5.9266 -5.8158 10
+Durable Goods Orders m/m|2020: -6.0329 -6.0574 7 / -5.3516 -5.591 7
+Durable Goods Orders m/m|2021: -6.132 -5.9718 7 / -5.7373 -5.6756 7
+Durable Goods Orders m/m|2022: -5.9481 -6.038 8 / -5.4454 -5.4762 8
+Durable Goods Orders m/m|2023: -5.94 -5.9589 7 / -5.6791 -5.6818 7
+Durable Goods Orders m/m|2024: -6.0809 -6.2114 8 / -5.6934 -5.7301 8
+Durable Goods Orders m/m|2025: -6.4951 -6.5007 7 / -5.7829 -5.8914 7
+EIA Crude Oil Stocks Change|2012: -6.115 -6.1733 49 / -5.5403 -5.607 49
+EIA Crude Oil Stocks Change|2013: -6.1727 -6.2959 51 / -5.5209 -5.655 51
+EIA Crude Oil Stocks Change|2014: -6.4016 -6.4337 53 / -5.8416 -5.9787 53
+EIA Crude Oil Stocks Change|2015: -6.207 -6.2422 52 / -5.7065 -5.6806 52
+EIA Crude Oil Stocks Change|2016: -6.2494 -6.3459 52 / -5.6631 -5.6537 52
+EIA Crude Oil Stocks Change|2017: -6.5551 -6.5666 52 / -6.0457 -6.0751 52
+EIA Crude Oil Stocks Change|2018: -6.6782 -6.7778 52 / -5.9159 -5.9166 52
+EIA Crude Oil Stocks Change|2019: -6.5326 -6.617 52 / -5.962 -6.0469 52
+EIA Crude Oil Stocks Change|2020: -6.0849 -6.0524 53 / -5.4846 -5.4556 53
+EIA Crude Oil Stocks Change|2021: -6.2976 -6.2548 51 / -5.6868 -5.7016 51
+EIA Crude Oil Stocks Change|2022: -6.2116 -6.2845 50 / -5.7221 -5.7925 50
+EIA Crude Oil Stocks Change|2023: -6.2994 -6.311 52 / -5.7638 -5.7624 52
+EIA Crude Oil Stocks Change|2024: -6.3992 -6.4385 52 / -5.7411 -5.7347 52
+EIA Crude Oil Stocks Change|2025: -6.3354 -6.3999 52 / -5.6501 -5.7369 52
+EIA Crude Oil Stocks Change|2026: -6.0706 -6.0706 1 / -5.3751 -5.3751 1
+Existing Home Sales|2012: -5.9054 -5.8479 11 / -5.3702 -5.3732 11
+Existing Home Sales|2013: -5.6953 -5.9005 12 / -5.3172 -5.1974 12
+Existing Home Sales|2014: -6.0582 -6.1534 12 / -5.5301 -5.4632 12
+Existing Home Sales|2015: -5.8092 -5.8434 12 / -5.4052 -5.3801 12
+Existing Home Sales|2016: -6.0671 -6.1545 11 / -5.411 -5.269 11
+Existing Home Sales|2017: -6.6599 -6.7348 12 / -5.7107 -5.6881 12
+Existing Home Sales|2018: -6.625 -6.6047 12 / -6.1637 -6.3258 12
+Existing Home Sales|2019: -6.3432 -6.4164 12 / -5.8837 -6.0084 12
+Existing Home Sales|2020: -5.6895 -5.6098 11 / -5.1325 -4.9846 11
+Existing Home Sales|2021: -6.1844 -6.2141 11 / -5.6702 -5.6676 11
+Existing Home Sales|2022: -6.1821 -6.2325 10 / -5.5684 -5.5609 10
+Existing Home Sales|2023: -5.935 -6.0098 11 / -5.5273 -5.4805 11
+Existing Home Sales|2024: -5.7524 -5.5897 12 / -5.4354 -5.344 12
+Existing Home Sales|2025: -5.8718 -5.8599 11 / -5.4015 -5.4 11
+FOMC Press Conference|2016: -5.6567 -5.6782 3 / -5.1339 -5.3507 3
+FOMC Press Conference|2017: -5.5725 -5.3962 4 / -5.0616 -5.0969 4
+FOMC Press Conference|2018: -5.6367 -5.6805 4 / -5.0307 -4.9682 4
+FOMC Press Conference|2019: -5.2026 -5.2932 8 / -4.9053 -4.8441 8
+FOMC Press Conference|2020: -5.5592 -5.4553 8 / -5.0129 -4.979 8
+FOMC Press Conference|2021: -5.4171 -5.3848 8 / -5.0178 -5.0553 8
+FOMC Press Conference|2022: -4.8361 -4.7848 8 / -4.3478 -4.3809 8
+FOMC Press Conference|2023: -5.2098 -5.1355 8 / -4.9332 -5.097 8
+FOMC Press Conference|2024: -5.3425 -5.4211 8 / -4.6006 -4.6609 8
+FOMC Press Conference|2025: -5.3688 -5.4932 8 / -4.8016 -4.8119 8
+Fed Chair Powell Speech|2018: -6.2724 -6.6772 8 / -5.7825 -6.075 8
+Fed Chair Powell Speech|2019: -6.3599 -6.211 17 / -5.5305 -5.6199 17
+Fed Chair Powell Speech|2020: -5.9634 -5.8677 8 / -5.2968 -5.3455 8
+Fed Chair Powell Speech|2021: -6.4806 -6.646 17 / -5.7483 -6.0058 17
+Fed Chair Powell Speech|2022: -5.9365 -5.9028 11 / -5.2829 -5.2658 11
+Fed Chair Powell Speech|2023: -5.7603 -5.6063 10 / -5.2327 -5.3275 10
+Fed Chair Powell Speech|2024: -5.7045 -5.6937 10 / -5.2031 -5.1646 10
+Fed Chair Powell Speech|2025: -5.8892 -6.0077 12 / -5.2725 -5.1962 12
+Fed Chair Powell Testimony|2018: -6.2951 -6.2951 2 / -4.9702 -4.9702 2
+Fed Chair Powell Testimony|2019: -6.5104 -6.5079 4 / -5.2761 -5.2761 4
+Fed Chair Powell Testimony|2020: -6.0433 -6.0762 10 / -5.3566 -5.1715 10
+Fed Chair Powell Testimony|2021: -6.4412 -6.5297 7 / -5.6886 -5.7787 7
+Fed Chair Powell Testimony|2022: -5.9657 -6.0872 4 / -5.5259 -5.5775 4
+Fed Chair Powell Testimony|2023: -5.6659 -5.8776 3 / -4.9741 -4.9741 3
+Fed Chair Powell Testimony|2024: -5.7531 -5.6863 4 / -5.3914 -5.3638 4
+Fed Chair Powell Testimony|2025: -5.766 -5.8381 3 / -5.2234 -5.2234 3
+Fed Chair Yellen Speech|2014: -6.0386 -6.0203 15 / -5.5564 -5.6424 15
+Fed Chair Yellen Speech|2015: -6.1726 -6.2789 12 / -5.789 -5.6689 12
+Fed Chair Yellen Speech|2016: -5.4679 -5.5344 6 / -5.0694 -5.2592 6
+Fed Chair Yellen Speech|2017: -6.533 -6.7228 9 / -5.9984 -6.2593 9
+Fed Chair Yellen Testimony|2014: -6.1701 -6.1701 2 / -4.3493 -4.3493 2
+Fed Chair Yellen Testimony|2015: -6.5177 -6.5177 1 / nan nan 1
+Fed Chair Yellen Testimony|2016: -5.7634 -5.7161 5 / -5.0298 -5.0633 5
+Fed Chair Yellen Testimony|2017: -6.2391 -6.1596 3 / -5.9621 -5.9621 3
+Fed Interest Rate Decision|2012: -4.768 -4.8555 7 / -4.3601 -4.3785 7
+Fed Interest Rate Decision|2013: -4.5756 -4.6403 7 / -4.2604 -4.2221 7
+Fed Interest Rate Decision|2014: -4.9796 -5.0498 8 / -4.8916 -4.8438 8
+Fed Interest Rate Decision|2015: -4.7933 -4.7253 8 / -4.4837 -4.383 8
+Fed Interest Rate Decision|2016: -4.7935 -4.7134 8 / -4.5116 -4.5097 8
+Fed Interest Rate Decision|2017: -4.9508 -4.9329 8 / -4.715 -4.7373 8
+Fed Interest Rate Decision|2018: -5.3997 -5.2967 8 / -5.0428 -4.9769 8
+Fed Interest Rate Decision|2019: -5.1118 -4.9937 8 / -4.5385 -4.5381 8
+Fed Interest Rate Decision|2020: -5.2185 -5.1177 8 / -4.7334 -4.7093 8
+Fed Interest Rate Decision|2021: -5.0936 -5.0283 8 / -4.7248 -4.7363 8
+Fed Interest Rate Decision|2022: -5.0421 -5.038 8 / -4.3675 -4.3204 8
+Fed Interest Rate Decision|2023: -5.2844 -5.5294 7 / -4.8161 -4.9463 7
+Fed Interest Rate Decision|2024: -5.3067 -5.3363 8 / -4.8174 -4.7852 8
+Fed Interest Rate Decision|2025: -5.416 -5.605 8 / -4.8174 -4.9635 8
+GDP q/q|2012: -5.6575 -5.6969 12 / -5.2396 -5.2167 12
+GDP q/q|2013: -5.3325 -5.2162 12 / -4.973 -5.0196 12
+GDP q/q|2014: -5.5457 -5.5072 12 / -5.2237 -5.2822 12
+GDP q/q|2015: -5.5719 -5.4793 12 / -5.1758 -5.1513 12
+GDP q/q|2016: -5.725 -5.8691 11 / -5.3539 -5.2824 11
+GDP q/q|2017: -5.9828 -6.0588 12 / -5.6936 -5.7445 12
+GDP q/q|2018: -6.3262 -6.3548 12 / -5.7167 -5.7166 12
+GDP q/q|2019: -6.0354 -6.0409 11 / -5.4234 -5.3009 11
+GDP q/q|2020: -5.7791 -5.9173 12 / -5.319 -5.2291 12
+GDP q/q|2021: -5.855 -5.868 12 / -5.3029 -5.2153 12
+GDP q/q|2022: -5.6396 -5.654 12 / -5.2395 -5.1809 12
+GDP q/q|2023: -5.3465 -5.4852 12 / -5.0842 -5.0644 12
+GDP q/q|2024: -5.7117 -5.6112 10 / -5.3415 -5.4964 10
+GDP q/q|2025: -6.0255 -6.1862 10 / -5.2486 -5.2564 10
+ISM Manufacturing PMI|2012: -5.5806 -5.4908 11 / -5.0948 -5.0834 11
+ISM Manufacturing PMI|2013: -5.4688 -5.4893 12 / -5.1623 -5.023 12
+ISM Manufacturing PMI|2014: -5.8094 -5.8265 12 / -5.4044 -5.4472 12
+ISM Manufacturing PMI|2015: -5.9756 -5.8437 12 / -5.3976 -5.4213 12
+ISM Manufacturing PMI|2016: -5.8047 -5.8008 12 / -5.4396 -5.4576 12
+ISM Manufacturing PMI|2017: -5.8918 -5.9417 12 / -5.5522 -5.5154 12
+ISM Manufacturing PMI|2018: -6.3161 -6.2395 12 / -5.8283 -5.754 12
+ISM Manufacturing PMI|2019: -5.6897 -5.6624 12 / -5.3283 -5.3249 12
+ISM Manufacturing PMI|2020: -5.5899 -5.4968 12 / -5.2681 -5.1827 12
+ISM Manufacturing PMI|2021: -5.7606 -5.8402 12 / -5.2899 -5.2988 12
+ISM Manufacturing PMI|2022: -5.7354 -5.7733 12 / -5.1709 -5.2359 12
+ISM Manufacturing PMI|2023: -5.5067 -5.5303 12 / -5.2689 -5.2337 12
+ISM Manufacturing PMI|2024: -5.5356 -5.5081 12 / -5.0494 -5.0374 12
+ISM Manufacturing PMI|2025: -5.9674 -5.9827 12 / -5.3698 -5.2406 12
+ISM Manufacturing PMI|2026: -5.4548 -5.4548 1 / -5.395 -5.395 1
+ISM Non-Manufacturing PMI|2012: -5.7462 -5.6526 12 / -5.2751 -5.1805 12
+ISM Non-Manufacturing PMI|2013: -5.532 -5.4766 12 / -5.0716 -5.2093 12
+ISM Non-Manufacturing PMI|2014: -5.918 -6.0702 11 / -5.3463 -5.5961 11
+ISM Non-Manufacturing PMI|2015: -5.938 -5.8849 12 / -5.4227 -5.4323 12
+ISM Non-Manufacturing PMI|2016: -5.6575 -5.6837 12 / -5.197 -5.3229 12
+ISM Non-Manufacturing PMI|2017: -6.2346 -6.292 12 / -5.7123 -5.7477 12
+ISM Non-Manufacturing PMI|2018: -6.3848 -6.4236 12 / -5.9703 -5.9923 12
+ISM Non-Manufacturing PMI|2019: -5.8027 -5.7854 12 / -5.3078 -5.5239 12
+ISM Non-Manufacturing PMI|2020: -5.857 -5.826 12 / -5.3985 -5.441 12
+ISM Non-Manufacturing PMI|2021: -5.7862 -5.7989 12 / -5.5372 -5.4151 12
+ISM Non-Manufacturing PMI|2022: -5.6267 -5.4438 12 / -5.1991 -5.2685 12
+ISM Non-Manufacturing PMI|2023: -5.4625 -5.4941 12 / -5.1331 -5.029 12
+ISM Non-Manufacturing PMI|2024: -5.5341 -5.6591 12 / -5.2023 -5.2734 12
+ISM Non-Manufacturing PMI|2025: -5.5751 -5.644 11 / -5.2516 -5.3623 11
+ISM Non-Manufacturing PMI|2026: -5.4834 -5.4834 1 / nan nan 1
+Initial Jobless Claims|2012: -5.9011 -5.9075 31 / -5.3874 -5.393 31
+Initial Jobless Claims|2013: -5.4957 -5.4479 37 / -5.1076 -5.0956 37
+Initial Jobless Claims|2014: -5.8174 -5.8117 32 / -5.4038 -5.4636 32
+Initial Jobless Claims|2015: -5.8622 -5.9237 37 / -5.3323 -5.4249 37
+Initial Jobless Claims|2016: -5.973 -6.0125 37 / -5.4034 -5.4017 37
+Initial Jobless Claims|2017: -6.2819 -6.2989 41 / -5.8331 -5.9102 41
+Initial Jobless Claims|2018: -6.3914 -6.4341 35 / -5.7845 -5.7821 35
+Initial Jobless Claims|2019: -6.1688 -6.1461 34 / -5.7235 -5.7229 34
+Initial Jobless Claims|2020: -5.7896 -5.757 35 / -5.3168 -5.3455 35
+Initial Jobless Claims|2021: -6.0033 -6.0779 36 / -5.4434 -5.4206 36
+Initial Jobless Claims|2022: -5.8267 -5.8737 30 / -5.4213 -5.4485 30
+Initial Jobless Claims|2023: -5.6876 -5.5938 32 / -5.31 -5.246 32
+Initial Jobless Claims|2024: -5.8031 -5.8696 34 / -5.3668 -5.3779 34
+Initial Jobless Claims|2025: -6.0074 -5.9941 31 / -5.4256 -5.4456 31
+Initial Jobless Claims|2026: -6.1344 -6.1344 1 / -5.5956 -5.5956 1
+JOLTS Job Openings|2013: -5.6367 -5.6367 1 / -5.0356 -5.0356 1
+JOLTS Job Openings|2014: -6.1045 -6.2141 12 / -5.67 -5.8466 12
+JOLTS Job Openings|2015: -5.9103 -5.8839 12 / -5.4271 -5.4427 12
+JOLTS Job Openings|2016: -6.1544 -6.0372 11 / -5.3075 -5.3778 11
+JOLTS Job Openings|2017: -6.5058 -6.4786 12 / -5.7611 -5.7247 12
+JOLTS Job Openings|2018: -6.4399 -6.5512 11 / -5.9994 -6.0207 11
+JOLTS Job Openings|2019: -6.43 -6.6127 11 / -5.9855 -5.9737 11
+JOLTS Job Openings|2020: -5.7596 -5.7875 11 / -5.1509 -5.1985 11
+JOLTS Job Openings|2021: -5.8842 -5.8741 12 / -5.4349 -5.4166 12
+JOLTS Job Openings|2022: -5.6971 -5.7379 5 / -5.0518 -5.0903 5
+JOLTS Job Openings|2023: -5.0146 -5.1547 4 / -4.5621 -4.6023 4
+JOLTS Job Openings|2024: -5.3763 -5.3311 5 / -5.0945 -5.0476 5
+JOLTS Job Openings|2025: -6.0251 -6.2299 5 / -5.437 -5.4901 5
+MNI Chicago Business Barometer|2012: -6.071 -6.063 11 / -5.573 -5.5575 11
+MNI Chicago Business Barometer|2013: -5.6362 -5.5393 12 / -5.2266 -5.3932 12
+MNI Chicago Business Barometer|2014: -6.2257 -6.2168 11 / -5.3541 -5.2798 11
+MNI Chicago Business Barometer|2015: -6.3178 -6.2873 12 / -5.615 -5.7614 12
+MNI Chicago Business Barometer|2016: -6.2194 -6.395 12 / -5.4456 -5.3701 12
+MNI Chicago Business Barometer|2017: -6.4999 -6.5193 12 / -5.9324 -6.0655 12
+MNI Chicago Business Barometer|2018: -6.6661 -6.732 12 / -6.0579 -6.0602 12
+MNI Chicago Business Barometer|2019: -6.4033 -6.3368 12 / -5.6986 -5.7064 12
+MNI Chicago Business Barometer|2020: -5.952 -5.8409 12 / -5.2697 -5.374 12
+MNI Chicago Business Barometer|2021: -5.7202 -5.7794 12 / -5.3326 -5.5153 12
+MNI Chicago Business Barometer|2022: -6.0418 -6.0695 12 / -5.4926 -5.4431 12
+MNI Chicago Business Barometer|2023: -6.1169 -6.0942 11 / -5.5941 -5.6858 11
+MNI Chicago Business Barometer|2024: -6.0247 -6.0756 11 / -5.382 -5.3579 11
+MNI Chicago Business Barometer|2025: -5.9534 -5.9404 12 / -5.3691 -5.4183 12
+New Home Sales|2012: -5.8401 -5.8932 10 / -5.2492 -5.3259 10
+New Home Sales|2013: -5.3982 -5.221 6 / -5.3551 -5.304 6
+New Home Sales|2014: -6.2647 -6.2444 8 / -5.918 -5.9874 8
+New Home Sales|2015: -6.0987 -6.0374 8 / -5.7713 -5.73 8
+New Home Sales|2016: -6.2096 -6.3377 11 / -6.0355 -5.8181 11
+New Home Sales|2017: -6.355 -6.535 10 / -5.9516 -5.9888 10
+New Home Sales|2018: -6.5045 -6.41 10 / -5.8492 -5.8978 10
+New Home Sales|2019: -6.3936 -6.3948 9 / -5.9563 -5.9424 9
+New Home Sales|2020: -5.8775 -6.0165 8 / -5.392 -5.6299 8
+New Home Sales|2021: -5.9602 -5.8428 7 / -5.5783 -5.6852 7
+New Home Sales|2022: -5.827 -5.6375 9 / -5.2129 -5.3795 9
+New Home Sales|2023: -6.0623 -6.2373 9 / -5.5645 -5.7069 9
+New Home Sales|2024: -6.1 -6.101 9 / -5.4459 -5.4077 9
+New Home Sales|2025: -5.8905 -5.7745 7 / -5.6121 -5.5732 7
+Nonfarm Payrolls|2012: -4.7766 -4.8145 8 / -4.6208 -4.6979 8
+Nonfarm Payrolls|2013: -4.5373 -4.5082 8 / -4.1927 -4.341 8
+Nonfarm Payrolls|2014: -4.6132 -4.5307 12 / -4.5105 -4.4325 12
+Nonfarm Payrolls|2015: -4.5509 -4.6086 11 / -4.2822 -4.3 11
+Nonfarm Payrolls|2016: -4.5974 -4.7061 12 / -4.2759 -4.3022 12
+Nonfarm Payrolls|2017: -5.1323 -5.1129 12 / -4.9305 -4.8828 12
+Nonfarm Payrolls|2018: -5.3769 -5.4123 12 / -5.1751 -5.2716 12
+Nonfarm Payrolls|2019: -5.0413 -5.1359 12 / -4.8216 -4.9568 12
+Nonfarm Payrolls|2020: -5.0421 -5.0744 12 / -4.7685 -4.823 12
+Nonfarm Payrolls|2021: -4.8604 -4.9712 11 / -4.5917 -4.573 11
+Nonfarm Payrolls|2022: -5.1222 -4.9727 12 / -4.7858 -4.8408 12
+Nonfarm Payrolls|2023: -4.9956 -5.0395 11 / -4.7237 -4.7225 11
+Nonfarm Payrolls|2024: -4.8738 -4.8421 12 / -4.6887 -4.6857 12
+Nonfarm Payrolls|2025: -5.176 -5.0912 11 / -4.762 -4.8347 11
+Nonfarm Payrolls|2026: -4.9107 -4.9107 1 / -4.7808 -4.7808 1
+PPI m/m|2012: -5.9832 -5.9548 4 / -5.2608 -5.2839 4
+PPI m/m|2013: -5.6233 -5.648 6 / -5.2308 -5.1313 6
+PPI m/m|2014: -6.033 -5.9949 11 / -5.5424 -5.5744 11
+PPI m/m|2015: -6.1645 -6.0792 5 / -5.5378 -5.6933 5
+PPI m/m|2016: -5.7958 -5.8234 3 / -5.6123 -5.5245 3
+PPI m/m|2017: -6.4931 -6.5078 6 / -5.7725 -5.7235 6
+PPI m/m|2018: -6.5079 -6.5206 8 / -5.7969 -5.8687 8
+PPI m/m|2019: -6.0967 -6.0783 6 / -5.6119 -5.571 6
+PPI m/m|2020: -6.0615 -6.1862 8 / -5.4067 -5.5316 8
+PPI m/m|2021: -5.8523 -5.7453 6 / -5.3031 -5.345 6
+PPI m/m|2022: -5.5446 -5.609 8 / -5.2734 -5.2308 8
+PPI m/m|2023: -5.7308 -5.9115 4 / -5.4887 -5.5574 4
+PPI m/m|2024: -5.5344 -5.5669 6 / -5.218 -5.1848 6
+PPI m/m|2025: -5.8414 -5.8699 4 / -5.5165 -5.4295 4
+Philadelphia Fed Manufacturing Index|2012: -5.6899 -5.7215 7 / -5.1369 -5.2066 7
+Philadelphia Fed Manufacturing Index|2013: -5.416 -5.5136 7 / -5.089 -5.2016 7
+Philadelphia Fed Manufacturing Index|2014: -6.0689 -6.1561 9 / -5.5049 -5.5191 9
+Philadelphia Fed Manufacturing Index|2015: -5.8029 -5.7961 8 / -5.487 -5.5912 8
+Philadelphia Fed Manufacturing Index|2025: -5.655 -5.655 2 / -5.2128 -5.2128 2
+Retail Sales m/m|2012: -5.6245 -5.8773 9 / -5.2326 -5.3255 9
+Retail Sales m/m|2013: -5.6177 -5.652 11 / -5.2972 -5.263 11
+Retail Sales m/m|2014: -5.6474 -5.6581 12 / -5.4631 -5.4363 12
+Retail Sales m/m|2015: -5.255 -5.0982 12 / -5.0251 -4.9206 12
+Retail Sales m/m|2016: -5.4045 -5.3542 11 / -5.026 -5.0837 11
+Retail Sales m/m|2017: -5.7621 -5.7749 4 / -5.458 -5.5718 4
+Retail Sales m/m|2018: -6.1055 -5.9776 10 / -5.3944 -5.3923 10
+Retail Sales m/m|2019: -5.8406 -5.7904 12 / -5.4797 -5.3889 12
+Retail Sales m/m|2020: -5.8301 -5.9106 12 / -5.4417 -5.467 12
+Retail Sales m/m|2021: -5.8108 -5.6711 10 / -5.4263 -5.4477 10
+Retail Sales m/m|2022: -5.7705 -5.8685 12 / -5.3243 -5.3736 12
+Retail Sales m/m|2023: -5.4228 -5.434 12 / -5.129 -5.1431 12
+Retail Sales m/m|2024: -5.5995 -5.4975 11 / -5.2539 -5.3189 11
+Retail Sales m/m|2025: -5.9206 -5.9687 10 / -5.4848 -5.6041 10
+S&P Global Manufacturing PMI|2012: -6.3274 -6.4539 15 / -5.5715 -5.5531 15
+S&P Global Manufacturing PMI|2013: -5.9979 -6.0139 24 / -5.2945 -5.3164 24
+S&P Global Manufacturing PMI|2014: -6.3386 -6.4275 23 / -5.3526 -5.592 23
+S&P Global Manufacturing PMI|2015: -6.142 -6.0847 24 / -5.1486 -5.2402 24
+S&P Global Manufacturing PMI|2016: -6.2532 -6.2052 24 / -5.5842 -5.5152 24
+S&P Global Manufacturing PMI|2017: -6.5029 -6.5404 24 / -5.8364 -5.9254 24
+S&P Global Manufacturing PMI|2018: -6.68 -6.702 24 / -6.0651 -6.2766 24
+S&P Global Manufacturing PMI|2019: -6.4118 -6.4346 24 / -5.7089 -5.6537 24
+S&P Global Manufacturing PMI|2020: -5.8046 -5.8924 24 / -4.9161 -4.9995 24
+S&P Global Manufacturing PMI|2021: -5.9207 -5.9403 24 / -5.3904 -5.4921 24
+S&P Global Manufacturing PMI|2022: -5.8618 -5.9666 24 / -5.2408 -5.2458 24
+S&P Global Manufacturing PMI|2023: -5.9114 -5.9589 24 / -5.2203 -5.2172 24
+S&P Global Manufacturing PMI|2024: -6.0001 -6.0236 12 / -4.9273 -4.9273 12
+S&P Global Manufacturing PMI|2025: -5.9917 -5.8818 12 / -5.7596 -5.7596 12
+S&P Global Manufacturing PMI|2026: -5.9999 -5.9999 1 / -4.8893 -4.8893 1
+S&P Global Services PMI|2013: -6.1948 -6.1948 1 / -5.4858 -5.4858 1
+S&P Global Services PMI|2014: -6.3799 -6.3549 23 / -5.5253 -5.5043 23
+S&P Global Services PMI|2015: -6.1323 -6.1464 23 / -5.3015 -5.6882 23
+S&P Global Services PMI|2016: -6.1731 -6.2043 24 / -5.6169 -5.645 24
+S&P Global Services PMI|2017: -6.6065 -6.6238 13 / nan nan 13
+S&P Global Services PMI|2018: -6.6856 -6.6185 12 / -5.7473 -5.7473 12
+S&P Global Services PMI|2019: -6.5013 -6.4692 12 / nan nan 12
+S&P Global Services PMI|2020: -5.979 -5.8814 12 / -4.7442 -4.7442 12
+S&P Global Services PMI|2021: -6.0778 -6.0273 12 / nan nan 12
+S&P Global Services PMI|2022: -5.8522 -5.8791 12 / nan nan 12
+S&P Global Services PMI|2023: -5.9244 -5.8755 12 / -5.0007 -5.0007 12
+S&P Global Services PMI|2024: -6.1006 -6.1757 12 / -5.1671 -5.1671 12
+S&P Global Services PMI|2025: -6.0261 -6.0724 12 / -5.1123 -5.1123 12
+S&P Global Services PMI|2026: -6.0761 -6.0761 1 / -5.0804 -5.0804 1
