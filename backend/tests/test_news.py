@@ -495,6 +495,8 @@ async def test_finnhub_schedule_persists_and_publishes_once(
         ),
     )
 
+    published = int(datetime.now(UTC).timestamp()) - 1  # the same on both fetches
+
     def respond(request):
         assert request.headers["X-Finnhub-Token"] == "test-key"
         return httpx.Response(
@@ -502,7 +504,7 @@ async def test_finnhub_schedule_persists_and_publishes_once(
             json=[
                 {
                     "id": 123,
-                    "datetime": int(datetime.now(UTC).timestamp()) - 1,
+                    "datetime": published,
                     "headline": "Treasury yields rise as Powell speaks",
                     "url": "https://example.com/news",
                 }
