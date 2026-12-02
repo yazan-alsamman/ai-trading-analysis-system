@@ -53,12 +53,13 @@ dataset is **in** (decided 2026-12-02).
 | Train | pool rows dated to 2019-12-31 + undated | Reuters (25,287), multisource 2014-2019 (17,081), twitter topic (2,662) | 2 LLMs + human review (§6) |
 | Validation V1 | pool rows dated 2020-01-01 to 2025-12-31 | multisource 2020-2024 (8,708), Zenodo 2023 (1,953) | 2 LLMs + human review |
 | Validation V2 | the 361 investingLive rows (2026-10-15 to 2026-12-02) | already seen by served F2 | 2 LLMs + human review |
-| **Test** | **400** | **forward only**: macro headlines of the investingLive feed (and any public feed added to the same collector before the approval commit) published **after the approval commit's time**, filtered by the same keywords, deduplicated, the first 400 in time order | two humans, blind, read once |
+| **Test** | **400** | **forward only**: macro headlines from the frozen feed list of `rss_forward.py` (FXStreet news, CNBC Economy, CNBC Finance, MarketWatch top stories, Federal Reserve press releases, investingLive news; polled every 30 minutes from 2026-12-02) published **after the approval commit's time**, filtered by the same keywords, deduplicated (also against every earlier split), the first 400 in time order | two humans, blind, read once |
 
 - A normalised headline found in an earlier split is dropped from later ones (G1 rule). Any
   headline that is in the S6 live gold set is removed from the macro test.
-- Expected wait for the test: about 7.5 macro headlines a day reach the filter from investingLive
-  (361 in 48 days), so 400 takes about 53 days after approval.
+- Expected wait for the test: investingLive alone gives about 7.5 macro headlines a day (361 in
+  48 days); with the other feeds the 400 are expected in about three weeks. A feed that stops
+  working is logged in TRIALS.md; the list is not changed after approval.
 - Labellers never see F2's `sentiment_label` or `sentiment_score`, or any model output on the test.
 
 ## 5. Labels
