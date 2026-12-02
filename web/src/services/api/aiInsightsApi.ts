@@ -330,6 +330,8 @@ const TriadChartRead = z.object({
   range_signals: z.array(TriadChartSignalRead).default([]),
   near_misses: z.array(TriadChartSignalRead).default([]),
   conditions: z.array(z.object({ text: z.string(), side: TriadSide, price: num, status: str })).default([]),
+  text: str,
+  text_source: z.enum(['llm', 'template']).nullable().optional().catch(null).transform((v) => v ?? null),
 });
 type TriadSignalIn = z.infer<typeof TriadChartSignalRead>;
 const toTriadSignal = (s: TriadSignalIn) => ({
@@ -361,6 +363,8 @@ export function toTriadChartReading(raw: unknown): TriadChartReading | null {
     nearMisses: t.near_misses.map(toTriadSignal),
     // shown with a SIGNAL only (Yazan): the backend already leaves them out on NO_TRADE
     conditions: t.verdict === 'SIGNAL' ? t.conditions : [],
+    text: t.text,
+    textSource: t.text_source,
   };
 }
 const ChartAnalysisRead = z.object({

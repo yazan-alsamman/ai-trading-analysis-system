@@ -20,8 +20,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.security import create_access_token
+from app.llm import hosted
 from app.models.triad import TriadExplain
-from app.services import triad_explain
+from app.services import triad_explain, triad_text
 from tests.test_chart_analysis_api import URL, colors, post
 from tests.test_chart_analysis_api import fake as fake  # noqa: F401 - the fixture
 from tests.test_chart_engine import axis, gold, last_bar
@@ -44,6 +45,7 @@ def on(monkeypatch: pytest.MonkeyPatch, redis_client):
     settings = get_settings()
     monkeypatch.setattr(settings, "triad_explain_url", "https://triad.test")
     monkeypatch.setattr(settings, "triad_explain_key", SecretStr("tx_test"))
+    monkeypatch.setattr(settings, "triad_explain_text_timeout_seconds", 0)  # the template
     return settings
 
 
@@ -212,6 +214,7 @@ async def test_chart_analysis_adds_triads_reading_and_stores_the_call(
     assert r["levels_source"] == "engine"  # our levels engine still answers
     assert r["triad"]["verdict"] == "NO_TRADE" and r["triad"]["conditions"] == []
     assert r["triad"]["label"] == "demo / forward test" and r["triad_skipped"] is None
+    assert r["triad"]["text_source"] == "template" and "TRIAD" in r["triad"]["text"]
 
     sent = json.loads(seen[0].content)
     assert sent["chart_analysis_id"] == body["id"] and sent["timeframe"] == "M1"
@@ -286,3 +289,63 @@ async def test_a_missing_certificate_file_falls_back(monkeypatch, on) -> None:
     monkeypatch.setattr(on, "triad_explain_ca_file", "/nonexistent/triad.pem")
     status, _, skip, _ = await triad_explain.call({"schema": triad_explain.SCHEMA})
     assert status is None and skip == "unavailable"
+
+
+# --- the plain-text explanation ------------------------------------------------------------------
+
+AT = datetime(2025, 11, 28, 10, 0, tzinfo=UTC)
+
+
+def test_template_text_signal_and_no_trade() -> None:
+    signal = triad_explain.view(sample("signal_m15"), AT, "M15")
+    ar = triad_text.template_text(signal, "ar")
+    assert ar.startswith("عند هذه الشمعة أعطى TRIAD إشارة شراء من LEVELS")
+    assert "0.550" in ar and "0.494" in ar and "مكان السعر بمدى مبارح نسبةً للصفقة،" in ar
+    assert "اتجاه الصفقة" not in ar  # the trade's own side is not a reason
+    assert "4172.77" in ar and "أقرب مستويات TRIAD" in ar
+    en = triad_text.template_text(signal, "en")
+    assert en.startswith("At this candle TRIAD gave a buy signal from LEVELS")
+
+    quiet = triad_explain.view(sample("no_trade_m1"), AT, "M1")
+    text = triad_text.template_text(quiet, "ar")
+    assert text.startswith("لا توجد صفقة لدى TRIAD عند هذه الشمعة")
+    assert "4150.00" not in text or "4150.00 (" in text  # a trigger price only as a level
+    for word in ("ادخل", "وقف", "هدف"):
+        assert word not in text
+
+
+def test_the_model_never_sees_conditions_on_no_trade() -> None:
+    quiet = triad_explain.view(sample("no_trade_m1"), AT, "M1")
+    facts = triad_text._facts(quiet)
+    assert "conditions" not in json.dumps(facts) and facts["verdict"] == "NO_TRADE"
+    assert len(facts["nearest_levels"]) <= 2
+
+
+async def test_llm_text_first_then_the_template(monkeypatch: pytest.MonkeyPatch) -> None:
+    settings = get_settings()
+    monkeypatch.setattr(settings, "triad_explain_text_timeout_seconds", 5)
+    monkeypatch.setattr(settings, "gemini_api_key", "")
+    monkeypatch.setattr(hosted, "configured", lambda: (True, None))
+    seen: list = []
+
+    async def answers(messages, **kw):
+        seen.append(messages)
+        return hosted.HostedReply(
+            content="**TRIAD** لا يرى صفقة عند هذه الشمعة، والسعر قريب من مستوى h4l.",
+            model="m",
+            input_tokens=1,
+            output_tokens=1,
+        )
+
+    monkeypatch.setattr(hosted, "chat", answers)
+    quiet = triad_explain.view(sample("no_trade_m1"), AT, "M1")
+    text, source = await triad_text.write(quiet, "ar")
+    assert source == "llm" and text.startswith("TRIAD لا يرى")  # markdown stripped
+    assert "Language: Arabic" in seen[0][1]["content"]
+
+    async def fails(messages, **kw):
+        raise hosted.HostedError("unavailable", "down")
+
+    monkeypatch.setattr(hosted, "chat", fails)
+    text, source = await triad_text.write(quiet, "en")
+    assert source == "template" and text.startswith("TRIAD has no trade")

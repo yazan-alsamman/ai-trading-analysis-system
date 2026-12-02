@@ -37325,6 +37325,33 @@
               }
             ],
             "title": "Latency Ms"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text",
+            "description": "A short plain-text explanation (the language model, else a template)"
+          },
+          "text_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "llm",
+                  "template"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Source"
           }
         },
         "type": "object",

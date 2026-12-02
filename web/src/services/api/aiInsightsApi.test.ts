@@ -169,6 +169,8 @@ describe('toTriadChartReading', () => {
     expect(t.signalsNow[0]?.factors[0]?.meaningAr).toBeTruthy();
     expect(t.conditions.length).toBeGreaterThan(0);
     expect(t.candleAt).toBe(Date.UTC(2025, 10, 28, 10));
+    expect(t.text).toMatch(/^عند هذه الشمعة أعطى TRIAD/);
+    expect(t.textSource).toBe('template');
   });
 
   it('never shows conditions on NO_TRADE, even if they arrive', () => {

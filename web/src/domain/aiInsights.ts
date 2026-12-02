@@ -154,6 +154,9 @@ export interface TriadChartReading {
   nearMisses: TriadChartSignal[];
   /** price: the level whose close-through triggers the condition (drawn on the chart with a SIGNAL). */
   conditions: { text: string; side: 'buy' | 'sell' | null; price: number | null; status: string | null }[];
+  /** A short plain-text explanation: the language model's, else a fixed template (null on older rows). */
+  text: string | null;
+  textSource: 'llm' | 'template' | null;
 }
 
 export interface ChartEngineInfo {

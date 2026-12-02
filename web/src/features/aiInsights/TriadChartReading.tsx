@@ -69,6 +69,8 @@ export function TriadChartReading({
       </p>
     );
   }
+  const details = lang === 'ar' ? 'تفاصيل' : 'Details';
+  const textDir = lang === 'ar' ? 'rtl' : undefined;
   return (
     <section className="space-y-3 rounded-md border border-line p-3 text-sm" aria-label="TRIAD reading">
       <div className="flex flex-wrap items-center gap-2">
@@ -78,58 +80,70 @@ export function TriadChartReading({
           {t.timeframe}
           {t.candleAt !== null ? ` · candle ${formatDateTime(t.candleAt, timeZone)}` : ''}
           {t.price !== null ? ` · price ${formatNumber(t.price, 2)}` : ''}
-          {t.session ? ` · ${t.session}` : ''}
         </span>
       </div>
-      {t.signalsNow.length > 0 && (
-        <ul className="space-y-2" aria-label="TRIAD signals now">
-          {t.signalsNow.map((s) => (
-            <SignalLine key={`${s.brain}-${s.timeNy}`} s={s} lang={lang} />
-          ))}
-        </ul>
-      )}
-      {t.levels.length > 0 && (
-        <p className="text-xs text-fg-2">
-          Levels:{' '}
-          <span className="num">
-            {t.levels
-              .map((l) => `${l.name} ${formatNumber(l.price, 2)}${l.distanceUsd !== null ? ` (${formatNumber(l.distanceUsd, 1)} $ ${l.where ?? ''})` : ''}`)
-              .join(' · ')}
-          </span>
+      {t.text && (
+        <p className="leading-relaxed text-fg" dir={textDir} data-testid="triad-text">
+          {t.text}
         </p>
       )}
-      {t.nextRelease && <p className="text-xs text-fg-2">Next high-impact USD release: {t.nextRelease}</p>}
-      {t.rangeSignals.length > 0 && (
-        <details>
-          <summary className="cursor-pointer text-xs text-fg-2">Signals on this chart’s range ({t.rangeSignals.length})</summary>
-          <ul className="mt-2 space-y-2">
-            {t.rangeSignals.map((s, i) => (
-              <SignalLine key={`${s.brain}-${s.timeNy}-${i}`} s={s} lang={lang} />
-            ))}
-          </ul>
-        </details>
-      )}
-      {t.nearMisses.length > 0 && (
-        <details>
-          <summary className="cursor-pointer text-xs text-fg-2">Near misses ({t.nearMisses.length})</summary>
-          <ul className="mt-2 space-y-2">
-            {t.nearMisses.map((s, i) => (
-              <SignalLine key={`${s.brain}-${s.timeNy}-${i}`} s={s} lang={lang} />
-            ))}
-          </ul>
-        </details>
-      )}
-      {t.verdict === 'SIGNAL' && t.conditions.length > 0 && (
-        <ul className="space-y-1 text-xs text-fg-2" aria-label="TRIAD conditions">
-          {t.conditions.map((c, i) => (
-            <li key={i} dir={lang === 'ar' ? 'rtl' : undefined}>
-              {c.side && <Badge tone={c.side === 'buy' ? 'up' : 'down'}>{c.side === 'buy' ? 'Buy' : 'Sell'}</Badge>} {c.text}
-              {c.status ? <span className="text-fg-3"> ({c.status})</span> : null}
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="text-xs text-fg-3" dir={lang === 'ar' ? 'rtl' : undefined}>
+      <details className="group">
+        <summary className="cursor-pointer text-xs text-fg-2" dir={textDir}>
+          {details}
+        </summary>
+        <div className="mt-2 space-y-3">
+          {t.session && <p className="text-xs text-fg-2">Session: {t.session}</p>}
+          {t.signalsNow.length > 0 && (
+            <ul className="space-y-2" aria-label="TRIAD signals now">
+              {t.signalsNow.map((s) => (
+                <SignalLine key={`${s.brain}-${s.timeNy}`} s={s} lang={lang} />
+              ))}
+            </ul>
+          )}
+          {t.levels.length > 0 && (
+            <p className="text-xs text-fg-2">
+              Levels:{' '}
+              <span className="num">
+                {t.levels
+                  .map((l) => `${l.name} ${formatNumber(l.price, 2)}${l.distanceUsd !== null ? ` (${formatNumber(l.distanceUsd, 1)} $ ${l.where ?? ''})` : ''}`)
+                  .join(' · ')}
+              </span>
+            </p>
+          )}
+          {t.nextRelease && <p className="text-xs text-fg-2">Next high-impact USD release: {t.nextRelease}</p>}
+          {t.rangeSignals.length > 0 && (
+            <div>
+              <p className="text-xs text-fg-2">Signals on this chart’s range ({t.rangeSignals.length})</p>
+              <ul className="mt-2 space-y-2">
+                {t.rangeSignals.map((s, i) => (
+                  <SignalLine key={`${s.brain}-${s.timeNy}-${i}`} s={s} lang={lang} />
+                ))}
+              </ul>
+            </div>
+          )}
+          {t.nearMisses.length > 0 && (
+            <div>
+              <p className="text-xs text-fg-2">Near misses ({t.nearMisses.length})</p>
+              <ul className="mt-2 space-y-2">
+                {t.nearMisses.map((s, i) => (
+                  <SignalLine key={`${s.brain}-${s.timeNy}-${i}`} s={s} lang={lang} />
+                ))}
+              </ul>
+            </div>
+          )}
+          {t.verdict === 'SIGNAL' && t.conditions.length > 0 && (
+            <ul className="space-y-1 text-xs text-fg-2" aria-label="TRIAD conditions">
+              {t.conditions.map((c, i) => (
+                <li key={i} dir={textDir}>
+                  {c.side && <Badge tone={c.side === 'buy' ? 'up' : 'down'}>{c.side === 'buy' ? 'Buy' : 'Sell'}</Badge>} {c.text}
+                  {c.status ? <span className="text-fg-3"> ({c.status})</span> : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </details>
+      <p className="text-xs text-fg-3" dir={textDir}>
         {t.disclaimer}
       </p>
     </section>
