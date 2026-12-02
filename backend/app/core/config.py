@@ -257,6 +257,15 @@ class Settings(BaseSettings):
     triad_push_per_minute: int = 60
     # a service whose last heartbeat is older than this is shown as stale
     triad_heartbeat_stale_seconds: int = 180
+    # TRIAD explain (ai-service/triad/docs/TRIAD_EXPLAIN.md, triad-explain/0.1): after a gold
+    # chart screenshot is aligned to our candles, the backend asks POST <url>/explain on the
+    # TRIAD VPS for the engine's own reading. Empty URL or key: off, the levels engine answers.
+    # The key (tx_...) is written by the deploy from the GitHub secret TRIAD_EXPLAIN_KEY; it is
+    # not the push key. TRIAD runs one request at a time: 20 s timeout, at most 10 a minute.
+    triad_explain_url: str = ""
+    triad_explain_key: SecretStr = SecretStr("")
+    triad_explain_timeout_seconds: float = 20
+    triad_explain_per_minute: int = 10
     # Chart image analysis (Y14, docs/chart-analysis.md) with Gemini. GEMINI_API_KEY is written
     # by the deploy from the GitHub secret (never in git); empty: the feature is off (503) and
     # the rest of the platform is unaffected

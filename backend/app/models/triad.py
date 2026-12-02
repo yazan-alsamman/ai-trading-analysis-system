@@ -5,6 +5,7 @@ stores and shows these events to admins and never sends anything back to the eng
 The current state of each setup is the view ``triad_setups`` (migration 0027), derived from
 these rows; it is not a table of its own."""
 
+import uuid
 from datetime import datetime
 from typing import Any
 
@@ -12,11 +13,13 @@ from sqlalchemy import (
     BigInteger,
     CheckConstraint,
     DateTime,
+    ForeignKey,
     Identity,
     Index,
     Integer,
     String,
     UniqueConstraint,
+    Uuid,
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -86,3 +89,28 @@ class TriadEvent(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.clock_timestamp()
     )
+
+
+class TriadExplain(Base):
+    """One call of TRIAD's ``POST /explain`` (triad-explain/0.1, TRIAD_EXPLAIN.md §6) for a
+    chart analysis: what was sent, what TRIAD answered or the error, and how long it took.
+    Kept to review cases; deleted with the analysis (and so with the user)."""
+
+    __tablename__ = "triad_explain"
+    __table_args__ = (Index("ix_triad_explain_created", "created_at"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    chart_analysis_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("chart_analyses.id", ondelete="CASCADE"), unique=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.clock_timestamp()
+    )
+    extraction: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    request: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    response: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    http_status: Mapped[int | None] = mapped_column(Integer)
+    error: Mapped[str | None] = mapped_column(String(64))
+    verdict: Mapped[str | None] = mapped_column(String(16))
+    candle_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    latency_ms: Mapped[int] = mapped_column(Integer)

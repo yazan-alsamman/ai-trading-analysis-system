@@ -51,6 +51,7 @@ flowchart LR
     subgraph domain_triad["TRIAD engine events (demo forward test, admins only)"]
         direction TB
         triad_events[triad_events]
+        triad_explain[triad_explain]
     end
     subgraph domain_workspaces["Workspaces"]
         direction TB
@@ -151,6 +152,7 @@ flowchart LR
     subscriptions --> subscription_plans
     subscriptions -.-> users
     telegram_links -.-> users
+    triad_explain --> chart_analyses
     user_devices -.-> users
     user_strategies --> instruments
     user_strategies -.-> users

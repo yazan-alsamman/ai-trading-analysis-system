@@ -114,6 +114,45 @@ export interface ChartAnalysisResult {
     resistanceLevels: number[];
     summary: string;
   } | null;
+  /** TRIAD's own reading of an aligned gold chart (triad-explain/0.1); demo / forward test. */
+  triad: TriadChartReading | null;
+  /** Why there is no TRIAD reading (null when there is one, or for older rows). */
+  triadSkipped: string | null;
+}
+
+export interface TriadChartFactor {
+  feature: string;
+  meaning: string | null;
+  meaningAr: string | null;
+  shap: number;
+  effect: 'for' | 'against';
+}
+
+export interface TriadChartSignal {
+  brain: string;
+  timeNy: string | null;
+  side: 'buy' | 'sell' | null;
+  score: number | null;
+  threshold: number | null;
+  gap: number | null;
+  factors: TriadChartFactor[];
+}
+
+/** Every number comes from TRIAD; on NO_TRADE the trigger conditions are not sent to the page. */
+export interface TriadChartReading {
+  label: string;
+  disclaimer: string;
+  verdict: 'SIGNAL' | 'NO_TRADE';
+  timeframe: string;
+  candleAt: number | null;
+  signalsNow: TriadChartSignal[];
+  price: number | null;
+  session: string | null;
+  levels: { name: string; price: number; where: 'above' | 'below' | 'at' | null; distanceUsd: number | null }[];
+  nextRelease: string | null;
+  rangeSignals: TriadChartSignal[];
+  nearMisses: TriadChartSignal[];
+  conditions: { text: string; side: 'buy' | 'sell' | null; status: string | null }[];
 }
 
 export interface ChartEngineInfo {

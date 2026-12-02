@@ -101,7 +101,7 @@ DOMAINS: list[tuple[str, str, list[str]]] = [
         ],
     ),
     ("vision", "Chart image analysis (Gemini)", ["chart_analyses"]),
-    ("triad", "TRIAD engine events (demo forward test, admins only)", ["triad_events"]),
+    ("triad", "TRIAD engine events (demo forward test, admins only)", ["triad_events", "triad_explain"]),
     ("workspaces", "Workspaces", ["workspaces"]),
     (
         "notifications",

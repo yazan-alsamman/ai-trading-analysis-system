@@ -259,6 +259,40 @@ the engine is logged and the model's answer is kept. The web draws the engine's 
 screenshot through the model's `price_axis`, so placement is still approximate while the
 prices are exact.
 
+### TRIAD explain (triad-explain/0.1, 2026-12-02)
+
+For a gold chart that the engine **matched** to one of our bars (never on the `latest`
+fallback), the backend also asks TRIAD's `POST <TRIAD_EXPLAIN_URL>/explain` on the VPS for the
+engine's own reading (contract: ai-service/triad/docs/TRIAD_EXPLAIN.md; code:
+`app/services/triad_explain.py`). The vision model only identified the chart; every number in
+`result.triad` comes from TRIAD.
+
+- Sent: `XAUUSD`, timeframe `M1 M5 M15 M30 H1 H4` (1d is not covered), **our** matched bar as
+  `last_candle` (`open_utc` + OHLC from the fxpro feed), the longest range TRIAD takes (M1 6 h,
+  M5 24 h, M15 and above 3 days), the answer language. Header `X-API-Key: tx_…`
+  (`TRIAD_EXPLAIN_KEY`, not the push key).
+- 20 s timeout (`TRIAD_EXPLAIN_TIMEOUT_SECONDS`), at most `TRIAD_EXPLAIN_PER_MINUTE` (10) calls a
+  minute from this server; TRIAD itself answers one at a time.
+- `result.triad`: `verdict` (`SIGNAL` / `NO_TRADE`) on the last candle, the signals in it with
+  their top SHAP factors (English and Arabic meaning), price, session, TRIAD's nearest levels,
+  the next USD high-impact release, the range's signals and closest near misses, and TRIAD's
+  disclaimer in the answer language. Labelled demo / forward test.
+- `conditions` (TRIAD's trigger rules near price) are shown only with a `SIGNAL`; on `NO_TRADE`
+  they are left out (Yazan, TRIAD_EXPLAIN.md §8). They stay in the stored response.
+- Any failure keeps the levels engine's answer and fills `result.triad_skipped`: `off` (no URL
+  or key), `not_gold`, `unsupported_timeframe`, `not_aligned`, `busy` (429 or over our minute
+  limit), `timeout`, `unavailable` (5xx, network), `no_bars`, `alignment_failed` (409: TRIAD's
+  candle differs by more than $1 close or $2 high/low), `rejected` (other 4xx; a 401 is logged
+  as an error), `bad_response`.
+- Every call is stored in `triad_explain` (migration 0029): the model's identification
+  (symbol, timeframe, last candle), the request, TRIAD's answer or error, the candle time and
+  the latency, one row per analysis, deleted with it (and so with the user). For reviewing
+  cases with Fadi.
+
+To switch it on: set `TRIAD_EXPLAIN_URL` (the VPS's HTTPS address) in `/opt/trading/.env` and
+the GitHub secret `TRIAD_EXPLAIN_KEY` (the deploy writes it to `.env`, never printed), then
+deploy. Our server's IP must be on TRIAD's allow-list.
+
 **Model id.** `CHART_VISION_MODEL` (`gemini-3.6-flash`). To see the ids a key can use, run this
 locally, never at startup in production:
 `python -c "from google import genai; print([m.name for m in genai.Client(api_key='…').models.list()])"`

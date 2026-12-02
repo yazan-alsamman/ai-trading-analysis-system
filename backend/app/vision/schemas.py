@@ -33,6 +33,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.services.triad_explain import TriadExplainView
+
 Language = Literal["ar", "en"]
 
 DISCLAIMERS: dict[str, str] = {
@@ -229,6 +231,18 @@ class ChartAnalysis(BaseModel):
     )
     model_reading: ModelReading | None = Field(
         default=None, description="the vision model's own reading when the engine's replaced it"
+    )
+    triad: TriadExplainView | None = Field(
+        default=None,
+        description="TRIAD's own reading of an aligned gold chart (triad-explain/0.1): its verdict "
+        "on the last candle, signals and near misses with SHAP factors, levels. Demo / forward "
+        "test; the trigger conditions are left out on NO_TRADE",
+    )
+    triad_skipped: str | None = Field(
+        default=None,
+        description="why there is no TRIAD reading (off, not_gold, unsupported_timeframe, "
+        "not_aligned, busy, timeout, unavailable, no_bars, alignment_failed, rejected, "
+        "bad_response); the platform's levels engine answers instead",
     )
 
 

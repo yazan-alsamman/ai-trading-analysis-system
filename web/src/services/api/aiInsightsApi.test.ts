@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EMPTY_CONTEXT, type AssistantMessage } from '@/domain/assistant';
 import { computePredictionStats } from '@/domain/predictions';
-import { apiAIInsightsService, apiAssistantService, apiPredictionService } from './aiInsightsApi';
+import { apiAIInsightsService, apiAssistantService, apiPredictionService, toTriadChartReading } from './aiInsightsApi';
 import { createHttpClient } from './http';
 
 /**
@@ -151,5 +151,35 @@ describe('news sentiment → POST /news/sentiment/classify', () => {
   it('surfaces a 503 when the classifier is off', async () => {
     vi.stubGlobal('fetch', respond(503, { detail: 'The news classifier is turned off (NEWS_NLP_ENABLED=false)' }));
     await expect(apiAIInsightsService(http()).classifyHeadlines(['gold'])).rejects.toMatchObject({ status: 503 });
+  });
+});
+
+/**
+ * TRIAD's reading inside a chart analysis: the backend's own view of Fadi's recorded
+ * triad-explain/0.1 samples (backend/tests/fixtures/triad_explain), written by its view().
+ */
+describe('toTriadChartReading', () => {
+  const views = JSON.parse(readFileSync(resolve(__dirname, '__fixtures__/triad_chart.json'), 'utf-8'));
+
+  it('keeps the signal, its SHAP factors and the conditions on SIGNAL', () => {
+    const t = toTriadChartReading(views.signal)!;
+    expect(t.verdict).toBe('SIGNAL');
+    expect(t.label).toBe('demo / forward test');
+    expect(t.signalsNow[0]).toMatchObject({ brain: 'LEVELS', side: 'buy' });
+    expect(t.signalsNow[0]?.factors[0]?.meaningAr).toBeTruthy();
+    expect(t.conditions.length).toBeGreaterThan(0);
+    expect(t.candleAt).toBe(Date.UTC(2025, 10, 28, 10));
+  });
+
+  it('never shows conditions on NO_TRADE, even if they arrive', () => {
+    const t = toTriadChartReading(views.no_trade_with_conditions)!;
+    expect(t.verdict).toBe('NO_TRADE');
+    expect(t.signalsNow).toEqual([]);
+    expect(t.conditions).toEqual([]);
+  });
+
+  it('drops a malformed block instead of the analysis', () => {
+    expect(toTriadChartReading({ verdict: 'MAYBE' })).toBeNull();
+    expect(toTriadChartReading(undefined)).toBeNull();
   });
 });

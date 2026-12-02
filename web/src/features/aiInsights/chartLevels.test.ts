@@ -21,6 +21,8 @@ const base: ChartAnalysisResult = {
   engine: null,
   engineSkipped: null,
   modelReading: null,
+  triad: null,
+  triadSkipped: null,
 };
 
 describe('fitAxis', () => {
