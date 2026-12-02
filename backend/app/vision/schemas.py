@@ -11,7 +11,8 @@ schema stays inside what structured output supports. ``finalize`` turns it into 
   result is kept;
 - the idea's entry zone (``entry_low`` .. ``entry_high``, the price area the model reads as the
   place to enter) must be a real range that holds the entry (when there is one) and stays on the
-  right side of the stop and the target. Otherwise only the zone is dropped, with a warning;
+  right side of the stop and the target. Otherwise only the zone is dropped, with a warning.
+  For ``wait`` it is the zone to watch, kept when low < high;
 - ``risk_reward`` is computed by code from the kept prices, never taken from the model;
 - ``price_axis`` (labelled axis values with their height in the image, so the web app can draw
   the levels on the uploaded image) is kept only when it is usable: at least two ticks with
@@ -85,6 +86,8 @@ class ModelChartAnalysis(BaseModel):
     is_chart: bool
     symbol_guess: str | None = None
     timeframe_guess: str | None = None
+    # before the levels: the model writes keys in schema order, and the levels are read with it
+    price_axis: list[ModelAxisTick] = Field(default_factory=list)
     trend: Literal["up", "down", "sideways"] | None = None
     trend_strength: float | None = None
     patterns: list[ModelPattern] = Field(default_factory=list)
@@ -95,7 +98,6 @@ class ModelChartAnalysis(BaseModel):
     summary: str = ""
     reasoning: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
-    price_axis: list[ModelAxisTick] = Field(default_factory=list)
 
 
 # --- what is stored and returned -----------------------------------------------------------------
@@ -209,8 +211,10 @@ def _idea(idea: ModelIdea, language: str) -> tuple[Idea, list[str]]:
         entry = stop = target = None
         warnings.append(WARNINGS[language]["prices_dropped"])
     low, high = _price(idea.entry_low), _price(idea.entry_high)
-    if idea.action == "wait" or not consistent or low is None or high is None:
+    if not consistent or low is None or high is None:
         low = high = None
+    elif idea.action == "wait":
+        low, high = (low, high) if low < high else (None, None)  # a zone to watch, no prices
     elif not _zone_fits(idea.action, low, high, entry, stop, target):
         low = high = None
         warnings.append(WARNINGS[language]["zone_dropped"])

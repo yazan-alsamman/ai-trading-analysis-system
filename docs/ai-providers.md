@@ -44,7 +44,7 @@ Pydantic in every mode, and a Markdown code fence around the JSON is removed.
 ## Behaviour with `AI_LLM_PROVIDER=hosted`
 
 1. The hosted model answers first: the same system prompts as Gemini (`assistant_v1`,
-   `chart_v2`), chat temperature 0.4 as with Gemini, chart temperature 0, seed 42. The chart
+   `chart_v3`), chat temperature 0.4 as with Gemini, chart temperature 0, seed 42. The chart
    image is sent as a base64 `data:` URL in an `image_url` part of the user message.
 2. **Several keys.** With `LLM_API_KEY=key1,key2` the first key is used until it answers 429
    (its quota is used up), 401, 402 or 403; then the second key is tried at once, inside the same

@@ -25,7 +25,9 @@ RULES = (
     "Return every schema key. For a chart, put the visible symbol and timeframe, the trend and "
     "a brief summary in their dedicated fields; use null for unreadable labels. Keep the JSON "
     "compact: at most two summary sentences, short reasons and warnings, no repeated "
-    "commentary. If the price axis has no readable values, keep both level lists empty and "
+    "commentary. Read price_axis first; with it, give at least one support and one resistance "
+    "from the visible swing lows and highs, and the idea's entry zone (the zone to watch for "
+    "wait). Only if the price axis has no readable values, keep both level lists empty and "
     "every idea price null. For an image that is not a chart, set is_chart to false and leave "
     "every analysis field empty or null."
 )

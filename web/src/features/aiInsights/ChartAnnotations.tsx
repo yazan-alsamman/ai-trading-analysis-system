@@ -177,7 +177,7 @@ export function ChartAnnotations({ r, imageUrl }: { r: ChartAnalysisResult; imag
                   top: pct(Math.max(0.02, Math.min(0.98, (toY(b.low) + toY(b.high)) / 2))),
                 }}
               >
-                Entry zone
+                {r.idea?.action === 'wait' ? 'Zone to watch' : 'Entry zone'}
                 <span className="hidden sm:inline">
                   {' '}
                   {formatNumber(b.low, 2)} – {formatNumber(b.high, 2)}
@@ -203,6 +203,7 @@ export function ChartAnnotations({ r, imageUrl }: { r: ChartAnalysisResult; imag
       </div>
       <figcaption className="text-xs text-fg-3">
         {note} The levels and the entry zone are the model’s own reading of the image, not a trading signal.
+        {levels.length === 0 && bands.length === 0 && ' The model gave no price levels for this image; analyse it again or crop it closer to the price axis.'}
         {outside.length > 0 && ` Outside the visible area: ${outside.map((l) => `${l.label} ${formatNumber(l.price, 2)}`).join(', ')}.`}
       </figcaption>
     </figure>

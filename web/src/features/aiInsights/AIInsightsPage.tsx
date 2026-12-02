@@ -401,6 +401,11 @@ export function ChartAnalysisView({ a, timeZone, imageUrl = null }: { a: ChartAn
             <Badge tone={r.idea.action === 'buy' ? 'up' : r.idea.action === 'sell' ? 'down' : 'neutral'}>{ACTION_LABEL[r.idea.action]}</Badge>
             <span className="text-xs text-fg-3">model confidence {formatPercent(r.idea.confidence)} (the model’s own estimate, not a probability of profit)</span>
           </div>
+          {r.idea.action === 'wait' && r.idea.entryLow !== null && r.idea.entryHigh !== null && (
+            <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
+              <Stat label="Zone to watch" value={<span className="num">{`${formatNumber(r.idea.entryLow, 2)} – ${formatNumber(r.idea.entryHigh, 2)}`}</span>} />
+            </dl>
+          )}
           {r.idea.action !== 'wait' && (
             <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
               <Stat label="Entry" value={<span className="num">{formatNumber(r.idea.entry, 2)}</span>} />

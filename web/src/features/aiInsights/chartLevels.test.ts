@@ -42,13 +42,13 @@ describe('fitAxis', () => {
 });
 
 describe('levelsOf', () => {
-  it('draws support and resistance, and nothing more for a wait idea', () => {
+  it('draws support, resistance and only the zone to watch for a wait idea', () => {
     const { levels, bands } = levelsOf({
       ...base,
       idea: { action: 'wait', confidence: 0.45, entry: null, entryLow: 1, entryHigh: 2, stopLoss: null, takeProfit: null, riskReward: null },
     });
     expect(levels.map((l) => l.kind)).toEqual(['support', 'resistance']);
-    expect(bands).toEqual([]);
+    expect(bands).toEqual([{ kind: 'entry', low: 1, high: 2 }]);
   });
 
   it('draws the entry zone, the risk and the reward for a buy idea', () => {
