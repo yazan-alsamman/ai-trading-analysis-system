@@ -144,7 +144,7 @@ void main() {
       final c = await containerWith(storedCustom());
       c.listen(backtestViewModelProvider, (_, __) {});
       expect(c.read(backtestViewModelProvider).symbols, custom.symbols);
-      c.read(backtestViewModelProvider.notifier).toggleSymbol('NZD/USD', true);
+      c.read(backtestViewModelProvider.notifier).toggleSymbol('GBP/USD', true);
       expect(c.read(signalProfileProvider), custom); // للجلسة بس
 
       await c.read(signalProfileProvider.notifier).remove();
@@ -198,7 +198,7 @@ void main() {
       await openSheet(tester);
       await tapInSheet(tester, 'Test on past data');
 
-      await tester.tap(find.widgetWithText(FilterChip, 'NZD/USD'));
+      await tester.tap(find.widgetWithText(FilterChip, 'GBP/USD'));
       await tester.tap(find.widgetWithText(ChoiceChip, '1 year'));
       await tester.pumpAndSettle();
       await tapInSheet(tester, 'Run test');

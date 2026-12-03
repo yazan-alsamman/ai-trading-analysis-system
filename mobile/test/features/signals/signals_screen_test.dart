@@ -128,7 +128,7 @@ void main() {
     expect(find.text('Test on past data'), findsOneWidget);
     expect(find.text('Uses your saved strategy. Save first to test your changes.'), findsNothing);
 
-    await tester.tap(find.widgetWithText(FilterChip, 'NZD/USD'));
+    await tester.tap(find.widgetWithText(FilterChip, 'GBP/USD'));
     await tester.tap(find.widgetWithText(FilterChip, '15m'));
     await tester.tap(find.widgetWithText(FilterChip, 'Short'));
     await tester.pumpAndSettle();
@@ -140,15 +140,15 @@ void main() {
     // الحفظ ما بيسكّر الـ sheet، والبطاقة وراها بتتحدّث
     expect(find.byType(StrategySheet), findsOneWidget);
     expect(find.text('Saved'), findsOneWidget);
-    expect(find.text('MA Crossover · 7 instruments · above 60%'), findsOneWidget);
+    expect(find.text('MA Crossover · 3 instruments · above 60%'), findsOneWidget);
 
     final saved = containerOf(tester).read(signalProfileProvider);
-    expect(saved.symbols, isNot(contains('NZD/USD')));
+    expect(saved.symbols, isNot(contains('GBP/USD')));
     expect(saved.timeframes, {Timeframe.h1, Timeframe.h4});
     expect(saved.directions, {SignalDirection.long});
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString(LocalSignalProfileRepository.storageKey), contains('USD/CAD'));
-    expect(prefs.getString(LocalSignalProfileRepository.storageKey), isNot(contains('NZD/USD')));
+    expect(prefs.getString(LocalSignalProfileRepository.storageKey), contains('USD/JPY'));
+    expect(prefs.getString(LocalSignalProfileRepository.storageKey), isNot(contains('GBP/USD')));
   });
 
   testWidgets('nothing picked: a message and Save is off; Reset restores defaults', (tester) async {

@@ -102,7 +102,7 @@ void main() {
     testWidgets('offline with saved prices: rows, Offline pill, "Last updated", Simulated stays', (tester) async {
       await pumpOffline(tester, const HomeScreen(), db: await savedCache(tester));
 
-      expect(find.byType(WatchlistRow), findsNWidgets(8));
+      expect(find.byType(WatchlistRow), findsNWidgets(4));
       expect(find.text('Offline'), findsOneWidget);
       expect(find.textContaining('Last updated'), findsOneWidget);
       expect(find.text('Old data'), findsNothing);
@@ -132,7 +132,7 @@ void main() {
       await tester.fling(find.byType(CustomScrollView), const Offset(0, 500), 1200);
       await tester.pumpAndSettle();
       expect(find.textContaining('You’re offline, so prices can’t refresh'), findsOneWidget);
-      expect(find.byType(WatchlistRow), findsNWidgets(8));
+      expect(find.byType(WatchlistRow), findsNWidgets(4));
     });
 
     testWidgets('back online: refreshes by itself, the saved-data line goes away', (tester) async {
@@ -141,7 +141,7 @@ void main() {
       await goOnline(tester, container);
       expect(find.textContaining('Last updated'), findsNothing);
       expect(find.text('Offline'), findsNothing);
-      expect(find.byType(WatchlistRow), findsNWidgets(8));
+      expect(find.byType(WatchlistRow), findsNWidgets(4));
     });
 
     testWidgets('no saved data + offline: the offline state (not an empty list), then loads online',
@@ -153,7 +153,7 @@ void main() {
       expect(find.text('Try again'), findsNothing); // بيرجع لحالو
 
       await goOnline(tester, container);
-      expect(find.byType(WatchlistRow), findsNWidgets(8));
+      expect(find.byType(WatchlistRow), findsNWidgets(4));
       expect(find.text('You’re offline'), findsNothing);
     });
 
@@ -165,7 +165,7 @@ void main() {
         overrides: cachedMarketOverrides(db: db, source: _FailingSource()),
       ));
       await tester.pumpAndSettle();
-      expect(find.byType(WatchlistRow), findsNWidgets(8));
+      expect(find.byType(WatchlistRow), findsNWidgets(4));
       expect(find.text('Stale'), findsOneWidget);
       expect(find.textContaining('Last updated'), findsOneWidget);
     });
@@ -189,7 +189,7 @@ void main() {
 
     testWidgets('flag off: offline Home exactly as before (live source, no saved-data line)', (tester) async {
       await pumpOffline(tester, const HomeScreen(), db: emptyCache(), enabled: false);
-      expect(find.byType(WatchlistRow), findsNWidgets(8));
+      expect(find.byType(WatchlistRow), findsNWidgets(4));
       expect(find.textContaining('Last updated'), findsNothing);
       expect(find.text('Offline'), findsNothing);
       expect(find.textContaining('Prices haven’t been saved'), findsNothing);

@@ -61,12 +61,12 @@ final class FakeInstrumentsRepo extends SimulatedMarketDataRepository {
 
 void main() {
   for (final theme in ['light', 'dark']) {
-    testWidgets('watchlist: 8 instruments with price, change and model read ($theme)', (tester) async {
+    testWidgets('watchlist: 4 instruments with price, change and model read ($theme)', (tester) async {
       // أطول: سطر رأي النموذج بيلتف بخط الاختبار المربّع بدل ما ينقص
       await pumpHome(tester, theme: theme, height: 1100);
       expect(find.text('Home'), findsOneWidget);
       expect(find.text('Watchlist'), findsOneWidget);
-      expect(find.byType(WatchlistRow), findsNWidgets(8));
+      expect(find.byType(WatchlistRow), findsNWidgets(4));
       expect(find.byType(SourceTag), findsOneWidget); // "Simulated" مرّة وحدة للقائمة
       // السطر: التاريخ + حالة الجلسات (أربعاء 14:05 UTC)
       expect(find.textContaining('London · New York overlap'), findsOneWidget);
@@ -98,7 +98,7 @@ void main() {
       useLargeText(tester);
       await pumpHome(tester, locale: locale, height: 2400);
       expect(tester.takeException(), isNull);
-      expect(find.byType(WatchlistRow), findsNWidgets(8));
+      expect(find.byType(WatchlistRow), findsNWidgets(4));
     });
   }
 
@@ -127,7 +127,7 @@ void main() {
     repo.error = null;
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
-    expect(find.byType(WatchlistRow), findsNWidgets(8));
+    expect(find.byType(WatchlistRow), findsNWidgets(4));
   });
 
   testWidgets('empty state', (tester) async {
@@ -142,7 +142,7 @@ void main() {
     repo.error = StateError('timeout');
     await tester.fling(find.byType(CustomScrollView), const Offset(0, 500), 1200);
     await tester.pumpAndSettle();
-    expect(find.byType(WatchlistRow), findsNWidgets(8));
+    expect(find.byType(WatchlistRow), findsNWidgets(4));
     expect(find.text('Prices could not be loaded.'), findsOneWidget);
   });
 

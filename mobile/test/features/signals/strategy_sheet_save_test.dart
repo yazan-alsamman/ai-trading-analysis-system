@@ -108,7 +108,7 @@ void main() {
     final c = containerOf(tester);
     await openSheet(tester);
     expect(saveButton(tester).onPressed, isNull); // ما في تعديل
-    await toggle(tester, 'NZD/USD');
+    await toggle(tester, 'GBP/USD');
     expect(saveButton(tester).label, 'Save');
     expect(saveButton(tester).onPressed, isNotNull);
 
@@ -120,12 +120,12 @@ void main() {
     expect(tester.takeAnnouncements().map((a) => a.message), contains('Strategy saved'));
 
     final saved = c.read(signalProfileProvider);
-    expect(saved.symbols, isNot(contains('NZD/USD')));
+    expect(saved.symbols, isNot(contains('GBP/USD')));
     expect(saves, [saved]);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(LocalSignalProfileRepository.storageKey), jsonEncode(saved.toJson()));
     // البطاقة والقائمة وراها على المحفوظة (والـ sheet لسّا مفتوحة)
-    expect(find.text('MA Crossover · 7 instruments · above 60%'), findsOneWidget);
+    expect(find.text('MA Crossover · 3 instruments · above 60%'), findsOneWidget);
     final feed = await c.read(signalsFeedViewModelProvider.future);
     final expected = await c.read(signalsRepositoryProvider).feed(saved);
     expect(feed.map((o) => o.id), expected.map((o) => o.id));
@@ -134,11 +134,11 @@ void main() {
   testWidgets('editing again re-enables Save; a double tap saves once', (tester) async {
     await pumpSignals(tester);
     await openSheet(tester);
-    await toggle(tester, 'NZD/USD');
+    await toggle(tester, 'GBP/USD');
     await tapInSheet(tester, 'Save');
     expect(saves, hasLength(1));
 
-    await toggle(tester, 'USD/CAD');
+    await toggle(tester, 'USD/JPY');
     expect(saveButton(tester).label, 'Save');
     expect(saveButton(tester).onPressed, isNotNull);
     final save = find.text('Save');
@@ -148,7 +148,7 @@ void main() {
     await tester.tap(save, warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(saves, hasLength(2));
-    expect(saves.last.symbols, isNot(contains('USD/CAD')));
+    expect(saves.last.symbols, isNot(contains('USD/JPY')));
     expect(find.text('Saved'), findsOneWidget);
   });
 
@@ -172,7 +172,7 @@ void main() {
   testWidgets('Back from Backtest returns to the same open sheet', (tester) async {
     await pumpSignals(tester);
     await openSheet(tester);
-    await toggle(tester, 'NZD/USD');
+    await toggle(tester, 'GBP/USD');
     await tapInSheet(tester, 'Save');
     await tapInSheet(tester, 'Test on past data');
     expect(find.byType(BacktestScreen), findsOneWidget);
@@ -181,14 +181,14 @@ void main() {
         for (final chip in tester.widgetList<FilterChip>(find.byType(FilterChip)))
           if (chip.selected) (chip.label as Text).data!,
       },
-      {...kProductSymbols}..remove('NZD/USD'),
+      {...kProductSymbols}..remove('GBP/USD'),
     );
 
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.byType(BacktestScreen), findsNothing);
     expect(find.byType(StrategySheet), findsOneWidget);
-    expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'NZD/USD')).selected, isFalse);
+    expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'GBP/USD')).selected, isFalse);
     expect(saveButton(tester).label, 'Saved');
   });
 
@@ -216,9 +216,9 @@ void main() {
     await tester.tap(find.byType(StrategyBar));
     await tester.pumpAndSettle();
     // قسم الطريقة فوق (A3b): بالخط الكبير الشرائح تحت الشاشة
-    await tester.ensureVisible(find.widgetWithText(FilterChip, 'NZD/USD'));
+    await tester.ensureVisible(find.widgetWithText(FilterChip, 'GBP/USD'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilterChip, 'NZD/USD'));
+    await tester.tap(find.widgetWithText(FilterChip, 'GBP/USD'));
     await tester.pumpAndSettle();
     await tapInSheet(tester, 'حفظ');
     final saved = find.text('تم الحفظ');

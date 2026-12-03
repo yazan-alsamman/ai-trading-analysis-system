@@ -212,7 +212,8 @@ void main() {
 
   group('shell', () {
     testWidgets('each tab keeps its screens and scroll when switching tabs', (tester) async {
-      await _pump(tester);
+      // I1: 4 instruments fit on a tall phone; a short one keeps Home scrollable
+      await _pump(tester, height: 560);
       // Home: سكرول لتحت
       await tester.drag(_homeList(), const Offset(0, -300));
       await tester.pumpAndSettle();

@@ -1,19 +1,12 @@
 import 'package:flutter/foundation.dart';
 
+import 'instrument_catalog.dart';
+
 /// نوع السوق - نفس `MarketType` بالـ backend (المنتج فوركس + ذهب بس)
 enum MarketKind { forex, commodity }
 
-/// الأدوات الثمانية بالمنتج (قاعدة المنتج: فوركس + ذهب بس)، بترتيب العرض
-const List<String> kProductSymbols = [
-  'EUR/USD',
-  'XAU/USD',
-  'GBP/USD',
-  'USD/JPY',
-  'USD/CHF',
-  'AUD/USD',
-  'USD/CAD',
-  'NZD/USD',
-];
+/// أدوات المنتج بترتيب العرض - مشتقّة من [kInstrumentCatalog] (I1، المكان الوحيد)
+final List<String> kProductSymbols = List.unmodifiable([for (final c in kInstrumentCatalog) c.symbol]);
 
 /// أداة مالية (immutable). [symbol] بصيغة الـ backend: `EUR/USD`، `XAU/USD`.
 /// الاسم الكامل المترجم من `AppLocalizations.instrumentName(symbol)`.

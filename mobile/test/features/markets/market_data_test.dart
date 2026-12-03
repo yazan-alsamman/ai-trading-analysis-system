@@ -161,15 +161,15 @@ void main() {
   });
 
   group('SimulatedMarketDataRepository', () {
-    test('maps through the DTO layer: 8 instruments, gold and FX precision', () async {
+    test('maps through the DTO layer: 4 instruments, gold and FX precision', () async {
       final repo = SimulatedMarketDataRepository(source: SimulatedMarketSource(clock: () => _now));
       final instruments = await repo.instruments();
       expect(instruments.map((i) => i.symbol), contains('XAU/USD'));
-      expect(instruments, hasLength(8));
+      expect(instruments, hasLength(4));
       expect(instruments.firstWhere((i) => i.symbol == 'XAU/USD').kind, MarketKind.commodity);
       expect(repo.isSimulated, isTrue);
       final quotes = await repo.quotes();
-      expect(quotes, hasLength(8));
+      expect(quotes, hasLength(4));
     });
 
     test('quotes match the last candle close (one source for every screen)', () async {

@@ -243,7 +243,7 @@ void main() {
           {'id': 'all', 'name': 'Fake default', 'symbols': ['EUR/USD']},
           {'id': 'f', 'name': 'Bad symbols', 'symbols': 'EUR/USD'},
           'garbage',
-          {'id': 'g', 'name': 'Good', 'symbols': ['NZD/USD']},
+          {'id': 'g', 'name': 'Good', 'symbols': ['GBP/USD']},
         ]),
       });
       final list = await LocalWorkspacesRepository(prefs).list();
@@ -427,12 +427,12 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('corrupted storage: Home falls back to all 8 instruments', (tester) async {
+    testWidgets('corrupted storage: Home falls back to all 4 instruments', (tester) async {
       await pumpHome(tester, prefs: {
         LocalWorkspacesRepository.storageKey: 'oops',
         LocalWorkspacesRepository.activeKey: 'ws_majors',
       });
-      expect(find.byType(WatchlistRow), findsNWidgets(8));
+      expect(find.byType(WatchlistRow), findsNWidgets(4));
       expect(find.textContaining('All instruments'), findsOneWidget);
     });
 
@@ -446,7 +446,7 @@ void main() {
       expect(find.byType(WatchlistRow, skipOffstage: false), findsOneWidget);
       await tester.tap(inSheet(find.text('All instruments')));
       await tester.pumpAndSettle();
-      expect(find.byType(WatchlistRow, skipOffstage: false), findsNWidgets(8));
+      expect(find.byType(WatchlistRow, skipOffstage: false), findsNWidgets(4));
     });
 
     testWidgets('create: rules shown on Save; Save keeps the sheet open with "Saved"; a double tap saves once',
@@ -511,7 +511,7 @@ void main() {
       await tapInSheet(tester, inSheet(find.text('Delete workspace')));
       expect(find.text('“Gold” deleted. Showing all instruments.'), findsOneWidget);
       expect(inSheet(find.text('Workspaces')), findsOneWidget, reason: 'back on the list');
-      expect(find.byType(WatchlistRow, skipOffstage: false), findsNWidgets(8));
+      expect(find.byType(WatchlistRow, skipOffstage: false), findsNWidgets(4));
 
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
@@ -542,7 +542,7 @@ void main() {
           locale: locale,
           theme: theme,
           height: 900,
-          prefs: stored([const Workspace(id: 'ws_long', name: 'Gold and the majors 24c', symbols: kProductSymbols)],
+          prefs: stored([Workspace(id: 'ws_long', name: 'Gold and the majors 24c', symbols: kProductSymbols)],
               active: 'ws_long'),
         );
         expect(tester.takeException(), isNull);

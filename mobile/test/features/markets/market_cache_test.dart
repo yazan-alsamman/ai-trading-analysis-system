@@ -143,7 +143,7 @@ void main() {
       final before = source.calls;
 
       offline = true;
-      expect(await r.quotes(), hasLength(8));
+      expect(await r.quotes(), hasLength(4));
       final instruments = await r.instruments();
       expect(instruments.map((i) => i.symbol).toList(), kProductSymbols);
       expect(instruments.firstWhere((i) => i.symbol == 'USD/JPY').precision, 3);
@@ -262,7 +262,7 @@ void main() {
       addTearDown(holder.close);
       final r = CachingMarketDataRepository(source: source, cache: MarketCache(holder), isOffline: () => false);
 
-      expect(await r.quotes(), hasLength(8)); // من المصدر، الكتابة فشلت بصمت
+      expect(await r.quotes(), hasLength(4)); // من المصدر، الكتابة فشلت بصمت
       await r.flushWrites();
       await expectLater(MarketCache(holder).readQuotes(), throwsA(isA<CacheUnavailableException>()));
       source.fail = true;
@@ -318,7 +318,7 @@ void main() {
       expect(c.read(marketDataRepositoryProvider), same(source));
       expect(c.read(marketShowingSavedProvider), isFalse);
       // بدون اتصال المصدر بينطلب متل قبل (المحاكاة بتشتغل)
-      expect(await c.read(liveQuotesProvider.future), hasLength(8));
+      expect(await c.read(liveQuotesProvider.future), hasLength(4));
       expect(c.read(feedStatusProvider), FeedStatus.offline);
       // رجوع الاتصال ما بيجيب لقطة جديدة (متل قبل H5a)
       final calls = source.calls;
@@ -335,7 +335,7 @@ void main() {
       addTearDown(sub.close);
       final calls = source.calls;
 
-      expect(await c.read(liveQuotesProvider.future), hasLength(8));
+      expect(await c.read(liveQuotesProvider.future), hasLength(4));
       expect(source.calls, calls);
       expect(c.read(marketShowingSavedProvider), isTrue);
       expect(c.read(latestQuoteTimeProvider), isNotNull);

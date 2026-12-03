@@ -14,10 +14,14 @@ final class InstrumentDto {
     required this.market,
     required this.pricePrecision,
     required this.isActive,
+    this.source,
   });
 
   final String? id;
   final String? symbol;
+
+  /// مزوّد البيانات بالخادم (`fxpro`، ...) - الـ resolver بيفضّل fxpro (I1)
+  final String? source;
   final String? market;
   final int? pricePrecision;
   final bool? isActive;
@@ -25,6 +29,7 @@ final class InstrumentDto {
   factory InstrumentDto.fromJson(Json json) => InstrumentDto(
         id: json.string('id'),
         symbol: json.string('symbol'),
+        source: json.string('source'),
         market: json.string('market'),
         pricePrecision: json.integer('price_precision'),
         isActive: json.boolean('is_active'),
@@ -33,6 +38,7 @@ final class InstrumentDto {
   Map<String, Object?> toJson() => {
         'id': id,
         'symbol': symbol,
+        'source': source,
         'market': market,
         'price_precision': pricePrecision,
         'is_active': isActive,
