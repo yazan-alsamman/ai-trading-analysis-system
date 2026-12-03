@@ -22,7 +22,7 @@ to a price.
 
 ## Data rules
 
-- Candles: public Dukascopy bid candles (`python -m chartvision.dukascopy`, 2012-2023 by default:
+- Candles: public Binance klines (`python -m chartvision.binance`, PAXG for gold plus BTC/ETH/BNB, 2018-2023) when Dukascopy is down, public Dukascopy bid candles (`python -m chartvision.dukascopy`, 2012-2023 by default:
   1h/4h/D1 from the monthly hour files, 5m/15m from two random 6-week M1 blocks a year), the ai-service
   research store (`--store`), or any CSV with `ts_utc,open,high,low,close`. None goes into git.
 - Any input with a bar on or after 2026-01-09 22:00 UTC (the lockbox start on the server clock) is

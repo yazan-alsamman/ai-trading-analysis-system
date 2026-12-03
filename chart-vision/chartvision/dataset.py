@@ -26,7 +26,8 @@ from chartvision.levels import Bars, atr
 from chartvision.render import CLASSES, render
 
 MIN_BARS, MAX_BARS = 60, 220
-PRECISION = {"XAUUSD": 2, "XAGUSD": 3, "USDJPY": 3}
+PRECISION = {"XAUUSD": 2, "XAGUSD": 3, "USDJPY": 3, "PAXGUSDT": 2, "BTCUSDT": 2, "ETHUSDT": 2}
+PRECISION["BNBUSDT"] = 2
 
 
 def sources(args) -> list[Candles]:
