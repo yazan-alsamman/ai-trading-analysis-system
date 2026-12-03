@@ -1,10 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- E1: الـ API (dio) بنسخة release؛ debug/profile عندهن ياها من قبل -->
+    <!-- E1: الـ API (dio) بنسخة release؛ debug/profile عندهن ياها من قبل.
+         R2: HTTP عادي بس لسيرفر الـ backend: res/xml/network_security_config.xml -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="AI Trading Assistance"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:enableOnBackInvokedCallback="true">
         <activity
             android:name=".MainActivity"

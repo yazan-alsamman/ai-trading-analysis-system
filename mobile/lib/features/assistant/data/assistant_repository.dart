@@ -163,8 +163,8 @@ class ApiAssistantRepository implements AssistantRepository {
       final String? why;
       if (e.kind == ApiErrorKind.server && e.statusCode == 503) {
         why = 'unavailable';
-      } else if (e.kind == ApiErrorKind.rateLimited && e.message == null) {
-        // 429 الحصة اليومية: detail = {code: quota_exceeded, ...} (مش نص) - حد الطلبات العام بيرجع نص
+      } else if (e.kind == ApiErrorKind.rateLimited && e.code == 'quota_exceeded') {
+        // 429 الحصة اليومية: detail = {code: quota_exceeded, ...} - حد الطلبات العام ما إله رمز
         why = 'quota';
       } else {
         why = null;

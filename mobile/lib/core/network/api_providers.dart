@@ -32,7 +32,9 @@ final apiHttpAdapterProvider = Provider<HttpClientAdapter?>((ref) => null);
 /// وإذا الـ refresh انرفض → AuthController.endSession (Welcome، الجلسة انمسحت)
 final apiClientProvider = Provider<ApiClient>((ref) {
   final client = ApiClient(config: ref.watch(apiConfigProvider), adapter: ref.watch(apiHttpAdapterProvider));
-  client.dio.interceptors.add(AuthInterceptor(
+  // refresh مرفوض → endSession: الجلسة المحفوظة بتنمسح و authStateProvider = SignedOut.
+  // نفس الـ refresh للـ WebSocket (4401): ref.read(apiClientProvider).refreshTokens()
+  client.useAuth(AuthInterceptor(
     dio: client.dio,
     tokens: ref.watch(tokenStoreProvider),
     onSessionExpired: () => ref.read(authControllerProvider).endSession(),

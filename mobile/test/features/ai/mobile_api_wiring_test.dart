@@ -109,7 +109,7 @@ void main() {
 
   test('chart image analysis: server reading → symbol, timeframe, pattern and trend', () {
     final a = ApiChartAnalysisRepository.analysisFromServer(
-      Json({
+      const Json({
         'status': 'ok',
         'created_at': '2026-12-01T10:00:00Z',
         'result': {
@@ -130,7 +130,7 @@ void main() {
     expect(a.pattern, ChartPattern.triangle);
     expect(a.trend, PictureTrend.rising);
     expect(
-      () => ApiChartAnalysisRepository.analysisFromServer(Json({'status': 'not_chart', 'result': {'is_chart': false}}), sha256: 'x', now: DateTime.utc(2026)),
+      () => ApiChartAnalysisRepository.analysisFromServer(const Json({'status': 'not_chart', 'result': {'is_chart': false}}), sha256: 'x', now: DateTime.utc(2026)),
       throwsA(anything),
     );
   });

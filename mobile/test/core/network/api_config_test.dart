@@ -46,6 +46,31 @@ void main() {
     expect(ApiConfig.parseRealApi('auth, markets ,nope,'), {ApiFeature.auth, ApiFeature.markets});
   });
 
+  test('R2: the §6e feature names parse (realtime, chartAnalysis, aiSetups); the demo list works', () {
+    expect(
+      ApiConfig.parseRealApi('auth,markets,realtime,aiSetups'),
+      {ApiFeature.auth, ApiFeature.markets, ApiFeature.realtime, ApiFeature.aiSetups},
+    );
+    expect(ApiConfig.parseRealApi('chartAnalysis'), {ApiFeature.chartAnalysis});
+    expect(ApiConfig.parseRealApi(' , ,'), isEmpty, reason: 'empty value = everything simulated');
+    expect(ApiConfig.parseRealApi('true'), isEmpty, reason: 'not a feature name: ignored, nothing turned on');
+    expect(ApiConfig.parseRealApi('Auth,MARKETS,ai_setups'), isEmpty, reason: 'names are exact (camelCase)');
+  });
+
+  test('R2: the default base URL never reaches a real server; the server URL is only a dart-define', () {
+    expect(ApiConfig.fakeDevBaseUrl, endsWith('.invalid/api/v1'));
+    expect(ApiConfig.fromEnvironment().baseUrl, isNot(ApiConfig.serverBaseUrl));
+    expect(ApiConfig.serverBaseUrl, 'http://187.127.76.76:8080/api/v1');
+  });
+
+  test('R2: WebSocket URL from the base URL (http→ws, https→wss, /api/v1→/ws/market)', () {
+    expect(const ApiConfig(baseUrl: 'http://187.127.76.76:8080/api/v1').webSocketUrl, 'ws://187.127.76.76:8080/ws/market');
+    expect(ApiConfig.webSocketUrlFor('https://trading.yazanalsamman.com/api/v1'), 'wss://trading.yazanalsamman.com/ws/market');
+    expect(ApiConfig.webSocketUrlFor('http://10.0.2.2:8000/api/v1/'), 'ws://10.0.2.2:8000/ws/market');
+    expect(ApiConfig.webSocketUrlFor('http://localhost:8000'), 'ws://localhost:8000/ws/market');
+    expect(ApiConfig.fromEnvironment().webSocketUrl, 'wss://api.trading-app.invalid/ws/market');
+  });
+
   test('apiSource: simulated by default; real only when the flag is on and a real repository exists', () {
     expect(_container({}).read(_probe(true)), 'simulated');
     expect(_container({ApiFeature.news}).read(_probe(true)), 'real');

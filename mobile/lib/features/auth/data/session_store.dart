@@ -55,7 +55,7 @@ final class SessionStore {
   /// (تعديل البروفايل)، غير هيك [StateError] وما بينحفظ شي.
   Future<void> save(UserModel user, {TokenPair? tokens}) async {
     if (!realApi) {
-      await _secure.saveToken('mock_token_${user.id}');
+      await _secure.saveTokens('mock_token_${user.id}', null);
     } else if (tokens != null) {
       await _tokens.save(tokens);
     } else if (!await _tokens.hasValidSession()) {
@@ -67,7 +67,7 @@ final class SessionStore {
   /// الجلسة المحفوظة، أو null (ولا جزء، أو جزء ناقص / تالف → بتنمسح)
   Future<UserModel?> read() async {
     final raw = _prefs.getString(userKey);
-    final token = await _secure.readToken();
+    final token = await _secure.readAccessToken();
     final refresh = realApi ? await _secure.readRefreshToken() : null;
     final hasTokens = realApi ? await _tokens.hasValidSession() : token != null && token.isNotEmpty;
     if (raw == null || !hasTokens) {

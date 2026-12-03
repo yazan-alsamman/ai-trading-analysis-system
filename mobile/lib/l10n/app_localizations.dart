@@ -1207,6 +1207,28 @@ class AppLocalizations {
       'exitTime': 'time',
       'exitManual': 'manual',
       'aiSectionError': 'Could not load this section.',
+      // R2: أخطاء الـ API (api_error_text.dart)
+      'apiErrOffline': 'You’re offline. Check your connection and try again.',
+      'apiErrTimeout': 'That took too long. Try again.',
+      'apiErrRateLimited': 'Too many requests. Wait a moment and try again.',
+      'apiErrRateLimitedIn': 'Too many requests. Try again in {seconds} s.',
+      'apiErrGeneric': 'Something went wrong. Try again.',
+      'apiErrInvalidCode': 'That code is wrong or has expired.',
+      'apiErrPhoneTaken': 'This number is already verified on another account.',
+      'apiErrInvalidPhone': 'WhatsApp can’t reach this number. Check it and try again.',
+      'apiErrOtpResendWait': 'Wait a moment before asking for a new code.',
+      'apiErrOtpTooMany': 'Too many codes for this number. Try again later.',
+      'apiErrBusy': 'The service is busy. Try again in a moment.',
+      'apiErrServiceUnavailable': 'This service isn’t available right now. Try again later.',
+      'apiErrImageTooLarge': 'The image is too large. The limit is 5 MB.',
+      'apiErrUnsupportedImage': 'Use a PNG, JPEG or WebP image.',
+      'apiErrImageTooSmall': 'The image is too small to read.',
+      'apiErrInvalidImage': 'This file couldn’t be read as an image.',
+      'apiErrNotAChart': 'This doesn’t look like a price chart.',
+      'apiErrBlocked': 'This request can’t be answered. Try rephrasing it.',
+      'apiErrCouldNotAnalyse': 'The picture couldn’t be analysed. Try another one.',
+      'apiErrQuotaExceeded': 'You’ve used today’s limit. It resets tomorrow.',
+      'apiErrRephrase': 'No answer this time. Try rephrasing the question.',
     },
     'ar': {
       // Common
@@ -2362,6 +2384,28 @@ class AppLocalizations {
       'exitTime': 'الوقت',
       'exitManual': 'يدوي',
       'aiSectionError': 'ما قدرنا نحمّل هالقسم.',
+      // R2: أخطاء الـ API (api_error_text.dart)
+      'apiErrOffline': 'أنت غير متصل. تحقّق من الاتصال وحاول مرة أخرى.',
+      'apiErrTimeout': 'استغرق الطلب وقتًا طويلًا. حاول مرة أخرى.',
+      'apiErrRateLimited': 'طلبات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.',
+      'apiErrRateLimitedIn': 'طلبات كثيرة. حاول مرة أخرى بعد {seconds} ث.',
+      'apiErrGeneric': 'حدث خطأ. حاول مرة أخرى.',
+      'apiErrInvalidCode': 'الرمز غير صحيح أو انتهت صلاحيته.',
+      'apiErrPhoneTaken': 'هذا الرقم موثّق مسبقًا في حساب آخر.',
+      'apiErrInvalidPhone': 'لا يمكن الوصول إلى هذا الرقم عبر واتساب. تحقّق منه وحاول مرة أخرى.',
+      'apiErrOtpResendWait': 'انتظر قليلًا قبل طلب رمز جديد.',
+      'apiErrOtpTooMany': 'طلبت رموزًا كثيرة لهذا الرقم. حاول لاحقًا.',
+      'apiErrBusy': 'الخدمة مشغولة الآن. حاول بعد قليل.',
+      'apiErrServiceUnavailable': 'هذه الخدمة غير متاحة الآن. حاول لاحقًا.',
+      'apiErrImageTooLarge': 'الصورة كبيرة جدًا. الحد الأقصى 5 ميغابايت.',
+      'apiErrUnsupportedImage': 'استخدم صورة PNG أو JPEG أو WebP.',
+      'apiErrImageTooSmall': 'الصورة صغيرة جدًا ولا يمكن قراءتها.',
+      'apiErrInvalidImage': 'تعذّرت قراءة هذا الملف كصورة.',
+      'apiErrNotAChart': 'لا تبدو هذه الصورة رسمًا بيانيًا للأسعار.',
+      'apiErrBlocked': 'لا يمكن الرد على هذا الطلب. جرّب صياغته بشكل آخر.',
+      'apiErrCouldNotAnalyse': 'تعذّر تحليل الصورة. جرّب صورة أخرى.',
+      'apiErrQuotaExceeded': 'استخدمت الحد المتاح لليوم. يتجدد غدًا.',
+      'apiErrRephrase': 'لم نحصل على جواب هذه المرة. جرّب صياغة السؤال بشكل آخر.',
     },
   };
 
@@ -3242,6 +3286,29 @@ class AppLocalizations {
   String get exitTime => _v('exitTime');
   String get exitManual => _v('exitManual');
   String get aiSectionError => _v('aiSectionError');
+
+  // R2: أخطاء الـ API
+  String get apiErrOffline => _v('apiErrOffline');
+  String get apiErrTimeout => _v('apiErrTimeout');
+  String get apiErrRateLimited => _v('apiErrRateLimited');
+  String apiErrRateLimitedIn(int seconds) => _f('apiErrRateLimitedIn', {'seconds': '$seconds'});
+  String get apiErrGeneric => _v('apiErrGeneric');
+  String get apiErrInvalidCode => _v('apiErrInvalidCode');
+  String get apiErrPhoneTaken => _v('apiErrPhoneTaken');
+  String get apiErrInvalidPhone => _v('apiErrInvalidPhone');
+  String get apiErrOtpResendWait => _v('apiErrOtpResendWait');
+  String get apiErrOtpTooMany => _v('apiErrOtpTooMany');
+  String get apiErrBusy => _v('apiErrBusy');
+  String get apiErrServiceUnavailable => _v('apiErrServiceUnavailable');
+  String get apiErrImageTooLarge => _v('apiErrImageTooLarge');
+  String get apiErrUnsupportedImage => _v('apiErrUnsupportedImage');
+  String get apiErrImageTooSmall => _v('apiErrImageTooSmall');
+  String get apiErrInvalidImage => _v('apiErrInvalidImage');
+  String get apiErrNotAChart => _v('apiErrNotAChart');
+  String get apiErrBlocked => _v('apiErrBlocked');
+  String get apiErrCouldNotAnalyse => _v('apiErrCouldNotAnalyse');
+  String get apiErrQuotaExceeded => _v('apiErrQuotaExceeded');
+  String get apiErrRephrase => _v('apiErrRephrase');
   String get insightsPeriodsLabel => _v('insightsPeriodsLabel');
   String get insightsPeriod7 => _v('insightsPeriod7');
   String get insightsPeriod30 => _v('insightsPeriod30');
