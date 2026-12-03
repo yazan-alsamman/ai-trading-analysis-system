@@ -90,3 +90,15 @@ def test_window_over_a_hole_is_not_clean():
     c = data.from_frame(df, "XAUUSD", "1h")
     assert not data.clean(c.window(150, 100), 2.0)
     assert data.clean(c.window(100, 90), 2.0)
+
+
+def test_cli_reads_a_csv_dir(tmp_path):
+    from chartvision.dataset import main
+
+    (tmp_path / "in").mkdir()
+    frame("2015-01-01", 3000).to_csv(tmp_path / "in" / "XAUUSD_1h.csv", index=False)
+    assert (
+        main(["--csv-dir", str(tmp_path / "in"), "--out", str(tmp_path / "ds"), "--train", "2"])
+        == 0
+    )
+    assert len(list((tmp_path / "ds/images/train").glob("*.jpg"))) == 2

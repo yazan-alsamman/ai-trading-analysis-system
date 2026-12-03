@@ -42,8 +42,42 @@ def test_write_drops_lockbox_rows(tmp_path):
     assert len((tmp_path / "x.csv").read_text().splitlines()) == 2
 
 
-def test_weeks_are_weekdays():
+def test_blocks_are_consecutive_weekdays():
     import numpy as np
 
-    days = dk.weeks(range(2015, 2016), 3, np.random.default_rng(1))
-    assert len(days) == 15 and all(d.weekday() < 5 for d in days)
+    days = dk.weeks(range(2015, 2016), 2, np.random.default_rng(1), length=6)
+    assert len(days) == 60 and all(d.weekday() < 5 for d in days)
+    assert (days[29] - days[0]).days == 5 * 7 + 4  # six weeks, Monday to Friday
+
+
+def test_fetch_sends_a_browser_user_agent(monkeypatch):
+    seen = {}
+
+    class R:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return b"x"
+
+    def fake(req, timeout):
+        seen["ua"] = req.get_header("User-agent")
+        return R()
+
+    monkeypatch.setattr(dk.urllib.request, "urlopen", fake)
+    assert dk.fetch("https://example.invalid/x") == b"x"
+    assert seen["ua"].startswith("Mozilla")
+
+
+def test_fetch_failure_is_recorded_not_raised(monkeypatch):
+    def boom(req, timeout):
+        raise OSError("down")
+
+    monkeypatch.setattr(dk.urllib.request, "urlopen", boom)
+    monkeypatch.setattr(dk.time, "sleep", lambda s: None)
+    dk.FAILED.clear()
+    assert dk.fetch("https://example.invalid/y") == b""
+    assert len(dk.FAILED) == 1

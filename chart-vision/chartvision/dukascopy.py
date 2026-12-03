@@ -3,8 +3,8 @@
     python -m chartvision.dukascopy --out build/candles --years 2012-2023
 
 Writes ``<SYMBOL>_<tf>.csv`` (ts_utc,open,high,low,close; bid, UTC) for 1h, 4h and D1 from the
-monthly hour files, and for 5m and 15m from M1 day files of a few random weeks a year (seeded),
-since charts of those timeframes only need a few days at a time. Bars with zero volume (market
+monthly hour files, and 5m and 15m from M1 day files of two random 6-week blocks a year
+(seeded). Without hour files, 1h and 4h come from the M1 blocks too and D1 is left out. Bars with zero volume (market
 closed) are dropped. Nothing on or after the lockbox start is requested, and by default nothing
 after 2023 (the test period is not downloaded until the registration says so).
 
@@ -49,18 +49,27 @@ def decode(raw: bytes, start: datetime, scale: float) -> list[tuple]:
     return out
 
 
+HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)", "Accept": "*/*"}
+FAILED: list[str] = []  # urls that kept failing (not 404): reported at the end
+
+
 def fetch(url: str, tries: int = 4) -> bytes:
+    """The file, b"" when Dukascopy has none (404) or it kept failing (kept in FAILED)."""
+    err = ""
     for k in range(tries):
         try:
-            with urllib.request.urlopen(url, timeout=30) as r:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=30) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return b""
-            time.sleep(1.5 * (k + 1))
-        except OSError:
-            time.sleep(1.5 * (k + 1))
-    raise RuntimeError(f"could not download {url}")
+            err = f"HTTP {e.code}"
+        except OSError as e:
+            err = type(e).__name__
+        time.sleep(1.5 * (k + 1))
+    FAILED.append(f"{url} ({err})")
+    return b""
 
 
 def resample(rows: list[tuple], hours: int | None, minutes: int | None = None) -> list[tuple]:
@@ -86,19 +95,21 @@ def write(path: Path, rows: list[tuple]) -> None:
         f.writelines(f"{ts:%Y-%m-%dT%H:%M:%SZ},{o},{h},{lo},{c}\n" for ts, o, h, lo, c in rows)
 
 
-def weeks(years: range, per_year: int, rng: np.random.Generator) -> list[date]:
+def weeks(years: range, per_year: int, rng: np.random.Generator, length: int = 1) -> list[date]:
+    """Weekdays of ``per_year`` random blocks of ``length`` consecutive weeks in each year."""
     days: list[date] = []
     for y in years:
-        mondays = [
-            date(y, 1, 1) + timedelta(days=(7 - date(y, 1, 1).weekday()) % 7 + 7 * k)
-            for k in range(51)
-        ]
-        for m in sorted(rng.choice(len(mondays), size=per_year, replace=False)):
-            days += [mondays[m] + timedelta(days=i) for i in range(5)]
+        first = date(y, 1, 1) + timedelta(days=(7 - date(y, 1, 1).weekday()) % 7)
+        starts = 52 - length
+        for m in sorted(rng.choice(starts, size=per_year, replace=False)):
+            monday = first + timedelta(weeks=int(m))
+            days += [monday + timedelta(weeks=w, days=i) for w in range(length) for i in range(5)]
     return days
 
 
-def run(out: Path, symbols, years: range, per_year: int, seed: int, workers: int = 16) -> dict:
+def run(
+    out: Path, symbols, years: range, per_year: int, seed: int, length: int = 6, workers: int = 16
+) -> dict:
     if datetime(years.stop, 1, 1, tzinfo=UTC) > LOCKBOX_UTC + timedelta(days=1):
         raise SystemExit("years reach the lockbox (2026-01-10): stop at 2025")
     out.mkdir(parents=True, exist_ok=True)
@@ -114,7 +125,7 @@ def run(out: Path, symbols, years: range, per_year: int, seed: int, workers: int
             hours = []
             for (y, m), raw in zip(months, raws, strict=True):
                 hours += decode(raw, datetime(y, m + 1, 1, tzinfo=UTC), scale)
-            days = weeks(years, per_year, rng)
+            days = weeks(years, per_year, rng, length)
             raws = pool.map(
                 lambda d, sym=sym: fetch(MIN1.format(symbol=sym, y=d.year, m=d.month - 1, d=d.day)),
                 days,
@@ -122,10 +133,14 @@ def run(out: Path, symbols, years: range, per_year: int, seed: int, workers: int
             mins = []
             for d, raw in zip(days, raws, strict=True):
                 mins += decode(raw, datetime(d.year, d.month, d.day, tzinfo=UTC), scale)
+            has_hour_files = bool(hours)
+            if not has_hour_files:  # no hour files: 1h and 4h from the M1 blocks, no D1
+                print(f"{sym}: no hour files, 1h and 4h built from M1, no D1", flush=True)
+                hours = resample(mins, 1)
             frames = {
                 "1h": hours,
                 "4h": resample(hours, 4),
-                "D1": resample(hours, 24),
+                "D1": resample(hours, 24) if has_hour_files else [],
                 "5m": resample(mins, None, 5),
                 "15m": resample(mins, None, 15),
             }
@@ -141,11 +156,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--symbols", nargs="*", default=list(SYMBOLS))
     ap.add_argument("--years", default="2012-2023", help="first-last, inclusive")
-    ap.add_argument("--weeks-per-year", type=int, default=4, help="M1 weeks for 5m and 15m")
+    ap.add_argument("--blocks-per-year", type=int, default=2, help="M1 blocks a year")
+    ap.add_argument("--block-weeks", type=int, default=6, help="weeks in an M1 block")
     ap.add_argument("--seed", type=int, default=20261203)
     args = ap.parse_args(argv)
     a, b = (int(v) for v in args.years.split("-"))
-    counts = run(args.out, args.symbols, range(a, b + 1), args.weeks_per_year, args.seed)
+    counts = run(
+        args.out, args.symbols, range(a, b + 1), args.blocks_per_year, args.seed, args.block_weeks
+    )
+    if FAILED:
+        print(f"{len(FAILED)} files failed, e.g. {FAILED[0]}", file=sys.stderr)
     if not any(sum(c.values()) for c in counts.values()):
         print("nothing downloaded", file=sys.stderr)
         return 1

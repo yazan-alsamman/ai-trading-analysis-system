@@ -61,6 +61,7 @@ def build(cands: list[Candles], out: Path, counts: dict[str, int], seed: int) ->
             continue
         pools = [(c, ends_in(c, split)) for c in cands]
         pools = [(c, e) for c, e in pools if len(e)]
+        print(f"{split}: {len(pools)} usable inputs of {len(cands)}", flush=True)
         if not pools:
             raise SystemExit(f"no candles in the {split} period {SPLITS[split]}")
         for sub in ("images", "labels", "meta"):
@@ -68,7 +69,7 @@ def build(cands: list[Candles], out: Path, counts: dict[str, int], seed: int) ->
         k = tries = 0
         while k < want:
             tries += 1
-            if tries > want * 20:
+            if tries > want * 60:
                 raise SystemExit(f"{split}: too many unusable windows")
             c, ends = pools[rng.integers(len(pools))]
             w = c.window(int(rng.choice(ends)), int(rng.integers(MIN_BARS, MAX_BARS + 1)))
@@ -95,6 +96,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--csv", action="append", help="SYMBOL:TF:path.csv (ts_utc,open,high,low,close)"
     )
+    ap.add_argument("--csv-dir", type=Path, help="SYMBOL_TF.csv files (chartvision.dukascopy)")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--train", type=int, default=0)
     ap.add_argument("--val", type=int, default=0)
