@@ -22,8 +22,9 @@ to a price.
 
 ## Data rules
 
-- Candles: the ai-service research store (`python -m app import`, read through `HistoryExport`) or
-  any CSV with `ts_utc,open,high,low,close`. Neither goes into git.
+- Candles: public Dukascopy bid candles (`python -m chartvision.dukascopy`, 2012-2023 by default:
+  1h/4h/D1 from the monthly hour files, 5m/15m from four random M1 weeks a year), the ai-service
+  research store (`--store`), or any CSV with `ts_utc,open,high,low,close`. None goes into git.
 - Any input with a bar on or after 2026-01-09 22:00 UTC (the lockbox start on the server clock) is
   refused, not trimmed.
 - Splits by a window's last bar: train 2012-2021, val 2022-2023, test 2024 to the lockbox. The test
@@ -32,11 +33,11 @@ to a price.
 ## Run
 
     pip install -r requirements.txt
-    python -m chartvision.dataset --store ../ai-service/data/processed \
-        --symbols XAUUSD EURUSD GBPUSD --out build/ds --train 20000 --val 2000
+    python -m chartvision.dukascopy --out build/candles
+    python -m chartvision.dataset --csv-dir build/candles --out build/ds --train 20000 --val 2000
     pytest -q
 
-Training and ONNX export: `train_colab.ipynb` (Colab GPU; the store as `processed.zip` in Drive).
+Training and ONNX export: `train_colab.ipynb` (Colab GPU; downloads the candles itself).
 
 ## First numbers (2026-12-03, smoke run, not a result)
 
@@ -47,7 +48,7 @@ fits; inside news-nlp it does not (831 of 1200 MB already used).
 
 ## Next
 
-1. Train on Colab with the research store, look at val mAP per class.
+1. Train on Colab, look at val mAP per class.
 2. A small set of real screenshots (TradingView, MT5, phone) labelled by hand, to measure the gap
    between drawn and real charts.
 3. A registration for Fadi: metrics (level error in ATR, swing recall), the test split, the bar to pass.

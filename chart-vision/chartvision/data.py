@@ -4,8 +4,8 @@ Sources (neither is in git; the repository is public):
 
 - the ai-service research store, ``data/processed/<SYMBOL>/<tf>.parquet``, written by
   ``python -m app import`` through ``HistoryExport``, so it already stops before the lockbox;
-- any CSV with ``ts_utc,open,high,low,close`` (UTC open times), e.g. public Dukascopy or Binance
-  candles.
+- any CSV with ``ts_utc,open,high,low,close`` (UTC open times), e.g. the public Dukascopy
+  candles of ``chartvision.dukascopy``.
 
 Whatever the source, no bar on or after ``LOCKBOX_UTC`` is ever used (the lockbox, D23, starts
 2026-01-10 on the Europe/Athens server clock, which is 2026-01-09 22:00 UTC). ``load`` refuses
@@ -31,6 +31,9 @@ SPLITS = {
 }
 TIMEFRAMES = ("5m", "15m", "1h", "4h", "D1")
 TF_LABEL = {"5m": "5", "15m": "15", "1h": "1H", "4h": "4H", "D1": "1D"}  # as chart titles show it
+
+
+MAX_GAP_NS = 5 * 86400 * 10**9  # longer than a weekend plus a holiday
 
 
 class LockboxError(RuntimeError):
@@ -101,9 +104,12 @@ def split_of(end: datetime) -> str | None:
 
 
 def clean(w: Candles, atr_value: float) -> bool:
-    """False for windows a chart would not show: flat bars (closed market), or a bar whose range
-    is 12 ATR or more (FxPro's summary bars of 2017-2022, docs/data_quality/FXPRO_SUMMARY_BARS.md)."""
+    """False for windows a chart would not show: flat bars (closed market), a gap of more than five
+    days (a hole between downloaded weeks), or a bar whose range is 12 ATR or more (FxPro's
+    summary bars of 2017-2022, docs/data_quality/FXPRO_SUMMARY_BARS.md)."""
     if atr_value <= 0:
+        return False
+    if len(w.ts) > 1 and int(np.diff(w.ts).max()) > MAX_GAP_NS:  # spans a hole in the data
         return False
     rng = w.high - w.low
     if (rng > 12 * atr_value).any():

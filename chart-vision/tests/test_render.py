@@ -83,3 +83,10 @@ def test_no_test_split_unless_asked(tmp_path):
     c = data.from_frame(frame("2024-02-01", 3000), "XAUUSD", "1h")
     build([c], tmp_path, {"train": 0, "val": 0, "test": 0}, seed=1)
     assert not (tmp_path / "images" / "test").exists()
+
+
+def test_window_over_a_hole_is_not_clean():
+    df = pd.concat([frame("2019-01-01", 100), frame("2019-03-01", 100)], ignore_index=True)
+    c = data.from_frame(df, "XAUUSD", "1h")
+    assert not data.clean(c.window(150, 100), 2.0)
+    assert data.clean(c.window(100, 90), 2.0)

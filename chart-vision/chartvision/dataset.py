@@ -2,7 +2,7 @@
 
     python -m chartvision.dataset --store ../ai-service/data/processed --out build/ds \\
         --symbols XAUUSD EURUSD GBPUSD --train 20000 --val 2000 --seed 20261203
-    python -m chartvision.dataset --csv BTCUSDT:1h:btc_1h.csv --out build/ds --train 2000
+    python -m chartvision.dataset --csv-dir build/candles --out build/ds --train 20000 --val 2000
 
 Writes ``images/<split>/*.jpg``, ``labels/<split>/*.txt`` (YOLO boxes), ``meta/<split>/*.json``
 (the price scale and the levels, to score level errors in price), ``data.yaml`` and
@@ -31,11 +31,15 @@ PRECISION = {"XAUUSD": 2, "XAGUSD": 3, "USDJPY": 3}
 
 def sources(args) -> list[Candles]:
     out: list[Candles] = []
-    for sym in args.symbols or []:
+    for sym in (args.symbols or []) if args.store else []:
         for tf in args.timeframes:
             path = Path(args.store) / sym / f"{tf}.parquet"
             if path.exists():
                 out.append(load(path, sym, tf))
+    for path in sorted(Path(args.csv_dir).glob("*_*.csv")) if args.csv_dir else []:
+        sym, tf = path.stem.rsplit("_", 1)
+        if tf in args.timeframes and (not args.symbols or sym in args.symbols):
+            out.append(load(path, sym, tf))
     for spec in args.csv or []:
         sym, tf, path = spec.split(":", 2)
         out.append(load(Path(path), sym, tf))
