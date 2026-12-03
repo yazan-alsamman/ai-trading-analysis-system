@@ -68,6 +68,7 @@ ApiClient fakeApiClient(
       dio: client.dio,
       tokens: tokens,
       onSessionExpired: onSessionExpired ?? () async {},
+      now: now,
     ));
   }
   return client;

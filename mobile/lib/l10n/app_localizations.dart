@@ -684,20 +684,19 @@ class AppLocalizations {
       'checkNotMet': 'not met',
       'registerAdviceAck': 'I understand this is not financial advice.',
       'registerAdviceRequired': 'Please confirm you understand the app does not give financial advice.',
-      'registerFailed': 'We couldn’t create your account. Check your connection and try again.',
+      'registerFailed': 'We couldn’t create your account. Try again.',
       'loginTitle': 'Welcome back',
-      'loginFailed': 'We couldn’t log you in. Check your details and connection, then try again.',
-      'otpTitle': 'Check your email',
-      'otpBody': 'Enter the 5-digit code we sent to',
+      'loginFailed': 'We couldn’t log you in. Try again.',
+      'otpTitle': 'Verify your WhatsApp number',
+      'otpBody': 'Enter the 5-digit code we sent on WhatsApp to',
       'otpLabel': 'Verification code',
       'otpIncomplete': 'Enter all 5 digits.',
-      'otpSimulated': 'Any 5 digits work until the account service is connected.',
       'otpVerify': 'Verify',
       'otpResendIn': 'Resend code in {time}',
       'otpResend': 'Resend code',
-      'otpResent': 'A new code is on its way.',
+      'otpResent': 'A new code is on its way on WhatsApp.',
       'otpDoneTitle': 'You’re all set.',
-      'otpDoneBody': 'Your email is verified and your account is ready.',
+      'otpDoneBody': 'Your WhatsApp number is verified.',
       'otpContinue': 'Continue',
       'notifInbox': 'Inbox',
       'notifInboxCount': 'Inbox · {count}',
@@ -836,7 +835,7 @@ class AppLocalizations {
       'registerSubtitle': 'It takes a minute. You’ll confirm your email next.',
       'authDisclaimer': 'Analysis and decision support only. Not financial advice, not a broker.',
       'notAdviceNotice': 'Signals are for educational purposes and are not investment advice.',
-      'otpVerifiedRow': 'Email verified',
+      'otpVerifiedRow': 'WhatsApp number verified',
       'communityPosts': 'Posts',
       'postsIntro': 'Ideas shared by the community. Not financial advice.',
       'postsEmptyTitle': 'No posts yet',
@@ -1229,6 +1228,38 @@ class AppLocalizations {
       'apiErrCouldNotAnalyse': 'The picture couldn’t be analysed. Try another one.',
       'apiErrQuotaExceeded': 'You’ve used today’s limit. It resets tomorrow.',
       'apiErrRephrase': 'No answer this time. Try rephrasing the question.',
+      // R3: auth on the real backend
+      'authErrWrongCredentials': 'The email or password is incorrect.',
+      'authErrEmailTaken': 'An account with this email already exists. Log in instead.',
+      'authErrInactive': 'This account is disabled.',
+      'authErrTooManyAttempts': 'Too many sign-in attempts. Try again in {wait}.',
+      'authErrTooManyAttemptsLater': 'Too many sign-in attempts. Wait a few minutes, then try again.',
+      'authWaitSeconds': '{n} s',
+      'authWaitMinutes': '{n} min',
+      'authErrCheckDetails': 'Please check the details and try again.',
+      'authErrCurrentPassword': 'The current password is incorrect.',
+      'authErrWeakPassword': 'Choose a stronger password: 8 to 128 characters with a letter and a digit.',
+      'phoneLabel': 'WhatsApp number (optional)',
+      'phoneHelper': 'With the country code, e.g. +963 944 123 456',
+      'phoneInvalid': 'Enter the number with the country code, e.g. +963944123456.',
+      'otpSkip': 'Skip for now',
+      'otpSending': 'Sending the code on WhatsApp…',
+      'otpNotSent': 'The code wasn’t sent.',
+      'otpSkipNote': 'You can verify it later in Password & security.',
+      'whatsappTitle': 'WhatsApp number',
+      'whatsappIntro': 'Optional. A verified number lets the app send you codes on WhatsApp.',
+      'whatsappNotAdded': 'Not added',
+      'whatsappVerified': 'Verified',
+      'whatsappAdd': 'Add number',
+      'whatsappChange': 'Change number',
+      'whatsappRemove': 'Remove number',
+      'whatsappRemoveTitle': 'Remove this WhatsApp number?',
+      'whatsappRemoveBody': 'You can add a number again at any time.',
+      'whatsappRemoved': 'WhatsApp number removed.',
+      'whatsappSendCode': 'Send code',
+      'whatsappCouldNotRemove': 'The number couldn’t be removed. Try again.',
+      'passwordChangedLogInAgain': 'Password updated. Log in again with your new password.',
+      'emailCannotChange': 'The email can’t be changed in the app.',
     },
     'ar': {
       // Common
@@ -1861,20 +1892,19 @@ class AppLocalizations {
       'checkNotMet': 'غير متحقق',
       'registerAdviceAck': 'أفهم أن هذا ليس نصيحة مالية.',
       'registerAdviceRequired': 'يُرجى تأكيد أنك تفهم أن التطبيق لا يقدّم نصيحة مالية.',
-      'registerFailed': 'تعذّر إنشاء حسابك. تحقّق من اتصالك وحاول مجددًا.',
+      'registerFailed': 'تعذّر إنشاء حسابك. حاول مجددًا.',
       'loginTitle': 'أهلًا بعودتك',
-      'loginFailed': 'تعذّر تسجيل دخولك. تحقّق من بياناتك واتصالك ثم حاول مجددًا.',
-      'otpTitle': 'تحقّق من بريدك',
-      'otpBody': 'أدخل الرمز المكوّن من 5 أرقام الذي أرسلناه إلى',
+      'loginFailed': 'تعذّر تسجيل دخولك. حاول مجددًا.',
+      'otpTitle': 'تحقّق من رقم واتساب',
+      'otpBody': 'أدخل الرمز المكوّن من 5 أرقام الذي أرسلناه عبر واتساب إلى',
       'otpLabel': 'رمز التحقق',
       'otpIncomplete': 'أدخل الأرقام الخمسة كلها.',
-      'otpSimulated': 'أي 5 أرقام تعمل إلى أن تُربط خدمة الحسابات.',
       'otpVerify': 'تحقّق',
       'otpResendIn': 'إعادة إرسال الرمز بعد {time}',
       'otpResend': 'إعادة إرسال الرمز',
-      'otpResent': 'رمز جديد في الطريق إليك.',
+      'otpResent': 'رمز جديد في الطريق إليك عبر واتساب.',
       'otpDoneTitle': 'كل شيء جاهز.',
-      'otpDoneBody': 'تم التحقق من بريدك وحسابك جاهز.',
+      'otpDoneBody': 'تم التحقق من رقم واتساب الخاص بك.',
       'otpContinue': 'متابعة',
       'notifInbox': 'الوارد',
       'notifInboxCount': 'الوارد · {count}',
@@ -2013,7 +2043,7 @@ class AppLocalizations {
       'registerSubtitle': 'يستغرق الأمر دقيقة، ثم تؤكّد بريدك.',
       'authDisclaimer': 'للتحليل ودعم القرار فقط. ليس نصيحة مالية، وليس وسيطًا.',
       'notAdviceNotice': 'الإشارات لأغراض تعليمية وليست نصيحة استثمارية.',
-      'otpVerifiedRow': 'تم التحقق من البريد',
+      'otpVerifiedRow': 'تم التحقق من رقم واتساب',
       'communityPosts': 'المنشورات',
       'postsIntro': 'أفكار يشاركها أعضاء المجتمع. ليست نصيحة مالية.',
       'postsEmptyTitle': 'لا منشورات بعد',
@@ -2406,6 +2436,38 @@ class AppLocalizations {
       'apiErrCouldNotAnalyse': 'تعذّر تحليل الصورة. جرّب صورة أخرى.',
       'apiErrQuotaExceeded': 'استخدمت الحد المتاح لليوم. يتجدد غدًا.',
       'apiErrRephrase': 'لم نحصل على جواب هذه المرة. جرّب صياغة السؤال بشكل آخر.',
+      // R3: الدخول على الخادم الحقيقي
+      'authErrWrongCredentials': 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+      'authErrEmailTaken': 'يوجد حساب بهذا البريد الإلكتروني. سجّل الدخول بدلًا من ذلك.',
+      'authErrInactive': 'هذا الحساب معطّل.',
+      'authErrTooManyAttempts': 'محاولات دخول كثيرة. حاول مرة أخرى بعد {wait}.',
+      'authErrTooManyAttemptsLater': 'محاولات دخول كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.',
+      'authWaitSeconds': '{n} ث',
+      'authWaitMinutes': '{n} د',
+      'authErrCheckDetails': 'تحقّق من البيانات وحاول مرة أخرى.',
+      'authErrCurrentPassword': 'كلمة المرور الحالية غير صحيحة.',
+      'authErrWeakPassword': 'اختر كلمة مرور أقوى: من 8 إلى 128 حرفًا، فيها حرف ورقم.',
+      'phoneLabel': 'رقم واتساب (اختياري)',
+      'phoneHelper': 'مع رمز الدولة، مثل ‎+963 944 123 456‎',
+      'phoneInvalid': 'أدخل الرقم مع رمز الدولة، مثل ‎+963944123456‎.',
+      'otpSkip': 'تخطَّ الآن',
+      'otpSending': 'جارٍ إرسال الرمز عبر واتساب…',
+      'otpNotSent': 'لم يُرسَل الرمز.',
+      'otpSkipNote': 'يمكنك التحقق منه لاحقًا من كلمة المرور والأمان.',
+      'whatsappTitle': 'رقم واتساب',
+      'whatsappIntro': 'اختياري. الرقم الموثّق يتيح للتطبيق إرسال الرموز إليك عبر واتساب.',
+      'whatsappNotAdded': 'غير مضاف',
+      'whatsappVerified': 'موثّق',
+      'whatsappAdd': 'إضافة رقم',
+      'whatsappChange': 'تغيير الرقم',
+      'whatsappRemove': 'إزالة الرقم',
+      'whatsappRemoveTitle': 'إزالة رقم واتساب هذا؟',
+      'whatsappRemoveBody': 'يمكنك إضافة رقم مرة أخرى في أي وقت.',
+      'whatsappRemoved': 'تمت إزالة رقم واتساب.',
+      'whatsappSendCode': 'إرسال الرمز',
+      'whatsappCouldNotRemove': 'تعذّرت إزالة الرقم. حاول مرة أخرى.',
+      'passwordChangedLogInAgain': 'تم تحديث كلمة المرور. سجّل الدخول مجددًا بكلمة المرور الجديدة.',
+      'emailCannotChange': 'لا يمكن تغيير البريد الإلكتروني من التطبيق.',
     },
   };
 
@@ -2977,7 +3039,6 @@ class AppLocalizations {
   String get otpBody => _v('otpBody');
   String get otpLabel => _v('otpLabel');
   String get otpIncomplete => _v('otpIncomplete');
-  String get otpSimulated => _v('otpSimulated');
   String get otpVerify => _v('otpVerify');
   String otpResendIn(String time) => _f('otpResendIn', {'time': time});
   String get otpResend => _v('otpResend');
@@ -3286,6 +3347,39 @@ class AppLocalizations {
   String get exitTime => _v('exitTime');
   String get exitManual => _v('exitManual');
   String get aiSectionError => _v('aiSectionError');
+
+  // R3: auth
+  String get authErrWrongCredentials => _v('authErrWrongCredentials');
+  String get authErrEmailTaken => _v('authErrEmailTaken');
+  String get authErrInactive => _v('authErrInactive');
+  String authErrTooManyAttempts(String wait) => _f('authErrTooManyAttempts', {'wait': wait});
+  String get authErrTooManyAttemptsLater => _v('authErrTooManyAttemptsLater');
+  String authWaitSeconds(String n) => _f('authWaitSeconds', {'n': n});
+  String authWaitMinutes(String n) => _f('authWaitMinutes', {'n': n});
+  String get authErrCheckDetails => _v('authErrCheckDetails');
+  String get authErrCurrentPassword => _v('authErrCurrentPassword');
+  String get authErrWeakPassword => _v('authErrWeakPassword');
+  String get phoneLabel => _v('phoneLabel');
+  String get phoneHelper => _v('phoneHelper');
+  String get phoneInvalid => _v('phoneInvalid');
+  String get otpSkip => _v('otpSkip');
+  String get otpSending => _v('otpSending');
+  String get otpNotSent => _v('otpNotSent');
+  String get otpSkipNote => _v('otpSkipNote');
+  String get whatsappTitle => _v('whatsappTitle');
+  String get whatsappIntro => _v('whatsappIntro');
+  String get whatsappNotAdded => _v('whatsappNotAdded');
+  String get whatsappVerified => _v('whatsappVerified');
+  String get whatsappAdd => _v('whatsappAdd');
+  String get whatsappChange => _v('whatsappChange');
+  String get whatsappRemove => _v('whatsappRemove');
+  String get whatsappRemoveTitle => _v('whatsappRemoveTitle');
+  String get whatsappRemoveBody => _v('whatsappRemoveBody');
+  String get whatsappRemoved => _v('whatsappRemoved');
+  String get whatsappSendCode => _v('whatsappSendCode');
+  String get whatsappCouldNotRemove => _v('whatsappCouldNotRemove');
+  String get passwordChangedLogInAgain => _v('passwordChangedLogInAgain');
+  String get emailCannotChange => _v('emailCannotChange');
 
   // R2: أخطاء الـ API
   String get apiErrOffline => _v('apiErrOffline');

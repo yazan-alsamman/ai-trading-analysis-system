@@ -200,7 +200,7 @@ void main() {
 
     testWidgets('the hidden verification-code field is still reachable by a screen reader', (tester) async {
       final semantics = tester.ensureSemantics();
-      await _pump(tester, const _Screen('Verify email', home: OtpVerificationScreen(email: 'trader@example.com')));
+      await _pump(tester, const _Screen('Verify WhatsApp', home: OtpVerificationScreen(phone: '+963944123456')));
       expect(find.bySemanticsLabel(RegExp('Verification code')), findsOneWidget);
       semantics.dispose();
     });

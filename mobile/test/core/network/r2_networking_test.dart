@@ -229,10 +229,11 @@ void main() {
       expect(await client.refreshTokens(), RefreshResult.unavailable);
     });
 
-    test('a non-200 refresh (401, 403, 500) clears the tokens and ends the session once', () async {
-      for (final status in [401, 403, 500]) {
+    // R3: بس 400 / 401 من الـ refresh نفسه = الـ refresh token مرفوض → خروج
+    test('refresh 400 or 401 clears the tokens and ends the session once', () async {
+      for (final status in [400, 401]) {
         await setUpWith();
-        server.refreshOverride = FakeReply(status, const {'detail': 'nope'});
+        server.refreshOverride = FakeReply(status, const {'detail': 'Invalid refresh token'});
         await expectLater(Future.wait([get('/a'), get('/b')]), throwsA(isA<ApiException>()));
         expect(expired, 1, reason: 'status $status');
         expect(await secure.readAccessToken(), isNull);
@@ -240,11 +241,56 @@ void main() {
       }
     });
 
-    test('a 200 refresh without a token pair also ends the session', () async {
+    test('refresh 403 / 500 / 502 / 503 keeps the tokens and the session; the caller gets that error', () async {
+      for (final status in [403, 500, 502, 503]) {
+        await setUpWith();
+        server.refreshOverride = FakeReply(status, const {'detail': 'down'});
+        final error = await get('/a').then<ApiException?>((_) => null, onError: (Object e) => e as ApiException);
+        expect(error!.statusCode, status);
+        expect(expired, 0, reason: 'status $status');
+        expect(await secure.readAccessToken(), 'a0');
+        expect(await secure.readRefreshToken(), 'r1');
+      }
+    });
+
+    test('a 200 refresh without a token pair keeps the tokens (server oddity, not a rejection)', () async {
       await setUpWith();
       server.refreshOverride = const FakeReply(200, {'access_token': 'only-access'});
       await expectLater(get('/a'), throwsA(isA<ApiException>()));
-      expect(expired, 1);
+      expect(expired, 0);
+      expect(await secure.readRefreshToken(), 'r1');
+    });
+
+    test('refresh 429: tokens kept, Retry-After respected (no refresh until it passes), then one refresh', () async {
+      var now = DateTime.utc(2026, 12, 3, 12);
+      FlutterSecureStorage.setMockInitialValues({'auth_token': 'a0', 'auth_refresh_token': 'r1'});
+      secure = SecureStorageService();
+      tokens = TokenStore(secure);
+      server = _RotatingServer();
+      expired = 0;
+      client = fakeApiClient(server.adapter, tokens: tokens, onSessionExpired: () async => expired++, now: () => now);
+      server.refreshOverride = const FakeReply(429, {'detail': 'Rate limit exceeded', 'retry_after': 30}, {'Retry-After': '30'});
+
+      var error = await get('/a').then<ApiException?>((_) => null, onError: (Object e) => e as ApiException);
+      expect(error!.kind, ApiErrorKind.rateLimited);
+      expect(error.retryAfter, const Duration(seconds: 30));
+      expect(server.refreshes, 1);
+
+      // 10 ث بعدين: 401 تاني → ولا refresh (لسّا جوّا الـ Retry-After)، نفس الـ 429
+      now = now.add(const Duration(seconds: 10));
+      error = await get('/b').then<ApiException?>((_) => null, onError: (Object e) => e as ApiException);
+      expect(error!.kind, ApiErrorKind.rateLimited);
+      expect(server.refreshes, 1, reason: 'blocked by Retry-After');
+      expect(await client.refreshTokens(), RefreshResult.unavailable);
+      expect(server.refreshes, 1);
+
+      // بعد الـ 30 ث: refresh واحد، الزوج الجديد انحفظ
+      now = now.add(const Duration(seconds: 21));
+      server.refreshOverride = null;
+      expect(await get('/c'), isNotNull);
+      expect(server.refreshes, 2);
+      expect(await secure.readRefreshToken(), 'r2');
+      expect(expired, 0);
     });
 
     test('refresh 401 signs the user out through authStateProvider (real app wiring)', () async {

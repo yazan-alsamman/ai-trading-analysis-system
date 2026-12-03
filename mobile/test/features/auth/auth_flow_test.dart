@@ -1,6 +1,7 @@
-// اختبارات الدخول (Stage C): Welcome، Create account (الحقول + المربّع
-// الإلزامي + شروط كلمة المرور)، Log in، والتحقق من البريد - بالثيمين وبالعربي
-// وبخط كبير، وقاعدة كلمة المرور نفس الـ backend.
+// اختبارات الدخول (Stage C، R3): Welcome، Create account (الحقول + المربّع
+// الإلزامي + شروط كلمة المرور + رقم واتساب اختياري)، Log in، والتحقق من رقم
+// واتساب - بالثيمين وبالعربي وبخط كبير، وقاعدة كلمة المرور نفس الـ backend.
+// الخادم = FakeAuthApi (بالذاكرة، testScope).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,7 +25,28 @@ import 'package:trading_app/l10n/app_localizations.dart';
 import 'package:trading_app/providers/app_providers.dart';
 import 'package:trading_app/utils/validators.dart';
 
+import '../../helpers/fake_auth_api.dart';
 import '../../helpers/test_app.dart';
+
+const _phone = '+963944123456';
+
+/// خادم بحساب داخل (طلب رمز واتساب بدّه جلسة)
+FakeAuthApi _signedInApi() => FakeAuthApi()
+  ..addAccount('trader@example.com', 'research42')
+  ..signedInEmail = 'trader@example.com';
+
+/// شاشة التحقق لحالها؛ الرمز بينطلب أول ما تنفتح (بنستنّى الخادم الوهمي)
+Future<void> pumpOtp(WidgetTester tester, {String locale = 'en', String theme = 'light', FakeAuthApi? api}) async {
+  await tester.pumpWidget(await testScope(
+    const TestApp(home: OtpVerificationScreen(phone: _phone)),
+    locale: locale,
+    prefs: {themeModeStorageKey: theme},
+    signedIn: false,
+    authApi: api ?? _signedInApi(),
+  ));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
 
 Future<void> pumpAuth(
   WidgetTester tester, {
@@ -164,11 +186,12 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('valid form → verify email → account ready → Home', (tester) async {
-      // الجلسة الحقيقية: الحساب الجديد بيدخل، والـ guard بيخلّيه يكمّل لـ /otp ثم الرئيسية
+    testWidgets('valid form + WhatsApp number → signed in → Verify WhatsApp → Home', (tester) async {
+      // الجلسة الحقيقية: الحساب الجديد داخل من لحظة الدخول، بعدين التحقق من الرقم
       await pumpAuth(tester, route: AppRoutes.registration, signedIn: null);
       await type(tester, 'Full name', 'Sara Haddad');
       await type(tester, 'Email', 'sara@example.com');
+      await type(tester, 'WhatsApp number (optional)', '+963 944 123 456');
       await type(tester, 'Password', 'research42');
       await type(tester, 'Confirm password', 'research42');
       await scrollTo(tester, find.text('I understand this is not financial advice.'));
@@ -180,16 +203,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(OtpVerificationScreen), findsOneWidget);
-      expect(find.textContaining('sara@example.com', findRichText: true), findsOneWidget);
+      expect(find.textContaining(_phone, findRichText: true), findsOneWidget);
+      final container = ProviderScope.containerOf(tester.element(find.byType(OtpVerificationScreen)));
+      expect(container.read(authControllerProvider).currentUser?.email, 'sara@example.com',
+          reason: 'signed in at sign-up, before the phone step');
 
       // ناقص → رسالة؛ 5 أرقام → تحقق تلقائي
       await tester.tap(find.widgetWithText(FilledButton, 'Verify'));
       await tester.pumpAndSettle();
       expect(find.text('Enter all 5 digits.'), findsOneWidget);
-      await tester.enterText(find.byType(TextField), '24680');
-      await tester.pump(OtpViewModel.latency);
+      await tester.enterText(find.byType(TextField), '12345');
+      await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
       expect(find.text('You’re all set.'), findsOneWidget);
+      expect(container.read(authControllerProvider).currentUser?.phoneE164, _phone);
 
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
@@ -365,33 +392,28 @@ void main() {
     }
   });
 
-  group('Verify email', () {
+  group('Verify WhatsApp', () {
     testWidgets('resend unlocks after the countdown and restarts it', (tester) async {
       usePhoneSize(tester);
-      await tester.pumpWidget(await testScope(
-        const TestApp(home: OtpVerificationScreen(email: 'trader@example.com')),
-        signedIn: false,
-      ));
-      await tester.pump();
-      expect(find.text('Resend code in 0:60'), findsOneWidget);
+      final api = _signedInApi();
+      await pumpOtp(tester, api: api);
+      expect(api.calls.where((c) => c == 'requestPhoneCode'), hasLength(1), reason: 'the code is requested on open');
+      expect(find.text('Resend code in 1:00'), findsOneWidget);
       await tester.pump(const Duration(seconds: 61));
       expect(find.text('Resend code'), findsOneWidget);
       await tester.tap(find.text('Resend code'));
+      await tester.pump(const Duration(milliseconds: 400));
       await tester.pump();
-      expect(find.text('A new code is on its way.'), findsOneWidget);
-      expect(find.text('Resend code in 0:60'), findsOneWidget);
+      expect(find.text('A new code is on its way on WhatsApp.'), findsOneWidget);
+      expect(find.text('Resend code in 1:00'), findsOneWidget);
+      expect(api.calls.where((c) => c == 'requestPhoneCode'), hasLength(2));
       await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('Arabic: the code boxes stay left to right, no overflow at largest font', (tester) async {
       useLargeText(tester);
       usePhoneSize(tester);
-      await tester.pumpWidget(await testScope(
-        const TestApp(home: OtpVerificationScreen(email: 'trader@example.com')),
-        locale: 'ar',
-        signedIn: false,
-      ));
-      await tester.pump();
+      await pumpOtp(tester, locale: 'ar');
       await tester.enterText(find.byType(TextField), '12');
       await tester.pump();
       final one = tester.getRect(find.text('1'));
@@ -422,13 +444,8 @@ void main() {
         await pumpAuth(tester, route: AppRoutes.registration, theme: theme);
         expectSolidTitle(tester, 'Create your account');
         await tester.pumpWidget(const SizedBox());
-        await tester.pumpWidget(await testScope(
-          const TestApp(home: OtpVerificationScreen(email: 'trader@example.com')),
-          prefs: {themeModeStorageKey: theme},
-          signedIn: false,
-        ));
-        await tester.pump();
-        expectSolidTitle(tester, 'Check your email');
+        await pumpOtp(tester, theme: theme);
+        expectSolidTitle(tester, 'Verify your WhatsApp number');
         await tester.pumpWidget(const SizedBox());
       });
     }
@@ -504,11 +521,7 @@ void main() {
       }
       // Verify email: نفس الهالة ورا بلاطة الأيقونة
       await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(await testScope(
-        const TestApp(home: OtpVerificationScreen(email: 'trader@example.com')),
-        signedIn: false,
-      ));
-      await tester.pump();
+      await pumpOtp(tester);
       expectSoftGlow(tester, 'otp');
       expect(find.byType(BrandGlyph), findsNothing);
       await tester.pumpWidget(const SizedBox());
@@ -536,19 +549,15 @@ void main() {
       expect(tester.widgetList<BrandGlyph>(find.byType(BrandGlyph)).every((g) => g.progress == 1), isTrue);
     });
 
-    testWidgets('Verify email: a clear success step with the verified address', (tester) async {
+    testWidgets('Verify WhatsApp: a clear success step with the verified number', (tester) async {
       usePhoneSize(tester);
-      await tester.pumpWidget(await testScope(
-        const TestApp(home: OtpVerificationScreen(email: 'trader@example.com')),
-        signedIn: false,
-      ));
-      await tester.pump();
-      await tester.enterText(find.byType(TextField), '13579');
-      await tester.pump(OtpViewModel.latency);
+      await pumpOtp(tester);
+      await tester.enterText(find.byType(TextField), '12345');
+      await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
       expect(find.byType(SuccessIllustration), findsOneWidget);
-      expect(find.text('Email verified'), findsOneWidget);
-      expect(find.text('trader@example.com'), findsOneWidget);
+      expect(find.text('WhatsApp number verified'), findsOneWidget);
+      expect(find.text(_phone), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Continue'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });

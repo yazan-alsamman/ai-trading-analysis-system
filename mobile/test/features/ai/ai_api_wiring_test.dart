@@ -48,14 +48,14 @@ void main() {
         return const FakeReply(200, {'id': 'u-9', 'email': 'lina@example.com', 'full_name': null, 'role': 'expert'});
       });
       final secure = SecureStorageService();
-      final store = SessionStore(secureStorage: secure, preferences: await SharedPreferences.getInstance(), realApi: true);
+      final store = SessionStore(secureStorage: secure, preferences: await SharedPreferences.getInstance());
       final auth = AuthController(sessionStore: store, authApi: () => AuthApi(fakeApiClient(adapter)));
       await auth.login(email: 'lina@example.com', password: 'research42');
       expect(auth.isAuthenticated, isTrue);
       expect(auth.currentUser!.id, 'u-9');
       expect(auth.currentUser!.role, UserRole.expert);
       expect(await secure.readRefreshToken(), refresh);
-      final restarted = AuthController(sessionStore: store);
+      final restarted = AuthController(sessionStore: store, authApi: () => AuthApi(fakeApiClient(adapter)));
       expect(await restarted.restoreSession(), isTrue);
       expect(restarted.currentUser!.id, 'u-9');
 
@@ -65,7 +65,7 @@ void main() {
       );
       await failing.login(email: 'lina@example.com', password: 'nope');
       expect(failing.isAuthenticated, isFalse);
-      expect(failing.errorMessage, 'The email or password is incorrect');
+      expect(failing.lastError, isA<ApiException>().having((e) => e.kind, 'kind', ApiErrorKind.unauthorized));
     });
 
     test('wrong password → unauthorized', () async {

@@ -61,7 +61,9 @@ abstract final class AppRoutes {
 
   // ── مسارات الشاشات (location builders) ─────────────────────
 
-  static String otp(String email) => '$otpVerification?email=${Uri.encodeQueryComponent(email)}';
+  /// R3: التحقق من رقم واتساب ([fromSettings] = من Password & security، الإنهاء = رجوع)
+  static String otp(String phone, {bool fromSettings = false}) =>
+      '$otpVerification?phone=${Uri.encodeQueryComponent(phone)}${fromSettings ? '&from=settings' : ''}';
 
   /// شاشة الأداة - جوّا التبويب يلي انفتحت منه (حتى الـ Hero والشريط السفلي يضلّوا)
   static String market(String symbol, {ShellTab tab = ShellTab.home}) =>

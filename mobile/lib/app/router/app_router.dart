@@ -115,9 +115,12 @@ List<RouteBase> _routes() => [
       GoRoute(
         path: AppRoutes.otpVerification,
         pageBuilder: (context, state) {
-          final email = state.uri.queryParameters['email'];
-          if (email == null || email.isEmpty) return _unknownPage(state);
-          return _authPage(state, OtpVerificationScreen(email: email));
+          final phone = state.uri.queryParameters['phone'];
+          if (phone == null || phone.isEmpty) return _unknownPage(state);
+          return _authPage(
+            state,
+            OtpVerificationScreen(phone: phone, fromSettings: state.uri.queryParameters['from'] == 'settings'),
+          );
         },
       ),
       GoRoute(path: AppRoutes.designSystem, builder: (context, state) => const DesignSystemScreen()),

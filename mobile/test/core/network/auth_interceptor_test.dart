@@ -156,15 +156,14 @@ void main() {
     expect(await tokens.refreshToken(), 'r1');
   });
 
-  // R2 (تغيّر عن E1): أي رد غير 200 على الـ refresh = نهاية الجلسة (rotation:
-  // الـ refresh القديم ممكن يكون انلغى، وإعادة استعماله بتلغي كل الجلسة)
-  test('refresh 5xx or 429 (any non-200 response) ends the session', () async {
+  // R3: بس 400 / 401 من الـ refresh نفسه بيطلّعوا المستخدم؛ 5xx و 429 بيخلّوا الجلسة
+  test('refresh 5xx or 429 keeps the tokens and the session', () async {
     for (final reply in [const FakeReply(503, {'detail': 'Server busy'}), const FakeReply(429, {'detail': 'Rate limit exceeded'}, {'Retry-After': '5'})]) {
       await setUpWith();
       server.refreshReply = reply;
       await expectLater(get('/users/me'), throwsA(isA<ApiException>()));
-      expect(expired, 1);
-      expect(await tokens.refreshToken(), isNull);
+      expect(expired, 0);
+      expect(await tokens.refreshToken(), 'r1');
     }
   });
 

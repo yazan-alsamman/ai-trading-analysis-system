@@ -22,8 +22,7 @@ final class SignedIn extends AuthState {
   final UserModel user;
 }
 
-// TODO(B02): المصدر لسّا AuthController القديم (mock) - بخطوة Auth بيتحوّل
-// لـ Notifier على AuthRepository (Dio) واستعادة الجلسة من الـ token المحفوظ.
+// المصدر: AuthController (R3: الخادم الحقيقي، الجلسة من الـ tokens المحفوظة).
 final authStateProvider = Provider<AuthState>((ref) {
   final user = ref.watch(authControllerProvider.select((c) => c.currentUser));
   return user == null ? const SignedOut() : SignedIn(user);

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
+import 'api_exception.dart';
 import 'token_store.dart';
 
 // ═══════════════════════════════════════════════════════════
@@ -17,11 +18,13 @@ import 'token_store.dart';
 //   كمان للـ WebSocket لما يتسكّر بـ 4401).
 // - طلب الـ refresh نفسه ما بيمرّ من هالمنطق (skipAuth: ولا token ولا 401 logic)،
 //   والطلب المُعاد ما بيعمل refresh تاني (ما في حلقات).
-// - الـ refresh رجع أي رد غير 200 (أو 200 بجسم ناقص) = نهاية الجلسة: الـ tokens
-//   بتنمسح و[onSessionExpired] (AuthController.endSession → authStateProvider
-//   SignedOut، الـ router → Welcome). نفس الشي إذا الطلب المُعاد رجع 401.
-// - ما وصلنا للسيرفر أبدًا (ما في نت، مهلة) = الـ tokens بتضل والجلسة بتضل،
-//   والطلب الأصلي بيفشل بخطأ الاتصال (الشاشة بتعرض حالة offline).
+// - R3: الجلسة بتخلص **بس** إذا طلب الـ refresh نفسه رجع 400 أو 401 (الـ refresh
+//   token مرفوض): الـ tokens بتنمسح و[onSessionExpired] (AuthController.endSession
+//   → authStateProvider SignedOut، الـ router → Welcome). نفس الشي إذا ما في refresh
+//   token أبدًا، أو إذا الطلب المُعاد رجع 401 كمان.
+// - غير هيك الـ tokens والجلسة بيضلّوا والطلب الأصلي بيفشل بالخطأ: ما في نت /
+//   مهلة (حالة offline)، 5xx، 403، 200 بجسم ناقص، و429. بعد 429 ما في refresh
+//   جديد لحد ما يخلص الـ Retry-After (كل 401 بهالوقت بياخد نفس الـ 429).
 // - 429 ما بينعاد تلقائيًا أبدًا: بيطلع للمتّصل مع retryAfter.
 
 /// نتيجة [AuthInterceptor.refreshTokens]
@@ -47,9 +50,11 @@ class AuthInterceptor extends Interceptor {
     required TokenStore tokens,
     required Future<void> Function() onSessionExpired,
     this.refreshPath = '/auth/refresh',
+    DateTime Function()? now,
   })  : _dio = dio,
         _tokens = tokens,
-        _onSessionExpired = onSessionExpired;
+        _onSessionExpired = onSessionExpired,
+        _now = now ?? DateTime.now;
 
   /// `Options(extra: {AuthInterceptor.skipAuth: true})`: بدون token وبدون refresh
   /// (تسجيل الدخول، إنشاء حساب، الـ refresh نفسه)
@@ -61,6 +66,11 @@ class AuthInterceptor extends Interceptor {
   final TokenStore _tokens;
   final Future<void> Function() _onSessionExpired;
   final String refreshPath;
+  final DateTime Function() _now;
+
+  /// آخر 429 على الـ refresh: لحد [_blockedUntil] ما منبعت refresh (Retry-After)
+  DioException? _rateLimited;
+  DateTime? _blockedUntil;
 
   /// الـ refresh الجاري (واحد بس بنفس الوقت)
   Future<_Refresh>? _refreshing;
@@ -136,8 +146,13 @@ class AuthInterceptor extends Interceptor {
     }
   }
 
-  Future<_Refresh> _refreshFor(String? sentToken, {bool force = false}) =>
-      _refreshing ??= _refresh(sentToken, force: force).whenComplete(() => _refreshing = null);
+  Future<_Refresh> _refreshFor(String? sentToken, {bool force = false}) {
+    final until = _blockedUntil;
+    if (until != null && _now().isBefore(until)) {
+      return Future.value((result: RefreshResult.unavailable, error: _rateLimited));
+    }
+    return _refreshing ??= _refresh(sentToken, force: force).whenComplete(() => _refreshing = null);
+  }
 
   Future<_Refresh> _refresh(String? sentToken, {required bool force}) async {
     final String? refreshToken;
@@ -163,8 +178,9 @@ class AuthInterceptor extends Interceptor {
       );
       final pair = response.statusCode == 200 ? TokenPair.tryParse(response.data) : null;
       if (pair == null) {
-        await _expire();
-        return _ended;
+        // رد غريب من السيرفر (مش رفض): منحتفظ بالـ tokens
+        debugPrint('AuthInterceptor: refresh answered ${response.statusCode} without a token pair');
+        return (result: RefreshResult.unavailable, error: null);
       }
       // المستخدم طلع أثناء الـ refresh: ما منرجّع tokens انمسحت
       if (await _tokens.refreshToken() != refreshToken) return _ended;
@@ -172,12 +188,19 @@ class AuthInterceptor extends Interceptor {
       await _tokens.save(pair);
       return _ok;
     } on DioException catch (e) {
-      // في رد من السيرفر (4xx / 5xx / 429) = الـ refresh انرفض → نهاية الجلسة.
-      // ما في رد (ما في نت، مهلة، انلغى) = الـ tokens بتضل.
-      if (e.response != null) {
+      final status = e.response?.statusCode;
+      // الـ refresh token انرفض → نهاية الجلسة
+      if (status == 400 || status == 401) {
         await _expire();
         return _ended;
       }
+      // 429: ولا refresh لحد ما يخلص الـ Retry-After (ما منعيد بشكل أعمى)
+      if (status == 429) {
+        final wait = ApiException.fromDio(e, now: _now).retryAfter ?? const Duration(seconds: 1);
+        _rateLimited = e;
+        _blockedUntil = _now().add(wait);
+      }
+      // ما في نت / مهلة / 5xx / 403 / 429 = الـ tokens والجلسة بيضلّوا
       return (result: RefreshResult.unavailable, error: e);
     } catch (error) {
       debugPrint('AuthInterceptor: refresh failed: $error');

@@ -19,6 +19,8 @@ final class UserModel {
     this.avatarUrl,
     this.createdAt,
     this.role = UserRole.trader,
+    this.phoneE164,
+    this.phoneVerifiedAt,
   });
   
   // ═══════════════════════════════════════════════════════════
@@ -42,6 +44,15 @@ final class UserModel {
 
   /// الدور (متداول / خبير / مدير)
   final UserRole role;
+
+  /// رقم واتساب (E.164، `phone_e164`) - بيتعبّى بس بعد التحقق بالرمز (R3)
+  final String? phoneE164;
+
+  /// وقت التحقق من الرقم (`phone_verified_at`)
+  final DateTime? phoneVerifiedAt;
+
+  /// الرقم متحقَّق منه؟
+  bool get hasVerifiedPhone => phoneE164 != null && phoneVerifiedAt != null;
   
   // ═══════════════════════════════════════════════════════════
   // JSON Serialization - التحويل من وإلى JSON
@@ -60,6 +71,8 @@ final class UserModel {
           (r) => r.name == json['role'],
           orElse: () => UserRole.trader,
         ),
+        phoneE164: json['phoneE164'] as String?,
+        phoneVerifiedAt: json['phoneVerifiedAt'] != null ? DateTime.tryParse(json['phoneVerifiedAt'] as String) : null,
       );
   
   /// تحويل UserModel إلى JSON
@@ -70,6 +83,8 @@ final class UserModel {
         if (avatarUrl != null) 'avatarUrl': avatarUrl,
         if (createdAt != null) 'createdAt': createdAt!.toIso8601String(),
         'role': role.name,
+        if (phoneE164 != null) 'phoneE164': phoneE164,
+        if (phoneVerifiedAt != null) 'phoneVerifiedAt': phoneVerifiedAt!.toUtc().toIso8601String(),
       };
   
   // ═══════════════════════════════════════════════════════════
@@ -84,6 +99,9 @@ final class UserModel {
     String? avatarUrl,
     DateTime? createdAt,
     UserRole? role,
+    String? phoneE164,
+    DateTime? phoneVerifiedAt,
+    bool clearPhone = false,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -92,6 +110,8 @@ final class UserModel {
       avatarUrl: avatarUrl ?? this.avatarUrl,
       createdAt: createdAt ?? this.createdAt,
       role: role ?? this.role,
+      phoneE164: clearPhone ? null : phoneE164 ?? this.phoneE164,
+      phoneVerifiedAt: clearPhone ? null : phoneVerifiedAt ?? this.phoneVerifiedAt,
     );
   }
   
