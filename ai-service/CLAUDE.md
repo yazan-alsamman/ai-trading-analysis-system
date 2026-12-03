@@ -44,8 +44,9 @@ setups on XAU/USD compared with the rules alone?
 
 ## Data rules (do not break these)
 
-- Source: FxPro MT5 exports (M1 since 2026-10-21, bid OHLC + spread in points, 1 point = $0.01
-  on XAU/USD). The XAUUSD, EURUSD and GBPUSD history exports run past 2026-01-09: read history
+- Source: **INZO** MT5 exports (server `Inzo-Live`; corrected 2026-11-22, it was written as
+  FxPro: `docs/data_quality/SOURCE.md`). M1 since 2026-10-21, bid OHLC + spread in points, 1 point
+  = $0.01 on XAU/USD. FxPro is the `GOLD_M1_*` feed, the demo and the index CFD exports. The XAUUSD, EURUSD and GBPUSD history exports run past 2026-01-09: read history
   only through `app.data.raw.HistoryExport`, which stops at the first bar on or after the lockbox
   start (server date) without decoding it. Never read an export file any other way.
 - Server time follows **Europe/Athens** (EU DST). Convert to UTC with Europe/Athens before any use.

@@ -14,6 +14,17 @@
 //| trades and stops it to the next day; a drawdown of MaxDrawdownPct  |
 //| from the equity peak closes them and stops it until ResetGuards.   |
 //|                                                                   |
+//| Sizing (Fadi, 2026-11-26, GOLD_V1.md): Sizing = ERC uses one       |
+//| risk per strategy (ERC_PCT, equal risk contribution from INZO      |
+//| 2012-2021) times RiskScale; Sizing = BASE uses RiskPct for v1 and  |
+//| ShadowRiskPct for the shadows, as before.                          |
+//| Rounding (Fadi, 2026-11-30, lab acc10k.md): ACC keeps, per         |
+//| strategy, the wanted lots not yet traded (a terminal global        |
+//| variable, so a restart keeps it). A trade opens floor(acc + wanted)|
+//| lots; a touch skipped for size adds its wanted lots; a fill adds   |
+//| wanted - opened. Over time each strategy risks its ERC share even  |
+//| when one trade's size is below the minimum lot. FLOOR: as before.  |
+//|                                                                   |
 //| Expert Advisor on GOLD (any chart timeframe), a hedging account.  |
 //| Writes <Common>/Files/<LogFile>: every signal, fill, SL move and  |
 //| exit, read by python -m app research gold-live check.             |
@@ -33,8 +44,13 @@
 //+------------------------------------------------------------------+
 #include <Trade\Trade.mqh>
 
-input double RiskPct     = 0.5;                  // % of equity a trade (fixed fractional)
+enum ESizing { SIZE_BASE = 0, SIZE_ERC = 1 };
+input ESizing Sizing     = SIZE_ERC;              // ERC: ERC_PCT x RiskScale; BASE: RiskPct / ShadowRiskPct
+input double RiskScale   = 1.0;                   // ERC only: multiplies every strategy's ERC risk
+input double RiskPct     = 0.5;                  // BASE: % of equity a v1 trade (fixed fractional)
 input double FixedLots   = 0.0;                  // > 0: this size instead (tests)
+enum ERounding { RND_FLOOR = 0, RND_ACC = 1 };
+input ERounding Rounding = RND_ACC;              // ACC: per-strategy accumulator of the wanted lots (lab acc10k.md); FLOOR: skip below the minimum lot
 input bool   TradeLVL4H  = true;
 input bool   TradePIVOT  = true;
 input bool   TradePIVW   = true;                 // shadow: R1 / S1 with LVL4H's distance and cap
@@ -43,7 +59,7 @@ input bool   TradePWHL   = true;                 // shadow: the previous week's 
 input bool   TradeROUND  = true;                 // shadow: the $50 multiples around yesterday's close
 input bool   TradePWREJ  = true;                 // shadow: fade the previous week's levels (GOLD_PWREJ.md)
 input double PwrejMaxRiskPct = 1.5;              // PWREJ: the minimum lot when its size rounds below it, up to this % risk
-input double ShadowRiskPct  = 0.25;              // % of equity a shadow trade
+input double ShadowRiskPct  = 0.25;              // BASE: % of equity a shadow trade
 input double MaxOpenRiskPct = 2.0;               // cap on the open risk of the EA (0: none; tests)
 input double DailyLossPct   = 2.0;               // stop for the day at this loss (0: none; tests)
 input double MaxDrawdownPct = 10.0;              // stop at this drawdown from the peak (0: none; tests)
@@ -56,6 +72,9 @@ input int    Bars5m      = 8000;                 // M5 history for the ATRs (abo
 #define NS 7
 #define NK 7
 string   SNAME[NS]   = {"LVL4H", "PIVOT", "PIVW", "ASIA", "PWHL", "ROUND", "PWREJ"};
+// % of equity a trade under Sizing = ERC (GOLD_V1.md, "Sizing, 2026-11-26"): equal risk
+// contribution of the seven's daily net R on INZO 2012-2021, scaled to the demo's sum of 2.25
+double   ERC_PCT[NS] = {0.250, 0.155, 0.284, 0.233, 0.627, 0.392, 0.309};
 string   KNAME[NS][NK] = {{"PDH", "PDL", "5DH", "5DL", "", "", ""}, {"R1", "S1", "", "", "", "", ""},
                           {"R1", "S1", "", "", "", "", ""}, {"ASH", "ASL", "", "", "", "", ""},
                           {"PWH", "PWL", "", "", "", "", ""}, {"RU", "RD", "", "", "", "", ""},
@@ -401,6 +420,7 @@ void DeleteOrders(const int s)  // -1: every strategy
 
 int    why_dir[NS][NK];      // this bar: the direction placed (0: none)
 string why_not[NS][NK];      // this bar: why no order ("" when placed)
+double why_want[NS][NK];     // this bar: the wanted lots of an order skipped for size
 double why_lv[NS][NK];
 long   placed_day = 0, asia_day = 0;
 bool   filled_today[NS][NK];
@@ -435,14 +455,34 @@ void Touched(const long key, double &lv[][NK], bool &done[][NK], int &last_touch
      }
   }
 
+// % of equity a trade of strategy s risks
+double RiskOf(const int s)
+  {
+   if(Sizing == SIZE_ERC)
+      return ERC_PCT[s] * RiskScale;
+   return s >= 2 ? ShadowRiskPct : RiskPct;
+  }
+
+// The lots a trade of strategy s wants before any rounding
+double Want(const int s, const double risk)
+  {
+   double money = AccountInfoDouble(ACCOUNT_EQUITY) * RiskOf(s) / 100.0;
+   return money / (risk * SymbolInfoDouble(_Symbol, SYMBOL_TRADE_CONTRACT_SIZE));
+  }
+
+// ACC: the wanted lots of strategy s not yet traded
+bool   UseAcc() { return Rounding == RND_ACC && FixedLots <= 0; }
+string GA(const int s) { return "GL.acc." + SNAME[s]; }
+double AccGet(const int s) { return GlobalVariableCheck(GA(s)) ? GlobalVariableGet(GA(s)) : 0.0; }
+void   AccAdd(const int s, const double v) { GlobalVariableSet(GA(s), MathMax(AccGet(s) + v, 0.0)); }
+
 double Lots(const int s, const double risk)
   {
    if(FixedLots > 0)
       return FixedLots;
-   double money = AccountInfoDouble(ACCOUNT_EQUITY) * (s >= 2 ? ShadowRiskPct : RiskPct) / 100.0;
-   double per_lot = risk * SymbolInfoDouble(_Symbol, SYMBOL_TRADE_CONTRACT_SIZE);
    double step = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP);
-   double lots = MathFloor(money / per_lot / step) * step;
+   double want = Want(s, risk) + (UseAcc() ? AccGet(s) : 0.0);
+   double lots = MathFloor(want / step + 1e-9) * step;
    return MathMin(lots, SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MAX));
   }
 
@@ -500,6 +540,7 @@ void Place(const int s, const int k, const int dir, const double lv, const doubl
    if(lots < SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN))
      {
       why_not[s][k] = "size";
+      why_want[s][k] = Want(s, risk);
       Log("SKIP", s, kind, dir, bar, lv, e, sl, risk, lots, 0, 0.0, "size below the minimum");
       return;
      }
@@ -532,6 +573,7 @@ void Place(const int s, const int k, const int dir, const double lv, const doubl
    ulong id = trade.ResultOrder();
    Set(id, "e", e); Set(id, "risk", risk); Set(id, "sl", sl); Set(id, "bar", (double)bar);
    Set(id, "dir", dir); Set(id, "kind", k); Set(id, "lv", lv); Set(id, "market", through ? 1 : 0);
+   Set(id, "want", Want(s, risk));
    why_dir[s][k] = dir;
   }
 
@@ -603,7 +645,26 @@ void PwRej(const datetime bar, double &lv[][NK])
    // PWREJ's stops are wide: when the shadow size rounds below the minimum lot, the minimum lot
    // trades unless it risks more than PwrejMaxRiskPct of equity (Fadi, 2026-11-16)
    double lots = Lots(PWREJ, risk), vmin = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN);
-   if(lots < vmin && FixedLots <= 0)
+   if(UseAcc())
+     {
+      // ACC: below the minimum the signal adds its wanted lots (no 0.01 lot); a trade that risks
+      // more than PwrejMaxRiskPct is still skipped, without adding
+      double at = risk * MathMax(lots, vmin) * SymbolInfoDouble(_Symbol, SYMBOL_TRADE_CONTRACT_SIZE);
+      if(lots < vmin)
+        {
+         AccAdd(PWREJ, Want(PWREJ, risk));
+         Log("SKIP", PWREJ, kind, dir, b_srv[j], L, e, stop, risk, lots, 0, target,
+             StringFormat("size; acc %.4f", AccGet(PWREJ)));
+         return;
+        }
+      if(at > AccountInfoDouble(ACCOUNT_EQUITY) * PwrejMaxRiskPct / 100.0)
+        {
+         Log("SKIP", PWREJ, kind, dir, b_srv[j], L, e, stop, risk, lots, 0, target,
+             StringFormat("%.2f lots risk %.2f, over %.2f%% of equity", lots, at, PwrejMaxRiskPct));
+         return;
+        }
+     }
+   else if(lots < vmin && FixedLots <= 0)
      {
       double at_min = risk * vmin * SymbolInfoDouble(_Symbol, SYMBOL_TRADE_CONTRACT_SIZE);
       if(at_min > AccountInfoDouble(ACCOUNT_EQUITY) * PwrejMaxRiskPct / 100.0)
@@ -635,6 +696,7 @@ void PwRej(const datetime bar, double &lv[][NK])
    ulong id = trade.ResultOrder();
    Set(id, "e", e); Set(id, "risk", risk); Set(id, "sl", stop); Set(id, "bar", (double)bar);
    Set(id, "dir", dir); Set(id, "kind", best); Set(id, "lv", L); Set(id, "market", 1); Set(id, "tp", target);
+   Set(id, "want", Want(PWREJ, risk));  // ACC: the fill (Watch) adds wanted - opened
   }
 
 void Signals(const datetime bar)
@@ -669,10 +731,19 @@ void Signals(const datetime bar)
       for(int k = 0; k < NKINDS[s]; k++)
         {
          if(last_touch[s][k] == NB - 1 && !filled_today[s][k] && b_srv[NB - 1] == bar - 300)
+           {
+            string note = why_not[s][k] == "" ? "no fill" : why_not[s][k];
+            if(why_not[s][k] == "size" && UseAcc() && why_want[s][k] > 0)
+              {
+               AccAdd(s, why_want[s][k]);  // the trade it skipped counts toward the next one
+               note = StringFormat("size; acc %.4f", AccGet(s));
+              }
             Log("TOUCH", s, KNAME[s][k], b_c[NB - 2] < lv[s][k] ? 1 : -1, b_srv[NB - 1], lv[s][k], 0.0, 0.0,
-                Dist(s, b_utc[NB - 1] + 300), 0.0, 0, 0.0, why_not[s][k] == "" ? "no fill" : why_not[s][k]);
+                Dist(s, b_utc[NB - 1] + 300), 0.0, 0, 0.0, note);
+           }
          why_dir[s][k] = 0;
          why_not[s][k] = "";
+         why_want[s][k] = 0.0;
         }
    PwRej(bar, lv);
    if(!InWindow(ny))
@@ -912,6 +983,8 @@ void Watch()
         {
          Set(id, "filled", 1);
          filled_today[s][k] = true;
+         if(UseAcc() && Get(id, "want") > 0)
+            AccAdd(s, Get(id, "want") - PositionGetDouble(POSITION_VOLUME));
          DeleteOrders(s);
          Log("FILL", s, KNAME[s][k], (int)Get(id, "dir"), (datetime)Get(id, "bar"), Get(id, "lv"), Get(id, "e"),
              PositionGetDouble(POSITION_SL), Get(id, "risk"), PositionGetDouble(POSITION_VOLUME), id,
@@ -967,7 +1040,7 @@ int OnInit()
    trade.SetDeviationInPoints(50);
    trade.SetTypeFillingBySymbol(_Symbol);
    trade.LogLevel(LOG_LEVEL_ERRORS);
-   for(int s = 0; s < NS; s++) for(int k = 0; k < NK; k++) { why_dir[s][k] = 0; why_not[s][k] = ""; filled_today[s][k] = false; }
+   for(int s = 0; s < NS; s++) for(int k = 0; k < NK; k++) { why_dir[s][k] = 0; why_not[s][k] = ""; why_want[s][k] = 0.0; filled_today[s][k] = false; }
    if(ResetGuards)
      {
       GlobalVariableDel(G_HALT);
@@ -975,8 +1048,10 @@ int OnInit()
       GlobalVariableSet(G_PEAK, AccountInfoDouble(ACCOUNT_EQUITY));
      }
    Log("START", -1, "", 0, 0, 0.0, 0.0, 0.0, 0.0, FixedLots, 0, RiskPct,
-       StringFormat("v1 risk %.2f%%; shadow %.2f%%; open risk cap %.2f%%; daily loss %.2f%%; "
-                    "drawdown %.2f%%; signals only %s", RiskPct, ShadowRiskPct, MaxOpenRiskPct,
+       StringFormat("sizing %s (LVL4H %.3f, PIVOT %.3f, PIVW %.3f, ASIA %.3f, PWHL %.3f, ROUND %.3f, "
+                    "PWREJ %.3f%%); rounding %s; open risk cap %.2f%%; daily loss %.2f%%; drawdown %.2f%%; "
+                    "signals only %s", Sizing == SIZE_ERC ? "ERC" : "BASE", RiskOf(0), RiskOf(1),
+                    RiskOf(2), RiskOf(3), RiskOf(4), RiskOf(5), RiskOf(6), UseAcc() ? "ACC" : "FLOOR", MaxOpenRiskPct,
                     DailyLossPct, MaxDrawdownPct, SignalsOnly ? "yes" : "no"));
    return INIT_SUCCEEDED;
   }
