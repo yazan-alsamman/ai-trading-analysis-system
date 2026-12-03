@@ -16,12 +16,19 @@ from httpx_ws.transport import ASGIWebSocketTransport
 
 from app.main import app
 
+# httpx-ws waits only 1 s for the app to accept by default. The handshake checks the token
+# against the DB, which can take longer on a busy CI runner and made these tests flaky.
+HANDSHAKE_TIMEOUT = 10.0
+
 
 @asynccontextmanager
 async def ws_connect(token: str | None, *, query: str = "") -> AsyncIterator[AsyncWebSocketSession]:
     url = "/ws/market" + (f"?token={token}" if token is not None else "") + query
     async with (
-        AsyncClient(transport=ASGIWebSocketTransport(app=app), base_url="http://test") as http,
+        AsyncClient(
+            transport=ASGIWebSocketTransport(app=app, initial_receive_timeout=HANDSHAKE_TIMEOUT),
+            base_url="http://test",
+        ) as http,
         aconnect_ws(url, http) as ws,
     ):
         yield ws
