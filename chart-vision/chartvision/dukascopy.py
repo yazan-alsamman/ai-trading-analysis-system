@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import lzma
+import random
 import struct
 import sys
 import time
@@ -53,7 +54,7 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)", "Accept": "*/*"}
 FAILED: list[str] = []  # urls that kept failing (not 404): reported at the end
 
 
-def fetch(url: str, tries: int = 4) -> bytes:
+def fetch(url: str, tries: int = 8) -> bytes:
     """The file, b"" when Dukascopy has none (404) or it kept failing (kept in FAILED)."""
     err = ""
     for k in range(tries):
@@ -67,7 +68,7 @@ def fetch(url: str, tries: int = 4) -> bytes:
             err = f"HTTP {e.code}"
         except OSError as e:
             err = type(e).__name__
-        time.sleep(1.5 * (k + 1))
+        time.sleep(min(60.0, 2.0 * 2**k) * (0.5 + random.random()))  # 503s: back off
     FAILED.append(f"{url} ({err})")
     return b""
 
@@ -108,7 +109,7 @@ def weeks(years: range, per_year: int, rng: np.random.Generator, length: int = 1
 
 
 def run(
-    out: Path, symbols, years: range, per_year: int, seed: int, length: int = 6, workers: int = 16
+    out: Path, symbols, years: range, per_year: int, seed: int, length: int = 6, workers: int = 6
 ) -> dict:
     if datetime(years.stop, 1, 1, tzinfo=UTC) > LOCKBOX_UTC + timedelta(days=1):
         raise SystemExit("years reach the lockbox (2026-01-10): stop at 2025")
