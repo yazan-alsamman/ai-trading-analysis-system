@@ -1,4 +1,4 @@
-import { Heart } from 'lucide-react';
+import { BadgeCheck, ChartNoAxesCombined, Heart, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useServices, useToast } from '@/app/contexts';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
@@ -7,10 +7,11 @@ import { Dialog } from '@/components/ui/Dialog';
 import { Field, FormError, Input, Select, Textarea } from '@/components/ui/Form';
 import type { Post } from '@/domain/community';
 import type { PostDirection, PostVisibility, ReportTarget } from '@/domain/social';
+import { canPostToSubscribers, ROLE_LABELS, type UserRole } from '@/domain/user';
 import { cn } from '@/lib/cn';
 import { userMessage } from '@/services/errors';
 import { POST_MAX } from './schemas';
-import { DIRECTION_LABELS, VISIBILITY_LABELS } from './socialFormat';
+import { DIRECTION_LABELS, VISIBILITY_LABELS, visibilityOptions } from './socialFormat';
 
 /* Backend community controls (docs/news-posts.md). Rendered in API mode only. */
 
@@ -18,6 +19,26 @@ const DIRECTION_TONE: Record<PostDirection, BadgeTone> = { bullish: 'up', bearis
 
 export function DirectionBadge({ direction }: { direction: PostDirection }) {
   return <Badge tone={DIRECTION_TONE[direction]}>{DIRECTION_LABELS[direction]}</Badge>;
+}
+
+/** Roles that get a badge next to their name. Traders, the default role, get none, so analysts and experts stand out. */
+const ROLE_BADGE: Partial<Record<UserRole, { tone: BadgeTone; icon: LucideIcon; title: string }>> = {
+  expert: { tone: 'accent', icon: BadgeCheck, title: 'Expert: publishes analysis and offers subscription plans' },
+  analyst: { tone: 'info', icon: ChartNoAxesCombined, title: 'Analyst: publishes analysis and public strategies' },
+  admin: { tone: 'warning', icon: ShieldCheck, title: 'Platform administrator' },
+};
+
+/** The author's role next to their name in the community. */
+export function RoleBadge({ role }: { role: UserRole }) {
+  const badge = ROLE_BADGE[role];
+  if (!badge) return null;
+  const Icon = badge.icon;
+  return (
+    <Badge tone={badge.tone} title={badge.title}>
+      <Icon aria-hidden className="size-3" />
+      {ROLE_LABELS[role]}
+    </Badge>
+  );
 }
 
 /** Like toggle: optimistic, reverted on error; the server's answer is authoritative. */
@@ -155,7 +176,9 @@ export function EditPostDialog({ post, onClose, onSaved }: { post: Post | null; 
     setBusy(true);
     setError(null);
     try {
-      onSaved(await services.social.updatePost(post.id, { title, body, direction: draft.direction || null, visibility: draft.visibility }));
+      // Visibility is sent only when changed: the server re-checks it against the author's current role.
+      const visibility = draft.visibility !== (post.visibility ?? 'public') ? { visibility: draft.visibility } : {};
+      onSaved(await services.social.updatePost(post.id, { title, body, direction: draft.direction || null, ...visibility }));
       notify('Post updated.', 'success');
       onClose();
     } catch (e) {
@@ -211,10 +234,10 @@ export function EditPostDialog({ post, onClose, onSaved }: { post: Post | null; 
               </Select>
             )}
           </Field>
-          <Field label="Visibility" hint="Subscribers-only posts are for experts.">
+          <Field label="Visibility" {...(post && canPostToSubscribers(post.author.role) ? { hint: 'Subscribers only: people subscribed to one of the author’s plans.' } : {})}>
             {({ id, describedBy }) => (
               <Select id={id} aria-describedby={describedBy} value={draft.visibility} onChange={(e) => setDraft({ ...draft, visibility: e.target.value as PostVisibility })}>
-                {(Object.keys(VISIBILITY_LABELS) as PostVisibility[]).map((v) => (
+                {visibilityOptions(post?.author.role, post?.visibility).map((v) => (
                   <option key={v} value={v}>
                     {VISIBILITY_LABELS[v]}
                   </option>

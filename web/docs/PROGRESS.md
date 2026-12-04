@@ -12,6 +12,19 @@ _Last updated: 16 October 2026 (round 4: cinematic public website, motion system
 
 The round-2 brief was received **truncated** (it ends inside §3B). The rest of the brief (further sections and feature expansion) has not yet been received.
 
+## Role review fixes (4 December 2026)
+
+From the backend role review (trader, analyst, expert, admin) compared with the web:
+
+| Item | Delivered |
+| --- | --- |
+| Subscribers-only posts | The option appears only for experts, in the composer and in the edit dialog (the edit dialog checks the post's author, as the server does). Visibility is sent on edit only when it changed. |
+| Publishing strategies | The Visibility field and the Publish button are hidden for traders; analysts, experts and admins keep them. A public strategy can always be made private. |
+| Expert studio | Its own page, `/expert-studio`, linked in the sidebar for experts only (shortcut `g d`); other roles get "Experts only" on the URL. Removed from Settings. |
+| Role badges | Distinct Expert, Analyst and Admin badges next to names in posts, comments, People and profiles; traders have none, so experts and analysts stand out |
+| Rules | One place: `domain/user.ts` (`canPublishStrategy`, `canPostToSubscribers`, `hasExpertStudio`), each mirroring the backend check it names |
+| Tests | 10 unit tests (`features/roles.test.tsx`); 2 backend-mode browser tests (trader, expert) |
+
 ## Backend integration (18 October 2026)
 
 | Area | Delivered |
@@ -143,4 +156,3 @@ The round-2 brief was received **truncated** (it ends inside §3B). The rest of 
 | --- | --- |
 | Real data, auth, server notifications, chat, workspace sync | Backend API |
 | Final Feature 12 output fields | AI team |
-| Role permissions | Use-case diagrams |

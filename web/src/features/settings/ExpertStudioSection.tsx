@@ -415,14 +415,14 @@ function EarningsPanel() {
   );
 }
 
-/** Backend mode, experts only: profile, plans and earnings (/me/expert-profile, /me/plans, /me/earnings). */
+/** Backend mode, experts only: profile, plans and earnings (/me/expert-profile, /me/plans, /me/earnings). Shown on the Expert studio page. */
 export function ExpertStudioSection() {
   const services = useServices();
   const profile = useResource('expert-profile', (signal) => services.expertStudio.getProfile({ signal }));
 
   return (
     <div id="expert" className="scroll-mt-4">
-      <Panel title="Expert studio" meta={<DemoBadge label="Demo payments" detail="Subscriptions are paid through the backend's demo provider: no real money moves." />}>
+      <Panel title="Profile, plans and earnings" meta={<DemoBadge label="Demo payments" detail="Subscriptions are paid through the backend's demo provider: no real money moves." />}>
         {profile.status === 'loading' ? (
           <Loading label="Loading expert profile">
             <SkeletonRows rows={4} />

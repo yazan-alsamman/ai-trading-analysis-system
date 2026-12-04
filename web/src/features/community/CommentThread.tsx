@@ -3,18 +3,16 @@ import { Flag, Pencil, Reply, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useServices, useToast } from '@/app/contexts';
-import { Badge } from '@/components/ui/Badge';
 import { Button, IconButton } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/Dialog';
 import { Field, FormError, Textarea } from '@/components/ui/Form';
 import { ErrorState, Loading, SkeletonRows } from '@/components/ui/StateViews';
 import type { Comment } from '@/domain/community';
-import { ROLE_LABELS } from '@/domain/user';
 import { useResource } from '@/hooks/useResource';
 import { formatRelative } from '@/lib/format';
 import { userMessage } from '@/services/errors';
 import { commentSchema, type CommentForm } from './schemas';
-import { ReportDialog } from './socialUi';
+import { ReportDialog, RoleBadge } from './socialUi';
 
 /** Inline form for a reply or an edit (backend only). Same limits as a new comment. */
 function InlineCommentForm({ label, initial, submitLabel, onSubmit, onCancel }: { label: string; initial: string; submitLabel: string; onSubmit: (body: string) => Promise<void>; onCancel: () => void }) {
@@ -78,7 +76,7 @@ function CommentItem({ comment: c, replies, actions }: { comment: Comment; repli
     <li className="text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium text-fg">{c.author.name}</span>
-        <Badge>{ROLE_LABELS[c.author.role]}</Badge>
+        <RoleBadge role={c.author.role} />
         <span className="text-xs text-fg-3">{formatRelative(c.createdAt)}</span>
         {c.editedAt ? <span className="text-xs text-fg-3">· edited</span> : null}
         {actions && !editing && (
