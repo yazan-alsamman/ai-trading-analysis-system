@@ -1,6 +1,7 @@
 """``python -m app research <command> ...``: the research commands. baselines, walkforward,
 versions, meta: L1 (P3, P4). post-counts, evaluate, management, holdout: the signal strategies
-(docs/strategies/PREREG.md). mt5-check: the cost model in the MT5 Strategy Tester (descriptive).
+(docs/strategies/PREREG.md). l1-holdout, paper-dsr: paper 1 (L1 on the holdout, once; deflated
+Sharpe bookkeeping). mt5-check: the cost model in the MT5 Strategy Tester (descriptive).
 levels-confirm: Addendum 2, the level-break reading on the confirmation instruments (once).
 levels-trade: Addendum 2, the level-break trade in the MT5 Strategy Tester (H_L2, once).
 gold-lab, gold-combo: the commercial gold track (exploratory).
@@ -40,6 +41,14 @@ def main(argv: list[str]) -> int:
         from app.research.holdout import main as holdout
 
         return holdout(argv[1:])
+    if argv and argv[0] == "l1-holdout":
+        from app.research.l1_holdout import main as l1_holdout
+
+        return l1_holdout(argv[1:])
+    if argv and argv[0] == "paper-dsr":
+        from app.research.paper_dsr import main as paper_dsr
+
+        return paper_dsr(argv[1:])
     if argv and argv[0] == "levels-confirm":
         from app.research.levels_confirm import main as levels_confirm
 
