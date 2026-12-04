@@ -41,7 +41,8 @@ enum ApiFeature {
   membership,
   assistant,
 
-  /// R2 (§6e): الـ WebSocket الوحيد (R5). مطفي = refresh REST للشمعة الأخيرة كل 60 ث
+  /// R5: الـ WebSocket الوحيد (أسعار وشموع حيّة للأدوات الحقيقية بس). مطفي = متل
+  /// R4 (ولا polling: سعر وشموع من الـ REST لما تنفتح الشاشة أو بالسحب للتحديث)
   realtime,
 
   /// R2 (§6e): تحليل صورة الشارت لحاله (R7؛ لهلق بيمشي مع `assistant`)

@@ -44,6 +44,14 @@ final class _RealFake implements MarketDataRepository {
     calls.add('ticks');
     return ticksController.stream;
   }
+
+  final liveController = StreamController<Candle>.broadcast();
+
+  @override
+  Stream<Candle> liveCandles(String symbol, Timeframe timeframe) {
+    calls.add('live $symbol ${timeframe.apiValue}');
+    return liveController.stream;
+  }
 }
 
 void main() {

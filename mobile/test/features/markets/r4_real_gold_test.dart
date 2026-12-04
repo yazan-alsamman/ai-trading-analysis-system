@@ -96,6 +96,9 @@ final class _FakeRealGold implements MarketDataRepository {
 
   @override
   Stream<List<Quote>> ticks() => const Stream.empty();
+
+  @override
+  Stream<Candle> liveCandles(String symbol, Timeframe timeframe) => const Stream.empty();
 }
 
 /// Gold real (fake server id), the 3 pairs simulated, on the hybrid repository.

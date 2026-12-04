@@ -117,6 +117,14 @@ class HybridMarketDataRepository implements MarketDataRepository {
     return controller.stream;
   }
 
+  /// R5: a real symbol's candles only from [real] (the WebSocket), a simulated
+  /// one only from [simulated] (none: its chart merges the simulated ticks).
+  @override
+  Stream<Candle> liveCandles(String symbol, Timeframe timeframe) =>
+      Stream.fromFuture(_resolve()).asyncExpand((resolved) => (resolved[symbol]?.isReal ?? false)
+          ? real.liveCandles(symbol, timeframe)
+          : simulated.liveCandles(symbol, timeframe));
+
   /// Catalog order; each symbol only from its own source.
   static List<Quote> _route(
     List<Quote> realQuotes,

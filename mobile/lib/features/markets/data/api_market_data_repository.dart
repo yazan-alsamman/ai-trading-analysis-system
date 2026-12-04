@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/data/json.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/network/realtime_client.dart';
 import '../models/market_models.dart';
 import 'instrument_resolver.dart';
 import 'market_data_repository.dart';
@@ -22,7 +23,9 @@ import 'market_dtos.dart';
 //   السعر = آخر إغلاق، والتغيّر = مقابل إغلاق قبل 24 ساعة. نفس الطلب بيغذّي
 //   الـ sparkline (طلب واحد مش اتنين: [CandleRequests]).
 // - ما في polling ولا مؤقّتات (R4): طلب لما تنفتح الشاشة أو بالسحب للتحديث بس.
-//   التحديث الحي = WebSocket بـ R5.
+// - R5: التحديث الحي من الـ WebSocket ([RealtimeClient]، `realtime` بـ USE_REAL_API):
+//   السعر = إغلاق شمعة الـ 1m الحالية (`candles:<id>:1m`) والتغيّر = مقابل نفس
+//   مرجع الـ 24 ساعة تبع [quotes]؛ الرسم = تدفّق إطاره نفسه ([liveCandles]).
 
 /// كم شمعة ساعة للسعر والتغيّر والـ sparkline (24 ساعة + الحالية)
 const int kQuoteHourlyCandles = 25;
@@ -118,6 +121,35 @@ class CandleRequests {
   }
 
   void expire() => _results.clear();
+
+  /// R5: فجوة بالشموع الحيّة: نتائج هالإطار بتنرمى حتى التحميل الجاي يوصل للخادم
+  void expireTimeframe(Timeframe timeframe) =>
+      _results.removeWhere((series, _) => series.endsWith('|${timeframe.apiValue}'));
+}
+
+/// R5: شمعة من frame `snapshot` / `candle` تبع topic شموع (null = frame غلط أو
+/// `snapshot` فاضي)
+Candle? liveCandleFromFrame(Map<String, Object?> frame) {
+  final type = frame['type'];
+  if (type != 'snapshot' && type != 'candle') return null;
+  final json = Json.from(frame['candle']);
+  return json == null ? null : CandleDto.fromJson(json).toDomain();
+}
+
+/// R5: سعر حي من شمعة [timeframe] الحالية: السعر = إغلاقها، والمرجع = مرجع
+/// الـ 24 ساعة الموجود. شمعة خلصت من أكتر من [kMarketClosedAfter] (`snapshot`
+/// لسوق مسكّر) = مش سعر حي (null): حالة "Market closed" بتضل.
+Quote? quoteFromLiveCandle(
+  String symbol,
+  Candle candle, {
+  required double reference,
+  required DateTime now,
+  Timeframe timeframe = Timeframe.m1,
+}) {
+  final end = candle.time.add(timeframe.duration).toUtc();
+  final at = now.toUtc();
+  if (at.difference(end) > kMarketClosedAfter) return null;
+  return Quote(symbol: symbol, price: candle.close, reference: reference, time: end.isAfter(at) ? at : end);
 }
 
 /// أدوات المنتج بالخادم: رمز → Instrument (فيه الـ UUID). بينحفظ أول مرة،
@@ -163,8 +195,13 @@ final class InstrumentIndex {
 
 /// الأدوات الحقيقية بس (الـ hybrid بيوجّه لهون حسب [ResolvedInstrument.isReal]).
 class ApiMarketDataRepository implements MarketDataRepository {
-  ApiMarketDataRepository(this._client, {required this.resolver, CandleRequests? requests, DateTime Function()? now})
-      : _now = now ?? DateTime.now,
+  ApiMarketDataRepository(
+    this._client, {
+    required this.resolver,
+    CandleRequests? requests,
+    DateTime Function()? now,
+    this.realtime,
+  })  : _now = now ?? DateTime.now,
         requests = requests ?? CandleRequests(now: now);
 
   final ApiClient _client;
@@ -173,6 +210,14 @@ class ApiMarketDataRepository implements MarketDataRepository {
   final InstrumentResolver resolver;
   final CandleRequests requests;
   final DateTime Function() _now;
+
+  /// R5: الـ WebSocket (null = `realtime` مطفي أو ما في حساب: ولا تحديث حي)
+  final RealtimeClient? realtime;
+
+  /// آخر سعر لكل أداة (منه مرجع الـ 24 ساعة للنبضات)
+  final Map<String, Quote> _lastQuotes = {};
+  bool _loadingReference = false;
+  DateTime? _referenceTriedAt;
 
   @override
   bool get isSimulated => false;
@@ -214,10 +259,85 @@ class ApiMarketDataRepository implements MarketDataRepository {
       for (final s in symbols)
         candles(s, Timeframe.h1, limit: kQuoteHourlyCandles).then((c) => quoteFromHourlyCandles(s, c, now: _now())),
     ]);
-    return [for (final q in quotes) if (q != null) q];
+    final result = [for (final q in quotes) if (q != null) q];
+    for (final q in result) {
+      _lastQuotes[q.symbol] = q;
+    }
+    return result;
   }
 
-  /// R4: ما في تحديث حي (ولا polling) - الـ WebSocket بـ R5
+  /// R5: سعر حي لكل أداة حقيقية من `candles:<id>:1m` (ولا polling). بلا
+  /// [realtime] = ولا نبضة (متل R4).
   @override
-  Stream<List<Quote>> ticks() => const Stream.empty();
+  Stream<List<Quote>> ticks() {
+    final client = realtime;
+    if (client == null) return const Stream.empty();
+    late final StreamController<List<Quote>> out;
+    final subs = <StreamSubscription<Map<String, Object?>>>[];
+    var cancelled = false;
+    out = StreamController<List<Quote>>(
+      onListen: () async {
+        final Map<String, ResolvedInstrument> real;
+        try {
+          real = await _real();
+        } catch (e, st) {
+          if (!cancelled) out.addError(e, st);
+          return;
+        }
+        if (cancelled) return;
+        for (final r in real.values) {
+          final id = r.id;
+          if (id == null) continue;
+          subs.add(client.topic(RealtimeTopic.candles(id, Timeframe.m1.apiValue)).listen((frame) {
+            final quote = _tickQuote(r.symbol, frame);
+            if (quote != null && !cancelled) out.add([quote]);
+          }));
+        }
+      },
+      onCancel: () async {
+        cancelled = true;
+        await Future.wait([for (final s in subs) s.cancel()]);
+      },
+    );
+    return out.stream;
+  }
+
+  Quote? _tickQuote(String symbol, Map<String, Object?> frame) {
+    final candle = liveCandleFromFrame(frame);
+    if (candle == null) return null;
+    final previous = _lastQuotes[symbol];
+    if (previous == null) {
+      // ما في مرجع 24 ساعة لسّا: ولا تغيّر مخترع، منجيبه (مرة بالدقيقة على الأكتر)
+      _loadReference();
+      return null;
+    }
+    final quote = quoteFromLiveCandle(symbol, candle, reference: previous.reference, now: _now());
+    if (quote != null) _lastQuotes[symbol] = quote;
+    return quote;
+  }
+
+  void _loadReference() {
+    final now = _now();
+    final tried = _referenceTriedAt;
+    if (_loadingReference || (tried != null && now.difference(tried) < const Duration(minutes: 1))) return;
+    _loadingReference = true;
+    _referenceTriedAt = now;
+    unawaited(quotes().then<void>((_) {}, onError: (Object _) {}).whenComplete(() => _loadingReference = false));
+  }
+
+  /// R5: الشمعة الحالية لإطار الشاشة من الخادم (`candles:<id>:<tf>`؛ السيرفر
+  /// بيبثّ 1m 5m 15m 1h 4h 1d)
+  @override
+  Stream<Candle> liveCandles(String symbol, Timeframe timeframe) {
+    final client = realtime;
+    if (client == null) return const Stream.empty();
+    return Stream.fromFuture(_real()).asyncExpand((real) {
+      final id = real[symbol.trim().toUpperCase()]?.id;
+      if (id == null) return const Stream<Candle>.empty();
+      return client.topic(RealtimeTopic.candles(id, timeframe.apiValue)).expand((frame) {
+        final candle = liveCandleFromFrame(frame);
+        return candle == null ? const <Candle>[] : [candle];
+      });
+    });
+  }
 }

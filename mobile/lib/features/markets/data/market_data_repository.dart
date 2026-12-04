@@ -23,6 +23,11 @@ abstract interface class MarketDataRepository {
 
   /// تحديثات الأسعار الحيّة (دفعة لكل الأدوات بكل نبضة)
   Stream<List<Quote>> ticks();
+
+  /// R5: الشمعة الحالية لـ ([symbol]، [timeframe]) من الخادم كل ما تتغيّر (نفس
+  /// `time` = نفس الشمعة، `time` أحدث = شمعة جديدة). فاضية = ما في تدفّق شموع
+  /// (المحاكاة: الرسم بيدمج النبضات بـ [mergeTick]).
+  Stream<Candle> liveCandles(String symbol, Timeframe timeframe);
 }
 
 /// تنفيذ على [SimulatedMarketSource]: نفس مسار DTO → domain متل الـ API
@@ -65,6 +70,9 @@ class SimulatedMarketDataRepository implements MarketDataRepository {
   @override
   Stream<List<Quote>> ticks() =>
       Stream.periodic(tickInterval, (_) => _mapQuotes(source.quotesJson()));
+
+  @override
+  Stream<Candle> liveCandles(String symbol, Timeframe timeframe) => const Stream.empty();
 
   static List<Quote> _mapQuotes(List<Map<String, Object?>> raw) =>
       mapValid(raw, (m) => QuoteDto.fromJson(Json(m)).toDomain());

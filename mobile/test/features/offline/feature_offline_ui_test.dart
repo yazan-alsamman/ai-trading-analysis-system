@@ -184,6 +184,9 @@ final class _ManualTicks implements MarketDataRepository {
   Future<List<Quote>> quotes() async => [Quote(symbol: 'EUR/USD', price: 1, reference: 1, time: kTestNow)];
   @override
   Stream<List<Quote>> ticks() => controller.stream;
+
+  @override
+  Stream<Candle> liveCandles(String symbol, Timeframe timeframe) => const Stream.empty();
 }
 
 void main() {

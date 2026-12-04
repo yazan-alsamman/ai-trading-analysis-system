@@ -26,6 +26,7 @@ import 'market_data_repository.dart';
 import 'simulated_market_source.dart';
 import '../../../core/network/api_config.dart';
 import '../../../core/network/api_providers.dart';
+import '../../../core/network/realtime_client.dart';
 
 /// مصدر الأسعار المحاكى المشترك (Home + شاشة السوق + آراء النموذج)
 final simulatedMarketSourceProvider = Provider<SimulatedMarketSource>(
@@ -70,6 +71,8 @@ final marketSourceRepositoryProvider = Provider<MarketDataRepository>((ref) {
           ref.watch(apiClientProvider),
           resolver: resolver,
           requests: ref.watch(realCandleRequestsProvider),
+          // R5: null (realtime مطفي / ما في حساب) = ولا تحديث حي، متل R4
+          realtime: ref.watch(realtimeClientProvider),
         ),
         simulated: simulated(),
         resolver: resolver,
@@ -324,12 +327,21 @@ final quoteProvider = Provider.family<Quote?, String>(
 );
 
 /// R4: حالة التدفّق لأداة وحدة: متل [feedStatusProvider]، بس أداة حقيقية
-/// آخر سعرها من سوق مسكّر ([Quote.closed]: ويكند / عطلة) = "Market closed"
+/// آخر سعرها من سوق مسكّر ([Quote.closed]: ويكند / عطلة) = "Market closed".
+/// R5: أداة حقيقية مع الـ WebSocket: عم يتصل = Connecting، انقطع وعم يرجع =
+/// Reconnecting، متصل = Live. السوق المسكّر بيضل "Market closed" لحد أول نبضة
+/// حقيقية (هي بتمسح `closed`). المحاكاة متل قبل.
 final instrumentFeedStatusProvider = Provider.family<FeedStatus, String>((ref, symbol) {
   final status = ref.watch(feedStatusProvider);
   if (status != FeedStatus.live) return status;
   final closed = ref.watch(quoteProvider(symbol).select((q) => q?.closed ?? false));
-  return closed ? FeedStatus.marketClosed : status;
+  if (closed) return FeedStatus.marketClosed;
+  if (ref.watch(instrumentSourceProvider(symbol)) != InstrumentSource.real) return status;
+  return switch (ref.watch(realtimeStateProvider)) {
+    RealtimeState.connecting => FeedStatus.connecting,
+    RealtimeState.reconnecting => FeedStatus.reconnecting,
+    _ => status,
+  };
 });
 
 /// حالة التدفّق للشارة (Live / Offline / ...)
@@ -386,6 +398,9 @@ class LiveCandlesNotifier extends AutoDisposeFamilyAsyncNotifier<List<Candle>, (
   /// أكبر نافذة شموع (العادي، وحدّ الكاش لكل سلسلة)
   static const int limit = 300;
 
+  /// R5: الشمعة يلي عملنا عشانها تحميل (فجوة) - تحميل واحد بس لكل شمعة
+  DateTime? _refetchedFor;
+
   @override
   Future<List<Candle>> build((String, Timeframe) arg) async {
     final (symbol, timeframe) = arg;
@@ -401,11 +416,36 @@ class LiveCandlesNotifier extends AutoDisposeFamilyAsyncNotifier<List<Candle>, (
         }
       });
     }
-    // R4: أداة حقيقية = شموع الخادم بس: السعر (من شموع الساعة) ما بيندمج
-    // بالرسم (التحديث الحي بـ R5 عبر الـ WebSocket)
+    // R4: أداة حقيقية = شموع الخادم بس: السعر (من شموع الساعة) ما بيندمج بالرسم.
+    // R5: الشمعة الحالية من تدفّق إطار الشاشة نفسه بالـ WebSocket ([mergeLiveCandle])
     final real = ref.watch(instrumentSourceProvider(symbol)) == InstrumentSource.real;
-    final candles = await ref.watch(marketDataRepositoryProvider).candles(symbol, timeframe, limit: window);
-    if (real) return candles;
+    final repo = ref.watch(marketDataRepositoryProvider);
+    final candles = await repo.candles(symbol, timeframe, limit: window);
+    if (real) {
+      final sub = repo.liveCandles(symbol, timeframe).listen(
+        (live) {
+          final current = state.valueOrNull;
+          if (current == null) return;
+          final merged = mergeLiveCandle(current, live, timeframe, maxLength: window);
+          if (merged == null) {
+            // فجوة (فاتنا شموع: انقطاع / خلفية): تحميل واحد من الخادم لهالشمعة
+            if (_refetchedFor != live.time) {
+              _refetchedFor = live.time;
+              ref.read(realCandleRequestsProvider).expireTimeframe(timeframe);
+              ref.invalidateSelf();
+              return;
+            }
+            // بعد التحميل لسّا ناقصة: الشمعة الحقيقية بتنضاف (الفجوة بتبيّن)
+            state = AsyncData(appendCandle(current, live, maxLength: window));
+          } else if (!identical(merged, current)) {
+            state = AsyncData(merged);
+          }
+        },
+        onError: (Object _) {}, // الرسم بيضل على آخر شموع (الشارة بتبيّن الحالة)
+      );
+      ref.onDispose(sub.cancel);
+      return candles;
+    }
     ref.listen<Quote?>(quoteProvider(symbol), (_, quote) {
       final current = state.valueOrNull;
       if (quote == null || current == null) return;
@@ -455,6 +495,29 @@ List<Candle>? mergeTick(List<Candle> candles, Quote quote, Timeframe timeframe, 
     close: quote.price,
     volume: 0,
   );
+  final kept = candles.length >= maxLength ? candles.skip(candles.length - maxLength + 1) : candles;
+  return [...kept, next];
+}
+
+/// R5: بيدمج شمعة حيّة من الخادم (نفس شكل الـ REST) بالشموع:
+/// - نفس `time` آخر شمعة → بتحلّ محلها (الخادم هو المرجع: open / high / low / close)
+/// - الشمعة التالية مباشرة → بتنضاف (شمعة حقيقية من الخادم، مش تخمين)
+/// - أقدم من آخر شمعة أو بلا تغيير → نفس القائمة (identical)
+/// - فجوة أكتر من شمعة → null (لازم تحميل من الخادم)
+List<Candle>? mergeLiveCandle(List<Candle> candles, Candle live, Timeframe timeframe, {int maxLength = 300}) {
+  if (candles.isEmpty) return [live];
+  final last = candles.last;
+  if (live.time.isBefore(last.time)) return candles;
+  if (live.time == last.time) {
+    if (live == last) return candles;
+    return [...candles.take(candles.length - 1), live];
+  }
+  if (live.time != last.time.add(timeframe.duration)) return null;
+  return appendCandle(candles, live, maxLength: maxLength);
+}
+
+/// بيضيف [next] بالآخر وبيشيل الأقدم إذا تجاوزنا [maxLength]
+List<Candle> appendCandle(List<Candle> candles, Candle next, {int maxLength = 300}) {
   final kept = candles.length >= maxLength ? candles.skip(candles.length - maxLength + 1) : candles;
   return [...kept, next];
 }

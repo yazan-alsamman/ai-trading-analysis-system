@@ -99,6 +99,9 @@ final class ManualMarket implements MarketDataRepository {
 
   @override
   Stream<List<Quote>> ticks() => controller.stream;
+
+  @override
+  Stream<Candle> liveCandles(String symbol, Timeframe timeframe) => const Stream.empty();
 }
 
 /// repository محلي بتعديل/فحص بنتحكّم متى بيخلص

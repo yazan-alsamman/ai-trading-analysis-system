@@ -135,6 +135,10 @@ class CachingMarketDataRepository implements MarketDataRepository {
     return controller.stream;
   }
 
+  /// R5: الشموع الحيّة مباشرة من المصدر (الكاش بينكتب لما الشموع تنحمّل)
+  @override
+  Stream<Candle> liveCandles(String symbol, Timeframe timeframe) => source.liveCandles(symbol, timeframe);
+
   /// بيستنّى كل الكتابات الحالية (الاختبارات + قبل مسح الكاش)
   Future<void> flushWrites() async {
     _flushTicks();

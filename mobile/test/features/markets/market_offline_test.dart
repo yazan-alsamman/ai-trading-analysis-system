@@ -277,4 +277,7 @@ final class _FailingSource implements MarketDataRepository {
       Future.error(StateError('down'));
   @override
   Stream<List<Quote>> ticks() => const Stream.empty();
+
+  @override
+  Stream<Candle> liveCandles(String symbol, Timeframe timeframe) => const Stream.empty();
 }

@@ -48,6 +48,9 @@ final class ControlledSource implements MarketDataRepository {
       _call(() => _sim.candles(symbol, timeframe, limit: limit));
   @override
   Stream<List<Quote>> ticks() => ticksController.stream;
+
+  @override
+  Stream<Candle> liveCandles(String symbol, Timeframe timeframe) => const Stream.empty();
 }
 
 Candle candleAt(DateTime t, double c) => Candle(time: t, open: c, high: c, low: c, close: c, volume: 1);

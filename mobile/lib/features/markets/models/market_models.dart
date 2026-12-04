@@ -156,4 +156,5 @@ final class Quote {
 }
 
 /// حالة تدفّق الأسعار (نفس حالات الويب)
-enum FeedStatus { connecting, live, delayed, stale, marketClosed, offline, error }
+/// R5: [reconnecting] = الـ WebSocket انقطع وعم يرجع يتصل
+enum FeedStatus { connecting, reconnecting, live, delayed, stale, marketClosed, offline, error }

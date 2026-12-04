@@ -37,6 +37,9 @@ final class ManualRepo implements MarketDataRepository {
 
   @override
   Stream<List<Quote>> ticks() => controller.stream;
+
+  @override
+  Stream<Candle> liveCandles(String symbol, Timeframe timeframe) => const Stream.empty();
 }
 
 void main() {

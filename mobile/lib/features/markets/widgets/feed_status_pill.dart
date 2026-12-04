@@ -19,6 +19,7 @@ class FeedStatusPill extends StatelessWidget {
     final (String word, Color color) = switch (status) {
       FeedStatus.live => (l10n.feedLive, c.accent),
       FeedStatus.connecting => (l10n.feedConnecting, c.fg3),
+      FeedStatus.reconnecting => (l10n.feedReconnecting, c.fg3),
       FeedStatus.delayed => (l10n.feedDelayed, c.warning),
       FeedStatus.stale => (l10n.feedStale, c.warning),
       FeedStatus.marketClosed => (l10n.feedMarketClosed, c.fg3),

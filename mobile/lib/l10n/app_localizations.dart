@@ -394,6 +394,7 @@ class AppLocalizations {
       'openChartHint': 'Opens the chart',
       'notificationsUnread': 'Notifications, {count} unread',
       'feedConnecting': 'Connecting',
+      'feedReconnecting': 'Reconnecting',
       'feedLive': 'Live',
       'feedDelayed': 'Delayed',
       'feedStale': 'Stale',
@@ -1602,6 +1603,7 @@ class AppLocalizations {
       'openChartHint': 'يفتح الرسم البياني',
       'notificationsUnread': 'الإشعارات، {count} غير مقروءة',
       'feedConnecting': 'جارٍ الاتصال',
+      'feedReconnecting': 'جارٍ إعادة الاتصال',
       'feedLive': 'مباشر',
       'feedDelayed': 'متأخر',
       'feedStale': 'قديم',
@@ -2739,6 +2741,7 @@ class AppLocalizations {
   String get openChartHint => _v('openChartHint');
   String notificationsUnread(String count) => _f('notificationsUnread', {'count': count});
   String get feedConnecting => _v('feedConnecting');
+  String get feedReconnecting => _v('feedReconnecting');
   String get feedLive => _v('feedLive');
   String get feedDelayed => _v('feedDelayed');
   String get feedStale => _v('feedStale');
