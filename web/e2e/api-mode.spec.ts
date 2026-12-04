@@ -506,3 +506,55 @@ test('assistant answers from the backend model; prediction history lists the AI 
   await expect(page.getByRole('term').filter({ hasText: /^(Hit rate|Brier score)$/ })).toHaveCount(0);
   expect(api.unexpected).toEqual([]);
 });
+
+test('roles, trader: no subscribers-only posts, no strategy publishing, no expert studio; analysts and experts are badged', async ({ page }) => {
+  const api = await mockBackend(page);
+  await seedSession(page);
+  await page.goto('/community/posts');
+  await expect(page.getByRole('combobox', { name: 'Visibility' }).locator('option')).toHaveText(['Public', 'Followers only']);
+  // The feed has a post by an expert and one by an analyst: each name carries its role.
+  await expect(page.locator('article', { hasText: 'Sami Expert' }).getByTitle(/^Expert:/)).toHaveText('Expert');
+  await expect(page.locator('article', { hasText: 'Lina Analyst' }).getByTitle(/^Analyst:/)).toHaveText('Analyst');
+
+  await page.goto('/strategies');
+  await page.getByRole('radio', { name: 'Custom' }).click();
+  await expect(page.getByText('RSI + Bollinger dip', { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Publish / })).toHaveCount(0);
+  await page.getByRole('button', { name: 'New strategy' }).first().click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('combobox', { name: 'Kind' })).toBeVisible();
+  await expect(dialog.getByRole('combobox', { name: 'Visibility' })).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+
+  await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Expert studio' })).toHaveCount(0);
+  await page.goto('/expert-studio');
+  await expect(page.getByText('Experts only')).toBeVisible();
+  expect(api.calls.some((c) => c.path.startsWith('/me/expert-profile'))).toBe(false);
+  expect(api.unexpected).toEqual([]);
+});
+
+test('roles, expert: subscribers-only posts, strategy publishing, and the expert studio reached from the sidebar', async ({ page }) => {
+  const api = await mockBackend(page, { role: 'expert' });
+  await seedSession(page, { role: 'expert' });
+  await page.goto('/community/posts');
+  await expect(page.getByRole('combobox', { name: 'Visibility' }).locator('option')).toHaveText(['Public', 'Followers only', 'Subscribers only']);
+
+  await page.goto('/strategies');
+  await page.getByRole('radio', { name: 'Custom' }).click();
+  await expect(page.getByRole('button', { name: /^Publish RSI \+ Bollinger dip/ })).toBeVisible();
+  await page.getByRole('button', { name: 'New strategy' }).first().click();
+  await expect(page.getByRole('dialog').getByRole('combobox', { name: 'Visibility' })).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+
+  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Expert studio' }).click();
+  await expect(page).toHaveURL(/\/expert-studio$/);
+  await expect(page.getByRole('heading', { name: 'Expert studio', level: 1 })).toBeVisible();
+  await expect(page.getByLabel('Headline')).toHaveValue(/Swing trader/);
+  await expect(page.getByRole('heading', { name: 'Subscription plans' })).toBeVisible();
+
+  // It moved out of Settings.
+  await page.goto('/settings');
+  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+  await expect(page.getByText('Profile, plans and earnings')).toHaveCount(0);
+  expect(api.unexpected).toEqual([]);
+});

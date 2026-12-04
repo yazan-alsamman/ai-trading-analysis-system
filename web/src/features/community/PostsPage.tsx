@@ -3,7 +3,7 @@ import { EyeOff, Flag, MessageSquare, Pencil, Send, Trash2 } from 'lucide-react'
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Link } from 'react-router';
-import { useServices, useToast } from '@/app/contexts';
+import { useAuth, useServices, useToast } from '@/app/contexts';
 import { Badge } from '@/components/ui/Badge';
 import { Button, IconButton } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/Dialog';
@@ -14,15 +14,15 @@ import type { Post } from '@/domain/community';
 import { getInstrument, INSTRUMENTS } from '@/domain/instruments';
 import { TIMEFRAMES, type Timeframe } from '@/domain/market';
 import type { PostDirection, PostVisibility } from '@/domain/social';
-import { ROLE_LABELS } from '@/domain/user';
+import { canPostToSubscribers } from '@/domain/user';
 import { useResource } from '@/hooks/useResource';
 import { cn } from '@/lib/cn';
 import { formatRelative } from '@/lib/format';
 import { userMessage } from '@/services/errors';
 import { CommentThread } from './CommentThread';
 import { POST_MAX, postSchema, type PostForm } from './schemas';
-import { DIRECTION_LABELS, VISIBILITY_LABELS } from './socialFormat';
-import { DirectionBadge, EditPostDialog, LikeButton, ReportDialog } from './socialUi';
+import { DIRECTION_LABELS, VISIBILITY_LABELS, visibilityOptions } from './socialFormat';
+import { DirectionBadge, EditPostDialog, LikeButton, ReportDialog, RoleBadge } from './socialUi';
 
 /** Backend-only post options (direction, timeframe, visibility, title). */
 interface PostExtras {
@@ -37,6 +37,7 @@ function Composer({ onPublished }: { onPublished: (post: Post) => void }) {
   const services = useServices();
   const { notify } = useToast();
   const isApi = services.source === 'api';
+  const role = useAuth().session?.user.role;
   const [error, setError] = useState<string | null>(null);
   const [extras, setExtras] = useState<PostExtras>(NO_EXTRAS);
   const form = useForm<PostForm>({ resolver: zodResolver(postSchema), defaultValues: { body: '', symbols: [] } });
@@ -136,10 +137,10 @@ function Composer({ onPublished }: { onPublished: (post: Post) => void }) {
               </Select>
             )}
           </Field>
-          <Field label="Visibility" hint="Subscribers-only posts are for experts.">
+          <Field label="Visibility" {...(canPostToSubscribers(role) ? { hint: 'Subscribers only: people subscribed to one of your plans.' } : {})}>
             {({ id, describedBy }) => (
               <Select id={id} aria-describedby={describedBy} value={extras.visibility} onChange={(e) => setExtras({ ...extras, visibility: e.target.value as PostVisibility })}>
-                {(Object.keys(VISIBILITY_LABELS) as PostVisibility[]).map((v) => (
+                {visibilityOptions(role).map((v) => (
                   <option key={v} value={v}>
                     {VISIBILITY_LABELS[v]}
                   </option>
@@ -180,7 +181,7 @@ function PostCard({ post: p, actions }: { post: Post; actions: PostActions | nul
         ) : (
           <span className="font-medium text-fg">{p.author.name}</span>
         )}
-        <Badge>{ROLE_LABELS[p.author.role]}</Badge>
+        <RoleBadge role={p.author.role} />
         <span className="text-xs text-fg-3">{formatRelative(p.createdAt)}</span>
         {p.editedAt ? <span className="text-xs text-fg-3">· edited</span> : null}
         {p.visibility && p.visibility !== 'public' && <Badge tone="info">{VISIBILITY_LABELS[p.visibility]}</Badge>}

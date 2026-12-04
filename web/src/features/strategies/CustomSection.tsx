@@ -1,12 +1,13 @@
 import { Copy, Globe, LineChart, Lock, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { usePreferences, useServices, useToast } from '@/app/contexts';
+import { useAuth, usePreferences, useServices, useToast } from '@/app/contexts';
 import { Badge } from '@/components/ui/Badge';
 import { Button, IconButton } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/Dialog';
 import { Panel } from '@/components/ui/Panel';
 import { EmptyState, ErrorState, Loading, SkeletonRows } from '@/components/ui/StateViews';
 import type { CustomStrategy, CustomStrategySummary } from '@/domain/strategies';
+import { canPublishStrategy } from '@/domain/user';
 import type { Resource } from '@/hooks/useResource';
 import { formatDate } from '@/lib/format';
 import { CustomStrategyDialog, type CustomEditTarget } from './CustomStrategyDialog';
@@ -30,6 +31,7 @@ export function CustomSection({ custom, onPreview }: { custom: Resource<CustomSt
   const services = useServices();
   const { timeZone } = usePreferences();
   const { notify } = useToast();
+  const canPublish = canPublishStrategy(useAuth().session?.user.role);
   const [editing, setEditing] = useState<CustomEditTarget | null>(null);
   const [session, setSession] = useState(0);
   const [deleting, setDeleting] = useState<CustomStrategySummary | null>(null);
@@ -125,13 +127,16 @@ export function CustomSection({ custom, onPreview }: { custom: Resource<CustomSt
               <div className="flex items-center gap-1">
                 <IconButton icon={Pencil} label={`Edit ${s.name}`} size="sm" disabled={busyId === s.id} onClick={() => open(s.id)} />
                 <IconButton icon={LineChart} label={`Preview ${s.name}`} size="sm" onClick={() => onPreview(s)} />
-                <IconButton
-                  icon={s.visibility === 'public' ? Lock : Globe}
-                  label={s.visibility === 'public' ? `Make ${s.name} private` : `Publish ${s.name}`}
-                  size="sm"
-                  disabled={busyId === s.id}
-                  onClick={() => void toggleVisibility(s)}
-                />
+                {/* Anyone may make a strategy private; only analysts, experts and admins may publish one. */}
+                {(s.visibility === 'public' || canPublish) && (
+                  <IconButton
+                    icon={s.visibility === 'public' ? Lock : Globe}
+                    label={s.visibility === 'public' ? `Make ${s.name} private` : `Publish ${s.name}`}
+                    size="sm"
+                    disabled={busyId === s.id}
+                    onClick={() => void toggleVisibility(s)}
+                  />
+                )}
                 <IconButton icon={Copy} label={`Clone ${s.name}`} size="sm" disabled={busyId === s.id} onClick={() => void clone(s)} />
                 <IconButton icon={Trash2} label={`Delete ${s.name}`} size="sm" disabled={busyId === s.id} onClick={() => setDeleting(s)} tooltipSide="left" />
               </div>

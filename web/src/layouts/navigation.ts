@@ -1,4 +1,5 @@
 import {
+  BadgeCheck,
   BellRing,
   Bot,
   CalendarDays,
@@ -30,6 +31,8 @@ export interface NavItem {
   backendOnly?: boolean;
   /** Shown to admins only (the server enforces it; this only keeps the menu honest). */
   adminOnly?: boolean;
+  /** Shown to experts only (the server refuses the expert studio to every other role, admins included). */
+  expertOnly?: boolean;
 }
 
 export interface NavGroup {
@@ -118,11 +121,21 @@ export const ADMIN_NAV: NavItem = {
   adminOnly: true,
 };
 
-export const ALL_NAV: readonly NavItem[] = [OVERVIEW_NAV, ...NAV_GROUPS.flatMap((g) => g.items), SETTINGS_NAV, ADMIN_NAV];
+export const EXPERT_STUDIO_NAV: NavItem = {
+  to: '/expert-studio',
+  label: 'Expert studio',
+  icon: BadgeCheck,
+  description: 'Your expert profile, subscription plans and earnings',
+  shortcut: 'g d',
+  backendOnly: true,
+  expertOnly: true,
+};
 
-/** What a viewer may open: backend-only pages need api mode, admin pages the admin role. */
+export const ALL_NAV: readonly NavItem[] = [OVERVIEW_NAV, ...NAV_GROUPS.flatMap((g) => g.items), EXPERT_STUDIO_NAV, SETTINGS_NAV, ADMIN_NAV];
+
+/** What a viewer may open: backend-only pages need api mode, admin pages the admin role, the expert studio the expert role. */
 export function allNavFor(source: DataSource, role?: string | null): NavItem[] {
-  return ALL_NAV.filter((n) => (source === 'api' || !n.backendOnly) && (!n.adminOnly || role === 'admin'));
+  return ALL_NAV.filter((n) => (source === 'api' || !n.backendOnly) && (!n.adminOnly || role === 'admin') && (!n.expertOnly || role === 'expert'));
 }
 
 const SUB_PAGES: Record<string, string> = {
