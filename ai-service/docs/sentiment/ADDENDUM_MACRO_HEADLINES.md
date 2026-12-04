@@ -101,17 +101,27 @@ without `not_macro` rows is reported descriptively.
    reported, not fixed by rerunning**. Disagreements are settled by discussion; the settled label
    is the truth.
 
-**Change to steps 3 and 4 (2026-12-04, after approval, before any label; Yazan's decision, sent to
-Fadi the same day).** The OpenRouter models were not run. One LLM pre-labeller is used instead:
-Claude, run in a Claude Code session on the private server (the exact model is recorded with the
-labels on the server). As registered, it sees only the guide and each headline (uid and headline
-text in chunk files; no date, source, split or model output), and it labels train, V1 and V2,
-never the test. Differences from the registered steps: no temperature setting; one vendor, not two;
-the guide was drafted with help from the same assistant (disclosed). Step 4 becomes: Yazan labels
-every row the pre-labeller flags `mixed` or `unsure`, plus a random 10% of the other rows **blind**
-(he is not shown the LLM label). Cohen's kappa between the LLM label and Yazan's blind label on
-that 10%: below 0.6, the guide is revised and steps 1-4 are rerun before any training, as
-registered. Steps 1, 2 and 5 and sections 7-9 are unchanged.
+**Change to steps 3 and 4 (2026-12-04, after approval; Yazan's decision, accepted by Fadi by
+email the same day with the conditions below).** The OpenRouter models were not run. One LLM
+pre-labeller is used instead: Claude, run as a fresh Claude Code session on the private server (the
+exact model is recorded with the labels on the server). Differences from the registered steps: no
+temperature setting; one vendor, not two; the guide was drafted with help from the same assistant
+(disclosed). Fadi's conditions:
+
+- **Isolation.** The labeller runs in a directory holding only the frozen guide, clarification note
+  1 and the chunk files (uid and headline; no date, source, split or model output), with no access
+  to the repository, `pool.csv`, the platform DB or the network, in a fresh session with no prior
+  context about F2 or the study. The SHA-256 of every input and output chunk is logged.
+- **Clarifications.** The readings of unclear cases are written down before labelling as
+  `MACRO_LABEL_CLARIFICATIONS_v1.md` (SHA-256 `ffb96cfd1511b4937c539754654162c5f006951371117327aaa1abd3702692b5`) and apply to every split.
+- **Human checks (step 4).** Yazan labels every row the pre-labeller flags `mixed` or `unsure`,
+  plus a random **20%** of the other rows of V1 and of V2 and **10%** of train, **blind** (no LLM
+  label shown). Order: V2 is labelled and audited first; V1 and train are labelled only if
+  Cohen's kappa on the V2 audit is at least 0.6. The same gate then applies to the V1 and train
+  audits; below 0.6 the guide is revised and steps 1-4 are rerun before any training.
+
+Steps 1, 2 and 5 and sections 7-9 are unchanged. A first pass made before these conditions (all
+splits, without isolation) is discarded and never used (TRIALS.md).
 
 ## 7. Model and selection
 
