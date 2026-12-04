@@ -26,8 +26,7 @@ def test_draft_registration_is_refused_although_its_prose_quotes_approved(tmp_pa
     )
     with pytest.raises(PermissionError, match="not approved"):
         lh.preconditions(pre, tmp_path / "report.md")
-    with pytest.raises(PermissionError, match="not approved"):
-        lh.preconditions(lh.PREREG, tmp_path / "report.md")  # the real file, still DRAFT
+    # The real registration was signed on 2026-12-04 (16d03d7), so it is no longer a DRAFT case.
 
 
 def test_refused_a_second_time(tmp_path) -> None:
