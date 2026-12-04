@@ -14991,6 +14991,7 @@ components:
       properties:
         image:
           type: string
+          format: binary
           contentMediaType: application/octet-stream
           title: Image
           description: PNG, JPEG or WebP, at most 5 MB, >= 200x200
