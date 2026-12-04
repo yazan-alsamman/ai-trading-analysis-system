@@ -130,7 +130,7 @@ void main() {
     expect(real.calls, isEmpty);
   });
 
-  test('until R4 the real branch delegates to the simulation (no real repository given)', () async {
+  test('no real repository given → the real branch falls back to the simulation (routing-only setup)', () async {
     final repo = HybridMarketDataRepository(
       simulated: simulated,
       resolver: FakeInstrumentResolver(real: {'XAU/USD': 'srv-gold'}),

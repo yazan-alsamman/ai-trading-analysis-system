@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trading_app/core/data/json.dart';
 import 'package:trading_app/core/network/api_config.dart';
@@ -154,7 +155,8 @@ void main() {
       }
     });
 
-    test('markets flag on → still simulated until R4: no request, nothing real', () async {
+    test('markets flag on (R4) → the server list: gold real with its server id, one request', () async {
+      FlutterSecureStorage.setMockInitialValues({});
       final adapter = FakeApiAdapter((o) => FakeReply(200, {
             'items': [_gold],
           }));
@@ -164,11 +166,15 @@ void main() {
         apiHttpAdapterProvider.overrideWithValue(adapter),
       ]);
       addTearDown(c.dispose);
-      expect(c.read(instrumentResolverProvider), isA<SimulatedInstrumentResolver>());
+      expect(c.read(instrumentResolverProvider), isA<ApiInstrumentResolver>());
       final resolved = await c.read(resolvedInstrumentsProvider.future);
-      expect(resolved.values.any((r) => r.isReal), isFalse);
-      expect(c.read(instrumentSourceProvider('XAU/USD')), InstrumentSource.simulated);
-      expect(adapter.requests, isEmpty);
+      expect(resolved['XAU/USD'], const ResolvedInstrument(symbol: 'XAU/USD', id: 'srv-gold', precision: 2, isReal: true));
+      expect(resolved.values.where((r) => r.isReal), hasLength(1));
+      expect(c.read(instrumentSourceProvider('XAU/USD')), InstrumentSource.real);
+      expect(c.read(instrumentSourceProvider('EUR/USD')), InstrumentSource.simulated);
+      await c.read(resolvedInstrumentsProvider.future);
+      expect(adapter.to('/market/instruments'), hasLength(1));
+      expect(adapter.requests.single.uri.queryParameters, {'limit': '100', 'is_active': 'true'});
     });
 
     test('per-instrument tag: gold real, the rest simulated; loading or unknown → simulated', () async {

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../markets/data/instrument_resolver.dart';
 import '../../markets/data/market_providers.dart';
 import '../../markets/models/market_models.dart';
 import '../../workspaces/models/workspace.dart';
@@ -19,6 +20,10 @@ class WatchlistViewModel extends AsyncNotifier<List<Instrument>> {
 
   Future<void> refresh() async {
     final generation = ++_generation;
+    // R4: سحب = بيانات جديدة من الخادم (مش النتيجة المحفوظة لدقيقة)، وحلّ
+    // الأدوات بينعاد إذا آخر مرة فشل (بعد 429 منستنى Retry-After)
+    ref.read(realCandleRequestsProvider).expire();
+    retryInstrumentResolution(ref);
     final repo = ref.read(marketDataRepositoryProvider);
     final (instruments, _) = await (
       repo.instruments(),

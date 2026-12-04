@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/theme_context.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../markets/data/instrument_resolver.dart';
 import '../../markets/models/market_models.dart';
 import '../view_models/assistant_view_model.dart';
 
@@ -57,7 +58,11 @@ class ContextChip extends ConsumerWidget {
       useSafeArea: true,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => _ContextSheet(current: current),
+      // R4: الأجوبة محاكاة → أداة حقيقية (الذهب) مش من الخيارات لحد R7
+      builder: (_) => _ContextSheet(
+        current: current,
+        symbols: [for (final s in kProductSymbols) if (ref.read(showsSimulatedOutputProvider(s))) s],
+      ),
     );
     if (choice != null) ref.read(assistantViewModelProvider.notifier).setContext(choice.symbol);
   }
@@ -71,9 +76,12 @@ final class _Choice {
 }
 
 class _ContextSheet extends StatelessWidget {
-  const _ContextSheet({required this.current});
+  const _ContextSheet({required this.current, required this.symbols});
 
   final String? current;
+
+  /// الأدوات المحاكاة بس (R4)
+  final List<String> symbols;
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +89,7 @@ class _ContextSheet extends StatelessWidget {
     final text = context.textTheme;
     final c = context.colors;
     final gutter = AppSpacing.gutter(context);
-    final options = <String?>[...kProductSymbols, null];
+    final options = <String?>[...symbols, null];
 
     return SingleChildScrollView(
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),

@@ -7,6 +7,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/not_advice_notice.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../markets/data/instrument_resolver.dart';
 import '../../markets/models/market_models.dart';
 import '../data/signal_profile_repository.dart';
 import '../models/analysis_method.dart';
@@ -64,7 +65,11 @@ class RequestAnalysisSheet extends ConsumerStatefulWidget {
 }
 
 class _RequestAnalysisSheetState extends ConsumerState<RequestAnalysisSheet> {
-  late String? _symbol = kProductSymbols.contains(widget.symbol) ? widget.symbol : null;
+  // R4: التحليل محاكى → أداة حقيقية (الذهب) مش من الخيارات لحد R7
+  late String? _symbol =
+      kProductSymbols.contains(widget.symbol) && ref.read(showsSimulatedOutputProvider(widget.symbol!))
+          ? widget.symbol
+          : null;
   late Timeframe _timeframe = Timeframe.modelTimeframes.contains(widget.timeframe) ? widget.timeframe! : Timeframe.h1;
 
   /// طريقة لهالطلب بس (null = المحفوظة)
@@ -136,18 +141,19 @@ class _RequestAnalysisSheetState extends ConsumerState<RequestAnalysisSheet> {
             runSpacing: AppSpacing.xs,
             children: [
               for (final symbol in kProductSymbols)
-                MergeSemantics(
-                  child: Semantics(
-                    label: l10n.instrumentName(symbol),
-                    child: ChoiceChip(
-                      label: Text(symbol, style: context.type.numSmall.copyWith(color: c.fg)),
-                      selected: _symbol == symbol,
-                      showCheckmark: false,
-                      materialTapTargetSize: MaterialTapTargetSize.padded,
-                      onSelected: busy ? null : (_) => _edit(() => _symbol = symbol),
+                if (ref.watch(showsSimulatedOutputProvider(symbol)))
+                  MergeSemantics(
+                    child: Semantics(
+                      label: l10n.instrumentName(symbol),
+                      child: ChoiceChip(
+                        label: Text(symbol, style: context.type.numSmall.copyWith(color: c.fg)),
+                        selected: _symbol == symbol,
+                        showCheckmark: false,
+                        materialTapTargetSize: MaterialTapTargetSize.padded,
+                        onSelected: busy ? null : (_) => _edit(() => _symbol = symbol),
+                      ),
                     ),
                   ),
-                ),
             ],
           ),
           if (_symbol == null) ...[

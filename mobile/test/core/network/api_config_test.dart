@@ -10,6 +10,7 @@ import 'package:trading_app/core/network/auth_interceptor.dart';
 import 'package:trading_app/core/storage/preferences_provider.dart';
 import 'package:trading_app/features/alerts/data/alerts_repository.dart';
 import 'package:trading_app/features/markets/data/api_market_data_repository.dart';
+import 'package:trading_app/features/markets/data/hybrid_market_data_repository.dart';
 import 'package:trading_app/features/markets/data/caching_market_data_repository.dart';
 import 'package:trading_app/features/markets/data/market_data_repository.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
@@ -86,7 +87,9 @@ void main() {
     expect(c.read(alertsRepositoryProvider), isA<LocalAlertsRepository>());
     // H5a: the switch is on the source; the offline cache sits on top of it
     // markets is connected: the real source sits under the cache
-    expect(c.read(marketSourceRepositoryProvider), isA<ApiMarketDataRepository>());
+    // R4: per instrument: real ones from the API, the rest simulated
+    expect(c.read(marketSourceRepositoryProvider), isA<HybridMarketDataRepository>());
+    expect((c.read(marketSourceRepositoryProvider) as HybridMarketDataRepository).real, isA<ApiMarketDataRepository>());
     expect(_container({}).read(marketSourceRepositoryProvider), isA<SimulatedMarketDataRepository>());
     final market = c.read(marketDataRepositoryProvider);
     expect(market, isA<CachingMarketDataRepository>());

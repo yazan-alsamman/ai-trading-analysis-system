@@ -125,6 +125,7 @@ final class Quote {
     required this.price,
     required this.reference,
     required this.time,
+    this.closed = false,
   });
 
   final String symbol;
@@ -133,6 +134,10 @@ final class Quote {
   /// السعر قبل 24 ساعة
   final double reference;
   final DateTime time;
+
+  /// R4: السوق كان مسكّر لما انقرا السعر (آخر شمعة قديمة: ويكند / عطلة) - السعر
+  /// آخر سعر قبل الإغلاق و[time] وقته. المحاكاة ما بتسكّر أبدًا.
+  final bool closed;
 
   /// نسبة التغيّر خلال 24 ساعة (+0.45 = +0.45%)
   double get changePercent => reference == 0 ? 0 : (price - reference) / reference * 100;
@@ -143,10 +148,11 @@ final class Quote {
       other.symbol == symbol &&
       other.price == price &&
       other.reference == reference &&
-      other.time == time;
+      other.time == time &&
+      other.closed == closed;
 
   @override
-  int get hashCode => Object.hash(symbol, price, reference, time);
+  int get hashCode => Object.hash(symbol, price, reference, time, closed);
 }
 
 /// حالة تدفّق الأسعار (نفس حالات الويب)

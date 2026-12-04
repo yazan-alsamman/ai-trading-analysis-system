@@ -45,7 +45,8 @@ class FeedStatusPill extends StatelessWidget {
                 decoration: BoxDecoration(color: color, shape: BoxShape.circle),
               ),
               const SizedBox(width: AppSpacing.xxs),
-              Text(word, style: context.textTheme.labelSmall!.copyWith(color: c.fg2)),
+              // بمكان ضيق (صف القائمة، الخط الكبير) الكلمة بتلف جوّا الشارة
+              Flexible(child: Text(word, style: context.textTheme.labelSmall!.copyWith(color: c.fg2))),
             ],
           ),
         ),

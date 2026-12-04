@@ -15,8 +15,11 @@ import '../../signals/models/opportunity.dart';
 import '../../../core/database/cache_support.dart';
 import '../../../core/database/database_providers.dart';
 import '../../../core/database/user_cache_guard.dart';
+import '../models/instrument_catalog.dart';
 import '../models/market_models.dart';
 import 'caching_market_data_repository.dart';
+import 'hybrid_market_data_repository.dart';
+import 'instrument_resolver.dart';
 import 'market_cache.dart';
 import 'api_market_data_repository.dart';
 import 'market_data_repository.dart';
@@ -46,17 +49,38 @@ final marketCacheProvider = Provider<MarketCache>(
 
 /// المصدر نفسه (محاكاة أو API) - الـ repository الوحيد يلي بيتبدّل بالـ API
 /// (تأخير بسيط حتى حالات التحميل تبيّن). الشاشات بتقرأ [marketDataRepositoryProvider].
-final marketSourceRepositoryProvider = Provider<MarketDataRepository>(
-  (ref) => apiSource<MarketDataRepository>(
+///
+/// R4: `markets` مفعّل → [HybridMarketDataRepository]: الأداة يلي الخادم
+/// بيعرضها (XAU/USD اليوم) من الـ API، والباقي محاكاة. الاتنين بيوجّهوا حسب
+/// نفس الحلّ يلي الواجهة بتقراه ([resolvedInstrumentsProvider])؛ حلّ جديد (رجع
+/// الاتصال بعد فشل) → repository جديد وكل الأسعار والشموع بتنقرا من جديد.
+final marketSourceRepositoryProvider = Provider<MarketDataRepository>((ref) {
+  SimulatedMarketDataRepository simulated() => SimulatedMarketDataRepository(
+        source: ref.watch(simulatedMarketSourceProvider),
+        latency: const Duration(milliseconds: 350),
+      );
+  return apiSource<MarketDataRepository>(
     ref,
     ApiFeature.markets,
-    simulated: () => SimulatedMarketDataRepository(
-      source: ref.watch(simulatedMarketSourceProvider),
-      latency: const Duration(milliseconds: 350),
-    ),
-    real: () => ApiMarketDataRepository(ref.watch(apiClientProvider), index: ref.watch(instrumentIndexProvider)),
-  ),
-);
+    simulated: simulated,
+    real: () {
+      final resolver = FixedInstrumentResolver(ref.watch(resolvedInstrumentsProvider.future));
+      return HybridMarketDataRepository(
+        real: ApiMarketDataRepository(
+          ref.watch(apiClientProvider),
+          resolver: resolver,
+          requests: ref.watch(realCandleRequestsProvider),
+        ),
+        simulated: simulated(),
+        resolver: resolver,
+      );
+    },
+  );
+});
+
+/// R4: طلبات الشموع الحقيقية (توحيد الطلبات الشغّالة، إعادة استخدام النتائج،
+/// انتظار 429) - وحدة للجلسة، فإعادة بناء الـ repository ما بتعيد الطلبات
+final realCandleRequestsProvider = Provider<CandleRequests>((ref) => CandleRequests());
 
 /// أدوات الخادم (رمز → UUID) - مشتركة بين السوق والتذبذب
 final instrumentIndexProvider = Provider<InstrumentIndex>((ref) => InstrumentIndex(ref.watch(apiClientProvider)));
@@ -69,10 +93,13 @@ final marketDataRepositoryProvider = Provider<MarketDataRepository>(createMarket
 MarketDataRepository createMarketDataRepository(Ref ref) {
   final source = ref.watch(marketSourceRepositoryProvider);
   if (!ref.watch(marketCacheEnabledProvider)) return source;
+  // R4: مفتاح الكاش فيه مصدر كل أداة (نفس الحلّ تبع الواجهة والـ hybrid)
+  final resolution = ref.watch(resolvedInstrumentsProvider.future);
   final caching = CachingMarketDataRepository(
     source: source,
     cache: ref.watch(marketCacheProvider),
     isOffline: () => ref.read(networkStatusProvider) == NetworkStatus.offline,
+    sources: () async => {for (final r in (await resolution).values) r.symbol: r.source},
     clock: ref.watch(marketCacheClockProvider),
   );
   ref.onDispose(caching.servingCache.dispose);
@@ -296,6 +323,15 @@ final quoteProvider = Provider.family<Quote?, String>(
   (ref, symbol) => ref.watch(liveQuotesProvider.select((v) => v.valueOrNull?[symbol])),
 );
 
+/// R4: حالة التدفّق لأداة وحدة: متل [feedStatusProvider]، بس أداة حقيقية
+/// آخر سعرها من سوق مسكّر ([Quote.closed]: ويكند / عطلة) = "Market closed"
+final instrumentFeedStatusProvider = Provider.family<FeedStatus, String>((ref, symbol) {
+  final status = ref.watch(feedStatusProvider);
+  if (status != FeedStatus.live) return status;
+  final closed = ref.watch(quoteProvider(symbol).select((q) => q?.closed ?? false));
+  return closed ? FeedStatus.marketClosed : status;
+});
+
 /// حالة التدفّق للشارة (Live / Offline / ...)
 final feedStatusProvider = Provider<FeedStatus>((ref) {
   if (ref.watch(networkStatusProvider) == NetworkStatus.offline) return FeedStatus.offline;
@@ -322,7 +358,11 @@ final sparklineProvider = FutureProvider.autoDispose.family<List<double>, String
 
 /// آراء طريقة الاستراتيجية المحفوظة على أداة (15m / 1h / 4h): نفس أرقام قائمة
 /// Signals وشاشة التفاصيل (النموذج بالافتراضي). تغيير الطريقة بس بيعيد الحساب.
+///
+/// R4: أداة حقيقية (أو مصدرها لسّا مش معروف) = ولا رأي محاكى (فاضية):
+/// الرأي الحقيقي (AI setups) بـ R7، والواجهة بتخفي هالأجزاء أصلًا.
 final opportunitiesProvider = FutureProvider.autoDispose.family<List<Opportunity>, String>((ref, symbol) {
+  if (!ref.watch(showsSimulatedOutputProvider(symbol))) return const <Opportunity>[];
   final methodId = ref.watch(signalProfileProvider.select((p) => p.methodId));
   return ref.watch(signalsRepositoryProvider).opportunities(symbol, methodId: methodId);
 });
@@ -361,7 +401,11 @@ class LiveCandlesNotifier extends AutoDisposeFamilyAsyncNotifier<List<Candle>, (
         }
       });
     }
+    // R4: أداة حقيقية = شموع الخادم بس: السعر (من شموع الساعة) ما بيندمج
+    // بالرسم (التحديث الحي بـ R5 عبر الـ WebSocket)
+    final real = ref.watch(instrumentSourceProvider(symbol)) == InstrumentSource.real;
     final candles = await ref.watch(marketDataRepositoryProvider).candles(symbol, timeframe, limit: window);
+    if (real) return candles;
     ref.listen<Quote?>(quoteProvider(symbol), (_, quote) {
       final current = state.valueOrNull;
       if (quote == null || current == null) return;

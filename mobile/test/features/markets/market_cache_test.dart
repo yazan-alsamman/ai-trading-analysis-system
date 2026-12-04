@@ -20,6 +20,7 @@ import 'package:trading_app/features/markets/data/simulated_market_source.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
 
 import '../../helpers/test_app.dart';
+import '../../helpers/market_cache_keys.dart';
 
 /// مصدر بنتحكّم فيه: بيعدّ الطلبات، بيفشل لما [fail]، ونبضات يدوية
 final class ControlledSource implements MarketDataRepository {
@@ -86,12 +87,13 @@ void main() {
       await r.flushWrites();
 
       final savedQuotes = (await cache.readQuotes())!;
-      expect(savedQuotes.value.map((q) => q.symbol), unorderedEquals(quotes.map((q) => q.symbol)));
-      expect(savedQuotes.value.firstWhere((q) => q.symbol == 'EUR/USD').price,
+      // R4: saved under the source key (simulated here)
+      expect(savedQuotes.value.map((q) => q.symbol), unorderedEquals(quotes.map((q) => simKey(q.symbol))));
+      expect(savedQuotes.value.firstWhere((q) => q.symbol == simKey('EUR/USD')).price,
           quotes.firstWhere((q) => q.symbol == 'EUR/USD').price);
       expect(savedQuotes.updatedAt, kTestNow);
 
-      final savedCandles = (await cache.readCandles('EUR/USD', Timeframe.h1))!;
+      final savedCandles = (await cache.readCandles(simKey('EUR/USD'), Timeframe.h1))!;
       expect(savedCandles.value.length, candles.length);
       expect(savedCandles.value.last.time, candles.last.time);
       expect(savedCandles.value.last.close, candles.last.close);
@@ -104,7 +106,7 @@ void main() {
       await r.flushWrites();
       final saved = (await cache.readQuotes())!.value;
       for (final q in quotes) {
-        final s = saved.firstWhere((x) => x.symbol == q.symbol);
+        final s = saved.firstWhere((x) => x.symbol == simKey(q.symbol));
         expect(s.changePercent, closeTo(q.changePercent, 1e-9));
         expect(s.time, q.time);
       }
@@ -226,8 +228,8 @@ void main() {
       await r.flushWrites();
       expect(r.tickWrites, 3); // الباقي انكتب لما الاشتراك تسكّر
       final saved = (await cache.readQuotes())!.value;
-      expect(saved.firstWhere((x) => x.symbol == 'EUR/USD').price, 1.2);
-      expect(saved.firstWhere((x) => x.symbol == 'XAU/USD').price, 2409.0);
+      expect(saved.firstWhere((x) => x.symbol == simKey('EUR/USD')).price, 1.2);
+      expect(saved.firstWhere((x) => x.symbol == simKey('XAU/USD')).price, 2409.0);
     });
   });
 
@@ -329,7 +331,7 @@ void main() {
     });
 
     test('flag on: offline from saved data, back online fetches a fresh snapshot by itself', () async {
-      await cache.saveQuotes(await source.quotes(), kTestNow.subtract(const Duration(hours: 2)));
+      await cache.saveQuotes(simKeyed(await source.quotes()), kTestNow.subtract(const Duration(hours: 2)));
       final c = containerWith(enabled: true, offlineAtStart: true);
       final sub = c.listen(liveQuotesProvider, (_, __) {});
       addTearDown(sub.close);
@@ -349,7 +351,7 @@ void main() {
     });
 
     test('online but the source fails → feed says Stale, never Live', () async {
-      await cache.saveQuotes(await source.quotes(), kTestNow);
+      await cache.saveQuotes(simKeyed(await source.quotes()), kTestNow);
       source.fail = true;
       final c = containerWith(enabled: true, offlineAtStart: false);
       final sub = c.listen(feedStatusProvider, (_, __) {});

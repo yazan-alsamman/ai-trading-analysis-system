@@ -8,6 +8,7 @@ import '../../../core/format/formatters.dart';
 import '../../../core/widgets/direction_badge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/locale_provider.dart';
+import '../../markets/data/instrument_resolver.dart';
 import '../../markets/data/market_providers.dart';
 import '../../markets/models/market_models.dart';
 import '../../risk/data/risk_limits_repository.dart';
@@ -261,6 +262,8 @@ class AssistantViewModel extends Notifier<AssistantState> {
     if (analysis.hasInstrument) {
       final instruments = await ref.read(instrumentsProvider.future);
       instrument = instruments.where((i) => i.symbol == analysis.symbol).firstOrNull;
+      // R4: الكرت محاكى - ما بيحكي عن أداة حقيقية (الذهب) لحد R7
+      if (instrument != null && !ref.read(showsSimulatedOutputProvider(instrument.symbol))) instrument = null;
       if (instrument != null) {
         final opportunities = await _strategyOpportunities(instrument.symbol);
         final now = ref.read(simulatedMarketSourceProvider).now();
@@ -341,6 +344,8 @@ class AssistantViewModel extends Notifier<AssistantState> {
     final limits = ref.read(riskLimitsProvider);
     final symbol = state.contextSymbol;
     if (symbol == null) return AssistantContext(limits: limits);
+    // R4: الأجوبة محاكاة → ولا سياق من أداة حقيقية (الذهب) لحد R7
+    if (!ref.read(showsSimulatedOutputProvider(symbol))) return AssistantContext(limits: limits);
     final instruments = await ref.read(instrumentsProvider.future);
     final instrument = instruments.where((i) => i.symbol == symbol).firstOrNull;
     if (instrument == null) return AssistantContext(limits: limits);

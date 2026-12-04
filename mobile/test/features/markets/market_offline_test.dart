@@ -25,6 +25,7 @@ import 'package:trading_app/features/markets/widgets/price_chart.dart';
 import 'package:trading_app/features/settings/views/settings_screen.dart';
 
 import '../../helpers/test_app.dart';
+import '../../helpers/market_cache_keys.dart';
 
 /// عملية Drift جوّا الوقت الوهمي تبع testWidgets: منقدّم الوقت لحد ما تخلص.
 /// (القاعدة لازم تنفتح وتنستعمل بنفس الـ zone: مفتوحة بـ runAsync بتعلق هون.)
@@ -59,9 +60,9 @@ Future<AppDatabaseHolder> savedCache(WidgetTester tester, {DateTime? at}) async 
   final db = emptyCache();
   final cache = MarketCache(db);
   final sim = SimulatedMarketDataRepository(source: SimulatedMarketSource(clock: () => at ?? kTestNow));
-  await settle(tester, cache.saveQuotes(await sim.quotes(), at ?? kTestNow));
+  await settle(tester, cache.saveQuotes(simKeyed(await sim.quotes()), at ?? kTestNow));
   for (final symbol in kProductSymbols) {
-    await settle(tester, cache.saveCandles(symbol, Timeframe.h1, await sim.candles(symbol, Timeframe.h1), at ?? kTestNow));
+    await settle(tester, cache.saveCandles(simKey(symbol), Timeframe.h1, await sim.candles(symbol, Timeframe.h1), at ?? kTestNow));
   }
   return db;
 }

@@ -5,20 +5,16 @@ import 'instrument_resolver.dart';
 import 'market_data_repository.dart';
 
 // ═══════════════════════════════════════════════════════════
-// HybridMarketDataRepository (I1 skeleton, HANDOFF §6e D0 1): routes every
-// call per instrument by [ResolvedInstrument.isReal]. A real instrument is
-// served only by [real], a simulated one only by [simulated]: one number never
-// mixes both. Not wired into the app yet (I1: no network).
-//
-// TODO(R4): wire it into `marketSourceRepositoryProvider` with
-// `real: ApiMarketDataRepository` (candles/quotes by the resolver's id), Drift
-// cache keyed by source, "Market closed" state, per-row Simulated tags on Home.
+// HybridMarketDataRepository (I1, wired in R4, HANDOFF §6e D0 1): routes
+// every call per instrument by [ResolvedInstrument.isReal]. A real instrument
+// is served only by [real] (`ApiMarketDataRepository`), a simulated one only
+// by [simulated]: one number never mixes both. `markets` off → not used (the
+// simulated repository alone).
 // ═══════════════════════════════════════════════════════════
 
 class HybridMarketDataRepository implements MarketDataRepository {
-  /// [real] defaults to [simulated] until R4 connects the real repository.
+  /// [real] defaults to [simulated] (tests of the routing only).
   HybridMarketDataRepository({MarketDataRepository? real, required this.simulated, required this.resolver})
-      // TODO(R4): the real branch delegates to the simulation until R4
       : real = real ?? simulated;
 
   final MarketDataRepository real;
@@ -62,11 +58,13 @@ class HybridMarketDataRepository implements MarketDataRepository {
   Future<List<Quote>> quotes() async {
     final resolved = await _resolve();
     final realSymbols = _realSymbols(resolved);
-    final (realQuotes, simulatedQuotes) = await (
+    // Future.wait (not a record .wait): a failure arrives as the source's own
+    // error (ApiException 429, offline...), not wrapped
+    final results = await Future.wait([
       realSymbols.isEmpty ? Future.value(const <Quote>[]) : real.quotes(),
       simulated.quotes(),
-    ).wait;
-    return _route(realQuotes, simulatedQuotes, resolved, realSymbols);
+    ]);
+    return _route(results[0], results[1], resolved, realSymbols);
   }
 
   @override

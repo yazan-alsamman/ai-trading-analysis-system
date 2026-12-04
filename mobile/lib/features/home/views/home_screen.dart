@@ -16,6 +16,7 @@ import '../../../core/widgets/not_advice_notice.dart';
 import '../../../core/widgets/source_tag.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../markets/data/caching_market_data_repository.dart';
+import '../../markets/data/instrument_resolver.dart';
 import '../../markets/data/market_providers.dart';
 import '../../notifications/view_models/notifications_view_model.dart';
 import '../../markets/models/fx_sessions.dart';
@@ -75,7 +76,9 @@ class HomeScreen extends ConsumerWidget {
     final gutter = AppSpacing.gutter(context);
     final watchlist = ref.watch(homeWatchlistProvider);
     final skeletonRows = ref.watch(activeWorkspaceProvider.select((w) => w.valueOrNull?.symbols.length)) ?? 8;
-    final simulated = ref.watch(marketDataRepositoryProvider).isSimulated;
+    // R4: كل الأدوات محاكاة → شارة وحدة فوق القائمة (متل قبل)؛ في أداة حقيقية →
+    // شارة لكل صف (Live / Simulated) بدل هالشارة
+    final allSimulated = ref.watch(instrumentSourcesKnownProvider) && ref.watch(realSymbolsProvider).isEmpty;
 
     return Scaffold(
       body: RefreshIndicator(
@@ -96,7 +99,7 @@ class HomeScreen extends ConsumerWidget {
                         child: Text(l10n.watchlist, style: context.textTheme.titleMedium),
                       ),
                     ),
-                    if (simulated) const SourceTag(SourceKind.demo),
+                    if (allSimulated) const SourceTag(SourceKind.demo),
                   ],
                 ),
               ),

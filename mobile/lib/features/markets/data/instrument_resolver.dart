@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/data/json.dart';
 import '../../../core/data/network_status.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/api_config.dart';
+import '../../../core/network/api_providers.dart';
 import '../models/instrument_catalog.dart';
 import '../models/market_models.dart';
 import 'market_dtos.dart';
@@ -146,13 +148,30 @@ class ApiInstrumentResolver implements InstrumentResolver {
   }
 }
 
-/// The resolver the app uses. I1: always the simulated one, so no request is
-/// made and every instrument is simulated (isReal false) at runtime.
-/// TODO(R4): `markets` in USE_REAL_API → `ApiInstrumentResolver.client(ref.watch(apiClientProvider))`.
-final instrumentResolverProvider = Provider<InstrumentResolver>((ref) => const SimulatedInstrumentResolver());
+/// A resolution already started (one per app session): the market
+/// repositories route by it, so every call of a session sees the SAME answer
+/// as the UI ([resolvedInstrumentsProvider]) and a number is never half-real.
+final class FixedInstrumentResolver implements InstrumentResolver {
+  FixedInstrumentResolver(this._resolved);
 
-/// symbol → how it is served. Built offline or after a failure → tries again
-/// when the connection comes back.
+  final Future<Map<String, ResolvedInstrument>> _resolved;
+
+  @override
+  Future<List<ResolvedInstrument>> resolve() async => (await _resolved).values.toList();
+}
+
+/// The resolver the app uses (R4): `markets` in USE_REAL_API → the server
+/// list (`GET /market/instruments`, once per session); else all simulated
+/// (no request).
+final instrumentResolverProvider = Provider<InstrumentResolver>(
+  (ref) => ref.watch(useRealApiProvider(ApiFeature.markets))
+      ? ApiInstrumentResolver.client(ref.watch(apiClientProvider))
+      : const SimulatedInstrumentResolver(),
+);
+
+/// symbol → how it is served. Built offline or after a failure (all
+/// simulated) → tries again when the connection comes back, or on Home
+/// pull-to-refresh ([retryInstrumentResolution]).
 final resolvedInstrumentsProvider = FutureProvider<Map<String, ResolvedInstrument>>((ref) async {
   final resolver = ref.watch(instrumentResolverProvider);
   final list = await resolver.resolve();
@@ -164,10 +183,49 @@ final resolvedInstrumentsProvider = FutureProvider<Map<String, ResolvedInstrumen
   return {for (final r in list) r.symbol: r};
 });
 
+/// Pull-to-refresh: the last resolution failed (offline / server error) →
+/// ask the server again. A good resolution is kept for the session.
+void retryInstrumentResolution(Ref ref) {
+  final resolver = ref.read(instrumentResolverProvider);
+  if (resolver is ApiInstrumentResolver && resolver.lastFailed) ref.invalidate(resolvedInstrumentsProvider);
+}
+
+/// The source of [symbol] once KNOWN; null while the server list is still
+/// being read (real API on). UI rule: show nothing source-specific while null
+/// (no "Simulated" flash on a real instrument, no simulated model read).
+final instrumentSourceKnownProvider = Provider.family<InstrumentSource?, String>((ref, symbol) {
+  if (ref.watch(instrumentResolverProvider) is SimulatedInstrumentResolver) return InstrumentSource.simulated;
+  final resolved = ref.watch(resolvedInstrumentsProvider).valueOrNull;
+  if (resolved == null) return null;
+  return resolved[symbol.trim().toUpperCase()]?.source ?? InstrumentSource.simulated;
+});
+
 /// Per-instrument source tag for the UI (real | simulated). Unknown, loading
 /// or failed → simulated: never claim real data that is not proven real.
 final instrumentSourceProvider = Provider.family<InstrumentSource, String>(
-  (ref, symbol) =>
-      ref.watch(resolvedInstrumentsProvider).valueOrNull?[symbol.trim().toUpperCase()]?.source ??
-      InstrumentSource.simulated,
+  (ref, symbol) => ref.watch(instrumentSourceKnownProvider(symbol)) ?? InstrumentSource.simulated,
 );
+
+/// May the UI show SIMULATED model output (model read, plan bands, forecast,
+/// sizing, alerts...) for [symbol]? Only when it is known to be simulated:
+/// a real instrument hides it (R4 hide list), unknown hides it too.
+final showsSimulatedOutputProvider = Provider.family<bool, String>(
+  (ref, symbol) => ref.watch(instrumentSourceKnownProvider(symbol)) == InstrumentSource.simulated,
+);
+
+/// Is the whole catalog's source known (false only while the real list loads)?
+final instrumentSourcesKnownProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(instrumentResolverProvider) is SimulatedInstrumentResolver ||
+      ref.watch(resolvedInstrumentsProvider).hasValue,
+);
+
+/// Catalog symbols served by the real backend right now (empty = all simulated).
+final realSymbolsProvider = Provider<Set<String>>((ref) {
+  if (ref.watch(instrumentResolverProvider) is SimulatedInstrumentResolver) return const {};
+  final resolved = ref.watch(resolvedInstrumentsProvider).valueOrNull ?? const {};
+  return {
+    for (final r in resolved.values)
+      if (r.isReal) r.symbol,
+  };
+});
