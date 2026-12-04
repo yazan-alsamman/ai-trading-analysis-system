@@ -18,6 +18,18 @@ def test_refused_until_approved(tmp_path) -> None:
     lh.preconditions(pre, tmp_path / "report.md")
 
 
+def test_draft_registration_is_refused_although_its_prose_quotes_approved(tmp_path) -> None:
+    pre = tmp_path / "PREREG.md"
+    pre.write_text(
+        "**Status: DRAFT 2026-12-04, awaiting approval.**\n"
+        "The code refuses to run until this file says\n`Status: APPROVED` and refuses twice.\n"
+    )
+    with pytest.raises(PermissionError, match="not approved"):
+        lh.preconditions(pre, tmp_path / "report.md")
+    with pytest.raises(PermissionError, match="not approved"):
+        lh.preconditions(lh.PREREG, tmp_path / "report.md")  # the real file, still DRAFT
+
+
 def test_refused_a_second_time(tmp_path) -> None:
     pre = tmp_path / "PREREG.md"
     pre.write_text("Status: APPROVED")

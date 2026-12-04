@@ -12,6 +12,8 @@ block interval of d is added as a sensitivity. A consistency check, not a test (
 
 from __future__ import annotations
 
+import re
+
 import argparse
 import sys
 from pathlib import Path
@@ -37,7 +39,10 @@ def preconditions(prereg: Path = PREREG, report: Path = REPORT) -> None:
     """Refuse unless the registration is approved and the read has not been made."""
     if report.exists():
         raise PermissionError(f"{report.name} exists: the holdout is read once for L1")
-    if not prereg.exists() or "Status: APPROVED" not in prereg.read_text(encoding="utf-8"):
+    # The status line itself must say APPROVED: the body quotes "Status: APPROVED" in prose.
+    if not prereg.exists() or not re.search(
+        r"^\*\*Status: APPROVED\b", prereg.read_text(encoding="utf-8"), re.MULTILINE
+    ):
         raise PermissionError(f"{prereg.name} is not approved: nothing is read")
 
 
