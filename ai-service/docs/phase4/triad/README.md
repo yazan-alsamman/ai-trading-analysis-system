@@ -12,5 +12,10 @@ generated 2026-11-23 by `scripts/smc_definitions.py`).
   1R, at most 240 minutes); random entry is about 0 gross. Net = after FxPro Raw costs.
 - **Data:** TRIAD's FxPro gold history, not the INZO research store of the main study. An
   exploratory screen, not registered, and not one of the 26 registered trials.
-- **Result:** almost every cell is within -0.04 to +0.07 R gross; the best t is about 1.7, nothing
-  is significant; every definition is negative after costs.
+- **Result:** almost every cell is within -0.04 to +0.07 R gross. Single-period |t| reaches 4.9
+  (close-based BOS on 5-minute bars, swing n = 2, 2019-2022, negative: a reversal tendency, not
+  continuation); 24 of 264 cells have |t| > 1.96, and none of the five with t > 1.96 stays positive
+  in the other period (the best definition positive in both periods has t about 1.7). After costs,
+  2 of 264 cells are above zero (at most +0.012 R). No tradable edge.
+- **Code:** the screen's script (`scripts/smc_definitions.py`) is in Fadi's TRIAD folder and is not
+  part of this repository; this report is included as a report only (paper 1).
