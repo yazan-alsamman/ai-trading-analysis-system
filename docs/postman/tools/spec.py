@@ -334,6 +334,204 @@ ARTICLE = {
     "sentiment": {"label": "positive", "score": 0.71, "model": "finbert-ft-v1"},
 }
 
+
+def _triad(
+    type_: str, brain: str, ts: str, data: dict, setup: str | None = None, seq: int | None = None
+) -> dict[str, Any]:
+    """One ``triad-push/0.1`` event as the engine sends it (docs/triad.md §2)."""
+    event: dict[str, Any] = {
+        "event_id": f"{setup}-{type_}" if setup else f"triad-{brain.lower()}-{type_}-{ts[:16]}",
+        "schema": "triad-push/0.1",
+        "type": type_,
+        "brain": brain,
+        "engine_version": "TRIAD v2",
+        "magic": {"TREND": 550005, "LEVELS": 550012, "SWARM": 550020}[brain],
+        "symbol": "XAUUSD",
+    }
+    if setup:
+        event["setup_id"] = setup
+        event["seq"] = seq
+    return {**event, "ts": ts, "data": data}
+
+
+def _why(score: float, threshold: float, factors: list[tuple[str, float, float, str]]) -> dict:
+    """A SHAP ``why`` (ai-service/triad/docs/WHY_SHAP.md), shortened to three factors."""
+    return {
+        "schema": "triad-why/0.1",
+        "method": "TreeSHAP (LightGBM pred_contrib, exact)",
+        "output": "expected_net_R",
+        "base_value": -0.019,
+        "score": score,
+        "threshold": threshold,
+        "factors": [
+            {
+                "feature": f,
+                "value": v,
+                "shap": s,
+                "effect": "for" if s > 0 else "against",
+                "meaning": m,
+            }
+            for f, v, s, m in factors
+        ],
+    }
+
+
+TREND_SETUP = "triad-trend-20261201T1342-buy"
+LEVELS_SETUP = "triad-levels-20261203T0930-sell"
+PAPER_SETUP = "triad-levels-compress-20261202T1100-buy"
+TRIAD_EVENTS = [
+    _triad(
+        "signal",
+        "TREND",
+        "2026-12-01T13:42:00Z",
+        {
+            "side": "buy",
+            "ref_price": 2650.5,
+            "sl_dist": 6.2,
+            "exit_utc": "2026-12-01T17:42:00Z",
+            "score": 0.71,
+            "threshold": 0.6,
+            "detail": {"ctype": "pullback"},
+            "why": _why(
+                0.71,
+                0.6,
+                [
+                    ("ret_1d_atr", 0.84, 0.21, "yesterday's move divided by the daily ATR"),
+                    ("ema_slope_4h", 0.37, 0.12, "slope of the 4h EMA(50), in ATRs per bar"),
+                    ("dist_vwap_atr", 1.9, -0.05, "distance from the session VWAP, in ATRs"),
+                ],
+            ),
+        },
+        TREND_SETUP,
+        1,
+    ),
+    _triad(
+        "trade_opened",
+        "TREND",
+        "2026-12-01T13:42:07Z",
+        {"ticket": 1001, "side": "buy", "lots": 0.1, "entry_price": 2650.7, "sl": 2644.5},
+        TREND_SETUP,
+        2,
+    ),
+    _triad(
+        "trade_closed",
+        "TREND",
+        "2026-12-01T17:42:01Z",
+        {
+            "ticket": 1001,
+            "exit_price": 2659.0,
+            "exit_reason": "time",
+            "r": 1.34,
+            "profit_usd": 83.0,
+            "costs_usd": 2.1,
+        },
+        TREND_SETUP,
+        3,
+    ),
+    _triad(
+        "signal",
+        "LEVELS",
+        "2026-12-03T09:30:00Z",
+        {
+            "side": "sell",
+            "ref_price": 2671.2,
+            "sl_dist": 4.8,
+            "exit_utc": "2026-12-03T13:30:00Z",
+            "score": 0.52,
+            "threshold": 0.46,
+            "book": "V12",
+        },
+        LEVELS_SETUP,
+        1,
+    ),
+    _triad(
+        "trade_opened",
+        "LEVELS",
+        "2026-12-03T09:30:05Z",
+        {"ticket": 1002, "side": "sell", "lots": 0.1, "entry_price": 2671.0, "sl": 2675.8},
+        LEVELS_SETUP,
+        2,
+    ),
+    _triad(
+        "signal",
+        "LEVELS",
+        "2026-12-02T11:00:00Z",
+        {
+            "side": "buy",
+            "ref_price": 2644.0,
+            "sl_dist": 5.0,
+            "exit_utc": "2026-12-02T15:00:00Z",
+            "book": "COMPRESS",
+        },
+        PAPER_SETUP,
+        1,
+    ),
+    _triad(
+        "paper_closed",
+        "LEVELS",
+        "2026-12-02T12:10:00Z",
+        {
+            "book": "COMPRESS",
+            "entry_price": 2644.0,
+            "exit_price": 2639.0,
+            "exit_reason": "sl",
+            "r": -1.0,
+            "weight": 1.0,
+        },
+        PAPER_SETUP,
+        2,
+    ),
+    _triad(
+        "candidate_scored",
+        "TREND",
+        "2026-12-02T09:15:00Z",
+        {
+            "side": "sell",
+            "score": 0.41,
+            "threshold": 0.46,
+            "gap": -0.05,
+            "reason": "below threshold",
+            "why": _why(
+                0.41,
+                0.46,
+                [
+                    ("ret_1d_atr", -0.62, 0.09, "yesterday's move divided by the daily ATR"),
+                    ("usd_event_next_60m", 1.0, -0.14, "a high-impact USD release within 60 min"),
+                    ("ema_slope_4h", 0.12, -0.04, "slope of the 4h EMA(50), in ATRs per bar"),
+                ],
+            ),
+        },
+    ),
+    _triad(
+        "model_retrained",
+        "TREND",
+        "2026-12-01T00:05:00Z",
+        {"model_month": "2026-12", "threshold": 0.6, "data_end": "2026-11-30"},
+    ),
+    _triad(
+        "alert",
+        "LEVELS",
+        "2026-12-03T08:00:00Z",
+        {"level": "warn", "message": "regime alarm on: daily range above 2x its 20-day mean"},
+    ),
+]
+# sent with the current time, so the status shows a live (not stale) service
+TRIAD_HEARTBEAT = {
+    **_triad(
+        "heartbeat",
+        "LEVELS",
+        "{{$isoTimestamp}}",
+        {
+            "service": "run_intra5",
+            "last_bar_utc": "{{$isoTimestamp}}",
+            "model_month": "2026-12",
+            "open_positions": 1,
+            "errors_since_last": 0,
+        },
+    ),
+    "event_id": "triad-levels-heartbeat-postman",
+}
+
 EXPERTS_TESTS = """// Another expert (to subscribe to and chat with); unset when there is none.
 if (json && pm.response.code === 200) {
     const me = pm.variables.get("user_id");
@@ -942,8 +1140,10 @@ FOLDERS: list[Folder] = [
                         "Analyse chart image",
                         "POST",
                         "/analysis/chart-image",
-                        "Multipart upload, answered synchronously (up to "
-                        "`CHART_VISION_TIMEOUT_SECONDS`, 45 s) with the stored analysis.\n\n"
+                        "Multipart upload, answered synchronously with the stored analysis: the "
+                        "model takes up to `CHART_VISION_TIMEOUT_SECONDS` (45 s); with TRIAD "
+                        "explain on, a gold chart can take up to 150 s, so clients wait that "
+                        "long.\n\n"
                         "* `image`: PNG, JPEG or WebP (read from its bytes), at most 5 MB, at "
                         "least 200 × 200 px.\n"
                         "* `language`: `ar` or `en` (default: your profile's language, else "
@@ -951,8 +1151,19 @@ FOLDERS: list[Folder] = [
                         "* `result` (status `ok`): `is_chart`, `symbol_guess`, "
                         "`timeframe_guess`, `trend`, `trend_strength`, `patterns`, "
                         "`support_levels`, `resistance_levels`, `indicators_seen`, `idea` "
-                        "(`risk_reward` is computed by the backend, never the model's), "
-                        "`summary`, `reasoning`, `warnings`, `disclaimer`.\n"
+                        "(`risk_reward` is computed by the backend, never the model's; "
+                        "`entry_low`..`entry_high` is the entry zone), `summary`, `reasoning`, "
+                        "`warnings`, `disclaimer`.\n"
+                        "* Also in `result`: `price_axis` (read axis labels with their height in "
+                        "the image, 0 = top, for drawing the levels on it), `last_candle` (the "
+                        "newest candle's OHLC, the alignment key) and `levels_source`. When the "
+                        "platform has recent candles for the symbol and timeframe and one matches "
+                        "`last_candle`, trend, levels and idea come from the platform's engine on "
+                        "real candles (`levels_source: engine`, details in `engine`, the model's "
+                        "own reading in `model_reading`); otherwise `engine_skipped` says why "
+                        "(`not_covered`, `no_last_candle`, `no_alignment`, `error`). For an "
+                        "aligned gold chart, `triad` holds TRIAD's own reading of the last candle "
+                        "(demo forward test) or `triad_skipped` says why not.\n"
                         "* The same image, language and hints within 24 h returns the stored "
                         "result with `cached: true`: no new call and no quota.\n"
                         "* Each new call takes one unit of the daily quota; 422 `not_a_chart` "
@@ -1088,7 +1299,10 @@ FOLDERS: list[Folder] = [
                         "`could_not_answer` (no usable answer) or an invalid conversation; 429 "
                         "`quota_exceeded` with `Retry-After` (seconds to 00:00 UTC); 503 "
                         "`not_configured`, `model_busy`, `model_unavailable`, `timeout` (with "
-                        "`Retry-After`); 404 unknown `instrument_id`.",
+                        "`Retry-After`); 404 unknown `instrument_id`.\n\n"
+                        "Optional `triad_setup_id` or `triad_at` add a TRIAD signal and its SHAP "
+                        "factors to the context: see **TRIAD → Ask the assistant about a TRIAD "
+                        "signal**.",
                         body={
                             "messages": [{"role": "user", "content": "What moves gold today?"}],
                             "language": "en",
@@ -2394,7 +2608,9 @@ FOLDERS: list[Folder] = [
         "| `backtests:read` | reading your backtests |\n"
         "| `news:read` | news list, article, sentiment; WebSocket `news` topics |\n"
         "| `news:write` | the news ingestion API (**admins only**; the key stops working if its "
-        "owner is no longer an admin) |\n\n"
+        "owner is no longer an admin) |\n"
+        "| `triad:write` | `POST /triad/events`, the TRIAD engine's push (**admins only**, same "
+        "rule; see the **TRIAD** folder) |\n\n"
         "Active keys per account: trader 2, analyst/expert 5, admin 10. Each key has its own "
         "rate-limit bucket.",
         [
@@ -2404,8 +2620,8 @@ FOLDERS: list[Folder] = [
                 "GET",
                 "/me/api-keys/scopes",
                 "Every scope with its description, `admin_only`, and `grantable` (whether you may "
-                "put it on a key: `news:write` is for admins only). For the key forms of the "
-                "apps.",
+                "put it on a key: `news:write` and `triad:write` are for admins only). For the key "
+                "forms of the apps.",
             ),
             Req(
                 "keys_create",
@@ -2808,9 +3024,7 @@ FOLDERS: list[Folder] = [
                 body={"text": "Gold rises as dollar weakens after soft US jobs data"},
                 cost=5,
                 variants=[
-                    Variant(
-                        "422 Both text and texts", 422, body={"text": "a", "texts": ["b"]}
-                    ),
+                    Variant("422 Both text and texts", 422, body={"text": "a", "texts": ["b"]}),
                 ],
             ),
             Req(
@@ -3401,6 +3615,275 @@ FOLDERS: list[Folder] = [
                 variants=[
                     Variant("422 Balance too small", 422, body={"initial_balance": 50}),
                 ],
+            ),
+        ],
+    ),
+    Folder(
+        "TRIAD",
+        "TRIAD is the MT5 gold engine on Fadi's VPS (`docs/triad.md`, contract "
+        "`triad-push/0.1`). It trades a **demo account** and pushes what it does here; the app "
+        "and the website read it. **Advisory only, not financial advice:** every read carries "
+        "an `advisory` text. Data flows one way: nothing is ever sent back to the engine.\n\n"
+        "* **Push** (`POST /triad/events`): only an API key with `triad:write` in `X-API-Key`. "
+        "Only admins can put that scope on a key, and a login token is refused. 503 while "
+        "`TRIAD_ENABLED=false`.\n"
+        "* **Reads** (`/triad/*`): a login, never an API key. Every user while "
+        "`TRIAD_READS_FOR_ALL_USERS=true` (the default), else admins only (403).\n"
+        "* **Raw events** (`/admin/triad/events`) and the engine's `alerts`: admins only.\n\n"
+        "This folder creates a `triad:write` key for the admin, pushes a demo batch (a TREND "
+        "trade closed on the demo account, a LEVELS trade still open, a LEVELS observation-book "
+        "paper result, a near miss, a heartbeat, a retrain and an alert), reads it back and "
+        "revokes the key.\n\n"
+        "> ⚠️ On production, only Fadi's VPS may post to `/triad/events`: Nginx answers 403 to "
+        "any other address (the tests accept it), and the reads show the real forward test.",
+        [
+            Req(
+                "triad_key_create",
+                "Create TRIAD push key (admin)",
+                "POST",
+                "/me/api-keys",
+                "An admin creates the engine's key with **only** `triad:write` (`docs/triad.md` "
+                "§1). Sent with the admin's login. The full key is in this response only; it is "
+                "saved as `triad_api_key` (and its id as `triad_key_id`) for **Push TRIAD "
+                "events**. On the VPS the key lives in `.env` (`TSR_BACKEND_KEY`), never in git.",
+                auth="admin",
+                body={
+                    "name": "triad vps (Postman) {{$timestamp}}",
+                    "scopes": ["triad:write"],
+                    "rate_limit_per_minute": 60,
+                },
+                expect=[201],
+                captures={"triad_key_id": "id", "triad_api_key": "key"},
+                variants=[
+                    Variant(
+                        "403 triad:write on a non-admin's key",
+                        403,
+                        auth="user",
+                    )
+                ],
+            ),
+            Req(
+                "triad_push",
+                "Push TRIAD events",
+                "POST",
+                "/triad/events",
+                "Store 1–500 events, upserting on `event_id`: an event stored exactly as sent is "
+                "a `duplicate`, a changed one replaces the stored version (`updated`). Events may "
+                "arrive in any order: a setup's state comes from `ts`. Answer: `accepted` (new + "
+                "changed), `duplicates`, `updated`.\n\n"
+                "Each event: `event_id`, `schema` (`triad-push/0.x`), `type`, `brain` (`LEVELS`, "
+                "`TREND`, `SWARM`), `symbol`, `ts` (with a time zone, at most 5 minutes ahead), "
+                "`data` (at most 32 KB), and `setup_id` for `signal`, `signal_skipped`, "
+                "`trade_opened`, `trade_closed` and `paper_closed`; optional `engine_version`, "
+                "`magic`, `seq`. Required `data` keys per type:\n\n"
+                "| `type` | `data` must have |\n|---|---|\n"
+                "| `signal` | `side`, `ref_price`, `sl_dist` (its SHAP `why` rides along) |\n"
+                "| `signal_skipped` | `side`, `reason` |\n"
+                "| `trade_opened` | `ticket`, `side`, `lots`, `entry_price` |\n"
+                "| `trade_closed` | `ticket`, `exit_price`, `exit_reason` (`r` may be `null`) |\n"
+                "| `paper_closed` | `book`, `exit_price`, `exit_reason` |\n"
+                "| `heartbeat` | `service` |\n"
+                "| `model_retrained` | `model_month` |\n"
+                "| `candidate_scored` | `side`, `score`, `reason` (a near miss, no `setup_id`) |\n"
+                "| `alert` | `level` (`info`, `warn`, `error`), `message` |\n\n"
+                "`exit_reason`: `sl`, `tp`, `time`, `ea`, `manual`, `stop_out`. Keys that look "
+                "like account details (`account`, `login`, `password`, `balance`, `token`, …) "
+                "are refused at any depth.\n\n"
+                "One bad event answers **422 and stores nothing**; each error's `loc` is "
+                '`["body", "events", <index>, …]`. 401: no key, an unknown or revoked key, '
+                "or the key sent as Bearer. 403: no `triad:write`, an owner who is not an "
+                "admin, or a login token. 429: more than `TRIAD_PUSH_PER_MINUTE` (60) pushes a "
+                "minute. 503: `TRIAD_ENABLED=false`.",
+                auth="none",
+                headers=[
+                    (
+                        "X-API-Key",
+                        "{{triad_api_key}}",
+                        "Key with `triad:write` from **Create TRIAD push key (admin)**",
+                    )
+                ],
+                body={"events": TRIAD_EVENTS + [TRIAD_HEARTBEAT]},
+                expect=[200, 403, 503],
+                variants=[
+                    Variant(
+                        "200 Same events again (duplicates)",
+                        200,
+                        body={"events": TRIAD_EVENTS},
+                    ),
+                    Variant(
+                        "422 Bad event (nothing stored)",
+                        422,
+                        body={
+                            "events": [
+                                TRIAD_EVENTS[0],
+                                {
+                                    **TRIAD_EVENTS[0],
+                                    "event_id": "triad-trend-20261201T1342-buy-signal-v2",
+                                    "data": {"side": "long", "ref_price": "2650.5"},
+                                },
+                            ]
+                        },
+                    ),
+                    Variant(
+                        "403 Login token instead of a key",
+                        403,
+                        auth="admin",
+                        headers={"X-API-Key": ""},
+                    ),
+                    Variant(
+                        "401 No key",
+                        401,
+                        headers={"X-API-Key": ""},
+                    ),
+                ],
+            ),
+            Req(
+                "triad_status",
+                "TRIAD status",
+                "GET",
+                "/triad/status",
+                "Service health: the last `heartbeat` of each brain and service, with "
+                "`age_seconds` and `stale` (no heartbeat for `stale_after_seconds`, 180), the "
+                "latest `model_retrained` per brain (`models`), `last_event_at` and "
+                "`open_setups`. `enabled` is `TRIAD_ENABLED`. `alerts` (the engine's latest 20 "
+                "messages) is filled for admins only.",
+                variants=[Variant("200 As an admin (with alerts)", 200, auth="admin")],
+            ),
+            Req(
+                "triad_setups_open",
+                "Open TRIAD setups",
+                "GET",
+                "/triad/setups/open",
+                "Signalled setups with no trade yet (`expired: true` once the signal's "
+                "`exit_utc` time stop passed) and setups with an open trade on the demo "
+                "account, newest activity first.\n\n"
+                "A setup: `setup_id`, `brain`, `symbol`, `magic`, `state` (`signalled`, `open`, "
+                "`skipped`, `closed`), `expired`, and the `data` of its latest `signal` (with "
+                "its SHAP `why`), `skipped`, `opened` and `closed` event with their times, "
+                "`first_ts`, `last_ts`, `events`, `result_source` and `paper`.",
+                query=[("limit", "20", "1–200 (default 50)"), ("offset", "0", "")],
+                optional_query=[
+                    ("brain", "LEVELS", "LEVELS | TREND | SWARM"),
+                    ("symbol", "XAUUSD", ""),
+                ],
+            ),
+            Req(
+                "triad_setups_closed",
+                "Closed TRIAD trades",
+                "GET",
+                "/triad/setups/closed",
+                "Closed trades with their R, newest first, and a `summary` over **every** "
+                "match (`trades`, `wins`, `losses`, `total_r`, `mean_r`, `profit_usd`). "
+                "`source`: `demo_account` (MT5 fills on the demo account, the default), "
+                "`paper` (LEVELS' virtual tracker, including the observation books that never "
+                "reach MT5) or `all`. Never mix the two in one figure unless asked.",
+                query=[("limit", "20", "1–200 (default 50)"), ("offset", "0", "")],
+                optional_query=[
+                    ("source", "demo_account", "demo_account | paper | all"),
+                    ("brain", "TREND", "LEVELS | TREND | SWARM"),
+                    ("symbol", "XAUUSD", ""),
+                    ("since", "2026-12-01T00:00:00Z", "Closed at or after"),
+                ],
+                variants=[
+                    Variant(
+                        "200 Paper results (LEVELS tracker)",
+                        200,
+                        query={"source": "paper"},
+                    )
+                ],
+            ),
+            Req(
+                "triad_setup_get",
+                "Get TRIAD setup",
+                "GET",
+                "/triad/setups/:triad_setup_id",
+                "One setup, same shape as in the lists. `closed` is the MT5 `trade_closed` when "
+                "there is one, else the `paper_closed`; `result_source` says which and `paper` "
+                "always holds the paper result.",
+                path_vars={
+                    "triad_setup_id": (
+                        "triad-trend-20261201T1342-buy",
+                        "`setup_id` as the engine sent it",
+                    )
+                },
+                variants=[
+                    Variant(
+                        "404 Setup not found",
+                        404,
+                        path_vars={"triad_setup_id": "triad-unknown-setup"},
+                    )
+                ],
+            ),
+            Req(
+                "triad_chat",
+                "Ask the assistant about a TRIAD signal",
+                "POST",
+                "/ai/chat",
+                "**AI Assistant Chat** with `triad_setup_id` (or `triad_at`, a UTC minute: "
+                "every signal or near miss within one minute of it): the setup's signal and "
+                "its SHAP `why` are added to the context, so the answer explains that decision. "
+                "Only while TRIAD reads are open to the user. Same quota, errors and "
+                "`disclaimer` as **Ask the assistant**.",
+                body={
+                    "messages": [{"role": "user", "content": "Why did TRIAD buy gold at 13:42?"}],
+                    "language": "en",
+                    "triad_setup_id": "triad-trend-20261201T1342-buy",
+                },
+                expect=[200, 503],
+                cost=3,
+                variants=[
+                    Variant(
+                        "200 About a minute (triad_at)",
+                        200,
+                        body={
+                            "messages": [
+                                {"role": "user", "content": "لماذا لم يدخل TRIAD في هذه الدقيقة؟"}
+                            ],
+                            "language": "ar",
+                            "triad_at": "2026-12-02T09:15:00Z",
+                        },
+                    ),
+                    Variant(
+                        "422 triad_at without a time zone",
+                        422,
+                        body={
+                            "messages": [{"role": "user", "content": "Why?"}],
+                            "triad_at": "2026-12-02T09:15:00",
+                        },
+                    ),
+                ],
+            ),
+            Req(
+                "triad_admin_events",
+                "List TRIAD events (admin)",
+                "GET",
+                "/admin/triad/events",
+                "The raw events exactly as sent (plus `received_at`), newest `ts` first. "
+                "Admins only, whatever `TRIAD_READS_FOR_ALL_USERS` says.",
+                auth="admin",
+                query=[("limit", "20", "1–200 (default 50)"), ("offset", "0", "")],
+                optional_query=[
+                    (
+                        "type",
+                        "signal",
+                        "signal | signal_skipped | trade_opened | trade_closed | paper_closed "
+                        "| heartbeat | model_retrained | candidate_scored | alert",
+                    ),
+                    ("brain", "TREND", "LEVELS | TREND | SWARM"),
+                    ("setup_id", "triad-trend-20261201T1342-buy", ""),
+                    ("since", "2026-12-01T00:00:00Z", "ts at or after"),
+                ],
+                variants=[Variant("403 Not an admin", 403, auth="user")],
+            ),
+            Req(
+                "triad_key_revoke",
+                "Revoke TRIAD push key (admin)",
+                "DELETE",
+                "/me/api-keys/:key_id",
+                "Cleans up the key created above. The engine's pushes answer 401 from then on.",
+                auth="admin",
+                path_vars={"key_id": ("{{triad_key_id}}", "From Create TRIAD push key")},
+                expect=[204],
             ),
         ],
     ),

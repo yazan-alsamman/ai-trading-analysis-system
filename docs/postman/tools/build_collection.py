@@ -45,7 +45,8 @@ PRE_REQUEST = r"""/**
  * Auto-authentication. Keeps {{access_token}} (user) and {{admin_access_token}} (admin, for
  * /admin/* requests) valid: reuses the token until it expires, then refreshes it with the
  * refresh token, then logs in with user_email/user_password (admin_email/admin_password).
- * /ingest/* requests (the news ingestion API, admins only) use the admin token too.
+ * /ingest/* requests (the news ingestion API, admins only) and requests whose own auth is
+ * {{admin_access_token}} (e.g. creating the TRIAD push key) use the admin token too.
  * Skipped for /health, the public /auth/* endpoints and requests sent with an X-API-Key.
  */
 const path = pm.request.url.getPath();
@@ -54,7 +55,8 @@ const withApiKey = pm.request.headers.has("X-API-Key");
 const store = pm.environment.name ? pm.environment : pm.collectionVariables;
 
 if (!publicPath && !withApiKey && pm.variables.get("auto_auth") !== "false") {
-    const admin = /(^|\/)(admin|ingest)\//.test(path); // ingestion: news:write = an admin
+    const asAdmin = JSON.stringify(pm.request.auth ? pm.request.auth.toJSON() : {}).includes("admin_access_token");
+    const admin = asAdmin || /(^|\/)(admin|ingest)\//.test(path); // ingestion: news:write = an admin
     ensureToken(admin ? "admin_" : "", admin ? "admin_email" : "user_email",
         admin ? "admin_password" : "user_password");
 }
@@ -132,7 +134,8 @@ if (pm.response.code === 429) {
 if (pm.response.code === 401 && pm.request.headers.has("Authorization")) {
     // A token revoked or signed with another secret: force a fresh login next time.
     const store = pm.environment.name ? pm.environment : pm.collectionVariables;
-    const prefix = /(^|\/)(admin|ingest)\//.test(pm.request.url.getPath()) ? "admin_" : "";
+    const asAdmin = JSON.stringify(pm.request.auth ? pm.request.auth.toJSON() : {}).includes("admin_access_token");
+    const prefix = asAdmin || /(^|\/)(admin|ingest)\//.test(pm.request.url.getPath()) ? "admin_" : "";
     store.unset(prefix + "access_token_expires_at");
 }"""
 
