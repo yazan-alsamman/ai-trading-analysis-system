@@ -101,6 +101,18 @@ without `not_macro` rows is reported descriptively.
    reported, not fixed by rerunning**. Disagreements are settled by discussion; the settled label
    is the truth.
 
+**Change to steps 3 and 4 (2026-12-04, after approval, before any label; Yazan's decision, sent to
+Fadi the same day).** The OpenRouter models were not run. One LLM pre-labeller is used instead:
+Claude, run in a Claude Code session on the private server (the exact model is recorded with the
+labels on the server). As registered, it sees only the guide and each headline (uid and headline
+text in chunk files; no date, source, split or model output), and it labels train, V1 and V2,
+never the test. Differences from the registered steps: no temperature setting; one vendor, not two;
+the guide was drafted with help from the same assistant (disclosed). Step 4 becomes: Yazan labels
+every row the pre-labeller flags `mixed` or `unsure`, plus a random 10% of the other rows **blind**
+(he is not shown the LLM label). Cohen's kappa between the LLM label and Yazan's blind label on
+that 10%: below 0.6, the guide is revised and steps 1-4 are rerun before any training, as
+registered. Steps 1, 2 and 5 and sections 7-9 are unchanged.
+
 ## 7. Model and selection
 
 - **M1 starts from F2's served weights** (`finbert-gold-v1`, seed 20261118) and is trained on
