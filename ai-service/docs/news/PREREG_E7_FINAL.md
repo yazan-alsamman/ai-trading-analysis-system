@@ -1,6 +1,6 @@
 # E7 model on the 2026 cTrader final test (registration)
 
-**Status: draft 2026-12-02, for Fadi's review. Nothing in this text has been computed. No 2026
+**Status: written 2026-12-02; Part 2 and Fadi's review changes 2026-12-04; for Fadi's signature. Nothing in this text has been computed. No 2026
 price, outcome or feature value has been read; the power count in §6 uses calendar and bar
 timestamps only.** Part 2 (F3, F4: the five-minute model) added 2026-12-04, before Fadi's
 review and before any read; nothing in it has been computed either.
@@ -81,7 +81,7 @@ reply.
 ## 6. Power (from timestamps only)
 
 Counted on 2026-12-02 from the calendar and the `candles_1m` timestamps only (read-only query
-`power_count_2026.sql`, approved by Yazan; no price column selected), 2026-01-12 to 2026-11-10:
+[`power_count_2026.sql`](power_count_2026.sql), committed as run, approved by Yazan; no price column selected), 2026-01-12 to 2026-11-10:
 
 | | Count |
 | --- | --- |
@@ -109,8 +109,8 @@ Decision on timing (to be agreed with Fadi before the read): (a) read once at D 
 report any non-pass as **inconclusive** (the MDEs are well above the effect sizes seen), or (b) wait
 for more live data until F2's MDE is at or below 0.0018 (about K = 26, late 2027), then read once.
 F1 against B2 stays primary as Fadi asked, but on this power a non-pass of F1 says nothing; only a
-pass would be informative. Proposed: **(a)**, because waiting does not rescue F1 and the project
-needs the out-of-sample figure now; to be confirmed by Fadi.
+pass would be informative. **Decided by Fadi on 2026-12-04: (a)**, read once now with D = 2026-11-10
+(F1 cannot be powered at any horizon, F2 would need until late 2027, F3 is close to 80% power).
 
 ## 7. Evaluation
 
@@ -120,7 +120,11 @@ needs the out-of-sample figure now; to be confirmed by Fadi.
 - **F1 passes** if the E7 model's mean loss is below B2's and p < 0.05. **F2** with the same rule,
   reported with Holm over F1 and F2.
 - Reported: coverage of each QL model (registered band 55-65%), loss per month and per lead event,
-  E1's QL − B2, G3 exclusions, the bid-bar check, the spread rule if used.
+  E1's QL − B2, G3 exclusions, the spread rule if used. **B2's coverage**, overall and per lead
+  event, beside the QL models' coverage.
+- **The bid-bar check is reported explicitly**: the price side the feed records, and whether the
+  2026 bars are backfilled cTrader history or live capture (spread is missing on 94% of them),
+  with the evidence used to decide it.
 - A non-pass with MDE above 0.0018 is reported as inconclusive, not as evidence against E7.
 
 ## 8. Data use
@@ -128,6 +132,9 @@ needs the out-of-sample figure now; to be confirmed by Fadi.
 - The `candles_1m` export is read once, by one run of the committed code, after the freeze record is
   committed and Fadi has replied. A rerun only after a dated addendum (bug fix), logged as a new look.
 - The power count reads timestamps only; no price column is selected by that query.
+- **`candles_1m` after D (from 2026-11-11) stays unread for news research.** It is kept as a fresh
+  test for a possible confirmatory F2 registration. No loss of any news model is computed on live
+  data after D (the B2 display of P2.7 shows forecasts, not losses).
 
 ## 9. Reported with it
 
@@ -199,14 +206,26 @@ As §7: mean pinball loss over the three quantiles, per cluster, on `y_e4`; diff
 comparison); one-sided four-week block bootstrap, 10,000 resamples, seed 20261204. **F3 passes** if
 stage C's mean loss is below stage B's with Holm-adjusted p < 0.05; **F4** with the same rule against
 BC. Reported: coverage of stage C (registered band 55-65%), loss per month and per lead, the dollar
-width of the 20-80 band for NFP, CPI and FOMC clusters (for display only).
+width of the 20-80 band for NFP, CPI and FOMC clusters (for display only). As in §7, **a non-pass of
+F3 or F4 is reported as inconclusive**, not as evidence against stage C.
 
 ### P2.6 Data use and serving
 
 The same single read as Part 1 (§8): Parts 1 and 2 are scored by one run of the committed code. Nothing
-is served from F3 or F4 without a separate decision from Fadi. If F3 and F4 pass and Fadi approves,
-the served forecast would be stage C at t0 + 5 minutes, shown as a range for the rest of the hour,
-with its coverage stated.
+is served from F3 or F4 without a separate decision from Fadi. **Serving stage C needs both F3 and F4
+to pass** (Fadi, 2026-12-04: F4 against BC is the question that matters for serving, since stage B
+adds nothing over stage A per E2). If both pass and Fadi approves, the served forecast would be stage
+C at t0 + 5 minutes, shown as a range for the rest of the hour, with its coverage stated.
+
+### P2.7 B2 as a displayed pre-release estimate (product decision, agreed in principle 2026-12-04)
+
+Fadi agreed in principle to show B2 before each USD importance-3 release, as a product decision
+outside §11 of the main registration (which serves only passing stages). Conditions, all before it is
+shown: (1) a dated addendum to §11 of `PREREG_NEWS_REVISED.md` serving B2 as a **descriptive
+baseline**, not as a model that passed (Addendum 2 there); (2) it starts only **after the single
+read**, showing B2's coverage measured on cTrader 2026, not on INZO; (3) any lead event whose 2026
+coverage is outside 45-65% is hidden or flagged; (4) a frozen B2 version with a hash in
+`final_freeze.json`, labelled as a size estimate with no direction.
 
 ## Fadi's conditions (2026-12-02) and where they are met
 
@@ -219,6 +238,16 @@ with its coverage stated.
 The same five conditions apply to Part 2: power before the read (P2.4), a simple baseline (F4,
 BC), everything frozen in the same record (P2.3), the same single read (P2.6), no serving without
 his decision (P2.6).
+
+## Fadi's review of 2026-12-04 and where it is met
+
+1. "Draft" removed from the status line.
+2. `power_count_2026.sql` committed as run (§6).
+3. `candles_1m` after D stays unread for news research (§8).
+4. B2's coverage reported overall and per lead event (§7).
+5. A non-pass of F3 or F4 reported as inconclusive (P2.5).
+Also recorded: timing (a) (§6), serving stage C needs F3 and F4 (P2.6), the bid-bar result reported
+explicitly (§7), B2 display conditions (P2.7).
 
 ## Approval
 
