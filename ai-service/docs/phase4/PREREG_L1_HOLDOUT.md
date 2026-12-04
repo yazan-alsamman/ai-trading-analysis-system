@@ -1,6 +1,6 @@
 # Registration: one consistency read of L1 against E0 on the secondary holdout
 
-**Status: DRAFT 2026-12-04, awaiting Fadi's approval. Nothing below has run.**
+**Status: APPROVED 2026-12-04, Fadi Elias. Approved before any run.**
 Requested by Fadi on 2026-12-04 (e-mail "Candidate studies for IEEE / the report", answer 2) for
 paper 1 (SMC/ICT, IEEE Access). Code: `app/research/l1_holdout.py`
 (`python -m app research l1-holdout`), which refuses to run until this file says
