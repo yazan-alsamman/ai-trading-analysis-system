@@ -2,7 +2,8 @@
 
 **Status: draft 2026-12-02, for Fadi's review. Nothing in this text has been computed. No 2026
 price, outcome or feature value has been read; the power count in §6 uses calendar and bar
-timestamps only.**
+timestamps only.** Part 2 (F3, F4: the five-minute model) added 2026-12-04, before Fadi's
+review and before any read; nothing in it has been computed either.
 Author: Yazan (with Claude). Reviewer: Fadi. Follows `PREREG_NEWS_REVISED.md` (approved at
 `a9df605`), its Addendum 1 (E7), and the registered run of 2026-12-02 (`docs/news/result.md`,
 original `run_result.json` SHA-256 `951661c1…2735f23`). Fadi agreed in principle on 2026-12-02
@@ -136,6 +137,77 @@ Per-lead losses, monthly losses, coverage per month, the timestamp count, the so
 
 Nothing is served from F1 or F2 without a separate decision from Fadi.
 
+## Part 2: the five-minute model (F3, F4), added 2026-12-04
+
+Added by Yazan (with Claude) on 2026-12-04, before Fadi has reviewed or signed this text and before
+any 2026 price has been read. Motivation, stated now: in the registered run the strongest result was
+E4 (reported, decides nothing): stage C against stage B on the E4 target, −0.0085 (95% −0.0106 to
+−0.0065), p 0.0001, 1,410 clusters (walk-forward 2018-01 to 2024-06). Part 1 asks about the forecast
+before the release, where B2 is hard to beat. Part 2 asks whether the forecast made **5 minutes
+after the release** holds up on unseen data, because that is the forecast a user would see on the
+platform after NFP or CPI. Sizes only; no direction is forecast.
+
+### P2.1 Questions
+
+- **F3 (primary of Part 2).** The registered stage C model (QL, §5.4 of the main registration:
+  stage B features plus log range and log absolute move of the first five minutes) forecasts the E4
+  target (log range over [t0 + 5m, t0 + 60m) / P) better than stage B of the same family. This is
+  E4 repeated, unchanged, on the 2026 cTrader data.
+- **F4 (secondary).** Stage C beats **BC**, a simple baseline defined now: OLS of the E4 target on
+  the first-five-minute log range and B1's value (the lead's past median y_60), with the residual
+  quantiles 0.2 / 0.5 / 0.8 of the training fit added to the prediction (as B2). BC exists so that
+  stage C is also measured against something a reviewer could compute by hand.
+
+Holm over F3 and F4 (a separate family from F1 and F2).
+
+### P2.2 Data and clusters
+
+The same export, calendar, G3 rule and bid-bar check as Part 1 (§2). Clusters: the Part 1 usable
+set (no 60-minute overlap, G3 pass) restricted, as in E4, to clusters with a valid z for the lead
+(G4 applied, at least 8 earlier surprises) and all five stage C input bars present. Because the
+G3 rule already requires every bar in [t0 − 10m, t0 + 10m], the five input bars are present for
+every G3 pass. The z-valid count is taken from the calendar file only (actual and forecast columns,
+no price) and written into the freeze record before the read. Estimate, stated now: E4 used 1,410
+of the walk-forward clusters, about 60% of them, which gives roughly 130 to 140 of the 224 usable
+2026 clusters.
+
+### P2.3 Models (frozen before the read)
+
+- **Stage B QL** and **stage C QL**: the E2 family (QL), features of §5.3 and §5.4 of the main
+  registration, unchanged, target `y_e4`, CQR to 60% nominal coverage, L1 penalty by the registered
+  inner CV.
+- **BC**: as defined in F4, fitted by OLS, no penalty.
+- All three refitted once on every cluster from 2012-01-01 to 2026-01-09 with a valid `y_e4`
+  (as E4's training rows); penalties, conformal shifts and coefficient hashes go into
+  `final_freeze.json` (§5) with Part 1's models.
+
+### P2.4 Power (estimated now; recomputed from the calendar count before the read)
+
+The registered run does not store E4's per-block differences, so the block SD is estimated from its
+confidence interval: half-width 0.0020 over about 84 four-week blocks gives a block-mean SD of about
+0.0096 at about 17 clusters per block. With about 11 clusters per block in 2026 the SD scales to about
+0.012. With K = 12 blocks: **F3 MDE ≈ 2.49 × 0.012 / √12 ≈ 0.0086**, close to E4's measured gain of
+0.0085. If the 2026 effect equals E4's, power for F3 is therefore close to 80% (somewhat less after
+Holm over two tests and with fewer z-valid clusters than estimated): a pass is informative, a
+non-pass is reported as inconclusive. F4's MDE cannot be estimated (BC was not run before); it is
+reported with its interval. The freeze record replaces these estimates with the count from the
+calendar.
+
+### P2.5 Evaluation
+
+As §7: mean pinball loss over the three quantiles, per cluster, on `y_e4`; difference (stage C −
+comparison); one-sided four-week block bootstrap, 10,000 resamples, seed 20261204. **F3 passes** if
+stage C's mean loss is below stage B's with Holm-adjusted p < 0.05; **F4** with the same rule against
+BC. Reported: coverage of stage C (registered band 55-65%), loss per month and per lead, the dollar
+width of the 20-80 band for NFP, CPI and FOMC clusters (for display only).
+
+### P2.6 Data use and serving
+
+The same single read as Part 1 (§8): Parts 1 and 2 are scored by one run of the committed code. Nothing
+is served from F3 or F4 without a separate decision from Fadi. If F3 and F4 pass and Fadi approves,
+the served forecast would be stage C at t0 + 5 minutes, shown as a range for the rest of the hour,
+with its coverage stated.
+
 ## Fadi's conditions (2026-12-02) and where they are met
 
 1. Power first: §6 (count from timestamps only; MDE; timing choice before the read).
@@ -143,6 +215,10 @@ Nothing is served from F1 or F2 without a separate decision from Fadi.
 3. Everything frozen before the read: §3, §4, §5.
 4. One read, E1's QL, the E7 model and B2 together, G3 and the bid-bar check defined first: §2, §4, §8.
 5. Nothing served without his decision: §10.
+
+The same five conditions apply to Part 2: power before the read (P2.4), a simple baseline (F4,
+BC), everything frozen in the same record (P2.3), the same single read (P2.6), no serving without
+his decision (P2.6).
 
 ## Approval
 
