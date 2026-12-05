@@ -9,6 +9,10 @@ import 'package:trading_app/core/network/api_providers.dart';
 import 'package:trading_app/core/network/auth_interceptor.dart';
 import 'package:trading_app/core/storage/preferences_provider.dart';
 import 'package:trading_app/features/alerts/data/alerts_repository.dart';
+import 'package:trading_app/features/alerts/data/api_alerts_repository.dart';
+import 'package:trading_app/features/alerts/data/hybrid_alerts_repository.dart';
+import 'package:trading_app/features/notifications/data/api_notifications_repository.dart';
+import 'package:trading_app/features/notifications/data/notifications_repository.dart';
 import 'package:trading_app/features/markets/data/api_market_data_repository.dart';
 import 'package:trading_app/features/markets/data/hybrid_market_data_repository.dart';
 import 'package:trading_app/features/markets/data/caching_market_data_repository.dart';
@@ -83,8 +87,22 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final c = _container(ApiFeature.values.toSet(), [sharedPreferencesProvider.overrideWithValue(prefs)]);
-    // H4a: simulated alerts are stored locally (LocalAlertsRepository extends the in-memory one)
-    expect(c.read(alertsRepositoryProvider), isA<LocalAlertsRepository>());
+    // H4a: simulated alerts are stored locally (LocalAlertsRepository extends the in-memory one).
+    // R6a: alerts flag on → hybrid per instrument: the server for real ones, local for simulated
+    final alerts = c.read(alertsRepositoryProvider);
+    expect(alerts, isA<HybridAlertsRepository>());
+    expect((alerts as HybridAlertsRepository).real, isA<ApiAlertsRepository>());
+    expect(alerts.local, isA<LocalAlertsRepository>());
+    expect(
+      _container({}, [sharedPreferencesProvider.overrideWithValue(prefs)]).read(alertsRepositoryProvider),
+      isA<LocalAlertsRepository>(),
+    );
+    // R6a: notifications flag on → the server inbox (cache on top)
+    expect(c.read(notificationsSourceRepositoryProvider), isA<ApiNotificationsRepository>());
+    expect(
+      _container({}, [sharedPreferencesProvider.overrideWithValue(prefs)]).read(notificationsSourceRepositoryProvider),
+      isA<SimulatedNotificationsRepository>(),
+    );
     // H5a: the switch is on the source; the offline cache sits on top of it
     // markets is connected: the real source sits under the cache
     // R4: per instrument: real ones from the API, the rest simulated

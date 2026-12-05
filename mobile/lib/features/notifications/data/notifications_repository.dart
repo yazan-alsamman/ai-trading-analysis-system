@@ -13,51 +13,89 @@ import '../../../core/database/cache_support.dart';
 import '../../../core/database/database_providers.dart';
 import '../../../core/database/user_cache_guard.dart';
 import '../../markets/data/market_providers.dart';
+import 'api_notifications_repository.dart';
 import 'caching_notifications_repository.dart';
 import '../../../core/network/api_config.dart';
 import '../../../core/network/api_providers.dart';
 
-/// `NotificationRead` (backend/app/schemas/notifications.py) → domain
+/// `NotificationRead` (docs/api/openapi.json) → domain. عنصر ناقص (id، نوع،
+/// عنوان، وقت) بينرمى؛ نوع ما منعرفه بيضل (System) بعنوان الخادم ونصّه كما هم
+/// (ممكن عربي: الخادم بيكتبهم بلغة تفضيلات الحساب، وما في باراميتر لغة).
 final class NotificationDto {
   const NotificationDto(this.json);
 
   final Json json;
 
   AppNotification? toDomain() {
-    final id = json.string('id');
-    final kind = NotificationKind.fromApi(json.string('type'));
+    final id = json.string('id')?.trim();
+    final type = json.string('type')?.trim();
+    final kind = NotificationKind.fromApi(type);
     final title = json.string('title')?.trim();
     final createdAt = json.dateTime('created_at');
-    if (id == null || kind == null || title == null || title.isEmpty || createdAt == null) return null;
-    final symbol = json.object('data')?.string('symbol')?.trim().toUpperCase();
+    if (id == null || id.isEmpty || kind == null || title == null || title.isEmpty || createdAt == null) return null;
+    final symbol = _symbol(json.object('data'));
     return AppNotification(
       id: id,
       kind: kind,
       title: title,
       body: json.string('body')?.trim() ?? '',
       createdAt: createdAt,
-      symbol: symbol == null || symbol.isEmpty ? null : symbol,
+      symbol: symbol,
       readAt: json.dateTime('read_at'),
+      type: type,
     );
+  }
+
+  /// الأداة المذكورة: `data.instrument.symbol` (price_alert، ai_setup، signal)،
+  /// `data.instrument_symbol` (new_post)، أو `data.symbol` (المحاكاة والكاش).
+  /// الضغط بيفتحها بس إذا بالكتالوج (الشاشة بتفحص).
+  static String? _symbol(Json? data) {
+    if (data == null) return null;
+    final raw = data.object('instrument')?.string('symbol') ?? data.string('instrument_symbol') ?? data.string('symbol');
+    final symbol = raw?.trim().toUpperCase();
+    return symbol == null || symbol.isEmpty ? null : symbol;
   }
 }
 
-/// مصدر الإشعارات - بيتبدّل بتنفيذ API (`/notifications`).
-/// النص جاي من الخادم بلغة الحساب، فـ [languageCode] بيوصل مع الطلب.
+/// صفحة من صندوق الإشعارات (R6a). [nextOffset] = الـ offset للصفحة الجاية
+/// (عدد العناصر يلي رجعت من الخادم، حتى يلي انرمت).
+@immutable
+final class NotificationsPage {
+  const NotificationsPage({required this.items, required this.hasMore, required this.nextOffset});
+
+  final List<AppNotification> items;
+  final bool hasMore;
+  final int nextOffset;
+}
+
+/// مصدر الإشعارات: محاكاة أو الخادم (`/me/notifications`، [ApiNotificationsRepository]).
 abstract interface class NotificationsRepository {
+  /// أول صفحة (الأحدث أول). [languageCode] للمحاكاة بس: نص الخادم بلغة الحساب.
   Future<List<AppNotification>> list({required String languageCode});
+
+  /// R6a: صفحة من [offset]. المحاكاة: كل شي بصفحة وحدة.
+  Future<NotificationsPage> page({required String languageCode, required int offset});
+
+  /// R6a: عدد غير المقروء من الخادم (`GET /me/notifications/unread-count`)؛
+  /// null = ما في (المحاكاة): الجرس بيعدّ من القائمة
+  Future<int?> unreadCount();
+
+  /// R6a: الحذف بيرجع بـ [restore]؟ false (الخادم، ما في route) = حذف مأجّل:
+  /// الـ DELETE بينبعت لما تتسكّر الـ snackbar (DeferredCommits)
+  bool get supportsRestore;
+
   Future<void> setRead(String id, {required bool read});
   Future<void> markAllRead();
   Future<void> delete(String id);
 
-  /// يرجّع إشعار انحذف (Undo)
+  /// يرجّع إشعار انحذف (Undo) - المحاكاة بس ([supportsRestore])
   Future<void> restore(String id);
 
-  /// H4a: إشعار داخل التطبيق لتنبيه سعر اشتغل (نوع `price_alert`، `data.symbol`
-  /// بيفتح الأداة). مرة وحدة لكل تنبيه: نفس [PriceAlertNotice.notificationId]
-  /// تاني مرة = false وما بينضاف شي.
-  /// TODO(API): الخادم بينشئه لما التنبيه يشتغل و`GET /me/notifications` بيرجّعه
-  /// (`type: price_alert`، `data: {symbol, alert_id, value, price}`)؛ التطبيق ما بيبعتو.
+  /// H4a: إشعار داخل التطبيق لتنبيه سعر **محاكى** اشتغل (نوع `price_alert`،
+  /// `data.symbol` بيفتح الأداة). مرة وحدة لكل تنبيه: نفس
+  /// [PriceAlertNotice.notificationId] تاني مرة = false وما بينضاف شي.
+  /// الخادم بينشئ إشعارات تنبيهاته لحاله: المصدر الحقيقي بيرجّع false دايمًا
+  /// (ما منكتب صفوف محاكاة بصندوق حقيقي).
   Future<bool> addPriceAlert(PriceAlertNotice notice);
 }
 
@@ -130,6 +168,19 @@ class SimulatedNotificationsRepository implements NotificationsRepository {
       'created_at': row.createdAt.toIso8601String(),
       'read_at': row.readAt?.toIso8601String(),
     };
+  }
+
+  @override
+  bool get supportsRestore => true;
+
+  @override
+  Future<int?> unreadCount() async => null;
+
+  @override
+  Future<NotificationsPage> page({required String languageCode, required int offset}) async {
+    final all = await list(languageCode: languageCode);
+    final items = offset <= 0 ? all : all.skip(offset).toList();
+    return NotificationsPage(items: items, hasMore: false, nextOffset: offset + items.length);
   }
 
   @override
@@ -255,7 +306,8 @@ final class _Row {
       };
 }
 
-/// مصدر الإشعارات نفسه (محاكاة أو API) - يلي بيتبدّل بالـ API
+/// مصدر الإشعارات نفسه: `notifications` بـ USE_REAL_API → الخادم
+/// ([ApiNotificationsRepository])؛ غير هيك المحاكاة (لحد الحذف الأخير، §6e (h))
 final notificationsSourceRepositoryProvider = Provider<NotificationsRepository>((ref) {
   // H5c: المحاكاة بتحفظ المقروء / المحذوف بالذاكرة → نسخة جديدة لكل حساب
   ref.watch(cacheOwnerProvider);
@@ -266,8 +318,13 @@ final notificationsSourceRepositoryProvider = Provider<NotificationsRepository>(
       latency: const Duration(milliseconds: 300),
       prefs: ref.watch(sharedPreferencesProvider),
     ),
+    real: () => ApiNotificationsRepository(ref.watch(apiClientProvider)),
   );
 });
+
+/// R6a: الصندوق من الخادم؟ (الكاش مفصول: `real:` / `sim:`)
+final notificationsRealProvider =
+    Provider<bool>((ref) => ref.watch(useRealApiProvider(ApiFeature.notifications)));
 
 /// H5b: كاش الإشعارات (نفس قاعدة Drift)
 final notificationsCacheProvider =
@@ -286,6 +343,8 @@ NotificationsRepository createNotificationsRepository(Ref ref) {
     cache: ref.watch(notificationsCacheProvider),
     isOffline: () => ref.read(networkStatusProvider) == NetworkStatus.offline,
     owner: ref.watch(cacheOwnerProvider),
+    // R6a: صفوف المحاكاة ما بتنقرا والخادم شغّال، ولا العكس
+    sourceKey: source.supportsRestore ? CachingNotificationsRepository.simulatedSourceKey : CachingNotificationsRepository.realSourceKey,
     ownerStillCurrent: ownerStillCurrent(ref, ref.read(cacheOwnerProvider)),
     clock: ref.watch(marketCacheClockProvider),
   );

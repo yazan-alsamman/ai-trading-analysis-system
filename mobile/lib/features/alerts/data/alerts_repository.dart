@@ -7,7 +7,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/data/json.dart';
 import '../../../core/storage/preferences_provider.dart';
+import '../../markets/data/instrument_resolver.dart';
 import '../models/price_alert.dart';
+import 'api_alerts_repository.dart';
+import 'hybrid_alerts_repository.dart';
 import '../../../core/network/api_config.dart';
 import '../../../core/network/api_providers.dart';
 
@@ -86,8 +89,13 @@ final class PriceAlertDto {
       };
 }
 
-/// مصدر التنبيهات - بيتبدّل بتنفيذ API (`/me/price-alerts`)
+/// مصدر التنبيهات: محلي (أدوات المحاكاة)، الخادم ([ApiAlertsRepository]،
+/// `/me/price-alerts`، الأدوات الحقيقية)، أو الاتنين ([HybridAlertsRepository]).
 abstract interface class AlertsRepository {
+  /// R6a: الحذف بيرجع بـ [restore]؟ false (تنبيه خادم، ما في route) = حذف
+  /// مأجّل بالـ ViewModel لحد ما تتسكّر الـ snackbar (DeferredCommits)
+  bool restorable(String id);
+
   /// `GET /me/price-alerts` (+ `/history` للي اشتغلت/انتهت)
   Future<List<PriceAlert>> list();
 
@@ -132,6 +140,9 @@ class InMemoryAlertsRepository implements AlertsRepository {
 
   @protected
   List<Map<String, Object?>> get rows => _rows;
+
+  @override
+  bool restorable(String id) => true;
 
   /// بعد كل تغيير (المحلي بيكتب بالتخزين)
   @protected
@@ -268,13 +279,34 @@ class LocalAlertsRepository extends InMemoryAlertsRepository {
 /// ساعة التنبيهات (الانتهاء والإنشاء). الاختبارات بتثبّتها.
 final alertsClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
+/// R6a: `alerts` بـ USE_REAL_API → [HybridAlertsRepository]: الأداة الحقيقية
+/// (حسب نفس الحلّ تبع السوق والواجهة) على الخادم، والمحاكاة محلية متل قبل.
+/// بدون `markets` كل الأدوات محاكاة = كلها محلية (ولا طلب).
 final alertsRepositoryProvider = Provider<AlertsRepository>((ref) {
   // H5d: لكل حساب - نسخة جديدة لما يتغيّر الحساب (التخزين المحلي تبع الحساب
   // السابق بينمسح بالـ guard، والذاكرة بتروح مع النسخة القديمة)
   ref.watch(cacheOwnerProvider);
-  return apiSource(
+  LocalAlertsRepository local() =>
+      LocalAlertsRepository(ref.watch(sharedPreferencesProvider), clock: ref.watch(alertsClockProvider));
+  return apiSource<AlertsRepository>(
     ref,
     ApiFeature.alerts,
-    simulated: () => LocalAlertsRepository(ref.watch(sharedPreferencesProvider), clock: ref.watch(alertsClockProvider)),
+    simulated: local,
+    real: () {
+      final resolution = ref.watch(resolvedInstrumentsProvider.future);
+      return HybridAlertsRepository(
+        real: ApiAlertsRepository(
+          ref.watch(apiClientProvider),
+          // الـ UUID من الخادم بس (الحلّ)، ولا مرة مكتوب
+          instrumentId: (symbol) async {
+            final resolved = (await resolution)[symbol.trim().toUpperCase()];
+            return resolved != null && resolved.isReal ? resolved.id : null;
+          },
+          clock: ref.watch(alertsClockProvider),
+        ),
+        local: local(),
+        resolver: FixedInstrumentResolver(resolution),
+      );
+    },
   );
 });

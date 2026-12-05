@@ -8,6 +8,7 @@ import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../core/widgets/price_flash.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../alerts/view_models/alerts_view_model.dart';
 import '../../alerts/widgets/alerts_section.dart';
 import '../../alerts/widgets/set_alert_sheet.dart';
 import '../../forecast/view_models/forecast_view_model.dart';
@@ -47,8 +48,9 @@ class MarketScreen extends ConsumerWidget {
     final gutter = AppSpacing.gutter(context);
     // R4: أداة حقيقية (أو مصدرها لسّا مش معروف) = بدون أي شي مبني على المحاكاة:
     // رأي النموذج، مناطق الخطة، التوقّع، "Size this trade"، "Request analysis"،
-    // والتنبيهات (لحد R6)
+    // R6a: التنبيهات رجعت للأداة الحقيقية (على الخادم، `alerts` مفعّل)
     final simulatedOutput = ref.watch(showsSimulatedOutputProvider(symbol));
+    final alertsAvailable = ref.watch(alertsAvailableProvider(symbol));
 
     final Widget body;
     if (instrument == null) {
@@ -78,6 +80,8 @@ class MarketScreen extends ConsumerWidget {
           if (simulatedOutput) ...[
             const SizedBox(height: AppSpacing.md),
             _ModelReadCard(instrument: instrument),
+          ],
+          if (alertsAvailable) ...[
             const SizedBox(height: AppSpacing.lg),
             AlertsSection(instrument: instrument),
           ],
@@ -86,7 +90,7 @@ class MarketScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      floatingActionButton: instrument == null || !simulatedOutput
+      floatingActionButton: instrument == null || !alertsAvailable
           ? null
           : FloatingActionButton.extended(
               onPressed: () => setAlertAndConfirm(context, instrument: instrument),

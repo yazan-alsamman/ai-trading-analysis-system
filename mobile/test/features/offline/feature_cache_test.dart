@@ -103,6 +103,14 @@ final class _SwitchableNotifications implements NotificationsRepository {
   @override
   Future<List<AppNotification>> list({required String languageCode}) =>
       failing ? Future.error(StateError('server down')) : inner.list(languageCode: languageCode);
+  // R6a: الكاش بيقرأ أول صفحة
+  @override
+  Future<NotificationsPage> page({required String languageCode, required int offset}) =>
+      failing ? Future.error(StateError('server down')) : inner.page(languageCode: languageCode, offset: offset);
+  @override
+  Future<int?> unreadCount() => inner.unreadCount();
+  @override
+  bool get supportsRestore => inner.supportsRestore;
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

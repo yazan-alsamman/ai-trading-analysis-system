@@ -494,6 +494,11 @@ class AppLocalizations {
       'undo': 'Undo',
       'alertRowRises': 'Rises to {price}',
       'alertRowFalls': 'Falls to {price}',
+      'alertRowMoves': 'Moves ±{pct}%',
+      'alertRowMovesWithin': 'Moves ±{pct}% within {minutes} min',
+      'alertLimitReached': 'You’ve reached the limit of active alerts. Pause or delete one, then try again.',
+      'alertRejected': 'The server didn’t accept this alert. Check the level and the expiry, then try again.',
+      'alertGone': 'This alert no longer exists. Pull to refresh the list.',
       'alertRowLabel': '{rule}, {state}. Swipe to delete.',
       // H4a: alert states + workspace undo/redo
       'alertExpired': 'Expired',
@@ -710,6 +715,7 @@ class AppLocalizations {
       'notifMarkUnread': 'Mark as unread',
       'notifDelete': 'Delete',
       'notifDeleted': 'Notification deleted',
+      'notifShowMore': 'Show more',
       'notifUnread': 'Unread',
       'notifActionFailed': 'That didn’t work. Try again.',
       'notifLoadError': 'Notifications could not be loaded.',
@@ -1704,6 +1710,11 @@ class AppLocalizations {
       'undo': 'تراجع',
       'alertRowRises': 'يرتفع إلى {price}',
       'alertRowFalls': 'ينخفض إلى {price}',
+      'alertRowMoves': 'يتحرك ±{pct}%',
+      'alertRowMovesWithin': 'يتحرك ±{pct}% خلال {minutes} دقيقة',
+      'alertLimitReached': 'وصلت إلى الحد الأقصى للتنبيهات النشطة. أوقف تنبيهًا أو احذفه ثم حاول مجددًا.',
+      'alertRejected': 'لم يقبل الخادم هذا التنبيه. تحقّق من المستوى ومدة الصلاحية ثم حاول مجددًا.',
+      'alertGone': 'لم يعد هذا التنبيه موجودًا. اسحب لتحديث القائمة.',
       'alertRowLabel': '{rule}، {state}. اسحب للحذف.',
       // H4a: alert states + workspace undo/redo
       'alertExpired': 'منتهي',
@@ -1920,6 +1931,7 @@ class AppLocalizations {
       'notifMarkUnread': 'تعليم كغير مقروء',
       'notifDelete': 'حذف',
       'notifDeleted': 'تم حذف الإشعار',
+      'notifShowMore': 'عرض المزيد',
       'notifUnread': 'غير مقروء',
       'notifActionFailed': 'لم ينجح ذلك. حاول مجددًا.',
       'notifLoadError': 'تعذّر تحميل الإشعارات.',
@@ -2842,6 +2854,12 @@ class AppLocalizations {
   String get undo => _v('undo');
   String alertRowRises(String price) => _f('alertRowRises', {'price': price});
   String alertRowFalls(String price) => _f('alertRowFalls', {'price': price});
+  String alertRowMoves(String pct) => _f('alertRowMoves', {'pct': pct});
+  String alertRowMovesWithin(String pct, String minutes) =>
+      _f('alertRowMovesWithin', {'pct': pct, 'minutes': minutes});
+  String get alertLimitReached => _v('alertLimitReached');
+  String get alertRejected => _v('alertRejected');
+  String get alertGone => _v('alertGone');
   String alertRowLabel(String rule, String state) => _f('alertRowLabel', {'rule': rule, 'state': state});
   // H4a
   String get alertExpired => _v('alertExpired');
@@ -3062,6 +3080,7 @@ class AppLocalizations {
   String get notifMarkUnread => _v('notifMarkUnread');
   String get notifDelete => _v('notifDelete');
   String get notifDeleted => _v('notifDeleted');
+  String get notifShowMore => _v('notifShowMore');
   String get notifUnread => _v('notifUnread');
   String get notifActionFailed => _v('notifActionFailed');
   String get notifLoadError => _v('notifLoadError');

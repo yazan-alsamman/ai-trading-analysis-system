@@ -107,7 +107,8 @@ Future<AppDatabaseHolder> savedCache(
   }
   if (notifications) {
     final list = await SimulatedNotificationsRepository(clock: () => kTestNow).list(languageCode: 'en');
-    await settle(tester, NotificationsCache(db).save(owner, 'en', list, kTestNow));
+    // R6a: مفتاح الكاش فيه المصدر (`sim:` المحاكاة، `real:` الخادم)
+    await settle(tester, NotificationsCache(db).save(owner, 'sim:en', list, kTestNow));
   }
   return db;
 }
