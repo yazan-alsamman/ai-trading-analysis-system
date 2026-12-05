@@ -120,6 +120,14 @@ temperature setting; one vendor, not two; the guide was drafted with help from t
   Cohen's kappa on the V2 audit is at least 0.6. The same gate then applies to the V1 and train
   audits; below 0.6 the guide is revised and steps 1-4 are rerun before any training.
 
+**V2 gate not passed, rerun (2026-12-05).** The V2 audit gave kappa 0.288. The review of the 31
+disagreements found that most came from the human labeller reading drivers against the guide's
+own table; Yazan confirmed the guide's rules stand (2026-12-05). The guide is not changed;
+clarification note 2 (`MACRO_LABEL_CLARIFICATIONS_v2.md`) settles the remaining cases, and the
+review tool shows a summary of the guide's table. V2 is labelled again by a fresh isolated
+labeller with both notes, and Yazan audits 20% of V2 drawn only from rows he has not seen; V1
+and train wait for that gate.
+
 Steps 1, 2 and 5 and sections 7-9 are unchanged. A first pass made before these conditions (all
 splits, without isolation) is discarded and never used (TRIALS.md).
 

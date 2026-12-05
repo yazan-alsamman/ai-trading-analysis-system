@@ -21,6 +21,16 @@ from pathlib import Path
 LABELS = {"p": "positive", "n": "negative", "0": "neutral"}
 FLAGS = {"x": "not_macro", "m": "mixed", "u": "unsure"}
 FIELDS = ("uid", "split", "my_label", "flags", "note")
+CHEAT = """For GOLD (guide table and clarification notes):
+  negative: dollar up, USD/JPY USD/CHF USD/CAD up, EUR/GBP/AUD vs USD down, hawkish Fed or hike
+            in play, yields up, strong US data (jobs, GDP, PMI, confidence), ceasefire/deal,
+            gold falls, hotter US inflation WITH a rate angle
+  positive: dollar down, dovish Fed or cut bets up, yields down, weak US data, sharp sell-off
+            or risk-off, war/attack/escalation, new tariffs, shutdown, central-bank buying,
+            gold rises, hotter US inflation with NO rate angle
+  neutral:  non-US data and policy, previews and scheduled events, in-line data, plain rally,
+            plain oil move, no direction; mixed (x/m/u flags) = neutral
+Type ? to see this again."""
 
 
 def parse(answer: str) -> tuple[str, list[str], str] | None:
@@ -46,6 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     todo = [r for r in rows if r["uid"] not in done]
     new_file = not args.out.exists()
     print(__doc__.split("Keys:")[1].strip(), "\n")
+    print(CHEAT, "\n")
     with args.out.open("a", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=FIELDS)
         if new_file:
@@ -54,6 +65,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[{i}/{len(rows)}] {r['headline']}")
             while True:
                 answer = input("> ").strip()
+                if answer == "?":
+                    print(CHEAT)
+                    continue
                 if answer == "q":
                     print(f"saved {i - 1} of {len(rows)}")
                     return 0
