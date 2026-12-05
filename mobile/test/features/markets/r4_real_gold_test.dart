@@ -1,6 +1,7 @@
 // R4: real gold (XAU/USD) prices and candles on the hybrid catalog. Fake Dio /
 // fake repositories only - never the real network.
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +26,7 @@ import 'package:trading_app/features/markets/models/instrument_catalog.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
 import 'package:trading_app/features/markets/views/market_screen.dart';
 import 'package:trading_app/features/markets/widgets/feed_status_pill.dart';
+import 'package:trading_app/features/markets/widgets/instrument_source_tag.dart';
 import 'package:trading_app/features/markets/widgets/last_updated_line.dart';
 import 'package:trading_app/features/markets/widgets/price_chart.dart';
 import 'package:trading_app/features/markets/widgets/signal_summary.dart';
@@ -509,11 +511,15 @@ void main() {
   });
 
   group('screens: hidden elements on the real instrument', () {
-    testWidgets('Market (gold real): Live tag, real price, chart; no model read, plan bands, forecast, sizing, alerts',
+    testWidgets('Market (gold real): Live pill (no second Live tag), real price, chart; no model read, plan bands, forecast, sizing, alerts',
         (tester) async {
+      final semantics = tester.ensureSemantics();
       await _pumpMarket(tester, 'XAU/USD');
       expect(find.text('2624.00'), findsOneWidget, reason: 'the last close of the 1h × 25 series');
-      expect(_sourceTag(SourceKind.live), findsOneWidget);
+      // U1: المصدر الحقيقي بوصف الشارة الصوتي بدل شارة "Live" تانية
+      expect(_sourceTag(SourceKind.live), findsNothing);
+      expect(find.text('Live'), findsOneWidget);
+      expect(find.bySemanticsLabel('Price feed: Live, Source: live market data'), findsOneWidget);
       expect(find.text('Simulated'), findsNothing);
       expect(tester.widget<FeedStatusPill>(find.byType(FeedStatusPill)).status, FeedStatus.live);
       expect(find.byType(PriceChart), findsOneWidget);
@@ -525,6 +531,25 @@ void main() {
       expect(find.byType(AlertsSection), findsNothing);
       expect(find.text('Set alert'), findsNothing);
       expect(tester.takeException(), isNull);
+      semantics.dispose();
+    });
+
+    testWidgets('U1: real instrument = feed pill and no source tag; simulated = pill + Simulated tag', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pumpMarket(tester, 'XAU/USD');
+      expect(find.byType(FeedStatusPill), findsOneWidget);
+      expect(tester.widget<FeedStatusPill>(find.byType(FeedStatusPill)).realSource, isTrue);
+      expect(find.byType(InstrumentSourceTag), findsNothing);
+      expect(find.byType(SourceTag), findsNothing);
+
+      await tester.pumpWidget(const SizedBox()); // شجرة جديدة للأداة التانية
+      await _pumpMarket(tester, 'EUR/USD');
+      expect(find.byType(FeedStatusPill), findsOneWidget);
+      expect(tester.widget<FeedStatusPill>(find.byType(FeedStatusPill)).realSource, isFalse);
+      expect(find.byType(InstrumentSourceTag), findsOneWidget);
+      expect(find.descendant(of: find.byType(InstrumentSourceTag), matching: _sourceTag(SourceKind.demo)), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('live market data')), findsNothing);
+      semantics.dispose();
     });
 
     testWidgets('Market (EUR/USD simulated beside real gold): Simulated tag + its model read and Set alert',
@@ -596,7 +621,8 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Arabic: the real tag reads مباشر', (tester) async {
+    testWidgets('Arabic: the real Market screen reads مباشر once (pill) and says the source', (tester) async {
+      final semantics = tester.ensureSemantics();
       usePhoneSize(tester, height: 1800);
       await tester.pumpWidget(await testScope(
         const TestApp(home: MarketScreen(symbol: 'XAU/USD')),
@@ -604,8 +630,12 @@ void main() {
         overrides: _hybridOverrides(),
       ));
       await tester.pumpAndSettle();
-      expect(find.descendant(of: _sourceTag(SourceKind.live), matching: find.text('مباشر')), findsOneWidget);
+      expect(find.descendant(of: find.byType(FeedStatusPill), matching: find.text('مباشر')), findsOneWidget);
+      expect(find.text('مباشر'), findsOneWidget);
+      expect(_sourceTag(SourceKind.live), findsNothing);
+      expect(find.bySemanticsLabel('تدفق الأسعار: مباشر, المصدر: بيانات سوق مباشرة'), findsOneWidget);
       expect(find.text('محاكاة'), findsNothing);
+      semantics.dispose();
     });
   });
 }

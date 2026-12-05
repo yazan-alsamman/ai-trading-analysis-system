@@ -6,11 +6,15 @@ import '../models/market_models.dart';
 
 /// شارة حالة تدفّق الأسعار: نقطة + كلمة (مش اللون لحالو)
 class FeedStatusPill extends StatelessWidget {
-  const FeedStatusPill({super.key, required this.status});
+  const FeedStatusPill({super.key, required this.status, this.realSource = false});
 
   static const double _dot = 6;
 
   final FeedStatus status;
+
+  /// U1: بشاشة السوق الأداة الحقيقية ما إلها شارة "Live" تانية جنب الشارة،
+  /// فالقارئ الصوتي بيسمع المصدر من هون (بدون نص ظاهر جديد)
+  final bool realSource;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +32,7 @@ class FeedStatusPill extends StatelessWidget {
     };
     return Semantics(
       container: true,
-      label: l10n.feedStatusLabel(word),
+      label: realSource ? '${l10n.feedStatusLabel(word)}, ${l10n.feedSourceReal}' : l10n.feedStatusLabel(word),
       excludeSemantics: true,
       child: DecoratedBox(
         decoration: BoxDecoration(

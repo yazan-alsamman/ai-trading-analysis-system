@@ -159,6 +159,8 @@ class _PriceBlock extends ConsumerWidget {
     // H5a: سعر محفوظ (بدون اتصال / المصدر فشل) → "Last updated" تحت الشارة؛
     // R4: كمان لما السوق مسكّر (وقت آخر سعر)
     final saved = ref.watch(marketShowingSavedProvider) || feed == FeedStatus.marketClosed;
+    final source = ref.watch(instrumentSourceKnownProvider(instrument.symbol));
+    final real = source == InstrumentSource.real;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -200,8 +202,10 @@ class _PriceBlock extends ConsumerWidget {
           spacing: AppSpacing.xs,
           runSpacing: AppSpacing.xs,
           children: [
-            FeedStatusPill(status: feed),
-            InstrumentSourceTag(symbol: instrument.symbol),
+            // U1: أداة حقيقية = الشارة لحالها (المصدر بوصفها الصوتي)، بدون
+            // "Live" مكرّرة؛ المحاكاة بتضل شارتها "Simulated" متل ما هي
+            FeedStatusPill(status: feed, realSource: real),
+            if (source == InstrumentSource.simulated) InstrumentSourceTag(symbol: instrument.symbol),
             // H5b: أبطأ تحديث + شموع أقل - منقول
             if (ref.watch(lowDataModeProvider)) const LowDataPill(),
           ],

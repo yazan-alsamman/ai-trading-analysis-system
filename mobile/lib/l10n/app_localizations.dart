@@ -430,6 +430,7 @@ class AppLocalizations {
       'lowDataNotNow': 'Not now',
       'lowDataTurnedOn': 'Low data mode is on. You can turn it off in Settings.',
       'feedStatusLabel': 'Price feed: {status}',
+      'feedSourceReal': 'Source: live market data',
       'change24h': '24h',
       'chartCandles': 'Candles',
       'chartLine': 'Line',
@@ -1639,6 +1640,7 @@ class AppLocalizations {
       'lowDataNotNow': 'ليس الآن',
       'lowDataTurnedOn': 'وضع البيانات المنخفضة مفعّل. يمكنك إيقافه من الإعدادات.',
       'feedStatusLabel': 'تدفق الأسعار: {status}',
+      'feedSourceReal': 'المصدر: بيانات سوق مباشرة',
       'change24h': '24 س',
       'chartCandles': 'شموع',
       'chartLine': 'خط',
@@ -2775,6 +2777,7 @@ class AppLocalizations {
   String get lowDataNotNow => _v('lowDataNotNow');
   String get lowDataTurnedOn => _v('lowDataTurnedOn');
   String feedStatusLabel(String status) => _f('feedStatusLabel', {'status': status});
+  String get feedSourceReal => _v('feedSourceReal');
   String get change24h => _v('change24h');
   String get chartCandles => _v('chartCandles');
   String get chartLine => _v('chartLine');
