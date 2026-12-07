@@ -54,7 +54,10 @@ def ends_in(c: Candles, split: str) -> np.ndarray:
     return idx[idx >= MAX_BARS]
 
 
-def build(cands: list[Candles], out: Path, counts: dict[str, int], seed: int) -> dict:
+def build(
+    cands: list[Candles], out: Path, counts: dict[str, int], seed: int, app: float = 0.0
+) -> dict:
+    """``app``: share of images drawn inside an app window (see ``render``); 0 keeps v0-v3 images."""
     rng = np.random.default_rng(seed)
     made: dict[str, int] = {}
     for split, want in counts.items():
@@ -76,7 +79,8 @@ def build(cands: list[Candles], out: Path, counts: dict[str, int], seed: int) ->
             w = c.window(int(rng.choice(ends)), int(rng.integers(MIN_BARS, MAX_BARS + 1)))
             if split_of(w.end_time()) != split or not clean(w, atr(Bars(w.high, w.low, w.close))):
                 continue
-            r = render(w, rng, PRECISION.get(c.symbol, 5))
+            in_app = app > 0 and rng.random() < app  # no draw at 0: old datasets stay identical
+            r = render(w, rng, PRECISION.get(c.symbol, 5), app=in_app)
             name = f"{split}_{k:06d}"
             W, H = r.meta["size"]
             r.image.save(out / "images" / split / f"{name}.jpg", quality=95)
@@ -103,6 +107,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--val", type=int, default=0)
     ap.add_argument("--test", type=int, default=0, help="only when the registration says so")
     ap.add_argument("--seed", type=int, default=20261203)
+    ap.add_argument("--app", type=float, default=0.0, help="share of images inside an app window")
     args = ap.parse_args(argv)
 
     cands = sources(args)
@@ -110,13 +115,14 @@ def main(argv: list[str] | None = None) -> int:
         print("no input candles found", file=sys.stderr)
         return 1
     counts = {"train": args.train, "val": args.val, "test": args.test}
-    made = build(cands, args.out, counts, args.seed)
+    made = build(cands, args.out, counts, args.seed, args.app)
     yaml = [f"path: {args.out.resolve()}"]
     yaml += [f"{s}: images/{s}" for s in made]
     yaml += [f"names: {{{', '.join(f'{i}: {n}' for i, n in enumerate(CLASSES))}}}"]
     (args.out / "data.yaml").write_text("\n".join(yaml) + "\n")
     record = {
         "seed": args.seed,
+        "app": args.app,
         "inputs": [f"{c.symbol}/{c.timeframe} {len(c)} bars" for c in cands],
         "splits": {k: [a.isoformat(), b.isoformat()] for k, (a, b) in SPLITS.items()},
         "made": made,

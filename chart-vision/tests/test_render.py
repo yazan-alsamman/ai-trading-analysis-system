@@ -102,3 +102,33 @@ def test_cli_reads_a_csv_dir(tmp_path):
         == 0
     )
     assert len(list((tmp_path / "ds/images/train").glob("*.jpg"))) == 2
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_app_window_keeps_boxes_on_the_chart(seed):
+    c = data.from_frame(frame("2019-01-01", 400, seed=seed), "XAUUSD", "1h")
+    r = render(c.window(300, 80 + seed * 15), np.random.default_rng(seed), app=True)
+    m = r.meta
+    W, H = m["size"]
+    assert m["app"] and r.image.size[0] <= W
+    ppp = (m["plot"]["bottom"] - m["plot"]["top"]) / (m["price_top"] - m["price_bottom"])
+    levels = m["levels"]["support"] + m["levels"]["resistance"]
+    centres = sorted((b.y0 + b.y1) / 2 for b in r.boxes if b.cls in (2, 3))
+    assert centres == pytest.approx(
+        sorted(m["plot"]["top"] + (m["price_top"] - p) * ppp for p in levels)
+    )
+    pane = next(b for b in r.boxes if b.cls == 5)
+    assert (pane.x0, pane.y0) == (m["plot"]["left"], m["plot"]["top"])
+    for b in r.boxes:
+        _cls, cx, cy, bw, bh = (float(v) for v in b.yolo(W, H).split())
+        assert 0 <= cx <= 1 and 0 <= cy <= 1 and 0 < bw <= 1 and 0 < bh <= 1
+
+
+def test_app_share_zero_keeps_old_images(tmp_path):
+    c = data.from_frame(frame("2020-01-01", 3000), "XAUUSD", "1h")
+    build([c], tmp_path / "a", {"train": 3}, seed=9)
+    build([c], tmp_path / "b", {"train": 3}, seed=9, app=0.0)
+    build([c], tmp_path / "c", {"train": 3}, seed=9, app=1.0)
+    name = "images/train/train_000001.jpg"
+    assert (tmp_path / "a" / name).read_bytes() == (tmp_path / "b" / name).read_bytes()
+    assert (tmp_path / "a" / name).read_bytes() != (tmp_path / "c" / name).read_bytes()

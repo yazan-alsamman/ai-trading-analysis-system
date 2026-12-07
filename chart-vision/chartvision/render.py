@@ -2,7 +2,13 @@
 
 Every image gets a random look (light or dark theme, candle colours, hollow candles, grid, size,
 fonts, title, price tag, moving averages and volume as distractors, empty bars on the right,
-JPEG compression and downscaling), so the model learns the chart and not one app's style. The
+JPEG compression and downscaling), so the model learns the chart and not one app's style.
+
+``app=True`` also draws what a screenshot of a charting app has around and over the chart: volume
+bars over the bottom of the candle pane, buy/sell price boxes and a watermark in the pane, and a
+toolbar on the top and left, a range bar at the bottom and often a watchlist panel on the right.
+None of it is labelled, so the model learns to look past it. With ``app=False`` (the default) the
+images are exactly those of v0-v3, so their val set stays the same. The
 labels come from ``levels.py`` on exactly the bars drawn, mapped to pixels with the same scale
 the drawing used, so they are exact by construction.
 
@@ -104,13 +110,17 @@ def _time_text(ts_ns: int, timeframe: str) -> str:
     return t.strftime("%d %b") if timeframe in ("4h", "D1") else t.strftime("%H:%M")
 
 
-def render(c: Candles, rng: np.random.Generator, precision: int = 2) -> Rendered:
+def render(c: Candles, rng: np.random.Generator, precision: int = 2, app: bool = False) -> Rendered:
     n = len(c)
     bars = Bars(list(c.high), list(c.low), list(c.close))
     lv = compute_levels(bars, precision=precision + 3)
     hi_idx, lo_idx = pivot_indices(bars)
 
     W, H = SIZES[rng.integers(len(SIZES))]
+    frame = None
+    if app:  # the chart gets what is left inside the app's bars and panels
+        frame = _app_frame(rng, W, H)
+        W, H = frame["inner"]
     bg, grid, text, up, down = (_jitter(rng, x) for x in THEMES[rng.integers(len(THEMES))])
     hollow_up = rng.random() < 0.15
     fs = int(rng.integers(11, 17) * max(W, H) / 1400) + 2
@@ -130,8 +140,12 @@ def render(c: Candles, rng: np.random.Generator, precision: int = 2) -> Rendered
     right = W - axis_w
     pane_bottom = H - bottom
     volume = rng.random() < 0.3
+    overlay = app and rng.random() < 0.6  # volume drawn over the candle pane, as TradingView does
+    volume = volume or overlay
     vol_h = int((pane_bottom - top) * rng.uniform(0.12, 0.2)) if volume else 0
-    plot_bottom = pane_bottom - vol_h
+    if overlay:
+        vol_h = int(vol_h * rng.uniform(1.2, 1.8))
+    plot_bottom = pane_bottom if overlay else pane_bottom - vol_h
     offset = int(rng.integers(0, max(1, int(n * 0.15))))
     step = (right - left) / (n + offset)
     body = max(1.0, step * rng.uniform(0.5, 0.8))
@@ -181,7 +195,7 @@ def render(c: Candles, rng: np.random.Generator, precision: int = 2) -> Rendered
             hh = r[i] / vmax * vol_h * rng.uniform(0.6, 1.0)
             d.rectangle(
                 [x(i) - body / 2, pane_bottom - hh, x(i) + body / 2, pane_bottom],
-                fill=_jitter(rng, col, 40),
+                fill=_mix(_jitter(rng, col, 40), bg, 0.5) if overlay else _jitter(rng, col, 40),
             )
 
     # candles
@@ -219,6 +233,8 @@ def render(c: Candles, rng: np.random.Generator, precision: int = 2) -> Rendered
             f"L{c.low[-1]:.{precision}f} C{c.close[-1]:.{precision}f}"
         )
     d.text((left + 8, int(fs * 0.5)), title, fill=text, font=font)
+    if app:
+        _app_overlays(d, rng, c, precision, fs, left, top, right, pane_bottom, (bg, text, up, down))
 
     # labels
     boxes: list[Box] = [Box(5, left, top, right, plot_bottom)]
@@ -238,6 +254,14 @@ def render(c: Candles, rng: np.random.Generator, precision: int = 2) -> Rendered
         )
     )
 
+    plot = {"left": left, "top": top, "right": right, "bottom": plot_bottom}
+    if frame is not None:
+        img = _app_compose(img, rng, frame, fs, (bg, grid, text, up, down))
+        ox, oy = frame["offset"]
+        boxes = [Box(b.cls, b.x0 + ox, b.y0 + oy, b.x1 + ox, b.y1 + oy) for b in boxes]
+        plot = {"left": left + ox, "top": top + oy, "right": right + ox, "bottom": plot_bottom + oy}
+        W, H = img.size
+
     # degrade like a screenshot sent from a phone
     scale = rng.uniform(0.6, 1.0) if rng.random() < 0.5 else 1.0
     if scale < 1.0:
@@ -256,7 +280,8 @@ def render(c: Candles, rng: np.random.Generator, precision: int = 2) -> Rendered
         "size": [W, H],
         "scale": scale,
         # pixel y (at the drawn size) = top + (price_top - price) * px_per_price
-        "plot": {"left": left, "top": top, "right": right, "bottom": plot_bottom},
+        "plot": plot,
+        "app": app,
         "price_top": hi_p,
         "price_bottom": lo_p,
         "levels": {
@@ -269,3 +294,136 @@ def render(c: Candles, rng: np.random.Generator, precision: int = 2) -> Rendered
         "swing_low_idx": lo_idx,
     }
     return Rendered(img, boxes, meta)
+
+
+def _mix(a: tuple, b: tuple, t: float) -> tuple:
+    return tuple(int(x * (1 - t) + y * t) for x, y in zip(a, b, strict=True))
+
+
+def _app_frame(rng: np.random.Generator, W: int, H: int) -> dict:
+    """Where the app's bars and panels go, and the size left for the chart."""
+    scale = max(W, H) / 1400
+    top = int(rng.integers(30, 52) * scale)
+    bottom = int(rng.integers(24, 40) * scale)
+    left = int(rng.integers(34, 54) * scale) if rng.random() < 0.85 else 0
+    icons = int(rng.integers(30, 46) * scale) if rng.random() < 0.6 else 0
+    panel = int(W * rng.uniform(0.16, 0.3)) if W > H and rng.random() < 0.7 else 0
+    inner = (W - left - icons - panel, H - top - bottom)
+    return {"size": (W, H), "inner": inner, "offset": (left, top), "panel": panel, "icons": icons}
+
+
+WORDS = ("Indicators", "Alert", "Replay", "Save", "Trade", "Publish", "Compare", "Templates")
+WATCH = ("SPX", "NDQ", "DJI", "VIX", "DXY", "AAPL", "TSLA", "BTCUSD", "EURUSD", "USOIL", "XAGUSD")
+RANGES = ("1D", "5D", "1M", "3M", "6M", "YTD", "1Y", "5Y", "All")
+
+
+def _icon(d: ImageDraw.ImageDraw, rng: np.random.Generator, cx: float, cy: float, r: float, col):
+    kind = int(rng.integers(5))
+    if kind == 0:
+        d.line([(cx - r, cy + r), (cx + r, cy - r)], fill=col, width=2)
+    elif kind == 1:
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=col, width=2)
+    elif kind == 2:
+        d.line([(cx - r, cy), (cx + r, cy)], fill=col, width=2)
+        d.line([(cx, cy - r), (cx, cy + r)], fill=col, width=2)
+    elif kind == 3:
+        for k in (-1, 0, 1):
+            d.line([(cx - r, cy + k * r * 0.6), (cx + r, cy + k * r * 0.6)], fill=col, width=1)
+    else:
+        d.rectangle([cx - r, cy - r * 0.7, cx + r, cy + r * 0.7], outline=col, width=2)
+
+
+def _app_overlays(d, rng, c: Candles, precision: int, fs, left, top, right, bottom, cols) -> None:
+    """Unlabelled things an app draws inside the candle pane."""
+    bg, text, up, down = cols
+    font, small = _font(fs), _font(max(9, fs - 2))
+    y0 = int(fs * 0.5) + fs + 6
+    if rng.random() < 0.6:  # sell / buy boxes with prices
+        last = float(c.close[-1])
+        spread = last * float(rng.uniform(1e-5, 2e-4))
+        x0 = left + 8
+        for col, p in ((down, last - spread / 2), (up, last + spread / 2)):
+            label = f"{p:,.{precision}f}"
+            w = d.textlength(label, font=font) + 16
+            d.rectangle([x0, y0, x0 + w, y0 + fs * 2.4], outline=col, width=1, fill=bg)
+            d.text((x0 + 8, y0 + 3), label, fill=col, font=font)
+            d.text((x0 + 8, y0 + fs + 6), rng.choice(["SELL", "BUY"]), fill=col, font=small)
+            x0 += w + 20
+        y0 += int(fs * 2.8)
+    if rng.random() < 0.6:
+        d.text((left + 8, y0), f"Vol {rng.uniform(1, 900):.2f}K", fill=text, font=small)
+    if rng.random() < 0.5:  # watermark at the bottom left of the pane
+        mark = str(rng.choice(["TradingView", "17 TV", "MetaTrader 5", "ChartPro", "cTrader"]))
+        d.text((left + 12, bottom - fs * 2.6), mark, fill=text, font=_font(int(fs * 1.6)))
+
+
+def _app_compose(img: Image.Image, rng, frame: dict, fs: int, cols) -> Image.Image:
+    """Puts the chart into an app window: toolbars, range bar, icon strip and watchlist panel."""
+    bg, grid, text, up, down = cols
+    W, H = frame["size"]
+    ox, oy = frame["offset"]
+    iw, ih = img.size
+    chrome = _jitter(rng, bg, 8)
+    line = _jitter(rng, grid, 20)
+    out = Image.new("RGB", (W, H), chrome)
+    out.paste(img, (ox, oy))
+    d = ImageDraw.Draw(out)
+    font, small = _font(fs), _font(max(9, fs - 2))
+    # top toolbar
+    d.line([(0, oy - 1), (W, oy - 1)], fill=line)
+    x = ox + 8
+    for word in [str(rng.choice(WATCH)), str(rng.choice(["1h", "4h", "15m", "D"]))]:
+        d.text((x, oy / 2 - fs / 2), word, fill=text, font=font)
+        x += d.textlength(word, font=font) + fs * 2
+    for word in rng.choice(WORDS, size=int(rng.integers(2, 6)), replace=False):
+        if x > W * 0.8:
+            break
+        _icon(d, rng, x + fs * 0.5, oy / 2, fs * 0.4, text)
+        d.text((x + fs * 1.3, oy / 2 - fs / 2), str(word), fill=text, font=font)
+        x += d.textlength(str(word), font=font) + fs * 3
+    # left toolbar
+    if ox:
+        d.line([(ox - 1, oy), (ox - 1, H)], fill=line)
+        yy = oy + fs * 2
+        while yy < H - fs * 2:
+            _icon(d, rng, ox / 2, yy, ox * 0.22, text)
+            yy += ox * rng.uniform(0.8, 1.1)
+    # bottom range bar
+    by = oy + ih
+    d.line([(ox, by), (ox + iw, by)], fill=line)
+    x = ox + 12
+    for word in RANGES[: int(rng.integers(4, len(RANGES) + 1))]:
+        d.text((x, by + (H - by) / 2 - fs / 2), word, fill=text, font=small)
+        x += d.textlength(word, font=small) + fs
+    d.text((ox + iw - fs * 8, by + (H - by) / 2 - fs / 2), "16:24:33 UTC", fill=text, font=small)
+    # icon strip on the right edge
+    if frame["icons"]:
+        sx = W - frame["icons"]
+        d.line([(sx, oy), (sx, H)], fill=line)
+        yy = oy + fs * 2
+        while yy < H - fs * 2:
+            _icon(d, rng, sx + frame["icons"] / 2, yy, frame["icons"] * 0.25, text)
+            yy += frame["icons"] * rng.uniform(1.1, 1.5)
+    # watchlist panel
+    if frame["panel"]:
+        px = ox + iw
+        pw = frame["panel"]
+        d.line([(px, oy), (px, H)], fill=line)
+        d.text((px + 12, oy + fs), "Watchlist", fill=text, font=font)
+        yy = oy + fs * 3.5
+        for sym in rng.choice(WATCH, size=int(rng.integers(4, 9)), replace=False):
+            chg = float(rng.normal(0, 1.2))
+            col = up if chg >= 0 else down
+            last = float(rng.uniform(10, 60000))
+            d.text((px + 12, yy), str(sym), fill=text, font=small)
+            d.text((px + pw * 0.4, yy), f"{last:,.2f}", fill=col, font=small)
+            d.text((px + pw * 0.75, yy), f"{chg:+.2f}%", fill=col, font=small)
+            yy += fs * 1.8
+        if yy < H - fs * 8:  # a quote box with a big price
+            yy += fs
+            d.line([(px, yy), (px + pw, yy)], fill=line)
+            big = _font(int(fs * 2.2))
+            col = up if rng.random() < 0.5 else down
+            d.text((px + 12, yy + fs), str(rng.choice(WATCH)), fill=text, font=font)
+            d.text((px + 12, yy + fs * 3), f"{rng.uniform(1, 5000):,.3f}", fill=col, font=big)
+    return out
