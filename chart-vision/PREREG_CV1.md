@@ -42,10 +42,10 @@ the LLM's levels in the case above; the engine path is unchanged.
 
 | File | Drive id | Size (bytes) | Drive modified (UTC) | sha256 |
 | --- | --- | --- | --- | --- |
-| best.onnx | 1vGVldIXYSrnDo5obYHcAnMlKKrFkRZSD | 38,146,079 | 2026-12-07 19:20:22 | `ONNX_SHA256` |
-| best.pt | 1y96BGBPvUt6Vnz7yuhyHCS-CNbKiiX07 | 19,191,130 | 2026-12-07 19:19:32 | `PT_SHA256` |
+| best.onnx | 1vGVldIXYSrnDo5obYHcAnMlKKrFkRZSD | 38,146,079 | 2026-12-07 19:20:22 | `102e1b643f7a53442e17588a287a71346be09874ae7b7afadf37fe72af2e1782` |
+| best.pt | 1y96BGBPvUt6Vnz7yuhyHCS-CNbKiiX07 | 19,191,130 | 2026-12-07 19:19:32 | `7728cf128543f7d731c20132620f4fe528cb509a61e7b2d3a230c3108da5c73b` |
 
-Only `best.onnx` is scored; `best.pt` is recorded so the ONNX can be traced to it. Inference fixed
+Hashes computed by Yazan on Colab, 2026-12-09 17:33 UTC (sizes and times match Drive). Only `best.onnx` is scored; `best.pt` is recorded so the ONNX can be traced to it. Inference fixed
 now (`cv1/arms.py`): ultralytics 8.3.240 (pinned in `requirements.txt`), ONNX on CPU, 960 px
 letterbox, confidence 0.25, NMS IoU 0.7.
 
