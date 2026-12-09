@@ -1,9 +1,10 @@
 # chart-vision: our own chart-reading model (v0, exploratory)
 
-A small detector (YOLO nano, about 10 MB as ONNX) that finds, on a chart screenshot, what the
-backend's chart engine (`backend/app/vision/engine.py`) computes from real candles: confirmed swing
-highs and lows, the support and resistance levels, the last candle and the candle pane. The goal is
-to read charts of any instrument without the hosted vision model, and to replace it step by step.
+A detector (YOLO11n for v0-v1, YOLO11s for v2-v4, about 38 MB as ONNX) that finds, on a chart
+screenshot, what the backend's chart engine (`backend/app/vision/engine.py`) computes from real
+candles: confirmed swing highs and lows, the support and resistance levels, the last candle and the
+candle pane. The goal is to read charts of any instrument without the hosted vision model, and to
+replace it step by step.
 
 **Nothing here is served.** Serving needs a registration (what is measured, on which split, what
 passes) approved by Fadi. No direction or outcome is labelled or learned.
