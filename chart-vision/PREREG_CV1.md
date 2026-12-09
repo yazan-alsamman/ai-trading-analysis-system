@@ -1,6 +1,12 @@
 # CV1 pre-registration: the in-house chart detector on real screenshots
 
-**Status: DRAFT r2 2026-12-09, not approved.** r1 (commit 00d8a81) was reviewed by Fadi on
+**Status: APPROVED by Fadi at commit 13be875, 2026-12-09 17:37 UTC** (email reply to r2). Two
+notes from the approval, binding: (1) T1b's 30 images are hashed and committed with their capture
+log before either arm runs, and the hand checks of section 4 apply to T1b too; (2) H-CV1 is also
+reported split by the model that answered (hosted vs the Gemini fallback). Nothing else changed
+since 13be875.
+
+r1 (commit 00d8a81) was reviewed by Fadi on
 2026-12-09 ("approve with fixes, do not sign 00d8a81"); r2 applies his fixes 1-7 and additions
 (section 10). Nothing in sections 5-6 has run. Code: `chart-vision/` (branch
 `claude/project-thread-8qdmlf`, PR 121).
