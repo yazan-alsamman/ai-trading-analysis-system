@@ -76,9 +76,7 @@ def archive(cache: Path, symbol: str, tf: str, last: datetime) -> list[tuple]:
         out += parse(f.read_bytes())
     bars = sorted(r for r in out if r[0] <= last and r[0] < LOCKBOX)
     if bars[-1][0] != last:
-        raise SystemExit(
-            f"{symbol} {tf}: last archive bar {bars[-1][0]} != list {last}"
-        )
+        raise SystemExit(f"{symbol} {tf}: last archive bar {bars[-1][0]} != list {last}")
     return bars[-BARS_NEEDED:]
 
 
@@ -131,9 +129,7 @@ def main(argv: list[str] | None = None) -> None:
         t300, atr300, _ = truth(bars, 300)
         # Not pre-registered, sensitivity only: the same truth without compute_levels' default
         # rounding to 2 decimals (matters for XRP and ADA, priced below 4).
-        lv = compute_levels(
-            Bars(bars.high[-150:], bars.low[-150:], bars.close[-150:]), 8
-        )
+        lv = compute_levels(Bars(bars.high[-150:], bars.low[-150:], bars.close[-150:]), 8)
         t150_fine = Sides(lv.support[:MAX_PER_SIDE], lv.resistance[:MAX_PER_SIDE])
 
         lr = llm[k]
@@ -200,17 +196,14 @@ def main(argv: list[str] | None = None) -> None:
 
     res = {
         "primary": block(per),
-        "cell_HL": cell_signs(
-            [r["e_llm"] - r["e_det"] for r in per], [r["cell"] for r in per]
-        ),
+        "cell_HL": cell_signs([r["e_llm"] - r["e_det"] for r in per], [r["cell"] for r in per]),
         "T1a": block([r for r in per if r["set"] == "T1a"]),
         "T1b": block([r for r in per if r["set"] == "T1b"]),
         "live_label_yes": block([r for r in per if r["live_label"] == "yes"]),
         "truth300": block(per, "e_llm300", "e_det300"),
         "sensitivity_unrounded_truth": block(per, "e_llm_fine", "e_det_fine"),
         "by_model": {
-            m: block([r for r in per if r["model"] == m])
-            for m in sorted({r["model"] for r in per})
+            m: block([r for r in per if r["model"] == m]) for m in sorted({r["model"] for r in per})
         },
         "no_usable_axis": sum(not r["axis_usable"] for r in per),
         "false_levels": {
