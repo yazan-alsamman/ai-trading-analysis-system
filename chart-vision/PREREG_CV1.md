@@ -48,7 +48,10 @@ BTCUSDT and ETHUSDT, 20 each, timeframes 15m, 1h, 4h, D1 (5 each per symbol). Ea
 mode stopped at a last-bar time drawn at random (seed 20261207) from 2024-01-01 to 2025-12-31, so
 every bar shown is before the lockbox. Default TradingView layout and theme as the user has it, no
 indicators added, window 1536 x 730 or larger. The list of (symbol, timeframe, last-bar time) is
-written and committed before the first screenshot. A screenshot is replaced (and the replacement
+`cv1/t1_list.csv`, made by `cv1/make_list.py` and committed 2026-12-09 (sha256
+3bc58530524bfa0ad1a72660cb688baedbb1d8e543e19621c22fbfe380953070) before any screenshot. If Fadi
+changes N or the symbols, the list is regenerated with the same seed and recommitted, still before
+any screenshot. A screenshot is replaced (and the replacement
 logged) only if TradingView fails to load it; never because of what the detector does on it.
 
 Truth: the engine's `compute_levels` on the `LOOKBACK` bars ending at the screenshot's last bar,
@@ -116,5 +119,5 @@ a move to an Apache-licensed detector, which would be a new trial.
    Binance only, or add OANDA XAUUSD as a named secondary if a feed is available?
 2. N = 60 screenshots: enough for a paired Wilcoxon to detect a median difference of about 0.3 ATR
    if the per-screenshot spread is about 0.8 ATR (rough estimate, no pilot data). Raise to 90?
-3. Taking the 60 screenshots needs Yazan's browser (Replay mode). Claude can do it there with his
-   permission, following the committed list.
+3. ~~Who takes the screenshots~~ Decided by Yazan 2026-12-09: Claude takes them in Yazan's browser
+   (TradingView Replay), after approval, in the order of `cv1/t1_list.csv`.
