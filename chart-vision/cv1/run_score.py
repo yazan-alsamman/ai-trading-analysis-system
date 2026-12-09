@@ -122,7 +122,7 @@ def main(argv: list[str] | None = None) -> None:
         k, sym, tf = item["id"], item["symbol"], item["timeframe"]
         if checks[k]["close_ok"] != "yes":
             continue
-        last = datetime.fromisoformat(item["last_bar_utc"].replace("Z", "+00:00"))
+        last = datetime.fromisoformat(item["last_bar_utc"])
         b = archive(cache, sym, tf, last)
         bars = Bars([r[2] for r in b], [r[3] for r in b], [r[4] for r in b])
         ref = bars.close[-1]
