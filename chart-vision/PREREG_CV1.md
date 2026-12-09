@@ -69,6 +69,9 @@ chart's; the crosshair lines are visible.
 now, before Fadi approves this plan. Claude took them in Yazan's browser in list order. Neither the
 detector nor any LLM has been run on them, and none will be until approval; no screenshot is
 replaced except when TradingView fails to load it (logged).
+All 60 were taken on 2026-12-09 between 16:11 and 16:31 UTC; every logged last-bar time matches
+the list. The images are not in this public repo (Drive `trading-chart-vision/cv1-t1.zip`); their
+hashes are frozen in `cv1/t1_SHA256SUMS` and the log in `cv1/t1_capture_log.csv`.
 
 Truth: the engine's `compute_levels` on the `LOOKBACK` bars ending at the screenshot's last bar,
 from the Binance public archive (the same exchange as the chart, so the same candles). This is the
