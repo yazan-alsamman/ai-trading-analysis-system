@@ -44,5 +44,5 @@ is not supported.
 ## Observations (descriptive)
 - The LLM sometimes took the capture-day live price label (2026) as the last candle (e.g. T1-24,
   T1-33, T1-39, T1-40 report a last close near 50,800 on BTC charts ending far from it).
-- Operations on the run day: when the hosted model failed, the Gemini fallback timed out at 45 s
-  in 7 of 9 cases; OpenRouter returned 429 (free models per day) near the end of the run.
+- Operations on the run day: the hosted model failed on 9 screenshots; Gemini answered 2 of them and
+  failed on 7 (6 timeouts at 45 s, 1 unavailable); OpenRouter returned 429 (free models per day) near the end of the run.
