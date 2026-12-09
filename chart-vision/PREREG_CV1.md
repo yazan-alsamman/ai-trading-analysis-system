@@ -41,18 +41,34 @@ settings fixed now: ONNX on CPU, 960 px letterbox, confidence 0.25, NMS IoU 0.7.
 threshold change or post-processing change after freeze; any such change is a new trial (section 7)
 and needs a new test set.
 
-## 4. Test sets (built once, after approval)
+## 4. Test sets (each built once)
 
 **T1, primary: real screenshots.** 60 TradingView screenshots of BINANCE:PAXGUSDT (gold-backed),
-BTCUSDT and ETHUSDT, 20 each, timeframes 15m, 1h, 4h, D1 (5 each per symbol). Each is taken in Replay
-mode stopped at a last-bar time drawn at random (seed 20261207) from 2024-01-01 to 2025-12-31, so
-every bar shown is before the lockbox. Default TradingView layout and theme as the user has it, no
-indicators added, window 1536 x 730 or larger. The list of (symbol, timeframe, last-bar time) is
+BTCUSDT and ETHUSDT, 20 each, timeframes 4h and D1 (10 each per symbol). Each shows 150 bars whose
+last bar is a time drawn at random (seed 20261207): D1 from 2024-01-01, 4h from 2024-10-15, both to
+2025-12-31, so every bar shown is before the lockbox (D1 windows can start in late 2023, which is the
+synthetic val period, never train). The list of (symbol, timeframe, last-bar time) is
 `cv1/t1_list.csv`, made by `cv1/make_list.py` and committed 2026-12-09 (sha256
-3bc58530524bfa0ad1a72660cb688baedbb1d8e543e19621c22fbfe380953070) before any screenshot. If Fadi
-changes N or the symbols, the list is regenerated with the same seed and recommitted, still before
-any screenshot. A screenshot is replaced (and the replacement
-logged) only if TradingView fails to load it; never because of what the detector does on it.
+ca2510a1021cd549b82cd591bf2bec3a7e67be85ee3177e350b691f118697d59) before any screenshot of it.
+
+Why only 4h and D1 (Yazan, 2026-12-09): the account is on the TradingView Basic plan, which loads
+at most 5,000 bars back from today and charges for intraday Replay. On 15m that is about 50 days, so
+15m and 1h cannot reach 2024-2025. An earlier 4-timeframe list (sha256 3bc58530...) was dropped for
+this reason before any screenshot of it was kept. Intraday is covered only by T2.
+
+How each is taken: TradingView web, Yazan's own browser and default layout and theme, no
+indicators. Chart timezone UTC. "Go to" -> "Custom range" from (last bar - 149 bars) to the last
+bar, so the last bar sits at the right edge and no later bar is visible. The mouse rests on the last
+bar, so the legend shows that bar's OHLC and the time axis shows its time; that label is checked
+against the list and logged (`capture_log.csv`). Viewport 1408 x 638 CSS px, saved as JPEG. Known
+artefacts, the same for detector and LLM: the SELL/BUY buttons and, when it falls inside the price
+range, the live-price label and its dotted line show the price on the capture day (2026), not the
+chart's; the crosshair lines are visible.
+
+**Taken before approval (disclosure).** Yazan chose on 2026-12-09 that the screenshots are taken
+now, before Fadi approves this plan. Claude took them in Yazan's browser in list order. Neither the
+detector nor any LLM has been run on them, and none will be until approval; no screenshot is
+replaced except when TradingView fails to load it (logged).
 
 Truth: the engine's `compute_levels` on the `LOOKBACK` bars ending at the screenshot's last bar,
 from the Binance public archive (the same exchange as the chart, so the same candles). This is the
@@ -119,5 +135,5 @@ a move to an Apache-licensed detector, which would be a new trial.
    Binance only, or add OANDA XAUUSD as a named secondary if a feed is available?
 2. N = 60 screenshots: enough for a paired Wilcoxon to detect a median difference of about 0.3 ATR
    if the per-screenshot spread is about 0.8 ATR (rough estimate, no pilot data). Raise to 90?
-3. ~~Who takes the screenshots~~ Decided by Yazan 2026-12-09: Claude takes them in Yazan's browser
-   (TradingView Replay), after approval, in the order of `cv1/t1_list.csv`.
+3. ~~Who takes the screenshots~~ Decided by Yazan 2026-12-09: Claude takes them in Yazan's browser,
+   before approval (see section 4), in the order of `cv1/t1_list.csv`.
