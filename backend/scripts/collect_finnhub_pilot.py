@@ -1,4 +1,5 @@
 """Collect a blind Finnhub pilot into a local zip, using the research machine only."""
+
 import asyncio
 import csv
 import io
@@ -15,7 +16,7 @@ from dotenv import dotenv_values
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
-from app.news.finnhub import CATEGORIES, fetch_category
+from app.news.finnhub import CATEGORIES, fetch_category  # noqa: E402 - after sys.path
 
 
 def annotation_sheet(rows):
@@ -42,7 +43,11 @@ async def main():
     seen_ids, seen_titles, seen_urls = set(), set(), set()
     unique = []
     for row in sorted(rows, key=lambda r: (r["published_at"], r["external_id"])):
-        identity, title, url = row["external_id"], " ".join(row["title"].casefold().split()), row["url"]
+        identity, title, url = (
+            row["external_id"],
+            " ".join(row["title"].casefold().split()),
+            row["url"],
+        )
         if identity in seen_ids or title in seen_titles or url in seen_urls:
             continue
         seen_ids.add(identity)
