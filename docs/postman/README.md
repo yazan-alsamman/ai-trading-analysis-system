@@ -19,8 +19,9 @@ automatic login/refresh.
    which send a real message). Secrets stay in your local Postman: never commit
    filled-in environments.
 3. Send any request. The collection's pre-request script logs in, caches the access token
-   until it expires and refreshes it with the refresh token; `/admin/*` requests use a separate
-   admin token.
+   until it expires and refreshes it with the refresh token; `/admin/*` requests (and the few
+   others sent as the admin, such as **TRIAD → Create TRIAD push key**) use a separate admin
+   token.
 
 No account? Send **Auth → Register**: with `user_email` empty, the new account becomes the
 collection's user. Some requests (sharing a workspace, publishing a strategy) need the analyst
@@ -40,22 +41,24 @@ collection or the committed file against the VPS.
 ## Structure
 
 ```
-01 · Health                 08 · Custom Strategies      15 · Experts & Subscriptions
-02 · Auth                   09 · Backtests              16 · Chat
-03 · Users (me)             10 · Workspaces             17 · Expert Studio
-04 · Market Data            11 · API Keys               18 · Notifications
-     Chart Image Analysis        Using an API key       19 · Admin
-05 · Indicators             12 · News                        Users · Market Data · cTrader Feed
-06 · Strategies & Signals   13 · Community                   API Keys & Rate Limits
-     Predictions            14 · Price Alerts                AI Engine · News & Moderation
-07 · Risk Management                                         Subscriptions & Chat · Notifications
-                                                        20 · Realtime (WebSocket)
+01 · Health                 09 · Backtests              17 · Experts & Subscriptions
+02 · Auth                   10 · Workspaces             18 · Chat
+03 · Users (me)             11 · API Keys               19 · Expert Studio
+     WhatsApp Number & OTP       Using an API key       20 · Notifications
+04 · Market Data            12 · News                   21 · Admin
+     Chart Image Analysis   13 · Community                   Users · Market Data · cTrader Feed
+     AI Assistant Chat      14 · Price Alerts                API Keys & Rate Limits
+05 · Indicators             15 · Paper Trading               AI Engine · News & Moderation
+06 · Strategies & Signals   16 · TRIAD                       Subscriptions & Chat · Notifications
+     Predictions                                             WhatsApp Codes (OTP)
+07 · Risk Management                                    22 · Realtime (WebSocket)
+08 · Custom Strategies
 ```
 
 Folders are ordered for the **Collection Runner** / Newman: each folder creates what it needs,
 uses it and deletes it again, and ids flow between requests through environment variables
 (`instrument_id`, `workspace_id`, `backtest_id`, …). A 429 is waited out (`Retry-After`) and the
-request is sent again. Postman v2.1 files cannot hold WebSocket requests, so folder 20 documents
+request is sent again. Postman v2.1 files cannot hold WebSocket requests, so folder 22 documents
 `/ws/market` (URL, messages, chat events, close codes) for a **New → WebSocket** tab.
 
 ```bash

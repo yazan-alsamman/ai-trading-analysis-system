@@ -1,4 +1,4 @@
-# TradeX - Trading App
+# AI Trading Assistance — mobile app
 
 <div align="center">
 
@@ -14,7 +14,7 @@
 
 ## 📋 نظرة عامة
 
-TradeX هو تطبيق تداول احترافي مبني بـ Flutter framework باستخدام معمارية MVC النظيفة. التطبيق يتميز بتصميم داكن أنيق وواجهات مستخدم سلسة مع التركيز على تجربة المستخدم.
+AI Trading Assistance تطبيق بحث وتحليل للأسواق (بدون تنفيذ صفقات) مبني بـ Flutter framework باستخدام معمارية MVC النظيفة. التطبيق يتميز بتصميم داكن أنيق وواجهات مستخدم سلسة مع التركيز على تجربة المستخدم.
 
 ## 🎨 الميزات الرئيسية
 
@@ -306,3 +306,22 @@ dependencies:
 [⭐ Star](https://github.com/your-username/trading_app) | [🐛 Report Bug](https://github.com/your-username/trading_app/issues) | [💡 Request Feature](https://github.com/your-username/trading_app/issues)
 
 </div>
+
+## Connecting to the backend (real API)
+
+Every feature runs on simulated data unless it is named in `USE_REAL_API` at build time:
+
+```
+flutter run --dart-define=API_BASE_URL=https://<host>/api/v1 --dart-define=USE_REAL_API=auth,assistant,markets,news,insights
+```
+
+Build with Flutter 3.41.x (3.44+ fails to compile `CupertinoPageTransitionsBuilder`).
+
+- `auth`: log in with `POST /auth/login` and `GET /users/me`; tokens go to secure storage and are refreshed by `AuthInterceptor`. Create account uses `POST /auth/register` and then logs in; the backend has no email verification, so the code screen is skipped. Log out calls `POST /auth/logout`; Edit profile changes the name with `PATCH /users/me` (email change is not in the API yet); Change password uses `POST /users/me/password` and logs in again with the new password, because the server ends every session.
+- `assistant`: questions go to `POST /ai/chat` (the backend's Gemini assistant, docs/ai-chat.md). If the model is off or busy (503), or today's quota is used up, the app shows the rule-based answer and says why. Chart-image analysis goes to `POST /analysis/chart-image` with the daily quota from `GET /analysis/chart-image/quota`; the app keeps the reading it needs (instrument, timeframe, pattern, trend) and the levels still come from the saved strategy.
+- `assistant` needs `auth`: the chat endpoint requires a signed-in user.
+- `markets`: instruments from `GET /market/instruments` (forex and gold only), candles from `GET /market/instruments/{id}/candles`. There is no quotes endpoint: like the web app, the price is the last close of the last 25 hourly candles and the 24 h reference is the first one. Live prices poll every 30 seconds (the WebSocket is a later step).
+- `news`: articles from `GET /news`, the 24 h mood from `GET /news/sentiment`, and reader comments from `/news/{id}/comments`. Sentiment shows the label only, no confidence. Deleting a comment is final on the server; Undo posts the same text again.
+- `insights`: the AI insights screen (Signals tab → AI insights): today's typical range (`GET /ai/volatility/today`), rule-based setups with their outcome (`GET /predictions?source=ai`, no probability, score or win rate), and TRIAD signals (`GET /triad/setups/open` and `/closed`). Without the flag the screen shows demo data with a Simulated tag.
+
+Still simulated (no flag yet): signals and the strategy engine, forecast, backtest, alerts, notifications, community, workspaces, membership, risk limits and Telegram/push.

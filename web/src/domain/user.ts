@@ -1,6 +1,5 @@
-/** Actors from the project description. Permissions per role are defined by the
- *  use-case diagrams, which the web client does not yet have — so the UI does not
- *  gate navigation by role. See docs/KNOWN_ISSUES.md. */
+/** Actors from the project description. The server enforces every permission;
+ *  the rules below only keep the UI from offering what the server would refuse. */
 export type UserRole = 'trader' | 'analyst' | 'expert' | 'admin';
 
 export const ROLE_LABELS: Record<UserRole, string> = {
@@ -9,6 +8,21 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   expert: 'Expert',
   admin: 'Admin',
 };
+
+/** Backend `custom_strategy_service.PUBLISH_ROLES`: who may make a strategy public. */
+const STRATEGY_PUBLISH_ROLES: readonly string[] = ['analyst', 'expert', 'admin'];
+
+export const canPublishStrategy = (role: string | null | undefined): boolean => STRATEGY_PUBLISH_ROLES.includes(role ?? '');
+
+/**
+ * Backend `social.service._check_visibility`: a subscribers-only post must be
+ * written by an expert (admins are refused too). On edit the server checks the
+ * post's author, not the editor.
+ */
+export const canPostToSubscribers = (role: string | null | undefined): boolean => role === 'expert';
+
+/** Backend `experts.service`: profile, plans and earnings belong to the expert role only. */
+export const hasExpertStudio = (role: string | null | undefined): boolean => role === 'expert';
 
 export interface User {
   id: string;

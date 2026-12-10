@@ -5,6 +5,9 @@ A logged-in user uploads a screenshot of a price chart and gets a structured, ch
 - an idea (buy, sell or wait, with a confidence);
 - a short summary in Arabic or English.
 
+With `AI_LLM_PROVIDER=hosted` a hosted open-weight model (OpenRouter) analyses the image first
+and Gemini is the fallback: see `docs/ai-providers.md`.
+
 It is an educational aid and **not financial advice**: every result carries a fixed disclaimer
 added by the backend.
 
@@ -13,7 +16,7 @@ added by the backend.
 - `gemini.py`: the model call;
 - `schemas.py`: the result and its checks;
 - `service.py`: duplicates, quota, storage, history;
-- `prompts/chart_v1.md`: the prompt.
+- `prompts/chart_v5.md`: the prompt (older versions are kept for the rows they produced).
 
 The API is `app/api/v1/chart_analysis.py`, and the table is `chart_analyses` (migration 0023).
 It runs in the backend only; ai-service is not involved.
@@ -83,7 +86,7 @@ Checks by code (`schemas.finalize`). These never reject a whole result:
 {
   "id": "6f1c…", "created_at": "2026-10-27T09:12:44Z", "status": "ok", "language": "en",
   "symbol_hint": "XAU/USD", "timeframe_hint": "15m",
-  "model": "gemini-3.6-flash", "prompt_version": "chart_v1",
+  "model": "gemini-3.6-flash", "prompt_version": "chart_v4",
   "image": {"sha256": "9b2e…", "bytes": 412337, "width": 1920, "height": 1080, "mime": "image/png"},
   "result": {
     "is_chart": true, "symbol_guess": "XAU/USD", "timeframe_guess": "15m",
@@ -179,8 +182,8 @@ Service failures (503) do not.
 
 ## 5. Prompt versioning
 
-The system instruction is `backend/app/vision/prompts/<version>.md`; today that is `chart_v1`.
-Every row stores `prompt_version`. A change to the wording is a **new file** (`chart_v2.md`)
+The system instruction is `backend/app/vision/prompts/<version>.md`; today that is `chart_v5`.
+Every row stores `prompt_version`. A change to the wording is a **new file** (`chart_v5.md`)
 and a new `PROMPT_VERSION` in `gemini.py`, never an edit of an old one, so stored results
 always say which prompt produced them.
 
@@ -193,6 +196,122 @@ The `chart_v1` rules:
 - answer in the requested language;
 - set `is_chart=false` for anything that is not a price chart;
 - do not add a disclaimer (the backend adds it).
+
+`chart_v2` (2026-12-02) adds two things so the web app can draw the answer on the screenshot:
+- `idea.entry_low` / `idea.entry_high`: the entry zone the model reads (a buy or sell idea
+  only). Kept only when low < high, the entry is inside and the stop and target are outside
+  on the right sides; otherwise the zone alone is dropped with a warning. Yazan decided on
+  2026-12-02 to show it for this feature, labelled as the model's own reading, not a signal.
+- `price_axis`: two or three labelled axis values with their height in the image (`y`, 0 =
+  top, 1 = bottom). Kept only with two or more ticks, a higher price always higher in the
+  image and at least 10% of the height between the first and last tick. The browser fits a
+  line through them and draws support, resistance, the entry zone, stop and target on the
+  image the user just uploaded (it never leaves the browser again). When the axis is unusable,
+  or for an older analysis whose image is gone, the same levels are drawn on a plain price
+  scale. Positions on the image are approximate and the UI says so.
+- The 24 h duplicate cache only reuses a row made with the current prompt version.
+
+`chart_v3` (2026-12-02): on a real TradingView screenshot `chart_v2` read the axis but gave no
+levels (rule 3 "never invent a price" made the model too shy). Now the model reads
+`price_axis` first (it is also the 4th key of the schema, so it is written before the levels),
+must give at least one support and one resistance from the visible swing lows/highs whenever
+the axis is readable (a height between two labels is read, not invented), and gives a zone to
+watch for `wait` (entry, stop and target stay null).
+
+### The engine (2026-12-02)
+
+Yazan's call: the numbers should come from the platform, not from the vision model's guess.
+After the model's answer is checked, `app/vision/engine.py` looks for the same chart in the
+platform's own data:
+
+1. The model's (or the user's) symbol and timeframe are matched to an active instrument
+   (`XAUUSD`, `XAU/USD`, `OANDA:XAUUSD`, `XAUUSDm`, and the broker names `GOLD`, `GOLD#`, `GOLDm` all match `XAU/USD`; real feeds first:
+   fxpro, binance, twelvedata) and to a stored timeframe (`M5` -> 5m, `30m` -> 15m, `W` -> 1d).
+2. Alignment, as in Fadi's triad-explain/0.1 draft (2026-12-02): never analyse misaligned
+   data. The prompt asks the model for the OHLC of the last candle (`last_candle`, read from
+   the legend; `chart_v5` asks for it first, before the axis, with the TradingView legend as
+   the example, after nemotron returned none on a real TradingView screenshot). 5m and 15m
+   bars are built from our 1m candles, so the bar still forming (usually the screenshot's last
+   candle) is there too. Among our bars of the last 3 days (7 for 1d), the newest whose close is within
+   0.03% of the price (about $1 on gold) and whose high and low are within twice that is the
+   screenshot's last candle, and the 300 bars up to it are used. Otherwise `engine_skipped`
+   says why (`not_covered`, `no_last_candle`, `no_alignment`, `error`) and the model's reading
+   is shown. One exception (Yazan, 2026-12-02): for gold, when the model could not read the
+   last candle at all, the screenshot is taken as current and our newest bar is used
+   (`engine.alignment = "latest"`, said in the reasoning and on the page; no open setup is
+   shown for it).
+3. Trend from EMA 20/50 and the slow EMA's move over 50 bars in ATRs; ATR 14; support and
+   resistance from swing pivots (extreme of 3 bars on each side, plus the window's high and
+   low), merged within 0.35 ATR, the nearest level then the nearest levels touched twice, up
+   to three a side.
+4. The idea is an open setup of the AI engine for that instrument (state ARMED / ACTIVE),
+   else an open TRIAD setup (when this user may read TRIAD), and only when the matched bar is
+   among our newest three (a current screenshot). Otherwise it is `wait` with no zone and no
+   prices: without an engine setup nothing suggests an entry (Fadi's rule). Its `confidence`
+   is null: the engine gives no probability. The text says rule-based and not a
+   recommendation. This is the interim until TRIAD's own explain endpoint exists, and stays as
+   the fallback after it.
+
+The result then has `levels_source = "engine"`, `engine` (instrument, timeframe, bars, last
+bar time, last close, ATR, where the idea came from) and `model_reading` (the model's own
+trend, levels, idea and summary). Otherwise it stays `levels_source = "model"`. Any error in
+the engine is logged and the model's answer is kept. The web draws the engine's levels on the
+screenshot through the model's `price_axis`, so placement is still approximate while the
+prices are exact.
+
+### TRIAD explain (triad-explain/0.1, 2026-12-02)
+
+For a gold chart that the engine **matched** to one of our bars (never on the `latest`
+fallback), the backend also asks TRIAD's `POST <TRIAD_EXPLAIN_URL>/explain` on the VPS for the
+engine's own reading (contract: ai-service/triad/docs/TRIAD_EXPLAIN.md; code:
+`app/services/triad_explain.py`). The vision model only identified the chart; every number in
+`result.triad` comes from TRIAD.
+
+- Sent: `XAUUSD`, timeframe `M1 M5 M15 M30 H1 H4` (1d is not covered), **our** matched bar as
+  `last_candle` (`open_utc` + OHLC from the fxpro feed), the longest range TRIAD takes (M1 6 h,
+  M5 24 h, M15 and above 3 days), the answer language. Header `X-API-Key: tx_…`
+  (`TRIAD_EXPLAIN_KEY`, not the push key).
+- 20 s timeout (`TRIAD_EXPLAIN_TIMEOUT_SECONDS`), at most `TRIAD_EXPLAIN_PER_MINUTE` (10) calls a
+  minute from this server; TRIAD itself answers one at a time.
+- `result.triad`: `verdict` (`SIGNAL` / `NO_TRADE`) on the last candle, the signals in it with
+  their top SHAP factors (English and Arabic meaning), price, session, TRIAD's nearest levels,
+  the next USD high-impact release, the range's signals and closest near misses, and TRIAD's
+  disclaimer in the answer language. Labelled demo / forward test.
+- `conditions` (TRIAD's trigger rules near price) are shown only with a `SIGNAL`; on `NO_TRADE`
+  they are left out (Yazan, TRIAD_EXPLAIN.md §8). They stay in the stored response.
+- Any failure keeps the levels engine's answer and fills `result.triad_skipped`: `off` (no URL
+  or key), `not_gold`, `unsupported_timeframe`, `not_aligned`, `busy` (429 or over our minute
+  limit), `timeout`, `unavailable` (5xx, network), `no_bars`, `alignment_failed` (409: TRIAD's
+  candle differs by more than $1 close or $2 high/low), `rejected` (other 4xx; a 401 is logged
+  as an error), `bad_response`.
+- Every call is stored in `triad_explain` (migration 0029): the model's identification
+  (symbol, timeframe, last candle), the request, TRIAD's answer or error, the candle time and
+  the latency, one row per analysis, deleted with it (and so with the user). For reviewing
+  cases with Fadi.
+
+- **Plain text first** (Yazan, 2026-12-02): `result.triad.text` is a short paragraph in the
+  analysis language, written by the language model from TRIAD's numbers only (OpenRouter, then
+  Gemini, like the assistant; prompt `app/services/prompts/triad_chart_text_v1.md`, Fadi's
+  contract §5) within `TRIAD_EXPLAIN_TEXT_TIMEOUT_SECONDS` (60, Yazan; Nginx and the clients wait up to 150 s
+  for a chart analysis because of it). The model never sees
+  conditions on `NO_TRADE`. When no model answers, `app/services/triad_text.py` writes one or
+  two sentences from the same data (`text_source`: `llm` or `template`). The page shows the
+  text, and the signals, SHAP factors, levels and near misses behind a collapsed "تفاصيل".
+- **Drawn on the chart** (web, `chartLevels.ts` `triadLevelsOf`): TRIAD's 6 nearest levels as
+  dotted lines labelled `TRIAD <code>` (PDH, ASL, H4L, ...), and with a `SIGNAL` the level whose
+  close-through triggers it as a solid `TRIAD buy/sell trigger` line. On `NO_TRADE` no trigger
+  and no entry is drawn. TRIAD's contract has no entry, stop or target prices, so none are drawn
+  for it; the zone and levels of our engine are drawn as before.
+
+**Connection (2026-12-02).** `https://162.35.107.117:8443` (Fadi's VPS). Its certificate is
+self-signed, so it is **pinned**: `TRIAD_EXPLAIN_CA_FILE=/app/app/certs/triad_explain.pem` (in
+the backend image) is the only certificate trusted for this call, with the IP checked against
+its SAN; SHA-256 `B5:52:32:01:A2:EF:27:F3:20:CC:AE:38:F7:6A:01:12:C0:81:79:2F:55:79:86:C4:8A:8C:6C:F2:EA:DA:E1:CA`
+(a test checks the file against it). TLS verification is never turned off. TRIAD lets only our
+server (187.127.76.76) in, and wants `X-API-Key` on `GET /health` as well as on `/explain`.
+The deploy writes the URL and CA file into `/opt/trading/.env` when missing, and the key from
+the GitHub secret `TRIAD_EXPLAIN_KEY` (never printed). A new certificate from Fadi: replace the
+file and the fingerprint in the test, then deploy.
 
 **Model id.** `CHART_VISION_MODEL` (`gemini-3.6-flash`). To see the ids a key can use, run this
 locally, never at startup in production:

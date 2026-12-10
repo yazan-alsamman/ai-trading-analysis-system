@@ -1,4 +1,5 @@
 import {
+  BadgeCheck,
   BellRing,
   Bot,
   CalendarDays,
@@ -9,10 +10,12 @@ import {
   Compass,
   Gauge,
   MessagesSquare,
+  Newspaper,
   Radar,
   Scale,
   Settings,
   ShieldCheck,
+  Sparkles,
   type LucideIcon,
 } from 'lucide-react';
 import type { DataSource } from '@/services/config';
@@ -28,6 +31,8 @@ export interface NavItem {
   backendOnly?: boolean;
   /** Shown to admins only (the server enforces it; this only keeps the menu honest). */
   adminOnly?: boolean;
+  /** Shown to experts only (the server refuses the expert studio to every other role, admins included). */
+  expertOnly?: boolean;
 }
 
 export interface NavGroup {
@@ -60,10 +65,26 @@ const STRATEGIES: NavItem = {
 };
 const AI_SETUPS: NavItem = {
   to: '/ai-setups',
-  label: 'AI setups',
+  label: 'Rule-based setups',
   icon: Crosshair,
-  description: 'Follow instruments, see setups the AI engine armed, size and record them',
+  description: 'Follow instruments, see the setups the AI engine’s rules armed (v1, no trained model), size and record them',
   shortcut: 'g e',
+  backendOnly: true,
+};
+const AI_INSIGHTS: NavItem = {
+  to: '/ai-insights',
+  label: 'AI insights',
+  icon: Sparkles,
+  description: 'Today’s typical range, recommendations and chart-image analysis',
+  shortcut: 'g x',
+  backendOnly: true,
+};
+const NEWS_SENTIMENT: NavItem = {
+  to: '/news-sentiment',
+  label: 'News sentiment',
+  icon: Newspaper,
+  description: 'Type a headline and see whether the news model reads it as positive, negative or neutral for gold',
+  shortcut: 'g h',
   backendOnly: true,
 };
 const CALENDAR: NavItem = { to: '/calendar', label: 'Economic calendar', icon: CalendarDays, description: 'Scheduled macro events by currency and impact', shortcut: 'g n', backendOnly: true };
@@ -71,7 +92,7 @@ const BACKTESTS: NavItem = { to: '/backtests', label: 'Backtests', icon: FlaskCo
 
 /** Primary navigation, grouped by the research workflow. */
 export const NAV_GROUPS: readonly NavGroup[] = [
-  { label: 'Research', items: [WORKSPACE, SIGNALS, AI_SETUPS, STRATEGIES, ASSISTANT] },
+  { label: 'Research', items: [WORKSPACE, SIGNALS, AI_SETUPS, AI_INSIGHTS, NEWS_SENTIMENT, STRATEGIES, ASSISTANT] },
   { label: 'Risk & monitoring', items: [RISK, ALERTS] },
   { label: 'Review', items: [BACKTESTS, INSIGHTS] },
   { label: 'Market intelligence', items: [CALENDAR, COMMUNITY] },
@@ -100,11 +121,21 @@ export const ADMIN_NAV: NavItem = {
   adminOnly: true,
 };
 
-export const ALL_NAV: readonly NavItem[] = [OVERVIEW_NAV, ...NAV_GROUPS.flatMap((g) => g.items), SETTINGS_NAV, ADMIN_NAV];
+export const EXPERT_STUDIO_NAV: NavItem = {
+  to: '/expert-studio',
+  label: 'Expert studio',
+  icon: BadgeCheck,
+  description: 'Your expert profile, subscription plans and earnings',
+  shortcut: 'g d',
+  backendOnly: true,
+  expertOnly: true,
+};
 
-/** What a viewer may open: backend-only pages need api mode, admin pages the admin role. */
+export const ALL_NAV: readonly NavItem[] = [OVERVIEW_NAV, ...NAV_GROUPS.flatMap((g) => g.items), EXPERT_STUDIO_NAV, SETTINGS_NAV, ADMIN_NAV];
+
+/** What a viewer may open: backend-only pages need api mode, admin pages the admin role, the expert studio the expert role. */
 export function allNavFor(source: DataSource, role?: string | null): NavItem[] {
-  return ALL_NAV.filter((n) => (source === 'api' || !n.backendOnly) && (!n.adminOnly || role === 'admin'));
+  return ALL_NAV.filter((n) => (source === 'api' || !n.backendOnly) && (!n.adminOnly || role === 'admin') && (!n.expertOnly || role === 'expert'));
 }
 
 const SUB_PAGES: Record<string, string> = {

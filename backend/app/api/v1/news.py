@@ -10,14 +10,16 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query, Response, status
 
 from app.api.deps import AdminUser, CurrentUser, NewsReader, NewsWriter, SessionDep
-from app.api.limits import COST_KEY
+from app.api.limits import COST_KEY, EXPENSIVE
 from app.core.config import get_settings
 from app.core.redis import get_redis
 from app.models.news import NewsSource, SentimentLabel
-from app.news import comments, service
+from app.news import classifier, comments, service
 from app.schemas.common import Page
 from app.schemas.news import (
     ArticleRead,
+    ClassifyRequest,
+    ClassifyResult,
     IngestRequest,
     IngestResult,
     NewsCommentCreate,
@@ -79,6 +81,22 @@ async def news_sentiment(
     mean score of the scored ones (and a relevance-weighted mean); ``overall`` covers every
     article of the window."""
     return await service.sentiment_aggregate(session, window, instrument_id)
+
+
+@router.post("/sentiment/classify", response_model=ClassifyResult, openapi_extra=EXPENSIVE)
+async def classify_sentiment(data: ClassifyRequest, _: NewsReader):
+    """Classify headlines as positive / negative / neutral **for gold** with the frozen F2
+    FinBERT model (finbert-gold-v1, docs/news-nlp.md). Nothing is stored. 503 while the
+    classifier is off or its model is not loaded."""
+    texts = data.headlines()
+    try:
+        body = await classifier.classify(texts)
+    except classifier.ClassifierUnavailable as exc:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
+    return ClassifyResult(
+        model=body["model"],
+        results=[{"text": t, **r} for t, r in zip(texts, body["results"], strict=True)],
+    )
 
 
 @router.get("/sources", response_model=list[SourceRead])

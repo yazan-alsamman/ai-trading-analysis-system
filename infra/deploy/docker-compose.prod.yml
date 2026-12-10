@@ -135,6 +135,30 @@ services:
     mem_limit: 512m  # B7: models and features in memory (approved; was 256m)
     cpus: 0.5
 
+  # Headline sentiment classifier (docs/news-nlp.md, PREREG_SENTIMENT §11): the frozen F2 FinBERT
+  # in ONNX on CPU. The weights are only on the server (never in the image or the repository),
+  # mounted read-only. Without them it still starts and answers 503, so a deploy never fails on
+  # it. Only the backend calls it (no published port). ~440 MB model + onnxruntime: 818 MiB
+  # resident after the first requests on 2026-12-02, so 1200m leaves room for a 32-headline batch.
+  news-nlp:
+    image: ${NEWS_NLP_IMAGE:-ghcr.io/yazan-alsamman/ai-trading-news-nlp}:${IMAGE_TAG:?}
+    restart: unless-stopped
+    logging: *logging
+    cpu_shares: 512
+    environment:
+      MODEL_DIR: /models
+      NLP_THREADS: "1"
+    volumes:
+      - ${NEWS_NLP_MODEL_DIR:-/opt/trading/models/finbert-gold-v1}:/models:ro
+    mem_limit: 1200m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 60s
+
   nginx:
     # nginx:1.27-alpine plus the built web client (web/Dockerfile)
     image: ${WEB_IMAGE:-ghcr.io/yazan-alsamman/ai-trading-web}:${IMAGE_TAG:?}

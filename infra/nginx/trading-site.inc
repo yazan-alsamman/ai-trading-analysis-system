@@ -46,11 +46,24 @@ location /api/v1/ingest/ {
     proxy_pass $backend;
 }
 
+# TRIAD push (docs/triad.md): up to 500 events per request from the gold engine on the VPS.
+# Only Fadi's VPS may post here (his request, 2026-12-02: the sender uses plain HTTP on :8080).
+# $remote_addr is the real client on both entries: port 80 directly, and 8090 through the host
+# proxy (real_ip from our compose subnet only, default.conf), so a spoofed X-Forwarded-For on
+# port 80 cannot pass. A new VPS address: change it here and redeploy.
+location = /api/v1/triad/events {
+    allow 162.35.107.117;
+    deny all;
+    client_max_body_size 2m;
+    proxy_pass $backend;
+}
+
 # chart image analysis (Y14, docs/chart-analysis.md): uploads up to 5 MB (6m with the multipart
-# overhead) and a synchronous model call of up to 45 s; every other route keeps its limits
+# overhead) and synchronous calls: the vision model (up to 45 s), TRIAD explain (20 s) and its
+# text by the language model (up to 60 s); every other route keeps its limits
 location /api/v1/analysis/chart-image {
     client_max_body_size 6m;
-    proxy_read_timeout 60s;
+    proxy_read_timeout 150s;
     proxy_pass $backend;
 }
 

@@ -14,6 +14,7 @@ import { OpportunityPreferencesSchema, PriceAlertSchema } from '../schemas';
 import type {
   AccountService,
   AlertService,
+  AIInsightsService,
   AISetupService,
   ApiKeyService,
   CalendarService,
@@ -393,10 +394,15 @@ const demoApiKeys = (): ApiKeyService => {
 };
 
 const demoAISetups = (): AISetupService => {
-  const no = backendOnly('AI setups');
+  const no = backendOnly('Rule-based setups');
   // Demo mode streams nothing: there is no simulated stand-in for the AI engine.
   return { follows: no, follow: no, unfollow: no, recent: no, size: no, explanation: no, take: no, untake: no, trades: no, subscribe: () => () => undefined };
 };
+const demoAIInsights = (): AIInsightsService => {
+  const no = backendOnly('AI insights');
+  return { volatilityToday: no, recommendations: no, analyseChart: no, chartHistory: no, chartQuota: no, chatQuota: no, classifyHeadlines: no, triadBoard: no, explainTriad: no };
+};
+
 /** Every method rejects with `not_available`: an admin console has no meaning without a backend. */
 const demoAdmin = (): AdminService => {
   const no = backendOnly('The admin console');
@@ -435,6 +441,7 @@ export function createDemoServices(getSession: () => Session | null): Services {
     expertStudio: demoExpertStudio(),
     apiKeys: demoApiKeys(),
     aiSetups: demoAISetups(),
+    aiInsights: demoAIInsights(),
     calendar: demoCalendar(),
     marketContext: demoMarketContext(),
     admin: demoAdmin(),

@@ -21,6 +21,10 @@ Errors never become a 500:
 
 Logged: model, token usage, latency, attempts, ``is_chart``. Never the image, its base64 or the
 key.
+
+With ``AI_LLM_PROVIDER=hosted`` (docs/ai-providers.md), :func:`analyse` asks a hosted open-weight
+model first (``app/vision/open_model.py``) and falls back to Gemini when it fails, if a key is
+set.
 """
 
 from __future__ import annotations
@@ -37,12 +41,13 @@ import httpx
 from pydantic import BaseModel, ValidationError
 
 from app.core.config import get_settings
+from app.llm import hosted
 from app.vision.images import PreparedImage
 from app.vision.schemas import ModelChartAnalysis
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "chart_v1"
+PROMPT_VERSION = "chart_v5"
 PROMPTS = Path(__file__).parent / "prompts"
 RETRIES = 2  # after the first attempt, for 429 / 5xx / network errors
 BACKOFF_SECONDS = (1.0, 3.0)
@@ -93,14 +98,25 @@ def prompt(version: str = PROMPT_VERSION) -> str:
     return (PROMPTS / f"{version}.md").read_text(encoding="utf-8")
 
 
+def gemini_configured() -> bool:
+    return bool(get_settings().gemini_api_key.strip())
+
+
 def configured() -> tuple[bool, str | None]:
     """(enabled, why not). Disabled is a normal state, not an error."""
     settings = get_settings()
     if not settings.chart_analysis_enabled:
         return False, "CHART_ANALYSIS_ENABLED=false"
-    if not settings.gemini_api_key.strip():
-        return False, "GEMINI_API_KEY is not set"
-    return True, None
+    if hosted.configured()[0] or gemini_configured():
+        return True, None
+    if hosted.provider() == "hosted":
+        return False, "LLM_BASE_URL/LLM_API_KEY/LLM_MODEL and GEMINI_API_KEY are not set"
+    return False, "GEMINI_API_KEY is not set"
+
+
+def model_name() -> str:
+    """The model that answers first (admin status, the stored row before the answer)."""
+    return hosted.model_name() if hosted.configured()[0] else get_settings().chart_vision_model
 
 
 _client: Any = None
@@ -114,6 +130,8 @@ def get_client() -> Any:
     if not enabled:
         raise VisionNotConfigured(f"chart analysis is not configured ({reason})")
     key = get_settings().gemini_api_key.strip()
+    if not key:
+        raise VisionNotConfigured("chart analysis is not configured (GEMINI_API_KEY is not set)")
     if _client is None or _client_key != key:
         from google import genai  # noqa: PLC0415 - loaded only when the feature is used
         from google.genai import types  # noqa: PLC0415
@@ -197,7 +215,71 @@ async def analyse(
     *,
     client: Any = None,
 ) -> VisionResult:
-    """One analysis (module docstring for the error mapping)."""
+    """One analysis (module docstring for the error mapping): the hosted model first when it is
+    on, then Gemini (if it has a key) with the rest of ``CHART_VISION_TIMEOUT_SECONDS``."""
+    settings = get_settings()
+    started = time.monotonic()
+    deadline = started + settings.chart_vision_timeout_seconds
+    if hosted.configured()[0]:
+        from app.vision import open_model  # noqa: PLC0415
+
+        fallback = gemini_configured()
+        budget = settings.chart_vision_timeout_seconds
+        if fallback:
+            budget = min(settings.llm_chart_timeout_seconds, budget)
+        try:
+            analysis, reply, latency_ms = await open_model.analyse(
+                image, language, symbol, timeframe, timeout=budget
+            )
+        except hosted.HostedError as exc:
+            if not fallback:
+                raise _hosted_error(exc) from None
+            logger.warning(
+                "chart vision: hosted model failed (%s), falling back to Gemini", exc.code
+            )
+        else:
+            logger.info(
+                "chart vision provider=%s model=%s is_chart=%s tokens_in=%s tokens_out=%s "
+                "latency_ms=%d",
+                hosted.provider(), reply.model, analysis.is_chart, reply.input_tokens,
+                reply.output_tokens, latency_ms,
+            )  # fmt: skip
+            total = (
+                None
+                if reply.input_tokens is None or reply.output_tokens is None
+                else reply.input_tokens + reply.output_tokens
+            )
+            return VisionResult(
+                analysis, reply.model, reply.input_tokens, reply.output_tokens, total, latency_ms, 1
+            )
+    return await _analyse_gemini(image, language, symbol, timeframe, client, started, deadline)
+
+
+def _hosted_error(exc: hosted.HostedError) -> VisionError:
+    """The hosted model alone (no Gemini key) failed: the same codes as a Gemini failure."""
+    if exc.code == "timeout":
+        return VisionUnavailable(
+            "the model did not answer in time, try again later",
+            code="timeout",
+            retry_after=RETRY_AFTER_SECONDS,
+        )
+    if exc.code in ("rejected", "empty_answer", "invalid_answer", "too_long"):
+        code = "could_not_analyse" if exc.code in ("rejected", "too_long") else exc.code
+        return VisionRefused(exc.message, code=code)
+    return VisionUnavailable(
+        "the model is unavailable, try again later", retry_after=RETRY_AFTER_SECONDS
+    )
+
+
+async def _analyse_gemini(
+    image: PreparedImage,
+    language: str,
+    symbol: str | None,
+    timeframe: str | None,
+    client: Any,
+    started: float,
+    deadline: float,
+) -> VisionResult:
     from google.genai import errors, types  # noqa: PLC0415
 
     settings = get_settings()
@@ -213,8 +295,6 @@ async def analyse(
         types.Part.from_bytes(data=image.data, mime_type=image.mime),
         types.Part.from_text(text=_request_text(language, symbol, timeframe)),
     ]
-    started = time.monotonic()
-    deadline = started + settings.chart_vision_timeout_seconds
     response = None
     attempt = 0
     while response is None:

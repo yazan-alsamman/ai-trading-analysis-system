@@ -203,8 +203,56 @@ const RECORDED_ROUTES: [string, RegExp, string, number][] = (
     ['POST', '/admin/ai/models', 'admin_ai_model_register', 200],
     ['POST', `/admin/ai/models/${ID}/activate`, 'admin_ai_model_activate', 200],
     ['GET', `/calendar/events/${ID}/history`, 'calendar_event_history', 200],
+    ['POST', '/ai/chat', 'ai_chat_ask', 200],
+    ['GET', '/ai/chat/quota', 'ai_chat_quota', 200],
+    ['GET', '/ai/volatility/today', 'ai_volatility_today', 200],
+    ['GET', '/me/recommendations', 'me_recommendations', 200],
+    ['GET', '/analysis/chart-image/quota', 'chart_analysis_quota', 200],
+    ['GET', '/analysis/chart-image', 'chart_analysis_history', 200],
+    ['POST', '/analysis/chart-image', 'chart_analysis_create', 200],
+    ['POST', '/news/sentiment/classify', 'news_classify', 200],
   ] as const
 ).map(([m, p, name, status]) => [m, new RegExp(`^${p}$`), name, status]);
+
+const TRIAD_ADVISORY = 'TRIAD forward test on a demo account. Advisory only, not financial advice: results are not guaranteed and past R does not predict future R.';
+
+/** A TRIAD setup as `GET /triad/setups/*` sends it (TriadSetupRead), with the SHAP `why` TRIAD pushes. */
+function triadSetup(state: 'open' | 'closed', nowMs: number) {
+  const at = new Date(nowMs - 3_600_000).toISOString();
+  const why = {
+    schema: 'triad-why/0.1',
+    output: 'expected_net_R',
+    score_unit: 'expected net R',
+    score: 0.495,
+    threshold: 0.463,
+    factors: [
+      { feature: 'prev_day_ret', value: -0.1, shap: 0.217, effect: 'for', top: true, meaning: 'yesterday’s move ÷ daily ATR (trade-relative)' },
+      { feature: 'side', value: 1, value_text: 'buy', shap: -0.05, effect: 'against', top: true, meaning: 'trade direction (+1 buy, -1 sell)' },
+      { feature: 'rng_15', value: 0.41, shap: 0.001, effect: 'for', top: false },
+    ],
+  };
+  return {
+    advisory: TRIAD_ADVISORY,
+    setup_id: `triad-trend-${state}`,
+    brain: 'TREND',
+    symbol: 'XAUUSD',
+    magic: 550005,
+    state,
+    expired: false,
+    signal_ts: at,
+    signal: { side: 'buy', ref_price: 4084.15, sl_dist: 9.8, score: 0.495, threshold: 0.463, why },
+    skipped: null,
+    opened_ts: at,
+    opened: { ticket: 7, side: 'buy', lots: 0.1, entry_price: 4084.3 },
+    closed_ts: state === 'closed' ? new Date(nowMs - 600_000).toISOString() : null,
+    closed: state === 'closed' ? { ticket: 7, exit_price: 4097, exit_reason: 'tp', r: 1.3 } : null,
+    first_ts: at,
+    last_ts: at,
+    events: state === 'closed' ? 3 : 2,
+    result_source: state === 'closed' ? 'demo_account' : null,
+    paper: null,
+  };
+}
 
 export const INSTRUMENTS = [
   { symbol: 'XAU/USD', id: 'i-xau', market: 'commodity', base: 'XAU', quote: 'USD', pp: 2, price: 2400 },
@@ -318,6 +366,14 @@ export async function mockBackend(page: Page, opts: { nowMs?: number; role?: str
     }
 
     if (method === 'GET' && path === '/health/data') return reply(route, 200, { status: 'ok', instruments: [] });
+    // TRIAD reads (docs/triad.md): one open signal with its SHAP `why`, one closed demo trade
+    if (method === 'GET' && path === '/triad/setups/open') return reply(route, 200, page_([triadSetup('open', nowMs)]));
+    if (method === 'GET' && path === '/triad/setups/closed')
+      return reply(route, 200, {
+        ...page_([triadSetup('closed', nowMs)]),
+        advisory: TRIAD_ADVISORY,
+        summary: { trades: 1, wins: 1, losses: 0, total_r: 1.3, mean_r: 1.3, profit_usd: 83 },
+      });
 
     // --- everything else needs a currently valid access token
     const token = authHeader?.replace(/^Bearer /, '') ?? '';
@@ -405,6 +461,13 @@ export async function mockBackend(page: Page, opts: { nowMs?: number; role?: str
     if (method === 'GET' && /^\/me\/workspaces\/[^/]+$/.test(path)) return reply(route, 200, { ...rec('ws_get'), version: workspaceVersion });
     if (method === 'GET' && path === '/backtests/' + BACKTEST_ID + '/trades.csv')
       return route.fulfill({ status: 200, contentType: 'text/csv', body: examples.backtests_trades_csv?.[0]?.body ?? '' });
+
+    // Y16 prediction history: the recording filtered on source=ai (XAU/USD setups)
+    if (method === 'GET' && path === '/predictions') {
+      const all = (examples.predictions_list ?? []).map((e) => JSON.parse(e.body) as { items: { source: string; instrument_id: string }[] });
+      const ai = all.find((p) => p.items.some((i) => i.source === 'ai')) ?? { items: [], total: 0 };
+      return reply(route, 200, { ...ai, items: ai.items.map((i) => ({ ...i, instrument_id: 'i-xau' })) });
+    }
 
     const recorded = RECORDED_ROUTES.find(([m, re]) => m === method && re.test(path));
     if (recorded) {

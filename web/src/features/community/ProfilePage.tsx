@@ -7,11 +7,11 @@ import { Button } from '@/components/ui/Button';
 import { buttonClasses } from '@/components/ui/buttonClasses';
 import { Panel, Stat } from '@/components/ui/Panel';
 import { EmptyState, ErrorState, Loading, Skeleton } from '@/components/ui/StateViews';
-import { ROLE_LABELS } from '@/domain/user';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useResource } from '@/hooks/useResource';
 import { formatDate, formatNumber, formatRelative } from '@/lib/format';
 import { isApiError, userMessage } from '@/services/errors';
+import { RoleBadge } from './socialUi';
 
 /** A member's public profile (backend: GET /users/{id}/profile, follow / unfollow). */
 export function ProfilePage() {
@@ -70,7 +70,7 @@ export function ProfilePage() {
         <div className="flex flex-wrap items-start gap-3">
           <div className="min-w-0 flex-1">
             <h2 id="profile-name" className="flex flex-wrap items-center gap-2 text-lg font-semibold text-fg">
-              {p.name} <Badge>{ROLE_LABELS[p.role]}</Badge>
+              {p.name} <RoleBadge role={p.role} />
             </h2>
             <p className="mt-0.5 text-xs text-fg-3">Member since {formatDate(p.memberSince, timeZone)}</p>
           </div>

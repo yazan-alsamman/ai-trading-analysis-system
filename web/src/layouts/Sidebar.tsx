@@ -6,7 +6,8 @@ import { cn } from '@/lib/cn';
 import { DemoPlanChip } from '@/features/membership/PlanGate';
 import { MarketSessions } from './MarketSessions';
 import { useAuth, useServices } from '@/app/contexts';
-import { ADMIN_NAV, navGroupsFor, OVERVIEW_NAV, SETTINGS_NAV, type NavItem } from './navigation';
+import { hasExpertStudio } from '@/domain/user';
+import { ADMIN_NAV, EXPERT_STUDIO_NAV, navGroupsFor, OVERVIEW_NAV, SETTINGS_NAV, type NavItem } from './navigation';
 
 function Shortcut({ keys }: { keys: string }) {
   return (
@@ -58,8 +59,9 @@ interface SidebarProps {
 
 export function Sidebar({ collapsed, onToggleCollapsed, onNavigate, className }: SidebarProps) {
   const { session } = useAuth();
-  const isAdmin = useServices().source === 'api' && session?.user.role === 'admin';
   const { source } = useServices();
+  const isAdmin = source === 'api' && session?.user.role === 'admin';
+  const isExpert = source === 'api' && hasExpertStudio(session?.user.role);
   return (
     <div className={cn('flex h-full flex-col bg-surface', className)}>
       <div className={cn('flex h-[var(--topbar-h)] shrink-0 items-center border-b border-line', collapsed ? 'justify-center' : 'px-3.5')}>
@@ -87,6 +89,7 @@ export function Sidebar({ collapsed, onToggleCollapsed, onNavigate, className }:
           <DemoPlanChip collapsed={collapsed} />
           <MarketSessions collapsed={collapsed} />
           <ul className="flex flex-col gap-0.5">
+            {isExpert && <NavEntry item={EXPERT_STUDIO_NAV} collapsed={collapsed} onNavigate={onNavigate} />}
             <NavEntry item={SETTINGS_NAV} collapsed={collapsed} onNavigate={onNavigate} />
             {isAdmin && <NavEntry item={ADMIN_NAV} collapsed={collapsed} onNavigate={onNavigate} />}
           </ul>

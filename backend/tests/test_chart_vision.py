@@ -85,6 +85,64 @@ def test_confidences_are_clamped() -> None:
     assert result.idea.confidence == 1.0 and result.idea.risk_reward is None
 
 
+def test_the_entry_zone_is_kept_when_it_fits() -> None:
+    idea = {"action": "buy", "confidence": 0.5, "entry": 2400.0, "entry_low": 2396.0,
+            "entry_high": 2403.0, "stop_loss": 2390.0, "take_profit": 2420.0}  # fmt: skip
+    result = finalize(answer(idea=idea), "en")
+    assert (result.idea.entry_low, result.idea.entry_high) == (2396.0, 2403.0)
+    assert result.warnings == []
+
+
+@pytest.mark.parametrize(
+    "zone",
+    [
+        {"entry_low": 2403.0, "entry_high": 2396.0},  # reversed
+        {"entry_low": 2401.0, "entry_high": 2405.0},  # the entry is outside
+        {"entry_low": 2385.0, "entry_high": 2403.0},  # the stop is inside
+        {"entry_low": 2396.0, "entry_high": 2425.0},  # the target is inside
+    ],
+)
+def test_an_inconsistent_entry_zone_is_dropped(zone: dict) -> None:
+    idea = {"action": "buy", "confidence": 0.5, "entry": 2400.0, "stop_loss": 2390.0,
+            "take_profit": 2420.0, **zone}  # fmt: skip
+    result = finalize(answer(idea=idea), "en")
+    assert (result.idea.entry_low, result.idea.entry_high) == (None, None)
+    assert result.idea.entry == 2400.0  # the rest of the idea is kept
+    assert result.warnings == [WARNINGS["en"]["zone_dropped"]]
+
+
+def test_a_sell_zone_and_a_zone_to_watch_for_wait() -> None:
+    sell = {"action": "sell", "confidence": 0.5, "entry": 2400.0, "entry_low": 2398.0,
+            "entry_high": 2404.0, "stop_loss": 2410.0, "take_profit": 2380.0}  # fmt: skip
+    assert finalize(answer(idea=sell), "en").idea.entry_high == 2404.0
+    wait = {"action": "wait", "confidence": 0.2, "entry_low": 2398.0, "entry_high": 2404.0}
+    assert finalize(answer(idea=wait), "en").idea.entry_low == 2398.0  # the zone to watch
+    wait["entry_low"] = 2405.0
+    assert finalize(answer(idea=wait), "en").idea.entry_low is None
+
+
+def test_a_usable_price_axis_is_kept_sorted_by_price() -> None:
+    ticks = [{"price": 2420.0, "y": 0.1}, {"price": 2380.0, "y": 0.9}, {"price": 2400.0, "y": 0.5}]
+    result = finalize(answer(price_axis=ticks), "en")
+    assert [(t.price, t.y) for t in result.price_axis] == [(2380, 0.9), (2400, 0.5), (2420, 0.1)]
+    assert finalize(answer(), "en").price_axis == []  # older answers have none
+
+
+@pytest.mark.parametrize(
+    "ticks",
+    [
+        [{"price": 2420.0, "y": 0.1}],  # one tick cannot place a price
+        [{"price": 2420.0, "y": 0.9}, {"price": 2380.0, "y": 0.1}],  # higher price lower down
+        [{"price": 2420.0, "y": 0.45}, {"price": 2380.0, "y": 0.5}],  # too close together
+        [{"price": 2420.0, "y": 1.4}, {"price": 2380.0, "y": 0.9}],  # outside the image
+        [{"price": 2420.0, "y": 0.1}, {"price": 2420.0, "y": 0.9}],  # one price twice
+        [{"price": 2420.0, "y": 0.1}, {"price": 2400.0, "y": 0.6}, {"price": 2380.0, "y": 0.3}],
+    ],
+)
+def test_an_unusable_price_axis_is_emptied(ticks: list[dict]) -> None:
+    assert finalize(answer(price_axis=ticks), "en").price_axis == []
+
+
 @pytest.mark.parametrize(
     ("idea", "kept"),
     [
@@ -282,7 +340,7 @@ async def test_real_sdk_request_over_a_mocked_transport(enabled, caplog) -> None
 
 def test_prompt_is_versioned() -> None:
     text = gemini.prompt()
-    assert gemini.PROMPT_VERSION == "chart_v1"
+    assert gemini.PROMPT_VERSION == "chart_v5"
     for rule in ("is_chart", "Never invent a price", "wait", "guaranteed", "Arabic (ar)"):
         assert rule in text
 

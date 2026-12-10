@@ -1,6 +1,7 @@
 from functools import lru_cache
+from typing import Literal
 
-from pydantic import field_validator, model_validator
+from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 INSECURE_JWT_SECRETS = {"change-me", ""}
@@ -159,9 +160,20 @@ class Settings(BaseSettings):
     notification_test_cost: int = 5  # rate-limit cost of POST /me/notifications/test
     # News (Y18). The RSS task only fetches the seeded public feeds an admin left active.
     news_rss_enabled: bool = True
+    news_finnhub_enabled: bool = False
+    finnhub_api_key: SecretStr = SecretStr("")
     news_fetch_timeout_seconds: float = 10.0  # per feed, whole request
     news_fetch_max_bytes: int = 2 * 1024 * 1024  # larger feeds are refused
     news_retention_days: int = 180
+    # Headline sentiment classifier (docs/news-nlp.md): the news-nlp container with the frozen F2
+    # FinBERT model (PREREG_SENTIMENT §11). Off by default; the weights are only on the server.
+    news_nlp_enabled: bool = False
+    news_nlp_url: str = "http://news-nlp:8003"
+    news_nlp_timeout_seconds: float = 15.0
+    # Which stored headlines news.classify labels: "gold_strict" (tagged to XAU/USD and the title
+    # names gold), "gold" (tagged to XAU/USD) or "all" (every English headline). Switching it
+    # never deletes stored labels.
+    news_nlp_scope: Literal["gold_strict", "gold", "all"] = "gold_strict"
     # Posts and comments (Y18)
     post_roles: str = "analyst,expert,admin"  # who may publish posts (everyone may comment)
     post_edit_window_hours: int = 24  # authors edit their posts within this time; admins always
@@ -235,6 +247,33 @@ class Settings(BaseSettings):
     ctrader_client_secret: str = ""
     # development and CI only: the mock server (tools/fake_ctrader); empty: the official host
     ctrader_ws_url: str = ""
+    # TRIAD (docs/triad.md): the MT5 gold engine on the VPS pushes its events to
+    # POST /triad/events. Off: that route answers 503 (the reads keep working)
+    triad_enabled: bool = False
+    # who reads the TRIAD setups and status (GET /triad/*): every logged-in user (true) or
+    # admins only (false). The raw events (GET /admin/triad/events) are always admin-only
+    triad_reads_for_all_users: bool = True
+    # pushes per minute per key on POST /triad/events (on top of the key's normal limit)
+    triad_push_per_minute: int = 60
+    # a service whose last heartbeat is older than this is shown as stale
+    triad_heartbeat_stale_seconds: int = 180
+    # TRIAD explain (ai-service/triad/docs/TRIAD_EXPLAIN.md, triad-explain/0.1): after a gold
+    # chart screenshot is aligned to our candles, the backend asks POST <url>/explain on the
+    # TRIAD VPS for the engine's own reading. Empty URL or key: off, the levels engine answers.
+    # The key (tx_...) is written by the deploy from the GitHub secret TRIAD_EXPLAIN_KEY; it is
+    # not the push key. TRIAD runs one request at a time: 20 s timeout, at most 10 a minute.
+    triad_explain_url: str = ""
+    triad_explain_key: SecretStr = SecretStr("")
+    triad_explain_timeout_seconds: float = 20
+    triad_explain_per_minute: int = 10
+    # TRIAD's /explain uses a self-signed certificate: the PEM file to trust for it, and nothing
+    # else (pinned; app/certs/triad_explain.pem, SHA-256 B5:52:32:...:E1:CA). Empty: the system
+    # CAs. TLS verification is never turned off.
+    triad_explain_ca_file: str = ""
+    # the plain-text explanation under TRIAD's reading: the language model's budget (OpenRouter,
+    # then Gemini; Yazan: up to a minute); 0 or a miss: a fixed template writes it. Nginx and the
+    # clients wait up to 150 s for a chart analysis because of it (vision 45 + TRIAD 20 + 60)
+    triad_explain_text_timeout_seconds: float = 60
     # Chart image analysis (Y14, docs/chart-analysis.md) with Gemini. GEMINI_API_KEY is written
     # by the deploy from the GitHub secret (never in git); empty: the feature is off (503) and
     # the rest of the platform is unaffected
@@ -282,6 +321,28 @@ class Settings(BaseSettings):
     ai_chat_daily_limit_expert: int = 100
     ai_chat_daily_limit_admin: int = 300
     ai_chat_cost: int = 3  # rate-limit cost of POST /ai/chat
+    # The model provider of the assistant chat and the chart analysis (docs/ai-providers.md):
+    # "gemini" (default) or "hosted", an open-weight model behind an OpenAI-compatible API
+    # (OpenRouter, ...). With hosted, a failed, rate-limited or slow call falls back to Gemini
+    # when GEMINI_API_KEY is set; without a key, the hosted model alone answers. LLM_API_KEY
+    # belongs only in the server .env, never in git
+    ai_llm_provider: str = "gemini"
+    llm_base_url: str = ""
+    llm_api_key: str = ""  # one key, or several separated by commas: tried in order
+    # how long a key that answered 429/401/402/403 is skipped before it is tried again
+    llm_key_rest_seconds: int = 600
+    llm_model: str = ""  # one model, or several separated by commas (OpenRouter fallback order)
+    # how a JSON answer (the chart analysis) is asked for: json_schema | json_object | none
+    llm_response_format: str = "json_schema"
+    # thinking of reasoning models (OpenRouter's "reasoning" field): off (default, fastest),
+    # low | medium | high, or default (the field is not sent, e.g. for a non-OpenRouter API)
+    llm_reasoning: str = "off"
+    # the smallest max_tokens sent: thinking counts against it, and a cut answer is "too_long"
+    llm_min_output_tokens: int = 4096
+    # the share of each feature's budget (AI_CHAT_ / CHART_VISION_TIMEOUT_SECONDS) the hosted
+    # model may use when Gemini can take over; the rest is left for the fallback
+    llm_chat_timeout_seconds: float = 25
+    llm_chart_timeout_seconds: float = 30
     # Paper trading (docs/paper-trading.md): simulated orders on live prices, no real money
     paper_trading_enabled: bool = True
     paper_initial_balance: float = 10_000.0  # USD, for a new or reset account

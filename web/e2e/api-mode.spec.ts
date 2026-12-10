@@ -266,7 +266,7 @@ test('AI setups: follow, setups from notifications and live frames, server size 
   const api = await mockBackend(page);
   await seedSession(page);
   await page.goto('/ai-setups');
-  await expect(page.getByRole('heading', { name: 'AI setups', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Rule-based setups', level: 1 })).toBeVisible();
   await expect(page.getByText(/no trained model/).first()).toBeVisible();
 
   // Follow: the backend contract, and the honest warning about grades in v1.
@@ -278,7 +278,7 @@ test('AI setups: follow, setups from notifications and live frames, server size 
   await expect(page.getByRole('list', { name: 'Your follows' }).getByText('EUR/USD', { exact: true })).toBeVisible();
 
   // The setup the server told the user about (ai_setup notification).
-  const table = page.getByRole('region', { name: 'AI setups' });
+  const table = page.getByRole('region', { name: 'Rule-based setups' });
   await expect(table.getByText('XAU/USD')).toBeVisible();
   await expect(table.getByText('Armed: entry valid')).toBeVisible();
   await expect(table.getByText('2,400.00')).toBeVisible();
@@ -427,5 +427,134 @@ test('economic calendar: week of events with impact filter and revision history'
   await expect.poll(() => api.calls.filter((c) => c.path === '/calendar/events').length).toBeGreaterThan(1);
   await events.getByRole('button', { name: /Revisions of USD Federal Funds Rate/ }).first().click();
   await expect(page.getByRole('region', { name: 'Event versions' })).toBeVisible();
+  expect(api.unexpected).toEqual([]);
+});
+
+test('AI insights: typical range, recommendations and a chart-image analysis come from the backend', async ({ page }) => {
+  const api = await mockBackend(page);
+  await seedSession(page);
+  await page.goto('/ai-insights');
+  await expect(page.getByRole('heading', { name: 'AI insights', level: 1 })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Today’s typical range' })).toBeVisible();
+  await expect.poll(() => api.calls.some((c) => c.path === '/ai/volatility/today')).toBe(true);
+  await expect(page.getByRole('region', { name: 'Recommended for you' })).toBeVisible();
+  await expect(page.getByText(/not financial advice/).first()).toBeVisible();
+
+  const png = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000', 'hex');
+  await page.getByLabel('Chart screenshot').setInputFiles({ name: 'chart.png', mimeType: 'image/png', buffer: png });
+  await page.getByRole('button', { name: 'Analyse chart' }).click();
+  await expect.poll(() => api.calls.filter((c) => c.method === 'POST' && c.path === '/analysis/chart-image').length).toBe(1);
+  expect(api.unexpected).toEqual([]);
+});
+
+test('TRIAD: demo-account signals with their SHAP factors, explained by the assistant on request', async ({ page }) => {
+  const api = await mockBackend(page);
+  await seedSession(page);
+  const closedRequest = page.waitForRequest((r) => r.url().includes('/triad/setups/closed'));
+  await page.goto('/ai-insights');
+  const triad = page.getByRole('region', { name: 'TRIAD (demo forward test)' });
+  await expect(triad).toBeVisible();
+  await expect(triad.getByText(/Advisory only, not financial advice/)).toBeVisible();
+  // the closed list and its summary are the demo account's, never the paper tracker's
+  expect(new URL((await closedRequest).url()).searchParams.get('source')).toBe('demo_account');
+  await expect(triad.getByText('+1.30 R').first()).toBeVisible();
+
+  await triad.getByRole('button', { name: 'Why?' }).first().click();
+  const why = triad.getByLabel('Top factors');
+  await expect(why.getByText('yesterday’s move ÷ daily ATR (trade-relative)')).toBeVisible();
+  await expect(why.getByText('Against')).toBeVisible();
+  await expect(why.getByText('rng_15')).toHaveCount(0); // only the top factors
+  await triad.getByRole('button', { name: 'Explain with the assistant' }).click();
+  await expect.poll(() => api.calls.filter((c) => c.method === 'POST' && c.path === '/ai/chat').length).toBe(1);
+  expect((api.calls.find((c) => c.path === '/ai/chat')?.body as { triad_setup_id: string }).triad_setup_id).toBe('triad-trend-open');
+  expect(api.unexpected).toEqual([]);
+});
+
+test('news sentiment: a typed headline is classified by the backend and only the label is shown', async ({ page }) => {
+  const api = await mockBackend(page);
+  await seedSession(page);
+  await page.goto('/news-sentiment');
+  await expect(page.getByRole('heading', { name: 'News sentiment', level: 1 })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Headline' }).fill('Gold rises as dollar weakens after soft US jobs data');
+  await page.getByRole('button', { name: 'Classify headline' }).click();
+  await expect.poll(() => api.calls.filter((c) => c.method === 'POST' && c.path === '/news/sentiment/classify').length).toBe(1);
+  expect(api.calls.find((c) => c.path === '/news/sentiment/classify')?.body).toEqual({ text: 'Gold rises as dollar weakens after soft US jobs data' });
+  await expect(page.getByText('Positive for gold')).toBeVisible();
+  await expect(page.getByText('إيجابي للذهب')).toBeVisible();
+  expect(api.unexpected).toEqual([]);
+});
+
+test('assistant answers from the backend model; prediction history lists the AI engine’s setups', async ({ page }) => {
+  const api = await mockBackend(page);
+  await seedSession(page);
+  await page.goto('/assistant');
+  await expect(page.getByText('AI model').first()).toBeVisible();
+  await page.getByRole('textbox').last().fill('What moves gold today?');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => api.calls.filter((c) => c.method === 'POST' && c.path === '/ai/chat').length).toBe(1);
+  const sent = api.calls.find((c) => c.path === '/ai/chat')?.body as { messages: { role: string }[]; language: string };
+  expect(sent.messages.at(-1)?.role).toBe('user');
+  expect(sent.language).toBe('en');
+
+  await page.goto('/insights');
+  await expect.poll(() => api.calls.some((c) => c.path === '/predictions')).toBe(true);
+  // a setup without a probability shows "—"; one with a probability shows it
+  await expect(page.getByRole('row', { name: /XAU\/USD 15m Long — Stop reached/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /XAU\/USD 15m .* 55%/ }).first()).toBeVisible();
+  // too few decided setups with a probability: no hit rate, calibration or Brier yet
+  await expect(page.getByText(/appear after 100 decided setups/)).toBeVisible();
+  await expect(page.getByRole('term').filter({ hasText: /^(Hit rate|Brier score)$/ })).toHaveCount(0);
+  expect(api.unexpected).toEqual([]);
+});
+
+test('roles, trader: no subscribers-only posts, no strategy publishing, no expert studio; analysts and experts are badged', async ({ page }) => {
+  const api = await mockBackend(page);
+  await seedSession(page);
+  await page.goto('/community/posts');
+  await expect(page.getByRole('combobox', { name: 'Visibility' }).locator('option')).toHaveText(['Public', 'Followers only']);
+  // The feed has a post by an expert and one by an analyst: each name carries its role.
+  await expect(page.locator('article', { hasText: 'Sami Expert' }).getByTitle(/^Expert:/)).toHaveText('Expert');
+  await expect(page.locator('article', { hasText: 'Lina Analyst' }).getByTitle(/^Analyst:/)).toHaveText('Analyst');
+
+  await page.goto('/strategies');
+  await page.getByRole('radio', { name: 'Custom' }).click();
+  await expect(page.getByText('RSI + Bollinger dip', { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Publish / })).toHaveCount(0);
+  await page.getByRole('button', { name: 'New strategy' }).first().click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('combobox', { name: 'Kind' })).toBeVisible();
+  await expect(dialog.getByRole('combobox', { name: 'Visibility' })).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+
+  await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Expert studio' })).toHaveCount(0);
+  await page.goto('/expert-studio');
+  await expect(page.getByText('Experts only')).toBeVisible();
+  expect(api.calls.some((c) => c.path.startsWith('/me/expert-profile'))).toBe(false);
+  expect(api.unexpected).toEqual([]);
+});
+
+test('roles, expert: subscribers-only posts, strategy publishing, and the expert studio reached from the sidebar', async ({ page }) => {
+  const api = await mockBackend(page, { role: 'expert' });
+  await seedSession(page, { role: 'expert' });
+  await page.goto('/community/posts');
+  await expect(page.getByRole('combobox', { name: 'Visibility' }).locator('option')).toHaveText(['Public', 'Followers only', 'Subscribers only']);
+
+  await page.goto('/strategies');
+  await page.getByRole('radio', { name: 'Custom' }).click();
+  await expect(page.getByRole('button', { name: /^Publish RSI \+ Bollinger dip/ })).toBeVisible();
+  await page.getByRole('button', { name: 'New strategy' }).first().click();
+  await expect(page.getByRole('dialog').getByRole('combobox', { name: 'Visibility' })).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+
+  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Expert studio' }).click();
+  await expect(page).toHaveURL(/\/expert-studio$/);
+  await expect(page.getByRole('heading', { name: 'Expert studio', level: 1 })).toBeVisible();
+  await expect(page.getByLabel('Headline')).toHaveValue(/Swing trader/);
+  await expect(page.getByRole('heading', { name: 'Subscription plans' })).toBeVisible();
+
+  // It moved out of Settings.
+  await page.goto('/settings');
+  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+  await expect(page.getByText('Profile, plans and earnings')).toHaveCount(0);
   expect(api.unexpected).toEqual([]);
 });

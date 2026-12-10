@@ -120,6 +120,8 @@ celery_app.conf.update(
         "paper-tick": {"task": "paper.tick", "schedule": crontab(minute="*")},
         # RSS feeds whose interval is due (NEWS_RSS_ENABLED)
         "news-fetch": {"task": "news.fetch", "schedule": crontab(minute="*/5")},
+        # FinBERT labels for new gold headlines (news-nlp), 2 minutes after each fetch
+        "news-classify": {"task": "news.classify", "schedule": crontab(minute="2-59/5")},
         # news retention (NEWS_RETENTION_DAYS)
         "news-cleanup": {"task": "news.cleanup", "schedule": crontab(hour=3, minute=45)},
         # renewals, trial ends, grace periods and expired checkouts (Y19), every 10 minutes

@@ -164,6 +164,13 @@ services:
     ports:
       - "8001:8001"
 
+  # Headline sentiment classifier (docs/news-nlp.md). Put an exported model in
+  # ./news-nlp/model (git-ignored) or it answers 503; the backend needs NEWS_NLP_ENABLED=true.
+  news-nlp:
+    build: ./news-nlp
+    volumes:
+      - ${NEWS_NLP_MODEL_DIR:-./news-nlp/model}:/models:ro
+
   # B9: a fake ai-service for development and CI (tools/fake_ai_service, docs/ai-contract.md
   # section 10). Never in production (not in infra/deploy). Only with its profile:
   #   docker compose --profile fake-ai up -d fake-ai   then AI_SERVICE_URL=http://fake-ai:8001

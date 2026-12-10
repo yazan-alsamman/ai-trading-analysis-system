@@ -37,7 +37,8 @@ from app.core.config import get_settings
 from app.models.chart_analysis import ChartAnalysisRecord
 from app.models.notification import NotificationPreference
 from app.models.user import User
-from app.vision import gemini
+from app.services import market_service, triad_explain
+from app.vision import engine, gemini
 from app.vision.images import ImageRejected, prepare
 from app.vision.schemas import finalize
 
@@ -151,6 +152,7 @@ async def _duplicate(
             ChartAnalysisRecord.symbol_hint.is_not_distinct_from(symbol),
             ChartAnalysisRecord.timeframe_hint.is_not_distinct_from(timeframe),
             ChartAnalysisRecord.status.in_(("ok", "not_chart")),
+            ChartAnalysisRecord.prompt_version == gemini.PROMPT_VERSION,
             ChartAnalysisRecord.created_at >= utcnow() - DUPLICATE_WINDOW,
         )
         .order_by(ChartAnalysisRecord.created_at.desc())
@@ -228,6 +230,88 @@ class _slot:
         self.sem.release()
 
 
+async def _with_engine(
+    session: AsyncSession,
+    user: User,
+    analysis,
+    language: str,
+    symbol,
+    timeframe,
+    *,
+    analysis_id: uuid.UUID | None = None,
+    redis: Redis | None = None,
+):
+    """The engine's levels when the platform has real candles for this chart (vision/engine.py);
+    otherwise, or on any error, the model's own reading unchanged. For an aligned gold chart,
+    TRIAD's own reading is added when TRIAD explain is configured (_with_triad)."""
+    try:
+        async with session.begin_nested():  # a failed query must not spoil the row's commit
+            reading = await engine.read(
+                session,
+                user,
+                symbols=[analysis.symbol_guess, symbol],
+                timeframes=[analysis.timeframe_guess, timeframe],
+                last_candle=analysis.last_candle,
+                language=language,
+            )
+    except Exception:  # noqa: BLE001 - the model's reading is still a valid answer
+        logger.exception("chart vision: the engine reading failed")
+        return analysis.model_copy(update={"engine_skipped": "error"})
+    if isinstance(reading, str):
+        logger.info("chart vision engine skipped: %s", reading)
+        return analysis.model_copy(update={"engine_skipped": reading})
+    logger.info(
+        "chart vision engine=%s/%s tf=%s bars=%d setup=%s",
+        reading.instrument.source, reading.instrument.symbol, reading.timeframe.value,
+        reading.bars, reading.setup_source,
+    )  # fmt: skip
+    analysis = engine.apply(analysis, reading)
+    if analysis_id is not None and redis is not None:
+        analysis = await _with_triad(session, redis, analysis, reading, analysis_id, language)
+    return analysis
+
+
+async def _aligned_candle(session: AsyncSession, reading) -> Any:
+    """Our bar that matched the screenshot's last candle: the engine's own when it keeps it,
+    else the newest bar at ``as_of``. None when the engine only fell back to our latest bar."""
+    if getattr(reading, "alignment", "matched") != "matched":
+        return None
+    aligned = getattr(reading, "aligned", None)
+    if aligned is not None:
+        return aligned
+    bars = await market_service.get_candles(
+        session, reading.instrument.id, reading.timeframe, end=reading.as_of, limit=1
+    )
+    return bars[-1] if bars and bars[-1].ts == reading.as_of else None
+
+
+async def _with_triad(session, redis, analysis, reading, analysis_id, language):
+    """TRIAD explain (services/triad_explain.py): asked only after our alignment succeeded; any
+    failure keeps the levels engine's answer and records why (``triad_skipped``). The call is
+    stored with the analysis (``triad_explain``)."""
+    if not triad_explain.configured():
+        return analysis
+    try:
+        candle = await _aligned_candle(session, reading)
+        shown, skipped, row = await triad_explain.explain(
+            redis,
+            analysis_id=analysis_id,
+            symbol=reading.instrument.symbol,
+            timeframe=reading.timeframe.value,
+            candle=candle,
+            language=language,
+            extraction=json.loads(
+                analysis.model_dump_json(include={"symbol_guess", "timeframe_guess", "last_candle"})
+            ),
+        )
+    except Exception:  # noqa: BLE001 - TRIAD is optional: the engine's answer stands
+        logger.exception("chart vision: TRIAD explain failed")
+        return analysis.model_copy(update={"triad_skipped": "unavailable"})
+    if row is not None:
+        session.add(row)
+    return analysis.model_copy(update={"triad": shown, "triad_skipped": skipped})
+
+
 async def _analyse_new(
     session: AsyncSession,
     redis: Redis,
@@ -238,7 +322,6 @@ async def _analyse_new(
     timeframe: str | None,
     client: Any,
 ) -> ChartAnalysisRecord:
-    settings = get_settings()
     key = await _take_quota(redis, user)
     row = ChartAnalysisRecord(
         user_id=user.id,
@@ -250,7 +333,7 @@ async def _analyse_new(
         language=language,
         symbol_hint=symbol,
         timeframe_hint=timeframe,
-        model=settings.chart_vision_model,
+        model=gemini.model_name(),
         prompt_version=gemini.PROMPT_VERSION,
     )
     try:
@@ -268,6 +351,11 @@ async def _analyse_new(
             exc.status, exc.code, exc.message, retry_after=exc.retry_after, analysis_id=str(row.id)
         ) from None
     analysis = finalize(result.analysis, language)
+    if analysis.is_chart:
+        row.id = row.id or uuid.uuid4()  # TRIAD explain stores its call under this id
+        analysis = await _with_engine(
+            session, user, analysis, language, symbol, timeframe, analysis_id=row.id, redis=redis
+        )
     row.status = "ok" if analysis.is_chart else "not_chart"
     row.result = json.loads(analysis.model_dump_json())
     row.model = result.model
@@ -318,7 +406,6 @@ async def delete_own(session: AsyncSession, user: User, analysis_id: uuid.UUID) 
 async def status_view(session: AsyncSession) -> dict[str, Any]:
     """``chart_analysis`` of /admin/system/status: disabled is a state, not an error."""
     enabled, reason = gemini.configured()
-    settings = get_settings()
     since = utcnow() - timedelta(hours=24)
     rows = await session.execute(
         select(
@@ -336,7 +423,7 @@ async def status_view(session: AsyncSession) -> dict[str, Any]:
     return {
         "enabled": enabled,
         "disabled_reason": reason,
-        "model": settings.chart_vision_model,
+        "model": gemini.model_name(),
         "prompt_version": gemini.PROMPT_VERSION,
         "last_24h": last,
     }

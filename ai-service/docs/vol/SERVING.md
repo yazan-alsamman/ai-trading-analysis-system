@@ -50,6 +50,9 @@ and the request's calendar; otherwise null with a reason:
 1. **History:** 22 used days of 15m bars before 02:00 New York, not counting the data's first
    day (its first return is unknown); with the 23-hour gold day that is about **2,500 x 15m**
    (today's default `AI_BARS_15M` is 2,000; the contract maximum is 5,000).
+   Only the last 1,000 of them (`strategy_bars_15m` in `app/config/serving.toml`, the rules'
+   window) must carry a spread; older bars without one no longer fail the request with
+   `missing_spread` (2026-12-01: the server's oldest 58 bars of a 2,500-bar window had none).
 2. **Calendar window:** the USD high-impact events of today's 02:00-16:45 New York window. Today's
    `for_evaluate` sends ±6 h, so at 02:00 it misses the 08:30 releases and the 14:00 Fed decision.
 3. **Titles:** the service recognises the three TOP3 releases by title (Nonfarm Payrolls or

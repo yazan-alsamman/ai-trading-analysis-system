@@ -952,6 +952,72 @@ Base class used for declarative class definitions.
 - `ix_chart_analyses_user_created` (chart_analyses.user_id, created_at DESC)
 - `ix_chart_analyses_user_sha` (chart_analyses.user_id, chart_analyses.image_sha256)
 
+## TRIAD engine events (demo forward test, admins only)
+
+### `triad_events`
+
+One event of the TRIAD engine, stored as sent. ``event_id`` is the engine's own deterministic id: a resend of the same event updates the row instead of adding one. ``data`` is the type-specific body (prices, R, lots; never account details).
+
+| Column | Type | Null | Default | Keys |
+|---|---|---|---|---|
+| `id` | bigint | no | `Identity()` | PK |
+| `event_id` | varchar(200) | no |  | UK |
+| `schema` | varchar(32) | no |  |  |
+| `type` | varchar(32) | no |  |  |
+| `brain` | varchar(16) | no |  |  |
+| `engine_version` | varchar(64) | yes |  |  |
+| `magic` | bigint | yes |  |  |
+| `symbol` | varchar(20) | no |  |  |
+| `setup_id` | varchar(200) | yes |  |  |
+| `seq` | integer | yes |  |  |
+| `ts` | timestamp with time zone | no |  |  |
+| `data` | jsonb | no |  |  |
+| `received_at` | timestamp with time zone | no | `clock_timestamp()` |  |
+| `updated_at` | timestamp with time zone | no | `clock_timestamp()` |  |
+
+**Constraints**
+
+- PK `pk` (id)
+- CHECK `ck_triad_events_brain`: `brain IN ('LEVELS', 'TREND', 'SWARM')`
+- CHECK `ck_triad_events_setup_id`: `setup_id IS NOT NULL OR NOT (type IN ('signal', 'signal_skipped', 'trade_opened', 'trade_closed', 'paper_closed'))`
+- CHECK `ck_triad_events_type`: `type IN ('signal', 'signal_skipped', 'trade_opened', 'trade_closed', 'paper_closed', 'heartbeat', 'model_retrained', 'candidate_scored', 'alert')`
+- UNIQUE `uq_triad_events_event_id` (event_id)
+
+**Indexes**
+
+- `ix_triad_events_brain_ts` (triad_events.brain, triad_events.ts)
+- `ix_triad_events_setup_id` (triad_events.setup_id)
+- `ix_triad_events_type_ts` (triad_events.type, triad_events.ts)
+
+### `triad_explain`
+
+One call of TRIAD's ``POST /explain`` (triad-explain/0.1, TRIAD_EXPLAIN.md §6) for a chart analysis: what was sent, what TRIAD answered or the error, and how long it took. Kept to review cases; deleted with the analysis (and so with the user).
+
+| Column | Type | Null | Default | Keys |
+|---|---|---|---|---|
+| `id` | bigint | no | `Identity()` | PK |
+| `chart_analysis_id` | uuid | no |  | FK, UK |
+| `created_at` | timestamp with time zone | no | `clock_timestamp()` |  |
+| `extraction` | jsonb | yes |  |  |
+| `request` | jsonb | no |  |  |
+| `response` | jsonb | yes |  |  |
+| `http_status` | integer | yes |  |  |
+| `error` | varchar(64) | yes |  |  |
+| `verdict` | varchar(16) | yes |  |  |
+| `candle_utc` | timestamp with time zone | no |  |  |
+| `latency_ms` | integer | no |  |  |
+
+**Constraints**
+
+- PK `pk` (id)
+- FK (chart_analysis_id) → chart_analyses (id) ON DELETE CASCADE
+- UNIQUE `None` (chart_analysis_id)
+- UNIQUE (chart_analysis_id)
+
+**Indexes**
+
+- `ix_triad_explain_created` (triad_explain.created_at)
+
 ## Workspaces
 
 ### `workspaces`
