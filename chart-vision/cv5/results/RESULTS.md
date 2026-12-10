@@ -46,6 +46,12 @@ warning); timing ran on ONNX Runtime 1.32.0. Full output: `serving/bench.json`.
 
 So under section 8 the reader may not replace the LLM's levels yet, even though H-CV5 holds.
 
+**Deviation, decided by Yazan (project owner), 2026-12-10 ~18:57 UTC:** the 8 ms miss is accepted
+and the reader may go to serving anyway. This is a deviation from section 8 of PREREG_CV5, recorded
+here and to be reported to Fadi. The latency number above stands as measured; it is not re-run. The
+serving work still needs the licence choice below, goes behind a feature flag that is off by
+default, and reaches production only through a reviewed merge.
+
 ## Still open
 
 - Licence (section 8): the reader still uses the Ultralytics v4 model for the plot area, so serving
