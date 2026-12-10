@@ -45,6 +45,7 @@ import 'package:trading_app/providers/locale_provider.dart';
 import 'fake_api.dart';
 import 'fake_auth_api.dart';
 import 'fake_news_repository.dart';
+import 'fake_posts_repository.dart';
 
 /// أربعاء 21 تشرين الأول 2026، 14:05 UTC - وقت ثابت لكل الاختبارات (أسعار حتمية)
 final kTestNow = DateTime.utc(2026, 10, 21, 14, 5);
@@ -159,11 +160,11 @@ Future<ProviderScope> testScope(
         return holder;
       }),
       ...simulatedMarketOverrides(),
-      // إشعارات وأخبار ومنشورات محاكاة على نفس الوقت الثابت (الأوقات النسبية حتمية)
+      // إشعارات محاكاة، وأخبار ومنشورات وهمية (R6b: test/helpers) على نفس الوقت الثابت (الأوقات النسبية حتمية)
       notificationsRepositoryProvider.overrideWith((ref) => SimulatedNotificationsRepository(clock: () => kTestNow)),
       newsRepositoryProvider.overrideWith((ref) => FakeNewsRepository(clock: () => kTestNow)),
       postsRepositoryProvider.overrideWith(
-        (ref) => SimulatedPostsRepository(clock: () => kTestNow, author: () => ref.read(postAuthorProvider)),
+        (ref) => FakePostsRepository(clock: () => kTestNow, author: () => ref.read(postAuthorProvider)),
       ),
       // H4b: ربط Telegram بدون تأخير وبكود حتمي لكل طلب، ساعة ثابتة؛ إذن الإشعارات
       // مسموح (متل هاتف وافق قبل) وتسجيل الجهاز بالذاكرة

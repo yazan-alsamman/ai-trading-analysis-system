@@ -154,11 +154,8 @@ class AuthApi {
       email: email,
       displayName: name == null || name.isEmpty ? null : name,
       createdAt: json.dateTime('created_at'),
-      role: switch (json.string('role')) {
-        'admin' => UserRole.admin,
-        'expert' => UserRole.expert,
-        _ => UserRole.trader,
-      },
+      // R6b (D6 1): `analyst` دور لحاله؛ مش معروف / ناقص = متداول
+      role: userRoleFromApi(json.string('role')),
       phoneE164: phone == null || phone.isEmpty ? null : phone,
       phoneVerifiedAt: json.dateTime('phone_verified_at'),
     );

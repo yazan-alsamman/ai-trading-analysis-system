@@ -925,7 +925,10 @@ void main() {
       });
     }
 
-    testWidgets('Post comments are unaffected: no Reply / Edit, Undo restores, 1000 chars', (tester) async {
+    // R6b: تعليقات المنشورات صارت حقيقية متل الأخبار (نفس الـ sheet: رد، 2000 حرف،
+    // حذف مأجّل)، بس من مصدر المنشورات: ولا طلب على /news
+    testWidgets('Post comments share the threaded sheet (Reply, 2000 chars, deferred Undo) and never hit /news',
+        (tester) async {
       usePhoneSize(tester, height: 1400);
       final server = _NewsServer();
       await tester.pumpWidget(await testScope(const TestApp(home: CommunityScreen()), overrides: _realOverrides(server)));
@@ -934,21 +937,21 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel(RegExp(r'^Comments · \d+$')).first);
       await tester.pumpAndSettle();
-      expect(tester.widget<TextField>(_field).maxLength, 1000);
+      expect(tester.widget<TextField>(_field).maxLength, 2000);
       await tester.enterText(_field, 'On a post');
       await tester.pump();
       await tester.tap(find.byTooltip('Post comment'));
       await tester.pumpAndSettle();
       expect(find.text('On a post'), findsOneWidget);
-      expect(find.text('Reply'), findsNothing);
-      expect(find.text('Edit'), findsNothing);
+      expect(find.text('Reply'), findsWidgets);
+      expect(find.text('Edit'), findsOneWidget);
       await tester.tap(find.byTooltip('Delete comment'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
       expect(find.text('On a post'), findsOneWidget);
       expect(server.adapter.requests.where((r) => r.uri.path.contains('/comments')), isEmpty,
-          reason: 'posts stay on the simulated repository until R6b');
+          reason: 'post comments come from the posts source, not /news');
     });
 
     for (final locale in ['en', 'ar']) {

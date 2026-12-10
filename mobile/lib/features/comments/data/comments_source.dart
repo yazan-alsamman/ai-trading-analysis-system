@@ -28,7 +28,7 @@ final class CommentsPage {
 /// R6a-news: تعليقات الأخبار (docs/news-comments.md): صفحات، رد (مستويين)،
 /// تعديل، والحذف حسب [supportsRestore]: false (الخادم) = ما في استرجاع →
 /// الحذف بيتأجّل (`DeferredCommits`) والـ Undo بيلغيه، ما منعيد النشر أبدًا.
-/// المنشورات (R6b) لسّا على [CommentsSource] العادي.
+/// R6b: المنشورات كمان (`/posts/{id}/comments`، الرئيسية الأقدم أول). ما في مصدر محاكاة.
 abstract interface class ThreadedCommentsSource implements CommentsSource {
   /// true = [restoreComment] بيرجّع المحذوف (محاكاة)
   bool get supportsRestore;

@@ -334,7 +334,8 @@ void main() {
       expect(restarted.currentUser!.role, UserRole.trader);
     });
 
-    test('the saved role round-trips (expert stays expert); unknown / missing = trader', () async {
+    // R6b (D6 1): `analyst` دور حقيقي (كان بيصير متداول)
+    test('the saved role round-trips (expert, analyst stay); unknown / missing = trader', () async {
       await store.save(
         const UserModel(id: 'u1', email: 'e@example.com', role: UserRole.expert),
         tokens: TokenPair(accessToken: 'a1', refreshToken: fakeJwt(expires: DateTime.now().add(const Duration(days: 1)))),
@@ -342,7 +343,9 @@ void main() {
       expect((await store.read())!.role, UserRole.expert);
 
       final prefs = await SharedPreferences.getInstance();
-      for (final role in ['analyst', null]) {
+      await prefs.setString(SessionStore.userKey, jsonEncode({'id': 'u1', 'email': 'e@example.com', 'role': 'analyst'}));
+      expect((await store.read())!.role, UserRole.analyst);
+      for (final role in ['moderator', null]) {
         await prefs.setString(SessionStore.userKey, jsonEncode({'id': 'u1', 'email': 'e@example.com', if (role != null) 'role': role}));
         expect((await store.read())!.role, UserRole.trader, reason: '$role');
       }

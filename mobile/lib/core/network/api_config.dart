@@ -33,8 +33,8 @@ enum ApiFeature {
   notifications,
   telegramLink,
   pushDevices,
-  news,
-  posts,
+  news, // N1: ما عاد بينقرا (الأخبار حقيقية دايمًا)
+  posts, // R6b: ما عاد بينقرا (المنشورات حقيقية دايمًا)
   experts,
   expertSubscriptions,
   expertChat,

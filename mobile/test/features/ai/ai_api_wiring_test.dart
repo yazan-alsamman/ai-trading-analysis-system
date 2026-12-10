@@ -34,7 +34,7 @@ void main() {
       expect(result.tokens.refreshToken, 'r1');
       expect(result.user.id, 'u-1');
       expect(result.user.displayName, 'Sara');
-      expect(result.user.role, UserRole.trader); // analyst → no extra rights in the app
+      expect(result.user.role, UserRole.analyst); // R6b (D6 1): analyst = its own role
       expect(adapter.to('/auth/login').single.data, {'email': 'sara@example.com', 'password': 'pw'});
       expect(adapter.to('/users/me').single.headers['Authorization'], 'Bearer a1');
     });

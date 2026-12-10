@@ -1,6 +1,7 @@
 import '../../core/network/api_error_text.dart';
 import '../../core/network/api_exception.dart';
 import '../../l10n/app_localizations.dart';
+import 'models/comment.dart';
 import 'view_models/comments_view_model.dart';
 
 /// رسالة وحدة لفشل أي عملية تعليق (إرسال، رد، تعديل، حذف، "Show more")، EN + AR
@@ -19,3 +20,13 @@ String commentErrorText(AppLocalizations l10n, Object error) {
     _ => apiErrorText(l10n, error),
   };
 }
+
+/// R6b: نفس [commentErrorText]، بس 403 على تعليقات منشور = منشور للمشتركين
+/// (التعليق مسكّر للي مش مشترك).
+String commentErrorTextFor(AppLocalizations l10n, Object error, CommentTarget target) {
+  if (target == CommentTarget.post && isCommentsLockedError(error)) return l10n.postCommentsLocked;
+  return commentErrorText(l10n, error);
+}
+
+/// 403 = التعليقات مسكّرة (منشور مقفول)
+bool isCommentsLockedError(Object? error) => error is ApiException && error.kind == ApiErrorKind.forbidden;

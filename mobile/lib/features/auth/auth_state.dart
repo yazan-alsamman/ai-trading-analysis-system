@@ -39,3 +39,16 @@ class SessionRestoreNotifier extends Notifier<bool> {
 }
 
 final sessionRestoredProvider = NotifierProvider<SessionRestoreNotifier, bool>(SessionRestoreNotifier.new);
+
+/// R6b: دور الحساب الحالي (null = طالع). `UserModel ==` بيقارن id + email بس، فدور
+/// تغيّر من `/users/me` (المدير غيّره عالويب) ما بيوصل عبر [authStateProvider]:
+/// منقراه من الـ controller مباشرة (نفس الحساب)، وإلا من الجلسة.
+final currentUserRoleProvider = Provider<UserRole?>((ref) {
+  final auth = ref.watch(authStateProvider);
+  if (auth is! SignedIn) return null;
+  final live = ref.watch(authControllerProvider.select((c) {
+    final user = c.currentUser;
+    return user == null ? null : (id: user.id, role: user.role);
+  }));
+  return live != null && live.id == auth.user.id ? live.role : auth.user.role;
+});

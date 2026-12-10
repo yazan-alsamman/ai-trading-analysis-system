@@ -256,6 +256,7 @@ class AppLocalizations {
       'navProfile': 'Profile',
       'preferences': 'Preferences',
       'roleTrader': 'Trader',
+      'roleAnalyst': 'Analyst',
       'roleExpert': 'Expert',
       'roleAdmin': 'Admin',
       'toolExperts': 'Experts',
@@ -809,6 +810,22 @@ class AppLocalizations {
       'reportOther': 'Something else',
       'reportSend': 'Send report',
       'reportSent': 'Thanks. A moderator will review this post.',
+      // R6b: الأدوار + المنشورات الحقيقية
+      'postAuthorWithRole': '{name}, {role}',
+      'postLockedNote': 'For subscribers',
+      'postCommentsLocked': 'Comments are for subscribers',
+      'postReadMore': 'Read more',
+      'postShowLess': 'Show less',
+      'newPostSubscribersOnly': 'Subscribers only',
+      'newPostSubscribersOnlyHint': 'Only your subscribers can read the full post. Others see a short preview.',
+      'postForbidden': 'Posting isn’t open to your account yet. Your text is kept.',
+      'postDailyLimit': 'You’ve reached today’s post limit. Try again in {wait}.',
+      'postDailyLimitLater': 'You’ve reached today’s post limit. Try again later.',
+      'waitHours': '{n} h',
+      'postRejected': 'This post can’t be shared as written. Check the text and links, then try again.',
+      'postGone': 'This post no longer exists.',
+      'postNotAllowed': 'You can’t do that with this post.',
+      'postsLoadMoreError': 'More posts could not be loaded.',
       'postsOfflineTitle': 'You’re offline',
       'postsOfflineBody': 'Posts will load when you’re back online.',
       'postsOfflineAction': 'You’re offline. Try again when you’re connected.',
@@ -1413,8 +1430,9 @@ class AppLocalizations {
       'navProfile': 'حسابي',
       'preferences': 'التفضيلات',
       'roleTrader': 'متداول',
+      'roleAnalyst': 'محلل',
       'roleExpert': 'خبير',
-      'roleAdmin': 'مدير',
+      'roleAdmin': 'مسؤول',
       'toolExperts': 'الخبراء',
       'toolPlans': 'الخطط',
       'toolPlansSubtitle': 'قارن خطط الاشتراك',
@@ -1966,6 +1984,22 @@ class AppLocalizations {
       'reportOther': 'سبب آخر',
       'reportSend': 'أرسل البلاغ',
       'reportSent': 'شكرًا. سيراجع مشرف هذا المنشور.',
+      // R6b: الأدوار + المنشورات الحقيقية
+      'postAuthorWithRole': '{name}، {role}',
+      'postLockedNote': 'للمشتركين',
+      'postCommentsLocked': 'التعليقات للمشتركين',
+      'postReadMore': 'اقرأ المزيد',
+      'postShowLess': 'عرض أقل',
+      'newPostSubscribersOnly': 'للمشتركين فقط',
+      'newPostSubscribersOnlyHint': 'يقرأ المنشور كاملًا مشتركوك فقط، ويرى غيرهم مقتطفًا قصيرًا.',
+      'postForbidden': 'النشر غير متاح لحسابك بعد. نصّك محفوظ.',
+      'postDailyLimit': 'بلغت حدّ المنشورات اليوم. حاول مجددًا بعد {wait}.',
+      'postDailyLimitLater': 'بلغت حدّ المنشورات اليوم. حاول مجددًا لاحقًا.',
+      'waitHours': '{n} س',
+      'postRejected': 'لا يمكن نشر هذا المنشور كما هو. راجع النص والروابط ثم حاول مجددًا.',
+      'postGone': 'لم يعد هذا المنشور موجودًا.',
+      'postNotAllowed': 'لا يمكنك تنفيذ ذلك على هذا المنشور.',
+      'postsLoadMoreError': 'تعذّر تحميل المزيد من المنشورات.',
       'postsOfflineTitle': 'أنت غير متصل',
       'postsOfflineBody': 'ستظهر المنشورات عند عودة الاتصال.',
       'postsOfflineAction': 'أنت غير متصل. حاول مجددًا عند الاتصال.',
@@ -2566,6 +2600,7 @@ class AppLocalizations {
   String get navProfile => _v('navProfile');
   String get preferences => _v('preferences');
   String get roleTrader => _v('roleTrader');
+  String get roleAnalyst => _v('roleAnalyst');
   String get roleExpert => _v('roleExpert');
   String get roleAdmin => _v('roleAdmin');
   String get toolExperts => _v('toolExperts');
@@ -3124,6 +3159,21 @@ class AppLocalizations {
   String get reportOther => _v('reportOther');
   String get reportSend => _v('reportSend');
   String get reportSent => _v('reportSent');
+  String postAuthorWithRole(String name, String role) => _f('postAuthorWithRole', {'name': name, 'role': role});
+  String get postLockedNote => _v('postLockedNote');
+  String get postCommentsLocked => _v('postCommentsLocked');
+  String get postReadMore => _v('postReadMore');
+  String get postShowLess => _v('postShowLess');
+  String get newPostSubscribersOnly => _v('newPostSubscribersOnly');
+  String get newPostSubscribersOnlyHint => _v('newPostSubscribersOnlyHint');
+  String get postForbidden => _v('postForbidden');
+  String postDailyLimit(String wait) => _f('postDailyLimit', {'wait': wait});
+  String get postDailyLimitLater => _v('postDailyLimitLater');
+  String waitHours(String n) => _f('waitHours', {'n': n});
+  String get postRejected => _v('postRejected');
+  String get postGone => _v('postGone');
+  String get postNotAllowed => _v('postNotAllowed');
+  String get postsLoadMoreError => _v('postsLoadMoreError');
   String get postsOfflineTitle => _v('postsOfflineTitle');
   String get postsOfflineBody => _v('postsOfflineBody');
   String get postsOfflineAction => _v('postsOfflineAction');

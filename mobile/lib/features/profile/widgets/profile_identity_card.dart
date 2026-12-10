@@ -10,6 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../models/user_model.dart';
 
 /// بطاقة الهوية أعلى البروفايل: صورة/حرف + الاسم + البريد + شارة الدور
+/// (D6 2: لكل الأدوار، حتى المتداول)
 ///
 /// الضغط عليها بيفتح تعديل البروفايل.
 class ProfileIdentityCard extends StatelessWidget {
@@ -70,6 +71,7 @@ class ProfileIdentityCard extends StatelessWidget {
 
 String roleLabel(AppLocalizations l10n, UserRole role) => switch (role) {
       UserRole.trader => l10n.roleTrader,
+      UserRole.analyst => l10n.roleAnalyst,
       UserRole.expert => l10n.roleExpert,
       UserRole.admin => l10n.roleAdmin,
     };

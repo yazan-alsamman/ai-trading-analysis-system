@@ -6,10 +6,16 @@ import '../../../core/format/formatters.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/post.dart';
+import 'author_role_badge.dart';
 
-/// بطاقة منشور (نفس الشكل لكل الكتّاب): الكاتب (صورة بالحرف الأول + الاسم)
-/// والوقت، النص كامل، شارة الأداة (بتفتح شاشتها)، وتحت: إعجاب وتعليقات. قائمة "خيارات": الحذف لمنشورك،
-/// والبلاغ لمنشورات غيرك.
+/// بطاقة منشور: الكاتب (صورة بالحرف الأول + الاسم + شارة Analyst / Expert، D6 3)
+/// والوقت، العنوان (إذا مش أول سطر من النص) والنص كنص عادي (R6b: Markdown بدون
+/// تنسيق ولا روابط بتنضغط؛ طويل → "Read more")، شارة الأداة (من الكاتالوج بس،
+/// بتفتح شاشتها)، وتحت: إعجاب وتعليقات. قائمة "خيارات": الحذف لمنشورك، والبلاغ
+/// لمنشورات غيرك.
+///
+/// مقفول (`locked`، منشور للمشتركين): قفل + "For subscribers"، العنوان والمقتطف
+/// كما رجعوا، وبدل زر التعليقات سطر "Comments are for subscribers" (ما في Subscribe لهلق، R8).
 class PostCard extends ConsumerWidget {
   const PostCard({
     super.key,
@@ -69,7 +75,21 @@ class PostCard extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(author, style: text.titleSmall),
+                              // عقدة وحدة: "Lina, Expert" (الاسم والشارة سوا)
+                              Semantics(
+                                container: true,
+                                label: authorSemanticsLabel(l10n, author, post.authorRole),
+                                excludeSemantics: true,
+                                child: Wrap(
+                                  spacing: AppSpacing.xs,
+                                  runSpacing: AppSpacing.xxs,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    Text(author, style: text.titleSmall),
+                                    if (AuthorRoleBadge.shows(post.authorRole)) AuthorRoleBadge(role: post.authorRole),
+                                  ],
+                                ),
+                              ),
                               const SizedBox(height: 2),
                               Text(relativeTime(l10n, post.createdAt, now), style: text.bodySmall),
                             ],
@@ -116,9 +136,19 @@ class PostCard extends ConsumerWidget {
                           const SizedBox(width: AppSpacing.xs),
                       ],
                     ),
+                    if (post.locked)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.sm),
+                        child: _LockedNote(label: l10n.postLockedNote),
+                      ),
+                    if (post.showsTitle || post.locked)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(top: AppSpacing.sm, end: AppSpacing.xs),
+                        child: Text(post.title, style: text.titleSmall!.copyWith(color: c.fg)),
+                      ),
                     Padding(
-                      padding: const EdgeInsetsDirectional.only(top: AppSpacing.sm, end: AppSpacing.xs),
-                      child: Text(post.body, style: text.bodyMedium!.copyWith(color: c.fg)),
+                      padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs, end: AppSpacing.xs),
+                      child: _PostBody(body: post.body, collapsible: !post.locked),
                     ),
                     if (post.symbol case final symbol?)
                       Padding(
@@ -131,18 +161,101 @@ class PostCard extends ConsumerWidget {
               Row(
                 children: [
                   _LikeButton(liked: post.likedByMe, count: post.likesCount, onPressed: onLike),
-                  _ActionButton(
-                    icon: Icons.mode_comment_outlined,
-                    count: post.commentsCount,
-                    semanticLabel: l10n.commentsTitle('${post.commentsCount}'),
-                    onPressed: onComments,
-                  ),
+                  if (post.locked)
+                    Expanded(child: _LockedNote(label: l10n.postCommentsLocked, small: true))
+                  else
+                    _ActionButton(
+                      icon: Icons.mode_comment_outlined,
+                      count: post.commentsCount,
+                      semanticLabel: l10n.commentsTitle('${post.commentsCount}'),
+                      onPressed: onComments,
+                    ),
                 ],
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// قفل + نص (مش لون بس): "For subscribers" فوق، "Comments are for subscribers" تحت
+class _LockedNote extends StatelessWidget {
+  const _LockedNote({required this.label, this.small = false});
+
+  final String label;
+  final bool small;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: EdgeInsetsDirectional.only(start: small ? AppSpacing.xs : 0, end: AppSpacing.xs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: Icon(Icons.lock_outline_rounded, size: AppSizes.iconSm, color: small ? c.fg3 : c.accent),
+          ),
+          const SizedBox(width: AppSpacing.xxs),
+          Flexible(
+            child: Text(
+              label,
+              style: (small ? context.textTheme.bodySmall : context.textTheme.labelMedium)!
+                  .copyWith(color: small ? c.fg2 : c.accent),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// النص كنص عادي ([plainPostText]). أطول من [kPostCardBodyChars] → مقصوص + "Read more"
+/// (48dp) بيفتحه بمكانه، و"Show less" بيرجّعه.
+class _PostBody extends StatefulWidget {
+  const _PostBody({required this.body, required this.collapsible});
+
+  final String body;
+  final bool collapsible;
+
+  @override
+  State<_PostBody> createState() => _PostBodyState();
+}
+
+class _PostBodyState extends State<_PostBody> {
+  late String _plain = plainPostText(widget.body);
+  bool _expanded = false;
+
+  @override
+  void didUpdateWidget(_PostBody old) {
+    super.didUpdateWidget(old);
+    if (old.body != widget.body) _plain = plainPostText(widget.body);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l10n = AppLocalizations.of(context)!;
+    final style = context.textTheme.bodyMedium!.copyWith(color: c.fg);
+    final long = widget.collapsible && _plain.length > kPostCardBodyChars;
+    if (!long) return Text(_plain, style: style);
+    final shown = _expanded ? _plain : '${_plain.substring(0, kPostCardBodyChars).trimRight()}…';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(shown, style: style),
+        TextButton(
+          style: TextButton.styleFrom(
+            minimumSize: const Size(AppSizes.minTap, AppSizes.minTap),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+          ),
+          onPressed: () => setState(() => _expanded = !_expanded),
+          child: Text(_expanded ? l10n.postShowLess : l10n.postReadMore),
+        ),
+      ],
     );
   }
 }

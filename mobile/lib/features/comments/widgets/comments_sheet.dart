@@ -91,8 +91,7 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
         content: Text(l10n.commentDeleted),
         action: SnackBarAction(label: l10n.undo, onPressed: () => vm.undoRemove(removed)),
       ));
-      // R6a-news: بدون Undo → الـ DELETE هلق (الخادم ما عندو استرجاع).
-      // المحاكاة / المنشورات: ما في شي مأجّل، فما بيصير شي.
+      // R6a-news / R6b: بدون Undo → الـ DELETE هلق (الخادم ما عندو استرجاع)
       snack.closed.then((reason) async {
         if (reason == SnackBarClosedReason.action) return;
         try {
@@ -100,11 +99,11 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
         } catch (error) {
           messenger
             ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(commentErrorText(l10n, error))));
+            ..showSnackBar(SnackBar(content: Text(commentErrorTextFor(l10n, error, thread.target))));
         }
       });
     } catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(commentErrorText(l10n, error))));
+      messenger.showSnackBar(SnackBar(content: Text(commentErrorTextFor(l10n, error, thread.target))));
     }
   }
 
@@ -116,7 +115,7 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
     } catch (error) {
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(commentErrorText(l10n, error))));
+        ..showSnackBar(SnackBar(content: Text(commentErrorTextFor(l10n, error, thread.target))));
     }
   }
 
@@ -147,8 +146,11 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
                 title: l10n.offlineBannerTitle,
                 message: l10n.commentsOffline,
               )
+            : thread.target == CommentTarget.post && isCommentsLockedError(error)
+                // R6b: منشور للمشتركين (403): ما في تعليقات ولا كتابة
+                ? EmptyState(icon: Icons.lock_outline_rounded, title: l10n.postCommentsLocked)
             : ErrorState(
-                message: error is ApiException ? commentErrorText(l10n, error) : null,
+                message: error is ApiException ? commentErrorTextFor(l10n, error, thread.target) : null,
                 onRetry: () => ref.invalidate(commentsViewModelProvider(thread)),
               ),
       ],
@@ -214,6 +216,7 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
                   },
                 ),
               ),
+              if (!(thread.target == CommentTarget.post && isCommentsLockedError(comments.error)))
               _Composer(
                 key: _composerKey,
                 thread: thread,
@@ -441,7 +444,7 @@ class _ComposerState extends ConsumerState<_Composer> {
         final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(commentErrorText(l10n, error))));
+          ..showSnackBar(SnackBar(content: Text(commentErrorTextFor(l10n, error, widget.thread.target))));
       }
     } finally {
       if (mounted) setState(() => _sending = false);

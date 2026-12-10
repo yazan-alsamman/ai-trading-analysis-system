@@ -4,14 +4,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../models/user_model.dart';
+import '../../auth/auth_state.dart';
+import '../../markets/data/instrument_resolver.dart';
 import '../../markets/models/market_models.dart';
 import '../data/posts_repository.dart';
 import '../models/post.dart';
+import '../post_error_text.dart';
 import '../view_models/posts_view_model.dart';
 
-/// "New post" بـ bottom sheet: النص (لحد [kPostMaxLength] حرف، العدّاد ظاهر)،
-/// أداة اختيارية من الـ 8، وزر "Post" معطّل وهو فاضي. الفشل بيطلع تحت النص
-/// والنص بيضل. بيرجّع true لما ينشر.
+/// "New post" بـ bottom sheet (لكل حساب مسجّل، D0b): النص (لحد [kPostMaxLength]
+/// حرف، العدّاد ظاهر)، أداة اختيارية من الأدوات الحقيقية بس (الـ resolver: الخادم
+/// بدو UUID؛ الأزواج المحاكاة ما بتنعرض، ولا أداة حقيقية = ما في قسم)، "Subscribers
+/// only" للخبير بس (D6 4)، وزر "Post" معطّل وهو فاضي. الفشل (403 / 429 / 422 /
+/// بدون اتصال) بيطلع تحت النص والنص بيضل. بيرجّع true لما ينشر.
 Future<bool?> showNewPostSheet(BuildContext context) {
   AppHaptics.light();
   return showModalBottomSheet<bool>(
@@ -37,7 +43,9 @@ class _NewPostSheet extends ConsumerStatefulWidget {
 
 class _NewPostSheetState extends ConsumerState<_NewPostSheet> {
   final _body = TextEditingController();
-  String? _symbol;
+  /// الأداة المختارة (حقيقية، من الـ resolver)
+  ResolvedInstrument? _instrument;
+  bool _subscribersOnly = false;
   bool _posting = false;
   String? _error;
 
@@ -56,18 +64,21 @@ class _NewPostSheetState extends ConsumerState<_NewPostSheet> {
       _posting = true;
       _error = null;
     });
+    final expert = ref.read(currentUserRoleProvider) == UserRole.expert;
     try {
-      final ok = await ref.read(postsViewModelProvider.notifier).create(_body.text, symbol: _symbol);
+      final ok = await ref.read(postsViewModelProvider.notifier).create(
+            _body.text,
+            instrumentId: _instrument?.id,
+            visibility: expert && _subscribersOnly ? PostVisibility.subscribers : PostVisibility.public,
+          );
       if (!mounted) return;
       if (ok) {
         AppHaptics.confirm();
         Navigator.of(context).pop(true);
         return;
       }
-    } on PostsOfflineException {
-      if (mounted) setState(() => _error = l10n.postOffline);
-    } catch (_) {
-      if (mounted) setState(() => _error = l10n.postFailed);
+    } catch (error) {
+      if (mounted) setState(() => _error = postErrorText(l10n, error, creating: true));
     }
     if (mounted) setState(() => _posting = false);
   }
@@ -79,6 +90,13 @@ class _NewPostSheetState extends ConsumerState<_NewPostSheet> {
     final text = context.textTheme;
     final gutter = AppSpacing.gutter(context);
     final me = ref.watch(postAuthorProvider);
+    final expert = ref.watch(currentUserRoleProvider) == UserRole.expert;
+    // أدوات حقيقية بس، بترتيب الكاتالوج
+    final resolved = ref.watch(resolvedInstrumentsProvider).valueOrNull ?? const <String, ResolvedInstrument>{};
+    final instruments = [
+      for (final symbol in kProductSymbols)
+        if (resolved[symbol] case final r? when r.isReal && r.id != null) r,
+    ];
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.lg),
@@ -121,41 +139,60 @@ class _NewPostSheetState extends ConsumerState<_NewPostSheet> {
               ),
             ),
           ],
+          if (instruments.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.md),
+            Text(l10n.newPostInstrument, style: text.labelLarge),
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                for (final instrument in instruments)
+                  ChoiceChip(
+                    label: Text(instrument.symbol, textDirection: TextDirection.ltr),
+                    selected: _instrument?.symbol == instrument.symbol,
+                    showCheckmark: false,
+                    materialTapTargetSize: MaterialTapTargetSize.padded,
+                    onSelected: _posting
+                        ? null
+                        : (selected) {
+                            AppHaptics.selection();
+                            // ضغطة تانية عالمختار بتشيله (الأداة اختيارية)
+                            setState(() => _instrument = selected ? instrument : null);
+                          },
+                  ),
+              ],
+            ),
+          ],
+          if (expert) ...[
+            const SizedBox(height: AppSpacing.sm),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: Icon(Icons.lock_outline_rounded, color: c.fg2),
+              title: Text(l10n.newPostSubscribersOnly),
+              subtitle: Text(l10n.newPostSubscribersOnlyHint),
+              value: _subscribersOnly,
+              onChanged: _posting
+                  ? null
+                  : (value) {
+                      AppHaptics.selection();
+                      setState(() => _subscribersOnly = value);
+                    },
+            ),
+          ],
           const SizedBox(height: AppSpacing.md),
-          Text(l10n.newPostInstrument, style: text.labelLarge),
-          const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: [
-              for (final symbol in kProductSymbols)
-                ChoiceChip(
-                  label: Text(symbol, textDirection: TextDirection.ltr),
-                  selected: _symbol == symbol,
-                  showCheckmark: false,
-                  materialTapTargetSize: MaterialTapTargetSize.padded,
-                  onSelected: _posting
-                      ? null
-                      : (selected) {
-                          AppHaptics.selection();
-                          // ضغطة تانية عالمختار بتشيله (الأداة اختيارية)
-                          setState(() => _symbol = selected ? symbol : null);
-                        },
+          if (!(expert && _subscribersOnly))
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: Icon(Icons.public_rounded, size: AppSizes.iconSm, color: c.fg3),
                 ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 1),
-                child: Icon(Icons.public_rounded, size: AppSizes.iconSm, color: c.fg3),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(child: Text(l10n.newPostNote, style: text.bodySmall)),
-            ],
-          ),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(child: Text(l10n.newPostNote, style: text.bodySmall)),
+              ],
+            ),
           const SizedBox(height: AppSpacing.xs),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,

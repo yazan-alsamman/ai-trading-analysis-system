@@ -60,6 +60,19 @@ final class Comment {
         hidden: hidden,
         edited: edited ?? this.edited,
       );
+
+  /// R6b: رد أبوه انحذف (المنشورات) → بينعرض لحاله كتعليق رئيسي
+  Comment asTopLevel() => Comment(
+        id: id,
+        author: author,
+        body: body,
+        createdAt: createdAt,
+        isOwn: isOwn,
+        canDelete: canDelete,
+        canEdit: canEdit,
+        hidden: hidden,
+        edited: edited,
+      );
 }
 
 /// `CommentRead` / `NewsCommentRead` → domain. المحذوف بينشال؛ المخفي بيضل
