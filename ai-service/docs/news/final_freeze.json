@@ -1,0 +1,64 @@
+{
+  "registration": "docs/news/PREREG_E7_FINAL.md (Parts 1 and 2)",
+  "code_commit": "7565fe884712a5c05d6c6bbe26aec89a670c60d9",
+  "D": "2026-11-10",
+  "calendar_sha256": "b5b8e04f18480c3b01ccaa04fdb9854a53b21f64f774be74711f8d1020cf65e8",
+  "fred_files": {
+    "GVZCLS.csv": {
+      "sha256": "76e8a1abaec67dc08a478d70628a77ed34e58e388892568474b487eba787dcd6",
+      "modified_utc": "2026-12-04T13:40:35.645987034+00:00"
+    },
+    "DGS2.csv": {
+      "sha256": "0c7bc87cae879e0eea6ecffc22ac193c126e54417bbeb06ccd120c5ac8856cdf",
+      "modified_utc": "2026-12-04T13:40:35.645987034+00:00"
+    }
+  },
+  "m3_joined": true,
+  "training": {
+    "from": "2012-01-03 15:00:00+00:00",
+    "to": "2026-01-09 13:30:00+00:00",
+    "usable_y60": 3939,
+    "part2_rows": 1733
+  },
+  "counts_2026_no_prices": {
+    "clusters": 259,
+    "overlap_60": 32,
+    "z_valid_no_overlap": 178
+  },
+  "models": {
+    "E1_QL": {
+      "rows": 3939,
+      "fingerprint_sha256": "4caeb12b82c37c6c857c0ca68c84f012df895a12d771b451c8fa9ae7940c2787",
+      "alpha": 0.01,
+      "conformal_shift": 0.011753248179948272
+    },
+    "E7_QL": {
+      "rows": 3939,
+      "fingerprint_sha256": "242617564a5f422cdc0153a721adec78964b6857c20423f56e740e5245160361",
+      "alpha": 0.01,
+      "conformal_shift": 0.008188752532255705
+    },
+    "B2": {
+      "rows": 3939,
+      "fingerprint_sha256": "1d18ab52a2d370b4cd579eeac94788b87bb8df46c0450275af795057a4fb5205"
+    },
+    "B_QL": {
+      "rows": 1733,
+      "fingerprint_sha256": "8d109a0bef1a83629dd1515b9b78d2b128900e48bb390c0111bfead32e2406e3",
+      "alpha": 0.01,
+      "conformal_shift": -0.005282685579507174
+    },
+    "C_QL": {
+      "rows": 1733,
+      "fingerprint_sha256": "3de678d2ce9fa760ff928729c84e19f00492e19fe4037afa260efbcdfe82ee04",
+      "alpha": 0.01,
+      "conformal_shift": -0.004772626166631433
+    },
+    "BC": {
+      "rows": 1733,
+      "fingerprint_sha256": "21745fc2bf2ccc98d985922ecf77ef9cf7c2d368071a891fc4beb0818796705a"
+    }
+  },
+  "note": "fingerprints are SHA-256 of each model's training predictions rounded to 1e-10; the read refits and must reproduce them before it opens the cTrader bars, and refuses unless ai-service/app/research equals code_commit and the worktree is clean",
+  "fred_modified_utc_note": "modified_utc is the file time in the worktree at the freeze (the checkout time), not the download time (browser download, 2026-12-04 ~13:35 UTC)"
+}
