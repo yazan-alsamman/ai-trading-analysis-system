@@ -132,6 +132,57 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
     // العدد (متل `comments_count`): المخفي ما بينحسب؛ صفحات كمان → بدون رقم
     final count = list == null || hasMore ? null : list.where((c) => !c.hidden).length;
 
+    // عناصر القائمة تحت العنوان (كل وحدة بتنبنى بس لما توصل للشاشة)
+    final List<WidgetBuilder> body = comments.when(
+      loading: () => [
+        (_) => LoadingRegion(
+              child: Column(children: [for (var i = 0; i < 3; i++) const _SkeletonComment()]),
+            ),
+      ],
+      // H5b: بدون اتصال → السبب (بيتحمّل لحالو لما يرجع الاتصال)
+      error: (error, __) => [
+        (_) => error is CommentsOfflineException
+            ? EmptyState(
+                icon: Icons.cloud_off_outlined,
+                title: l10n.offlineBannerTitle,
+                message: l10n.commentsOffline,
+              )
+            : ErrorState(
+                message: error is ApiException ? commentErrorText(l10n, error) : null,
+                onRetry: () => ref.invalidate(commentsViewModelProvider(thread)),
+              ),
+      ],
+      data: (list) {
+        if (list.isEmpty) {
+          return [
+            (_) => EmptyState(icon: Icons.forum_outlined, title: l10n.commentsEmpty, message: l10n.commentsEmptyBody),
+          ];
+        }
+        final rows = threadComments(list, complete: !hasMore);
+        return [
+          for (final row in rows)
+            (context) => _CommentTile(
+                  key: ValueKey(row.comment.id),
+                  comment: row.comment,
+                  depth: row.depth,
+                  onDelete: row.comment.canDelete ? () => _delete(context, row.comment) : null,
+                  onReply: threads && !row.comment.hidden ? () => _setMode(_ReplyTo(row.comment)) : null,
+                  onEdit: threads && row.comment.canEdit ? () => _setMode(_Editing(row.comment)) : null,
+                ),
+          if (hasMore)
+            (context) => Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xs),
+                  child: AppButton.ghost(
+                    label: l10n.commentsShowMore,
+                    icon: Icons.expand_more_rounded,
+                    expand: true,
+                    onPressed: () => _loadMore(context),
+                  ),
+                ),
+        ];
+      },
+    );
+
     return ScaffoldMessenger(
       child: Builder(
         builder: (context) => Scaffold(
@@ -141,72 +192,26 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
           body: Column(
             children: [
               Expanded(
-                child: ListView(
+                // N1: builder (التعليقات يلي عالشاشة بس بتنبنى، مش كل الصفحات)
+                child: ListView.builder(
                   controller: widget.controller,
                   padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.md),
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        count == null ? l10n.comments : l10n.commentsTitle('$count'),
-                        style: context.textTheme.titleLarge,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    ...comments.when(
-                      loading: () => [
-                        LoadingRegion(
-                          child: Column(children: [for (var i = 0; i < 3; i++) const _SkeletonComment()]),
-                        ),
-                      ],
-                      // H5b: بدون اتصال → السبب (بيتحمّل لحالو لما يرجع الاتصال)
-                      error: (error, __) => [
-                        if (error is CommentsOfflineException)
-                          EmptyState(
-                            icon: Icons.cloud_off_outlined,
-                            title: l10n.offlineBannerTitle,
-                            message: l10n.commentsOffline,
-                          )
-                        else
-                          ErrorState(
-                            message: error is ApiException ? commentErrorText(l10n, error) : null,
-                            onRetry: () => ref.invalidate(commentsViewModelProvider(thread)),
+                  itemCount: 1 + body.length,
+                  itemBuilder: (context, index) {
+                    if (index == 0) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            count == null ? l10n.comments : l10n.commentsTitle('$count'),
+                            style: context.textTheme.titleLarge,
                           ),
-                      ],
-                      data: (list) => list.isEmpty
-                          ? [
-                              EmptyState(
-                                  icon: Icons.forum_outlined,
-                                  title: l10n.commentsEmpty,
-                                  message: l10n.commentsEmptyBody)
-                            ]
-                          : [
-                              for (final row in threadComments(list, complete: !hasMore))
-                                _CommentTile(
-                                  key: ValueKey(row.comment.id),
-                                  comment: row.comment,
-                                  depth: row.depth,
-                                  onDelete: row.comment.canDelete ? () => _delete(context, row.comment) : null,
-                                  onReply: threads && !row.comment.hidden
-                                      ? () => _setMode(_ReplyTo(row.comment))
-                                      : null,
-                                  onEdit: threads && row.comment.canEdit
-                                      ? () => _setMode(_Editing(row.comment))
-                                      : null,
-                                ),
-                              if (hasMore)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: AppSpacing.xs),
-                                  child: AppButton.ghost(
-                                    label: l10n.commentsShowMore,
-                                    icon: Icons.expand_more_rounded,
-                                    expand: true,
-                                    onPressed: () => _loadMore(context),
-                                  ),
-                                ),
-                            ],
-                    ),
-                  ],
+                        ),
+                      );
+                    }
+                    return body[index - 1](context);
+                  },
                 ),
               ),
               _Composer(

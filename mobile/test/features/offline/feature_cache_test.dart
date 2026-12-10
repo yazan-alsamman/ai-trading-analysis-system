@@ -45,6 +45,7 @@ import 'package:trading_app/features/signals/models/opportunity.dart';
 import 'package:trading_app/features/signals/models/signal_profile.dart';
 import 'package:trading_app/models/user_model.dart';
 
+import '../../helpers/fake_news_repository.dart';
 import '../../helpers/test_app.dart';
 
 /// مصدر إشارات بيقدر "يوقع" (الخادم ما بيرد)
@@ -89,8 +90,6 @@ final class _SwitchableNews implements NewsRepository {
   @override
   Future<NewsPage> page({required String languageCode, required int offset}) =>
       _go(() => inner.page(languageCode: languageCode, offset: offset));
-  @override
-  bool get isSimulated => inner.isSimulated;
   @override
   Future<MarketMood> mood() => _go(inner.mood);
   @override
@@ -176,7 +175,7 @@ void main() {
       final signals = await simulatedSignals().feed(SignalProfile.defaults);
       await SignalsCache(db).saveList(SignalsCache.feedScope, 'u1', signals, kTestNow);
       expect((await SignalsCache(db).readList(SignalsCache.feedScope, 'u1'))!.value.length, signals.length);
-      final articles = await SimulatedNewsRepository(clock: () => kTestNow).firstPage(languageCode: 'en');
+      final articles = await FakeNewsRepository(clock: () => kTestNow).firstPage(languageCode: 'en');
       await NewsCache(db).saveArticles('en', articles, kTestNow);
       expect((await NewsCache(db).readArticles('en'))!.value.length, articles.length);
       expect(db.recoveries, 0);
@@ -358,7 +357,7 @@ void main() {
   group('news cache', () {
     test('articles + mood: written through, read offline / when the source fails; per language', () async {
       final db = memoryDb();
-      final source = _SwitchableNews(SimulatedNewsRepository(clock: () => kTestNow));
+      final source = _SwitchableNews(FakeNewsRepository(clock: () => kTestNow));
       var offline = false;
       CachingNewsRepository repo() =>
           CachingNewsRepository(source: source, cache: NewsCache(db), isOffline: () => offline, clock: () => kTestNow);
@@ -387,7 +386,7 @@ void main() {
     test('pruning: a new list replaces the old one and stays bounded', () async {
       final db = memoryDb();
       final cache = NewsCache(db, maxArticles: 2);
-      final articles = await SimulatedNewsRepository(clock: () => kTestNow).firstPage(languageCode: 'en');
+      final articles = await FakeNewsRepository(clock: () => kTestNow).firstPage(languageCode: 'en');
       await cache.saveArticles('en', articles, kTestNow);
       await cache.saveArticles('en', articles, kTestNow);
       expect(await cache.count('en'), 2);
@@ -430,7 +429,7 @@ void main() {
       await SignalsCache(db).saveItem(requested(signals.first), 'u1', kTestNow);
       await SignalsCache(db).saveList(SignalsCache.readScope('EUR/USD', AnalysisMethod.defaultId), '', reads, kTestNow);
       await NewsCache(db).saveArticles(
-          'en', await SimulatedNewsRepository(clock: () => kTestNow).firstPage(languageCode: 'en'), kTestNow);
+          'en', await FakeNewsRepository(clock: () => kTestNow).firstPage(languageCode: 'en'), kTestNow);
       await NotificationsCache(db).save(
           'u1', 'en', await SimulatedNotificationsRepository(clock: () => kTestNow).list(languageCode: 'en'), kTestNow);
 

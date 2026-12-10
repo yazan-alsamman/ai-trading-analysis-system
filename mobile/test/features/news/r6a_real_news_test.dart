@@ -40,11 +40,14 @@ import 'package:trading_app/features/news/view_models/news_view_models.dart';
 import 'package:trading_app/features/news/views/news_detail_screen.dart';
 import 'package:trading_app/features/news/widgets/news_card.dart';
 import 'package:trading_app/features/news/widgets/news_section.dart';
+import 'package:trading_app/features/news/widgets/reader_web_page.dart';
+import 'package:trading_app/features/news/views/article_reader_screen.dart';
 import 'package:trading_app/features/auth/auth_state.dart';
 import 'package:trading_app/l10n/app_localizations.dart';
 import 'package:trading_app/models/user_model.dart';
 
 import '../../helpers/fake_api.dart';
+import '../../helpers/fake_reader_web_page.dart';
 import '../../helpers/test_app.dart';
 
 const _url = 'https://www.fxstreet.com/news/gold-holds-near-record-202612101200';
@@ -201,7 +204,7 @@ final class _FakeLauncher implements ExternalLinkLauncher {
   final opened = <Uri>[];
 
   @override
-  Future<bool> openInApp(Uri uri) async {
+  Future<bool> openExternal(Uri uri) async {
     opened.add(uri);
     return result;
   }
@@ -215,7 +218,7 @@ final class _Active extends AppActiveNotifier {
 }
 
 /// الأخبار على الخادم الوهمي: المصدر الحقيقي + طبقة الكاش الحقيقية
-List<Override> _realOverrides(_NewsServer server, {_FakeLauncher? launcher}) => [
+List<Override> _realOverrides(_NewsServer server, {_FakeLauncher? launcher, FakeReaderPages? pages}) => [
       apiConfigProvider.overrideWithValue(const ApiConfig(baseUrl: kTestApiBaseUrl, realApi: {ApiFeature.news})),
       apiClientProvider.overrideWithValue(fakeApiClient(server.adapter)),
       newsSourceRepositoryProvider.overrideWith((ref) => ApiNewsRepository(ref.watch(apiClientProvider), pageSize: 2)),
@@ -223,6 +226,7 @@ List<Override> _realOverrides(_NewsServer server, {_FakeLauncher? launcher}) => 
       marketCacheClockProvider.overrideWithValue(() => kTestNow),
       connectivityOverride(server.connectivity),
       externalLinkLauncherProvider.overrideWithValue(launcher ?? _FakeLauncher()),
+      readerWebPageFactoryProvider.overrideWithValue((pages ?? FakeReaderPages()).create),
       appActiveProvider.overrideWith(_Active.new),
     ];
 
@@ -232,13 +236,14 @@ Future<void> _pumpNews(
   String locale = 'en',
   double height = 1400,
   _FakeLauncher? launcher,
+  FakeReaderPages? pages,
   String? initialRoute,
 }) async {
   usePhoneSize(tester, height: height);
   await tester.pumpWidget(await testScope(
     initialRoute == null ? const TestApp(home: CommunityScreen()) : TestApp(initialRoute: initialRoute),
     locale: locale,
-    overrides: _realOverrides(server, launcher: launcher),
+    overrides: _realOverrides(server, launcher: launcher, pages: pages),
   ));
   await tester.pumpAndSettle();
 }
@@ -306,12 +311,11 @@ void main() {
       expect(page.items[0].symbols, ['XAU/USD', 'EUR/USD']);
       expect(page.items[0].sentiment, Sentiment.positive);
       expect(page.items[0].url, _url);
-      expect(page.items[0].simulated, isFalse);
       // null = "Not analysed yet"؛ قيمة ما منعرفها = بدون شارة (ما منخمّن)
       expect((page.items[1].sentiment, page.items[1].analysed), (null, false));
       expect((page.items[2].sentiment, page.items[2].analysed), (null, true));
-      // الملخص بس: الخادم ما عندو نص كامل، والتطبيق ما بيبني نص
-      expect(page.items[3].body, page.items[3].summary);
+      // الملخص بس: الخادم ما عندو نص كامل، والتطبيق ما بيبني نص (`body` بيتجاهل)
+      expect(page.items[3].summary, 'Gold holds near its record as traders wait for the Fed.');
       expect(page.items[3].commentsCount, 0);
       expect(() => parseNewsPage({'nope': 1}, requestedOffset: 0), throwsFormatException);
     });
@@ -328,7 +332,7 @@ void main() {
   });
 
   group('ApiNewsRepository (routes from openapi.json)', () {
-    test('list pages with limit + offset (no language filter), detail, 404 = null, mood 24h', () async {
+    test('list pages with language + limit + offset (N1), detail, 404 = null, mood 24h (no language)', () async {
       final server = _NewsServer(articles: [for (var i = 1; i <= 3; i++) _article('a$i')]);
       final repo = ApiNewsRepository(fakeApiClient(server.adapter), pageSize: 2);
       final first = await repo.page(languageCode: 'ar', offset: 0);
@@ -338,8 +342,8 @@ void main() {
       expect([for (final a in second.items) a.id], ['a3']);
       expect(second.hasMore, isFalse);
       final list = server.adapter.to('/news');
-      expect(list.first.queryParameters, {'limit': 2, 'offset': 0});
-      expect(list.last.queryParameters, {'limit': 2, 'offset': 2});
+      expect(list.first.queryParameters, {'language': 'ar', 'limit': 2, 'offset': 0});
+      expect(list.last.queryParameters, {'language': 'ar', 'limit': 2, 'offset': 2});
 
       expect((await repo.article('a2', languageCode: 'en'))!.title, 'Story a2');
       expect(await repo.article('missing', languageCode: 'en'), isNull);
@@ -419,49 +423,38 @@ void main() {
       for (final bad in [null, '', '   ', 'ftp://x.com/a', 'javascript:alert(1)', 'mailto:a@b.c', 'https://', 'not a url', 'https://a b.com', '/news/a1', 'data:text/html,hi']) {
         expect(safeHttpUrl(bad), isNull, reason: '$bad');
       }
-      NewsArticle a(Object? url, {bool simulated = false}) =>
-          newsArticleFromJson(Json(_article('a', url: url)), simulated: simulated)!;
+      NewsArticle a(Object? url) => newsArticleFromJson(Json(_article('a', url: url)))!;
       expect(a(_url).originalUri.toString(), _url);
+      expect(a(' $_url ').originalUri.toString(), _url, reason: 'outer spaces only');
       expect(a('ftp://x').originalUri, isNull);
       expect(a(null).originalUri, isNull);
-      expect(a(_url, simulated: true).originalUri, isNull, reason: 'simulated news never shows it');
     });
 
-    test('in-app browser view first, external app only when unsupported or failing', () async {
+    // N1: بدل "in-app browser view first" (المسار انشال): المتصفح الخارجي بس
+    test('Open in browser: external app only, the exact URL; failures and non-http = false', () async {
       final calls = <(Uri, LaunchMode)>[];
-      var supported = true;
-      var inAppWorks = true;
+      var works = true;
       final launcher = UrlLauncherExternalLinkLauncher(
-        supports: (mode) async => supported,
         launch: (uri, mode) async {
           calls.add((uri, mode));
-          if (mode == LaunchMode.inAppBrowserView && !inAppWorks) throw StateError('no custom tabs');
+          if (!works) throw StateError('no browser');
           return true;
         },
       );
       final uri = Uri.parse(_url);
-      expect(await launcher.openInApp(uri), isTrue);
-      expect(calls.single, (uri, LaunchMode.inAppBrowserView));
+      expect(await launcher.openExternal(uri), isTrue);
+      expect(calls.single, (uri, LaunchMode.externalApplication));
       expect(calls.single.$1.toString(), _url);
 
       calls.clear();
-      supported = false;
-      expect(await launcher.openInApp(uri), isTrue);
-      expect(calls.single, (uri, LaunchMode.externalApplication));
+      works = false;
+      expect(await launcher.openExternal(uri), isFalse);
+      expect([for (final c in calls) c.$2], [LaunchMode.externalApplication], reason: 'no in-app attempt');
 
       calls.clear();
-      supported = true;
-      inAppWorks = false;
-      expect(await launcher.openInApp(uri), isTrue);
-      expect([for (final c in calls) c.$2], [LaunchMode.inAppBrowserView, LaunchMode.externalApplication]);
-
-      final failing = UrlLauncherExternalLinkLauncher(
-        supports: (_) async => throw StateError('channel'),
-        launch: (_, __) async => false,
-      );
-      expect(await failing.openInApp(uri), isFalse);
-      calls.clear();
-      expect(await launcher.openInApp(Uri.parse('file:///etc/hosts')), isFalse);
+      expect(await UrlLauncherExternalLinkLauncher(launch: (_, __) async => false).openExternal(uri), isFalse);
+      expect(await launcher.openExternal(Uri.parse('file:///etc/hosts')), isFalse);
+      expect(await launcher.openExternal(Uri.parse('intent://x#Intent;end')), isFalse);
       expect(calls, isEmpty);
     });
   });
@@ -487,8 +480,9 @@ void main() {
     });
   });
 
-  group('offline cache: real and simulated never mixed', () {
-    test('real rows under real:<lang>, simulated under sim:<lang>; legacy rows never read', () async {
+  // N1: بدل "real and simulated never mixed" (المحاكاة انحذفت): بس `real:` بينقرا
+  group('offline cache: real only, old sim: and legacy rows never read', () {
+    test('real rows under real:<lang>; old sim: rows and legacy rows never read', () async {
       final db = AppDatabaseHolder.memory();
       addTearDown(db.close);
       final cache = NewsCache(db);
@@ -498,59 +492,50 @@ void main() {
         source: ApiNewsRepository(fakeApiClient(server.adapter)),
         cache: cache,
         isOffline: () => offline,
-        sourceKey: CachingNewsRepository.realSourceKey,
         clock: () => kTestNow,
       );
-      final sim = CachingNewsRepository(
-        source: SimulatedNewsRepository(clock: () => kTestNow),
-        cache: cache,
-        isOffline: () => offline,
-        clock: () => kTestNow,
-      );
-      // صفوف قديمة (قبل R6a-news): `en` و مزاج `''`
+      expect(real.sourceKey, CachingNewsRepository.realSourceKey);
+      // صفوف قديمة: قبل R6a-news (`en`، مزاج `''`) ومن المحاكاة (`sim:en`، مزاج `sim:`)
       await cache.saveArticles('en', [newsArticleFromJson(Json(_article('legacy')))!], kTestNow);
+      await cache.saveArticles('sim:en', [newsArticleFromJson(Json(_article('old-sim')))!], kTestNow);
+      await cache.saveArticles('sim:ar', [newsArticleFromJson(Json(_article('old-sim-ar')))!], kTestNow);
       await db.run((d) => d.customStatement(
           "INSERT INTO cached_news (language, kind, id, position, payload, saved_at) VALUES ('', 'mood', 'overall', 0, '{\"overall\":{\"positive\":9,\"neutral\":9,\"negative\":9,\"mean_score\":0.9}}', 0)"));
+      await cache.saveMood(
+          marketMoodFromJson(const Json({'overall': {'positive': 7, 'neutral': 7, 'negative': 7, 'mean_score': 0.1}}))!,
+          kTestNow,
+          source: 'sim');
       offline = true;
       await expectLater(real.page(languageCode: 'en', offset: 0), throwsA(isA<NoSavedDataException>()),
-          reason: 'legacy rows are never read');
+          reason: 'legacy and sim rows are never read');
+      await expectLater(real.page(languageCode: 'ar', offset: 0), throwsA(isA<NoSavedDataException>()));
       await expectLater(real.mood(), throwsA(isA<NoSavedDataException>()));
-      await expectLater(sim.page(languageCode: 'en', offset: 0), throwsA(isA<NoSavedDataException>()));
       offline = false;
       await real.page(languageCode: 'en', offset: 0);
       await real.mood();
       await real.flushWrites();
-      await sim.page(languageCode: 'en', offset: 0);
-      await sim.mood();
-      await sim.flushWrites();
 
       offline = true;
       final realSaved = await real.page(languageCode: 'en', offset: 0);
       expect([for (final a in realSaved.items) a.id], ['a1', 'a2']);
-      expect(realSaved.items.every((a) => !a.simulated), isTrue);
       expect(realSaved.items[1].analysed, isFalse, reason: '"Not analysed yet" survives the cache');
       expect(realSaved.items.first.url, _url);
       expect((await real.mood()).positive, 2);
-      final simSaved = await sim.page(languageCode: 'en', offset: 0);
-      expect(simSaved.items.every((a) => a.simulated), isTrue);
-      expect(simSaved.items.map((a) => a.id), isNot(contains('a1')));
-      expect((await sim.mood()).positive, isNot(9));
       expect(await cache.count('real:en'), 2);
-      expect(await cache.count('sim:en'), 4);
+      expect(await cache.count('sim:en'), 1, reason: 'old sim rows left alone, never read');
       expect(await cache.count('en'), 1, reason: 'legacy row left alone, never read');
-      await expectLater(real.page(languageCode: 'ar', offset: 0), throwsA(isA<NoSavedDataException>()));
-      // صفحة الخبر بدون اتصال: من نفس المصدر بس
+      // صفحة الخبر بدون اتصال: من النسخة الحقيقية بس
       expect((await real.article('a1', languageCode: 'en'))!.id, 'a1');
-      await expectLater(sim.article('a1', languageCode: 'en'), throwsA(isA<NoSavedDataException>()));
+      await expectLater(real.article('old-sim', languageCode: 'en'), throwsA(isA<NoSavedDataException>()));
     });
   });
 
   group('view models', () {
-    test('real feed: not simulated, "Show more" appends without duplicates, then stops', () async {
+    test('real feed: served language, "Show more" appends without duplicates, then stops', () async {
       final server = _NewsServer(articles: [for (var i = 1; i <= 5; i++) _article('a$i')]);
       final c = await _container(server);
       final feed = await c.read(newsViewModelProvider.future);
-      expect(feed.simulated, isFalse);
+      expect(feed.language, 'en');
       expect([for (final a in feed.articles) a.id], ['a1', 'a2']);
       expect(feed.hasMore, isTrue);
       server.articles = [_article('a0'), ...server.articles]; // a2 shifted to page 2 → dropped as a duplicate
@@ -686,19 +671,38 @@ void main() {
       expect(Directionality.of(tester.element(find.byType(NewsSection))), TextDirection.rtl);
     });
 
+    // N1: بدل "simulated news keeps Simulated" (المحاكاة انحذفت): الأخبار حقيقية
+    // حتى بدون `news` بـ USE_REAL_API، وبدون "Simulated" بأي مكان
     for (final locale in ['en', 'ar']) {
-      testWidgets('simulated news keeps "Simulated" on the mood line and the article ($locale)', (tester) async {
+      testWidgets('news is real without `news` in USE_REAL_API; no "Simulated" on the list or article ($locale)',
+          (tester) async {
         usePhoneSize(tester, height: 1400);
-        await tester.pumpWidget(await testScope(const TestApp(home: CommunityScreen()), locale: locale));
+        final server = _NewsServer();
+        await tester.pumpWidget(await testScope(
+          const TestApp(home: CommunityScreen()),
+          locale: locale,
+          overrides: [
+            apiConfigProvider.overrideWithValue(const ApiConfig(baseUrl: kTestApiBaseUrl, realApi: {})),
+            apiClientProvider.overrideWithValue(fakeApiClient(server.adapter)),
+            // المنطق الحقيقي (testScope بيحط الـ fake مباشرة)
+            newsRepositoryProvider.overrideWith(createNewsRepository),
+            marketCacheClockProvider.overrideWithValue(() => kTestNow),
+            connectivityOverride(server.connectivity),
+          ],
+        ));
         await settleMocks(tester);
+        final container = _containerOf(tester);
+        expect(container.read(newsSourceRepositoryProvider), isA<ApiNewsRepository>());
+        expect(server.adapter.to('/news'), isNotEmpty);
+        expect(find.text('Story a1'), findsOneWidget);
         final simulated = locale == 'en' ? 'Simulated' : 'محاكاة';
-        expect(tester.getSemantics(find.byType(MoodLine)).label, contains(simulated));
-        expect(find.descendant(of: find.byType(MoodLine), matching: find.byType(SourceTag)), findsOneWidget);
+        expect(tester.getSemantics(find.byType(MoodLine)).label, isNot(contains(simulated)));
+        expect(find.byType(SourceTag), findsNothing);
         await tester.tap(find.byType(NewsCard).first);
         await tester.pumpAndSettle();
-        expect(find.byType(SourceTag), findsOneWidget);
-        expect(find.text(simulated), findsWidgets);
-        expect(find.byIcon(Icons.open_in_new_rounded), findsNothing, reason: 'simulated: no Open original (as before)');
+        expect(find.byType(NewsDetailScreen), findsOneWidget);
+        expect(find.byType(SourceTag), findsNothing);
+        expect(find.text(simulated), findsNothing);
       });
     }
 
@@ -714,10 +718,11 @@ void main() {
       expect(server.adapter.to('/news').last.queryParameters['offset'], 2);
     });
 
-    testWidgets('article: summary only, Open original opens the exact server URL in the app', (tester) async {
+    testWidgets('article: summary only, Open original opens our reader with the exact server URL', (tester) async {
       final server = _NewsServer();
       final launcher = _FakeLauncher();
-      await _pumpNews(tester, server, launcher: launcher);
+      final pages = FakeReaderPages();
+      await _pumpNews(tester, server, launcher: launcher, pages: pages);
       await _openArticle(tester, 'Story a1');
       expect(find.byType(NewsDetailScreen), findsOneWidget);
       expect(find.text('Gold holds near its record as traders wait for the Fed.'), findsOneWidget);
@@ -730,22 +735,33 @@ void main() {
       expect(node.label, contains('Open original'));
       await tester.tap(open);
       await tester.pumpAndSettle();
-      expect(launcher.opened.single.toString(), _url);
+      // N1: قارئنا (مش المتصفح): الرابط كما رجع، وما في شي برّا التطبيق
+      expect(find.byType(ArticleReaderScreen), findsOneWidget);
+      expect(pages.single.loads.single.toString(), _url);
+      expect(launcher.opened, isEmpty);
       expect(find.byType(SnackBar), findsNothing);
       expect(server.adapter.to('/news/a1'), isEmpty, reason: 'the article came from the list');
     });
 
+    // N1: بدل "launch failure" على "Open original" (ما عاد بيفتح المتصفح): فشل
+    // "Open in browser" بالقارئ = رسالة وحدة؛ بدون اتصال = رسالة الـ offline
     for (final locale in ['en', 'ar']) {
-      testWidgets('Open original: launch failure = one snackbar, offline = the offline message ($locale)', (tester) async {
+      testWidgets('reader Open in browser failure = one snackbar; Open original offline = the offline message ($locale)',
+          (tester) async {
         final server = _NewsServer();
         final launcher = _FakeLauncher(result: false);
-        await _pumpNews(tester, server, launcher: launcher, locale: locale);
+        final pages = FakeReaderPages();
+        await _pumpNews(tester, server, launcher: launcher, pages: pages, locale: locale);
         final l10n = AppLocalizations(Locale(locale));
         await _openArticle(tester, 'Story a1');
         await tester.tap(find.text(l10n.newsOpenOriginal));
         await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip(l10n.readerOpenInBrowser));
+        await tester.pumpAndSettle();
         expect(find.text(l10n.newsOpenOriginalFailed), findsOneWidget);
-        expect(launcher.opened, hasLength(1));
+        expect(launcher.opened.single.toString(), _url);
+        await tester.tap(find.byTooltip(l10n.readerBack));
+        await tester.pumpAndSettle();
 
         server.connectivity.emit(NetworkStatus.offline);
         await tester.pumpAndSettle();
@@ -753,8 +769,8 @@ void main() {
         await tester.tap(find.text(l10n.newsOpenOriginal));
         await tester.pumpAndSettle();
         expect(find.text(l10n.apiErrOffline), findsOneWidget);
-        expect(find.text(l10n.newsOpenOriginalFailed), findsNothing);
-        expect(launcher.opened, hasLength(1), reason: 'nothing launched offline');
+        expect(find.byType(ArticleReaderScreen), findsNothing, reason: 'nothing opened offline');
+        expect(pages.pages, hasLength(1));
         expect(tester.takeException(), isNull);
       });
     }

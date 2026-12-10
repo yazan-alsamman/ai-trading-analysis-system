@@ -8,7 +8,6 @@ import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/motion.dart';
-import '../../../core/widgets/source_tag.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/database/cache_support.dart';
 import '../../markets/widgets/saved_data_status.dart';
@@ -20,6 +19,10 @@ import 'news_card.dart';
 
 /// قسم News بتبويب Community: سطر مزاج السوق (24 ساعة) وتحتو الأخبار.
 /// سحب للتحديث، وتحميل / فاضي / خطأ.
+///
+/// N1 (الأداء): القائمة `ListView.builder` (البطاقات يلي عالشاشة بس بتنبنى،
+/// مش كل الصفحات المحمّلة)، المزاج بـ widget لحاله (ما بيعيد بناء القائمة)،
+/// والقائمة ما بتستنّى المزاج.
 class NewsSection extends ConsumerWidget {
   const NewsSection({super.key});
 
@@ -61,18 +64,23 @@ class NewsSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final gutter = AppSpacing.gutter(context);
     final feed = ref.watch(newsViewModelProvider);
-    final language = Localizations.localeOf(context).languageCode;
+    // H5b + N1: الشارة حسب اللغة يلي خدمت القائمة (`en` بعد الرجوع للإنجليزي)
+    final language = feed.valueOrNull?.language ?? Localizations.localeOf(context).languageCode;
     final savedAt = ref.watch(newsSavedAtProvider(CachingNewsRepository.articlesKey(language)));
+    final padding = EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xxl);
 
-    Widget scroll(List<Widget> children) => RefreshIndicator(
+    Widget refreshable(Widget list) => RefreshIndicator(
           color: context.colors.accent,
           onRefresh: () => _refresh(context, ref),
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xxl),
-            children: children,
-          ),
+          child: list,
         );
+
+    // حالات قصيرة (تحميل / خطأ / فاضي): عناصر قليلة ثابتة
+    Widget scroll(List<Widget> children) => refreshable(ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: padding,
+          children: children,
+        ));
 
     return feed.when(
       skipLoadingOnRefresh: true,
@@ -93,50 +101,124 @@ class NewsSection extends ConsumerWidget {
             message: l10n.newsOfflineNoCache,
           )
         else
-          ErrorState(message: l10n.newsLoadError, onRetry: () => ref.invalidate(newsViewModelProvider)),
+          ErrorState(
+            message: l10n.newsLoadError,
+            onRetry: () {
+              ref.invalidate(newsViewModelProvider);
+              ref.invalidate(newsMoodProvider);
+            },
+          ),
       ]),
-      data: (data) => data.articles.isEmpty
-          ? scroll([
-              SavedDataStatus(updatedAt: savedAt),
-              EmptyState(icon: Icons.newspaper_rounded, title: l10n.newsEmpty, message: l10n.newsEmptyBody),
-            ])
-          : scroll([
-              // H5b: أخبار محفوظة (بدون اتصال / المصدر فشل) → الشارة + "Last updated"
-              SavedDataStatus(updatedAt: savedAt),
-              MoodLine(mood: data.mood, simulated: data.simulated),
-              for (final (i, article) in data.articles.indexed) ...[
-                const SizedBox(height: AppSpacing.md),
-                FadeRise(
+      data: (data) {
+        if (data.articles.isEmpty) {
+          return scroll([
+            SavedDataStatus(updatedAt: savedAt),
+            EmptyState(icon: Icons.newspaper_rounded, title: l10n.newsEmpty, message: l10n.newsEmptyBody),
+          ]);
+        }
+        final articles = data.articles;
+        // [0] = "Last updated" + المزاج، بعدين البطاقات، وآخر شي "Show more"
+        final count = 1 + articles.length + (data.hasMore ? 1 : 0);
+        return refreshable(ListView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: padding,
+          itemCount: count,
+          // البطاقة بتنعرف بمعرّفها (صفحة جديدة أو عدد تعليقات ما بيبني الباقي من جديد)
+          findChildIndexCallback: (key) {
+            if (key is! ValueKey<String>) return null;
+            final index = articles.indexWhere((a) => a.id == key.value);
+            return index < 0 ? null : index + 1;
+          },
+          itemBuilder: (context, index) {
+            if (index == 0) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // H5b: أخبار محفوظة (بدون اتصال / المصدر فشل) → الشارة + "Last updated"
+                  SavedDataStatus(updatedAt: savedAt),
+                  const _Mood(),
+                ],
+              );
+            }
+            final i = index - 1;
+            if (i < articles.length) {
+              final article = articles[i];
+              return Padding(
+                key: ValueKey<String>(article.id),
+                padding: const EdgeInsets.only(top: AppSpacing.md),
+                child: FadeRise(
                   index: i,
                   child: NewsCard(
                     article: article,
                     onTap: () => context.pushNewsDetail(article.id),
                   ),
                 ),
-              ],
-              // R6a-news: الصفحة الجاية بضغطة (ما في تحميل تلقائي ولا polling)
-              if (data.hasMore) ...[
-                const SizedBox(height: AppSpacing.md),
-                AppButton.ghost(
-                  label: l10n.newsShowMore,
-                  icon: Icons.expand_more_rounded,
-                  expand: true,
-                  onPressed: () => _loadMore(context, ref),
-                ),
-              ],
-            ]),
+              );
+            }
+            // R6a-news: الصفحة الجاية بضغطة (ما في تحميل تلقائي ولا polling)
+            return Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.md),
+              child: _ShowMore(onLoad: () => _loadMore(context, ref)),
+            );
+          },
+        ));
+      },
     );
   }
 }
 
+/// "Show more news": طلب واحد بالمرة (الزر بيتعطّل ويبيّن تحميل لحد ما يخلص)
+class _ShowMore extends StatefulWidget {
+  const _ShowMore({required this.onLoad});
+
+  final Future<void> Function() onLoad;
+
+  @override
+  State<_ShowMore> createState() => _ShowMoreState();
+}
+
+class _ShowMoreState extends State<_ShowMore> {
+  bool _busy = false;
+
+  Future<void> _load() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await widget.onLoad();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AppButton.ghost(
+        label: AppLocalizations.of(context)!.newsShowMore,
+        icon: Icons.expand_more_rounded,
+        expand: true,
+        loading: _busy,
+        onPressed: _load,
+      );
+}
+
+/// سطر المزاج (لحاله: وصوله ما بيعيد بناء القائمة). لسّا عم يتحمّل أو فشل →
+/// ولا شي (الأخبار بتضل).
+class _Mood extends ConsumerWidget {
+  const _Mood();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mood = ref.watch(newsMoodProvider).valueOrNull;
+    if (mood == null) return const SizedBox.shrink();
+    return MoodLine(mood: mood);
+  }
+}
+
 /// مزاج السوق بسطر واحد: "Market mood · 24h  Mixed · 2 positive, 1 neutral,
-/// 1 negative". شارة "Simulated" (وبالـ semantics) للمحاكاة بس؛ الخادم بدون
-/// شارة (U2/U3).
+/// 1 negative". بدون شارة مصدر (U2/U3: الأخبار حقيقية دايمًا).
 class MoodLine extends StatelessWidget {
-  const MoodLine({super.key, required this.mood, this.simulated = false});
+  const MoodLine({super.key, required this.mood});
 
   final MarketMood mood;
-  final bool simulated;
 
   @override
   Widget build(BuildContext context) {
@@ -156,7 +238,6 @@ class MoodLine extends StatelessWidget {
       label: [
         '${l10n.moodTitle}: $leaning.',
         if (mood.scored > 0) '$counts.',
-        if (simulated) l10n.sourceDemo,
       ].join(' '),
       excludeSemantics: true,
       child: DecoratedBox(
@@ -184,10 +265,6 @@ class MoodLine extends StatelessWidget {
                   ]),
                 ),
               ),
-              if (simulated) ...[
-                const SizedBox(width: AppSpacing.xs),
-                const SourceTag(SourceKind.demo),
-              ],
             ],
           ),
         ),

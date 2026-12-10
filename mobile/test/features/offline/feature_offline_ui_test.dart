@@ -48,6 +48,7 @@ import 'package:trading_app/features/signals/views/signal_detail_screen.dart';
 import 'package:trading_app/features/signals/views/signals_screen.dart';
 import 'package:trading_app/features/signals/widgets/signal_row.dart';
 
+import '../../helpers/fake_news_repository.dart';
 import '../../helpers/test_app.dart';
 import '../../helpers/market_cache_keys.dart';
 
@@ -101,9 +102,9 @@ Future<AppDatabaseHolder> savedCache(
     await settle(tester, SignalsCache(db).saveList(SignalsCache.feedScope, owner, feed, kTestNow));
   }
   if (news) {
-    final repo = SimulatedNewsRepository(clock: () => kTestNow);
-    await settle(tester, NewsCache(db).saveArticles('sim:en', await repo.firstPage(languageCode: 'en'), kTestNow));
-    await settle(tester, NewsCache(db).saveMood(await repo.mood(), kTestNow, source: 'sim'));
+    final repo = FakeNewsRepository(clock: () => kTestNow);
+    await settle(tester, NewsCache(db).saveArticles('real:en', await repo.firstPage(languageCode: 'en'), kTestNow));
+    await settle(tester, NewsCache(db).saveMood(await repo.mood(), kTestNow, source: 'real'));
   }
   if (notifications) {
     final list = await SimulatedNotificationsRepository(clock: () => kTestNow).list(languageCode: 'en');

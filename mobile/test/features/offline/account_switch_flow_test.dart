@@ -45,6 +45,7 @@ import 'package:trading_app/features/markets/models/market_models.dart';
 import 'package:trading_app/features/workspaces/view_models/workspaces_view_model.dart';
 import 'package:trading_app/providers/app_providers.dart';
 
+import '../../helpers/fake_news_repository.dart';
 import '../../helpers/test_app.dart';
 
 ProviderContainer _container(WidgetTester tester) =>
@@ -127,6 +128,8 @@ void main() {
         marketCacheClockProvider.overrideWithValue(() => kTestNow),
         marketDataRepositoryProvider.overrideWith(createMarketDataRepository),
         signalsRepositoryProvider.overrideWith(createSignalsRepository),
+        // N1: الأخبار حقيقية دايمًا بالتطبيق؛ بالاختبار المصدر الوهمي تحت الكاش الحقيقي
+        newsSourceRepositoryProvider.overrideWithValue(FakeNewsRepository(clock: () => kTestNow)),
         newsRepositoryProvider.overrideWith(createNewsRepository),
         notificationsRepositoryProvider.overrideWith(createNotificationsRepository),
         notificationsSourceRepositoryProvider.overrideWith((ref) {

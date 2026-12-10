@@ -38,14 +38,12 @@ final class NewsArticle {
     required this.source,
     required this.title,
     required this.summary,
-    required this.body,
     required this.publishedAt,
     required this.symbols,
     required this.commentsCount,
     this.sentiment,
     this.analysed = true,
     this.url,
-    this.simulated = false,
   });
 
   final String id;
@@ -53,11 +51,9 @@ final class NewsArticle {
   /// اسم المصدر للعرض (`source.name`)
   final String source;
   final String title;
-  final String summary;
 
-  /// النص المعروض بصفحة الخبر (فقرات مفصولة بسطر فاضي). الخادم (R6a-news):
-  /// = الملخص بس (ما في نص كامل، والتطبيق ما بيألّف نص). المحاكاة: نص جاهز.
-  final String body;
+  /// الملخص كما رجع (صفحة الخبر بتعرضه بس: ما في نص كامل، والتطبيق ما بيألّف نص)
+  final String summary;
   final DateTime publishedAt;
 
   /// الأدوات المرتبطة (`instruments[].symbol`) - من أدوات المنتج بس
@@ -74,25 +70,20 @@ final class NewsArticle {
   /// رابط المقال الأصلي كما رجع من الخادم (`url`)
   final String? url;
 
-  /// خبر محاكاة (شارة "Simulated"، بدون "Open original")
-  final bool simulated;
-
-  /// "Open original": خبر حقيقي برابط http/https صالح بس، غير هيك null
-  Uri? get originalUri => simulated ? null : safeHttpUrl(url);
+  /// "Open original" (القارئ): رابط http/https صالح بس، غير هيك null
+  Uri? get originalUri => safeHttpUrl(url);
 
   NewsArticle withCommentsCount(int count) => NewsArticle(
         id: id,
         source: source,
         title: title,
         summary: summary,
-        body: body,
         publishedAt: publishedAt,
         symbols: symbols,
         commentsCount: count < 0 ? 0 : count,
         sentiment: sentiment,
         analysed: analysed,
         url: url,
-        simulated: simulated,
       );
 }
 
@@ -135,32 +126,30 @@ final class NewsPage {
   final int nextOffset;
 }
 
-/// كل يلي بيحتاجه قسم News
+/// قائمة قسم News (المزاج لحاله: `newsMoodProvider` - القائمة ما بتستنّاه)
 @immutable
 final class NewsFeed {
   const NewsFeed({
     required this.articles,
-    required this.mood,
     this.hasMore = false,
     this.nextOffset = 0,
-    this.simulated = false,
+    this.language = 'en',
   });
 
   final List<NewsArticle> articles;
-  final MarketMood mood;
 
   /// في صفحة كمان ("Show more")
   final bool hasMore;
   final int nextOffset;
 
-  /// أخبار محاكاة (سطر المزاج بيحمل شارة "Simulated")
-  final bool simulated;
+  /// N1: اللغة يلي رجّعها الخادم فعلًا (لغة الواجهة، أو `en` لما صفحتها الأولى
+  /// فاضية) - الصفحات الجاية والكاش بنفس اللغة
+  final String language;
 
   NewsFeed copyWith({List<NewsArticle>? articles, bool? hasMore, int? nextOffset}) => NewsFeed(
         articles: articles ?? this.articles,
-        mood: mood,
         hasMore: hasMore ?? this.hasMore,
         nextOffset: nextOffset ?? this.nextOffset,
-        simulated: simulated,
+        language: language,
       );
 }

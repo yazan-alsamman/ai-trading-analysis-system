@@ -137,6 +137,13 @@ extension AppNavigator on BuildContext {
 
   Future<void> pushNewsDetail(String articleId) => _router.push<void>(AppRoutes.newsDetail(articleId));
 
+  /// N1: قارئ المقال الأصلي (شاشة كاملة بدون شريط سفلي) - نفس حماية الضغطة
+  /// المزدوجة تبع [pushMarket]
+  Future<void> pushNewsReader(String articleId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.newsReader(articleId));
+  }
+
   // ── Notifications / Profile ──────────────────────────────
 
   Future<void> pushNotifications() => _router.push<void>(AppRoutes.notifications);

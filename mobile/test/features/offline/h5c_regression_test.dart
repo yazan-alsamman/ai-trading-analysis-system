@@ -24,7 +24,6 @@ import 'package:trading_app/features/markets/data/market_data_repository.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
 import 'package:trading_app/features/markets/data/simulated_market_source.dart';
 import 'package:trading_app/features/news/data/caching_news_repository.dart';
-import 'package:trading_app/features/news/data/news_repository.dart';
 import 'package:trading_app/features/notifications/data/caching_notifications_repository.dart';
 import 'package:trading_app/features/notifications/data/notifications_repository.dart';
 import 'package:trading_app/features/notifications/view_models/notifications_view_model.dart';
@@ -41,6 +40,7 @@ import 'package:trading_app/features/workspaces/widgets/workspace_chip.dart';
 import 'package:trading_app/models/user_model.dart';
 import 'package:trading_app/providers/app_providers.dart';
 
+import '../../helpers/fake_news_repository.dart';
 import '../../helpers/test_app.dart';
 import '../../helpers/market_cache_keys.dart';
 
@@ -75,9 +75,9 @@ Future<AppDatabaseHolder> publicCache(WidgetTester tester) async {
   final db = emptyCache();
   final market = SimulatedMarketDataRepository(source: SimulatedMarketSource(clock: () => kTestNow));
   await settle(tester, MarketCache(db).saveQuotes(simKeyed(await market.quotes()), kTestNow));
-  final news = SimulatedNewsRepository(clock: () => kTestNow);
-  await settle(tester, NewsCache(db).saveArticles('sim:en', await news.firstPage(languageCode: 'en'), kTestNow));
-  await settle(tester, NewsCache(db).saveMood(await news.mood(), kTestNow, source: 'sim'));
+  final news = FakeNewsRepository(clock: () => kTestNow);
+  await settle(tester, NewsCache(db).saveArticles('real:en', await news.firstPage(languageCode: 'en'), kTestNow));
+  await settle(tester, NewsCache(db).saveMood(await news.mood(), kTestNow, source: 'real'));
   return db;
 }
 

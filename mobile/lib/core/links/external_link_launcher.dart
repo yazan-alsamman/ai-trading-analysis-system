@@ -3,15 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart' as launcher;
 
 // ═══════════════════════════════════════════════════════════
-// ExternalLinkLauncher - فتح رابط من الخادم (R6a-news)
+// ExternalLinkLauncher - فتح رابط من الخادم بالمتصفح (R6a-news، N1)
 // ═══════════════════════════════════════════════════════════
 //
 // الويدجتس ما بتنادي url_launcher أبدًا: بتقرأ [externalLinkLauncherProvider]
 // (الاختبارات بتحط fake، فما في platform channel).
-// الفتح جوّا التطبيق (LaunchMode.inAppBrowserView: Chrome Custom Tabs على
-// Android، SFSafariViewController على iOS): المستخدم بيسكّره بزر الإغلاق أو
-// Back وبيرجع لنفس الشاشة. إذا الجهاز ما بيدعمه → المتصفح الخارجي.
-// الرابط بينفتح متل ما إجا من الخادم: ما منبنيه ولا منغيّره.
+// N1: المقال بينفتح بقارئنا جوّا التطبيق (ArticleReaderScreen، webview_flutter)؛
+// هون بس "Open in browser" = المتصفح الخارجي (LaunchMode.externalApplication).
+// الرابط بينفتح متل ما إجا: ما منبنيه ولا منغيّره.
 
 /// رابط http/https صالح كما هو، غير هيك null (فاضي، مسافات جوّاته، scheme
 /// تاني، بدون host). المسافات بالأطراف بس بتنشال.
@@ -25,43 +24,27 @@ Uri? safeHttpUrl(String? raw) {
   return uri;
 }
 
-/// بيفتح رابط ويب. true = انفتح، false = فشل (الشاشة بتبيّن رسالة).
+/// بيفتح رابط ويب بالمتصفح. true = انفتح، false = فشل (الشاشة بتبيّن رسالة).
 abstract interface class ExternalLinkLauncher {
-  Future<bool> openInApp(Uri uri);
+  Future<bool> openExternal(Uri uri);
 }
 
-typedef LaunchModeSupport = Future<bool> Function(launcher.LaunchMode mode);
 typedef LaunchUrl = Future<bool> Function(Uri uri, launcher.LaunchMode mode);
 
-/// التنفيذ الحقيقي فوق url_launcher. [supports] و [launch] بيتبدّلوا بالاختبارات
-/// (منطق الرجوع للمتصفح الخارجي بينفحص بدون المنصة).
+/// التنفيذ الحقيقي فوق url_launcher. [launch] بيتبدّل بالاختبارات.
 class UrlLauncherExternalLinkLauncher implements ExternalLinkLauncher {
-  UrlLauncherExternalLinkLauncher({LaunchModeSupport? supports, LaunchUrl? launch})
-      : _supports = supports ?? launcher.supportsLaunchMode,
-        _launch = launch ?? ((uri, mode) => launcher.launchUrl(uri, mode: mode));
+  UrlLauncherExternalLinkLauncher({LaunchUrl? launch})
+      : _launch = launch ?? ((uri, mode) => launcher.launchUrl(uri, mode: mode));
 
-  final LaunchModeSupport _supports;
   final LaunchUrl _launch;
 
   @override
-  Future<bool> openInApp(Uri uri) async {
-    if (uri.scheme != 'https' && uri.scheme != 'http') return false;
-    var inApp = false;
+  Future<bool> openExternal(Uri uri) async {
+    if (safeHttpUrl(uri.toString()) == null) return false;
     try {
-      inApp = await _supports(launcher.LaunchMode.inAppBrowserView);
+      return await _launch(uri, launcher.LaunchMode.externalApplication);
     } catch (error) {
-      debugPrint('ExternalLinkLauncher: in-app support check failed: $error');
-    }
-    if (inApp && await _tryLaunch(uri, launcher.LaunchMode.inAppBrowserView)) return true;
-    // الجهاز ما بيدعم العرض جوّا التطبيق (أو فشل) → المتصفح الخارجي
-    return _tryLaunch(uri, launcher.LaunchMode.externalApplication);
-  }
-
-  Future<bool> _tryLaunch(Uri uri, launcher.LaunchMode mode) async {
-    try {
-      return await _launch(uri, mode);
-    } catch (error) {
-      debugPrint('ExternalLinkLauncher: $mode failed: $error');
+      debugPrint('ExternalLinkLauncher: external launch failed: $error');
       return false;
     }
   }

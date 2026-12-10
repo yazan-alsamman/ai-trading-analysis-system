@@ -88,6 +88,9 @@ abstract final class AppRoutes {
   static const String notifications = '$home/notifications';
 
   static String newsDetail(String articleId) => '$community/news/${_segment(articleId)}';
+
+  /// N1: قارئ المقال الأصلي (شاشة كاملة على الجذر، فوق صفحة الخبر)
+  static String newsReader(String articleId) => '${newsDetail(articleId)}/read';
   static String expertChat(String expertId) => '$community/experts/${_segment(expertId)}/chat';
 
   static const String editProfile = '$profile/edit';

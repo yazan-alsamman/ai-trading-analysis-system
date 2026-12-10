@@ -19,7 +19,6 @@ Map<String, Object?> newsArticleToJson(NewsArticle a) => {
       'url': a.url,
       'title': a.title,
       'summary': a.summary,
-      if (a.simulated) 'body': a.body,
       'published_at': a.publishedAt.toUtc().toIso8601String(),
       'instruments': [for (final s in a.symbols) {'symbol': s}],
       'comments_count': a.commentsCount,
@@ -50,9 +49,10 @@ T? _decode<T>(String payload, T? Function(Json json) map) {
 /// بتنكتب كلها بـ transaction وحدة (بتحلّ محل القديمة، أول [maxArticles] بس).
 /// الأخبار مش خاصة بمستخدم.
 ///
-/// R6a-news: عمود `language` بيحمل المصدر كمان (`real:en` / `sim:en`، والمزاج
-/// `real:` / `sim:`) بدون migration، فأخبار المحاكاة ما بتنقرا والخادم شغّال
-/// وبالعكس. الصفوف القديمة (`en`، والمزاج `''`) ما بتنقرا أبدًا.
+/// R6a-news: عمود `language` بيحمل المصدر كمان (`real:en`، والمزاج `real:`)
+/// بدون migration. N1: الأخبار حقيقية دايمًا، فبس `real:` بينقرا: صفوف `sim:`
+/// القديمة والصفوف الأقدم (`en`، والمزاج `''`) ما بتنقرا أبدًا. اللغة بالمفتاح
+/// = اللغة يلي خدمها الخادم (`real:en` بعد الرجوع للإنجليزي).
 class NewsCache {
   NewsCache(this._db, {this.maxArticles = 50});
 
@@ -84,7 +84,7 @@ class NewsCache {
                 );
           }));
 
-  /// [language] = مفتاح الكاش (`<source>:<lang>`)؛ `sim:` بيقرأ نص المحاكاة الجاهز
+  /// [language] = مفتاح الكاش (`real:<lang>`)
   Future<Cached<List<NewsArticle>>?> readArticles(String language) => _db.run((db) async {
         final meta = await (db.select(db.cacheMeta)..where((m) => m.key.equals('news:$language'))).getSingleOrNull();
         if (meta == null) return null;
@@ -95,15 +95,13 @@ class NewsCache {
         return Cached(
           [
             for (final r in rows)
-              if (_decode(r.payload, (j) => newsArticleFromJson(j, simulated: _isSimulatedKey(language))) case final a?) a,
+              if (_decode(r.payload, newsArticleFromJson) case final a?) a,
           ],
           DateTime.fromMillisecondsSinceEpoch(meta.updatedAt, isUtc: true),
         );
       });
 
-  static bool _isSimulatedKey(String language) => language.startsWith('${CachingNewsRepository.simulatedSourceKey}:');
-
-  /// [source] = `real` / `sim` (العمود `language` = `<source>:`)
+  /// [source] = `real` (العمود `language` = `<source>:`)
   Future<void> saveMood(MarketMood mood, DateTime at, {required String source}) =>
       _db.run((db) => db.into(db.cachedNews).insertOnConflictUpdate(
         CachedNewsCompanion.insert(
@@ -138,20 +136,18 @@ class CachingNewsRepository with BackgroundCacheWrites implements NewsRepository
     required this.source,
     required this.cache,
     required this.isOffline,
-    this.sourceKey = simulatedSourceKey,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
-  /// R6a-news: مفتاح المصدر بالكاش
+  /// R6a-news: مفتاح المصدر بالكاش (N1: الخادم بس؛ `sim:` القديم ما بينقرا)
   static const realSourceKey = 'real';
-  static const simulatedSourceKey = 'sim';
 
   final NewsRepository source;
 
-  /// [realSourceKey] أو [simulatedSourceKey]
-  final String sourceKey;
+  /// مفتاح المصدر بالكاش
+  String get sourceKey => realSourceKey;
 
-  /// مفتاح الكاش (عمود `language`): `<source>:<lang>`
+  /// مفتاح الكاش (عمود `language`): `real:<lang>` - [languageCode] = اللغة المطلوبة
   String cacheLanguage(String languageCode) => '$sourceKey:$languageCode';
   final NewsCache cache;
   final bool Function() isOffline;
@@ -166,9 +162,6 @@ class CachingNewsRepository with BackgroundCacheWrites implements NewsRepository
 
   @override
   String get cacheLabel => 'NewsCache';
-
-  @override
-  bool get isSimulated => source.isSimulated;
 
   @override
   bool get supportsRestore => source.supportsRestore;

@@ -132,101 +132,6 @@ class AppLocalizations {
       'minutesAgo': '{minutes}m ago',
       'hoursAgo': '{hours}h ago',
       'daysAgo': '{days}d ago',
-      'commentText1': 'This was expected, market already priced it in.',
-      'commentText2': 'Curious how this affects EUR/USD next week.',
-      'commentText3': 'Gold barely reacted, honestly surprised.',
-      'commentText4': 'Good breakdown, thanks for sharing!',
-      'commentText5': "I'm staying cautious until the next session.",
-
-      // News Repository (mock market news)
-      'newsFedTitle': 'Federal Reserve Announces Interest Rate Decision',
-      'newsFedDescription':
-          'The Fed has decided to maintain current interest rates '
-              'at 5.25-5.50% amid ongoing inflation concerns.',
-      'newsFedContent':
-          'The Federal Reserve has decided to maintain current interest '
-              'rates at 5.25-5.50% amid ongoing inflation concerns, marking '
-              'the sixth consecutive meeting where rates have been held '
-              'steady.\n\n'
-              "Fed Chairman Jerome Powell emphasized the central bank's "
-              'commitment to achieving its 2% inflation target while '
-              'acknowledging recent progress in cooling price pressures. '
-              '"We remain vigilant and data-dependent in our approach," '
-              'Powell stated during the press conference.\n\n'
-              'Market analysts expect rates to remain elevated through the '
-              'first half of next year, with potential cuts not anticipated '
-              'until economic conditions show more substantial '
-              'improvement. The decision has immediate implications for '
-              'currency pairs, particularly USD-based crosses.\n\n'
-              'Traders should monitor upcoming employment data and '
-              'inflation reports closely, as these will be key factors in '
-              "determining the Fed's next moves. The central bank "
-              'continues to balance its dual mandate of maximum employment '
-              'and price stability.',
-      'newsEcbTitle': 'ECB Signals Cautious Approach to Future Rate Cuts',
-      'newsEcbDescription':
-          'European Central Bank officials hint at a slower pace '
-              'of monetary easing as inflation remains above target.',
-      'newsEcbContent':
-          'European Central Bank policymakers have signaled a more '
-              'cautious approach toward further interest rate cuts, '
-              'pushing back against market expectations for aggressive '
-              'monetary easing in the coming months.\n\n'
-              'Several ECB officials pointed to persistent core inflation '
-              'and resilient wage growth across the eurozone as reasons to '
-              'proceed gradually rather than rushing into additional cuts. '
-              '"We need clear and convincing evidence that inflation is '
-              'sustainably heading toward our target before easing '
-              'further," one Governing Council member noted.\n\n'
-              'The euro strengthened modestly against the US dollar '
-              'following the comments, as traders trimmed bets on a '
-              'near-term rate cut. Analysts now see the next move as more '
-              'likely in the following quarter rather than the current '
-              'one.\n\n'
-              'Market participants are turning their attention to upcoming '
-              'eurozone inflation and employment data, which are expected '
-              "to shape the ECB's next policy decision.",
-      'newsGoldTitle': 'Gold Prices Steady Ahead of Jobs Report',
-      'newsGoldDescription':
-          'Gold trades in a tight range as investors await the '
-              'upcoming non-farm payrolls report for further direction.',
-      'newsGoldContent':
-          'Gold prices held within a narrow range in early trading as '
-              'investors positioned themselves ahead of the closely '
-              'watched non-farm payrolls report, with few willing to take '
-              'large directional bets before the data lands.\n\n'
-              "The metal's muted reaction to recent macro headlines has "
-              'surprised some traders, who note that positioning already '
-              'reflects a large share of the expected policy path from '
-              'major central banks.\n\n'
-              'A stronger-than-expected jobs number could pressure gold '
-              'lower by reinforcing the case for rates staying higher for '
-              'longer, while a soft reading may reignite demand for the '
-              'safe-haven metal.\n\n'
-              'Volume across major gold futures contracts has remained '
-              'relatively thin this week, which analysts warn could '
-              'amplify price swings once the jobs data is released.',
-      'newsUkTitle': 'UK Retail Sales Beat Expectations in Latest Data',
-      'newsUkDescription':
-          'Stronger-than-expected consumer spending data offers '
-              'modest support to the British pound against major peers.',
-      'newsUkContent':
-          'UK retail sales data released this week came in above '
-              'expectations, offering a rare bright spot for an economy '
-              'that has struggled with sluggish consumer spending over '
-              'the past year.\n\n'
-              'The stronger figures were driven largely by increased '
-              'spending on clothing and household goods, suggesting that '
-              'easing inflation may be starting to support real incomes '
-              'and consumer confidence.\n\n'
-              'The British pound edged higher against major peers '
-              'following the release, as traders adjusted expectations '
-              "around the timing of the Bank of England's next policy "
-              'move.\n\n'
-              "Economists caution that a single month of strong data "
-              "isn't enough to signal a durable turnaround, and are "
-              'watching upcoming wage and inflation reports for '
-              'confirmation that the improvement can be sustained.',
 
       // AI News Analyzer screen
       'sentimentNeutral': 'Neutral',
@@ -761,6 +666,12 @@ class AppLocalizations {
       'newsOpenOriginalHint': 'Opens the full article inside the app',
       'newsOpenOriginalFailed': 'Couldn’t open the article. Try again.',
       'newsNoSummary': 'This story has no summary.',
+      'readerBack': 'Back to the story',
+      'readerOpenInBrowser': 'Open in browser',
+      'readerOpenInBrowserHint': 'Opens this page in your browser app',
+      'readerLoadingPage': 'Loading the article',
+      'readerErrorTitle': 'This page didn’t load',
+      'readerErrorBody': 'The site may be slow or unavailable. Try again, or open it in your browser.',
       'newsShowMore': 'Show more news',
       'sentimentNotAnalysed': 'Not analysed yet',
       'commentsShowMore': 'Show more comments',
@@ -1378,92 +1289,6 @@ class AppLocalizations {
       'minutesAgo': 'قبل {minutes} د',
       'hoursAgo': 'قبل {hours} س',
       'daysAgo': 'قبل {days} ي',
-      'commentText1': 'هذا كان متوقعًا، السوق سعّرها مسبقًا.',
-      'commentText2': 'أتساءل كيف سيؤثر هذا على EUR/USD الأسبوع القادم.',
-      'commentText3': 'الذهب بالكاد تفاعل، صراحة متفاجئ.',
-      'commentText4': 'تحليل جيد، شكرًا للمشاركة!',
-      'commentText5': 'سأبقى حذرًا حتى الجلسة القادمة.',
-
-      // News Repository (mock market news)
-      'newsFedTitle': 'الاحتياطي الفيدرالي يعلن قرار سعر الفائدة',
-      'newsFedDescription':
-          'قرر الفيدرالي الإبقاء على أسعار الفائدة الحالية عند '
-              '5.25-5.50% وسط مخاوف مستمرة من التضخم.',
-      'newsFedContent':
-          'قرر الاحتياطي الفيدرالي الإبقاء على أسعار الفائدة الحالية '
-              'عند 5.25-5.50% وسط مخاوف مستمرة من التضخم، في سادس '
-              'اجتماع متتالٍ يتم فيه تثبيت الفائدة.\n\n'
-              'شدّد رئيس الفيدرالي جيروم باول على التزام البنك المركزي '
-              'بتحقيق هدف التضخم عند 2% مع الإقرار بالتقدم الأخير في '
-              'تهدئة الضغوط السعرية. وقال باول خلال المؤتمر الصحفي: '
-              '"نبقى يقظين ومعتمدين على البيانات في نهجنا."\n\n'
-              'يتوقع المحللون أن تبقى الفائدة مرتفعة حتى النصف الأول '
-              'من العام المقبل، مع عدم توقع خفضات محتملة إلا عندما تُظهر '
-              'الظروف الاقتصادية تحسنًا أكبر. للقرار تداعيات مباشرة '
-              'على أزواج العملات، خاصة تلك المرتبطة بالدولار.\n\n'
-              'ينبغي على المتداولين متابعة بيانات التوظيف وتقارير '
-              'التضخم القادمة عن كثب، لأنها ستكون عوامل رئيسية في '
-              'تحديد الخطوات القادمة للفيدرالي، الذي يواصل الموازنة '
-              'بين هدفيه المزدوجين: أقصى توظيف واستقرار الأسعار.',
-      'newsEcbTitle': 'البنك المركزي الأوروبي يشير لنهج حذر تجاه خفض الفائدة',
-      'newsEcbDescription':
-          'مسؤولو البنك المركزي الأوروبي يلمّحون لوتيرة أبطأ من '
-              'التيسير النقدي مع بقاء التضخم فوق المستهدف.',
-      'newsEcbContent':
-          'أشار صناع السياسة في البنك المركزي الأوروبي إلى نهج أكثر '
-              'حذرًا تجاه خفض أسعار الفائدة، متراجعين عن توقعات '
-              'السوق لتيسير نقدي عدواني في الأشهر القادمة.\n\n'
-              'أشار عدة مسؤولين في البنك المركزي إلى استمرار التضخم '
-              'الأساسي ونمو الأجور القوي عبر منطقة اليورو كأسباب '
-              'للتحرك تدريجيًا بدلًا من التسرع بخفضات إضافية. وقال '
-              'أحد أعضاء مجلس الإدارة: "نحتاج دليلًا واضحًا ومقنعًا '
-              'على أن التضخم يتجه بشكل مستدام نحو هدفنا قبل مزيد من '
-              'التيسير."\n\n'
-              'تعزز اليورو بشكل معتدل مقابل الدولار الأمريكي عقب '
-              'التصريحات، مع تقليص المتداولين لرهاناتهم على خفض '
-              'قريب للفائدة. يرى المحللون الآن أن الخطوة التالية '
-              'أرجح أن تكون بالربع القادم بدلًا من الحالي.\n\n'
-              'يتجه المشاركون بالسوق الآن لبيانات التضخم والتوظيف '
-              'القادمة بمنطقة اليورو، والتي يُتوقع أن تحدد ملامح '
-              'قرار السياسة القادم للبنك المركزي الأوروبي.',
-      'newsGoldTitle': 'أسعار الذهب مستقرة قبل تقرير الوظائف',
-      'newsGoldDescription':
-          'الذهب يتداول ضمن نطاق ضيق مع ترقب المستثمرين لتقرير '
-              'الوظائف غير الزراعية القادم لمزيد من الاتجاه.',
-      'newsGoldContent':
-          'حافظت أسعار الذهب على نطاق ضيق في التداولات المبكرة مع '
-              'تموضع المستثمرين قبل تقرير الوظائف غير الزراعية '
-              'المرتقب بشدة، حيث قلة راغبون بأخذ مراهنات اتجاهية '
-              'كبيرة قبل صدور البيانات.\n\n'
-              'فاجأ رد الفعل الهادئ للمعدن تجاه العناوين الاقتصادية '
-              'الأخيرة بعض المتداولين، الذين يشيرون إلى أن التموضع '
-              'الحالي يعكس أصلًا حصة كبيرة من مسار السياسة المتوقع '
-              'من البنوك المركزية الكبرى.\n\n'
-              'قد يضغط رقم وظائف أقوى من المتوقع على الذهب هبوطًا '
-              'من خلال تعزيز فرضية بقاء الفائدة مرتفعة لفترة أطول، '
-              'بينما قد تُعيد قراءة ضعيفة إشعال الطلب على المعدن '
-              'كملاذ آمن.\n\n'
-              'ظل حجم التداول عبر عقود الذهب الآجلة الرئيسية منخفضًا '
-              'نسبيًا هذا الأسبوع، ما يحذر المحللون من أنه قد يضخم '
-              'تقلبات الأسعار بمجرد صدور بيانات الوظائف.',
-      'newsUkTitle': 'مبيعات التجزئة البريطانية تتجاوز التوقعات بأحدث البيانات',
-      'newsUkDescription':
-          'بيانات إنفاق استهلاكي أقوى من المتوقع تقدم دعمًا معتدلًا '
-              'للجنيه الإسترليني مقابل العملات الرئيسية.',
-      'newsUkContent':
-          'جاءت بيانات مبيعات التجزئة البريطانية الصادرة هذا الأسبوع '
-              'أعلى من التوقعات، مقدمةً نقطة مضيئة نادرة لاقتصاد عانى '
-              'من إنفاق استهلاكي بطيء خلال العام الماضي.\n\n'
-              'جاءت الأرقام الأقوى مدفوعة بشكل كبير بزيادة الإنفاق '
-              'على الملابس والسلع المنزلية، ما يشير إلى أن تراجع '
-              'التضخم قد يبدأ بدعم الدخل الحقيقي وثقة المستهلك.\n\n'
-              'ارتفع الجنيه الإسترليني مقابل العملات الرئيسية عقب '
-              'صدور البيانات، مع تعديل المتداولين لتوقعاتهم حول '
-              'توقيت الخطوة السياسية القادمة لبنك إنجلترا.\n\n'
-              'يحذر الاقتصاديون من أن شهرًا واحدًا من البيانات '
-              'القوية لا يكفي للإشارة إلى تعافٍ دائم، ويترقبون '
-              'تقارير الأجور والتضخم القادمة لتأكيد إمكانية استمرار '
-              'التحسن.',
 
       // AI News Analyzer screen
       'sentimentNeutral': 'محايد',
@@ -1998,6 +1823,12 @@ class AppLocalizations {
       'newsOpenOriginalHint': 'يفتح المقال كاملًا داخل التطبيق',
       'newsOpenOriginalFailed': 'تعذّر فتح المقال. حاول مرة أخرى.',
       'newsNoSummary': 'لا يوجد ملخص لهذا الخبر.',
+      'readerBack': 'العودة إلى الخبر',
+      'readerOpenInBrowser': 'فتح في المتصفح',
+      'readerOpenInBrowserHint': 'يفتح هذه الصفحة في تطبيق المتصفح',
+      'readerLoadingPage': 'جارٍ تحميل المقال',
+      'readerErrorTitle': 'تعذّر تحميل الصفحة',
+      'readerErrorBody': 'قد يكون الموقع بطيئًا أو غير متاح. حاول مجددًا أو افتحه في المتصفح.',
       'newsShowMore': 'عرض المزيد من الأخبار',
       'sentimentNotAnalysed': 'لم يُحلَّل بعد',
       'commentsShowMore': 'عرض المزيد من التعليقات',
@@ -2620,24 +2451,6 @@ class AppLocalizations {
   String minutesAgo(int minutes) => _f('minutesAgo', {'minutes': '$minutes'});
   String hoursAgo(int hours) => _f('hoursAgo', {'hours': '$hours'});
   String daysAgo(int days) => _f('daysAgo', {'days': '$days'});
-  String get commentText1 => _v('commentText1');
-  String get commentText2 => _v('commentText2');
-  String get commentText3 => _v('commentText3');
-  String get commentText4 => _v('commentText4');
-  String get commentText5 => _v('commentText5');
-
-  String get newsFedTitle => _v('newsFedTitle');
-  String get newsFedDescription => _v('newsFedDescription');
-  String get newsFedContent => _v('newsFedContent');
-  String get newsEcbTitle => _v('newsEcbTitle');
-  String get newsEcbDescription => _v('newsEcbDescription');
-  String get newsEcbContent => _v('newsEcbContent');
-  String get newsGoldTitle => _v('newsGoldTitle');
-  String get newsGoldDescription => _v('newsGoldDescription');
-  String get newsGoldContent => _v('newsGoldContent');
-  String get newsUkTitle => _v('newsUkTitle');
-  String get newsUkDescription => _v('newsUkDescription');
-  String get newsUkContent => _v('newsUkContent');
 
   String get sentimentNeutral => _v('sentimentNeutral');
 
@@ -3168,6 +2981,12 @@ class AppLocalizations {
   String get newsOpenOriginalHint => _v('newsOpenOriginalHint');
   String get newsOpenOriginalFailed => _v('newsOpenOriginalFailed');
   String get newsNoSummary => _v('newsNoSummary');
+  String get readerBack => _v('readerBack');
+  String get readerOpenInBrowser => _v('readerOpenInBrowser');
+  String get readerOpenInBrowserHint => _v('readerOpenInBrowserHint');
+  String get readerLoadingPage => _v('readerLoadingPage');
+  String get readerErrorTitle => _v('readerErrorTitle');
+  String get readerErrorBody => _v('readerErrorBody');
   String get newsShowMore => _v('newsShowMore');
   String get sentimentNotAnalysed => _v('sentimentNotAnalysed');
   String get commentsShowMore => _v('commentsShowMore');

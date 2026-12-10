@@ -143,6 +143,10 @@ class SymbolTag extends StatelessWidget {
 String newsByline(AppLocalizations l10n, NewsArticle article, DateTime now) =>
     '${article.source} · ${relativeTime(l10n, article.publishedAt, now)}';
 
+/// N1: أقصى طول للملخص بالبطاقة قبل الـ layout (سطرين بس بيبيّنوا؛ ملخص خادم
+/// طويل جدًا كان بينقاس كلّه بكل بطاقة)
+const int kNewsCardSummaryChars = 280;
+
 /// بطاقة خبر بالقائمة: المصدر والوقت، العنوان، الملخص (سطرين)، وتحت
 /// النبرة + الأدوات + عدد التعليقات. الضغط بيفتح الخبر كامل.
 class NewsCard extends ConsumerWidget {
@@ -176,7 +180,9 @@ class NewsCard extends ConsumerWidget {
             if (article.summary.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.xxs),
               Text(
-                article.summary,
+                article.summary.length > kNewsCardSummaryChars
+                    ? article.summary.characters.take(kNewsCardSummaryChars).string
+                    : article.summary,
                 style: text.bodyMedium!.copyWith(color: c.fg2),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,

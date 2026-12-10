@@ -57,7 +57,7 @@ void main() {
       expect(article.title, 'Title');
       expect(article.symbols, ['EUR/USD']);
       expect(article.sentiment, Sentiment.negative);
-      expect(article.body, 'Short'); // بدون body: الملخص
+      expect(article.summary, 'Short'); // N1: الملخص بس (ما في body)
       expect(article.commentsCount, 0);
       expect(newsArticleFromJson(const Json({'id': 'a', 'title': '', 'published_at': '2026-10-21T12:00:00Z'})), isNull);
     });

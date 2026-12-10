@@ -5,13 +5,11 @@ import '../../../app/router/app_navigator.dart';
 import '../../../core/data/clock.dart';
 import '../../../core/data/network_status.dart';
 import '../../../core/database/cache_support.dart';
-import '../../../core/links/external_link_launcher.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/headings.dart';
 import '../../../core/widgets/page_header.dart';
-import '../../../core/widgets/source_tag.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../comments/models/comment.dart';
 import '../../comments/widgets/comments_sheet.dart';
@@ -22,8 +20,8 @@ import '../widgets/news_card.dart';
 /// وزر التعليقات ثابت تحت (بيفتح sheet).
 ///
 /// R6a-news: خبر الخادم = الملخص بس (ما في نص من التطبيق) + "Open original"
-/// (المقال الأصلي جوّا التطبيق) إذا الرابط http/https صالح؛ بدون شارة مصدر.
-/// المحاكاة متل قبل: نص جاهز + شارة "Simulated"، بدون "Open original".
+/// إذا الرابط http/https صالح؛ بدون شارة مصدر. N1: "Open original" بيفتح
+/// قارئنا (ArticleReaderScreen، webview_flutter) بالرابط كما رجع.
 /// رمز أداة من الكاتالوج بيفتح شاشة الأداة.
 class NewsDetailScreen extends ConsumerWidget {
   const NewsDetailScreen({super.key, required this.articleId});
@@ -33,20 +31,17 @@ class NewsDetailScreen extends ConsumerWidget {
   /// عرض النص الأقصى - سطر مقروء على التابلت
   static const double maxTextWidth = 640;
 
-  Future<void> _openOriginal(BuildContext context, WidgetRef ref, Uri uri) async {
-    final l10n = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
-    void say(String message) => messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-    // بدون اتصال: الزر بيضل، بس الضغط بيقول ليش
+  void _openOriginal(BuildContext context, WidgetRef ref) {
+    // بدون اتصال: الزر بيضل، بس الضغط بيقول ليش (وما بينفتح شي)
     if (ref.read(networkStatusProvider) == NetworkStatus.offline) {
-      say(l10n.apiErrOffline);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.apiErrOffline)));
       return;
     }
     AppHaptics.light();
-    final opened = await ref.read(externalLinkLauncherProvider).openInApp(uri);
-    if (!opened) say(l10n.newsOpenOriginalFailed);
+    // ضغطة مزدوجة = قارئ واحد (isTopmostRoute)
+    context.pushNewsReader(articleId);
   }
 
   @override
@@ -93,7 +88,7 @@ class NewsDetailScreen extends ConsumerWidget {
               },
             );
     } else {
-      final paragraphs = article.body.split(RegExp(r'\n\s*\n')).where((p) => p.trim().isNotEmpty).toList();
+      final paragraphs = article.summary.split(RegExp(r'\n\s*\n')).where((p) => p.trim().isNotEmpty).toList();
       final original = article.originalUri;
       final tone = newsToneTag(article);
       body = ListView(
@@ -117,8 +112,6 @@ class NewsDetailScreen extends ConsumerWidget {
                       if (tone != null) tone,
                       for (final symbol in article.symbols)
                         SymbolTag(symbol, onTap: () => context.pushMarket(symbol)),
-                      // U2/U3: الخادم بدون شارة مصدر؛ المحاكاة بس "Simulated"
-                      if (article.simulated) const SourceTag(SourceKind.demo),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -134,7 +127,7 @@ class NewsDetailScreen extends ConsumerWidget {
                   ],
                   if (original != null) ...[
                     const SizedBox(height: AppSpacing.xs),
-                    // تلميح للقارئ: بيفتح المقال جوّا التطبيق (عقدة وحدة مع الزر)
+                    // تلميح للقارئ الصوتي: بيفتح المقال جوّا التطبيق (عقدة وحدة مع الزر)
                     MergeSemantics(
                       child: Semantics(
                         hint: l10n.newsOpenOriginalHint,
@@ -142,7 +135,7 @@ class NewsDetailScreen extends ConsumerWidget {
                         label: l10n.newsOpenOriginal,
                         icon: Icons.open_in_new_rounded,
                         expand: true,
-                          onPressed: () => _openOriginal(context, ref, original),
+                          onPressed: () => _openOriginal(context, ref),
                         ),
                       ),
                     ),

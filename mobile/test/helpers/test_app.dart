@@ -44,6 +44,7 @@ import 'package:trading_app/providers/locale_provider.dart';
 
 import 'fake_api.dart';
 import 'fake_auth_api.dart';
+import 'fake_news_repository.dart';
 
 /// أربعاء 21 تشرين الأول 2026، 14:05 UTC - وقت ثابت لكل الاختبارات (أسعار حتمية)
 final kTestNow = DateTime.utc(2026, 10, 21, 14, 5);
@@ -101,7 +102,7 @@ List<Override> cachedFeatureOverrides({
     [
       if (signals != null) signalsSourceRepositoryProvider.overrideWithValue(signals),
       signalsRepositoryProvider.overrideWith(createSignalsRepository),
-      newsSourceRepositoryProvider.overrideWithValue(news ?? SimulatedNewsRepository(clock: () => kTestNow)),
+      newsSourceRepositoryProvider.overrideWithValue(news ?? FakeNewsRepository(clock: () => kTestNow)),
       newsRepositoryProvider.overrideWith(createNewsRepository),
       // H5c: متل الحقيقي، المحاكاة (المقروء / المحذوف بالذاكرة) نسخة لكل حساب
       notifications != null
@@ -160,7 +161,7 @@ Future<ProviderScope> testScope(
       ...simulatedMarketOverrides(),
       // إشعارات وأخبار ومنشورات محاكاة على نفس الوقت الثابت (الأوقات النسبية حتمية)
       notificationsRepositoryProvider.overrideWith((ref) => SimulatedNotificationsRepository(clock: () => kTestNow)),
-      newsRepositoryProvider.overrideWith((ref) => SimulatedNewsRepository(clock: () => kTestNow)),
+      newsRepositoryProvider.overrideWith((ref) => FakeNewsRepository(clock: () => kTestNow)),
       postsRepositoryProvider.overrideWith(
         (ref) => SimulatedPostsRepository(clock: () => kTestNow, author: () => ref.read(postAuthorProvider)),
       ),
