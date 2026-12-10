@@ -45,9 +45,9 @@ def main() -> None:
     times, same = [], 0
     for i, path in enumerate(paths):
         t0 = time.perf_counter()
-        r = model.predict(
-            str(path), imgsz=IMGSZ, conf=CONF, iou=IOU, device="cpu", verbose=False
-        )[0]
+        r = model.predict(str(path), imgsz=IMGSZ, conf=CONF, iou=IOU, device="cpu", verbose=False)[
+            0
+        ]
         boxes = [
             {"cls": r.names[int(c)], "conf": float(p), "xyxy": [float(v) for v in xyxy]}
             for c, p, xyxy in zip(
@@ -61,9 +61,7 @@ def main() -> None:
             times.append(dt)
     times.sort()
     q = lambda p: times[min(len(times) - 1, round(p * (len(times) - 1)))]
-    tv = subprocess.run(
-        ["tesseract", "--version"], capture_output=True, text=True, check=False
-    )
+    tv = subprocess.run(["tesseract", "--version"], capture_output=True, text=True, check=False)
     res = {
         "n_timed": len(times),
         "p50_s": statistics.median(times),
@@ -77,11 +75,7 @@ def main() -> None:
             "torch": torch.get_num_threads(),
             "OMP": os.environ.get("OMP_NUM_THREADS"),
         },
-        "cpu": Path("/proc/cpuinfo")
-        .read_text()
-        .split("model name")[1]
-        .split("\n")[0]
-        .strip(": "),
+        "cpu": Path("/proc/cpuinfo").read_text().split("model name")[1].split("\n")[0].strip(": "),
     }
     out.write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1))
