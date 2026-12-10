@@ -534,7 +534,7 @@ class AppLocalizations {
       'legalData3Title': 'How to remove it',
       'legalData3Body': 'Logging out removes your session. Uninstalling the app, or clearing its storage in your phone’s settings, removes everything listed here.',
       'communityNews': 'News',
-      'expertsIntro': 'Experienced traders you can subscribe to and chat with. Subscriptions and replies are simulated: no payment is taken.',
+      'expertsIntro': 'Experienced traders you can subscribe to for their premium posts. Their views are their own, not financial advice.',
       'expertsEmpty': 'No experts listed yet',
       'expertMarkets': 'Markets: {markets}',
       'expertSubscribe': 'Subscribe',
@@ -826,6 +826,64 @@ class AppLocalizations {
       'postGone': 'This post no longer exists.',
       'postNotAllowed': 'You can’t do that with this post.',
       'postsLoadMoreError': 'More posts could not be loaded.',
+      'expertMarketForex': 'Forex',
+      'expertMarketGold': 'Gold',
+      'expertMarketCommodities': 'Commodities',
+      'expertMarketCrypto': 'Crypto',
+      'expertMarketStocks': 'Stocks',
+      'expertMarketIndices': 'Indices',
+      'langNameArabic': 'Arabic',
+      'langNameEnglish': 'English',
+      'langNameFrench': 'French',
+      'langNameGerman': 'German',
+      'langNameSpanish': 'Spanish',
+      'langNameTurkish': 'Turkish',
+      'expertLanguages': 'Languages: {languages}',
+      'expertResponseTime': 'Replies: {hint}',
+      'expertOpenProfile': '{name}, expert. Open profile',
+      'expertSubscribeToPlan': 'Subscribe to {name}, plan {plan}',
+      'subscribeTrialThen': 'Trial: {days} days free, then {price}',
+      'subscribeDemoPayments': 'No real money: demo payments. You enter a test card on the next page, never in the app.',
+      'subscribeContinue': 'Continue to payment',
+      'checkoutAlreadySubscribed': 'You’re already subscribed to {name}.',
+      'checkoutPlanUnavailable': 'This plan is no longer available. Nothing was charged.',
+      'checkoutOwnPlan': 'You can’t subscribe to your own plan.',
+      'checkoutSignedOut': 'Your session has ended. Log in again to subscribe.',
+      'checkoutRateLimited': 'Too many attempts. Try again in a moment.',
+      'checkoutRateLimitedIn': 'Too many attempts. Try again in {wait}.',
+      'checkoutFailed': 'Payment failed. Nothing was charged.',
+      'checkoutPending': 'Your payment is being confirmed. Pull down to refresh in a moment.',
+      'checkoutExpired': 'The payment page expired. Nothing was changed.',
+      'checkoutNothingChanged': 'Payment closed. Nothing was changed.',
+      'checkoutOffline': 'The payment page opens when you’re back online. Nothing was charged.',
+      'checkoutLoading': 'Loading the payment page',
+      'checkoutClose': 'Close payment page',
+      'checkoutTitle': 'Payment',
+      'checkoutErrorTitle': 'The payment page didn’t load',
+      'checkoutErrorBody': 'Nothing was charged. Check your connection and try again.',
+      'subscriptionChangedOnServer': 'This subscription has already changed. Its status is up to date now.',
+      'subscriptionEndsOn': 'Ends on {date}',
+      'subscriptionTrialUntil': 'Trial until {date}',
+      'subscriptionRenewsOn': 'Renews on {date}',
+      'subscriptionPaymentProblem': 'Payment problem: the last renewal failed.',
+      'subscriptionPaymentProblemUntil': 'Payment problem: the last renewal failed. Access continues until {date}.',
+      'subscriptionPlan': 'Plan: {plan}',
+      'subscriptionCancelTitle': 'Cancel your subscription to {name}?',
+      'subscriptionCancelBody': 'You keep access until {date}. You can resume before then.',
+      'subscriptionKeep': 'Keep subscription',
+      'subscriptionCancel': 'Cancel subscription',
+      'subscriptionCanceledSnack': 'Subscription canceled. It ends on {date}.',
+      'subscriptionResume': 'Resume subscription',
+      'subscriptionResumedSnack': 'Subscription resumed.',
+      'expertsLoadError': 'Experts could not be loaded.',
+      'expertsOfflineBody': 'Experts load when you’re back online.',
+      'expertsLoadMoreError': 'More experts could not be loaded.',
+      'expertLoadError': 'This profile could not be loaded.',
+      'expertNotFound': 'This expert is no longer listed',
+      'expertPlansTitle': 'Plans',
+      'expertSubscriptionTitle': 'Your subscription',
+      'expertNoPlans': 'No plans are open right now.',
+      'postSubscribeHint': 'See {name}’s plans',
       'postsOfflineTitle': 'You’re offline',
       'postsOfflineBody': 'Posts will load when you’re back online.',
       'postsOfflineAction': 'You’re offline. Try again when you’re connected.',
@@ -1009,24 +1067,11 @@ class AppLocalizations {
       'expertSubscribed': 'Subscribed',
       'expertSubscribedLabel': 'Subscribed to {name}',
       'expertPlanLine': 'Plan: {plan} · {price}',
-      'expertChat': 'Chat',
-      'expertChatWith': 'Chat with {name}',
       'expertSubscribeTo': 'Subscribe to {name}',
-      'expertUnsubscribe': 'Unsubscribe',
-      'expertUnsubscribeFrom': 'Unsubscribe from {name}',
-      'expertUnsubscribeTitle': 'Unsubscribe from {name}?',
-      'expertUnsubscribeBody': 'Your chat with {name} closes. Simulated: nothing is charged or refunded.',
-      'expertUnsubscribed': 'Unsubscribed from {name}',
-      'expertSubscribedSnack': 'Subscribed to {name}. You can chat now.',
+      'expertSubscribedSnack': 'Subscribed to {name}.',
       'expertOffline': 'You’re offline. Nothing changed.',
       'expertActionFailed': 'That didn’t work, so nothing changed. Try again.',
-      'subscribeIncluded': 'What’s included',
-      'subscribeIncludesChat': 'Private chat with {name}',
-      'subscribeAvailability': 'Available: {hint}',
-      'subscribeCancelAnytime': 'Unsubscribe at any time',
       'subscribeNote': 'This is advice from a person sharing their own opinion. It is not financial advice, and this app is not a broker.',
-      'subscribeSimulated': 'Simulated: no payment is taken and no card details are asked for.',
-      'subscribeConfirm': 'Confirm subscription',
       'subscribeOffline': 'You’re offline. Nothing was sent. Try again when you’re connected.',
       'subscribeFailed': 'The subscription didn’t go through and nothing was charged. Try again.',
       'chatDisclaimer': 'Experts share opinions, not financial advice. Not a broker.',
@@ -1708,7 +1753,7 @@ class AppLocalizations {
       'legalData3Title': 'كيف تحذفها',
       'legalData3Body': 'تسجيل الخروج يحذف جلستك. وحذف التطبيق، أو مسح بياناته من إعدادات الهاتف، يحذف كل ما ورد هنا.',
       'communityNews': 'الأخبار',
-      'expertsIntro': 'متداولون ذوو خبرة يمكنك الاشتراك معهم ومحادثتهم. الاشتراكات والردود محاكاة: لا يُدفع أي مبلغ.',
+      'expertsIntro': 'متداولون ذوو خبرة يمكنك الاشتراك معهم لقراءة منشوراتهم المميزة. آراؤهم خاصة بهم، وليست نصيحة مالية.',
       'expertsEmpty': 'لا يوجد خبراء بعد',
       'expertMarkets': 'الأسواق: {markets}',
       'expertSubscribe': 'اشترك',
@@ -2000,6 +2045,64 @@ class AppLocalizations {
       'postGone': 'لم يعد هذا المنشور موجودًا.',
       'postNotAllowed': 'لا يمكنك تنفيذ ذلك على هذا المنشور.',
       'postsLoadMoreError': 'تعذّر تحميل المزيد من المنشورات.',
+      'expertMarketForex': 'فوركس',
+      'expertMarketGold': 'ذهب',
+      'expertMarketCommodities': 'سلع',
+      'expertMarketCrypto': 'عملات رقمية',
+      'expertMarketStocks': 'أسهم',
+      'expertMarketIndices': 'مؤشرات',
+      'langNameArabic': 'العربية',
+      'langNameEnglish': 'الإنجليزية',
+      'langNameFrench': 'الفرنسية',
+      'langNameGerman': 'الألمانية',
+      'langNameSpanish': 'الإسبانية',
+      'langNameTurkish': 'التركية',
+      'expertLanguages': 'اللغات: {languages}',
+      'expertResponseTime': 'الرد: {hint}',
+      'expertOpenProfile': '{name}، خبير. افتح الملف',
+      'expertSubscribeToPlan': 'اشترك مع {name}، خطة {plan}',
+      'subscribeTrialThen': 'تجربة مجانية: {days} يوم، بعدها {price}',
+      'subscribeDemoPayments': 'لا أموال حقيقية: مدفوعات تجريبية. تُدخل بطاقة تجريبية في الصفحة التالية، وليس في التطبيق.',
+      'subscribeContinue': 'متابعة إلى الدفع',
+      'checkoutAlreadySubscribed': 'أنت مشترك أصلًا مع {name}.',
+      'checkoutPlanUnavailable': 'هذه الخطة لم تعد متاحة. لم يُسحب أي مبلغ.',
+      'checkoutOwnPlan': 'لا يمكنك الاشتراك في خطتك أنت.',
+      'checkoutSignedOut': 'انتهت جلستك. سجّل الدخول من جديد للاشتراك.',
+      'checkoutRateLimited': 'محاولات كثيرة. حاول بعد قليل.',
+      'checkoutRateLimitedIn': 'محاولات كثيرة. حاول بعد {wait}.',
+      'checkoutFailed': 'فشل الدفع. لم يُسحب أي مبلغ.',
+      'checkoutPending': 'جارٍ تأكيد الدفع. اسحب للتحديث بعد قليل.',
+      'checkoutExpired': 'انتهت صلاحية صفحة الدفع. لم يتغيّر شيء.',
+      'checkoutNothingChanged': 'أُغلقت صفحة الدفع. لم يتغيّر شيء.',
+      'checkoutOffline': 'ستُفتح صفحة الدفع عند عودة الاتصال. لم يُسحب أي مبلغ.',
+      'checkoutLoading': 'جارٍ تحميل صفحة الدفع',
+      'checkoutClose': 'إغلاق صفحة الدفع',
+      'checkoutTitle': 'الدفع',
+      'checkoutErrorTitle': 'لم تُحمَّل صفحة الدفع',
+      'checkoutErrorBody': 'لم يُسحب أي مبلغ. تحقّق من اتصالك وحاول مجددًا.',
+      'subscriptionChangedOnServer': 'تغيّر هذا الاشتراك مسبقًا. حالته محدّثة الآن.',
+      'subscriptionEndsOn': 'ينتهي في {date}',
+      'subscriptionTrialUntil': 'تجربة حتى {date}',
+      'subscriptionRenewsOn': 'يتجدّد في {date}',
+      'subscriptionPaymentProblem': 'مشكلة في الدفع: فشل آخر تجديد.',
+      'subscriptionPaymentProblemUntil': 'مشكلة في الدفع: فشل آخر تجديد. يستمر الوصول حتى {date}.',
+      'subscriptionPlan': 'الخطة: {plan}',
+      'subscriptionCancelTitle': 'إلغاء اشتراكك مع {name}؟',
+      'subscriptionCancelBody': 'يبقى وصولك حتى {date}. يمكنك الاستئناف قبل ذلك.',
+      'subscriptionKeep': 'إبقاء الاشتراك',
+      'subscriptionCancel': 'إلغاء الاشتراك',
+      'subscriptionCanceledSnack': 'أُلغي الاشتراك. ينتهي في {date}.',
+      'subscriptionResume': 'استئناف الاشتراك',
+      'subscriptionResumedSnack': 'استُؤنف الاشتراك.',
+      'expertsLoadError': 'تعذّر تحميل الخبراء.',
+      'expertsOfflineBody': 'يُحمَّل الخبراء عند عودة الاتصال.',
+      'expertsLoadMoreError': 'تعذّر تحميل المزيد من الخبراء.',
+      'expertLoadError': 'تعذّر تحميل هذا الملف.',
+      'expertNotFound': 'هذا الخبير لم يعد مدرجًا',
+      'expertPlansTitle': 'الخطط',
+      'expertSubscriptionTitle': 'اشتراكك',
+      'expertNoPlans': 'لا توجد خطط متاحة الآن.',
+      'postSubscribeHint': 'عرض خطط {name}',
       'postsOfflineTitle': 'أنت غير متصل',
       'postsOfflineBody': 'ستظهر المنشورات عند عودة الاتصال.',
       'postsOfflineAction': 'أنت غير متصل. حاول مجددًا عند الاتصال.',
@@ -2183,24 +2286,11 @@ class AppLocalizations {
       'expertSubscribed': 'مشترك',
       'expertSubscribedLabel': 'أنت مشترك مع {name}',
       'expertPlanLine': 'الخطة: {plan} · {price}',
-      'expertChat': 'محادثة',
-      'expertChatWith': 'محادثة {name}',
       'expertSubscribeTo': 'الاشتراك مع {name}',
-      'expertUnsubscribe': 'إلغاء الاشتراك',
-      'expertUnsubscribeFrom': 'إلغاء الاشتراك مع {name}',
-      'expertUnsubscribeTitle': 'إلغاء الاشتراك مع {name}؟',
-      'expertUnsubscribeBody': 'ستُغلق محادثتك مع {name}. محاكاة: لا يُحتسب أي مبلغ ولا يُسترد.',
-      'expertUnsubscribed': 'أُلغي اشتراكك مع {name}',
-      'expertSubscribedSnack': 'اشتركت مع {name}. يمكنك المحادثة الآن.',
+      'expertSubscribedSnack': 'اشتركت مع {name}.',
       'expertOffline': 'أنت غير متصل. لم يتغيّر شيء.',
       'expertActionFailed': 'لم ينجح ذلك ولم يتغيّر شيء. حاول مجددًا.',
-      'subscribeIncluded': 'ما يتضمنه الاشتراك',
-      'subscribeIncludesChat': 'محادثة خاصة مع {name}',
-      'subscribeAvailability': 'التوفّر: {hint}',
-      'subscribeCancelAnytime': 'يمكنك إلغاء الاشتراك في أي وقت',
       'subscribeNote': 'هذه نصيحة من شخص يشارك رأيه الخاص. ليست نصيحة مالية، وهذا التطبيق ليس وسيطًا.',
-      'subscribeSimulated': 'محاكاة: لا يُدفع أي مبلغ ولا تُطلب بيانات بطاقة.',
-      'subscribeConfirm': 'تأكيد الاشتراك',
       'subscribeOffline': 'أنت غير متصل. لم يُرسل شيء. حاول مجددًا عند الاتصال.',
       'subscribeFailed': 'لم يكتمل الاشتراك ولم يُحتسب أي مبلغ. حاول مجددًا.',
       'chatDisclaimer': 'الخبراء يشاركون آراءهم، وليست نصيحة مالية. لسنا وسيطًا.',
@@ -3174,6 +3264,64 @@ class AppLocalizations {
   String get postGone => _v('postGone');
   String get postNotAllowed => _v('postNotAllowed');
   String get postsLoadMoreError => _v('postsLoadMoreError');
+  String get expertMarketForex => _v('expertMarketForex');
+  String get expertMarketGold => _v('expertMarketGold');
+  String get expertMarketCommodities => _v('expertMarketCommodities');
+  String get expertMarketCrypto => _v('expertMarketCrypto');
+  String get expertMarketStocks => _v('expertMarketStocks');
+  String get expertMarketIndices => _v('expertMarketIndices');
+  String get langNameArabic => _v('langNameArabic');
+  String get langNameEnglish => _v('langNameEnglish');
+  String get langNameFrench => _v('langNameFrench');
+  String get langNameGerman => _v('langNameGerman');
+  String get langNameSpanish => _v('langNameSpanish');
+  String get langNameTurkish => _v('langNameTurkish');
+  String expertLanguages(String languages) => _f('expertLanguages', {'languages': languages});
+  String expertResponseTime(String hint) => _f('expertResponseTime', {'hint': hint});
+  String expertOpenProfile(String name) => _f('expertOpenProfile', {'name': name});
+  String expertSubscribeToPlan(String name, String plan) => _f('expertSubscribeToPlan', {'name': name, 'plan': plan});
+  String subscribeTrialThen(int days, String price) => _f('subscribeTrialThen', {'days': '$days', 'price': price});
+  String get subscribeDemoPayments => _v('subscribeDemoPayments');
+  String get subscribeContinue => _v('subscribeContinue');
+  String checkoutAlreadySubscribed(String name) => _f('checkoutAlreadySubscribed', {'name': name});
+  String get checkoutPlanUnavailable => _v('checkoutPlanUnavailable');
+  String get checkoutOwnPlan => _v('checkoutOwnPlan');
+  String get checkoutSignedOut => _v('checkoutSignedOut');
+  String get checkoutRateLimited => _v('checkoutRateLimited');
+  String checkoutRateLimitedIn(String wait) => _f('checkoutRateLimitedIn', {'wait': wait});
+  String get checkoutFailed => _v('checkoutFailed');
+  String get checkoutPending => _v('checkoutPending');
+  String get checkoutExpired => _v('checkoutExpired');
+  String get checkoutNothingChanged => _v('checkoutNothingChanged');
+  String get checkoutOffline => _v('checkoutOffline');
+  String get checkoutLoading => _v('checkoutLoading');
+  String get checkoutClose => _v('checkoutClose');
+  String get checkoutTitle => _v('checkoutTitle');
+  String get checkoutErrorTitle => _v('checkoutErrorTitle');
+  String get checkoutErrorBody => _v('checkoutErrorBody');
+  String get subscriptionChangedOnServer => _v('subscriptionChangedOnServer');
+  String subscriptionEndsOn(String date) => _f('subscriptionEndsOn', {'date': date});
+  String subscriptionTrialUntil(String date) => _f('subscriptionTrialUntil', {'date': date});
+  String subscriptionRenewsOn(String date) => _f('subscriptionRenewsOn', {'date': date});
+  String get subscriptionPaymentProblem => _v('subscriptionPaymentProblem');
+  String subscriptionPaymentProblemUntil(String date) => _f('subscriptionPaymentProblemUntil', {'date': date});
+  String subscriptionPlan(String plan) => _f('subscriptionPlan', {'plan': plan});
+  String subscriptionCancelTitle(String name) => _f('subscriptionCancelTitle', {'name': name});
+  String subscriptionCancelBody(String date) => _f('subscriptionCancelBody', {'date': date});
+  String get subscriptionKeep => _v('subscriptionKeep');
+  String get subscriptionCancel => _v('subscriptionCancel');
+  String subscriptionCanceledSnack(String date) => _f('subscriptionCanceledSnack', {'date': date});
+  String get subscriptionResume => _v('subscriptionResume');
+  String get subscriptionResumedSnack => _v('subscriptionResumedSnack');
+  String get expertsLoadError => _v('expertsLoadError');
+  String get expertsOfflineBody => _v('expertsOfflineBody');
+  String get expertsLoadMoreError => _v('expertsLoadMoreError');
+  String get expertLoadError => _v('expertLoadError');
+  String get expertNotFound => _v('expertNotFound');
+  String get expertPlansTitle => _v('expertPlansTitle');
+  String get expertSubscriptionTitle => _v('expertSubscriptionTitle');
+  String get expertNoPlans => _v('expertNoPlans');
+  String postSubscribeHint(String name) => _f('postSubscribeHint', {'name': name});
   String get postsOfflineTitle => _v('postsOfflineTitle');
   String get postsOfflineBody => _v('postsOfflineBody');
   String get postsOfflineAction => _v('postsOfflineAction');
@@ -3476,24 +3624,11 @@ class AppLocalizations {
   String get expertSubscribed => _v('expertSubscribed');
   String expertSubscribedLabel(String name) => _f('expertSubscribedLabel', {'name': name});
   String expertPlanLine(String plan, String price) => _f('expertPlanLine', {'plan': plan, 'price': price});
-  String get expertChat => _v('expertChat');
-  String expertChatWith(String name) => _f('expertChatWith', {'name': name});
   String expertSubscribeTo(String name) => _f('expertSubscribeTo', {'name': name});
-  String get expertUnsubscribe => _v('expertUnsubscribe');
-  String expertUnsubscribeFrom(String name) => _f('expertUnsubscribeFrom', {'name': name});
-  String expertUnsubscribeTitle(String name) => _f('expertUnsubscribeTitle', {'name': name});
-  String expertUnsubscribeBody(String name) => _f('expertUnsubscribeBody', {'name': name});
-  String expertUnsubscribed(String name) => _f('expertUnsubscribed', {'name': name});
   String expertSubscribedSnack(String name) => _f('expertSubscribedSnack', {'name': name});
   String get expertOffline => _v('expertOffline');
   String get expertActionFailed => _v('expertActionFailed');
-  String get subscribeIncluded => _v('subscribeIncluded');
-  String subscribeIncludesChat(String name) => _f('subscribeIncludesChat', {'name': name});
-  String subscribeAvailability(String hint) => _f('subscribeAvailability', {'hint': hint});
-  String get subscribeCancelAnytime => _v('subscribeCancelAnytime');
   String get subscribeNote => _v('subscribeNote');
-  String get subscribeSimulated => _v('subscribeSimulated');
-  String get subscribeConfirm => _v('subscribeConfirm');
   String get subscribeOffline => _v('subscribeOffline');
   String get subscribeFailed => _v('subscribeFailed');
   String get chatDisclaimer => _v('chatDisclaimer');

@@ -19,6 +19,7 @@ import 'package:trading_app/features/auth/views/splash_screen.dart';
 import 'package:trading_app/features/auth/views/welcome_screen.dart';
 import 'package:trading_app/features/backtest/views/backtest_screen.dart';
 import 'package:trading_app/features/community/views/expert_chat_screen.dart';
+import 'package:trading_app/features/community/views/expert_detail_screen.dart';
 import 'package:trading_app/features/help/views/legal_screen.dart';
 import 'package:trading_app/features/home/views/home_screen.dart';
 import 'package:trading_app/features/home/widgets/watchlist_row.dart';
@@ -336,16 +337,18 @@ void main() {
       });
     }
 
-    testWidgets('full screen, no bar: expert chat (back returns to Community with the bar)', (tester) async {
+    testWidgets('expert chat route is blocked until R6c: it opens the expert profile (back → Community)',
+        (tester) async {
       await _pump(tester, route: AppRoutes.community);
       testRouter(tester).push<void>(AppRoutes.expertChat('expert-1'));
       await settleMocks(tester);
-      expect(find.byType(ExpertChatScreen), findsOneWidget);
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(ExpertChatScreen), findsNothing);
+      expect(find.byType(ExpertDetailScreen), findsOneWidget);
+      expect(_location(tester), AppRoutes.expertDetail('expert-1'));
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.byType(ExpertChatScreen), findsNothing);
+      expect(find.byType(ExpertDetailScreen), findsNothing);
       expect(_visibleBar(), findsOneWidget);
       expect(_location(tester), AppRoutes.community);
     });

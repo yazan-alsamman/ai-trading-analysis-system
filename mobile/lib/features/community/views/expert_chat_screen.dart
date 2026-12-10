@@ -107,7 +107,7 @@ class _ExpertChatScreenState extends ConsumerState<ExpertChatScreen> {
 
     final Widget body;
     if (expertAsync.hasError) {
-      body = _centered(ErrorState(onRetry: () => ref.invalidate(expertsProvider)));
+      body = _centered(ErrorState(onRetry: () => ref.invalidate(expertDetailProvider(widget.expertId))));
     } else if (expertAsync.hasValue && expert == null) {
       body = _centered(EmptyState(icon: Icons.person_off_outlined, title: l10n.chatNotFound));
     } else if (expert == null) {

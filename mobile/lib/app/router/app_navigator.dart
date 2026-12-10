@@ -127,10 +127,10 @@ extension AppNavigator on BuildContext {
 
   // ── Community ─────────────────────────────────────────────
 
-  /// محادثة خبير (زر Chat ببطاقته) - نفس حماية الضغطة المزدوجة تبع [pushMarket]
-  Future<void> pushExpertChat(String expertId) async {
+  /// R8: ملف خبير (من بطاقته أو من منشور مقفول) - نفس حماية الضغطة المزدوجة
+  Future<void> pushExpertDetail(String expertId) async {
     if (!_claimPush()) return;
-    await _router.push<void>(AppRoutes.expertChat(expertId));
+    await _router.push<void>(AppRoutes.expertDetail(expertId));
   }
 
   // ── News ──────────────────────────────────────────────────

@@ -11,6 +11,12 @@ import 'expert_subscriptions_repository.dart';
 import '../../../core/network/api_config.dart';
 import '../../../core/network/api_providers.dart';
 
+/// R8 (قرار المستخدم 2026-12-11): المحادثة مع خبير حقيقي بتنبنى بـ R6c. لهلق
+/// الخبراء كلهم حقيقيين، فزر "Chat" مخفي ومسار المحادثة بيرجع لملف الخبير
+/// (app_router.dart)، وهالمحادثة المحاكاة ما بتنوصل أبدًا مع خبير حقيقي.
+/// R6c بيربط `/conversations` وبيقلبها true.
+const bool kExpertChatConnected = false;
+
 /// ما في اشتراك بميزة المحادثة (الـ backend: 403)
 final class ChatAccessDeniedException implements Exception {
   const ChatAccessDeniedException();

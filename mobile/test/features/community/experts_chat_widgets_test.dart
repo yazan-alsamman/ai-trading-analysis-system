@@ -1,8 +1,8 @@
-// T2: واجهة الخبراء - حالات بطاقة الخبير، sheet الاشتراك (محاكى، بدون بيانات
-// بطاقة)، إلغاء الاشتراك مع Undo، وشاشة المحادثة (مقفولة بدون اشتراك، إرسال
-// وحالاته، رد محاكى، بدون اتصال، إعادة محاولة، RTL، خط 2.0، فاتح/داكن، 48 dp).
-
-import 'dart:convert';
+// R8 (بدل اختبارات T2 المحاكاة): واجهة الخبراء الحقيقية - بطاقة الخبير (حالة
+// الاشتراك من `GET /me/subscriptions`، بدون Chat لحد R6c)، الإلغاء بآخر الفترة +
+// Resume بملف الخبير، sheet الاشتراك (خطة، تجربة، "مش نصيحة مالية"، دفع تجريبي)
+// → صفحة الدفع (WebView وهمي) → الحالة من جديد. شاشة المحادثة (R6c، محاكاة)
+// بتضل مختبرة مباشرة: مقفولة بدون اشتراك، إرسال وحالاته، بدون اتصال، RTL، 2.0.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,39 +10,28 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:trading_app/app/router/app_navigator.dart';
 import 'package:trading_app/core/data/network_status.dart';
+import 'package:trading_app/core/network/api_exception.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/features/community/data/expert_chat_repository.dart';
 import 'package:trading_app/features/community/data/expert_subscriptions_repository.dart';
 import 'package:trading_app/features/community/models/chat_message.dart';
-import 'package:trading_app/features/community/models/expert_plan.dart';
-import 'package:trading_app/features/community/models/expert_subscription.dart';
+import 'package:trading_app/features/community/view_models/expert_subscriptions_view_model.dart';
+import 'package:trading_app/features/community/views/checkout_screen.dart';
 import 'package:trading_app/features/community/views/community_screen.dart';
 import 'package:trading_app/features/community/views/expert_chat_screen.dart';
+import 'package:trading_app/features/community/views/expert_detail_screen.dart';
 import 'package:trading_app/features/community/widgets/chat_bubble.dart';
+import 'package:trading_app/features/community/widgets/checkout_web_page.dart';
 import 'package:trading_app/features/community/widgets/expert_card.dart';
 import 'package:trading_app/features/community/widgets/subscribe_sheet.dart';
 
+import '../../helpers/fake_checkout_web_page.dart';
+import '../../helpers/fake_experts.dart';
 import '../../helpers/test_app.dart';
 
-/// اشتراك محفوظ عند لينا (متل ما بيكون بعد إعادة تشغيل التطبيق)
-Map<String, Object> subscribedToLina() => {
-      LocalExpertSubscriptionsRepository.storageKey: jsonEncode([
-        expertSubscriptionToJson(ExpertSubscription(
-          id: 'sub-1',
-          expertId: 'expert-1',
-          expertName: 'Lina Haddad',
-          planId: 'expert-1-plan',
-          planName: 'Gold desk',
-          status: SubscriptionStatus.active,
-          price: 29,
-          currency: 'USD',
-          interval: PlanInterval.month,
-          perks: const {'chat': true},
-          currentPeriodEnd: DateTime.utc(2026, 11, 20),
-          createdAt: DateTime.utc(2026, 10, 21),
-        )),
-      ]),
-    };
+/// رابط النتيجة تبع الخادم (بدون return_url)
+String doneUrl(String status) =>
+    'https://$kTestCheckoutHost/api/v1/pay/demo/chk-1/done?checkout_id=chk-1&status=$status';
 
 /// محادثة بتفشل أول [failures] إرسالات
 class FlakyChatRepository extends SimulatedExpertChatRepository {
@@ -71,45 +60,62 @@ Override flakyChat() => expertChatRepositoryProvider.overrideWith((ref) {
       return repo;
     });
 
+/// اشتراك فعّال عند لينا (فيه `chat`) عالخادم
+FakeExpertSubscriptionsRepository subscribedToLina() => FakeExpertSubscriptionsRepository(rows: [fakeSubscriptionRow()]);
+
+/// كل اختبار: خادم اشتراكات وهمي + صفحات دفع وهمية
+late FakeExpertSubscriptionsRepository subs;
+late FakeCheckoutPages pages;
+
 Future<void> openExpertsTab(
   WidgetTester tester, {
-  Map<String, Object> prefs = const {},
+  FakeExpertSubscriptionsRepository? server,
   String locale = 'en',
   String theme = 'light',
+  List<Override> overrides = const [],
 }) async {
+  subs = server ?? FakeExpertSubscriptionsRepository();
+  pages = FakeCheckoutPages();
   usePhoneSize(tester, height: 3000);
   await tester.pumpWidget(await testScope(
     const TestApp(home: CommunityScreen()),
     locale: locale,
-    prefs: {themeModeStorageKey: theme, ...prefs},
+    prefs: {themeModeStorageKey: theme},
+    overrides: [
+      expertSubscriptionsRepositoryProvider.overrideWithValue(subs),
+      checkoutWebPageFactoryProvider.overrideWithValue(pages.create),
+      ...overrides,
+    ],
   ));
   await settleMocks(tester);
   await tester.tap(find.text(locale == 'en' ? 'Experts' : 'الخبراء'));
   await tester.pumpAndSettle();
 }
 
-/// شاشة المحادثة مباشرة (متل route مباشر) + انتظار تحميل المحادثة المحاكاة
+Finder cardOf(String name) => find.ancestor(of: find.text(name), matching: find.byType(ExpertCard));
+
+/// شاشة المحادثة مباشرة (R6c: المسار نفسه مقفول للخبراء الحقيقيين)
 Future<void> openChat(
   WidgetTester tester, {
-  Map<String, Object> prefs = const {},
+  bool subscribed = true,
   String locale = 'en',
   String theme = 'light',
   List<Override> overrides = const [],
   double height = 812,
 }) async {
+  subs = subscribed ? subscribedToLina() : FakeExpertSubscriptionsRepository();
   usePhoneSize(tester, height: height);
   await tester.pumpWidget(await testScope(
-    const TestApp(home: ExpertChatScreen(expertId: 'expert-1')),
+    const TestApp(home: ExpertChatScreen(expertId: kLinaId)),
     locale: locale,
-    prefs: {themeModeStorageKey: theme, ...prefs},
-    overrides: overrides,
+    prefs: {themeModeStorageKey: theme},
+    overrides: [expertSubscriptionsRepositoryProvider.overrideWithValue(subs), ...overrides],
   ));
   await waitFor(tester);
 }
 
-/// مهلات المحاكاة (فتح المحادثة، الإرسال، الاشتراك) بتخلص
+/// مهلات المحاكاة (فتح المحادثة، الإرسال) بتخلص
 Future<void> waitFor(WidgetTester tester, [Duration duration = const Duration(milliseconds: 1200)]) async {
-  // أول إطار بيبني الشاشة الجديدة (مهلاتها بتبلّش هون)، بعدين الوقت بيمشي
   await tester.pump();
   await tester.pump(duration);
   await tester.pumpAndSettle();
@@ -122,74 +128,123 @@ Future<void> typeAndSend(WidgetTester tester, String text, {String send = 'Send'
   await tester.pump();
 }
 
+/// Subscribe ببطاقة [name] → الـ sheet
+Future<void> openSheet(WidgetTester tester, [String name = 'Lina Haddad']) async {
+  await tester.tap(find.descendant(of: cardOf(name), matching: find.text('Subscribe')));
+  await tester.pumpAndSettle();
+}
+
+/// الـ sheet → "Continue to payment" → شاشة الدفع
+Future<void> continueToPayment(WidgetTester tester) async {
+  await tester.tap(find.text('Continue to payment'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   group('Expert card', () {
     testWidgets('not subscribed: monthly price + Subscribe, no Chat', (tester) async {
       await openExpertsTab(tester);
-      final lina = find.ancestor(of: find.text('Lina Haddad'), matching: find.byType(ExpertCard));
+      final lina = cardOf('Lina Haddad');
       expect(find.descendant(of: lina, matching: find.text('Plan: Gold desk · USD 29.00 / month')), findsOneWidget);
       expect(find.descendant(of: lina, matching: find.text('Subscribe')), findsOneWidget);
       expect(find.text('Chat'), findsNothing);
       expect(find.text('Subscribed'), findsNothing);
+      expect(find.text('Simulated'), findsNothing);
     });
 
-    testWidgets('subscribed (read from storage): icon + "Subscribed", Chat and Unsubscribe', (tester) async {
+    testWidgets('subscribed (from /me/subscriptions): icon + "Subscribed" + plan + "Renews on …", no Chat until R6c',
+        (tester) async {
       final semantics = tester.ensureSemantics();
-      await openExpertsTab(tester, prefs: subscribedToLina());
-      final lina = find.ancestor(of: find.text('Lina Haddad'), matching: find.byType(ExpertCard));
+      await openExpertsTab(tester, server: subscribedToLina());
+      final lina = cardOf('Lina Haddad');
       expect(find.descendant(of: lina, matching: find.byIcon(Icons.check_circle_rounded)), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp(r'^Subscribed to Lina Haddad\. Plan: Gold desk')), findsOneWidget);
-      expect(find.descendant(of: lina, matching: find.text('Chat')), findsOneWidget);
-      expect(find.descendant(of: lina, matching: find.text('Unsubscribe')), findsOneWidget);
+      expect(find.descendant(of: lina, matching: find.text('Renews on Jan 12, 2027')), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Subscribed to Lina Haddad\. Plan: Gold desk\. Renews on Jan 12, 2027$')),
+        findsOneWidget,
+      );
       expect(find.descendant(of: lina, matching: find.text('Subscribe')), findsNothing);
+      expect(find.text('Chat'), findsNothing);
       // باقي الخبراء مش مشتركين
       expect(find.text('Subscribe'), findsNWidgets(2));
       semantics.dispose();
     });
 
-    testWidgets('Chat opens the conversation with its permanent disclaimer', (tester) async {
-      await openExpertsTab(tester, prefs: subscribedToLina());
-      await tester.tap(find.text('Chat'));
-      await waitFor(tester);
-      expect(find.byType(ExpertChatScreen), findsOneWidget);
-      expect(find.text('Experts share opinions, not financial advice. Not a broker.'), findsOneWidget);
-      expect(find.text('Start the conversation'), findsOneWidget);
-    });
-
-    testWidgets('Unsubscribe: light confirmation, then a snackbar whose Undo restores it', (tester) async {
-      await openExpertsTab(tester, prefs: subscribedToLina());
-      await tester.tap(find.text('Unsubscribe'));
-      await tester.pumpAndSettle();
-      expect(find.text('Unsubscribe from Lina Haddad?'), findsOneWidget);
-      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Unsubscribe')));
-      await waitFor(tester);
-      expect(find.text('Unsubscribed from Lina Haddad'), findsOneWidget);
+    testWidgets('no Chat for a real expert even with the chat perk; the chat route opens the profile instead',
+        (tester) async {
+      expect(kExpertChatConnected, isFalse);
+      await openExpertsTab(tester, server: subscribedToLina());
       expect(find.text('Chat'), findsNothing);
-      expect(find.text('Subscribe'), findsNWidgets(3));
-      await tester.tap(find.text('Undo'));
-      await waitFor(tester);
-      expect(find.text('Chat'), findsOneWidget);
-      expect(find.text('Subscribed'), findsOneWidget);
+      testRouter(tester).push<void>(AppRoutes.expertChat(kLinaId));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExpertChatScreen), findsNothing);
+      expect(find.byType(ExpertDetailScreen), findsOneWidget);
+      expect(find.text('Chat'), findsNothing);
     });
 
-    testWidgets('Unsubscribe → Cancel changes nothing', (tester) async {
-      await openExpertsTab(tester, prefs: subscribedToLina());
-      await tester.tap(find.text('Unsubscribe'));
+    testWidgets('Cancel (on the profile): confirmation, then "Ends on …" + Resume; no Undo snackbar', (tester) async {
+      await openExpertsTab(tester, server: subscribedToLina());
+      await tester.tap(find.text('Lina Haddad'));
       await tester.pumpAndSettle();
-      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Cancel')));
+      expect(find.byType(ExpertDetailScreen), findsOneWidget);
+      expect(find.text('Your subscription'), findsOneWidget);
+      await tester.tap(find.text('Cancel subscription'));
       await tester.pumpAndSettle();
-      expect(find.text('Chat'), findsOneWidget);
+      expect(find.text('Cancel your subscription to Lina Haddad?'), findsOneWidget);
+      expect(find.text('You keep access until Jan 12, 2027. You can resume before then.'), findsOneWidget);
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Cancel subscription')));
+      await tester.pumpAndSettle();
+      expect(subs.cancelIds, ['sub-$kLinaId']);
+      expect(find.text('Subscription canceled. It ends on Jan 12, 2027.'), findsOneWidget);
+      expect(find.text('Undo'), findsNothing);
+      expect(find.text('Ends on Jan 12, 2027'), findsOneWidget);
+      expect(find.text('Subscribed'), findsOneWidget, reason: 'access continues to the period end');
+
+      await tester.tap(find.text('Resume subscription'));
+      await tester.pumpAndSettle();
+      expect(subs.resumeIds, hasLength(1));
+      expect(find.text('Subscription resumed.'), findsOneWidget);
+      expect(find.text('Renews on Jan 12, 2027'), findsOneWidget);
+      expect(find.text('Cancel subscription'), findsOneWidget);
     });
+
+    testWidgets('Cancel dialog → Keep subscription changes nothing', (tester) async {
+      await openExpertsTab(tester, server: subscribedToLina());
+      await tester.tap(find.text('Lina Haddad'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel subscription'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Keep subscription'));
+      await tester.pumpAndSettle();
+      expect(subs.cancelIds, isEmpty);
+      expect(find.text('Renews on Jan 12, 2027'), findsOneWidget);
+    });
+
+    for (final locale in ['en', 'ar']) {
+      testWidgets('$locale: a failed cancel (409: already ended) says so and shows the fresh status', (tester) async {
+        await openExpertsTab(tester, server: subscribedToLina(), locale: locale);
+        subs.changeError = const ApiException(ApiErrorKind.conflict, statusCode: 409);
+        await tester.tap(find.text('Lina Haddad'));
+        await tester.pumpAndSettle();
+        final cancel = locale == 'en' ? 'Cancel subscription' : 'إلغاء الاشتراك';
+        await tester.tap(find.text(cancel));
+        await tester.pumpAndSettle();
+        subs.rows.first['status'] = 'canceled'; // انتهى عالخادم
+        await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text(cancel)));
+        await tester.pumpAndSettle();
+        expect(
+          find.text(locale == 'en'
+              ? 'This subscription has already changed. Its status is up to date now.'
+              : 'تغيّر هذا الاشتراك مسبقًا. حالته محدّثة الآن.'),
+          findsOneWidget,
+        );
+        expect(find.text(locale == 'en' ? 'Subscribe' : 'اشترك'), findsOneWidget);
+      });
+    }
   });
 
   group('Subscribe sheet', () {
-    Future<void> openSheet(WidgetTester tester) async {
-      await tester.tap(find.text('Subscribe').first);
-      await tester.pumpAndSettle();
-    }
-
-    testWidgets('shows the plan, what is included, the person-not-financial-advice note and "Simulated"; no card fields',
-        (tester) async {
+    testWidgets('plan, price, the person-not-financial-advice note and "demo payments"; no card fields', (tester) async {
       await openExpertsTab(tester);
       await openSheet(tester);
       final sheet = find.byType(SubscribeSheet);
@@ -198,53 +253,181 @@ void main() {
       expect(inSheet('Subscribe to Lina Haddad'), findsOneWidget);
       expect(inSheet('Gold desk'), findsOneWidget);
       expect(inSheet('USD 29.00 / month'), findsOneWidget);
-      expect(inSheet('What’s included'), findsOneWidget);
-      expect(inSheet('Private chat with Lina Haddad'), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.textContaining('Trial')), findsNothing, reason: 'no trial');
       expect(find.descendant(of: sheet, matching: find.textContaining('not financial advice')), findsOneWidget);
-      expect(inSheet('Simulated'), findsOneWidget);
-      expect(inSheet('Simulated: no payment is taken and no card details are asked for.'), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.textContaining('No real money: demo payments')), findsOneWidget);
+      expect(inSheet('Simulated'), findsNothing);
       expect(find.descendant(of: sheet, matching: find.byType(TextField)), findsNothing, reason: 'no card data');
-      expect(inSheet('Confirm subscription'), findsOneWidget);
+      expect(inSheet('Continue to payment'), findsOneWidget);
       expect(inSheet('Cancel'), findsOneWidget);
     });
 
-    testWidgets('Cancel closes the sheet and saves nothing', (tester) async {
+    testWidgets('a plan with trial_days > 0 says "Trial: N days free, then …"', (tester) async {
+      await openExpertsTab(tester);
+      expect(find.descendant(of: cardOf('Omar Saleh'), matching: find.text('Trial: 7 days free, then USD 19.00 / month')),
+          findsOneWidget);
+      await openSheet(tester, 'Omar Saleh');
+      expect(find.descendant(of: find.byType(SubscribeSheet), matching: find.text('Trial: 7 days free, then USD 19.00 / month')),
+          findsOneWidget);
+    });
+
+    testWidgets('Cancel closes the sheet and sends nothing', (tester) async {
       await openExpertsTab(tester);
       await openSheet(tester);
       await tester.tap(find.descendant(of: find.byType(SubscribeSheet), matching: find.text('Cancel')));
       await tester.pumpAndSettle();
       expect(find.byType(SubscribeSheet), findsNothing);
-      expect(find.text('Chat'), findsNothing);
-      final container = ProviderScope.containerOf(tester.element(find.byType(CommunityScreen)));
-      expect(await container.read(expertSubscriptionsRepositoryProvider).mine(), isEmpty);
+      expect(subs.checkoutPlanIds, isEmpty);
+      expect(pages.pages, isEmpty);
     });
 
-    testWidgets('confirm: the card shows "Subscribed" + Chat, a snackbar confirms, and it is saved', (tester) async {
+    testWidgets('confirm → payment page (full screen, plan name) → succeeded: status re-read, "Subscribed"',
+        (tester) async {
+      await openExpertsTab(tester);
+      final reads = subs.mineCalls;
+      await openSheet(tester);
+      await continueToPayment(tester);
+      expect(subs.checkoutPlanIds, ['plan-lina']);
+      expect(find.byType(SubscribeSheet), findsNothing);
+      expect(find.byType(CheckoutScreen), findsOneWidget);
+      expect(find.text('Payment'), findsOneWidget);
+      expect(find.text('Gold desk'), findsOneWidget);
+      expect(find.byKey(FakeCheckoutWebPage.viewKey), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+      expect(pages.single.loads.single, Uri.parse('https://$kTestCheckoutHost/api/v1/pay/demo/chk-1'));
+
+      subs.grant(kLinaId); // الـ webhook عالخادم
+      pages.single.navigate(doneUrl('succeeded'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CheckoutScreen), findsNothing);
+      expect(subs.mineCalls, greaterThan(reads));
+      expect(find.text('Subscribed to Lina Haddad.'), findsOneWidget);
+      expect(find.descendant(of: cardOf('Lina Haddad'), matching: find.text('Subscribed')), findsOneWidget);
+    });
+
+    testWidgets('a trial plan → "Trial until …" from the server status', (tester) async {
+      await openExpertsTab(tester);
+      await openSheet(tester, 'Omar Saleh');
+      await continueToPayment(tester);
+      expect(subs.checkoutPlanIds, ['plan-omar']);
+      subs.grant(kOmarId, status: 'trialing', expertName: 'Omar Saleh', planId: 'plan-omar');
+      pages.single.navigate(doneUrl('succeeded'));
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: cardOf('Omar Saleh'), matching: find.text('Trial until Jan 12, 2027')), findsOneWidget);
+    });
+
+    testWidgets('succeeded in the URL but not on the server: no "Subscribed" (the server decides)', (tester) async {
       await openExpertsTab(tester);
       await openSheet(tester);
-      await tester.tap(find.text('Confirm subscription'));
-      await tester.pump();
-      // جارٍ الاشتراك: الزر بيحمّل
-      expect(find.bySemanticsLabel(RegExp('Confirm subscription, Loading')), findsOneWidget);
-      await waitFor(tester);
-      expect(find.byType(SubscribeSheet), findsNothing);
-      expect(find.text('Subscribed to Lina Haddad. You can chat now.'), findsOneWidget);
-      expect(find.text('Subscribed'), findsOneWidget);
-      expect(find.text('Chat'), findsOneWidget);
+      await continueToPayment(tester);
+      pages.single.navigate(doneUrl('succeeded'));
+      await tester.pumpAndSettle();
+      expect(find.text('Your payment is being confirmed. Pull down to refresh in a moment.'), findsOneWidget);
+      expect(find.text('Subscribed'), findsNothing);
     });
 
-    testWidgets('a double tap on Subscribe opens one sheet; a double tap on Confirm subscribes once', (tester) async {
+    testWidgets('failed: "Payment failed. Nothing was charged." + Try again reopens the sheet', (tester) async {
       await openExpertsTab(tester);
-      final subscribe = find.text('Subscribe').first;
+      final reads = subs.mineCalls;
+      await openSheet(tester);
+      await continueToPayment(tester);
+      pages.single.navigate(doneUrl('failed'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CheckoutScreen), findsNothing);
+      expect(subs.mineCalls, greaterThan(reads));
+      expect(find.text('Payment failed. Nothing was charged.'), findsOneWidget);
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SubscribeSheet), findsOneWidget);
+    });
+
+    testWidgets('closed by the user: status re-read, "Nothing was changed"', (tester) async {
+      await openExpertsTab(tester);
+      final reads = subs.mineCalls;
+      await openSheet(tester);
+      await continueToPayment(tester);
+      await tester.tap(find.byTooltip('Close payment page'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CheckoutScreen), findsNothing);
+      expect(subs.mineCalls, greaterThan(reads));
+      expect(find.text('Payment closed. Nothing was changed.'), findsOneWidget);
+      expect(find.text('Subscribed'), findsNothing);
+    });
+
+    testWidgets('closed after paying (no redirect seen): the server status still shows "Subscribed"', (tester) async {
+      await openExpertsTab(tester);
+      await openSheet(tester);
+      await continueToPayment(tester);
+      subs.grant(kLinaId);
+      await tester.binding.handlePopRoute(); // Back تبع النظام
+      await tester.pumpAndSettle();
+      expect(find.text('Subscribed to Lina Haddad.'), findsOneWidget);
+    });
+
+    testWidgets('expired (expires_at passed): closes by itself, status re-read, nothing changed', (tester) async {
+      await openExpertsTab(tester);
+      final reads = subs.mineCalls;
+      await openSheet(tester);
+      await continueToPayment(tester);
+      pages.single.finish();
+      await tester.pump(const Duration(minutes: 31));
+      await tester.pumpAndSettle();
+      expect(find.byType(CheckoutScreen), findsNothing);
+      expect(subs.mineCalls, greaterThan(reads));
+      expect(find.text('The payment page expired. Nothing was changed.'), findsOneWidget);
+    });
+
+    testWidgets('409 (already subscribed): the sheet closes, the status is re-read and shown', (tester) async {
+      await openExpertsTab(tester);
+      await openSheet(tester);
+      subs.checkoutError = const ApiException(ApiErrorKind.conflict, statusCode: 409);
+      subs.grant(kLinaId);
+      await continueToPayment(tester);
+      expect(find.byType(SubscribeSheet), findsNothing);
+      expect(find.byType(CheckoutScreen), findsNothing);
+      expect(find.text('You’re already subscribed to Lina Haddad.'), findsOneWidget);
+      expect(find.descendant(of: cardOf('Lina Haddad'), matching: find.text('Subscribed')), findsOneWidget);
+    });
+
+    for (final (status, message) in [
+      (404, 'This plan is no longer available. Nothing was charged.'),
+      (400, 'You can’t subscribe to your own plan.'),
+      (429, 'Too many attempts. Try again in a moment.'),
+      (401, 'Your session has ended. Log in again to subscribe.'),
+    ]) {
+      testWidgets('$status: says why in the sheet, nothing is opened', (tester) async {
+        await openExpertsTab(tester);
+        await openSheet(tester);
+        subs.checkoutError = ApiException(
+          switch (status) {
+            404 => ApiErrorKind.notFound,
+            400 => ApiErrorKind.validation,
+            401 => ApiErrorKind.unauthorized,
+            _ => ApiErrorKind.rateLimited,
+          },
+          statusCode: status,
+        );
+        await continueToPayment(tester);
+        expect(find.text(message), findsOneWidget);
+        expect(find.byType(SubscribeSheet), findsOneWidget);
+        expect(pages.pages, isEmpty);
+      });
+    }
+
+    testWidgets('a double tap on Subscribe opens one sheet; a double tap on Continue sends one checkout', (tester) async {
+      await openExpertsTab(tester);
+      final subscribe = find.descendant(of: cardOf('Lina Haddad'), matching: find.text('Subscribe'));
       await tester.tap(subscribe);
       await tester.tap(subscribe, warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(find.byType(SubscribeSheet), findsOneWidget);
-      await tester.tap(find.text('Confirm subscription'));
-      await tester.tap(find.text('Confirm subscription'), warnIfMissed: false);
-      await waitFor(tester);
-      expect(find.byType(SubscribeSheet), findsNothing);
-      expect(find.text('Subscribed'), findsOneWidget);
+      await tester.tap(find.text('Continue to payment'));
+      await tester.tap(find.text('Continue to payment'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(subs.checkoutPlanIds, hasLength(1));
+      expect(pages.pages, hasLength(1));
+      await tester.tap(find.byTooltip('Close payment page'));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('offline: says why, sends nothing, keeps the sheet open', (tester) async {
@@ -252,11 +435,10 @@ void main() {
       final container = ProviderScope.containerOf(tester.element(find.byType(CommunityScreen)));
       container.read(networkStatusProvider.notifier).set(NetworkStatus.offline);
       await openSheet(tester);
-      await tester.tap(find.text('Confirm subscription'));
-      await tester.pumpAndSettle();
+      await continueToPayment(tester);
       expect(find.text('You’re offline. Nothing was sent. Try again when you’re connected.'), findsOneWidget);
       expect(find.byType(SubscribeSheet), findsOneWidget);
-      expect(await container.read(expertSubscriptionsRepositoryProvider).mine(), isEmpty);
+      expect(subs.checkoutPlanIds, isEmpty);
     });
 
     testWidgets('reduced motion: the sheet opens with no animation', (tester) async {
@@ -269,34 +451,38 @@ void main() {
       expect(find.byType(SubscribeSheet).hitTestable(), findsOneWidget);
     });
 
-    testWidgets('Arabic, dark, text scale 2.0: the sheet fits with 48 dp targets', (tester) async {
+    testWidgets('Arabic, dark, text scale 2.0: the sheet and the payment page fit with 48 dp targets', (tester) async {
       useLargeText(tester);
       await openExpertsTab(tester, locale: 'ar', theme: 'dark');
       await tester.tap(find.text('اشترك').first);
       await tester.pumpAndSettle();
-      expect(find.text('الاشتراك مع لينا حداد'), findsOneWidget);
-      expect(find.text('محاكاة: لا يُدفع أي مبلغ ولا تُطلب بيانات بطاقة.'), findsOneWidget);
+      expect(find.text('الاشتراك مع Lina Haddad'), findsOneWidget);
+      expect(find.textContaining('لا أموال حقيقية: مدفوعات تجريبية'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await tester.tap(find.text('متابعة إلى الدفع'));
+      await tester.pumpAndSettle();
+      expect(find.text('الدفع'), findsOneWidget);
+      expect(find.byTooltip('إغلاق صفحة الدفع'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await tester.tap(find.byTooltip('إغلاق صفحة الدفع'));
+      await tester.pumpAndSettle();
     });
   });
 
-  group('Chat screen', () {
-    testWidgets('direct route without a subscription: "Subscribe to chat", not the chat', (tester) async {
-      usePhoneSize(tester);
-      await tester.pumpWidget(await testScope(const TestApp(home: CommunityScreen())));
-      await settleMocks(tester);
-      testRouter(tester).push(AppRoutes.expertChat('expert-1'));
-      await waitFor(tester);
+  group('Chat screen (R6c, simulated; never reached for a real expert)', () {
+    testWidgets('without a subscription: "Subscribe to chat", not the chat; a subscription opens it', (tester) async {
+      await openChat(tester, subscribed: false);
       expect(find.text('Subscribe to chat with Lina Haddad'), findsOneWidget);
       expect(find.byType(TextField), findsNothing);
       expect(find.byTooltip('Send'), findsNothing);
       expect(find.text('Experts share opinions, not financial advice. Not a broker.'), findsOneWidget);
-      // الاشتراك من هون بيفتح المحادثة
-      await tester.tap(find.text('Subscribe'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Confirm subscription'));
-      await waitFor(tester);
+      // اشتراك صار عالخادم → الحالة من جديد → المحادثة بتنفتح
+      subs.grant(kLinaId);
+      final container = ProviderScope.containerOf(tester.element(find.byType(ExpertChatScreen)));
+      await container.read(expertSubscriptionsProvider.notifier).refresh();
       await waitFor(tester);
       expect(find.text('Start the conversation'), findsOneWidget);
       expect(find.byType(TextField), findsOneWidget);
@@ -304,14 +490,13 @@ void main() {
 
     testWidgets('empty state hint, then send → Sending → Sent, and a reply labelled Simulated', (tester) async {
       final semantics = tester.ensureSemantics();
-      await openChat(tester, prefs: subscribedToLina());
+      await openChat(tester);
       expect(find.text('Start the conversation'), findsOneWidget);
       expect(find.textContaining('Replies here are simulated'), findsOneWidget);
       expect(find.text('Simulated'), findsOneWidget);
 
       await typeAndSend(tester, 'Hello there');
       expect(find.bySemanticsLabel(RegExp(r'^You, \d\d:\d\d: Hello there\. Sending$')), findsOneWidget);
-      // الحقل فضي بعد الإرسال
       expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
       await waitFor(tester, const Duration(milliseconds: 600));
       expect(find.bySemanticsLabel(RegExp(r'^You, \d\d:\d\d: Hello there\. Sent$')), findsOneWidget);
@@ -325,7 +510,7 @@ void main() {
     });
 
     testWidgets('offline: says why, Send is off, nothing is sent and the draft stays', (tester) async {
-      await openChat(tester, prefs: subscribedToLina());
+      await openChat(tester);
       final container = ProviderScope.containerOf(tester.element(find.byType(ExpertChatScreen)));
       container.read(networkStatusProvider.notifier).set(NetworkStatus.offline);
       await tester.pump();
@@ -343,7 +528,7 @@ void main() {
     });
 
     testWidgets('a failed message says "Not sent" (icon + word) and Try again sends it', (tester) async {
-      await openChat(tester, prefs: subscribedToLina(), overrides: [flakyChat()]);
+      await openChat(tester, overrides: [flakyChat()]);
       await typeAndSend(tester, 'Will fail once');
       await waitFor(tester, const Duration(milliseconds: 300));
       expect(find.text('Not sent'), findsOneWidget);
@@ -357,7 +542,7 @@ void main() {
     });
 
     testWidgets('a double tap on Send sends one message', (tester) async {
-      await openChat(tester, prefs: subscribedToLina());
+      await openChat(tester);
       await tester.enterText(find.byType(TextField), 'Only once');
       await tester.pump();
       final send = find.byTooltip('Send');
@@ -369,7 +554,7 @@ void main() {
     });
 
     testWidgets('RTL: your bubbles sit on the left, the expert on the right', (tester) async {
-      await openChat(tester, prefs: subscribedToLina(), locale: 'ar');
+      await openChat(tester, locale: 'ar');
       await typeAndSend(tester, 'مرحبا', send: 'إرسال');
       await waitFor(tester, const Duration(seconds: 3));
       final width = tester.view.physicalSize.width;
@@ -381,7 +566,7 @@ void main() {
     });
 
     testWidgets('the composer limits the length and shows a counter near the limit', (tester) async {
-      await openChat(tester, prefs: subscribedToLina());
+      await openChat(tester);
       await tester.enterText(find.byType(TextField), 'a' * (kChatMessageMaxLength + 50));
       await tester.pump();
       final controller = tester.widget<TextField>(find.byType(TextField)).controller!;
@@ -394,7 +579,7 @@ void main() {
         testWidgets('$locale, $theme, text scale 2.0: long messages wrap, nothing overflows, 48 dp targets',
             (tester) async {
           useLargeText(tester);
-          await openChat(tester, prefs: subscribedToLina(), locale: locale, theme: theme);
+          await openChat(tester, locale: locale, theme: theme);
           final long = List.filled(60, locale == 'en' ? 'gold' : 'ذهب').join(' ');
           await tester.enterText(find.byType(TextField), long);
           await tester.pump();
@@ -403,7 +588,6 @@ void main() {
           expect(tester.takeException(), isNull);
           final bubble = tester.getRect(find.text(long));
           expect(bubble.width, lessThanOrEqualTo(tester.view.physicalSize.width * 0.82));
-          // الرد (طويل كمان) بيوصل بدون overflow
           await waitFor(tester, const Duration(seconds: 2));
           expect(tester.takeException(), isNull);
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

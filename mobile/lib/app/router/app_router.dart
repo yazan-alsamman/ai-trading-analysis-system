@@ -15,7 +15,9 @@ import '../../features/auth/views/splash_screen.dart';
 import '../../features/auth/views/welcome_screen.dart';
 import '../../features/backtest/views/backtest_screen.dart';
 import '../../features/community/views/community_screen.dart';
+import '../../features/community/data/expert_chat_repository.dart';
 import '../../features/community/views/expert_chat_screen.dart';
+import '../../features/community/views/expert_detail_screen.dart';
 import '../../features/help/views/help_about_screen.dart';
 import '../../features/help/views/legal_screen.dart';
 import '../../features/home/views/home_screen.dart';
@@ -194,11 +196,21 @@ List<RouteBase> _routes() => [
                   ),
                   _marketRoute(),
                   _signalDetailRoute('signal/:id'),
-                  // محادثة = شاشة كاملة بدون شريط سفلي (الجذر)
+                  // R8: ملف خبير حقيقي
                   GoRoute(
-                    path: 'experts/:id/chat',
-                    parentNavigatorKey: appNavigatorKey,
-                    builder: (context, state) => ExpertChatScreen(expertId: state.pathParameters['id']!),
+                    path: 'experts/:id',
+                    builder: (context, state) => ExpertDetailScreen(expertId: state.pathParameters['id']!),
+                    routes: [
+                      // محادثة = شاشة كاملة بدون شريط سفلي (الجذر). لحد R6c ما
+                      // بتنفتح مع خبير حقيقي: المسار بيرجع للملف
+                      GoRoute(
+                        path: 'chat',
+                        parentNavigatorKey: appNavigatorKey,
+                        redirect: (context, state) =>
+                            kExpertChatConnected ? null : AppRoutes.expertDetail(state.pathParameters['id']!),
+                        builder: (context, state) => ExpertChatScreen(expertId: state.pathParameters['id']!),
+                      ),
+                    ],
                   ),
                 ],
               ),

@@ -91,7 +91,11 @@ abstract final class AppRoutes {
 
   /// N1: قارئ المقال الأصلي (شاشة كاملة على الجذر، فوق صفحة الخبر)
   static String newsReader(String articleId) => '${newsDetail(articleId)}/read';
-  static String expertChat(String expertId) => '$community/experts/${_segment(expertId)}/chat';
+  /// R8: ملف خبير (الخطط، الاشتراك)
+  static String expertDetail(String expertId) => '$community/experts/${_segment(expertId)}';
+
+  /// محادثة خبير (R6c؛ لهلق بترجع لـ [expertDetail])
+  static String expertChat(String expertId) => '${expertDetail(expertId)}/chat';
 
   static const String editProfile = '$profile/edit';
   static const String security = '$profile/security';

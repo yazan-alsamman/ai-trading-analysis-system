@@ -1,3 +1,5 @@
+// R6c لسّا: المحادثة المحاكاة بتضل للاختبارات (ما بتنوصل مع خبير حقيقي، R8).
+// R8: الخبير والاشتراك من الـ fakes الحقيقية الشكل (test/helpers/fake_experts.dart).
 // T2: محادثة الخبير - DTO (`ConversationRead` / `MessageRead`)، الـ repository المحاكى
 // (قاعدة الوصول، `client_id` ما بيتكرر، رد محاكى EN/AR بعد مهلة، بدون اتصال)، والـ
 // ViewModel (إرسال، فشل + إعادة محاولة، مسودة بدون اتصال، ضغطتين، تسكير الشاشة وقت الإرسال).
@@ -12,18 +14,18 @@ import 'package:trading_app/core/data/network_status.dart';
 import 'package:trading_app/core/storage/preferences_provider.dart';
 import 'package:trading_app/features/community/data/expert_chat_repository.dart';
 import 'package:trading_app/features/community/data/expert_subscriptions_repository.dart';
-import 'package:trading_app/features/community/data/experts_repository.dart';
 import 'package:trading_app/features/community/models/chat_message.dart';
 import 'package:trading_app/features/community/models/expert.dart';
 import 'package:trading_app/features/community/view_models/expert_chat_view_model.dart';
 import 'package:trading_app/features/community/view_models/expert_subscriptions_view_model.dart';
 
+import '../../helpers/fake_experts.dart';
 import '../../helpers/test_app.dart';
 
 const _conversation = ChatConversation(id: 'conv-expert-1', expertId: 'expert-1', userId: 'me');
 const _replyDelay = Duration(milliseconds: 40);
 
-Future<Expert> lina() async => (await const SimulatedExpertsRepository().experts(languageCode: 'en')).first;
+Future<Expert> lina() async => (await FakeExpertsRepository().detail(kLinaId))!;
 
 /// محادثة محاكاة بمهلات قصيرة؛ [failures] = كم إرسال جاي بيفشل
 class TestChatRepository extends SimulatedExpertChatRepository {
@@ -148,13 +150,14 @@ void main() {
     late ProviderContainer container;
     late TestChatRepository chat;
     late Expert expert;
+    late FakeExpertSubscriptionsRepository subscriptions;
 
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
       FlutterSecureStorage.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
       expert = await lina();
-      final subscriptions = LocalExpertSubscriptionsRepository(prefs);
+      subscriptions = FakeExpertSubscriptionsRepository();
       chat = TestChatRepository(
         hasChatAccess: (id) async => (await subscriptions.mine()).any((s) => s.expertId == id && s.allowsChat),
         isOnline: () => container.read(networkStatusProvider) == NetworkStatus.online,
@@ -180,7 +183,11 @@ void main() {
     ExpertChatViewModel vm() => container.read(expertChatViewModelProvider(expert.id).notifier);
     List<ChatMessage> messages() => container.read(expertChatViewModelProvider(expert.id)).requireValue.messages;
 
-    Future<void> subscribe() => container.read(expertSubscriptionsProvider.notifier).subscribe(expert);
+    /// الدفع نجح عالخادم → `GET /me/subscriptions` من جديد
+    Future<void> subscribe() async {
+      subscriptions.grant(expert.id);
+      await container.read(expertSubscriptionsProvider.notifier).refresh();
+    }
 
     test('not subscribed → locked, and nothing can be sent', () async {
       await openChat();
@@ -189,12 +196,13 @@ void main() {
       expect(chat.sentClientIds, isEmpty);
     });
 
-    test('subscribing unlocks the chat; unsubscribing locks it again', () async {
+    test('a subscription (from /me/subscriptions) unlocks the chat; when it ends the chat locks again', () async {
       await openChat();
       await subscribe();
       await container.read(expertChatViewModelProvider(expert.id).future);
       expect(container.read(expertChatViewModelProvider(expert.id)).requireValue.access, ChatAccess.open);
-      await container.read(expertSubscriptionsProvider.notifier).unsubscribe(expert.id);
+      subscriptions.rows.first['status'] = 'canceled'; // انتهى عالخادم
+      await container.read(expertSubscriptionsProvider.notifier).refresh();
       await container.read(expertChatViewModelProvider(expert.id).future);
       expect(container.read(expertChatViewModelProvider(expert.id)).requireValue.access, ChatAccess.locked);
     });

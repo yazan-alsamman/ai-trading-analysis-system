@@ -6,7 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/alerts/data/alerts_repository.dart';
 import '../../features/auth/auth_state.dart';
-import '../../features/community/data/expert_subscriptions_repository.dart';
 import '../../features/notifications/data/notifications_repository.dart';
 import '../../features/notifications/data/telegram_link_repository.dart';
 import '../../features/signals/data/signal_profile_repository.dart';
@@ -61,9 +60,13 @@ const List<String> kAccountPrefsKeys = [
   LocalWorkspacesRepository.activeKey,
   LocalAlertsRepository.storageKey,
   SimulatedNotificationsRepository.alertsStorageKey,
-  LocalExpertSubscriptionsRepository.storageKey,
+  // R8: اشتراكات الخبراء المحاكاة القديمة (انحذفت؛ المفتاح بينمسح بس)
+  kLegacyExpertSubscriptionsKey,
   SimulatedTelegramLinkRepository.storageKey,
 ];
+
+/// R8: مفتاح الاشتراكات المحاكاة (قبل R8) - ما عاد ينكتب، بينمسح مع حساب تاني
+const String kLegacyExpertSubscriptionsKey = 'expert_subscriptions';
 
 /// لمين البيانات المحلية بـ [kAccountPrefsKeys]
 const String kAccountPrefsOwnerKey = 'account_prefs_owner';

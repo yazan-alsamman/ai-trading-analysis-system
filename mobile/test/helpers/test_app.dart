@@ -46,6 +46,9 @@ import 'fake_api.dart';
 import 'fake_auth_api.dart';
 import 'fake_news_repository.dart';
 import 'fake_posts_repository.dart';
+import 'fake_experts.dart';
+import 'package:trading_app/features/community/data/expert_subscriptions_repository.dart';
+import 'package:trading_app/features/community/data/experts_repository.dart';
 
 /// أربعاء 21 تشرين الأول 2026، 14:05 UTC - وقت ثابت لكل الاختبارات (أسعار حتمية)
 final kTestNow = DateTime.utc(2026, 10, 21, 14, 5);
@@ -183,6 +186,9 @@ Future<ProviderScope> testScope(
         ),
       ),
       pushDeviceRepositoryProvider.overrideWith((ref) => SimulatedPushDeviceRepository()),
+      // R8: خبراء واشتراكات وهمية (test/helpers)، بلا اشتراكات افتراضيًا
+      expertsRepositoryProvider.overrideWith((ref) => FakeExpertsRepository()),
+      expertSubscriptionsRepositoryProvider.overrideWith((ref) => FakeExpertSubscriptionsRepository()),
       ...overrides,
     ],
     child: child,
