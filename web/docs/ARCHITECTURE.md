@@ -98,7 +98,7 @@ The AI layer is drawn by `OpportunityOverlay`, a series primitive. It paints the
 | Forecasts are a separate series, colour and region | A prediction can never be mistaken for an observed price (requirement §3). |
 | URL holds Signals filters; localStorage holds preferences and workspaces | Shareable views. Preferences survive reloads. Storage reads are validated and fall back safely. |
 | Native `<dialog>` for modals and the drawer | Built-in focus containment, Esc handling and an inert background. Less code, fewer accessibility bugs. |
-| No role-based navigation yet | Role permissions come from the use-case diagrams, which the client does not have. Inventing them would be wrong (KNOWN_ISSUES.md). |
+| Role-aware UI mirrors the backend, never replaces it | The server enforces every permission. The client only hides what a role would be refused, using the backend's own rules collected in `domain/user.ts` (strategy publishing, subscribers-only posts, the expert studio). The admin console and expert studio also show a refusal on direct URLs. |
 | Code-splitting | Workspace (first screen) is eager. Other pages are lazy. React and the chart engine are separate long-cached vendor chunks. |
 
 ## 5. Design patterns (as named in the project description)

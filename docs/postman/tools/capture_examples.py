@@ -228,6 +228,9 @@ class Runner:
                     return str(int(time.time()))
                 if name == "$guid":
                     return str(uuid.uuid4())
+                if name == "$isoTimestamp":
+                    now = datetime.now(UTC).isoformat(timespec="milliseconds")
+                    return now.replace("+00:00", "Z")
                 return str(self.vars.get(name, ""))
 
             return re.sub(r"\{\{([^}]+)\}\}", sub, value)

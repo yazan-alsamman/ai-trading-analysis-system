@@ -1,12 +1,13 @@
 import { CircleCheck, OctagonAlert, RotateCw } from 'lucide-react';
 import { useState } from 'react';
-import { useServices, useToast } from '@/app/contexts';
+import { useAuth, useServices, useToast } from '@/app/contexts';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Field, FormError, Input, Select, Textarea } from '@/components/ui/Form';
 import { ErrorState, Loading, SkeletonRows } from '@/components/ui/StateViews';
 import type { CustomStrategy, CustomStrategyKind, DefinitionIssue, DefinitionValidation, StrategyVisibility } from '@/domain/strategies';
+import { canPublishStrategy } from '@/domain/user';
 import { useResource } from '@/hooks/useResource';
 import { formatNumber } from '@/lib/format';
 import { isApiError } from '@/services/errors';
@@ -97,6 +98,8 @@ function Editor({
 }) {
   const services = useServices();
   const { notify } = useToast();
+  // Traders cannot publish (the server answers 403), so their new strategies are always private.
+  const canPublish = canPublishStrategy(useAuth().session?.user.role);
   const catalog = useResource('custom-strategies:schema', (signal) => services.strategies.builderCatalog({ signal }));
   const [kind, setKind] = useState<CustomStrategyKind>(initial?.kind ?? 'builder');
   const [name, setName] = useState(initial?.name ?? '');
@@ -155,7 +158,7 @@ function Editor({
     try {
       const saved = initial
         ? await services.strategies.replaceCustom(initial.id, { version: initial.version, definition, name: trimmed, description })
-        : await services.strategies.createCustom({ name: trimmed, description, kind, definition, visibility });
+        : await services.strategies.createCustom({ name: trimmed, description, kind, definition, visibility: canPublish ? visibility : 'private' });
       notify(initial ? `“${saved.name}” saved (version ${saved.version}).` : `“${saved.name}” created.`, 'success');
       onSaved(saved, !initial);
     } catch (e) {
@@ -239,8 +242,8 @@ function Editor({
           <Textarea id={id} aria-describedby={describedBy} invalid={invalid} rows={2} className="min-h-0" value={description} onChange={(e) => setDescription(e.target.value)} />
         )}
       </Field>
-      {!initial && (
-        <Field label="Visibility" hint="Only analysts, experts and admins can publish a strategy; the server refuses it for traders.">
+      {!initial && canPublish && (
+        <Field label="Visibility" hint="Public strategies appear in the Community tab, where anyone can preview and clone them.">
           {({ id, describedBy }) => (
             <Select id={id} aria-describedby={describedBy} value={visibility} onChange={(e) => setVisibility(e.target.value === 'public' ? 'public' : 'private')}>
               <option value="private">Private</option>

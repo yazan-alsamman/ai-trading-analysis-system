@@ -16,6 +16,10 @@ daily_break = ["17:00", "18:00"]
 cost_extra_frac = 0.5
 cost_extra_min = 0.10
 sl_slippage = 0.10
+# The broker's commission per round trip, price units (Fadi, 2026-11-27, /v1/trade/check): FxPro
+# Raw $3.5 a lot a side = $0.07 per oz, as the EA and the demo check. INZO charges none. The FX
+# pairs have no value yet (FxPro's FX commission is not recorded): the check says so.
+commission = 0.07
 
 # FX pairs (Fadi, 2026-10-22): the same formula with a 0.2 pip minimum and 0.2 pip SL slippage,
 # about the gold ratio ($0.10 against a median spread near $0.38; FX median spreads 0.7-1.2 pips).

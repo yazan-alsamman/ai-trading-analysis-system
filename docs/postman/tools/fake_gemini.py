@@ -6,7 +6,8 @@ key or a paid call. Start it, then start the backend with
 It answers ``generateContent`` with a fixed analysis of ``samples/chart_sample.png`` in the
 requested language, and ``is_chart: false`` for an image of one colour
 (``samples/not_a_chart.png``). A request without an image is the AI assistant chat
-(docs/ai-chat.md): it answers a fixed text in the language asked for. It never sees a real key.
+(docs/ai-chat.md): it answers a fixed text in the language asked for (a TRIAD one when the
+prompt carries TRIAD context). It never sees a real key.
 
     python docs/postman/tools/fake_gemini.py [--port 8765]
 """
@@ -55,6 +56,22 @@ CHAT = {
 }
 
 
+# a question with TRIAD context (triad_setup_id / triad_at): explains the signal from its SHAP why
+TRIAD_CHAT = {
+    "en": "This is TRIAD's **demo forward test**, not advice.\n\n"
+    "TREND bought at 13:42 because its score, **0.71**, cleared the 0.60 threshold by 0.11:\n\n"
+    "- **Yesterday's move** (0.84 daily ATRs) pushed the score up the most (+0.21).\n"
+    "- The **4h EMA slope** added +0.12.\n"
+    "- Price being far above the session VWAP argued against it (-0.05).\n\n"
+    "SHAP shows what moved the model's score, not what will happen next.",
+    "ar": "هذا **اختبار تجريبي** لـ TRIAD على حساب ديمو، وليس نصيحة.\n\n"
+    "في تلك الدقيقة درس TREND صفقة بيع ورفضها: نتيجته **0.41** بقيت دون العتبة 0.46 بفارق 0.05.\n\n"
+    "- **خبر أمريكي مهم خلال ساعة** خفّض النتيجة أكثر من غيره (-0.14).\n"
+    "- حركة الأمس دعمت البيع قليلاً (+0.09).\n\n"
+    "قيم SHAP تشرح نتيجة النموذج، ولا تتنبأ بالسعر.",
+}
+
+
 def analysis(language: str, is_chart: bool) -> dict:
     if not is_chart:
         return {"is_chart": False}
@@ -76,7 +93,15 @@ def analysis(language: str, is_chart: bool) -> dict:
             "stop_loss": 2398.0,
             "take_profit": 2422.0,
             "risk_reward": 9.9,  # recomputed by the backend: 2.0
+            "entry_low": 2403.0,
+            "entry_high": 2407.0,
         },
+        "last_candle": {"open": 2404.2, "high": 2407.1, "low": 2403.5, "close": 2406.0},
+        "price_axis": [
+            {"price": 2380.0, "y": 0.86},
+            {"price": 2400.0, "y": 0.47},
+            {"price": 2420.0, "y": 0.08},
+        ],
         "summary": t["summary"],
         "reasoning": t["reasoning"],
         "warnings": t["warnings"],
@@ -99,7 +124,8 @@ class Handler(BaseHTTPRequestHandler):
             is_chart = any(lo != hi for lo, hi in pixels.getextrema())
         if image is None:  # the assistant chat: plain text
             chat_language = "ar" if "Answer language: Arabic" in text else "en"
-            reply, tokens = CHAT[chat_language], (1180, 96)
+            texts = TRIAD_CHAT if "TRIAD context." in text else CHAT
+            reply, tokens = texts[chat_language], (1180, 96)
         else:
             reply = json.dumps(analysis(language, is_chart))
             tokens = (1612, 412 if is_chart else 9)
