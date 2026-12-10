@@ -94,6 +94,8 @@ final class PriceAlert {
     this.lastTriggeredAt,
     this.triggeredPrice,
     this.armed = true,
+    this.remote = false,
+    this.windowMinutes,
   });
 
   final String id;
@@ -117,6 +119,13 @@ final class PriceAlert {
   /// البداية أول، وبعدين بيشتغل عالعبور الجاي (ما بيشتغل فورًا مرة تانية)
   final bool armed;
 
+  /// R6a: محفوظ على الخادم (أداة حقيقية، `/me/price-alerts`): الخادم بيفحصه
+  /// وبينهيه، والتطبيق بيقرأ الحالة بس. false = محلي (أداة محاكاة، "Simulated").
+  final bool remote;
+
+  /// `change_pct` بس: النافذة بالدقايق (تنبيه انعمل من الويب)
+  final int? windowMinutes;
+
   bool get isActive => status == AlertStatus.active;
 
   AlertState get state => AlertState.of(this);
@@ -125,10 +134,12 @@ final class PriceAlert {
   bool crossedBy(double price) => condition.isRising ? price >= value : price <= value;
 
   /// انتهت مدته (لسّا مش بالسجل)
-  bool isDue(DateTime now) => !status.isHistory && expiresAt != null && !now.isBefore(expiresAt!);
+  /// الخادم بينهي تنبيهاته لحاله ([remote] = لأ).
+  bool isDue(DateTime now) => !remote && !status.isHistory && expiresAt != null && !now.isBefore(expiresAt!);
 
   /// هالسعر بيغيّر شي؟ (فحص سريع قبل ما نسأل الـ repository عن النسخة المحفوظة)
-  bool reactsTo(double price) => isActive && (armed ? crossedBy(price) : !crossedBy(price));
+  /// تنبيه الخادم ([remote]) ما بينفحص بالتطبيق أبدًا.
+  bool reactsTo(double price) => !remote && isActive && (armed ? crossedBy(price) : !crossedBy(price));
 
   /// وقت آخر حدث بالسجل (للترتيب: الأحدث أول)
   DateTime get historyTime => switch (status) {
@@ -164,6 +175,8 @@ final class PriceAlert {
         lastTriggeredAt: lastTriggeredAt ?? this.lastTriggeredAt,
         triggeredPrice: triggeredPrice ?? this.triggeredPrice,
         armed: armed ?? this.armed,
+        remote: remote,
+        windowMinutes: windowMinutes,
       );
 
   @override
@@ -179,11 +192,13 @@ final class PriceAlert {
       other.expiresAt == expiresAt &&
       other.lastTriggeredAt == lastTriggeredAt &&
       other.triggeredPrice == triggeredPrice &&
-      other.armed == armed;
+      other.armed == armed &&
+      other.remote == remote &&
+      other.windowMinutes == windowMinutes;
 
   @override
-  int get hashCode =>
-      Object.hash(id, symbol, condition, value, status, note, createdAt, expiresAt, lastTriggeredAt, triggeredPrice, armed);
+  int get hashCode => Object.hash(
+      id, symbol, condition, value, status, note, createdAt, expiresAt, lastTriggeredAt, triggeredPrice, armed, remote, windowMinutes);
 }
 
 /// القسمين بالقائمة: "Active" (نشطة + موقوفة، الأحدث إنشاءً أول) و "History"

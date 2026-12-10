@@ -9,8 +9,12 @@ import '../../../core/widgets/direction_text.dart';
 import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/price_flash.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../markets/data/instrument_resolver.dart';
 import '../../markets/data/market_providers.dart';
+import '../../markets/models/instrument_catalog.dart';
 import '../../markets/models/market_models.dart';
+import '../../markets/widgets/feed_status_pill.dart';
+import '../../markets/widgets/instrument_source_tag.dart';
 import '../../markets/widgets/market_hero.dart';
 import '../../signals/models/opportunity.dart';
 
@@ -44,25 +48,34 @@ class WatchlistRow extends ConsumerWidget {
     final quote = TickerMode.valuesOf(context).enabled
         ? ref.watch(quoteProvider(symbol))
         : ref.read(quoteProvider(symbol));
-    final read = ref.watch(modelReadProvider(symbol));
+    // R4: رأي النموذج المحاكى بس على أداة محاكاة؛ أداة حقيقية (الذهب) بدون
+    // رأي لحد ما يجي الحقيقي (R7). بأداة حقيقية بالقائمة كل صف محاكى إلو شارة
+    // "Simulated"؛ U2: الصف الحقيقي بدون شارة "Live" (ولا فراغ مكانها).
+    final source = ref.watch(instrumentSourceKnownProvider(symbol));
+    final showRead = source == InstrumentSource.simulated;
+    final perRowTag = ref.watch(realSymbolsProvider).isNotEmpty && source == InstrumentSource.simulated;
+    final AsyncValue<ModelRead>? read = showRead ? ref.watch(modelReadProvider(symbol)) : null;
+    final closed = source == InstrumentSource.real && (quote?.closed ?? false);
     final showSpark = MediaQuery.textScalerOf(context).scale(1) <= _sparkMaxTextScale;
 
-    final readLabel = switch (read.valueOrNull?.best) {
+    final readLabel = switch (read?.valueOrNull?.best) {
       final Opportunity o => l10n.modelReadLabel(
           o.direction.label(l10n),
           Formatters.percent(o.probability),
           o.timeframe.label,
         ),
-      null when read.hasValue => l10n.noSetupLabel,
+      null when read?.hasValue ?? false => l10n.noSetupLabel,
       null => '',
     };
     final semantics = [
       symbol,
       l10n.instrumentName(symbol),
+      if (perRowTag) l10n.sourceDemo,
       if (quote != null) ...[
         instrument.format(quote.price),
         DirectionText.semanticLabel(l10n, quote.changePercent),
       ],
+      if (closed) l10n.feedMarketClosed,
       if (readLabel.isNotEmpty) readLabel,
     ].join(', ');
 
@@ -86,9 +99,22 @@ class WatchlistRow extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      MarketSymbolHero(symbol: symbol, style: text.titleSmall!),
-                      const SizedBox(height: AppSpacing.xxs),
-                      _ModelReadLine(read: read),
+                      Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xxs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          MarketSymbolHero(symbol: symbol, style: text.titleSmall!),
+                          if (perRowTag) InstrumentSourceTag(symbol: symbol),
+                        ],
+                      ),
+                      if (read != null) ...[
+                        const SizedBox(height: AppSpacing.xxs),
+                        _ModelReadLine(read: read),
+                      ] else if (closed) ...[
+                        const SizedBox(height: AppSpacing.xxs),
+                        const FeedStatusPill(status: FeedStatus.marketClosed),
+                      ],
                     ],
                   ),
                 ),

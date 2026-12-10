@@ -144,7 +144,7 @@ void main() {
           }
         }
       }
-      expect(compared, greaterThan(20));
+      expect(compared, greaterThan(10));
     });
 
     test('a path on every timeframe (1m · 15m · 1h · 4h · 1D) for a strategy with a signal', () async {
@@ -250,7 +250,7 @@ void main() {
         }
       }
       expect(own, greaterThan(5));
-      expect(follows, greaterThan(20));
+      expect(follows, greaterThan(10));
       expect(neutral, greaterThan(5));
     });
 

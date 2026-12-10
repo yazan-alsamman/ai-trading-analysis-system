@@ -23,6 +23,7 @@ import '../../features/ai_insights/views/ai_insights_screen.dart';
 import '../../features/insights/views/insights_screen.dart';
 import '../../features/markets/views/market_screen.dart';
 import '../../features/membership/views/plans_screen.dart';
+import '../../features/news/views/article_reader_screen.dart';
 import '../../features/news/views/news_detail_screen.dart';
 import '../../features/notifications/views/notification_preferences_screen.dart';
 import '../../features/notifications/views/notifications_screen.dart';
@@ -115,9 +116,12 @@ List<RouteBase> _routes() => [
       GoRoute(
         path: AppRoutes.otpVerification,
         pageBuilder: (context, state) {
-          final email = state.uri.queryParameters['email'];
-          if (email == null || email.isEmpty) return _unknownPage(state);
-          return _authPage(state, OtpVerificationScreen(email: email));
+          final phone = state.uri.queryParameters['phone'];
+          if (phone == null || phone.isEmpty) return _unknownPage(state);
+          return _authPage(
+            state,
+            OtpVerificationScreen(phone: phone, fromSettings: state.uri.queryParameters['from'] == 'settings'),
+          );
         },
       ),
       GoRoute(path: AppRoutes.designSystem, builder: (context, state) => const DesignSystemScreen()),
@@ -179,6 +183,14 @@ List<RouteBase> _routes() => [
                   GoRoute(
                     path: 'news/:id',
                     builder: (context, state) => NewsDetailScreen(articleId: state.pathParameters['id']!),
+                    routes: [
+                      // N1: قارئ المقال = شاشة كاملة بدون شريط سفلي (الجذر)
+                      GoRoute(
+                        path: 'read',
+                        parentNavigatorKey: appNavigatorKey,
+                        builder: (context, state) => ArticleReaderScreen(articleId: state.pathParameters['id']!),
+                      ),
+                    ],
                   ),
                   _marketRoute(),
                   _signalDetailRoute('signal/:id'),

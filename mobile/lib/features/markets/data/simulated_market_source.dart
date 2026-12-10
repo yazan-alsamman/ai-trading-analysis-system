@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../models/instrument_catalog.dart';
 import '../models/market_models.dart';
 
 /// مواصفات أداة محاكاة: سعر الأساس، التذبذب اليومي، والـ seed
@@ -64,6 +65,14 @@ final class SimulatedMarketSource {
 
   DateTime now() => _clock().toUtc();
 
+  /// I1: the specs the product lists (catalog order). The other specs stay
+  /// in [specs] until D0 2 deletes them, but no list shows them (hide list (g)).
+  static final List<SimulatedInstrumentSpec> listed = List.unmodifiable([
+    for (final c in kInstrumentCatalog)
+      for (final s in specs)
+        if (s.symbol == c.symbol) s,
+  ]);
+
   SimulatedInstrumentSpec? spec(String symbol) {
     for (final s in specs) {
       if (s.symbol == symbol) return s;
@@ -75,7 +84,7 @@ final class SimulatedMarketSource {
 
   /// متل `GET /instruments` (Page.items)
   List<Map<String, Object?>> instrumentsJson() => [
-        for (final s in specs)
+        for (final s in listed)
           {
             'id': null,
             'symbol': s.symbol,
@@ -110,7 +119,7 @@ final class SimulatedMarketSource {
   /// متل `GET /market/quotes` - كل الأدوات
   List<Map<String, Object?>> quotesJson() {
     final now = this.now();
-    return [for (final s in specs) _quote(s, now)];
+    return [for (final s in listed) _quote(s, now)];
   }
 
   // ── الدالة الأساسية ───────────────────────────────────────

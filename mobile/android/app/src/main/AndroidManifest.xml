@@ -1,10 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- E1: الـ API (dio) بنسخة release؛ debug/profile عندهن ياها من قبل -->
+    <!-- E1: الـ API (dio) بنسخة release؛ debug/profile عندهن ياها من قبل.
+         R2: HTTP عادي بس لسيرفر الـ backend: res/xml/network_security_config.xml -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="AI Trading Assistance"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:enableOnBackInvokedCallback="true">
         <activity
             android:name=".MainActivity"
@@ -43,6 +45,15 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- N1: reader "Open in browser" (url_launcher, external app) - web links on Android 11+ -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="http"/>
         </intent>
     </queries>
 </manifest>

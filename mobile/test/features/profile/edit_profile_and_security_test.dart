@@ -34,10 +34,10 @@ Future<void> pushOver(WidgetTester tester, Widget screen, {String locale = 'en',
   await tester.pumpAndSettle();
 }
 
-/// مستخدم داخل بالـ AuthController (الـ login التجريبي فيه تأخير 2 ثانية)
-Future<void> signIn(WidgetTester tester) async {
+/// مستخدم داخل بالـ AuthController (R3: على خادم الحسابات الوهمي بالذاكرة)
+Future<void> signIn(WidgetTester tester, {String password = 'research42'}) async {
   final container = ProviderScope.containerOf(tester.element(find.byType(Navigator).first));
-  final login = container.read(authControllerProvider).login(email: 'trader@example.com', password: 'research42');
+  final login = container.read(authControllerProvider).login(email: 'trader@example.com', password: password);
   await tester.pump(const Duration(seconds: 3));
   await login;
   await tester.pumpAndSettle();
@@ -127,6 +127,7 @@ void main() {
 
     testWidgets('a valid change clears the form and confirms', (tester) async {
       await pushOver(tester, const SecurityScreen());
+      await signIn(tester, password: 'OldPass1!');
       final fields = find.byType(TextFormField);
       await tester.enterText(fields.at(0), 'OldPass1!');
       await tester.enterText(fields.at(1), 'NewPass1!');

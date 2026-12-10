@@ -48,7 +48,9 @@ import 'package:trading_app/features/signals/views/signal_detail_screen.dart';
 import 'package:trading_app/features/signals/views/signals_screen.dart';
 import 'package:trading_app/features/signals/widgets/signal_row.dart';
 
+import '../../helpers/fake_news_repository.dart';
 import '../../helpers/test_app.dart';
+import '../../helpers/market_cache_keys.dart';
 
 /// عملية Drift جوّا الوقت الوهمي تبع testWidgets: منقدّم الوقت لحد ما تخلص
 Future<T> settle<T>(WidgetTester tester, Future<T> future) async {
@@ -89,10 +91,10 @@ Future<AppDatabaseHolder> savedCache(
   final db = emptyCache();
   final source = SimulatedMarketSource(clock: () => kTestNow);
   final market = SimulatedMarketDataRepository(source: source);
-  await settle(tester, MarketCache(db).saveQuotes(await market.quotes(), kTestNow));
+  await settle(tester, MarketCache(db).saveQuotes(simKeyed(await market.quotes()), kTestNow));
   for (final symbol in kProductSymbols) {
     for (final tf in Timeframe.modelTimeframes) {
-      await settle(tester, MarketCache(db).saveCandles(symbol, tf, await market.candles(symbol, tf), kTestNow));
+      await settle(tester, MarketCache(db).saveCandles(simKey(symbol), tf, await market.candles(symbol, tf), kTestNow));
     }
   }
   if (signals) {
@@ -100,13 +102,14 @@ Future<AppDatabaseHolder> savedCache(
     await settle(tester, SignalsCache(db).saveList(SignalsCache.feedScope, owner, feed, kTestNow));
   }
   if (news) {
-    final repo = SimulatedNewsRepository(clock: () => kTestNow);
-    await settle(tester, NewsCache(db).saveArticles('en', await repo.articles(languageCode: 'en'), kTestNow));
-    await settle(tester, NewsCache(db).saveMood(await repo.mood(), kTestNow));
+    final repo = FakeNewsRepository(clock: () => kTestNow);
+    await settle(tester, NewsCache(db).saveArticles('real:en', await repo.firstPage(languageCode: 'en'), kTestNow));
+    await settle(tester, NewsCache(db).saveMood(await repo.mood(), kTestNow, source: 'real'));
   }
   if (notifications) {
     final list = await SimulatedNotificationsRepository(clock: () => kTestNow).list(languageCode: 'en');
-    await settle(tester, NotificationsCache(db).save(owner, 'en', list, kTestNow));
+    // R6a: مفتاح الكاش فيه المصدر (`sim:` المحاكاة، `real:` الخادم)
+    await settle(tester, NotificationsCache(db).save(owner, 'sim:en', list, kTestNow));
   }
   return db;
 }
@@ -183,6 +186,9 @@ final class _ManualTicks implements MarketDataRepository {
   Future<List<Quote>> quotes() async => [Quote(symbol: 'EUR/USD', price: 1, reference: 1, time: kTestNow)];
   @override
   Stream<List<Quote>> ticks() => controller.stream;
+
+  @override
+  Stream<Candle> liveCandles(String symbol, Timeframe timeframe) => const Stream.empty();
 }
 
 void main() {

@@ -1,380 +1,313 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/json.dart';
+import '../../../core/database/user_cache_guard.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/network/api_providers.dart';
+import '../../../models/user_model.dart';
 import '../../auth/auth_state.dart';
 import '../../comments/data/comments_source.dart';
 import '../../comments/models/comment.dart';
 import '../../markets/models/market_models.dart';
 import '../models/post.dart';
-import '../../../core/network/api_config.dart';
-import '../../../core/network/api_providers.dart';
 
-/// `PostRead` (backend/app/schemas/posts.py) → domain. المخفي والمحذوف
-/// بينشالوا، والأداة لازم تكون من أدوات المنتج (غير هيك بتنشال الأداة بس).
-/// `author.role` بينتجاهل: كل المنشورات شكلها واحد.
-Post? postFromJson(Json json) {
+/// `PostRead` → domain. بدون id / كاتب / تاريخ / (عنوان ونص) بينرمى؛ مخفي أو
+/// محذوف بينرمى. الأداة خارج الكاتالوج = بلا شارة. [meId] = الحساب الحالي
+/// (منشوره = [Post.isOwn]).
+Post? postFromJson(Json json, {String? meId}) {
   final id = json.string('id');
   final author = json.object('author');
   final name = author?.string('display_name')?.trim();
-  final body = json.string('body')?.trim();
+  final title = json.string('title')?.trim() ?? '';
+  final body = json.string('body')?.trim() ?? '';
   final createdAt = json.dateTime('created_at');
-  if (id == null || name == null || name.isEmpty || body == null || body.isEmpty || createdAt == null) return null;
+  if (id == null || id.isEmpty || name == null || name.isEmpty || createdAt == null) return null;
+  if (title.isEmpty && body.isEmpty) return null;
   final status = json.string('status');
   if (status != null && status != 'published') return null;
-  final symbol = json.object('instrument')?.string('symbol')?.toUpperCase();
+  final symbol = json.object('instrument')?.string('symbol')?.trim().toUpperCase();
+  final authorId = author?.string('id');
+  int count(String key) => switch (json.integer(key)) { final n? when n > 0 => n, _ => 0 };
   return Post(
     id: id,
+    authorId: authorId,
     authorName: name,
-    body: body,
+    authorRole: userRoleFromApi(author?.string('role')),
+    title: title,
+    body: body.isEmpty ? title : body,
     createdAt: createdAt,
     symbol: kProductSymbols.contains(symbol) ? symbol : null,
-    likesCount: (json.integer('likes_count') ?? 0).clamp(0, 1 << 31),
+    likesCount: count('likes_count'),
     likedByMe: json.boolean('liked_by_me') ?? false,
-    commentsCount: (json.integer('comments_count') ?? 0).clamp(0, 1 << 31),
-    isOwn: json.boolean('can_edit') ?? false,
+    commentsCount: count('comments_count'),
+    isOwn: meId != null && meId.isNotEmpty && authorId == meId,
+    locked: json.boolean('locked') ?? false,
   );
 }
 
-/// `title` مطلوب بـ `PostCreate` (1-140 حرف) والموبايل بيكتب نص بس: العنوان
-/// = أول سطر، مقصوص على 140.
+/// `title` مطلوب بـ `PostCreate` (1-140 حرف، سطر واحد) والموبايل بيكتب نص بس:
+/// العنوان = أول سطر، مقصوص على 140.
 String postTitleFrom(String body) {
   final firstLine = body.trim().split('\n').first.trim();
-  return firstLine.length <= 140 ? firstLine : '${firstLine.substring(0, 139)}…';
+  return firstLine.length <= kPostTitleMaxLength ? firstLine : '${firstLine.substring(0, kPostTitleMaxLength - 1)}…';
 }
 
-/// مصدر المنشورات - بيتبدّل بتنفيذ API (`/posts`, `/posts/{id}/like`,
-/// `/posts/{id}/comments`). التعليقات: [CommentsSource].
-abstract interface class PostsRepository implements CommentsSource {
-  /// الأحدث أول (`GET /posts?scope=all`)
-  Future<List<Post>> posts({required String languageCode});
+/// صفحة منشورات (`Page[PostRead]`)؛ [nextOffset] بيحسب يلي انرمى كمان
+@immutable
+final class PostsPage {
+  const PostsPage({required this.items, required this.hasMore, required this.nextOffset});
 
-  /// `POST /posts` - [symbol] اختياري (من الأدوات الـ 8)
-  Future<Post> create({required String body, String? symbol});
+  final List<Post> items;
+  final bool hasMore;
+  final int nextOffset;
+}
 
-  /// `DELETE /posts/{id}` (منشوراتك بس)
+/// `Page[PostRead]` → صفحة. العنصر يلي ما بينقرا بينرمى (والـ offset بيحسبه).
+/// جسم مش صفحة → [FormatException].
+PostsPage parsePostsPage(Object? raw, {required int requestedOffset, String? meId}) {
+  final json = Json.from(raw);
+  final rawItems = json?.raw['items'];
+  if (json == null || rawItems is! List) throw const FormatException('Not a page');
+  final items = [
+    for (final item in rawItems)
+      if (Json.from(item) case final entry?)
+        if (postFromJson(entry, meId: meId) case final p?) p,
+  ];
+  final offset = json.integer('offset') ?? requestedOffset;
+  final next = offset + rawItems.length;
+  final total = json.integer('total');
+  return PostsPage(items: items, hasMore: rawItems.isNotEmpty && total != null && next < total, nextOffset: next);
+}
+
+/// `CommentRead` → [Comment]: صاحبه = `author.id` هو الحساب الحالي (ما في `is_own`)
+Comment? _postComment(Json json, String? meId) {
+  final authorId = json.object('author')?.string('id');
+  final own = meId != null && meId.isNotEmpty && authorId == meId;
+  return commentFromJson(Json({...json.raw, 'is_own': own}));
+}
+
+/// `Page[ThreadRead]` → صفحة مسطّحة: كل تعليق رئيسي (الأقدم أول) وبعده ردوده
+/// (أول 20 inline). رئيسي انحذف / مخفي عنك → ردوده بتنعرض لحالها. الـ offset
+/// بيعدّ الرئيسية بس (متل الخادم).
+CommentsPage parsePostThreadsPage(Object? raw, {required int requestedOffset, String? meId}) {
+  final json = Json.from(raw);
+  final rawItems = json?.raw['items'];
+  if (json == null || rawItems is! List) throw const FormatException('Not a page');
+  final items = <Comment>[];
+  for (final item in rawItems) {
+    final thread = Json.from(item);
+    if (thread == null) continue;
+    final top = _postComment(thread, meId);
+    if (top != null) items.add(top);
+    for (final reply in thread.objects('replies')) {
+      final c = _postComment(reply, meId);
+      if (c != null) items.add(top == null ? c.asTopLevel() : c);
+    }
+  }
+  final offset = json.integer('offset') ?? requestedOffset;
+  final next = offset + rawItems.length;
+  final total = json.integer('total');
+  return CommentsPage(items: items, hasMore: rawItems.isNotEmpty && total != null && next < total, nextOffset: next);
+}
+
+/// مصدر المنشورات - الخادم دايمًا (R6b، D0 2: المحاكاة انحذفت من lib/؛ اسم
+/// `posts` بـ USE_REAL_API ما عاد بينقرا). التعليقات: [ThreadedCommentsSource]
+/// (`/posts/{id}/comments`). الاختبارات: `test/helpers/fake_posts_repository.dart`.
+abstract interface class PostsRepository implements ThreadedCommentsSource {
+  /// صفحة من الـ feed (الأحدث أول، `scope=all`)
+  Future<PostsPage> page({required int offset});
+
+  /// `POST /posts` - [instrumentId] = UUID أداة حقيقية من الـ resolver بس
+  Future<Post> create({
+    required String body,
+    String? instrumentId,
+    PostVisibility visibility = PostVisibility.public,
+  });
+
+  /// `DELETE /posts/{id}` (منشوراتك بس؛ ما في استرجاع → الحذف بيتأجّل)
   Future<void> delete(String postId);
-
-  /// يرجّع منشور انحذف (Undo)
-  Future<void> restore(String postId);
 
   Future<LikeState> like(String postId);
   Future<LikeState> unlike(String postId);
 
-  /// `POST /reports` (`ReportCreate`: target_type = post) - منشورات غيرك بس
+  /// `POST /reports` (target_type = post) - منشورات غيرك بس
   Future<void> report(String postId, ReportReason reason);
 }
 
-/// منشورات محاكاة: 5 منشورات ثابتة (أسماء وهمية، EN/AR)، ومنشورات المستخدم
-/// وإعجاباته وتعليقاته بالذاكرة. كل شي بيطلع كـ JSON حتى الـ mapper ينفحص.
-/// اسم كاتب منشوراتك بينقرا وقت القراءة (متل الخادم: من الحساب).
-///
-/// قاعدة المنتج: أي حساب مسجّل بينشر، وكل المنشورات شكلها واحد.
-/// TODO(B02): الـ backend حاليًا بيسمح بالنشر للمحلل والخبير والمدير بس
-/// (`create_post`) - صاحب الـ backend لازم يسمح للكل قبل ربط الـ API.
-class SimulatedPostsRepository implements PostsRepository {
-  SimulatedPostsRepository({
-    required String Function() author,
-    DateTime Function()? clock,
-    this.latency = Duration.zero,
-  })  : _author = author,
-        _clock = clock ?? DateTime.now;
+// ═══════════════════════════════════════════════════════════
+// R6b: المنشورات الحقيقية (docs/api/openapi.json + docs/news-posts.md؛
+// بيربحوا على BACKEND_GUIDE)
+// ═══════════════════════════════════════════════════════════
+//
+//   GET    /posts?scope=all&limit=&offset=      → Page[PostRead] (limit ≤ 50)، الأحدث أول
+//   POST   /posts {title, body, instrument_id?, visibility}   → 201 (403 مش مسموح، 429 حدّ يومي + Retry-After، 422)
+//   DELETE /posts/{id}                          → 204 (حذف ناعم، ما في استرجاع)
+//   POST / DELETE /posts/{id}/like              → LikeState (idempotent)
+//   GET    /posts/{id}/comments?limit=&offset=  → Page[ThreadRead] (الرئيسية الأقدم أول + 20 رد)
+//   POST   /posts/{id}/comments {body, parent_id?}   → 201 (1–2000؛ مقفول = 403)
+//   PATCH  /comments/{id} {body}                → صاحبه (`can_edit`)
+//   DELETE /comments/{id}                       → 204 (placeholder)
+//   POST   /reports {target_type: post, target_id, reason 3–500}   → 201 / 200 (بلّغت قبل)
+// `direction` ما بينبعت (الـ composer ما فيه هالخيار). ما في polling.
 
-  final String Function() _author;
-  final DateTime Function() _clock;
-  final Duration latency;
-  late final DateTime _created = _clock().toUtc();
+class ApiPostsRepository implements PostsRepository {
+  ApiPostsRepository(this._client, {this.currentUserId, this.pageSize = 20, this.commentsPageSize = 50});
 
-  final List<Map<String, Object?>> _ownPosts = [];
-  final Set<String> _deletedPosts = {};
+  final ApiClient _client;
 
-  /// الإعجاب بعد ما المستخدم غيّرو (المنشورات الثابتة بتبلّش بلا إعجاب)
-  final Map<String, bool> _liked = {};
+  /// الحساب الحالي (منشوراته وتعليقاته = "إلك")
+  final String? currentUserId;
 
-  final Map<String, List<Map<String, Object?>>> _ownComments = {};
+  /// منشورات بكل صفحة (الخادم: 1–50، الافتراضي 20)
+  final int pageSize;
 
-  /// البلاغات المبعوتة (`ReportCreate` بشكل JSON) - للاختبارات والمحاكاة
-  final List<Map<String, Object?>> reports = [];
-  final Map<String, Set<String>> _deletedComments = {};
-  var _nextId = 1;
+  /// تعليقات رئيسية بكل صفحة (الخادم: 1–100)
+  final int commentsPageSize;
 
-  Future<void> _wait() async {
-    if (latency > Duration.zero) await Future<void>.delayed(latency);
-  }
-
-  static const _seeded = [
-    _Seed(
-        'post-gold-breakout',
-        'Lina Haddad',
-        'لينا حداد',
-        'XAU/USD',
-        Duration(minutes: 50),
-        24,
-        3,
-        'Gold is holding above last week’s high. I’m watching the 1h close: a close back below it would cancel the breakout idea.',
-        'الذهب يتماسك فوق قمة الأسبوع الماضي. أراقب إغلاق الساعة: إغلاق تحتها يلغي فكرة الاختراق.'),
-    _Seed(
-        'post-eurusd-range',
-        'Omar Saleh',
-        'عمر صالح',
-        'EUR/USD',
-        Duration(hours: 3),
-        15,
-        2,
-        'EUR/USD has moved less than 20 pips in five hours. In a range this tight I wait for the London and New York overlap before reading anything into it.',
-        'تحرّك EUR/USD أقل من 20 نقطة خلال خمس ساعات. في نطاق ضيق كهذا أنتظر تداخل لندن ونيويورك قبل أن أستنتج شيئًا.'),
-    _Seed(
-        'post-risk-week',
-        'Rami Khoury',
-        'رامي خوري',
-        'USD/JPY',
-        Duration(hours: 4),
-        9,
-        1,
-        'First week with a fixed 1% risk per trade. Fewer trades, and much calmer evenings.',
-        'أول أسبوع بمخاطرة ثابتة 1% لكل صفقة. صفقات أقل، وأمسيات أهدأ بكثير.'),
-    _Seed(
-        'post-cpi-question',
-        'Sara Mansour',
-        'سارة منصور',
-        null,
-        Duration(hours: 6),
-        4,
-        2,
-        'Question for everyone here: do you size down before CPI, or just stay out until the release?',
-        'سؤال للجميع هنا: هل تقلّلون حجم الصفقة قبل بيانات التضخم، أم تبقون خارج السوق حتى صدورها؟'),
-    _Seed(
-        'post-uk-data',
-        'Nadia Farouk',
-        'نادية فاروق',
-        'GBP/USD',
-        Duration(hours: 9),
-        31,
-        0,
-        'UK data is out tomorrow at 07:00 GMT. Spreads usually widen around the release, so plan entries away from it.',
-        'بيانات بريطانيا تصدر غدًا الساعة 07:00 بتوقيت غرينتش. الفروقات تتّسع عادةً حول الصدور، فخطّط لدخولك بعيدًا عنه.'),
-  ];
-
-  static const _replyAuthors = ['Ahmad_Trader', 'Omar Saleh', 'GoldBull22'];
-  static const _repliesEn = [
-    'Same read here, waiting for the close.',
-    'Thanks, a useful level to watch.',
-    'Which timeframe are you using for this?',
-  ];
-  static const _repliesAr = [
-    'نفس القراءة عندي، أنتظر الإغلاق.',
-    'شكرًا، مستوى مفيد للمتابعة.',
-    'ما الإطار الزمني الذي تستخدمه لهذا؟',
-  ];
-
-  _Seed? _seed(String id) {
-    for (final s in _seeded) {
-      if (s.id == id) return s;
-    }
-    return null;
-  }
-
-  int _commentsCount(String postId) {
-    final deleted = _deletedComments[postId] ?? const {};
-    final seeded = _seed(postId)?.comments ?? 0;
-    final seededLeft = [for (var i = 0; i < seeded; i++) '$postId-c$i'].where((id) => !deleted.contains(id)).length;
-    final own = (_ownComments[postId] ?? const []).where((c) => !deleted.contains(c['id'])).length;
-    return seededLeft + own;
-  }
-
-  Map<String, Object?> _seedRow(_Seed s, {required bool arabic}) {
-    final liked = _liked[s.id] ?? false;
-    return {
-      'id': s.id,
-      'author': {'id': 'user-${s.id}', 'display_name': arabic ? s.nameAr : s.nameEn},
-      'title': postTitleFrom(arabic ? s.bodyAr : s.bodyEn),
-      'body': arabic ? s.bodyAr : s.bodyEn,
-      'locked': false,
-      'instrument': s.symbol == null ? null : {'id': 'instrument-${s.symbol}', 'symbol': s.symbol},
-      'timeframe': null,
-      'direction': null,
-      'attachments': const [],
-      'visibility': 'public',
-      'status': 'published',
-      'comments_count': _commentsCount(s.id),
-      'likes_count': s.likes + (liked ? 1 : 0),
-      'liked_by_me': liked,
-      'can_edit': false,
-      'edited_at': null,
-      'created_at': _created.subtract(s.age).toIso8601String(),
-    };
-  }
-
-  Map<String, Object?> _withCounts(Map<String, Object?> row) {
-    final id = row['id']! as String;
-    final liked = _liked[id] ?? false;
-    return {
-      ...row,
-      'author': _me(),
-      'comments_count': _commentsCount(id),
-      'likes_count': liked ? 1 : 0,
-      'liked_by_me': liked,
-    };
-  }
-
-  /// `AuthorRead` للمستخدم الحالي
-  Map<String, Object?> _me() {
-    return {'id': 'me', 'display_name': _author()};
-  }
+  static String _id(String id) => Uri.encodeComponent(id);
 
   @override
-  Future<List<Post>> posts({required String languageCode}) async {
-    await _wait();
-    final arabic = languageCode == 'ar';
-    return mapValid(
-      [
-        for (final row in _ownPosts)
-          if (!_deletedPosts.contains(row['id'])) _withCounts(row),
-        for (final s in _seeded)
-          if (!_deletedPosts.contains(s.id)) _seedRow(s, arabic: arabic),
-      ],
-      (m) => postFromJson(Json(m)),
+  bool get supportsRestore => false;
+
+  @override
+  int get maxCommentLength => 2000;
+
+  @override
+  Future<PostsPage> page({required int offset}) {
+    final from = offset < 0 ? 0 : offset;
+    return _client.get<PostsPage>(
+      '/posts',
+      query: {'scope': 'all', 'limit': pageSize, 'offset': from},
+      decode: (raw) => parsePostsPage(raw, requestedOffset: from, meId: currentUserId),
     );
   }
 
   @override
-  Future<Post> create({required String body, String? symbol}) async {
-    await _wait();
+  Future<Post> create({
+    required String body,
+    String? instrumentId,
+    PostVisibility visibility = PostVisibility.public,
+  }) {
     final trimmed = body.trim();
     if (trimmed.isEmpty || trimmed.length > kPostMaxLength) throw ArgumentError.value(body, 'body');
-    if (symbol != null && !kProductSymbols.contains(symbol)) throw ArgumentError.value(symbol, 'symbol');
-    final row = <String, Object?>{
-      'id': 'own-post-${_nextId++}',
-      'author': _me(),
-      'title': postTitleFrom(trimmed),
-      'body': trimmed,
-      'instrument': symbol == null ? null : {'id': 'instrument-$symbol', 'symbol': symbol},
-      'visibility': 'public',
-      'status': 'published',
-      'comments_count': 0,
-      'likes_count': 0,
-      'liked_by_me': false,
-      'can_edit': true,
-      'created_at': DateTime.now().toUtc().toIso8601String(),
-    };
-    _ownPosts.insert(0, row);
-    return postFromJson(Json(row))!;
+    return _client.post<Post>(
+      '/posts',
+      body: {
+        'title': postTitleFrom(trimmed),
+        'body': trimmed,
+        if (instrumentId != null) 'instrument_id': instrumentId,
+        'visibility': visibility.api,
+      },
+      decode: (raw) {
+        final json = Json.from(raw);
+        final post = json == null ? null : postFromJson(json, meId: currentUserId);
+        if (post == null) throw const ApiException(ApiErrorKind.server, message: 'Post response not readable');
+        return post;
+      },
+    );
   }
 
+  /// 404 = انحذف أصلًا: نفس النتيجة
   @override
   Future<void> delete(String postId) async {
-    await _wait();
-    _deletedPosts.add(postId);
+    try {
+      await _client.delete<void>('/posts/${_id(postId)}', decode: (_) {});
+    } on ApiException catch (e) {
+      if (e.kind != ApiErrorKind.notFound) rethrow;
+    }
+  }
+
+  static LikeState _likeState(Object? raw) {
+    final json = Json.from(raw);
+    final liked = json?.boolean('liked');
+    final count = json?.integer('likes_count');
+    if (liked == null || count == null) throw const ApiException(ApiErrorKind.server, message: 'Like response not readable');
+    return (liked: liked, likesCount: count < 0 ? 0 : count);
   }
 
   @override
-  Future<void> restore(String postId) async => _deletedPosts.remove(postId);
-
-  LikeState _likeState(String postId) {
-    final liked = _liked[postId] ?? false;
-    final base = _seed(postId)?.likes ?? 0;
-    return (liked: liked, likesCount: base + (liked ? 1 : 0));
-  }
+  Future<LikeState> like(String postId) =>
+      _client.post<LikeState>('/posts/${_id(postId)}/like', decode: _likeState);
 
   @override
-  Future<LikeState> like(String postId) async {
-    await _wait();
-    _liked[postId] = true;
-    return _likeState(postId);
-  }
+  Future<LikeState> unlike(String postId) =>
+      _client.delete<LikeState>('/posts/${_id(postId)}/like', decode: _likeState);
 
+  /// 201 جديد، 200 = بلّغت قبل (نفس النتيجة)
   @override
-  Future<LikeState> unlike(String postId) async {
-    await _wait();
-    _liked[postId] = false;
-    return _likeState(postId);
-  }
-
-  @override
-  Future<void> report(String postId, ReportReason reason) async {
-    await _wait();
-    if (_ownPosts.any((p) => p['id'] == postId)) throw ArgumentError.value(postId, 'postId', 'own post');
-    reports.add({'target_type': 'post', 'target_id': postId, 'reason': reason.apiReason});
-  }
+  Future<void> report(String postId, ReportReason reason) => _client.post<void>(
+        '/reports',
+        body: {'target_type': 'post', 'target_id': postId, 'reason': reason.apiReason},
+        decode: (_) {},
+      );
 
   // ── التعليقات ──
 
   @override
-  Future<List<Comment>> comments(String threadId, {required String languageCode}) async {
-    await _wait();
-    final arabic = languageCode == 'ar';
-    final seed = _seed(threadId);
-    final deleted = _deletedComments[threadId] ?? const {};
-    final seeded = [
-      if (seed != null)
-        for (var i = 0; i < seed.comments; i++)
-          {
-            'id': '$threadId-c$i',
-            'post_id': threadId,
-            'parent_id': null,
-            'author': {
-              'id': 'reply-$i',
-              'display_name': _replyAuthors[i % _replyAuthors.length],
-            },
-            'body': (arabic ? _repliesAr : _repliesEn)[i % _repliesEn.length],
-            'status': 'published',
-            'created_at':
-                _created.subtract(seed.age).add(Duration(minutes: 10 * (seed.comments - i))).toIso8601String(),
-            'edited_at': null,
-            'can_edit': false,
-          },
-    ];
-    return mapValid(
-      [
-        for (final c in _ownComments[threadId] ?? const <Map<String, Object?>>[]) {...c, 'author': _me()},
-        ...seeded,
-      ].where((c) => !deleted.contains(c['id'])),
-      (m) => commentFromJson(Json(m)),
+  Future<List<Comment>> comments(String postId, {required String languageCode}) async =>
+      (await commentsPage(postId, languageCode: languageCode, offset: 0)).items;
+
+  @override
+  Future<CommentsPage> commentsPage(String postId, {required String languageCode, required int offset}) {
+    final from = offset < 0 ? 0 : offset;
+    return _client.get<CommentsPage>(
+      '/posts/${_id(postId)}/comments',
+      query: {'limit': commentsPageSize, 'offset': from},
+      decode: (raw) => parsePostThreadsPage(raw, requestedOffset: from, meId: currentUserId),
     );
   }
 
   @override
-  Future<Comment> addComment(String threadId, String body) async {
-    await _wait();
+  Future<Comment> addComment(String postId, String body) => postComment(postId, body);
+
+  @override
+  Future<Comment> postComment(String postId, String body, {String? parentId}) {
     final trimmed = body.trim();
     if (trimmed.isEmpty) throw ArgumentError.value(body, 'body', 'empty');
-    final row = <String, Object?>{
-      'id': 'own-comment-${_nextId++}',
-      'post_id': threadId,
-      'parent_id': null,
-      'author': _me(),
-      'body': trimmed,
-      'status': 'published',
-      'created_at': DateTime.now().toUtc().toIso8601String(),
-      'can_edit': true,
-    };
-    (_ownComments[threadId] ??= []).insert(0, row);
-    return commentFromJson(Json(row))!;
+    return _client.post<Comment>(
+      '/posts/${_id(postId)}/comments',
+      body: {'body': trimmed, if (parentId != null) 'parent_id': parentId},
+      decode: _decodeComment,
+    );
   }
 
   @override
-  Future<void> deleteComment(String threadId, String commentId) async =>
-      (_deletedComments[threadId] ??= {}).add(commentId);
+  Future<Comment> editComment(String postId, String commentId, String body) {
+    final trimmed = body.trim();
+    if (trimmed.isEmpty) throw ArgumentError.value(body, 'body', 'empty');
+    return _client.patch<Comment>(
+      '/comments/${_id(commentId)}',
+      body: {'body': trimmed},
+      decode: _decodeComment,
+    );
+  }
 
+  /// 404 = انحذف أصلًا: نفس النتيجة
   @override
-  Future<void> restoreComment(String threadId, String commentId) async => _deletedComments[threadId]?.remove(commentId);
+  Future<void> deleteComment(String postId, String commentId) async {
+    try {
+      await _client.delete<void>('/comments/${_id(commentId)}', decode: (_) {});
+    } on ApiException catch (e) {
+      if (e.kind != ApiErrorKind.notFound) rethrow;
+    }
+  }
+
+  /// ما في route: الحذف بيتأجّل (DeferredCommits)، وما منعيد نشر شي
+  @override
+  Future<void> restoreComment(String postId, String commentId) async =>
+      throw UnsupportedError('The server has no restore route');
+
+  Comment _decodeComment(Object? raw) {
+    final json = Json.from(raw);
+    final comment = json == null ? null : _postComment(json, currentUserId);
+    if (comment == null) throw const ApiException(ApiErrorKind.server, message: 'Comment response not readable');
+    return comment;
+  }
 }
 
-final class _Seed {
-  const _Seed(
-      this.id, this.nameEn, this.nameAr, this.symbol, this.age, this.likes, this.comments, this.bodyEn, this.bodyAr);
-
-  final String id;
-  final String nameEn;
-  final String nameAr;
-  final String? symbol;
-  final Duration age;
-  final int likes;
-  final int comments;
-  final String bodyEn;
-  final String bodyAr;
-}
-
-/// اسم المستخدم للمنشورات المحاكاة (الخادم الحقيقي بيعرفه من الجلسة)
+/// اسم الحساب الحالي ("Posting as …" بالـ composer)
 String postAuthorOf(AuthState auth) {
   if (auth is! SignedIn) return 'You';
   final user = auth.user;
@@ -382,17 +315,10 @@ String postAuthorOf(AuthState auth) {
   return name == null || name.isEmpty ? user.email.split('@').first : name;
 }
 
-/// اسم كاتب المنشورات والتعليقات الحالي. كل حساب مسجّل بينشر، وكل المنشورات
-/// شكلها واحد (ما في أدوار ولا شارات).
 final postAuthorProvider = Provider<String>((ref) => postAuthorOf(ref.watch(authStateProvider)));
 
-final postsRepositoryProvider = Provider<PostsRepository>(
-  (ref) => apiSource(
-    ref,
-    ApiFeature.posts,
-    simulated: () => SimulatedPostsRepository(
-      author: () => ref.read(postAuthorProvider),
-      latency: const Duration(milliseconds: 350),
-    ),
-  ),
-);
+/// المنشورات: الخادم دايمًا (R6b). حساب تاني = مستودع جديد (منشوراته هو).
+final postsRepositoryProvider = Provider<PostsRepository>((ref) {
+  final me = ref.watch(cacheOwnerProvider);
+  return ApiPostsRepository(ref.watch(apiClientProvider), currentUserId: me.isEmpty ? null : me);
+});

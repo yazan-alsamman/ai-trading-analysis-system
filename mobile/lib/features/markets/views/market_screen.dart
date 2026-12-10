@@ -7,8 +7,8 @@ import '../../../core/widgets/direction_text.dart';
 import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../core/widgets/price_flash.dart';
-import '../../../core/widgets/source_tag.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../alerts/view_models/alerts_view_model.dart';
 import '../../alerts/widgets/alerts_section.dart';
 import '../../alerts/widgets/set_alert_sheet.dart';
 import '../../forecast/view_models/forecast_view_model.dart';
@@ -20,11 +20,14 @@ import '../../signals/widgets/request_analysis_sheet.dart';
 import '../../../core/data/low_data_mode.dart';
 import '../../../core/widgets/low_data_pill.dart';
 import '../data/caching_market_data_repository.dart';
+import '../data/instrument_resolver.dart';
 import '../data/market_providers.dart';
+import '../models/instrument_catalog.dart';
 import '../models/market_models.dart';
 import '../view_models/market_view_model.dart';
 import '../widgets/feed_status_pill.dart';
 import '../widgets/indicators_sheet.dart';
+import '../widgets/instrument_source_tag.dart';
 import '../widgets/last_updated_line.dart';
 import '../widgets/market_hero.dart';
 import '../widgets/price_chart.dart';
@@ -43,6 +46,11 @@ class MarketScreen extends ConsumerWidget {
     final instruments = ref.watch(instrumentsProvider);
     final instrument = ref.watch(instrumentProvider(symbol));
     final gutter = AppSpacing.gutter(context);
+    // R4: أداة حقيقية (أو مصدرها لسّا مش معروف) = بدون أي شي مبني على المحاكاة:
+    // رأي النموذج، مناطق الخطة، التوقّع، "Size this trade"، "Request analysis"،
+    // R6a: التنبيهات رجعت للأداة الحقيقية (على الخادم، `alerts` مفعّل)
+    final simulatedOutput = ref.watch(showsSimulatedOutputProvider(symbol));
+    final alertsAvailable = ref.watch(alertsAvailableProvider(symbol));
 
     final Widget body;
     if (instrument == null) {
@@ -69,16 +77,20 @@ class MarketScreen extends ConsumerWidget {
           _PriceBlock(instrument: instrument),
           const SizedBox(height: AppSpacing.md),
           _ChartCard(instrument: instrument),
-          const SizedBox(height: AppSpacing.md),
-          _ModelReadCard(instrument: instrument),
-          const SizedBox(height: AppSpacing.lg),
-          AlertsSection(instrument: instrument),
+          if (simulatedOutput) ...[
+            const SizedBox(height: AppSpacing.md),
+            _ModelReadCard(instrument: instrument),
+          ],
+          if (alertsAvailable) ...[
+            const SizedBox(height: AppSpacing.lg),
+            AlertsSection(instrument: instrument),
+          ],
         ],
       );
     }
 
     return Scaffold(
-      floatingActionButton: instrument == null
+      floatingActionButton: instrument == null || !alertsAvailable
           ? null
           : FloatingActionButton.extended(
               onPressed: () => setAlertAndConfirm(context, instrument: instrument),
@@ -146,10 +158,13 @@ class _PriceBlock extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final quote = ref.watch(quoteProvider(instrument.symbol));
-    final feed = ref.watch(feedStatusProvider);
-    final simulated = ref.watch(marketDataRepositoryProvider).isSimulated;
-    // H5a: سعر محفوظ (بدون اتصال / المصدر فشل) → "Last updated" تحت الشارة
-    final saved = ref.watch(marketShowingSavedProvider);
+    // R4: أداة حقيقية آخر سعرها من سوق مسكّر → "Market closed"
+    final feed = ref.watch(instrumentFeedStatusProvider(instrument.symbol));
+    // H5a: سعر محفوظ (بدون اتصال / المصدر فشل) → "Last updated" تحت الشارة؛
+    // R4: كمان لما السوق مسكّر (وقت آخر سعر)
+    final saved = ref.watch(marketShowingSavedProvider) || feed == FeedStatus.marketClosed;
+    final source = ref.watch(instrumentSourceKnownProvider(instrument.symbol));
+    final real = source == InstrumentSource.real;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,8 +206,10 @@ class _PriceBlock extends ConsumerWidget {
           spacing: AppSpacing.xs,
           runSpacing: AppSpacing.xs,
           children: [
-            FeedStatusPill(status: feed),
-            if (simulated) const SourceTag(SourceKind.demo),
+            // U1: أداة حقيقية = الشارة لحالها (المصدر بوصفها الصوتي)، بدون
+            // "Live" مكرّرة؛ المحاكاة بتضل شارتها "Simulated" متل ما هي
+            FeedStatusPill(status: feed, realSource: real),
+            if (source == InstrumentSource.simulated) InstrumentSourceTag(symbol: instrument.symbol),
             // H5b: أبطأ تحديث + شموع أقل - منقول
             if (ref.watch(lowDataModeProvider)) const LowDataPill(),
           ],
@@ -219,8 +236,10 @@ class _ChartCard extends ConsumerWidget {
     final view = ref.watch(marketViewModelProvider(symbol));
     final vm = ref.read(marketViewModelProvider(symbol).notifier);
     final candles = ref.watch(liveCandlesProvider((symbol, view.timeframe)));
-    final shown = ref.watch(_shownReadProvider(symbol));
-    final forecast = ref.watch(forecastViewModelProvider(symbol));
+    // R4: أداة حقيقية = بدون مناطق خطة ولا توقّع محاكى
+    final simulatedOutput = ref.watch(showsSimulatedOutputProvider(symbol));
+    final shown = simulatedOutput ? ref.watch(_shownReadProvider(symbol)) : null;
+    final forecast = simulatedOutput ? ref.watch(forecastViewModelProvider(symbol)) : null;
 
     return AppCard(
       padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.sm, AppSpacing.xs, AppSpacing.sm),
@@ -266,7 +285,7 @@ class _ChartCard extends ConsumerWidget {
                 runSpacing: AppSpacing.xs,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  ForecastToggle(symbol: symbol),
+                  if (simulatedOutput) ForecastToggle(symbol: symbol),
                   _IndicatorsButton(symbol: symbol, count: view.indicators.length),
                 ],
               ),
@@ -343,7 +362,7 @@ class _ChartCard extends ConsumerWidget {
             ),
           ),
           // تحت شرائح الإطار: ظهوره ما بيزيح أدوات الرسم
-          ForecastLegend(instrument: instrument),
+          if (simulatedOutput) ForecastLegend(instrument: instrument),
         ],
       ),
     );
@@ -410,7 +429,8 @@ class _ModelReadCard extends ConsumerWidget {
     final symbol = instrument.symbol;
     final opportunities = ref.watch(opportunitiesProvider(symbol));
     final shown = ref.watch(_shownReadProvider(symbol));
-    final simulated = ref.watch(marketDataRepositoryProvider).isSimulated;
+    // R4: هالكرت بيبيّن على أداة محاكاة بس (أداة حقيقية = مخفي كله)
+    final simulated = ref.watch(instrumentSourceProvider(symbol)) == InstrumentSource.simulated;
 
     return opportunities.when(
       skipLoadingOnRefresh: true,

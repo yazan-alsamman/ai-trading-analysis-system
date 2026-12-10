@@ -24,6 +24,16 @@ import '../../helpers/test_app.dart';
 final class _EmptyNotifications implements NotificationsRepository {
   @override
   Future<List<AppNotification>> list({required String languageCode}) async => const [];
+  // R6a: صفحة = القائمة (متل المحاكاة)
+  @override
+  Future<NotificationsPage> page({required String languageCode, required int offset}) async {
+    final items = await list(languageCode: languageCode);
+    return NotificationsPage(items: items, hasMore: false, nextOffset: items.length);
+  }
+  @override
+  Future<int?> unreadCount() async => null;
+  @override
+  bool get supportsRestore => true;
   @override
   Future<void> setRead(String id, {required bool read}) async {}
   @override

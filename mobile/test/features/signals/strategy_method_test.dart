@@ -57,10 +57,14 @@ final class _MemoryProfiles implements SignalProfileRepository {
   Future<void> clear() async => saved = SignalProfile.defaults;
 }
 
+/// I1: 4 catalog instruments → at [kTestNow] RSI Reversal has no detected read
+/// on them; an hour later it does (EUR/USD 15m), with MA Crossover too.
+final _now = kTestNow.add(const Duration(hours: 1));
+
 ProviderContainer _container({SignalProfile? saved, _MemoryProfiles? profiles}) {
   final container = ProviderContainer(overrides: [
     connectivityOverride(),
-    ...simulatedMarketOverrides(),
+    ...simulatedMarketOverrides(clock: () => _now),
     signalProfileRepositoryProvider.overrideWithValue(profiles ?? _MemoryProfiles(saved)),
     backtestRepositoryProvider.overrideWith(
       (ref) => SimulatedBacktestRepository(source: ref.watch(simulatedMarketSourceProvider), step: Duration.zero),
@@ -81,7 +85,7 @@ BacktestRequest _wide(BacktestPeriod period, String methodId) => BacktestRequest
     );
 
 void main() {
-  final source = SimulatedMarketSource(clock: () => kTestNow);
+  final source = SimulatedMarketSource(clock: () => _now);
 
   group('AnalysisMethod catalog', () {
     test('lists exactly the technical methods: MA Crossover and RSI Reversal (EN); no AI model', () async {
@@ -133,7 +137,7 @@ void main() {
   });
 
   group('Strategy persistence (method + filters)', () {
-    test('the default strategy = MA Crossover + all 8 instruments + the existing filters', () {
+    test('the default strategy = MA Crossover + all 4 instruments + the existing filters', () {
       final d = SignalProfile.defaults;
       expect(AnalysisMethod.defaultId, AnalysisMethod.maCrossoverId);
       expect(d.methodId, AnalysisMethod.maCrossoverId);
@@ -272,7 +276,7 @@ void main() {
             if (_read(o) != _read(other[i])) differs++;
           }
         }
-        expect(differs, greaterThan(12), reason: '$method differs from the other method on most of the 24 reads');
+        expect(differs, greaterThan(6), reason: '$method differs from the other method on most of the 12 reads');
       }
     });
 

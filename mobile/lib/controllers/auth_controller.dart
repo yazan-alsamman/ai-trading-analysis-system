@@ -1,7 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../core/network/token_store.dart';
-import '../core/network/api_exception.dart';
 import '../features/auth/data/auth_api.dart';
 import '../features/auth/data/session_store.dart';
 import '../models/user_model.dart';
@@ -14,235 +16,128 @@ import '../models/user_model.dart';
 enum AuthStatus {
   /// الحالة الأولية - لم يتم البدء بعد
   idle,
-  
+
   /// جاري التحميل - في انتظار الاستجابة
   loading,
-  
+
   /// نجحت العملية
   success,
-  
+
   /// فشلت العملية
   failure,
 }
 
 // ═══════════════════════════════════════════════════════════
-// Auth Controller - متحكم المصادقة
+// Auth Controller - متحكم المصادقة (R3: دايمًا على الخادم الحقيقي)
 // ═══════════════════════════════════════════════════════════
-
-/// متحكم إدارة حالة المصادقة
-/// 
-/// مسؤوليات هذا الكلاس:
-/// - إدارة حالة المصادقة (تسجيل دخول، تسجيل، خروج)
-/// - التواصل مع طبقة الخدمات (Services)
-/// - إشعار الواجهة بالتغييرات
-/// 
-/// ⚠️ IMPORTANT: الواجهة (View) لا تتواصل مع الخدمات مباشرة
-/// يجب أن تمر جميع العمليات عبر هذا المتحكم
+//
+// - Create account = `/auth/register` بعدين دخول عادي: المستخدم "داخل" والجلسة
+//   محفوظة من لحظة الدخول (D0 7)، والتحقق من رقم واتساب بعدها اختياري.
+// - Log in = `/auth/login` + `/users/me`؛ الـ tokens بالتخزين الآمن.
+// - الإقلاع: [restoreSession] بيرجّع الجلسة المحفوظة فورًا (حتى بدون نت)،
+//   وبعدها بيحدّث المستخدم من `/users/me` بالخلفية (access منتهي → refresh
+//   بالـ interceptor؛ refresh مرفوض → [endSession]).
+// - Log out = `/auth/logout` (إذا فشل منطلع محليًا بكل الأحوال) + [endSession].
+// - الأخطاء بتنحفظ كـ objects ([lastError]، [profileFailure]، [passwordFailure]):
+//   الشاشات بتحوّلها لنص EN / AR (auth_error_text.dart)، مش نص إنجليزي من هون.
+//
+// ⚠️ IMPORTANT: الواجهة (View) لا تتواصل مع الخدمات مباشرة
+// يجب أن تمر جميع العمليات عبر هذا المتحكم
 final class AuthController extends ChangeNotifier {
-  AuthController({ImagePicker? picker, SessionStore? sessionStore, AuthApi Function()? authApi})
-      : _picker = picker ?? ImagePicker(),
-        _sessionStore = sessionStore,
-        _authApi = authApi;
+  AuthController({required AuthApi Function() authApi, ImagePicker? picker, SessionStore? sessionStore})
+      : _authApi = authApi,
+        _picker = picker ?? ImagePicker(),
+        _sessionStore = sessionStore;
 
-  /// الدخول الحقيقي (USE_REAL_API فيها auth)؛ null = المحاكاة
-  final AuthApi Function()? _authApi;
+  /// الخادم (بينقرا وقت الطلب: apiClientProvider بيقرا هالمتحكّم لما الـ
+  /// refresh ينرفض، فما في حلقة وقت البناء)
+  final AuthApi Function() _authApi;
 
-  /// أداة اختيار الصور (لصورة البروفايل) - نفس نمط
-  /// [AiChartAnalyzerController]، الواجهة ما بتلمسها مباشرة
+  /// أداة اختيار الصور (لصورة البروفايل)
   final ImagePicker _picker;
 
-  /// الجلسة المحفوظة على الجهاز (G3: الـ token بالتخزين الآمن + أقل بيانات
-  /// للمستخدم) - null = بالذاكرة بس (بدون حفظ)
+  /// الجلسة المحفوظة على الجهاز - null = بالذاكرة بس (بدون حفظ)
   final SessionStore? _sessionStore;
 
-  /// الجلسة الحالية محفوظة؟ (بعد Log in / التحقق من البريد / الاستعادة)
+  /// الجلسة الحالية محفوظة؟
   bool _sessionSaved = false;
 
-  // ═══════════════════════════════════════════════════════════
-  // Private State - الحالة الخاصة
-  // ═══════════════════════════════════════════════════════════
-  
-  /// حالة المصادقة الحالية
   AuthStatus _status = AuthStatus.idle;
-  
-  /// المستخدم الحالي المسجل
   UserModel? _currentUser;
-  
-  /// رسالة الخطأ في حالة الفشل
-  String? _errorMessage;
+  Object? _lastError;
 
-  /// حالة تحميل منفصلة لتعديل بيانات البروفايل (اسم/بريد/صورة) -
-  /// مفصولة عمدًا عن [_status] حتى ما تأثر على [isAuthenticated] أو
-  /// تتصادم مع حالة تسجيل الدخول/الخروج
   bool _isSavingProfile = false;
+  Object? _profileFailure;
 
-  /// رسالة خطأ خاصة بتعديل البروفايل
-  String? _profileError;
-
-  /// حالة تحميل منفصلة لتغيير كلمة المرور
   bool _isChangingPassword = false;
+  Object? _passwordFailure;
 
-  /// رسالة خطأ خاصة بتغيير كلمة المرور
-  String? _passwordError;
-  
   // ═══════════════════════════════════════════════════════════
-  // Public Getters - القيم العامة (للقراءة فقط)
+  // Public Getters
   // ═══════════════════════════════════════════════════════════
-  
-  /// حساب جديد بدّه تأكيد بريد (شاشة الرمز)؟ بس بالمحاكاة: الخادم ما عنده
-  /// تأكيد بريد، فبالـ API الحقيقي الحساب الجديد بيفوت عالرئيسية مباشرة.
-  bool get needsEmailVerification => _authApi == null;
 
-  /// الحصول على حالة المصادقة الحالية
   AuthStatus get status => _status;
-  
-  /// الحصول على المستخدم الحالي
+
   UserModel? get currentUser => _currentUser;
-  
-  /// الحصول على رسالة الخطأ
-  String? get errorMessage => _errorMessage;
-  
-  /// التحقق من وجود عملية تحميل جارية
+
+  /// آخر فشل لـ login / register (ApiException أو غيره) - الشاشة بتترجمه
+  Object? get lastError => _lastError;
+
   bool get isLoading => _status == AuthStatus.loading;
-  
-  /// التحقق من تسجيل دخول المستخدم
+
   bool get isAuthenticated => _currentUser != null && _status == AuthStatus.success;
 
-  /// هل في عملية حفظ بيانات بروفايل جارية؟
   bool get isSavingProfile => _isSavingProfile;
 
-  /// رسالة خطأ تعديل البروفايل الحالية (إن وجدت)
-  String? get profileError => _profileError;
+  /// آخر فشل بتعديل البروفايل (الشاشة بتترجمه)
+  Object? get profileFailure => _profileFailure;
 
-  /// هل في عملية تغيير كلمة مرور جارية؟
   bool get isChangingPassword => _isChangingPassword;
 
-  /// رسالة خطأ تغيير كلمة المرور الحالية (إن وجدت)
-  String? get passwordError => _passwordError;
-  
+  /// آخر فشل بتغيير كلمة المرور (الشاشة بتترجمه)
+  Object? get passwordFailure => _passwordFailure;
+
   // ═══════════════════════════════════════════════════════════
-  // Public Actions - العمليات العامة
+  // Sign up / in / out
   // ═══════════════════════════════════════════════════════════
-  
-  /// تسجيل مستخدم جديد
-  /// 
-  /// Parameters:
-  /// - [fullName]: الاسم الكامل (بيصير الاسم المعروض)
-  /// - [email]: البريد الإلكتروني
-  /// - [password]: كلمة المرور
-  /// 
-  /// في حالة النجاح: [status] = [AuthStatus.success] و [currentUser] يتم تعيينه
-  /// في حالة الفشل: [status] = [AuthStatus.failure] و [errorMessage] يتم تعيينه
-  Future<void> register({
-    required String fullName,
-    required String email,
-    required String password,
-  }) async {
+
+  /// `/auth/register` بعدين دخول: داخل والجلسة محفوظة
+  Future<void> register({required String fullName, required String email, required String password}) =>
+      _signIn(() => _authApi().register(fullName: fullName, email: email, password: password));
+
+  /// `/auth/login` + `/users/me`
+  Future<void> login({required String email, required String password}) =>
+      _signIn(() => _authApi().login(email: email, password: password));
+
+  Future<void> _signIn(Future<LoginResult> Function() request) async {
     _setLoading();
-    
     try {
-      final api = _authApi;
-      if (api != null) {
-        // API حقيقي: /auth/register ثم /auth/login، والجلسة بتنحفظ هلّق
-        final result = await api().register(fullName: fullName, email: email, password: password);
-        _currentUser = result.user;
-        await persistSession(tokens: result.tokens);
-        _setStatus(AuthStatus.success);
-        return;
-      }
-
-      await Future.delayed(const Duration(seconds: 2));
-      
-      // محاكاة إنشاء مستخدم جديد
-      _currentUser = UserModel(
-        id: 'uid_${DateTime.now().millisecondsSinceEpoch}',
-        email: email,
-        displayName: fullName,
-        createdAt: DateTime.now(),
-        // حساب الـ mock = متداول دايمًا؛ الدور بينحفظ مع الجلسة وبيرجع بعد الإقلاع
-        role: UserRole.trader,
-      );
-
-      // الحساب الجديد داخل بالذاكرة بس: الجلسة ما بتنحفظ قبل التحقق من
-      // البريد (OtpViewModel → [persistSession]). سكّر التطبيق بنص التسجيل
-      // = الإقلاع الجاي على Welcome.
+      final result = await request();
+      _currentUser = result.user;
+      await persistSession(tokens: result.tokens);
       _setStatus(AuthStatus.success);
     } catch (error) {
-      _setError(_parseError(error));
+      _setError(error);
     }
   }
-  
-  /// تسجيل دخول مستخدم موجود
-  /// 
-  /// Parameters:
-  /// - [email]: البريد الإلكتروني
-  /// - [password]: كلمة المرور
-  Future<void> login({
-    required String email,
-    required String password,
-  }) async {
-    _setLoading();
-    
-    try {
-      final api = _authApi;
-      if (api != null) {
-        // API حقيقي: الـ tokens والمستخدم من السيرفر
-        final result = await api().login(email: email, password: password);
-        _currentUser = result.user;
-        await persistSession(tokens: result.tokens);
-        _setStatus(AuthStatus.success);
-        return;
-      }
 
-      // TODO: استبدال هذا بـ API call حقيقي عبر AuthService
-      await Future.delayed(const Duration(seconds: 2));
-      
-      // محاكاة تسجيل دخول
-      _currentUser = UserModel(
-        // H5c: معرّف لكل حساب (كان `uid_mock` لكل إيميل، فحسابين كانوا "نفس
-        // المستخدم" بالكاش). نفس الإيميل = نفس المعرّف.
-        id: 'uid_${email.trim().toLowerCase()}',
-        email: email,
-        // تسجيل دخول الـ mock = متداول دايمًا (SessionStore بيحفظ الدور، restoreSession بيرجّعه)
-        role: UserRole.trader,
-      );
-
-      // TODO: لما نربط الـ API الحقيقي، الـ token رح يجي من استجابة
-      // السيرفر مباشرة (مثلاً response['token']) بدل التوليد الوهمي
-      await persistSession();
-
-      _setStatus(AuthStatus.success);
-    } catch (error) {
-      _setError(_parseError(error));
-    }
-  }
-  
-  /// تسجيل خروج المستخدم الحالي
+  /// تسجيل الخروج: الخادم بيسكّر جلسة هالجهاز؛ إذا فشل (ما في نت) منطلع محليًا
+  /// بكل الأحوال (الـ tokens بتنمسح من الجهاز)
   Future<void> logout() async {
     _setLoading();
-    
     try {
-      final api = _authApi;
-      if (api != null) {
-        // الخادم بيسكّر جلسة هالجهاز؛ إذا فشل (ما في نت) منطلع محليًا بكل الأحوال
-        try {
-          await api().logout();
-        } catch (error) {
-          debugPrint('AuthController: server logout failed: $error');
-        }
-      } else {
-        await Future.delayed(const Duration(seconds: 1));
-      }
-
-      await endSession();
+      await _authApi().logout();
     } catch (error) {
-      _setError(_parseError(error));
+      debugPrint('AuthController: server logout failed: $error');
     }
+    await endSession();
   }
 
-  /// نهاية الجلسة (الطريق الوحيد من "داخل" لـ "طالع"): بيمسح الجلسة المحفوظة،
-  /// بعدين بيطلّع المستخدم - والـ router بيرجع لـ Welcome ويمسح الشجرة.
-  /// تسجيل الخروج بيستخدمها، والـ AuthInterceptor كمان لما الـ refresh ينرفض (E1).
+  /// نهاية الجلسة (الطريق الوحيد من "داخل" لـ "طالع"): بيمسح الجلسة المحفوظة
+  /// (المستخدم + الـ tokens)، بعدين بيطلّع المستخدم - authStateProvider بيصير
+  /// SignedOut، الـ router بيرجع لـ Welcome، و userCacheGuardProvider بيمسح كل
+  /// بيانات الحساب (الكاش، الإعدادات الشخصية). تسجيل الخروج بيستخدمها، والـ
+  /// AuthInterceptor لما الـ refresh ينرفض.
   Future<void> endSession() async {
     try {
       await _sessionStore?.clear();
@@ -251,14 +146,15 @@ final class AuthController extends ChangeNotifier {
     } finally {
       _sessionSaved = false;
       _currentUser = null;
+      _lastError = null;
+      _profileFailure = null;
+      _passwordFailure = null;
       _setStatus(AuthStatus.idle);
     }
   }
 
-  /// يحفظ الجلسة الحالية على الجهاز (الإقلاع الجاي بيفتح على الرئيسية):
-  /// بعد Log in، وبعد التحقق من البريد لحساب جديد (مش قبل). فشل الحفظ ما
-  /// بيوقف الدخول - الجلسة بتضل بالذاكرة بس. [tokens] = استجابة `/auth/login`
-  /// لما الـ API الحقيقي مفعّل للـ auth (E1: SessionStore.realApi).
+  /// يحفظ الجلسة الحالية على الجهاز (الإقلاع الجاي بيفتح على الرئيسية). فشل
+  /// الحفظ ما بيوقف الدخول - الجلسة بتضل بالذاكرة بس.
   Future<void> persistSession({TokenPair? tokens}) async {
     final user = _currentUser;
     if (user == null || _sessionStore == null) return;
@@ -270,8 +166,8 @@ final class AuthController extends ChangeNotifier {
     }
   }
 
-  /// الـ splash: بيقرأ الجلسة المحفوظة؛ إذا موجودة المستخدم بيرجع داخل
-  /// (true)، غير هيك بيضل طالع (false). أي خطأ بالتخزين = ما في جلسة.
+  /// الـ splash: الجلسة المحفوظة (tokens صالحة + المستخدم) → داخل فورًا
+  /// (true)، وبعدها تحديث المستخدم من `/users/me` بالخلفية. غير هيك طالع.
   Future<bool> restoreSession() async {
     if (_currentUser != null) return true;
     final store = _sessionStore;
@@ -282,185 +178,172 @@ final class AuthController extends ChangeNotifier {
       _currentUser = user;
       _sessionSaved = true;
       _setStatus(AuthStatus.success);
+      unawaited(refreshProfile());
       return true;
     } catch (error) {
       debugPrint('AuthController: could not read the saved session: $error');
       return false;
     }
   }
-  
-  /// مسح الخطأ السابق
-  /// 
-  /// يستخدم لإعادة تعيين حالة الواجهة
-  void clearError() {
-    _errorMessage = null;
-    if (_status == AuthStatus.failure) {
-      _setStatus(AuthStatus.idle);
+
+  /// `GET /users/me` → المستخدم الحالي (الاسم، الدور، الرقم). فشل الشبكة =
+  /// منضل عالنسخة المحفوظة؛ 401 بعد refresh مرفوض = الـ interceptor طلّع المستخدم.
+  Future<void> refreshProfile() async {
+    final before = _currentUser;
+    if (before == null) return;
+    try {
+      final fresh = await _authApi().me();
+      await _applyServerUser(fresh, expectedId: before.id);
+    } catch (error) {
+      debugPrint('AuthController: could not refresh the profile: $error');
     }
   }
 
+  void clearError() {
+    _lastError = null;
+    if (_status == AuthStatus.failure) _setStatus(AuthStatus.idle);
+  }
+
   // ═══════════════════════════════════════════════════════════
-  // Profile Editing - تعديل بيانات البروفايل
+  // Profile - `PATCH /users/me`
   // ═══════════════════════════════════════════════════════════
 
-  /// تعديل الاسم المعروض و/أو البريد الإلكتروني للمستخدم الحالي
-  ///
-  /// يرجع `true` بحالة النجاح و`false` بحالة الفشل (راجع
-  /// [profileError] للتفاصيل). القيم null بتُترك كما هي (بدون تعديل).
-  Future<bool> updateProfile({String? displayName, String? email}) async {
+  /// يغيّر الاسم (البريد ما بيتغيّر من التطبيق: ما في API إله). true = نجح.
+  Future<bool> updateProfile({required String displayName}) async {
     if (_currentUser == null) return false;
-
     _isSavingProfile = true;
-    _profileError = null;
+    _profileFailure = null;
     notifyListeners();
-
     try {
-      final api = _authApi;
-      if (api != null) {
-        // الخادم بيغيّر الاسم بس (تغيير البريد مش مدعوم بالـ API)
-        if (email != null && email.trim().toLowerCase() != _currentUser!.email.toLowerCase()) {
-          throw const ApiException(ApiErrorKind.validation, message: 'email_change_not_supported');
-        }
-        final updated = await api().updateName(displayName ?? _currentUser!.displayName ?? '');
-        _currentUser = _currentUser!.copyWith(displayName: updated.displayName);
-      } else {
-        await Future.delayed(const Duration(milliseconds: 900));
-        _currentUser = _currentUser!.copyWith(
-          displayName: displayName,
-          email: email,
-        );
-      }
-      // الجلسة المحفوظة بتاخد الاسم/البريد الجديد (الإقلاع الجاي بيعرضهن)
-      if (_sessionSaved) await persistSession();
-
+      final updated = await _authApi().updateName(displayName);
+      await _applyServerUser(updated, expectedId: _currentUser!.id);
       _isSavingProfile = false;
       notifyListeners();
       return true;
     } catch (error) {
-      _profileError = _parseError(error);
+      _profileFailure = error;
       _isSavingProfile = false;
       notifyListeners();
       return false;
     }
   }
 
-  /// اختيار صورة بروفايل جديدة من المعرض أو الكاميرا وتعيينها مباشرة
-  /// للمستخدم الحالي
+  /// صورة البروفايل: على الجهاز بس (ما في API للصورة)
   Future<void> pickAvatar({required ImageSource source}) async {
     if (_currentUser == null) return;
-
     try {
       final picked = await _picker.pickImage(source: source, maxWidth: 512, maxHeight: 512, imageQuality: 85);
-      if (picked == null) return; // المستخدم لغى الاختيار
-
+      if (picked == null) return;
       _currentUser = _currentUser!.copyWith(avatarUrl: picked.path);
       notifyListeners();
     } catch (error) {
-      _profileError = 'Could not open the image. Please try again.';
+      _profileFailure = error;
       notifyListeners();
     }
   }
 
-  /// إزالة صورة البروفايل الحالية والرجوع للأيقونة الافتراضية (الحرف
-  /// الأول من الاسم)
   void removeAvatar() {
-    if (_currentUser?.avatarUrl == null) return;
+    final user = _currentUser;
+    if (user?.avatarUrl == null) return;
     _currentUser = UserModel(
-      id: _currentUser!.id,
-      email: _currentUser!.email,
-      displayName: _currentUser!.displayName,
-      avatarUrl: null,
-      createdAt: _currentUser!.createdAt,
-      role: _currentUser!.role,
+      id: user!.id,
+      email: user.email,
+      displayName: user.displayName,
+      createdAt: user.createdAt,
+      role: user.role,
+      phoneE164: user.phoneE164,
+      phoneVerifiedAt: user.phoneVerifiedAt,
     );
     notifyListeners();
   }
 
-
   // ═══════════════════════════════════════════════════════════
-  // Password Management - إدارة كلمة المرور
+  // Password - `POST /users/me/password` ثم دخول من جديد
   // ═══════════════════════════════════════════════════════════
 
-  /// تغيير كلمة مرور المستخدم الحالي
-  ///
-  /// Parameters:
-  /// - [currentPassword]: كلمة المرور الحالية (للتحقق)
-  /// - [newPassword]: كلمة المرور الجديدة
-  ///
-  /// يرجع `true` بحالة النجاح و`false` بحالة الفشل (راجع
-  /// [passwordError] للتفاصيل)
-  Future<bool> changePassword({
-    required String currentPassword,
-    required String newPassword,
-  }) async {
+  /// الخادم بيتحقق من الحالية (400 = غلط) وبيسكّر كل الجلسات، فمنرجع نفوت
+  /// بالجديدة (tokens جديدة لهالجهاز). إذا الدخول من جديد فشل: الكلمة تغيّرت
+  /// بس الجلسة خلصت → [endSession] (Log in من جديد). true = الكلمة تغيّرت.
+  Future<bool> changePassword({required String currentPassword, required String newPassword}) async {
+    final user = _currentUser;
+    if (user == null) return false;
     _isChangingPassword = true;
-    _passwordError = null;
+    _passwordFailure = null;
     notifyListeners();
-
     try {
-      final api = _authApi;
-      final user = _currentUser;
-      if (api != null && user != null) {
-        // الخادم بيتحقق من الحالية، وبيسكّر كل الجلسات → tokens جديدة لهالجهاز
-        final result = await api().changePassword(
-          email: user.email,
-          currentPassword: currentPassword,
-          newPassword: newPassword,
-        );
-        _currentUser = result.user;
-        await persistSession(tokens: result.tokens);
-      } else {
-        await Future.delayed(const Duration(milliseconds: 900));
-      }
-
-      _isChangingPassword = false;
-      notifyListeners();
-      return true;
+      await _authApi().changePassword(currentPassword: currentPassword, newPassword: newPassword);
     } catch (error) {
-      _passwordError = _parseError(error);
+      _passwordFailure = error;
       _isChangingPassword = false;
       notifyListeners();
       return false;
     }
+    try {
+      final result = await _authApi().login(email: user.email, password: newPassword);
+      _currentUser = result.user.copyWith(avatarUrl: user.avatarUrl);
+      await persistSession(tokens: result.tokens);
+    } catch (error) {
+      debugPrint('AuthController: re-login after the password change failed: $error');
+      _isChangingPassword = false;
+      await endSession();
+      return true;
+    }
+    _isChangingPassword = false;
+    notifyListeners();
+    return true;
   }
 
-  
   // ═══════════════════════════════════════════════════════════
-  // Private Helper Methods - دوال مساعدة خاصة
+  // WhatsApp number - `/users/me/phone*`
   // ═══════════════════════════════════════════════════════════
-  
-  /// تعيين حالة التحميل
+
+  /// بيبعت رمز على واتساب للرقم (E.164). الأخطاء بتطلع للمتّصل (Verify screen).
+  Future<OtpSent> requestPhoneCode(String phoneE164) => _authApi().requestPhoneCode(phoneE164);
+
+  /// الرمز صح → الرقم انحفظ عالحساب (والجلسة المحفوظة بتاخده)
+  Future<void> verifyPhone({required String phoneE164, required String code}) async {
+    final user = await _authApi().verifyPhone(phoneE164: phoneE164, code: code);
+    final current = _currentUser;
+    if (current == null) return;
+    await _applyServerUser(user, expectedId: current.id);
+  }
+
+  /// يشيل الرقم عن الحساب
+  Future<void> removePhone() async {
+    await _authApi().removePhone();
+    final current = _currentUser;
+    if (current == null) return;
+    _currentUser = current.copyWith(clearPhone: true);
+    if (_sessionSaved) await persistSession();
+    notifyListeners();
+  }
+
+  /// مستخدم من الخادم → الحالي (الصورة المحلية بتضل). مستخدم تاني (طلع وفات
+  /// غيره بالنص) = ما منلمس شي.
+  Future<void> _applyServerUser(UserModel fresh, {required String expectedId}) async {
+    final current = _currentUser;
+    if (current == null || current.id != expectedId || fresh.id != expectedId) return;
+    _currentUser = fresh.copyWith(avatarUrl: current.avatarUrl);
+    if (_sessionSaved) await persistSession();
+    notifyListeners();
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // Private Helpers
+  // ═══════════════════════════════════════════════════════════
+
   void _setLoading() {
-    _errorMessage = null;
+    _lastError = null;
     _setStatus(AuthStatus.loading);
   }
-  
-  /// تعيين حالة الخطأ
-  void _setError(String message) {
-    _errorMessage = message;
+
+  void _setError(Object error) {
+    _lastError = error;
     _setStatus(AuthStatus.failure);
   }
-  
-  /// تعيين الحالة وإشعار المستمعين
+
   void _setStatus(AuthStatus newStatus) {
     _status = newStatus;
     notifyListeners();
-  }
-  
-  /// تحويل الخطأ إلى رسالة مفهومة
-  String _parseError(dynamic error) {
-    if (error is ApiException) {
-      if (error.kind == ApiErrorKind.unauthorized) return 'The email or password is incorrect';
-      if (error.message == 'email_change_not_supported') return 'Changing the email is not available yet';
-      if (error.kind == ApiErrorKind.conflict) return 'An account with this email already exists';
-      if (error.kind == ApiErrorKind.validation) return 'Please check the details and try again';
-      if (error.isOffline) return 'Network error. Please check your connection';
-      if (error.kind == ApiErrorKind.rateLimited) return 'Too many attempts. Please wait and try again';
-    }
-    // TODO: تحسين معالجة الأخطاء بناءً على نوع الخطأ
-    if (error.toString().contains('network')) {
-      return 'Network error. Please check your connection';
-    }
-    return 'An error occurred. Please try again';
   }
 }

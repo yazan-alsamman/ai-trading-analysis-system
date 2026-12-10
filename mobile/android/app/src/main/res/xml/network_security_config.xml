@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R2: plain HTTP is allowed ONLY for the backend server (no HTTPS yet).
+     Everything else stays HTTPS-only. Debug builds use src/debug/res/xml/
+     network_security_config.xml instead (adds the emulator host 10.0.2.2).
+     Remove the domain-config once the server runs on HTTPS (docs/https.md). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">187.127.76.76</domain>
+    </domain-config>
+</network-security-config>

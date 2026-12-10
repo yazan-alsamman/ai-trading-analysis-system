@@ -31,9 +31,13 @@ import 'package:trading_app/features/signals/views/signal_detail_screen.dart';
 
 import '../../helpers/test_app.dart';
 
-final _source = SimulatedMarketSource(clock: () => kTestNow);
+/// I1: 4 catalog instruments → at [kTestNow] RSI Reversal has no detected read
+/// on them; an hour later it does (EUR/USD 15m), with MA Crossover too.
+final _now = kTestNow.add(const Duration(hours: 1));
 
-/// أول (أداة، إطار، طريقة) قراءتها مكتشفة / محايدة على [kTestNow]
+final _source = SimulatedMarketSource(clock: () => _now);
+
+/// أول (أداة، إطار، طريقة) قراءتها مكتشفة / محايدة على [_now]
 AnalysisRequest _find({required bool detected, String? method}) {
   final repo = SimulatedSignalsRepository(source: _source);
   for (final m in method == null ? AnalysisMethod.knownIds : [method]) {
@@ -45,7 +49,7 @@ AnalysisRequest _find({required bool detected, String? method}) {
       }
     }
   }
-  throw StateError('no ${detected ? 'detected' : 'neutral'} read at kTestNow');
+  throw StateError('no ${detected ? 'detected' : 'neutral'} read at _now');
 }
 
 /// مصدر بنتحكّم فيه: كل طلب تحليل بيستنى لحد ما نكمّله نحن، بعدين بيرجّع
@@ -118,7 +122,7 @@ typedef _Setup = ({
 _Setup _setUp({SignalsRepository? signals, _MemoryProfiles? profiles}) {
   final container = ProviderContainer(overrides: [
     connectivityOverride(),
-    ...simulatedMarketOverrides(),
+    ...simulatedMarketOverrides(clock: () => _now),
     signalProfileRepositoryProvider.overrideWithValue(profiles ?? _MemoryProfiles()),
     signalsRepositoryProvider.overrideWithValue(
       signals ?? SimulatedSignalsRepository(source: _source, requestLatencyScale: 0.01),
@@ -194,7 +198,7 @@ void main() {
       );
       expect(later.requestedSignals(signal.validUntil.add(const Duration(minutes: 1))), isEmpty);
       final expiring = SimulatedSignalsRepository(
-        source: SimulatedMarketSource(clock: () => kTestNow),
+        source: SimulatedMarketSource(clock: () => _now),
         requestLatencyScale: 0,
       );
       final kept = await expiring.requestAnalysis(_find(detected: true));
@@ -219,7 +223,7 @@ void main() {
       final run = repo.requestAnalysis(_find(detected: true), cancel: token);
       token.cancel();
       await expectLater(run, throwsA(isA<AnalysisCancelledException>()));
-      expect(repo.requestedSignals(kTestNow), isEmpty);
+      expect(repo.requestedSignals(_now), isEmpty);
       expect(
         () => repo.requestAnalysis(const AnalysisRequest(symbol: 'BTC/USD', timeframe: Timeframe.h1)),
         throwsArgumentError,
@@ -313,7 +317,7 @@ void main() {
       gated.calls.single.gate.complete();
       await run;
       expect(setup.container.read(requestAnalysisViewModelProvider), isA<RequestIdle>());
-      expect(gated.sim.requestedSignals(kTestNow), isEmpty);
+      expect(gated.sim.requestedSignals(_now), isEmpty);
       vm.cancel(); // مش شغّال: ولا شي
       expect(setup.container.read(requestAnalysisViewModelProvider), isA<RequestIdle>());
     });
@@ -441,7 +445,7 @@ void main() {
       expect(gated.calls.single.cancel!.isCancelled, isTrue);
       gated.calls.single.gate.complete();
       await run; // ما في استثناء من كتابة بعد الـ dispose
-      expect(gated.sim.requestedSignals(kTestNow), isEmpty);
+      expect(gated.sim.requestedSignals(_now), isEmpty);
     });
 
     test('state transitions are guarded (State pattern)', () {

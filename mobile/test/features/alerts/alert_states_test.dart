@@ -99,6 +99,9 @@ final class ManualMarket implements MarketDataRepository {
 
   @override
   Stream<List<Quote>> ticks() => controller.stream;
+
+  @override
+  Stream<Candle> liveCandles(String symbol, Timeframe timeframe) => const Stream.empty();
 }
 
 /// repository محلي بتعديل/فحص بنتحكّم متى بيخلص
@@ -572,7 +575,7 @@ void main() {
           triggeredAt: kTestNow.subtract(const Duration(minutes: 30)),
           triggeredPrice: 2400.55),
       alertOf('expired',
-          symbol: 'AUD/USD', value: 0.7, status: AlertStatus.expired, expiresAt: kTestNow.subtract(const Duration(hours: 1))),
+          symbol: 'GBP/USD', value: 0.7, status: AlertStatus.expired, expiresAt: kTestNow.subtract(const Duration(hours: 1))),
       alertOf('t-old',
           symbol: 'USD/JPY',
           condition: AlertCondition.crossesBelow,
@@ -608,7 +611,7 @@ void main() {
       expect(top(tester, find.textContaining('EUR/USD · Rises')), lessThan(top(tester, find.text('Alert history'))));
       expect(top(tester, find.textContaining('GBP/USD · Falls')), lessThan(top(tester, find.text('Alert history'))));
       final xau = top(tester, find.textContaining('XAU/USD · Rises'));
-      final aud = top(tester, find.textContaining('AUD/USD · Rises'));
+      final aud = top(tester, find.textContaining('GBP/USD · Rises'));
       final jpy = top(tester, find.textContaining('USD/JPY · Falls'));
       expect(top(tester, find.text('Alert history')), lessThan(xau));
       expect(xau, lessThan(aud));
@@ -628,7 +631,7 @@ void main() {
       await pumpAlerts(tester);
       expect(find.bySemanticsLabel(RegExp(r'^EUR/USD · Rises to 1\.20000, Active\. Until ')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^XAU/USD · Rises to 2400\.00, Triggered at 2400\.55\. ')), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp(r'^AUD/USD · Rises to 0\.70000, Expired\. ')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^GBP/USD · Rises to 0\.70000, Expired\. ')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^GBP/USD · Falls to 1\.10000, Paused')), findsOneWidget);
       handle.dispose();
     });

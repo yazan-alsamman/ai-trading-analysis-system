@@ -86,7 +86,6 @@ void main() {
       return SessionStore(
         secureStorage: SecureStorageService(),
         preferences: await SharedPreferences.getInstance(),
-        realApi: true,
       );
     }
 
@@ -123,9 +122,9 @@ void main() {
       expect([saved.user, saved.access, saved.refresh], [null, null, null]);
     });
 
-    test('only the G3 mock token (no refresh token) is not a real session', () async {
+    test('only the old G3 mock token (no refresh token) is not a real session', () async {
       final saved = SavedSession(user: _user);
-      final s = await store(prefs: saved.prefs, secure: saved.secure);
+      final s = await store(prefs: saved.prefs, secure: {'auth_token': 'mock_token_${_user.id}'});
       expect(await s.read(), isNull);
       expect((await _stored()).user, isNull);
     });
@@ -147,7 +146,7 @@ void main() {
       expect((await _stored()).refresh, isNull);
     });
 
-    testWidgets('simulated (default): the G3 mock session still opens Home', (tester) async {
+    testWidgets('no USE_REAL_API flag: auth is still real, a saved session opens Home', (tester) async {
       final saved = SavedSession(user: _user);
       await _coldStart(
         tester,

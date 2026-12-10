@@ -5,6 +5,7 @@ import 'package:trading_app/features/assistant/data/chart_analysis_repository.da
 import 'package:trading_app/features/assistant/models/chart_analysis.dart';
 import 'package:trading_app/features/auth/data/auth_api.dart';
 import 'package:trading_app/features/markets/data/api_market_data_repository.dart';
+import 'package:trading_app/features/markets/data/instrument_resolver.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
 import 'package:trading_app/features/news/data/news_repository.dart';
 
@@ -14,9 +15,9 @@ import '../../helpers/fake_api.dart';
 void main() {
   const instruments = {
     'items': [
-      {'id': 'i-xau', 'symbol': 'XAU/USD', 'market': 'commodity', 'price_precision': 2, 'is_active': true},
-      {'id': 'i-eur', 'symbol': 'EUR/USD', 'market': 'forex', 'price_precision': 5, 'is_active': true},
-      {'id': 'i-btc', 'symbol': 'BTC/USDT', 'market': 'crypto', 'price_precision': 2, 'is_active': true},
+      {'id': 'i-xau', 'symbol': 'XAU/USD', 'source': 'fxpro', 'market': 'commodity', 'price_precision': 2, 'is_active': true},
+      {'id': 'i-eur', 'symbol': 'EUR/USD', 'source': 'fxpro', 'market': 'forex', 'price_precision': 5, 'is_active': true},
+      {'id': 'i-btc', 'symbol': 'BTC/USDT', 'source': 'fxpro', 'market': 'crypto', 'price_precision': 2, 'is_active': true},
     ],
     'total': 3,
   };
@@ -43,20 +44,25 @@ void main() {
     expect(adapter.to('/auth/login'), hasLength(1));
   });
 
-  test('markets: product instruments only, candles by id, quote from the last 25 hourly candles', () async {
+  test('markets (R4): real instruments from the resolver only, candles by server id, quote from 25 hourly candles', () async {
     final adapter = FakeApiAdapter((o) {
       if (o.uri.path.endsWith('/market/instruments')) return const FakeReply(200, instruments);
       return FakeReply(200, candles(25, 2600));
     });
-    final repo = ApiMarketDataRepository(fakeApiClient(adapter));
-    expect((await repo.instruments()).map((i) => i.symbol), ['EUR/USD', 'XAU/USD']);
+    final client = fakeApiClient(adapter);
+    final resolver = ApiInstrumentResolver.client(client);
+    // R4: catalog rule: only XAU/USD may be real; EUR/USD stays simulated, crypto is dropped
+    final repo = ApiMarketDataRepository(client, resolver: resolver, now: () => DateTime.utc(2025, 11, 25, 16, 30));
+    expect((await repo.instruments()).map((i) => i.symbol), ['XAU/USD']);
     final series = await repo.candles('XAU/USD', Timeframe.h4, limit: 50);
     expect(series, hasLength(25));
     expect(adapter.requests.last.uri.path, endsWith('/market/instruments/i-xau/candles'));
     expect(adapter.requests.last.uri.queryParameters, {'timeframe': '4h', 'limit': '50'});
     final quotes = await repo.quotes();
-    final gold = quotes.firstWhere((q) => q.symbol == 'XAU/USD');
+    final gold = quotes.single;
+    expect(gold.symbol, 'XAU/USD');
     expect(gold.price, 2625);
+    // the close 24 hours before the last candle (index 0 of 25 hourly candles)
     expect(gold.reference, 2601);
     expect(adapter.to('/market/instruments'), hasLength(1), reason: 'instruments are loaded once');
   });
@@ -98,7 +104,7 @@ void main() {
       });
     });
     final repo = ApiNewsRepository(fakeApiClient(adapter));
-    final articles = await repo.articles(languageCode: 'ar');
+    final articles = (await repo.page(languageCode: 'ar', offset: 0)).items;
     expect(articles.single.title, 'Gold steadies');
     expect(articles.single.symbols, ['XAU/USD']);
     final mood = await repo.mood();
@@ -109,7 +115,7 @@ void main() {
 
   test('chart image analysis: server reading → symbol, timeframe, pattern and trend', () {
     final a = ApiChartAnalysisRepository.analysisFromServer(
-      Json({
+      const Json({
         'status': 'ok',
         'created_at': '2026-12-01T10:00:00Z',
         'result': {
@@ -130,7 +136,7 @@ void main() {
     expect(a.pattern, ChartPattern.triangle);
     expect(a.trend, PictureTrend.rising);
     expect(
-      () => ApiChartAnalysisRepository.analysisFromServer(Json({'status': 'not_chart', 'result': {'is_chart': false}}), sha256: 'x', now: DateTime.utc(2026)),
+      () => ApiChartAnalysisRepository.analysisFromServer(const Json({'status': 'not_chart', 'result': {'is_chart': false}}), sha256: 'x', now: DateTime.utc(2026)),
       throwsA(anything),
     );
   });

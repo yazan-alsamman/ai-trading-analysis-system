@@ -16,8 +16,8 @@ export '../shell/shell_tab.dart';
 //
 // امتداد (Extension) على [BuildContext] بيوفر دالة تنقّل واحدة لكل شاشة،
 // فالشاشات ما بتعرف شو المسار ولا شلون بينبنى - بس "بدي روح عالـ Market".
-// - Type-safe: `context.pushOtpVerification(email: ...)` ما بيسمح تنسى
-//   تمرر `email` أو تمرره بنوع غلط.
+// - Type-safe: `context.pushOtpVerification(phone: ...)` ما بيسمح تنسى
+//   تمرر `phone` أو تمرره بنوع غلط.
 // - كل المسارات مركزية (app_routes.dart + جدولها بـ app_router.dart).
 // - push = فوق الشاشة الحالية (جوّا فرع التبويب أو على الجذر حسب جدول
 //   الـ routes)، go = يبدّل الشجرة كلها (دخول، تبويب).
@@ -76,7 +76,8 @@ extension AppNavigator on BuildContext {
       replace ? _router.pushReplacement<void>(AppRoutes.registration) : _router.push<void>(AppRoutes.registration);
 
   /// من Create account للتحقق من البريد
-  Future<void> pushOtpVerification({required String email}) => _router.push<void>(AppRoutes.otp(email));
+  Future<void> pushOtpVerification({required String phone, bool fromSettings = false}) =>
+      _router.push<void>(AppRoutes.otp(phone, fromSettings: fromSettings));
 
   /// دخول ناجح (Login أو OTP) - بيبدّل الشجرة كلها بالهوم، حتى زر الرجوع ما
   /// يرجّع المستخدم لشاشات الدخول بعد ما دخل
@@ -135,6 +136,13 @@ extension AppNavigator on BuildContext {
   // ── News ──────────────────────────────────────────────────
 
   Future<void> pushNewsDetail(String articleId) => _router.push<void>(AppRoutes.newsDetail(articleId));
+
+  /// N1: قارئ المقال الأصلي (شاشة كاملة بدون شريط سفلي) - نفس حماية الضغطة
+  /// المزدوجة تبع [pushMarket]
+  Future<void> pushNewsReader(String articleId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.newsReader(articleId));
+  }
 
   // ── Notifications / Profile ──────────────────────────────
 

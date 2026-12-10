@@ -23,6 +23,7 @@ import 'package:trading_app/core/network/connectivity_source.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/features/alerts/data/alerts_repository.dart';
 import 'package:trading_app/features/auth/auth_state.dart';
+import 'package:trading_app/features/auth/data/auth_api.dart';
 import 'package:trading_app/features/auth/data/session_store.dart';
 import 'package:trading_app/features/community/data/posts_repository.dart';
 import 'package:trading_app/features/markets/data/market_data_repository.dart';
@@ -31,6 +32,7 @@ import 'package:trading_app/features/markets/data/simulated_market_source.dart';
 import 'package:trading_app/features/membership/data/membership_repository.dart';
 import 'package:trading_app/features/membership/models/membership_models.dart';
 import 'package:trading_app/features/news/data/news_repository.dart';
+import 'package:trading_app/features/news/models/news_models.dart';
 import 'package:trading_app/features/signals/data/signals_repository.dart';
 import 'package:trading_app/features/notifications/data/notification_permission_service.dart';
 import 'package:trading_app/features/notifications/data/notifications_repository.dart';
@@ -39,6 +41,11 @@ import 'package:trading_app/features/notifications/data/telegram_link_repository
 import 'package:trading_app/l10n/app_localizations.dart';
 import 'package:trading_app/models/user_model.dart';
 import 'package:trading_app/providers/locale_provider.dart';
+
+import 'fake_api.dart';
+import 'fake_auth_api.dart';
+import 'fake_news_repository.dart';
+import 'fake_posts_repository.dart';
 
 /// أربعاء 21 تشرين الأول 2026، 14:05 UTC - وقت ثابت لكل الاختبارات (أسعار حتمية)
 final kTestNow = DateTime.utc(2026, 10, 21, 14, 5);
@@ -79,6 +86,12 @@ List<Override> cachedMarketOverrides({
   ];
 }
 
+/// R6a-news: أول صفحة أخبار (كانت `articles()` قبل الصفحات)
+extension NewsFirstPage on NewsRepository {
+  Future<List<NewsArticle>> firstPage({required String languageCode}) async =>
+      (await page(languageCode: languageCode, offset: 0)).items;
+}
+
 /// H5b: طبقة الكاش الحقيقية للإشارات والأخبار والإشعارات فوق مصادر محاكاة
 /// (أو [signals] / [news] / [notifications] بديلة، فاشلة مثلًا). بتنضاف مع
 /// [cachedMarketOverrides] (نفس القاعدة بالذاكرة ونفس الساعة والمفتاح).
@@ -90,7 +103,7 @@ List<Override> cachedFeatureOverrides({
     [
       if (signals != null) signalsSourceRepositoryProvider.overrideWithValue(signals),
       signalsRepositoryProvider.overrideWith(createSignalsRepository),
-      newsSourceRepositoryProvider.overrideWithValue(news ?? SimulatedNewsRepository(clock: () => kTestNow)),
+      newsSourceRepositoryProvider.overrideWithValue(news ?? FakeNewsRepository(clock: () => kTestNow)),
       newsRepositoryProvider.overrideWith(createNewsRepository),
       // H5c: متل الحقيقي، المحاكاة (المقروء / المحذوف بالذاكرة) نسخة لكل حساب
       notifications != null
@@ -118,6 +131,7 @@ Future<ProviderScope> testScope(
   List<Override> overrides = const [],
   bool? signedIn = true,
   bool? sessionRestored,
+  FakeAuthApi? authApi,
 }) async {
   final restored = sessionRestored ?? !(child is TestApp && child.initialRoute == AppRoutes.splash);
   SharedPreferences.setMockInitialValues(prefs);
@@ -127,6 +141,8 @@ Future<ProviderScope> testScope(
   return ProviderScope(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(shared),
+      // R3: الدخول دايمًا حقيقي بالتطبيق؛ بالاختبارات خادم حسابات بالذاكرة
+      authApiProvider.overrideWithValue(authApi ?? FakeAuthApi()),
       if (signedIn != null)
         authStateProvider.overrideWithValue(
           signedIn ? const SignedIn(UserModel(id: 'test-user', email: 'trader@example.com')) : const SignedOut(),
@@ -144,11 +160,11 @@ Future<ProviderScope> testScope(
         return holder;
       }),
       ...simulatedMarketOverrides(),
-      // إشعارات وأخبار ومنشورات محاكاة على نفس الوقت الثابت (الأوقات النسبية حتمية)
+      // إشعارات محاكاة، وأخبار ومنشورات وهمية (R6b: test/helpers) على نفس الوقت الثابت (الأوقات النسبية حتمية)
       notificationsRepositoryProvider.overrideWith((ref) => SimulatedNotificationsRepository(clock: () => kTestNow)),
-      newsRepositoryProvider.overrideWith((ref) => SimulatedNewsRepository(clock: () => kTestNow)),
+      newsRepositoryProvider.overrideWith((ref) => FakeNewsRepository(clock: () => kTestNow)),
       postsRepositoryProvider.overrideWith(
-        (ref) => SimulatedPostsRepository(clock: () => kTestNow, author: () => ref.read(postAuthorProvider)),
+        (ref) => FakePostsRepository(clock: () => kTestNow, author: () => ref.read(postAuthorProvider)),
       ),
       // H4b: ربط Telegram بدون تأخير وبكود حتمي لكل طلب، ساعة ثابتة؛ إذن الإشعارات
       // مسموح (متل هاتف وافق قبل) وتسجيل الجهاز بالذاكرة
@@ -225,7 +241,8 @@ Override connectivityOverride([FakeConnectivitySource? source]) =>
     connectivitySourceProvider.overrideWithValue(source ?? FakeConnectivitySource());
 
 /// جلسة محفوظة على الجهاز (متل ما بتضل بعد ما المستخدم سكّر التطبيق وهو داخل):
-/// [prefs] (بيانات المستخدم) و[secure] (الـ token)، لـ testScope
+/// [prefs] (بيانات المستخدم) و[secure] (الـ tokens: access + refresh صالح 14 يوم)،
+/// لـ testScope
 final class SavedSession {
   SavedSession({this.user = const UserModel(id: 'uid_saved', email: 'saved@example.com', displayName: 'Sara Saved')});
 
@@ -235,12 +252,16 @@ final class SavedSession {
         SessionStore.userKey: jsonEncode({'id': user.id, 'email': user.email, 'displayName': user.displayName, 'role': 'trader'}),
       };
 
-  Map<String, String> get secure => {'auth_token': 'mock_token_${user.id}'};
+  Map<String, String> get secure => {
+        'auth_token': 'access-saved-${user.id}',
+        'auth_refresh_token': fakeJwt(expires: DateTime.now().add(const Duration(days: 14)), sub: user.id),
+      };
 
   /// الجلسة المحفوظة هلق بالتخزين الوهمي (حتى "نسكّر ونفتح" التطبيق بنفس القيم)
-  static Future<({String? user, String? token})> current() async => (
+  static Future<({String? user, String? token, String? refresh})> current() async => (
         user: (await SharedPreferences.getInstance()).getString(SessionStore.userKey),
         token: await const FlutterSecureStorage().read(key: 'auth_token'),
+        refresh: await const FlutterSecureStorage().read(key: 'auth_refresh_token'),
       );
 }
 

@@ -59,8 +59,8 @@ class _SetAlertSheetState extends ConsumerState<SetAlertSheet> {
   bool _showErrors = false;
   bool _saveFailed = false;
 
-  /// H5b: الإنشاء بدو اتصال (تنبيهات على الخادم) - المسودة بتضل بالـ sheet
-  bool _offline = false;
+  /// H5b / R6a: سبب فشل الحفظ (بدون اتصال، الحد، 429...) - المسودة بتضل بالـ sheet
+  Object? _error;
 
   @override
   void initState() {
@@ -115,7 +115,7 @@ class _SetAlertSheetState extends ConsumerState<SetAlertSheet> {
       if (mounted) {
         setState(() {
           _saveFailed = true;
-          _offline = error is AlertsOfflineException;
+          _error = error;
         });
       }
     } finally {
@@ -252,7 +252,7 @@ class _SetAlertSheetState extends ConsumerState<SetAlertSheet> {
               Semantics(
                 liveRegion: true,
                 child: Text(
-                  _offline ? l10n.alertsOfflineAction : l10n.alertCreateFailed,
+                  alertErrorText(l10n, _error ?? const Object(), fallback: l10n.alertCreateFailed),
                   style: text.bodyMedium!.copyWith(color: c.danger),
                 ),
               ),

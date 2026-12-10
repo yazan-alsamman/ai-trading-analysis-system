@@ -41,6 +41,10 @@ import 'package:trading_app/l10n/app_localizations.dart';
 import 'package:trading_app/models/user_model.dart';
 import 'package:trading_app/services/secure_storage_service.dart';
 
+import 'package:trading_app/core/network/token_store.dart';
+
+import '../helpers/fake_api.dart';
+import '../helpers/fake_auth_api.dart';
 import '../helpers/test_app.dart';
 
 const _noticeEn = 'Signals are for educational purposes and are not investment advice.';
@@ -295,45 +299,53 @@ void main() {
     }
   });
 
-  group('5 · mock sign-in role', () {
+  // R3: الدخول حقيقي (هون على خادم الحسابات الوهمي بالذاكرة)
+  group('5 · sign-in role', () {
     late SessionStore store;
+    late FakeAuthApi api;
 
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
       FlutterSecureStorage.setMockInitialValues({});
       store = SessionStore(secureStorage: SecureStorageService(), preferences: await SharedPreferences.getInstance());
+      api = FakeAuthApi(latency: Duration.zero);
     });
 
     test('log in = trader, saved as trader, restored as trader after a cold start', () async {
-      final auth = AuthController(sessionStore: store);
+      final auth = AuthController(sessionStore: store, authApi: () => api);
       await auth.login(email: 'lina@example.com', password: 'research42');
       expect(auth.currentUser!.role, UserRole.trader);
       final saved = jsonDecode((await SharedPreferences.getInstance()).getString(SessionStore.userKey)!);
       expect(saved['role'], 'trader');
 
       // إقلاع جديد = controller جديد بنفس التخزين
-      final restarted = AuthController(sessionStore: store);
+      final restarted = AuthController(sessionStore: store, authApi: () => api);
       expect(await restarted.restoreSession(), isTrue);
       expect(restarted.currentUser!.role, UserRole.trader);
       expect(restarted.currentUser!.email, 'lina@example.com');
     });
 
-    test('Create account = trader; verified session restores as trader', () async {
-      final auth = AuthController(sessionStore: store);
+    test('Create account = trader; the session is saved at sign-up and restores as trader', () async {
+      final auth = AuthController(sessionStore: store, authApi: () => api);
       await auth.register(fullName: 'Sara Haddad', email: 'sara@example.com', password: 'research42');
       expect(auth.currentUser!.role, UserRole.trader);
-      await auth.persistSession(); // التحقق من البريد
-      final restarted = AuthController(sessionStore: store);
+      final restarted = AuthController(sessionStore: store, authApi: () => api);
       expect(await restarted.restoreSession(), isTrue);
       expect(restarted.currentUser!.role, UserRole.trader);
     });
 
-    test('the saved role round-trips (expert stays expert); unknown / missing = trader', () async {
-      await store.save(const UserModel(id: 'u1', email: 'e@example.com', role: UserRole.expert));
+    // R6b (D6 1): `analyst` دور حقيقي (كان بيصير متداول)
+    test('the saved role round-trips (expert, analyst stay); unknown / missing = trader', () async {
+      await store.save(
+        const UserModel(id: 'u1', email: 'e@example.com', role: UserRole.expert),
+        tokens: TokenPair(accessToken: 'a1', refreshToken: fakeJwt(expires: DateTime.now().add(const Duration(days: 1)))),
+      );
       expect((await store.read())!.role, UserRole.expert);
 
       final prefs = await SharedPreferences.getInstance();
-      for (final role in ['analyst', null]) {
+      await prefs.setString(SessionStore.userKey, jsonEncode({'id': 'u1', 'email': 'e@example.com', 'role': 'analyst'}));
+      expect((await store.read())!.role, UserRole.analyst);
+      for (final role in ['moderator', null]) {
         await prefs.setString(SessionStore.userKey, jsonEncode({'id': 'u1', 'email': 'e@example.com', if (role != null) 'role': role}));
         expect((await store.read())!.role, UserRole.trader, reason: '$role');
       }

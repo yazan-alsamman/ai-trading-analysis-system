@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/app_database_holder.dart';
+import '../models/instrument_catalog.dart';
 import '../models/market_models.dart';
 
 /// بعد هالمدة البيانات المحفوظة بتنعلّم "Old data"
@@ -31,6 +32,23 @@ class MarketCache {
   final int maxCandlesPerSeries;
 
   static const String quotesKey = 'quotes';
+
+  /// R4: الرمز المحفوظ فيه المصدر (`real:XAU/USD`، `sim:XAU/USD`)، فذهب محاكى
+  /// محفوظ ما بينعرض أبدًا كحقيقي ولا العكس. صفوف بدون مصدر (قبل R4) ما بتنقرا.
+  static String key(InstrumentSource source, String symbol) =>
+      '${source == InstrumentSource.real ? 'real' : 'sim'}:$symbol';
+
+  /// عكس [key]: (المصدر، الرمز)، أو null لصف بدون مصدر معروف
+  static (InstrumentSource, String)? parseKey(String key) {
+    final i = key.indexOf(':');
+    if (i < 0) return null;
+    final source = switch (key.substring(0, i)) {
+      'real' => InstrumentSource.real,
+      'sim' => InstrumentSource.simulated,
+      _ => null,
+    };
+    return source == null ? null : (source, key.substring(i + 1));
+  }
 
   static String candlesKey(String symbol, Timeframe timeframe) => 'candles:$symbol:${timeframe.apiValue}';
 

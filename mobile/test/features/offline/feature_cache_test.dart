@@ -45,6 +45,7 @@ import 'package:trading_app/features/signals/models/opportunity.dart';
 import 'package:trading_app/features/signals/models/signal_profile.dart';
 import 'package:trading_app/models/user_model.dart';
 
+import '../../helpers/fake_news_repository.dart';
 import '../../helpers/test_app.dart';
 
 /// مصدر إشارات بيقدر "يوقع" (الخادم ما بيرد)
@@ -85,9 +86,10 @@ final class _SwitchableNews implements NewsRepository {
 
   Future<T> _go<T>(Future<T> Function() call) => failing ? Future.error(StateError('server down')) : call();
 
+  // R6a-news: الكاش بيقرأ أول صفحة
   @override
-  Future<List<NewsArticle>> articles({required String languageCode}) =>
-      _go(() => inner.articles(languageCode: languageCode));
+  Future<NewsPage> page({required String languageCode, required int offset}) =>
+      _go(() => inner.page(languageCode: languageCode, offset: offset));
   @override
   Future<MarketMood> mood() => _go(inner.mood);
   @override
@@ -103,6 +105,14 @@ final class _SwitchableNotifications implements NotificationsRepository {
   @override
   Future<List<AppNotification>> list({required String languageCode}) =>
       failing ? Future.error(StateError('server down')) : inner.list(languageCode: languageCode);
+  // R6a: الكاش بيقرأ أول صفحة
+  @override
+  Future<NotificationsPage> page({required String languageCode, required int offset}) =>
+      failing ? Future.error(StateError('server down')) : inner.page(languageCode: languageCode, offset: offset);
+  @override
+  Future<int?> unreadCount() => inner.unreadCount();
+  @override
+  bool get supportsRestore => inner.supportsRestore;
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -165,7 +175,7 @@ void main() {
       final signals = await simulatedSignals().feed(SignalProfile.defaults);
       await SignalsCache(db).saveList(SignalsCache.feedScope, 'u1', signals, kTestNow);
       expect((await SignalsCache(db).readList(SignalsCache.feedScope, 'u1'))!.value.length, signals.length);
-      final articles = await SimulatedNewsRepository(clock: () => kTestNow).articles(languageCode: 'en');
+      final articles = await FakeNewsRepository(clock: () => kTestNow).firstPage(languageCode: 'en');
       await NewsCache(db).saveArticles('en', articles, kTestNow);
       expect((await NewsCache(db).readArticles('en'))!.value.length, articles.length);
       expect(db.recoveries, 0);
@@ -347,36 +357,36 @@ void main() {
   group('news cache', () {
     test('articles + mood: written through, read offline / when the source fails; per language', () async {
       final db = memoryDb();
-      final source = _SwitchableNews(SimulatedNewsRepository(clock: () => kTestNow));
+      final source = _SwitchableNews(FakeNewsRepository(clock: () => kTestNow));
       var offline = false;
       CachingNewsRepository repo() =>
           CachingNewsRepository(source: source, cache: NewsCache(db), isOffline: () => offline, clock: () => kTestNow);
 
       final online = repo();
-      final live = await online.articles(languageCode: 'en');
+      final live = await online.firstPage(languageCode: 'en');
       final mood = await online.mood();
       await online.flushWrites();
 
       offline = true;
       final again = repo();
-      final saved = await again.articles(languageCode: 'en');
+      final saved = await again.firstPage(languageCode: 'en');
       expect([for (final a in saved) a.id], [for (final a in live) a.id]);
       expect(saved.first.title, live.first.title);
       expect(saved.first.sentiment, live.first.sentiment);
       expect(saved.first.symbols, live.first.symbols);
       expect((await again.mood()).positive, mood.positive);
       expect(again.savedAt[CachingNewsRepository.articlesKey('en')], kTestNow);
-      await expectLater(again.articles(languageCode: 'ar'), throwsA(isA<NoSavedDataException>()));
+      await expectLater(again.firstPage(languageCode: 'ar'), throwsA(isA<NoSavedDataException>()));
 
       offline = false;
       source.failing = true;
-      expect(await repo().articles(languageCode: 'en'), hasLength(live.length));
+      expect(await repo().firstPage(languageCode: 'en'), hasLength(live.length));
     });
 
     test('pruning: a new list replaces the old one and stays bounded', () async {
       final db = memoryDb();
       final cache = NewsCache(db, maxArticles: 2);
-      final articles = await SimulatedNewsRepository(clock: () => kTestNow).articles(languageCode: 'en');
+      final articles = await FakeNewsRepository(clock: () => kTestNow).firstPage(languageCode: 'en');
       await cache.saveArticles('en', articles, kTestNow);
       await cache.saveArticles('en', articles, kTestNow);
       expect(await cache.count('en'), 2);
@@ -419,7 +429,7 @@ void main() {
       await SignalsCache(db).saveItem(requested(signals.first), 'u1', kTestNow);
       await SignalsCache(db).saveList(SignalsCache.readScope('EUR/USD', AnalysisMethod.defaultId), '', reads, kTestNow);
       await NewsCache(db).saveArticles(
-          'en', await SimulatedNewsRepository(clock: () => kTestNow).articles(languageCode: 'en'), kTestNow);
+          'en', await FakeNewsRepository(clock: () => kTestNow).firstPage(languageCode: 'en'), kTestNow);
       await NotificationsCache(db).save(
           'u1', 'en', await SimulatedNotificationsRepository(clock: () => kTestNow).list(languageCode: 'en'), kTestNow);
 

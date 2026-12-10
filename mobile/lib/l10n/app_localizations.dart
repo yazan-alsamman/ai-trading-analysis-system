@@ -132,101 +132,6 @@ class AppLocalizations {
       'minutesAgo': '{minutes}m ago',
       'hoursAgo': '{hours}h ago',
       'daysAgo': '{days}d ago',
-      'commentText1': 'This was expected, market already priced it in.',
-      'commentText2': 'Curious how this affects EUR/USD next week.',
-      'commentText3': 'Gold barely reacted, honestly surprised.',
-      'commentText4': 'Good breakdown, thanks for sharing!',
-      'commentText5': "I'm staying cautious until the next session.",
-
-      // News Repository (mock market news)
-      'newsFedTitle': 'Federal Reserve Announces Interest Rate Decision',
-      'newsFedDescription':
-          'The Fed has decided to maintain current interest rates '
-              'at 5.25-5.50% amid ongoing inflation concerns.',
-      'newsFedContent':
-          'The Federal Reserve has decided to maintain current interest '
-              'rates at 5.25-5.50% amid ongoing inflation concerns, marking '
-              'the sixth consecutive meeting where rates have been held '
-              'steady.\n\n'
-              "Fed Chairman Jerome Powell emphasized the central bank's "
-              'commitment to achieving its 2% inflation target while '
-              'acknowledging recent progress in cooling price pressures. '
-              '"We remain vigilant and data-dependent in our approach," '
-              'Powell stated during the press conference.\n\n'
-              'Market analysts expect rates to remain elevated through the '
-              'first half of next year, with potential cuts not anticipated '
-              'until economic conditions show more substantial '
-              'improvement. The decision has immediate implications for '
-              'currency pairs, particularly USD-based crosses.\n\n'
-              'Traders should monitor upcoming employment data and '
-              'inflation reports closely, as these will be key factors in '
-              "determining the Fed's next moves. The central bank "
-              'continues to balance its dual mandate of maximum employment '
-              'and price stability.',
-      'newsEcbTitle': 'ECB Signals Cautious Approach to Future Rate Cuts',
-      'newsEcbDescription':
-          'European Central Bank officials hint at a slower pace '
-              'of monetary easing as inflation remains above target.',
-      'newsEcbContent':
-          'European Central Bank policymakers have signaled a more '
-              'cautious approach toward further interest rate cuts, '
-              'pushing back against market expectations for aggressive '
-              'monetary easing in the coming months.\n\n'
-              'Several ECB officials pointed to persistent core inflation '
-              'and resilient wage growth across the eurozone as reasons to '
-              'proceed gradually rather than rushing into additional cuts. '
-              '"We need clear and convincing evidence that inflation is '
-              'sustainably heading toward our target before easing '
-              'further," one Governing Council member noted.\n\n'
-              'The euro strengthened modestly against the US dollar '
-              'following the comments, as traders trimmed bets on a '
-              'near-term rate cut. Analysts now see the next move as more '
-              'likely in the following quarter rather than the current '
-              'one.\n\n'
-              'Market participants are turning their attention to upcoming '
-              'eurozone inflation and employment data, which are expected '
-              "to shape the ECB's next policy decision.",
-      'newsGoldTitle': 'Gold Prices Steady Ahead of Jobs Report',
-      'newsGoldDescription':
-          'Gold trades in a tight range as investors await the '
-              'upcoming non-farm payrolls report for further direction.',
-      'newsGoldContent':
-          'Gold prices held within a narrow range in early trading as '
-              'investors positioned themselves ahead of the closely '
-              'watched non-farm payrolls report, with few willing to take '
-              'large directional bets before the data lands.\n\n'
-              "The metal's muted reaction to recent macro headlines has "
-              'surprised some traders, who note that positioning already '
-              'reflects a large share of the expected policy path from '
-              'major central banks.\n\n'
-              'A stronger-than-expected jobs number could pressure gold '
-              'lower by reinforcing the case for rates staying higher for '
-              'longer, while a soft reading may reignite demand for the '
-              'safe-haven metal.\n\n'
-              'Volume across major gold futures contracts has remained '
-              'relatively thin this week, which analysts warn could '
-              'amplify price swings once the jobs data is released.',
-      'newsUkTitle': 'UK Retail Sales Beat Expectations in Latest Data',
-      'newsUkDescription':
-          'Stronger-than-expected consumer spending data offers '
-              'modest support to the British pound against major peers.',
-      'newsUkContent':
-          'UK retail sales data released this week came in above '
-              'expectations, offering a rare bright spot for an economy '
-              'that has struggled with sluggish consumer spending over '
-              'the past year.\n\n'
-              'The stronger figures were driven largely by increased '
-              'spending on clothing and household goods, suggesting that '
-              'easing inflation may be starting to support real incomes '
-              'and consumer confidence.\n\n'
-              'The British pound edged higher against major peers '
-              'following the release, as traders adjusted expectations '
-              "around the timing of the Bank of England's next policy "
-              'move.\n\n'
-              "Economists caution that a single month of strong data "
-              "isn't enough to signal a durable turnaround, and are "
-              'watching upcoming wage and inflation reports for '
-              'confirmation that the improvement can be sustained.',
 
       // AI News Analyzer screen
       'sentimentNeutral': 'Neutral',
@@ -351,6 +256,7 @@ class AppLocalizations {
       'navProfile': 'Profile',
       'preferences': 'Preferences',
       'roleTrader': 'Trader',
+      'roleAnalyst': 'Analyst',
       'roleExpert': 'Expert',
       'roleAdmin': 'Admin',
       'toolExperts': 'Experts',
@@ -394,6 +300,7 @@ class AppLocalizations {
       'openChartHint': 'Opens the chart',
       'notificationsUnread': 'Notifications, {count} unread',
       'feedConnecting': 'Connecting',
+      'feedReconnecting': 'Reconnecting',
       'feedLive': 'Live',
       'feedDelayed': 'Delayed',
       'feedStale': 'Stale',
@@ -429,6 +336,7 @@ class AppLocalizations {
       'lowDataNotNow': 'Not now',
       'lowDataTurnedOn': 'Low data mode is on. You can turn it off in Settings.',
       'feedStatusLabel': 'Price feed: {status}',
+      'feedSourceReal': 'Source: live market data',
       'change24h': '24h',
       'chartCandles': 'Candles',
       'chartLine': 'Line',
@@ -492,6 +400,11 @@ class AppLocalizations {
       'undo': 'Undo',
       'alertRowRises': 'Rises to {price}',
       'alertRowFalls': 'Falls to {price}',
+      'alertRowMoves': 'Moves ±{pct}%',
+      'alertRowMovesWithin': 'Moves ±{pct}% within {minutes} min',
+      'alertLimitReached': 'You’ve reached the limit of active alerts. Pause or delete one, then try again.',
+      'alertRejected': 'The server didn’t accept this alert. Check the level and the expiry, then try again.',
+      'alertGone': 'This alert no longer exists. Pull to refresh the list.',
       'alertRowLabel': '{rule}, {state}. Swipe to delete.',
       // H4a: alert states + workspace undo/redo
       'alertExpired': 'Expired',
@@ -684,20 +597,19 @@ class AppLocalizations {
       'checkNotMet': 'not met',
       'registerAdviceAck': 'I understand this is not financial advice.',
       'registerAdviceRequired': 'Please confirm you understand the app does not give financial advice.',
-      'registerFailed': 'We couldn’t create your account. Check your connection and try again.',
+      'registerFailed': 'We couldn’t create your account. Try again.',
       'loginTitle': 'Welcome back',
-      'loginFailed': 'We couldn’t log you in. Check your details and connection, then try again.',
-      'otpTitle': 'Check your email',
-      'otpBody': 'Enter the 5-digit code we sent to',
+      'loginFailed': 'We couldn’t log you in. Try again.',
+      'otpTitle': 'Verify your WhatsApp number',
+      'otpBody': 'Enter the 5-digit code we sent on WhatsApp to',
       'otpLabel': 'Verification code',
       'otpIncomplete': 'Enter all 5 digits.',
-      'otpSimulated': 'Any 5 digits work until the account service is connected.',
       'otpVerify': 'Verify',
       'otpResendIn': 'Resend code in {time}',
       'otpResend': 'Resend code',
-      'otpResent': 'A new code is on its way.',
+      'otpResent': 'A new code is on its way on WhatsApp.',
       'otpDoneTitle': 'You’re all set.',
-      'otpDoneBody': 'Your email is verified and your account is ready.',
+      'otpDoneBody': 'Your WhatsApp number is verified.',
       'otpContinue': 'Continue',
       'notifInbox': 'Inbox',
       'notifInboxCount': 'Inbox · {count}',
@@ -709,6 +621,7 @@ class AppLocalizations {
       'notifMarkUnread': 'Mark as unread',
       'notifDelete': 'Delete',
       'notifDeleted': 'Notification deleted',
+      'notifShowMore': 'Show more',
       'notifUnread': 'Unread',
       'notifActionFailed': 'That didn’t work. Try again.',
       'notifLoadError': 'Notifications could not be loaded.',
@@ -750,6 +663,33 @@ class AppLocalizations {
       'commentDelete': 'Delete comment',
       'commentDeleted': 'Comment deleted',
       'commentActionFailed': 'That didn’t work. Try again.',
+      'newsOpenOriginal': 'Open original',
+      'newsOpenOriginalHint': 'Opens the full article inside the app',
+      'newsOpenOriginalFailed': 'Couldn’t open the article. Try again.',
+      'newsNoSummary': 'This story has no summary.',
+      'readerBack': 'Back to the story',
+      'readerOpenInBrowser': 'Open in browser',
+      'readerOpenInBrowserHint': 'Opens this page in your browser app',
+      'readerLoadingPage': 'Loading the article',
+      'readerErrorTitle': 'This page didn’t load',
+      'readerErrorBody': 'The site may be slow or unavailable. Try again, or open it in your browser.',
+      'newsShowMore': 'Show more news',
+      'sentimentNotAnalysed': 'Not analysed yet',
+      'commentsShowMore': 'Show more comments',
+      'commentReply': 'Reply',
+      'commentReplyTo': 'Reply to {name}',
+      'commentReplyingTo': 'Replying to {name}',
+      'commentEdit': 'Edit',
+      'commentEditing': 'Editing your comment',
+      'commentSave': 'Save changes',
+      'commentCancelReply': 'Cancel reply',
+      'commentCancelEdit': 'Cancel editing',
+      'commentEdited': 'edited',
+      'commentHiddenNote': 'Hidden by moderators. Only you can see it.',
+      'commentUpdated': 'Comment updated',
+      'commentForbidden': 'You can’t do that with this comment.',
+      'commentGone': 'This comment or story no longer exists.',
+      'commentRejected': 'Comments must be 1 to 2,000 characters.',
       'asstContext': 'Context',
       'asstContextLabel': 'Context: {value}',
       'asstContextHint': 'Changes the instrument',
@@ -836,7 +776,7 @@ class AppLocalizations {
       'registerSubtitle': 'It takes a minute. You’ll confirm your email next.',
       'authDisclaimer': 'Analysis and decision support only. Not financial advice, not a broker.',
       'notAdviceNotice': 'Signals are for educational purposes and are not investment advice.',
-      'otpVerifiedRow': 'Email verified',
+      'otpVerifiedRow': 'WhatsApp number verified',
       'communityPosts': 'Posts',
       'postsIntro': 'Ideas shared by the community. Not financial advice.',
       'postsEmptyTitle': 'No posts yet',
@@ -870,6 +810,22 @@ class AppLocalizations {
       'reportOther': 'Something else',
       'reportSend': 'Send report',
       'reportSent': 'Thanks. A moderator will review this post.',
+      // R6b: الأدوار + المنشورات الحقيقية
+      'postAuthorWithRole': '{name}, {role}',
+      'postLockedNote': 'For subscribers',
+      'postCommentsLocked': 'Comments are for subscribers',
+      'postReadMore': 'Read more',
+      'postShowLess': 'Show less',
+      'newPostSubscribersOnly': 'Subscribers only',
+      'newPostSubscribersOnlyHint': 'Only your subscribers can read the full post. Others see a short preview.',
+      'postForbidden': 'Posting isn’t open to your account yet. Your text is kept.',
+      'postDailyLimit': 'You’ve reached today’s post limit. Try again in {wait}.',
+      'postDailyLimitLater': 'You’ve reached today’s post limit. Try again later.',
+      'waitHours': '{n} h',
+      'postRejected': 'This post can’t be shared as written. Check the text and links, then try again.',
+      'postGone': 'This post no longer exists.',
+      'postNotAllowed': 'You can’t do that with this post.',
+      'postsLoadMoreError': 'More posts could not be loaded.',
       'postsOfflineTitle': 'You’re offline',
       'postsOfflineBody': 'Posts will load when you’re back online.',
       'postsOfflineAction': 'You’re offline. Try again when you’re connected.',
@@ -1207,6 +1163,60 @@ class AppLocalizations {
       'exitTime': 'time',
       'exitManual': 'manual',
       'aiSectionError': 'Could not load this section.',
+      // R2: أخطاء الـ API (api_error_text.dart)
+      'apiErrOffline': 'You’re offline. Check your connection and try again.',
+      'apiErrTimeout': 'That took too long. Try again.',
+      'apiErrRateLimited': 'Too many requests. Wait a moment and try again.',
+      'apiErrRateLimitedIn': 'Too many requests. Try again in {seconds} s.',
+      'apiErrGeneric': 'Something went wrong. Try again.',
+      'apiErrInvalidCode': 'That code is wrong or has expired.',
+      'apiErrPhoneTaken': 'This number is already verified on another account.',
+      'apiErrInvalidPhone': 'WhatsApp can’t reach this number. Check it and try again.',
+      'apiErrOtpResendWait': 'Wait a moment before asking for a new code.',
+      'apiErrOtpTooMany': 'Too many codes for this number. Try again later.',
+      'apiErrBusy': 'The service is busy. Try again in a moment.',
+      'apiErrServiceUnavailable': 'This service isn’t available right now. Try again later.',
+      'apiErrImageTooLarge': 'The image is too large. The limit is 5 MB.',
+      'apiErrUnsupportedImage': 'Use a PNG, JPEG or WebP image.',
+      'apiErrImageTooSmall': 'The image is too small to read.',
+      'apiErrInvalidImage': 'This file couldn’t be read as an image.',
+      'apiErrNotAChart': 'This doesn’t look like a price chart.',
+      'apiErrBlocked': 'This request can’t be answered. Try rephrasing it.',
+      'apiErrCouldNotAnalyse': 'The picture couldn’t be analysed. Try another one.',
+      'apiErrQuotaExceeded': 'You’ve used today’s limit. It resets tomorrow.',
+      'apiErrRephrase': 'No answer this time. Try rephrasing the question.',
+      // R3: auth on the real backend
+      'authErrWrongCredentials': 'The email or password is incorrect.',
+      'authErrEmailTaken': 'An account with this email already exists. Log in instead.',
+      'authErrInactive': 'This account is disabled.',
+      'authErrTooManyAttempts': 'Too many sign-in attempts. Try again in {wait}.',
+      'authErrTooManyAttemptsLater': 'Too many sign-in attempts. Wait a few minutes, then try again.',
+      'authWaitSeconds': '{n} s',
+      'authWaitMinutes': '{n} min',
+      'authErrCheckDetails': 'Please check the details and try again.',
+      'authErrCurrentPassword': 'The current password is incorrect.',
+      'authErrWeakPassword': 'Choose a stronger password: 8 to 128 characters with a letter and a digit.',
+      'phoneLabel': 'WhatsApp number (optional)',
+      'phoneHelper': 'With the country code, e.g. +963 944 123 456',
+      'phoneInvalid': 'Enter the number with the country code, e.g. +963944123456.',
+      'otpSkip': 'Skip for now',
+      'otpSending': 'Sending the code on WhatsApp…',
+      'otpNotSent': 'The code wasn’t sent.',
+      'otpSkipNote': 'You can verify it later in Password & security.',
+      'whatsappTitle': 'WhatsApp number',
+      'whatsappIntro': 'Optional. A verified number lets the app send you codes on WhatsApp.',
+      'whatsappNotAdded': 'Not added',
+      'whatsappVerified': 'Verified',
+      'whatsappAdd': 'Add number',
+      'whatsappChange': 'Change number',
+      'whatsappRemove': 'Remove number',
+      'whatsappRemoveTitle': 'Remove this WhatsApp number?',
+      'whatsappRemoveBody': 'You can add a number again at any time.',
+      'whatsappRemoved': 'WhatsApp number removed.',
+      'whatsappSendCode': 'Send code',
+      'whatsappCouldNotRemove': 'The number couldn’t be removed. Try again.',
+      'passwordChangedLogInAgain': 'Password updated. Log in again with your new password.',
+      'emailCannotChange': 'The email can’t be changed in the app.',
     },
     'ar': {
       // Common
@@ -1296,92 +1306,6 @@ class AppLocalizations {
       'minutesAgo': 'قبل {minutes} د',
       'hoursAgo': 'قبل {hours} س',
       'daysAgo': 'قبل {days} ي',
-      'commentText1': 'هذا كان متوقعًا، السوق سعّرها مسبقًا.',
-      'commentText2': 'أتساءل كيف سيؤثر هذا على EUR/USD الأسبوع القادم.',
-      'commentText3': 'الذهب بالكاد تفاعل، صراحة متفاجئ.',
-      'commentText4': 'تحليل جيد، شكرًا للمشاركة!',
-      'commentText5': 'سأبقى حذرًا حتى الجلسة القادمة.',
-
-      // News Repository (mock market news)
-      'newsFedTitle': 'الاحتياطي الفيدرالي يعلن قرار سعر الفائدة',
-      'newsFedDescription':
-          'قرر الفيدرالي الإبقاء على أسعار الفائدة الحالية عند '
-              '5.25-5.50% وسط مخاوف مستمرة من التضخم.',
-      'newsFedContent':
-          'قرر الاحتياطي الفيدرالي الإبقاء على أسعار الفائدة الحالية '
-              'عند 5.25-5.50% وسط مخاوف مستمرة من التضخم، في سادس '
-              'اجتماع متتالٍ يتم فيه تثبيت الفائدة.\n\n'
-              'شدّد رئيس الفيدرالي جيروم باول على التزام البنك المركزي '
-              'بتحقيق هدف التضخم عند 2% مع الإقرار بالتقدم الأخير في '
-              'تهدئة الضغوط السعرية. وقال باول خلال المؤتمر الصحفي: '
-              '"نبقى يقظين ومعتمدين على البيانات في نهجنا."\n\n'
-              'يتوقع المحللون أن تبقى الفائدة مرتفعة حتى النصف الأول '
-              'من العام المقبل، مع عدم توقع خفضات محتملة إلا عندما تُظهر '
-              'الظروف الاقتصادية تحسنًا أكبر. للقرار تداعيات مباشرة '
-              'على أزواج العملات، خاصة تلك المرتبطة بالدولار.\n\n'
-              'ينبغي على المتداولين متابعة بيانات التوظيف وتقارير '
-              'التضخم القادمة عن كثب، لأنها ستكون عوامل رئيسية في '
-              'تحديد الخطوات القادمة للفيدرالي، الذي يواصل الموازنة '
-              'بين هدفيه المزدوجين: أقصى توظيف واستقرار الأسعار.',
-      'newsEcbTitle': 'البنك المركزي الأوروبي يشير لنهج حذر تجاه خفض الفائدة',
-      'newsEcbDescription':
-          'مسؤولو البنك المركزي الأوروبي يلمّحون لوتيرة أبطأ من '
-              'التيسير النقدي مع بقاء التضخم فوق المستهدف.',
-      'newsEcbContent':
-          'أشار صناع السياسة في البنك المركزي الأوروبي إلى نهج أكثر '
-              'حذرًا تجاه خفض أسعار الفائدة، متراجعين عن توقعات '
-              'السوق لتيسير نقدي عدواني في الأشهر القادمة.\n\n'
-              'أشار عدة مسؤولين في البنك المركزي إلى استمرار التضخم '
-              'الأساسي ونمو الأجور القوي عبر منطقة اليورو كأسباب '
-              'للتحرك تدريجيًا بدلًا من التسرع بخفضات إضافية. وقال '
-              'أحد أعضاء مجلس الإدارة: "نحتاج دليلًا واضحًا ومقنعًا '
-              'على أن التضخم يتجه بشكل مستدام نحو هدفنا قبل مزيد من '
-              'التيسير."\n\n'
-              'تعزز اليورو بشكل معتدل مقابل الدولار الأمريكي عقب '
-              'التصريحات، مع تقليص المتداولين لرهاناتهم على خفض '
-              'قريب للفائدة. يرى المحللون الآن أن الخطوة التالية '
-              'أرجح أن تكون بالربع القادم بدلًا من الحالي.\n\n'
-              'يتجه المشاركون بالسوق الآن لبيانات التضخم والتوظيف '
-              'القادمة بمنطقة اليورو، والتي يُتوقع أن تحدد ملامح '
-              'قرار السياسة القادم للبنك المركزي الأوروبي.',
-      'newsGoldTitle': 'أسعار الذهب مستقرة قبل تقرير الوظائف',
-      'newsGoldDescription':
-          'الذهب يتداول ضمن نطاق ضيق مع ترقب المستثمرين لتقرير '
-              'الوظائف غير الزراعية القادم لمزيد من الاتجاه.',
-      'newsGoldContent':
-          'حافظت أسعار الذهب على نطاق ضيق في التداولات المبكرة مع '
-              'تموضع المستثمرين قبل تقرير الوظائف غير الزراعية '
-              'المرتقب بشدة، حيث قلة راغبون بأخذ مراهنات اتجاهية '
-              'كبيرة قبل صدور البيانات.\n\n'
-              'فاجأ رد الفعل الهادئ للمعدن تجاه العناوين الاقتصادية '
-              'الأخيرة بعض المتداولين، الذين يشيرون إلى أن التموضع '
-              'الحالي يعكس أصلًا حصة كبيرة من مسار السياسة المتوقع '
-              'من البنوك المركزية الكبرى.\n\n'
-              'قد يضغط رقم وظائف أقوى من المتوقع على الذهب هبوطًا '
-              'من خلال تعزيز فرضية بقاء الفائدة مرتفعة لفترة أطول، '
-              'بينما قد تُعيد قراءة ضعيفة إشعال الطلب على المعدن '
-              'كملاذ آمن.\n\n'
-              'ظل حجم التداول عبر عقود الذهب الآجلة الرئيسية منخفضًا '
-              'نسبيًا هذا الأسبوع، ما يحذر المحللون من أنه قد يضخم '
-              'تقلبات الأسعار بمجرد صدور بيانات الوظائف.',
-      'newsUkTitle': 'مبيعات التجزئة البريطانية تتجاوز التوقعات بأحدث البيانات',
-      'newsUkDescription':
-          'بيانات إنفاق استهلاكي أقوى من المتوقع تقدم دعمًا معتدلًا '
-              'للجنيه الإسترليني مقابل العملات الرئيسية.',
-      'newsUkContent':
-          'جاءت بيانات مبيعات التجزئة البريطانية الصادرة هذا الأسبوع '
-              'أعلى من التوقعات، مقدمةً نقطة مضيئة نادرة لاقتصاد عانى '
-              'من إنفاق استهلاكي بطيء خلال العام الماضي.\n\n'
-              'جاءت الأرقام الأقوى مدفوعة بشكل كبير بزيادة الإنفاق '
-              'على الملابس والسلع المنزلية، ما يشير إلى أن تراجع '
-              'التضخم قد يبدأ بدعم الدخل الحقيقي وثقة المستهلك.\n\n'
-              'ارتفع الجنيه الإسترليني مقابل العملات الرئيسية عقب '
-              'صدور البيانات، مع تعديل المتداولين لتوقعاتهم حول '
-              'توقيت الخطوة السياسية القادمة لبنك إنجلترا.\n\n'
-              'يحذر الاقتصاديون من أن شهرًا واحدًا من البيانات '
-              'القوية لا يكفي للإشارة إلى تعافٍ دائم، ويترقبون '
-              'تقارير الأجور والتضخم القادمة لتأكيد إمكانية استمرار '
-              'التحسن.',
 
       // AI News Analyzer screen
       'sentimentNeutral': 'محايد',
@@ -1506,8 +1430,9 @@ class AppLocalizations {
       'navProfile': 'حسابي',
       'preferences': 'التفضيلات',
       'roleTrader': 'متداول',
+      'roleAnalyst': 'محلل',
       'roleExpert': 'خبير',
-      'roleAdmin': 'مدير',
+      'roleAdmin': 'مسؤول',
       'toolExperts': 'الخبراء',
       'toolPlans': 'الخطط',
       'toolPlansSubtitle': 'قارن خطط الاشتراك',
@@ -1549,6 +1474,7 @@ class AppLocalizations {
       'openChartHint': 'يفتح الرسم البياني',
       'notificationsUnread': 'الإشعارات، {count} غير مقروءة',
       'feedConnecting': 'جارٍ الاتصال',
+      'feedReconnecting': 'جارٍ إعادة الاتصال',
       'feedLive': 'مباشر',
       'feedDelayed': 'متأخر',
       'feedStale': 'قديم',
@@ -1584,6 +1510,7 @@ class AppLocalizations {
       'lowDataNotNow': 'ليس الآن',
       'lowDataTurnedOn': 'وضع البيانات المنخفضة مفعّل. يمكنك إيقافه من الإعدادات.',
       'feedStatusLabel': 'تدفق الأسعار: {status}',
+      'feedSourceReal': 'المصدر: بيانات سوق مباشرة',
       'change24h': '24 س',
       'chartCandles': 'شموع',
       'chartLine': 'خط',
@@ -1647,6 +1574,11 @@ class AppLocalizations {
       'undo': 'تراجع',
       'alertRowRises': 'يرتفع إلى {price}',
       'alertRowFalls': 'ينخفض إلى {price}',
+      'alertRowMoves': 'يتحرك ±{pct}%',
+      'alertRowMovesWithin': 'يتحرك ±{pct}% خلال {minutes} دقيقة',
+      'alertLimitReached': 'وصلت إلى الحد الأقصى للتنبيهات النشطة. أوقف تنبيهًا أو احذفه ثم حاول مجددًا.',
+      'alertRejected': 'لم يقبل الخادم هذا التنبيه. تحقّق من المستوى ومدة الصلاحية ثم حاول مجددًا.',
+      'alertGone': 'لم يعد هذا التنبيه موجودًا. اسحب لتحديث القائمة.',
       'alertRowLabel': '{rule}، {state}. اسحب للحذف.',
       // H4a: alert states + workspace undo/redo
       'alertExpired': 'منتهي',
@@ -1839,20 +1771,19 @@ class AppLocalizations {
       'checkNotMet': 'غير متحقق',
       'registerAdviceAck': 'أفهم أن هذا ليس نصيحة مالية.',
       'registerAdviceRequired': 'يُرجى تأكيد أنك تفهم أن التطبيق لا يقدّم نصيحة مالية.',
-      'registerFailed': 'تعذّر إنشاء حسابك. تحقّق من اتصالك وحاول مجددًا.',
+      'registerFailed': 'تعذّر إنشاء حسابك. حاول مجددًا.',
       'loginTitle': 'أهلًا بعودتك',
-      'loginFailed': 'تعذّر تسجيل دخولك. تحقّق من بياناتك واتصالك ثم حاول مجددًا.',
-      'otpTitle': 'تحقّق من بريدك',
-      'otpBody': 'أدخل الرمز المكوّن من 5 أرقام الذي أرسلناه إلى',
+      'loginFailed': 'تعذّر تسجيل دخولك. حاول مجددًا.',
+      'otpTitle': 'تحقّق من رقم واتساب',
+      'otpBody': 'أدخل الرمز المكوّن من 5 أرقام الذي أرسلناه عبر واتساب إلى',
       'otpLabel': 'رمز التحقق',
       'otpIncomplete': 'أدخل الأرقام الخمسة كلها.',
-      'otpSimulated': 'أي 5 أرقام تعمل إلى أن تُربط خدمة الحسابات.',
       'otpVerify': 'تحقّق',
       'otpResendIn': 'إعادة إرسال الرمز بعد {time}',
       'otpResend': 'إعادة إرسال الرمز',
-      'otpResent': 'رمز جديد في الطريق إليك.',
+      'otpResent': 'رمز جديد في الطريق إليك عبر واتساب.',
       'otpDoneTitle': 'كل شيء جاهز.',
-      'otpDoneBody': 'تم التحقق من بريدك وحسابك جاهز.',
+      'otpDoneBody': 'تم التحقق من رقم واتساب الخاص بك.',
       'otpContinue': 'متابعة',
       'notifInbox': 'الوارد',
       'notifInboxCount': 'الوارد · {count}',
@@ -1864,6 +1795,7 @@ class AppLocalizations {
       'notifMarkUnread': 'تعليم كغير مقروء',
       'notifDelete': 'حذف',
       'notifDeleted': 'تم حذف الإشعار',
+      'notifShowMore': 'عرض المزيد',
       'notifUnread': 'غير مقروء',
       'notifActionFailed': 'لم ينجح ذلك. حاول مجددًا.',
       'notifLoadError': 'تعذّر تحميل الإشعارات.',
@@ -1905,6 +1837,33 @@ class AppLocalizations {
       'commentDelete': 'حذف التعليق',
       'commentDeleted': 'تم حذف التعليق',
       'commentActionFailed': 'لم ينجح ذلك. حاول مجددًا.',
+      'newsOpenOriginal': 'فتح المقال الأصلي',
+      'newsOpenOriginalHint': 'يفتح المقال كاملًا داخل التطبيق',
+      'newsOpenOriginalFailed': 'تعذّر فتح المقال. حاول مرة أخرى.',
+      'newsNoSummary': 'لا يوجد ملخص لهذا الخبر.',
+      'readerBack': 'العودة إلى الخبر',
+      'readerOpenInBrowser': 'فتح في المتصفح',
+      'readerOpenInBrowserHint': 'يفتح هذه الصفحة في تطبيق المتصفح',
+      'readerLoadingPage': 'جارٍ تحميل المقال',
+      'readerErrorTitle': 'تعذّر تحميل الصفحة',
+      'readerErrorBody': 'قد يكون الموقع بطيئًا أو غير متاح. حاول مجددًا أو افتحه في المتصفح.',
+      'newsShowMore': 'عرض المزيد من الأخبار',
+      'sentimentNotAnalysed': 'لم يُحلَّل بعد',
+      'commentsShowMore': 'عرض المزيد من التعليقات',
+      'commentReply': 'رد',
+      'commentReplyTo': 'الرد على {name}',
+      'commentReplyingTo': 'رد على {name}',
+      'commentEdit': 'تعديل',
+      'commentEditing': 'تعديل تعليقك',
+      'commentSave': 'حفظ التعديل',
+      'commentCancelReply': 'إلغاء الرد',
+      'commentCancelEdit': 'إلغاء التعديل',
+      'commentEdited': 'معدّل',
+      'commentHiddenNote': 'أخفاه المشرفون. أنت فقط تراه.',
+      'commentUpdated': 'تم تعديل التعليق',
+      'commentForbidden': 'لا يمكنك تنفيذ ذلك على هذا التعليق.',
+      'commentGone': 'لم يعد هذا التعليق أو الخبر موجودًا.',
+      'commentRejected': 'يجب أن يكون التعليق من 1 إلى 2000 حرف.',
       'asstContext': 'السياق',
       'asstContextLabel': 'السياق: {value}',
       'asstContextHint': 'يغيّر الأداة',
@@ -1991,7 +1950,7 @@ class AppLocalizations {
       'registerSubtitle': 'يستغرق الأمر دقيقة، ثم تؤكّد بريدك.',
       'authDisclaimer': 'للتحليل ودعم القرار فقط. ليس نصيحة مالية، وليس وسيطًا.',
       'notAdviceNotice': 'الإشارات لأغراض تعليمية وليست نصيحة استثمارية.',
-      'otpVerifiedRow': 'تم التحقق من البريد',
+      'otpVerifiedRow': 'تم التحقق من رقم واتساب',
       'communityPosts': 'المنشورات',
       'postsIntro': 'أفكار يشاركها أعضاء المجتمع. ليست نصيحة مالية.',
       'postsEmptyTitle': 'لا منشورات بعد',
@@ -2025,6 +1984,22 @@ class AppLocalizations {
       'reportOther': 'سبب آخر',
       'reportSend': 'أرسل البلاغ',
       'reportSent': 'شكرًا. سيراجع مشرف هذا المنشور.',
+      // R6b: الأدوار + المنشورات الحقيقية
+      'postAuthorWithRole': '{name}، {role}',
+      'postLockedNote': 'للمشتركين',
+      'postCommentsLocked': 'التعليقات للمشتركين',
+      'postReadMore': 'اقرأ المزيد',
+      'postShowLess': 'عرض أقل',
+      'newPostSubscribersOnly': 'للمشتركين فقط',
+      'newPostSubscribersOnlyHint': 'يقرأ المنشور كاملًا مشتركوك فقط، ويرى غيرهم مقتطفًا قصيرًا.',
+      'postForbidden': 'النشر غير متاح لحسابك بعد. نصّك محفوظ.',
+      'postDailyLimit': 'بلغت حدّ المنشورات اليوم. حاول مجددًا بعد {wait}.',
+      'postDailyLimitLater': 'بلغت حدّ المنشورات اليوم. حاول مجددًا لاحقًا.',
+      'waitHours': '{n} س',
+      'postRejected': 'لا يمكن نشر هذا المنشور كما هو. راجع النص والروابط ثم حاول مجددًا.',
+      'postGone': 'لم يعد هذا المنشور موجودًا.',
+      'postNotAllowed': 'لا يمكنك تنفيذ ذلك على هذا المنشور.',
+      'postsLoadMoreError': 'تعذّر تحميل المزيد من المنشورات.',
       'postsOfflineTitle': 'أنت غير متصل',
       'postsOfflineBody': 'ستظهر المنشورات عند عودة الاتصال.',
       'postsOfflineAction': 'أنت غير متصل. حاول مجددًا عند الاتصال.',
@@ -2362,6 +2337,60 @@ class AppLocalizations {
       'exitTime': 'الوقت',
       'exitManual': 'يدوي',
       'aiSectionError': 'ما قدرنا نحمّل هالقسم.',
+      // R2: أخطاء الـ API (api_error_text.dart)
+      'apiErrOffline': 'أنت غير متصل. تحقّق من الاتصال وحاول مرة أخرى.',
+      'apiErrTimeout': 'استغرق الطلب وقتًا طويلًا. حاول مرة أخرى.',
+      'apiErrRateLimited': 'طلبات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.',
+      'apiErrRateLimitedIn': 'طلبات كثيرة. حاول مرة أخرى بعد {seconds} ث.',
+      'apiErrGeneric': 'حدث خطأ. حاول مرة أخرى.',
+      'apiErrInvalidCode': 'الرمز غير صحيح أو انتهت صلاحيته.',
+      'apiErrPhoneTaken': 'هذا الرقم موثّق مسبقًا في حساب آخر.',
+      'apiErrInvalidPhone': 'لا يمكن الوصول إلى هذا الرقم عبر واتساب. تحقّق منه وحاول مرة أخرى.',
+      'apiErrOtpResendWait': 'انتظر قليلًا قبل طلب رمز جديد.',
+      'apiErrOtpTooMany': 'طلبت رموزًا كثيرة لهذا الرقم. حاول لاحقًا.',
+      'apiErrBusy': 'الخدمة مشغولة الآن. حاول بعد قليل.',
+      'apiErrServiceUnavailable': 'هذه الخدمة غير متاحة الآن. حاول لاحقًا.',
+      'apiErrImageTooLarge': 'الصورة كبيرة جدًا. الحد الأقصى 5 ميغابايت.',
+      'apiErrUnsupportedImage': 'استخدم صورة PNG أو JPEG أو WebP.',
+      'apiErrImageTooSmall': 'الصورة صغيرة جدًا ولا يمكن قراءتها.',
+      'apiErrInvalidImage': 'تعذّرت قراءة هذا الملف كصورة.',
+      'apiErrNotAChart': 'لا تبدو هذه الصورة رسمًا بيانيًا للأسعار.',
+      'apiErrBlocked': 'لا يمكن الرد على هذا الطلب. جرّب صياغته بشكل آخر.',
+      'apiErrCouldNotAnalyse': 'تعذّر تحليل الصورة. جرّب صورة أخرى.',
+      'apiErrQuotaExceeded': 'استخدمت الحد المتاح لليوم. يتجدد غدًا.',
+      'apiErrRephrase': 'لم نحصل على جواب هذه المرة. جرّب صياغة السؤال بشكل آخر.',
+      // R3: الدخول على الخادم الحقيقي
+      'authErrWrongCredentials': 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+      'authErrEmailTaken': 'يوجد حساب بهذا البريد الإلكتروني. سجّل الدخول بدلًا من ذلك.',
+      'authErrInactive': 'هذا الحساب معطّل.',
+      'authErrTooManyAttempts': 'محاولات دخول كثيرة. حاول مرة أخرى بعد {wait}.',
+      'authErrTooManyAttemptsLater': 'محاولات دخول كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.',
+      'authWaitSeconds': '{n} ث',
+      'authWaitMinutes': '{n} د',
+      'authErrCheckDetails': 'تحقّق من البيانات وحاول مرة أخرى.',
+      'authErrCurrentPassword': 'كلمة المرور الحالية غير صحيحة.',
+      'authErrWeakPassword': 'اختر كلمة مرور أقوى: من 8 إلى 128 حرفًا، فيها حرف ورقم.',
+      'phoneLabel': 'رقم واتساب (اختياري)',
+      'phoneHelper': 'مع رمز الدولة، مثل ‎+963 944 123 456‎',
+      'phoneInvalid': 'أدخل الرقم مع رمز الدولة، مثل ‎+963944123456‎.',
+      'otpSkip': 'تخطَّ الآن',
+      'otpSending': 'جارٍ إرسال الرمز عبر واتساب…',
+      'otpNotSent': 'لم يُرسَل الرمز.',
+      'otpSkipNote': 'يمكنك التحقق منه لاحقًا من كلمة المرور والأمان.',
+      'whatsappTitle': 'رقم واتساب',
+      'whatsappIntro': 'اختياري. الرقم الموثّق يتيح للتطبيق إرسال الرموز إليك عبر واتساب.',
+      'whatsappNotAdded': 'غير مضاف',
+      'whatsappVerified': 'موثّق',
+      'whatsappAdd': 'إضافة رقم',
+      'whatsappChange': 'تغيير الرقم',
+      'whatsappRemove': 'إزالة الرقم',
+      'whatsappRemoveTitle': 'إزالة رقم واتساب هذا؟',
+      'whatsappRemoveBody': 'يمكنك إضافة رقم مرة أخرى في أي وقت.',
+      'whatsappRemoved': 'تمت إزالة رقم واتساب.',
+      'whatsappSendCode': 'إرسال الرمز',
+      'whatsappCouldNotRemove': 'تعذّرت إزالة الرقم. حاول مرة أخرى.',
+      'passwordChangedLogInAgain': 'تم تحديث كلمة المرور. سجّل الدخول مجددًا بكلمة المرور الجديدة.',
+      'emailCannotChange': 'لا يمكن تغيير البريد الإلكتروني من التطبيق.',
     },
   };
 
@@ -2456,24 +2485,6 @@ class AppLocalizations {
   String minutesAgo(int minutes) => _f('minutesAgo', {'minutes': '$minutes'});
   String hoursAgo(int hours) => _f('hoursAgo', {'hours': '$hours'});
   String daysAgo(int days) => _f('daysAgo', {'days': '$days'});
-  String get commentText1 => _v('commentText1');
-  String get commentText2 => _v('commentText2');
-  String get commentText3 => _v('commentText3');
-  String get commentText4 => _v('commentText4');
-  String get commentText5 => _v('commentText5');
-
-  String get newsFedTitle => _v('newsFedTitle');
-  String get newsFedDescription => _v('newsFedDescription');
-  String get newsFedContent => _v('newsFedContent');
-  String get newsEcbTitle => _v('newsEcbTitle');
-  String get newsEcbDescription => _v('newsEcbDescription');
-  String get newsEcbContent => _v('newsEcbContent');
-  String get newsGoldTitle => _v('newsGoldTitle');
-  String get newsGoldDescription => _v('newsGoldDescription');
-  String get newsGoldContent => _v('newsGoldContent');
-  String get newsUkTitle => _v('newsUkTitle');
-  String get newsUkDescription => _v('newsUkDescription');
-  String get newsUkContent => _v('newsUkContent');
 
   String get sentimentNeutral => _v('sentimentNeutral');
 
@@ -2589,6 +2600,7 @@ class AppLocalizations {
   String get navProfile => _v('navProfile');
   String get preferences => _v('preferences');
   String get roleTrader => _v('roleTrader');
+  String get roleAnalyst => _v('roleAnalyst');
   String get roleExpert => _v('roleExpert');
   String get roleAdmin => _v('roleAdmin');
   String get toolExperts => _v('toolExperts');
@@ -2633,6 +2645,7 @@ class AppLocalizations {
   String get openChartHint => _v('openChartHint');
   String notificationsUnread(String count) => _f('notificationsUnread', {'count': count});
   String get feedConnecting => _v('feedConnecting');
+  String get feedReconnecting => _v('feedReconnecting');
   String get feedLive => _v('feedLive');
   String get feedDelayed => _v('feedDelayed');
   String get feedStale => _v('feedStale');
@@ -2666,6 +2679,7 @@ class AppLocalizations {
   String get lowDataNotNow => _v('lowDataNotNow');
   String get lowDataTurnedOn => _v('lowDataTurnedOn');
   String feedStatusLabel(String status) => _f('feedStatusLabel', {'status': status});
+  String get feedSourceReal => _v('feedSourceReal');
   String get change24h => _v('change24h');
   String get chartCandles => _v('chartCandles');
   String get chartLine => _v('chartLine');
@@ -2730,6 +2744,12 @@ class AppLocalizations {
   String get undo => _v('undo');
   String alertRowRises(String price) => _f('alertRowRises', {'price': price});
   String alertRowFalls(String price) => _f('alertRowFalls', {'price': price});
+  String alertRowMoves(String pct) => _f('alertRowMoves', {'pct': pct});
+  String alertRowMovesWithin(String pct, String minutes) =>
+      _f('alertRowMovesWithin', {'pct': pct, 'minutes': minutes});
+  String get alertLimitReached => _v('alertLimitReached');
+  String get alertRejected => _v('alertRejected');
+  String get alertGone => _v('alertGone');
   String alertRowLabel(String rule, String state) => _f('alertRowLabel', {'rule': rule, 'state': state});
   // H4a
   String get alertExpired => _v('alertExpired');
@@ -2933,7 +2953,6 @@ class AppLocalizations {
   String get otpBody => _v('otpBody');
   String get otpLabel => _v('otpLabel');
   String get otpIncomplete => _v('otpIncomplete');
-  String get otpSimulated => _v('otpSimulated');
   String get otpVerify => _v('otpVerify');
   String otpResendIn(String time) => _f('otpResendIn', {'time': time});
   String get otpResend => _v('otpResend');
@@ -2951,6 +2970,7 @@ class AppLocalizations {
   String get notifMarkUnread => _v('notifMarkUnread');
   String get notifDelete => _v('notifDelete');
   String get notifDeleted => _v('notifDeleted');
+  String get notifShowMore => _v('notifShowMore');
   String get notifUnread => _v('notifUnread');
   String get notifActionFailed => _v('notifActionFailed');
   String get notifLoadError => _v('notifLoadError');
@@ -2992,6 +3012,33 @@ class AppLocalizations {
   String get commentDelete => _v('commentDelete');
   String get commentDeleted => _v('commentDeleted');
   String get commentActionFailed => _v('commentActionFailed');
+  String get newsOpenOriginal => _v('newsOpenOriginal');
+  String get newsOpenOriginalHint => _v('newsOpenOriginalHint');
+  String get newsOpenOriginalFailed => _v('newsOpenOriginalFailed');
+  String get newsNoSummary => _v('newsNoSummary');
+  String get readerBack => _v('readerBack');
+  String get readerOpenInBrowser => _v('readerOpenInBrowser');
+  String get readerOpenInBrowserHint => _v('readerOpenInBrowserHint');
+  String get readerLoadingPage => _v('readerLoadingPage');
+  String get readerErrorTitle => _v('readerErrorTitle');
+  String get readerErrorBody => _v('readerErrorBody');
+  String get newsShowMore => _v('newsShowMore');
+  String get sentimentNotAnalysed => _v('sentimentNotAnalysed');
+  String get commentsShowMore => _v('commentsShowMore');
+  String get commentReply => _v('commentReply');
+  String commentReplyTo(String name) => _f('commentReplyTo', {'name': name});
+  String commentReplyingTo(String name) => _f('commentReplyingTo', {'name': name});
+  String get commentEdit => _v('commentEdit');
+  String get commentEditing => _v('commentEditing');
+  String get commentSave => _v('commentSave');
+  String get commentCancelReply => _v('commentCancelReply');
+  String get commentCancelEdit => _v('commentCancelEdit');
+  String get commentEdited => _v('commentEdited');
+  String get commentHiddenNote => _v('commentHiddenNote');
+  String get commentUpdated => _v('commentUpdated');
+  String get commentForbidden => _v('commentForbidden');
+  String get commentGone => _v('commentGone');
+  String get commentRejected => _v('commentRejected');
   String get asstContext => _v('asstContext');
   String asstContextLabel(String value) => _f('asstContextLabel', {'value': value});
   String get asstContextHint => _v('asstContextHint');
@@ -3112,6 +3159,21 @@ class AppLocalizations {
   String get reportOther => _v('reportOther');
   String get reportSend => _v('reportSend');
   String get reportSent => _v('reportSent');
+  String postAuthorWithRole(String name, String role) => _f('postAuthorWithRole', {'name': name, 'role': role});
+  String get postLockedNote => _v('postLockedNote');
+  String get postCommentsLocked => _v('postCommentsLocked');
+  String get postReadMore => _v('postReadMore');
+  String get postShowLess => _v('postShowLess');
+  String get newPostSubscribersOnly => _v('newPostSubscribersOnly');
+  String get newPostSubscribersOnlyHint => _v('newPostSubscribersOnlyHint');
+  String get postForbidden => _v('postForbidden');
+  String postDailyLimit(String wait) => _f('postDailyLimit', {'wait': wait});
+  String get postDailyLimitLater => _v('postDailyLimitLater');
+  String waitHours(String n) => _f('waitHours', {'n': n});
+  String get postRejected => _v('postRejected');
+  String get postGone => _v('postGone');
+  String get postNotAllowed => _v('postNotAllowed');
+  String get postsLoadMoreError => _v('postsLoadMoreError');
   String get postsOfflineTitle => _v('postsOfflineTitle');
   String get postsOfflineBody => _v('postsOfflineBody');
   String get postsOfflineAction => _v('postsOfflineAction');
@@ -3242,6 +3304,62 @@ class AppLocalizations {
   String get exitTime => _v('exitTime');
   String get exitManual => _v('exitManual');
   String get aiSectionError => _v('aiSectionError');
+
+  // R3: auth
+  String get authErrWrongCredentials => _v('authErrWrongCredentials');
+  String get authErrEmailTaken => _v('authErrEmailTaken');
+  String get authErrInactive => _v('authErrInactive');
+  String authErrTooManyAttempts(String wait) => _f('authErrTooManyAttempts', {'wait': wait});
+  String get authErrTooManyAttemptsLater => _v('authErrTooManyAttemptsLater');
+  String authWaitSeconds(String n) => _f('authWaitSeconds', {'n': n});
+  String authWaitMinutes(String n) => _f('authWaitMinutes', {'n': n});
+  String get authErrCheckDetails => _v('authErrCheckDetails');
+  String get authErrCurrentPassword => _v('authErrCurrentPassword');
+  String get authErrWeakPassword => _v('authErrWeakPassword');
+  String get phoneLabel => _v('phoneLabel');
+  String get phoneHelper => _v('phoneHelper');
+  String get phoneInvalid => _v('phoneInvalid');
+  String get otpSkip => _v('otpSkip');
+  String get otpSending => _v('otpSending');
+  String get otpNotSent => _v('otpNotSent');
+  String get otpSkipNote => _v('otpSkipNote');
+  String get whatsappTitle => _v('whatsappTitle');
+  String get whatsappIntro => _v('whatsappIntro');
+  String get whatsappNotAdded => _v('whatsappNotAdded');
+  String get whatsappVerified => _v('whatsappVerified');
+  String get whatsappAdd => _v('whatsappAdd');
+  String get whatsappChange => _v('whatsappChange');
+  String get whatsappRemove => _v('whatsappRemove');
+  String get whatsappRemoveTitle => _v('whatsappRemoveTitle');
+  String get whatsappRemoveBody => _v('whatsappRemoveBody');
+  String get whatsappRemoved => _v('whatsappRemoved');
+  String get whatsappSendCode => _v('whatsappSendCode');
+  String get whatsappCouldNotRemove => _v('whatsappCouldNotRemove');
+  String get passwordChangedLogInAgain => _v('passwordChangedLogInAgain');
+  String get emailCannotChange => _v('emailCannotChange');
+
+  // R2: أخطاء الـ API
+  String get apiErrOffline => _v('apiErrOffline');
+  String get apiErrTimeout => _v('apiErrTimeout');
+  String get apiErrRateLimited => _v('apiErrRateLimited');
+  String apiErrRateLimitedIn(int seconds) => _f('apiErrRateLimitedIn', {'seconds': '$seconds'});
+  String get apiErrGeneric => _v('apiErrGeneric');
+  String get apiErrInvalidCode => _v('apiErrInvalidCode');
+  String get apiErrPhoneTaken => _v('apiErrPhoneTaken');
+  String get apiErrInvalidPhone => _v('apiErrInvalidPhone');
+  String get apiErrOtpResendWait => _v('apiErrOtpResendWait');
+  String get apiErrOtpTooMany => _v('apiErrOtpTooMany');
+  String get apiErrBusy => _v('apiErrBusy');
+  String get apiErrServiceUnavailable => _v('apiErrServiceUnavailable');
+  String get apiErrImageTooLarge => _v('apiErrImageTooLarge');
+  String get apiErrUnsupportedImage => _v('apiErrUnsupportedImage');
+  String get apiErrImageTooSmall => _v('apiErrImageTooSmall');
+  String get apiErrInvalidImage => _v('apiErrInvalidImage');
+  String get apiErrNotAChart => _v('apiErrNotAChart');
+  String get apiErrBlocked => _v('apiErrBlocked');
+  String get apiErrCouldNotAnalyse => _v('apiErrCouldNotAnalyse');
+  String get apiErrQuotaExceeded => _v('apiErrQuotaExceeded');
+  String get apiErrRephrase => _v('apiErrRephrase');
   String get insightsPeriodsLabel => _v('insightsPeriodsLabel');
   String get insightsPeriod7 => _v('insightsPeriod7');
   String get insightsPeriod30 => _v('insightsPeriod30');

@@ -9,7 +9,12 @@ import 'package:trading_app/core/network/api_providers.dart';
 import 'package:trading_app/core/network/auth_interceptor.dart';
 import 'package:trading_app/core/storage/preferences_provider.dart';
 import 'package:trading_app/features/alerts/data/alerts_repository.dart';
+import 'package:trading_app/features/alerts/data/api_alerts_repository.dart';
+import 'package:trading_app/features/alerts/data/hybrid_alerts_repository.dart';
+import 'package:trading_app/features/notifications/data/api_notifications_repository.dart';
+import 'package:trading_app/features/notifications/data/notifications_repository.dart';
 import 'package:trading_app/features/markets/data/api_market_data_repository.dart';
+import 'package:trading_app/features/markets/data/hybrid_market_data_repository.dart';
 import 'package:trading_app/features/markets/data/caching_market_data_repository.dart';
 import 'package:trading_app/features/markets/data/market_data_repository.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
@@ -46,6 +51,31 @@ void main() {
     expect(ApiConfig.parseRealApi('auth, markets ,nope,'), {ApiFeature.auth, ApiFeature.markets});
   });
 
+  test('R2: the §6e feature names parse (realtime, chartAnalysis, aiSetups); the demo list works', () {
+    expect(
+      ApiConfig.parseRealApi('auth,markets,realtime,aiSetups'),
+      {ApiFeature.auth, ApiFeature.markets, ApiFeature.realtime, ApiFeature.aiSetups},
+    );
+    expect(ApiConfig.parseRealApi('chartAnalysis'), {ApiFeature.chartAnalysis});
+    expect(ApiConfig.parseRealApi(' , ,'), isEmpty, reason: 'empty value = everything simulated');
+    expect(ApiConfig.parseRealApi('true'), isEmpty, reason: 'not a feature name: ignored, nothing turned on');
+    expect(ApiConfig.parseRealApi('Auth,MARKETS,ai_setups'), isEmpty, reason: 'names are exact (camelCase)');
+  });
+
+  test('R2: the default base URL never reaches a real server; the server URL is only a dart-define', () {
+    expect(ApiConfig.fakeDevBaseUrl, endsWith('.invalid/api/v1'));
+    expect(ApiConfig.fromEnvironment().baseUrl, isNot(ApiConfig.serverBaseUrl));
+    expect(ApiConfig.serverBaseUrl, 'http://187.127.76.76:8080/api/v1');
+  });
+
+  test('R2: WebSocket URL from the base URL (http→ws, https→wss, /api/v1→/ws/market)', () {
+    expect(const ApiConfig(baseUrl: 'http://187.127.76.76:8080/api/v1').webSocketUrl, 'ws://187.127.76.76:8080/ws/market');
+    expect(ApiConfig.webSocketUrlFor('https://trading.yazanalsamman.com/api/v1'), 'wss://trading.yazanalsamman.com/ws/market');
+    expect(ApiConfig.webSocketUrlFor('http://10.0.2.2:8000/api/v1/'), 'ws://10.0.2.2:8000/ws/market');
+    expect(ApiConfig.webSocketUrlFor('http://localhost:8000'), 'ws://localhost:8000/ws/market');
+    expect(ApiConfig.fromEnvironment().webSocketUrl, 'wss://api.trading-app.invalid/ws/market');
+  });
+
   test('apiSource: simulated by default; real only when the flag is on and a real repository exists', () {
     expect(_container({}).read(_probe(true)), 'simulated');
     expect(_container({ApiFeature.news}).read(_probe(true)), 'real');
@@ -57,11 +87,27 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final c = _container(ApiFeature.values.toSet(), [sharedPreferencesProvider.overrideWithValue(prefs)]);
-    // H4a: simulated alerts are stored locally (LocalAlertsRepository extends the in-memory one)
-    expect(c.read(alertsRepositoryProvider), isA<LocalAlertsRepository>());
+    // H4a: simulated alerts are stored locally (LocalAlertsRepository extends the in-memory one).
+    // R6a: alerts flag on → hybrid per instrument: the server for real ones, local for simulated
+    final alerts = c.read(alertsRepositoryProvider);
+    expect(alerts, isA<HybridAlertsRepository>());
+    expect((alerts as HybridAlertsRepository).real, isA<ApiAlertsRepository>());
+    expect(alerts.local, isA<LocalAlertsRepository>());
+    expect(
+      _container({}, [sharedPreferencesProvider.overrideWithValue(prefs)]).read(alertsRepositoryProvider),
+      isA<LocalAlertsRepository>(),
+    );
+    // R6a: notifications flag on → the server inbox (cache on top)
+    expect(c.read(notificationsSourceRepositoryProvider), isA<ApiNotificationsRepository>());
+    expect(
+      _container({}, [sharedPreferencesProvider.overrideWithValue(prefs)]).read(notificationsSourceRepositoryProvider),
+      isA<SimulatedNotificationsRepository>(),
+    );
     // H5a: the switch is on the source; the offline cache sits on top of it
     // markets is connected: the real source sits under the cache
-    expect(c.read(marketSourceRepositoryProvider), isA<ApiMarketDataRepository>());
+    // R4: per instrument: real ones from the API, the rest simulated
+    expect(c.read(marketSourceRepositoryProvider), isA<HybridMarketDataRepository>());
+    expect((c.read(marketSourceRepositoryProvider) as HybridMarketDataRepository).real, isA<ApiMarketDataRepository>());
     expect(_container({}).read(marketSourceRepositoryProvider), isA<SimulatedMarketDataRepository>());
     final market = c.read(marketDataRepositoryProvider);
     expect(market, isA<CachingMarketDataRepository>());

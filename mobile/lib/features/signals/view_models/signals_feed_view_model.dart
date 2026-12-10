@@ -6,6 +6,7 @@ import '../../../app/shell/shell_tab.dart';
 import '../../../core/data/low_data_mode.dart';
 import '../../../core/database/cache_support.dart';
 import '../../../core/database/user_cache_guard.dart';
+import '../../markets/data/instrument_resolver.dart';
 import '../../markets/data/market_providers.dart';
 import '../data/caching_signals_repository.dart';
 import '../data/signal_profile_repository.dart';
@@ -100,13 +101,17 @@ class SignalsFeedViewModel extends AsyncNotifier<List<Opportunity>> {
 final signalsFeedViewModelProvider =
     AsyncNotifierProvider<SignalsFeedViewModel, List<Opportunity>>(SignalsFeedViewModel.new);
 
-/// القائمة الظاهرة: إشارة بتخلص صلاحيتها والقائمة مفتوحة بتختفي مع دقة الساعة
+/// القائمة الظاهرة: إشارة بتخلص صلاحيتها والقائمة مفتوحة بتختفي مع دقة الساعة.
+///
+/// R4: إشارات المحاكاة على أداة حقيقية (الذهب) ما بتبيّن (إشاراتها الحقيقية =
+/// AI setups بـ R7)؛ لحد ما تنعرف مصادر الأدوات = تحميل (ولا لمحة محاكاة).
 final visibleSignalsProvider = Provider.autoDispose<AsyncValue<List<Opportunity>>>((ref) {
   final feed = ref.watch(signalsFeedViewModelProvider);
+  if (!ref.watch(instrumentSourcesKnownProvider)) return const AsyncLoading();
+  final real = ref.watch(realSymbolsProvider);
   final now = ref.watch(clockProvider).valueOrNull;
-  if (now == null) return feed;
   return feed.whenData((list) => [
         for (final o in list)
-          if (!o.isStale(now)) o
+          if ((now == null || !o.isStale(now)) && !real.contains(o.symbol)) o
       ]);
 });

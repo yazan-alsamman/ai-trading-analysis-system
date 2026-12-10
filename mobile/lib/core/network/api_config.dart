@@ -1,16 +1,22 @@
 import 'package:flutter/foundation.dart';
 
 // ═══════════════════════════════════════════════════════════
-// API Config - إعدادات الاتصال بالـ backend (E1)
+// API Config - إعدادات الاتصال بالـ backend (E1، R2، HANDOFF §6e (c))
 // ═══════════════════════════════════════════════════════════
 //
 // كل شي بينضبط وقت البناء بـ --dart-define، وما في ولا سر بالكود:
-//   flutter run --dart-define=API_BASE_URL=https://api.example.com/api/v1
-//   flutter run --dart-define=USE_REAL_API=auth,markets
-// بدون API_BASE_URL العنوان وهمي واضح (نطاق .invalid ما بيوصل لأي مكان)،
-// وبدون USE_REAL_API كل الميزات محاكاة.
+//   API_BASE_URL   عنوان الـ REST. الافتراضي وهمي (.invalid ما بيوصل لأي مكان)،
+//                  فالاختبارات ما بتلمس سيرفر حقيقي أبدًا.
+//   USE_REAL_API   قائمة أسماء [ApiFeature] مفصولة بفواصل؛ فاضية = كل شي محاكاة.
+//
+// السيرفر (HTTP لسّا، Android/iOS بيسمحوله هو بس):
+//   flutter run --dart-define=API_BASE_URL=http://187.127.76.76:8080/api/v1 \
+//               --dart-define=USE_REAL_API=auth,markets,realtime,aiSetups
+// backend محلي (docker compose) من محاكي Android:
+//   flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1 --dart-define=USE_REAL_API=auth
+// الـ WebSocket بينحسب من نفس العنوان ([webSocketUrl]).
 
-/// كل ميزة إلها repository بخريطة الـ API (HANDOFF §6a) - الاسم هو يلي
+/// كل ميزة إلها repository بخريطة الـ API (HANDOFF §6e) - الاسم هو يلي
 /// بينكتب بـ USE_REAL_API
 enum ApiFeature {
   auth,
@@ -27,13 +33,23 @@ enum ApiFeature {
   notifications,
   telegramLink,
   pushDevices,
-  news,
-  posts,
+  news, // N1: ما عاد بينقرا (الأخبار حقيقية دايمًا)
+  posts, // R6b: ما عاد بينقرا (المنشورات حقيقية دايمًا)
   experts,
   expertSubscriptions,
   expertChat,
   membership,
   assistant,
+
+  /// R5: الـ WebSocket الوحيد (أسعار وشموع حيّة للأدوات الحقيقية بس). مطفي = متل
+  /// R4 (ولا polling: سعر وشموع من الـ REST لما تنفتح الشاشة أو بالسحب للتحديث)
+  realtime,
+
+  /// R2 (§6e): تحليل صورة الشارت لحاله (R7؛ لهلق بيمشي مع `assistant`)
+  chartAnalysis,
+
+  /// R2 (§6e): AI setups كـ Signals (R7)
+  aiSetups,
 }
 
 @immutable
@@ -46,8 +62,11 @@ final class ApiConfig {
     this.realApi = const {},
   });
 
-  /// عنوان وهمي واضح للتطوير - طلب عليه بيفشل كـ network (ما بيوصل لحدا)
+  /// عنوان وهمي واضح - طلب عليه بيفشل كـ network (ما بيوصل لحدا)
   static const String fakeDevBaseUrl = 'https://api.trading-app.invalid/api/v1';
+
+  /// السيرفر الحقيقي (BACKEND_GUIDE §2.1) - بينبعت بـ --dart-define، مش افتراضي
+  static const String serverBaseUrl = 'http://187.127.76.76:8080/api/v1';
 
   /// من --dart-define (API_BASE_URL و USE_REAL_API)
   factory ApiConfig.fromEnvironment() => ApiConfig(
@@ -64,6 +83,19 @@ final class ApiConfig {
   final Set<ApiFeature> realApi;
 
   bool usesRealApi(ApiFeature feature) => realApi.contains(feature);
+
+  /// عنوان الـ WebSocket من نفس العنوان: http → ws، https → wss، /api/v1 → /ws/market
+  String get webSocketUrl => webSocketUrlFor(baseUrl);
+
+  static String webSocketUrlFor(String baseUrl) {
+    final uri = Uri.parse(baseUrl.trim());
+    final scheme = uri.scheme == 'https' ? 'wss' : 'ws';
+    final apiPrefix = RegExp(r'/api/v1/?$');
+    final path = apiPrefix.hasMatch(uri.path)
+        ? uri.path.replaceFirst(apiPrefix, '/ws/market')
+        : '${uri.path.replaceFirst(RegExp(r'/$'), '')}/ws/market';
+    return uri.replace(scheme: scheme, path: path).toString();
+  }
 
   /// "auth, markets" → {auth, markets}؛ اسم غلط بيتجاهل (مع تحذير بالـ debug)
   static Set<ApiFeature> parseRealApi(String raw) {

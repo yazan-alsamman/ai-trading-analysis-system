@@ -1,7 +1,8 @@
-// G3: الجلسة المحفوظة. Log in / التحقق من البريد بيحفظوا الجلسة، الـ splash
-// بيقرأها (جلسة → الرئيسية بدون ولا إطار Welcome، بدونها → Welcome)، تسجيل
-// الخروج ونهاية الجلسة بيمسحوها، وسكّر التطبيق بنص التسجيل (قبل التحقق) =
-// Welcome بالإقلاع الجاي. "سكّر وافتح" = شجرة جديدة على TradingApp بنفس التخزين.
+// G3 + R3: الجلسة المحفوظة (tokens حقيقية + المستخدم). Log in و Create account
+// بيحفظوا الجلسة من لحظة الدخول (D0 7)، الـ splash بيقرأها (جلسة → الرئيسية بدون
+// ولا إطار Welcome، بدونها → Welcome)، تسجيل الخروج ونهاية الجلسة بيمسحوها،
+// وسكّر التطبيق على شاشة التحقق من الرقم = الرئيسية بالإقلاع الجاي (ما في شي
+// بيسكّر على المستخدم). "سكّر وافتح" = شجرة جديدة على TradingApp بنفس التخزين.
 
 import 'dart:convert';
 
@@ -15,8 +16,8 @@ import 'package:trading_app/app/app.dart';
 import 'package:trading_app/app/router/app_routes.dart';
 import 'package:trading_app/app/shell/app_shell.dart';
 import 'package:trading_app/app/shell/shell_tab.dart';
+import 'package:trading_app/core/network/token_store.dart';
 import 'package:trading_app/features/auth/data/session_store.dart';
-import 'package:trading_app/features/auth/view_models/auth_view_models.dart';
 import 'package:trading_app/features/auth/views/otp_screen.dart';
 import 'package:trading_app/features/auth/views/splash_screen.dart';
 import 'package:trading_app/features/auth/views/welcome_screen.dart';
@@ -25,7 +26,10 @@ import 'package:trading_app/models/user_model.dart';
 import 'package:trading_app/providers/app_providers.dart';
 import 'package:trading_app/services/secure_storage_service.dart';
 
+import '../../helpers/fake_api.dart';
 import '../../helpers/test_app.dart';
+
+final _pair = TokenPair(accessToken: 'a1', refreshToken: fakeJwt(expires: DateTime.now().add(const Duration(days: 14))));
 
 ProviderContainer _container(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(Navigator).first));
@@ -41,7 +45,10 @@ Future<bool> _restart(WidgetTester tester) async {
     signedIn: null,
     sessionRestored: false,
     prefs: {if (saved.user != null) SessionStore.userKey: saved.user!},
-    secure: {if (saved.token != null) 'auth_token': saved.token!},
+    secure: {
+      if (saved.token != null) 'auth_token': saved.token!,
+      if (saved.refresh != null) 'auth_refresh_token': saved.refresh!,
+    },
   ));
   await tester.pump();
   expect(find.byType(SplashScreen), findsOneWidget);
@@ -59,6 +66,7 @@ Future<void> _expectNoSavedSession() async {
   final saved = await SavedSession.current();
   expect(saved.user, isNull, reason: 'no saved user');
   expect(saved.token, isNull, reason: 'no saved token');
+  expect(saved.refresh, isNull, reason: 'no saved refresh token');
 }
 
 Finder _field(String label) => find.ancestor(of: find.text(label), matching: find.byType(Column)).first;
@@ -80,13 +88,14 @@ Future<void> _logInThroughUi(WidgetTester tester) async {
   expect(find.byType(AppShell), findsOneWidget);
 }
 
-/// Create account عبر الواجهة لحد شاشة Verify email
+/// Create account (مع رقم واتساب) عبر الواجهة لحد شاشة التحقق من الرقم
 Future<void> _signUpUntilVerify(WidgetTester tester) async {
   usePhoneSize(tester);
   await tester.pumpWidget(await testScope(const TestApp(initialRoute: AppRoutes.registration), signedIn: null));
   await tester.pumpAndSettle();
   await _type(tester, 'Full name', 'Sara Haddad');
   await _type(tester, 'Email', 'sara@example.com');
+  await _type(tester, 'WhatsApp number (optional)', '00963 944 123 456');
   await _type(tester, 'Password', 'research42');
   await _type(tester, 'Confirm password', 'research42');
   await scrollTo(tester, find.text('I understand this is not financial advice.'));
@@ -119,7 +128,7 @@ void main() {
     test('save → read gives the user back; clear removes both parts', () async {
       await setUpStore();
       expect(await store.read(), isNull);
-      await store.save(user);
+      await store.save(user, tokens: _pair);
       final read = (await store.read())!;
       expect(read.id, 'u1');
       expect(read.email, 'lina@example.com');
@@ -130,14 +139,15 @@ void main() {
       await _expectNoSavedSession();
     });
 
-    test('stores only the minimum: no password, no avatar path, the token in secure storage', () async {
+    test('stores only the minimum: no password, no avatar path, both tokens in secure storage', () async {
       await setUpStore();
-      await store.save(user);
+      await store.save(user, tokens: _pair);
       final saved = await SavedSession.current();
       final json = jsonDecode(saved.user!) as Map<String, dynamic>;
       expect(json.keys.toSet(), {'id', 'email', 'displayName', 'role'});
       expect(saved.user, isNot(contains('research42')));
-      expect(saved.token, 'mock_token_u1');
+      expect(saved.token, 'a1');
+      expect(saved.refresh, _pair.refreshToken);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getKeys(), {SessionStore.userKey}, reason: 'the token is not in SharedPreferences');
     });
@@ -146,7 +156,12 @@ void main() {
       ('a token without a user (old install)', <String, Object>{}, {'auth_token': 'mock_token_u1'}),
       ('a user without a token', {SessionStore.userKey: '{"id":"u1","email":"a@b.c"}'}, <String, String>{}),
       ('a corrupted user', {SessionStore.userKey: '{not json'}, {'auth_token': 'mock_token_u1'}),
-      ('a user with an empty id', {SessionStore.userKey: '{"id":"","email":"a@b.c"}'}, {'auth_token': 't'}),
+      ('a user with an empty id', {SessionStore.userKey: '{"id":"","email":"a@b.c"}'}, {'auth_token': 't', 'auth_refresh_token': _pair.refreshToken}),
+      (
+        'an expired refresh token',
+        {SessionStore.userKey: '{"id":"u1","email":"a@b.c"}'},
+        {'auth_token': 't', 'auth_refresh_token': fakeJwt(expires: DateTime.now().subtract(const Duration(minutes: 1)))},
+      ),
     ]) {
       test('$name = no session, and it is cleared', () async {
         await setUpStore(prefs: prefs, secure: secure);
@@ -255,27 +270,39 @@ void main() {
   });
 
   group('sign up', () {
-    testWidgets('Create account does not save a session; closing before verification → Welcome', (tester) async {
+    testWidgets('Create account saves the session at once (D0 7); closing on the phone step → Home next time',
+        (tester) async {
       await _signUpUntilVerify(tester);
-      // داخل بالذاكرة (لازم يوصل لـ /otp)، بس ولا شي محفوظ
       expect(_container(tester).read(authControllerProvider).currentUser!.email, 'sara@example.com');
-      await _expectNoSavedSession();
+      final saved = await SavedSession.current();
+      expect(saved.token, isNotNull);
+      expect(saved.refresh, isNotNull);
 
-      expect(await _restart(tester), isTrue);
-      expect(find.byType(WelcomeScreen), findsOneWidget);
+      expect(await _restart(tester), isFalse);
+      expect(find.byType(HomeScreen), findsOneWidget);
       expect(find.byType(OtpVerificationScreen, skipOffstage: false), findsNothing);
-      expect(_container(tester).read(authControllerProvider).currentUser, isNull);
+      expect(_container(tester).read(authControllerProvider).currentUser!.email, 'sara@example.com');
     });
 
-    testWidgets('the session is saved when the email is verified; the next cold start opens Home', (tester) async {
+    testWidgets('Skip for now → Home, nothing blocks the new account', (tester) async {
       await _signUpUntilVerify(tester);
-      await tester.enterText(find.byType(TextField), '24680');
-      await tester.pump(OtpViewModel.latency);
+      await scrollTo(tester, find.text('Skip for now'));
+      await tester.tap(find.text('Skip for now'));
+      await settleMocks(tester);
+      expect(find.byType(AppShell), findsOneWidget);
+      expect(_container(tester).read(authControllerProvider).currentUser!.phoneE164, isNull);
+    });
+
+    testWidgets('the verified number is kept in the saved session; the next cold start opens Home', (tester) async {
+      await _signUpUntilVerify(tester);
+      await tester.enterText(find.byType(TextField), '12345');
+      await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
-      expect(find.text('Email verified'), findsOneWidget);
+      expect(find.text('WhatsApp number verified'), findsOneWidget);
       final saved = await SavedSession.current();
       expect(saved.token, isNotNull);
       expect(jsonDecode(saved.user!)['displayName'], 'Sara Haddad');
+      expect(jsonDecode(saved.user!)['phoneE164'], '+963944123456');
 
       await tester.tap(find.text('Continue'));
       await settleMocks(tester);

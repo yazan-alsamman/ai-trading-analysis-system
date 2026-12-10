@@ -40,9 +40,13 @@ import 'package:trading_app/features/signals/widgets/strategy_sheet.dart';
 
 import '../../helpers/test_app.dart';
 
-final _source = SimulatedMarketSource(clock: () => kTestNow);
+/// I1: 4 catalog instruments → at [kTestNow] RSI Reversal has no detected read
+/// on them; an hour later it does (EUR/USD 15m), with MA Crossover too.
+final _now = kTestNow.add(const Duration(hours: 1));
 
-/// أول (أداة، إطار) قراءتها بـ [method] مكتشفة / محايدة على [kTestNow]
+final _source = SimulatedMarketSource(clock: () => _now);
+
+/// أول (أداة، إطار) قراءتها بـ [method] مكتشفة / محايدة على [_now]
 AnalysisRequest _find({required bool detected, String method = AnalysisMethod.maCrossoverId}) {
   final repo = SimulatedSignalsRepository(source: _source);
   for (final symbol in kProductSymbols) {
@@ -52,7 +56,7 @@ AnalysisRequest _find({required bool detected, String method = AnalysisMethod.ma
       }
     }
   }
-  throw StateError('no ${detected ? 'detected' : 'neutral'} read at kTestNow');
+  throw StateError('no ${detected ? 'detected' : 'neutral'} read at _now');
 }
 
 /// مصدر بنتحكّم فيه: الطلب بيوقف عند [pending] (قبل التحليل) وعند [analyzing]
@@ -128,6 +132,7 @@ Future<ProviderContainer> _pumpSignals(
     locale: locale,
     prefs: {themeModeStorageKey: theme, ...prefs},
     overrides: [
+      ...simulatedMarketOverrides(clock: () => _now),
       backtestRepositoryProvider.overrideWith(
         (ref) => SimulatedBacktestRepository(source: ref.watch(simulatedMarketSourceProvider), step: Duration.zero),
       ),

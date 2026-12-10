@@ -61,7 +61,9 @@ abstract final class AppRoutes {
 
   // ── مسارات الشاشات (location builders) ─────────────────────
 
-  static String otp(String email) => '$otpVerification?email=${Uri.encodeQueryComponent(email)}';
+  /// R3: التحقق من رقم واتساب ([fromSettings] = من Password & security، الإنهاء = رجوع)
+  static String otp(String phone, {bool fromSettings = false}) =>
+      '$otpVerification?phone=${Uri.encodeQueryComponent(phone)}${fromSettings ? '&from=settings' : ''}';
 
   /// شاشة الأداة - جوّا التبويب يلي انفتحت منه (حتى الـ Hero والشريط السفلي يضلّوا)
   static String market(String symbol, {ShellTab tab = ShellTab.home}) =>
@@ -86,6 +88,9 @@ abstract final class AppRoutes {
   static const String notifications = '$home/notifications';
 
   static String newsDetail(String articleId) => '$community/news/${_segment(articleId)}';
+
+  /// N1: قارئ المقال الأصلي (شاشة كاملة على الجذر، فوق صفحة الخبر)
+  static String newsReader(String articleId) => '${newsDetail(articleId)}/read';
   static String expertChat(String expertId) => '$community/experts/${_segment(expertId)}/chat';
 
   static const String editProfile = '$profile/edit';
