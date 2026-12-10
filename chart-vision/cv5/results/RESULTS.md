@@ -34,10 +34,20 @@ Both conditions hold. Nothing was excluded: legend close matched the archive on 
 - **G5 gold (n 6, about 4 distinct windows, sanity check only)**: reader 0.16 vs LLM 1.12,
   every shot reader <= LLM (G5-04 close: 0.51 vs 0.54).
 
-## Not done yet
+## Serving cost (section 6): requirement NOT met, by 8 ms
 
-- Serving cost (section 6): p50/p95 of the reader on the production server, one thread; the
-  serving requirement is p95 <= 1.5 s. Needs a timed run on srv1614440.
+Measured once, 2026-12-10 ~18:50 UTC, on the production server srv1614440 (AMD EPYC 9354P), in a
+throwaway container limited to 1 CPU and 1.5 GB, beside the live stack, with `cv5/bench_serving.py`
+at 41f63a7 (frozen hashes checked): v4 detector + frozen reader per screenshot, model loaded once,
+first 3 of 102 as warm-up. **p50 1.26 s, p95 1.508 s (requirement <= 1.5 s), mean 1.30 s, max
+2.42 s.** Levels equal to the committed reader arm on 101 of 102 (that container had tesseract
+5.5.0, the arm 5.3.4). Ultralytics auto-installed `onnx` inside the container at start (log
+warning); timing ran on ONNX Runtime 1.32.0. Full output: `serving/bench.json`.
+
+So under section 8 the reader may not replace the LLM's levels yet, even though H-CV5 holds.
+
+## Still open
+
 - Licence (section 8): the reader still uses the Ultralytics v4 model for the plot area, so serving
   needs the AGPL choice of PREREG_CV1 section 8.
 - Deviation to report: images are 1408 x 636, not 638 (`t1_CAPTURE_NOTE.md`).
