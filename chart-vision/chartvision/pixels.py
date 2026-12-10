@@ -32,7 +32,7 @@ class Candle:
 
 
 def ocr_axis(
-    gray: Image.Image, box: tuple[int, int, int, int], zoom: int = 3
+    gray: Image.Image, box: tuple[int, int, int, int], zoom: int = 3, lefts: list | None = None
 ) -> list[tuple[float, float]]:
     """(price, y in pixels of the full image) for every number tesseract reads in ``box``."""
     if not shutil.which("tesseract"):
@@ -66,6 +66,8 @@ def ocr_axis(
             continue
         top, h = int(f[7]), int(f[9])
         out.append((float(f[11].replace(",", "")), y0 + (top + h / 2) / zoom))
+        if lefts is not None:
+            lefts.append(x0 + int(f[6]) / zoom)
     return out
 
 
@@ -164,6 +166,10 @@ def read_candles(rgb: np.ndarray, pane: tuple[int, int, int, int]) -> list[Candl
         lo = bot
         while lo + 1 < h and tint[lo + 1, cc].any() and tint[lo + 1, near].sum() <= lim:
             lo += 1
-        o, cl = (bot, top) if up else (top, bot)
+        # wicks are as saturated as bodies: the body is the rows where the colour is wide
+        cnt = body[:, s:e].sum(axis=1)
+        wide = np.nonzero(cnt >= max(2, 0.6 * (e - s)))[0]
+        btop, bbot = (int(wide.min()), int(wide.max())) if wide.size else (top, top)
+        o, cl = (bbot, btop) if up else (btop, bbot)
         out.append(Candle(x0 + (s + e - 1) / 2, y0 + hi, y0 + lo, y0 + o, y0 + cl, up))
     return out
