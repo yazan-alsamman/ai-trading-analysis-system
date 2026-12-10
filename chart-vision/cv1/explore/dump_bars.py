@@ -15,9 +15,7 @@ import json
 import sys
 import urllib.request
 import zipfile
-from datetime import datetime, timedelta, timezone
-
-UTC = timezone.utc
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 CV1 = Path(__file__).resolve().parent.parent
