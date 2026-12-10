@@ -4,6 +4,9 @@
         --gvz PATH --dgs2 PATH [--stamps PATH]
     python -m app research news-impact final read --clusters PATH --calendar PATH \
         --gvz PATH --dgs2 PATH --bars PATH
+    python -m app research news-impact final report
+    python -m app research news-impact final b2-params --clusters PATH --calendar PATH \
+        --gvz PATH --dgs2 PATH [--result docs/news/final_result.json]
 
 ``freeze`` (§5) refits the six frozen models once on every usable cluster from 2012-01-01 to
 2026-01-09 (the build of the registered run) and writes ``docs/news/final_freeze.json``: code
@@ -16,6 +19,11 @@ record is committed and unchanged, no result exists, and the six models refitted
 freeze fingerprints exactly. It then refuses bars after D + 1 day + 2 hours (data after D stays
 unread for news research), runs the bid-bar check (§2), builds the 2026 clusters with the
 registered rules, scores F1-F4 and writes ``docs/news/final_result.json`` once.
+
+``report`` writes ``docs/news/final_result.md`` from that JSON. ``b2-params`` writes the frozen B2
+of P2.7 as ``app/config/news_b2_v1.json`` (checked against the freeze fingerprint; no 2026 price):
+without ``--result`` its coverage is null and the live service shows nothing; after the read,
+``--result`` adds each lead's 2026 coverage.
 
 Models (§4, P2.3): ``E1_QL`` (QL, stage A), ``E7_QL`` (QL, stage A + E7), ``B2`` on y_60;
 ``B_QL`` (QL, stage B), ``C_QL`` (QL, stage C), ``BC`` (OLS on the first-five-minute log range
@@ -41,6 +49,8 @@ ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs" / "news"
 FREEZE = DOCS / "final_freeze.json"
 RESULT = DOCS / "final_result.json"
+REPORT = DOCS / "final_result.md"
+B2_PARAMS = ROOT / "app" / "config" / "news_b2_v1.json"
 D_DEFAULT = "2026-11-10"
 TEST_FROM = pd.Timestamp("2026-01-12", tz="UTC")
 SEED_P1, SEED_P2 = 20261203, 20261204
@@ -449,27 +459,215 @@ def dollar_band(test: pd.DataFrame, q: np.ndarray, minutes: pd.DataFrame) -> dic
     return out
 
 
+# ------------------------------------------------------------------------------- B2 display (P2.7)
+
+
+def b2_params(train: pd.DataFrame) -> dict:
+    """The frozen B2 (``news_models.b2`` fitted on every training row) as numbers a live service
+    can apply: OLS of y_60 on the lead's median and log_rv_hour, plus the 0.2 / 0.8 residual
+    quantiles. Checked here: applied to the training rows it gives exactly ``nm.b2``."""
+    y = train[nm.TARGET].to_numpy()
+    med_tr = train.past_median_y60.fillna(train[nm.TARGET].median()).to_numpy()
+    rv_fill = float(train.log_rv_hour.median())
+    x = np.column_stack([np.ones(len(train)), med_tr, train.log_rv_hour.fillna(rv_fill)])
+    beta, *_ = np.linalg.lstsq(x, y, rcond=None)
+    lo, hi = np.quantile(y - x @ beta, [nm.QUANTILES[0], nm.QUANTILES[2]])
+    pooled = float(np.quantile(y, nm.QUANTILES[1]))
+    medians = {}
+    for lead, past in train.groupby("lead")[nm.TARGET]:
+        if len(past) >= ni.MIN_HISTORY:
+            medians[str(lead)] = float(np.quantile(past, nm.QUANTILES[1]))
+    out = {
+        "intercept": float(beta[0]),
+        "coef_lead_median": float(beta[1]),
+        "coef_log_rv_hour": float(beta[2]),
+        "resid_q20": float(lo),
+        "resid_q80": float(hi),
+        "log_rv_hour_fill": rv_fill,
+        "pooled_median": pooled,
+        "lead_median": medians,
+        "min_history": ni.MIN_HISTORY,
+    }
+    check = b2_apply(out, train.lead, train.log_rv_hour)
+    q = nm.predict("B2", train, train, sorted(train.lead.unique()))
+    if not np.allclose(check, q, rtol=0, atol=1e-9):
+        raise AssertionError("b2_params does not reproduce news_models.b2 on the training rows")
+    return out
+
+
+def b2_apply(params: dict, leads, log_rv_hour) -> np.ndarray:
+    """B2's sorted (q20, q50, q80) of y_60 for each row, from ``b2_params``."""
+    med = np.array(
+        [params["lead_median"].get(str(lead), params["pooled_median"]) for lead in leads]
+    )
+    rv = pd.Series(log_rv_hour, dtype=float).fillna(params["log_rv_hour_fill"]).to_numpy()
+    mean = params["intercept"] + params["coef_lead_median"] * med + params["coef_log_rv_hour"] * rv
+    q = np.column_stack([mean + params["resid_q20"], mean, mean + params["resid_q80"]])
+    return np.sort(q, axis=1)
+
+
+def write_b2_params(
+    train: pd.DataFrame,
+    freeze_path: Path = FREEZE,
+    result_path: Path | None = None,
+    out: Path = B2_PARAMS,
+) -> dict:
+    """``app/config/news_b2_v1.json``: the frozen B2 after its fingerprint matches the freeze.
+    Without the read's result, ``coverage`` is null and the service shows nothing (P2.7 (2));
+    with it, each lead's 2026 cTrader coverage and whether it is inside 45-65% (P2.7 (3))."""
+    rec = json.loads(freeze_path.read_text())
+    leads = sorted(train.lead.unique())
+    fp = fingerprint(fit_predict("B2", train, train, leads))
+    if fp != rec["models"]["B2"]["fingerprint_sha256"]:
+        raise RuntimeError("B2 refitted now does not match the freeze fingerprint: not written")
+    coverage = None
+    if result_path is not None:
+        res = json.loads(result_path.read_text())
+        if res["b2_display"]["frozen_fingerprint"] != fp:
+            raise RuntimeError("the result was read with another B2")
+        by_lead = res["b2_display"]["coverage"]["by_lead"]
+        coverage = {
+            "source": "cTrader XAU/USD 2026-01-12 to D (single read)",
+            "result_commit": git("log", "-1", "--format=%H", "--", str(result_path)),
+            "overall": res["b2_display"]["coverage"]["overall"],
+            "by_lead": {
+                k: {
+                    "coverage": float(v["mean"]),
+                    "clusters": int(v["size"]),
+                    "inside_45_65": bool(COVERAGE_FLAG[0] <= v["mean"] <= COVERAGE_FLAG[1]),
+                }
+                for k, v in by_lead.items()
+            },
+        }
+    params = {
+        "version": "news-b2-v1",
+        "registration": "docs/news/PREREG_NEWS_REVISED.md Addendum 2; PREREG_E7_FINAL.md P2.7",
+        "label": "descriptive baseline and size estimate (no direction); not a model that passed",
+        "target": "y_60 = log(range of [t0, t0+60m) / P), P = close of the bar at t0-1m",
+        "freeze_fingerprint_sha256": fp,
+        "training_rows": len(train),
+        "b2": b2_params(train),
+        "coverage_band": list(COVERAGE_FLAG),
+        "coverage": coverage,
+    }
+    out.write_text(json.dumps(params, indent=2) + "\n")
+    return params
+
+
+# ------------------------------------------------------------------------------- report
+
+
+def _f(x, nd=4) -> str:
+    return "n/a" if x is None else f"{x:+.{nd}f}" if isinstance(x, float) else str(x)
+
+
+def report(result_path: Path = RESULT, out: Path = REPORT) -> str:
+    """``docs/news/final_result.md`` from ``final_result.json``: numbers only, no reading of
+    bars. The verdict rules are those of the registration (Holm within each pair)."""
+    r = json.loads(result_path.read_text())
+    lines = [
+        "# 2026 cTrader final test: result",
+        "",
+        f"Registration: `{r['registration']}`. Freeze commit `{r['freeze_commit'][:7]}`, code "
+        f"commit `{r['code_commit'][:7]}`, D = {r['D']}. Read once; this file is generated by "
+        "`python -m app research news-impact final report`.",
+        "",
+        "## Verdicts",
+        "",
+        "| Test | Comparison | Difference (pinball) | 95% CI | p one-sided | p Holm | Verdict |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    names = {
+        "F1": "E7_QL vs B2 (y_60)",
+        "F2": "E7_QL vs E1_QL (y_60)",
+        "F3": "C_QL vs B_QL (y_e4)",
+        "F4": "C_QL vs BC (y_e4)",
+    }
+    for part, keys in (("part1", ("F1", "F2")), ("part2", ("F3", "F4"))):
+        for k in keys:
+            f = r[part][k]
+            ci = f.get("ci95") or [None, None]
+            lines.append(
+                f"| {k} | {names[k]} | {_f(f['difference'])} | {_f(ci[0])} to {_f(ci[1])} | "
+                f"{f['p_one_sided']:.4f} | {f['p_holm']:.4f} | {f['verdict']} |"
+            )
+    c, b = r["clusters"], r["bid_bar_check"]
+    lines += [
+        "",
+        f"Clusters: {c['usable_y60']} usable for y_60, {c['part2']} for Part 2.",
+        "",
+        "## Bid-bar check (§2)",
+        "",
+        "```json",
+        json.dumps(b, indent=2, default=str),
+        "```",
+        "",
+        "## Mean losses",
+        "",
+    ]
+    for part in ("part1", "part2"):
+        for m, v in r[part]["mean_loss"].items():
+            lines.append(f"- {part} {m}: {v:.5f}")
+    d = r["b2_display"]
+    lines += [
+        "",
+        "## B2 display (P2.7, descriptive baseline)",
+        "",
+        f"Overall 20-80 coverage on cTrader 2026: {d['coverage']['overall']:.3f}. Leads outside "
+        f"45-65% (hidden or flagged): {', '.join(d['leads_outside_45_65']) or 'none'}.",
+        "",
+        "| Lead | Coverage | Clusters |",
+        "| --- | --- | --- |",
+    ]
+    for k, v in d["coverage"]["by_lead"].items():
+        lines.append(f"| {k} | {v['mean']:.3f} | {v['size']} |")
+    band = r["part2"].get("band_dollars_display") or {}
+    if band:
+        lines += ["", "## Stage C band in dollars (display only)", ""]
+        for k, v in band.items():
+            lines.append(f"- {k}: median width ${v['median_width_usd']:.2f} ({v['clusters']})")
+    lines += ["", f"Serving: {r['serving']}", ""]
+    text = "\n".join(lines)
+    out.write_text(text)
+    return text
+
+
 # ------------------------------------------------------------------------------- CLI
 
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="python -m app research news-impact final")
-    ap.add_argument("cmd", choices=("freeze", "read"))
-    ap.add_argument("--clusters", type=Path, required=True, help="build 2012-01-01..2026-01-10")
-    ap.add_argument("--calendar", type=Path, required=True, help="calendar.parquet (MT5)")
-    ap.add_argument("--gvz", type=Path, required=True, help="FRED GVZCLS csv, downloaded after D")
-    ap.add_argument("--dgs2", type=Path, required=True, help="FRED DGS2 csv, downloaded after D")
+    ap.add_argument("cmd", choices=("freeze", "read", "report", "b2-params"))
+    ap.add_argument("--clusters", type=Path, help="build 2012-01-01..2026-01-10")
+    ap.add_argument("--calendar", type=Path, help="calendar.parquet (MT5)")
+    ap.add_argument("--gvz", type=Path, help="FRED GVZCLS csv, downloaded after D")
+    ap.add_argument("--dgs2", type=Path, help="FRED DGS2 csv, downloaded after D")
     ap.add_argument("--m3-calendar", type=Path, default=None, help="default: vol_forecast.CAL")
     ap.add_argument("--no-m3", action="store_true", help="tests only: skip M3")
     ap.add_argument("--d", default=D_DEFAULT)
     ap.add_argument("--stamps", type=Path, default=None, help="freeze: bar timestamps (ts_utc)")
     ap.add_argument("--bars", type=Path, default=None, help="read: export of final_export_2026.sql")
+    ap.add_argument(
+        "--result", type=Path, default=None, help="b2-params: final_result.json (after the read)"
+    )
     args = ap.parse_args(argv)
+    if args.cmd == "report":
+        print(report())
+        return 0
+    for name in ("clusters", "calendar", "gvz", "dgs2"):
+        if getattr(args, name) is None:
+            ap.error(f"{args.cmd} needs --{name}")
     frame = pd.read_parquet(args.clusters)
     calendar = pd.read_parquet(args.calendar)
     calendar = calendar[calendar.ts_utc < d_end(args.d)]
     table = nr.e7_table(args.gvz, args.dgs2)
     u = None if args.no_m3 else nr.m3_days(args.m3_calendar)
+    if args.cmd == "b2-params":
+        params = write_b2_params(training(frame, calendar, table, u), result_path=args.result)
+        print(
+            json.dumps({k: params[k] for k in ("version", "training_rows", "coverage")}, indent=2)
+        )
+        return 0
     if args.cmd == "freeze":
         stamps = None
         if args.stamps is not None:
