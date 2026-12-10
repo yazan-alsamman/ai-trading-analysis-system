@@ -271,4 +271,8 @@ The B2 pre-release endpoints stay off until after the read and the Addendum 2 co
 
 ## Approval
 
-Approved by: — · Date: — · Commit: —
+Approved by: Fadi Elias · Date: 2026-12-10 · Commit: 6a04122 (PREREG_E7_FINAL.md Parts 1 and 2, and
+Addendum 2 to PREREG_NEWS_REVISED §11, as written there; email "Re: E7 final PREREG: freeze record",
+19:25 UTC). Conditions for the read: run from a clean checkout and record its HEAD in the result;
+no change under ai-service/app that the read imports until the result is committed; the B2
+endpoints stay off until after the read and the Addendum 2 conditions.
