@@ -195,7 +195,7 @@ services:
       - ./nginx:/etc/nginx/conf.d:ro
     ports:
       - "8080:80"  # the public entry point: http://187.127.76.76:8080
-      # the host's nginx (HTTPS for trading.yazanalsamman.com) proxies here: loopback only,
+      # the host's nginx (HTTPS for triad.blog) proxies here: loopback only,
       # Docker publishes around ufw, so it must never be bound to 0.0.0.0 (docs/https.md)
       - "127.0.0.1:8090:8090"
     networks:

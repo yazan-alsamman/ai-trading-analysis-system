@@ -119,7 +119,7 @@ Only Fadi's VPS, **162.35.107.117**, may post to `/api/v1/triad/events` (his req
 (`infra/nginx/trading-site.inc`) answers 403 to any other address on both entries: port 80
 (`:8080`, the connection's own address; a sent X-Forwarded-For is ignored) and 8090 behind the
 host proxy (the real client from our compose subnet only). CI checks both. The host proxy
-(`infra/host-nginx/trading.yazanalsamman.com.conf`) has the same `allow`/`deny` (installed by
+(`infra/host-nginx/triad.blog.conf`) has the same `allow`/`deny` (installed by
 hand, `nginx -t`, then reload; docs/https.md). A new VPS address: change both and redeploy. The
 public HTTPS name is still the better route, since over `http://…:8080` the key travels in
 clear. The container Nginx allows 2 MB bodies on this path.

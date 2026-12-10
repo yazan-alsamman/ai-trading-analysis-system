@@ -77,9 +77,9 @@ Chart Image Analysis → Analyse chart image** uploads [`samples/chart_sample.pn
 the same way. Chart analysis answers 503 `not_configured` on a server without `GEMINI_API_KEY` (Production
 has one), and each new analysis takes one unit of your daily quota.
 
-Once HTTPS is live on `trading.yazanalsamman.com` (`docs/https.md`), set the Production
-environment's `base_url` to `https://trading.yazanalsamman.com` and `ws_url` to
-`wss://trading.yazanalsamman.com`; until then it points at `http://187.127.76.76:8080`.
+Once HTTPS is live on `triad.blog` (`docs/https.md`), set the Production
+environment's `base_url` to `https://triad.blog` and `ws_url` to
+`wss://triad.blog`; until then it points at `http://187.127.76.76:8080`.
 
 On production, Register, Admin and the create requests write real data (the calendar import adds
 the sample's events, Activate AI model switches the active model, Backfill cTrader bars starts a real backfill, Analyse chart image makes a real, billed Gemini call): prefer Local for full runs.

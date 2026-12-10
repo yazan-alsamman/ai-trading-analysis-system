@@ -1,13 +1,13 @@
-# تفعيل HTTPS على trading.yazanalsamman.com
+# تفعيل HTTPS على triad.blog
 
-المنصة اليوم على `http://187.127.76.76:8080`. هذا الدليل يضيف `https://trading.yazanalsamman.com` **دون أن يتغيّر
+المنصة اليوم على `http://187.127.76.76:8080`. هذا الدليل يضيف `https://triad.blog` **دون أن يتغيّر
 8080 ودون لمس أي موقع آخر على السيرفر**.
 
 ## كيف يعمل
 
 ```
 المتصفح ──https──> nginx السيرفر (systemd، المنفذ 443، يملكه السيرفر)
-                     └─ موقع واحد جديد: trading.yazanalsamman.com ──http──> 127.0.0.1:8090
+                     └─ موقع واحد جديد: triad.blog ──http──> 127.0.0.1:8090
                                                                      └─ حاوية nginx الخاصة بنا (المنفذ 8090)
                                                                           └─ backend / موقع الويب (نفس :8080)
 ```
@@ -42,20 +42,24 @@ curl -s http://127.0.0.1:8090/api/v1/health/ready      # {"status":"ok",...}
 ضع الاسم في متغير مرة واحدة، فكل الأوامر التالية تستخدمه:
 
 ```bash
-HOST=trading.yazanalsamman.com
+HOST=triad.blog
 ```
 
 ### 1. DNS
 
-- **ماذا تفعل:** عند مزوّد DNS الخاص بـ yazanalsamman.com أضف سجلاً من نوع `A`، الاسم `trading`، والقيمة
-  `187.127.76.76`. لا تضف AAAA.
+- **ماذا تفعل:** في لوحة DNS الخاصة بـ triad.blog:
+  - سجل `A`، الاسم `@`، القيمة `187.127.76.76` (بدل صفحة الـ parking الافتراضية)، TTL 300.
+  - سجل `CNAME`، الاسم `www`، القيمة `triad.blog` (موجود افتراضياً، اتركه).
+  - لا تضف AAAA (السيرفر لا يخدم موقعنا على IPv6)، واحذف أي AAAA موجود لـ `@` أو `www`.
+  - سجلات TXT (SPF و DMARC) و MX الافتراضية لا تؤثر، اتركها.
 - **للتحقق** (من أي جهاز، قد يأخذ دقائق):
 
   ```bash
-  dig +short trading.yazanalsamman.com      # النجاح: 187.127.76.76
+  dig +short triad.blog          # النجاح: 187.127.76.76
+  dig +short www.triad.blog      # النجاح: triad.blog. ثم 187.127.76.76
   ```
 
-- **إن فشل:** انتظر انتشار السجل، وتأكد أنك عدّلت المنطقة الصحيحة. لا تكمل قبل أن يظهر العنوان.
+- **إن فشل:** انتظر انتشار السجل، وتأكد أنك عدّلت المنطقة الصحيحة. لا تكمل قبل أن يظهر العنوان للاسمين.
 
 ### 2. نسخة احتياطية من إعدادات nginx
 
@@ -95,14 +99,14 @@ nginx -t && systemctl reload nginx
   3. أعد `nginx -t`.
   4. أرسل لي الخطأ.
 
-### 4. الشهادة (لهذا الاسم فقط)
+### 4. الشهادة (لهذا الاسم و www فقط)
 
 اخترنا `certbot certonly --webroot`: certbot يكتب الشهادة فقط، ولا يعدّل أي ملف nginx، ولا يقترب من شهادات المواقع
-الأخرى. لا تستخدم `--expand`، ولا تضف أسماء أخرى.
+الأخرى. شهادة واحدة باسم `$HOST` تغطي `$HOST` و `www.$HOST`. لا تستخدم `--expand`، ولا تضف أسماء أخرى.
 
 ```bash
 certbot --version     # إن لم يكن مثبتاً: apt install certbot  (المواقع الأخرى تستخدمه غالباً)
-certbot certonly --webroot -w /var/www/trading-acme -d $HOST \
+certbot certonly --webroot -w /var/www/trading-acme -d $HOST -d www.$HOST \
   --deploy-hook "systemctl reload nginx"
 ls /etc/letsencrypt/live/$HOST/      # النجاح: fullchain.pem و privkey.pem
 certbot renew --dry-run --cert-name $HOST     # النجاح: "Congratulations, all simulated renewals succeeded"
@@ -126,8 +130,9 @@ nginx -t && systemctl reload nginx
 - **النجاح:** `test is successful`. على nginx 1.25 أو أحدث قد يظهر تحذير "listen ... http2 is deprecated"؛ هذا
   تحذير فقط، والسطر يعمل على 1.24 (أوبونتو 24.04) وعلى الأحدث.
 - **الملف** يخدم هذا الاسم فقط:
+  - مع `www.$HOST` الذي يحوّل (301) إلى `https://$HOST`؛
   - لا `default_server` ولا wildcard؛
-  - HSTS بمدة سنة **بدون `includeSubDomains`**، فلا يتأثر أي موقع آخر من yazanalsamman.com.
+  - HSTS بمدة سنة **بدون `includeSubDomains`**.
 - **إن فشل `nginx -t`:** أعد الملف الأولي (الخطوة 3)، ثم `nginx -t && systemctl reload nginx`.
 
 ### 6. التحقق
@@ -137,7 +142,10 @@ curl -I https://$HOST/api/v1/health/ready
 # النجاح: HTTP/2 200 و strict-transport-security: max-age=31536000
 
 curl -I http://$HOST/
-# النجاح: 301 إلى https://trading.yazanalsamman.com/
+# النجاح: 301 إلى https://triad.blog/
+
+curl -I https://www.$HOST/
+# النجاح: 301 إلى https://triad.blog/
 
 curl -s https://$HOST/ | grep -c 'id="root"'
 # النجاح: 1 (موقع الويب)
@@ -162,9 +170,7 @@ PY
 cd /opt/trading && docker compose -p trading --env-file .env --env-file image.env logs --tail 20 nginx | grep via=
 # النجاح: <عنوان هاتفك> via=172.30.57.128 ... proto=https  (via = بوابة شبكتنا، داخل 172.30.57.0/24)
 
-# مواقع أخرى ما زالت تعمل:
-curl -I https://yazanalsamman.com
-# النجاح: نفس الرد الذي كان قبل التغيير
+# مواقع أخرى على السيرفر ما زالت تعمل: افتح كل واحد منها (نفس الرد الذي كان قبل التغيير)
 ```
 
 - **إن أعاد `/api/v1/health/ready` الرمز 502:**
@@ -195,8 +201,8 @@ nginx -t && systemctl reload nginx
 ```bash
 cd /opt/trading
 cp .env .env.bak-$(date +%F)
-sed -i 's|^CORS_ORIGINS=.*|CORS_ORIGINS=https://trading.yazanalsamman.com,http://187.127.76.76:8080|' .env
-sed -i 's|^PUBLIC_BASE_URL=.*|PUBLIC_BASE_URL=https://trading.yazanalsamman.com|' .env
+sed -i 's|^CORS_ORIGINS=.*|CORS_ORIGINS=https://triad.blog,http://187.127.76.76:8080|' .env
+sed -i 's|^PUBLIC_BASE_URL=.*|PUBLIC_BASE_URL=https://triad.blog|' .env
 grep -E '^(CORS_ORIGINS|PUBLIC_BASE_URL|PUBLIC_HOSTNAME)=' .env
 docker compose -p trading --env-file .env --env-file image.env up -d --no-deps backend
 ```
@@ -205,7 +211,7 @@ docker compose -p trading --env-file .env --env-file image.env up -d --no-deps b
   - حاوية `trading-backend-1` أعيد إنشاؤها فقط؛
   - `curl -s https://$HOST/api/v1/health/ready` يعيد `"status":"ok"`.
 - **التراجع:** `cp .env.bak-<التاريخ> .env`، ثم أعد أمر `up -d --no-deps backend` نفسه.
-- **`PUBLIC_HOSTNAME`** يُضاف تلقائياً (`trading.yazanalsamman.com`). هو للتوثيق والروابط فقط، ويظهر في
+- **`PUBLIC_HOSTNAME`** يُضاف تلقائياً فقط إن لم يكن موجوداً، فعلى السيرفر الحالي غيّره يدوياً إلى `triad.blog` بنفس طريقة السطرين أعلاه. هو للتوثيق والروابط فقط، ويظهر في
   `/admin/system/status`.
 
 ## موقع الويب والتطبيق
@@ -215,10 +221,9 @@ docker compose -p trading --env-file .env --env-file image.env up -d --no-deps b
     https على `https://trading…`، وhttp على `:8080`.
   - لا يستخدم WebSocket حالياً، فلا يوجد `ws://` مكتوب في الكود.
   - صفحات الويب لا تحمل CSP من nginx، فلا شيء يمنع `wss://` إلى نفس الموقع.
-  - `VITE_SITE_URL` في `deploy.yml` (روابط canonical و sitemap) ما زال `http://187.127.76.76:8080`. غيّره إلى
-    `https://trading.yazanalsamman.com` في PR صغير بعد نجاح الخطوة 6.
+  - `VITE_SITE_URL` في `deploy.yml` (روابط canonical و sitemap) صار `https://triad.blog`.
 - **تطبيق Flutter (لبتول):**
-  - عنوان الـ API: `https://trading.yazanalsamman.com/api/v1`.
-  - عنوان WebSocket: `wss://trading.yazanalsamman.com/ws/market?token=<JWT>`، أو `?api_key=<key>`.
+  - عنوان الـ API: `https://triad.blog/api/v1`.
+  - عنوان WebSocket: `wss://triad.blog/ws/market?token=<JWT>`، أو `?api_key=<key>`.
   - لا تغيير في المسارات أو العقد؛ البروتوكول والاسم فقط.
   - يبقى `http://187.127.76.76:8080` يعمل كما هو خلال الانتقال.
