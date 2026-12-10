@@ -122,8 +122,8 @@ def main() -> None:
         "pix_ge_1": sum(r["e_pix"] >= 1 for r in rows),
         "false_pix": sum(r["false_pix"] for r in rows),
     }
-    (a.out / "pixels_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-    print(json.dumps(summary, indent=2))
+    (a.out / "pixels_summary.json").write_text(json.dumps(summary, indent=2, default=float) + "\n")
+    print(json.dumps(summary, indent=2, default=float))
 
 
 if __name__ == "__main__":
