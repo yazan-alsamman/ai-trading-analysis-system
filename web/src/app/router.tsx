@@ -35,6 +35,7 @@ const PeoplePage = lazy(() => import('@/features/community/PeoplePage').then((m)
 const ProfilePage = lazy(() => import('@/features/community/ProfilePage').then((m) => ({ default: m.ProfilePage })));
 const ExpertDetailPage = lazy(() => import('@/features/community/ExpertDetailPage').then((m) => ({ default: m.ExpertDetailPage })));
 const CheckoutReturnPage = lazy(() => import('@/features/subscriptions/CheckoutReturnPage').then((m) => ({ default: m.CheckoutReturnPage })));
+const ExpertStudioPage = lazy(() => import('@/features/expertStudio/ExpertStudioPage').then((m) => ({ default: m.ExpertStudioPage })));
 const AISetupsPage = lazy(() => import('@/features/aiSetups/AISetupsPage').then((m) => ({ default: m.AISetupsPage })));
 const AIInsightsPage = lazy(() => import('@/features/aiInsights/AIInsightsPage').then((m) => ({ default: m.AIInsightsPage })));
 const NewsSentimentPage = lazy(() => import('@/features/newsSentiment/NewsSentimentPage').then((m) => ({ default: m.NewsSentimentPage })));
@@ -116,6 +117,7 @@ export const router = createBrowserRouter([
       },
       { path: '/subscriptions/return', element: page(<CheckoutReturnPage />) },
       { path: '/settings', element: page(<SettingsPage />) },
+      { path: '/expert-studio', element: page(<ExpertStudioPage />) },
       { path: '/workspaces/shared/:slug', element: page(<SharedWorkspacePage />) },
       {
         path: '/admin',

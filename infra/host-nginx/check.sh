@@ -4,7 +4,7 @@
 #   bash infra/host-nginx/check.sh
 # nginx 1.24 is what Ubuntu 24.04 ships (the VPS); 1.27 is current.
 set -euo pipefail
-HOST="${PUBLIC_HOSTNAME:-trading.yazanalsamman.com}"
+HOST="${PUBLIC_HOSTNAME:-triad.blog}"
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT

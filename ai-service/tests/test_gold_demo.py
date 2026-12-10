@@ -348,3 +348,21 @@ def test_the_monitor_reads_the_five_and_round_only() -> None:
     out = gd.monitored(demo)
     assert out["strategy"].tolist() == ["LVL4H", "ROUND"]
     assert "PWREJ" in gd.STRATEGIES and "PWREJ" in gd.EA_ON
+
+
+def test_positions_the_ea_did_not_open_are_listed_apart() -> None:
+    tables = gd.report_tables(gd._decode(report()))
+    man = gd.manual_positions(tables)
+    assert len(man) == 1  # the other program's trade
+    assert len(gd.demo_trades(tables)) == 2  # and not among the EA's
+    lines = gd.left_out(tables)
+    assert lines[0].startswith("Left out: 1 positions not opened by the EA")
+    assert any("2026.11.20" in x for x in lines)
+
+
+def test_python_trades_of_an_excluded_day_are_not_expected() -> None:
+    py = pd.DataFrame({"strategy": ["ASIA", "PIVOT", "ASIA"],
+                       "bar_server": ["2026.11.19 23:55:00", "2026.11.20 10:00:00",
+                                      "2026.11.21 00:00:00"]})  # fmt: skip
+    out = gd.without_excluded(py, {"2026.11.20": "test"})
+    assert out["bar_server"].tolist() == ["2026.11.19 23:55:00", "2026.11.21 00:00:00"]

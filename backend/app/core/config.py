@@ -292,6 +292,12 @@ class Settings(BaseSettings):
     chart_analysis_max_concurrent: int = 1
     # development and load tests only: a fake Gemini server; empty: Google's official host
     chart_vision_base_url: str = ""
+    # The chart reader (chart-reader container, CV-5): when the platform has no candles for the
+    # chart, support and resistance come from the image's pixels instead of the vision model.
+    # Off by default; turn on only after the v4 model is in /opt/trading/models/chart-reader-v4
+    chart_reader_enabled: bool = False
+    chart_reader_url: str = "http://chart-reader:8004"
+    chart_reader_timeout_seconds: float = 10.0
     # WhatsApp OTP codes via LightOTP (docs/otp.md, https://lightotp.com/en/docs/otp-messages).
     # LIGHTOTP_TOKEN is the API key from the LightOTP dashboard, sent as X-Api-Key (server .env
     # or the GitHub secret of the same name, never in git); empty: phone verification and

@@ -8,8 +8,9 @@ import { useAuth, useServices } from './contexts';
  * (the backend protects all APIs — SF17). In demo mode the app is usable
  * without signing in so it can be evaluated immediately.
  *
- * Role-based route gating is intentionally absent: the use-case diagrams that
- * define permissions per role are not available to the web client yet.
+ * Roles are not checked here. The server enforces every permission; role-only
+ * pages (admin console, expert studio) show their own refusal, and the
+ * navigation hides what a role cannot use (src/domain/user.ts).
  */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { session, status } = useAuth();

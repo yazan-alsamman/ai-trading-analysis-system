@@ -114,3 +114,10 @@ Every backend capability now has a screen (FINAL_RELEASE_READINESS_REPORT.md). T
 | 58 | Admin refunds take an invoice ID | The backend has no admin invoice list |
 | 59 | Web push is not offered | Registering a browser for push needs Firebase (a new external dependency); devices registered by the mobile app are listed and can be removed |
 | 60 | Deleted chat messages vanish from the view | The server keeps a tombstone; the web client hides it |
+
+## Role review (4 December 2026)
+
+| # | Item | Notes |
+| --- | --- | --- |
+| 5 | ~~Role permissions unknown~~ | **Resolved:** the UI follows the backend's role rules (`domain/user.ts`): subscribers-only posts for experts, strategy publishing for analysts, experts and admins, the expert studio for experts, and the admin console for admins. The server still enforces every one. |
+| 61 | Traders still see the post composer | Who may post is a server setting (`POST_ROLES`, default analyst, expert, admin) that the API does not expose, so the composer stays and the server's refusal ("Your role cannot publish posts") is shown. Hiding it needs that setting from the backend. Not part of the role review. |

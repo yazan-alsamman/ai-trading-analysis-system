@@ -2,15 +2,14 @@ import { UserMinus } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { usePreferences, useServices, useToast } from '@/app/contexts';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Panel';
 import { EmptyState, ErrorState, Loading, SkeletonRows } from '@/components/ui/StateViews';
 import type { FollowEntry } from '@/domain/social';
-import { ROLE_LABELS } from '@/domain/user';
 import { useResource, type Resource } from '@/hooks/useResource';
 import { formatDate } from '@/lib/format';
 import { userMessage } from '@/services/errors';
+import { RoleBadge } from './socialUi';
 
 function FollowList({
   title,
@@ -47,7 +46,7 @@ function FollowList({
                   <Link to={`/community/people/${entry.user.id}`} className="font-medium text-fg underline-offset-2 hover:underline">
                     {entry.user.name}
                   </Link>
-                  <Badge>{ROLE_LABELS[entry.user.role]}</Badge>
+                  <RoleBadge role={entry.user.role} />
                 </p>
                 <p className="text-xs text-fg-3">
                   {sinceLabel} {formatDate(entry.since, timeZone)}

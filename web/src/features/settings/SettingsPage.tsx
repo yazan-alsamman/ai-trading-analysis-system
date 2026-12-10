@@ -20,7 +20,6 @@ import { MembershipSettings } from '@/features/membership/MembershipSettings';
 import { WorkspacesSection } from './WorkspacesSection';
 import { AccountSection } from './AccountSection';
 import { ApiKeysSection } from './ApiKeysSection';
-import { ExpertStudioSection } from './ExpertStudioSection';
 import { NotificationSettingsSection } from './NotificationSettingsSection';
 import { ServerWorkspacesSection } from './ServerWorkspacesSection';
 import { SubscriptionsSection } from './SubscriptionsSection';
@@ -209,8 +208,6 @@ export function SettingsPage() {
       {source === 'api' && <AccountSection />}
 
       {signedIn && <SubscriptionsSection />}
-
-      {signedIn && session?.user.role === 'expert' && <ExpertStudioSection />}
 
       {signedIn && <ApiKeysSection />}
 
