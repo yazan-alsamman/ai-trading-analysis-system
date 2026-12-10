@@ -1,8 +1,10 @@
 # CV-5 pre-registration: reading levels from the chart's pixels, on a fresh T1
 
-**Status: DRAFT r2, not approved.** r1 (ef1f478) was reviewed by Fadi on 2026-12-10; r2 applies
-his five fixes and adds the gold shots he asked for (section 10). Nothing in sections 5-6 has run
-and no T5 screenshot has been taken. Code: `chart-vision/` (branch `claude/project-thread-8qdmlf`, PR 121).
+**Status: APPROVED by Fadi at commit ab19872, 2026-12-10 14:04 UTC** (email reply to r2). One note
+from the approval, binding: G5-02 and G5-05 end 8 hours apart and G5-06 a week earlier, so G5 is
+about 4 distinct windows; the report says so. Nothing else changed since ab19872. r1 (ef1f478) was
+reviewed by Fadi on 2026-12-10; r2 applies his five fixes and adds the gold shots (section 10).
+Nothing in sections 5-6 has run and no T5 screenshot has been taken. Code: `chart-vision/` (branch `claude/project-thread-8qdmlf`, PR 121).
 
 ## 1. What it is for
 
