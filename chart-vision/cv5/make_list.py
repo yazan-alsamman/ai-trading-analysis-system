@@ -1,6 +1,7 @@
 """Writes cv5/t1_list.csv: the fresh T1 of PREREG_CV5 section 4, fixed before any is taken.
 
-    python cv5/make_list.py      # T5-01..96, seed 20261214
+    python cv5/make_list.py          # t1_list.csv, T5-01..96, seed 20261214
+    python cv5/make_list.py --gold   # gold_list.csv, G5-01..06, seed 20261216 (Fadi, r1 review)
 
 8 Binance symbols not used in CV1 x {4h, D1} x 6. Each row is a symbol, a timeframe and the open time (UTC) of the
 last bar the screenshot shows, drawn uniformly from the timeframe's start date to 2025-12-31 and
@@ -50,6 +51,40 @@ def cv1_shots() -> list[tuple[str, str, datetime]]:
     return out
 
 
+GOLD_SEED = 20261216
+GOLD_PER_CELL = 6
+
+
+def rows_gold(seed: int = GOLD_SEED) -> list[dict]:
+    """6 PAXGUSDT 4h shots whose 150 visible bars overlap no CV1 PAXGUSDT 4h window (D1 has no
+    room). They may overlap each other, as T5 windows may. A secondary sanity check on gold,
+    reported on its own, outside H-CV5."""
+    rng = np.random.default_rng(seed)
+    sym, tf, minutes = "PAXGUSDT", "4h", TIMEFRAMES["4h"]
+    cv1 = [u for s, f, u in cv1_shots() if s == sym and f == tf]
+    span = int((END - START[tf]).total_seconds() // 60)
+    gap = timedelta(minutes=minutes * WINDOW)
+    out: list[dict] = []
+    tries = 0
+    while len(out) < GOLD_PER_CELL:
+        tries += 1
+        if tries > 100_000:
+            raise SystemExit("no room for the gold windows")
+        m = int(rng.integers(0, span))
+        t = START[tf] + timedelta(minutes=m - m % minutes)
+        if any(abs(t - u) < gap for u in cv1):
+            continue
+        out.append(
+            {
+                "id": f"G5-{len(out) + 1:02d}",
+                "symbol": sym,
+                "timeframe": tf,
+                "last_bar_utc": f"{t:%Y-%m-%dT%H:%MZ}",
+            }
+        )
+    return out
+
+
 def rows(seed: int = SEED) -> list[dict]:
     rng = np.random.default_rng(seed)
     taken = cv1_shots()  # none share a symbol with SYMBOLS; kept as a guard
@@ -80,9 +115,10 @@ def rows(seed: int = SEED) -> list[dict]:
 
 
 if __name__ == "__main__":
-    path = HERE / "t1_list.csv"
+    gold = "--gold" in sys.argv
+    path = HERE / ("gold_list.csv" if gold else "t1_list.csv")
     with open(path, "w", newline="") as f:
         w = csv.DictWriter(f, ["id", "symbol", "timeframe", "last_bar_utc"])
         w.writeheader()
-        w.writerows(rows())
+        w.writerows(rows_gold() if gold else rows())
     print(path, file=sys.stderr)

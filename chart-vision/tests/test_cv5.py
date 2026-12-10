@@ -86,3 +86,21 @@ def test_list_regenerates():
     assert hashlib.sha256(text).hexdigest() == (
         "c55aeb54b5e0993a09808f3fe4b9d096b08eb82d012c64b63a615162e2402554"
     )
+
+
+def test_gold_list_regenerates_and_avoids_cv1_windows():
+    sys.path.insert(0, str(ROOT / "cv5"))
+    from datetime import timedelta
+
+    import make_list
+
+    rows = make_list.rows_gold()
+    assert [r["id"] for r in rows] == [f"G5-{i:02d}" for i in range(1, 7)]
+    cv1 = [u for s, f, u in make_list.cv1_shots() if s == "PAXGUSDT" and f == "4h"]
+    for r in rows:
+        t = make_list.when(r["last_bar_utc"])
+        assert all(abs(t - u) >= timedelta(hours=4 * 150) for u in cv1)
+    text = (ROOT / "cv5" / "gold_list.csv").read_bytes()
+    assert hashlib.sha256(text).hexdigest() == (
+        "b6e7895d3659dbc323a9c0799a1881d3be3bd895edcc21436c203363cae31dfe"
+    )

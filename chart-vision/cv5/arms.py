@@ -3,6 +3,7 @@
     python cv5/arms.py detect IMAGES_DIR detect.jsonl --onnx best.onnx    # as CV1 (frozen v4)
     python cv5/arms.py read IMAGES_DIR detect.jsonl read.jsonl            # the reader, no LLM
     cd backend && python ../chart-vision/cv5/arms.py llm IMAGES_DIR llm.jsonl   # as CV1
+    ... --pattern "G5-*.jpg"                                              # the gold shots
 
 The detector and LLM arms are CV1's frozen ``cv1/arms.py``, pointed at the T5 images. The reader
 needs tesseract (version recorded per row) and the detector output.
@@ -23,9 +24,11 @@ sys.path.insert(0, str(HERE.parent))
 
 import cv1.arms as base
 
+PATTERN = ["T5-*.jpg"]  # --pattern "G5-*.jpg" for the gold shots
+
 
 def images(folder: str) -> list[Path]:
-    return sorted(Path(folder).glob("T5-*.jpg"))
+    return sorted(Path(folder).glob(PATTERN[0]))
 
 
 base.images = images  # CV1's runners, unchanged, on the T5 files
@@ -65,7 +68,9 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("images")
     p.add_argument("out", nargs="+")
     p.add_argument("--onnx")
+    p.add_argument("--pattern", default=PATTERN[0])
     a = p.parse_args(argv)
+    PATTERN[0] = a.pattern
     if a.arm == "detect":
         base.detect(a.images, a.out[0], a.onnx)
     elif a.arm == "read":
