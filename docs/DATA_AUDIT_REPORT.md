@@ -178,6 +178,12 @@
 
 ## 12. البيئة
 
-- Python 3.11.9؛ pandas 3.0؛ LightGBM 4.7؛ XGBoost 3.2؛ CatBoost، وstatsmodels، وhmmlearn، وhdbscan، وoptuna، وduckdb، وnumba مثبتة.
-- GPU: RTX 5060 Laptop (8GB)؛ PyTorch بنسخة CUDA.
+- **البيئة الرسمية للمشروع (قرار المالك 2026-12-10):** البيئة الافتراضية الموجودة في `C:\Users\LENOVO\Desktop\ai_model\.venv`، تُستعمل من مكانها بلا نقل.
+  - المفسّر: `C:\Users\LENOVO\Desktop\ai_model\.venv\Scripts\python.exe` (Python 3.11.9).
+  - PyTorch 2.11.0+cu128، وCUDA 12.8، والـ GPU يعمل (RTX 5060 Laptop، 8GB)، بعد اختبار ضرب مصفوفات فعلي.
+  - pandas 2.3.3، وnumpy 2.4.4، وpyarrow 23.0.1، وLightGBM 4.6.0، وXGBoost 3.2.0، وscikit-learn 1.8.0، وnumba 0.65.0.
+  - أُضيف بلا أي ترقية لحزم موجودة (فحص dry-run مسبق): CatBoost 1.2.10، وstatsmodels 0.15.0، وhmmlearn 0.3.3، وhdbscan 0.8.44، وoptuna 5.1.0، وduckdb 2.0.1، وpytest 9.2.0.
+  - **اختبارات `gold_ai` الـ 15 تنجح على هذه البيئة،** وتحميل البيانات الحقيقية يعمل.
+- **بايثون النظام** (pandas 3.0) يبقى لكود البحث السابق `research/`. أُعيد فيه PyTorch 2.10.0 (CPU) لحالته الأصلية بعد تثبيت CUDA انقطع في منتصفه.
+- **ملاحظة توافق:** بيئة المشروع فيها pandas 2.3، وبحث `research/` كُتب على pandas 3.0. لا يُشغَّل كود `research/` على بيئة المشروع بلا فحص.
 - git مُهيّأ، والبيانات خارجه (`.gitignore`). نهايات الأسطر محفوظة حرفياً (`.gitattributes`)، لكي تبقى hashes الخطط المجمّدة صحيحة. **تم التحقق من 25 خطة سابقة: كلها مطابقة.**
