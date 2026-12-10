@@ -35,7 +35,7 @@ VPS: run_live.py / run_intra5.py / run_intraf.py ──emit()──► data/live
 
 | Item | Rule |
 | --- | --- |
-| Endpoint | `POST /api/v1/triad/events` (new, backend), public HTTPS through Nginx |
+| Endpoint | `POST https://triad.blog/api/v1/triad/events` (since 2026-12-10; before that `http://187.127.76.76:8080/...`, which still works but sends the key in clear text) |
 | Auth | `X-API-Key: tk_…` (the backend's API-key header; `Authorization: Bearer` is for user JWTs), a key with the new scope `triad:write` only, created by an admin account (like `news:write`) |
 | Rate limit | 60 requests/min on the backend; the sender waits ≥ 1 s between requests and backs off on `429` |
 | Network | optional second layer: an Nginx IP allow-list on this path if the VPS has a fixed IP |
@@ -107,6 +107,10 @@ A health view should treat a brain as down when its last heartbeat is older than
   Failures: 401/403/429/5xx/network keep the batch and back off 5 s → 5 min; 422 moves the batch to
   `rejected.jsonl` so one bad event cannot block the queue.
 - Config in the VPS `.env` (never in git): `TSR_BACKEND_URL`, `TSR_BACKEND_KEY`.
+  Current value: `TSR_BACKEND_URL=https://triad.blog/api/v1/triad/events`; the key and contract are unchanged,
+  and the path only accepts the VPS IP (162.35.107.117). The URL is read once at start, so after editing `.env`
+  restart the push service (Ctrl+C in the "TRIAD PUSH (backend)" window, answer N, it restarts in 30 s).
+  TLS uses the Windows certificate store (Python `urllib`); `sent.json` offsets do not depend on the URL.
   Without them the outbox still fills and nothing is sent.
 - Not handled yet: outbox rotation (≈ 4,500 heartbeat lines a day; a monthly rotation is a later step).
 
@@ -130,4 +134,5 @@ byte-identical trades; with push on it emits 377 events with unique ids, and the
 - Decided (2026-12-01, Fadi + Yazan): separate table; reads open to all signed-in users with the demo /
   forward-test label; `triad:write` key on admin accounts only; public HTTPS via Nginx with the key as the
   only credential (+ IP allow-list if the VPS IP is fixed); `X-API-Key` header; 60 requests/min.
-- Open: the VPS's fixed IP for the allow-list (Fadi to check with the VPS provider).
+- Done: VPS IP 162.35.107.117 is on the backend allow-list; the backend moved to https://triad.blog on 2026-12-10.
+  triad-explain is unchanged (the backend still calls the VPS from 187.127.76.76).
