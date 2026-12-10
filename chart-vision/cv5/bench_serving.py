@@ -22,8 +22,8 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from cv1.arms import CONF, IMGSZ, IOU  # noqa: E402
-from cv5.read import read  # noqa: E402
+from cv1.arms import CONF, IMGSZ, IOU
+from cv5.read import read
 
 WARMUP = 3
 
@@ -45,10 +45,14 @@ def main() -> None:
     times, same = [], 0
     for i, path in enumerate(paths):
         t0 = time.perf_counter()
-        r = model.predict(str(path), imgsz=IMGSZ, conf=CONF, iou=IOU, device="cpu", verbose=False)[0]
+        r = model.predict(
+            str(path), imgsz=IMGSZ, conf=CONF, iou=IOU, device="cpu", verbose=False
+        )[0]
         boxes = [
             {"cls": r.names[int(c)], "conf": float(p), "xyxy": [float(v) for v in xyxy]}
-            for c, p, xyxy in zip(r.boxes.cls.tolist(), r.boxes.conf.tolist(), r.boxes.xyxy.tolist())
+            for c, p, xyxy in zip(
+                r.boxes.cls.tolist(), r.boxes.conf.tolist(), r.boxes.xyxy.tolist()
+            )
         ]
         reading = read(Image.open(path), boxes)
         dt = time.perf_counter() - t0
@@ -56,8 +60,10 @@ def main() -> None:
         if i >= WARMUP:
             times.append(dt)
     times.sort()
-    q = lambda p: times[min(len(times) - 1, int(round(p * (len(times) - 1))))]  # noqa: E731
-    tv = subprocess.run(["tesseract", "--version"], capture_output=True, text=True)
+    q = lambda p: times[min(len(times) - 1, round(p * (len(times) - 1)))]
+    tv = subprocess.run(
+        ["tesseract", "--version"], capture_output=True, text=True, check=False
+    )
     res = {
         "n_timed": len(times),
         "p50_s": statistics.median(times),
@@ -67,8 +73,15 @@ def main() -> None:
         "requirement_p95_le_1_5s": q(0.95) <= 1.5,
         "levels_equal_committed_reader": f"{same}/{len(paths)}",
         "tesseract": (tv.stdout or tv.stderr).splitlines()[0],
-        "threads": {"torch": torch.get_num_threads(), "OMP": os.environ.get("OMP_NUM_THREADS")},
-        "cpu": open("/proc/cpuinfo").read().split("model name")[1].split("\n")[0].strip(": "),
+        "threads": {
+            "torch": torch.get_num_threads(),
+            "OMP": os.environ.get("OMP_NUM_THREADS"),
+        },
+        "cpu": Path("/proc/cpuinfo")
+        .read_text()
+        .split("model name")[1]
+        .split("\n")[0]
+        .strip(": "),
     }
     out.write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1))
