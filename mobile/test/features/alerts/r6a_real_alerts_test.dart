@@ -197,6 +197,16 @@ Future<void> _pumpNotificationsAlerts(WidgetTester tester, _Server server,
   await tester.pumpAndSettle();
 }
 
+/// U3: صف التنبيه (AlertRow) يلي قاعدته فيها الرمز
+Finder _rowOf(String symbol) =>
+    find.ancestor(of: find.textContaining('$symbol · '), matching: find.byType(AlertRow)).first;
+
+/// U3: نص قارئ الشاشة لصف التنبيه
+String _rowLabel(WidgetTester tester, Finder row) => tester
+    .widgetList<Semantics>(find.descendant(of: row, matching: find.byType(Semantics)))
+    .map((s) => s.properties.label ?? '')
+    .firstWhere((l) => l.isNotEmpty);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -483,24 +493,54 @@ void main() {
       expect(find.text('ملاحظة'), findsOneWidget);
     });
 
-    testWidgets('Notifications → Alerts: each row tagged by source (Live / Simulated)', (tester) async {
+    // U3: real (server) alert rows carry no source tag; simulated keep "Simulated"
+    testWidgets('Notifications → Alerts: real alert row has no source tag, simulated keeps "Simulated"', (tester) async {
       final server = _Server([_remote('gold-1')]);
       await _pumpNotificationsAlerts(tester, server, local: [_local('eur-1', 'EUR/USD')]);
-      expect(find.byWidgetPredicate((w) => w is SourceTag && w.kind == SourceKind.live), findsOneWidget);
-      expect(find.byWidgetPredicate((w) => w is SourceTag && w.kind == SourceKind.demo), findsOneWidget);
-      expect(find.text('Live'), findsOneWidget);
-      expect(find.text('Simulated'), findsOneWidget);
+      final gold = _rowOf('XAU/USD');
+      final eur = _rowOf('EUR/USD');
+      expect(find.descendant(of: gold, matching: find.byType(SourceTag)), findsNothing);
+      expect(find.byWidgetPredicate((w) => w is SourceTag && w.kind == SourceKind.live), findsNothing);
+      expect(find.text('Live'), findsNothing);
+      expect(find.descendant(of: eur, matching: find.text('Simulated')), findsOneWidget);
       expect(find.textContaining('XAU/USD · Rises to'), findsOneWidget);
+      // screen reader: real = instrument + condition + state, no "Live"
+      expect(_rowLabel(tester, gold), allOf(startsWith('XAU/USD · Rises to'), isNot(contains('Live'))));
+      expect(_rowLabel(tester, eur), contains('Simulated'));
     });
 
-    testWidgets('Arabic + text scale 2: tags مباشر / محاكاة, no overflow', (tester) async {
-      useLargeText(tester);
+    testWidgets('Arabic: real alert row has no مباشر (tag or label), simulated keeps محاكاة', (tester) async {
       final server = _Server([_remote('gold-1', note: 'هدف أول')]);
       await _pumpNotificationsAlerts(tester, server, locale: 'ar', local: [_local('eur-1', 'EUR/USD')]);
-      expect(find.text('مباشر'), findsOneWidget);
-      expect(find.text('محاكاة'), findsOneWidget);
-      expect(tester.takeException(), isNull);
+      final gold = _rowOf('XAU/USD');
+      expect(find.descendant(of: gold, matching: find.byType(SourceTag)), findsNothing);
+      expect(find.text('مباشر'), findsNothing);
+      expect(find.descendant(of: _rowOf('EUR/USD'), matching: find.text('محاكاة')), findsOneWidget);
+      expect(_rowLabel(tester, gold), isNot(contains('مباشر')));
+      expect(_rowLabel(tester, _rowOf('EUR/USD')), contains('محاكاة'));
     });
+
+    for (final locale in ['en', 'ar']) {
+      testWidgets('text scale 2 ($locale): real and simulated rows aligned, no gap where the tag was', (tester) async {
+        useLargeText(tester);
+        final server = _Server([_remote('gold-1')]);
+        await _pumpNotificationsAlerts(tester, server, locale: locale, local: [_local('eur-1', 'EUR/USD')]);
+        expect(tester.takeException(), isNull);
+        final goldRule = find.descendant(of: _rowOf('XAU/USD'), matching: find.textContaining('XAU/USD')).first;
+        final eurRule = find.descendant(of: _rowOf('EUR/USD'), matching: find.textContaining('EUR/USD')).first;
+        // same start edge (left in EN, right in AR)
+        if (locale == 'ar') {
+          expect(tester.getTopRight(goldRule).dx, closeTo(tester.getTopRight(eurRule).dx, 0.5));
+        } else {
+          expect(tester.getTopLeft(goldRule).dx, closeTo(tester.getTopLeft(eurRule).dx, 0.5));
+        }
+        // real row: the status line sits right under the rule (only the 2 px spacer)
+        final goldDetails = find.descendant(
+            of: find.descendant(of: _rowOf('XAU/USD'), matching: find.byType(Flexible)).first,
+            matching: find.byType(Text));
+        expect(tester.getTopLeft(goldDetails).dy - tester.getBottomLeft(goldRule).dy, closeTo(2, 0.5));
+      });
+    }
 
     testWidgets('swipe a server alert: Undo = no DELETE; leaving the screen commits a second delete', (tester) async {
       final server = _Server([_remote('gold-1')]);

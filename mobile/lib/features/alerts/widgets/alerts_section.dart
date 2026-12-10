@@ -184,8 +184,8 @@ class AlertRow extends ConsumerWidget {
   final Instrument instrument;
   final bool showSymbol;
 
-  /// R6a: شارة المصدر بالصف ("Live" = الخادم، "Simulated" = محلي) - القائمة
-  /// المختلطة بالإشعارات
+  /// R6a: شارة المصدر بالصف - القائمة المختلطة بالإشعارات. U3: بس للمحلي
+  /// ("Simulated")؛ تنبيه الخادم بلا شارة وبلا "Live" بالقارئ، وبلا فراغ
   final bool showSource;
   final VoidCallback? onTap;
 
@@ -255,7 +255,8 @@ class AlertRow extends ConsumerWidget {
     final canResume = state.actions.contains(AlertAction.resume);
     final canSetAgain = state.actions.contains(AlertAction.setAgain);
     final time = state.time(alert);
-    final sourceLabel = alert.remote ? l10n.sourceLive : l10n.sourceDemo;
+    // U3: الحقيقي (الخادم) بلا شارة مصدر؛ المحاكاة بتضل "Simulated"
+    final showDemoTag = showSource && !alert.remote;
     final details = [
       state.label(l10n, instrument.format),
       if (time != null) alert.status.isHistory ? alertTime(context, time) : l10n.alertUntil(alertTime(context, time)),
@@ -287,7 +288,7 @@ class AlertRow extends ConsumerWidget {
         children: [
           Semantics(
             // الحالة أول شي بعد القاعدة: "Active" / "Triggered at 1.09012" / "Expired"
-            label: l10n.alertRowLabel(showSource ? '$rule, $sourceLabel' : rule, details.join('. ')),
+            label: l10n.alertRowLabel(showDemoTag ? '$rule, ${l10n.sourceDemo}' : rule, details.join('. ')),
             customSemanticsActions: {
               CustomSemanticsAction(label: l10n.alertDelete): () => _delete(context, ref),
             },
@@ -308,9 +309,9 @@ class AlertRow extends ConsumerWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(rule, style: text.titleSmall),
-                                if (showSource) ...[
+                                if (showDemoTag) ...[
                                   const SizedBox(height: AppSpacing.xxs),
-                                  SourceTag(alert.remote ? SourceKind.live : SourceKind.demo),
+                                  const SourceTag(SourceKind.demo),
                                 ],
                                 const SizedBox(height: 2),
                                 Row(

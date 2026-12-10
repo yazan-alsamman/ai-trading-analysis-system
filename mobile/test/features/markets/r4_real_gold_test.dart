@@ -28,6 +28,7 @@ import 'package:trading_app/features/markets/views/market_screen.dart';
 import 'package:trading_app/features/markets/widgets/feed_status_pill.dart';
 import 'package:trading_app/features/markets/widgets/instrument_source_tag.dart';
 import 'package:trading_app/features/markets/widgets/last_updated_line.dart';
+import 'package:trading_app/features/markets/widgets/market_hero.dart';
 import 'package:trading_app/features/markets/widgets/price_chart.dart';
 import 'package:trading_app/features/markets/widgets/signal_summary.dart';
 import 'package:trading_app/features/signals/data/signals_repository.dart';
@@ -573,11 +574,11 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Home: per-row source tags; gold row = Live, real price and no model read', (tester) async {
+    testWidgets('Home: per-row source tags; gold row = no tag (U2), real price and no model read', (tester) async {
       usePhoneSize(tester, height: 1800);
       await tester.pumpWidget(await testScope(const TestApp(), overrides: _hybridOverrides()));
       await tester.pumpAndSettle();
-      expect(find.descendant(of: _row('XAU/USD'), matching: _sourceTag(SourceKind.live)), findsOneWidget);
+      expect(find.descendant(of: _row('XAU/USD'), matching: find.byType(SourceTag)), findsNothing);
       expect(find.descendant(of: _row('XAU/USD'), matching: find.text('2624.00')), findsOneWidget);
       expect(find.descendant(of: _row('XAU/USD'), matching: find.textContaining('setup')), findsNothing);
       expect(
@@ -597,6 +598,53 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    // U2: صف الذهب بالـ Home بدون شارة مصدر؛ الأزواج المحاكاة بتضل "Simulated"
+    for (final (locale, simulated, live) in [('en', 'Simulated', 'Live'), ('ar', 'محاكاة', 'مباشر')]) {
+      testWidgets('U2 ($locale): the real Home row has no source tag, simulated rows keep "$simulated"',
+          (tester) async {
+        final semantics = tester.ensureSemantics();
+        usePhoneSize(tester, height: 1800);
+        await tester.pumpWidget(await testScope(const TestApp(), locale: locale, overrides: _hybridOverrides()));
+        await tester.pumpAndSettle();
+        final gold = _row('XAU/USD');
+        expect(find.descendant(of: gold, matching: find.byType(SourceTag)), findsNothing);
+        expect(find.descendant(of: gold, matching: find.byType(InstrumentSourceTag)), findsNothing);
+        expect(find.descendant(of: gold, matching: find.text(live)), findsNothing);
+        expect(_sourceTag(SourceKind.live), findsNothing);
+        for (final s in ['EUR/USD', 'GBP/USD', 'USD/JPY']) {
+          expect(find.descendant(of: _row(s), matching: find.text(simulated)), findsOneWidget, reason: s);
+        }
+        expect(find.text(simulated), findsNWidgets(3));
+        // الوصف الصوتي متل الشكل: الذهب بلا كلمة مصدر، المحاكى بيقول "Simulated"
+        final goldLabel = tester.getSemantics(gold).label;
+        expect(goldLabel, isNot(contains(live)));
+        expect(goldLabel, isNot(contains(simulated)));
+        expect(tester.getSemantics(_row('EUR/USD')).label, contains(simulated));
+        expect(tester.takeException(), isNull);
+        semantics.dispose();
+      });
+    }
+
+    testWidgets('U2 text scale 2.0: the gold symbol lines up with the simulated rows, no gap where the tag was',
+        (tester) async {
+      usePhoneSize(tester, height: 2400);
+      useLargeText(tester);
+      await tester.pumpWidget(await testScope(const TestApp(), overrides: _hybridOverrides()));
+      await tester.pumpAndSettle();
+      Finder hero(String s) => find.descendant(of: _row(s), matching: find.byType(MarketSymbolHero));
+      Finder wrap(String s) => find.descendant(of: _row(s), matching: find.byType(Wrap)).first;
+      final goldStart = tester.getTopLeft(hero('XAU/USD')).dx;
+      for (final s in ['EUR/USD', 'GBP/USD', 'USD/JPY']) {
+        expect(tester.getTopLeft(hero(s)).dx, goldStart, reason: s);
+        expect(find.descendant(of: _row(s), matching: _sourceTag(SourceKind.demo)), findsOneWidget, reason: s);
+      }
+      // السطر فيه الرمز بس: ما في ولد فاضي ولا مسافة بعده
+      expect(tester.widget<Wrap>(wrap('XAU/USD')).children, hasLength(1));
+      expect(tester.getSize(wrap('XAU/USD')).width, tester.getSize(hero('XAU/USD')).width);
+      expect(find.descendant(of: _row('XAU/USD'), matching: find.byType(SourceTag)), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('Home with the market closed: gold row shows the Market closed pill', (tester) async {
       usePhoneSize(tester, height: 1800);
       await tester.pumpWidget(
@@ -606,7 +654,7 @@ void main() {
       expect(find.descendant(of: _row('XAU/USD'), matching: find.text('Market closed')), findsOneWidget);
     });
 
-    testWidgets('text scale 2.0: gold row (Live + Market closed) and the gold Market screen fit', (tester) async {
+    testWidgets('text scale 2.0: gold row (Market closed) and the gold Market screen fit', (tester) async {
       usePhoneSize(tester, height: 2400);
       useLargeText(tester);
       await tester.pumpWidget(

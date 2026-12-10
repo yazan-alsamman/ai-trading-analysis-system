@@ -49,10 +49,11 @@ class WatchlistRow extends ConsumerWidget {
         ? ref.watch(quoteProvider(symbol))
         : ref.read(quoteProvider(symbol));
     // R4: رأي النموذج المحاكى بس على أداة محاكاة؛ أداة حقيقية (الذهب) بدون
-    // رأي لحد ما يجي الحقيقي (R7). بأداة حقيقية بالقائمة كل صف إلو شارة مصدره.
+    // رأي لحد ما يجي الحقيقي (R7). بأداة حقيقية بالقائمة كل صف محاكى إلو شارة
+    // "Simulated"؛ U2: الصف الحقيقي بدون شارة "Live" (ولا فراغ مكانها).
     final source = ref.watch(instrumentSourceKnownProvider(symbol));
     final showRead = source == InstrumentSource.simulated;
-    final perRowTag = ref.watch(realSymbolsProvider).isNotEmpty && source != null;
+    final perRowTag = ref.watch(realSymbolsProvider).isNotEmpty && source == InstrumentSource.simulated;
     final AsyncValue<ModelRead>? read = showRead ? ref.watch(modelReadProvider(symbol)) : null;
     final closed = source == InstrumentSource.real && (quote?.closed ?? false);
     final showSpark = MediaQuery.textScalerOf(context).scale(1) <= _sparkMaxTextScale;
@@ -69,7 +70,7 @@ class WatchlistRow extends ConsumerWidget {
     final semantics = [
       symbol,
       l10n.instrumentName(symbol),
-      if (perRowTag) source == InstrumentSource.real ? l10n.sourceLive : l10n.sourceDemo,
+      if (perRowTag) l10n.sourceDemo,
       if (quote != null) ...[
         instrument.format(quote.price),
         DirectionText.semanticLabel(l10n, quote.changePercent),
