@@ -1,2 +1,7 @@
 {"utc": "2026-12-10T12:35:27+00:00", "experiment": "STAGE1_DATA_AUDIT", "status": "started", "commit": "b12ec8125d72c207328dc8f3dac9f847476e11d4+dirty"}
 {"utc": "2026-12-10T12:36:55+00:00", "experiment": "STAGE1_DATA_AUDIT", "status": "ok", "commit": "b12ec8125d72c207328dc8f3dac9f847476e11d4+dirty", "output": "gold_ai\\reports\\data_audit.txt"}
+{"utc": "2026-12-10T14:04:13+00:00", "experiment": "PARITY_SIM", "status": "started", "commit": "58bb465d7a02737b764b896e413ae5b4549464cd+dirty", "n": 3000, "seed": 20261210}
+{"utc": "2026-12-10T14:04:52+00:00", "experiment": "PARITY_SIM", "status": "started", "commit": "58bb465d7a02737b764b896e413ae5b4549464cd+dirty", "n": 3000, "seed": 20261210}
+{"utc": "2026-12-10T14:06:08+00:00", "experiment": "PARITY_SIM", "status": "failed", "commit": "58bb465d7a02737b764b896e413ae5b4549464cd+dirty", "identical": 2977, "clock": 0, "mismatches": 23}
+{"utc": "2026-12-10T14:08:00+00:00", "experiment": "PARITY_SIM", "status": "started", "commit": "58bb465d7a02737b764b896e413ae5b4549464cd+dirty", "n": 3000, "seed": 20261210}
+{"utc": "2026-12-10T14:09:18+00:00", "experiment": "PARITY_SIM", "status": "ok", "commit": "58bb465d7a02737b764b896e413ae5b4549464cd+dirty", "identical": 2977, "clock": 7, "mismatches": 0}

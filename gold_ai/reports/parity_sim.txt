@@ -1,0 +1,12 @@
+trades=3000  identical=2977  old-data warm-up (not comparable)=16  clock-rule differences=7  MISMATCHES=0
+max |dR| among identical=0.00e+00
+reasons (new): {'time': 2210, 'sl': 617, 'tp': 169, 'stop_gap': 2, 'gap': 2}
+clock-rule differences:
+                         t_dec    H  side reason_new reason_old
+62   2020-10-29 22:25:00+00:00   15    -1       time    no_fill
+571  2023-10-29 22:25:00+00:00  120    -1       time    no_fill
+768  2024-03-25 22:50:00+00:00   15    -1       time    no_fill
+1315 2017-03-23 22:40:00+00:00   15    -1       time    no_fill
+1443 2024-03-18 22:50:00+00:00    5     1       time    no_fill
+1663 2022-03-22 22:20:00+00:00    5     1       time    no_fill
+2759 2018-03-22 22:50:00+00:00   60    -1         sl    no_fill
