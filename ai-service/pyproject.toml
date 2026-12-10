@@ -17,6 +17,9 @@ dependencies = [
   "pyarrow>=15",
   # P7 F3: the explanation text (docs/phase7/PLAN.md); the backend's chart analysis pins the same
   "google-genai==2.30.1",
+  # app.main -> app.check.review -> app.research.decide (trade check, strategy review) and the
+  # levels/discovery modules import scipy.stats; dev got it only through scikit-learn
+  "scipy>=1.13",
 ]
 
 [project.optional-dependencies]
