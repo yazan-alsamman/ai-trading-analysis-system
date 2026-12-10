@@ -17,7 +17,7 @@ import urllib.request
 import zipfile
 from datetime import datetime, timedelta, timezone
 
-UTC = timezone.utc  # noqa: UP017 (runs on older host Pythons)
+UTC = timezone.utc
 from pathlib import Path
 
 CV1 = Path(__file__).resolve().parent.parent
