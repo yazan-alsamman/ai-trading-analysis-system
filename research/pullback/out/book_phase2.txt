@@ -1,0 +1,17 @@
+=== BOOK phase 2 (HOLDOUT, single look) 2026-12-10 05:17:26.846206  plan 48e9578a1226fd9a
+bars .. 2026-11-05 21:59:00+00:00
+LEVEL: training rows 35,122 (step 2 had the same cut); 2026H1 rows matched 2,577, max |score diff| 1.30e-02
+DAYEXT: training rows 26,056 (step 2 had the same cut); 2026H1 rows matched 1,191, max |score diff| 1.21e-02
+development book reproduced: 4197 trades vs phase 1 4195; total pnl -93.865 vs -94.562
+
+--- HOLDOUT 2026-07-01 .. 2026-11-05 (92 trading days)
+A TPE: trades 160 (1.74/day)  win 40.6%  TP 30.0%  PF 0.954  R/trade net -0.0247  gross -0.0123  cost x2 -0.0339
+A TPE (0.5R): total R -1.980, R/yr -5.423, max DD -8.568, Sharpe -0.358, pos days % 33.333, pos months % 60.000, R w/o top10% days -17.439
+LEVELS      : total R 5.121, R/yr 14.028, max DD -9.881, Sharpe 0.503, pos days % 54.545, pos months % 60.000, R w/o top10% days -17.450
+B L+TPE     : total R 3.141, R/yr 8.605, max DD -16.961, Sharpe 0.271, pos days % 37.681, pos months % 40.000, R w/o top10% days -30.638
+stop $ median in HOLDOUT 16.81 (2024-26/6 dev 8.82); H1 ATR median over HOLDOUT bars 16.55
+by family: LEVEL n 98 R -0.152, DAYEXT n 62 R +0.176
+by month: 2026-07 -12.06, 2026-08 +2.85, 2026-09 -6.32, 2026-10 +0.47, 2026-11 +11.09
+buy share 51.2%  R buy +0.083  R sell -0.138
+
+SAFETY (BOOK_PLAN 6): A net R/trade -0.0247 >= -0.10 -> NOT HIT

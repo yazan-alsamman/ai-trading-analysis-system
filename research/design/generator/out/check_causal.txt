@@ -1,0 +1,9 @@
+rows before cut: full 53578 cut 53578
+_merge
+both          53624
+left_only         0
+right_only        0
+IDENTICAL keys
+pos max abs diff 0.0
+atr_ref max abs diff 0.0
+ev_level_px max abs diff 0.0

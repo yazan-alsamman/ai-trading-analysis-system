@@ -1,0 +1,23 @@
+days 2039
+raw traded/day 406.9
+same-bar merged + 5-min same-side cooldown/day 209.0
+conf distribution:
+ev_n_conf
+1     226818
+2     103653
+3      48851
+4      23258
+5      11651
+6       5865
+7       3029
+8       1580
+9        790
+10       379
+11       179
+12        58
+13        29
+14        16
+15         4
+16         2
+18         1
+21         1

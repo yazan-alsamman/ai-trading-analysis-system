@@ -1,0 +1,48 @@
+=== Trial 11 run 2026-12-08 04:03:32.359600  prereg 37fc2e7d7d8f7457 (matches frozen)  SMOKE
+bars 2016-01-03 23:00:00+00:00 .. 2019-06-30 23:59:00+00:00; trades 13,793
+
+--- Y_C (reference) ---
+             trades  R_per_risk  total_R  max_dd_R  ret/dd  t_day  flat_avg_r    win%  pos_days%  pos_months%  R_wo_top10%days
+ALL            38.0       0.004    0.205   -10.456    0.02  0.016      -0.004  47.368     34.783         50.0          -16.394
+OLD 2019-23    38.0       0.004    0.205   -10.456    0.02  0.016      -0.004  47.368     34.783         50.0          -16.394
+cost x2 R/risk: ALL -0.281, OLD 2019-23 -0.281
+by year R/risk: 2019 +0.004 (38)
+long / short R/risk: S -0.006 (17), L +0.012 (21)
+
+--- M_R (JUDGED) ---
+             trades  R_per_risk  total_R  max_dd_R  ret/dd  t_day  flat_avg_r  win%  pos_days%  pos_months%  R_wo_top10%days
+ALL            65.0       0.052    4.348   -12.606   0.345  0.203       0.041  40.0     35.135         50.0          -29.183
+OLD 2019-23    65.0       0.052    4.348   -12.606   0.345  0.203       0.041  40.0     35.135         50.0          -29.183
+cost x2 R/risk: ALL -0.117, OLD 2019-23 -0.117
+by year R/risk: 2019 +0.052 (65)
+long / short R/risk: S +0.031 (31), L +0.071 (34)
+
+--- Y_R (info) ---
+             trades  R_per_risk  total_R  max_dd_R  ret/dd  t_day  flat_avg_r    win%  pos_days%  pos_months%  R_wo_top10%days
+ALL            62.0      -0.088   -7.054   -10.432  -0.676 -0.461      -0.144  33.871       30.0         50.0          -30.859
+OLD 2019-23    62.0      -0.088   -7.054   -10.432  -0.676 -0.461      -0.144  33.871       30.0         50.0          -30.859
+cost x2 R/risk: ALL -0.257, OLD 2019-23 -0.257
+by year R/risk: 2019 -0.088 (62)
+long / short R/risk: S -0.039 (32), L -0.133 (30)
+
+--- M_C (info) ---
+             trades  R_per_risk  total_R  max_dd_R  ret/dd  t_day  flat_avg_r    win%  pos_days%  pos_months%  R_wo_top10%days
+ALL            77.0       0.043     4.44    -14.51   0.306  0.262      -0.004  46.753     38.298         50.0          -24.102
+OLD 2019-23    77.0       0.043     4.44    -14.51   0.306  0.262      -0.004  46.753     38.298         50.0          -24.102
+cost x2 R/risk: ALL -0.138, OLD 2019-23 -0.138
+by year R/risk: 2019 +0.043 (77)
+long / short R/risk: S +0.169 (37), L -0.071 (40)
+
+trades of M_R also in Y_C: 27.7%
+
+paired daily difference M_R - Y_C: mean +0.0882 R/day over 47 days, t 0.22, sum +4.1
+M_R independence: corr RECENT ; Asia share of R (ALL) 156.9%
+
+criteria (M_R vs Y_C):
+  [P] G1 R/risk > Y_C in OLD and RECENT
+  [F] G2 paired daily t >= 2
+  [P] G3 ret/dd ALL >= Y_C
+  [F] G4 cost x2 R/risk ALL > 0
+  [F] G5 corr < 0.20 with SWARM/TREND/T10 and Asia share <= 30%
+
+=== VERDICT trial 11: FAIL   (total 19s)

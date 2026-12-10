@@ -1,0 +1,21 @@
+=== Trial 13 run 2026-12-10 03:47:22.896193  prereg 3c0a230d976a269a (matches frozen)
+--- PHASE 1 (development, bars to CUT)
+bars .. 2026-06-30 20:59:00+00:00; candidates 45703
+
+--- rule 3: bag-30 vs mean of its 30 single seeds
+           bag30 n  bag30 meanR  bag30 total_R  bag30 sharpe  bag30 max_dd  single mean total_R  single sd total_R  single mean sharpe  single worst dd  rule3
+period                                                                                                                                                        
+2019-23        854        0.180        250.615         1.405       -23.368              254.485             20.022               1.454          -36.080   True
+2024-26/6      618        0.121        105.898         1.252       -31.045              105.926             14.538               1.265          -36.453   True
+
+--- rules 1 and 2: 20 random 15/15 splits
+2019-23: Jaccard mean 89.7% [min 88.4, max 91.4] -> ok | |total R gap| mean 4.8% worst split 11.6% -> ok
+2024-26/6: Jaccard mean 89.3% [min 88.3, max 90.5] -> ok | |total R gap| mean 8.3% worst split 26.7% -> FAIL
+
+--- descriptive (no decision): bag-30, mean r by weight
+2019-23: pre-cap  top2% (w2) n 348 r +0.307 | 2-5% (w1) n 561 r +0.106  || book  w2 n 313 r +0.311 | w1 n 541 r +0.104
+2024-26/6: pre-cap  top2% (w2) n 266 r +0.141 | 2-5% (w1) n 432 r +0.113  || book  w2 n 221 r +0.142 | w1 n 397 r +0.109
+monthly pre-cap selection rate 2019-01..2026-06 (bag-30): min 0.30% p1 0.32% p5 1.34% median 3.78% p95 10.08% p99 13.42% max 13.68%
+
+PHASE 1: rule1 {'2019-23': np.True_, '2024-26/6': np.True_} rule2 {'2019-23': np.True_, '2024-26/6': np.False_} rule3 {'2019-23': np.True_, '2024-26/6': np.True_} -> FAIL
+=> rules failed: HOLDOUT NOT opened. Demo runs the DEFAULT seed on the canonical version; expectation = seed mean (+0.125R/trade, +45R/yr, Sharpe 1.27), not that seed's book.

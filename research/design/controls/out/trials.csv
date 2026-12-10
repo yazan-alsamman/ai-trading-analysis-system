@@ -1,0 +1,13 @@
+trial,date,generator,geometry,features,model,coverage,delta,verdict
+1,2026-12-06 06:23:15.194846,v1_dedup5,VU1.0_tp0.75_120,C+G+E vs B:C+G,lgb_YS,5.5,-0.05257643640369404,REFUTED
+2,2026-12-06 06:55:24.963166,vol-switch straddle/fade,"1.0u entry, SL 1u, TP 2u/1u",y_big LR forecast,lr monthly WF,2.09,-0.07079479403422781,FAIL
+3,2026-12-06 07:10:53.524052,tick SAR bot,d=0.5..4 $,none,rule,207.7,-0.05531578209852934,FAIL
+4,2026-12-07 14:57:47.720200,LEVELS v1.2 level breaks,"SL 1.5 H1ATR, no TP, news/16:55 exit",v1.2 event_features,"lgb yearly WF, top5/2%",2.04,0.23222632361205772,REPLICATED (unstable)
+5,2026-12-07 15:49:31.953664,LEVELS breaks,"v1.2 (SL 1.5 H1ATR, no TP)",v1.2 + level story (8),2x2 yearly/monthly,22.3,0.22305108015248104,FAIL
+6,2026-12-07 15:56:10.986542,COMPRESS NR7/NR4w/VOLC breakouts,"SL 1 H1ATR, TP 1.5R, 48h",none,rule + LEVELS book,1.16,0.1334595684780773,USEFUL PARTNER
+7,2026-12-07 16:08:51.690111,LEVELS method on #USSPX500,"v1.2 (SL 1.5 H1ATR, no TP)",v1.2,lgb yearly WF top5/2%,,,A FAIL / B FAIL
+8,2026-12-07 16:21:10.253094,LEVELS breaks,"v1.2 (SL 1.5 H1ATR, no TP)",v1.2 + level story,"lgb huber on clipped R, monthly, pred>=0.10",2.8,0.28126245706339975,FAIL
+9,2026-12-07 16:42:08.200260,level touches (direction-free),"OCO +-0.5A, SL 1A, TP 1.5R",direction-free + story,size clf monthly top20%,,-0.060286110306532796,FAIL
+10,2026-12-07 18:47:16.502539,"9 families + CONTROL, both sides","SL 1 H1ATR, half at 1.5R, rest to 16:55 NY",CTX + cost + consensus,"lgb per family monthly 12m, top 5/day",2.03,0.1067377064268326,FAIL
+11,2026-12-08 04:06:10.707852,LEVELS v1.2 level breaks,"SL 1.5 H1ATR, no TP, news/16:55 exit",v1.2 event_features,"lgb monthly expanding, R label clipped [-1.5,4], top5/2% (vs yearly classifier)",2.16,-0.03542002133276903,FAIL
+12,2026-12-08 14:51:16.182495,P1 LEVELS + P2 7 families,P1 SL1.5 noTP; P2 SL1 E1,v1.2 / CTX+cons,BUILD_PLAN v1.2,3.86,-0.02858421640309948,FAIL

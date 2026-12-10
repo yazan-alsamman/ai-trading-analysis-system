@@ -1,0 +1,57 @@
+=== Stage 1 run 2026-12-08 05:09:08.452150  plan 3399dd69b13682f8 (matches frozen)  SMOKE
+rows per family (2019+): family, CONTROL     38308, PULLBACK    14558, IMPULSE      8164, PREVBAR      6918, DAYEXT       3880, USDLEAD      3656, STRETCH      3568, COMPRESS     3096, REJECT       2474
+
+--- P2 per family, OLD 2019-23 ---
+             rows   R_h4  rankIC_month   IC_t  top10%_R_h4  top10%_R_e1  top10%_long%
+COMPRESS   3034.0 -0.166         0.037  1.174       -0.208       -0.245        42.105
+CONTROL   37566.0 -0.155        -0.005 -0.205       -0.161       -0.153        38.648
+DAYEXT     3790.0 -0.169         0.028  0.916       -0.080        0.064        58.047
+IMPULSE    8012.0 -0.162        -0.030 -1.704       -0.267       -0.137        50.125
+PREVBAR    6788.0 -0.157         0.003  0.146       -0.216       -0.224        46.981
+PULLBACK  14290.0 -0.148        -0.013 -0.610       -0.148       -0.089        40.588
+REJECT     2416.0 -0.162        -0.015 -0.477       -0.151       -0.124        47.521
+STRETCH    3482.0 -0.164        -0.005 -0.291       -0.116        0.069        64.756
+
+--- P2 per family, RECENT 2024-26 ---
+Empty DataFrame
+Columns: []
+Index: []
+
+--- P2 Asia check: top 5/day, best family/side, no caps, OLD 2019-23 ---
+            n   R_h4   R_e1  long_pct   share%
+session                                       
+ASIA      478 -0.285 -0.201    47.699   40.925
+LONDON    337 -0.089 -0.017    37.389   28.853
+NY        353 -0.161 -0.166    50.708   30.223
+ALL      1168 -0.191 -0.138    45.634  100.000
+CONTROL picks (same rule):
+            n   R_h4   R_e1  long_pct   share%
+session                                       
+ASIA      500 -0.347 -0.338    37.800   39.936
+LONDON    429  0.035  0.099    14.685   34.265
+NY        323 -0.226 -0.261    31.269   25.799
+ALL      1252 -0.185 -0.168    28.195  100.000
+
+--- P2 Asia check: top 5/day, best family/side, no caps, RECENT 2024-26 ---
+         n  R_h4  R_e1  long_pct  share%
+session                                 
+ALL      0   NaN   NaN       NaN   100.0
+CONTROL picks (same rule):
+         n  R_h4  R_e1  long_pct  share%
+session                                 
+ALL      0   NaN   NaN       NaN   100.0
+P2 picks by year:
+day           2019
+n         1168.000
+R_h4        -0.191
+R_e1        -0.138
+asia_pct    40.925
+
+--- P3 USDLEAD classifier, per year (top 10% vs previous 12 months) ---
+        rows    AUC  top_n  top_win%  top_R_h4  top_R_h4_x2  top_long_R  top_short_R  all_R_h4
+2017  4198.0  0.505  411.0    41.363    -0.141       -0.406      -0.108       -0.164    -0.203
+2018  3588.0  0.542  313.0    47.923     0.166       -0.069       0.044        0.243    -0.138
+2019  3656.0  0.521  369.0    38.753    -0.146       -0.292       0.012       -0.259    -0.139
+P1 reference not read: dtype 'str' does not support operation 'mean'
+
+=== stage 1 done (41s)
