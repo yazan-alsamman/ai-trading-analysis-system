@@ -104,7 +104,7 @@ void main() {
       });
     });
     final repo = ApiNewsRepository(fakeApiClient(adapter));
-    final articles = await repo.articles(languageCode: 'ar');
+    final articles = (await repo.page(languageCode: 'ar', offset: 0)).items;
     expect(articles.single.title, 'Gold steadies');
     expect(articles.single.symbols, ['XAU/USD']);
     final mood = await repo.mood();

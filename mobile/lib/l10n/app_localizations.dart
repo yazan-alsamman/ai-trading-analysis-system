@@ -757,6 +757,27 @@ class AppLocalizations {
       'commentDelete': 'Delete comment',
       'commentDeleted': 'Comment deleted',
       'commentActionFailed': 'That didn’t work. Try again.',
+      'newsOpenOriginal': 'Open original',
+      'newsOpenOriginalHint': 'Opens the full article inside the app',
+      'newsOpenOriginalFailed': 'Couldn’t open the article. Try again.',
+      'newsNoSummary': 'This story has no summary.',
+      'newsShowMore': 'Show more news',
+      'sentimentNotAnalysed': 'Not analysed yet',
+      'commentsShowMore': 'Show more comments',
+      'commentReply': 'Reply',
+      'commentReplyTo': 'Reply to {name}',
+      'commentReplyingTo': 'Replying to {name}',
+      'commentEdit': 'Edit',
+      'commentEditing': 'Editing your comment',
+      'commentSave': 'Save changes',
+      'commentCancelReply': 'Cancel reply',
+      'commentCancelEdit': 'Cancel editing',
+      'commentEdited': 'edited',
+      'commentHiddenNote': 'Hidden by moderators. Only you can see it.',
+      'commentUpdated': 'Comment updated',
+      'commentForbidden': 'You can’t do that with this comment.',
+      'commentGone': 'This comment or story no longer exists.',
+      'commentRejected': 'Comments must be 1 to 2,000 characters.',
       'asstContext': 'Context',
       'asstContextLabel': 'Context: {value}',
       'asstContextHint': 'Changes the instrument',
@@ -1973,6 +1994,27 @@ class AppLocalizations {
       'commentDelete': 'حذف التعليق',
       'commentDeleted': 'تم حذف التعليق',
       'commentActionFailed': 'لم ينجح ذلك. حاول مجددًا.',
+      'newsOpenOriginal': 'فتح المقال الأصلي',
+      'newsOpenOriginalHint': 'يفتح المقال كاملًا داخل التطبيق',
+      'newsOpenOriginalFailed': 'تعذّر فتح المقال. حاول مرة أخرى.',
+      'newsNoSummary': 'لا يوجد ملخص لهذا الخبر.',
+      'newsShowMore': 'عرض المزيد من الأخبار',
+      'sentimentNotAnalysed': 'لم يُحلَّل بعد',
+      'commentsShowMore': 'عرض المزيد من التعليقات',
+      'commentReply': 'رد',
+      'commentReplyTo': 'الرد على {name}',
+      'commentReplyingTo': 'رد على {name}',
+      'commentEdit': 'تعديل',
+      'commentEditing': 'تعديل تعليقك',
+      'commentSave': 'حفظ التعديل',
+      'commentCancelReply': 'إلغاء الرد',
+      'commentCancelEdit': 'إلغاء التعديل',
+      'commentEdited': 'معدّل',
+      'commentHiddenNote': 'أخفاه المشرفون. أنت فقط تراه.',
+      'commentUpdated': 'تم تعديل التعليق',
+      'commentForbidden': 'لا يمكنك تنفيذ ذلك على هذا التعليق.',
+      'commentGone': 'لم يعد هذا التعليق أو الخبر موجودًا.',
+      'commentRejected': 'يجب أن يكون التعليق من 1 إلى 2000 حرف.',
       'asstContext': 'السياق',
       'asstContextLabel': 'السياق: {value}',
       'asstContextHint': 'يغيّر الأداة',
@@ -3122,6 +3164,27 @@ class AppLocalizations {
   String get commentDelete => _v('commentDelete');
   String get commentDeleted => _v('commentDeleted');
   String get commentActionFailed => _v('commentActionFailed');
+  String get newsOpenOriginal => _v('newsOpenOriginal');
+  String get newsOpenOriginalHint => _v('newsOpenOriginalHint');
+  String get newsOpenOriginalFailed => _v('newsOpenOriginalFailed');
+  String get newsNoSummary => _v('newsNoSummary');
+  String get newsShowMore => _v('newsShowMore');
+  String get sentimentNotAnalysed => _v('sentimentNotAnalysed');
+  String get commentsShowMore => _v('commentsShowMore');
+  String get commentReply => _v('commentReply');
+  String commentReplyTo(String name) => _f('commentReplyTo', {'name': name});
+  String commentReplyingTo(String name) => _f('commentReplyingTo', {'name': name});
+  String get commentEdit => _v('commentEdit');
+  String get commentEditing => _v('commentEditing');
+  String get commentSave => _v('commentSave');
+  String get commentCancelReply => _v('commentCancelReply');
+  String get commentCancelEdit => _v('commentCancelEdit');
+  String get commentEdited => _v('commentEdited');
+  String get commentHiddenNote => _v('commentHiddenNote');
+  String get commentUpdated => _v('commentUpdated');
+  String get commentForbidden => _v('commentForbidden');
+  String get commentGone => _v('commentGone');
+  String get commentRejected => _v('commentRejected');
   String get asstContext => _v('asstContext');
   String asstContextLabel(String value) => _f('asstContextLabel', {'value': value});
   String get asstContextHint => _v('asstContextHint');

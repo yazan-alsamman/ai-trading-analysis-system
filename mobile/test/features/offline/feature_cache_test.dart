@@ -85,9 +85,12 @@ final class _SwitchableNews implements NewsRepository {
 
   Future<T> _go<T>(Future<T> Function() call) => failing ? Future.error(StateError('server down')) : call();
 
+  // R6a-news: الكاش بيقرأ أول صفحة
   @override
-  Future<List<NewsArticle>> articles({required String languageCode}) =>
-      _go(() => inner.articles(languageCode: languageCode));
+  Future<NewsPage> page({required String languageCode, required int offset}) =>
+      _go(() => inner.page(languageCode: languageCode, offset: offset));
+  @override
+  bool get isSimulated => inner.isSimulated;
   @override
   Future<MarketMood> mood() => _go(inner.mood);
   @override
@@ -173,7 +176,7 @@ void main() {
       final signals = await simulatedSignals().feed(SignalProfile.defaults);
       await SignalsCache(db).saveList(SignalsCache.feedScope, 'u1', signals, kTestNow);
       expect((await SignalsCache(db).readList(SignalsCache.feedScope, 'u1'))!.value.length, signals.length);
-      final articles = await SimulatedNewsRepository(clock: () => kTestNow).articles(languageCode: 'en');
+      final articles = await SimulatedNewsRepository(clock: () => kTestNow).firstPage(languageCode: 'en');
       await NewsCache(db).saveArticles('en', articles, kTestNow);
       expect((await NewsCache(db).readArticles('en'))!.value.length, articles.length);
       expect(db.recoveries, 0);
@@ -361,30 +364,30 @@ void main() {
           CachingNewsRepository(source: source, cache: NewsCache(db), isOffline: () => offline, clock: () => kTestNow);
 
       final online = repo();
-      final live = await online.articles(languageCode: 'en');
+      final live = await online.firstPage(languageCode: 'en');
       final mood = await online.mood();
       await online.flushWrites();
 
       offline = true;
       final again = repo();
-      final saved = await again.articles(languageCode: 'en');
+      final saved = await again.firstPage(languageCode: 'en');
       expect([for (final a in saved) a.id], [for (final a in live) a.id]);
       expect(saved.first.title, live.first.title);
       expect(saved.first.sentiment, live.first.sentiment);
       expect(saved.first.symbols, live.first.symbols);
       expect((await again.mood()).positive, mood.positive);
       expect(again.savedAt[CachingNewsRepository.articlesKey('en')], kTestNow);
-      await expectLater(again.articles(languageCode: 'ar'), throwsA(isA<NoSavedDataException>()));
+      await expectLater(again.firstPage(languageCode: 'ar'), throwsA(isA<NoSavedDataException>()));
 
       offline = false;
       source.failing = true;
-      expect(await repo().articles(languageCode: 'en'), hasLength(live.length));
+      expect(await repo().firstPage(languageCode: 'en'), hasLength(live.length));
     });
 
     test('pruning: a new list replaces the old one and stays bounded', () async {
       final db = memoryDb();
       final cache = NewsCache(db, maxArticles: 2);
-      final articles = await SimulatedNewsRepository(clock: () => kTestNow).articles(languageCode: 'en');
+      final articles = await SimulatedNewsRepository(clock: () => kTestNow).firstPage(languageCode: 'en');
       await cache.saveArticles('en', articles, kTestNow);
       await cache.saveArticles('en', articles, kTestNow);
       expect(await cache.count('en'), 2);
@@ -427,7 +430,7 @@ void main() {
       await SignalsCache(db).saveItem(requested(signals.first), 'u1', kTestNow);
       await SignalsCache(db).saveList(SignalsCache.readScope('EUR/USD', AnalysisMethod.defaultId), '', reads, kTestNow);
       await NewsCache(db).saveArticles(
-          'en', await SimulatedNewsRepository(clock: () => kTestNow).articles(languageCode: 'en'), kTestNow);
+          'en', await SimulatedNewsRepository(clock: () => kTestNow).firstPage(languageCode: 'en'), kTestNow);
       await NotificationsCache(db).save(
           'u1', 'en', await SimulatedNotificationsRepository(clock: () => kTestNow).list(languageCode: 'en'), kTestNow);
 

@@ -32,6 +32,7 @@ import 'package:trading_app/features/markets/data/simulated_market_source.dart';
 import 'package:trading_app/features/membership/data/membership_repository.dart';
 import 'package:trading_app/features/membership/models/membership_models.dart';
 import 'package:trading_app/features/news/data/news_repository.dart';
+import 'package:trading_app/features/news/models/news_models.dart';
 import 'package:trading_app/features/signals/data/signals_repository.dart';
 import 'package:trading_app/features/notifications/data/notification_permission_service.dart';
 import 'package:trading_app/features/notifications/data/notifications_repository.dart';
@@ -81,6 +82,12 @@ List<Override> cachedMarketOverrides({
     // يرجّع المنطق الحقيقي (testScope بيعمل override للمحاكاة مباشرة)
     marketDataRepositoryProvider.overrideWith(createMarketDataRepository),
   ];
+}
+
+/// R6a-news: أول صفحة أخبار (كانت `articles()` قبل الصفحات)
+extension NewsFirstPage on NewsRepository {
+  Future<List<NewsArticle>> firstPage({required String languageCode}) async =>
+      (await page(languageCode: languageCode, offset: 0)).items;
 }
 
 /// H5b: طبقة الكاش الحقيقية للإشارات والأخبار والإشعارات فوق مصادر محاكاة

@@ -76,8 +76,8 @@ Future<AppDatabaseHolder> publicCache(WidgetTester tester) async {
   final market = SimulatedMarketDataRepository(source: SimulatedMarketSource(clock: () => kTestNow));
   await settle(tester, MarketCache(db).saveQuotes(simKeyed(await market.quotes()), kTestNow));
   final news = SimulatedNewsRepository(clock: () => kTestNow);
-  await settle(tester, NewsCache(db).saveArticles('en', await news.articles(languageCode: 'en'), kTestNow));
-  await settle(tester, NewsCache(db).saveMood(await news.mood(), kTestNow));
+  await settle(tester, NewsCache(db).saveArticles('sim:en', await news.firstPage(languageCode: 'en'), kTestNow));
+  await settle(tester, NewsCache(db).saveMood(await news.mood(), kTestNow, source: 'sim'));
   return db;
 }
 

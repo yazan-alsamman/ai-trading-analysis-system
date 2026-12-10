@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/app_navigator.dart';
+import '../../../core/network/api_error_text.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
+import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/motion.dart';
 import '../../../core/widgets/source_tag.dart';
@@ -31,6 +34,24 @@ class NewsSection extends ConsumerWidget {
         // H5b: بدون اتصال الأخبار المحفوظة بتضل، وبتتحدّث لحالها لما يرجع الاتصال
         ..showSnackBar(SnackBar(
           content: Text(error is NoSavedDataException ? l10n.newsRefreshOffline : l10n.newsLoadError),
+        ));
+    }
+  }
+
+  Future<void> _loadMore(BuildContext context, WidgetRef ref) async {
+    try {
+      await ref.read(newsViewModelProvider.notifier).loadMore();
+    } catch (error) {
+      if (!context.mounted) return;
+      final l10n = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          content: Text(switch (error) {
+            ApiException(isOffline: true) => l10n.newsRefreshOffline,
+            ApiException() => apiErrorText(l10n, error),
+            _ => l10n.newsLoadError,
+          }),
         ));
     }
   }
@@ -82,7 +103,7 @@ class NewsSection extends ConsumerWidget {
           : scroll([
               // H5b: أخبار محفوظة (بدون اتصال / المصدر فشل) → الشارة + "Last updated"
               SavedDataStatus(updatedAt: savedAt),
-              MoodLine(mood: data.mood),
+              MoodLine(mood: data.mood, simulated: data.simulated),
               for (final (i, article) in data.articles.indexed) ...[
                 const SizedBox(height: AppSpacing.md),
                 FadeRise(
@@ -93,17 +114,29 @@ class NewsSection extends ConsumerWidget {
                   ),
                 ),
               ],
+              // R6a-news: الصفحة الجاية بضغطة (ما في تحميل تلقائي ولا polling)
+              if (data.hasMore) ...[
+                const SizedBox(height: AppSpacing.md),
+                AppButton.ghost(
+                  label: l10n.newsShowMore,
+                  icon: Icons.expand_more_rounded,
+                  expand: true,
+                  onPressed: () => _loadMore(context, ref),
+                ),
+              ],
             ]),
     );
   }
 }
 
 /// مزاج السوق بسطر واحد: "Market mood · 24h  Mixed · 2 positive, 1 neutral,
-/// 1 negative" + شارة "Simulated"
+/// 1 negative". شارة "Simulated" (وبالـ semantics) للمحاكاة بس؛ الخادم بدون
+/// شارة (U2/U3).
 class MoodLine extends StatelessWidget {
-  const MoodLine({super.key, required this.mood});
+  const MoodLine({super.key, required this.mood, this.simulated = false});
 
   final MarketMood mood;
+  final bool simulated;
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +153,11 @@ class MoodLine extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label: '${l10n.moodTitle}: $leaning. ${mood.scored > 0 ? '$counts. ' : ''}${l10n.sourceDemo}',
+      label: [
+        '${l10n.moodTitle}: $leaning.',
+        if (mood.scored > 0) '$counts.',
+        if (simulated) l10n.sourceDemo,
+      ].join(' '),
       excludeSemantics: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -147,8 +184,10 @@ class MoodLine extends StatelessWidget {
                   ]),
                 ),
               ),
-              const SizedBox(width: AppSpacing.xs),
-              const SourceTag(SourceKind.demo),
+              if (simulated) ...[
+                const SizedBox(width: AppSpacing.xs),
+                const SourceTag(SourceKind.demo),
+              ],
             ],
           ),
         ),

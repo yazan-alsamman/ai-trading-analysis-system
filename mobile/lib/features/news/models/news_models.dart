@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/links/external_link_launcher.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// تقييم النموذج لنبرة الخبر - نفس `SentimentLabel` بالـ backend.
@@ -42,6 +43,9 @@ final class NewsArticle {
     required this.symbols,
     required this.commentsCount,
     this.sentiment,
+    this.analysed = true,
+    this.url,
+    this.simulated = false,
   });
 
   final String id;
@@ -51,7 +55,8 @@ final class NewsArticle {
   final String title;
   final String summary;
 
-  /// النص الكامل (فقرات مفصولة بسطر فاضي)
+  /// النص المعروض بصفحة الخبر (فقرات مفصولة بسطر فاضي). الخادم (R6a-news):
+  /// = الملخص بس (ما في نص كامل، والتطبيق ما بيألّف نص). المحاكاة: نص جاهز.
   final String body;
   final DateTime publishedAt;
 
@@ -59,8 +64,21 @@ final class NewsArticle {
   final List<String> symbols;
   final int commentsCount;
 
-  /// null = لسّا ما انحلّل
+  /// النبرة كما رجعت. null مع [analysed] = false → "Not analysed yet"؛
+  /// null مع [analysed] = true → قيمة ما منعرفها (ما منخمّن: ما في شارة)
   final Sentiment? sentiment;
+
+  /// الخادم حلّل الخبر (`sentiment` مش null)
+  final bool analysed;
+
+  /// رابط المقال الأصلي كما رجع من الخادم (`url`)
+  final String? url;
+
+  /// خبر محاكاة (شارة "Simulated"، بدون "Open original")
+  final bool simulated;
+
+  /// "Open original": خبر حقيقي برابط http/https صالح بس، غير هيك null
+  Uri? get originalUri => simulated ? null : safeHttpUrl(url);
 
   NewsArticle withCommentsCount(int count) => NewsArticle(
         id: id,
@@ -70,8 +88,11 @@ final class NewsArticle {
         body: body,
         publishedAt: publishedAt,
         symbols: symbols,
-        commentsCount: count,
+        commentsCount: count < 0 ? 0 : count,
         sentiment: sentiment,
+        analysed: analysed,
+        url: url,
+        simulated: simulated,
       );
 }
 
@@ -104,11 +125,42 @@ final class MarketMood {
   }
 }
 
+/// صفحة أخبار (`Page[ArticleRead]`): [nextOffset] بيحسب العناصر يلي انرمت كمان
+@immutable
+final class NewsPage {
+  const NewsPage({required this.items, required this.hasMore, required this.nextOffset});
+
+  final List<NewsArticle> items;
+  final bool hasMore;
+  final int nextOffset;
+}
+
 /// كل يلي بيحتاجه قسم News
 @immutable
 final class NewsFeed {
-  const NewsFeed({required this.articles, required this.mood});
+  const NewsFeed({
+    required this.articles,
+    required this.mood,
+    this.hasMore = false,
+    this.nextOffset = 0,
+    this.simulated = false,
+  });
 
   final List<NewsArticle> articles;
   final MarketMood mood;
+
+  /// في صفحة كمان ("Show more")
+  final bool hasMore;
+  final int nextOffset;
+
+  /// أخبار محاكاة (سطر المزاج بيحمل شارة "Simulated")
+  final bool simulated;
+
+  NewsFeed copyWith({List<NewsArticle>? articles, bool? hasMore, int? nextOffset}) => NewsFeed(
+        articles: articles ?? this.articles,
+        mood: mood,
+        hasMore: hasMore ?? this.hasMore,
+        nextOffset: nextOffset ?? this.nextOffset,
+        simulated: simulated,
+      );
 }

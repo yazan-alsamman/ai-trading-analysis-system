@@ -102,8 +102,8 @@ Future<AppDatabaseHolder> savedCache(
   }
   if (news) {
     final repo = SimulatedNewsRepository(clock: () => kTestNow);
-    await settle(tester, NewsCache(db).saveArticles('en', await repo.articles(languageCode: 'en'), kTestNow));
-    await settle(tester, NewsCache(db).saveMood(await repo.mood(), kTestNow));
+    await settle(tester, NewsCache(db).saveArticles('sim:en', await repo.firstPage(languageCode: 'en'), kTestNow));
+    await settle(tester, NewsCache(db).saveMood(await repo.mood(), kTestNow, source: 'sim'));
   }
   if (notifications) {
     final list = await SimulatedNotificationsRepository(clock: () => kTestNow).list(languageCode: 'en');

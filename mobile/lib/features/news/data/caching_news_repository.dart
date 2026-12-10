@@ -6,6 +6,7 @@ import '../../../core/data/json.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/app_database_holder.dart';
 import '../../../core/database/cache_support.dart';
+import '../../comments/data/comments_source.dart';
 import '../../comments/models/comment.dart';
 import '../../markets/data/market_cache.dart';
 import '../models/news_models.dart';
@@ -15,13 +16,15 @@ import 'news_repository.dart';
 Map<String, Object?> newsArticleToJson(NewsArticle a) => {
       'id': a.id,
       'source': {'name': a.source},
+      'url': a.url,
       'title': a.title,
       'summary': a.summary,
-      'body': a.body,
+      if (a.simulated) 'body': a.body,
       'published_at': a.publishedAt.toUtc().toIso8601String(),
       'instruments': [for (final s in a.symbols) {'symbol': s}],
       'comments_count': a.commentsCount,
-      if (a.sentiment != null) 'sentiment': {'label': a.sentiment!.name},
+      // حلّلها الخادم بقيمة ما منعرفها → label null (بتضل بدون شارة)
+      'sentiment': a.analysed ? {'label': a.sentiment?.name} : null,
     };
 
 /// مزاج السوق → شكل `SentimentAggregate`
@@ -46,6 +49,10 @@ T? _decode<T>(String payload, T? Function(Json json) map) {
 /// H5b: آخر قائمة أخبار لكل لغة + آخر مزاج سوق (جدول `cached_news`). القائمة
 /// بتنكتب كلها بـ transaction وحدة (بتحلّ محل القديمة، أول [maxArticles] بس).
 /// الأخبار مش خاصة بمستخدم.
+///
+/// R6a-news: عمود `language` بيحمل المصدر كمان (`real:en` / `sim:en`، والمزاج
+/// `real:` / `sim:`) بدون migration، فأخبار المحاكاة ما بتنقرا والخادم شغّال
+/// وبالعكس. الصفوف القديمة (`en`، والمزاج `''`) ما بتنقرا أبدًا.
 class NewsCache {
   NewsCache(this._db, {this.maxArticles = 50});
 
@@ -77,6 +84,7 @@ class NewsCache {
                 );
           }));
 
+  /// [language] = مفتاح الكاش (`<source>:<lang>`)؛ `sim:` بيقرأ نص المحاكاة الجاهز
   Future<Cached<List<NewsArticle>>?> readArticles(String language) => _db.run((db) async {
         final meta = await (db.select(db.cacheMeta)..where((m) => m.key.equals('news:$language'))).getSingleOrNull();
         if (meta == null) return null;
@@ -87,15 +95,19 @@ class NewsCache {
         return Cached(
           [
             for (final r in rows)
-              if (_decode(r.payload, newsArticleFromJson) case final a?) a,
+              if (_decode(r.payload, (j) => newsArticleFromJson(j, simulated: _isSimulatedKey(language))) case final a?) a,
           ],
           DateTime.fromMillisecondsSinceEpoch(meta.updatedAt, isUtc: true),
         );
       });
 
-  Future<void> saveMood(MarketMood mood, DateTime at) => _db.run((db) => db.into(db.cachedNews).insertOnConflictUpdate(
+  static bool _isSimulatedKey(String language) => language.startsWith('${CachingNewsRepository.simulatedSourceKey}:');
+
+  /// [source] = `real` / `sim` (العمود `language` = `<source>:`)
+  Future<void> saveMood(MarketMood mood, DateTime at, {required String source}) =>
+      _db.run((db) => db.into(db.cachedNews).insertOnConflictUpdate(
         CachedNewsCompanion.insert(
-          language: '',
+          language: '$source:',
           kind: _mood,
           id: 'overall',
           position: 0,
@@ -104,8 +116,9 @@ class NewsCache {
         ),
       ));
 
-  Future<Cached<MarketMood>?> readMood() => _db.run((db) async {
-        final row = await (db.select(db.cachedNews)..where((n) => n.kind.equals(_mood) & n.id.equals('overall')))
+  Future<Cached<MarketMood>?> readMood({required String source}) => _db.run((db) async {
+        final row = await (db.select(db.cachedNews)
+              ..where((n) => n.language.equals('$source:') & n.kind.equals(_mood) & n.id.equals('overall')))
             .getSingleOrNull();
         final mood = row == null ? null : _decode(row.payload, marketMoodFromJson);
         return mood == null ? null : Cached(mood, DateTime.fromMillisecondsSinceEpoch(row!.savedAt, isUtc: true));
@@ -125,10 +138,21 @@ class CachingNewsRepository with BackgroundCacheWrites implements NewsRepository
     required this.source,
     required this.cache,
     required this.isOffline,
+    this.sourceKey = simulatedSourceKey,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
+  /// R6a-news: مفتاح المصدر بالكاش
+  static const realSourceKey = 'real';
+  static const simulatedSourceKey = 'sim';
+
   final NewsRepository source;
+
+  /// [realSourceKey] أو [simulatedSourceKey]
+  final String sourceKey;
+
+  /// مفتاح الكاش (عمود `language`): `<source>:<lang>`
+  String cacheLanguage(String languageCode) => '$sourceKey:$languageCode';
   final NewsCache cache;
   final bool Function() isOffline;
   final DateTime Function() _clock;
@@ -144,21 +168,52 @@ class CachingNewsRepository with BackgroundCacheWrites implements NewsRepository
   String get cacheLabel => 'NewsCache';
 
   @override
-  Future<List<NewsArticle>> articles({required String languageCode}) async {
+  bool get isSimulated => source.isSimulated;
+
+  @override
+  bool get supportsRestore => source.supportsRestore;
+
+  @override
+  int get maxCommentLength => source.maxCommentLength;
+
+  /// الصفحة الأولى بس بتنحفظ؛ بدون اتصال (أو المصدر فشل) → المحفوظة، بدون صفحات كمان
+  @override
+  Future<NewsPage> page({required String languageCode, required int offset}) async {
+    if (offset > 0) return source.page(languageCode: languageCode, offset: offset);
     final key = articlesKey(languageCode);
-    Future<List<NewsArticle>> fromCache(Object error) async {
-      final cached = await readSafely(() => cache.readArticles(languageCode));
+    final cacheKey = cacheLanguage(languageCode);
+    Future<NewsPage> fromCache(Object error) async {
+      final cached = await readSafely(() => cache.readArticles(cacheKey));
       if (cached == null) throw error;
       savedAt.served([key], cached.updatedAt);
-      return cached.value;
+      return NewsPage(items: cached.value, hasMore: false, nextOffset: cached.value.length);
     }
 
     if (isOffline()) return fromCache(const NoSavedDataException());
     try {
-      final list = await source.articles(languageCode: languageCode);
+      final first = await source.page(languageCode: languageCode, offset: 0);
       savedAt.live([key]);
-      writeInBackground(() => cache.saveArticles(languageCode, list, _clock()));
-      return list;
+      writeInBackground(() => cache.saveArticles(cacheKey, first.items, _clock()));
+      return first;
+    } catch (error) {
+      return fromCache(error);
+    }
+  }
+
+  /// بدون اتصال → من القائمة المحفوظة (نفس المصدر)، وإلا من المصدر
+  @override
+  Future<NewsArticle?> article(String id, {required String languageCode}) async {
+    Future<NewsArticle?> fromCache(Object error) async {
+      final cached = await readSafely(() => cache.readArticles(cacheLanguage(languageCode)));
+      for (final a in cached?.value ?? const <NewsArticle>[]) {
+        if (a.id == id) return a;
+      }
+      throw error;
+    }
+
+    if (isOffline()) return fromCache(const NoSavedDataException());
+    try {
+      return await source.article(id, languageCode: languageCode);
     } catch (error) {
       return fromCache(error);
     }
@@ -167,7 +222,7 @@ class CachingNewsRepository with BackgroundCacheWrites implements NewsRepository
   @override
   Future<MarketMood> mood() async {
     Future<MarketMood> fromCache(Object error) async {
-      final cached = await readSafely(cache.readMood);
+      final cached = await readSafely(() => cache.readMood(source: sourceKey));
       if (cached == null) throw error;
       savedAt.served([moodKey], cached.updatedAt);
       return cached.value;
@@ -177,7 +232,7 @@ class CachingNewsRepository with BackgroundCacheWrites implements NewsRepository
     try {
       final mood = await source.mood();
       savedAt.live([moodKey]);
-      writeInBackground(() => cache.saveMood(mood, _clock()));
+      writeInBackground(() => cache.saveMood(mood, _clock(), source: sourceKey));
       return mood;
     } catch (error) {
       return fromCache(error);
@@ -189,7 +244,19 @@ class CachingNewsRepository with BackgroundCacheWrites implements NewsRepository
       source.comments(articleId, languageCode: languageCode);
 
   @override
+  Future<CommentsPage> commentsPage(String articleId, {required String languageCode, required int offset}) =>
+      source.commentsPage(articleId, languageCode: languageCode, offset: offset);
+
+  @override
   Future<Comment> addComment(String articleId, String body) => source.addComment(articleId, body);
+
+  @override
+  Future<Comment> postComment(String articleId, String body, {String? parentId}) =>
+      source.postComment(articleId, body, parentId: parentId);
+
+  @override
+  Future<Comment> editComment(String articleId, String commentId, String body) =>
+      source.editComment(articleId, commentId, body);
 
   @override
   Future<void> deleteComment(String articleId, String commentId) => source.deleteComment(articleId, commentId);

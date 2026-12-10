@@ -17,28 +17,74 @@ import '../../../core/network/api_providers.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 
-/// `ArticleRead` (backend/app/schemas/news.py) → domain.
-/// `body` و `comments_count` مش بـ ArticleRead لسّا (الملخص بس) - لما
-/// ينضافوا بالـ API بيوصلوا بنفس الأسماء.
-NewsArticle? newsArticleFromJson(Json json) {
+/// `ArticleRead` (docs/api/openapi.json) → domain. العنصر بدون id / عنوان /
+/// تاريخ بينرمى. الخادم ما عندو نص كامل: الصفحة بتعرض الملخص بس ([simulated]
+/// بس بيقرأ `body` الجاهز). النبرة كما رجعت (`null` = لسّا ما انحلّلت).
+/// الأدوات خارج الكاتالوج بتنشال.
+NewsArticle? newsArticleFromJson(Json json, {bool simulated = false}) {
   final id = json.string('id');
   final title = json.string('title')?.trim();
   final publishedAt = json.dateTime('published_at');
-  if (id == null || title == null || title.isEmpty || publishedAt == null) return null;
+  if (id == null || id.isEmpty || title == null || title.isEmpty || publishedAt == null) return null;
   final summary = json.string('summary')?.trim() ?? '';
+  final symbols = <String>{
+    for (final tag in json.objects('instruments'))
+      if (tag.string('symbol')?.trim().toUpperCase() case final s? when kProductSymbols.contains(s)) s,
+  };
   return NewsArticle(
     id: id,
-    source: json.object('source')?.string('name') ?? '',
+    source: json.object('source')?.string('name')?.trim() ?? '',
     title: title,
     summary: summary,
-    body: json.string('body')?.trim() ?? summary,
+    body: simulated ? (json.string('body')?.trim() ?? summary) : summary,
     publishedAt: publishedAt,
-    symbols: [
-      for (final tag in json.objects('instruments'))
-        if (tag.string('symbol')?.toUpperCase() case final s? when kProductSymbols.contains(s)) s,
-    ],
-    commentsCount: json.integer('comments_count') ?? 0,
+    symbols: [...symbols],
+    commentsCount: switch (json.integer('comments_count')) { final n? when n > 0 => n, _ => 0 },
     sentiment: Sentiment.fromApi(json.object('sentiment')?.string('label')),
+    analysed: json.raw['sentiment'] != null,
+    url: json.string('url'),
+    simulated: simulated,
+  );
+}
+
+/// `Page[ArticleRead]` → صفحة. العنصر يلي ما بينقرا بينرمى (والـ offset بيحسبه
+/// كمان). جسم مش صفحة → [FormatException] (خطأ خادم).
+NewsPage parseNewsPage(Object? raw, {required int requestedOffset, bool simulated = false}) {
+  final json = Json.from(raw);
+  final rawItems = json?.raw['items'];
+  if (json == null || rawItems is! List) throw const FormatException('Not a page');
+  final items = [
+    for (final item in rawItems)
+      if (Json.from(item) case final entry?)
+        if (newsArticleFromJson(entry, simulated: simulated) case final a?) a,
+  ];
+  final offset = json.integer('offset') ?? requestedOffset;
+  final next = offset + rawItems.length;
+  final total = json.integer('total');
+  return NewsPage(
+    items: items,
+    hasMore: rawItems.isNotEmpty && total != null && next < total,
+    nextOffset: next,
+  );
+}
+
+/// `Page[NewsCommentRead]` → صفحة (نفس قاعدة [parseNewsPage])
+CommentsPage parseCommentsPage(Object? raw, {required int requestedOffset}) {
+  final json = Json.from(raw);
+  final rawItems = json?.raw['items'];
+  if (json == null || rawItems is! List) throw const FormatException('Not a page');
+  final items = [
+    for (final item in rawItems)
+      if (Json.from(item) case final entry?)
+        if (commentFromJson(entry) case final c?) c,
+  ];
+  final offset = json.integer('offset') ?? requestedOffset;
+  final next = offset + rawItems.length;
+  final total = json.integer('total');
+  return CommentsPage(
+    items: items,
+    hasMore: rawItems.isNotEmpty && total != null && next < total,
+    nextOffset: next,
   );
 }
 
@@ -60,10 +106,17 @@ MarketMood? marketMoodFromJson(Json json) {
   );
 }
 
-/// مصدر الأخبار والتعليقات - بيتبدّل بتنفيذ API (`/news`, `/news/sentiment`)
-/// (التعليقات: [CommentsSource] - `/news/{id}/comments`).
-abstract interface class NewsRepository implements CommentsSource {
-  Future<List<NewsArticle>> articles({required String languageCode});
+/// مصدر الأخبار والتعليقات - محاكاة أو API (`/news`, `/news/{id}`,
+/// `/news/sentiment`؛ التعليقات: [ThreadedCommentsSource] - `/news/{id}/comments`).
+abstract interface class NewsRepository implements ThreadedCommentsSource {
+  /// أخبار محاكاة (شارة "Simulated"؛ الكاش بمفتاح `sim:`)
+  bool get isSimulated;
+
+  /// صفحة من الأخبار (الأحدث أول)
+  Future<NewsPage> page({required String languageCode, required int offset});
+
+  /// خبر واحد - null = مش موجود (404)
+  Future<NewsArticle?> article(String id, {required String languageCode});
 
   /// مزاج آخر 24 ساعة
   Future<MarketMood> mood();
@@ -107,7 +160,30 @@ class SimulatedNewsRepository implements NewsRepository {
   }
 
   @override
-  Future<List<NewsArticle>> articles({required String languageCode}) async {
+  bool get isSimulated => true;
+
+  @override
+  bool get supportsRestore => true;
+
+  @override
+  int get maxCommentLength => 2000;
+
+  /// كل الأخبار بصفحة وحدة
+  @override
+  Future<NewsPage> page({required String languageCode, required int offset}) async {
+    final items = offset > 0 ? const <NewsArticle>[] : await _list(languageCode);
+    return NewsPage(items: items, hasMore: false, nextOffset: items.length);
+  }
+
+  @override
+  Future<NewsArticle?> article(String id, {required String languageCode}) async {
+    for (final a in await _list(languageCode)) {
+      if (a.id == id) return a;
+    }
+    return null;
+  }
+
+  Future<List<NewsArticle>> _list(String languageCode) async {
     await _wait();
     final l10n = AppLocalizations(Locale(languageCode));
     return mapValid(
@@ -127,7 +203,7 @@ class SimulatedNewsRepository implements NewsRepository {
             'comments_count': _count(a),
           },
       ],
-      (m) => newsArticleFromJson(Json(m)),
+      (m) => newsArticleFromJson(Json(m), simulated: true),
     );
   }
 
@@ -167,7 +243,9 @@ class SimulatedNewsRepository implements NewsRepository {
           'body': texts[(i + article.age.inHours) % texts.length],
           'status': 'visible',
           'created_at': _created.subtract(article.age).add(Duration(minutes: 20 * (article.seededComments - i))).toIso8601String(),
+          'is_own': false,
           'can_edit': false,
+          'can_delete': false,
         },
     ];
     return mapValid(
@@ -177,20 +255,44 @@ class SimulatedNewsRepository implements NewsRepository {
   }
 
   @override
-  Future<Comment> addComment(String articleId, String body) async {
+  Future<CommentsPage> commentsPage(String threadId, {required String languageCode, required int offset}) async {
+    final items = offset > 0 ? const <Comment>[] : await comments(threadId, languageCode: languageCode);
+    return CommentsPage(items: items, hasMore: false, nextOffset: items.length);
+  }
+
+  @override
+  Future<Comment> addComment(String articleId, String body) => postComment(articleId, body);
+
+  @override
+  Future<Comment> postComment(String articleId, String body, {String? parentId}) async {
     await _wait();
     final trimmed = body.trim();
     if (trimmed.isEmpty) throw ArgumentError.value(body, 'body', 'empty');
     final row = <String, Object?>{
       'id': 'own-${_nextId++}',
+      'parent_id': parentId,
       'author': {'name': 'You'},
       'body': trimmed,
       'status': 'visible',
       'created_at': DateTime.now().toUtc().toIso8601String(),
+      'is_own': true,
       'can_edit': true,
+      'can_delete': true,
     };
     (_own[articleId] ??= []).insert(0, row);
     return commentFromJson(Json(row))!;
+  }
+
+  @override
+  Future<Comment> editComment(String articleId, String commentId, String body) async {
+    await _wait();
+    final trimmed = body.trim();
+    if (trimmed.isEmpty) throw ArgumentError.value(body, 'body', 'empty');
+    final rows = _own[articleId] ?? const <Map<String, Object?>>[];
+    final index = rows.indexWhere((c) => c['id'] == commentId);
+    if (index < 0) throw StateError('not your comment $commentId');
+    rows[index] = {...rows[index], 'body': trimmed, 'edited_at': DateTime.now().toUtc().toIso8601String()};
+    return commentFromJson(Json(rows[index]))!;
   }
 
   @override
@@ -257,6 +359,7 @@ NewsRepository createNewsRepository(Ref ref) {
   if (!ref.watch(marketCacheEnabledProvider)) return source;
   final caching = CachingNewsRepository(
     source: source,
+    sourceKey: source.isSimulated ? CachingNewsRepository.simulatedSourceKey : CachingNewsRepository.realSourceKey,
     cache: ref.watch(newsCacheProvider),
     isOffline: () => ref.read(networkStatusProvider) == NetworkStatus.offline,
     clock: ref.watch(marketCacheClockProvider),
@@ -271,29 +374,72 @@ final newsSavedAtProvider = Provider.family<DateTime?, String>((ref, key) {
   return watchSavedAt(ref, repo is CachingNewsRepository ? repo.savedAt : null, key);
 });
 
-/// الأخبار الحقيقية (USE_REAL_API فيها news):
-/// `GET /news` (آخر 30)، `GET /news/sentiment?window=24h`، و `/news/{id}/comments`.
-/// المزاج بيبيّن التسمية والعدد بس (بدون نسبة ثقة).
-/// الحذف بالخادم نهائي: "تراجع" بيرجع ينشر نفس النص كتعليق جديد.
+// ═══════════════════════════════════════════════════════════
+// R6a-news: الأخبار الحقيقية (docs/api/openapi.json + docs/news-posts.md +
+// docs/news-comments.md؛ بيربحوا على BACKEND_GUIDE)
+// ═══════════════════════════════════════════════════════════
+//
+//   GET    /news?limit=&offset=                 → Page[ArticleRead]، الأحدث أول
+//   GET    /news/{id}                           → ArticleRead (404 = مش موجود)
+//   GET    /news/sentiment?window=24h           → SentimentAggregate
+//   GET    /news/{id}/comments?limit=&offset=   → Page[NewsCommentRead] (الأحدث أول، مع الردود)
+//   POST   /news/{id}/comments {body, parent_id?}   → 201 (1–2000 حرف، مستويين)
+//   PATCH  /news/comments/{id} {body}           → صاحبه بس (`can_edit`)
+//   DELETE /news/comments/{id}                  → 204 (`can_delete`)، ما في استرجاع
+// `language` موجود كفلتر بس ما منبعته: المصادر إنجليزي (والتحليل للإنجليزي بس)،
+// فالواجهة العربية كانت بتطلع فاضية. النص بينعرض كما هو (إنجليزي أو عربي).
+// ما في polling: فتح القسم + السحب للتحديث + "Show more". الـ WS `news` لسّا لأ.
+
 class ApiNewsRepository implements NewsRepository {
-  ApiNewsRepository(this._client);
+  ApiNewsRepository(this._client, {this.pageSize = 30, this.commentsPageSize = 50});
 
   final ApiClient _client;
 
-  /// نص كل تعليق انقرا أو انكتب (لـ "تراجع" بعد الحذف)
-  final Map<String, String> _bodies = {};
+  /// أخبار بكل صفحة (الخادم: 1–100، الافتراضي 30)
+  final int pageSize;
 
-  Comment _remember(Comment c) {
-    _bodies[c.id] = c.body;
-    return c;
-  }
+  /// تعليقات بكل صفحة (الخادم: 1–100)
+  final int commentsPageSize;
+
+  static String _id(String id) => Uri.encodeComponent(id);
 
   @override
-  Future<List<NewsArticle>> articles({required String languageCode}) => _client.get<List<NewsArticle>>(
-        '/news',
-        query: {'limit': 30},
-        decode: (raw) => mapValid(Json.from(raw)?.objects('items') ?? const <Json>[], newsArticleFromJson),
+  bool get isSimulated => false;
+
+  @override
+  bool get supportsRestore => false;
+
+  @override
+  int get maxCommentLength => 2000;
+
+  @override
+  Future<NewsPage> page({required String languageCode, required int offset}) {
+    final from = offset < 0 ? 0 : offset;
+    return _client.get<NewsPage>(
+      '/news',
+      query: {'limit': pageSize, 'offset': from},
+      decode: (raw) => parseNewsPage(raw, requestedOffset: from),
+    );
+  }
+
+  /// 404 (أو معرّف مش UUID: 422) = مش موجود
+  @override
+  Future<NewsArticle?> article(String id, {required String languageCode}) async {
+    try {
+      return await _client.get<NewsArticle?>(
+        '/news/${_id(id)}',
+        decode: (raw) {
+          final json = Json.from(raw);
+          final article = json == null ? null : newsArticleFromJson(json);
+          if (article == null) throw const FormatException('Article not readable');
+          return article;
+        },
       );
+    } on ApiException catch (e) {
+      if (e.kind == ApiErrorKind.notFound || e.statusCode == 422) return null;
+      rethrow;
+    }
+  }
 
   @override
   Future<MarketMood> mood() => _client.get<MarketMood>(
@@ -308,37 +454,63 @@ class ApiNewsRepository implements NewsRepository {
       );
 
   @override
-  Future<List<Comment>> comments(String articleId, {required String languageCode}) => _client.get<List<Comment>>(
-        '/news/$articleId/comments',
-        query: {'limit': 100},
-        decode: (raw) => [
-          for (final c in mapValid(Json.from(raw)?.objects('items') ?? const <Json>[], commentFromJson)) _remember(c),
-        ],
-      );
+  Future<List<Comment>> comments(String articleId, {required String languageCode}) async =>
+      (await commentsPage(articleId, languageCode: languageCode, offset: 0)).items;
 
   @override
-  Future<Comment> addComment(String articleId, String body) {
-    final trimmed = body.trim();
-    if (trimmed.isEmpty) throw ArgumentError.value(body, 'body', 'empty');
-    return _client.post<Comment>(
-      '/news/$articleId/comments',
-      body: {'body': trimmed},
-      decode: (raw) {
-        final json = Json.from(raw);
-        final comment = json == null ? null : commentFromJson(json);
-        if (comment == null) throw const ApiException(ApiErrorKind.server, message: 'Comment response not readable');
-        return _remember(comment);
-      },
+  Future<CommentsPage> commentsPage(String articleId, {required String languageCode, required int offset}) {
+    final from = offset < 0 ? 0 : offset;
+    return _client.get<CommentsPage>(
+      '/news/${_id(articleId)}/comments',
+      query: {'limit': commentsPageSize, 'offset': from},
+      decode: (raw) => parseCommentsPage(raw, requestedOffset: from),
     );
   }
 
   @override
-  Future<void> deleteComment(String articleId, String commentId) =>
-      _client.delete<void>('/news/comments/$commentId', decode: (_) {});
+  Future<Comment> addComment(String articleId, String body) => postComment(articleId, body);
 
   @override
-  Future<void> restoreComment(String articleId, String commentId) async {
-    final body = _bodies.remove(commentId);
-    if (body != null) await addComment(articleId, body);
+  Future<Comment> postComment(String articleId, String body, {String? parentId}) {
+    final trimmed = body.trim();
+    if (trimmed.isEmpty) throw ArgumentError.value(body, 'body', 'empty');
+    return _client.post<Comment>(
+      '/news/${_id(articleId)}/comments',
+      body: {'body': trimmed, if (parentId != null) 'parent_id': parentId},
+      decode: _decodeComment,
+    );
+  }
+
+  @override
+  Future<Comment> editComment(String articleId, String commentId, String body) {
+    final trimmed = body.trim();
+    if (trimmed.isEmpty) throw ArgumentError.value(body, 'body', 'empty');
+    return _client.patch<Comment>(
+      '/news/comments/${_id(commentId)}',
+      body: {'body': trimmed},
+      decode: _decodeComment,
+    );
+  }
+
+  /// 404 = انحذف أصلًا (من جهاز تاني): نفس النتيجة
+  @override
+  Future<void> deleteComment(String articleId, String commentId) async {
+    try {
+      await _client.delete<void>('/news/comments/${_id(commentId)}', decode: (_) {});
+    } on ApiException catch (e) {
+      if (e.kind != ApiErrorKind.notFound) rethrow;
+    }
+  }
+
+  /// ما في route: الحذف بيتأجّل (DeferredCommits)، وما منعيد نشر شي
+  @override
+  Future<void> restoreComment(String articleId, String commentId) async =>
+      throw UnsupportedError('The server has no restore route');
+
+  static Comment _decodeComment(Object? raw) {
+    final json = Json.from(raw);
+    final comment = json == null ? null : commentFromJson(json);
+    if (comment == null) throw const ApiException(ApiErrorKind.server, message: 'Comment response not readable');
+    return comment;
   }
 }
