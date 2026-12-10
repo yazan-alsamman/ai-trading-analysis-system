@@ -38,7 +38,7 @@ from app.models.chart_analysis import ChartAnalysisRecord
 from app.models.notification import NotificationPreference
 from app.models.user import User
 from app.services import market_service, triad_explain
-from app.vision import engine, gemini
+from app.vision import engine, gemini, reader
 from app.vision.images import ImageRejected, prepare
 from app.vision.schemas import finalize
 
@@ -197,7 +197,7 @@ async def analyse(
         return same, True
     async with _slot():
         return await _analyse_new(
-            session, redis, user, image, language, symbol, timeframe, client
+            session, redis, user, image, language, symbol, timeframe, client, data
         ), False
 
 
@@ -321,6 +321,7 @@ async def _analyse_new(
     symbol: str | None,
     timeframe: str | None,
     client: Any,
+    data: bytes = b"",
 ) -> ChartAnalysisRecord:
     key = await _take_quota(redis, user)
     row = ChartAnalysisRecord(
@@ -356,6 +357,8 @@ async def _analyse_new(
         analysis = await _with_engine(
             session, user, analysis, language, symbol, timeframe, analysis_id=row.id, redis=redis
         )
+        if analysis.levels_source != "engine" and data:
+            analysis = await reader.with_reader(analysis, data)  # CHART_READER_ENABLED, CV-5
     row.status = "ok" if analysis.is_chart else "not_chart"
     row.result = json.loads(analysis.model_dump_json())
     row.model = result.model

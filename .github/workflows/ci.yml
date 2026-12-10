@@ -158,6 +158,36 @@ jobs:
       - run: ruff format --line-length 100 --check .
       - run: pytest -q
 
+  chart-vision:  # drawn-chart dataset for our own chart model (chart-vision/README.md)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: chart-vision
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest ruff
+      - run: ruff check --line-length 100 .
+      - run: ruff format --line-length 100 --check .
+      - run: pytest -q
+
+  chart-reader:  # the CV-5 chart reader container (chart-reader/); frozen code, no weights
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: chart-reader
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest httpx ruff
+      - run: ruff check --line-length 100 .
+      - run: ruff format --line-length 100 --check .
+      - run: pytest -q
+
   web:
     runs-on: ubuntu-latest
     defaults:

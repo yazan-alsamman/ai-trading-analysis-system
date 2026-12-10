@@ -24862,10 +24862,11 @@
             "type": "string",
             "enum": [
               "engine",
+              "reader",
               "model"
             ],
             "title": "Levels Source",
-            "description": "engine: trend, levels and idea computed from the platform's real candles; model: read from the image by the vision model",
+            "description": "engine: trend, levels and idea computed from the platform's real candles; reader: levels read from the image's pixels by the chart reader (no LLM); model: read from the image by the vision model",
             "default": "model"
           },
           "last_candle": {
@@ -24916,7 +24917,36 @@
                 "type": "null"
               }
             ],
-            "description": "the vision model's own reading when the engine's replaced it"
+            "description": "the vision model's own reading when the engine's or the reader's replaced it"
+          },
+          "reader": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReaderInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reader_skipped": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "unavailable",
+                  "error",
+                  "no_plot_area",
+                  "no_axis",
+                  "no_levels"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reader Skipped",
+            "description": "why the chart reader did not replace the model's levels (only when it is on and the engine was skipped)"
           },
           "triad": {
             "anyOf": [
@@ -34124,6 +34154,49 @@
         "additionalProperties": false,
         "type": "object",
         "title": "ReadMarker"
+      },
+      "ReaderInfo": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "candles": {
+            "type": "integer",
+            "title": "Candles",
+            "description": "candles read from the image"
+          },
+          "last_close": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Close",
+            "description": "the last close as read"
+          },
+          "atr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atr"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "candles"
+        ],
+        "title": "ReaderInfo",
+        "description": "The chart reader that gave the levels (chart-reader, CV-5): read from the image's pixels\nwithout an LLM, when the platform has no candles for the chart."
       },
       "RecommendationRead": {
         "properties": {
