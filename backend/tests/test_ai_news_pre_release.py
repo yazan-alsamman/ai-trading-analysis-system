@@ -70,9 +70,9 @@ async def test_sends_usd_high_events_and_last_bars(
         Candle(
             instrument_id=gold.id,
             ts=now - timedelta(minutes=k),
-            open=4000.0,
-            high=4001.0,
-            low=3999.0,
+            open=4000.0 + k / 10,
+            high=4001.0 + k / 10,
+            low=3999.0 + k / 10,
             close=4000.0 + k / 10,
             volume=1.0,
             source="fxpro_ctrader",
