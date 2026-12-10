@@ -1,0 +1,6 @@
+# Formal-experiment budget of the Gold AI engine (owner approval 2026-12-10).
+# Separate from the earlier counter T1-T15 in research/trials/.
+# A formal trial = a frozen plan that ends in a pass/fail verdict. Descriptive studies (E0, audits)
+# do not consume budget but are still logged in registry/runs.jsonl.
+budget: 12
+used: []   # appended by hand when a frozen plan is run: {id: E2, plan: ..., sha256: ..., date: ..., verdict: ...}

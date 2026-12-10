@@ -1,0 +1,22 @@
+# Time split of the Gold AI engine. Approved by the owner on 2026-12-10
+# (docs/AI_ENGINE_BLUEPRINT.md, sections 6.1 and 12). FROZEN: gold_ai/config/periods.yaml.sha256.
+#
+# Boundaries are broker-server calendar dates (Europe/Athens, the MT5 "trading day").
+# Code converts them to UTC. `end` is inclusive (the whole server day).
+#
+# Access rule (gold_ai/periods.py): code may read DEV and VAL freely.
+# SEMI_HOLDOUT and FORWARD need an explicit key; every keyed read is logged in
+# gold_ai/registry/access_log.jsonl.
+server_tz: Europe/Athens
+periods:
+  DEV:          {start: "2016-01-08", end: "2023-12-31"}
+  VAL:          {start: "2024-01-01", end: "2025-06-30"}
+  # Seen by the earlier research (T1-T14, BOOK_RESULT), never by this engine. Weaker evidence.
+  SEMI_HOLDOUT: {start: "2025-07-01", end: "2026-11-05"}
+  # The only clean judge. Open-ended; grows with each owner export.
+  FORWARD:      {start: "2026-11-06", end: null}
+keys:
+  SEMI_HOLDOUT: OPEN-SEMI-HOLDOUT
+  FORWARD: OPEN-FORWARD
+  # Data-quality checks only (no outcome statistics may be computed with this key).
+  ALL: QUALITY-AUDIT
