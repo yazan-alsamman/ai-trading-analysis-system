@@ -5,3 +5,7 @@
 {"utc": "2026-12-10T14:06:08+00:00", "experiment": "PARITY_SIM", "status": "failed", "commit": "58bb465d7a02737b764b896e413ae5b4549464cd+dirty", "identical": 2977, "clock": 0, "mismatches": 23}
 {"utc": "2026-12-10T14:08:00+00:00", "experiment": "PARITY_SIM", "status": "started", "commit": "58bb465d7a02737b764b896e413ae5b4549464cd+dirty", "n": 3000, "seed": 20261210}
 {"utc": "2026-12-10T14:09:18+00:00", "experiment": "PARITY_SIM", "status": "ok", "commit": "58bb465d7a02737b764b896e413ae5b4549464cd+dirty", "identical": 2977, "clock": 7, "mismatches": 0}
+{"utc": "2026-12-10T14:10:00+00:00", "experiment": "BUILD_labels_v1", "status": "started", "commit": "b0db2374b2ddf3a3ab6674ec4141d8c2d6cc60a3+dirty", "plan": "eebce921f03a"}
+{"utc": "2026-12-10T14:10:27+00:00", "experiment": "BUILD_labels_v1", "status": "ok", "commit": "b0db2374b2ddf3a3ab6674ec4141d8c2d6cc60a3+dirty", "decisions": 618488, "labels": {"5": 3710928, "15": 3710928, "30": 3710928, "60": 3675120, "120": 3510996}, "seconds": 27}
+{"utc": "2026-12-10T14:10:37+00:00", "experiment": "BUILD_labels_v1", "status": "started", "commit": "eab5ca90536e4ead5cb707fa0a20c136ada3a491+dirty", "plan": "eebce921f03a"}
+{"utc": "2026-12-10T14:11:04+00:00", "experiment": "BUILD_labels_v1", "status": "ok", "commit": "eab5ca90536e4ead5cb707fa0a20c136ada3a491+dirty", "decisions": 618488, "labels": {"5": 3710928, "15": 3710928, "30": 3710928, "60": 3675120, "120": 3510996}, "seconds": 27}

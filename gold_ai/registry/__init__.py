@@ -41,7 +41,9 @@ def verify(path: str | Path) -> str:
 def git_commit() -> str:
     try:
         sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
-        dirty = subprocess.run(["git", "status", "--porcelain", "--", "gold_ai"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        # logs and generated reports change on every run; only code/config/plans count as "dirty"
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", "gold_ai", ":!gold_ai/registry/*.jsonl",
+                                ":!gold_ai/reports"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
         return sha + ("+dirty" if dirty else "")
     except Exception:  # noqa: BLE001 - registry must never crash a run
         return "unknown"
