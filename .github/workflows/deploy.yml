@@ -99,7 +99,7 @@ jobs:
           build-args: |
             VITE_DATA_SOURCE=api
             VITE_API_BASE_URL=/api/v1
-            VITE_SITE_URL=http://187.127.76.76:8080
+            VITE_SITE_URL=https://triad.blog
           tags: ${{ env.WEB_IMAGE }}:${{ steps.meta.outputs.tag }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha,scope=web

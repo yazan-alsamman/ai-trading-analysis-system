@@ -129,7 +129,7 @@ http://187.127.76.76:8080/api/v1/admin/feeds/ctrader/callback
 ```
 
 or, once `PUBLIC_BASE_URL` is set to the HTTPS name (docs/https.md),
-`https://trading.yazanalsamman.com/api/v1/admin/feeds/ctrader/callback`. The `connect` answer
+`https://triad.blog/api/v1/admin/feeds/ctrader/callback`. The `connect` answer
 always shows the exact one the server will use; it must match the registered one character for
 character. cTrader's docs only require a URI registered in the app; examples on its forum use
 `http://` redirect URIs, so plain HTTP on 8080 should be accepted. If it is refused, or the
