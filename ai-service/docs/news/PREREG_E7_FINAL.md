@@ -73,10 +73,16 @@ is reported; no feature is rescaled for it.
 
 ## 5. Freeze record (written and committed before the read)
 
-`docs/news/final_freeze.json`: code commit; calendar SHA-256; FRED files SHA-256 and download time;
-D; the timestamp-only count of §6; for each model the L1 penalty, conformal shift, coefficient vector
-hash; the SHA-256 of the timestamp export. Fadi reviews this file; the read starts only after his
-reply.
+`docs/news/final_freeze.json`: code commit; calendar SHA-256; FRED files SHA-256 (their
+`modified_utc` is the file time in the worktree at the freeze, i.e. the checkout time, not the
+download time; the files were downloaded in a browser on 2026-12-04, about 13:35 UTC); D; the 2026
+counts of §6 from the calendar only (no timestamp export was used at the freeze, so no export hash
+is recorded); for each model the L1 penalty, conformal shift and a **fingerprint**: the SHA-256 of
+its training predictions rounded to 1e-10, which changes whenever any coefficient changes (it
+replaces the coefficient-vector hash first written here). The read refuses unless the code under
+`ai-service/app/research` is identical to the freeze's code commit and the worktree is clean, and
+unless the refitted models reproduce every fingerprint. Fadi reviews this file; the read starts
+only after his reply.
 
 ## 6. Power (from timestamps only)
 
@@ -117,8 +123,9 @@ pass would be informative. **Decided by Fadi on 2026-12-04: (a)**, read once now
 - Statistic: mean pinball loss on y_60 over the three quantiles, per cluster; difference
   (candidate − comparison); one-sided 4-week block bootstrap (`decide.block_ids`, origin 2018-01-01),
   10,000 resamples, seed 20261203.
-- **F1 passes** if the E7 model's mean loss is below B2's and p < 0.05. **F2** with the same rule,
-  reported with Holm over F1 and F2.
+- **F1 passes** if the E7 model's mean loss is below B2's and the Holm-adjusted p over F1 and F2
+  is below 0.05. **F2** with the same rule. (Holm over both, as `news_final.read` does; Fadi's
+  review of 2026-12-10.)
 - Reported: coverage of each QL model (registered band 55-65%), loss per month and per lead event,
   E1's QL − B2, G3 exclusions, the spread rule if used. **B2's coverage**, overall and per lead
   event, beside the QL models' coverage.
@@ -248,6 +255,19 @@ his decision (P2.6).
 5. A non-pass of F3 or F4 reported as inconclusive (P2.5).
 Also recorded: timing (a) (§6), serving stage C needs F3 and F4 (P2.6), the bid-bar result reported
 explicitly (§7), B2 display conditions (P2.7).
+
+## Fadi's review of 2026-12-10 and where it is met
+
+1. Holm over F1 and F2 in the text, as in the code (§7).
+2. Code identity: `news_final.preflight` refuses when anything under `ai-service/app/research`
+   differs from the freeze's `code_commit` or the worktree is not clean. The freeze was rewritten
+   at the final commit (the first record, 9fb3ebb at code 7776c20, is kept in git history; no 2026
+   price had been read; the fingerprints must match it).
+3. §5 now describes the record as written (prediction fingerprints, no timestamp export hash).
+4. FRED `modified_utc` is the checkout time (§5).
+5. The bid-bar report says the price side is taken from the backend code (the cTrader feed writes
+   bid bars), not measured from the export.
+The B2 pre-release endpoints stay off until after the read and the Addendum 2 conditions.
 
 ## Approval
 

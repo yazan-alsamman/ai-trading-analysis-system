@@ -97,9 +97,10 @@ def test_preflight_refuses_before_reading(tmp_path, monkeypatch):
     res.unlink()
     with pytest.raises(RuntimeError, match="committed"):
         nf.preflight(fz, res, t, "2026-11-10")
-    rec = {"D": "2026-11-10", "models": nf.refit(t)}
+    rec = {"D": "2026-11-10", "code_commit": "abc", "models": nf.refit(t)}
     fz.write_text(json.dumps(rec))
     monkeypatch.setattr(nf, "committed", lambda p: True)
+    monkeypatch.setattr(nf, "code_identity", lambda c: None)
     assert nf.preflight(fz, res, t, "2026-11-10")["D"] == "2026-11-10"
     with pytest.raises(ValueError, match="differs"):
         nf.preflight(fz, res, t, "2026-12-01")
@@ -107,6 +108,30 @@ def test_preflight_refuses_before_reading(tmp_path, monkeypatch):
     fz.write_text(json.dumps(rec))
     with pytest.raises(RuntimeError, match="B2 does not reproduce"):
         nf.preflight(fz, res, t, "2026-11-10")
+
+
+def test_code_identity_refuses_dirty_worktree_and_changed_research_code(monkeypatch):
+    answers = {"status": "", "cat-file": "commit", "diff": ""}
+    monkeypatch.setattr(nf, "git", lambda *a: answers[a[0]])
+    nf.code_identity("7776c20")
+    answers["status"] = " M ai-service/app/research/news_final.py"
+    with pytest.raises(RuntimeError, match="not clean"):
+        nf.code_identity("7776c20")
+    answers["status"] = ""
+    answers["cat-file"] = ""
+    with pytest.raises(RuntimeError, match="not in this repository"):
+        nf.code_identity("7776c20")
+    answers["cat-file"] = "commit"
+    answers["diff"] = "ai-service/app/research/news_final.py"
+    with pytest.raises(RuntimeError, match="differs from the frozen"):
+        nf.code_identity("7776c20")
+
+
+def test_code_identity_pathspec_reaches_the_research_code():
+    if nf.git("cat-file", "-t", "7d976b4") != "commit":
+        pytest.skip("shallow clone: 7d976b4 is not here")
+    changed = nf.git("diff", "--name-only", "7d976b4~1", "7d976b4", "--", nf.RESEARCH_CODE)
+    assert "ai-service/app/research/news_final.py" in changed.splitlines()
 
 
 def test_freeze_refuses_lockbox_and_a_second_write(tmp_path):

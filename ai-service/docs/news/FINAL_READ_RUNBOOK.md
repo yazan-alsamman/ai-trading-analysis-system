@@ -27,6 +27,10 @@ $in = @("--clusters", "D:\trading_senior\tmp\news-run\clusters.parquet",
 & $py -m app research news-impact final b2-params @in
 ```
 
+Fadi's review of 2026-12-10: the read refuses unless `ai-service/app/research` equals the freeze's
+`code_commit` and `git status` is clean. So no research-code change after the freeze; and run every
+step from a clean worktree.
+
 ## 1. Export the bars (production server, read-only)
 
 On srv1614440, from `/opt/trading`, with the query file copied from the repo:

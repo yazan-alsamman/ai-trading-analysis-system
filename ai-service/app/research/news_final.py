@@ -179,6 +179,8 @@ def git(*args: str) -> str:
 def freeze(frame, calendar, table, u, d, calendar_path, stamps=None, out: Path = FREEZE) -> dict:
     if out.exists():
         raise RuntimeError(f"{out} exists: the freeze is written once (a change needs an addendum)")
+    if out == FREEZE:
+        code_identity(git("rev-parse", "HEAD"))  # a clean worktree: code_commit is the code run
     train = training(frame, calendar, table, u)
     record = {
         "registration": "docs/news/PREREG_E7_FINAL.md (Parts 1 and 2)",
@@ -196,7 +198,10 @@ def freeze(frame, calendar, table, u, d, calendar_path, stamps=None, out: Path =
         "counts_2026_no_prices": counts_2026(calendar[calendar.ts_utc < d_end(d)], d, stamps),
         "models": refit(train),
         "note": "fingerprints are SHA-256 of each model's training predictions rounded to 1e-10; "
-        "the read refits and must reproduce them before it opens the cTrader bars",
+        "the read refits and must reproduce them before it opens the cTrader bars, and refuses "
+        "unless ai-service/app/research equals code_commit and the worktree is clean",
+        "fred_modified_utc_note": "modified_utc is the file time in the worktree at the freeze "
+        "(the checkout time), not the download time (browser download, 2026-12-04 ~13:35 UTC)",
     }
     out.write_text(json.dumps(record, indent=2, default=str) + "\n")
     return record
@@ -212,6 +217,23 @@ def committed(path: Path) -> bool:
     )
 
 
+RESEARCH_CODE = ":(top)ai-service/app/research"
+
+
+def code_identity(code_commit: str) -> None:
+    """Refuse unless the worktree is clean and the research code is the frozen code (Fadi,
+    2026-12-10): ``git diff`` of ``ai-service/app/research`` between the freeze's code commit and
+    HEAD must be empty."""
+    dirty = git("status", "--porcelain", "--untracked-files=no")
+    if dirty:
+        raise RuntimeError(f"the worktree is not clean: nothing is read\n{dirty}")
+    if not code_commit or git("cat-file", "-t", code_commit) != "commit":
+        raise RuntimeError(f"the frozen code commit {code_commit!r} is not in this repository")
+    changed = git("diff", "--name-only", code_commit, "HEAD", "--", RESEARCH_CODE)
+    if changed:
+        raise RuntimeError(f"research code differs from the frozen {code_commit[:7]}:\n{changed}")
+
+
 def preflight(freeze_path: Path, result_path: Path, train: pd.DataFrame, d: str) -> dict:
     """Every refusal that must hold before a 2026 price is read."""
     if result_path.exists():
@@ -221,6 +243,7 @@ def preflight(freeze_path: Path, result_path: Path, train: pd.DataFrame, d: str)
     rec = json.loads(freeze_path.read_text())
     if rec["D"] != d:
         raise ValueError(f"D {d} differs from the frozen D {rec['D']}")
+    code_identity(rec["code_commit"])
     now = refit(train)
     for name, m in rec["models"].items():
         if now[name]["fingerprint_sha256"] != m["fingerprint_sha256"]:
@@ -241,8 +264,9 @@ def bid_bar_check(bars: pd.DataFrame, d: str) -> dict:
         "bars": len(bars),
         "first": str(bars.index.min()),
         "last": str(bars.index.max()),
-        "price_side": "bid (backend/app/feeds/ctrader/candles.py builds live bars on the bid; "
-        "cTrader history trend bars are bid bars)",
+        "price_side": "bid, taken from the backend code and not measured from the export "
+        "(backend/app/feeds/ctrader/candles.py builds live bars on the bid; cTrader history trend "
+        "bars are bid bars)",
         "spread_missing_share": spread_missing,
         "spread_rule_applied": spread_missing > SPREAD_MISSING_MAX,
     }
@@ -597,6 +621,9 @@ def report(result_path: Path = RESULT, out: Path = REPORT) -> str:
         f"Clusters: {c['usable_y60']} usable for y_60, {c['part2']} for Part 2.",
         "",
         "## Bid-bar check (§2)",
+        "",
+        "The price side (bid) is taken from the backend code that writes the bars, not measured "
+        "from the export.",
         "",
         "```json",
         json.dumps(b, indent=2, default=str),
