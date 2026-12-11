@@ -43,3 +43,8 @@
 {"utc": "2026-12-11T02:23:43+00:00", "experiment": "E3_PLAN", "status": "frozen", "commit": "330f4bbfe6cab1f1e9802abc9058d133dd651770+dirty", "sha": "c671036d3c7e"}
 {"utc": "2026-12-11T02:24:32+00:00", "experiment": "E3_train", "status": "started", "commit": "95a86aafad48f64041220be7685460a371070814", "plan": "c671036d3c7e"}
 {"utc": "2026-12-11T02:52:22+00:00", "experiment": "E3_train", "status": "ok", "commit": "8cd47ef4f7bc428d18d0133a952c27ed45ddfdb6", "plan": "c671036d3c7e"}
+{"utc": "2026-12-11T02:52:41+00:00", "experiment": "E3_eval", "status": "started", "commit": "1e52f71c8b3ae0c9bf04b934479e6863c73f0f54", "plan": "c671036d3c7e"}
+{"utc": "2026-12-11T02:55:34+00:00", "experiment": "E3_eval", "status": "started", "commit": "2dc0bb56dfe4b97aacd2ed3aacdabb8b53179796", "plan": "c671036d3c7e"}
+{"utc": "2026-12-11T02:57:44+00:00", "experiment": "E3_eval", "status": "started", "commit": "4f1cb6f96f3e276de6f376810ab459385caa9369", "plan": "c671036d3c7e"}
+{"utc": "2026-12-11T03:00:04+00:00", "experiment": "E3_eval", "status": "started", "commit": "1ff5cc0098f53bcdb8dd302411b285422c5f7128", "plan": "c671036d3c7e"}
+{"utc": "2026-12-11T03:02:23+00:00", "experiment": "E3_eval", "status": "ok", "commit": "1ff5cc0098f53bcdb8dd302411b285422c5f7128", "plan": "c671036d3c7e", "verdict": "FAIL", "surprise": false}
