@@ -33,3 +33,17 @@ The minute rules are conservative: if the stop and +1R happen in the same minute
 - **be and t1 are worse than base** on most measures.
 - **Without a model, none of the rules make a profit.**
 - **Best so far: base + model W6 + H1 trend.** **half** is a reasonable alternative for a smoother curve, at a lower profit.
+
+## Session check (best setup: W6 + H1 trend, base)
+**Code:** `python -m gold_ai.experiments.zones_session`. **Table:** `gold_ai/reports/zones_v2_session.txt`.
+
+| R/trade | 2018–2023 | 2024–2025/6 | 2025/7–2026/11 | Last 12 months |
+|---|---|---|---|---|
+| Asia 00–03 | −0.18 | **+0.15** | +0.07 | −0.02 |
+| London 03–08 | −0.12 | +0.02 | +0.22 | +0.27 |
+| NY am 08–12 | −0.08 | +0.03 | +0.19 | +0.15 |
+| NY pm 12–17 | −0.14 | −0.04 | +0.04 | +0.04 |
+| Evening 17–24 | −0.08 | +0.04 | +0.02 | +0.12 |
+
+- **Asia was the best session in 2024–2025/6.** Removing it cuts that period from +30R to +11R, and only improves the last 12 months a little. The −0.19 we saw earlier was without the trend filter.
+- **No session is weak in every period,** so removing any of them is not justified. **Decision: no session filter.**
