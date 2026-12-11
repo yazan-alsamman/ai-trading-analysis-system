@@ -199,8 +199,10 @@ def test_dry_run_read_report_and_b2_params_on_synthetic_bars(tmp_path, monkeypat
     monkeypatch.setattr(nf, "training", lambda *a, **k: train)
     monkeypatch.setattr(nf, "preflight", lambda *a, **k: json.loads(freeze.read_text()))
     result = tmp_path / "final_result.json"
-    res = nf.read(None, cal, table, None, mins, "2026-11-10", None, freeze, result)
+    src = {"file": "bars.csv", "sha256": "ab" * 32, "rows": len(mins)}
+    res = nf.read(None, cal, table, None, mins, "2026-11-10", None, freeze, result, src)
     assert res["clusters"]["usable_y60"] == 16
+    assert json.loads(result.read_text())["bars_source"] == src
     for part, keys in (("part1", ("F1", "F2")), ("part2", ("F3", "F4"))):
         for k in keys:
             assert res[part][k]["verdict"] in (
@@ -209,6 +211,7 @@ def test_dry_run_read_report_and_b2_params_on_synthetic_bars(tmp_path, monkeypat
             )
     text = nf.report(result, tmp_path / "final_result.md")
     assert "| F4 |" in text
+    assert "ab" * 32 in text
     params = nf.write_b2_params(train, freeze, result, out=tmp_path / "p.json")
     assert "Nonfarm Payrolls" in params["coverage"]["by_lead"]
     monkeypatch.setenv("NEWS_B2_ENABLED", "true")
