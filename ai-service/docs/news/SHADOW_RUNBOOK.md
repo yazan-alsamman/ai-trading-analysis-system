@@ -8,7 +8,10 @@ Plan and decisions: `STAGE_C_SHADOW_PLAN.md`. Run once a week on the research la
    `ctrader_xauusd_shadow.csv` to the laptop (for example `D:\trading_senior\tmp\shadow\`) and
    delete it on the server. Never commit it.
 2. **Calendar (MT5).** Run `tools/mt5/ExportCalendar.mq5`, then
-   `python -m app discovery calendar --file <export>` to a fresh `calendar.parquet`.
+   `python -m app discovery calendar --file <export>` to a fresh `calendar.parquet`. The export must be new that day: a stale calendar
+   has no actuals for recent releases, and those clusters are skipped for good (rows are
+   append-only). The command also rewrites the tracked `docs/discovery/calendar_check.md`:
+   restore it with `git checkout -- docs/discovery/calendar_check.md` before step 4.
 3. **Clean checkout** of the branch, with the same training inputs as the read (`--clusters`,
    `--gvz`, `--dgs2`, `data/processed`).
 4. **Run:**
