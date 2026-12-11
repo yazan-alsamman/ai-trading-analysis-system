@@ -74,3 +74,4 @@
 {"utc": "2026-12-11T13:54:49+00:00", "experiment": "ORACLE_FAIR", "status": "started", "commit": "bc55ca1fe27321536ec716fee5abb47bb6cbb31f", "spec": "5e84af14c020"}
 {"utc": "2026-12-11T13:55:34+00:00", "experiment": "ORACLE_FAIR", "status": "started", "commit": "f22187e18437adc58def98b3257269bf4481860e", "spec": "5e84af14c020"}
 {"utc": "2026-12-11T13:55:59+00:00", "experiment": "ORACLE_FAIR", "status": "ok", "commit": "f22187e18437adc58def98b3257269bf4481860e", "spec": "5e84af14c020", "richer": false, "dir_info": false}
+{"utc": "2026-12-11T14:06:07+00:00", "experiment": "EVENTS_RICHNESS_SPEC", "status": "frozen", "commit": "688c29c89bcf374b1f82a869d31721fc4b46987c+dirty", "sha": "ab7a472e3eb4"}
