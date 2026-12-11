@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:trading_app/app/router/app_routes.dart';
+import 'package:trading_app/core/data/json.dart';
 import 'package:trading_app/core/network/api_page.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/features/community/data/expert_subscriptions_repository.dart';
@@ -343,6 +344,35 @@ void main() {
       ]) {
         expect(policy.decide(url), isA<CheckoutBlock>(), reason: url);
       }
+    });
+
+    test('S2: triad.blog (also the API host) is allowed; other hosts stay blocked', () {
+      final triad = CheckoutNavigationPolicy(
+        start: Uri.parse('https://triad.blog/api/v1/pay/demo/chk-9'),
+        checkoutId: 'chk-9',
+      );
+      expect(triad.decide('https://triad.blog/api/v1/pay/demo/chk-9'), isA<CheckoutAllow>());
+      expect(triad.decide('https://TRIAD.blog/api/v1/pay/demo/chk-9/confirm'), isA<CheckoutAllow>());
+      expect(triad.showsCheckout('https://triad.blog/api/v1/pay/demo/chk-9'), isTrue);
+      expect(triad.decide('https://triad.blog/api/v1/pay/demo/chk-9/done?status=succeeded'), isA<CheckoutFinish>());
+      for (final url in [
+        'https://evil.example/phish',
+        'https://www.triad.blog/api/v1/pay/demo/chk-9',
+        'https://triad.blog.evil.example/x',
+        'https://eviltriad.blog/x',
+        'http://187.127.76.76:8080/api/v1/pay/demo/chk-9',
+        'javascript:alert(1)',
+      ]) {
+        expect(triad.decide(url), isA<CheckoutBlock>(), reason: url);
+      }
+      expect(triad.showsCheckout('https://evil.example/phish'), isFalse);
+    });
+
+    test('S2: checkout_path on the HTTPS API base → https://triad.blog (no port)', () {
+      expect(
+        checkoutUriFrom(const Json({'checkout_path': '/api/v1/pay/demo/chk-9'}), apiBaseUrl: 'https://triad.blog/api/v1'),
+        Uri.parse('https://triad.blog/api/v1/pay/demo/chk-9'),
+      );
     });
 
     test('finish: /done or status=succeeded|failed; another checkout id is not ours', () {

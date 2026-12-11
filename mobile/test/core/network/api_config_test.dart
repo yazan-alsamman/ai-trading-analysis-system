@@ -65,7 +65,21 @@ void main() {
   test('R2: the default base URL never reaches a real server; the server URL is only a dart-define', () {
     expect(ApiConfig.fakeDevBaseUrl, endsWith('.invalid/api/v1'));
     expect(ApiConfig.fromEnvironment().baseUrl, isNot(ApiConfig.serverBaseUrl));
-    expect(ApiConfig.serverBaseUrl, 'http://187.127.76.76:8080/api/v1');
+  });
+
+  test('S2: the server constant is HTTPS on triad.blog; the IP is only a named debug fallback', () {
+    expect(ApiConfig.serverBaseUrl, 'https://triad.blog/api/v1');
+    expect(Uri.parse(ApiConfig.serverBaseUrl).scheme, 'https');
+    expect(ApiConfig.legacyDebugIpBaseUrl, 'http://187.127.76.76:8080/api/v1');
+    expect(ApiConfig.fromEnvironment().baseUrl, isNot(ApiConfig.legacyDebugIpBaseUrl));
+    expect(Uri.parse(ApiConfig.fromEnvironment().baseUrl).host, 'api.trading-app.invalid',
+        reason: 'tests stay offline: the default is still the fake .invalid host');
+  });
+
+  test('S2: WebSocket over HTTPS = wss://triad.blog/ws/market (no port, no /api/v1)', () {
+    expect(const ApiConfig(baseUrl: ApiConfig.serverBaseUrl).webSocketUrl, 'wss://triad.blog/ws/market');
+    expect(ApiConfig.webSocketUrlFor('https://triad.blog/api/v1/'), 'wss://triad.blog/ws/market');
+    expect(ApiConfig.webSocketUrlFor(ApiConfig.legacyDebugIpBaseUrl), 'ws://187.127.76.76:8080/ws/market');
   });
 
   test('R2: WebSocket URL from the base URL (http→ws, https→wss, /api/v1→/ws/market)', () {
