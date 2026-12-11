@@ -41,3 +41,5 @@
 {"utc": "2026-12-11T02:11:08+00:00", "experiment": "E4_eval", "status": "started", "commit": "717ef600c4b5616b9bd39b54f551e69326f83649+dirty", "plan": "dfb8b98912f9"}
 {"utc": "2026-12-11T02:11:42+00:00", "experiment": "E4_eval", "status": "ok", "commit": "717ef600c4b5616b9bd39b54f551e69326f83649+dirty", "plan": "dfb8b98912f9", "verdict": "FAIL", "surprise": false}
 {"utc": "2026-12-11T02:23:43+00:00", "experiment": "E3_PLAN", "status": "frozen", "commit": "330f4bbfe6cab1f1e9802abc9058d133dd651770+dirty", "sha": "c671036d3c7e"}
+{"utc": "2026-12-11T02:24:32+00:00", "experiment": "E3_train", "status": "started", "commit": "95a86aafad48f64041220be7685460a371070814", "plan": "c671036d3c7e"}
+{"utc": "2026-12-11T02:52:22+00:00", "experiment": "E3_train", "status": "ok", "commit": "8cd47ef4f7bc428d18d0133a952c27ed45ddfdb6", "plan": "c671036d3c7e"}
