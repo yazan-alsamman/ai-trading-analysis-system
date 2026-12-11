@@ -196,3 +196,9 @@ def test_test_frame_and_scoring_end_to_end_on_synthetic_bars():
     r2, q2, _ = nf.score(nf.part2_rows(train), te2, "y_e4", nf.P2_MODELS)
     band = nf.dollar_band(te2, q2["C_QL"], mins)
     assert band["Nonfarm Payrolls"]["median_width_usd"] > 0
+
+
+def test_committed_sees_a_committed_file_from_ai_service():
+    """The read runs git in ai-service/; a committed file must count as committed (2026-12-11)."""
+    assert nf.committed(nf.ROOT / "pyproject.toml")
+    assert not nf.committed(nf.ROOT / "no-such-file.json")

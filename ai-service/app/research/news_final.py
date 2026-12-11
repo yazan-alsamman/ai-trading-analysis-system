@@ -211,9 +211,11 @@ def freeze(frame, calendar, table, u, d, calendar_path, stamps=None, out: Path =
 
 
 def committed(path: Path) -> bool:
-    rel = path.resolve().relative_to(ROOT.parent)
-    return bool(git("log", "-1", "--format=%H", "--", str(rel))) and not git(
-        "status", "--porcelain", "--", str(rel)
+    # git runs in ai-service/; ":(top)" makes the repo-root-relative path match (bug found at
+    # the first read attempt, 2026-12-11: without it every committed file looked uncommitted).
+    rel = ":(top)" + path.resolve().relative_to(ROOT.parent).as_posix()
+    return bool(git("log", "-1", "--format=%H", "--", rel)) and not git(
+        "status", "--porcelain", "--", rel
     )
 
 
