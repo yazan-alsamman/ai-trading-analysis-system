@@ -1,6 +1,8 @@
-# Stage C shadow run: plan for Fadi's review
+# Stage C shadow run: plan
 
-Draft, 2026-12-11. Nothing below is built or switched on. Follows Fadi's decision of 2026-12-11
+2026-12-11. Reviewed by Fadi (2026-12-11 01:42Z): accepted with the two pass rules of §4 changed
+as below and E1_QL logged as a descriptive column; build it with `NEWS_STAGE_C_SHADOW` on and
+`NEWS_STAGE_C_ENABLED` off. Follows Fadi's decision of 2026-12-11
 (`final_result.md`, "Serving decisions"): stage C is approved in principle (F3 and F4 passed,
 P2.6), but users see nothing until a shadow run of at least 4 weeks on live-built bars has been
 signed off.
@@ -13,6 +15,10 @@ signed off.
   inputs and refuses unless the fingerprint equals the freeze, as `b2-params` does for B2. Output:
   `app/config/news_stage_c_v1.json`. **BC** is exported the same way and runs beside it on the same
   rows, so the shadow repeats F4's comparison.
+- **E1_QL** (Fadi, 2026-12-11): its pre-release quantiles for y_60 are logged in the same row as a
+  descriptive column, with no gate, exported the same way (fingerprint checked against the freeze).
+  It is in from the first day so it does not restart the run. These logs can later be the evidence
+  for a separate E1_QL serving addendum, after the submission.
 - **When:** for every USD high-impact cluster on the live calendar, at t0 + 5 min + 30 s, then
   again at t0 + 61 min for the outcome.
 - **Inputs, as registered (§5.4 and P2.2):** the stage A features from the bars before t0, the z
@@ -43,8 +49,9 @@ t0 + 61m:
 - inputs: the full feature vector with its missing flags, P (close at t0 − 1m), bar count and
   received-lag of each of the bars used;
 - forecasts: C_QL and BC quantiles 0.2 / 0.5 / 0.8 in log units and in dollars, model file hash;
-- outcome: `y_e4` (log range over [t0 + 5m, t0 + 60m) / P), and whether all those bars were
-  live-built;
+  E1_QL's y_60 quantiles from the bars before t0 (descriptive);
+- outcome: `y_e4` (log range over [t0 + 5m, t0 + 60m) / P), `y_60` (over [t0, t0 + 60m)), and
+  whether all those bars were live-built;
 - status: `scored`, or `skipped` with the reason.
 
 Rows are never edited. Model, code and mapping are frozen for the whole run; any change restarts
@@ -55,14 +62,20 @@ the 4 weeks.
 Run once, after at least 4 weeks **and** at least 30 scored clusters (about 11 a month in the 2026
 read, so 4 weeks may give fewer; the run continues until both hold):
 
-1. **Coverage:** share of scored clusters with `y_e4` inside C_QL's 20-80 band, with a 95%
-   binomial interval. Pass: the point estimate is in 55-65%, and the interval overlaps 55-65%.
-2. **Loss in line with the test:** mean pinball loss of C_QL on the shadow rows, with a bootstrap
-   95% interval. Pass: the interval contains the test's 0.1132.
+1. **Coverage:** share of scored clusters with `y_e4` inside C_QL's 20-80 band. Pass: the 95%
+   Clopper-Pearson interval overlaps 55-65% (at n = 30, roughly 12 to 24 of 30). The point
+   estimate is reported beside it. (A rule on the point estimate alone, 17-19 of 30, would fail a
+   perfectly calibrated model about 58% of the time.)
+2. **Loss not clearly worse than the test:** mean pinball loss of C_QL on the shadow rows, with a
+   bootstrap 95% interval. Fail only if the interval's lower end is above the test's 0.1132
+   (one-sided: a shadow loss clearly better than the test passes).
 3. **Still beats the simple baseline:** C_QL − BC on the same rows, reported with its interval
    (descriptive; the shadow has no power to repeat F4).
-4. **Reported, not gated:** loss and coverage per lead and per month, skip reasons and counts, and
-   the dollar width of the band for NFP, CPI and FOMC.
+4. **Reported, not gated:** loss and coverage per lead and per month, skip reasons and counts, the
+   dollar width of the band for NFP, CPI and FOMC, and E1_QL's y_60 loss and coverage.
+
+Both rules are weak at n = 30: they catch a model that is clearly broken on live bars, not a small
+drift.
 
 The result goes to Fadi as `docs/news/stage_c_shadow_result.md`. Only his sign-off turns on
 `NEWS_STAGE_C_ENABLED`, and then the display is a size range with no direction, with its coverage
