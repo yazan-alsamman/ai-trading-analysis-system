@@ -78,3 +78,7 @@
 {"utc": "2026-12-11T14:08:34+00:00", "experiment": "EVENTS_RICHNESS", "status": "started", "commit": "9d824bd94b119be7dd035f1881084422d60cf2a0", "spec": "ab7a472e3eb4"}
 {"utc": "2026-12-11T14:09:05+00:00", "experiment": "EVENTS_RICHNESS", "status": "ok", "commit": "9d824bd94b119be7dd035f1881084422d60cf2a0", "spec": "ab7a472e3eb4", "richer": [], "informative": ["SHOCK1", "RANGE15"]}
 {"utc": "2026-12-11T14:24:20+00:00", "experiment": "ED_PLAN", "status": "frozen", "commit": "28a9ecba8d732602cbefd1b608e64a1d4ffb0fcc+dirty", "sha": "0c656a302a5a"}
+{"utc": "2026-12-11T14:25:28+00:00", "experiment": "ED_train", "status": "started", "commit": "a06b6cc7bf7c69089b380be354d146c1b9a16be6", "plan": "0c656a302a5a"}
+{"utc": "2026-12-11T14:35:36+00:00", "experiment": "ED_train", "status": "ok", "commit": "c65b7379455bf6b4703a342950649e5399420f41", "plan": "0c656a302a5a"}
+{"utc": "2026-12-11T14:41:28+00:00", "experiment": "ED_eval", "status": "started", "commit": "c65b7379455bf6b4703a342950649e5399420f41", "plan": "0c656a302a5a"}
+{"utc": "2026-12-11T14:44:38+00:00", "experiment": "ED_eval", "status": "ok", "commit": "c65b7379455bf6b4703a342950649e5399420f41", "plan": "0c656a302a5a", "verdict": "FAIL", "D1": false, "D2": false, "surprise": false}
