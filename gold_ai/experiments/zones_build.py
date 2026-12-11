@@ -131,13 +131,18 @@ def simulate(o, h, l, spr, t, flat, j, side, stop, tgt):
     return -1, np.nan, -1
 
 
-def build(cfg: dict) -> pd.DataFrame:
+def build(cfg: dict, market: str = "GOLD") -> pd.DataFrame:
     CLUSTER, BUF, MIN_TGT, FALLBACK_R, TGT_RANGE, MIN_RISK, MIN_RR = (cfg[k] for k in (
         "cluster", "buf", "min_tgt", "fallback_r", "tgt_range", "min_risk", "min_rr"))
     USE, MIN_SRC = cfg["use"], cfg["min_src"]
-    c = costs()
-    comm = c["commission_lot_rt"] / c["contract_oz"]
-    b = prepare_bars(load_m1(through="SEMI_HOLDOUT", key=KEY, purpose=PURPOSE))
+    if market == "GOLD":
+        c = costs()
+        comm_frac, comm_fix = 0.0, c["commission_lot_rt"] / c["contract_oz"]
+        max_spr = c["max_spread_pts"] * c["point"]
+        b = prepare_bars(load_m1(through="SEMI_HOLDOUT", key=KEY, purpose=PURPOSE))
+    else:
+        from .markets import load_market
+        b, comm_frac, comm_fix, max_spr = load_market(market, KEY, PURPOSE + " (multi-market)")
     t = b.index
     o, hh, ll, cc = (b[x].to_numpy(np.float64) for x in ("open", "high", "low", "close"))
     spr = b["spread_px"].to_numpy(np.float64)
@@ -145,7 +150,7 @@ def build(cfg: dict) -> pd.DataFrame:
     flat = b["flat_utc"].dt.as_unit("ns").astype("int64").to_numpy()
     mod = b["ny_mod"].to_numpy()
     tday = b["tday"].to_numpy()
-    ok_entry = (~b["entry_ban"].to_numpy()) & (~b["news_block"].to_numpy()) & (spr <= c["max_spread_pts"] * c["point"])
+    ok_entry = (~b["entry_ban"].to_numpy()) & (~b["news_block"].to_numpy()) & (spr <= max_spr)
 
     atr = wilder_atr_h1(b)
     atr_t, atr_v = atr.index.as_unit("ns").asi8, atr.to_numpy()
@@ -273,16 +278,16 @@ def build(cfg: dict) -> pd.DataFrame:
                     "kind": kind, "side": side, "appr": appr, "zlo": zlo, "zhi": zhi, "n_src": nsrc,
                     "mask": mask, "atr": a, "fill": fill, "stop": stop, "tgt": tgt, "has_next": has_next,
                     "floored": floored, "risk": risk, "exit_px": xpx, "why": int(why),
-                    "r": (side * (xpx - fill) - comm) / risk,
+                    "r": (side * (xpx - fill) - comm_fix - comm_frac * fill) / risk,
                 })
     return pd.DataFrame(rows), b
 
 
-def main(name: str = "v1") -> None:
+def main(name: str = "v1", market: str = "GOLD") -> None:
     t0 = time.time()
-    out = DATASETS / f"zones_{name}"
+    out = DATASETS / (f"zones_{name}" if market == "GOLD" else f"zones_{name}_{market}")
     out.mkdir(parents=True, exist_ok=True)
-    tr, _ = build(CONFIGS[name])
+    tr, _ = build(CONFIGS[name], market)
     tr.to_parquet(out / "trades.parquet")
     print(f"{len(tr)} trades, {tr.groupby(['k']).ngroups} touches, {time.time() - t0:.0f}s")
     print(tr.groupby("kind").agg(n=("r", "size"), r=("r", "mean"), win=("why", lambda x: (x == 1).mean()),
@@ -291,4 +296,4 @@ def main(name: str = "v1") -> None:
 
 if __name__ == "__main__":
     import sys
-    main(sys.argv[1] if len(sys.argv) > 1 else "v1")
+    main(sys.argv[1] if len(sys.argv) > 1 else "v1", sys.argv[2] if len(sys.argv) > 2 else "GOLD")
