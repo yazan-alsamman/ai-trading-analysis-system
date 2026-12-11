@@ -3,7 +3,7 @@
 Walk-forward like live trading: for each month M, train on trades that closed before M began and
 started within the W months before M; predict M; take a trade when the prediction > THR.
 At most MAX_OPEN positions at once (each risks 1R). Features are direction-relative (multiplied by side).
-Run: python -m gold_ai.experiments.zones_model -> gold_ai/datasets/zones_v1/preds.parquet, reports/zones_v1.txt
+Run: python -m gold_ai.experiments.zones_model v2 -> gold_ai/datasets/zones_v2/preds.parquet, reports/zones_v2.txt
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import pandas as pd
 from ..data.bars import load_m1
 from ..labeling.sampler import prepare_bars
 from ..settings import REPORTS
-from .zones_build import KEY, OUT, PURPOSE, SRC, wilder_atr_h1
+from .zones_build import DATASETS, KEY, PURPOSE, SRC
 
 GROUPS = {"PD": ("PDH", "PDL", "PDC"), "PW": ("PWH", "PWL"), "AS": ("ASH", "ASL"), "LD": ("LDH", "LDL"),
           "H4": ("H4H", "H4L"), "H1": ("H1H", "H1L"), "RND": ("RND",)}
@@ -102,8 +102,9 @@ def daily_stats(t: pd.DataFrame, days: pd.DatetimeIndex) -> dict:
             "pos_months": (mo > 0).mean(), "max_dd": (d.cumsum() - d.cumsum().cummax()).min()}
 
 
-def main() -> None:
+def main(name: str = "v1") -> None:
     t0 = time.time()
+    OUT = DATASETS / f"zones_{name}"
     tr = pd.read_parquet(OUT / "trades.parquet").sort_values("j").reset_index(drop=True)
     b = prepare_bars(load_m1(through="SEMI_HOLDOUT", key=KEY, purpose=PURPOSE + " (features)"))
     X = features(tr, b)
@@ -129,13 +130,13 @@ def main() -> None:
         tr[f"pred_w{W}"] = p
     tr.to_parquet(OUT / "preds.parquet")
 
-    lines = [f"Zones v1, monthly retrain, {len(tr)} trades, built {time.time() - t0:.0f}s", ""]
+    lines = [f"Zones {name}, monthly retrain, {len(tr)} trades, built {time.time() - t0:.0f}s", ""]
     allday = pd.DatetimeIndex(sorted(pd.to_datetime(b["tday"].unique())))
     test0 = min(months) + max(WINDOWS)
     span = {"2018-2023": ("2018-01", "2023-12"), "2024-2025H1": ("2024-01", "2025-06"),
             "2025H2-2026": ("2025-07", "2026-11"), "last12m": ("2025-11", "2026-11"), "ALL": (str(test0), "2026-11")}
     res = []
-    for name, sel in [("ALL trades (no model)", None)] + [(f"W{W} thr{thr}", (W, thr)) for W in WINDOWS for thr in THRS]:
+    for pol, sel in [("ALL trades (no model)", None)] + [(f"W{W} thr{thr}", (W, thr)) for W in WINDOWS for thr in THRS]:
         if sel is None:
             pick = np.ones(len(tr), bool)
         else:
@@ -146,9 +147,9 @@ def main() -> None:
             q = k[(k["month"] >= pd.Period(a_)) & (k["month"] <= pd.Period(z_))]
             days = allday[(allday >= pd.Period(a_).start_time) & (allday <= pd.Period(z_).end_time)]
             st = daily_stats(q, days)
-            res.append({"policy": name, "period": pn, **st})
+            res.append({"policy": pol, "period": pn, **st})
         yr = k[k["month"] >= test0].groupby(pd.to_datetime(k["tday"]).dt.year)["r"].agg(["size", "mean", "sum"])
-        lines.append(f"{name}: by year\n{yr.round(3).to_string()}\n")
+        lines.append(f"{pol}: by year\n{yr.round(3).to_string()}\n")
     R = pd.DataFrame(res)
     lines.append(R.round(3).to_string())
     for W in WINDOWS:
@@ -156,10 +157,11 @@ def main() -> None:
         ic = tr[ok].groupby("month").apply(lambda d: d[f"pred_w{W}"].corr(d["r"], method="spearman"), include_groups=False)
         lines.append(f"\nW{W} monthly Spearman IC: mean {ic.mean():.4f}, positive months {(ic > 0).mean():.2f}, n={len(ic)}")
     txt = "\n".join(lines)
-    (REPORTS / "zones_v1.txt").write_text(txt, encoding="utf-8")
-    R.to_csv(REPORTS / "zones_v1_summary.csv", index=False)
+    (REPORTS / f"zones_{name}.txt").write_text(txt, encoding="utf-8")
+    R.to_csv(REPORTS / f"zones_{name}_summary.csv", index=False)
     print(txt)
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(sys.argv[1] if len(sys.argv) > 1 else "v1")

@@ -14,7 +14,11 @@ Stop buffer 0.1 ATR_H1. Target = the next level cluster in the trade direction t
 forced exit (16:45 NY, Friday 16:30). Stop first when both hit in one minute. Costs: bar spread + safety,
 commission 0.07/oz round trip. r = (side*(exit-fill) - commission) / |fill - stop|.
 
-Run: python -m gold_ai.experiments.zones_build -> gold_ai/datasets/zones_v1/trades.parquet
+v2 (owner choice "bigger zones, bigger stop"): only previous day, previous week and H4 swing levels
+(last 4 within 10 days), clusters with gap <= 0.5 ATR_H1, a single strong level already counts as a zone,
+stop buffer 0.2 ATR_H1 with a minimum risk of 1 ATR_H1, targets >= 1 ATR_H1 past the zone within 6 ATR_H1.
+
+Run: python -m gold_ai.experiments.zones_build v2 -> gold_ai/datasets/zones_v2/trades.parquet
 """
 from __future__ import annotations
 
@@ -28,7 +32,8 @@ from ..data.bars import build_tf, load_m1
 from ..labeling.sampler import prepare_bars
 from ..settings import PKG, costs
 
-OUT = PKG / "datasets" / "zones_v1"
+DATASETS = PKG / "datasets"
+OUT = DATASETS / "zones_v1"
 KEY = "OPEN-SEMI-HOLDOUT"
 PURPOSE = "ZONES v1: monthly walk-forward through 2026-11-05 (owner approved 2026-12-11)"
 SRC = ["PDH", "PDL", "PDC", "PWH", "PWL", "ASH", "ASL", "LDH", "LDL", "H4H", "H4L", "H1H", "H1L", "RND"]
@@ -36,6 +41,13 @@ BIT = {s: 1 << i for i, s in enumerate(SRC)}
 CLUSTER, BUF, MIN_TGT, FALLBACK_R, TGT_RANGE = 0.3, 0.1, 0.5, 2.0, 4.0
 MIN_RISK, MIN_RR, CONF_MIN = 0.5, 0.5, 30
 DEDUP_MIN = 120
+ALL_SRC = set(SRC)
+CONFIGS = {
+    "v1": dict(cluster=0.3, buf=0.1, min_tgt=0.5, fallback_r=2.0, tgt_range=4.0, min_risk=0.5, min_rr=0.5,
+               min_src=2, use=ALL_SRC, h4_days=5, h4_last=3),
+    "v2": dict(cluster=0.5, buf=0.2, min_tgt=1.0, fallback_r=2.0, tgt_range=6.0, min_risk=1.0, min_rr=0.5,
+               min_src=1, use={"PDH", "PDL", "PDC", "PWH", "PWL", "H4H", "H4L"}, h4_days=10, h4_last=4),
+}
 ASIA_END, LON_END, ROLL = 180, 480, 1020          # NY minutes of day
 
 
@@ -119,7 +131,10 @@ def simulate(o, h, l, spr, t, flat, j, side, stop, tgt):
     return -1, np.nan, -1
 
 
-def build() -> pd.DataFrame:
+def build(cfg: dict) -> pd.DataFrame:
+    CLUSTER, BUF, MIN_TGT, FALLBACK_R, TGT_RANGE, MIN_RISK, MIN_RR = (cfg[k] for k in (
+        "cluster", "buf", "min_tgt", "fallback_r", "tgt_range", "min_risk", "min_rr"))
+    USE, MIN_SRC = cfg["use"], cfg["min_src"]
     c = costs()
     comm = c["commission_lot_rt"] / c["contract_oz"]
     b = prepare_bars(load_m1(through="SEMI_HOLDOUT", key=KEY, purpose=PURPOSE))
@@ -183,19 +198,25 @@ def build() -> pd.DataFrame:
             use += [("ldh", "LDH"), ("ldl", "LDL")]
         for col, name in use:
             v = D[col][di]
-            if np.isfinite(v):
+            if np.isfinite(v) and name in USE:
                 lv.append(v); sr.append(BIT[name])
         hd = np.datetime64(int(hns), "ns")
-        for fr, win, hb, lb in ((fr4, np.timedelta64(5, "D"), "H4H", "H4L"), (fr1, np.timedelta64(2, "D"), "H1H", "H1L")):
-            for v in recent(fr["H"], hd, win):
+        for fr, win, last, hb, lb in ((fr4, np.timedelta64(cfg["h4_days"], "D"), cfg["h4_last"], "H4H", "H4L"),
+                                      (fr1, np.timedelta64(2, "D"), 3, "H1H", "H1L")):
+            if hb not in USE:
+                continue
+            for v in recent(fr["H"], hd, win, last):
                 lv.append(v); sr.append(BIT[hb])
-            for v in recent(fr["L"], hd, win):
+            for v in recent(fr["L"], hd, win, last):
                 lv.append(v); sr.append(BIT[lb])
-        st = round_step(px)
-        for v in np.arange(np.ceil((px - TGT_RANGE * a) / st) * st, px + TGT_RANGE * a, st):
-            lv.append(v); sr.append(BIT["RND"])
+        if "RND" in USE:
+            st = round_step(px)
+            for v in np.arange(np.ceil((px - TGT_RANGE * a) / st) * st, px + TGT_RANGE * a, st):
+                lv.append(v); sr.append(BIT["RND"])
+        if not lv:
+            continue
         cl = cluster(np.asarray(lv, float), np.asarray(sr, np.int64), CLUSTER * a)
-        zones = [z for z in cl if z[2] >= 2 and px - TGT_RANGE * a < (z[0] + z[1]) / 2 < px + TGT_RANGE * a]
+        zones = [z for z in cl if z[2] >= MIN_SRC and px - TGT_RANGE * a < (z[0] + z[1]) / 2 < px + TGT_RANGE * a]
         if not zones:
             continue
         prev_c = cc[s - 1:e - 1]
@@ -257,15 +278,17 @@ def build() -> pd.DataFrame:
     return pd.DataFrame(rows), b
 
 
-def main() -> None:
+def main(name: str = "v1") -> None:
     t0 = time.time()
-    OUT.mkdir(parents=True, exist_ok=True)
-    tr, _ = build()
-    tr.to_parquet(OUT / "trades.parquet")
+    out = DATASETS / f"zones_{name}"
+    out.mkdir(parents=True, exist_ok=True)
+    tr, _ = build(CONFIGS[name])
+    tr.to_parquet(out / "trades.parquet")
     print(f"{len(tr)} trades, {tr.groupby(['k']).ngroups} touches, {time.time() - t0:.0f}s")
     print(tr.groupby("kind").agg(n=("r", "size"), r=("r", "mean"), win=("why", lambda x: (x == 1).mean()),
                                  stop=("why", lambda x: (x == 0).mean()), rr=("risk", "mean")))
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(sys.argv[1] if len(sys.argv) > 1 else "v1")
