@@ -26,3 +26,24 @@
 
 ## Decision
 **v1 as it stands does not earn,** and it is not worth adding to the zones engine.
+
+## v2 (owner choice): range day from the last 6 hours + a bigger stretch + a closer target
+**Code:** `python -m gold_ai.experiments.range_build v2h` (or `v2v`).
+- **Range day:** the efficiency ratio of the last 6 completed H1 closes ≤ 0.3 (price moved back and forth without getting anywhere).
+- **Stretch:** 2.0 ATR away from the VWAP, entry on the turn back inside 1.75.
+- **Two targets:**
+  - **v2h:** half-way to the VWAP (median 0.8R).
+  - **v2v:** the VWAP itself (median 1.6R).
+- v1 still gives exactly the same result after the change. One v2h trade was checked by hand (the half-way target is correct).
+
+| | Trades | R/trade overall | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|
+| v2h (half-way) | 476 (about 45 a year) | −0.09 | −0.07 | +0.03 | −0.08 |
+| v2v (VWAP) | 478 | −0.12 | −0.14 | −0.00 | −0.17 |
+
+- **Very few trades** (about one a week), not enough to train a monthly model, so the model was not run.
+- **Negative in almost every year,** with either target.
+- **The range-day measure itself does not separate outcomes.** Among the v1 trades, R per trade is almost the same at every level of the 6-hour efficiency ratio (from −0.03 to −0.16 with no direction). A stretch of 1.75–2.25 ATR is a little better (−0.05) but still negative.
+
+## Decision
+**Fading back to the VWAP has no edge after costs in our data, in either v1 or v2,** and reading range days from the previous hours does not change that. Close this idea; do not keep testing small variants of it.

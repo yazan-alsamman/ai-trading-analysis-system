@@ -12,7 +12,7 @@ import pandas as pd
 from ..data.bars import build_tf, load_m1
 from ..labeling.sampler import prepare_bars
 from ..settings import REPORTS
-from .range_build import OUT, day_vwap
+from .range_build import day_vwap
 from .zones_build import DATASETS, KEY, PURPOSE
 from .zones_detail import stats
 from .zones_model import take
@@ -38,6 +38,8 @@ def features(tr: pd.DataFrame, b: pd.DataFrame) -> pd.DataFrame:
     f["risk_atr"] = tr["risk"] / a
     f["rew_r"] = (tr["tgt"] - tr["fill"]).abs() / tr["risk"]
     f["floored"] = tr["floored"].astype(int)
+    if "er6" in tr:
+        f["er6"] = tr["er6"]
     g = b.groupby("tday")
     dopen = g["open"].transform("first").to_numpy()
     dhi, dlo = g["high"].cummax().to_numpy(), g["low"].cummin().to_numpy()
@@ -65,7 +67,8 @@ def features(tr: pd.DataFrame, b: pd.DataFrame) -> pd.DataFrame:
     return f
 
 
-def main() -> None:
+def main(name: str = "v1") -> None:
+    OUT = DATASETS / f"range_{name}"
     tr = pd.read_parquet(OUT / "trades.parquet").sort_values("j").reset_index(drop=True)
     b = prepare_bars(load_m1(through="SEMI_HOLDOUT", key=KEY, purpose=PURPOSE + " (range features)"))
     X = features(tr, b)
@@ -122,10 +125,11 @@ def main() -> None:
         ic = tr[ok].groupby("month").apply(lambda d: d[f"pred_w{W}"].corr(d["r"], method="spearman"), include_groups=False)
         lines.append(f"W{W} monthly IC mean {ic.mean():.4f}, positive months {(ic > 0).mean():.2f}")
     txt = R[cols].round(3).to_string() + "\n\n" + "\n".join(lines)
-    (REPORTS / "range_v1.txt").write_text(txt, encoding="utf-8")
+    (REPORTS / f"range_{name}.txt").write_text(txt, encoding="utf-8")
     R.to_csv(REPORTS / "range_v1_summary.csv", index=False)
     print(txt)
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(sys.argv[1] if len(sys.argv) > 1 else "v1")
