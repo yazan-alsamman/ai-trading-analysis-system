@@ -7,6 +7,7 @@ VAL is evaluated once; nothing here is tuned on the output.
 from __future__ import annotations
 
 import contextlib
+import gc
 import io
 import json
 import time
@@ -76,6 +77,20 @@ def select(test: pd.DataFrame, inner: pd.DataFrame):
     return s[s.edge > 0], s, par
 
 
+def other_daily(alldays: pd.DatetimeIndex) -> dict:
+    """Daily net R of the 8 E2 and 6 E4 configurations (P1), for DSR N and PBO. Frees its data."""
+    from .e4_eval import build as e4_build
+    df2, _ = load_rows()
+    meta = df2.loc[df2.fold != "", META].copy()
+    meta["cdec"] = meta.groupby("fold")["c_hat"].transform(lambda s: pd.qcut(s.rank(method="first"), 10, labels=False))
+    out = {f"E2 {c}": daily_series(policy_p1(e2_preds(j, meta)), alldays) for c, j in E2_CONFIGS.items()}
+    S, _, _ = e4_build(df2, meta)
+    out.update({f"E4 {k}": daily_series(policy_p1(v), alldays) for k, v in S.items()})
+    del df2, meta, S
+    gc.collect()
+    return out
+
+
 def main() -> None:
     t0 = time.time()
     plan_sha = verify(PLAN)
@@ -101,6 +116,8 @@ def main() -> None:
             PAR["ctrl_" + tag(h, m)] = cpar
             ROWS[h] = rows[rows.fold != ""]
     test, inner = pd.concat(TEST, ignore_index=True), pd.concat(INNER, ignore_index=True)
+    del TEST, INNER, F, Fs, b, g
+    gc.collect()
     test["tagc"] = pd.Series([tag(h, m) for h, m in zip(test.H, test.m)], index=test.index).astype(TAG_DT)
     dec = test.groupby(["tagc", "fold"], observed=True)["c_hat"].transform(
         lambda s: pd.qcut(s.rank(method="first"), 10, labels=False))
@@ -113,13 +130,17 @@ def main() -> None:
     m15 = test.m == 1.5
     s4, _, par2_4 = select(test[m15], inner[inner.m == 1.5])
     ctl, cin = pd.concat(CT, ignore_index=True), pd.concat(CI, ignore_index=True)
+    del CT, CI
     ctl = ctl.merge(test[m15][["g", "side", "H", "cdec"]], on=["g", "side", "H"], how="left")
     c4, _, par2_c = select(ctl, cin)
     for h in (15, 30, 60, 120):
         T[f"F{h} (H{h} m1.5)"] = policy_p1(test[(test.H == h) & m15])
     rng = np.random.default_rng(0)
-    cfg_of = test.groupby("g")["tagc"].unique().apply(lambda a: a[rng.integers(len(a))])
-    rr = test[test.tagc.to_numpy() == cfg_of.reindex(test.g).to_numpy()]
+    code = test["tagc"].cat.codes
+    pairs = pd.DataFrame({"g": test["g"].to_numpy(), "c": code.to_numpy()}).drop_duplicates()
+    pairs["r"] = rng.random(len(pairs))
+    chosen = pairs.sort_values("r").drop_duplicates("g", keep="last").set_index("g")["c"]
+    rr = test[code.to_numpy() == chosen.reindex(test["g"]).to_numpy()]                 # one random config per decision
     T["R12 random config"] = policy_p1(rr)
     M = {k: by_group(v, days, gold_day) for k, v in T.items()}
     ref = {"S4 (S12 with m=1.5 only)": s4, "control S4 (calibrated, same selector)": c4}
@@ -147,17 +168,14 @@ def main() -> None:
     dv = dval(tp)
     ci_val, ci_ctrl = block_boot_ci(dv), block_boot_ci(dval(s4) - dval(c4))
     ci_f30 = block_boot_ci(dv - dval(T["F30 (H30 m1.5)"]))
-    # other configurations for DSR / PBO (E2: 8, E4: 6)
-    from .e4_eval import build as e4_build
-    df2, _ = load_rows()
-    meta = df2.loc[df2.fold != "", META].copy()
-    meta["cdec"] = meta.groupby("fold")["c_hat"].transform(lambda s: pd.qcut(s.rank(method="first"), 10, labels=False))
-    others = {f"E2 {c}": policy_p1(e2_preds(j, meta)) for c, j in E2_CONFIGS.items()}
-    S4e, _, _ = e4_build(df2, meta)
-    others.update({f"E4 {k}": policy_p1(v) for k, v in S4e.items()})
-    allT = {**others, **{f"E3 {k}": v for k, v in T.items()}}
+    alldays = days["DEV-OOS"].append(days["VAL"])
+    del inner, cin, ctl
+    gc.collect()
+    oth_daily = other_daily(alldays)                                  # E2 (8) + E4 (6), daily R
+    e3_daily = {f"E3 {k}": daily_series(v, alldays) for k, v in T.items()}
+    oos = pd.concat({**oth_daily, **e3_daily}, axis=1)
     srs = lambda d: d.mean() / d.std(ddof=1) if d.std() > 0 else 0.0  # noqa: E731
-    sr_trials = np.array([srs(dval(v)) for v in allT.values()])
+    sr_trials = np.array([srs(oos[c].reindex(days["VAL"]).to_numpy()) for c in oos.columns])
     dsr_v = dsr(dv, sr_trials) if dv.std() > 0 else np.nan
     yrs = mv["top10_share_by_year"]
     yr_sum = pd.Series(dv, index=days["VAL"]).groupby(days["VAL"].year).sum()
@@ -219,7 +237,6 @@ def main() -> None:
         print(f"  VAL year sums: {yr_sum.round(2).to_dict()}; top10 shares: {yrs}")
         print(f"  DSR={dsr_v:.4f} (N={len(sr_trials)})")
         print(f"  VERDICT: {'PASS' if passed else 'FAIL'}; surprise flag: {surprise} (max top5% gross VAL over configs {top5:.4f})")
-        oos = pd.concat({c: daily_series(v, days["DEV-OOS"].append(days["VAL"])) for c, v in allT.items()}, axis=1)
         print(f"\nPBO (CSCV, 8 blocks, {oos.shape[1]} configs, 2019-2025H1): {pbo(oos):.3f}")
         tp2 = tp.assign(year=pd.DatetimeIndex(tp.tday).year)
         print("\nS12 trades by year:")
