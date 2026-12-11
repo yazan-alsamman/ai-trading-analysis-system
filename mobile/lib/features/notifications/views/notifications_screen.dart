@@ -56,13 +56,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     _alerts = ref.read(alertsViewModelProvider.notifier);
     // R6a: فتح الشاشة = تحديث من الخادم (القائمة + العدّاد)، ما في polling.
     // أول تحميل لسّا ماشي (الجرس ما انفتح قبل) = ما في طلب تاني.
-    if (ref.read(notificationsRealProvider)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        final current = ref.read(notificationsViewModelProvider);
-        if (current.hasValue && !current.isLoading) _inbox.refresh().ignore();
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final current = ref.read(notificationsViewModelProvider);
+      if (current.hasValue && !current.isLoading) _inbox.refresh().ignore();
+    });
   }
 
   @override
@@ -234,8 +232,6 @@ class _Inbox extends ConsumerWidget {
     final gutter = AppSpacing.gutter(context);
     final notifications = ref.watch(notificationsViewModelProvider);
     final vm = ref.read(notificationsViewModelProvider.notifier);
-    // R6a: الخادم ما عندو "غير مقروء" (hide list (g))
-    final canMarkUnread = !ref.watch(notificationsRealProvider);
 
     Widget scroll(List<Widget> children) => RefreshIndicator(
           color: context.colors.accent,
@@ -324,7 +320,8 @@ class _Inbox extends ConsumerWidget {
                   child: NotificationRow(
                     notification: n,
                     onTap: () => _open(context, ref, n),
-                    onToggleRead: n.isRead && !canMarkUnread ? null : () => _toggleRead(ref, n),
+                    // R6a: الخادم ما عندو "غير مقروء" (hide list (g))
+                    onToggleRead: n.isRead ? null : () => _toggleRead(ref, n),
                     onDelete: () => _remove(context, ref, n),
                   ),
                 ),

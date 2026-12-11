@@ -76,25 +76,3 @@ final class AppNotification {
         conversationId: conversationId,
       );
 }
-
-/// بيانات إشعار "تنبيه سعر اشتغل" (H4a). المستوى والسعر منسّقين بدقة الأداة
-/// (أرقام لاتينية باللغتين)، والنص بينبني بلغة الطلب وقت القراءة.
-@immutable
-final class PriceAlertNotice {
-  const PriceAlertNotice({
-    required this.alertId,
-    required this.symbol,
-    required this.level,
-    required this.price,
-    required this.at,
-  });
-
-  final String alertId;
-  final String symbol;
-  final String level;
-  final String price;
-  final DateTime at;
-
-  /// إشعار واحد لكل تنبيه اشتغل (نفس الـ id = ما بيتكرّر)
-  String get notificationId => 'alert-$alertId';
-}

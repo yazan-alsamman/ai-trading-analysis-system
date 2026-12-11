@@ -8,15 +8,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/router/app_navigator.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/links/external_link_launcher.dart';
 import '../../../core/widgets/feedback_states.dart';
-import '../../../core/widgets/source_tag.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/telegram_link_repository.dart';
+import '../view_models/notification_preferences_view_model.dart';
 import '../view_models/telegram_link_view_model.dart';
 
-/// "Connect Telegram" (H4b): sheet عالـ navigator الجذر. كود لمرة وحدة (10
-/// دقايق مع عدّ تنازلي و Copy)، اسم البوت مع Copy (ما في url_launcher)، و
-/// "Check connection". التسكير بيلغي أي فحص معلّق. بيرجّع true لما ينربط.
+/// "Connect Telegram" (H4b، R6d حقيقي): sheet عالـ navigator الجذر. كود لمرة
+/// وحدة من الخادم (عدّ تنازلي من `expires_in`)، "Open Telegram" بيفتح `deep_link`
+/// (`https://t.me/...` بس، تطبيق خارجي)، وإذا ما انفتح: `/start <code>` + Copy و
+/// اسم البوت + Copy. "Check connection" = طلب `channels` واحد لكل ضغطة.
+/// بيرجّع true لما ينربط.
 Future<bool> showTelegramConnectSheet(BuildContext context) async {
   if (!context.isTopmostRoute) return false;
   final l10n = AppLocalizations.of(context)!;
@@ -50,6 +53,7 @@ class _TelegramConnectSheetState extends ConsumerState<TelegramConnectSheet> {
   Timer? _copiedReset;
   String? _copied;
   var _closing = false;
+  var _openFailed = false;
 
   /// آخر دقيقة انعلنت (حتى العدّ ما ينقرا كل ثانية)
   int? _announcedMinute;
@@ -106,6 +110,14 @@ class _TelegramConnectSheetState extends ConsumerState<TelegramConnectSheet> {
     });
   }
 
+  /// "Open Telegram": التطبيق الخارجي؛ ما انفتح = الكود + Copy بيضلّوا مع سطر
+  Future<void> _open(Uri link) async {
+    final opened = await ref.read(externalLinkLauncherProvider).openExternal(link);
+    if (!mounted) return;
+    setState(() => _openFailed = !opened);
+    if (!opened) _announce(AppLocalizations.of(context)!.telegramOpenFailed);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -114,15 +126,23 @@ class _TelegramConnectSheetState extends ConsumerState<TelegramConnectSheet> {
     final gutter = AppSpacing.gutter(context);
     final state = ref.watch(telegramCodeProvider);
     final vm = ref.read(telegramCodeProvider.notifier);
+    // الحالة (والفحص) من نفس القنوات يلي الشاشة بتعرضها
+    ref.watch(notificationChannelsProvider);
 
-    // انربط: الشيت بيتسكّر مرة وحدة
+    // انربط: الشيت بيتسكّر مرة وحدة. الخادم ما عندو بوت (409): بيتسكّر بلا خطأ
     ref.listen<TelegramCodeState>(telegramCodeProvider, (previous, next) {
       if (next.linked != null && previous?.linked == null && !_closing) {
         _closing = true;
         AppHaptics.confirm();
         Navigator.of(context).pop(true);
+      } else if (next.issue == TelegramCodeIssue.unavailable && !_closing) {
+        _closing = true;
+        Navigator.of(context).pop(false);
       }
-      if (next.code != previous?.code) _announcedMinute = null;
+      if (next.code != previous?.code) {
+        _announcedMinute = null;
+        _openFailed = false;
+      }
     });
 
     final code = state.code;
@@ -152,8 +172,6 @@ class _TelegramConnectSheetState extends ConsumerState<TelegramConnectSheet> {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(l10n.telegramSheetIntro, style: text.bodyMedium!.copyWith(color: c.fg2)),
-          const SizedBox(height: AppSpacing.xs),
-          const Align(alignment: AlignmentDirectional.centerStart, child: SourceTag(SourceKind.demo)),
           const SizedBox(height: AppSpacing.lg),
           if (state.requesting)
             LoadingRegion(
@@ -187,25 +205,43 @@ class _TelegramConnectSheetState extends ConsumerState<TelegramConnectSheet> {
           else ...[
             _StepLabel(l10n.telegramStepBot),
             const SizedBox(height: AppSpacing.xs),
-            _CopyRow(
-              value: '@${code.botUsername}',
-              semanticsLabel: l10n.telegramBotLabel('@${code.botUsername}'),
-              style: text.titleMedium!,
-              copyLabel: _copied == '@${code.botUsername}' ? l10n.telegramCopied : l10n.telegramCopy,
-              copyTooltip: l10n.telegramCopyBot,
-              onCopy: () => _copy('@${code.botUsername}', l10n.telegramBotCopied),
-            ),
+            if (code.deepLink case final link?) ...[
+              AppButton(
+                label: l10n.telegramOpen,
+                icon: Icons.open_in_new_rounded,
+                expand: true,
+                onPressed: () => _open(link),
+              ),
+              if (_openFailed) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(l10n.telegramOpenFailed, style: text.bodyMedium!.copyWith(color: c.fg)),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.sm),
+            ],
+            if (code.botUsername case final bot?)
+              _CopyRow(
+                value: '@$bot',
+                semanticsLabel: l10n.telegramBotLabel('@$bot'),
+                style: text.titleMedium!,
+                copyLabel: _copied == '@$bot' ? l10n.telegramCopied : l10n.telegramCopy,
+                copyTooltip: l10n.telegramCopyBot,
+                onCopy: () => _copy('@$bot', l10n.telegramBotCopied),
+              ),
             const SizedBox(height: AppSpacing.md),
             _StepLabel(l10n.telegramStepCode),
             const SizedBox(height: AppSpacing.xs),
             _CopyRow(
-              value: code.code,
+              // البوت بيستنّى `/start <code>` (الكود حساس لحالة الحروف)
+              value: code.startMessage,
               // الحروف وحدة وحدة للقارئ الصوتي
               semanticsLabel: l10n.telegramCodeLabel(code.code.split('').join(' ')),
-              style: context.type.numHero.copyWith(letterSpacing: 4),
-              copyLabel: _copied == code.code ? l10n.telegramCopied : l10n.telegramCopy,
+              style: context.type.num.copyWith(fontWeight: FontWeight.w600),
+              copyLabel: _copied == code.startMessage ? l10n.telegramCopied : l10n.telegramCopy,
               copyTooltip: l10n.telegramCopyCode,
-              onCopy: () => _copy(code.code, l10n.telegramCodeCopied),
+              onCopy: () => _copy(code.startMessage, l10n.telegramCodeCopied),
             ),
             const SizedBox(height: AppSpacing.xs),
             _Countdown(left: code.remaining(_now())),

@@ -49,6 +49,7 @@ import 'package:trading_app/features/signals/views/signals_screen.dart';
 import 'package:trading_app/features/signals/widgets/signal_row.dart';
 
 import '../../helpers/fake_news_repository.dart';
+import '../../helpers/fake_notifications.dart';
 import '../../helpers/test_app.dart';
 import '../../helpers/market_cache_keys.dart';
 
@@ -107,9 +108,9 @@ Future<AppDatabaseHolder> savedCache(
     await settle(tester, NewsCache(db).saveMood(await repo.mood(), kTestNow, source: 'real'));
   }
   if (notifications) {
-    final list = await SimulatedNotificationsRepository(clock: () => kTestNow).list(languageCode: 'en');
-    // R6a: مفتاح الكاش فيه المصدر (`sim:` المحاكاة، `real:` الخادم)
-    await settle(tester, NotificationsCache(db).save(owner, 'sim:en', list, kTestNow));
+    final list = await FakeNotificationsRepository(clock: () => kTestNow).list(languageCode: 'en');
+    // R6a / R6d: مفتاح الكاش فيه المصدر؛ الصندوق حقيقي دايمًا (`real:`)
+    await settle(tester, NotificationsCache(db).save(owner, 'real:en', list, kTestNow));
   }
   return db;
 }

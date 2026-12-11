@@ -465,31 +465,48 @@ class _StatsRow extends StatelessWidget {
       final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
       final perRow = large ? 1 : 3;
       final width = (constraints.maxWidth - gap * (perRow - 1)) / perRow;
-      return Wrap(
-        spacing: gap,
-        runSpacing: gap,
-        children: [
-          for (final (icon, value, label, spoken) in tiles)
-            SizedBox(
-              width: width,
-              child: Semantics(
-                container: true,
-                label: spoken,
-                excludeSemantics: true,
-                child: AppCard(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(icon, size: AppSizes.iconMd, color: context.colors.fg2),
-                      const SizedBox(height: AppSpacing.xxs),
-                      Text('$value', style: context.textTheme.titleLarge),
-                      Text(label, style: context.textTheme.bodySmall),
-                    ],
-                  ),
-                ),
+      Widget tile((IconData, int, String, String) entry) {
+        final (icon, value, label, spoken) = entry;
+        return SizedBox(
+          width: width,
+          child: Semantics(
+            container: true,
+            label: spoken,
+            excludeSemantics: true,
+            child: AppCard(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(icon, size: AppSizes.iconMd, color: context.colors.fg2),
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text('$value', style: context.textTheme.titleLarge),
+                  Text(label, style: context.textTheme.bodySmall),
+                ],
               ),
             ),
+          ),
+        );
+      }
+
+      // R6d: كل صف بنفس الطول (عنوان التفّ لسطرين = كل مربعات الصف أطول معه)
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var start = 0; start < tiles.length; start += perRow) ...[
+            if (start > 0) const SizedBox(height: gap),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, entry) in tiles.skip(start).take(perRow).indexed) ...[
+                    if (i > 0) const SizedBox(width: gap),
+                    tile(entry),
+                  ],
+                ],
+              ),
+            ),
+          ],
         ],
       );
     });

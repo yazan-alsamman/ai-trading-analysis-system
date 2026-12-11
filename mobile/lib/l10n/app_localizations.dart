@@ -147,7 +147,6 @@ class AppLocalizations {
       'notifications': 'Notifications',
 
       // Notification content (mock)
-      'notifWelcomeTitle': 'Welcome to AI Trading Assistance',
 
       // Notification preferences
       'pushNotifications': 'Push Notifications',
@@ -422,8 +421,6 @@ class AppLocalizations {
       'alertExpiryMonth': '1 month',
       'alertExpiryHint': 'An expired alert stops and never fires.',
       'alertsOffline': 'You’re offline. Alerts are checked again when prices update.',
-      'notifAlertTriggeredTitle': '{symbol} reached {level}',
-      'notifAlertTriggeredBody': 'Your price alert fired at {price}. Tap to open the instrument.',
       'workspaceUndo': 'Undo',
       'workspaceRedo': 'Redo',
       'workspaceUndoLabel': 'Undo last workspace change',
@@ -480,23 +477,14 @@ class AppLocalizations {
       'riskErrDailyBelow': 'The daily limit must be at least the risk per trade',
       'riskLimitsSaved': 'Risk limits saved',
       'notifChannels': 'Channels',
-      'notifKinds': 'What to send',
       'channelPush': 'Push',
       'channelPushHint': 'On this phone',
-      'channelInApp': 'In the app',
-      'channelInAppHint': 'In your notification centre',
       'channelEmail': 'Email',
       'channelEmailHint': 'To your account email',
       'channelTelegram': 'Telegram',
-      'channelTelegramHint': 'To your linked Telegram account',
       'kindPriceAlert': 'Price alerts',
-      'kindPriceAlertHint': 'When a price reaches a level you set',
       'kindOpportunity': 'Opportunities',
-      'kindOpportunityHint': 'When the model finds a setup that fits your strategy',
       'kindSystem': 'System',
-      'kindSystemHint': 'Account and service notices',
-      'notifMuted': 'With every channel off, you will not receive any notification.',
-      'notifPrefsNote': 'Saved on this phone until your account is connected. Delivery itself is handled by the service.',
       'aboutShort': 'A research assistant for gold and FX: charts, a model’s probabilities and your own risk limits in one place.',
       'neverTradesTitle': 'It never trades.',
       'neverTradesBody': 'It does not connect to a broker and never places, changes or closes an order. Every decision stays with you.',
@@ -628,15 +616,6 @@ class AppLocalizations {
       'notifEmptyTitle': 'You’re all caught up',
       'notifEmptyBody': 'Price alerts, model opportunities and account notices will appear here.',
       'notifFilterEmpty': 'Nothing under {kind}',
-      'notifOpportunityTitle': '{symbol} · {direction} on {timeframe}',
-      'notifOpportunityBody': 'The model sees a {probability} chance the target is reached before the stop. A probability, not a promise.',
-      'notifAlertAboveTitle': '{symbol} rose to your level',
-      'notifAlertAboveBody': 'Price crossed above the level you set. This alert is now off.',
-      'notifAlertBelowTitle': '{symbol} fell to your level',
-      'notifAlertBelowBody': 'Price crossed below the level you set. This alert is now off.',
-      'notifSimulatedTitle': 'Market data is simulated',
-      'notifSimulatedBody': 'Until the app is connected to the live service, prices and model outputs are generated on your phone.',
-      'notifWelcomeBody': 'Start with the watchlist on Home. The app never places trades; every decision stays with you.',
       'alertsEmptyTitle': 'No price alerts',
       'alertsEmptyBody': 'Open an instrument from Home and tap Set alert to hear when price reaches a level.',
       'alertsHint': 'Swipe a row to delete it. Tap it to open the instrument.',
@@ -1227,15 +1206,14 @@ class AppLocalizations {
       'telegramConnect': 'Connect Telegram',
       'telegramDisconnect': 'Disconnect',
       'telegramDisconnectLabel': 'Disconnect Telegram',
-      'telegramDisconnectedSnack': 'Telegram disconnected. Telegram notifications are off.',
-      'telegramConnectedSnack': 'Telegram connected. Telegram notifications are on.',
-      'telegramRestoredSnack': 'Telegram connected again',
+      'telegramDisconnectedSnack': 'Telegram disconnected',
+      'telegramConnectedSnack': 'Telegram connected',
       'telegramOffline': 'You’re offline, so nothing was sent. Try again when you’re online.',
       'telegramStatusError': 'Couldn’t check your Telegram connection.',
       'telegramStatusLoading': 'Checking your Telegram connection',
-      'telegramSheetIntro': 'Send this one-time code to the bot in Telegram. It links your Telegram to this account so notifications can reach you there.',
+      'telegramSheetIntro': 'Open the bot in Telegram and tap Start. This links Telegram to this account so notifications can reach you there.',
       'telegramStepBot': '1. In Telegram, open the bot',
-      'telegramStepCode': '2. Send it this code',
+      'telegramStepCode': '2. Tap Start, or send it this message',
       'telegramStepCheck': '3. Come back and check the connection',
       'telegramBotLabel': 'Telegram bot {name}',
       'telegramCodeLabel': 'One-time code {code}',
@@ -1257,6 +1235,13 @@ class AppLocalizations {
       'telegramFailed': 'Something went wrong. Please try again.',
       'telegramGettingCode': 'Getting your code',
       'telegramSheetNote': 'You can disconnect any time in Notification preferences.',
+      'telegramOpen': 'Open Telegram',
+      'telegramOpenFailed': 'Telegram didn’t open. Copy the message below and send it to the bot.',
+      'telegramDisconnectTitle': 'Disconnect Telegram?',
+      'telegramDisconnectBody': 'Notifications will stop going to Telegram. To connect again, you’ll need a new code.',
+      'emailNotAvailable': 'Email is not available',
+      'notifPrefsLoadError': 'Your notification settings could not be loaded.',
+      'notifPrefsInboxNote': 'Every notification also appears in your inbox in the app.',
       'pushNotAllowed': 'Not allowed on this phone',
       'pushSettingsHint': 'To use Push, allow notifications for this app in your phone’s Settings.',
       'pushWhyTitle': 'Why we ask',
@@ -1470,7 +1455,6 @@ class AppLocalizations {
       'notifications': 'الإشعارات',
 
       // Notification content (mock)
-      'notifWelcomeTitle': 'أهلًا بك في AI Trading Assistance',
 
       // Notification preferences
       'pushNotifications': 'الإشعارات الفورية',
@@ -1745,8 +1729,6 @@ class AppLocalizations {
       'alertExpiryMonth': 'شهر واحد',
       'alertExpiryHint': 'التنبيه المنتهي يتوقف ولا يُطلق أبدًا.',
       'alertsOffline': 'أنت غير متصل. تُفحص التنبيهات من جديد عندما تتحدّث الأسعار.',
-      'notifAlertTriggeredTitle': '{symbol} بلغ {level}',
-      'notifAlertTriggeredBody': 'انطلق تنبيه السعر عند {price}. اضغط لفتح الأداة.',
       'workspaceUndo': 'تراجع',
       'workspaceRedo': 'إعادة',
       'workspaceUndoLabel': 'تراجع عن آخر تغيير في مساحات العمل',
@@ -1803,23 +1785,14 @@ class AppLocalizations {
       'riskErrDailyBelow': 'يجب ألا يقل الحد اليومي عن مخاطرة الصفقة الواحدة',
       'riskLimitsSaved': 'تم حفظ حدود المخاطرة',
       'notifChannels': 'القنوات',
-      'notifKinds': 'ما يُرسَل',
       'channelPush': 'إشعارات الهاتف',
       'channelPushHint': 'على هذا الهاتف',
-      'channelInApp': 'داخل التطبيق',
-      'channelInAppHint': 'في مركز الإشعارات',
       'channelEmail': 'البريد الإلكتروني',
       'channelEmailHint': 'إلى بريد حسابك',
       'channelTelegram': 'تيليغرام',
-      'channelTelegramHint': 'إلى حساب تيليغرام المرتبط',
       'kindPriceAlert': 'تنبيهات الأسعار',
-      'kindPriceAlertHint': 'عندما يصل السعر إلى مستوى حددته',
       'kindOpportunity': 'الفرص',
-      'kindOpportunityHint': 'عندما يجد النموذج فرصة تناسب استراتيجيتك',
       'kindSystem': 'النظام',
-      'kindSystemHint': 'إشعارات الحساب والخدمة',
-      'notifMuted': 'مع إيقاف كل القنوات لن يصلك أي إشعار.',
-      'notifPrefsNote': 'تُحفظ على هذا الهاتف إلى أن يُربط حسابك. أما التوصيل نفسه فتتولاه الخدمة.',
       'aboutShort': 'مساعد بحثي للذهب والعملات: الرسوم البيانية واحتمالات النموذج وحدود مخاطرتك في مكان واحد.',
       'neverTradesTitle': 'لا ينفّذ أي صفقة.',
       'neverTradesBody': 'لا يتصل بأي وسيط، ولا يفتح أمرًا أو يعدّله أو يغلقه أبدًا. القرار دائمًا لك.',
@@ -1951,15 +1924,6 @@ class AppLocalizations {
       'notifEmptyTitle': 'لا جديد لديك',
       'notifEmptyBody': 'ستظهر هنا تنبيهات الأسعار وفرص النموذج وإشعارات الحساب.',
       'notifFilterEmpty': 'لا شيء ضمن «{kind}»',
-      'notifOpportunityTitle': '{symbol} · {direction} على {timeframe}',
-      'notifOpportunityBody': 'يرى النموذج احتمال {probability} أن يُبلَغ الهدف قبل الوقف. هذا احتمال وليس وعدًا.',
-      'notifAlertAboveTitle': '{symbol} ارتفع إلى مستواك',
-      'notifAlertAboveBody': 'تجاوز السعر صعودًا المستوى الذي حددته. أُوقف هذا التنبيه الآن.',
-      'notifAlertBelowTitle': '{symbol} انخفض إلى مستواك',
-      'notifAlertBelowBody': 'تجاوز السعر هبوطًا المستوى الذي حددته. أُوقف هذا التنبيه الآن.',
-      'notifSimulatedTitle': 'بيانات السوق محاكاة',
-      'notifSimulatedBody': 'إلى أن يُربط التطبيق بالخدمة الحية، تُولَّد الأسعار ونتائج النموذج على هاتفك.',
-      'notifWelcomeBody': 'ابدأ بقائمة المتابعة في الرئيسية. التطبيق لا ينفّذ أي صفقة، وكل قرار يبقى لك.',
       'alertsEmptyTitle': 'لا توجد تنبيهات أسعار',
       'alertsEmptyBody': 'افتح أداة من الرئيسية واضغط «ضبط تنبيه» ليصلك إشعار عندما يبلغ السعر مستوى تحدده.',
       'alertsHint': 'اسحب الصف لحذفه، واضغط عليه لفتح الأداة.',
@@ -2550,15 +2514,14 @@ class AppLocalizations {
       'telegramConnect': 'ربط تيليغرام',
       'telegramDisconnect': 'فك الربط',
       'telegramDisconnectLabel': 'فك ربط تيليغرام',
-      'telegramDisconnectedSnack': 'تم فك ربط تيليغرام. إشعارات تيليغرام متوقفة.',
-      'telegramConnectedSnack': 'تم ربط تيليغرام. إشعارات تيليغرام مفعّلة.',
-      'telegramRestoredSnack': 'عاد ربط تيليغرام',
+      'telegramDisconnectedSnack': 'تم فصل تيليغرام',
+      'telegramConnectedSnack': 'تم ربط تيليغرام',
       'telegramOffline': 'أنت غير متصل، لذلك لم يُرسل شيء. حاول مجددًا عند عودة الاتصال.',
       'telegramStatusError': 'تعذّر التحقق من ربط تيليغرام.',
       'telegramStatusLoading': 'جارٍ التحقق من ربط تيليغرام',
-      'telegramSheetIntro': 'أرسل هذا الرمز لمرة واحدة إلى البوت في تيليغرام. سيربط حسابك في تيليغرام بهذا الحساب لتصلك الإشعارات هناك.',
+      'telegramSheetIntro': 'افتح البوت في تيليغرام واضغط «ابدأ» (Start). هذا يربط تيليغرام بهذا الحساب لتصلك الإشعارات هناك.',
       'telegramStepBot': '1. افتح البوت في تيليغرام',
-      'telegramStepCode': '2. أرسل له هذا الرمز',
+      'telegramStepCode': '2. اضغط «ابدأ» (Start)، أو أرسل له هذه الرسالة',
       'telegramStepCheck': '3. عُد إلى هنا وتحقّق من الربط',
       'telegramBotLabel': 'بوت تيليغرام {name}',
       'telegramCodeLabel': 'الرمز لمرة واحدة {code}',
@@ -2580,6 +2543,13 @@ class AppLocalizations {
       'telegramFailed': 'حدث خطأ ما. حاول مجددًا.',
       'telegramGettingCode': 'جارٍ تجهيز الرمز',
       'telegramSheetNote': 'يمكنك فك الربط في أي وقت من تفضيلات الإشعارات.',
+      'telegramOpen': 'افتح تيليغرام',
+      'telegramOpenFailed': 'لم يُفتح تيليغرام. انسخ الرسالة أدناه وأرسلها إلى البوت.',
+      'telegramDisconnectTitle': 'فصل تيليغرام؟',
+      'telegramDisconnectBody': 'ستتوقف الإشعارات عن الوصول إلى تيليغرام. لإعادة الربط ستحتاج إلى رمز جديد.',
+      'emailNotAvailable': 'البريد الإلكتروني غير متاح',
+      'notifPrefsLoadError': 'تعذّر تحميل إعدادات الإشعارات.',
+      'notifPrefsInboxNote': 'كل إشعار يظهر أيضًا في صندوق الإشعارات داخل التطبيق.',
       'pushNotAllowed': 'غير مسموح على هذا الهاتف',
       'pushSettingsHint': 'لاستخدام الإشعارات الفورية، اسمح بإشعارات هذا التطبيق من إعدادات هاتفك.',
       'pushWhyTitle': 'لماذا نطلب الإذن',
@@ -2792,7 +2762,6 @@ class AppLocalizations {
 
   String get notifications => _v('notifications');
 
-  String get notifWelcomeTitle => _v('notifWelcomeTitle');
 
   String get pushNotifications => _v('pushNotifications');
   String get other => _v('other');
@@ -3065,9 +3034,6 @@ class AppLocalizations {
   String get alertExpiryMonth => _v('alertExpiryMonth');
   String get alertExpiryHint => _v('alertExpiryHint');
   String get alertsOffline => _v('alertsOffline');
-  String notifAlertTriggeredTitle(String symbol, String level) =>
-      _f('notifAlertTriggeredTitle', {'symbol': symbol, 'level': level});
-  String notifAlertTriggeredBody(String price) => _f('notifAlertTriggeredBody', {'price': price});
   String get workspaceUndo => _v('workspaceUndo');
   String get workspaceRedo => _v('workspaceRedo');
   String get workspaceUndoLabel => _v('workspaceUndoLabel');
@@ -3126,23 +3092,14 @@ class AppLocalizations {
   String get riskErrDailyBelow => _v('riskErrDailyBelow');
   String get riskLimitsSaved => _v('riskLimitsSaved');
   String get notifChannels => _v('notifChannels');
-  String get notifKinds => _v('notifKinds');
   String get channelPush => _v('channelPush');
   String get channelPushHint => _v('channelPushHint');
-  String get channelInApp => _v('channelInApp');
-  String get channelInAppHint => _v('channelInAppHint');
   String get channelEmail => _v('channelEmail');
   String get channelEmailHint => _v('channelEmailHint');
   String get channelTelegram => _v('channelTelegram');
-  String get channelTelegramHint => _v('channelTelegramHint');
   String get kindPriceAlert => _v('kindPriceAlert');
-  String get kindPriceAlertHint => _v('kindPriceAlertHint');
   String get kindOpportunity => _v('kindOpportunity');
-  String get kindOpportunityHint => _v('kindOpportunityHint');
   String get kindSystem => _v('kindSystem');
-  String get kindSystemHint => _v('kindSystemHint');
-  String get notifMuted => _v('notifMuted');
-  String get notifPrefsNote => _v('notifPrefsNote');
   String get aboutShort => _v('aboutShort');
   String get neverTradesTitle => _v('neverTradesTitle');
   String get neverTradesBody => _v('neverTradesBody');
@@ -3275,15 +3232,6 @@ class AppLocalizations {
   String get notifEmptyTitle => _v('notifEmptyTitle');
   String get notifEmptyBody => _v('notifEmptyBody');
   String notifFilterEmpty(String kind) => _f('notifFilterEmpty', {'kind': kind});
-  String notifOpportunityTitle(String symbol, String direction, String timeframe) => _f('notifOpportunityTitle', {'symbol': symbol, 'direction': direction, 'timeframe': timeframe});
-  String notifOpportunityBody(String probability) => _f('notifOpportunityBody', {'probability': probability});
-  String notifAlertAboveTitle(String symbol) => _f('notifAlertAboveTitle', {'symbol': symbol});
-  String get notifAlertAboveBody => _v('notifAlertAboveBody');
-  String notifAlertBelowTitle(String symbol) => _f('notifAlertBelowTitle', {'symbol': symbol});
-  String get notifAlertBelowBody => _v('notifAlertBelowBody');
-  String get notifSimulatedTitle => _v('notifSimulatedTitle');
-  String get notifSimulatedBody => _v('notifSimulatedBody');
-  String get notifWelcomeBody => _v('notifWelcomeBody');
   String get alertsEmptyTitle => _v('alertsEmptyTitle');
   String get alertsEmptyBody => _v('alertsEmptyBody');
   String get alertsHint => _v('alertsHint');
@@ -4019,7 +3967,6 @@ class AppLocalizations {
   String get telegramDisconnectLabel => _v('telegramDisconnectLabel');
   String get telegramDisconnectedSnack => _v('telegramDisconnectedSnack');
   String get telegramConnectedSnack => _v('telegramConnectedSnack');
-  String get telegramRestoredSnack => _v('telegramRestoredSnack');
   String get telegramOffline => _v('telegramOffline');
   String get telegramStatusError => _v('telegramStatusError');
   String get telegramStatusLoading => _v('telegramStatusLoading');
@@ -4047,6 +3994,13 @@ class AppLocalizations {
   String get telegramFailed => _v('telegramFailed');
   String get telegramGettingCode => _v('telegramGettingCode');
   String get telegramSheetNote => _v('telegramSheetNote');
+  String get telegramOpen => _v('telegramOpen');
+  String get telegramOpenFailed => _v('telegramOpenFailed');
+  String get telegramDisconnectTitle => _v('telegramDisconnectTitle');
+  String get telegramDisconnectBody => _v('telegramDisconnectBody');
+  String get emailNotAvailable => _v('emailNotAvailable');
+  String get notifPrefsLoadError => _v('notifPrefsLoadError');
+  String get notifPrefsInboxNote => _v('notifPrefsInboxNote');
   String get pushNotAllowed => _v('pushNotAllowed');
   String get pushSettingsHint => _v('pushSettingsHint');
   String get pushWhyTitle => _v('pushWhyTitle');

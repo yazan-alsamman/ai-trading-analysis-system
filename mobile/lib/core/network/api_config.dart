@@ -32,9 +32,9 @@ enum ApiFeature {
   workspaces,
   alerts,
   riskLimits,
-  notificationPreferences,
-  notifications,
-  telegramLink,
+  notificationPreferences, // R6d: ما عاد بينقرا (التفضيلات حقيقية دايمًا)
+  notifications, // R6d: ما عاد بينقرا (الصندوق حقيقي دايمًا)
+  telegramLink, // R6d: ما عاد بينقرا (ربط Telegram حقيقي دايمًا)
   pushDevices,
   news, // N1: ما عاد بينقرا (الأخبار حقيقية دايمًا)
   posts, // R6b: ما عاد بينقرا (المنشورات حقيقية دايمًا)

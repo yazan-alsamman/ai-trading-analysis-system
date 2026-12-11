@@ -103,6 +103,22 @@ class AlertsViewModel extends AsyncNotifier<List<PriceAlert>> {
 
   bool get isCreating => _creating;
 
+  /// R6d: `price_alert` عالـ WebSocket (الخادم شغّل [alertId]): القائمة من جديد
+  /// مرة وحدة (Triggered + السعر من `/history`). مش محمّلة = ولا شي (بتنحمّل
+  /// لاحقًا صح). الفشل بيخلّي القائمة متل ما هي.
+  Future<void> refreshFired(String alertId) async {
+    if (state.valueOrNull == null || state.isLoading) return;
+    try {
+      final list = await _serial(() => _repo.list());
+      state = AsyncData([
+        for (final a in list)
+          if (!_pendingDeletes.isPending(a.id)) a,
+      ]);
+    } catch (_) {
+      // الفتح / السحب الجاي
+    }
+  }
+
   /// [remote] = تنبيه خادم (أو إنشاء على أداة حقيقية)
   void _requireOnline({required bool remote}) {
     if ((remote || ref.read(alertsNeedConnectionProvider)) &&

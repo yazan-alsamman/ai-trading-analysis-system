@@ -111,11 +111,11 @@ void main() {
       _container({}, [sharedPreferencesProvider.overrideWithValue(prefs)]).read(alertsRepositoryProvider),
       isA<LocalAlertsRepository>(),
     );
-    // R6a: notifications flag on → the server inbox (cache on top)
+    // R6d: the inbox is always the server (the `notifications` flag is no longer read)
     expect(c.read(notificationsSourceRepositoryProvider), isA<ApiNotificationsRepository>());
     expect(
       _container({}, [sharedPreferencesProvider.overrideWithValue(prefs)]).read(notificationsSourceRepositoryProvider),
-      isA<SimulatedNotificationsRepository>(),
+      isA<ApiNotificationsRepository>(),
     );
     // H5a: the switch is on the source; the offline cache sits on top of it
     // markets is connected: the real source sits under the cache

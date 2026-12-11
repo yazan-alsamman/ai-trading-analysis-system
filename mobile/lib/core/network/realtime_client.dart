@@ -32,6 +32,10 @@ import 'auth_interceptor.dart' show RefreshResult;
 //   `chat:<id>`) + `{"op":"typing","conversation_id"}` ([RealtimeClient.sendTyping]).
 //   بعد كل إعادة اشتراك (اتصال جديد بعد انقطاع / خلفية) كل topic كان مشترك قبل
 //   بياخد frame محلي `{"type": kRealtimeResubscribed}`: المستمع بيجيب يلي فاته مرة وحدة.
+// - R6d: topic المستخدم ([RealtimeTopic.user]): السيرفر بيبعت `notification` و
+//   `price_alert` على `user:<id>` لحالو (ما في subscribe، docs/websocket.md). الاستماع
+//   عليه بيحسب متل أي topic، فطالما في مستمع (الـ shell: المستخدم داخل) الـ socket
+//   مفتوح بالواجهة ومع نت، حتى بلا سوق ولا محادثة.
 
 /// حالة الاتصال (الشارة: connecting / reconnecting / Live)
 enum RealtimeState { idle, connecting, connected, reconnecting, closed }
@@ -61,6 +65,16 @@ String redactToken(String text, [String? secret]) {
 final class RealtimeTopic {
   const RealtimeTopic._(this.key, this._fields);
 
+  /// R6d: topic المستخدم نفسه (`user:<id>`، تلقائي): `notification`، `price_alert`.
+  /// ما بينبعتلو subscribe ولا unsubscribe؛ الاستماع بس بيخلّي الـ socket مفتوح.
+  static const RealtimeTopic user = RealtimeTopic._(userKey, null);
+
+  /// مفتاح [user] (المحلي؛ السيرفر بيكتب `user:<uuid>`)
+  static const String userKey = 'user';
+
+  /// أنواع الـ frames يلي بتوصل على topic المستخدم وبتهمّ التطبيق
+  static const Set<String> userFrameTypes = {'notification', 'price_alert'};
+
   /// `candles:<instrument_id>:<timeframe>` - الـ id من الخادم بس، ولا مرة بالكود
   factory RealtimeTopic.candles(String instrumentId, String timeframe) => RealtimeTopic._(
         'candles:$instrumentId:$timeframe',
@@ -75,10 +89,11 @@ final class RealtimeTopic {
       );
 
   final String key;
-  final Map<String, Object?> _fields;
+  final Map<String, Object?>? _fields;
 
-  String get subscribeFrame => jsonEncode({'op': 'subscribe', ..._fields});
-  String get unsubscribeFrame => jsonEncode({'op': 'unsubscribe', ..._fields});
+  /// null = topic تلقائي ([user]): ما في شي ينبعت
+  String? get subscribeFrame => _fields == null ? null : jsonEncode({'op': 'subscribe', ..._fields});
+  String? get unsubscribeFrame => _fields == null ? null : jsonEncode({'op': 'unsubscribe', ..._fields});
 
   @override
   bool operator ==(Object other) => other is RealtimeTopic && other.key == key;
@@ -453,6 +468,10 @@ class RealtimeClient {
     }
     final frame = <String, Object?>{for (final e in decoded.entries) '${e.key}': e.value};
     var key = frame['topic'];
+    // R6d: topic المستخدم (`user:<uuid>`) → [RealtimeTopic.user]
+    if ((key is String && key.startsWith('user:')) || RealtimeTopic.userFrameTypes.contains(type)) {
+      key = RealtimeTopic.userKey;
+    }
     if (key is! String || !_topics.containsKey(key)) {
       final id = frame['instrument_id'];
       final tf = frame['timeframe'];
@@ -552,7 +571,8 @@ class RealtimeClient {
     });
   }
 
-  void _send(String frame) {
+  void _send(String? frame) {
+    if (frame == null) return;
     try {
       _channel?.send(frame);
     } catch (_) {

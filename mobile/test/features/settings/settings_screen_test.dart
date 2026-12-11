@@ -8,9 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:trading_app/core/data/json.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
-import 'package:trading_app/features/notifications/data/notification_preferences_repository.dart';
+import 'package:trading_app/core/widgets/settings_group.dart';
 import 'package:trading_app/features/notifications/models/notification_preferences.dart';
 import 'package:trading_app/features/notifications/views/notification_preferences_screen.dart';
 import 'package:trading_app/features/risk/data/risk_limits_repository.dart';
@@ -18,6 +17,7 @@ import 'package:trading_app/features/risk/models/risk_limits.dart';
 import 'package:trading_app/features/settings/views/settings_screen.dart';
 import 'package:trading_app/providers/locale_provider.dart';
 
+import '../../helpers/fake_notifications.dart';
 import '../../helpers/test_app.dart';
 
 Future<void> pumpSettings(
@@ -137,47 +137,56 @@ void main() {
     });
   });
 
+  // R6d: التفضيلات على الخادم (الوهمي بـ testScope)؛ بلا "In the app" وبلا Push
   group('Notification preferences', () {
-    testWidgets('opens from Settings with channels and kinds (no promotions)', (tester) async {
-      await pumpSettings(tester);
+    testWidgets('opens from Settings with the channels and the three kinds (no promotions, no Push, no In the app)',
+        (tester) async {
+      await pumpSettings(tester, height: 1600);
       await tester.tap(find.text('Notification preferences'));
       await tester.pumpAndSettle();
       expect(find.byType(NotificationPreferencesScreen), findsOneWidget);
-      for (final label in ['Push', 'In the app', 'Email', 'Telegram', 'Price alerts', 'Opportunities', 'System']) {
-        expect(find.text(label), findsOneWidget, reason: label);
+      for (final label in ['Price alerts', 'Opportunities', 'System', 'Channels']) {
+        expect(find.byWidgetPredicate((w) => w is SettingsGroup && w.title == label), findsOneWidget, reason: label);
       }
+      // البريد: صف القناة + مفتاح لكل نوع
+      expect(find.text('Email'), findsNWidgets(4));
+      expect(find.text('Push'), findsNothing);
+      expect(find.text('In the app'), findsNothing);
       expect(find.textContaining('Promotion'), findsNothing);
     });
 
-    testWidgets('a toggle applies at once and is saved', (tester) async {
-      usePhoneSize(tester, height: 1400);
-      await tester.pumpWidget(await testScope(const TestApp(home: NotificationPreferencesScreen())));
+    testWidgets('a toggle applies at once and is saved on the server (one PUT after the pause)', (tester) async {
+      final server = FakeNotificationServer();
+      usePhoneSize(tester, height: 1600);
+      await tester.pumpWidget(await testScope(
+        const TestApp(home: NotificationPreferencesScreen()),
+        overrides: notificationServerOverrides(server),
+      ));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Email'));
+      final systemEmail = find.descendant(
+        of: find.byWidgetPredicate((w) => w is SettingsGroup && w.title == 'System'),
+        matching: find.byType(SettingsSwitchTile),
+      );
+      expect(tester.widget<SettingsSwitchTile>(systemEmail.first).value, isTrue, reason: 'security / subscriptions: email on');
+      await tester.tap(systemEmail.first);
+      await tester.pump();
+      expect(tester.widget<SettingsSwitchTile>(systemEmail.first).value, isFalse);
+      expect(server.writes, isEmpty);
+      await tester.pump(const Duration(milliseconds: 700));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('System'));
-      await tester.pumpAndSettle();
-
-      final container = ProviderScope.containerOf(tester.element(find.byType(NotificationPreferencesScreen)));
-      final prefs = container.read(notificationPreferencesProvider);
-      expect(prefs.channels, contains(NotificationChannel.email));
-      expect(prefs.kinds, isNot(contains(NotificationKind.system)));
-      final stored = await SharedPreferences.getInstance();
-      expect(stored.getString(LocalNotificationPreferencesRepository.storageKey), contains('email'));
+      expect(server.writes, hasLength(1));
+      expect(server.stored('security', 'email'), isFalse);
+      expect(server.stored('price_alert', 'email'), isFalse);
     });
 
-    testWidgets('turning every channel off warns that nothing will arrive', (tester) async {
-      usePhoneSize(tester, height: 1400);
+    testWidgets('the inbox note replaces the old "every channel off" warning', (tester) async {
+      usePhoneSize(tester, height: 1600);
       await tester.pumpWidget(await testScope(const TestApp(home: NotificationPreferencesScreen())));
       await tester.pumpAndSettle();
       expect(find.textContaining('every channel off'), findsNothing);
-
-      await tester.tap(find.text('Push'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('In the app'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('every channel off'), findsOneWidget);
+      await scrollTo(tester, find.text('Every notification also appears in your inbox in the app.'));
+      expect(find.text('Every notification also appears in your inbox in the app.'), findsOneWidget);
     });
 
     testWidgets('largest font in Arabic: no overflow', (tester) async {
@@ -191,14 +200,15 @@ void main() {
     });
   });
 
-  test('stored notification preferences: unknown values dropped, corrupt → defaults', () {
-    expect(
-      NotificationPreferences.fromJson(const Json({
-        'channels': ['email', 'fax'],
-        'kinds': <Object?>[],
-      })),
-      const NotificationPreferences(channels: {NotificationChannel.email}, kinds: {}),
-    );
-    expect(NotificationPreferences.fromJson(const Json({'channels': 'push'})), NotificationPreferences.defaults);
+  test('server preferences: a body without a matrix is a server error; the PUT keeps every known field', () {
+    expect(() => NotificationPreferences.fromJson(const {'language': 'en'}), throwsFormatException);
+    final doc = NotificationPreferences.fromJson(jsonDecode(jsonEncode(preferencesJson(
+      language: 'en',
+      quietHours: {'start': '23:00', 'end': '07:00', 'tz': 'Asia/Damascus'},
+    ))));
+    final body = doc.toPutBody();
+    expect(body.keys, unorderedEquals(NotificationPreferences.putFields));
+    expect(body['quiet_hours'], {'start': '23:00', 'end': '07:00', 'tz': 'Asia/Damascus'});
+    expect(body.containsKey('updated_at'), isFalse);
   });
 }

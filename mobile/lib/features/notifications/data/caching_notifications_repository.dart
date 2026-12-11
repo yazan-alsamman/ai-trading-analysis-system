@@ -112,12 +112,13 @@ class CachingNotificationsRepository with BackgroundCacheWrites implements Notif
     required this.cache,
     required this.isOffline,
     required this.owner,
-    this.sourceKey = simulatedSourceKey,
+    this.sourceKey = realSourceKey,
     this.ownerStillCurrent,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
-  /// R6a: بادئة المصدر بمفتاح الكاش
+  /// R6a: بادئة المصدر بمفتاح الكاش. R6d: الصندوق حقيقي دايمًا ([realSourceKey])؛
+  /// صفوف `sim:` القديمة (قبل R6d) ما بتنقرا أبدًا وبتنمسح مع الحساب.
   static const realSourceKey = 'real';
   static const simulatedSourceKey = 'sim';
 
@@ -143,9 +144,6 @@ class CachingNotificationsRepository with BackgroundCacheWrites implements Notif
 
   @override
   String get cacheLabel => 'NotificationsCache';
-
-  @override
-  bool get supportsRestore => source.supportsRestore;
 
   @override
   Future<int?> unreadCount() => source.unreadCount();
@@ -191,10 +189,4 @@ class CachingNotificationsRepository with BackgroundCacheWrites implements Notif
 
   @override
   Future<void> delete(String id) => source.delete(id);
-
-  @override
-  Future<void> restore(String id) => source.restore(id);
-
-  @override
-  Future<bool> addPriceAlert(PriceAlertNotice notice) => source.addPriceAlert(notice);
 }

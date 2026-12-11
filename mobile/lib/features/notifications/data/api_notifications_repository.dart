@@ -27,9 +27,6 @@ class ApiNotificationsRepository implements NotificationsRepository {
   final int pageSize;
 
   @override
-  bool get supportsRestore => false;
-
-  @override
   Future<List<AppNotification>> list({required String languageCode}) async =>
       (await page(languageCode: languageCode, offset: 0)).items;
 
@@ -69,14 +66,6 @@ class ApiNotificationsRepository implements NotificationsRepository {
       if (e.kind != ApiErrorKind.notFound) rethrow;
     }
   }
-
-  /// ما في route: الحذف بيتأجّل (DeferredCommits)، فما في شي يرجع
-  @override
-  Future<void> restore(String id) async => throw UnsupportedError('The server has no restore route');
-
-  /// الخادم بينشئ إشعار التنبيه لحاله
-  @override
-  Future<bool> addPriceAlert(PriceAlertNotice notice) async => false;
 }
 
 /// `Page[NotificationRead]` → صفحة. عنصر ما بينقرا بينرمى (والـ offset بيحسبه

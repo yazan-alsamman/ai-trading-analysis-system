@@ -28,6 +28,7 @@ import '../../features/markets/views/market_screen.dart';
 import '../../features/membership/views/plans_screen.dart';
 import '../../features/news/views/article_reader_screen.dart';
 import '../../features/news/views/news_detail_screen.dart';
+import '../../features/notifications/widgets/notifications_live_scope.dart';
 import '../../features/notifications/views/notification_preferences_screen.dart';
 import '../../features/notifications/views/notifications_screen.dart';
 import '../../features/notifications/widgets/push_registration_scope.dart';
@@ -140,7 +141,11 @@ List<RouteBase> _routes() => [
       // ── الـ shell: 5 فروع (نفس ترتيب ShellTab) ────────────────
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
-            AlertTriggerScope(child: PushRegistrationScope(child: AppShell(navigationShell: navigationShell))),
+            AlertTriggerScope(
+              child: NotificationsLiveScope(
+                child: PushRegistrationScope(child: AppShell(navigationShell: navigationShell)),
+              ),
+            ),
         branches: [
           StatefulShellBranch(
             routes: [

@@ -35,6 +35,7 @@ import 'package:trading_app/features/news/data/news_repository.dart';
 import 'package:trading_app/features/news/models/news_models.dart';
 import 'package:trading_app/features/signals/data/signals_repository.dart';
 import 'package:trading_app/features/notifications/data/notification_permission_service.dart';
+import 'package:trading_app/features/notifications/data/notification_preferences_repository.dart';
 import 'package:trading_app/features/notifications/data/notifications_repository.dart';
 import 'package:trading_app/features/notifications/data/push_device_repository.dart';
 import 'package:trading_app/features/notifications/data/telegram_link_repository.dart';
@@ -54,6 +55,7 @@ import 'package:trading_app/features/community/data/expert_signals_repository.da
 import 'package:trading_app/features/community/data/expert_studio_repository.dart';
 import 'fake_chat.dart';
 import 'fake_expert_studio.dart';
+import 'fake_notifications.dart';
 
 /// أربعاء 21 تشرين الأول 2026، 14:05 UTC - وقت ثابت لكل الاختبارات (أسعار حتمية)
 final kTestNow = DateTime.utc(2026, 10, 21, 14, 5);
@@ -113,12 +115,12 @@ List<Override> cachedFeatureOverrides({
       signalsRepositoryProvider.overrideWith(createSignalsRepository),
       newsSourceRepositoryProvider.overrideWithValue(news ?? FakeNewsRepository(clock: () => kTestNow)),
       newsRepositoryProvider.overrideWith(createNewsRepository),
-      // H5c: متل الحقيقي، المحاكاة (المقروء / المحذوف بالذاكرة) نسخة لكل حساب
+      // H5c: متل الحقيقي، الصندوق الوهمي (المقروء / المحذوف بالذاكرة) نسخة لكل حساب
       notifications != null
           ? notificationsSourceRepositoryProvider.overrideWithValue(notifications)
           : notificationsSourceRepositoryProvider.overrideWith((ref) {
               ref.watch(cacheOwnerProvider);
-              return SimulatedNotificationsRepository(clock: () => kTestNow);
+              return FakeNotificationsRepository(clock: () => kTestNow);
             }),
       notificationsRepositoryProvider.overrideWith(createNotificationsRepository),
     ];
@@ -171,21 +173,20 @@ Future<ProviderScope> testScope(
         return holder;
       }),
       ...simulatedMarketOverrides(),
-      // إشعارات محاكاة، وأخبار ومنشورات وهمية (R6b: test/helpers) على نفس الوقت الثابت (الأوقات النسبية حتمية)
-      notificationsRepositoryProvider.overrideWith((ref) => SimulatedNotificationsRepository(clock: () => kTestNow)),
+      // R6d: صندوق وأخبار ومنشورات وهمية (test/helpers) على نفس الوقت الثابت (الأوقات النسبية حتمية)
+      notificationsRepositoryProvider.overrideWith((ref) => FakeNotificationsRepository(clock: () => kTestNow)),
       newsRepositoryProvider.overrideWith((ref) => FakeNewsRepository(clock: () => kTestNow)),
       postsRepositoryProvider.overrideWith(
         (ref) => FakePostsRepository(clock: () => kTestNow, author: () => ref.read(postAuthorProvider)),
       ),
-      // H4b: ربط Telegram بدون تأخير وبكود حتمي لكل طلب، ساعة ثابتة؛ إذن الإشعارات
+      // R6d: تفضيلات الإشعارات والقنوات وربط Telegram على خادم بالذاكرة (لغته
+      // = لغة الاختبار، فما في PUT لغة بالبداية)، ساعة ثابتة؛ إذن الإشعارات
       // مسموح (متل هاتف وافق قبل) وتسجيل الجهاز بالذاكرة
       telegramClockProvider.overrideWithValue(() => kTestNow),
+      _fakeNotificationServerProvider.overrideWith((ref) => FakeNotificationServer(language: locale)),
+      notificationPreferencesRepositoryProvider.overrideWith((ref) => ref.watch(_fakeNotificationServerProvider)),
       telegramLinkRepositoryProvider.overrideWith(
-        (ref) => SimulatedTelegramLinkRepository(
-          prefs: ref.watch(sharedPreferencesProvider),
-          clock: ref.watch(telegramClockProvider),
-          codeFor: testTelegramCode,
-        ),
+        (ref) => FakeTelegramLinkRepository(ref.watch(_fakeNotificationServerProvider), clock: ref.watch(telegramClockProvider)),
       ),
       notificationPermissionServiceProvider.overrideWith(
         (ref) => SimulatedNotificationPermissionService(
@@ -207,8 +208,9 @@ Future<ProviderScope> testScope(
   );
 }
 
-/// كود Telegram الحتمي للطلب رقم [request] (1، 2، ...)
-String testTelegramCode(int request) => 'TGK${request.toString().padLeft(3, '0')}';
+/// R6d: خادم التفضيلات الوهمي الافتراضي (testScope)؛ اختبار بدو يشوفه بيمرّر
+/// [notificationServerOverrides] بـ overrides
+final _fakeNotificationServerProvider = Provider<FakeNotificationServer>((ref) => FakeNotificationServer());
 
 /// ساعة وهمية بتتقدّم بس لما الاختبار يقدّمها (العدّ التنازلي والصلاحية)
 final class FakeClock {

@@ -46,6 +46,7 @@ import 'package:trading_app/features/workspaces/view_models/workspaces_view_mode
 import 'package:trading_app/providers/app_providers.dart';
 
 import '../../helpers/fake_news_repository.dart';
+import '../../helpers/fake_notifications.dart';
 import '../../helpers/test_app.dart';
 
 ProviderContainer _container(WidgetTester tester) =>
@@ -134,7 +135,7 @@ void main() {
         notificationsRepositoryProvider.overrideWith(createNotificationsRepository),
         notificationsSourceRepositoryProvider.overrideWith((ref) {
           ref.watch(cacheOwnerProvider);
-          return SimulatedNotificationsRepository(clock: () => kTestNow, prefs: ref.watch(sharedPreferencesProvider));
+          return FakeNotificationsRepository(clock: () => kTestNow);
         }),
       ],
     ));
