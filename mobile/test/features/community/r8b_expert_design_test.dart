@@ -188,6 +188,41 @@ void main() {
       expect(find.byType(CheckoutScreen), findsNothing);
     });
 
+    // R8c (the phone): wrong device clock → certificate error (ERR_CERT_DATE_INVALID)
+    // → the WebView still reports "finished" on the checkout URL itself. That
+    // finish used to clear the error → white page.
+    testWidgets('R8c: an SSL / main-frame error stays even when the WebView then reports "finished" on the same URL',
+        (tester) async {
+      await openLoadingCheckout(tester);
+      final page = pages.single;
+      page.failMainFrame();
+      page.finish();
+      page.events.onPageStarted();
+      page.finish();
+      await tester.pump();
+      expectCheckoutError(tester);
+      await tester.pump(const Duration(seconds: 25));
+      expectCheckoutError(tester);
+      // Try again = a fresh load: a real finish now shows the page
+      await tester.tap(find.text('Try again'));
+      await tester.pump();
+      expect(page.loads, hasLength(2));
+      expect(find.text('The payment page didn’t load'), findsNothing);
+      page.finish();
+      await tester.pump(const Duration(seconds: 25));
+      expect(find.text('The payment page didn’t load'), findsNothing);
+      expect(find.byKey(FakeCheckoutWebPage.viewKey), findsOneWidget);
+      await tester.tap(find.byTooltip('Close payment page'));
+      await tester.pumpAndSettle();
+    });
+
+    test('R8c: the real WebView sends an SSL error to the error state (certificate never accepted)', () {
+      final source = File('lib/features/community/widgets/checkout_web_page.dart').readAsStringSync();
+      final ssl = source.substring(source.indexOf('onSslAuthError:'));
+      expect(ssl.substring(0, ssl.indexOf('},')), allOf(contains('error.cancel()'), contains('onMainFrameError()')));
+      expect(source, isNot(contains('error.proceed()')));
+    });
+
     testWidgets('after the page loaded, a link to another host is ignored: the form stays (no error)', (tester) async {
       await openLoadingCheckout(tester);
       final page = pages.single;

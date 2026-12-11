@@ -135,7 +135,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   void _onPageStarted() {
-    if (!mounted || _closed) return;
+    // R8c: بعد الخطأ ما في رجعة غير "Try again" (تحميل جديد) أو إغلاق
+    if (!mounted || _closed || _error) return;
     _armTimeout();
     _loading = true;
     _progress = 0;
@@ -149,7 +150,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   void _onPageFinished(String? url) {
-    if (!mounted || _closed) return;
+    // R8c: الـ WebView بيبعت "خلصت" لصفحة الخطأ نفسها (نفس الرابط) بعد خطأ SSL /
+    // شبكة. هيدا مش نجاح: الخطأ بيضل (وإلا صفحة بيضا بلا شي).
+    if (!mounted || _closed || _error) return;
     // صفحة فاضية أو برّا صفحة الدفع: مش "خلصت"، خطأ (مش أبيض بلا شي)
     if (!_policy.showsCheckout(url)) {
       _onMainFrameError();
