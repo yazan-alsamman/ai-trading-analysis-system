@@ -210,6 +210,11 @@ class _Inbox extends ConsumerWidget {
       if (notification.conversationId case final id?) _openChat(context, ref, id);
       return;
     }
+    // R7a: `ai_setup` بيفتح تفاصيل الـ setup (`data.setup_id`)
+    if (notification.type == 'ai_setup' && notification.setupId != null) {
+      context.pushAiSetup(notification.setupId!);
+      return;
+    }
     if (notification.symbol case final symbol? when catalogInstrument(symbol) != null) {
       context.pushMarket(catalogInstrument(symbol)!.symbol);
     }

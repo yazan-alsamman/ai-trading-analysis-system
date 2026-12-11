@@ -43,6 +43,7 @@ final class AppNotification {
     this.readAt,
     this.type,
     this.conversationId,
+    this.setupId,
   });
 
   final String id;
@@ -62,6 +63,9 @@ final class AppNotification {
   /// R6c: `data.conversation_id` (نوع `chat_message`): الضغط بيفتح المحادثة إذا لسّا إلك
   final String? conversationId;
 
+  /// R7a: `data.setup_id` (نوع `ai_setup`): الضغط بيفتح تفاصيل الـ setup
+  final String? setupId;
+
   bool get isRead => readAt != null;
 
   AppNotification withRead(bool read, {DateTime? at}) => AppNotification(
@@ -74,5 +78,6 @@ final class AppNotification {
         readAt: read ? (readAt ?? at ?? DateTime.now().toUtc()) : null,
         type: type,
         conversationId: conversationId,
+        setupId: setupId,
       );
 }

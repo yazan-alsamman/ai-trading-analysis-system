@@ -6,6 +6,8 @@ import '../../../core/data/json.dart';
 import '../../../core/network/api_providers.dart';
 import '../../../core/network/realtime_client.dart';
 import '../../alerts/view_models/alerts_view_model.dart';
+import '../../signals/data/ai_setups_repository.dart';
+import '../../signals/view_models/ai_setups_view_model.dart';
 import '../data/notifications_repository.dart';
 import 'notifications_view_model.dart';
 
@@ -32,6 +34,13 @@ void _onUserFrame(Ref ref, Map<String, Object?> frame) {
   switch (frame['type']) {
     case 'notification':
       final json = Json.from(frame['notification']);
+      // R7a: إشعار `ai_setup` (المتابِع: ARMED) → الـ setup الحالي (Signals، الرسم،
+      // Home) مرة وحدة (dedupe بـ setup_id + الحالة)، إذا الحالة محمّلة / عم تتحمّل
+      if (json != null && ref.exists(aiSetupsStoreProvider)) {
+        if (aiSetupFromNotification(json) case final setup?) {
+          ref.read(aiSetupsStoreProvider.notifier).applyLive(setup);
+        }
+      }
       final notification = json == null ? null : NotificationDto(json).toDomain();
       if (notification == null || !ref.exists(notificationsViewModelProvider)) return;
       ref.read(notificationsViewModelProvider.notifier).insertLive(notification);

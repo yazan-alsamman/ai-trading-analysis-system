@@ -16,6 +16,9 @@ import '../../forecast/widgets/forecast_legend.dart';
 import '../../forecast/widgets/forecast_toggle.dart';
 import '../../risk/widgets/size_trade_sheet.dart';
 import '../../signals/models/opportunity.dart';
+import '../../signals/view_models/ai_setups_view_model.dart';
+import '../../signals/widgets/ai_setup_widgets.dart';
+import '../../../app/router/app_navigator.dart';
 import '../../signals/widgets/request_analysis_sheet.dart';
 import '../../../core/data/low_data_mode.dart';
 import '../../../core/widgets/low_data_pill.dart';
@@ -77,6 +80,8 @@ class MarketScreen extends ConsumerWidget {
           _PriceBlock(instrument: instrument),
           const SizedBox(height: AppSpacing.md),
           _ChartCard(instrument: instrument),
+          // R7a: setup حقيقي حالي → كرت صغير تحت الرسم (غير هيك ولا شي)
+          _AiSetupUnderChart(symbol: symbol),
           if (simulatedOutput) ...[
             const SizedBox(height: AppSpacing.md),
             _ModelReadCard(instrument: instrument),
@@ -239,6 +244,8 @@ class _ChartCard extends ConsumerWidget {
     // R4: أداة حقيقية = بدون مناطق خطة ولا توقّع محاكى
     final simulatedOutput = ref.watch(showsSimulatedOutputProvider(symbol));
     final shown = simulatedOutput ? ref.watch(_shownReadProvider(symbol)) : null;
+    // R7a: على أداة حقيقية الخطوط الوحيدة = مستويات الـ setup الحقيقي الحالي
+    final aiSetup = simulatedOutput ? null : ref.watch(currentAiSetupProvider(symbol));
     final forecast = simulatedOutput ? ref.watch(forecastViewModelProvider(symbol)) : null;
 
     return AppCard(
@@ -334,6 +341,9 @@ class _ChartCard extends ConsumerWidget {
                       chartType: view.chartType,
                       indicators: view.indicators,
                       read: shown,
+                      levels: aiSetup == null
+                          ? null
+                          : ChartLevels(entry: aiSetup.entry, stop: aiSetup.sl, target: aiSetup.tp),
                       forecast: forecast is ForecastReady ? forecast.path : null,
                       // H5b: Low data mode = بدون حركة الرسم
                       animated: !ref.watch(lowDataModeProvider),
@@ -364,6 +374,32 @@ class _ChartCard extends ConsumerWidget {
           // تحت شرائح الإطار: ظهوره ما بيزيح أدوات الرسم
           if (simulatedOutput) ForecastLegend(instrument: instrument),
         ],
+      ),
+    );
+  }
+}
+
+/// R7a: "AI setup" تحت الرسم بس لما في setup حقيقي حالي (ARMED / ACTIVE)؛ الاشتراك
+/// الحي بـ `ai_setups` طول ما الشاشة مفتوحة
+class _AiSetupUnderChart extends ConsumerWidget {
+  const _AiSetupUnderChart({required this.symbol});
+
+  final String symbol;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(aiSetupsAvailableProvider(symbol))) return const SizedBox.shrink();
+    ref.watch(aiSetupsLiveProvider(symbol));
+    final setup = ref.watch(currentAiSetupProvider(symbol));
+    if (setup == null) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: AiSetupCard(
+        setup: setup,
+        symbol: symbol,
+        title: l10n.aiSetupBadge,
+        onTap: () => context.pushAiSetup(setup.setupId),
       ),
     );
   }

@@ -14,6 +14,7 @@ import '../../markets/widgets/saved_data_status.dart';
 import '../data/caching_signals_repository.dart';
 import '../view_models/signals_feed_view_model.dart';
 import '../widgets/accuracy_line.dart';
+import '../widgets/ai_setups_section.dart';
 import '../widgets/request_analysis_sheet.dart';
 import '../widgets/signals_list.dart';
 import '../widgets/strategy_bar.dart';
@@ -27,7 +28,11 @@ class SignalsScreen extends ConsumerWidget {
   /// تحديث فاشل بيخلّي القائمة الحالية وبيطلع snackbar
   Future<void> _refresh(BuildContext context, WidgetRef ref) async {
     try {
-      await ref.read(signalsFeedViewModelProvider.notifier).refresh();
+      // R7a: الـ AI setups كمان (فشلهم بيضل بقسمهم)
+      await Future.wait([
+        ref.read(signalsFeedViewModelProvider.notifier).refresh(),
+        AiSetupsSection.refresh(ref),
+      ]);
     } on Object catch (error) {
       if (!context.mounted) return;
       final l10n = AppLocalizations.of(context)!;
@@ -76,6 +81,11 @@ class SignalsScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
+              ),
+              // R7a: AI setups الحقيقية أول شي (الأدوات الحقيقية بس؛ الفلاتر ما بتطبّق عليها)
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
+                sliver: const SliverToBoxAdapter(child: AiSetupsSection()),
               ),
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),

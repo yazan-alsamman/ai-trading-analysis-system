@@ -81,6 +81,13 @@ abstract final class AppRoutes {
     };
   }
 
+  /// R7a: تفاصيل AI setup حقيقي - جوّا التبويب الحالي (`/signals/ai-setup/:id`،
+  /// `/<tab>/ai-setup/:id`). المعرّف فيه `:` → مرمّز.
+  static String aiSetup(String setupId, {ShellTab tab = ShellTab.signals}) => switch (tab) {
+        ShellTab.signals || ShellTab.profile => '$signals/ai-setup/${_segment(setupId)}',
+        _ => '${AppRoutes.tab(tab)}/ai-setup/${_segment(setupId)}',
+      };
+
   static const String insights = '$signals/insights';
   static const String aiInsights = '$signals/ai-insights';
   static const String backtest = '$signals/backtest';

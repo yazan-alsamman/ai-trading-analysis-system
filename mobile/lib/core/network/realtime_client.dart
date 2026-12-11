@@ -36,6 +36,9 @@ import 'auth_interceptor.dart' show RefreshResult;
 //   `price_alert` على `user:<id>` لحالو (ما في subscribe، docs/websocket.md). الاستماع
 //   عليه بيحسب متل أي topic، فطالما في مستمع (الـ shell: المستخدم داخل) الـ socket
 //   مفتوح بالواجهة ومع نت، حتى بلا سوق ولا محادثة.
+// - R7a: topic `ai_setups` لكل أداة حقيقية (`{"op":"subscribe","topic":"ai_setups",
+//   "instrument_id"}`، الـ frames `ai_setup` على `ai:setups:<id>`) طول ما تبويب Signals أو
+//   شاشة الأداة مفتوحين.
 
 /// حالة الاتصال (الشارة: connecting / reconnecting / Live)
 enum RealtimeState { idle, connecting, connected, reconnecting, closed }
@@ -80,6 +83,16 @@ final class RealtimeTopic {
         'candles:$instrumentId:$timeframe',
         {'topic': 'candles', 'instrument_id': instrumentId, 'timeframe': timeframe},
       );
+
+  /// R7a: تغييرات حالة الـ AI setups لأداة: السيرفر بيكتبها `ai:setups:<instrument_id>`
+  /// (docs/notifications.md "Live view")؛ الـ id من الخادم بس
+  factory RealtimeTopic.aiSetups(String instrumentId) => RealtimeTopic._(
+        '$aiSetupsPrefix$instrumentId',
+        {'topic': 'ai_setups', 'instrument_id': instrumentId},
+      );
+
+  /// بادئة مفتاح [RealtimeTopic.aiSetups]
+  static const String aiSetupsPrefix = 'ai:setups:';
 
   /// R6c: محادثة خبير `chat:<conversation_id>` (المشاركين والأدمن بس، غير هيك
   /// السيرفر بيرجع `error` `forbidden`)
@@ -481,7 +494,10 @@ class RealtimeClient {
           // R6c: أحداث المحادثة بلا `topic` (متل مثال `chat_message_updated` بـ chat.md)
           : type.startsWith('chat_') && conversation is String
               ? 'chat:$conversation'
-              : null;
+              // R7a: `ai_setup` بلا topic معروف: لـ topic الـ setups الوحيد المشترك
+              : type == 'ai_setup'
+                  ? _onlyAiSetupsTopic()
+                  : null;
     }
     final entry = _topics[key];
     if (entry == null) return; // topic ما حدا مشترك فيه (أو pong / heartbeat / subscribed)
@@ -489,6 +505,12 @@ class RealtimeClient {
     for (final sink in entry.sinks.toList()) {
       if (!sink.isClosed) sink.add(view);
     }
+  }
+
+  /// R7a: إذا في topic ‏AI setups واحد مشترك = هو؛ غير هيك (ولا واحد / أكتر) null
+  String? _onlyAiSetupsTopic() {
+    final keys = [for (final k in _topics.keys) if (k.startsWith(RealtimeTopic.aiSetupsPrefix)) k];
+    return keys.length == 1 ? keys.single : null;
   }
 
   void _onClosed(int gen, RealtimeChannel channel) {

@@ -1253,6 +1253,71 @@ class AppLocalizations {
       'pushWhyContinue': 'Continue',
       'pushWhyNotNow': 'Not now',
       'pushTurnedOn': 'Push notifications on',
+      'aiSetupsTitle': 'AI setups · {symbol} · {timeframe}',
+      'aiGoldName': 'gold',
+      'aiFollowGold': 'Notify me of new gold setups',
+      'aiFollowSymbol': 'Notify me of new {symbol} setups',
+      'aiFollowHint': 'Follow to get new setups when the AI finds one.',
+      'aiFollowOffline': 'Following needs a connection.',
+      'aiFollowFailed': 'That could not be changed. Try again.',
+      'aiFollowError': 'Your follow setting could not be loaded.',
+      'aiSetupsEmpty': 'The AI checks {name} every 15 minutes while the market is open. Setups are rare; you’ll be notified when one appears.',
+      'aiSetupsLoadError': 'AI setups could not be loaded.',
+      'aiSetupsCurrentTitle': 'Current setup',
+      'aiStateDeveloping': 'Developing',
+      'aiStateArmed': 'Armed',
+      'aiStateActive': 'Active',
+      'aiStateClosed': 'Closed',
+      'aiStateExpired': 'Expired',
+      'aiStateInvalidated': 'Invalidated',
+      'aiLate': 'Late notice: the price may have moved since.',
+      'aiPastTitle': 'Past setups',
+      'aiSummarySetups': '{count} setups',
+      'aiSummarySetupOne': '1 setup',
+      'aiSummaryTarget': '{count} hit the target',
+      'aiSummaryStop': '{count} hit the stop',
+      'aiSummaryExpired': '{count} expired',
+      'aiPastNote': 'Past results only, not a promise of future results.',
+      'aiSmallSample': 'Small sample',
+      'aiPastEmpty': 'No past setups yet.',
+      'aiPastError': 'Past setups could not be loaded.',
+      'aiPastMore': 'Show more',
+      'aiPastMoreError': 'More setups could not be loaded.',
+      'aiOutcomeTarget': 'Target hit',
+      'aiOutcomeStop': 'Stop hit',
+      'aiOutcomeExpired': 'Expired',
+      'aiOutcomeOpen': 'Open',
+      'aiRPlus': 'plus {value} R',
+      'aiRMinus': 'minus {value} R',
+      'aiSetupBadge': 'AI setup',
+      'aiSetupHomeBadge': 'AI setup · {direction}',
+      'aiSetupOpenHint': 'Opens the setup details',
+      'aiConfidenceTitle': 'Confidence',
+      'aiConfidenceHigh': 'High probability',
+      'aiConfidenceModerate': 'Moderate probability',
+      'aiConfidenceLow': 'Low probability',
+      'aiConfidenceNote': 'A probability, not a promise: the price can still reach the stop first.',
+      'aiGrade': 'Grade {grade}',
+      'aiGradeNote': 'A is the best grade.',
+      'aiReasonsTitle': 'Reasons',
+      'aiExplanationTitle': 'Explanation',
+      'aiExplanationLoading': 'Loading the explanation…',
+      'aiSizeLots': 'Lots',
+      'aiSizeRisk': 'Risk at the stop',
+      'aiSizeMargin': 'Margin needed',
+      'aiSizeNotFeasible': 'This size is not possible with your account.',
+      'aiSizeNeedsProfile': 'Set your capital in Settings to size this trade.',
+      'aiSizeUnavailable': 'A size is not available for this setup.',
+      'aiSizeLoading': 'Sizing for your account…',
+      'aiSizeError': 'The size could not be loaded.',
+      'aiSetupPublished': 'Published {time}',
+      'aiSetupResolved': 'Ended {time}',
+      'aiOutcomeTitle': 'Outcome',
+      'aiResultR': 'Result',
+      'aiSetupNotFound': 'This setup was not found.',
+      'aiSetupError': 'This setup could not be loaded.',
+      'aiSetupEndedNote': 'This setup has ended. Its details are kept for reference only.',
+      'aiSetupMadeBy': 'Found by the platform’s AI. Analysis only: the app never places trades.',
       'aiInsightsTitle': 'AI insights',
       'aiInsightsOpen': 'Open AI insights',
       'aiInsightsIntro': 'What the platform’s AI engine published. Analysis only: the platform never places trades.',
@@ -2561,6 +2626,71 @@ class AppLocalizations {
       'pushWhyContinue': 'متابعة',
       'pushWhyNotNow': 'ليس الآن',
       'pushTurnedOn': 'الإشعارات الفورية مفعّلة',
+      'aiSetupsTitle': 'فرص الذكاء الاصطناعي · {symbol} · {timeframe}',
+      'aiGoldName': 'الذهب',
+      'aiFollowGold': 'أعلمني بفرص الذهب الجديدة',
+      'aiFollowSymbol': 'أعلمني بفرص {symbol} الجديدة',
+      'aiFollowHint': 'تابع لتصلك الفرص الجديدة عندما يجد الذكاء الاصطناعي واحدة.',
+      'aiFollowOffline': 'المتابعة تحتاج إلى اتصال.',
+      'aiFollowFailed': 'تعذّر تغيير ذلك. حاول مجددًا.',
+      'aiFollowError': 'تعذّر تحميل إعداد المتابعة.',
+      'aiSetupsEmpty': 'يفحص الذكاء الاصطناعي {name} كل 15 دقيقة أثناء فتح السوق. الفرص نادرة، وسيصلك إشعار عند ظهور واحدة.',
+      'aiSetupsLoadError': 'تعذّر تحميل فرص الذكاء الاصطناعي.',
+      'aiSetupsCurrentTitle': 'الفرصة الحالية',
+      'aiStateDeveloping': 'قيد التكوين',
+      'aiStateArmed': 'جاهزة',
+      'aiStateActive': 'نشطة',
+      'aiStateClosed': 'مغلقة',
+      'aiStateExpired': 'منتهية',
+      'aiStateInvalidated': 'ملغاة',
+      'aiLate': 'إشعار متأخر: ربما تحرّك السعر منذ ذلك الحين.',
+      'aiPastTitle': 'الفرص السابقة',
+      'aiSummarySetups': 'الفرص: {count}',
+      'aiSummarySetupOne': 'الفرص: 1',
+      'aiSummaryTarget': 'بلغت الهدف: {count}',
+      'aiSummaryStop': 'بلغت الوقف: {count}',
+      'aiSummaryExpired': 'انتهت: {count}',
+      'aiPastNote': 'نتائج سابقة فقط، وليست وعدًا بنتائج مستقبلية.',
+      'aiSmallSample': 'عيّنة صغيرة',
+      'aiPastEmpty': 'لا توجد فرص سابقة بعد.',
+      'aiPastError': 'تعذّر تحميل الفرص السابقة.',
+      'aiPastMore': 'عرض المزيد',
+      'aiPastMoreError': 'تعذّر تحميل المزيد من الفرص.',
+      'aiOutcomeTarget': 'بلغت الهدف',
+      'aiOutcomeStop': 'بلغت الوقف',
+      'aiOutcomeExpired': 'انتهت',
+      'aiOutcomeOpen': 'مفتوحة',
+      'aiRPlus': 'زائد {value} R',
+      'aiRMinus': 'ناقص {value} R',
+      'aiSetupBadge': 'فرصة ذكاء اصطناعي',
+      'aiSetupHomeBadge': 'فرصة ذكاء اصطناعي · {direction}',
+      'aiSetupOpenHint': 'يفتح تفاصيل الفرصة',
+      'aiConfidenceTitle': 'الثقة',
+      'aiConfidenceHigh': 'احتمال مرتفع',
+      'aiConfidenceModerate': 'احتمال متوسط',
+      'aiConfidenceLow': 'احتمال منخفض',
+      'aiConfidenceNote': 'احتمال وليس وعدًا: قد يبلغ السعر الوقف أولًا.',
+      'aiGrade': 'الدرجة {grade}',
+      'aiGradeNote': 'A هي أفضل درجة.',
+      'aiReasonsTitle': 'الأسباب',
+      'aiExplanationTitle': 'الشرح',
+      'aiExplanationLoading': 'جارٍ تحميل الشرح…',
+      'aiSizeLots': 'اللوتات',
+      'aiSizeRisk': 'المخاطرة عند الوقف',
+      'aiSizeMargin': 'الهامش المطلوب',
+      'aiSizeNotFeasible': 'هذا الحجم غير ممكن مع حسابك.',
+      'aiSizeNeedsProfile': 'حدّد رأس مالك في الإعدادات لحساب حجم هذه الصفقة.',
+      'aiSizeUnavailable': 'الحجم غير متاح لهذه الفرصة.',
+      'aiSizeLoading': 'جارٍ الحساب لحسابك…',
+      'aiSizeError': 'تعذّر تحميل الحجم.',
+      'aiSetupPublished': 'نُشرت {time}',
+      'aiSetupResolved': 'انتهت {time}',
+      'aiOutcomeTitle': 'النتيجة',
+      'aiResultR': 'المحصّلة',
+      'aiSetupNotFound': 'لم يتم العثور على هذه الفرصة.',
+      'aiSetupError': 'تعذّر تحميل هذه الفرصة.',
+      'aiSetupEndedNote': 'انتهت هذه الفرصة. تفاصيلها محفوظة للاطلاع فقط.',
+      'aiSetupMadeBy': 'وجدها الذكاء الاصطناعي في المنصّة. تحليل فقط: التطبيق لا يفتح صفقات.',
       'aiInsightsTitle': 'تحليلات الذكاء الاصطناعي',
       'aiInsightsOpen': 'فتح تحليلات الذكاء الاصطناعي',
       'aiInsightsIntro': 'يلي نشره محرّك الذكاء الاصطناعي بالمنصّة. تحليل بس: المنصّة ما بتفتح صفقات.',
@@ -4012,6 +4142,73 @@ class AppLocalizations {
   String get pushWhyContinue => _v('pushWhyContinue');
   String get pushWhyNotNow => _v('pushWhyNotNow');
   String get pushTurnedOn => _v('pushTurnedOn');
+
+  // ── R7a: AI setups ──
+  String aiSetupsTitle(String symbol, String timeframe) => _f('aiSetupsTitle', {'symbol': symbol, 'timeframe': timeframe});
+  String get aiGoldName => _v('aiGoldName');
+  String get aiFollowGold => _v('aiFollowGold');
+  String aiFollowSymbol(String symbol) => _f('aiFollowSymbol', {'symbol': symbol});
+  String get aiFollowHint => _v('aiFollowHint');
+  String get aiFollowOffline => _v('aiFollowOffline');
+  String get aiFollowFailed => _v('aiFollowFailed');
+  String get aiFollowError => _v('aiFollowError');
+  String aiSetupsEmpty(String name) => _f('aiSetupsEmpty', {'name': name});
+  String get aiSetupsLoadError => _v('aiSetupsLoadError');
+  String get aiSetupsCurrentTitle => _v('aiSetupsCurrentTitle');
+  String get aiStateDeveloping => _v('aiStateDeveloping');
+  String get aiStateArmed => _v('aiStateArmed');
+  String get aiStateActive => _v('aiStateActive');
+  String get aiStateClosed => _v('aiStateClosed');
+  String get aiStateExpired => _v('aiStateExpired');
+  String get aiStateInvalidated => _v('aiStateInvalidated');
+  String get aiLate => _v('aiLate');
+  String get aiPastTitle => _v('aiPastTitle');
+  String aiSummarySetups(String count) => _f('aiSummarySetups', {'count': count});
+  String get aiSummarySetupOne => _v('aiSummarySetupOne');
+  String aiSummaryTarget(String count) => _f('aiSummaryTarget', {'count': count});
+  String aiSummaryStop(String count) => _f('aiSummaryStop', {'count': count});
+  String aiSummaryExpired(String count) => _f('aiSummaryExpired', {'count': count});
+  String get aiPastNote => _v('aiPastNote');
+  String get aiSmallSample => _v('aiSmallSample');
+  String get aiPastEmpty => _v('aiPastEmpty');
+  String get aiPastError => _v('aiPastError');
+  String get aiPastMore => _v('aiPastMore');
+  String get aiPastMoreError => _v('aiPastMoreError');
+  String get aiOutcomeTarget => _v('aiOutcomeTarget');
+  String get aiOutcomeStop => _v('aiOutcomeStop');
+  String get aiOutcomeExpired => _v('aiOutcomeExpired');
+  String get aiOutcomeOpen => _v('aiOutcomeOpen');
+  String aiRPlus(String value) => _f('aiRPlus', {'value': value});
+  String aiRMinus(String value) => _f('aiRMinus', {'value': value});
+  String get aiSetupBadge => _v('aiSetupBadge');
+  String aiSetupHomeBadge(String direction) => _f('aiSetupHomeBadge', {'direction': direction});
+  String get aiSetupOpenHint => _v('aiSetupOpenHint');
+  String get aiConfidenceTitle => _v('aiConfidenceTitle');
+  String get aiConfidenceHigh => _v('aiConfidenceHigh');
+  String get aiConfidenceModerate => _v('aiConfidenceModerate');
+  String get aiConfidenceLow => _v('aiConfidenceLow');
+  String get aiConfidenceNote => _v('aiConfidenceNote');
+  String aiGrade(String grade) => _f('aiGrade', {'grade': grade});
+  String get aiGradeNote => _v('aiGradeNote');
+  String get aiReasonsTitle => _v('aiReasonsTitle');
+  String get aiExplanationTitle => _v('aiExplanationTitle');
+  String get aiExplanationLoading => _v('aiExplanationLoading');
+  String get aiSizeLots => _v('aiSizeLots');
+  String get aiSizeRisk => _v('aiSizeRisk');
+  String get aiSizeMargin => _v('aiSizeMargin');
+  String get aiSizeNotFeasible => _v('aiSizeNotFeasible');
+  String get aiSizeNeedsProfile => _v('aiSizeNeedsProfile');
+  String get aiSizeUnavailable => _v('aiSizeUnavailable');
+  String get aiSizeLoading => _v('aiSizeLoading');
+  String get aiSizeError => _v('aiSizeError');
+  String aiSetupPublished(String time) => _f('aiSetupPublished', {'time': time});
+  String aiSetupResolved(String time) => _f('aiSetupResolved', {'time': time});
+  String get aiOutcomeTitle => _v('aiOutcomeTitle');
+  String get aiResultR => _v('aiResultR');
+  String get aiSetupNotFound => _v('aiSetupNotFound');
+  String get aiSetupError => _v('aiSetupError');
+  String get aiSetupEndedNote => _v('aiSetupEndedNote');
+  String get aiSetupMadeBy => _v('aiSetupMadeBy');
 }
 
 class _AppLocalizationsDelegate

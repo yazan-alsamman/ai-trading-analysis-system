@@ -102,6 +102,13 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.signalDetail(signalId, symbol: symbol, tab: tab));
   }
 
+  /// R7a: تفاصيل AI setup (قسم Signals، شاشة الأداة، إشعار `ai_setup`) - جوّا
+  /// التبويب الحالي، نفس حماية الضغطة المزدوجة.
+  Future<void> pushAiSetup(String setupId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.aiSetup(setupId, tab: _currentTab));
+  }
+
   /// Insights من سطر الدقة - نفس حماية الضغطة المزدوجة تبع [pushMarket]
   Future<void> pushInsights() async {
     if (!_claimPush()) return;

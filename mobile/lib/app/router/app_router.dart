@@ -36,6 +36,7 @@ import '../../features/profile/views/edit_profile_screen.dart';
 import '../../features/profile/views/profile_screen.dart';
 import '../../features/profile/views/security_screen.dart';
 import '../../features/settings/views/settings_screen.dart';
+import '../../features/signals/views/ai_setup_detail_screen.dart';
 import '../../features/signals/views/signal_detail_screen.dart';
 import '../../features/signals/views/signals_screen.dart';
 import '../../core/database/user_cache_guard.dart';
@@ -155,6 +156,7 @@ List<RouteBase> _routes() => [
                 routes: [
                   _marketRoute(),
                   _signalDetailRoute('signal/:id'),
+                  _aiSetupRoute(),
                   GoRoute(path: 'notifications', builder: (context, state) => const NotificationsScreen()),
                 ],
               ),
@@ -175,7 +177,8 @@ List<RouteBase> _routes() => [
                     builder: (context, state) => const BacktestScreen(),
                   ),
                   _marketRoute(),
-                  // آخر شي: ':id' ما لازم يبلع 'insights' / 'ai-insights' / 'backtest'
+                  _aiSetupRoute(),
+                  // آخر شي: ':id' ما لازم يبلع 'insights' / 'ai-insights' / 'backtest' / 'ai-setup'
                   _signalDetailRoute(':id'),
                 ],
               ),
@@ -186,7 +189,7 @@ List<RouteBase> _routes() => [
               GoRoute(
                 path: AppRoutes.assistant,
                 builder: (context, state) => const AssistantScreen(),
-                routes: [_marketRoute(), _signalDetailRoute('signal/:id')],
+                routes: [_marketRoute(), _signalDetailRoute('signal/:id'), _aiSetupRoute()],
               ),
             ],
           ),
@@ -210,6 +213,7 @@ List<RouteBase> _routes() => [
                   ),
                   _marketRoute(),
                   _signalDetailRoute('signal/:id'),
+                  _aiSetupRoute(),
                   // R8: ملف خبير حقيقي
                   GoRoute(
                     path: 'experts/:id',
@@ -310,6 +314,12 @@ GoRoute _signalDetailRoute(String path) => GoRoute(
         if (symbol == null || symbol.isEmpty) return UnknownRouteScreen(routeName: state.uri.toString());
         return SignalDetailScreen(signalId: state.pathParameters['id']!, symbol: symbol);
       },
+    );
+
+/// R7a: تفاصيل AI setup (`ai-setup/:id`) بكل فرع فيه شاشة الأداة
+GoRoute _aiSetupRoute() => GoRoute(
+      path: 'ai-setup/:id',
+      builder: (context, state) => AiSetupDetailScreen(setupId: state.pathParameters['id']!),
     );
 
 /// انتقال شاشات الدخول (Welcome / Log in / Create account / Verify email):

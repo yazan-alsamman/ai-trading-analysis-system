@@ -17,6 +17,8 @@ import '../../markets/widgets/feed_status_pill.dart';
 import '../../markets/widgets/instrument_source_tag.dart';
 import '../../markets/widgets/market_hero.dart';
 import '../../signals/models/opportunity.dart';
+import '../../signals/view_models/ai_setups_view_model.dart';
+import '../../signals/widgets/ai_setup_widgets.dart';
 
 /// صف أداة بقائمة المتابعة: الرمز + رأي النموذج | sparkline 24س | السعر + التغيّر
 ///
@@ -56,6 +58,8 @@ class WatchlistRow extends ConsumerWidget {
     final perRowTag = ref.watch(realSymbolsProvider).isNotEmpty && source == InstrumentSource.simulated;
     final AsyncValue<ModelRead>? read = showRead ? ref.watch(modelReadProvider(symbol)) : null;
     final closed = source == InstrumentSource.real && (quote?.closed ?? false);
+    // R7a: أداة حقيقية + setup حالي = شارة "AI setup · Long" (غير هيك ولا شي)
+    final aiSetup = source == InstrumentSource.real ? ref.watch(currentAiSetupProvider(symbol)) : null;
     final showSpark = MediaQuery.textScalerOf(context).scale(1) <= _sparkMaxTextScale;
 
     final readLabel = switch (read?.valueOrNull?.best) {
@@ -76,6 +80,7 @@ class WatchlistRow extends ConsumerWidget {
         DirectionText.semanticLabel(l10n, quote.changePercent),
       ],
       if (closed) l10n.feedMarketClosed,
+      if (aiSetup != null) l10n.aiSetupHomeBadge(aiSetup.direction.label(l10n)),
       if (readLabel.isNotEmpty) readLabel,
     ].join(', ');
 
@@ -111,6 +116,16 @@ class WatchlistRow extends ConsumerWidget {
                       if (read != null) ...[
                         const SizedBox(height: AppSpacing.xxs),
                         _ModelReadLine(read: read),
+                      ] else if (aiSetup != null) ...[
+                        const SizedBox(height: AppSpacing.xxs),
+                        AiTagBadge(
+                          icon: aiSetup.direction == SignalDirection.short
+                              ? Icons.arrow_downward_rounded
+                              : Icons.arrow_upward_rounded,
+                          label: l10n.aiSetupHomeBadge(aiSetup.direction.label(l10n)),
+                          fg: c.forecast,
+                          bg: c.forecastSoft,
+                        ),
                       ] else if (closed) ...[
                         const SizedBox(height: AppSpacing.xxs),
                         const FeedStatusPill(status: FeedStatus.marketClosed),
