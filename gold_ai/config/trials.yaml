@@ -8,3 +8,4 @@ used:      # appended by hand when a frozen plan is run: {id: E2, plan: ..., sha
   - {id: E4, plan: gold_ai/plans/E4_PLAN.md, sha256: dfb8b98912f919122d3e085120ad21a7e39cb3001de0d93361bd5d2485da9987, date: 2026-12-11, verdict: FAIL, report: docs/E4_RESULT.md}
   - {id: E3, plan: gold_ai/plans/E3_PLAN.md, sha256: c671036d3c7e54e8acabbd07a81ad45a90f63636e730eff3edd5f76898a72bb0, date: 2026-12-11, verdict: FAIL, report: docs/E3_RESULT.md}
   - {id: EL, plan: gold_ai/plans/EL_PLAN.md, sha256: 6b70b92f320329542dc35a2b98f4017f622f0136bfe93db859c3d9a81f8788dc, date: 2026-12-11, verdict: FAIL, report: docs/EL_RESULT.md}
+  - {id: E6, plan: gold_ai/plans/E6_PLAN.md, sha256: 11095b1bf3ba9af5fd24eb1bb8c48fde49af7bdbb7524ac40d13ae4945195acc, date: 2026-12-11, verdict: FAIL, report: docs/E6_RESULT.md}

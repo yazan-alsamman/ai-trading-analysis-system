@@ -59,3 +59,14 @@
 {"utc": "2026-12-11T12:27:01+00:00", "experiment": "EL_eval", "status": "started", "commit": "56286412b13652844a2f9b0d0a08f983aad0fccf", "plan": "6b70b92f3203"}
 {"utc": "2026-12-11T12:30:21+00:00", "experiment": "EL_eval", "status": "ok", "commit": "56286412b13652844a2f9b0d0a08f983aad0fccf", "plan": "6b70b92f3203", "verdict": "FAIL", "surprise": false}
 {"utc": "2026-12-11T12:35:20+00:00", "experiment": "E6_PLAN", "status": "frozen", "commit": "18205f3746d500be2ce0d525445026f6a4f1617c+dirty", "sha": "11095b1bf3ba"}
+{"utc": "2026-12-11T12:42:31+00:00", "experiment": "E6_pretrain_dev", "status": "started", "commit": "f7bea57046a53442699bc11595b350dd9d2771f1", "plan": "11095b1bf3ba"}
+{"utc": "2026-12-11T12:51:43+00:00", "experiment": "E6_pretrain_dev", "status": "ok", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "best_val": 0.4454, "untrained": 1.06841}
+{"utc": "2026-12-11T12:52:25+00:00", "experiment": "E6_pretrain_val", "status": "started", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "plan": "11095b1bf3ba"}
+{"utc": "2026-12-11T13:24:21+00:00", "experiment": "E6_pretrain_val", "status": "ok", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "best_val": 0.43573, "untrained": 1.05418}
+{"utc": "2026-12-11T13:24:33+00:00", "experiment": "E6_embed", "status": "started", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "plan": "11095b1bf3ba"}
+{"utc": "2026-12-11T13:25:22+00:00", "experiment": "E6_embed", "status": "started", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "plan": "11095b1bf3ba"}
+{"utc": "2026-12-11T13:27:22+00:00", "experiment": "E6_embed", "status": "ok", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "decisions": 618488, "without_full_history": 210}
+{"utc": "2026-12-11T13:27:32+00:00", "experiment": "E6_train", "status": "started", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "plan": "11095b1bf3ba"}
+{"utc": "2026-12-11T13:37:48+00:00", "experiment": "E6_train", "status": "ok", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "plan": "11095b1bf3ba"}
+{"utc": "2026-12-11T13:37:55+00:00", "experiment": "E6_eval", "status": "started", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "plan": "11095b1bf3ba"}
+{"utc": "2026-12-11T13:40:28+00:00", "experiment": "E6_eval", "status": "ok", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "plan": "11095b1bf3ba", "verdict": "FAIL", "info": false, "surprise": false}
