@@ -55,3 +55,6 @@
 {"utc": "2026-12-11T03:27:10+00:00", "experiment": "BUILD_features_brk_v1", "status": "ok", "commit": "9d2f4e93de148f954176e0e8104a7663761f835f", "rows": 618488, "seconds": 26}
 {"utc": "2026-12-11T03:27:58+00:00", "experiment": "EL_train", "status": "started", "commit": "41ead160ba483725cb509e443b56d13d79f6fcf4", "plan": "6b70b92f3203"}
 {"utc": "2026-12-11T12:22:51+00:00", "experiment": "EL_train", "status": "ok", "commit": "7f064571a9c0266c158da2b13800ba6c53054567", "plan": "6b70b92f3203"}
+{"utc": "2026-12-11T12:23:07+00:00", "experiment": "EL_eval", "status": "started", "commit": "617d81fb296dd16218d442303edeb0767331565b", "plan": "6b70b92f3203"}
+{"utc": "2026-12-11T12:27:01+00:00", "experiment": "EL_eval", "status": "started", "commit": "56286412b13652844a2f9b0d0a08f983aad0fccf", "plan": "6b70b92f3203"}
+{"utc": "2026-12-11T12:30:21+00:00", "experiment": "EL_eval", "status": "ok", "commit": "56286412b13652844a2f9b0d0a08f983aad0fccf", "plan": "6b70b92f3203", "verdict": "FAIL", "surprise": false}
