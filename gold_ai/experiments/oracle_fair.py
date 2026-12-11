@@ -15,7 +15,7 @@ import pandas as pd
 
 from ..data.bars import asof, load_m1
 from ..labeling.barriers import arrays, label
-from ..labeling.sampler import ONE_MIN, atr_m15, prepare_bars
+from ..labeling.sampler import atr_m15, prepare_bars
 from ..registry import git_commit, log_run, verify
 from ..settings import PKG, REPORTS, costs
 from .e0_oracle import _pick
@@ -28,6 +28,8 @@ SHAPES = {"S30": dict(H=30, m=1.5, k=2.0, left=30), "SL": dict(H=10**6, m=1e9, k
 KS = (1, 3, 5, 7, 10)
 DRAWS = 20
 NY = "America/New_York"
+MIN_NS = 60 * 10**9
+TD = pd.Timedelta(minutes=1)
 
 
 def moments(b: pd.DataFrame, i: np.ndarray, sig: np.ndarray) -> pd.DataFrame:
@@ -38,12 +40,12 @@ def moments(b: pd.DataFrame, i: np.ndarray, sig: np.ndarray) -> pd.DataFrame:
     ok = (i >= 0) & (i + 1 < n)
     i, sig = i[ok], sig[ok]
     j = i + 1
-    ok = ((t[j] - t[i]) == ONE_MIN.value) & ~b["entry_ban"].to_numpy()[j] & ~b["news_block"].to_numpy()[j] \
+    ok = ((t[j] - t[i]) == MIN_NS) & ~b["entry_ban"].to_numpy()[j] & ~b["news_block"].to_numpy()[j] \
         & (b["spread_px"].to_numpy()[j] <= c["max_spread_pts"] * c["point"]) & np.isfinite(sig) & (sig > 0)
     i, j, sig = i[ok], j[ok], sig[ok]
     tday = pd.to_datetime(b["tday"].to_numpy()[j])
     keep = (tday >= A) & (tday <= Z)
-    t_dec = b.index[i[keep]] + ONE_MIN
+    t_dec = b.index[i[keep]] + TD
     return pd.DataFrame({"i": i[keep], "j": j[keep], "sigma": sig[keep], "tday": tday[keep],
                          "hour": t_dec.tz_convert(NY).hour.to_numpy(), "year": tday[keep].year})
 
@@ -55,7 +57,7 @@ def label_moments(arr: dict, mo: pd.DataFrame, comm: float) -> dict:
     j = mo["j"].to_numpy()
     for name, s in SHAPES.items():
         d = mo["sigma"].to_numpy(np.float64) * np.sqrt(s["k"])
-        el = t[j] + s["left"] * ONE_MIN.value <= flat[j]
+        el = t[j] + s["left"] * MIN_NS <= flat[j]
         rn = np.full((len(mo), 2), np.nan)
         rg, kx = rn.copy(), np.zeros((len(mo), 2), np.int64)
         for c, side in enumerate((1, -1)):
@@ -93,7 +95,7 @@ def both_sides(mo: pd.DataFrame, L: dict, tmin: np.ndarray, rows: np.ndarray | N
     tday = np.r_[mo["tday"].to_numpy()[rows], mo["tday"].to_numpy()[rows]]
     r = np.r_[L["rn"][rows, 0], L["rn"][rows, 1]]
     t_in = np.r_[tmin[j], tmin[j]]
-    t_out = np.r_[tmin[L["k"][rows, 0]], tmin[L["k"][rows, 1]]] + ONE_MIN.value
+    t_out = np.r_[tmin[L["k"][rows, 0]], tmin[L["k"][rows, 1]]] + MIN_NS
     return tday, r, t_in, t_out
 
 
@@ -120,7 +122,7 @@ def main() -> None:
     if ent_ok < 0.99:
         raise RuntimeError(f"family entry_time matches bar j only {ent_ok:.3f}")
     iu = np.unique(R["ib"].to_numpy())
-    sig_f = asof(b.index[iu] + ONE_MIN, atr, ["atr"])["atr"].to_numpy()
+    sig_f = asof(b.index[iu] + TD, atr, ["atr"])["atr"].to_numpy()
     FM = moments(b, iu, sig_f)
     own = R[R.ib.isin(FM["i"])].groupby(["ib", "side"])["family"].agg(lambda s: ",".join(sorted(set(s)))).reset_index()
 
@@ -183,7 +185,7 @@ def main() -> None:
         frow = np.flatnonzero(fkeep)
         O = {"FAM-own": oracle_days(on["tday"].to_numpy(), on["own_net"].to_numpy(),
                                     tmin[FM["j"].to_numpy()[on["row"]]],
-                                    tmin[lf["k"][on["row"], on["col"]]] + ONE_MIN.value),
+                                    tmin[lf["k"][on["row"], on["col"]]] + MIN_NS),
              "FAM-both": oracle_days(*both_sides(FM, lf, tmin, frow)),
              "GRID-all": oracle_days(*both_sides(GM, lg, tmin))}
         rd = [oracle_days(*both_sides(GM, lg, tmin, d)) for d in draws]
