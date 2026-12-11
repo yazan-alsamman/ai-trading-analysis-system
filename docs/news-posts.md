@@ -106,7 +106,8 @@ The list (any logged-in user): `key`, `name`, `kind` (`rss`, `api`, `manual`), `
 
 ## Posts
 
-Analyses written by analysts, experts and admins (`POST_ROLES`). Everyone can read (subject to
+Analyses written by the roles in `POST_ROLES` (default analysts, experts and admins; production
+also allows traders since 2026-12-11). Everyone can read (subject to
 visibility), comment and like.
 
 ### `POST /posts` (rate-limit cost 2)
@@ -357,7 +358,7 @@ their own actions.
 
 | Setting | Default |
 |---|---|
-| `POST_ROLES` | `analyst,expert,admin` |
+| `POST_ROLES` | `analyst,expert,admin` (prod: `trader,analyst,expert,admin` since 2026-12-11) |
 | `POST_EDIT_WINDOW_HOURS` | 24 |
 | `POSTS_PER_DAY` / `COMMENTS_PER_HOUR` / `REPORTS_PER_DAY` | 10 / 60 / 20 |
 | `CONTENT_CREATE_COST` | 2 (rate-limit units of POST /posts, comments, reports) |
