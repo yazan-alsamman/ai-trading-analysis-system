@@ -25,6 +25,7 @@ import '../../../core/widgets/low_data_pill.dart';
 import '../data/caching_market_data_repository.dart';
 import '../data/instrument_resolver.dart';
 import '../data/market_providers.dart';
+import '../data/market_status.dart';
 import '../models/instrument_catalog.dart';
 import '../models/market_models.dart';
 import '../view_models/market_view_model.dart';
@@ -33,6 +34,7 @@ import '../widgets/indicators_sheet.dart';
 import '../widgets/instrument_source_tag.dart';
 import '../widgets/last_updated_line.dart';
 import '../widgets/market_hero.dart';
+import '../widgets/market_status_pill.dart';
 import '../widgets/price_chart.dart';
 import '../widgets/signal_summary.dart';
 
@@ -163,13 +165,18 @@ class _PriceBlock extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final quote = ref.watch(quoteProvider(instrument.symbol));
-    // R4: أداة حقيقية آخر سعرها من سوق مسكّر → "Market closed"
     final feed = ref.watch(instrumentFeedStatusProvider(instrument.symbol));
+    // R7a3: أداة حقيقية = حالة السوق (جلسة + socket + عمر السعر)، مش الاتصال لحالو
+    final status = ref.watch(marketStatusProvider(instrument.symbol));
+    // معلومة الاتصال (Offline / Stale / Feed error) بتضل جنبها، وما بتكون "Live" أبدًا
+    final connection = ref.watch(feedStatusProvider);
+    final showConnection = status != null &&
+        (connection == FeedStatus.offline || connection == FeedStatus.stale || connection == FeedStatus.error);
     // H5a: سعر محفوظ (بدون اتصال / المصدر فشل) → "Last updated" تحت الشارة؛
-    // R4: كمان لما السوق مسكّر (وقت آخر سعر)
-    final saved = ref.watch(marketShowingSavedProvider) || feed == FeedStatus.marketClosed;
+    // R4/R7a3: كمان لما السوق مسكّر أو السعر متأخر (وقت آخر سعر)
+    final saved = ref.watch(marketShowingSavedProvider) ||
+        (status != null ? status.kind != MarketStatusKind.live : feed == FeedStatus.marketClosed);
     final source = ref.watch(instrumentSourceKnownProvider(instrument.symbol));
-    final real = source == InstrumentSource.real;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,6 +198,8 @@ class _PriceBlock extends ConsumerWidget {
                   price: quote.price,
                   text: instrument.format(quote.price),
                   style: context.type.numHero,
+                  // R7a3: سوق مسكّر = بلا وميض
+                  flash: !(status?.isClosed ?? false),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
@@ -213,7 +222,13 @@ class _PriceBlock extends ConsumerWidget {
           children: [
             // U1: أداة حقيقية = الشارة لحالها (المصدر بوصفها الصوتي)، بدون
             // "Live" مكرّرة؛ المحاكاة بتضل شارتها "Simulated" متل ما هي
-            FeedStatusPill(status: feed, realSource: real),
+            // R7a3: أداة حقيقية = حالة السوق؛ المحاكاة = شارة التدفّق متل قبل؛
+            // لسّا مش معروفة = ولا شارة (ما في "Live" من الاتصال لحالو)
+            if (status != null)
+              MarketStatusPill(status: status, realSource: true)
+            else if (source == InstrumentSource.simulated)
+              FeedStatusPill(status: feed),
+            if (showConnection) FeedStatusPill(status: connection),
             if (source == InstrumentSource.simulated) InstrumentSourceTag(symbol: instrument.symbol),
             // H5b: أبطأ تحديث + شموع أقل - منقول
             if (ref.watch(lowDataModeProvider)) const LowDataPill(),

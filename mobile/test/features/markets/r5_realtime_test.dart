@@ -21,10 +21,12 @@ import 'package:trading_app/features/markets/data/instrument_resolver.dart';
 import 'package:trading_app/features/markets/data/market_cache.dart';
 import 'package:trading_app/features/markets/data/market_data_repository.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
+import 'package:trading_app/features/markets/data/market_status.dart';
 import 'package:trading_app/features/markets/data/simulated_market_source.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
 import 'package:trading_app/features/markets/views/market_screen.dart';
 import 'package:trading_app/features/markets/widgets/feed_status_pill.dart';
+import 'package:trading_app/features/markets/widgets/market_status_pill.dart';
 import 'package:trading_app/core/database/app_database_holder.dart';
 import 'package:trading_app/core/database/database_providers.dart';
 import 'package:trading_app/features/markets/models/instrument_catalog.dart';
@@ -582,6 +584,8 @@ void main() {
     }
 
     FeedStatus pill(WidgetTester tester) => tester.widget<FeedStatusPill>(find.byType(FeedStatusPill)).status;
+    // R7a3: real gold shows the market status (session + socket + price age)
+    MarketStatus status(WidgetTester tester) => tester.widget<MarketStatusPill>(find.byType(MarketStatusPill)).status;
 
     testWidgets('Market (gold): live price + 24h change from the tick, chart candle from its 1h stream, pill states',
         (tester) async {
@@ -594,7 +598,7 @@ void main() {
       addTearDown(client.dispose);
       expect(find.text('2624.00'), findsOneWidget);
       expect(connector.last.opsOf('subscribe'), containsAll(['candles:srv-gold:1m', 'candles:srv-gold:1h']));
-      expect(pill(tester), FeedStatus.live);
+      expect(status(tester), MarketStatus.live);
 
       connector.last.push(candleFrame(_goldId, '1m', DateTime.utc(2026, 10, 21, 14, 5), 2650.5));
       connector.last.push(candleFrame(_goldId, '1h', _lastHour, 2650.5, open: 2623.5, high: 2652, low: 2620));
@@ -609,16 +613,18 @@ void main() {
       connector.last.serverClose(1006);
       await tester.pump();
       await tester.pump();
-      expect(pill(tester), FeedStatus.reconnecting);
-      expect(find.text('Reconnecting'), findsOneWidget);
+      // R7a3: socket down on an open market = Delayed (never Live)
+      expect(status(tester), MarketStatus.delayed);
+      expect(find.text('Delayed'), findsOneWidget);
+      expect(find.text('Live'), findsNothing);
       await timers.elapse(const Duration(seconds: 1));
       await tester.pump();
-      expect(pill(tester), FeedStatus.live);
+      expect(status(tester), MarketStatus.live);
       expect(connector.last.opsOf('subscribe'), containsAll(['candles:srv-gold:1m', 'candles:srv-gold:1h']));
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Market closed: the pill stays "Market closed" with no ticks; the first real tick clears it',
+    testWidgets('R7a3: old prices on an open session = Delayed (old snapshot too); the first real tick = Live',
         (tester) async {
       usePhoneSize(tester, height: 1800);
       await tester.pumpWidget(await testScope(
@@ -627,13 +633,13 @@ void main() {
       ));
       await tester.pumpAndSettle();
       addTearDown(client.dispose);
-      expect(pill(tester), FeedStatus.marketClosed);
+      expect(status(tester), MarketStatus.delayed);
       connector.last.push(candleFrame(_goldId, '1m', DateTime.utc(2026, 10, 16, 20, 59), 2624, type: 'snapshot'));
       await tester.pumpAndSettle();
-      expect(pill(tester), FeedStatus.marketClosed, reason: 'an old snapshot is not a tick');
+      expect(status(tester), MarketStatus.delayed, reason: 'an old snapshot is not a tick');
       connector.last.push(candleFrame(_goldId, '1m', DateTime.utc(2026, 10, 21, 14, 5), 2630));
       await tester.pumpAndSettle();
-      expect(pill(tester), FeedStatus.live);
+      expect(status(tester), MarketStatus.live);
       expect(find.text('2630.00'), findsOneWidget);
     });
 

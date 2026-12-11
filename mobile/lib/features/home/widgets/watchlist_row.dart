@@ -11,11 +11,12 @@ import '../../../core/widgets/price_flash.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../markets/data/instrument_resolver.dart';
 import '../../markets/data/market_providers.dart';
+import '../../markets/data/market_status.dart';
 import '../../markets/models/instrument_catalog.dart';
 import '../../markets/models/market_models.dart';
-import '../../markets/widgets/feed_status_pill.dart';
 import '../../markets/widgets/instrument_source_tag.dart';
 import '../../markets/widgets/market_hero.dart';
+import '../../markets/widgets/market_status_pill.dart';
 import '../../signals/models/opportunity.dart';
 import '../../signals/view_models/ai_setups_view_model.dart';
 import '../../signals/widgets/ai_setup_widgets.dart';
@@ -57,7 +58,10 @@ class WatchlistRow extends ConsumerWidget {
     final showRead = source == InstrumentSource.simulated;
     final perRowTag = ref.watch(realSymbolsProvider).isNotEmpty && source == InstrumentSource.simulated;
     final AsyncValue<ModelRead>? read = showRead ? ref.watch(modelReadProvider(symbol)) : null;
-    final closed = source == InstrumentSource.real && (quote?.closed ?? false);
+    // R7a3: نفس حالة السوق تبع شاشة الأداة والـ Signals (الجلسة، مش الاتصال)
+    final status = source == InstrumentSource.real ? ref.watch(marketStatusProvider(symbol)) : null;
+    final closed = status?.isClosed ?? false;
+    final opens = closed && status!.opensAt != null ? marketOpensParts(l10n, status.opensAt!) : null;
     // R7a: أداة حقيقية + setup حالي = شارة "AI setup · Long" (غير هيك ولا شي)
     final aiSetup = source == InstrumentSource.real ? ref.watch(currentAiSetupProvider(symbol)) : null;
     final showSpark = MediaQuery.textScalerOf(context).scale(1) <= _sparkMaxTextScale;
@@ -80,6 +84,7 @@ class WatchlistRow extends ConsumerWidget {
         DirectionText.semanticLabel(l10n, quote.changePercent),
       ],
       if (closed) l10n.feedMarketClosed,
+      if (opens != null) l10n.marketOpensSpoken(opens.$1, opens.$2),
       if (aiSetup != null) l10n.aiSetupHomeBadge(aiSetup.direction.label(l10n)),
       if (readLabel.isNotEmpty) readLabel,
     ].join(', ');
@@ -128,7 +133,7 @@ class WatchlistRow extends ConsumerWidget {
                         ),
                       ] else if (closed) ...[
                         const SizedBox(height: AppSpacing.xxs),
-                        const FeedStatusPill(status: FeedStatus.marketClosed),
+                        MarketStatusPill(status: status!, showOpens: false),
                       ],
                     ],
                   ),
@@ -149,6 +154,7 @@ class WatchlistRow extends ConsumerWidget {
                         price: quote.price,
                         text: instrument.format(quote.price),
                         style: context.type.num.copyWith(color: c.fg),
+                        flash: !closed,
                       ),
                     const SizedBox(height: AppSpacing.xxs),
                     if (quote != null)

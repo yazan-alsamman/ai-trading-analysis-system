@@ -20,9 +20,10 @@ import 'package:trading_app/core/widgets/not_advice_notice.dart';
 import 'package:trading_app/core/widgets/price_flash.dart';
 import 'package:trading_app/core/widgets/stat_tiles.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
-import 'package:trading_app/features/markets/models/market_models.dart';
+import 'package:trading_app/features/markets/data/market_status.dart';
 import 'package:trading_app/features/markets/views/market_screen.dart';
 import 'package:trading_app/features/markets/widgets/feed_status_pill.dart';
+import 'package:trading_app/features/markets/widgets/market_status_pill.dart';
 import 'package:trading_app/features/markets/widgets/price_chart.dart';
 import 'package:trading_app/features/signals/views/ai_setup_detail_screen.dart';
 import 'package:trading_app/features/signals/views/signals_screen.dart';
@@ -141,7 +142,7 @@ void main() {
   // ── Header card ─────────────────────────────────────────────
 
   group('gold header card', () {
-    testWidgets('name, live price, 24h change with a word, feed pill, follow switch; the price opens Market',
+    testWidgets('name, live price, 24h change with a word, market status pill, follow switch; the price opens Market',
         (tester) async {
       await _pump(tester, AppRoutes.signals);
       final header = find.byType(AiInstrumentHeaderCard);
@@ -153,7 +154,9 @@ void main() {
       expect(find.descendant(of: header, matching: find.text('AI setups · 15m')), findsOneWidget);
       expect(find.descendant(of: header, matching: find.byType(PriceFlash)), findsOneWidget);
       expect(find.descendant(of: header, matching: find.text(price)), findsOneWidget);
-      expect(find.descendant(of: header, matching: find.byType(FeedStatusPill)), findsOneWidget);
+      // R7a3: the market status pill (session + socket + price age), not the feed pill
+      expect(find.descendant(of: header, matching: find.byType(MarketStatusPill)), findsOneWidget);
+      expect(find.descendant(of: header, matching: find.byType(FeedStatusPill)), findsNothing);
       expect(find.descendant(of: header, matching: find.textContaining('· 24h')), findsOneWidget);
       expect(find.descendant(of: header, matching: find.byType(SwitchListTile)), findsOneWidget);
       expect(find.text('Notify me of new gold setups'), findsOneWidget);
@@ -172,7 +175,7 @@ void main() {
       await _pump(
         tester,
         AppRoutes.signals,
-        extra: [instrumentFeedStatusProvider.overrideWith((ref, symbol) => FeedStatus.marketClosed)],
+        extra: [marketStatusProvider.overrideWith((ref, symbol) => const MarketStatus.closed())],
       );
       expect(
         find.descendant(of: find.byType(AiInstrumentHeaderCard), matching: find.text('Market closed')),

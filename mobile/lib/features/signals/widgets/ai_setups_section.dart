@@ -17,7 +17,8 @@ import '../../../core/widgets/stat_tiles.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../markets/data/instrument_resolver.dart';
 import '../../markets/data/market_providers.dart';
-import '../../markets/widgets/feed_status_pill.dart';
+import '../../markets/data/market_status.dart';
+import '../../markets/widgets/market_status_pill.dart';
 import '../data/ai_setups_repository.dart';
 import '../view_models/ai_setups_view_model.dart';
 import 'ai_setup_widgets.dart';
@@ -121,7 +122,8 @@ class AiInstrumentHeaderCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final l10n = AppLocalizations.of(context)!;
-    final feed = ref.watch(instrumentFeedStatusProvider(symbol));
+    // R7a3: نفس حالة السوق تبع شاشة الأداة (الجلسة + socket + عمر السعر)
+    final status = ref.watch(marketStatusProvider(symbol));
     return AppCard(
       highlight: true,
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xxs),
@@ -146,7 +148,9 @@ class AiInstrumentHeaderCard extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              Flexible(child: FeedStatusPill(status: feed, realSource: true)),
+              // ولا مرة شارة الاتصال هون: لحد ما تنعرف الحالة ما في شارة
+              if (status != null)
+                Flexible(child: MarketStatusPill(status: status, crossAxisAlignment: CrossAxisAlignment.end)),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -233,7 +237,13 @@ class _PriceArea extends ConsumerWidget {
                           runSpacing: AppSpacing.xxs,
                           crossAxisAlignment: WrapCrossAlignment.end,
                           children: [
-                            PriceFlash(price: quote.price, text: price, style: context.type.numHero),
+                            PriceFlash(
+                              price: quote.price,
+                              text: price,
+                              style: context.type.numHero,
+                              // R7a3: سوق مسكّر = بلا وميض
+                              flash: !(ref.watch(marketStatusProvider(symbol))?.isClosed ?? false),
+                            ),
                             Padding(
                               padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
                               child: Row(
@@ -355,10 +365,19 @@ class _CurrentSetup extends ConsumerWidget {
     } else if (store.hasError && !store.hasValue) {
       body = _InlineError(message: l10n.aiSetupsLoadError, onRetry: () => ref.invalidate(aiSetupsStoreProvider));
     } else {
+      // R7a3: السوق مسكّر → النص بيقول هيك ووقت الفتح (بدل "كل 15 دقيقة")
+      final status = ref.watch(marketStatusProvider(symbol));
+      final name = aiInstrumentName(l10n, symbol);
+      final opensAt = status?.isClosed ?? false ? status!.opensAt : null;
+      final opens = opensAt == null ? null : marketOpensParts(l10n, opensAt);
       body = _EmptyCurrent(
         text: notFollowing
-            ? l10n.aiCurrentEmptyNotFollowing(aiInstrumentName(l10n, symbol))
-            : l10n.aiSetupsEmpty(aiInstrumentName(l10n, symbol)),
+            ? l10n.aiCurrentEmptyNotFollowing(name)
+            : status?.isClosed ?? false
+                ? opens != null
+                    ? l10n.aiSetupsEmptyClosed(name, opens.$1, opens.$2)
+                    : l10n.aiSetupsEmptyClosedUnknown(name)
+                : l10n.aiSetupsEmpty(name),
       );
     }
     return Column(

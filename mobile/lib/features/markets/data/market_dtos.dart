@@ -6,7 +6,7 @@ import '../models/market_models.dart';
 // وعقد الأسعار بـ web/src/services/schemas.ts (QuoteSchema).
 
 /// `InstrumentRead`: id, symbol, source, market, base_asset, quote_asset,
-/// price_precision, is_active
+/// price_precision, is_active, session_calendar (R7a3)
 final class InstrumentDto {
   const InstrumentDto({
     required this.id,
@@ -15,6 +15,7 @@ final class InstrumentDto {
     required this.pricePrecision,
     required this.isActive,
     this.source,
+    this.sessionCalendar,
   });
 
   final String? id;
@@ -26,6 +27,9 @@ final class InstrumentDto {
   final int? pricePrecision;
   final bool? isActive;
 
+  /// R7a3: `session_calendar` as sent (parsed by `SessionCalendar.tryParse`)
+  final Object? sessionCalendar;
+
   factory InstrumentDto.fromJson(Json json) => InstrumentDto(
         id: json.string('id'),
         symbol: json.string('symbol'),
@@ -33,6 +37,7 @@ final class InstrumentDto {
         market: json.string('market'),
         pricePrecision: json.integer('price_precision'),
         isActive: json.boolean('is_active'),
+        sessionCalendar: json.raw['session_calendar'],
       );
 
   Map<String, Object?> toJson() => {
@@ -42,6 +47,7 @@ final class InstrumentDto {
         'market': market,
         'price_precision': pricePrecision,
         'is_active': isActive,
+        if (sessionCalendar != null) 'session_calendar': sessionCalendar,
       };
 
   /// null = مش صالحة للعرض (رمز ناقص، سوق غير مدعوم، أو موقوفة)

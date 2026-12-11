@@ -21,6 +21,7 @@ import 'package:trading_app/features/markets/data/instrument_resolver.dart';
 import 'package:trading_app/features/markets/data/market_cache.dart';
 import 'package:trading_app/features/markets/data/market_data_repository.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
+import 'package:trading_app/features/markets/data/market_status.dart';
 import 'package:trading_app/features/markets/data/simulated_market_source.dart';
 import 'package:trading_app/features/markets/models/instrument_catalog.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
@@ -29,6 +30,7 @@ import 'package:trading_app/features/markets/widgets/feed_status_pill.dart';
 import 'package:trading_app/features/markets/widgets/instrument_source_tag.dart';
 import 'package:trading_app/features/markets/widgets/last_updated_line.dart';
 import 'package:trading_app/features/markets/widgets/market_hero.dart';
+import 'package:trading_app/features/markets/widgets/market_status_pill.dart';
 import 'package:trading_app/features/markets/widgets/price_chart.dart';
 import 'package:trading_app/features/markets/widgets/signal_summary.dart';
 import 'package:trading_app/features/signals/data/signals_repository.dart';
@@ -105,7 +107,13 @@ final class _FakeRealGold implements MarketDataRepository {
 }
 
 /// Gold real (fake server id), the 3 pairs simulated, on the hybrid repository.
-List<Override> _hybridOverrides({DateTime? lastBar}) {
+/// R7a3: Saturday 17 Oct 2026 12:00 UTC: gold's session is closed (local rule)
+final _weekend = DateTime.utc(2026, 10, 17, 12);
+
+MarketStatus? _status(WidgetTester tester) =>
+    tester.widgetList<MarketStatusPill>(find.byType(MarketStatusPill)).map((p) => p.status).firstOrNull;
+
+List<Override> _hybridOverrides({DateTime? lastBar, DateTime? marketNow}) {
   final resolver = FakeInstrumentResolver(real: {'XAU/USD': _goldId});
   final source = SimulatedMarketSource(clock: () => kTestNow);
   return [
@@ -116,6 +124,7 @@ List<Override> _hybridOverrides({DateTime? lastBar}) {
       simulated: SimulatedMarketDataRepository(source: source),
       resolver: resolver,
     )),
+    if (marketNow != null) marketNowProvider.overrideWithValue(() => marketNow),
   ];
 }
 
@@ -123,11 +132,11 @@ Finder _sourceTag(SourceKind kind) => find.byWidgetPredicate((w) => w is SourceT
 
 Finder _row(String symbol) => find.byWidgetPredicate((w) => w is WatchlistRow && w.instrument.symbol == symbol);
 
-Future<void> _pumpMarket(WidgetTester tester, String symbol, {DateTime? lastBar}) async {
+Future<void> _pumpMarket(WidgetTester tester, String symbol, {DateTime? lastBar, DateTime? marketNow}) async {
   usePhoneSize(tester, height: 1800);
   await tester.pumpWidget(await testScope(
     TestApp(home: MarketScreen(symbol: symbol)),
-    overrides: _hybridOverrides(lastBar: lastBar),
+    overrides: _hybridOverrides(lastBar: lastBar, marketNow: marketNow),
   ));
   await tester.pumpAndSettle();
 }
@@ -512,17 +521,20 @@ void main() {
   });
 
   group('screens: hidden elements on the real instrument', () {
-    testWidgets('Market (gold real): Live pill (no second Live tag), real price, chart; no model read, plan bands, forecast, sizing, alerts',
+    testWidgets('Market (gold real, R7a3 no socket = Delayed, never Live): real price, chart; no model read, plan bands, forecast, sizing, alerts',
         (tester) async {
       final semantics = tester.ensureSemantics();
       await _pumpMarket(tester, 'XAU/USD');
       expect(find.text('2624.00'), findsOneWidget, reason: 'the last close of the 1h × 25 series');
       // U1: المصدر الحقيقي بوصف الشارة الصوتي بدل شارة "Live" تانية
       expect(_sourceTag(SourceKind.live), findsNothing);
-      expect(find.text('Live'), findsOneWidget);
-      expect(find.bySemanticsLabel('Price feed: Live, Source: live market data'), findsOneWidget);
+      // R7a3: سوق مفتوح بلا WebSocket (R4) = Delayed، مش Live
+      expect(find.text('Live'), findsNothing);
+      expect(find.text('Delayed'), findsOneWidget);
+      expect(find.bySemanticsLabel('Delayed, Source: live market data'), findsOneWidget);
       expect(find.text('Simulated'), findsNothing);
-      expect(tester.widget<FeedStatusPill>(find.byType(FeedStatusPill)).status, FeedStatus.live);
+      expect(_status(tester), MarketStatus.delayed);
+      expect(find.byType(FeedStatusPill), findsNothing);
       expect(find.byType(PriceChart), findsOneWidget);
       expect(tester.widget<PriceChart>(find.byType(PriceChart)).read, isNull);
       expect(tester.widget<PriceChart>(find.byType(PriceChart)).forecast, isNull);
@@ -535,17 +547,20 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('U1: real instrument = feed pill and no source tag; simulated = pill + Simulated tag', (tester) async {
+    testWidgets('U1/R7a3: real instrument = market status pill and no source tag; simulated = feed pill + Simulated tag',
+        (tester) async {
       final semantics = tester.ensureSemantics();
       await _pumpMarket(tester, 'XAU/USD');
-      expect(find.byType(FeedStatusPill), findsOneWidget);
-      expect(tester.widget<FeedStatusPill>(find.byType(FeedStatusPill)).realSource, isTrue);
+      expect(find.byType(FeedStatusPill), findsNothing);
+      expect(find.byType(MarketStatusPill), findsOneWidget);
+      expect(tester.widget<MarketStatusPill>(find.byType(MarketStatusPill)).realSource, isTrue);
       expect(find.byType(InstrumentSourceTag), findsNothing);
       expect(find.byType(SourceTag), findsNothing);
 
       await tester.pumpWidget(const SizedBox()); // شجرة جديدة للأداة التانية
       await _pumpMarket(tester, 'EUR/USD');
       expect(find.byType(FeedStatusPill), findsOneWidget);
+      expect(find.byType(MarketStatusPill), findsNothing);
       expect(tester.widget<FeedStatusPill>(find.byType(FeedStatusPill)).realSource, isFalse);
       expect(find.byType(InstrumentSourceTag), findsOneWidget);
       expect(find.descendant(of: find.byType(InstrumentSourceTag), matching: _sourceTag(SourceKind.demo)), findsOneWidget);
@@ -565,8 +580,8 @@ void main() {
 
     testWidgets('Market closed: last price with its time and the "Market closed" pill, no endless loading',
         (tester) async {
-      await _pumpMarket(tester, 'XAU/USD', lastBar: DateTime.utc(2026, 10, 16, 20));
-      expect(tester.widget<FeedStatusPill>(find.byType(FeedStatusPill)).status, FeedStatus.marketClosed);
+      await _pumpMarket(tester, 'XAU/USD', lastBar: DateTime.utc(2026, 10, 16, 20), marketNow: _weekend);
+      expect(_status(tester), MarketStatus.closed(opensAt: DateTime.utc(2026, 10, 18, 22)));
       expect(find.text('Market closed'), findsOneWidget);
       expect(find.text('2624.00'), findsOneWidget);
       expect(tester.widget<LastUpdatedLine>(find.byType(LastUpdatedLine)).updatedAt, DateTime.utc(2026, 10, 16, 21));
@@ -648,7 +663,10 @@ void main() {
     testWidgets('Home with the market closed: gold row shows the Market closed pill', (tester) async {
       usePhoneSize(tester, height: 1800);
       await tester.pumpWidget(
-        await testScope(const TestApp(), overrides: _hybridOverrides(lastBar: DateTime.utc(2026, 10, 16, 20))),
+        await testScope(
+          const TestApp(),
+          overrides: _hybridOverrides(lastBar: DateTime.utc(2026, 10, 16, 20), marketNow: _weekend),
+        ),
       );
       await tester.pumpAndSettle();
       expect(find.descendant(of: _row('XAU/USD'), matching: find.text('Market closed')), findsOneWidget);
@@ -658,7 +676,10 @@ void main() {
       usePhoneSize(tester, height: 2400);
       useLargeText(tester);
       await tester.pumpWidget(
-        await testScope(const TestApp(), overrides: _hybridOverrides(lastBar: DateTime.utc(2026, 10, 16, 20))),
+        await testScope(
+          const TestApp(),
+          overrides: _hybridOverrides(lastBar: DateTime.utc(2026, 10, 16, 20), marketNow: _weekend),
+        ),
       );
       await tester.pumpAndSettle();
       expect(find.descendant(of: _row('XAU/USD'), matching: find.text('Market closed')), findsOneWidget);
@@ -669,7 +690,8 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Arabic: the real Market screen reads مباشر once (pill) and says the source', (tester) async {
+    testWidgets('Arabic (R7a3): the real Market screen without the socket reads متأخر, never مباشر, and says the source',
+        (tester) async {
       final semantics = tester.ensureSemantics();
       usePhoneSize(tester, height: 1800);
       await tester.pumpWidget(await testScope(
@@ -678,10 +700,10 @@ void main() {
         overrides: _hybridOverrides(),
       ));
       await tester.pumpAndSettle();
-      expect(find.descendant(of: find.byType(FeedStatusPill), matching: find.text('مباشر')), findsOneWidget);
-      expect(find.text('مباشر'), findsOneWidget);
+      expect(find.descendant(of: find.byType(MarketStatusPill), matching: find.text('متأخر')), findsOneWidget);
+      expect(find.text('مباشر'), findsNothing);
       expect(_sourceTag(SourceKind.live), findsNothing);
-      expect(find.bySemanticsLabel('تدفق الأسعار: مباشر, المصدر: بيانات سوق مباشرة'), findsOneWidget);
+      expect(find.bySemanticsLabel('متأخر, المصدر: بيانات سوق مباشرة'), findsOneWidget);
       expect(find.text('محاكاة'), findsNothing);
       semantics.dispose();
     });

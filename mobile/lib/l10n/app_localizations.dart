@@ -306,6 +306,16 @@ class AppLocalizations {
       'feedMarketClosed': 'Market closed',
       'feedOffline': 'Offline',
       'feedError': 'Feed error',
+      // R7a3: market status of a real instrument
+      'marketOpensAt': 'Opens {day} {time}',
+      'marketOpensSpoken': 'opens {day} {time}',
+      'weekday1': 'Monday',
+      'weekday2': 'Tuesday',
+      'weekday3': 'Wednesday',
+      'weekday4': 'Thursday',
+      'weekday5': 'Friday',
+      'weekday6': 'Saturday',
+      'weekday7': 'Sunday',
       // H5a: offline cache
       'lastUpdated': 'Last updated {time}',
       'oldData': 'Old data',
@@ -1263,6 +1273,8 @@ class AppLocalizations {
       'aiFollowError': 'Your follow setting could not be loaded.',
       'aiSetupsEmpty': 'The AI checks {name} every 15 minutes while the market is open. Setups are rare; you’ll be notified when one appears.',
       'aiSetupsLoadError': 'AI setups could not be loaded.',
+      'aiSetupsEmptyClosed': 'The market is closed. The AI checks {name} again when it opens, {day} {time}.',
+      'aiSetupsEmptyClosedUnknown': 'The market is closed. The AI checks {name} again when it opens.',
       'aiSetupsCurrentTitle': 'Current setup',
       'aiStateDeveloping': 'Developing',
       'aiStateArmed': 'Armed',
@@ -1698,6 +1710,16 @@ class AppLocalizations {
       'feedMarketClosed': 'السوق مغلق',
       'feedOffline': 'غير متصل',
       'feedError': 'خطأ في التدفق',
+      // R7a3: حالة السوق لأداة حقيقية
+      'marketOpensAt': 'يفتح {day} {time}',
+      'marketOpensSpoken': 'يفتح {day} {time}',
+      'weekday1': 'الاثنين',
+      'weekday2': 'الثلاثاء',
+      'weekday3': 'الأربعاء',
+      'weekday4': 'الخميس',
+      'weekday5': 'الجمعة',
+      'weekday6': 'السبت',
+      'weekday7': 'الأحد',
       // H5a: offline cache
       'lastUpdated': 'آخر تحديث {time}',
       'oldData': 'بيانات قديمة',
@@ -2655,6 +2677,8 @@ class AppLocalizations {
       'aiFollowError': 'تعذّر تحميل إعداد المتابعة.',
       'aiSetupsEmpty': 'يفحص الذكاء الاصطناعي {name} كل 15 دقيقة أثناء فتح السوق. الفرص نادرة، وسيصلك إشعار عند ظهور واحدة.',
       'aiSetupsLoadError': 'تعذّر تحميل فرص الذكاء الاصطناعي.',
+      'aiSetupsEmptyClosed': 'السوق مغلق. سيعود الذكاء الاصطناعي لفحص {name} عند افتتاحه، {day} {time}.',
+      'aiSetupsEmptyClosedUnknown': 'السوق مغلق. سيعود الذكاء الاصطناعي لفحص {name} عند افتتاحه.',
       'aiSetupsCurrentTitle': 'الفرصة الحالية',
       'aiStateDeveloping': 'قيد التكوين',
       'aiStateArmed': 'جاهزة',
@@ -3115,6 +3139,11 @@ class AppLocalizations {
   String get lowDataTurnedOn => _v('lowDataTurnedOn');
   String feedStatusLabel(String status) => _f('feedStatusLabel', {'status': status});
   String get feedSourceReal => _v('feedSourceReal');
+  String marketOpensAt(String day, String time) => _f('marketOpensAt', {'day': day, 'time': time});
+  String marketOpensSpoken(String day, String time) => _f('marketOpensSpoken', {'day': day, 'time': time});
+
+  /// [weekday] = `DateTime.monday` (1) … `DateTime.sunday` (7)
+  String weekdayName(int weekday) => _v('weekday$weekday');
   String get change24h => _v('change24h');
   String get chartCandles => _v('chartCandles');
   String get chartLine => _v('chartLine');
@@ -4192,6 +4221,9 @@ class AppLocalizations {
   String get aiFollowError => _v('aiFollowError');
   String aiSetupsEmpty(String name) => _f('aiSetupsEmpty', {'name': name});
   String get aiSetupsLoadError => _v('aiSetupsLoadError');
+  String aiSetupsEmptyClosed(String name, String day, String time) =>
+      _f('aiSetupsEmptyClosed', {'name': name, 'day': day, 'time': time});
+  String aiSetupsEmptyClosedUnknown(String name) => _f('aiSetupsEmptyClosedUnknown', {'name': name});
   String get aiSetupsCurrentTitle => _v('aiSetupsCurrentTitle');
   String get aiStateDeveloping => _v('aiStateDeveloping');
   String get aiStateArmed => _v('aiStateArmed');

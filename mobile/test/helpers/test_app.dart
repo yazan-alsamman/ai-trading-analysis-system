@@ -28,6 +28,7 @@ import 'package:trading_app/features/auth/data/session_store.dart';
 import 'package:trading_app/features/community/data/posts_repository.dart';
 import 'package:trading_app/features/markets/data/market_data_repository.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
+import 'package:trading_app/features/markets/data/market_status.dart';
 import 'package:trading_app/features/markets/data/simulated_market_source.dart';
 import 'package:trading_app/features/membership/data/membership_repository.dart';
 import 'package:trading_app/features/membership/models/membership_models.dart';
@@ -162,6 +163,8 @@ Future<ProviderScope> testScope(
         ),
       if (restored) sessionRestoredProvider.overrideWith(_RestoredSession.new),
       clockProvider.overrideWith((ref) => Stream.value(kTestNow)),
+      // R7a3: ساعة حالة السوق على نفس الوقت الثابت (أربعاء = السوق مفتوح)
+      marketNowProvider.overrideWithValue(() => kTestNow),
       // ساعة التنبيهات (الإنشاء والانتهاء) على نفس الوقت الثابت
       alertsClockProvider.overrideWithValue(() => kTestNow),
       // اتصال وهمي (online) بدل connectivity_plus (ما في plugin بالاختبارات)
