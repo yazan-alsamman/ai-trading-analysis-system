@@ -3,4 +3,5 @@
 # A formal trial = a frozen plan that ends in a pass/fail verdict. Descriptive studies (E0, audits)
 # do not consume budget but are still logged in registry/runs.jsonl.
 budget: 12
-used: []   # appended by hand when a frozen plan is run: {id: E2, plan: ..., sha256: ..., date: ..., verdict: ...}
+used:      # appended by hand when a frozen plan is run: {id: E2, plan: ..., sha256: ..., date: ..., verdict: ...}
+  - {id: E2, plan: gold_ai/plans/E2_PLAN.md, sha256: efe4fe8f1a87222d821c6bfd299aeccd61e4ce89d253a0bb2dbb78d8067c5e56, date: 2026-12-11, verdict: FAIL, report: docs/E2_RESULT.md}
