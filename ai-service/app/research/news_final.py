@@ -677,7 +677,9 @@ def report(result_path: Path = RESULT, out: Path = REPORT) -> str:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="python -m app research news-impact final")
-    ap.add_argument("cmd", choices=("freeze", "read", "report", "b2-params"))
+    ap.add_argument(
+        "cmd", choices=("freeze", "read", "report", "b2-params", "shadow", "shadow-check")
+    )
     ap.add_argument("--clusters", type=Path, help="build 2012-01-01..2026-01-10")
     ap.add_argument("--calendar", type=Path, help="calendar.parquet (MT5)")
     ap.add_argument("--gvz", type=Path, help="FRED GVZCLS csv, downloaded after D")
@@ -694,12 +696,18 @@ def main(argv: list[str]) -> int:
     if args.cmd == "report":
         print(report())
         return 0
+    if args.cmd == "shadow-check":
+        from app.research import news_shadow
+
+        print(json.dumps(news_shadow.check(), indent=2, default=str))
+        return 0
     for name in ("clusters", "calendar", "gvz", "dgs2"):
         if getattr(args, name) is None:
             ap.error(f"{args.cmd} needs --{name}")
     frame = pd.read_parquet(args.clusters)
     calendar = pd.read_parquet(args.calendar)
-    calendar = calendar[calendar.ts_utc < d_end(args.d)]
+    if args.cmd != "shadow":  # the shadow scores clusters after D (plan §1)
+        calendar = calendar[calendar.ts_utc < d_end(args.d)]
     table = nr.e7_table(args.gvz, args.dgs2)
     u = None if args.no_m3 else nr.m3_days(args.m3_calendar)
     if args.cmd == "b2-params":
@@ -718,10 +726,16 @@ def main(argv: list[str]) -> int:
         print(json.dumps({k: rec[k] for k in ("D", "counts_2026_no_prices", "models")}, indent=2))
         return 0
     if args.bars is None:
-        ap.error("read needs --bars")
+        ap.error(f"{args.cmd} needs --bars")
     bars = pd.read_parquet(args.bars) if args.bars.suffix == ".parquet" else pd.read_csv(args.bars)
     bars["ts_utc"] = pd.to_datetime(bars.pop("ts") if "ts" in bars else bars.ts_utc, utc=True)
     minutes = bars.set_index("ts_utc").sort_index()
+    if args.cmd == "shadow":
+        from app.research import news_shadow
+
+        info = news_shadow.run(frame, calendar, table, u, minutes, args.bars, args.m3_calendar)
+        print(json.dumps(info, indent=2, default=str))
+        return 0
     source = {"file": args.bars.name, "sha256": sha256(args.bars), "rows": len(bars)}
     res = read(frame, calendar, table, u, minutes, args.d, args.m3_calendar, bars_source=source)
     print(json.dumps({k: res[k] for k in ("bid_bar_check", "clusters")}, indent=2, default=str))

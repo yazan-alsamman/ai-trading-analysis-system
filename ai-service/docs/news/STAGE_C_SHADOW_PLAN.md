@@ -86,3 +86,34 @@ stated (P2.6).
 At about 11 scored clusters a month, 30 clusters take close to three months, so the check cannot
 finish before the final submission (2027-01-07). The report can describe the plan and the first
 weeks of logs, not a signed-off result.
+
+## 6. Decisions taken while building (Fadi delegated these, 2026-12-11)
+
+Fadi asked to be consulted only on a change to a registered model, feature or pass rule, a
+user-facing flag, or the frozen record or a result. Everything below is outside that, and is
+logged here for his later review.
+
+1. **Start.** Clusters from 2026-11-11 02:00 UTC (`SHADOW_FROM`): the first minute after the
+   read's export, so no shadow bar was loaded by the read, and all are live-capture months.
+2. **Live window.** A cluster is scored only if every bar in [t0 - 60m, t0 + 60m) carries a spread
+   (the live builder writes one; history bars have none) and arrived within 120 s of its close.
+   Otherwise it is logged as skipped with the reason.
+3. **Same rules as the read.** Clusters, G3, targets, stage C bars and features come from the
+   read's own `test_frame`, with its spread rule. M3 days come from the same bars
+   (`m3_days_with_bars`).
+4. **Fingerprints.** Each run refits C_QL, BC and E1_QL on the registered training rows and
+   refuses unless all three match `final_freeze.json`.
+5. **Append-only.** Rows are added only for clusters after the last logged one; a row is never
+   rewritten. `runs.csv` keeps one line per run: commit, research code tree, bars sha256, last bar,
+   calendar hash and fingerprints.
+6. **Restart rule enforced.** A run refuses if `app/research` differs (git tree id) from the first
+   run's. A change there starts a new shadow directory.
+7. **No prices in the repo.** Rows hold log-unit quantiles and outcomes, pinball, coverage and
+   dollar widths only. The bars CSV stays on the run machine.
+8. **Bootstrap.** The loss rule uses an iid bootstrap over clusters (10,000 draws, seed
+   20261211). At about 30 clusters, week blocks would leave only 4 to 13 blocks.
+9. **Caveat (Fadi's note).** Forecasts are computed after the fact, in a weekly batch, not before
+   each release. The MT5 calendar's actual value has no publication time we can check, so the
+   shadow cannot prove the inputs were known at t0 + 5m; it checks the model and the live bars,
+   not the serving path.
+10. **Runbook.** `docs/news/SHADOW_RUNBOOK.md`.
