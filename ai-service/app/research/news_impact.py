@@ -486,6 +486,10 @@ def main(argv: list[str]) -> int:
         from app.research import news_run
 
         return news_run.main(argv[1:])
+    if argv[:1] == ["final"]:  # the 2026 cTrader final test (PREREG_E7_FINAL.md)
+        from app.research import news_final
+
+        return news_final.main(argv[1:])
     ap = argparse.ArgumentParser(prog="python -m app research news-impact", description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build", help="clusters, gates, targets, stage inputs (no model)")

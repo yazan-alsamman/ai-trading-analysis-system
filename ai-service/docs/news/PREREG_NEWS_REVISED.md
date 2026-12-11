@@ -386,3 +386,17 @@ model beside E1's, decides nothing, as §9.
 | CB Consumer Confidence Index | +1 | Prelim UoM Consumer Sentiment | +1 |
 | Building Permits, Housing Starts | +1 | Fed Interest Rate Decision | +1 |
 | Trade Balance (less negative = above forecast) | +1 | any event not listed | excluded from net USD z |
+
+### Addendum 2: B2 as a displayed descriptive baseline (§11) · 2026-12-04, before the 2026 read
+
+Written by Yazan (with Claude) on 2026-12-04 after Fadi agreed in principle by email the same day
+(subject "Re: News-impact registered run: E7 follow-up registration"); to be signed with
+`PREREG_E7_FINAL.md`. §11 serves only stages that pass. This addendum adds one exception, as a product
+decision and not as a research result: **B2** (OLS of y_60 on the lead's past median and the hour
+RV, residual quantiles) may be shown before each USD importance-3 release as the 20-80 range of the
+60-minute move in dollars, labelled as a **descriptive baseline and size estimate (no direction)**,
+never as a model that passed. Conditions: it starts only after the single read of the 2026 cTrader
+test (`PREREG_E7_FINAL.md`); the coverage shown is B2's coverage measured on that cTrader data, not on
+INZO; a lead event whose 2026 coverage is outside 45-65% is hidden or flagged; the shown B2 is a frozen
+version whose hash is in `docs/news/final_freeze.json`. No loss of any model is computed on live data
+after D (2026-11-10).
