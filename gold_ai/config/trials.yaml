@@ -5,3 +5,4 @@
 budget: 12
 used:      # appended by hand when a frozen plan is run: {id: E2, plan: ..., sha256: ..., date: ..., verdict: ...}
   - {id: E2, plan: gold_ai/plans/E2_PLAN.md, sha256: efe4fe8f1a87222d821c6bfd299aeccd61e4ce89d253a0bb2dbb78d8067c5e56, date: 2026-12-11, verdict: FAIL, report: docs/E2_RESULT.md}
+  - {id: E4, plan: gold_ai/plans/E4_PLAN.md, sha256: dfb8b98912f919122d3e085120ad21a7e39cb3001de0d93361bd5d2485da9987, date: 2026-12-11, verdict: FAIL, report: docs/E4_RESULT.md}

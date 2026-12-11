@@ -1,4 +1,4 @@
-E2 evaluation. plan sha efe4fe8f1a87, commit 8e0575fea672. H=30 m=1.5. DEV-OOS days 1282, VAL days 386
+E2 evaluation. plan sha efe4fe8f1a87, commit 717ef600c4b5. H=30 m=1.5. DEV-OOS days 1282, VAL days 386
 
 === P1 (edge = pred - c_hat > 0), all configs, DEV-OOS ===
           trades  trades/day  trades/day_med  trades/day_p90  no_trade_days%  meanR_net  meanR_gross  meanR_net_x2     win%      PF  avg_win  avg_loss  sharpe  sortino  pos_days%  pos_weeks%  pos_months%  median_day   total_R  R_wo_top10%days  max_underwater_d  corr_gold
@@ -160,4 +160,4 @@ mins_since_open    0.0187
 rsi_h1             0.0180
 ema_h1_50          0.0179
 
-seconds=42
+seconds=41

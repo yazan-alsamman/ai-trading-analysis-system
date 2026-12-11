@@ -34,3 +34,9 @@
 {"utc": "2026-12-11T01:54:54+00:00", "experiment": "E4_PLAN", "status": "frozen", "commit": "0c60b20c4d389be11eefbed047cec15b7b197fd5+dirty", "sha": "dfb8b98912f9"}
 {"utc": "2026-12-11T01:55:31+00:00", "experiment": "E4_train", "status": "started", "commit": "58f8789d1e9f8e6bee88df83614970fcc198de3c", "plan": "dfb8b98912f9"}
 {"utc": "2026-12-11T02:09:05+00:00", "experiment": "E4_train", "status": "ok", "commit": "58f8789d1e9f8e6bee88df83614970fcc198de3c+dirty", "plan": "dfb8b98912f9"}
+{"utc": "2026-12-11T02:09:17+00:00", "experiment": "E4_eval", "status": "started", "commit": "717ef600c4b5616b9bd39b54f551e69326f83649", "plan": "dfb8b98912f9"}
+{"utc": "2026-12-11T02:09:50+00:00", "experiment": "E4_eval", "status": "ok", "commit": "717ef600c4b5616b9bd39b54f551e69326f83649", "plan": "dfb8b98912f9", "verdict": "FAIL", "surprise": false}
+{"utc": "2026-12-11T02:10:22+00:00", "experiment": "E2_eval", "status": "started", "commit": "717ef600c4b5616b9bd39b54f551e69326f83649+dirty", "plan": "efe4fe8f1a87"}
+{"utc": "2026-12-11T02:11:03+00:00", "experiment": "E2_eval", "status": "ok", "commit": "717ef600c4b5616b9bd39b54f551e69326f83649+dirty", "plan": "efe4fe8f1a87", "verdict": "FAIL", "surprise": false}
+{"utc": "2026-12-11T02:11:08+00:00", "experiment": "E4_eval", "status": "started", "commit": "717ef600c4b5616b9bd39b54f551e69326f83649+dirty", "plan": "dfb8b98912f9"}
+{"utc": "2026-12-11T02:11:42+00:00", "experiment": "E4_eval", "status": "ok", "commit": "717ef600c4b5616b9bd39b54f551e69326f83649+dirty", "plan": "dfb8b98912f9", "verdict": "FAIL", "surprise": false}

@@ -115,10 +115,14 @@ def pbo(R: pd.DataFrame, s: int = 8) -> float:
     for ins in combinations(range(s), s // 2):
         i_idx = np.concatenate([blocks[k] for k in ins])
         o_idx = np.concatenate([blocks[k] for k in range(s) if k not in ins])
-        sr_i = X[i_idx].mean(0) / X[i_idx].std(0)
-        sr_o = X[o_idx].mean(0) / X[o_idx].std(0)
-        best = np.nanargmax(sr_i)
-        rank = stats.rankdata(sr_o)[best] / (X.shape[1] + 1)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            sr_i = X[i_idx].mean(0) / X[i_idx].std(0)
+            sr_o = X[o_idx].mean(0) / X[o_idx].std(0)
+        ok = np.isfinite(sr_i) & np.isfinite(sr_o)          # configs with no trades in a half are left out
+        if ok.sum() < 2:
+            continue
+        si, so = sr_i[ok], sr_o[ok]
+        rank = stats.rankdata(so)[np.argmax(si)] / (ok.sum() + 1)
         lam.append(np.log(rank / (1 - rank)))
     return float(np.mean(np.array(lam) <= 0))
 
