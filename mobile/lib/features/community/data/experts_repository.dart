@@ -35,8 +35,9 @@ PlanInterval? _interval(String? value) => switch (value) {
       _ => null,
     };
 
-/// `PlanRead` (أو `PlanBrief` بدون perks) → domain (null لو ناقص أو موقوف)
-ExpertPlan? expertPlanFromJson(Json json) {
+/// `PlanRead` (أو `PlanBrief` بدون perks) → domain (null لو ناقص، أو موقوف إلا مع
+/// [includeInactive]: خطط الخبير نفسه بلوحته)
+ExpertPlan? expertPlanFromJson(Json json, {bool includeInactive = false}) {
   final id = json.string('id');
   final name = json.string('name')?.trim();
   final price = json.number('price');
@@ -53,7 +54,8 @@ ExpertPlan? expertPlanFromJson(Json json) {
       interval == null) {
     return null;
   }
-  if (json.boolean('is_active') == false) return null;
+  final active = json.boolean('is_active') ?? true;
+  if (!active && !includeInactive) return null;
   final perks = json.object('perks');
   return ExpertPlan(
     id: id,
@@ -70,6 +72,7 @@ ExpertPlan? expertPlanFromJson(Json json) {
             for (final e in perks.raw.entries)
               if (e.value is bool) e.key: e.value! as bool,
           },
+    isActive: active,
   );
 }
 

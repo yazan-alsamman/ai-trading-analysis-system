@@ -1101,23 +1101,102 @@ class AppLocalizations {
       'subscribeFailed': 'The subscription didn’t go through and nothing was charged. Try again.',
       'chatDisclaimer': 'Experts share opinions, not financial advice. Not a broker.',
       'chatEmptyTitle': 'Start the conversation',
-      'chatEmptyBody': 'Ask {name} how they read a pair or manage risk. Replies here are simulated.',
+      'chatEmptyBody': 'Ask {name} how they read a pair or manage risk.',
       'chatHint': 'Message {name}',
       'chatSend': 'Send',
       'chatSending': 'Sending',
       'chatSent': 'Sent',
       'chatNotSent': 'Not sent',
       'chatOffline': 'You’re offline. Messages can’t be sent, and your draft stays here.',
-      'chatSimulatedReply': 'Simulated reply',
       'chatMessageMine': 'You, {time}: {body}. {status}',
-      'chatMessageTheirs': '{name}, {time}: {body}. Simulated reply',
+      'chatMessageTheirs': '{name}, {time}: {body}',
       'chatLatest': 'Jump to latest message',
-      'chatLockedTitle': 'Subscribe to chat with {name}',
-      'chatLockedBody': 'Chat is part of {name}’s plan. Subscriptions here are simulated: no payment is taken.',
+      'chatLockedTitle': 'Chat with {name} isn’t open',
       'chatLoadError': 'The conversation could not be loaded.',
       'chatOfflineBody': 'The conversation will load when you’re back online.',
       'chatNotFound': 'This expert is no longer listed',
       'chatCount': '{count} of {max} characters',
+      // Expert chat, real (R6c)
+      'chatRead': 'Read',
+      'chatEdited': 'Edited',
+      'chatDeleted': 'Message deleted',
+      'chatTyping': 'typing…',
+      'chatTypingLabel': '{name} is typing',
+      'chatReadOnly': 'Your subscription has ended. You can read this conversation, but you can’t send messages.',
+      'chatReadOnlyGeneric': 'This conversation is read-only.',
+      'chatIncludedIn': 'Chat is included in {plans}.',
+      'chatNotOffered': 'Chat isn’t part of {name}’s plans.',
+      'chatNoAccess': 'You no longer have access to this conversation.',
+      'chatOpen': 'Chat',
+      'chatOpenHint': 'Opens your chat with {name}',
+      'chatViewPast': 'View past chat',
+      'chatOlderError': 'Older messages couldn’t be loaded.',
+      'chatLoadingOlder': 'Loading older messages',
+      'chatEdit': 'Edit',
+      'chatDelete': 'Delete',
+      'chatEditTitle': 'Edit message',
+      'chatDeleteTitle': 'Delete this message?',
+      'chatDeleteBody': 'It will be removed for both of you. This can’t be undone.',
+      'chatEditExpired': 'This message can no longer be edited.',
+      'chatActionFailed': 'That didn’t work. Try again.',
+      'chatActionOffline': 'You’re offline. Try again when you’re back online.',
+      'chatMessageOptions': 'Message options',
+      'chatSubscriberFallback': 'Subscriber',
+      // Expert signals tab (R6c)
+      'expertTabProfile': 'Profile',
+      'expertTabSignals': 'Signals',
+      'expertSignalsTitle': 'The expert’s own signals',
+      'expertSignalsSubtitle': 'Made by {name}, not by the AI model.',
+      'expertSignalsLocked': 'Signals are for subscribers of {plans}.',
+      'expertSignalsNoPlan': 'None of {name}’s plans include signals.',
+      'expertSignalsSeePlans': 'See plans',
+      'expertSignalsEmptyTitle': 'No signals yet',
+      'expertSignalsEmptyBody': '{name} hasn’t shared any signals yet.',
+      'expertSignalsError': 'Signals couldn’t be loaded.',
+      'expertSignalsOffline': 'Signals load when you’re back online.',
+      'expertSignalsMoreError': 'More signals couldn’t be loaded.',
+      'signalStrength': 'Strength',
+      'signalStrengthLabel': 'Strength: {level}',
+      'strengthWeak': 'Weak',
+      'strengthModerate': 'Moderate',
+      'strengthStrong': 'Strong',
+      'expertSignalPrice': 'Price {price}',
+      'expertSignalEntry': 'Entry',
+      'expertSignalStop': 'Stop',
+      'expertSignalTarget': 'Target {n}',
+      'expertSignalClose': 'close {pct}%',
+      'expertSignalRisk': 'Risk',
+      'expertSignalRiskPct': '{pct}% of the account',
+      // Expert dashboard (R6c)
+      'expertDashboard': 'Expert dashboard',
+      'expertDashboardSubtitle': 'Messages, subscribers and plans',
+      'expertDashboardNew1': '1 new message',
+      'expertDashboardNewMany': '{count} new messages',
+      'dashSubscribers': 'Subscribers',
+      'dashNewMessages': 'New messages',
+      'dashPlans': 'Plans',
+      'dashPlansCount1': '1 plan',
+      'dashPlansCountMany': '{count} plans',
+      'dashMessages': 'Messages',
+      'dashViewAll': 'View all',
+      'dashNoMessages': 'No messages yet',
+      'dashNoMessagesBody': 'When a subscriber writes to you, the conversation shows here.',
+      'dashMessagesError': 'Messages couldn’t be loaded.',
+      'dashUnread': '{count} unread',
+      'dashYou': 'You: {text}',
+      'dashYourPlans': 'Your plans',
+      'dashPlanActive': 'Active',
+      'dashPlanPaused': 'Paused',
+      'dashPlanTrial': '{count} days free',
+      'dashNoPlans': 'You have no plans yet.',
+      'dashPlansError': 'Your plans couldn’t be loaded.',
+      'dashEditOnWeb': 'Edit your profile and plans on the web',
+      'dashEditOnWebHint': 'Opens Expert Studio in your browser app',
+      'dashLinkFailed': 'The page couldn’t be opened. Try again.',
+      'dashSeeAsTraders': 'See your page as traders see it',
+      'dashProfileError': 'Your expert profile couldn’t be loaded.',
+      'dashNoProfile': 'You don’t have an expert profile yet. Set it up on the web.',
+      'dashOfflineSection': 'You’re offline. This loads when you’re back online.',
       // Model forecast on the Market chart (H1)
       'forecastToggle': 'Forecast',
       'forecastToggleLoading': 'Forecast, loading',
@@ -2345,23 +2424,102 @@ class AppLocalizations {
       'subscribeFailed': 'لم يكتمل الاشتراك ولم يُحتسب أي مبلغ. حاول مجددًا.',
       'chatDisclaimer': 'الخبراء يشاركون آراءهم، وليست نصيحة مالية. لسنا وسيطًا.',
       'chatEmptyTitle': 'ابدأ المحادثة',
-      'chatEmptyBody': 'اسأل {name} عن قراءة زوج ما أو عن إدارة المخاطر. الردود هنا محاكاة.',
+      'chatEmptyBody': 'اسأل {name} عن قراءة زوج ما أو عن إدارة المخاطر.',
       'chatHint': 'رسالة إلى {name}',
       'chatSend': 'إرسال',
       'chatSending': 'جارٍ الإرسال',
       'chatSent': 'أُرسلت',
       'chatNotSent': 'لم تُرسل',
       'chatOffline': 'أنت غير متصل. لا يمكن إرسال الرسائل، ومسودتك تبقى هنا.',
-      'chatSimulatedReply': 'رد محاكى',
       'chatMessageMine': 'أنت، {time}: {body}. {status}',
-      'chatMessageTheirs': '{name}، {time}: {body}. رد محاكى',
+      'chatMessageTheirs': '{name}، {time}: {body}',
       'chatLatest': 'الانتقال إلى أحدث رسالة',
-      'chatLockedTitle': 'اشترك لمحادثة {name}',
-      'chatLockedBody': 'المحادثة جزء من خطة {name}. الاشتراكات هنا محاكاة: لا يُدفع أي مبلغ.',
+      'chatLockedTitle': 'المحادثة مع {name} غير متاحة',
       'chatLoadError': 'تعذّر تحميل المحادثة.',
       'chatOfflineBody': 'ستظهر المحادثة عند عودة الاتصال.',
       'chatNotFound': 'هذا الخبير لم يعد مدرجًا',
       'chatCount': '{count} من {max} حرفًا',
+      // Expert chat, real (R6c)
+      'chatRead': 'مقروءة',
+      'chatEdited': 'معدّلة',
+      'chatDeleted': 'حُذفت الرسالة',
+      'chatTyping': 'يكتب…',
+      'chatTypingLabel': '{name} يكتب الآن',
+      'chatReadOnly': 'انتهى اشتراكك. يمكنك قراءة هذه المحادثة، لكن لا يمكنك إرسال رسائل.',
+      'chatReadOnlyGeneric': 'هذه المحادثة للقراءة فقط.',
+      'chatIncludedIn': 'المحادثة متاحة ضمن {plans}.',
+      'chatNotOffered': 'المحادثة ليست ضمن خطط {name}.',
+      'chatNoAccess': 'لم يعد بإمكانك الوصول إلى هذه المحادثة.',
+      'chatOpen': 'محادثة',
+      'chatOpenHint': 'يفتح محادثتك مع {name}',
+      'chatViewPast': 'عرض المحادثة السابقة',
+      'chatOlderError': 'تعذّر تحميل الرسائل الأقدم.',
+      'chatLoadingOlder': 'جارٍ تحميل الرسائل الأقدم',
+      'chatEdit': 'تعديل',
+      'chatDelete': 'حذف',
+      'chatEditTitle': 'تعديل الرسالة',
+      'chatDeleteTitle': 'حذف هذه الرسالة؟',
+      'chatDeleteBody': 'ستُحذف لديكما معًا. لا يمكن التراجع عن ذلك.',
+      'chatEditExpired': 'لم يعد بالإمكان تعديل هذه الرسالة.',
+      'chatActionFailed': 'لم ينجح ذلك. حاول مجددًا.',
+      'chatActionOffline': 'أنت غير متصل. حاول مجددًا عند عودة الاتصال.',
+      'chatMessageOptions': 'خيارات الرسالة',
+      'chatSubscriberFallback': 'مشترك',
+      // Expert signals tab (R6c)
+      'expertTabProfile': 'الملف',
+      'expertTabSignals': 'الإشارات',
+      'expertSignalsTitle': 'إشارات الخبير الخاصة',
+      'expertSignalsSubtitle': 'من إعداد {name}، وليست من نموذج الذكاء الاصطناعي.',
+      'expertSignalsLocked': 'الإشارات لمشتركي {plans}.',
+      'expertSignalsNoPlan': 'لا تتضمّن أي خطة من خطط {name} الإشارات.',
+      'expertSignalsSeePlans': 'عرض الخطط',
+      'expertSignalsEmptyTitle': 'لا توجد إشارات بعد',
+      'expertSignalsEmptyBody': 'لم يشارك {name} أي إشارات بعد.',
+      'expertSignalsError': 'تعذّر تحميل الإشارات.',
+      'expertSignalsOffline': 'تظهر الإشارات عند عودة الاتصال.',
+      'expertSignalsMoreError': 'تعذّر تحميل المزيد من الإشارات.',
+      'signalStrength': 'القوة',
+      'signalStrengthLabel': 'القوة: {level}',
+      'strengthWeak': 'ضعيفة',
+      'strengthModerate': 'متوسطة',
+      'strengthStrong': 'قوية',
+      'expertSignalPrice': 'السعر {price}',
+      'expertSignalEntry': 'الدخول',
+      'expertSignalStop': 'وقف الخسارة',
+      'expertSignalTarget': 'الهدف {n}',
+      'expertSignalClose': 'إغلاق {pct}%',
+      'expertSignalRisk': 'المخاطرة',
+      'expertSignalRiskPct': '{pct}% من الحساب',
+      // Expert dashboard (R6c)
+      'expertDashboard': 'لوحة الخبير',
+      'expertDashboardSubtitle': 'الرسائل والمشتركون والخطط',
+      'expertDashboardNew1': 'رسالة جديدة واحدة',
+      'expertDashboardNewMany': 'رسائل جديدة: {count}',
+      'dashSubscribers': 'المشتركون',
+      'dashNewMessages': 'رسائل جديدة',
+      'dashPlans': 'الخطط',
+      'dashPlansCount1': 'خطة واحدة',
+      'dashPlansCountMany': 'الخطط: {count}',
+      'dashMessages': 'الرسائل',
+      'dashViewAll': 'عرض الكل',
+      'dashNoMessages': 'لا توجد رسائل بعد',
+      'dashNoMessagesBody': 'عندما يراسلك مشترك، تظهر المحادثة هنا.',
+      'dashMessagesError': 'تعذّر تحميل الرسائل.',
+      'dashUnread': 'غير مقروءة: {count}',
+      'dashYou': 'أنت: {text}',
+      'dashYourPlans': 'خططك',
+      'dashPlanActive': 'مفعّلة',
+      'dashPlanPaused': 'متوقفة',
+      'dashPlanTrial': '{count} أيام مجانًا',
+      'dashNoPlans': 'ليس لديك خطط بعد.',
+      'dashPlansError': 'تعذّر تحميل خططك.',
+      'dashEditOnWeb': 'عدّل ملفك وخططك على الويب',
+      'dashEditOnWebHint': 'يفتح استوديو الخبير في متصفحك',
+      'dashLinkFailed': 'تعذّر فتح الصفحة. حاول مجددًا.',
+      'dashSeeAsTraders': 'شاهد صفحتك كما يراها المتداولون',
+      'dashProfileError': 'تعذّر تحميل ملفك كخبير.',
+      'dashNoProfile': 'ليس لديك ملف خبير بعد. أنشئه على الويب.',
+      'dashOfflineSection': 'أنت غير متصل. يظهر هذا عند عودة الاتصال.',
       // توقّع النموذج على رسم الأداة (H1)
       'forecastToggle': 'التوقّع',
       'forecastToggleLoading': 'التوقّع، قيد التحميل',
@@ -3732,16 +3890,97 @@ class AppLocalizations {
   String get chatSent => _v('chatSent');
   String get chatNotSent => _v('chatNotSent');
   String get chatOffline => _v('chatOffline');
-  String get chatSimulatedReply => _v('chatSimulatedReply');
   String chatMessageMine(String time, String body, String status) => _f('chatMessageMine', {'time': time, 'body': body, 'status': status});
   String chatMessageTheirs(String name, String time, String body) => _f('chatMessageTheirs', {'name': name, 'time': time, 'body': body});
   String get chatLatest => _v('chatLatest');
   String chatLockedTitle(String name) => _f('chatLockedTitle', {'name': name});
-  String chatLockedBody(String name) => _f('chatLockedBody', {'name': name});
   String get chatLoadError => _v('chatLoadError');
   String get chatOfflineBody => _v('chatOfflineBody');
   String get chatNotFound => _v('chatNotFound');
   String chatCount(String count, String max) => _f('chatCount', {'count': count, 'max': max});
+
+  // Expert chat, real (R6c)
+  String get chatRead => _v('chatRead');
+  String get chatEdited => _v('chatEdited');
+  String get chatDeleted => _v('chatDeleted');
+  String get chatTyping => _v('chatTyping');
+  String chatTypingLabel(String name) => _f('chatTypingLabel', {'name': name});
+  String get chatReadOnly => _v('chatReadOnly');
+  String get chatReadOnlyGeneric => _v('chatReadOnlyGeneric');
+  String chatIncludedIn(String plans) => _f('chatIncludedIn', {'plans': plans});
+  String chatNotOffered(String name) => _f('chatNotOffered', {'name': name});
+  String get chatNoAccess => _v('chatNoAccess');
+  String get chatOpen => _v('chatOpen');
+  String chatOpenHint(String name) => _f('chatOpenHint', {'name': name});
+  String get chatViewPast => _v('chatViewPast');
+  String get chatOlderError => _v('chatOlderError');
+  String get chatLoadingOlder => _v('chatLoadingOlder');
+  String get chatEdit => _v('chatEdit');
+  String get chatDelete => _v('chatDelete');
+  String get chatEditTitle => _v('chatEditTitle');
+  String get chatDeleteTitle => _v('chatDeleteTitle');
+  String get chatDeleteBody => _v('chatDeleteBody');
+  String get chatEditExpired => _v('chatEditExpired');
+  String get chatActionFailed => _v('chatActionFailed');
+  String get chatActionOffline => _v('chatActionOffline');
+  String get chatMessageOptions => _v('chatMessageOptions');
+  String get chatSubscriberFallback => _v('chatSubscriberFallback');
+
+  // Expert signals tab (R6c)
+  String get expertTabProfile => _v('expertTabProfile');
+  String get expertTabSignals => _v('expertTabSignals');
+  String get expertSignalsTitle => _v('expertSignalsTitle');
+  String expertSignalsSubtitle(String name) => _f('expertSignalsSubtitle', {'name': name});
+  String expertSignalsLocked(String plans) => _f('expertSignalsLocked', {'plans': plans});
+  String expertSignalsNoPlan(String name) => _f('expertSignalsNoPlan', {'name': name});
+  String get expertSignalsSeePlans => _v('expertSignalsSeePlans');
+  String get expertSignalsEmptyTitle => _v('expertSignalsEmptyTitle');
+  String expertSignalsEmptyBody(String name) => _f('expertSignalsEmptyBody', {'name': name});
+  String get expertSignalsError => _v('expertSignalsError');
+  String get expertSignalsOffline => _v('expertSignalsOffline');
+  String get expertSignalsMoreError => _v('expertSignalsMoreError');
+  String get signalStrength => _v('signalStrength');
+  String signalStrengthLabel(String level) => _f('signalStrengthLabel', {'level': level});
+  String get strengthWeak => _v('strengthWeak');
+  String get strengthModerate => _v('strengthModerate');
+  String get strengthStrong => _v('strengthStrong');
+  String expertSignalPrice(String price) => _f('expertSignalPrice', {'price': price});
+  String get expertSignalEntry => _v('expertSignalEntry');
+  String get expertSignalStop => _v('expertSignalStop');
+  String expertSignalTarget(int n) => _f('expertSignalTarget', {'n': '$n'});
+  String expertSignalClose(String pct) => _f('expertSignalClose', {'pct': pct});
+  String get expertSignalRisk => _v('expertSignalRisk');
+  String expertSignalRiskPct(String pct) => _f('expertSignalRiskPct', {'pct': pct});
+
+  // Expert dashboard (R6c)
+  String get expertDashboard => _v('expertDashboard');
+  String get expertDashboardSubtitle => _v('expertDashboardSubtitle');
+  String expertDashboardNew(int count) =>
+      count == 1 ? _v('expertDashboardNew1') : _f('expertDashboardNewMany', {'count': '$count'});
+  String get dashSubscribers => _v('dashSubscribers');
+  String get dashNewMessages => _v('dashNewMessages');
+  String get dashPlans => _v('dashPlans');
+  String dashPlansCount(int count) => count == 1 ? _v('dashPlansCount1') : _f('dashPlansCountMany', {'count': '$count'});
+  String get dashMessages => _v('dashMessages');
+  String get dashViewAll => _v('dashViewAll');
+  String get dashNoMessages => _v('dashNoMessages');
+  String get dashNoMessagesBody => _v('dashNoMessagesBody');
+  String get dashMessagesError => _v('dashMessagesError');
+  String dashUnread(int count) => _f('dashUnread', {'count': '$count'});
+  String dashYou(String text) => _f('dashYou', {'text': text});
+  String get dashYourPlans => _v('dashYourPlans');
+  String get dashPlanActive => _v('dashPlanActive');
+  String get dashPlanPaused => _v('dashPlanPaused');
+  String dashPlanTrial(int days) => _f('dashPlanTrial', {'count': '$days'});
+  String get dashNoPlans => _v('dashNoPlans');
+  String get dashPlansError => _v('dashPlansError');
+  String get dashEditOnWeb => _v('dashEditOnWeb');
+  String get dashEditOnWebHint => _v('dashEditOnWebHint');
+  String get dashLinkFailed => _v('dashLinkFailed');
+  String get dashSeeAsTraders => _v('dashSeeAsTraders');
+  String get dashProfileError => _v('dashProfileError');
+  String get dashNoProfile => _v('dashNoProfile');
+  String get dashOfflineSection => _v('dashOfflineSection');
 
   // Model forecast on the Market chart (H1)
   String get forecastToggle => _v('forecastToggle');

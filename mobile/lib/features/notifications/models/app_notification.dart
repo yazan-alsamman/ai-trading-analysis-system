@@ -42,6 +42,7 @@ final class AppNotification {
     this.symbol,
     this.readAt,
     this.type,
+    this.conversationId,
   });
 
   final String id;
@@ -58,6 +59,9 @@ final class AppNotification {
   final String? symbol;
   final DateTime? readAt;
 
+  /// R6c: `data.conversation_id` (نوع `chat_message`): الضغط بيفتح المحادثة إذا لسّا إلك
+  final String? conversationId;
+
   bool get isRead => readAt != null;
 
   AppNotification withRead(bool read, {DateTime? at}) => AppNotification(
@@ -69,6 +73,7 @@ final class AppNotification {
         symbol: symbol,
         readAt: read ? (readAt ?? at ?? DateTime.now().toUtc()) : null,
         type: type,
+        conversationId: conversationId,
       );
 }
 

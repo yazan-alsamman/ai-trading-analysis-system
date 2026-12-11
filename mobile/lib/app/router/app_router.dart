@@ -15,8 +15,9 @@ import '../../features/auth/views/splash_screen.dart';
 import '../../features/auth/views/welcome_screen.dart';
 import '../../features/backtest/views/backtest_screen.dart';
 import '../../features/community/views/community_screen.dart';
-import '../../features/community/data/expert_chat_repository.dart';
+import '../../features/community/view_models/expert_chat_view_model.dart';
 import '../../features/community/views/expert_chat_screen.dart';
+import '../../features/community/views/expert_dashboard_screen.dart';
 import '../../features/community/views/expert_detail_screen.dart';
 import '../../features/help/views/help_about_screen.dart';
 import '../../features/help/views/legal_screen.dart';
@@ -36,7 +37,10 @@ import '../../features/profile/views/security_screen.dart';
 import '../../features/settings/views/settings_screen.dart';
 import '../../features/signals/views/signal_detail_screen.dart';
 import '../../features/signals/views/signals_screen.dart';
+import '../../core/database/user_cache_guard.dart';
+import '../../models/user_model.dart';
 import '../shell/app_shell.dart';
+import '../shell/shell_tab.dart';
 import 'app_routes.dart';
 import 'navigator_key.dart';
 
@@ -127,6 +131,11 @@ List<RouteBase> _routes() => [
         },
       ),
       GoRoute(path: AppRoutes.designSystem, builder: (context, state) => const DesignSystemScreen()),
+      // R6c: محادثة بمعرّفها (لوحة الخبير، إشعار) - شاشة كاملة فوق الـ shell
+      GoRoute(
+        path: '/conversations/:id',
+        builder: (context, state) => ExpertChatScreen(target: ChatTarget.conversation(state.pathParameters['id']!)),
+      ),
 
       // ── الـ shell: 5 فروع (نفس ترتيب ShellTab) ────────────────
       StatefulShellRoute.indexedStack(
@@ -201,17 +210,17 @@ List<RouteBase> _routes() => [
                     path: 'experts/:id',
                     builder: (context, state) => ExpertDetailScreen(expertId: state.pathParameters['id']!),
                     routes: [
-                      // محادثة = شاشة كاملة بدون شريط سفلي (الجذر). لحد R6c ما
-                      // بتنفتح مع خبير حقيقي: المسار بيرجع للملف
+                      // R6c: محادثة = شاشة كاملة بدون شريط سفلي (الجذر)
                       GoRoute(
                         path: 'chat',
                         parentNavigatorKey: appNavigatorKey,
-                        redirect: (context, state) =>
-                            kExpertChatConnected ? null : AppRoutes.expertDetail(state.pathParameters['id']!),
-                        builder: (context, state) => ExpertChatScreen(expertId: state.pathParameters['id']!),
+                        builder: (context, state) =>
+                            ExpertChatScreen(target: ChatTarget.expert(state.pathParameters['id']!)),
                       ),
                     ],
                   ),
+                  // R6c: الخبير بيفتح ملفه من Experts → لوحته
+                  _expertDashboardRoute(),
                 ],
               ),
             ],
@@ -225,6 +234,7 @@ List<RouteBase> _routes() => [
                   GoRoute(path: 'edit', builder: (context, state) => const EditProfileScreen()),
                   GoRoute(path: 'security', builder: (context, state) => const SecurityScreen()),
                   GoRoute(path: 'plans', builder: (context, state) => const PlansScreen()),
+                  _expertDashboardRoute(),
                   GoRoute(
                     path: 'settings',
                     builder: (context, state) => const SettingsScreen(),
@@ -262,6 +272,28 @@ List<RouteBase> _routes() => [
 GoRoute _marketRoute() => GoRoute(
       path: 'market/:symbol',
       builder: (context, state) => MarketScreen(symbol: state.pathParameters['symbol']!),
+    );
+
+/// R6c: لوحة الخبير (Profile + Community). لغير الخبير المسار بيرجع لجذر التبويب.
+/// "View all" = كل المحادثات؛ "preview" = ملفك متل ما بيشوفه المتداول.
+GoRoute _expertDashboardRoute() => GoRoute(
+      path: 'expert-dashboard',
+      redirect: (context, state) {
+        final auth = ProviderScope.containerOf(context, listen: false).read(authStateProvider);
+        final expert = auth is SignedIn && auth.user.role == UserRole.expert;
+        if (expert) return null;
+        return AppRoutes.tab(AppRoutes.tabOf(state.uri.path) ?? ShellTab.profile);
+      },
+      builder: (context, state) => const ExpertDashboardScreen(),
+      routes: [
+        GoRoute(path: 'messages', builder: (context, state) => const ExpertConversationsScreen()),
+        GoRoute(
+          path: 'preview',
+          builder: (context, state) => Consumer(
+            builder: (context, ref, _) => ExpertDetailScreen(expertId: ref.watch(cacheOwnerProvider)),
+          ),
+        ),
+      ],
     );
 
 /// تفاصيل إشارة - `:id` بفرع Signals، و`signal/:id` بالفروع يلي فيها شاشة

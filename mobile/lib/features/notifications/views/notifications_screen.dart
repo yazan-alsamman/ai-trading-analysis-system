@@ -10,6 +10,8 @@ import '../../../core/widgets/not_advice_notice.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../core/widgets/segment_label.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../community/data/expert_chat_repository.dart';
+import '../../community/models/chat_message.dart';
 import '../../alerts/models/price_alert.dart';
 import '../../alerts/view_models/alerts_view_model.dart';
 import '../../alerts/widgets/alerts_section.dart';
@@ -201,12 +203,29 @@ class _Inbox extends ConsumerWidget {
     }
   }
 
-  /// R6a: بيفتح الأداة بس إذا بالكتالوج (غير هيك ما في شي ظاهر، بس مقروء)
+  /// R6a: بيفتح الأداة بس إذا بالكتالوج (غير هيك ما في شي ظاهر، بس مقروء).
+  /// R6c: `chat_message` بيفتح المحادثة إذا لسّا إلك (`GET /conversations/{id}`)،
+  /// غير هيك بس مقروء.
   void _open(BuildContext context, WidgetRef ref, AppNotification notification) {
     ref.read(notificationsViewModelProvider.notifier).setRead(notification.id, read: true).ignore();
+    if (notification.type == 'chat_message') {
+      if (notification.conversationId case final id?) _openChat(context, ref, id);
+      return;
+    }
     if (notification.symbol case final symbol? when catalogInstrument(symbol) != null) {
       context.pushMarket(catalogInstrument(symbol)!.symbol);
     }
+  }
+
+  Future<void> _openChat(BuildContext context, WidgetRef ref, String conversationId) async {
+    ChatConversation? conversation;
+    try {
+      conversation = await ref.read(expertChatRepositoryProvider).conversation(conversationId);
+    } catch (_) {
+      conversation = null; // 403 / مش موجودة / ما في اتصال: بس مقروء
+    }
+    if (conversation == null || !context.mounted) return;
+    await context.pushConversation(conversation.id);
   }
 
   @override

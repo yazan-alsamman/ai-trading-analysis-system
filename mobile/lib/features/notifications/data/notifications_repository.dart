@@ -33,7 +33,9 @@ final class NotificationDto {
     final title = json.string('title')?.trim();
     final createdAt = json.dateTime('created_at');
     if (id == null || id.isEmpty || kind == null || title == null || title.isEmpty || createdAt == null) return null;
-    final symbol = _symbol(json.object('data'));
+    final data = json.object('data');
+    final symbol = _symbol(data);
+    final conversation = data?.string('conversation_id')?.trim();
     return AppNotification(
       id: id,
       kind: kind,
@@ -43,6 +45,7 @@ final class NotificationDto {
       symbol: symbol,
       readAt: json.dateTime('read_at'),
       type: type,
+      conversationId: conversation == null || conversation.isEmpty ? null : conversation,
     );
   }
 

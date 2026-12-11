@@ -19,7 +19,7 @@ import 'package:trading_app/features/auth/views/splash_screen.dart';
 import 'package:trading_app/features/auth/views/welcome_screen.dart';
 import 'package:trading_app/features/backtest/views/backtest_screen.dart';
 import 'package:trading_app/features/community/views/expert_chat_screen.dart';
-import 'package:trading_app/features/community/views/expert_detail_screen.dart';
+import 'package:trading_app/features/community/views/expert_dashboard_screen.dart';
 import 'package:trading_app/features/help/views/legal_screen.dart';
 import 'package:trading_app/features/home/views/home_screen.dart';
 import 'package:trading_app/features/home/widgets/watchlist_row.dart';
@@ -337,20 +337,26 @@ void main() {
       });
     }
 
-    testWidgets('expert chat route is blocked until R6c: it opens the expert profile (back → Community)',
-        (tester) async {
+    testWidgets('R6c: the expert chat route opens the real chat screen (no redirect); back closes it', (tester) async {
       await _pump(tester, route: AppRoutes.community);
       testRouter(tester).push<void>(AppRoutes.expertChat('expert-1'));
       await settleMocks(tester);
-      expect(find.byType(ExpertChatScreen), findsNothing);
-      expect(find.byType(ExpertDetailScreen), findsOneWidget);
-      expect(_location(tester), AppRoutes.expertDetail('expert-1'));
+      expect(find.byType(ExpertChatScreen), findsOneWidget);
+      expect(_location(tester), AppRoutes.expertChat('expert-1'));
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.byType(ExpertDetailScreen), findsNothing);
-      expect(_visibleBar(), findsOneWidget);
-      expect(_location(tester), AppRoutes.community);
+      expect(find.byType(ExpertChatScreen), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('R6c: the expert dashboard route is for Expert accounts only (others land on the tab root)',
+        (tester) async {
+      await _pump(tester, route: AppRoutes.profile);
+      testRouter(tester).push<void>(AppRoutes.expertDashboard());
+      await settleMocks(tester);
+      expect(find.byType(ExpertDashboardScreen), findsNothing);
+      expect(_location(tester), AppRoutes.profile);
     });
   });
 

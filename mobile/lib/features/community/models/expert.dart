@@ -79,7 +79,7 @@ final class Expert {
   /// `subscribers_count` (0 = ما بينعرض)
   final int subscribersCount;
 
-  /// `chat_enabled` (المحادثة بتنبنى بـ R6c؛ لهلق ما بتنعرض)
+  /// `chat_enabled` (R6c: المحادثة بس لما مفعّلة عند الخبير)
   final bool chatEnabled;
 
   /// الخطط الفعّالة، الأرخص أول. بالقائمة = `cheapest_plan` بس.
@@ -93,4 +93,10 @@ final class Expert {
 
   /// الخطة الأرخص (null = ما في خطة، ما في اشتراك)
   ExpertPlan? get plan => plans.isEmpty ? null : plans.first;
+
+  /// R6c: الخطط يلي فيها [perk] (`chat` / `signals_feed`)، الأرخص أول
+  List<ExpertPlan> plansWith(String perk) => [
+        for (final p in plans)
+          if (p.hasPerk(perk)) p,
+      ];
 }

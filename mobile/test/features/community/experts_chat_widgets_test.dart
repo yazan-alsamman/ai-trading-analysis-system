@@ -1,20 +1,25 @@
 // R8 (بدل اختبارات T2 المحاكاة): واجهة الخبراء الحقيقية - بطاقة الخبير (حالة
 // الاشتراك من `GET /me/subscriptions`، بدون Chat لحد R6c)، الإلغاء بآخر الفترة +
 // Resume بملف الخبير، sheet الاشتراك (خطة، تجربة، "مش نصيحة مالية"، دفع تجريبي)
-// → صفحة الدفع (WebView وهمي) → الحالة من جديد. شاشة المحادثة (R6c، محاكاة)
-// بتضل مختبرة مباشرة: مقفولة بدون اشتراك، إرسال وحالاته، بدون اتصال، RTL، 2.0.
+// → صفحة الدفع (WebView وهمي) → الحالة من جديد. R6c: المحادثة الحقيقية (خادم
+// محادثات بالذاكرة، test/helpers/fake_chat.dart): زر Chat / ملاحظة الخطط، مقفولة،
+// للقراءة بس، إرسال وحالاته، بدون اتصال، تعديل / حذف، Read، "عم يكتب"، RTL، 2.0.
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:trading_app/app/router/app_navigator.dart';
 import 'package:trading_app/core/data/network_status.dart';
 import 'package:trading_app/core/network/api_exception.dart';
+import 'package:trading_app/core/network/api_providers.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/features/community/data/expert_chat_repository.dart';
 import 'package:trading_app/features/community/data/expert_subscriptions_repository.dart';
+import 'package:trading_app/features/community/data/experts_repository.dart';
 import 'package:trading_app/features/community/models/chat_message.dart';
+import 'package:trading_app/features/community/view_models/expert_chat_view_model.dart';
 import 'package:trading_app/features/community/view_models/expert_subscriptions_view_model.dart';
 import 'package:trading_app/features/community/views/checkout_screen.dart';
 import 'package:trading_app/features/community/views/community_screen.dart';
@@ -25,6 +30,7 @@ import 'package:trading_app/features/community/widgets/checkout_web_page.dart';
 import 'package:trading_app/features/community/widgets/expert_card.dart';
 import 'package:trading_app/features/community/widgets/subscribe_sheet.dart';
 
+import '../../helpers/fake_chat.dart';
 import '../../helpers/fake_checkout_web_page.dart';
 import '../../helpers/fake_experts.dart';
 import '../../helpers/test_app.dart';
@@ -32,33 +38,6 @@ import '../../helpers/test_app.dart';
 /// رابط النتيجة تبع الخادم (بدون return_url)
 String doneUrl(String status) =>
     'https://$kTestCheckoutHost/api/v1/pay/demo/chk-1/done?checkout_id=chk-1&status=$status';
-
-/// محادثة بتفشل أول [failures] إرسالات
-class FlakyChatRepository extends SimulatedExpertChatRepository {
-  FlakyChatRepository({required super.hasChatAccess, this.failures = 1})
-      : super(userId: () => 'test-user', languageCode: () => 'en', latency: const Duration(milliseconds: 100));
-
-  int failures;
-
-  @override
-  Future<ChatMessage> send(ChatConversation conversation, {required String body, required String clientId}) async {
-    if (failures > 0) {
-      failures--;
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-      throw const ChatSendException();
-    }
-    return super.send(conversation, body: body, clientId: clientId);
-  }
-}
-
-Override flakyChat() => expertChatRepositoryProvider.overrideWith((ref) {
-      final repo = FlakyChatRepository(
-        hasChatAccess: (id) async =>
-            (await ref.read(expertSubscriptionsRepositoryProvider).mine()).any((s) => s.expertId == id && s.allowsChat),
-      );
-      ref.onDispose(repo.dispose);
-      return repo;
-    });
 
 /// اشتراك فعّال عند لينا (فيه `chat`) عالخادم
 FakeExpertSubscriptionsRepository subscribedToLina() => FakeExpertSubscriptionsRepository(rows: [fakeSubscriptionRow()]);
@@ -94,7 +73,11 @@ Future<void> openExpertsTab(
 
 Finder cardOf(String name) => find.ancestor(of: find.text(name), matching: find.byType(ExpertCard));
 
-/// شاشة المحادثة مباشرة (R6c: المسار نفسه مقفول للخبراء الحقيقيين)
+/// خادم المحادثات (بالذاكرة) تبع الاختبار
+late FakeChatServer chat;
+
+/// شاشة المحادثة مع لينا مباشرة. الخادم بيسمح بالفتح؛ القرار (ميزة `chat` +
+/// `chat_enabled`) من الاشتراك. [history] = رسائل لينا القديمة.
 Future<void> openChat(
   WidgetTester tester, {
   bool subscribed = true,
@@ -102,22 +85,44 @@ Future<void> openChat(
   String theme = 'light',
   List<Override> overrides = const [],
   double height = 812,
+  int history = 0,
+  ChatTarget target = const ChatTarget.expert(kLinaId),
 }) async {
   subs = subscribed ? subscribedToLina() : FakeExpertSubscriptionsRepository();
+  chat = FakeChatServer(clock: () => DateTime.now().toUtc());
+  chat.openAllowed.add(kLinaId);
+  if (history > 0) {
+    chat.addConversation(
+      fakeConversationRow(id: 'conv-$kLinaId', expertId: kLinaId, unread: history),
+      chat.history('conv-$kLinaId', kLinaId, history),
+    );
+  }
   usePhoneSize(tester, height: height);
   await tester.pumpWidget(await testScope(
-    const TestApp(home: ExpertChatScreen(expertId: kLinaId)),
+    TestApp(home: ExpertChatScreen(target: target)),
     locale: locale,
     prefs: {themeModeStorageKey: theme},
-    overrides: [expertSubscriptionsRepositoryProvider.overrideWithValue(subs), ...overrides],
+    overrides: [
+      expertSubscriptionsRepositoryProvider.overrideWithValue(subs),
+      expertChatRepositoryProvider.overrideWithValue(chat),
+      ...overrides,
+    ],
   ));
   await waitFor(tester);
 }
 
-/// مهلات المحاكاة (فتح المحادثة، الإرسال) بتخلص
-Future<void> waitFor(WidgetTester tester, [Duration duration = const Duration(milliseconds: 1200)]) async {
+/// الطلبات (بالذاكرة) بتخلص
+Future<void> waitFor(WidgetTester tester, [Duration duration = const Duration(milliseconds: 100)]) async {
   await tester.pump();
   await tester.pump(duration);
+  await tester.pumpAndSettle();
+}
+
+/// ضغطة مطوّلة عالفقاعة → خيار من القائمة
+Future<void> messageOption(WidgetTester tester, String text, String option) async {
+  await tester.longPress(find.text(text));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(option).last);
   await tester.pumpAndSettle();
 }
 
@@ -181,20 +186,64 @@ void main() {
         findsOneWidget,
       );
       expect(planButton, findsNothing);
-      expect(find.text('Chat'), findsNothing);
+      // R6c: الخطة فيها `chat` والخبيرة مفعّلتها → زر Chat ببطاقة الحالة
+      expect(find.text('Chat'), findsOneWidget);
       semantics.dispose();
     });
 
-    testWidgets('no Chat for a real expert even with the chat perk; the chat route opens the profile instead',
+    testWidgets('R6c: chat perk + chat_enabled → Chat on the status card opens the real chat (POST /conversations)',
         (tester) async {
-      expect(kExpertChatConnected, isFalse);
-      await openExpertsTab(tester, server: subscribedToLina());
-      expect(find.text('Chat'), findsNothing);
-      testRouter(tester).push<void>(AppRoutes.expertChat(kLinaId));
+      final server = FakeChatServer()..openAllowed.add(kLinaId);
+      await openExpertsTab(
+        tester,
+        server: subscribedToLina(),
+        overrides: [expertChatRepositoryProvider.overrideWithValue(server)],
+      );
+      await openProfile(tester);
+      expect(find.text('Chat is included in Gold desk.'), findsNothing);
+      await tester.tap(find.text('Chat'));
       await tester.pumpAndSettle();
-      expect(find.byType(ExpertChatScreen), findsNothing);
-      expect(find.byType(ExpertDetailScreen), findsOneWidget);
+      expect(find.byType(ExpertChatScreen), findsOneWidget);
+      expect(server.openCalls, 1);
+      expect(find.byType(TextField), findsOneWidget);
+    });
+
+    testWidgets('R6c: no subscription with chat → "Chat is included in <plans>", no Chat button', (tester) async {
+      await openExpertsTab(tester);
+      await openProfile(tester);
+      expect(find.text('Chat is included in Gold desk.'), findsOneWidget);
       expect(find.text('Chat'), findsNothing);
+    });
+
+    testWidgets('R6c: a plan without the chat perk → no Chat and no note', (tester) async {
+      final experts = FakeExpertsRepository();
+      (experts.rows.first['plans']! as List).cast<Map<String, Object?>>().first['perks'] =
+          const {'premium_posts': true, 'chat': false, 'signals_feed': false};
+      await openExpertsTab(tester, overrides: [expertsRepositoryProvider.overrideWithValue(experts)]);
+      await openProfile(tester);
+      expect(find.textContaining('Chat is included'), findsNothing);
+      expect(find.text('Chat'), findsNothing);
+    });
+
+    testWidgets('R6c: the subscription ended → "View past chat" opens the conversation read-only', (tester) async {
+      final server = FakeChatServer()
+        ..addConversation(
+          fakeConversationRow(id: 'conv-lina', expertId: kLinaId, canSend: false),
+          [fakeMessageRow(id: 'm1', conversationId: 'conv-lina', senderId: kLinaId, body: 'Old advice', at: DateTime.utc(2026, 11, 1))],
+        );
+      await openExpertsTab(
+        tester,
+        server: FakeExpertSubscriptionsRepository(rows: [fakeSubscriptionRow(status: 'expired')]),
+        overrides: [expertChatRepositoryProvider.overrideWithValue(server)],
+      );
+      await openProfile(tester);
+      expect(find.text('Chat'), findsNothing);
+      await tester.tap(find.text('View past chat'));
+      await tester.pumpAndSettle();
+      expect(find.text('Old advice'), findsOneWidget);
+      expect(find.text('Your subscription has ended. You can read this conversation, but you can’t send messages.'),
+          findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
     });
 
     testWidgets('Cancel (on the profile): confirmation, then "Ends on …" + Resume; no Undo snackbar', (tester) async {
@@ -500,13 +549,15 @@ void main() {
     });
   });
 
-  group('Chat screen (R6c, simulated; never reached for a real expert)', () {
-    testWidgets('without a subscription: "Subscribe to chat", not the chat; a subscription opens it', (tester) async {
+  group('Chat screen (R6c, the real chat on an in-memory server)', () {
+    testWidgets('without a subscription: locked with "Chat is included in …"; a subscription opens it', (tester) async {
       await openChat(tester, subscribed: false);
-      expect(find.text('Subscribe to chat with Lina Haddad'), findsOneWidget);
+      expect(find.text('Chat with Lina Haddad isn’t open'), findsOneWidget);
+      expect(find.text('Chat is included in Gold desk.'), findsOneWidget);
       expect(find.byType(TextField), findsNothing);
       expect(find.byTooltip('Send'), findsNothing);
       expect(find.text('Experts share opinions, not financial advice. Not a broker.'), findsOneWidget);
+      expect(chat.openCalls, 0);
       // اشتراك صار عالخادم → الحالة من جديد → المحادثة بتنفتح
       subs.grant(kLinaId);
       final container = ProviderScope.containerOf(tester.element(find.byType(ExpertChatScreen)));
@@ -516,25 +567,43 @@ void main() {
       expect(find.byType(TextField), findsOneWidget);
     });
 
-    testWidgets('empty state hint, then send → Sending → Sent, and a reply labelled Simulated', (tester) async {
+    testWidgets('empty state, then send → Sending → Sent (one semantics node per bubble); nothing "Simulated"',
+        (tester) async {
       final semantics = tester.ensureSemantics();
       await openChat(tester);
       expect(find.text('Start the conversation'), findsOneWidget);
-      expect(find.textContaining('Replies here are simulated'), findsOneWidget);
-      expect(find.text('Simulated'), findsOneWidget);
-
+      expect(find.text('Simulated'), findsNothing);
+      chat.sendGate = Completer<void>();
       await typeAndSend(tester, 'Hello there');
       expect(find.bySemanticsLabel(RegExp(r'^You, \d\d:\d\d: Hello there\. Sending$')), findsOneWidget);
       expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
-      await waitFor(tester, const Duration(milliseconds: 600));
+      chat.sendGate!.complete();
+      await waitFor(tester);
       expect(find.bySemanticsLabel(RegExp(r'^You, \d\d:\d\d: Hello there\. Sent$')), findsOneWidget);
       expect(find.byIcon(Icons.done_rounded), findsOneWidget);
-
-      await waitFor(tester, const Duration(seconds: 2));
-      expect(find.byType(ChatBubble), findsNWidgets(2));
-      expect(find.bySemanticsLabel(RegExp(r'^Lina Haddad, \d\d:\d\d: Thanks.*Simulated reply$')), findsOneWidget);
-      expect(find.textContaining('Simulated reply'), findsOneWidget);
+      expect(chat.sentClientIds, hasLength(1));
+      expect(find.byType(ChatBubble), findsOneWidget, reason: 'no canned reply');
       semantics.dispose();
+    });
+
+    testWidgets('history: the expert\'s messages, one node each ("Lina Haddad, 14:05: …")', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await openChat(tester, history: 2);
+      expect(find.text('Message 1'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^Lina Haddad, \d\d:\d\d: Message 1$')), findsOneWidget);
+      expect(chat.readCalls, isNotEmpty, reason: 'unread → marked read on open');
+      semantics.dispose();
+    });
+
+    testWidgets('scrolling up loads the older page once', (tester) async {
+      await openChat(tester, history: 70);
+      expect(chat.messagesBefore, [null]);
+      await tester.drag(find.byType(ListView), const Offset(0, 6000));
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView), const Offset(0, 6000));
+      await tester.pumpAndSettle();
+      expect(chat.messagesBefore, [null, 'hconv-$kLinaId-20']);
+      expect(find.text('Message 0'), findsOneWidget);
     });
 
     testWidgets('offline: says why, Send is off, nothing is sent and the draft stays', (tester) async {
@@ -549,24 +618,28 @@ void main() {
       expect(send.onPressed, isNull);
       expect(find.byType(ChatBubble), findsNothing);
       expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'My draft');
+      expect(chat.sentClientIds, isEmpty);
       container.read(networkStatusProvider.notifier).set(NetworkStatus.online);
       await tester.pump();
       expect(find.textContaining('You’re offline'), findsNothing);
       expect(tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.send_rounded)).onPressed, isNotNull);
     });
 
-    testWidgets('a failed message says "Not sent" (icon + word) and Try again sends it', (tester) async {
-      await openChat(tester, overrides: [flakyChat()]);
+    testWidgets('a failed message says "Not sent" (icon + word); Try again sends it with the same client_id',
+        (tester) async {
+      await openChat(tester);
+      chat.sendFailures = 1;
       await typeAndSend(tester, 'Will fail once');
-      await waitFor(tester, const Duration(milliseconds: 300));
+      await waitFor(tester);
       expect(find.text('Not sent'), findsOneWidget);
       expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
       await tester.tap(find.text('Try again'));
-      await waitFor(tester, const Duration(milliseconds: 300));
+      await waitFor(tester);
       expect(find.text('Not sent'), findsNothing);
       expect(find.text('Sent'), findsOneWidget);
       expect(find.text('Will fail once'), findsOneWidget);
-      await waitFor(tester, const Duration(seconds: 2));
+      expect(chat.sentClientIds.toSet(), hasLength(1));
+      expect(chat.sentClientIds, hasLength(2));
     });
 
     testWidgets('a double tap on Send sends one message', (tester) async {
@@ -576,30 +649,127 @@ void main() {
       final send = find.byTooltip('Send');
       await tester.tap(send);
       await tester.tap(send, warnIfMissed: false);
-      await waitFor(tester, const Duration(seconds: 3));
+      await waitFor(tester);
       expect(find.text('Only once'), findsOneWidget);
-      expect(find.byType(ChatBubble), findsNWidgets(2), reason: 'one message + one reply');
+      expect(chat.sentClientIds, hasLength(1));
+    });
+
+    testWidgets('long-press → Edit (within 15 min) → "Edited"; Delete asks first, then "Message deleted"', (tester) async {
+      await openChat(tester);
+      await typeAndSend(tester, 'Frist draft');
+      await waitFor(tester);
+      await messageOption(tester, 'Frist draft', 'Edit');
+      expect(find.text('Edit message'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).last, 'First draft');
+      await tester.tap(find.text('Save'));
+      await waitFor(tester);
+      expect(find.text('First draft'), findsOneWidget);
+      expect(find.text('· Edited'), findsOneWidget);
+
+      await messageOption(tester, 'First draft', 'Delete');
+      expect(find.text('Delete this message?'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(chat.deletedIds, isEmpty);
+      await messageOption(tester, 'First draft', 'Delete');
+      await tester.tap(find.text('Delete').last);
+      await waitFor(tester);
+      expect(find.text('Message deleted'), findsOneWidget);
+      expect(find.text('First draft'), findsNothing);
+      expect(find.text('Undo'), findsNothing);
+      expect(chat.deletedIds, hasLength(1));
+    });
+
+    testWidgets('after the 15-minute window the menu offers Delete only', (tester) async {
+      await openChat(tester);
+      chat.messageRows['conv-$kLinaId'] = [
+        fakeMessageRow(
+          id: 'old',
+          conversationId: 'conv-$kLinaId',
+          senderId: kTestUserId,
+          body: 'An old message',
+          at: DateTime.now().toUtc().subtract(const Duration(minutes: 20)),
+          clientId: 'c-old',
+        ),
+      ];
+      final container = ProviderScope.containerOf(tester.element(find.byType(ExpertChatScreen)));
+      container.invalidate(expertChatViewModelProvider(const ChatTarget.expert(kLinaId)));
+      await waitFor(tester);
+      await tester.longPress(find.text('An old message'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit'), findsNothing);
+      expect(find.text('Delete'), findsOneWidget);
+    });
+
+    testWidgets('"Read" under my last message only when the server says the other side read it', (tester) async {
+      await openChat(tester);
+      await typeAndSend(tester, 'Did you see this?');
+      await waitFor(tester);
+      expect(find.text('Read'), findsNothing);
+      expect(find.text('Sent'), findsOneWidget);
+      chat.conversationRows['conv-$kLinaId']!['other_last_read_at'] =
+          DateTime.now().toUtc().add(const Duration(minutes: 1)).toIso8601String();
+      final container = ProviderScope.containerOf(tester.element(find.byType(ExpertChatScreen)));
+      container.invalidate(expertChatViewModelProvider(const ChatTarget.expert(kLinaId)));
+      await waitFor(tester);
+      expect(find.text('Read'), findsOneWidget);
+    });
+
+    testWidgets('live: an incoming message appears once; "typing…" shows and hides', (tester) async {
+      final socket = FakeChatSocket();
+      addTearDown(socket.dispose);
+      await openChat(tester, overrides: [
+        chatRealtimeProvider.overrideWithValue(ChatRealtime(socket.client)),
+        realtimeTimersProvider.overrideWithValue(socket.timers),
+      ]);
+      await tester.pumpAndSettle();
+      expect(socket.topics, {'chat:conv-$kLinaId'});
+      socket.channel.push({'type': 'chat_typing', 'topic': 'chat:conv-$kLinaId', 'conversation_id': 'conv-$kLinaId', 'user_id': kLinaId});
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('typing…'), findsOneWidget);
+      final row = chat.serverMessage('conv-$kLinaId', kLinaId, 'Gold looks heavy today');
+      for (var i = 0; i < 2; i++) {
+        socket.channel.push({'type': 'chat_message', 'topic': 'chat:conv-$kLinaId', 'conversation_id': 'conv-$kLinaId', 'message': row});
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('Gold looks heavy today'), findsOneWidget);
+      await socket.timers.elapse(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+      expect(find.text('typing…'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+      expect(socket.topics, isEmpty, reason: 'unsubscribed when the screen closes');
+    });
+
+    testWidgets('a 403 from the server → locked, never an error', (tester) async {
+      await openChat(tester, overrides: [
+        expertChatRepositoryProvider.overrideWithValue(FakeChatServer()..forbidAll = true),
+      ]);
+      expect(find.text('Chat with Lina Haddad isn’t open'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('RTL: your bubbles sit on the left, the expert on the right', (tester) async {
-      await openChat(tester, locale: 'ar');
+      await openChat(tester, locale: 'ar', history: 1);
       await typeAndSend(tester, 'مرحبا', send: 'إرسال');
-      await waitFor(tester, const Duration(seconds: 3));
-      final width = tester.view.physicalSize.width;
+      await waitFor(tester);
+      final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
       final mine = tester.getRect(find.text('مرحبا'));
-      final reply = tester.getRect(find.textContaining('شكرًا'));
+      final theirs = tester.getRect(find.text('Message 0'));
       expect(mine.right, lessThan(width / 2), reason: 'mine at the end = left in RTL');
-      expect(reply.right, greaterThan(width * 0.75), reason: 'expert at the start = right in RTL');
+      expect(theirs.right, greaterThan(width * 0.75), reason: 'expert at the start = right in RTL');
       expect(find.text('الخبراء يشاركون آراءهم، وليست نصيحة مالية. لسنا وسيطًا.'), findsOneWidget);
     });
 
-    testWidgets('the composer limits the length and shows a counter near the limit', (tester) async {
+    testWidgets('the composer limits the length to the server limit (4000) and shows a counter near it', (tester) async {
       await openChat(tester);
       await tester.enterText(find.byType(TextField), 'a' * (kChatMessageMaxLength + 50));
       await tester.pump();
       final controller = tester.widget<TextField>(find.byType(TextField)).controller!;
-      expect(controller.text.length, kChatMessageMaxLength);
-      expect(find.text('1000 of 1000 characters'), findsOneWidget);
+      expect(controller.text.length, 4000);
+      expect(find.text('4000 of 4000 characters'), findsOneWidget);
     });
 
     for (final locale in ['en', 'ar']) {
@@ -607,17 +777,15 @@ void main() {
         testWidgets('$locale, $theme, text scale 2.0: long messages wrap, nothing overflows, 48 dp targets',
             (tester) async {
           useLargeText(tester);
-          await openChat(tester, locale: locale, theme: theme);
+          await openChat(tester, locale: locale, theme: theme, history: 1);
           final long = List.filled(60, locale == 'en' ? 'gold' : 'ذهب').join(' ');
           await tester.enterText(find.byType(TextField), long);
           await tester.pump();
           await tester.tap(find.byTooltip(locale == 'en' ? 'Send' : 'إرسال').hitTestable());
-          await waitFor(tester, const Duration(milliseconds: 600));
+          await waitFor(tester);
           expect(tester.takeException(), isNull);
           final bubble = tester.getRect(find.text(long));
-          expect(bubble.width, lessThanOrEqualTo(tester.view.physicalSize.width * 0.82));
-          await waitFor(tester, const Duration(seconds: 2));
-          expect(tester.takeException(), isNull);
+          expect(bubble.width, lessThanOrEqualTo(tester.view.physicalSize.width / tester.view.devicePixelRatio * 0.82));
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         });
@@ -625,9 +793,7 @@ void main() {
     }
 
     testWidgets('unknown expert id: a clear "not listed" state', (tester) async {
-      usePhoneSize(tester);
-      await tester.pumpWidget(await testScope(const TestApp(home: ExpertChatScreen(expertId: 'nobody'))));
-      await waitFor(tester);
+      await openChat(tester, target: const ChatTarget.expert('nobody'));
       expect(find.text('This expert is no longer listed'), findsOneWidget);
       expect(find.byType(TextField), findsNothing);
     });

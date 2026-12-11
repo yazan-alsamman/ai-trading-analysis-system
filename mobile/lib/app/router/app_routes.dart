@@ -94,8 +94,22 @@ abstract final class AppRoutes {
   /// R8: ملف خبير (الخطط، الاشتراك)
   static String expertDetail(String expertId) => '$community/experts/${_segment(expertId)}';
 
-  /// محادثة خبير (R6c؛ لهلق بترجع لـ [expertDetail])
+  /// R6c: محادثتك مع خبير (المشترك: فتح / إنشاء من ملفه)
   static String expertChat(String expertId) => '${expertDetail(expertId)}/chat';
+
+  /// R6c: محادثة معروفة بمعرّفها (لوحة الخبير، إشعار `chat_message`) - شاشة
+  /// كاملة على الجذر
+  static String conversation(String conversationId) => '/conversations/${_segment(conversationId)}';
+
+  /// R6c: لوحة الخبير (للخبير بس) - من Profile، أو من Community لما يفتح ملفه
+  static String expertDashboard({ShellTab tab = ShellTab.profile}) =>
+      '${AppRoutes.tab(tab == ShellTab.community ? ShellTab.community : ShellTab.profile)}/expert-dashboard';
+
+  /// كل محادثات اللوحة ("View all")
+  static String expertDashboardMessages({ShellTab tab = ShellTab.profile}) => '${expertDashboard(tab: tab)}/messages';
+
+  /// "See your page as traders see it": ملفك متل ما بيشوفه المتداول
+  static String expertDashboardPreview({ShellTab tab = ShellTab.profile}) => '${expertDashboard(tab: tab)}/preview';
 
   static const String editProfile = '$profile/edit';
   static const String security = '$profile/security';

@@ -133,6 +133,34 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.expertDetail(expertId));
   }
 
+  /// R6c: محادثتك مع خبير (زر "Chat" بملفه / ببطاقة الاشتراك)
+  Future<void> pushExpertChat(String expertId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.expertChat(expertId));
+  }
+
+  /// R6c: محادثة بمعرّفها (لوحة الخبير، إشعار `chat_message`)
+  Future<void> pushConversation(String conversationId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.conversation(conversationId));
+  }
+
+  /// R6c: لوحة الخبير، بنفس التبويب (Profile أو Community)
+  Future<void> pushExpertDashboard() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.expertDashboard(tab: _currentTab));
+  }
+
+  Future<void> pushExpertDashboardMessages() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.expertDashboardMessages(tab: _currentTab));
+  }
+
+  Future<void> pushOwnExpertPreview() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.expertDashboardPreview(tab: _currentTab));
+  }
+
   // ── News ──────────────────────────────────────────────────
 
   Future<void> pushNewsDetail(String articleId) => _router.push<void>(AppRoutes.newsDetail(articleId));

@@ -40,7 +40,7 @@ enum ApiFeature {
   posts, // R6b: ما عاد بينقرا (المنشورات حقيقية دايمًا)
   experts,
   expertSubscriptions,
-  expertChat,
+  expertChat, // R6c: ما عاد بينقرا (المحادثة حقيقية دايمًا)
   membership,
   assistant,
 

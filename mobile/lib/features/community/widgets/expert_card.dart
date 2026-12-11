@@ -156,8 +156,9 @@ class ExpertCard extends ConsumerWidget {
         !own && (ref.watch(expertSubscriptionProvider(expert.id)).valueOrNull?.isEntitled ?? false);
     final from = expertFromLine(context, expert);
     return AppCard(
-      onTap: () => context.pushExpertDetail(expert.id),
-      semanticLabel: l10n.expertOpenProfile(expert.name),
+      // R6c: الخبير بيفتح ملفه → لوحته (الملف متل ما بيشوفه المتداول من اللوحة)
+      onTap: () => own ? context.pushExpertDashboard() : context.pushExpertDetail(expert.id),
+      semanticLabel: own ? '${expert.name}. ${l10n.expertDashboard}' : l10n.expertOpenProfile(expert.name),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

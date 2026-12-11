@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/router/app_navigator.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/page_header.dart';
+import '../../../core/widgets/segment_label.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/experts_repository.dart';
 import '../models/expert.dart';
 import '../view_models/expert_subscriptions_view_model.dart';
 import '../widgets/expert_card.dart';
+import '../widgets/expert_signals_tab.dart';
 import '../widgets/experts_section.dart';
 import '../widgets/plan_card.dart';
 import '../widgets/subscribe_sheet.dart';
@@ -23,11 +26,40 @@ import '../widgets/subscription_status.dart';
 ///   خطته وما في أزرار تانية (اشتراك واحد لكل خبير، 409 غير هيك).
 /// - زر primary واحد بالشاشة: أول خطة فيها تجربة، وإلا الأرخص.
 /// - ملفك إنت: ملاحظة "This is how traders see your profile." بدون أزرار ولا حالة.
-/// المحادثة مش هون لحد R6c. سحب للتحديث = الملف + الاشتراكات.
-class ExpertDetailScreen extends ConsumerWidget {
+/// R6c: تبويبين فوق: "Profile" (كل شي فوق) و"Signals" (إشارات الخبير نفسه،
+/// [ExpertSignalsTab]). المحادثة: زر "Chat" ببطاقة الاشتراك لما فيها ميزة `chat`
+/// والخبير مفعّلها؛ غير هيك ملاحظة "Chat is included in …" (أو ولا شي)؛ اشتراك
+/// خلص كان فيه محادثة = "View past chat" (للقراءة بس). سحب للتحديث = الملف + الاشتراكات.
+class ExpertDetailScreen extends ConsumerStatefulWidget {
   const ExpertDetailScreen({super.key, required this.expertId});
 
   final String expertId;
+
+  @override
+  ConsumerState<ExpertDetailScreen> createState() => _ExpertDetailScreenState();
+}
+
+enum _ExpertTab { profile, signals }
+
+class _ExpertDetailScreenState extends ConsumerState<ExpertDetailScreen> {
+  _ExpertTab _tab = _ExpertTab.profile;
+  final _plansKey = GlobalKey();
+
+  String get expertId => widget.expertId;
+
+  /// "See plans" من تبويب الإشارات المقفول: رجوع للملف + سكرول لحد الخطط
+  void _showPlans() {
+    setState(() => _tab = _ExpertTab.profile);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _plansKey.currentContext;
+      if (target == null || !mounted) return;
+      Scrollable.ensureVisible(
+        target,
+        duration: context.reduceMotion ? Duration.zero : AppMotion.medium,
+        curve: AppMotion.out,
+      );
+    });
+  }
 
   Future<void> _refresh(WidgetRef ref) async {
     final subscriptions = ref.read(expertSubscriptionsProvider.notifier).refresh();
@@ -41,7 +73,7 @@ class ExpertDetailScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final gutter = AppSpacing.gutter(context);
     final detail = ref.watch(expertDetailProvider(expertId));
@@ -88,15 +120,34 @@ class ExpertDetailScreen extends ConsumerWidget {
     } else if (expert == null) {
       body = scroll([EmptyState(icon: Icons.person_off_outlined, title: l10n.expertNotFound)]);
     } else {
-      body = scroll([
-        if (own) ...[
-          _OwnProfileNote(text: l10n.expertOwnProfileNote),
-          const SizedBox(height: AppSpacing.sm),
-        ],
-        ExpertProfileCard(expert: expert),
-        ..._subscriptionAndPlans(context, ref, expert, own: own),
-      ]);
+      body = _tab == _ExpertTab.signals
+          ? ExpertSignalsTab(expert: expert, onSeePlans: _showPlans)
+          : scroll([
+              if (own) ...[
+                _OwnProfileNote(text: l10n.expertOwnProfileNote),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+              ExpertProfileCard(expert: expert),
+              ..._subscriptionAndPlans(context, ref, expert, own: own),
+            ]);
     }
+    final tabs = expert == null
+        ? null
+        : Padding(
+            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
+            child: SegmentedButton<_ExpertTab>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(value: _ExpertTab.profile, label: SegmentLabel(l10n.expertTabProfile)),
+                ButtonSegment(value: _ExpertTab.signals, label: SegmentLabel(l10n.expertTabSignals)),
+              ],
+              selected: {_tab},
+              onSelectionChanged: (selection) {
+                AppHaptics.selection();
+                setState(() => _tab = selection.first);
+              },
+            ),
+          );
 
     return RefreshSubscriptionsOnResume(
       onResume: () => ref.invalidate(expertDetailProvider(expertId)),
@@ -111,6 +162,7 @@ class ExpertDetailScreen extends ConsumerWidget {
                 padding: EdgeInsetsDirectional.fromSTEB(gutter - AppSpacing.sm, AppSpacing.xs, gutter, 0),
                 child: const Align(alignment: AlignmentDirectional.centerStart, child: PageBackButton()),
               ),
+              if (tabs != null) tabs,
               Expanded(child: body),
             ],
           ),
@@ -125,6 +177,10 @@ class ExpertDetailScreen extends ConsumerWidget {
     final subscription = ref.watch(expertSubscriptionProvider(expert.id));
     final current = own ? null : subscription.valueOrNull;
     final entitled = current != null && current.isEntitled ? current : null;
+    // R6c: المحادثة = اشتراك فيه `chat` + الخبير مفعّلها
+    final canChat = entitled != null && entitled.allowsChat && expert.chatEnabled;
+    final chatPlans = expert.chatEnabled ? expert.plansWith('chat') : const [];
+    final pastChat = current != null && !current.isEntitled && (current.perks['chat'] ?? false);
     final statusFailed = !own && subscription.hasError && !subscription.isLoading && !subscription.hasValue;
     final statusUnknown = !own && !subscription.hasValue;
     final plans = expert.plans;
@@ -141,7 +197,24 @@ class ExpertDetailScreen extends ConsumerWidget {
     return [
       if (entitled != null) ...[
         const SizedBox(height: AppSpacing.md),
-        SubscriptionStatusCard(subscription: entitled, expertName: expert.name),
+        SubscriptionStatusCard(
+          subscription: entitled,
+          expertName: expert.name,
+          onChat: canChat ? () => context.pushExpertChat(expert.id) : null,
+        ),
+      ],
+      if (!own && !canChat && pastChat) ...[
+        const SizedBox(height: AppSpacing.sm),
+        AppButton.secondary(
+          label: l10n.chatViewPast,
+          icon: Icons.chat_bubble_outline_rounded,
+          expand: true,
+          onPressed: () => context.pushExpertChat(expert.id),
+        ),
+      ],
+      if (!own && !canChat && chatPlans.isNotEmpty) ...[
+        const SizedBox(height: AppSpacing.md),
+        _ChatNote(text: l10n.chatIncludedIn(chatPlans.map((p) => p.name).join(', '))),
       ],
       if (statusFailed) ...[
         const SizedBox(height: AppSpacing.sm),
@@ -154,7 +227,11 @@ class ExpertDetailScreen extends ConsumerWidget {
         ),
       ],
       const SizedBox(height: AppSpacing.lg),
-      Semantics(header: true, child: Text(l10n.expertPlansTitle, style: context.textTheme.titleMedium)),
+      Semantics(
+        key: _plansKey,
+        header: true,
+        child: Text(l10n.expertPlansTitle, style: context.textTheme.titleMedium),
+      ),
       if (plans.isEmpty)
         Padding(
           padding: const EdgeInsets.only(top: AppSpacing.xs),
@@ -171,6 +248,26 @@ class ExpertDetailScreen extends ConsumerWidget {
         ),
       ],
     ];
+  }
+}
+
+/// R6c: "Chat is included in <plans>" (بدل زر Chat لما ما في اشتراك فيه محادثة)
+class _ChatNote extends StatelessWidget {
+  const _ChatNote({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.chat_bubble_outline_rounded, size: AppSizes.iconMd, color: c.fg2),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(child: Text(text, style: context.textTheme.bodyMedium!.copyWith(color: c.fg))),
+      ],
+    );
   }
 }
 

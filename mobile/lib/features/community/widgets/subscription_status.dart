@@ -107,20 +107,35 @@ class SubscriptionStatusBlock extends StatelessWidget {
 }
 
 /// R8b: بطاقة الحالة فوق الخطط بملف الخبير: [SubscriptionStatusBlock] +
-/// Cancel / Resume ([SubscriptionActions]).
+/// Cancel / Resume ([SubscriptionActions]). R6c: [onChat] = زر "Chat" (الاشتراك
+/// فيه `chat` والخبير مفعّلها)؛ null = ما في زر.
 class SubscriptionStatusCard extends StatelessWidget {
-  const SubscriptionStatusCard({super.key, required this.subscription, required this.expertName});
+  const SubscriptionStatusCard({super.key, required this.subscription, required this.expertName, this.onChat});
 
   final ExpertSubscription subscription;
   final String expertName;
+  final VoidCallback? onChat;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SubscriptionStatusBlock(subscription: subscription, expertName: expertName),
+          if (onChat != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Semantics(
+              hint: l10n.chatOpenHint(expertName),
+              child: AppButton(
+                label: l10n.chatOpen,
+                icon: Icons.chat_bubble_outline_rounded,
+                expand: true,
+                onPressed: onChat,
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.sm),
           SubscriptionActions(subscription: subscription, expertName: expertName),
         ],

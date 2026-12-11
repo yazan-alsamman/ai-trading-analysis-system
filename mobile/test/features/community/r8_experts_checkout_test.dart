@@ -20,6 +20,8 @@ import 'package:trading_app/features/community/models/expert.dart';
 import 'package:trading_app/features/community/views/checkout_screen.dart';
 import 'package:trading_app/features/community/views/community_screen.dart';
 import 'package:trading_app/features/community/views/expert_detail_screen.dart';
+import 'package:trading_app/models/user_model.dart';
+import 'package:trading_app/features/community/views/expert_dashboard_screen.dart';
 import 'package:trading_app/features/community/widgets/checkout_web_page.dart';
 import 'package:trading_app/features/community/widgets/expert_card.dart';
 import 'package:trading_app/features/community/widgets/post_card.dart';
@@ -41,6 +43,7 @@ Future<void> pumpCommunity(
   String locale = 'en',
   String theme = 'light',
   double height = 3000,
+  UserRole role = UserRole.trader,
 }) async {
   experts = expertsRepo ?? FakeExpertsRepository();
   subs = server ?? FakeExpertSubscriptionsRepository();
@@ -49,6 +52,7 @@ Future<void> pumpCommunity(
   await tester.pumpWidget(await testScope(
     const TestApp(home: CommunityScreen()),
     locale: locale,
+    role: role,
     prefs: {themeModeStorageKey: theme},
     overrides: [
       expertsRepositoryProvider.overrideWithValue(experts),
@@ -178,9 +182,11 @@ void main() {
       expect(find.text('Chat'), findsNothing);
     });
 
-    testWidgets('your own expert profile: the note, plans without buttons, no status card', (tester) async {
+    testWidgets('your own expert profile (R6c: via the dashboard → "See your page as traders see it"): the note, '
+        'plans without buttons, no status card', (tester) async {
       await pumpCommunity(
         tester,
+        role: UserRole.expert,
         expertsRepo: FakeExpertsRepository(rows: [
           fakeExpertRow(id: 'test-user', name: 'Me Myself', plans: [fakePlanRow(id: 'p-me', expertId: 'test-user', name: 'My plan')]),
           ...fakeExpertRows(),
@@ -189,6 +195,9 @@ void main() {
       await openTab(tester, 'Experts');
       expect(find.descendant(of: cardOf('Me Myself'), matching: find.text('Subscribed')), findsNothing);
       await tester.tap(find.text('Me Myself'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExpertDashboardScreen), findsOneWidget);
+      await tester.tap(find.text('See your page as traders see it'));
       await tester.pumpAndSettle();
       expect(find.byType(ExpertDetailScreen), findsOneWidget);
       expect(find.text('This is how traders see your profile.'), findsOneWidget);
@@ -289,7 +298,9 @@ void main() {
       final yourPlan = find.text('Your plan');
       expect(yourPlan, findsOneWidget);
       expect(tester.getTopLeft(yourPlan).dy, greaterThan(tester.getTopLeft(find.text('Yearly')).dy));
-      expect(find.byType(FilledButton), findsNothing);
+      // R6c: الزر الوحيد = "Chat" (الخطة فيها `chat`)، ولا زر اشتراك
+      expect(find.byType(FilledButton), findsOneWidget);
+      expect(find.descendant(of: find.byType(FilledButton), matching: find.text('Chat')), findsOneWidget);
       expect(find.textContaining('Subscribe ·'), findsNothing);
     });
 
@@ -317,6 +328,8 @@ void main() {
       await openTab(tester, 'الخبراء');
       await tester.tap(find.text('Lina Haddad'));
       await tester.pumpAndSettle();
+      // R6c: تبويبين فوق الملف → بطاقة الحالة أوطى، منسكرول لعندها
+      await tester.scrollUntilVisible(find.text('مشترك · Gold desk'), 300, scrollable: find.byType(Scrollable).last);
       expect(find.text('مشترك · Gold desk'), findsOneWidget);
       expect(find.textContaining('استئناف'), findsWidgets);
       expect(tester.takeException(), isNull);

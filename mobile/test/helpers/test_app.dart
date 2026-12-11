@@ -49,6 +49,11 @@ import 'fake_posts_repository.dart';
 import 'fake_experts.dart';
 import 'package:trading_app/features/community/data/expert_subscriptions_repository.dart';
 import 'package:trading_app/features/community/data/experts_repository.dart';
+import 'package:trading_app/features/community/data/expert_chat_repository.dart';
+import 'package:trading_app/features/community/data/expert_signals_repository.dart';
+import 'package:trading_app/features/community/data/expert_studio_repository.dart';
+import 'fake_chat.dart';
+import 'fake_expert_studio.dart';
 
 /// أربعاء 21 تشرين الأول 2026، 14:05 UTC - وقت ثابت لكل الاختبارات (أسعار حتمية)
 final kTestNow = DateTime.utc(2026, 10, 21, 14, 5);
@@ -125,7 +130,8 @@ List<Override> cachedFeatureOverrides({
 /// نفسه)، سوق محاكى على [kTestNow]، وساعة ثابتة. أي override بـ [overrides]
 /// بيغلب الافتراضي. [secure] = قيم التخزين الآمن (الـ token مثلًا، راجع
 /// [SavedSession]). [signedIn] null = الجلسة الحقيقية (الـ AuthController
-/// الوهمي، بتبلّش بدون جلسة وبتتغيّر لما المستخدم يدخل أو يطلع).
+/// الوهمي، بتبلّش بدون جلسة وبتتغيّر لما المستخدم يدخل أو يطلع). [role] = دور
+/// المستخدم الداخل.
 Future<ProviderScope> testScope(
   Widget child, {
   Map<String, Object> prefs = const {},
@@ -135,6 +141,7 @@ Future<ProviderScope> testScope(
   bool? signedIn = true,
   bool? sessionRestored,
   FakeAuthApi? authApi,
+  UserRole role = UserRole.trader,
 }) async {
   final restored = sessionRestored ?? !(child is TestApp && child.initialRoute == AppRoutes.splash);
   SharedPreferences.setMockInitialValues(prefs);
@@ -148,7 +155,8 @@ Future<ProviderScope> testScope(
       authApiProvider.overrideWithValue(authApi ?? FakeAuthApi()),
       if (signedIn != null)
         authStateProvider.overrideWithValue(
-          signedIn ? const SignedIn(UserModel(id: 'test-user', email: 'trader@example.com')) : const SignedOut(),
+          // R6c: [role] = حساب خبير / محلل / أدمن (لوحة الخبير)
+          signedIn ? SignedIn(UserModel(id: 'test-user', email: 'trader@example.com', role: role)) : const SignedOut(),
         ),
       if (restored) sessionRestoredProvider.overrideWith(_RestoredSession.new),
       clockProvider.overrideWith((ref) => Stream.value(kTestNow)),
@@ -189,6 +197,10 @@ Future<ProviderScope> testScope(
       // R8: خبراء واشتراكات وهمية (test/helpers)، بلا اشتراكات افتراضيًا
       expertsRepositoryProvider.overrideWith((ref) => FakeExpertsRepository()),
       expertSubscriptionsRepositoryProvider.overrideWith((ref) => FakeExpertSubscriptionsRepository()),
+      // R6c: محادثات، إشارات الخبير وخططه بالذاكرة (ولا مرة الشبكة)
+      expertChatRepositoryProvider.overrideWith((ref) => FakeChatServer()),
+      expertSignalsRepositoryProvider.overrideWith((ref) => FakeExpertSignalsRepository()),
+      expertStudioRepositoryProvider.overrideWith((ref) => FakeExpertStudioRepository()),
       ...overrides,
     ],
     child: child,
