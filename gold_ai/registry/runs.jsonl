@@ -71,3 +71,6 @@
 {"utc": "2026-12-11T13:37:55+00:00", "experiment": "E6_eval", "status": "started", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "plan": "11095b1bf3ba"}
 {"utc": "2026-12-11T13:40:28+00:00", "experiment": "E6_eval", "status": "ok", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "plan": "11095b1bf3ba", "verdict": "FAIL", "info": false, "surprise": false}
 {"utc": "2026-12-11T13:53:04+00:00", "experiment": "ORACLE_FAIR_SPEC", "status": "frozen", "commit": "968dfef7082f32f1b185e6c7fc243e25178c20ce+dirty", "sha": "5e84af14c020"}
+{"utc": "2026-12-11T13:54:49+00:00", "experiment": "ORACLE_FAIR", "status": "started", "commit": "bc55ca1fe27321536ec716fee5abb47bb6cbb31f", "spec": "5e84af14c020"}
+{"utc": "2026-12-11T13:55:34+00:00", "experiment": "ORACLE_FAIR", "status": "started", "commit": "f22187e18437adc58def98b3257269bf4481860e", "spec": "5e84af14c020"}
+{"utc": "2026-12-11T13:55:59+00:00", "experiment": "ORACLE_FAIR", "status": "ok", "commit": "f22187e18437adc58def98b3257269bf4481860e", "spec": "5e84af14c020", "richer": false, "dir_info": false}

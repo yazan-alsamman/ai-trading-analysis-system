@@ -1,0 +1,141 @@
+Fair oracle (descriptive). spec sha 5e84af14c020, commit f22187e18437. NY days 2019-2023.
+family rows mapped: unmapped 35658, entry_time == bar j open: 1.0000
+FAM moments 142,613 (unique bars), FAM trades 145,902 (unique bar x family side); GRID moments 324,512; FAM moments in cells without grid: 6
+
+================ shape S30 ({'H': 30, 'm': 1.5, 'k': 2.0, 'left': 30}) ; mean stop $/oz: FAM 3.04, GRID 3.10
+
+A. value of the moment (R per moment; best_dir = perfect direction call, net)
+                     moments  best_dir_net  random_dir_net  sd_gross  share_|gross|>=1
+year set                                                                              
+all  FAM            142607.0        0.3740         -0.1492    0.7155            0.1895
+     RND            142607.0        0.3978         -0.1418    0.7298            0.1990
+     GRID           324512.0        0.3248         -0.1462    0.6481            0.1445
+     RND sd(draws)       0.0        0.0009          0.0004    0.0005            0.0005
+2019 FAM             28166.0        0.2952         -0.2145    0.7286            0.1996
+     RND             28166.0        0.3180         -0.2067    0.7435            0.2122
+     GRID            65553.0        0.2465         -0.2096    0.6559            0.1519
+     RND sd(draws)       0.0        0.0022          0.0008    0.0011            0.0010
+2020 FAM             26935.0        0.3955         -0.1251    0.6985            0.1799
+     RND             26935.0        0.4166         -0.1194    0.7115            0.1854
+     GRID            61907.0        0.3417         -0.1248    0.6316            0.1345
+     RND sd(draws)       0.0        0.0017          0.0006    0.0013            0.0009
+2021 FAM             29351.0        0.3909         -0.1369    0.7202            0.1950
+     RND             29351.0        0.4168         -0.1281    0.7342            0.2026
+     GRID            65696.0        0.3424         -0.1317    0.6509            0.1468
+     RND sd(draws)       0.0        0.0016          0.0007    0.0010            0.0013
+2022 FAM             29578.0        0.3984         -0.1297    0.7053            0.1782
+     RND             29578.0        0.4216         -0.1228    0.7209            0.1892
+     GRID            65806.0        0.3575         -0.1267    0.6500            0.1424
+     RND sd(draws)       0.0        0.0016          0.0005    0.0011            0.0012
+2023 FAM             28577.0        0.3891         -0.1406    0.7237            0.1948
+     RND             28577.0        0.4144         -0.1329    0.7377            0.2054
+     GRID            65550.0        0.3369         -0.1371    0.6508            0.1465
+     RND sd(draws)       0.0        0.0016          0.0005    0.0011            0.0009
+  FAM - RND best_dir_net by year: {2019: -0.0229, 2020: -0.0211, 2021: -0.026, 2022: -0.0233, 2023: -0.0254}
+
+B. value of the family direction (own side vs opposite side at the same moments)
+{'trades': 145902, 'own_net': np.float64(-0.1595), 'opp_net': np.float64(-0.1391), 'own_gross': np.float64(-0.0114), 'diff_net': np.float64(-0.0204), 'diff_gross': np.float64(-0.0216), 'daily_diff_ci95': (-0.02983708291040721, -0.013786239933821874)}
+      own_net  opp_net  diff_net
+year                            
+2019  -0.2177  -0.2116   -0.0062
+2020  -0.1436  -0.1066   -0.0370
+2021  -0.1498  -0.1239   -0.0259
+2022  -0.1417  -0.1182   -0.0235
+2023  -0.1455  -0.1356   -0.0099
+              n  own_net  opp_net  diff_net
+family                                     
+COMPRESS   9959  -0.1863  -0.1674   -0.0188
+DAYEXT    13453  -0.1965  -0.1450   -0.0515
+IMPULSE   23910  -0.1837  -0.1390   -0.0447
+LEVEL     17449  -0.1583  -0.1484   -0.0099
+PREVBAR   22230  -0.1710  -0.1351   -0.0358
+PULLBACK  45877  -0.1393  -0.1333   -0.0060
+REJECT     8522  -0.1657  -0.1437   -0.0220
+STRETCH   12524  -0.1694  -0.1502   -0.0192
+USDLEAD   11281  -0.1249  -0.1244   -0.0005
+
+C. daily oracle (mean R per day; free = top-K any, noovl = greedy without time overlap)
+          free_K1  noovl_K1  free_K3  noovl_K3  free_K5  noovl_K5  free_K7  noovl_K7  free_K10  noovl_K10
+FAM-own     1.427     1.427    4.178     4.045    6.734     6.138    9.051     7.690    12.041      9.284
+FAM-both    1.444     1.444    4.305     4.256    7.110     6.845    9.826     9.062    13.709     11.648
+GRID-all    1.449     1.449    4.334     4.303    7.201     7.051   10.044     9.579    14.248     12.758
+RND-both    1.446     1.446    4.314     4.272    7.139     6.909    9.901     9.201    13.865     11.914
+  noovl K5 by year:
+      FAM-own  FAM-both  GRID-all  RND-both  FAM-RND
+2019    5.843     6.598     6.852     6.682   -0.084
+2020    6.034     6.865     7.074     6.899   -0.034
+2021    6.327     6.959     7.123     7.017   -0.058
+2022    6.193     6.920     7.121     6.987   -0.067
+2023    6.290     6.881     7.085     6.962   -0.081
+  FAM-both minus RND-both, noovl K5: mean -0.0648, daily CI95 (-0.0819, -0.0479)
+
+================ shape SL ({'H': 1000000, 'm': 1000000000.0, 'k': 8.0, 'left': 60}) ; mean stop $/oz: FAM 6.08, GRID 6.22
+
+A. value of the moment (R per moment; best_dir = perfect direction call, net)
+                        moments  best_dir_net  random_dir_net  sd_gross  share_|gross|>=1
+year set                                                                                 
+all  FAM            142066.0000        0.7342         -0.0624    1.7880            0.4343
+     RND            141766.0000        0.7373         -0.0614    1.7828            0.4341
+     GRID           321380.0000        0.7024         -0.0620    1.7218            0.4082
+     RND sd(draws)      17.7679        0.0015          0.0007    0.0013            0.0005
+2019 FAM             28061.0000        0.6453         -0.1152    1.7650            0.4412
+     RND             27995.9500        0.6392         -0.1189    1.7536            0.4380
+     GRID            64921.0000        0.6140         -0.1166    1.7006            0.4148
+     RND sd(draws)       9.1841        0.0030          0.0016    0.0027            0.0013
+2020 FAM             26823.0000        0.8048         -0.0212    1.6905            0.4180
+     RND             26768.3500        0.8138         -0.0169    1.6889            0.4192
+     GRID            61301.0000        0.7732         -0.0233    1.6255            0.3960
+     RND sd(draws)       9.9160        0.0025          0.0013    0.0032            0.0010
+2021 FAM             29243.0000        0.7170         -0.0687    1.8225            0.4371
+     RND             29195.0000        0.7184         -0.0685    1.8172            0.4350
+     GRID            65068.0000        0.6703         -0.0723    1.7456            0.4028
+     RND sd(draws)       6.5574        0.0041          0.0020    0.0037            0.0011
+2022 FAM             29469.0000        0.7782         -0.0384    1.7567            0.4336
+     RND             29382.6500        0.7837         -0.0361    1.7474            0.4360
+     GRID            65172.0000        0.7692         -0.0288    1.7100            0.4165
+     RND sd(draws)       9.4248        0.0026          0.0013    0.0029            0.0010
+2023 FAM             28470.0000        0.7276         -0.0672    1.8929            0.4407
+     RND             28424.0500        0.7331         -0.0652    1.8940            0.4414
+     GRID            64918.0000        0.6892         -0.0671    1.8161            0.4103
+     RND sd(draws)      10.0024        0.0029          0.0015    0.0040            0.0012
+  FAM - RND best_dir_net by year: {2019: 0.0061, 2020: -0.0091, 2021: -0.0014, 2022: -0.0055, 2023: -0.0055}
+
+B. value of the family direction (own side vs opposite side at the same moments)
+{'trades': 145359, 'own_net': np.float64(-0.0675), 'opp_net': np.float64(-0.0564), 'own_gross': np.float64(0.0127), 'diff_net': np.float64(-0.011), 'diff_gross': np.float64(-0.011), 'daily_diff_ci95': (-0.03211696728343926, 0.0036850106127052557)}
+      own_net  opp_net  diff_net
+year                            
+2019  -0.1243  -0.1080   -0.0162
+2020  -0.0121  -0.0271    0.0151
+2021  -0.0861  -0.0495   -0.0366
+2022  -0.0416  -0.0337   -0.0079
+2023  -0.0715  -0.0641   -0.0075
+              n  own_net  opp_net  diff_net
+family                                     
+COMPRESS   9869  -0.0834  -0.0758   -0.0077
+DAYEXT    13429  -0.0802  -0.0633   -0.0169
+IMPULSE   23818  -0.0939  -0.0504   -0.0434
+LEVEL     17402  -0.0548  -0.0447   -0.0100
+PREVBAR   22150  -0.0610  -0.0571   -0.0040
+PULLBACK  45663  -0.0531  -0.0619    0.0088
+REJECT     8506  -0.0525  -0.0608    0.0083
+STRETCH   12499  -0.0790  -0.0488   -0.0302
+USDLEAD   11277  -0.0618  -0.0589   -0.0028
+
+C. daily oracle (mean R per day; free = top-K any, noovl = greedy without time overlap)
+          free_K1  noovl_K1  free_K3  noovl_K3  free_K5  noovl_K5  free_K7  noovl_K7  free_K10  noovl_K10
+FAM-own     3.552     3.552    9.984     2.264   15.738     1.694   20.919     1.487    27.761      1.444
+FAM-both    3.847     3.847   11.138     2.551   17.992     1.949   24.463     1.752    33.519      1.696
+GRID-all    3.865     3.865   11.235     2.568   18.315     1.962   25.159     1.747    35.047      1.695
+RND-both    3.785     3.785   10.897     2.525   17.589     1.944   23.936     1.753    32.856      1.717
+  noovl K5 by year:
+      FAM-own  FAM-both  GRID-all  RND-both  FAM-RND
+2019    1.322     1.678     1.602     1.599    0.079
+2020    1.776     1.898     1.956     1.938   -0.041
+2021    1.703     2.023     2.015     1.969    0.053
+2022    1.934     2.148     2.179     2.176   -0.028
+2023    1.739     1.997     2.059     2.037   -0.041
+  FAM-both minus RND-both, noovl K5: mean 0.0048, daily CI95 (-0.0408, 0.0483)
+
+READING (spec section 6): family moments richer: False; family direction informative: False
+seconds=25
+
