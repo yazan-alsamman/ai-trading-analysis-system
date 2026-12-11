@@ -95,3 +95,34 @@ Overall 20-80 coverage on cTrader 2026: 0.607. Leads outside 45-65% (hidden or f
 - Core CPI m/m: median width $19.01 (11)
 
 Serving: nothing is served without a separate decision from Fadi (§10, P2.6, P2.7)
+
+## Interpretation (Fadi, 2026-12-11; added by hand after the generated report)
+
+- **F1 passes, but the gain over B2 comes from the QL model, not from the E7 features.** E1_QL
+  (0.1320) is lower than E7_QL (0.1331), and F2's point estimate goes against E7. QL forecasts beat
+  B2 on cTrader 2026, and E7 adds nothing detectable. F2 is inconclusive as registered, not evidence
+  against E7.
+- **Part 2:** F3 and F4 both pass, and stage C's 20-80 coverage is 0.591, inside the registered
+  55-65% band.
+- Per-lead coverage rests on 7 to 11 events for most leads, so the per-lead 45-65% rule is mostly
+  noise at this size.
+
+## The 2026 bars
+
+About 94% of the 2026 bars are cTrader history bars backfilled into the store, not live capture.
+Live capture starts in October 2026 (23% of that month, all of November). The price side is bid,
+taken from the code, not measured. The result therefore describes cTrader bid history; live-built
+bars are a small and late part of the test.
+
+## Serving decisions (Fadi, 2026-12-11)
+
+1. **B2 display (Addendum 2): held.** B2 is beaten by both QL models by about 11%, and 15 leads,
+   including Nonfarm Payrolls, the Fed rate decision and jobless claims, would be hidden. A
+   pre-release estimate, if wanted, goes through a separate addendum registering E1_QL serving.
+   `NEWS_B2_ENABLED` and `AI_NEWS_PRE_RELEASE_ENABLED` stay off.
+2. **Stage C: approved in principle** (F3 and F4 passed, P2.6). Before users see it: (a) shadow run
+   on live-built bars for at least 4 weeks, logging forecasts and outcomes, checking that coverage
+   stays in 55-65% and the loss is in line with the test; (b) behind a flag that stays off until
+   Fadi signs off on the shadow results; (c) shown as a size range with no direction, with its
+   coverage stated. The shadow plan (flag name, what is logged, the end check) goes to Fadi before
+   anything is switched on.
