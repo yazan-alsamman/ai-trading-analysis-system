@@ -3,6 +3,8 @@
 // تفاصيل إشارة من مسار، الـ Hero والشريط السفلي، وsheet الـ Strategy →
 // Backtest → رجوع. كلها على جدول المسارات الحقيقي (appRouterProvider).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,10 +30,14 @@ import 'package:trading_app/features/markets/views/market_screen.dart';
 import 'package:trading_app/features/markets/widgets/market_hero.dart';
 import 'package:trading_app/features/profile/views/profile_screen.dart';
 import 'package:trading_app/features/signals/views/signal_detail_screen.dart';
-import 'package:trading_app/features/signals/widgets/accuracy_line.dart';
-import 'package:trading_app/features/signals/widgets/signal_row.dart';
+import 'package:trading_app/features/signals/view_models/signals_feed_view_model.dart';
+import 'package:trading_app/features/signals/views/ai_setup_detail_screen.dart';
+import 'package:trading_app/features/signals/views/signals_screen.dart';
+import 'package:trading_app/features/signals/widgets/ai_setup_widgets.dart';
+import 'package:trading_app/features/signals/widgets/strategy_sheet.dart';
 import 'package:trading_app/models/user_model.dart';
 
+import '../helpers/fake_ai_setups.dart';
 import '../helpers/test_app.dart';
 
 const _user = SignedIn(UserModel(id: 'u', email: 'trader@example.com'));
@@ -195,7 +201,8 @@ void main() {
       height: 1200,
     );
     await _openTab(tester, ShellTab.signals);
-    await tester.tap(find.byType(AccuracyLine));
+    // R7a2: the accuracy line left the Signals tab; the kept Insights route opens from code
+    testRouter(tester).push<void>(AppRoutes.insights);
     await tester.pumpAndSettle();
     testRouter(tester).push<void>(AppRoutes.backtest);
     await tester.pumpAndSettle();
@@ -223,7 +230,8 @@ void main() {
 
       // Signals: Insights مفتوحة
       await _openTab(tester, ShellTab.signals);
-      await tester.tap(find.byType(AccuracyLine));
+      // R7a2: the accuracy line left the Signals tab; the kept Insights route opens from code
+      testRouter(tester).push<void>(AppRoutes.insights);
       await tester.pumpAndSettle();
       expect(find.byType(InsightsScreen), findsOneWidget);
       expect(_location(tester), AppRoutes.insights);
@@ -247,7 +255,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byType(InsightsScreen), findsNothing);
-      expect(find.byType(AccuracyLine), findsOneWidget);
+      expect(find.byType(SignalsScreen), findsOneWidget);
       expect(_location(tester), AppRoutes.signals);
     });
 
@@ -280,7 +288,11 @@ void main() {
   group('signal detail from a path', () {
     testWidgets('opens with its id and symbol inside the Signals tab', (tester) async {
       await _pump(tester, route: AppRoutes.signals);
-      final signal = tester.widget<SignalRow>(find.byType(SignalRow).first).signal;
+      // R7a2: the simulated list left the Signals tab; a signal from the kept feed
+      final container = ProviderScope.containerOf(tester.element(find.byType(SignalsScreen)));
+      container.listen(signalsFeedViewModelProvider, (_, __) {});
+      await settleMocks(tester);
+      final signal = container.read(signalsFeedViewModelProvider).requireValue.first;
       testRouter(tester).go(AppRoutes.signalDetail(signal.id, symbol: signal.symbol));
       await settleMocks(tester);
       final screen = tester.widget<SignalDetailScreen>(find.byType(SignalDetailScreen));
@@ -313,16 +325,21 @@ void main() {
       expect(_location(tester), AppRoutes.market(symbol));
     });
 
-    testWidgets('Signals row → detail: same Hero tag, bar stays visible', (tester) async {
-      await _pump(tester, route: AppRoutes.signals);
-      final row = find.byType(SignalRow).first;
-      final id = tester.widget<SignalRow>(row).signal.id;
-      expect(_heroTag(tester, row), SignalRow.heroTag(id));
-
-      await tester.tap(row);
+    // R7a2: the Signals tab lists real AI setups only; a past setup card opens its
+    // detail inside the tab with the bar visible (was the simulated row → detail)
+    testWidgets('Signals past setup card → AI setup detail: inside the tab, bar stays visible', (tester) async {
+      await _pump(
+        tester,
+        route: AppRoutes.signals,
+        height: 2000,
+        overrides: aiSetupsOverrides(FakeAiSetupsServer(predictions: [predictionJson(setupId: 'p1', realizedR: 0.5)])),
+      );
+      await tester.tap(find.byType(AiPastSetupCard));
       await tester.pumpAndSettle();
-      expect(_heroTag(tester, find.byType(SignalDetailScreen)), SignalRow.heroTag(id));
+      expect(find.byType(AiSetupDetailScreen), findsOneWidget);
       expect(_visibleBar(), findsOneWidget);
+      expect(_location(tester), AppRoutes.aiSetup('p1'));
+      expect(tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex, ShellTab.signals.index);
     });
 
     for (final (route, screen) in [
@@ -367,7 +384,8 @@ void main() {
     ]) {
       testWidgets('$name returns to the open sheet, then the sheet closes to Signals', (tester) async {
         await _pump(tester, route: AppRoutes.signals, height: 1600);
-        await tester.tap(find.text('Strategy'));
+        // R7a2: the Strategy card left the Signals tab; the kept sheet opens from code
+        unawaited(showStrategySheet(tester.element(find.byType(SignalsScreen))));
         await tester.pumpAndSettle();
         final open = find.text('Test on past data');
         await tester.ensureVisible(open);
@@ -388,7 +406,7 @@ void main() {
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
         expect(find.text('Test on past data'), findsNothing);
-        expect(find.byType(AccuracyLine), findsOneWidget);
+        expect(find.byType(SignalsScreen), findsOneWidget);
         expect(_visibleBar(), findsOneWidget);
         expect(tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex, ShellTab.signals.index);
       });

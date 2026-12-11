@@ -45,9 +45,9 @@ import 'package:trading_app/features/signals/data/caching_signals_repository.dar
 import 'package:trading_app/features/signals/data/signals_repository.dart';
 import 'package:trading_app/features/signals/models/signal_profile.dart';
 import 'package:trading_app/features/signals/views/signal_detail_screen.dart';
-import 'package:trading_app/features/signals/views/signals_screen.dart';
 import 'package:trading_app/features/signals/widgets/signal_row.dart';
 
+import '../../helpers/legacy_signals_host.dart';
 import '../../helpers/fake_news_repository.dart';
 import '../../helpers/fake_notifications.dart';
 import '../../helpers/test_app.dart';
@@ -198,7 +198,7 @@ void main() {
   group('Signals', () {
     testWidgets('offline with a saved list: rows, Offline pill, polite "Last updated"', (tester) async {
       final handle = tester.ensureSemantics();
-      final container = await pumpScreen(tester, const SignalsScreen(), db: await savedCache(tester), height: 2600);
+      final container = await pumpScreen(tester, const LegacySignalsHost(), db: await savedCache(tester), height: 2600);
       final saved = await settle(tester, SignalsCache(emptyCache()).readList(SignalsCache.feedScope, owner));
       expect(saved, isNull, reason: 'another database has nothing');
 
@@ -213,7 +213,7 @@ void main() {
     });
 
     testWidgets('pull to refresh offline says why; the saved list stays', (tester) async {
-      await pumpScreen(tester, const SignalsScreen(), db: await savedCache(tester), height: 2600);
+      await pumpScreen(tester, const LegacySignalsHost(), db: await savedCache(tester), height: 2600);
       final rows = find.byType(SignalRow).evaluate().length;
       unawaited(tester.state<RefreshIndicatorState>(find.byType(RefreshIndicator)).show());
       await tester.pumpAndSettle();
@@ -222,7 +222,7 @@ void main() {
     });
 
     testWidgets('nothing saved + offline: the offline state with its reason, then loads online', (tester) async {
-      final container = await pumpScreen(tester, const SignalsScreen(), db: await savedCache(tester, signals: false));
+      final container = await pumpScreen(tester, const LegacySignalsHost(), db: await savedCache(tester, signals: false));
       expect(find.byType(SignalRow), findsNothing);
       expect(find.text('Signals will load when you’re back online.'), findsOneWidget);
       await goOnline(tester, container);
@@ -466,7 +466,7 @@ void main() {
         testWidgets('$locale $theme: offline Signals + Notifications + Market pill fit', (tester) async {
           useLargeText(tester);
           final db = await savedCache(tester);
-          await pumpScreen(tester, const SignalsScreen(), db: db, locale: locale, theme: theme, height: 3200);
+          await pumpScreen(tester, const LegacySignalsHost(), db: db, locale: locale, theme: theme, height: 3200);
           expect(find.byType(LastUpdatedLine), findsOneWidget);
           expect(tester.takeException(), isNull);
           await pumpScreen(tester, const MarketScreen(symbol: 'EUR/USD'),

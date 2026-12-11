@@ -1318,6 +1318,25 @@ class AppLocalizations {
       'aiSetupError': 'This setup could not be loaded.',
       'aiSetupEndedNote': 'This setup has ended. Its details are kept for reference only.',
       'aiSetupMadeBy': 'Found by the platform’s AI. Analysis only: the app never places trades.',
+      'aiHeaderSubtitle': 'AI setups · {timeframe}',
+      'aiCurrentEmptyNotFollowing': 'No current setup. New setups reach only people who follow {name}.',
+      'aiValidFor': 'Valid for {time}',
+      'aiValidUnderMinute': 'Valid for less than a minute',
+      'aiDurDays': '{count} d',
+      'aiDurHours': '{count} h',
+      'aiDurMinutes': '{count} min',
+      'aiViewSetup': 'View setup',
+      'aiPerformanceTitle': 'AI performance',
+      'aiStatSetups': 'Setups',
+      'aiStatTarget': 'Hit target',
+      'aiStatStop': 'Hit stop',
+      'aiStatAvgR': 'Average R',
+      'aiStatAvgRSpoken': 'Average R, {value}',
+      'aiPastSetupSpoken': 'Past setup',
+      'aiSetupOpened': 'Opened {time}',
+      'aiSetupClosed': 'Closed {time}',
+      'aiUnavailableTitle': 'AI setups are not available',
+      'aiUnavailableBody': 'Gold setups found by the platform’s AI appear here when the service is connected.',
       'aiInsightsTitle': 'AI insights',
       'aiInsightsOpen': 'Open AI insights',
       'aiInsightsIntro': 'What the platform’s AI engine published. Analysis only: the platform never places trades.',
@@ -2691,6 +2710,25 @@ class AppLocalizations {
       'aiSetupError': 'تعذّر تحميل هذه الفرصة.',
       'aiSetupEndedNote': 'انتهت هذه الفرصة. تفاصيلها محفوظة للاطلاع فقط.',
       'aiSetupMadeBy': 'وجدها الذكاء الاصطناعي في المنصّة. تحليل فقط: التطبيق لا يفتح صفقات.',
+      'aiHeaderSubtitle': 'فرص الذكاء الاصطناعي · {timeframe}',
+      'aiCurrentEmptyNotFollowing': 'لا توجد فرصة حالية. تصل الفرص الجديدة فقط لمن يتابع {name}.',
+      'aiValidFor': 'صالحة لمدة {time}',
+      'aiValidUnderMinute': 'صالحة لأقل من دقيقة',
+      'aiDurDays': '{count} ي',
+      'aiDurHours': '{count} س',
+      'aiDurMinutes': '{count} د',
+      'aiViewSetup': 'عرض الفرصة',
+      'aiPerformanceTitle': 'أداء الذكاء الاصطناعي',
+      'aiStatSetups': 'الفرص',
+      'aiStatTarget': 'بلغت الهدف',
+      'aiStatStop': 'بلغت الوقف',
+      'aiStatAvgR': 'متوسط R',
+      'aiStatAvgRSpoken': 'متوسط R، {value}',
+      'aiPastSetupSpoken': 'فرصة سابقة',
+      'aiSetupOpened': 'فُتحت {time}',
+      'aiSetupClosed': 'أُغلقت {time}',
+      'aiUnavailableTitle': 'فرص الذكاء الاصطناعي غير متاحة',
+      'aiUnavailableBody': 'تظهر هنا فرص الذهب التي يجدها الذكاء الاصطناعي في المنصّة عند اتصال الخدمة.',
       'aiInsightsTitle': 'تحليلات الذكاء الاصطناعي',
       'aiInsightsOpen': 'فتح تحليلات الذكاء الاصطناعي',
       'aiInsightsIntro': 'يلي نشره محرّك الذكاء الاصطناعي بالمنصّة. تحليل بس: المنصّة ما بتفتح صفقات.',
@@ -4209,6 +4247,27 @@ class AppLocalizations {
   String get aiSetupError => _v('aiSetupError');
   String get aiSetupEndedNote => _v('aiSetupEndedNote');
   String get aiSetupMadeBy => _v('aiSetupMadeBy');
+
+  // ── R7a2: Signals tab redesign ──
+  String aiHeaderSubtitle(String timeframe) => _f('aiHeaderSubtitle', {'timeframe': timeframe});
+  String aiCurrentEmptyNotFollowing(String name) => _f('aiCurrentEmptyNotFollowing', {'name': name});
+  String aiValidFor(String time) => _f('aiValidFor', {'time': time});
+  String get aiValidUnderMinute => _v('aiValidUnderMinute');
+  String aiDurDays(int count) => _f('aiDurDays', {'count': '$count'});
+  String aiDurHours(int count) => _f('aiDurHours', {'count': '$count'});
+  String aiDurMinutes(int count) => _f('aiDurMinutes', {'count': '$count'});
+  String get aiViewSetup => _v('aiViewSetup');
+  String get aiPerformanceTitle => _v('aiPerformanceTitle');
+  String get aiStatSetups => _v('aiStatSetups');
+  String get aiStatTarget => _v('aiStatTarget');
+  String get aiStatStop => _v('aiStatStop');
+  String get aiStatAvgR => _v('aiStatAvgR');
+  String aiStatAvgRSpoken(String value) => _f('aiStatAvgRSpoken', {'value': value});
+  String get aiPastSetupSpoken => _v('aiPastSetupSpoken');
+  String aiSetupOpened(String time) => _f('aiSetupOpened', {'time': time});
+  String aiSetupClosed(String time) => _f('aiSetupClosed', {'time': time});
+  String get aiUnavailableTitle => _v('aiUnavailableTitle');
+  String get aiUnavailableBody => _v('aiUnavailableBody');
 }
 
 class _AppLocalizationsDelegate

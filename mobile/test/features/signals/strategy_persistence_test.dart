@@ -21,10 +21,10 @@ import 'package:trading_app/features/markets/models/market_models.dart';
 import 'package:trading_app/features/signals/data/signal_profile_repository.dart';
 import 'package:trading_app/features/signals/models/signal_profile.dart';
 import 'package:trading_app/features/signals/view_models/signals_feed_view_model.dart';
-import 'package:trading_app/features/signals/views/signals_screen.dart';
 import 'package:trading_app/features/signals/widgets/strategy_bar.dart';
 import 'package:trading_app/features/signals/widgets/strategy_sheet.dart';
 
+import '../../helpers/legacy_signals_host.dart';
 import '../../helpers/test_app.dart';
 
 /// استراتيجية خاصة (أداتين، 1h + 4h، صعود بس)
@@ -48,7 +48,7 @@ Future<void> pumpSignals(
 }) async {
   usePhoneSize(tester, height: 1800);
   await tester.pumpWidget(await testScope(
-    const TestApp(home: SignalsScreen()),
+    const TestApp(home: LegacySignalsHost()),
     prefs: prefs,
     locale: locale,
     overrides: [instantBacktests()],
@@ -57,7 +57,7 @@ Future<void> pumpSignals(
 }
 
 ProviderContainer containerOf(WidgetTester tester) =>
-    ProviderScope.containerOf(tester.element(find.byType(SignalsScreen, skipOffstage: false)));
+    ProviderScope.containerOf(tester.element(find.byType(LegacySignalsHost, skipOffstage: false)));
 
 Future<void> openSheet(WidgetTester tester) async {
   await tester.tap(find.byType(StrategyBar));
@@ -277,7 +277,7 @@ void main() {
         useLargeText(tester);
         usePhoneSize(tester, height: 1800);
         await tester.pumpWidget(await testScope(
-          const TestApp(home: SignalsScreen()),
+          const TestApp(home: LegacySignalsHost()),
           prefs: {...storedCustom(), themeModeStorageKey: mode},
           locale: locale,
         ));

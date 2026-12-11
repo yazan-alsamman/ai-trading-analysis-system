@@ -153,11 +153,8 @@ class _Body extends ConsumerWidget {
     final explanation = ref.watch(aiSetupExplanationProvider((setupId: setup.setupId, language: language)));
 
     final sections = <Widget>[
-      _Summary(setup: setup, current: current, now: now),
-      if (ended) const _EndedNote(),
-      if (setup.hasLevels || setup.riskReward != null || setup.validUntil != null) _PlanCard(setup: setup, current: current),
-      if (!current && (setup.outcome != null || setup.realizedR != null || setup.resolvedAt != null))
-        _OutcomeCard(setup: setup, now: now),
+      // R7a2: الرأس (الاتجاه + الحالة) والخطة بتلات أعمدة بكرت واحد
+      _SetupCard(setup: setup, current: current, ended: ended, now: now),
       if (current && setup.hasLevels && setup.symbol != null) _LevelsChart(setup: setup),
       if (setup.probability != null) _ConfidenceCard(probability: setup.probability!),
       if (setup.grade != null) _GradeCard(grade: setup.grade!),
@@ -166,6 +163,8 @@ class _Body extends ConsumerWidget {
       if (explanation.isLoading) const _ExplanationLoading(),
       if (explanation.valueOrNull case final text?) _ExplanationCard(text: text),
       if (current) _SizeCard(setupId: setup.setupId),
+      if (!current && (setup.outcome != null || setup.realizedR != null || setup.resolvedAt != null))
+        _OutcomeCard(setup: setup),
       const _MadeByNote(),
       const NotAdviceNotice(),
     ];
@@ -182,12 +181,14 @@ class _Body extends ConsumerWidget {
   }
 }
 
-/// الاتجاه (سهم + كلمة) + الحالة (أو النتيجة) + الإطار، وتحتهن الأوقات
-class _Summary extends StatelessWidget {
-  const _Summary({required this.setup, required this.current, required this.now});
+/// الكرت البطل: الاتجاه (سهم + كلمة) + الحالة + الإطار، وقت النشر، "Late" /
+/// "انتهت"، وتحتهم الخطة بتلات أعمدة + R:R + الوقت الباقي (للحالي بس)
+class _SetupCard extends StatelessWidget {
+  const _SetupCard({required this.setup, required this.current, required this.ended, required this.now});
 
   final AiSetup setup;
   final bool current;
+  final bool ended;
   final DateTime now;
 
   @override
@@ -195,139 +196,138 @@ class _Summary extends StatelessWidget {
     final c = context.colors;
     final l10n = AppLocalizations.of(context)!;
     final showState = setup.state != AiSetupState.unknown || setup.stateRaw != null;
-    final times = [
-      if (setup.generatedAt case final t?) l10n.aiSetupPublished(aiTime(context, t, now: now)),
-    ].join(' · ');
+    final validity = current && setup.validUntil != null ? aiValidForText(l10n, setup.validUntil!, now) : null;
+    final rr = setup.riskReward;
+    final hasPlan = setup.entry != null || setup.sl != null || setup.tp != null || rr != null || validity != null;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          container: true,
-          label: [
-            setup.direction.label(l10n),
-            if (showState) aiStateLabel(l10n, setup.state, setup.stateRaw),
-            setup.timeframe,
-          ].join(', '),
-          excludeSemantics: true,
-          child: Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              DirectionBadge(setup.direction),
-              if (showState) AiStateBadge(state: setup.state, raw: setup.stateRaw),
-              Text(setup.timeframe, style: context.type.numSmall),
-            ],
-          ),
-        ),
-        if (times.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Text(times, style: context.textTheme.labelMedium!.copyWith(color: c.fg3)),
-        ],
-        if (current && setup.late) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Text(l10n.aiLate, style: context.textTheme.labelMedium!.copyWith(color: c.fg2)),
-        ],
-      ],
-    );
-  }
-}
-
-class _EndedNote extends StatelessWidget {
-  const _EndedNote();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final l10n = AppLocalizations.of(context)!;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ExcludeSemantics(child: Icon(Icons.history_rounded, size: AppSizes.iconSm, color: c.fg2)),
-        const SizedBox(width: AppSpacing.xs),
-        Expanded(child: Text(l10n.aiSetupEndedNote, style: context.textTheme.bodySmall!.copyWith(color: c.fg2))),
-      ],
-    );
-  }
-}
-
-/// الخطة: الدخول / الوقف / الهدف / العائد : المخاطرة / الصلاحية (الموجود بس)
-class _PlanCard extends StatelessWidget {
-  const _PlanCard({required this.setup, required this.current});
-
-  final AiSetup setup;
-  final bool current;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     return AppCard(
+      highlight: current,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(header: true, child: Eyebrow(l10n.signalPlanTitle)),
-          const SizedBox(height: AppSpacing.xs),
-          AiPlanLines(setup: setup, symbol: setup.symbol ?? ''),
-          if (current && setup.validUntil != null)
-            AiLevelLine(label: l10n.validUntil('').trim(), value: aiTime(context, setup.validUntil!)),
+          Semantics(
+            container: true,
+            label: [
+              setup.direction.label(l10n),
+              if (showState) aiStateLabel(l10n, setup.state, setup.stateRaw),
+              setup.timeframe,
+            ].join(', '),
+            excludeSemantics: true,
+            child: Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                DirectionBadge(setup.direction),
+                if (showState) AiStateBadge(state: setup.state, raw: setup.stateRaw),
+                Text(setup.timeframe, style: context.type.numSmall, textDirection: TextDirection.ltr),
+              ],
+            ),
+          ),
+          if (setup.generatedAt case final t?) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              l10n.aiSetupPublished(aiTime(context, t, now: now)),
+              style: context.textTheme.labelMedium!.copyWith(color: c.fg3),
+            ),
+          ],
+          if (current && setup.late) ...[
+            const SizedBox(height: AppSpacing.xs),
+            AiNoteLine(icon: Icons.history_toggle_off_rounded, text: l10n.aiLate, iconColor: c.warning),
+          ],
+          if (ended) ...[
+            const SizedBox(height: AppSpacing.xs),
+            AiNoteLine(icon: Icons.history_rounded, text: l10n.aiSetupEndedNote),
+          ],
+          if (hasPlan) ...[
+            const SizedBox(height: AppSpacing.md),
+            Divider(height: 1, thickness: 1, color: c.hairline),
+            const SizedBox(height: AppSpacing.md),
+            Semantics(header: true, child: Eyebrow(l10n.signalPlanTitle)),
+            const SizedBox(height: AppSpacing.sm),
+            AiPlanRow(setup: setup, symbol: setup.symbol ?? ''),
+            if (rr != null || validity != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: AppSpacing.md,
+                runSpacing: AppSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (rr != null)
+                    Semantics(
+                      container: true,
+                      label: '${l10n.riskRewardLabel}, ${aiRiskReward(rr)}',
+                      excludeSemantics: true,
+                      child: AiRiskRewardText(rr),
+                    ),
+                  if (validity != null)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ExcludeSemantics(child: Icon(Icons.schedule_rounded, size: AppSizes.iconSm, color: c.fg2)),
+                        const SizedBox(width: AppSpacing.xxs),
+                        Flexible(
+                          child: Text(validity, style: context.textTheme.labelMedium!.copyWith(color: c.fg2)),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ],
+          ],
         ],
       ),
     );
   }
 }
 
-/// setup خلص: النتيجة (شارة) + R بالإشارة + وقت الانتهاء
+/// setup خلص: النتيجة (أيقونة + كلمة) + R المحقّق كبير بالإشارة + وقت الفتح /
+/// الإغلاق (توقيت الجهاز). عقدة صوتية وحدة.
 class _OutcomeCard extends StatelessWidget {
-  const _OutcomeCard({required this.setup, required this.now});
+  const _OutcomeCard({required this.setup});
 
   final AiSetup setup;
-  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final l10n = AppLocalizations.of(context)!;
     final r = setup.realizedR;
+    final times = [
+      if (setup.generatedAt case final t?) l10n.aiSetupOpened(aiDateTime(context, t)),
+      if (setup.resolvedAt case final t?) l10n.aiSetupClosed(aiDateTime(context, t)),
+    ];
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Semantics(header: true, child: Eyebrow(l10n.aiOutcomeTitle)),
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: AppSpacing.sm),
           Semantics(
             container: true,
             label: [
               if (setup.outcome case final o?) aiOutcomeLabel(l10n, o, setup.outcomeRaw),
               if (r != null) '${l10n.aiResultR} ${aiSignedRLabel(l10n, r)}',
-              if (setup.resolvedAt case final t?) l10n.aiSetupResolved(aiTime(context, t, now: now)),
+              ...times,
             ].join(', '),
             excludeSemantics: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    if (setup.outcome case final o?) AiOutcomeBadge(outcome: o, raw: setup.outcomeRaw),
-                    if (r != null)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text('${l10n.aiResultR} ', style: context.textTheme.bodyMedium),
-                          AiSignedRText(r, style: context.type.num),
-                        ],
-                      ),
-                  ],
-                ),
-                if (setup.resolvedAt case final t?) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    l10n.aiSetupResolved(aiTime(context, t, now: now)),
-                    style: context.textTheme.labelMedium!.copyWith(color: c.fg3),
+                if (setup.outcome case final o?) AiOutcomeBadge(outcome: o, raw: setup.outcomeRaw),
+                if (r != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(l10n.aiResultR, style: context.textTheme.labelMedium!.copyWith(color: c.fg2)),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: AiSignedRText(r, style: context.type.numHero),
                   ),
+                ],
+                if (times.isNotEmpty) const SizedBox(height: AppSpacing.xs),
+                for (final line in times) ...[
+                  const SizedBox(height: AppSpacing.xxs / 2),
+                  Text(line, style: context.textTheme.labelMedium!.copyWith(color: c.fg3)),
                 ],
               ],
             ),

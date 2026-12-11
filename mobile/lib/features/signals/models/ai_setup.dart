@@ -251,12 +251,18 @@ final class AiSetupHistorySummary {
     required this.targetHits,
     required this.stopHits,
     required this.expired,
+    this.averageR,
   });
 
   factory AiSetupHistorySummary.of(Iterable<AiSetup> items) {
-    var total = 0, tp = 0, sl = 0, expired = 0;
+    var total = 0, tp = 0, sl = 0, expired = 0, withR = 0;
+    var sumR = 0.0;
     for (final s in items) {
       total++;
+      if (s.realizedR case final r?) {
+        withR++;
+        sumR += r;
+      }
       switch (s.outcome) {
         case AiSetupOutcome.tpHit:
           tp++;
@@ -268,7 +274,13 @@ final class AiSetupHistorySummary {
           break;
       }
     }
-    return AiSetupHistorySummary(total: total, targetHits: tp, stopHits: sl, expired: expired);
+    return AiSetupHistorySummary(
+      total: total,
+      targetHits: tp,
+      stopHits: sl,
+      expired: expired,
+      averageR: withR == 0 ? null : sumR / withR,
+    );
   }
 
   /// أقل من هيك = "Small sample"
@@ -278,6 +290,9 @@ final class AiSetupHistorySummary {
   final int targetHits;
   final int stopHits;
   final int expired;
+
+  /// متوسط R المحقّق (يلي إلهن R بس)؛ null = ولا واحد
+  final double? averageR;
 
   bool get isSmallSample => total < smallSample;
 }

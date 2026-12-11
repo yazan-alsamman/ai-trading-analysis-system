@@ -28,6 +28,7 @@ import 'package:trading_app/features/signals/models/ai_setup.dart';
 import 'package:trading_app/core/widgets/direction_badge.dart';
 import 'package:trading_app/features/signals/view_models/ai_setups_view_model.dart';
 import 'package:trading_app/features/signals/views/ai_setup_detail_screen.dart';
+import 'package:trading_app/features/signals/widgets/ai_setup_widgets.dart';
 import 'package:trading_app/features/signals/widgets/ai_setups_section.dart';
 import 'package:trading_app/models/user_model.dart';
 
@@ -493,18 +494,24 @@ void main() {
     testWidgets('not following: title, switch, one hint line; past setups with signed R and the summary',
         (tester) async {
       await _pump(tester, AppRoutes.signals, server: FakeAiSetupsServer(predictions: _pastThree()));
-      expect(find.text('AI setups · XAU/USD · 15m'), findsOneWidget);
+      // R7a2: the gold header card replaces the "AI setups · XAU/USD · 15m" title
+      expect(find.text('AI setups · 15m'), findsOneWidget);
       expect(find.text('Notify me of new gold setups'), findsOneWidget);
       expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value, isFalse);
       expect(find.text('Follow to get new setups when the AI finds one.'), findsOneWidget);
       expect(find.textContaining('The AI checks gold every 15 minutes'), findsNothing);
-      expect(find.text('Current setup'), findsNothing);
+      expect(find.byType(AiSetupCard), findsNothing);
+      expect(find.text('No current setup. New setups reach only people who follow gold.'), findsOneWidget);
 
       expect(_eyebrow('Past setups'), findsOneWidget);
-      expect(find.text('3 setups · 1 hit the target · 2 hit the stop'), findsOneWidget);
+      // R7a2: the summary line became the "AI performance" tiles
+      expect(_eyebrow('AI performance'), findsOneWidget);
+      expect(find.bySemanticsLabel('3 setups'), findsOneWidget);
+      expect(find.bySemanticsLabel('1 hit the target'), findsOneWidget);
+      expect(find.bySemanticsLabel('2 hit the stop'), findsOneWidget);
       expect(find.text('Small sample'), findsOneWidget);
       expect(find.text('Past results only, not a promise of future results.'), findsOneWidget);
-      expect(find.byType(AiHistoryRow), findsNWidgets(3));
+      expect(find.byType(AiPastSetupCard), findsNWidgets(3));
       expect(find.text('+0.41 R'), findsOneWidget);
       expect(find.text('−1.02 R'), findsOneWidget);
       expect(find.text('−1.01 R'), findsOneWidget);
@@ -534,17 +541,18 @@ void main() {
         AppRoutes.signals,
         server: FakeAiSetupsServer(follows: {kTestGoldId}, notifications: [_armed(late: true)]),
       );
-      expect(find.text('Current setup'), findsOneWidget);
+      expect(_eyebrow('Current setup'), findsOneWidget);
       expect(find.text('Armed'), findsOneWidget);
       expect(find.text('2400.50'), findsOneWidget);
       expect(find.text('2396.00'), findsOneWidget);
       expect(find.text('2407.25'), findsOneWidget);
       expect(find.text('1 : 1.5'), findsOneWidget);
-      expect(find.textContaining('Valid until'), findsOneWidget);
+      // R7a2: time left instead of "Valid until <time>"
+      expect(find.text('Valid for 2 h'), findsOneWidget);
       expect(find.text('Late notice: the price may have moved since.'), findsOneWidget);
       expect(find.textContaining('The AI checks gold'), findsNothing);
 
-      await tester.tap(find.text('Current setup'));
+      await tester.tap(find.text('View setup'));
       await tester.pumpAndSettle();
       expect(find.byType(AiSetupDetailScreen), findsOneWidget);
     });
@@ -558,7 +566,7 @@ void main() {
           _armed(id: 'other', state: 'CLOSED'),
         ]),
       );
-      expect(find.text('Current setup'), findsNothing);
+      expect(find.byType(AiSetupCard), findsNothing);
       expect(find.textContaining('The AI checks gold'), findsOneWidget);
     });
 
@@ -582,7 +590,9 @@ void main() {
       expect(find.text('Following needs a connection.'), findsOneWidget);
     });
 
-    testWidgets('simulated pairs keep their tagged signals; strategy filters never hide AI setups', (tester) async {
+    // R7a2: the Signals tab is real data only (user decision 2026-12-12): a saved
+    // strategy still never hides AI setups, and no simulated pair shows here.
+    testWidgets('strategy filters never hide AI setups; no simulated pair in the Signals tab', (tester) async {
       final profile = {
         'method_id': 'trend_following',
         'symbols': ['EUR/USD'],
@@ -598,22 +608,21 @@ void main() {
         server: FakeAiSetupsServer(predictions: _pastThree(), notifications: [_armed()]),
         prefs: {LocalSignalProfileRepository.storageKey: jsonEncode(profile)},
       );
-      expect(find.text('AI setups · XAU/USD · 15m'), findsOneWidget);
-      expect(find.text('Current setup'), findsOneWidget);
-      expect(find.byType(AiHistoryRow), findsNWidgets(3));
-      expect(find.text('Simulated'), findsWidgets);
-      // the AI section comes first, above the simulated method signals
-      expect(
-        tester.getTopLeft(find.text('AI setups · XAU/USD · 15m')).dy,
-        lessThan(tester.getTopLeft(find.text('Simulated').first).dy),
-      );
+      expect(find.text('AI setups · 15m'), findsOneWidget);
+      expect(find.byType(AiSetupCard), findsOneWidget);
+      expect(find.byType(AiPastSetupCard), findsNWidgets(3));
+      expect(find.text('Simulated'), findsNothing);
+      expect(find.text('EUR/USD'), findsNothing);
     });
 
     testWidgets('aiSetups off: no section at all (never a simulated AI setup)', (tester) async {
       await _pump(tester, AppRoutes.signals, aiSetups: false);
       expect(find.byType(AiSetupsSection), findsOneWidget);
-      expect(find.text('AI setups · XAU/USD · 15m'), findsNothing);
+      expect(find.text('AI setups · 15m'), findsNothing);
       expect(_eyebrow('Past setups'), findsNothing);
+      // R7a2: a calm empty state instead (never a simulated signal)
+      expect(find.text('AI setups are not available'), findsOneWidget);
+      expect(find.text('Simulated'), findsNothing);
     });
 
     testWidgets('history error → retry; load more pages', (tester) async {
@@ -625,10 +634,10 @@ void main() {
       server.fail = null;
       await tester.tap(find.text('Try again').last);
       await tester.pumpAndSettle();
-      expect(find.byType(AiHistoryRow), findsNWidgets(20));
+      expect(find.byType(AiPastSetupCard), findsNWidgets(20));
       await tester.tap(find.text('Show more'));
       await tester.pumpAndSettle();
-      expect(find.byType(AiHistoryRow), findsNWidgets(22));
+      expect(find.byType(AiPastSetupCard), findsNWidgets(22));
       expect(find.text('Show more'), findsNothing);
       expect(find.text('Small sample'), findsNothing);
     });
@@ -770,7 +779,9 @@ void main() {
       expect(find.text('Target hit'), findsOneWidget);
       expect(find.text('+0.41 R'), findsOneWidget);
       expect(find.textContaining('Published'), findsOneWidget);
-      expect(find.textContaining('Ended'), findsOneWidget);
+      // R7a2: outcome card says when it opened and closed
+      expect(find.textContaining(RegExp(r'^Opened .+')), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^Closed .+')), findsOneWidget);
       expect(find.text('This setup has ended. Its details are kept for reference only.'), findsOneWidget);
       expect(_eyebrow('Size this trade'), findsNothing);
       expect(_eyebrow('Confidence'), findsNothing);
@@ -855,12 +866,12 @@ void main() {
             height: 6000,
           );
           expect(tester.takeException(), isNull);
-          expect(find.byType(AiHistoryRow), findsNWidgets(3));
+          expect(find.byType(AiPastSetupCard), findsNWidgets(3));
           if (locale == 'ar') {
             expect(Directionality.of(tester.element(find.byType(AiSetupsSection))), TextDirection.rtl);
             expect(find.text('أعلمني بفرص الذهب الجديدة'), findsOneWidget);
           }
-          final row = tester.getSize(find.byType(AiHistoryRow).first);
+          final row = tester.getSize(find.byType(AiPastSetupCard).first);
           expect(row.height, greaterThanOrEqualTo(48));
         });
 

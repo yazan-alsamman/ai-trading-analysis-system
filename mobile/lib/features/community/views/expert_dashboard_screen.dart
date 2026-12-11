@@ -11,6 +11,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/page_header.dart';
+import '../../../core/widgets/stat_tiles.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/user_model.dart';
 import '../../auth/auth_state.dart';
@@ -443,7 +444,7 @@ class _HeaderCard extends StatelessWidget {
 }
 
 /// لحد 3 مربعات (بس يلي انقرى رقمها). كل مربع عقدة وحدة ("12 subscribers")؛
-/// بالخط الكبير بيلتفّوا.
+/// بالخط الكبير بيلتفّوا. R7a2: نفس [StatTiles] تبع "AI performance".
 class _StatsRow extends StatelessWidget {
   const _StatsRow({required this.subscribers, required this.unread, required this.plans});
 
@@ -454,62 +455,19 @@ class _StatsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final tiles = [
-      if (subscribers case final n?) (Icons.group_outlined, n, l10n.dashSubscribers, l10n.expertSubscribers(n)),
-      if (unread case final n?) (Icons.mark_chat_unread_outlined, n, l10n.dashNewMessages, l10n.expertDashboardNew(n)),
-      if (plans case final n?) (Icons.workspace_premium_outlined, n, l10n.dashPlans, l10n.dashPlansCount(n)),
-    ];
-    if (tiles.isEmpty) return const SizedBox.shrink();
-    return LayoutBuilder(builder: (context, constraints) {
-      const gap = AppSpacing.sm;
-      final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
-      final perRow = large ? 1 : 3;
-      final width = (constraints.maxWidth - gap * (perRow - 1)) / perRow;
-      Widget tile((IconData, int, String, String) entry) {
-        final (icon, value, label, spoken) = entry;
-        return SizedBox(
-          width: width,
-          child: Semantics(
-            container: true,
-            label: spoken,
-            excludeSemantics: true,
-            child: AppCard(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(icon, size: AppSizes.iconMd, color: context.colors.fg2),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text('$value', style: context.textTheme.titleLarge),
-                  Text(label, style: context.textTheme.bodySmall),
-                ],
-              ),
-            ),
-          ),
-        );
-      }
-
-      // R6d: كل صف بنفس الطول (عنوان التفّ لسطرين = كل مربعات الصف أطول معه)
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var start = 0; start < tiles.length; start += perRow) ...[
-            if (start > 0) const SizedBox(height: gap),
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, entry) in tiles.skip(start).take(perRow).indexed) ...[
-                    if (i > 0) const SizedBox(width: gap),
-                    tile(entry),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ],
-      );
-    });
+    return StatTiles(tiles: [
+      if (subscribers case final n?)
+        StatTileData(icon: Icons.group_outlined, value: '$n', label: l10n.dashSubscribers, spoken: l10n.expertSubscribers(n)),
+      if (unread case final n?)
+        StatTileData(
+          icon: Icons.mark_chat_unread_outlined,
+          value: '$n',
+          label: l10n.dashNewMessages,
+          spoken: l10n.expertDashboardNew(n),
+        ),
+      if (plans case final n?)
+        StatTileData(icon: Icons.workspace_premium_outlined, value: '$n', label: l10n.dashPlans, spoken: l10n.dashPlansCount(n)),
+    ]);
   }
 }
 

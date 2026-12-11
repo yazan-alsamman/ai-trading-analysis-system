@@ -28,8 +28,8 @@ import 'package:trading_app/features/signals/data/signal_profile_repository.dart
 import 'package:trading_app/features/signals/data/simulated_outcomes.dart';
 import 'package:trading_app/features/signals/models/analysis_method.dart';
 import 'package:trading_app/features/signals/models/signal_profile.dart';
-import 'package:trading_app/features/signals/views/signals_screen.dart';
 
+import '../../helpers/legacy_signals_host.dart';
 import '../../helpers/test_app.dart';
 
 Map<String, Object?> payload({int days = 90, int signals = 40, int hits = 22}) => {
@@ -652,7 +652,7 @@ void main() {
     testWidgets('opens once on a double tap, pre-filled with the saved strategy; back returns to the sheet',
         (tester) async {
       usePhoneSize(tester, height: 1600);
-      await tester.pumpWidget(await testScope(const TestApp(home: SignalsScreen()), overrides: [instantBacktests()]));
+      await tester.pumpWidget(await testScope(const TestApp(home: LegacySignalsHost()), overrides: [instantBacktests()]));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Strategy'));
       await tester.pumpAndSettle();
