@@ -75,6 +75,8 @@ def calibrated(kind: str, t: str, rw: pd.DataFrame):
         pi = pd.read_parquet(OUT / f"{kind}_{t}__{f}__inner.parquet")
         pt = pd.read_parquet(OUT / f"{kind}_{t}__{f}__test.parquet")
         xi = pi.join(y[["r_gross"]], on=["g", "side"])
+        if xi["r_gross"].isna().any():
+            raise RuntimeError(f"inner holdout rows without labels: {t} {f}")
         b, a = np.polyfit(xi["pred"].to_numpy(np.float64), xi["r_gross"].to_numpy(np.float64), 1)
         par[f] = (round(float(a), 4), round(float(b), 4))
         xt = pt.join(y[keep], on=["g", "side"])
@@ -123,13 +125,14 @@ def main() -> None:
     g = g[g["period"].isin(["DEV", "VAL"])]
     P, PAR, BASE = {}, {}, {}
     for m in (np.inf, 3.0, 2.0):
-        rw = rows(m, g)[KEEP]
-        rw = rw[rw["fold"] != ""].reset_index(drop=True)
-        BASE[m] = rw
+        full = rows(m, g)[KEEP]                     # inner holdouts reach back before 2019 (fold "")
+        BASE[m] = full[full["fold"] != ""].reset_index(drop=True)
         for arm in ("B", "A"):
             t = tag(m, arm)
-            P[t], PAR[t] = calibrated("mean", t, rw)
-    ctl, PAR["control Linf-B"] = calibrated("ctrl", PRIMARY, BASE[np.inf])
+            P[t], PAR[t] = calibrated("mean", t, full)
+        if not np.isfinite(m):
+            ctl, PAR["control Linf-B"] = calibrated("ctrl", PRIMARY, full)
+        del full
     days = {grp: pd.DatetimeIndex(np.sort(BASE[np.inf].loc[BASE[np.inf].fold.isin(fl), "tday"].unique()))
             for grp, fl in (("DEV-OOS", DEV_OOS), ("VAL", VAL_FOLDS))}
     alldays = days["DEV-OOS"].append(days["VAL"])
