@@ -77,12 +77,13 @@ def select(test: pd.DataFrame, inner: pd.DataFrame):
     return s[s.edge > 0], s, par
 
 
-def other_daily(alldays: pd.DatetimeIndex) -> dict:
+def other_daily() -> dict:
     """Daily net R of the 8 E2 and 6 E4 configurations (P1), for DSR N and PBO. Frees its data."""
     from .e4_eval import build as e4_build
     df2, _ = load_rows()
     meta = df2.loc[df2.fold != "", META].copy()
     meta["cdec"] = meta.groupby("fold")["c_hat"].transform(lambda s: pd.qcut(s.rank(method="first"), 10, labels=False))
+    alldays = pd.DatetimeIndex(np.sort(meta["tday"].unique()))
     out = {f"E2 {c}": daily_series(policy_p1(e2_preds(j, meta)), alldays) for c, j in E2_CONFIGS.items()}
     S, _, _ = e4_build(df2, meta)
     out.update({f"E4 {k}": daily_series(policy_p1(v), alldays) for k, v in S.items()})
@@ -95,6 +96,7 @@ def main() -> None:
     t0 = time.time()
     plan_sha = verify(PLAN)
     log_run("E3_eval", "started", plan=plan_sha[:12], commit=git_commit())
+    oth_daily = other_daily()                                         # E2 (8) + E4 (6), computed first (memory)
     g, F, Fs = base_frames()
     b = prepare_bars(load_m1())
     gold_day = b.groupby("tday").apply(lambda x: x["close"].iloc[-1] - x["open"].iloc[0])
@@ -171,9 +173,8 @@ def main() -> None:
     alldays = days["DEV-OOS"].append(days["VAL"])
     del inner, cin, ctl
     gc.collect()
-    oth_daily = other_daily(alldays)                                  # E2 (8) + E4 (6), daily R
     e3_daily = {f"E3 {k}": daily_series(v, alldays) for k, v in T.items()}
-    oos = pd.concat({**oth_daily, **e3_daily}, axis=1)
+    oos = pd.concat({**{k: v.reindex(alldays, fill_value=0.0) for k, v in oth_daily.items()}, **e3_daily}, axis=1)
     srs = lambda d: d.mean() / d.std(ddof=1) if d.std() > 0 else 0.0  # noqa: E731
     sr_trials = np.array([srs(oos[c].reindex(days["VAL"]).to_numpy()) for c in oos.columns])
     dsr_v = dsr(dv, sr_trials) if dv.std() > 0 else np.nan
