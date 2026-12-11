@@ -48,3 +48,4 @@
 {"utc": "2026-12-11T02:57:44+00:00", "experiment": "E3_eval", "status": "started", "commit": "4f1cb6f96f3e276de6f376810ab459385caa9369", "plan": "c671036d3c7e"}
 {"utc": "2026-12-11T03:00:04+00:00", "experiment": "E3_eval", "status": "started", "commit": "1ff5cc0098f53bcdb8dd302411b285422c5f7128", "plan": "c671036d3c7e"}
 {"utc": "2026-12-11T03:02:23+00:00", "experiment": "E3_eval", "status": "ok", "commit": "1ff5cc0098f53bcdb8dd302411b285422c5f7128", "plan": "c671036d3c7e", "verdict": "FAIL", "surprise": false}
+{"utc": "2026-12-11T03:20:56+00:00", "experiment": "EL_PLAN", "status": "frozen", "commit": "190aca4bd63c816c17d5c1e3fef591d5ebec51e1+dirty", "sha": "6b70b92f3203"}
