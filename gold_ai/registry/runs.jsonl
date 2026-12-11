@@ -77,3 +77,4 @@
 {"utc": "2026-12-11T14:06:07+00:00", "experiment": "EVENTS_RICHNESS_SPEC", "status": "frozen", "commit": "688c29c89bcf374b1f82a869d31721fc4b46987c+dirty", "sha": "ab7a472e3eb4"}
 {"utc": "2026-12-11T14:08:34+00:00", "experiment": "EVENTS_RICHNESS", "status": "started", "commit": "9d824bd94b119be7dd035f1881084422d60cf2a0", "spec": "ab7a472e3eb4"}
 {"utc": "2026-12-11T14:09:05+00:00", "experiment": "EVENTS_RICHNESS", "status": "ok", "commit": "9d824bd94b119be7dd035f1881084422d60cf2a0", "spec": "ab7a472e3eb4", "richer": [], "informative": ["SHOCK1", "RANGE15"]}
+{"utc": "2026-12-11T14:24:20+00:00", "experiment": "ED_PLAN", "status": "frozen", "commit": "28a9ecba8d732602cbefd1b608e64a1d4ffb0fcc+dirty", "sha": "0c656a302a5a"}
