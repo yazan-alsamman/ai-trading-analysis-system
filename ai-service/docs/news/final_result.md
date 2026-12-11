@@ -15,7 +15,7 @@ Bars: `ctrader_xauusd_2026.csv`, 297,019 rows, SHA-256 `fa53826b867494233fd3b297
 
 Clusters: 224 usable for y_60, 176 for Part 2.
 
-## Bid-bar check (ง2)
+## Bid-bar check (ยง2)
 
 The price side (bid) is taken from the backend code that writes the bars, not measured from the export.
 
@@ -94,4 +94,4 @@ Overall 20-80 coverage on cTrader 2026: 0.607. Leads outside 45-65% (hidden or f
 - Nonfarm Payrolls: median width $20.32 (9)
 - Core CPI m/m: median width $19.01 (11)
 
-Serving: nothing is served without a separate decision from Fadi (ง10, P2.6, P2.7)
+Serving: nothing is served without a separate decision from Fadi (ยง10, P2.6, P2.7)

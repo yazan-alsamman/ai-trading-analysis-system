@@ -668,7 +668,7 @@ def report(result_path: Path = RESULT, out: Path = REPORT) -> str:
             lines.append(f"- {k}: median width ${v['median_width_usd']:.2f} ({v['clusters']})")
     lines += ["", f"Serving: {r['serving']}", ""]
     text = "\n".join(lines)
-    out.write_text(text)
+    out.write_text(text, encoding="utf-8")
     return text
 
 
