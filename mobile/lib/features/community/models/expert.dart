@@ -51,6 +51,8 @@ final class Expert {
     this.markets = const [],
     this.languages = const [],
     this.responseTimeHint,
+    this.bio = '',
+    this.subscribersCount = 0,
     this.chatEnabled = false,
     this.plans = const [],
     this.entitlements = const {},
@@ -70,6 +72,12 @@ final class Expert {
 
   /// `response_time_hint` (null = ما في)
   final String? responseTimeHint;
+
+  /// `bio` (التفاصيل بس، Markdown عالخادم → نص عادي بالعرض). فاضي = ما في.
+  final String bio;
+
+  /// `subscribers_count` (0 = ما بينعرض)
+  final int subscribersCount;
 
   /// `chat_enabled` (المحادثة بتنبنى بـ R6c؛ لهلق ما بتنعرض)
   final bool chatEnabled;

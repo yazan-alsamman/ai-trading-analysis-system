@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/app_navigator.dart';
-import '../../../core/format/formatters.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
@@ -19,16 +18,7 @@ import '../view_models/expert_subscriptions_view_model.dart';
 import '../view_models/posts_view_model.dart';
 import '../views/checkout_screen.dart';
 import 'checkout_web_page.dart';
-
-/// السعر مع المدة: "USD 29.00 / month"
-String planPriceLabel(AppLocalizations l10n, ExpertPlan plan) {
-  final price = Formatters.money(plan.price, plan.currency);
-  return plan.interval == PlanInterval.month ? l10n.expertPricePerMonth(price) : l10n.expertPricePerYear(price);
-}
-
-/// "Trial: 7 days free, then USD 29.00 / month" (null = ما في تجربة)
-String? planTrialLabel(AppLocalizations l10n, ExpertPlan plan) =>
-    plan.trialDays > 0 ? l10n.subscribeTrialThen(plan.trialDays, planPriceLabel(l10n, plan)) : null;
+import 'plan_card.dart';
 
 /// نتيجة الـ sheet: جلسة دفع انفتحت، أو مشترك أصلًا (409)
 sealed class _SheetResult {
@@ -138,8 +128,10 @@ Future<bool> _afterCheckout(
   return false;
 }
 
-/// sheet التأكيد: الخطة، السعر، التجربة، "مش نصيحة مالية"، "دفع تجريبي"، وزر
-/// "Continue to payment". خطأ → السبب بالـ sheet وما بينفتح شي.
+/// sheet التأكيد (R8b): الخطة + السعر (نفس صيغة البطاقة)، سطر التجربة، "What you
+/// get" (من `perks` تبع الخادم بس)، "Cancel any time"، "دفع تجريبي"، "مش نصيحة
+/// مالية"، وزر "Continue to payment" + "Cancel". بيتمرّر (حجم خط 2.0).
+/// خطأ → السبب بالـ sheet وما بينفتح شي.
 class SubscribeSheet extends ConsumerStatefulWidget {
   const SubscribeSheet({super.key, required this.expert, required this.plan});
 
@@ -189,7 +181,7 @@ class _SubscribeSheetState extends ConsumerState<SubscribeSheet> {
     final gutter = AppSpacing.gutter(context);
     final expert = widget.expert;
     final plan = widget.plan;
-    final trial = planTrialLabel(l10n, plan);
+    final trial = planTrialLine(context, plan);
 
     Widget note(IconData icon, String label, {Color? background}) {
       final row = Row(
@@ -233,7 +225,7 @@ class _SubscribeSheetState extends ConsumerState<SubscribeSheet> {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          // الخطة والسعر والتجربة
+          // الخطة والسعر والتجربة والمزايا
           DecoratedBox(
             decoration: BoxDecoration(
               color: c.inset,
@@ -243,29 +235,32 @@ class _SubscribeSheetState extends ConsumerState<SubscribeSheet> {
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(plan.name, style: text.titleMedium),
+                  Text(plan.name, style: text.titleMedium!.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: AppSpacing.xxs),
-                  Text(planPriceLabel(l10n, plan), style: context.type.numLarge),
+                  PlanPriceText(plan: plan),
                   if (trial != null) ...[
                     const SizedBox(height: AppSpacing.xs),
                     Text(trial, style: text.bodyMedium!.copyWith(color: c.fg)),
                   ],
                   if (plan.description.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.sm),
-                    Text(plan.description, style: text.bodyMedium),
+                    Text(plan.description, style: text.bodyMedium!.copyWith(color: c.fg2)),
                   ],
+                  PlanPerksList(plan: plan),
                 ],
               ),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          // نصيحة من شخص، مش نصيحة مالية
-          note(Icons.info_outline_rounded, l10n.subscribeNote, background: c.warningSoft),
+          note(Icons.event_available_outlined, l10n.planCancelAnyTime),
           const SizedBox(height: AppSpacing.sm),
           // docs/subscriptions.md: "Payments are demo only: no real money"
           note(Icons.credit_card_off_outlined, l10n.subscribeDemoPayments),
+          const SizedBox(height: AppSpacing.sm),
+          // نصيحة من شخص، مش نصيحة مالية
+          note(Icons.info_outline_rounded, l10n.subscribeNote, background: c.warningSoft),
           if (_error case final error?) ...[
             const SizedBox(height: AppSpacing.sm),
             Semantics(

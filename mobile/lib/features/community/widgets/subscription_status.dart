@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/expert_subscription.dart';
 import '../subscription_error_text.dart';
@@ -24,7 +25,7 @@ String? subscriptionDateLine(BuildContext context, ExpertSubscription s) {
   };
 }
 
-/// "Subscribed" (أيقونة + كلمة، مش لون بس) + الخطة + التاريخ، و"Payment problem"
+/// "Subscribed · <plan>" (أيقونة + كلمة، مش لون بس) + التاريخ، و"Payment problem"
 /// لـ `past_due` (3 أيام سماح). عقدة semantics وحدة.
 class SubscriptionStatusBlock extends StatelessWidget {
   const SubscriptionStatusBlock({super.key, required this.subscription, required this.expertName});
@@ -69,9 +70,14 @@ class SubscriptionStatusBlock extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.expertSubscribed, style: text.labelLarge!.copyWith(color: c.fg)),
-                    if (plan != null) Text(plan, style: text.bodySmall!.copyWith(color: c.fg2)),
-                    if (dateLine != null) Text(dateLine, style: text.bodySmall!.copyWith(color: c.fg2)),
+                    Text(
+                      s.planName.isEmpty ? l10n.expertSubscribed : l10n.subscriptionStatusTitle(s.planName),
+                      style: text.titleSmall!.copyWith(color: c.fg),
+                    ),
+                    if (dateLine != null) ...[
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(dateLine, style: text.bodyMedium!.copyWith(color: c.fg2)),
+                    ],
                   ],
                 ),
               ),
@@ -94,6 +100,29 @@ class SubscriptionStatusBlock extends StatelessWidget {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// R8b: بطاقة الحالة فوق الخطط بملف الخبير: [SubscriptionStatusBlock] +
+/// Cancel / Resume ([SubscriptionActions]).
+class SubscriptionStatusCard extends StatelessWidget {
+  const SubscriptionStatusCard({super.key, required this.subscription, required this.expertName});
+
+  final ExpertSubscription subscription;
+  final String expertName;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SubscriptionStatusBlock(subscription: subscription, expertName: expertName),
+          const SizedBox(height: AppSpacing.sm),
+          SubscriptionActions(subscription: subscription, expertName: expertName),
         ],
       ),
     );

@@ -32,7 +32,9 @@ Future<CheckoutOutcome> openCheckoutScreen(
 /// R8: صفحة الدفع تبع الخادم بـ WebView ([CheckoutWebPage]).
 ///
 /// - الرأس: إغلاق (X) + اسم الخطة (بيلتفّ). شريط تقدّم رفيع.
-/// - الصفحة ما خلصت بـ [loadTimeout] أو فشلت → حالة خطأ فوقها + "Try again".
+/// - الصفحة ما خلصت بـ [loadTimeout] أو فشلت → حالة خطأ فوقها + "Try again" + "Close".
+/// - R8b: "خلصت" على صفحة فاضية / host ممنوع، أو تنقّل رئيسي انمنع قبل ما تخلص
+///   (redirect لبرّا) → نفس حالة الخطأ: ما في صفحة بيضا بلا شي أبدًا.
 ///   بدون اتصال قبل الفتح → رسالة، وبتبلّش لحالها لما يرجع الاتصال.
 /// - رابط النتيجة → بتتسكّر بالنتيجة؛ إغلاق / Back → [CheckoutOutcome.closed]؛
 ///   `expires_at` مرق → [CheckoutOutcome.expired].
@@ -53,6 +55,8 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   CheckoutWebPage? _page;
+  late final CheckoutNavigationPolicy _policy =
+      CheckoutNavigationPolicy(start: widget.session.uri, checkoutId: widget.session.id);
   bool _offline = false;
   bool _loading = false;
   bool _error = false;
@@ -95,12 +99,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   void _open() {
     _page ??= ref.read(checkoutWebPageFactoryProvider)(
-      CheckoutNavigationPolicy(start: widget.session.uri, checkoutId: widget.session.id),
+      _policy,
       CheckoutPageEvents(
         onPageStarted: _onPageStarted,
         onProgress: _onProgress,
         onPageFinished: _onPageFinished,
         onMainFrameError: _onMainFrameError,
+        onNavigationBlocked: _onNavigationBlocked,
         onFinished: _close,
       ),
     );
@@ -143,8 +148,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     _changed();
   }
 
-  void _onPageFinished() {
+  void _onPageFinished(String? url) {
     if (!mounted || _closed) return;
+    // صفحة فاضية أو برّا صفحة الدفع: مش "خلصت"، خطأ (مش أبيض بلا شي)
+    if (!_policy.showsCheckout(url)) {
+      _onMainFrameError();
+      return;
+    }
     _timeout?.cancel();
     _loading = false;
     _error = false;
@@ -157,6 +167,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     _error = true;
     _loading = false;
     _changed();
+  }
+
+  /// تنقّل لبرّا انمنع: قبل ما تخلص الصفحة = ما رح يجي شي (redirect) → خطأ؛
+  /// بعدها (رابط بالصفحة) = الصفحة بتضل متل ما هي
+  void _onNavigationBlocked() {
+    if (!mounted || _closed || !_loading) return;
+    _onMainFrameError();
   }
 
   /// مرة وحدة بس (نتيجة + إغلاق بنفس الوقت = وحدة)
@@ -191,7 +208,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         fit: StackFit.expand,
         children: [
           if (page != null) page.view(),
-          if (_error) ColoredBox(color: c.canvas, child: _CheckoutErrorState(onRetry: _load)),
+          if (_error)
+            ColoredBox(
+              color: c.canvas,
+              child: _CheckoutErrorState(onRetry: _load, onClose: () => _close(CheckoutOutcome.closed)),
+            ),
         ],
       );
     }
@@ -215,7 +236,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         label: l10n.checkoutLoading,
                         liveRegion: true,
                         child: LinearProgressIndicator(
-                          value: _progress > 0 ? _progress : null,
+                          // أول الطريق (< 10 %) متحرّك: شريط ظاهر مش نقطة
+                          value: _progress >= 0.1 ? _progress : null,
                           minHeight: 2,
                           color: c.accent,
                           backgroundColor: Colors.transparent,
@@ -280,11 +302,12 @@ class _CheckoutHeader extends StatelessWidget {
   }
 }
 
-/// الصفحة ما انحمّلت: ليش + "Try again" (ما انسحب شي)
+/// الصفحة ما انحمّلت: ليش + "Try again" + "Close" (ما انسحب شي)
 class _CheckoutErrorState extends StatelessWidget {
-  const _CheckoutErrorState({required this.onRetry});
+  const _CheckoutErrorState({required this.onRetry, required this.onClose});
 
   final VoidCallback onRetry;
+  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -318,6 +341,8 @@ class _CheckoutErrorState extends StatelessWidget {
                   expand: true,
                   onPressed: onRetry,
                 ),
+                const SizedBox(height: AppSpacing.xs),
+                AppButton.ghost(label: l10n.checkoutClose, expand: true, onPressed: onClose),
               ],
             ),
           ),

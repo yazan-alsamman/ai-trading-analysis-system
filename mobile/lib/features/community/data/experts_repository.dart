@@ -63,9 +63,9 @@ ExpertPlan? expertPlanFromJson(Json json) {
     currency: currency,
     interval: interval,
     trialDays: (json.integer('trial_days') ?? 0).clamp(0, 30),
-    // بدون perks (`PlanBrief`) = الافتراضي تبع الـ backend (`Perks`)
+    // بدون perks (`PlanBrief`) = null: ما منخترع مزايا
     perks: perks == null
-        ? const {'chat': true, 'premium_posts': true, 'signals_feed': false}
+        ? null
         : {
             for (final e in perks.raw.entries)
               if (e.value is bool) e.key: e.value! as bool,
@@ -110,6 +110,8 @@ Expert? expertFromJson(Json json) {
         if (ExpertLanguage.fromApi(l) case final language?) language,
     }.toList(),
     responseTimeHint: hint == null || hint.isEmpty ? null : hint,
+    bio: json.string('bio')?.trim() ?? '',
+    subscribersCount: (json.integer('subscribers_count') ?? 0).clamp(0, 1 << 31),
     chatEnabled: json.boolean('chat_enabled') ?? false,
     plans: plans,
     entitlements: {

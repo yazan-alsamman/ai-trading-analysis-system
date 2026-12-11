@@ -128,9 +128,19 @@ Future<void> typeAndSend(WidgetTester tester, String text, {String send = 'Send'
   await tester.pump();
 }
 
-/// Subscribe ببطاقة [name] → الـ sheet
+/// زر خطة بالملف: "Subscribe · …" / "Start …-day free trial" (EN) أو "اشترك · …" / "ابدأ …" (AR)
+final Finder planButton = find.textContaining(RegExp(r'^(Subscribe · |Start \d+-day|اشترك · |ابدأ )'));
+
+/// بطاقة [name] → الملف
+Future<void> openProfile(WidgetTester tester, [String name = 'Lina Haddad']) async {
+  await tester.tap(find.text(name));
+  await tester.pumpAndSettle();
+}
+
+/// بطاقة [name] → الملف → زر الخطة الأولى → الـ sheet
 Future<void> openSheet(WidgetTester tester, [String name = 'Lina Haddad']) async {
-  await tester.tap(find.descendant(of: cardOf(name), matching: find.text('Subscribe')));
+  await openProfile(tester, name);
+  await tester.tap(planButton.first);
   await tester.pumpAndSettle();
 }
 
@@ -142,31 +152,36 @@ Future<void> continueToPayment(WidgetTester tester) async {
 
 void main() {
   group('Expert card', () {
-    testWidgets('not subscribed: monthly price + Subscribe, no Chat', (tester) async {
+    testWidgets('not subscribed: "From 29 USD / month" + chevron, no button on the card, no Chat', (tester) async {
       await openExpertsTab(tester);
       final lina = cardOf('Lina Haddad');
-      expect(find.descendant(of: lina, matching: find.text('Plan: Gold desk · USD 29.00 / month')), findsOneWidget);
-      expect(find.descendant(of: lina, matching: find.text('Subscribe')), findsOneWidget);
+      expect(find.descendant(of: lina, matching: find.text('From 29 USD / month')), findsOneWidget);
+      expect(find.descendant(of: lina, matching: find.byIcon(Icons.chevron_right_rounded)), findsOneWidget);
+      expect(find.descendant(of: lina, matching: find.byType(OutlinedButton)), findsNothing);
+      expect(find.descendant(of: lina, matching: find.byType(FilledButton)), findsNothing);
       expect(find.text('Chat'), findsNothing);
       expect(find.text('Subscribed'), findsNothing);
       expect(find.text('Simulated'), findsNothing);
     });
 
-    testWidgets('subscribed (from /me/subscriptions): icon + "Subscribed" + plan + "Renews on …", no Chat until R6c',
+    testWidgets('subscribed (from /me/subscriptions): "Subscribed" pill on the card, status card on the profile',
         (tester) async {
       final semantics = tester.ensureSemantics();
       await openExpertsTab(tester, server: subscribedToLina());
       final lina = cardOf('Lina Haddad');
       expect(find.descendant(of: lina, matching: find.byIcon(Icons.check_circle_rounded)), findsOneWidget);
-      expect(find.descendant(of: lina, matching: find.text('Renews on Jan 12, 2027')), findsOneWidget);
+      expect(find.descendant(of: lina, matching: find.text('Subscribed')), findsOneWidget);
+      // باقي الخبراء مش مشتركين
+      expect(find.text('Subscribed'), findsOneWidget);
+      await openProfile(tester);
+      expect(find.text('Subscribed · Gold desk'), findsOneWidget);
+      expect(find.text('Renews Jan 12, 2027'), findsOneWidget);
       expect(
-        find.bySemanticsLabel(RegExp(r'^Subscribed to Lina Haddad\. Plan: Gold desk\. Renews on Jan 12, 2027$')),
+        find.bySemanticsLabel(RegExp(r'^Subscribed to Lina Haddad\. Plan: Gold desk\. Renews Jan 12, 2027$')),
         findsOneWidget,
       );
-      expect(find.descendant(of: lina, matching: find.text('Subscribe')), findsNothing);
+      expect(planButton, findsNothing);
       expect(find.text('Chat'), findsNothing);
-      // باقي الخبراء مش مشتركين
-      expect(find.text('Subscribe'), findsNWidgets(2));
       semantics.dispose();
     });
 
@@ -187,7 +202,7 @@ void main() {
       await tester.tap(find.text('Lina Haddad'));
       await tester.pumpAndSettle();
       expect(find.byType(ExpertDetailScreen), findsOneWidget);
-      expect(find.text('Your subscription'), findsOneWidget);
+      expect(find.text('Subscribed · Gold desk'), findsOneWidget);
       await tester.tap(find.text('Cancel subscription'));
       await tester.pumpAndSettle();
       expect(find.text('Cancel your subscription to Lina Haddad?'), findsOneWidget);
@@ -197,14 +212,14 @@ void main() {
       expect(subs.cancelIds, ['sub-$kLinaId']);
       expect(find.text('Subscription canceled. It ends on Jan 12, 2027.'), findsOneWidget);
       expect(find.text('Undo'), findsNothing);
-      expect(find.text('Ends on Jan 12, 2027'), findsOneWidget);
-      expect(find.text('Subscribed'), findsOneWidget, reason: 'access continues to the period end');
+      expect(find.text('Ends Jan 12, 2027'), findsOneWidget);
+      expect(find.text('Subscribed · Gold desk'), findsOneWidget, reason: 'access continues to the period end');
 
       await tester.tap(find.text('Resume subscription'));
       await tester.pumpAndSettle();
       expect(subs.resumeIds, hasLength(1));
       expect(find.text('Subscription resumed.'), findsOneWidget);
-      expect(find.text('Renews on Jan 12, 2027'), findsOneWidget);
+      expect(find.text('Renews Jan 12, 2027'), findsOneWidget);
       expect(find.text('Cancel subscription'), findsOneWidget);
     });
 
@@ -217,7 +232,7 @@ void main() {
       await tester.tap(find.text('Keep subscription'));
       await tester.pumpAndSettle();
       expect(subs.cancelIds, isEmpty);
-      expect(find.text('Renews on Jan 12, 2027'), findsOneWidget);
+      expect(find.text('Renews Jan 12, 2027'), findsOneWidget);
     });
 
     for (final locale in ['en', 'ar']) {
@@ -238,13 +253,14 @@ void main() {
               : 'تغيّر هذا الاشتراك مسبقًا. حالته محدّثة الآن.'),
           findsOneWidget,
         );
-        expect(find.text(locale == 'en' ? 'Subscribe' : 'اشترك'), findsOneWidget);
+        expect(planButton, findsOneWidget, reason: 'ended: the plan button is back');
       });
     }
   });
 
   group('Subscribe sheet', () {
-    testWidgets('plan, price, the person-not-financial-advice note and "demo payments"; no card fields', (tester) async {
+    testWidgets('plan, price, perks, "Cancel any time", the not-advice note and "demo payments"; no card fields',
+        (tester) async {
       await openExpertsTab(tester);
       await openSheet(tester);
       final sheet = find.byType(SubscribeSheet);
@@ -252,8 +268,13 @@ void main() {
       Finder inSheet(String text) => find.descendant(of: sheet, matching: find.text(text));
       expect(inSheet('Subscribe to Lina Haddad'), findsOneWidget);
       expect(inSheet('Gold desk'), findsOneWidget);
-      expect(inSheet('USD 29.00 / month'), findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.textContaining('Trial')), findsNothing, reason: 'no trial');
+      expect(inSheet('29 USD / month'), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.textContaining('Free for')), findsNothing, reason: 'no trial');
+      expect(inSheet('What you get'), findsOneWidget);
+      expect(inSheet('Subscriber posts'), findsOneWidget);
+      expect(inSheet('Private chat'), findsOneWidget);
+      expect(inSheet('Expert signals'), findsNothing, reason: 'signals_feed is false on this plan');
+      expect(inSheet('Cancel any time'), findsOneWidget);
       expect(find.descendant(of: sheet, matching: find.textContaining('not financial advice')), findsOneWidget);
       expect(find.descendant(of: sheet, matching: find.textContaining('No real money: demo payments')), findsOneWidget);
       expect(inSheet('Simulated'), findsNothing);
@@ -262,12 +283,17 @@ void main() {
       expect(inSheet('Cancel'), findsOneWidget);
     });
 
-    testWidgets('a plan with trial_days > 0 says "Trial: N days free, then …"', (tester) async {
+    testWidgets('a plan with trial_days > 0: "From … · 7-day free trial", "Start 7-day free trial", "Free for 7 days, then …"',
+        (tester) async {
       await openExpertsTab(tester);
-      expect(find.descendant(of: cardOf('Omar Saleh'), matching: find.text('Trial: 7 days free, then USD 19.00 / month')),
+      expect(find.descendant(of: cardOf('Omar Saleh'), matching: find.text('From 19 USD / month · 7-day free trial')),
           findsOneWidget);
-      await openSheet(tester, 'Omar Saleh');
-      expect(find.descendant(of: find.byType(SubscribeSheet), matching: find.text('Trial: 7 days free, then USD 19.00 / month')),
+      await openProfile(tester, 'Omar Saleh');
+      expect(find.text('Start 7-day free trial'), findsOneWidget);
+      expect(find.text('7 days free'), findsOneWidget);
+      await tester.tap(find.text('Start 7-day free trial'));
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: find.byType(SubscribeSheet), matching: find.text('Free for 7 days, then 19 USD / month')),
           findsOneWidget);
     });
 
@@ -302,10 +328,11 @@ void main() {
       expect(find.byType(CheckoutScreen), findsNothing);
       expect(subs.mineCalls, greaterThan(reads));
       expect(find.text('Subscribed to Lina Haddad.'), findsOneWidget);
-      expect(find.descendant(of: cardOf('Lina Haddad'), matching: find.text('Subscribed')), findsOneWidget);
+      expect(find.text('Subscribed · Gold desk'), findsOneWidget);
+      expect(find.text('Your plan'), findsOneWidget);
     });
 
-    testWidgets('a trial plan → "Trial until …" from the server status', (tester) async {
+    testWidgets('a trial plan → "Trial ends …" from the server status', (tester) async {
       await openExpertsTab(tester);
       await openSheet(tester, 'Omar Saleh');
       await continueToPayment(tester);
@@ -313,7 +340,7 @@ void main() {
       subs.grant(kOmarId, status: 'trialing', expertName: 'Omar Saleh', planId: 'plan-omar');
       pages.single.navigate(doneUrl('succeeded'));
       await tester.pumpAndSettle();
-      expect(find.descendant(of: cardOf('Omar Saleh'), matching: find.text('Trial until Jan 12, 2027')), findsOneWidget);
+      expect(find.text('Trial ends Jan 12, 2027'), findsOneWidget);
     });
 
     testWidgets('succeeded in the URL but not on the server: no "Subscribed" (the server decides)', (tester) async {
@@ -386,7 +413,7 @@ void main() {
       expect(find.byType(SubscribeSheet), findsNothing);
       expect(find.byType(CheckoutScreen), findsNothing);
       expect(find.text('You’re already subscribed to Lina Haddad.'), findsOneWidget);
-      expect(find.descendant(of: cardOf('Lina Haddad'), matching: find.text('Subscribed')), findsOneWidget);
+      expect(find.text('Subscribed · Gold desk'), findsOneWidget);
     });
 
     for (final (status, message) in [
@@ -416,7 +443,8 @@ void main() {
 
     testWidgets('a double tap on Subscribe opens one sheet; a double tap on Continue sends one checkout', (tester) async {
       await openExpertsTab(tester);
-      final subscribe = find.descendant(of: cardOf('Lina Haddad'), matching: find.text('Subscribe'));
+      await openProfile(tester);
+      final subscribe = planButton.first;
       await tester.tap(subscribe);
       await tester.tap(subscribe, warnIfMissed: false);
       await tester.pumpAndSettle();
@@ -445,7 +473,8 @@ void main() {
       tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
       addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
       await openExpertsTab(tester);
-      await tester.tap(find.text('Subscribe').first);
+      await openProfile(tester);
+      await tester.tap(planButton.first);
       await tester.pump();
       await tester.pump();
       expect(find.byType(SubscribeSheet).hitTestable(), findsOneWidget);
@@ -454,8 +483,7 @@ void main() {
     testWidgets('Arabic, dark, text scale 2.0: the sheet and the payment page fit with 48 dp targets', (tester) async {
       useLargeText(tester);
       await openExpertsTab(tester, locale: 'ar', theme: 'dark');
-      await tester.tap(find.text('اشترك').first);
-      await tester.pumpAndSettle();
+      await openSheet(tester);
       expect(find.text('الاشتراك مع Lina Haddad'), findsOneWidget);
       expect(find.textContaining('لا أموال حقيقية: مدفوعات تجريبية'), findsOneWidget);
       expect(tester.takeException(), isNull);

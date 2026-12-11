@@ -842,7 +842,6 @@ class AppLocalizations {
       'expertResponseTime': 'Replies: {hint}',
       'expertOpenProfile': '{name}, expert. Open profile',
       'expertSubscribeToPlan': 'Subscribe to {name}, plan {plan}',
-      'subscribeTrialThen': 'Trial: {days} days free, then {price}',
       'subscribeDemoPayments': 'No real money: demo payments. You enter a test card on the next page, never in the app.',
       'subscribeContinue': 'Continue to payment',
       'checkoutAlreadySubscribed': 'You’re already subscribed to {name}.',
@@ -862,9 +861,9 @@ class AppLocalizations {
       'checkoutErrorTitle': 'The payment page didn’t load',
       'checkoutErrorBody': 'Nothing was charged. Check your connection and try again.',
       'subscriptionChangedOnServer': 'This subscription has already changed. Its status is up to date now.',
-      'subscriptionEndsOn': 'Ends on {date}',
-      'subscriptionTrialUntil': 'Trial until {date}',
-      'subscriptionRenewsOn': 'Renews on {date}',
+      'subscriptionEndsOn': 'Ends {date}',
+      'subscriptionTrialUntil': 'Trial ends {date}',
+      'subscriptionRenewsOn': 'Renews {date}',
       'subscriptionPaymentProblem': 'Payment problem: the last renewal failed.',
       'subscriptionPaymentProblemUntil': 'Payment problem: the last renewal failed. Access continues until {date}.',
       'subscriptionPlan': 'Plan: {plan}',
@@ -881,8 +880,37 @@ class AppLocalizations {
       'expertLoadError': 'This profile could not be loaded.',
       'expertNotFound': 'This expert is no longer listed',
       'expertPlansTitle': 'Plans',
-      'expertSubscriptionTitle': 'Your subscription',
       'expertNoPlans': 'No plans are open right now.',
+      // R8b: بطاقات الخطط، الملف، الـ sheet
+      'planPerMonth': '/ month',
+      'planPerYear': '/ year',
+      'planPriceSpokenMonth': '{price} per month',
+      'planPriceSpokenYear': '{price} per year',
+      'dayCount1': '1 day',
+      'dayCount2': '2 days',
+      'dayCountFew': '{count} days',
+      'dayCountMany': '{count} days',
+      'planTrialPill': '{days} free',
+      'planTrialShort': '{count}-day free trial',
+      'planStartTrial': 'Start {count}-day free trial',
+      'planTrialThen': 'Free for {days}, then {price}',
+      'planSubscribeFor': 'Subscribe · {price}',
+      'planFrom': 'From {price}',
+      'planYourPlan': 'Your plan',
+      'planWhatYouGet': 'What you get',
+      'planIncludes': 'includes {perks}',
+      'perkPremiumPosts': 'Subscriber posts',
+      'perkChat': 'Private chat',
+      'perkSignalsFeed': 'Expert signals',
+      'planCancelAnyTime': 'Cancel any time',
+      'expertOwnProfileNote': 'This is how traders see your profile.',
+      'expertBioMore': 'More',
+      'expertBioLess': 'Less',
+      'expertSubscribers1': '1 subscriber',
+      'expertSubscribers2': '2 subscribers',
+      'expertSubscribersFew': '{count} subscribers',
+      'expertSubscribersMany': '{count} subscribers',
+      'subscriptionStatusTitle': 'Subscribed · {plan}',
       'postSubscribeHint': 'See {name}’s plans',
       'postsOfflineTitle': 'You’re offline',
       'postsOfflineBody': 'Posts will load when you’re back online.',
@@ -1062,11 +1090,8 @@ class AppLocalizations {
       'workspaceCountFew': '{count} instruments',
       'workspaceCountMany': '{count} instruments',
       // Experts subscriptions + chat (T2)
-      'expertPricePerMonth': '{price} / month',
-      'expertPricePerYear': '{price} / year',
       'expertSubscribed': 'Subscribed',
       'expertSubscribedLabel': 'Subscribed to {name}',
-      'expertPlanLine': 'Plan: {plan} · {price}',
       'expertSubscribeTo': 'Subscribe to {name}',
       'expertSubscribedSnack': 'Subscribed to {name}.',
       'expertOffline': 'You’re offline. Nothing changed.',
@@ -2061,7 +2086,6 @@ class AppLocalizations {
       'expertResponseTime': 'الرد: {hint}',
       'expertOpenProfile': '{name}، خبير. افتح الملف',
       'expertSubscribeToPlan': 'اشترك مع {name}، خطة {plan}',
-      'subscribeTrialThen': 'تجربة مجانية: {days} يوم، بعدها {price}',
       'subscribeDemoPayments': 'لا أموال حقيقية: مدفوعات تجريبية. تُدخل بطاقة تجريبية في الصفحة التالية، وليس في التطبيق.',
       'subscribeContinue': 'متابعة إلى الدفع',
       'checkoutAlreadySubscribed': 'أنت مشترك أصلًا مع {name}.',
@@ -2082,7 +2106,7 @@ class AppLocalizations {
       'checkoutErrorBody': 'لم يُسحب أي مبلغ. تحقّق من اتصالك وحاول مجددًا.',
       'subscriptionChangedOnServer': 'تغيّر هذا الاشتراك مسبقًا. حالته محدّثة الآن.',
       'subscriptionEndsOn': 'ينتهي في {date}',
-      'subscriptionTrialUntil': 'تجربة حتى {date}',
+      'subscriptionTrialUntil': 'تنتهي التجربة في {date}',
       'subscriptionRenewsOn': 'يتجدّد في {date}',
       'subscriptionPaymentProblem': 'مشكلة في الدفع: فشل آخر تجديد.',
       'subscriptionPaymentProblemUntil': 'مشكلة في الدفع: فشل آخر تجديد. يستمر الوصول حتى {date}.',
@@ -2100,8 +2124,37 @@ class AppLocalizations {
       'expertLoadError': 'تعذّر تحميل هذا الملف.',
       'expertNotFound': 'هذا الخبير لم يعد مدرجًا',
       'expertPlansTitle': 'الخطط',
-      'expertSubscriptionTitle': 'اشتراكك',
       'expertNoPlans': 'لا توجد خطط متاحة الآن.',
+      // R8b: بطاقات الخطط، الملف، الـ sheet
+      'planPerMonth': '/ شهر',
+      'planPerYear': '/ سنة',
+      'planPriceSpokenMonth': '{price} شهريًا',
+      'planPriceSpokenYear': '{price} سنويًا',
+      'dayCount1': 'يوم واحد',
+      'dayCount2': 'يومان',
+      'dayCountFew': '{count} أيام',
+      'dayCountMany': '{count} يومًا',
+      'planTrialPill': '{days} مجانًا',
+      'planTrialShort': 'تجربة مجانية: {days}',
+      'planStartTrial': 'ابدأ التجربة المجانية ({days})',
+      'planTrialThen': '{days} مجانًا، ثم {price}',
+      'planSubscribeFor': 'اشترك · {price}',
+      'planFrom': 'ابتداءً من {price}',
+      'planYourPlan': 'خطتك',
+      'planWhatYouGet': 'ما تحصل عليه',
+      'planIncludes': 'تشمل {perks}',
+      'perkPremiumPosts': 'منشورات المشتركين',
+      'perkChat': 'محادثة خاصة',
+      'perkSignalsFeed': 'إشارات الخبير',
+      'planCancelAnyTime': 'يمكنك الإلغاء في أي وقت',
+      'expertOwnProfileNote': 'هكذا يرى المتداولون ملفك.',
+      'expertBioMore': 'المزيد',
+      'expertBioLess': 'أقل',
+      'expertSubscribers1': 'مشترك واحد',
+      'expertSubscribers2': 'مشتركان',
+      'expertSubscribersFew': '{count} مشتركين',
+      'expertSubscribersMany': '{count} مشتركًا',
+      'subscriptionStatusTitle': 'مشترك · {plan}',
       'postSubscribeHint': 'عرض خطط {name}',
       'postsOfflineTitle': 'أنت غير متصل',
       'postsOfflineBody': 'ستظهر المنشورات عند عودة الاتصال.',
@@ -2281,11 +2334,8 @@ class AppLocalizations {
       'workspaceCountFew': '{count} أدوات',
       'workspaceCountMany': '{count} أداة',
       // اشتراكات الخبراء + المحادثة (T2)
-      'expertPricePerMonth': '{price} شهريًا',
-      'expertPricePerYear': '{price} سنويًا',
       'expertSubscribed': 'مشترك',
       'expertSubscribedLabel': 'أنت مشترك مع {name}',
-      'expertPlanLine': 'الخطة: {plan} · {price}',
       'expertSubscribeTo': 'الاشتراك مع {name}',
       'expertSubscribedSnack': 'اشتركت مع {name}.',
       'expertOffline': 'أنت غير متصل. لم يتغيّر شيء.',
@@ -3280,7 +3330,6 @@ class AppLocalizations {
   String expertResponseTime(String hint) => _f('expertResponseTime', {'hint': hint});
   String expertOpenProfile(String name) => _f('expertOpenProfile', {'name': name});
   String expertSubscribeToPlan(String name, String plan) => _f('expertSubscribeToPlan', {'name': name, 'plan': plan});
-  String subscribeTrialThen(int days, String price) => _f('subscribeTrialThen', {'days': '$days', 'price': price});
   String get subscribeDemoPayments => _v('subscribeDemoPayments');
   String get subscribeContinue => _v('subscribeContinue');
   String checkoutAlreadySubscribed(String name) => _f('checkoutAlreadySubscribed', {'name': name});
@@ -3319,8 +3368,54 @@ class AppLocalizations {
   String get expertLoadError => _v('expertLoadError');
   String get expertNotFound => _v('expertNotFound');
   String get expertPlansTitle => _v('expertPlansTitle');
-  String get expertSubscriptionTitle => _v('expertSubscriptionTitle');
   String get expertNoPlans => _v('expertNoPlans');
+
+  // R8b: بطاقات الخطط، الملف، الـ sheet
+  String get planPerMonth => _v('planPerMonth');
+  String get planPerYear => _v('planPerYear');
+  String planPriceSpokenMonth(String price) => _f('planPriceSpokenMonth', {'price': price});
+  String planPriceSpokenYear(String price) => _f('planPriceSpokenYear', {'price': price});
+
+  /// "N days" - بالعربي: يوم واحد / يومان / 3–10 أيام / 11+ يومًا (أرقام غربية)
+  String dayCount(int count) => switch (count) {
+        1 => _v('dayCount1'),
+        2 => _v('dayCount2'),
+        >= 3 && <= 10 => _f('dayCountFew', {'count': '$count'}),
+        _ => _f('dayCountMany', {'count': '$count'}),
+      };
+
+  /// "7 days free" (شارة الخطة)
+  String planTrialPill(int days) => _f('planTrialPill', {'days': dayCount(days)});
+
+  /// "7-day free trial" (سطر بطاقة القائمة)
+  String planTrialShort(int days) => _f('planTrialShort', {'count': '$days', 'days': dayCount(days)});
+
+  /// "Start 7-day free trial" (زر خطة فيها تجربة)
+  String planStartTrial(int days) => _f('planStartTrial', {'count': '$days', 'days': dayCount(days)});
+
+  /// "Free for 7 days, then 9.99 USD / month"
+  String planTrialThen(int days, String price) => _f('planTrialThen', {'days': dayCount(days), 'price': price});
+  String planSubscribeFor(String price) => _f('planSubscribeFor', {'price': price});
+  String planFrom(String price) => _f('planFrom', {'price': price});
+  String get planYourPlan => _v('planYourPlan');
+  String get planWhatYouGet => _v('planWhatYouGet');
+  String planIncludes(String perks) => _f('planIncludes', {'perks': perks});
+  String get perkPremiumPosts => _v('perkPremiumPosts');
+  String get perkChat => _v('perkChat');
+  String get perkSignalsFeed => _v('perkSignalsFeed');
+  String get planCancelAnyTime => _v('planCancelAnyTime');
+  String get expertOwnProfileNote => _v('expertOwnProfileNote');
+  String get expertBioMore => _v('expertBioMore');
+  String get expertBioLess => _v('expertBioLess');
+
+  /// "N subscribers" - بالعربي: مشترك واحد / مشتركان / 3–10 مشتركين / 11+ مشتركًا
+  String expertSubscribers(int count) => switch (count) {
+        1 => _v('expertSubscribers1'),
+        2 => _v('expertSubscribers2'),
+        >= 3 && <= 10 => _f('expertSubscribersFew', {'count': '$count'}),
+        _ => _f('expertSubscribersMany', {'count': '$count'}),
+      };
+  String subscriptionStatusTitle(String plan) => _f('subscriptionStatusTitle', {'plan': plan});
   String postSubscribeHint(String name) => _f('postSubscribeHint', {'name': name});
   String get postsOfflineTitle => _v('postsOfflineTitle');
   String get postsOfflineBody => _v('postsOfflineBody');
@@ -3619,11 +3714,8 @@ class AppLocalizations {
       };
 
   // Experts subscriptions + chat (T2)
-  String expertPricePerMonth(String price) => _f('expertPricePerMonth', {'price': price});
-  String expertPricePerYear(String price) => _f('expertPricePerYear', {'price': price});
   String get expertSubscribed => _v('expertSubscribed');
   String expertSubscribedLabel(String name) => _f('expertSubscribedLabel', {'name': name});
-  String expertPlanLine(String plan, String price) => _f('expertPlanLine', {'plan': plan, 'price': price});
   String expertSubscribeTo(String name) => _f('expertSubscribeTo', {'name': name});
   String expertSubscribedSnack(String name) => _f('expertSubscribedSnack', {'name': name});
   String get expertOffline => _v('expertOffline');

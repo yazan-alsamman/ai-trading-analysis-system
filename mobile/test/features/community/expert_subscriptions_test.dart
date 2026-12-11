@@ -74,7 +74,7 @@ void main() {
       expect(expertPlanFromJson(Json({...planRow(), 'id': ''})), isNull);
     });
 
-    test('PlanBrief without perks falls back to the backend defaults; trial days kept', () {
+    test('PlanBrief without perks: no perks (never invented); trial days kept', () {
       final brief = expertPlanFromJson(const Json({
         'id': 'p',
         'name': 'Basic',
@@ -83,7 +83,9 @@ void main() {
         'interval': 'year',
         'trial_days': 7,
       }))!;
-      expect(brief.perks, {'chat': true, 'premium_posts': true, 'signals_feed': false});
+      expect(brief.perks, isNull);
+      expect(brief.enabledPerks, isEmpty);
+      expect(brief.includesChat, isFalse);
       expect(brief.interval, PlanInterval.year);
       expect(brief.trialDays, 7);
     });

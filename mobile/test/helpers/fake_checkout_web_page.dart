@@ -43,7 +43,7 @@ final class FakeCheckoutWebPage implements CheckoutWebPage {
   @override
   Future<void> load(Uri uri) async {
     loads.add(uri);
-    if (navigate(uri.toString()) is CheckoutAllow && autoFinish) events.onPageFinished();
+    if (navigate(uri.toString()) is CheckoutAllow && autoFinish) events.onPageFinished(uri.toString());
   }
 
   /// تنقّل (رابط، فورم، redirect): نفس قرار الـ WebView الحقيقي
@@ -57,11 +57,16 @@ final class FakeCheckoutWebPage implements CheckoutWebPage {
         events.onPageStarted();
       case CheckoutBlock():
         blocked.add(url);
+        events.onNavigationBlocked();
     }
     return decision;
   }
 
-  void finish() => events.onPageFinished();
+  /// الصفحة الحالية خلصت (آخر رابط مسموح)
+  void finish() => events.onPageFinished(visited.isEmpty ? null : visited.last);
+
+  /// "خلصت" بس ما في شي (صفحة بيضا: `about:blank`)
+  void finishBlank() => events.onPageFinished('about:blank');
 
   void failMainFrame() => events.onMainFrameError();
 }

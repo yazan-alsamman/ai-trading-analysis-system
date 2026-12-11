@@ -34,8 +34,9 @@ void main() {
       expect(find.text('Lina Haddad'), findsOneWidget);
       expect(find.text('Gold and macro analyst'), findsOneWidget);
       expect(find.text('Gold'), findsOneWidget);
-      expect(find.text('Arabic, English'), findsOneWidget);
-      expect(find.text('Within a day'), findsOneWidget);
+      expect(find.text('From 29 USD / month'), findsOneWidget);
+      // اللغات ووقت الرد بالملف بس (البطاقة مرتّبة: النبذة، الأسواق، السعر)
+      expect(find.text('Arabic, English'), findsNothing);
       expect(find.text('Simulated'), findsNothing);
       // ما في تقييم ولا تخصصات (الخادم ما بيرجعهم)
       expect(find.byIcon(Icons.star_rounded), findsNothing);
@@ -43,11 +44,11 @@ void main() {
     });
   }
 
-  testWidgets('Subscribe is enabled on every card; the intro no longer says "simulated" (R8)', (tester) async {
+  testWidgets('every card opens its profile (no button on the card); the intro no longer says "simulated"',
+      (tester) async {
     await openExperts(tester, height: 3000);
-    final buttons = tester.widgetList<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Subscribe'));
-    expect(buttons, hasLength(3));
-    expect(buttons.every((b) => b.onPressed != null), isTrue);
+    expect(find.descendant(of: find.byType(ExpertCard), matching: find.byType(OutlinedButton)), findsNothing);
+    expect(find.descendant(of: find.byType(ExpertCard), matching: find.byIcon(Icons.chevron_right_rounded)), findsNWidgets(3));
     expect(find.textContaining('Subscriptions are not open yet'), findsNothing);
     expect(find.textContaining('simulated'), findsNothing);
     expect(find.textContaining('not financial advice'), findsOneWidget);
@@ -67,7 +68,7 @@ void main() {
     await openExperts(tester, locale: 'ar', theme: 'dark');
     expect(find.text('Lina Haddad'), findsOneWidget);
     expect(find.text('ذهب'), findsOneWidget);
-    expect(find.text('العربية, الإنجليزية'), findsOneWidget);
+    expect(find.textContaining('ابتداءً من'), findsWidgets);
     expect(Directionality.of(tester.element(find.byType(CommunityScreen))), TextDirection.rtl);
     await tester.drag(find.byType(ExpertCard).first, const Offset(0, -4000));
     await tester.pumpAndSettle();

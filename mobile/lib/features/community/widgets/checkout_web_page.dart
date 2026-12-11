@@ -17,6 +17,14 @@ import 'package:webview_flutter/webview_flutter.dart';
 // - رابط النتيجة (`/done` أو `status=succeeded|failed`) ما بينحمّل: الشاشة
 //   بتتسكّر والحالة بتنقرا من `GET /me/subscriptions`.
 // - ولا مرة منسجّل (log) رابط الصفحة (ممكن يكون فيه معرّف بيفتحها).
+// - R8b (الصفحة البيضا): ما في صفحة بيضا بلا خطأ أبدًا. تنقّل رئيسي انمنع قبل
+//   ما تخلص الصفحة (redirect لـ host تاني) → خطأ؛ "خلصت" على صفحة فاضية
+//   (`about:blank`) أو host ممنوع → خطأ؛ 20 ث بلا صفحة → خطأ (الشاشة).
+
+/// JavaScript لصفحة الدفع: **مطفي** (R8b تأكّد: صفحة الخادم HTML + CSS بس، و CSP
+/// تبعها `default-src 'none'` بتمنع أي سكربت، فتشغيله ما بيغيّر شي). قارئ
+/// الأخبار (N1) إله إعداده لحاله.
+const JavaScriptMode kCheckoutJavaScriptMode = JavaScriptMode.disabled;
 
 /// كيف خلصت صفحة الدفع (الحالة نفسها دايمًا من `GET /me/subscriptions`)
 enum CheckoutOutcome {
@@ -93,6 +101,14 @@ final class CheckoutNavigationPolicy {
     if (scheme != 'http' && scheme != 'https') return const CheckoutBlock();
     return uri.host.toLowerCase() == start.host.toLowerCase() ? const CheckoutAllow() : const CheckoutBlock();
   }
+
+  /// الصفحة يلي "خلصت" هي فعلًا صفحة الدفع؟ (مش `about:blank`، مش فاضية، مش
+  /// host ممنوع). غير هيك = صفحة بيضا → خطأ + Try again.
+  bool showsCheckout(String? url) {
+    final value = url?.trim() ?? '';
+    if (value.isEmpty || value.toLowerCase().startsWith('about:')) return false;
+    return decide(value) is CheckoutAllow;
+  }
 }
 
 /// أحداث الصفحة للشاشة
@@ -102,6 +118,7 @@ final class CheckoutPageEvents {
     required this.onProgress,
     required this.onPageFinished,
     required this.onMainFrameError,
+    required this.onNavigationBlocked,
     required this.onFinished,
   });
 
@@ -109,8 +126,12 @@ final class CheckoutPageEvents {
 
   /// 0..100
   final void Function(int progress) onProgress;
-  final void Function() onPageFinished;
+  /// المستند خلص ([url] = رابطه إذا معروف)
+  final void Function(String? url) onPageFinished;
   final void Function() onMainFrameError;
+
+  /// تنقّل رئيسي انمنع (host تاني). قبل ما تخلص الصفحة = ما في صفحة → خطأ.
+  final void Function() onNavigationBlocked;
 
   /// وصلنا لرابط النتيجة
   final void Function(CheckoutOutcome outcome) onFinished;
@@ -131,7 +152,7 @@ final checkoutWebPageFactoryProvider = Provider<CheckoutWebPageFactory>((ref) =>
 class WebViewCheckoutPage implements CheckoutWebPage {
   WebViewCheckoutPage(this._policy, this._events) {
     _controller
-      ..setJavaScriptMode(JavaScriptMode.disabled)
+      ..setJavaScriptMode(kCheckoutJavaScriptMode)
       ..setNavigationDelegate(NavigationDelegate(
         onNavigationRequest: (request) {
           switch (_policy.decide(request.url)) {
@@ -141,6 +162,7 @@ class WebViewCheckoutPage implements CheckoutWebPage {
             case CheckoutAllow():
               return NavigationDecision.navigate;
             case CheckoutBlock():
+              if (request.isMainFrame) _events.onNavigationBlocked();
               return NavigationDecision.prevent;
           }
         },
@@ -158,7 +180,7 @@ class WebViewCheckoutPage implements CheckoutWebPage {
         onPageFinished: (url) {
           if (_check(url)) return;
           _finishedLoading = true;
-          _events.onPageFinished();
+          _events.onPageFinished(url);
         },
         onWebResourceError: (error) {
           if (error.isForMainFrame ?? !_finishedLoading) _events.onMainFrameError();
