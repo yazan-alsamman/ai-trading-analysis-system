@@ -75,3 +75,5 @@
 {"utc": "2026-12-11T13:55:34+00:00", "experiment": "ORACLE_FAIR", "status": "started", "commit": "f22187e18437adc58def98b3257269bf4481860e", "spec": "5e84af14c020"}
 {"utc": "2026-12-11T13:55:59+00:00", "experiment": "ORACLE_FAIR", "status": "ok", "commit": "f22187e18437adc58def98b3257269bf4481860e", "spec": "5e84af14c020", "richer": false, "dir_info": false}
 {"utc": "2026-12-11T14:06:07+00:00", "experiment": "EVENTS_RICHNESS_SPEC", "status": "frozen", "commit": "688c29c89bcf374b1f82a869d31721fc4b46987c+dirty", "sha": "ab7a472e3eb4"}
+{"utc": "2026-12-11T14:08:34+00:00", "experiment": "EVENTS_RICHNESS", "status": "started", "commit": "9d824bd94b119be7dd035f1881084422d60cf2a0", "spec": "ab7a472e3eb4"}
+{"utc": "2026-12-11T14:09:05+00:00", "experiment": "EVENTS_RICHNESS", "status": "ok", "commit": "9d824bd94b119be7dd035f1881084422d60cf2a0", "spec": "ab7a472e3eb4", "richer": [], "informative": ["SHOCK1", "RANGE15"]}
