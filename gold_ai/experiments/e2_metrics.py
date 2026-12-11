@@ -145,10 +145,10 @@ def tails(best: pd.DataFrame) -> dict:
     """Top-q% of decisions ranked by edge within each fold (descriptive, non-causal threshold)."""
     out = {}
     for q in (0.01, 0.02, 0.05, 0.10):
-        top = best.groupby("fold", group_keys=False).apply(lambda x: x.nlargest(max(1, int(len(x) * q)), "edge"))
+        top = best.groupby("fold", group_keys=False, observed=True).apply(lambda x: x.nlargest(max(1, int(len(x) * q)), "edge"))
         out[f"top{int(q * 100)}%_gross"] = top.r_gross.mean()
         out[f"top{int(q * 100)}%_net"] = top.r_net.mean()
-    dec = best.groupby("fold", group_keys=False).apply(lambda x: pd.qcut(x["edge"].rank(method="first"), 10, labels=False))
+    dec = best.groupby("fold", group_keys=False, observed=True).apply(lambda x: pd.qcut(x["edge"].rank(method="first"), 10, labels=False))
     out["decile_gross"] = best.groupby(dec)["r_gross"].mean().round(4).tolist()
     top_dec = best[dec == 9]
     out["calib_top_decile_pred"] = top_dec["pred"].mean()
