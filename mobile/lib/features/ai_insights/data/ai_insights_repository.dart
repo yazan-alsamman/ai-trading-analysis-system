@@ -98,6 +98,11 @@ final class RuleBasedSetup {
     required this.generatedAt,
     required this.outcome,
     this.resolvedAt,
+    this.source,
+    this.instrumentId,
+    this.probability,
+    this.riskReward,
+    this.realizedR,
   });
 
   final String id;
@@ -111,6 +116,18 @@ final class RuleBasedSetup {
   /// open / tp_hit / sl_hit / expired
   final String outcome;
   final DateTime? resolvedAt;
+
+  /// R7a: باقي حقول `PredictionRead` (شاشة Signals بتقراها من هون كمان)
+  /// `ai` / `strategy`
+  final String? source;
+  final String? instrumentId;
+
+  /// 0..1 (null بـ v1)
+  final double? probability;
+
+  /// `r_multiple` تبع الـ setup
+  final double? riskReward;
+  final double? realizedR;
 
   static RuleBasedSetup? fromJson(Json json) {
     final id = json.string('id');
@@ -130,6 +147,11 @@ final class RuleBasedSetup {
       generatedAt: generatedAt,
       outcome: outcome,
       resolvedAt: json.dateTime('resolved_at'),
+      source: json.string('source'),
+      instrumentId: json.string('instrument_id'),
+      probability: json.number('probability'),
+      riskReward: json.number('risk_reward'),
+      realizedR: json.number('realized_r'),
     );
   }
 }

@@ -1,5 +1,5 @@
-// اختبارات Community → Experts (Stage B + T2): شريط News / Experts، بطاقات الخبراء،
-// زر Subscribe المفعّل (T2)، والعربي.
+// اختبارات Community → Experts (Stage B، R8: خبراء حقيقيين من `GET /experts`):
+// شريط News / Experts، بطاقات الخبراء (حقول الخادم بس)، زر Subscribe، والعربي.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trading_app/core/data/json.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/features/community/data/experts_repository.dart';
+import 'package:trading_app/features/community/models/expert.dart';
 import 'package:trading_app/features/community/views/community_screen.dart';
 import 'package:trading_app/features/community/widgets/expert_card.dart';
 
@@ -26,22 +27,31 @@ Future<void> openExperts(WidgetTester tester, {String locale = 'en', String them
 
 void main() {
   for (final theme in ['light', 'dark']) {
-    testWidgets('Experts lists the simulated profiles ($theme)', (tester) async {
+    testWidgets('Experts lists the profiles from GET /experts ($theme): server fields only, no "Simulated"',
+        (tester) async {
       await openExperts(tester, theme: theme, height: 3000);
       expect(find.byType(ExpertCard), findsNWidgets(3));
       expect(find.text('Lina Haddad'), findsOneWidget);
-      expect(find.text('Simulated'), findsOneWidget);
+      expect(find.text('Gold and macro analyst'), findsOneWidget);
+      expect(find.text('Gold'), findsOneWidget);
+      expect(find.text('From 29 USD / month'), findsOneWidget);
+      // اللغات ووقت الرد بالملف بس (البطاقة مرتّبة: النبذة، الأسواق، السعر)
+      expect(find.text('Arabic, English'), findsNothing);
+      expect(find.text('Simulated'), findsNothing);
+      // ما في تقييم ولا تخصصات (الخادم ما بيرجعهم)
+      expect(find.byIcon(Icons.star_rounded), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
 
-  testWidgets('Subscribe is enabled on every card and says it is simulated (T2)', (tester) async {
+  testWidgets('every card opens its profile (no button on the card); the intro no longer says "simulated"',
+      (tester) async {
     await openExperts(tester, height: 3000);
-    final buttons = tester.widgetList<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Subscribe'));
-    expect(buttons, hasLength(3));
-    expect(buttons.every((b) => b.onPressed != null), isTrue);
+    expect(find.descendant(of: find.byType(ExpertCard), matching: find.byType(OutlinedButton)), findsNothing);
+    expect(find.descendant(of: find.byType(ExpertCard), matching: find.byIcon(Icons.chevron_right_rounded)), findsNWidgets(3));
     expect(find.textContaining('Subscriptions are not open yet'), findsNothing);
-    expect(find.textContaining('Subscriptions and replies are simulated'), findsOneWidget);
+    expect(find.textContaining('simulated'), findsNothing);
+    expect(find.textContaining('not financial advice'), findsOneWidget);
   });
 
   testWidgets('News stays the first section', (tester) async {
@@ -52,25 +62,30 @@ void main() {
     expect(segmented.selected, {CommunitySection.news});
   });
 
-  testWidgets('Arabic: translated profiles, RTL, largest font fits', (tester) async {
+  testWidgets('Arabic: market and language names translated (server names as given), RTL, largest font fits',
+      (tester) async {
     useLargeText(tester);
     await openExperts(tester, locale: 'ar', theme: 'dark');
-    expect(find.text('لينا حداد'), findsOneWidget);
+    expect(find.text('Lina Haddad'), findsOneWidget);
+    expect(find.text('ذهب'), findsOneWidget);
+    expect(find.textContaining('ابتداءً من'), findsWidgets);
     expect(Directionality.of(tester.element(find.byType(CommunityScreen))), TextDirection.rtl);
     await tester.drag(find.byType(ExpertCard).first, const Offset(0, -4000));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
 
-  test('expert payload: other asset classes are dropped, incomplete rows rejected', () {
+  test('expert payload: categories kept, unknown values dropped, incomplete rows rejected', () {
     final expert = expertFromJson(const Json({
       'id': 'x',
-      'name': 'A',
+      'display_name': 'A',
       'headline': 'B',
-      'availability': 'C',
-      'markets': ['XAU/USD', 'BTC/USD', 'AAPL'],
+      'markets': ['XAU/USD', 'gold', 'crypto', 'options'],
+      'languages': ['ar', 'xx'],
     }));
-    expect(expert?.markets, ['XAU/USD']);
-    expect(expertFromJson(const Json({'id': 'x', 'name': ' '})), isNull);
+    expect(expert?.markets, [ExpertMarket.gold, ExpertMarket.crypto]);
+    expect(expert?.languages, [ExpertLanguage.ar]);
+    expect(expertFromJson(const Json({'id': 'x', 'display_name': ' '})), isNull);
+    expect(expertFromJson(const Json({'id': 'x', 'name': 'Old field'})), isNull);
   });
 }

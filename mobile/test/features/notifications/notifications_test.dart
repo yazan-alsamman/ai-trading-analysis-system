@@ -33,17 +33,11 @@ final class _EmptyNotifications implements NotificationsRepository {
   @override
   Future<int?> unreadCount() async => null;
   @override
-  bool get supportsRestore => true;
-  @override
   Future<void> setRead(String id, {required bool read}) async {}
   @override
   Future<void> markAllRead() async {}
   @override
   Future<void> delete(String id) async {}
-  @override
-  Future<void> restore(String id) async {}
-  @override
-  Future<bool> addPriceAlert(PriceAlertNotice notice) async => false;
 }
 
 final class _FailingNotifications extends _EmptyNotifications {

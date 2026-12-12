@@ -3,9 +3,10 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/shell/widgets/back_to_home_button.dart';
+import '../../../core/data/clock.dart';
 import '../../../core/data/network_status.dart';
+import '../../../core/format/text_direction.dart';
 import '../../../core/theme/theme_context.dart';
-import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/motion.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/assistant_models.dart';
@@ -14,24 +15,42 @@ import '../view_models/chart_quota_view_model.dart';
 import '../widgets/chart_analyze_panel.dart';
 import '../widgets/chat_messages.dart';
 import '../widgets/context_chip.dart';
+import '../widgets/quota_line.dart';
 
-/// تبويب Assistant: فوق شريحة السياق (الأداة). المحادثة الفاضية بتبلّش بالزر
-/// الرئيسي "Analyze a chart image" (مع العدّاد اليومي)، وتحته 3 اقتراحات
-/// (ثانوية). بالنص المحادثة، وتحت حقل الكتابة مع زر إرفاق صورة شارت.
+/// R7b2: كم بيضل "Conversation will be cleared" + Undo قبل ما تنمسح المحادثة
+const Duration kNewChatUndoWindow = Duration(seconds: 6);
+
+/// تبويب Assistant (R7b، حقيقي دايمًا): فوق شريحة السياق (الأداة). المحادثة
+/// الفاضية بتبلّش بزر "Analyze a chart image" (مع حصة الخادم)، وتحته 3
+/// اقتراحات. بالنص المحادثة (قائمة كسولة)، وتحت حقل الكتابة مع حصة الأسئلة.
+/// تحليل الصورة والشات ميزتين منفصلتين، كل وحدة بحصتها (D0 5).
 class AssistantScreen extends ConsumerWidget {
   const AssistantScreen({super.key});
 
+  /// "New conversation" (قرار المستخدم 2026-12-12): الرسائل بتضل ظاهرة طول ما
+  /// الـ snackbar "Conversation will be cleared" ظاهر؛ Undo = بتضل؛ بتنمسح بس لما
+  /// يخلص الـ snackbar (أو يتسكّر بغير Undo). الحصة ما بتتغيّر.
   void _newChat(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final vm = ref.read(assistantViewModelProvider.notifier);
-    final previous = vm.clear();
-    if (previous.isEmpty) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(l10n.asstCleared),
-        action: SnackBarAction(label: l10n.undo, onPressed: () => vm.restore(previous)),
-      ));
+    // الـ notifier الحالي وقت ما يخلص الـ snackbar (الحساب ممكن يتبدّل بالنص)
+    final container = ProviderScope.containerOf(context, listen: false);
+    final ids = {for (final m in ref.read(assistantViewModelProvider).messages) m.id};
+    if (ids.isEmpty) return;
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    messenger
+        .showSnackBar(SnackBar(
+          content: Text(l10n.asstWillClear),
+          // بيخلص لحاله (snackbar مع action بيضل ظاهر افتراضيًا) حتى المسح يصير
+          persist: false,
+          duration: kNewChatUndoWindow,
+          action: SnackBarAction(label: l10n.undo, onPressed: () {}),
+        ))
+        .closed
+        .then((reason) {
+      if (reason != SnackBarClosedReason.action) {
+        container.read(assistantViewModelProvider.notifier).clearMessages(ids);
+      }
+    });
   }
 
   @override
@@ -40,16 +59,25 @@ class AssistantScreen extends ConsumerWidget {
     final gutter = AppSpacing.gutter(context);
     final state = ref.watch(assistantViewModelProvider);
     final hasMessages = state.messages.isNotEmpty;
-    // جواب جديد بينعلن للقارئ الصوتي (بطاقة الجواب نفسها مش live region)
+    // جواب جديد بينعلن للقارئ الصوتي (الكرت نفسه مش live region)
     ref.listen(assistantViewModelProvider.select((s) => s.messages), (previous, next) {
       if (next.length <= (previous?.length ?? 0)) return;
-      if (next.last case final AssistantReply reply) {
-        SemanticsService.sendAnnouncement(
-          View.of(context),
-          l10n.asstAnswerLabel(replyKindLabel(l10n, reply.answer.kind)),
-          Directionality.of(context),
-        );
+      final last = next.last;
+      final String? spoken = switch (last) {
+        AssistantReply() => l10n.asstAiName,
+        ChartResultMessage() => l10n.chartResultTitle,
+        _ => null,
+      };
+      if (spoken != null) {
+        SemanticsService.sendAnnouncement(View.of(context), spoken, Directionality.of(context));
       }
+    });
+    // الحصة عدّى وقت رجوعها (00:00 UTC): قراءة جديدة من الخادم (بدون تخمين)
+    ref.listen(clockProvider, (_, next) {
+      final now = next.valueOrNull;
+      if (now == null || ref.read(networkStatusProvider) == NetworkStatus.offline) return;
+      if (quotaStale(ref.read(chartQuotaProvider).valueOrNull, now)) ref.read(chartQuotaProvider.notifier).refresh();
+      if (quotaStale(ref.read(chatQuotaProvider).valueOrNull, now)) ref.read(chatQuotaProvider.notifier).refresh();
     });
 
     return Scaffold(
@@ -86,8 +114,8 @@ class AssistantScreen extends ConsumerWidget {
   }
 }
 
-/// المحادثة الفاضية: الزر الرئيسي (تحليل صورة شارت + العدّاد، أو المعاينة)
-/// أول شي، وبعدها "أو اسأل": سطر شرح + 3 اقتراحات (كل واحد بيبعت سؤاله مباشرة)
+/// المحادثة الفاضية: الزر الرئيسي (تحليل صورة شارت + الحصة، أو المعاينة) أول
+/// شي، وبعدها "أو اسأل": سطر شرح + 3 اقتراحات (كل واحد بيبعت سؤاله مباشرة)
 class _EmptyState extends ConsumerWidget {
   const _EmptyState();
 
@@ -99,10 +127,11 @@ class _EmptyState extends ConsumerWidget {
     final gutter = AppSpacing.gutter(context);
     final symbol = ref.watch(assistantViewModelProvider.select((s) => s.contextSymbol));
     final offline = ref.watch(networkStatusProvider) == NetworkStatus.offline;
+    final noQuestionsLeft = ref.watch(chatQuotaNowProvider)?.reached ?? false;
     final suggestions = [
-      (ReplyKind.explain, Icons.manage_search_rounded, l10n.asstSuggestExplain),
-      (ReplyKind.invalidate, Icons.report_gmailerrorred_rounded, l10n.asstSuggestInvalidate),
-      (ReplyKind.risk, Icons.balance_rounded, l10n.asstSuggestRisk),
+      (Icons.trending_up_rounded, symbol == null ? l10n.asstSuggestMovingGeneral : l10n.asstSuggestMoving(symbol)),
+      (Icons.event_outlined, l10n.asstSuggestEvents),
+      (Icons.newspaper_outlined, l10n.asstSuggestNews),
     ];
 
     return ListView(
@@ -136,17 +165,19 @@ class _EmptyState extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.xxs),
         Text(l10n.asstEmptyBody, style: text.bodyMedium),
+        const SizedBox(height: AppSpacing.xxs),
+        Text(l10n.asstSessionNote, style: text.bodySmall!.copyWith(color: c.fg3)),
         const SizedBox(height: AppSpacing.md),
-        for (final (i, (kind, icon, label)) in suggestions.indexed) ...[
+        for (final (i, (icon, label)) in suggestions.indexed) ...[
           if (i > 0) const SizedBox(height: AppSpacing.xs),
           FadeRise(
             index: i,
             child: OutlinedButton(
-              onPressed: offline
+              onPressed: offline || noQuestionsLeft
                   ? null
                   : () {
                       AppHaptics.selection();
-                      ref.read(assistantViewModelProvider.notifier).send(label, kind: kind);
+                      ref.read(assistantViewModelProvider.notifier).send(label);
                     },
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(AppSizes.buttonHeight),
@@ -172,7 +203,27 @@ class _EmptyState extends ConsumerWidget {
   }
 }
 
-/// المحادثة: قائمة معكوسة (آخر رسالة دايمًا تحت جنب حقل الكتابة)
+/// عنصر بالقائمة: رسالة، "عم يكتب"، أو معاينة الصورة
+sealed class _Item {
+  const _Item();
+}
+
+final class _MessageItem extends _Item {
+  const _MessageItem(this.message);
+
+  final ChatMessage message;
+}
+
+final class _TypingItem extends _Item {
+  const _TypingItem();
+}
+
+final class _DraftItem extends _Item {
+  const _DraftItem();
+}
+
+/// المحادثة: قائمة كسولة معكوسة (آخر رسالة دايمًا تحت جنب حقل الكتابة)؛
+/// الأجوبة الطويلة ما بتجمّد القائمة (بينبنى بس الظاهر)
 class _Conversation extends ConsumerWidget {
   const _Conversation({required this.state});
 
@@ -180,64 +231,50 @@ class _Conversation extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
     final gutter = AppSpacing.gutter(context);
-    final items = <Widget>[
-      for (final m in state.messages)
-        switch (m) {
-          UserText() => UserBubble(key: ValueKey(m.id), message: m),
-          UserImage() => UserImageBubble(key: ValueKey(m.id), message: m),
-          AssistantReply() => FadeRise(key: ValueKey(m.id), child: ReplyCard(reply: m)),
-        },
-      if (state.replying) const TypingIndicator(),
-      if (state.failed)
-        _Failed(
-          message: l10n.asstFailed,
-          onRetry: () => ref.read(assistantViewModelProvider.notifier).retry(),
-        ),
+    final now = ref.watch(clockProvider).valueOrNull ?? DateTime.now();
+    final vm = ref.read(assistantViewModelProvider.notifier);
+    final items = <_Item>[
+      for (final m in state.messages) _MessageItem(m),
+      if (state.replying) const _TypingItem(),
       // الصورة المختارة (معاينة / تحليل) أحدث شي، جنب حقل الكتابة
-      if (state.draft != null) const ChartAnalyzePanel(showAction: false),
+      if (state.draft != null) const _DraftItem(),
     ];
-    final reversed = items.reversed.toList();
 
-    return ListView.separated(
+    return ListView.builder(
       reverse: true,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.md),
-      itemCount: reversed.length,
-      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
-      itemBuilder: (_, i) => reversed[i],
+      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.md),
+      itemCount: items.length,
+      itemBuilder: (_, i) {
+        final item = items[items.length - 1 - i];
+        final Widget child = switch (item) {
+          _TypingItem() => const TypingIndicator(),
+          _DraftItem() => const ChartAnalyzePanel(showAction: false),
+          _MessageItem(:final message) => switch (message) {
+              UserText() => UserBubble(
+                  message: message,
+                  now: now,
+                  onRetry: state.replying ? null : () => vm.retry(message.id),
+                ),
+              UserImage() => UserImageBubble(message: message),
+              AssistantReply() => FadeRise(child: AssistantBubble(reply: message)),
+              ChartResultMessage() => FadeRise(child: ChartResultCard(message: message)),
+            },
+        };
+        final key = switch (item) {
+          _MessageItem(:final message) => ValueKey(message.id),
+          _TypingItem() => const ValueKey('typing'),
+          _DraftItem() => const ValueKey('draft'),
+        };
+        return Padding(key: key, padding: const EdgeInsets.only(top: AppSpacing.md), child: child);
+      },
     );
   }
 }
 
-class _Failed extends StatelessWidget {
-  const _Failed({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final l10n = AppLocalizations.of(context)!;
-    return Semantics(
-      liveRegion: true,
-      container: true,
-      child: Row(
-        children: [
-          Icon(Icons.error_outline_rounded, size: AppSizes.iconMd, color: c.danger),
-          const SizedBox(width: AppSpacing.xs),
-          Expanded(child: Text(message, style: context.textTheme.bodyMedium)),
-          AppButton.ghost(label: l10n.tryAgain, icon: Icons.refresh_rounded, compact: true, onPressed: onRetry),
-        ],
-      ),
-    );
-  }
-}
-
-/// حقل الكتابة: إرفاق صورة شارت، النص، وإرسال (بيصير "Stop" وقت الجواب).
-/// بدون اتصال: معطّل مع سطر شرح.
+/// حقل الكتابة: إرفاق صورة شارت، النص، وإرسال (بيصير "Stop" وقت الجواب). فوقه
+/// حصة الأسئلة من الخادم. بدون اتصال: معطّل مع سطر شرح.
 class _Composer extends ConsumerStatefulWidget {
   const _Composer();
 
@@ -248,6 +285,7 @@ class _Composer extends ConsumerStatefulWidget {
 class _ComposerState extends ConsumerState<_Composer> {
   final _controller = TextEditingController();
 
+  /// openapi `ChatTurn.content` ≤ 2000
   static const int maxLength = 2000;
 
   @override
@@ -271,11 +309,12 @@ class _ComposerState extends ConsumerState<_Composer> {
     final l10n = AppLocalizations.of(context)!;
     final gutter = AppSpacing.gutter(context);
     final replying = ref.watch(assistantViewModelProvider.select((s) => s.replying));
-    final hasMessages = ref.watch(assistantViewModelProvider.select((s) => s.messages.isNotEmpty));
     final offline = ref.watch(networkStatusProvider) == NetworkStatus.offline;
-    final quota = ref.watch(chartQuotaNowProvider);
+    final quota = ref.watch(chatQuotaNowProvider);
+    final now = ref.watch(clockProvider).valueOrNull ?? DateTime.now();
+    final noneLeft = quota?.reached ?? false;
     final canAttach = canAttachChart(ref);
-    final canSend = !offline && !replying && _controller.text.trim().isNotEmpty;
+    final canSend = !offline && !replying && !noneLeft && _controller.text.trim().isNotEmpty;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -293,17 +332,10 @@ class _ComposerState extends ConsumerState<_Composer> {
                 padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.sm, 0, AppSpacing.sm, AppSpacing.xs),
                 child: Text(l10n.asstOffline, style: context.textTheme.bodySmall!.copyWith(color: c.warning)),
               )
-            // الحد خلص: الإرفاق معطّل بس الأسئلة شغّالة (بالمحادثة الفاضية السطر بالزر الرئيسي)
-            else if (hasMessages && quota != null && quota.reached)
+            else if (quota != null)
               Padding(
                 padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.sm, 0, AppSpacing.sm, AppSpacing.xs),
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    '${chartLimitText(l10n, quota)} ${l10n.chartLimitChat}',
-                    style: context.textTheme.bodySmall!.copyWith(color: c.fg2),
-                  ),
-                ),
+                child: QuotaLine(kind: QuotaKind.chat, quota: quota, now: now),
               ),
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -323,6 +355,8 @@ class _ComposerState extends ConsumerState<_Composer> {
                     maxLength: maxLength,
                     textCapitalization: TextCapitalization.sentences,
                     textInputAction: TextInputAction.send,
+                    // R7b2: اتجاه الحقل من أول حرف قوي بالمكتوب (فاضي = اتجاه الشاشة)
+                    textDirection: textDirectionFor(_controller.text, Directionality.of(context)),
                     decoration: InputDecoration(hintText: l10n.asstHint, hintMaxLines: 8, counterText: ''),
                     onChanged: (_) => setState(() {}),
                     onSubmitted: (_) => canSend ? _send() : null,

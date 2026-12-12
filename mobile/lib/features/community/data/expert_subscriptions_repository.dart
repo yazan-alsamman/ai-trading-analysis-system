@@ -1,43 +1,93 @@
-import 'dart:convert';
-
-import '../../../core/database/user_cache_guard.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/data/json.dart';
-import '../../../core/storage/preferences_provider.dart';
-import '../models/expert.dart';
+import '../../../core/database/user_cache_guard.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/network/api_providers.dart';
 import '../models/expert_plan.dart';
 import '../models/expert_subscription.dart';
-import '../../../core/network/api_config.dart';
-import '../../../core/network/api_providers.dart';
 
-/// مصدر اشتراكات الخبراء - بيتبدّل بتنفيذ API بعدين.
-///
-/// التطبيق ما بيطلب ولا بيشوف بيانات بطاقة أبدًا: الدفع الحقيقي بصفحة مزوّد
-/// الدفع (`checkout_url`) والنتيجة بترجع عبر الـ webhook.
+// ═══════════════════════════════════════════════════════════
+// اشتراكات الخبراء (R8): الخادم دايمًا (docs/subscriptions.md)
+// ═══════════════════════════════════════════════════════════
+//
+// - الحالة: `GET /me/subscriptions` (الأحدث أول) = المصدر الوحيد، ولا مرة
+//   رابط صفحة الدفع لحاله.
+// - الدفع: `POST /subscriptions/checkout {plan_id}` **بدون `return_url`** (رابط
+//   التطبيق = 422) → صفحة الدفع التجريبية تبع الخادم بـ WebView. التطبيق ما
+//   بيشوف ولا بيخزّن بيانات بطاقة، وما بيسجّل (log) رابط الصفحة أبدًا.
+// - إلغاء = بآخر الفترة (`/cancel`)؛ رجوع عنه قبل آخرها (`/resume`).
+
 abstract interface class ExpertSubscriptionsRepository {
-  /// اشتراكاتك، الأحدث أول.
-  /// API: `GET /me/subscriptions` (`list[SubscriptionRead]`).
-  /// TODO(API): ربط مع الجلسة (JWT).
+  /// اشتراكاتك، الأحدث أول (عنصر ما بينقرا بينشال)
   Future<List<ExpertSubscription>> mine();
 
-  /// اشتراك بـ [plan] عند [expert]. اشتراك مش منتهي موجود = نفسه بيرجع (ما في تكرار).
-  /// API: `POST /subscriptions/checkout` (`plan_id`, `return_url`) → فتح `checkout_url`
-  /// بالمتصفح → النتيجة بالـ webhook → `GET /me/subscriptions`.
-  /// TODO(API): فتح صفحة الدفع + الرجوع للتطبيق (deep link بـ `return_url`) + انتظار الحالة.
-  Future<ExpertSubscription> subscribe({required Expert expert, required ExpertPlan plan});
+  /// بيفتح جلسة دفع لـ [planId]. 404 خطة مش موجودة / موقوفة، 400 خطتك إنت،
+  /// 409 مشترك أصلًا عند هالخبير.
+  Future<CheckoutSession> checkout(String planId);
 
-  /// إلغاء الاشتراك.
-  /// API: `POST /me/subscriptions/{id}/cancel`.
-  /// TODO(API): الـ backend بيلغي بآخر الفترة (`cancel_at_period_end`، الوصول بيضل لـ
-  /// `current_period_end`)؛ المحاكاة بتنهيه فورًا.
+  /// إلغاء بآخر الفترة (الوصول بيضل لآخرها). 409 = انتهى أصلًا.
   Future<ExpertSubscription> cancel(String subscriptionId);
 
-  /// رجوع عن الإلغاء (Undo).
-  /// API: `POST /me/subscriptions/{id}/resume`.
-  /// TODO(API): بيشتغل بس قبل `current_period_end`.
+  /// رجوع عن الإلغاء قبل آخر الفترة. 409 = انتهى أصلًا.
   Future<ExpertSubscription> resume(String subscriptionId);
+}
+
+/// جلسة دفع مفتوحة (`CheckoutRead`). [toString] ما بيطبع الرابط أبدًا (ممكن
+/// يكون فيه معرّف بيفتح الصفحة).
+@immutable
+final class CheckoutSession {
+  const CheckoutSession({required this.id, required this.uri, required this.expiresAt});
+
+  final String id;
+
+  /// صفحة الدفع: `checkout_url` من الخادم، أو عنوان الـ API + `checkout_path`
+  final Uri uri;
+
+  /// بعد 30 دقيقة الجلسة بتنتهي
+  final DateTime expiresAt;
+
+  @override
+  String toString() => 'CheckoutSession($id)';
+}
+
+/// رابط http/https مع host، غير هيك null
+Uri? _webUri(String? value) {
+  final uri = value == null ? null : Uri.tryParse(value.trim());
+  if (uri == null || uri.host.isEmpty) return null;
+  final scheme = uri.scheme.toLowerCase();
+  return scheme == 'https' || scheme == 'http' ? uri : null;
+}
+
+/// رابط صفحة الدفع: `checkout_url` (مطلق، الخادم بيفضّله) أولًا؛ ناقص أو مش
+/// http/https → أصل عنوان الـ API ([apiBaseUrl]) + `checkout_path` (لازم يبلّش
+/// بـ `/`). ولا مرة من شي تاني (إيميل، رابط برّا الاستجابة). null = ما في رابط.
+Uri? checkoutUriFrom(Json json, {required String apiBaseUrl}) {
+  final absolute = _webUri(json.string('checkout_url'));
+  if (absolute != null) return absolute;
+  final path = json.string('checkout_path')?.trim();
+  final base = _webUri(apiBaseUrl);
+  if (path == null || base == null || !path.startsWith('/') || path.startsWith('//')) return null;
+  final relative = Uri.tryParse(path);
+  if (relative == null || relative.hasScheme || relative.hasAuthority) return null;
+  return Uri(
+    scheme: base.scheme,
+    host: base.host,
+    port: base.hasPort ? base.port : null,
+    path: relative.path,
+    query: relative.hasQuery ? relative.query : null,
+  );
+}
+
+/// `CheckoutRead` → جلسة (null = ناقصة)
+CheckoutSession? checkoutSessionFromJson(Json json, {required String apiBaseUrl}) {
+  final id = json.string('checkout_id')?.trim();
+  final uri = checkoutUriFrom(json, apiBaseUrl: apiBaseUrl);
+  final expiresAt = json.dateTime('expires_at');
+  if (id == null || id.isEmpty || uri == null || expiresAt == null) return null;
+  return CheckoutSession(id: id, uri: uri, expiresAt: expiresAt);
 }
 
 /// `SubscriptionRead` → domain (null لو ناقص)
@@ -90,147 +140,66 @@ ExpertSubscription? expertSubscriptionFromJson(Json json) {
     createdAt: createdAt,
     cancelAtPeriodEnd: json.boolean('cancel_at_period_end') ?? false,
     canceledAt: json.dateTime('canceled_at'),
+    nextChargeAt: json.dateTime('next_charge_at'),
+    graceEndsAt: json.dateTime('grace_ends_at'),
+    endedAt: json.dateTime('ended_at'),
   );
 }
 
-/// domain → `SubscriptionRead` (للتخزين المحلي بنفس شكل الـ API). بدون
-/// `payment_method`: ما في بيانات بطاقة.
-Map<String, Object?> expertSubscriptionToJson(ExpertSubscription s) => {
-      'id': s.id,
-      'expert': {'id': s.expertId, 'display_name': s.expertName, 'role': 'expert'},
-      'plan': {'id': s.planId, 'name': s.planName},
-      'status': s.status.apiValue,
-      'price': s.price.toStringAsFixed(2),
-      'currency': s.currency,
-      'interval': s.interval.name,
-      'perks': s.perks,
-      'current_period_end': s.currentPeriodEnd.toUtc().toIso8601String(),
-      'cancel_at_period_end': s.cancelAtPeriodEnd,
-      'canceled_at': s.canceledAt?.toUtc().toIso8601String(),
-      'payment_method': null,
-      'created_at': s.createdAt.toUtc().toIso8601String(),
-      'invoices': const <Object?>[],
-    };
+final class ApiExpertSubscriptionsRepository implements ExpertSubscriptionsRepository {
+  ApiExpertSubscriptionsRepository(this._client, {required this.apiBaseUrl});
 
-/// محفوظ على الجهاز (SharedPreferences) لحد ما ينربط الدفع - محاكاة: ما في
-/// دفع ولا تجديد ولا انتهاء لحالو. اشتراك واحد (آخر واحد) لكل خبير.
-final class LocalExpertSubscriptionsRepository implements ExpertSubscriptionsRepository {
-  LocalExpertSubscriptionsRepository(
-    this.prefs, {
-    DateTime Function()? clock,
-    this.latency = Duration.zero,
-  }) : _clock = clock ?? DateTime.now;
+  final ApiClient _client;
 
-  static const storageKey = 'expert_subscriptions';
+  /// عنوان الـ API (للـ `checkout_path` بس إذا `checkout_url` ناقص)
+  final String apiBaseUrl;
 
-  final SharedPreferences prefs;
-  final DateTime Function() _clock;
-  final Duration latency;
-
-  Future<void> _wait() async {
-    if (latency > Duration.zero) await Future<void>.delayed(latency);
-  }
-
-  /// بيقرأ بأمان: JSON مكسور أو مش قائمة → فاضي؛ عنصر ناقص أو خبير مكرر بينشال
-  List<ExpertSubscription> _read() {
-    final raw = prefs.getString(storageKey);
-    if (raw == null) return const [];
-    Object? decoded;
-    try {
-      decoded = jsonDecode(raw);
-    } on FormatException {
-      return const [];
-    }
-    if (decoded is! List) return const [];
-    final experts = <String>{};
-    return [
-      for (final item in decoded)
-        if (Json.from(item) case final json?)
-          if (expertSubscriptionFromJson(json) case final s? when experts.add(s.expertId)) s,
-    ];
-  }
-
-  Future<void> _write(List<ExpertSubscription> list) =>
-      prefs.setString(storageKey, jsonEncode([for (final s in list) expertSubscriptionToJson(s)]));
-
-  Future<ExpertSubscription> _replace(ExpertSubscription s) async {
-    final list = _read().where((e) => e.expertId != s.expertId).toList()..insert(0, s);
-    await _write(list);
-    return s;
-  }
-
-  ExpertSubscription _byId(String id) =>
-      _read().firstWhere((s) => s.id == id, orElse: () => throw StateError('No subscription $id'));
-
-  /// قراءة محلية فورية (بدون تأخير محاكى: البطاقات بتطلع بحالتها من أول إطار)
-  @override
-  Future<List<ExpertSubscription>> mine() async => _read();
+  static String _id(String id) => Uri.encodeComponent(id);
 
   @override
-  Future<ExpertSubscription> subscribe({required Expert expert, required ExpertPlan plan}) async {
-    await _wait();
-    for (final s in _read()) {
-      if (s.expertId == expert.id && s.isEntitled) return s;
-    }
-    final now = _clock().toUtc();
-    return _replace(ExpertSubscription(
-      id: 'sub-${expert.id}-${now.microsecondsSinceEpoch}',
-      expertId: expert.id,
-      expertName: expert.name,
-      planId: plan.id,
-      planName: plan.name,
-      status: SubscriptionStatus.active,
-      price: plan.price,
-      currency: plan.currency,
-      interval: plan.interval,
-      perks: plan.perks,
-      currentPeriodEnd: now.add(Duration(days: plan.interval == PlanInterval.month ? 30 : 365)),
-      createdAt: now,
-    ));
-  }
-
-  @override
-  Future<ExpertSubscription> cancel(String subscriptionId) async {
-    await _wait();
-    final s = _byId(subscriptionId);
-    return _replace(_copy(s, status: SubscriptionStatus.canceled, canceledAt: _clock().toUtc()));
-  }
-
-  @override
-  Future<ExpertSubscription> resume(String subscriptionId) async {
-    await _wait();
-    final s = _byId(subscriptionId);
-    return _replace(_copy(s, status: SubscriptionStatus.active));
-  }
-
-  static ExpertSubscription _copy(ExpertSubscription s, {required SubscriptionStatus status, DateTime? canceledAt}) =>
-      ExpertSubscription(
-        id: s.id,
-        expertId: s.expertId,
-        expertName: s.expertName,
-        planId: s.planId,
-        planName: s.planName,
-        status: status,
-        price: s.price,
-        currency: s.currency,
-        interval: s.interval,
-        perks: s.perks,
-        currentPeriodEnd: s.currentPeriodEnd,
-        createdAt: s.createdAt,
-        canceledAt: canceledAt,
+  Future<List<ExpertSubscription>> mine() => _client.get<List<ExpertSubscription>>(
+        '/me/subscriptions',
+        decode: (raw) => raw is List
+            ? [
+                for (final item in raw)
+                  if (Json.from(item) case final json?)
+                    if (expertSubscriptionFromJson(json) case final s?) s,
+              ]
+            : throw const ApiException(ApiErrorKind.server, message: 'Subscriptions not readable'),
       );
+
+  @override
+  Future<CheckoutSession> checkout(String planId) => _client.post<CheckoutSession>(
+        '/subscriptions/checkout',
+        // بدون return_url: الخادم بيرجع على صفحة النتيجة تبعه (`/pay/demo/{id}/done`)
+        body: {'plan_id': planId},
+        decode: (raw) => switch (Json.from(raw)) {
+          final json? => checkoutSessionFromJson(json, apiBaseUrl: apiBaseUrl),
+          null => null,
+        } ??
+            (throw const ApiException(ApiErrorKind.server, message: 'Checkout not readable')),
+      );
+
+  @override
+  Future<ExpertSubscription> cancel(String subscriptionId) =>
+      _client.post<ExpertSubscription>('/me/subscriptions/${_id(subscriptionId)}/cancel', decode: _decode);
+
+  @override
+  Future<ExpertSubscription> resume(String subscriptionId) =>
+      _client.post<ExpertSubscription>('/me/subscriptions/${_id(subscriptionId)}/resume', decode: _decode);
+
+  static ExpertSubscription _decode(Object? raw) => switch (Json.from(raw)) {
+        final json? => expertSubscriptionFromJson(json),
+        null => null,
+      } ??
+      (throw const ApiException(ApiErrorKind.server, message: 'Subscription not readable'));
 }
 
+/// حساب تاني = مستودع جديد
 final expertSubscriptionsRepositoryProvider = Provider<ExpertSubscriptionsRepository>((ref) {
-  // H5d: لكل حساب - نسخة جديدة لما يتغيّر الحساب (التخزين المحلي تبع الحساب
-  // السابق بينمسح بالـ guard، والذاكرة بتروح مع النسخة القديمة)
   ref.watch(cacheOwnerProvider);
-  return apiSource(
-    ref,
-    ApiFeature.expertSubscriptions,
-    simulated: () => LocalExpertSubscriptionsRepository(
-      ref.watch(sharedPreferencesProvider),
-      latency: const Duration(milliseconds: 600),
-    ),
+  return ApiExpertSubscriptionsRepository(
+    ref.watch(apiClientProvider),
+    apiBaseUrl: ref.watch(apiConfigProvider).baseUrl,
   );
 });

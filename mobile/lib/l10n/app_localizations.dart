@@ -147,7 +147,6 @@ class AppLocalizations {
       'notifications': 'Notifications',
 
       // Notification content (mock)
-      'notifWelcomeTitle': 'Welcome to AI Trading Assistance',
 
       // Notification preferences
       'pushNotifications': 'Push Notifications',
@@ -307,6 +306,16 @@ class AppLocalizations {
       'feedMarketClosed': 'Market closed',
       'feedOffline': 'Offline',
       'feedError': 'Feed error',
+      // R7a3: market status of a real instrument
+      'marketOpensAt': 'Opens {day} {time}',
+      'marketOpensSpoken': 'opens {day} {time}',
+      'weekday1': 'Monday',
+      'weekday2': 'Tuesday',
+      'weekday3': 'Wednesday',
+      'weekday4': 'Thursday',
+      'weekday5': 'Friday',
+      'weekday6': 'Saturday',
+      'weekday7': 'Sunday',
       // H5a: offline cache
       'lastUpdated': 'Last updated {time}',
       'oldData': 'Old data',
@@ -422,8 +431,6 @@ class AppLocalizations {
       'alertExpiryMonth': '1 month',
       'alertExpiryHint': 'An expired alert stops and never fires.',
       'alertsOffline': 'You’re offline. Alerts are checked again when prices update.',
-      'notifAlertTriggeredTitle': '{symbol} reached {level}',
-      'notifAlertTriggeredBody': 'Your price alert fired at {price}. Tap to open the instrument.',
       'workspaceUndo': 'Undo',
       'workspaceRedo': 'Redo',
       'workspaceUndoLabel': 'Undo last workspace change',
@@ -480,23 +487,14 @@ class AppLocalizations {
       'riskErrDailyBelow': 'The daily limit must be at least the risk per trade',
       'riskLimitsSaved': 'Risk limits saved',
       'notifChannels': 'Channels',
-      'notifKinds': 'What to send',
       'channelPush': 'Push',
       'channelPushHint': 'On this phone',
-      'channelInApp': 'In the app',
-      'channelInAppHint': 'In your notification centre',
       'channelEmail': 'Email',
       'channelEmailHint': 'To your account email',
       'channelTelegram': 'Telegram',
-      'channelTelegramHint': 'To your linked Telegram account',
       'kindPriceAlert': 'Price alerts',
-      'kindPriceAlertHint': 'When a price reaches a level you set',
       'kindOpportunity': 'Opportunities',
-      'kindOpportunityHint': 'When the model finds a setup that fits your strategy',
       'kindSystem': 'System',
-      'kindSystemHint': 'Account and service notices',
-      'notifMuted': 'With every channel off, you will not receive any notification.',
-      'notifPrefsNote': 'Saved on this phone until your account is connected. Delivery itself is handled by the service.',
       'aboutShort': 'A research assistant for gold and FX: charts, a model’s probabilities and your own risk limits in one place.',
       'neverTradesTitle': 'It never trades.',
       'neverTradesBody': 'It does not connect to a broker and never places, changes or closes an order. Every decision stays with you.',
@@ -534,7 +532,7 @@ class AppLocalizations {
       'legalData3Title': 'How to remove it',
       'legalData3Body': 'Logging out removes your session. Uninstalling the app, or clearing its storage in your phone’s settings, removes everything listed here.',
       'communityNews': 'News',
-      'expertsIntro': 'Experienced traders you can subscribe to and chat with. Subscriptions and replies are simulated: no payment is taken.',
+      'expertsIntro': 'Experienced traders you can subscribe to for their premium posts. Their views are their own, not financial advice.',
       'expertsEmpty': 'No experts listed yet',
       'expertMarkets': 'Markets: {markets}',
       'expertSubscribe': 'Subscribe',
@@ -628,15 +626,6 @@ class AppLocalizations {
       'notifEmptyTitle': 'You’re all caught up',
       'notifEmptyBody': 'Price alerts, model opportunities and account notices will appear here.',
       'notifFilterEmpty': 'Nothing under {kind}',
-      'notifOpportunityTitle': '{symbol} · {direction} on {timeframe}',
-      'notifOpportunityBody': 'The model sees a {probability} chance the target is reached before the stop. A probability, not a promise.',
-      'notifAlertAboveTitle': '{symbol} rose to your level',
-      'notifAlertAboveBody': 'Price crossed above the level you set. This alert is now off.',
-      'notifAlertBelowTitle': '{symbol} fell to your level',
-      'notifAlertBelowBody': 'Price crossed below the level you set. This alert is now off.',
-      'notifSimulatedTitle': 'Market data is simulated',
-      'notifSimulatedBody': 'Until the app is connected to the live service, prices and model outputs are generated on your phone.',
-      'notifWelcomeBody': 'Start with the watchlist on Home. The app never places trades; every decision stays with you.',
       'alertsEmptyTitle': 'No price alerts',
       'alertsEmptyBody': 'Open an instrument from Home and tap Set alert to hear when price reaches a level.',
       'alertsHint': 'Swipe a row to delete it. Tap it to open the instrument.',
@@ -693,83 +682,122 @@ class AppLocalizations {
       'asstContext': 'Context',
       'asstContextLabel': 'Context: {value}',
       'asstContextHint': 'Changes the instrument',
-      'asstContextTitle': 'What the assistant can see',
-      'asstContextBody': 'Pick one instrument. The assistant uses its price, the model’s read on it and your risk limits, and nothing else.',
+      'asstContextTitle': 'What the assistant looks at',
+      'asstContextBody': 'Pick an instrument. The assistant reads its live price and 24-hour change, plus the latest news and upcoming USD events.',
       'asstContextNone': 'No instrument',
-      'asstContextNoneHint': 'General questions only',
+      'asstContextNoneHint': 'General questions',
       'asstEmptyTitle': 'Ask about {symbol}',
       'asstEmptyTitleGeneral': 'Ask about gold and FX',
-      'asstEmptyBody': 'Answers use only the data in this app. The assistant never tells you to buy or sell.',
-      'asstSuggestExplain': 'Explain the current analysis',
-      'asstSuggestInvalidate': 'What would invalidate it?',
-      'asstSuggestRisk': 'Size the risk for my capital',
-      'asstHint': 'Ask about the chart, the model or your risk',
+      'asstEmptyBody': 'Answers use the platform’s live price, news and economic calendar. For learning only: the assistant never tells you to buy or sell.',
+      'asstSessionNote': 'This conversation is kept only while the app is open.',
+      'asstSuggestMoving': 'What is moving {symbol} today?',
+      'asstSuggestMovingGeneral': 'What is moving gold today?',
+      'asstSuggestEvents': 'Which big USD events are coming up?',
+      'asstSuggestNews': 'Sum up the latest news and its mood',
+      'asstHint': 'Ask about prices, news or events',
       'asstSend': 'Send',
       'asstStop': 'Stop',
-      'asstAttach': 'Attach a chart image',
-      'asstAttachTitle': 'Read a chart image',
-      'asstAttachBody': 'PNG or JPG, up to 10 MB. The same image again does not use another analysis.',
-      'asstImageType': 'Use a PNG or JPG image.',
-      'asstImageSize': 'The image is over 10 MB.',
+      'asstAttach': 'Analyze a chart image',
+      'asstAttachTitle': 'Analyze a chart image',
+      'asstAttachBody': 'PNG, JPEG or WebP, up to 5 MB. The same image again within 24 hours does not use another analysis.',
       'asstImageUnreadable': 'The image could not be opened.',
       'asstChartImage': 'Chart image you sent',
-      'asstNewChat': 'New chat',
-      'asstCleared': 'Conversation cleared',
+      'asstNewChat': 'New conversation',
+      'asstWillClear': 'Conversation will be cleared',
       'asstReplying': 'Assistant is replying',
       'asstFailed': 'The assistant could not answer.',
       'asstOffline': 'You are offline. The assistant needs a connection.',
-      'asstRuleBased': 'Rule-based demo, not a language model',
-      'asstAnswerLabel': 'Assistant answer: {kind}',
-      'asstKindExplain': 'Analysis summary',
-      'asstKindInvalidate': 'What would invalidate it',
-      'asstKindRisk': 'Risk sizing',
-      'asstKindChart': 'Chart analysis',
-      'asstKindUnknown': 'What I can answer',
-      'asstNoContext': 'Choose an instrument in Context above and I can answer about its chart, the model’s read and your risk.',
-      'asstUnknown': 'I can explain the model’s read, say what would invalidate it and size the risk with your limits. I can’t predict prices or tell you to buy or sell.',
-      'asstModelUnavailable': 'The AI model is unavailable right now, so this answer is rule-based.',
-      'asstQuotaUsed': 'You have used today’s AI questions, so this answer is rule-based.',
-      'asstExplain': '{symbol} on {timeframe}: the model leans {direction}, with a {probability} chance that the target is reached before the stop. {agree} of {analysed} timeframes agree.\n\nEntry around {entry}, stop at {stop}, target at {target} (reward-to-risk {rr}).',
-      'asstExplainNone': 'The model has no current setup on {symbol}: nothing on 15m, 1h or 4h passes its threshold right now. No setup is an answer too.',
-      'asstInvalidate': 'This read is invalidated if price trades through the stop zone at {stop}. It also expires at {time} UTC; after that it is out of date even if price never moved.\n\nA higher timeframe turning the other way would weaken it too.',
-      'asstInvalidateNone': 'There is no active read on {symbol}, so there is nothing to invalidate yet.',
-      'asstRisk': 'With {capital} capital and {risk} risk per trade, the model’s stop is {pips} pips from entry, which allows about {units} units. That puts {money} at risk if the stop fills at its price.\n\nA stop is an instruction, not a promise: price can gap past it.',
-      'asstRiskNoCapital': 'Set your capital in Profile → Settings → Capital & risk and I can size this for you.\n\nThe rule: money at risk = capital × risk per trade, and size = money at risk ÷ stop distance.',
-      'asstRiskNone': 'There is no active setup on {symbol}, so there is no stop to size against. Open the instrument and use Size this trade with your own entry and stop.',
-      'chartActionTitle': 'Analyze a chart image',
-      'chartActionBody': 'Get the trend, key levels and pattern, checked against your saved strategy.',
-      'chartQuotaCount': '{used} of {limit} analyses today',
-      'chartLimitReached': 'Daily limit reached. Resets at {time}.',
+      'asstAiName': 'AI assistant',
+      'asstMessageSpoken': '{sender}, {time}: {text}',
+      'asstSending': 'Sending…',
+      'asstNotSent': 'Not sent',
+      'chatQuotaLeft': '{remaining} of {limit} questions left today',
+      'chatQuotaNone': 'No questions left today. {reset}',
+      'chartQuotaLeft': '{remaining} of {limit} analyses left today',
+      'chartQuotaNone': 'No analyses left today. {reset}',
+      'quotaResetsToday': 'Resets at {time}.',
+      'quotaResetsTomorrow': 'Resets tomorrow at {time}.',
       'chartLimitChat': 'You can still ask questions in the chat.',
+      'chatErrQuota': 'You’ve used all your questions for today.',
+      'chatErrInvalid': 'This conversation couldn’t be sent. Start a new conversation and try again.',
+      'chatErrUnavailable': 'The assistant isn’t available right now. Try again later.',
+      'chatErrBusy': 'The assistant is busy. Try again in a moment.',
+      'chatErrBusyIn': 'The assistant is busy. Try again in {seconds} s.',
+      'chatErrUnknownInstrument': 'The assistant can’t use this instrument. Choose another one in Context.',
+      'chatErrTimeout': 'The assistant took too long. Try again.',
+      'chatErrOffline': 'You’re offline. Not sent.',
+      'chatErrStopped': 'Stopped before the answer.',
+      'chartActionTitle': 'Analyze a chart image',
+      'chartActionBody': 'Send a screenshot of a price chart. The AI reads the trend, key levels and patterns.',
       'chartPreviewLabel': 'Chart image to analyze',
       'chartFileSize': '{type} · {size} MB',
+      'chartFileSizeUnknownType': '{size} MB',
       'chartRemove': 'Remove',
-      'chartAnalyze': 'Analyze',
       'chartAnalyzing': 'Analyzing the chart image…',
       'chartFailed': 'The chart could not be analyzed.',
       'chartOffline': 'You are offline. Nothing was sent.',
       'chartOrAsk': 'Or ask a question',
+      'chartErrQuota': 'You’ve used all your chart analyses for today.',
+      'chartErrTooLarge': 'This image is over 5 MB. Choose a smaller one or crop it.',
+      'chartErrWrongType': 'Use a PNG, JPEG or WebP image.',
+      'chartErrTooSmall': 'The image is too small. Use at least 200 × 200 pixels.',
+      'chartErrTooManyPixels': 'The image has too many pixels. Use a normal screenshot.',
+      'chartErrInvalid': 'This file couldn’t be read as an image.',
+      'chartErrNotChart': 'This doesn’t look like a price chart. It still used one analysis.',
+      'chartErrCouldNot': 'The picture couldn’t be analysed and it used one analysis. Try another image.',
+      'chartErrBusy': 'The analysis service is busy. Try again in a moment.',
+      'chartErrBusyIn': 'The analysis service is busy. Try again in {seconds} s.',
+      'chartErrUnavailable': 'Chart analysis isn’t available right now. Try again later.',
+      'chartErrTimeout': 'The analysis took too long. Try again.',
+      'chartStored': 'Same image within 24 hours: saved result, not counted',
+      'chartResultTitle': 'Chart analysis',
+      'chartViewAnalysis': 'View analysis',
+      'chartAnalysedAt': 'Analysed {time}',
+      'chartActionWait': 'Wait',
+      'chartIdeaTitle': 'The AI’s idea',
       'chartTrend': 'Trend',
-      'chartKeyLevels': 'Key levels',
-      'chartPattern': 'Pattern',
-      'chartHighProbability': 'High probability',
-      'chartNoSetup': 'No setup on {timeframe}',
-      'chartNoLevels': 'None without a setup',
-      'chartPictureOnly': '{trend}, in the picture only',
-      'chartTrendRising': 'Rising',
-      'chartTrendFalling': 'Falling',
+      'chartTrendRising': 'Uptrend',
+      'chartTrendFalling': 'Downtrend',
       'chartTrendSideways': 'Sideways',
-      'chartPatternChannel': 'Channel',
-      'chartPatternTriangle': 'Triangle',
+      'chartTrendStrength': 'strength {value}',
+      'chartEntryZone': 'Entry zone {low} – {high}',
+      'chartConfidence': 'The model’s own estimate: {value}',
+      'chartSummaryTitle': 'Summary',
+      'chartKeyLevels': 'Key levels',
+      'chartSupport': 'Support',
+      'chartResistance': 'Resistance',
+      'chartLevelsEngine': 'From live {symbol} {timeframe} prices on the platform.',
+      'chartLevelsEngineLatest': 'The picture’s last candle wasn’t readable, so the newest bar was used.',
+      'chartLevelsReader': 'Read from the picture’s pixels.',
+      'chartLevelsReaderCandles': 'Read from {count} candles in the picture.',
+      'chartLevelsModel': 'Read from the picture by the AI. Exact prices may differ.',
+      'chartReaderSkipped': 'Chart reader not used: {reason}.',
+      'chartReaderUnavailable': 'not available',
+      'chartReaderError': 'an error',
+      'chartReaderNoPlot': 'no chart area found',
+      'chartReaderNoAxis': 'no price axis found',
+      'chartReaderNoLevels': 'no levels found',
+      'chartPatternsTitle': 'Patterns',
+      'chartNotAdvice': 'This analysis is educational, not investment advice.',
       'chartPatternRange': 'Range',
+      'chartPatternDoubleTop': 'Double top',
+      'chartPatternDoubleBottom': 'Double bottom',
+      'chartPatternAscendingTriangle': 'Ascending triangle',
+      'chartPatternDescendingTriangle': 'Descending triangle',
+      'chartPatternHeadShoulders': 'Head and shoulders',
+      'chartPatternInverseHeadShoulders': 'Inverse head and shoulders',
       'chartPatternFlag': 'Flag',
-      'chartPatternWedge': 'Wedge',
-      'chartReadSignal': '{symbol} on {timeframe}, pattern in the picture: {pattern}. Your strategy ({method}) reads {direction} here, with a {probability} chance that the target is reached before the stop.',
-      'chartReadHigh': 'That is a high probability, not a certainty: price can still reach the stop first.',
-      'chartReadNoSetup': '{symbol} on {timeframe}, pattern in the picture: {pattern}. Your strategy ({method}) has no setup on this timeframe right now, so there are no levels to show. No setup is an answer too.',
-      'chartReadNoInstrument': 'Pattern in the picture: {pattern}. Trend in the picture: {trend}. The symbol and timeframe could not be read, so this is not compared with your strategy. A screenshot that shows both works best.',
-      'chartStored': 'Same image as before: saved result, not counted',
-      'chartYourStrategy': 'your strategy',
+      'chartIndicatorsTitle': 'Indicators seen',
+      'chartReasoningTitle': 'Why',
+      'chartWarningsTitle': 'Warnings',
+      'chartTriadTitle': 'TRIAD reading',
+      'chartTriadSignal': 'Signal',
+      'chartTriadNoTrade': 'No trade',
+      'chartTriadDemo': 'Demo / forward test',
+      'chartResultNotFound': 'This analysis isn’t available.',
+      'chartResultNotChart': 'This picture wasn’t a price chart.',
+      'chartResultError': 'The analysis could not be loaded.',
+      'chartBackToAssistant': 'Back to the assistant',
       'authOffline': 'You are offline. Connect to the internet and try again.',
       'welcomeTitle': 'A clearer way to read the markets.',
       'loginSubtitle': 'Log in to continue your research.',
@@ -826,6 +854,92 @@ class AppLocalizations {
       'postGone': 'This post no longer exists.',
       'postNotAllowed': 'You can’t do that with this post.',
       'postsLoadMoreError': 'More posts could not be loaded.',
+      'expertMarketForex': 'Forex',
+      'expertMarketGold': 'Gold',
+      'expertMarketCommodities': 'Commodities',
+      'expertMarketCrypto': 'Crypto',
+      'expertMarketStocks': 'Stocks',
+      'expertMarketIndices': 'Indices',
+      'langNameArabic': 'Arabic',
+      'langNameEnglish': 'English',
+      'langNameFrench': 'French',
+      'langNameGerman': 'German',
+      'langNameSpanish': 'Spanish',
+      'langNameTurkish': 'Turkish',
+      'expertLanguages': 'Languages: {languages}',
+      'expertResponseTime': 'Replies: {hint}',
+      'expertOpenProfile': '{name}, expert. Open profile',
+      'expertSubscribeToPlan': 'Subscribe to {name}, plan {plan}',
+      'subscribeDemoPayments': 'No real money: demo payments. You enter a test card on the next page, never in the app.',
+      'subscribeContinue': 'Continue to payment',
+      'checkoutAlreadySubscribed': 'You’re already subscribed to {name}.',
+      'checkoutPlanUnavailable': 'This plan is no longer available. Nothing was charged.',
+      'checkoutOwnPlan': 'You can’t subscribe to your own plan.',
+      'checkoutSignedOut': 'Your session has ended. Log in again to subscribe.',
+      'checkoutRateLimited': 'Too many attempts. Try again in a moment.',
+      'checkoutRateLimitedIn': 'Too many attempts. Try again in {wait}.',
+      'checkoutFailed': 'Payment failed. Nothing was charged.',
+      'checkoutPending': 'Your payment is being confirmed. Pull down to refresh in a moment.',
+      'checkoutExpired': 'The payment page expired. Nothing was changed.',
+      'checkoutNothingChanged': 'Payment closed. Nothing was changed.',
+      'checkoutOffline': 'The payment page opens when you’re back online. Nothing was charged.',
+      'checkoutLoading': 'Loading the payment page',
+      'checkoutClose': 'Close payment page',
+      'checkoutTitle': 'Payment',
+      'checkoutErrorTitle': 'The payment page didn’t load',
+      'checkoutErrorBody': 'Nothing was charged. Check your connection and try again.',
+      'subscriptionChangedOnServer': 'This subscription has already changed. Its status is up to date now.',
+      'subscriptionEndsOn': 'Ends {date}',
+      'subscriptionTrialUntil': 'Trial ends {date}',
+      'subscriptionRenewsOn': 'Renews {date}',
+      'subscriptionPaymentProblem': 'Payment problem: the last renewal failed.',
+      'subscriptionPaymentProblemUntil': 'Payment problem: the last renewal failed. Access continues until {date}.',
+      'subscriptionPlan': 'Plan: {plan}',
+      'subscriptionCancelTitle': 'Cancel your subscription to {name}?',
+      'subscriptionCancelBody': 'You keep access until {date}. You can resume before then.',
+      'subscriptionKeep': 'Keep subscription',
+      'subscriptionCancel': 'Cancel subscription',
+      'subscriptionCanceledSnack': 'Subscription canceled. It ends on {date}.',
+      'subscriptionResume': 'Resume subscription',
+      'subscriptionResumedSnack': 'Subscription resumed.',
+      'expertsLoadError': 'Experts could not be loaded.',
+      'expertsOfflineBody': 'Experts load when you’re back online.',
+      'expertsLoadMoreError': 'More experts could not be loaded.',
+      'expertLoadError': 'This profile could not be loaded.',
+      'expertNotFound': 'This expert is no longer listed',
+      'expertPlansTitle': 'Plans',
+      'expertNoPlans': 'No plans are open right now.',
+      // R8b: بطاقات الخطط، الملف، الـ sheet
+      'planPerMonth': '/ month',
+      'planPerYear': '/ year',
+      'planPriceSpokenMonth': '{price} per month',
+      'planPriceSpokenYear': '{price} per year',
+      'dayCount1': '1 day',
+      'dayCount2': '2 days',
+      'dayCountFew': '{count} days',
+      'dayCountMany': '{count} days',
+      'planTrialPill': '{days} free',
+      'planTrialShort': '{count}-day free trial',
+      'planStartTrial': 'Start {count}-day free trial',
+      'planTrialThen': 'Free for {days}, then {price}',
+      'planSubscribeFor': 'Subscribe · {price}',
+      'planFrom': 'From {price}',
+      'planYourPlan': 'Your plan',
+      'planWhatYouGet': 'What you get',
+      'planIncludes': 'includes {perks}',
+      'perkPremiumPosts': 'Subscriber posts',
+      'perkChat': 'Private chat',
+      'perkSignalsFeed': 'Expert signals',
+      'planCancelAnyTime': 'Cancel any time',
+      'expertOwnProfileNote': 'This is how traders see your profile.',
+      'expertBioMore': 'More',
+      'expertBioLess': 'Less',
+      'expertSubscribers1': '1 subscriber',
+      'expertSubscribers2': '2 subscribers',
+      'expertSubscribersFew': '{count} subscribers',
+      'expertSubscribersMany': '{count} subscribers',
+      'subscriptionStatusTitle': 'Subscribed · {plan}',
+      'postSubscribeHint': 'See {name}’s plans',
       'postsOfflineTitle': 'You’re offline',
       'postsOfflineBody': 'Posts will load when you’re back online.',
       'postsOfflineAction': 'You’re offline. Try again when you’re connected.',
@@ -1004,50 +1118,113 @@ class AppLocalizations {
       'workspaceCountFew': '{count} instruments',
       'workspaceCountMany': '{count} instruments',
       // Experts subscriptions + chat (T2)
-      'expertPricePerMonth': '{price} / month',
-      'expertPricePerYear': '{price} / year',
       'expertSubscribed': 'Subscribed',
       'expertSubscribedLabel': 'Subscribed to {name}',
-      'expertPlanLine': 'Plan: {plan} · {price}',
-      'expertChat': 'Chat',
-      'expertChatWith': 'Chat with {name}',
       'expertSubscribeTo': 'Subscribe to {name}',
-      'expertUnsubscribe': 'Unsubscribe',
-      'expertUnsubscribeFrom': 'Unsubscribe from {name}',
-      'expertUnsubscribeTitle': 'Unsubscribe from {name}?',
-      'expertUnsubscribeBody': 'Your chat with {name} closes. Simulated: nothing is charged or refunded.',
-      'expertUnsubscribed': 'Unsubscribed from {name}',
-      'expertSubscribedSnack': 'Subscribed to {name}. You can chat now.',
+      'expertSubscribedSnack': 'Subscribed to {name}.',
       'expertOffline': 'You’re offline. Nothing changed.',
       'expertActionFailed': 'That didn’t work, so nothing changed. Try again.',
-      'subscribeIncluded': 'What’s included',
-      'subscribeIncludesChat': 'Private chat with {name}',
-      'subscribeAvailability': 'Available: {hint}',
-      'subscribeCancelAnytime': 'Unsubscribe at any time',
       'subscribeNote': 'This is advice from a person sharing their own opinion. It is not financial advice, and this app is not a broker.',
-      'subscribeSimulated': 'Simulated: no payment is taken and no card details are asked for.',
-      'subscribeConfirm': 'Confirm subscription',
       'subscribeOffline': 'You’re offline. Nothing was sent. Try again when you’re connected.',
       'subscribeFailed': 'The subscription didn’t go through and nothing was charged. Try again.',
       'chatDisclaimer': 'Experts share opinions, not financial advice. Not a broker.',
       'chatEmptyTitle': 'Start the conversation',
-      'chatEmptyBody': 'Ask {name} how they read a pair or manage risk. Replies here are simulated.',
+      'chatEmptyBody': 'Ask {name} how they read a pair or manage risk.',
       'chatHint': 'Message {name}',
       'chatSend': 'Send',
       'chatSending': 'Sending',
       'chatSent': 'Sent',
       'chatNotSent': 'Not sent',
       'chatOffline': 'You’re offline. Messages can’t be sent, and your draft stays here.',
-      'chatSimulatedReply': 'Simulated reply',
       'chatMessageMine': 'You, {time}: {body}. {status}',
-      'chatMessageTheirs': '{name}, {time}: {body}. Simulated reply',
+      'chatMessageTheirs': '{name}, {time}: {body}',
       'chatLatest': 'Jump to latest message',
-      'chatLockedTitle': 'Subscribe to chat with {name}',
-      'chatLockedBody': 'Chat is part of {name}’s plan. Subscriptions here are simulated: no payment is taken.',
+      'chatLockedTitle': 'Chat with {name} isn’t open',
       'chatLoadError': 'The conversation could not be loaded.',
       'chatOfflineBody': 'The conversation will load when you’re back online.',
       'chatNotFound': 'This expert is no longer listed',
       'chatCount': '{count} of {max} characters',
+      // Expert chat, real (R6c)
+      'chatRead': 'Read',
+      'chatEdited': 'Edited',
+      'chatDeleted': 'Message deleted',
+      'chatTyping': 'typing…',
+      'chatTypingLabel': '{name} is typing',
+      'chatReadOnly': 'Your subscription has ended. You can read this conversation, but you can’t send messages.',
+      'chatReadOnlyGeneric': 'This conversation is read-only.',
+      'chatIncludedIn': 'Chat is included in {plans}.',
+      'chatNotOffered': 'Chat isn’t part of {name}’s plans.',
+      'chatNoAccess': 'You no longer have access to this conversation.',
+      'chatOpen': 'Chat',
+      'chatOpenHint': 'Opens your chat with {name}',
+      'chatViewPast': 'View past chat',
+      'chatOlderError': 'Older messages couldn’t be loaded.',
+      'chatLoadingOlder': 'Loading older messages',
+      'chatEdit': 'Edit',
+      'chatDelete': 'Delete',
+      'chatEditTitle': 'Edit message',
+      'chatDeleteTitle': 'Delete this message?',
+      'chatDeleteBody': 'It will be removed for both of you. This can’t be undone.',
+      'chatEditExpired': 'This message can no longer be edited.',
+      'chatActionFailed': 'That didn’t work. Try again.',
+      'chatActionOffline': 'You’re offline. Try again when you’re back online.',
+      'chatMessageOptions': 'Message options',
+      'chatSubscriberFallback': 'Subscriber',
+      // Expert signals tab (R6c)
+      'expertTabProfile': 'Profile',
+      'expertTabSignals': 'Signals',
+      'expertSignalsTitle': 'The expert’s own signals',
+      'expertSignalsSubtitle': 'Made by {name}, not by the AI model.',
+      'expertSignalsLocked': 'Signals are for subscribers of {plans}.',
+      'expertSignalsNoPlan': 'None of {name}’s plans include signals.',
+      'expertSignalsSeePlans': 'See plans',
+      'expertSignalsEmptyTitle': 'No signals yet',
+      'expertSignalsEmptyBody': '{name} hasn’t shared any signals yet.',
+      'expertSignalsError': 'Signals couldn’t be loaded.',
+      'expertSignalsOffline': 'Signals load when you’re back online.',
+      'expertSignalsMoreError': 'More signals couldn’t be loaded.',
+      'signalStrength': 'Strength',
+      'signalStrengthLabel': 'Strength: {level}',
+      'strengthWeak': 'Weak',
+      'strengthModerate': 'Moderate',
+      'strengthStrong': 'Strong',
+      'expertSignalPrice': 'Price {price}',
+      'expertSignalEntry': 'Entry',
+      'expertSignalStop': 'Stop',
+      'expertSignalTarget': 'Target {n}',
+      'expertSignalClose': 'close {pct}%',
+      'expertSignalRisk': 'Risk',
+      'expertSignalRiskPct': '{pct}% of the account',
+      // Expert dashboard (R6c)
+      'expertDashboard': 'Expert dashboard',
+      'expertDashboardSubtitle': 'Messages, subscribers and plans',
+      'expertDashboardNew1': '1 new message',
+      'expertDashboardNewMany': '{count} new messages',
+      'dashSubscribers': 'Subscribers',
+      'dashNewMessages': 'New messages',
+      'dashPlans': 'Plans',
+      'dashPlansCount1': '1 plan',
+      'dashPlansCountMany': '{count} plans',
+      'dashMessages': 'Messages',
+      'dashViewAll': 'View all',
+      'dashNoMessages': 'No messages yet',
+      'dashNoMessagesBody': 'When a subscriber writes to you, the conversation shows here.',
+      'dashMessagesError': 'Messages couldn’t be loaded.',
+      'dashUnread': '{count} unread',
+      'dashYou': 'You: {text}',
+      'dashYourPlans': 'Your plans',
+      'dashPlanActive': 'Active',
+      'dashPlanPaused': 'Paused',
+      'dashPlanTrial': '{count} days free',
+      'dashNoPlans': 'You have no plans yet.',
+      'dashPlansError': 'Your plans couldn’t be loaded.',
+      'dashEditOnWeb': 'Edit your profile and plans on the web',
+      'dashEditOnWebHint': 'Opens Expert Studio in your browser app',
+      'dashLinkFailed': 'The page couldn’t be opened. Try again.',
+      'dashSeeAsTraders': 'See your page as traders see it',
+      'dashProfileError': 'Your expert profile couldn’t be loaded.',
+      'dashNoProfile': 'You don’t have an expert profile yet. Set it up on the web.',
+      'dashOfflineSection': 'You’re offline. This loads when you’re back online.',
       // Model forecast on the Market chart (H1)
       'forecastToggle': 'Forecast',
       'forecastToggleLoading': 'Forecast, loading',
@@ -1078,15 +1255,14 @@ class AppLocalizations {
       'telegramConnect': 'Connect Telegram',
       'telegramDisconnect': 'Disconnect',
       'telegramDisconnectLabel': 'Disconnect Telegram',
-      'telegramDisconnectedSnack': 'Telegram disconnected. Telegram notifications are off.',
-      'telegramConnectedSnack': 'Telegram connected. Telegram notifications are on.',
-      'telegramRestoredSnack': 'Telegram connected again',
+      'telegramDisconnectedSnack': 'Telegram disconnected',
+      'telegramConnectedSnack': 'Telegram connected',
       'telegramOffline': 'You’re offline, so nothing was sent. Try again when you’re online.',
       'telegramStatusError': 'Couldn’t check your Telegram connection.',
       'telegramStatusLoading': 'Checking your Telegram connection',
-      'telegramSheetIntro': 'Send this one-time code to the bot in Telegram. It links your Telegram to this account so notifications can reach you there.',
+      'telegramSheetIntro': 'Open the bot in Telegram and tap Start. This links Telegram to this account so notifications can reach you there.',
       'telegramStepBot': '1. In Telegram, open the bot',
-      'telegramStepCode': '2. Send it this code',
+      'telegramStepCode': '2. Tap Start, or send it this message',
       'telegramStepCheck': '3. Come back and check the connection',
       'telegramBotLabel': 'Telegram bot {name}',
       'telegramCodeLabel': 'One-time code {code}',
@@ -1108,6 +1284,13 @@ class AppLocalizations {
       'telegramFailed': 'Something went wrong. Please try again.',
       'telegramGettingCode': 'Getting your code',
       'telegramSheetNote': 'You can disconnect any time in Notification preferences.',
+      'telegramOpen': 'Open Telegram',
+      'telegramOpenFailed': 'Telegram didn’t open. Copy the message below and send it to the bot.',
+      'telegramDisconnectTitle': 'Disconnect Telegram?',
+      'telegramDisconnectBody': 'Notifications will stop going to Telegram. To connect again, you’ll need a new code.',
+      'emailNotAvailable': 'Email is not available',
+      'notifPrefsLoadError': 'Your notification settings could not be loaded.',
+      'notifPrefsInboxNote': 'Every notification also appears in your inbox in the app.',
       'pushNotAllowed': 'Not allowed on this phone',
       'pushSettingsHint': 'To use Push, allow notifications for this app in your phone’s Settings.',
       'pushWhyTitle': 'Why we ask',
@@ -1119,6 +1302,92 @@ class AppLocalizations {
       'pushWhyContinue': 'Continue',
       'pushWhyNotNow': 'Not now',
       'pushTurnedOn': 'Push notifications on',
+      'aiSetupsTitle': 'AI setups · {symbol} · {timeframe}',
+      'aiGoldName': 'gold',
+      'aiFollowGold': 'Notify me of new gold setups',
+      'aiFollowSymbol': 'Notify me of new {symbol} setups',
+      'aiFollowHint': 'Follow to get new setups when the AI finds one.',
+      'aiFollowOffline': 'Following needs a connection.',
+      'aiFollowFailed': 'That could not be changed. Try again.',
+      'aiFollowError': 'Your follow setting could not be loaded.',
+      'aiSetupsEmpty': 'The AI checks {name} every 15 minutes while the market is open. Setups are rare; you’ll be notified when one appears.',
+      'aiSetupsLoadError': 'AI setups could not be loaded.',
+      'aiSetupsEmptyClosed': 'The market is closed. The AI checks {name} again when it opens, {day} {time}.',
+      'aiSetupsEmptyClosedUnknown': 'The market is closed. The AI checks {name} again when it opens.',
+      'aiSetupsCurrentTitle': 'Current setup',
+      'aiStateDeveloping': 'Developing',
+      'aiStateArmed': 'Armed',
+      'aiStateActive': 'Active',
+      'aiStateClosed': 'Closed',
+      'aiStateExpired': 'Expired',
+      'aiStateInvalidated': 'Invalidated',
+      'aiLate': 'Late notice: the price may have moved since.',
+      'aiPastTitle': 'Past setups',
+      'aiSummarySetups': '{count} setups',
+      'aiSummarySetupOne': '1 setup',
+      'aiSummaryTarget': '{count} hit the target',
+      'aiSummaryStop': '{count} hit the stop',
+      'aiSummaryExpired': '{count} expired',
+      'aiPastNote': 'Past results only, not a promise of future results.',
+      'aiSmallSample': 'Small sample',
+      'aiPastEmpty': 'No past setups yet.',
+      'aiPastError': 'Past setups could not be loaded.',
+      'aiPastMore': 'Show more',
+      'aiPastMoreError': 'More setups could not be loaded.',
+      'aiOutcomeTarget': 'Target hit',
+      'aiOutcomeStop': 'Stop hit',
+      'aiOutcomeExpired': 'Expired',
+      'aiOutcomeOpen': 'Open',
+      'aiRPlus': 'plus {value} R',
+      'aiRMinus': 'minus {value} R',
+      'aiSetupBadge': 'AI setup',
+      'aiSetupHomeBadge': 'AI setup · {direction}',
+      'aiSetupOpenHint': 'Opens the setup details',
+      'aiConfidenceTitle': 'Confidence',
+      'aiConfidenceHigh': 'High probability',
+      'aiConfidenceModerate': 'Moderate probability',
+      'aiConfidenceLow': 'Low probability',
+      'aiConfidenceNote': 'A probability, not a promise: the price can still reach the stop first.',
+      'aiGrade': 'Grade {grade}',
+      'aiGradeNote': 'A is the best grade.',
+      'aiReasonsTitle': 'Reasons',
+      'aiExplanationTitle': 'Explanation',
+      'aiExplanationLoading': 'Loading the explanation…',
+      'aiSizeLots': 'Lots',
+      'aiSizeRisk': 'Risk at the stop',
+      'aiSizeMargin': 'Margin needed',
+      'aiSizeNotFeasible': 'This size is not possible with your account.',
+      'aiSizeNeedsProfile': 'Set your capital in Settings to size this trade.',
+      'aiSizeUnavailable': 'A size is not available for this setup.',
+      'aiSizeLoading': 'Sizing for your account…',
+      'aiSizeError': 'The size could not be loaded.',
+      'aiSetupPublished': 'Published {time}',
+      'aiSetupResolved': 'Ended {time}',
+      'aiOutcomeTitle': 'Outcome',
+      'aiResultR': 'Result',
+      'aiSetupNotFound': 'This setup was not found.',
+      'aiSetupError': 'This setup could not be loaded.',
+      'aiSetupEndedNote': 'This setup has ended. Its details are kept for reference only.',
+      'aiSetupMadeBy': 'Found by the platform’s AI. Analysis only: the app never places trades.',
+      'aiHeaderSubtitle': 'AI setups · {timeframe}',
+      'aiCurrentEmptyNotFollowing': 'No current setup. New setups reach only people who follow {name}.',
+      'aiValidFor': 'Valid for {time}',
+      'aiValidUnderMinute': 'Valid for less than a minute',
+      'aiDurDays': '{count} d',
+      'aiDurHours': '{count} h',
+      'aiDurMinutes': '{count} min',
+      'aiViewSetup': 'View setup',
+      'aiPerformanceTitle': 'AI performance',
+      'aiStatSetups': 'Setups',
+      'aiStatTarget': 'Hit target',
+      'aiStatStop': 'Hit stop',
+      'aiStatAvgR': 'Average R',
+      'aiStatAvgRSpoken': 'Average R, {value}',
+      'aiPastSetupSpoken': 'Past setup',
+      'aiSetupOpened': 'Opened {time}',
+      'aiSetupClosed': 'Closed {time}',
+      'aiUnavailableTitle': 'AI setups are not available',
+      'aiUnavailableBody': 'Gold setups found by the platform’s AI appear here when the service is connected.',
       'aiInsightsTitle': 'AI insights',
       'aiInsightsOpen': 'Open AI insights',
       'aiInsightsIntro': 'What the platform’s AI engine published. Analysis only: the platform never places trades.',
@@ -1321,7 +1590,6 @@ class AppLocalizations {
       'notifications': 'الإشعارات',
 
       // Notification content (mock)
-      'notifWelcomeTitle': 'أهلًا بك في AI Trading Assistance',
 
       // Notification preferences
       'pushNotifications': 'الإشعارات الفورية',
@@ -1481,6 +1749,16 @@ class AppLocalizations {
       'feedMarketClosed': 'السوق مغلق',
       'feedOffline': 'غير متصل',
       'feedError': 'خطأ في التدفق',
+      // R7a3: حالة السوق لأداة حقيقية
+      'marketOpensAt': 'يفتح {day} {time}',
+      'marketOpensSpoken': 'يفتح {day} {time}',
+      'weekday1': 'الاثنين',
+      'weekday2': 'الثلاثاء',
+      'weekday3': 'الأربعاء',
+      'weekday4': 'الخميس',
+      'weekday5': 'الجمعة',
+      'weekday6': 'السبت',
+      'weekday7': 'الأحد',
       // H5a: offline cache
       'lastUpdated': 'آخر تحديث {time}',
       'oldData': 'بيانات قديمة',
@@ -1596,8 +1874,6 @@ class AppLocalizations {
       'alertExpiryMonth': 'شهر واحد',
       'alertExpiryHint': 'التنبيه المنتهي يتوقف ولا يُطلق أبدًا.',
       'alertsOffline': 'أنت غير متصل. تُفحص التنبيهات من جديد عندما تتحدّث الأسعار.',
-      'notifAlertTriggeredTitle': '{symbol} بلغ {level}',
-      'notifAlertTriggeredBody': 'انطلق تنبيه السعر عند {price}. اضغط لفتح الأداة.',
       'workspaceUndo': 'تراجع',
       'workspaceRedo': 'إعادة',
       'workspaceUndoLabel': 'تراجع عن آخر تغيير في مساحات العمل',
@@ -1654,23 +1930,14 @@ class AppLocalizations {
       'riskErrDailyBelow': 'يجب ألا يقل الحد اليومي عن مخاطرة الصفقة الواحدة',
       'riskLimitsSaved': 'تم حفظ حدود المخاطرة',
       'notifChannels': 'القنوات',
-      'notifKinds': 'ما يُرسَل',
       'channelPush': 'إشعارات الهاتف',
       'channelPushHint': 'على هذا الهاتف',
-      'channelInApp': 'داخل التطبيق',
-      'channelInAppHint': 'في مركز الإشعارات',
       'channelEmail': 'البريد الإلكتروني',
       'channelEmailHint': 'إلى بريد حسابك',
       'channelTelegram': 'تيليغرام',
-      'channelTelegramHint': 'إلى حساب تيليغرام المرتبط',
       'kindPriceAlert': 'تنبيهات الأسعار',
-      'kindPriceAlertHint': 'عندما يصل السعر إلى مستوى حددته',
       'kindOpportunity': 'الفرص',
-      'kindOpportunityHint': 'عندما يجد النموذج فرصة تناسب استراتيجيتك',
       'kindSystem': 'النظام',
-      'kindSystemHint': 'إشعارات الحساب والخدمة',
-      'notifMuted': 'مع إيقاف كل القنوات لن يصلك أي إشعار.',
-      'notifPrefsNote': 'تُحفظ على هذا الهاتف إلى أن يُربط حسابك. أما التوصيل نفسه فتتولاه الخدمة.',
       'aboutShort': 'مساعد بحثي للذهب والعملات: الرسوم البيانية واحتمالات النموذج وحدود مخاطرتك في مكان واحد.',
       'neverTradesTitle': 'لا ينفّذ أي صفقة.',
       'neverTradesBody': 'لا يتصل بأي وسيط، ولا يفتح أمرًا أو يعدّله أو يغلقه أبدًا. القرار دائمًا لك.',
@@ -1708,7 +1975,7 @@ class AppLocalizations {
       'legalData3Title': 'كيف تحذفها',
       'legalData3Body': 'تسجيل الخروج يحذف جلستك. وحذف التطبيق، أو مسح بياناته من إعدادات الهاتف، يحذف كل ما ورد هنا.',
       'communityNews': 'الأخبار',
-      'expertsIntro': 'متداولون ذوو خبرة يمكنك الاشتراك معهم ومحادثتهم. الاشتراكات والردود محاكاة: لا يُدفع أي مبلغ.',
+      'expertsIntro': 'متداولون ذوو خبرة يمكنك الاشتراك معهم لقراءة منشوراتهم المميزة. آراؤهم خاصة بهم، وليست نصيحة مالية.',
       'expertsEmpty': 'لا يوجد خبراء بعد',
       'expertMarkets': 'الأسواق: {markets}',
       'expertSubscribe': 'اشترك',
@@ -1802,15 +2069,6 @@ class AppLocalizations {
       'notifEmptyTitle': 'لا جديد لديك',
       'notifEmptyBody': 'ستظهر هنا تنبيهات الأسعار وفرص النموذج وإشعارات الحساب.',
       'notifFilterEmpty': 'لا شيء ضمن «{kind}»',
-      'notifOpportunityTitle': '{symbol} · {direction} على {timeframe}',
-      'notifOpportunityBody': 'يرى النموذج احتمال {probability} أن يُبلَغ الهدف قبل الوقف. هذا احتمال وليس وعدًا.',
-      'notifAlertAboveTitle': '{symbol} ارتفع إلى مستواك',
-      'notifAlertAboveBody': 'تجاوز السعر صعودًا المستوى الذي حددته. أُوقف هذا التنبيه الآن.',
-      'notifAlertBelowTitle': '{symbol} انخفض إلى مستواك',
-      'notifAlertBelowBody': 'تجاوز السعر هبوطًا المستوى الذي حددته. أُوقف هذا التنبيه الآن.',
-      'notifSimulatedTitle': 'بيانات السوق محاكاة',
-      'notifSimulatedBody': 'إلى أن يُربط التطبيق بالخدمة الحية، تُولَّد الأسعار ونتائج النموذج على هاتفك.',
-      'notifWelcomeBody': 'ابدأ بقائمة المتابعة في الرئيسية. التطبيق لا ينفّذ أي صفقة، وكل قرار يبقى لك.',
       'alertsEmptyTitle': 'لا توجد تنبيهات أسعار',
       'alertsEmptyBody': 'افتح أداة من الرئيسية واضغط «ضبط تنبيه» ليصلك إشعار عندما يبلغ السعر مستوى تحدده.',
       'alertsHint': 'اسحب الصف لحذفه، واضغط عليه لفتح الأداة.',
@@ -1867,83 +2125,122 @@ class AppLocalizations {
       'asstContext': 'السياق',
       'asstContextLabel': 'السياق: {value}',
       'asstContextHint': 'يغيّر الأداة',
-      'asstContextTitle': 'ما يراه المساعد',
-      'asstContextBody': 'اختر أداة واحدة. يستخدم المساعد سعرها وقراءة النموذج لها وحدود المخاطرة لديك، ولا شيء غير ذلك.',
+      'asstContextTitle': 'ما يطّلع عليه المساعد',
+      'asstContextBody': 'اختر أداة. يقرأ المساعد سعرها الحي وتغيّرها خلال 24 ساعة، إضافةً إلى آخر الأخبار وأحداث الدولار القادمة.',
       'asstContextNone': 'بلا أداة',
-      'asstContextNoneHint': 'أسئلة عامة فقط',
+      'asstContextNoneHint': 'أسئلة عامة',
       'asstEmptyTitle': 'اسأل عن {symbol}',
       'asstEmptyTitleGeneral': 'اسأل عن الذهب والعملات',
-      'asstEmptyBody': 'تعتمد الإجابات على بيانات هذا التطبيق فقط، ولا يطلب منك المساعد أبدًا أن تشتري أو تبيع.',
-      'asstSuggestExplain': 'اشرح التحليل الحالي',
-      'asstSuggestInvalidate': 'ما الذي قد يُلغيه؟',
-      'asstSuggestRisk': 'احسب المخاطرة لرأس مالي',
-      'asstHint': 'اسأل عن الرسم أو النموذج أو مخاطرك',
+      'asstEmptyBody': 'تعتمد الإجابات على السعر الحي والأخبار والمفكرة الاقتصادية في المنصة. للتعلّم فقط: لا يطلب منك المساعد أبدًا أن تشتري أو تبيع.',
+      'asstSessionNote': 'تُحفظ هذه المحادثة ما دام التطبيق مفتوحًا فقط.',
+      'asstSuggestMoving': 'ما الذي يحرّك {symbol} اليوم؟',
+      'asstSuggestMovingGeneral': 'ما الذي يحرّك الذهب اليوم؟',
+      'asstSuggestEvents': 'ما أحداث الدولار المهمة القادمة؟',
+      'asstSuggestNews': 'لخّص آخر الأخبار ومزاجها',
+      'asstHint': 'اسأل عن الأسعار أو الأخبار أو الأحداث',
       'asstSend': 'إرسال',
       'asstStop': 'إيقاف',
-      'asstAttach': 'إرفاق صورة رسم بياني',
-      'asstAttachTitle': 'قراءة صورة رسم بياني',
-      'asstAttachBody': 'PNG أو JPG حتى 10 ميغابايت. الصورة نفسها مرة أخرى لا تستهلك تحليلًا إضافيًا.',
-      'asstImageType': 'استخدم صورة PNG أو JPG.',
-      'asstImageSize': 'حجم الصورة أكبر من 10 ميغابايت.',
+      'asstAttach': 'حلّل صورة رسم بياني',
+      'asstAttachTitle': 'تحليل صورة رسم بياني',
+      'asstAttachBody': 'PNG أو JPEG أو WebP حتى 5 ميغابايت. الصورة نفسها خلال 24 ساعة لا تستهلك تحليلًا إضافيًا.',
       'asstImageUnreadable': 'تعذّر فتح الصورة.',
       'asstChartImage': 'صورة الرسم البياني التي أرسلتها',
       'asstNewChat': 'محادثة جديدة',
-      'asstCleared': 'تم مسح المحادثة',
+      'asstWillClear': 'سيتم مسح المحادثة',
       'asstReplying': 'المساعد يكتب الرد',
       'asstFailed': 'تعذّر على المساعد الإجابة.',
       'asstOffline': 'أنت غير متصل. يحتاج المساعد إلى اتصال.',
-      'asstRuleBased': 'عرض قائم على قواعد، وليس نموذجًا لغويًا',
-      'asstAnswerLabel': 'إجابة المساعد: {kind}',
-      'asstKindExplain': 'ملخّص التحليل',
-      'asstKindInvalidate': 'ما الذي يُلغيه',
-      'asstKindRisk': 'حساب المخاطرة',
-      'asstKindChart': 'تحليل الرسم',
-      'asstKindUnknown': 'ما يمكنني الإجابة عنه',
-      'asstNoContext': 'اختر أداة من «السياق» في الأعلى لأجيب عن رسمها وقراءة النموذج ومخاطرك.',
-      'asstUnknown': 'أستطيع شرح قراءة النموذج، وتوضيح ما قد يُلغيها، وحساب المخاطرة وفق حدودك. لا أستطيع توقّع الأسعار ولا أن أطلب منك الشراء أو البيع.',
-      'asstModelUnavailable': 'نموذج الذكاء الاصطناعي غير متاح الآن، لذا هذا الجواب مبني على القواعد.',
-      'asstQuotaUsed': 'استخدمت أسئلة الذكاء الاصطناعي المتاحة لك اليوم، لذا هذا الجواب مبني على القواعد.',
-      'asstExplain': '{symbol} على إطار {timeframe}: يميل النموذج إلى {direction}، مع احتمال {probability} أن يُبلَغ الهدف قبل الوقف. {agree} من {analysed} أطر زمنية متفقة.\n\nالدخول حوالي {entry}، والوقف عند {stop}، والهدف عند {target} (العائد إلى المخاطرة {rr}).',
-      'asstExplainNone': 'لا يوجد لدى النموذج إعداد حالي على {symbol}: لا شيء على 15m أو 1h أو 4h يتجاوز عتبته الآن. وغياب الإعداد إجابة أيضًا.',
-      'asstInvalidate': 'تُلغى هذه القراءة إذا تجاوز السعر منطقة الوقف عند {stop}. وتنتهي صلاحيتها عند {time} بتوقيت UTC، وبعدها تصبح قديمة حتى لو لم يتحرك السعر.\n\nوانقلاب إطار زمني أعلى إلى الاتجاه المعاكس يُضعفها أيضًا.',
-      'asstInvalidateNone': 'لا توجد قراءة نشطة على {symbol}، فلا يوجد ما يُلغى بعد.',
-      'asstRisk': 'برأس مال {capital} ومخاطرة {risk} لكل صفقة، يبعد وقف النموذج {pips} نقطة عن الدخول، ما يسمح بحوالي {units} وحدة. أي أن {money} معرّضة للخسارة إذا نُفّذ الوقف عند سعره.\n\nالوقف أمرٌ وليس وعدًا: قد يقفز السعر متجاوزًا إياه.',
-      'asstRiskNoCapital': 'حدّد رأس مالك من حسابي ← الإعدادات ← رأس المال والمخاطرة لأحسب الحجم لك.\n\nالقاعدة: المبلغ المعرّض = رأس المال × المخاطرة لكل صفقة، والحجم = المبلغ المعرّض ÷ مسافة الوقف.',
-      'asstRiskNone': 'لا يوجد إعداد نشط على {symbol}، فلا يوجد وقف يُحسب الحجم عليه. افتح الأداة واستخدم «احسب حجم الصفقة» بدخولك ووقفك.',
-      'chartActionTitle': 'حلّل صورة رسم بياني',
-      'chartActionBody': 'احصل على الاتجاه والمستويات الرئيسية والشكل الفني، مطابقةً لاستراتيجيتك المحفوظة.',
-      'chartQuotaCount': '{used} من {limit} تحليلات اليوم',
-      'chartLimitReached': 'بلغت الحد اليومي. يُعاد ضبطه عند {time}.',
+      'asstAiName': 'المساعد الذكي',
+      'asstMessageSpoken': '{sender}، {time}: {text}',
+      'asstSending': 'جارٍ الإرسال…',
+      'asstNotSent': 'لم يُرسَل',
+      'chatQuotaLeft': 'الأسئلة المتبقية اليوم: {remaining} من {limit}',
+      'chatQuotaNone': 'لم يبقَ لك أسئلة اليوم. {reset}',
+      'chartQuotaLeft': 'التحليلات المتبقية اليوم: {remaining} من {limit}',
+      'chartQuotaNone': 'لم يبقَ لك تحليلات اليوم. {reset}',
+      'quotaResetsToday': 'يتجدّد الساعة {time}.',
+      'quotaResetsTomorrow': 'يتجدّد غدًا الساعة {time}.',
       'chartLimitChat': 'ما زال بإمكانك طرح الأسئلة في المحادثة.',
+      'chatErrQuota': 'استخدمت كل أسئلتك لهذا اليوم.',
+      'chatErrInvalid': 'تعذّر إرسال هذه المحادثة. ابدأ محادثة جديدة وحاول مرة أخرى.',
+      'chatErrUnavailable': 'المساعد غير متاح الآن. حاول لاحقًا.',
+      'chatErrBusy': 'المساعد مشغول الآن. حاول بعد قليل.',
+      'chatErrBusyIn': 'المساعد مشغول الآن. حاول بعد {seconds} ث.',
+      'chatErrUnknownInstrument': 'لا يستطيع المساعد استخدام هذه الأداة. اختر أداة أخرى من «السياق».',
+      'chatErrTimeout': 'استغرق المساعد وقتًا طويلًا. حاول مرة أخرى.',
+      'chatErrOffline': 'أنت غير متصل. لم يُرسَل.',
+      'chatErrStopped': 'أُوقف قبل الإجابة.',
+      'chartActionTitle': 'حلّل صورة رسم بياني',
+      'chartActionBody': 'أرسل لقطة شاشة لرسم أسعار. يقرأ الذكاء الاصطناعي الاتجاه والمستويات الرئيسية والأشكال الفنية.',
       'chartPreviewLabel': 'صورة الرسم البياني للتحليل',
       'chartFileSize': '{type} · {size} ميغابايت',
+      'chartFileSizeUnknownType': '{size} ميغابايت',
       'chartRemove': 'إزالة',
-      'chartAnalyze': 'حلّل',
       'chartAnalyzing': 'جارٍ تحليل صورة الرسم البياني…',
       'chartFailed': 'تعذّر تحليل الرسم البياني.',
       'chartOffline': 'أنت غير متصل. لم يُرسَل أي شيء.',
       'chartOrAsk': 'أو اطرح سؤالًا',
+      'chartErrQuota': 'استخدمت كل تحليلات الرسوم لهذا اليوم.',
+      'chartErrTooLarge': 'هذه الصورة أكبر من 5 ميغابايت. اختر صورة أصغر أو اقتصّها.',
+      'chartErrWrongType': 'استخدم صورة PNG أو JPEG أو WebP.',
+      'chartErrTooSmall': 'الصورة صغيرة جدًا. استخدم 200 × 200 بكسل على الأقل.',
+      'chartErrTooManyPixels': 'عدد بكسلات الصورة كبير جدًا. استخدم لقطة شاشة عادية.',
+      'chartErrInvalid': 'تعذّرت قراءة هذا الملف كصورة.',
+      'chartErrNotChart': 'لا تبدو هذه الصورة رسمًا بيانيًا للأسعار، وقد احتُسب لها تحليل.',
+      'chartErrCouldNot': 'تعذّر تحليل الصورة واحتُسب لها تحليل. جرّب صورة أخرى.',
+      'chartErrBusy': 'خدمة التحليل مشغولة الآن. حاول بعد قليل.',
+      'chartErrBusyIn': 'خدمة التحليل مشغولة الآن. حاول بعد {seconds} ث.',
+      'chartErrUnavailable': 'تحليل الرسوم غير متاح الآن. حاول لاحقًا.',
+      'chartErrTimeout': 'استغرق التحليل وقتًا طويلًا. حاول مرة أخرى.',
+      'chartStored': 'الصورة نفسها خلال 24 ساعة: نتيجة محفوظة لم تُحتسب',
+      'chartResultTitle': 'تحليل الرسم',
+      'chartViewAnalysis': 'عرض التحليل',
+      'chartAnalysedAt': 'حُلّل {time}',
+      'chartActionWait': 'انتظار',
+      'chartIdeaTitle': 'فكرة الذكاء الاصطناعي',
       'chartTrend': 'الاتجاه',
-      'chartKeyLevels': 'المستويات الرئيسية',
-      'chartPattern': 'الشكل الفني',
-      'chartHighProbability': 'احتمال مرتفع',
-      'chartNoSetup': 'لا يوجد إعداد على {timeframe}',
-      'chartNoLevels': 'لا توجد من دون إعداد',
-      'chartPictureOnly': '{trend}، في الصورة فقط',
       'chartTrendRising': 'صاعد',
       'chartTrendFalling': 'هابط',
       'chartTrendSideways': 'عرضي',
-      'chartPatternChannel': 'قناة',
-      'chartPatternTriangle': 'مثلث',
-      'chartPatternRange': 'نطاق',
+      'chartTrendStrength': 'القوة {value}',
+      'chartEntryZone': 'منطقة الدخول {low} – {high}',
+      'chartConfidence': 'تقدير النموذج نفسه: {value}',
+      'chartSummaryTitle': 'الملخّص',
+      'chartKeyLevels': 'المستويات الرئيسية',
+      'chartSupport': 'الدعم',
+      'chartResistance': 'المقاومة',
+      'chartLevelsEngine': 'من أسعار {symbol} {timeframe} الحية في المنصة.',
+      'chartLevelsEngineLatest': 'تعذّرت قراءة آخر شمعة في الصورة، فاستُخدم أحدث شريط.',
+      'chartLevelsReader': 'مقروءة من بكسلات الصورة.',
+      'chartLevelsReaderCandles': 'مقروءة من {count} شمعة في الصورة.',
+      'chartLevelsModel': 'قرأها الذكاء الاصطناعي من الصورة. قد تختلف الأسعار الدقيقة.',
+      'chartReaderSkipped': 'لم يُستخدم قارئ الرسم: {reason}.',
+      'chartReaderUnavailable': 'غير متاح',
+      'chartReaderError': 'حدث خطأ',
+      'chartReaderNoPlot': 'لم يُعثر على منطقة الرسم',
+      'chartReaderNoAxis': 'لم يُعثر على محور الأسعار',
+      'chartReaderNoLevels': 'لم يُعثر على مستويات',
+      'chartPatternsTitle': 'الأشكال الفنية',
+      'chartNotAdvice': 'هذا التحليل تعليمي وليس نصيحة استثمارية.',
+      'chartPatternRange': 'نطاق عرضي',
+      'chartPatternDoubleTop': 'قمة مزدوجة',
+      'chartPatternDoubleBottom': 'قاع مزدوج',
+      'chartPatternAscendingTriangle': 'مثلث صاعد',
+      'chartPatternDescendingTriangle': 'مثلث هابط',
+      'chartPatternHeadShoulders': 'رأس وكتفين',
+      'chartPatternInverseHeadShoulders': 'رأس وكتفين مقلوب',
       'chartPatternFlag': 'علم',
-      'chartPatternWedge': 'وتد',
-      'chartReadSignal': '{symbol} على {timeframe}، والشكل الفني في الصورة: {pattern}. تقرأ استراتيجيتك ({method}) هنا {direction}، باحتمال {probability} أن يُبلَغ الهدف قبل الوقف.',
-      'chartReadHigh': 'هذا احتمال مرتفع وليس يقينًا: قد يبلغ السعر الوقف أولًا.',
-      'chartReadNoSetup': '{symbol} على {timeframe}، والشكل الفني في الصورة: {pattern}. لا يوجد لاستراتيجيتك ({method}) إعداد على هذا الإطار الآن، لذا لا توجد مستويات لعرضها. وعدم وجود إعداد إجابة أيضًا.',
-      'chartReadNoInstrument': 'الشكل الفني في الصورة: {pattern}. الاتجاه في الصورة: {trend}. تعذّرت قراءة الرمز والإطار الزمني، لذا لم تُقارَن باستراتيجيتك. الأفضل لقطة شاشة تُظهرهما.',
-      'chartStored': 'الصورة نفسها: نتيجة محفوظة لم تُحتسب',
-      'chartYourStrategy': 'استراتيجيتك',
+      'chartIndicatorsTitle': 'المؤشرات الظاهرة',
+      'chartReasoningTitle': 'لماذا',
+      'chartWarningsTitle': 'تنبيهات',
+      'chartTriadTitle': 'قراءة TRIAD',
+      'chartTriadSignal': 'إشارة',
+      'chartTriadNoTrade': 'لا صفقة',
+      'chartTriadDemo': 'تجريبي / اختبار مستقبلي',
+      'chartResultNotFound': 'هذا التحليل غير متاح.',
+      'chartResultNotChart': 'لم تكن هذه الصورة رسمًا للأسعار.',
+      'chartResultError': 'تعذّر تحميل التحليل.',
+      'chartBackToAssistant': 'العودة إلى المساعد',
       'authOffline': 'أنت غير متصل. اتصل بالإنترنت وحاول مجددًا.',
       'welcomeTitle': 'طريقة أوضح لقراءة الأسواق.',
       'loginSubtitle': 'سجّل الدخول لمتابعة أبحاثك.',
@@ -2000,6 +2297,92 @@ class AppLocalizations {
       'postGone': 'لم يعد هذا المنشور موجودًا.',
       'postNotAllowed': 'لا يمكنك تنفيذ ذلك على هذا المنشور.',
       'postsLoadMoreError': 'تعذّر تحميل المزيد من المنشورات.',
+      'expertMarketForex': 'فوركس',
+      'expertMarketGold': 'ذهب',
+      'expertMarketCommodities': 'سلع',
+      'expertMarketCrypto': 'عملات رقمية',
+      'expertMarketStocks': 'أسهم',
+      'expertMarketIndices': 'مؤشرات',
+      'langNameArabic': 'العربية',
+      'langNameEnglish': 'الإنجليزية',
+      'langNameFrench': 'الفرنسية',
+      'langNameGerman': 'الألمانية',
+      'langNameSpanish': 'الإسبانية',
+      'langNameTurkish': 'التركية',
+      'expertLanguages': 'اللغات: {languages}',
+      'expertResponseTime': 'الرد: {hint}',
+      'expertOpenProfile': '{name}، خبير. افتح الملف',
+      'expertSubscribeToPlan': 'اشترك مع {name}، خطة {plan}',
+      'subscribeDemoPayments': 'لا أموال حقيقية: مدفوعات تجريبية. تُدخل بطاقة تجريبية في الصفحة التالية، وليس في التطبيق.',
+      'subscribeContinue': 'متابعة إلى الدفع',
+      'checkoutAlreadySubscribed': 'أنت مشترك أصلًا مع {name}.',
+      'checkoutPlanUnavailable': 'هذه الخطة لم تعد متاحة. لم يُسحب أي مبلغ.',
+      'checkoutOwnPlan': 'لا يمكنك الاشتراك في خطتك أنت.',
+      'checkoutSignedOut': 'انتهت جلستك. سجّل الدخول من جديد للاشتراك.',
+      'checkoutRateLimited': 'محاولات كثيرة. حاول بعد قليل.',
+      'checkoutRateLimitedIn': 'محاولات كثيرة. حاول بعد {wait}.',
+      'checkoutFailed': 'فشل الدفع. لم يُسحب أي مبلغ.',
+      'checkoutPending': 'جارٍ تأكيد الدفع. اسحب للتحديث بعد قليل.',
+      'checkoutExpired': 'انتهت صلاحية صفحة الدفع. لم يتغيّر شيء.',
+      'checkoutNothingChanged': 'أُغلقت صفحة الدفع. لم يتغيّر شيء.',
+      'checkoutOffline': 'ستُفتح صفحة الدفع عند عودة الاتصال. لم يُسحب أي مبلغ.',
+      'checkoutLoading': 'جارٍ تحميل صفحة الدفع',
+      'checkoutClose': 'إغلاق صفحة الدفع',
+      'checkoutTitle': 'الدفع',
+      'checkoutErrorTitle': 'لم تُحمَّل صفحة الدفع',
+      'checkoutErrorBody': 'لم يُسحب أي مبلغ. تحقّق من اتصالك وحاول مجددًا.',
+      'subscriptionChangedOnServer': 'تغيّر هذا الاشتراك مسبقًا. حالته محدّثة الآن.',
+      'subscriptionEndsOn': 'ينتهي في {date}',
+      'subscriptionTrialUntil': 'تنتهي التجربة في {date}',
+      'subscriptionRenewsOn': 'يتجدّد في {date}',
+      'subscriptionPaymentProblem': 'مشكلة في الدفع: فشل آخر تجديد.',
+      'subscriptionPaymentProblemUntil': 'مشكلة في الدفع: فشل آخر تجديد. يستمر الوصول حتى {date}.',
+      'subscriptionPlan': 'الخطة: {plan}',
+      'subscriptionCancelTitle': 'إلغاء اشتراكك مع {name}؟',
+      'subscriptionCancelBody': 'يبقى وصولك حتى {date}. يمكنك الاستئناف قبل ذلك.',
+      'subscriptionKeep': 'إبقاء الاشتراك',
+      'subscriptionCancel': 'إلغاء الاشتراك',
+      'subscriptionCanceledSnack': 'أُلغي الاشتراك. ينتهي في {date}.',
+      'subscriptionResume': 'استئناف الاشتراك',
+      'subscriptionResumedSnack': 'استُؤنف الاشتراك.',
+      'expertsLoadError': 'تعذّر تحميل الخبراء.',
+      'expertsOfflineBody': 'يُحمَّل الخبراء عند عودة الاتصال.',
+      'expertsLoadMoreError': 'تعذّر تحميل المزيد من الخبراء.',
+      'expertLoadError': 'تعذّر تحميل هذا الملف.',
+      'expertNotFound': 'هذا الخبير لم يعد مدرجًا',
+      'expertPlansTitle': 'الخطط',
+      'expertNoPlans': 'لا توجد خطط متاحة الآن.',
+      // R8b: بطاقات الخطط، الملف، الـ sheet
+      'planPerMonth': '/ شهر',
+      'planPerYear': '/ سنة',
+      'planPriceSpokenMonth': '{price} شهريًا',
+      'planPriceSpokenYear': '{price} سنويًا',
+      'dayCount1': 'يوم واحد',
+      'dayCount2': 'يومان',
+      'dayCountFew': '{count} أيام',
+      'dayCountMany': '{count} يومًا',
+      'planTrialPill': '{days} مجانًا',
+      'planTrialShort': 'تجربة مجانية: {days}',
+      'planStartTrial': 'ابدأ التجربة المجانية ({days})',
+      'planTrialThen': '{days} مجانًا، ثم {price}',
+      'planSubscribeFor': 'اشترك · {price}',
+      'planFrom': 'ابتداءً من {price}',
+      'planYourPlan': 'خطتك',
+      'planWhatYouGet': 'ما تحصل عليه',
+      'planIncludes': 'تشمل {perks}',
+      'perkPremiumPosts': 'منشورات المشتركين',
+      'perkChat': 'محادثة خاصة',
+      'perkSignalsFeed': 'إشارات الخبير',
+      'planCancelAnyTime': 'يمكنك الإلغاء في أي وقت',
+      'expertOwnProfileNote': 'هكذا يرى المتداولون ملفك.',
+      'expertBioMore': 'المزيد',
+      'expertBioLess': 'أقل',
+      'expertSubscribers1': 'مشترك واحد',
+      'expertSubscribers2': 'مشتركان',
+      'expertSubscribersFew': '{count} مشتركين',
+      'expertSubscribersMany': '{count} مشتركًا',
+      'subscriptionStatusTitle': 'مشترك · {plan}',
+      'postSubscribeHint': 'عرض خطط {name}',
       'postsOfflineTitle': 'أنت غير متصل',
       'postsOfflineBody': 'ستظهر المنشورات عند عودة الاتصال.',
       'postsOfflineAction': 'أنت غير متصل. حاول مجددًا عند الاتصال.',
@@ -2178,50 +2561,113 @@ class AppLocalizations {
       'workspaceCountFew': '{count} أدوات',
       'workspaceCountMany': '{count} أداة',
       // اشتراكات الخبراء + المحادثة (T2)
-      'expertPricePerMonth': '{price} شهريًا',
-      'expertPricePerYear': '{price} سنويًا',
       'expertSubscribed': 'مشترك',
       'expertSubscribedLabel': 'أنت مشترك مع {name}',
-      'expertPlanLine': 'الخطة: {plan} · {price}',
-      'expertChat': 'محادثة',
-      'expertChatWith': 'محادثة {name}',
       'expertSubscribeTo': 'الاشتراك مع {name}',
-      'expertUnsubscribe': 'إلغاء الاشتراك',
-      'expertUnsubscribeFrom': 'إلغاء الاشتراك مع {name}',
-      'expertUnsubscribeTitle': 'إلغاء الاشتراك مع {name}؟',
-      'expertUnsubscribeBody': 'ستُغلق محادثتك مع {name}. محاكاة: لا يُحتسب أي مبلغ ولا يُسترد.',
-      'expertUnsubscribed': 'أُلغي اشتراكك مع {name}',
-      'expertSubscribedSnack': 'اشتركت مع {name}. يمكنك المحادثة الآن.',
+      'expertSubscribedSnack': 'اشتركت مع {name}.',
       'expertOffline': 'أنت غير متصل. لم يتغيّر شيء.',
       'expertActionFailed': 'لم ينجح ذلك ولم يتغيّر شيء. حاول مجددًا.',
-      'subscribeIncluded': 'ما يتضمنه الاشتراك',
-      'subscribeIncludesChat': 'محادثة خاصة مع {name}',
-      'subscribeAvailability': 'التوفّر: {hint}',
-      'subscribeCancelAnytime': 'يمكنك إلغاء الاشتراك في أي وقت',
       'subscribeNote': 'هذه نصيحة من شخص يشارك رأيه الخاص. ليست نصيحة مالية، وهذا التطبيق ليس وسيطًا.',
-      'subscribeSimulated': 'محاكاة: لا يُدفع أي مبلغ ولا تُطلب بيانات بطاقة.',
-      'subscribeConfirm': 'تأكيد الاشتراك',
       'subscribeOffline': 'أنت غير متصل. لم يُرسل شيء. حاول مجددًا عند الاتصال.',
       'subscribeFailed': 'لم يكتمل الاشتراك ولم يُحتسب أي مبلغ. حاول مجددًا.',
       'chatDisclaimer': 'الخبراء يشاركون آراءهم، وليست نصيحة مالية. لسنا وسيطًا.',
       'chatEmptyTitle': 'ابدأ المحادثة',
-      'chatEmptyBody': 'اسأل {name} عن قراءة زوج ما أو عن إدارة المخاطر. الردود هنا محاكاة.',
+      'chatEmptyBody': 'اسأل {name} عن قراءة زوج ما أو عن إدارة المخاطر.',
       'chatHint': 'رسالة إلى {name}',
       'chatSend': 'إرسال',
       'chatSending': 'جارٍ الإرسال',
       'chatSent': 'أُرسلت',
       'chatNotSent': 'لم تُرسل',
       'chatOffline': 'أنت غير متصل. لا يمكن إرسال الرسائل، ومسودتك تبقى هنا.',
-      'chatSimulatedReply': 'رد محاكى',
       'chatMessageMine': 'أنت، {time}: {body}. {status}',
-      'chatMessageTheirs': '{name}، {time}: {body}. رد محاكى',
+      'chatMessageTheirs': '{name}، {time}: {body}',
       'chatLatest': 'الانتقال إلى أحدث رسالة',
-      'chatLockedTitle': 'اشترك لمحادثة {name}',
-      'chatLockedBody': 'المحادثة جزء من خطة {name}. الاشتراكات هنا محاكاة: لا يُدفع أي مبلغ.',
+      'chatLockedTitle': 'المحادثة مع {name} غير متاحة',
       'chatLoadError': 'تعذّر تحميل المحادثة.',
       'chatOfflineBody': 'ستظهر المحادثة عند عودة الاتصال.',
       'chatNotFound': 'هذا الخبير لم يعد مدرجًا',
       'chatCount': '{count} من {max} حرفًا',
+      // Expert chat, real (R6c)
+      'chatRead': 'مقروءة',
+      'chatEdited': 'معدّلة',
+      'chatDeleted': 'حُذفت الرسالة',
+      'chatTyping': 'يكتب…',
+      'chatTypingLabel': '{name} يكتب الآن',
+      'chatReadOnly': 'انتهى اشتراكك. يمكنك قراءة هذه المحادثة، لكن لا يمكنك إرسال رسائل.',
+      'chatReadOnlyGeneric': 'هذه المحادثة للقراءة فقط.',
+      'chatIncludedIn': 'المحادثة متاحة ضمن {plans}.',
+      'chatNotOffered': 'المحادثة ليست ضمن خطط {name}.',
+      'chatNoAccess': 'لم يعد بإمكانك الوصول إلى هذه المحادثة.',
+      'chatOpen': 'محادثة',
+      'chatOpenHint': 'يفتح محادثتك مع {name}',
+      'chatViewPast': 'عرض المحادثة السابقة',
+      'chatOlderError': 'تعذّر تحميل الرسائل الأقدم.',
+      'chatLoadingOlder': 'جارٍ تحميل الرسائل الأقدم',
+      'chatEdit': 'تعديل',
+      'chatDelete': 'حذف',
+      'chatEditTitle': 'تعديل الرسالة',
+      'chatDeleteTitle': 'حذف هذه الرسالة؟',
+      'chatDeleteBody': 'ستُحذف لديكما معًا. لا يمكن التراجع عن ذلك.',
+      'chatEditExpired': 'لم يعد بالإمكان تعديل هذه الرسالة.',
+      'chatActionFailed': 'لم ينجح ذلك. حاول مجددًا.',
+      'chatActionOffline': 'أنت غير متصل. حاول مجددًا عند عودة الاتصال.',
+      'chatMessageOptions': 'خيارات الرسالة',
+      'chatSubscriberFallback': 'مشترك',
+      // Expert signals tab (R6c)
+      'expertTabProfile': 'الملف',
+      'expertTabSignals': 'الإشارات',
+      'expertSignalsTitle': 'إشارات الخبير الخاصة',
+      'expertSignalsSubtitle': 'من إعداد {name}، وليست من نموذج الذكاء الاصطناعي.',
+      'expertSignalsLocked': 'الإشارات لمشتركي {plans}.',
+      'expertSignalsNoPlan': 'لا تتضمّن أي خطة من خطط {name} الإشارات.',
+      'expertSignalsSeePlans': 'عرض الخطط',
+      'expertSignalsEmptyTitle': 'لا توجد إشارات بعد',
+      'expertSignalsEmptyBody': 'لم يشارك {name} أي إشارات بعد.',
+      'expertSignalsError': 'تعذّر تحميل الإشارات.',
+      'expertSignalsOffline': 'تظهر الإشارات عند عودة الاتصال.',
+      'expertSignalsMoreError': 'تعذّر تحميل المزيد من الإشارات.',
+      'signalStrength': 'القوة',
+      'signalStrengthLabel': 'القوة: {level}',
+      'strengthWeak': 'ضعيفة',
+      'strengthModerate': 'متوسطة',
+      'strengthStrong': 'قوية',
+      'expertSignalPrice': 'السعر {price}',
+      'expertSignalEntry': 'الدخول',
+      'expertSignalStop': 'وقف الخسارة',
+      'expertSignalTarget': 'الهدف {n}',
+      'expertSignalClose': 'إغلاق {pct}%',
+      'expertSignalRisk': 'المخاطرة',
+      'expertSignalRiskPct': '{pct}% من الحساب',
+      // Expert dashboard (R6c)
+      'expertDashboard': 'لوحة الخبير',
+      'expertDashboardSubtitle': 'الرسائل والمشتركون والخطط',
+      'expertDashboardNew1': 'رسالة جديدة واحدة',
+      'expertDashboardNewMany': 'رسائل جديدة: {count}',
+      'dashSubscribers': 'المشتركون',
+      'dashNewMessages': 'رسائل جديدة',
+      'dashPlans': 'الخطط',
+      'dashPlansCount1': 'خطة واحدة',
+      'dashPlansCountMany': 'الخطط: {count}',
+      'dashMessages': 'الرسائل',
+      'dashViewAll': 'عرض الكل',
+      'dashNoMessages': 'لا توجد رسائل بعد',
+      'dashNoMessagesBody': 'عندما يراسلك مشترك، تظهر المحادثة هنا.',
+      'dashMessagesError': 'تعذّر تحميل الرسائل.',
+      'dashUnread': 'غير مقروءة: {count}',
+      'dashYou': 'أنت: {text}',
+      'dashYourPlans': 'خططك',
+      'dashPlanActive': 'مفعّلة',
+      'dashPlanPaused': 'متوقفة',
+      'dashPlanTrial': '{count} أيام مجانًا',
+      'dashNoPlans': 'ليس لديك خطط بعد.',
+      'dashPlansError': 'تعذّر تحميل خططك.',
+      'dashEditOnWeb': 'عدّل ملفك وخططك على الويب',
+      'dashEditOnWebHint': 'يفتح استوديو الخبير في متصفحك',
+      'dashLinkFailed': 'تعذّر فتح الصفحة. حاول مجددًا.',
+      'dashSeeAsTraders': 'شاهد صفحتك كما يراها المتداولون',
+      'dashProfileError': 'تعذّر تحميل ملفك كخبير.',
+      'dashNoProfile': 'ليس لديك ملف خبير بعد. أنشئه على الويب.',
+      'dashOfflineSection': 'أنت غير متصل. يظهر هذا عند عودة الاتصال.',
       // توقّع النموذج على رسم الأداة (H1)
       'forecastToggle': 'التوقّع',
       'forecastToggleLoading': 'التوقّع، قيد التحميل',
@@ -2252,15 +2698,14 @@ class AppLocalizations {
       'telegramConnect': 'ربط تيليغرام',
       'telegramDisconnect': 'فك الربط',
       'telegramDisconnectLabel': 'فك ربط تيليغرام',
-      'telegramDisconnectedSnack': 'تم فك ربط تيليغرام. إشعارات تيليغرام متوقفة.',
-      'telegramConnectedSnack': 'تم ربط تيليغرام. إشعارات تيليغرام مفعّلة.',
-      'telegramRestoredSnack': 'عاد ربط تيليغرام',
+      'telegramDisconnectedSnack': 'تم فصل تيليغرام',
+      'telegramConnectedSnack': 'تم ربط تيليغرام',
       'telegramOffline': 'أنت غير متصل، لذلك لم يُرسل شيء. حاول مجددًا عند عودة الاتصال.',
       'telegramStatusError': 'تعذّر التحقق من ربط تيليغرام.',
       'telegramStatusLoading': 'جارٍ التحقق من ربط تيليغرام',
-      'telegramSheetIntro': 'أرسل هذا الرمز لمرة واحدة إلى البوت في تيليغرام. سيربط حسابك في تيليغرام بهذا الحساب لتصلك الإشعارات هناك.',
+      'telegramSheetIntro': 'افتح البوت في تيليغرام واضغط «ابدأ» (Start). هذا يربط تيليغرام بهذا الحساب لتصلك الإشعارات هناك.',
       'telegramStepBot': '1. افتح البوت في تيليغرام',
-      'telegramStepCode': '2. أرسل له هذا الرمز',
+      'telegramStepCode': '2. اضغط «ابدأ» (Start)، أو أرسل له هذه الرسالة',
       'telegramStepCheck': '3. عُد إلى هنا وتحقّق من الربط',
       'telegramBotLabel': 'بوت تيليغرام {name}',
       'telegramCodeLabel': 'الرمز لمرة واحدة {code}',
@@ -2282,6 +2727,13 @@ class AppLocalizations {
       'telegramFailed': 'حدث خطأ ما. حاول مجددًا.',
       'telegramGettingCode': 'جارٍ تجهيز الرمز',
       'telegramSheetNote': 'يمكنك فك الربط في أي وقت من تفضيلات الإشعارات.',
+      'telegramOpen': 'افتح تيليغرام',
+      'telegramOpenFailed': 'لم يُفتح تيليغرام. انسخ الرسالة أدناه وأرسلها إلى البوت.',
+      'telegramDisconnectTitle': 'فصل تيليغرام؟',
+      'telegramDisconnectBody': 'ستتوقف الإشعارات عن الوصول إلى تيليغرام. لإعادة الربط ستحتاج إلى رمز جديد.',
+      'emailNotAvailable': 'البريد الإلكتروني غير متاح',
+      'notifPrefsLoadError': 'تعذّر تحميل إعدادات الإشعارات.',
+      'notifPrefsInboxNote': 'كل إشعار يظهر أيضًا في صندوق الإشعارات داخل التطبيق.',
       'pushNotAllowed': 'غير مسموح على هذا الهاتف',
       'pushSettingsHint': 'لاستخدام الإشعارات الفورية، اسمح بإشعارات هذا التطبيق من إعدادات هاتفك.',
       'pushWhyTitle': 'لماذا نطلب الإذن',
@@ -2293,6 +2745,92 @@ class AppLocalizations {
       'pushWhyContinue': 'متابعة',
       'pushWhyNotNow': 'ليس الآن',
       'pushTurnedOn': 'الإشعارات الفورية مفعّلة',
+      'aiSetupsTitle': 'فرص الذكاء الاصطناعي · {symbol} · {timeframe}',
+      'aiGoldName': 'الذهب',
+      'aiFollowGold': 'أعلمني بفرص الذهب الجديدة',
+      'aiFollowSymbol': 'أعلمني بفرص {symbol} الجديدة',
+      'aiFollowHint': 'تابع لتصلك الفرص الجديدة عندما يجد الذكاء الاصطناعي واحدة.',
+      'aiFollowOffline': 'المتابعة تحتاج إلى اتصال.',
+      'aiFollowFailed': 'تعذّر تغيير ذلك. حاول مجددًا.',
+      'aiFollowError': 'تعذّر تحميل إعداد المتابعة.',
+      'aiSetupsEmpty': 'يفحص الذكاء الاصطناعي {name} كل 15 دقيقة أثناء فتح السوق. الفرص نادرة، وسيصلك إشعار عند ظهور واحدة.',
+      'aiSetupsLoadError': 'تعذّر تحميل فرص الذكاء الاصطناعي.',
+      'aiSetupsEmptyClosed': 'السوق مغلق. سيعود الذكاء الاصطناعي لفحص {name} عند افتتاحه، {day} {time}.',
+      'aiSetupsEmptyClosedUnknown': 'السوق مغلق. سيعود الذكاء الاصطناعي لفحص {name} عند افتتاحه.',
+      'aiSetupsCurrentTitle': 'الفرصة الحالية',
+      'aiStateDeveloping': 'قيد التكوين',
+      'aiStateArmed': 'جاهزة',
+      'aiStateActive': 'نشطة',
+      'aiStateClosed': 'مغلقة',
+      'aiStateExpired': 'منتهية',
+      'aiStateInvalidated': 'ملغاة',
+      'aiLate': 'إشعار متأخر: ربما تحرّك السعر منذ ذلك الحين.',
+      'aiPastTitle': 'الفرص السابقة',
+      'aiSummarySetups': 'الفرص: {count}',
+      'aiSummarySetupOne': 'الفرص: 1',
+      'aiSummaryTarget': 'بلغت الهدف: {count}',
+      'aiSummaryStop': 'بلغت الوقف: {count}',
+      'aiSummaryExpired': 'انتهت: {count}',
+      'aiPastNote': 'نتائج سابقة فقط، وليست وعدًا بنتائج مستقبلية.',
+      'aiSmallSample': 'عيّنة صغيرة',
+      'aiPastEmpty': 'لا توجد فرص سابقة بعد.',
+      'aiPastError': 'تعذّر تحميل الفرص السابقة.',
+      'aiPastMore': 'عرض المزيد',
+      'aiPastMoreError': 'تعذّر تحميل المزيد من الفرص.',
+      'aiOutcomeTarget': 'بلغت الهدف',
+      'aiOutcomeStop': 'بلغت الوقف',
+      'aiOutcomeExpired': 'انتهت',
+      'aiOutcomeOpen': 'مفتوحة',
+      'aiRPlus': 'زائد {value} R',
+      'aiRMinus': 'ناقص {value} R',
+      'aiSetupBadge': 'فرصة ذكاء اصطناعي',
+      'aiSetupHomeBadge': 'فرصة ذكاء اصطناعي · {direction}',
+      'aiSetupOpenHint': 'يفتح تفاصيل الفرصة',
+      'aiConfidenceTitle': 'الثقة',
+      'aiConfidenceHigh': 'احتمال مرتفع',
+      'aiConfidenceModerate': 'احتمال متوسط',
+      'aiConfidenceLow': 'احتمال منخفض',
+      'aiConfidenceNote': 'احتمال وليس وعدًا: قد يبلغ السعر الوقف أولًا.',
+      'aiGrade': 'الدرجة {grade}',
+      'aiGradeNote': 'A هي أفضل درجة.',
+      'aiReasonsTitle': 'الأسباب',
+      'aiExplanationTitle': 'الشرح',
+      'aiExplanationLoading': 'جارٍ تحميل الشرح…',
+      'aiSizeLots': 'اللوتات',
+      'aiSizeRisk': 'المخاطرة عند الوقف',
+      'aiSizeMargin': 'الهامش المطلوب',
+      'aiSizeNotFeasible': 'هذا الحجم غير ممكن مع حسابك.',
+      'aiSizeNeedsProfile': 'حدّد رأس مالك في الإعدادات لحساب حجم هذه الصفقة.',
+      'aiSizeUnavailable': 'الحجم غير متاح لهذه الفرصة.',
+      'aiSizeLoading': 'جارٍ الحساب لحسابك…',
+      'aiSizeError': 'تعذّر تحميل الحجم.',
+      'aiSetupPublished': 'نُشرت {time}',
+      'aiSetupResolved': 'انتهت {time}',
+      'aiOutcomeTitle': 'النتيجة',
+      'aiResultR': 'المحصّلة',
+      'aiSetupNotFound': 'لم يتم العثور على هذه الفرصة.',
+      'aiSetupError': 'تعذّر تحميل هذه الفرصة.',
+      'aiSetupEndedNote': 'انتهت هذه الفرصة. تفاصيلها محفوظة للاطلاع فقط.',
+      'aiSetupMadeBy': 'وجدها الذكاء الاصطناعي في المنصّة. تحليل فقط: التطبيق لا يفتح صفقات.',
+      'aiHeaderSubtitle': 'فرص الذكاء الاصطناعي · {timeframe}',
+      'aiCurrentEmptyNotFollowing': 'لا توجد فرصة حالية. تصل الفرص الجديدة فقط لمن يتابع {name}.',
+      'aiValidFor': 'صالحة لمدة {time}',
+      'aiValidUnderMinute': 'صالحة لأقل من دقيقة',
+      'aiDurDays': '{count} ي',
+      'aiDurHours': '{count} س',
+      'aiDurMinutes': '{count} د',
+      'aiViewSetup': 'عرض الفرصة',
+      'aiPerformanceTitle': 'أداء الذكاء الاصطناعي',
+      'aiStatSetups': 'الفرص',
+      'aiStatTarget': 'بلغت الهدف',
+      'aiStatStop': 'بلغت الوقف',
+      'aiStatAvgR': 'متوسط R',
+      'aiStatAvgRSpoken': 'متوسط R، {value}',
+      'aiPastSetupSpoken': 'فرصة سابقة',
+      'aiSetupOpened': 'فُتحت {time}',
+      'aiSetupClosed': 'أُغلقت {time}',
+      'aiUnavailableTitle': 'فرص الذكاء الاصطناعي غير متاحة',
+      'aiUnavailableBody': 'تظهر هنا فرص الذهب التي يجدها الذكاء الاصطناعي في المنصّة عند اتصال الخدمة.',
       'aiInsightsTitle': 'تحليلات الذكاء الاصطناعي',
       'aiInsightsOpen': 'فتح تحليلات الذكاء الاصطناعي',
       'aiInsightsIntro': 'يلي نشره محرّك الذكاء الاصطناعي بالمنصّة. تحليل بس: المنصّة ما بتفتح صفقات.',
@@ -2494,7 +3032,6 @@ class AppLocalizations {
 
   String get notifications => _v('notifications');
 
-  String get notifWelcomeTitle => _v('notifWelcomeTitle');
 
   String get pushNotifications => _v('pushNotifications');
   String get other => _v('other');
@@ -2680,6 +3217,11 @@ class AppLocalizations {
   String get lowDataTurnedOn => _v('lowDataTurnedOn');
   String feedStatusLabel(String status) => _f('feedStatusLabel', {'status': status});
   String get feedSourceReal => _v('feedSourceReal');
+  String marketOpensAt(String day, String time) => _f('marketOpensAt', {'day': day, 'time': time});
+  String marketOpensSpoken(String day, String time) => _f('marketOpensSpoken', {'day': day, 'time': time});
+
+  /// [weekday] = `DateTime.monday` (1) … `DateTime.sunday` (7)
+  String weekdayName(int weekday) => _v('weekday$weekday');
   String get change24h => _v('change24h');
   String get chartCandles => _v('chartCandles');
   String get chartLine => _v('chartLine');
@@ -2767,9 +3309,6 @@ class AppLocalizations {
   String get alertExpiryMonth => _v('alertExpiryMonth');
   String get alertExpiryHint => _v('alertExpiryHint');
   String get alertsOffline => _v('alertsOffline');
-  String notifAlertTriggeredTitle(String symbol, String level) =>
-      _f('notifAlertTriggeredTitle', {'symbol': symbol, 'level': level});
-  String notifAlertTriggeredBody(String price) => _f('notifAlertTriggeredBody', {'price': price});
   String get workspaceUndo => _v('workspaceUndo');
   String get workspaceRedo => _v('workspaceRedo');
   String get workspaceUndoLabel => _v('workspaceUndoLabel');
@@ -2828,23 +3367,14 @@ class AppLocalizations {
   String get riskErrDailyBelow => _v('riskErrDailyBelow');
   String get riskLimitsSaved => _v('riskLimitsSaved');
   String get notifChannels => _v('notifChannels');
-  String get notifKinds => _v('notifKinds');
   String get channelPush => _v('channelPush');
   String get channelPushHint => _v('channelPushHint');
-  String get channelInApp => _v('channelInApp');
-  String get channelInAppHint => _v('channelInAppHint');
   String get channelEmail => _v('channelEmail');
   String get channelEmailHint => _v('channelEmailHint');
   String get channelTelegram => _v('channelTelegram');
-  String get channelTelegramHint => _v('channelTelegramHint');
   String get kindPriceAlert => _v('kindPriceAlert');
-  String get kindPriceAlertHint => _v('kindPriceAlertHint');
   String get kindOpportunity => _v('kindOpportunity');
-  String get kindOpportunityHint => _v('kindOpportunityHint');
   String get kindSystem => _v('kindSystem');
-  String get kindSystemHint => _v('kindSystemHint');
-  String get notifMuted => _v('notifMuted');
-  String get notifPrefsNote => _v('notifPrefsNote');
   String get aboutShort => _v('aboutShort');
   String get neverTradesTitle => _v('neverTradesTitle');
   String get neverTradesBody => _v('neverTradesBody');
@@ -2977,15 +3507,6 @@ class AppLocalizations {
   String get notifEmptyTitle => _v('notifEmptyTitle');
   String get notifEmptyBody => _v('notifEmptyBody');
   String notifFilterEmpty(String kind) => _f('notifFilterEmpty', {'kind': kind});
-  String notifOpportunityTitle(String symbol, String direction, String timeframe) => _f('notifOpportunityTitle', {'symbol': symbol, 'direction': direction, 'timeframe': timeframe});
-  String notifOpportunityBody(String probability) => _f('notifOpportunityBody', {'probability': probability});
-  String notifAlertAboveTitle(String symbol) => _f('notifAlertAboveTitle', {'symbol': symbol});
-  String get notifAlertAboveBody => _v('notifAlertAboveBody');
-  String notifAlertBelowTitle(String symbol) => _f('notifAlertBelowTitle', {'symbol': symbol});
-  String get notifAlertBelowBody => _v('notifAlertBelowBody');
-  String get notifSimulatedTitle => _v('notifSimulatedTitle');
-  String get notifSimulatedBody => _v('notifSimulatedBody');
-  String get notifWelcomeBody => _v('notifWelcomeBody');
   String get alertsEmptyTitle => _v('alertsEmptyTitle');
   String get alertsEmptyBody => _v('alertsEmptyBody');
   String get alertsHint => _v('alertsHint');
@@ -3049,76 +3570,115 @@ class AppLocalizations {
   String asstEmptyTitle(String symbol) => _f('asstEmptyTitle', {'symbol': symbol});
   String get asstEmptyTitleGeneral => _v('asstEmptyTitleGeneral');
   String get asstEmptyBody => _v('asstEmptyBody');
-  String get asstSuggestExplain => _v('asstSuggestExplain');
-  String get asstSuggestInvalidate => _v('asstSuggestInvalidate');
-  String get asstSuggestRisk => _v('asstSuggestRisk');
+  String get asstSessionNote => _v('asstSessionNote');
+  String asstSuggestMoving(String symbol) => _f('asstSuggestMoving', {'symbol': symbol});
+  String get asstSuggestMovingGeneral => _v('asstSuggestMovingGeneral');
+  String get asstSuggestEvents => _v('asstSuggestEvents');
+  String get asstSuggestNews => _v('asstSuggestNews');
   String get asstHint => _v('asstHint');
   String get asstSend => _v('asstSend');
   String get asstStop => _v('asstStop');
   String get asstAttach => _v('asstAttach');
   String get asstAttachTitle => _v('asstAttachTitle');
   String get asstAttachBody => _v('asstAttachBody');
-  String get asstImageType => _v('asstImageType');
-  String get asstImageSize => _v('asstImageSize');
   String get asstImageUnreadable => _v('asstImageUnreadable');
   String get asstChartImage => _v('asstChartImage');
   String get asstNewChat => _v('asstNewChat');
-  String get asstCleared => _v('asstCleared');
+  String get asstWillClear => _v('asstWillClear');
   String get asstReplying => _v('asstReplying');
   String get asstFailed => _v('asstFailed');
   String get asstOffline => _v('asstOffline');
-  String get asstRuleBased => _v('asstRuleBased');
-  String asstAnswerLabel(String kind) => _f('asstAnswerLabel', {'kind': kind});
-  String get asstKindExplain => _v('asstKindExplain');
-  String get asstKindInvalidate => _v('asstKindInvalidate');
-  String get asstKindRisk => _v('asstKindRisk');
-  String get asstKindChart => _v('asstKindChart');
-  String get asstKindUnknown => _v('asstKindUnknown');
-  String get asstNoContext => _v('asstNoContext');
-  String get asstUnknown => _v('asstUnknown');
-  String get asstModelUnavailable => _v('asstModelUnavailable');
-  String get asstQuotaUsed => _v('asstQuotaUsed');
-  String asstExplain(String symbol, String timeframe, String direction, String probability, String agree, String analysed, String entry, String stop, String target, String rr) => _f('asstExplain', {'symbol': symbol, 'timeframe': timeframe, 'direction': direction, 'probability': probability, 'agree': agree, 'analysed': analysed, 'entry': entry, 'stop': stop, 'target': target, 'rr': rr});
-  String asstExplainNone(String symbol) => _f('asstExplainNone', {'symbol': symbol});
-  String asstInvalidate(String stop, String time) => _f('asstInvalidate', {'stop': stop, 'time': time});
-  String asstInvalidateNone(String symbol) => _f('asstInvalidateNone', {'symbol': symbol});
-  String asstRisk(String capital, String risk, String pips, String units, String money) => _f('asstRisk', {'capital': capital, 'risk': risk, 'pips': pips, 'units': units, 'money': money});
-  String get asstRiskNoCapital => _v('asstRiskNoCapital');
-  String asstRiskNone(String symbol) => _f('asstRiskNone', {'symbol': symbol});
+  String get asstAiName => _v('asstAiName');
+  String asstMessageSpoken(String sender, String time, String text) => _f('asstMessageSpoken', {'sender': sender, 'time': time, 'text': text});
+  String get asstSending => _v('asstSending');
+  String get asstNotSent => _v('asstNotSent');
+  String chatQuotaLeft(String remaining, String limit) => _f('chatQuotaLeft', {'remaining': remaining, 'limit': limit});
+  String chatQuotaNone(String reset) => _f('chatQuotaNone', {'reset': reset});
+  String chartQuotaLeft(String remaining, String limit) => _f('chartQuotaLeft', {'remaining': remaining, 'limit': limit});
+  String chartQuotaNone(String reset) => _f('chartQuotaNone', {'reset': reset});
+  String quotaResetsToday(String time) => _f('quotaResetsToday', {'time': time});
+  String quotaResetsTomorrow(String time) => _f('quotaResetsTomorrow', {'time': time});
+  String get chartLimitChat => _v('chartLimitChat');
+  String get chatErrQuota => _v('chatErrQuota');
+  String get chatErrInvalid => _v('chatErrInvalid');
+  String get chatErrUnavailable => _v('chatErrUnavailable');
+  String get chatErrBusy => _v('chatErrBusy');
+  String chatErrBusyIn(String seconds) => _f('chatErrBusyIn', {'seconds': seconds});
+  String get chatErrUnknownInstrument => _v('chatErrUnknownInstrument');
+  String get chatErrTimeout => _v('chatErrTimeout');
+  String get chatErrOffline => _v('chatErrOffline');
+  String get chatErrStopped => _v('chatErrStopped');
   String get chartActionTitle => _v('chartActionTitle');
   String get chartActionBody => _v('chartActionBody');
-  String chartQuotaCount(String used, String limit) => _f('chartQuotaCount', {'used': used, 'limit': limit});
-  String chartLimitReached(String time) => _f('chartLimitReached', {'time': time});
-  String get chartLimitChat => _v('chartLimitChat');
   String get chartPreviewLabel => _v('chartPreviewLabel');
   String chartFileSize(String type, String size) => _f('chartFileSize', {'type': type, 'size': size});
+  String chartFileSizeUnknownType(String size) => _f('chartFileSizeUnknownType', {'size': size});
   String get chartRemove => _v('chartRemove');
-  String get chartAnalyze => _v('chartAnalyze');
   String get chartAnalyzing => _v('chartAnalyzing');
   String get chartFailed => _v('chartFailed');
   String get chartOffline => _v('chartOffline');
   String get chartOrAsk => _v('chartOrAsk');
+  String get chartErrQuota => _v('chartErrQuota');
+  String get chartErrTooLarge => _v('chartErrTooLarge');
+  String get chartErrWrongType => _v('chartErrWrongType');
+  String get chartErrTooSmall => _v('chartErrTooSmall');
+  String get chartErrTooManyPixels => _v('chartErrTooManyPixels');
+  String get chartErrInvalid => _v('chartErrInvalid');
+  String get chartErrNotChart => _v('chartErrNotChart');
+  String get chartErrCouldNot => _v('chartErrCouldNot');
+  String get chartErrBusy => _v('chartErrBusy');
+  String chartErrBusyIn(String seconds) => _f('chartErrBusyIn', {'seconds': seconds});
+  String get chartErrUnavailable => _v('chartErrUnavailable');
+  String get chartErrTimeout => _v('chartErrTimeout');
+  String get chartStored => _v('chartStored');
+  String get chartResultTitle => _v('chartResultTitle');
+  String get chartViewAnalysis => _v('chartViewAnalysis');
+  String chartAnalysedAt(String time) => _f('chartAnalysedAt', {'time': time});
+  String get chartActionWait => _v('chartActionWait');
+  String get chartIdeaTitle => _v('chartIdeaTitle');
   String get chartTrend => _v('chartTrend');
-  String get chartKeyLevels => _v('chartKeyLevels');
-  String get chartPattern => _v('chartPattern');
-  String get chartHighProbability => _v('chartHighProbability');
-  String chartNoSetup(String timeframe) => _f('chartNoSetup', {'timeframe': timeframe});
-  String get chartNoLevels => _v('chartNoLevels');
-  String chartPictureOnly(String trend) => _f('chartPictureOnly', {'trend': trend});
   String get chartTrendRising => _v('chartTrendRising');
   String get chartTrendFalling => _v('chartTrendFalling');
   String get chartTrendSideways => _v('chartTrendSideways');
-  String get chartPatternChannel => _v('chartPatternChannel');
-  String get chartPatternTriangle => _v('chartPatternTriangle');
+  String chartTrendStrength(String value) => _f('chartTrendStrength', {'value': value});
+  String chartEntryZone(String low, String high) => _f('chartEntryZone', {'low': low, 'high': high});
+  String chartConfidence(String value) => _f('chartConfidence', {'value': value});
+  String get chartSummaryTitle => _v('chartSummaryTitle');
+  String get chartKeyLevels => _v('chartKeyLevels');
+  String get chartSupport => _v('chartSupport');
+  String get chartResistance => _v('chartResistance');
+  String chartLevelsEngine(String symbol, String timeframe) => _f('chartLevelsEngine', {'symbol': symbol, 'timeframe': timeframe});
+  String get chartLevelsEngineLatest => _v('chartLevelsEngineLatest');
+  String get chartLevelsReader => _v('chartLevelsReader');
+  String chartLevelsReaderCandles(String count) => _f('chartLevelsReaderCandles', {'count': count});
+  String get chartLevelsModel => _v('chartLevelsModel');
+  String chartReaderSkipped(String reason) => _f('chartReaderSkipped', {'reason': reason});
+  String get chartReaderUnavailable => _v('chartReaderUnavailable');
+  String get chartReaderError => _v('chartReaderError');
+  String get chartReaderNoPlot => _v('chartReaderNoPlot');
+  String get chartReaderNoAxis => _v('chartReaderNoAxis');
+  String get chartReaderNoLevels => _v('chartReaderNoLevels');
+  String get chartPatternsTitle => _v('chartPatternsTitle');
+  String get chartNotAdvice => _v('chartNotAdvice');
   String get chartPatternRange => _v('chartPatternRange');
+  String get chartPatternDoubleTop => _v('chartPatternDoubleTop');
+  String get chartPatternDoubleBottom => _v('chartPatternDoubleBottom');
+  String get chartPatternAscendingTriangle => _v('chartPatternAscendingTriangle');
+  String get chartPatternDescendingTriangle => _v('chartPatternDescendingTriangle');
+  String get chartPatternHeadShoulders => _v('chartPatternHeadShoulders');
+  String get chartPatternInverseHeadShoulders => _v('chartPatternInverseHeadShoulders');
   String get chartPatternFlag => _v('chartPatternFlag');
-  String get chartPatternWedge => _v('chartPatternWedge');
-  String chartReadSignal(String symbol, String timeframe, String pattern, String method, String direction, String probability) => _f('chartReadSignal', {'symbol': symbol, 'timeframe': timeframe, 'pattern': pattern, 'method': method, 'direction': direction, 'probability': probability});
-  String get chartReadHigh => _v('chartReadHigh');
-  String chartReadNoSetup(String symbol, String timeframe, String pattern, String method) => _f('chartReadNoSetup', {'symbol': symbol, 'timeframe': timeframe, 'pattern': pattern, 'method': method});
-  String chartReadNoInstrument(String pattern, String trend) => _f('chartReadNoInstrument', {'pattern': pattern, 'trend': trend});
-  String get chartStored => _v('chartStored');
-  String get chartYourStrategy => _v('chartYourStrategy');
+  String get chartIndicatorsTitle => _v('chartIndicatorsTitle');
+  String get chartReasoningTitle => _v('chartReasoningTitle');
+  String get chartWarningsTitle => _v('chartWarningsTitle');
+  String get chartTriadTitle => _v('chartTriadTitle');
+  String get chartTriadSignal => _v('chartTriadSignal');
+  String get chartTriadNoTrade => _v('chartTriadNoTrade');
+  String get chartTriadDemo => _v('chartTriadDemo');
+  String get chartResultNotFound => _v('chartResultNotFound');
+  String get chartResultNotChart => _v('chartResultNotChart');
+  String get chartResultError => _v('chartResultError');
+  String get chartBackToAssistant => _v('chartBackToAssistant');
   String get authOffline => _v('authOffline');
   String get welcomeTitle => _v('welcomeTitle');
   String get loginSubtitle => _v('loginSubtitle');
@@ -3174,6 +3734,109 @@ class AppLocalizations {
   String get postGone => _v('postGone');
   String get postNotAllowed => _v('postNotAllowed');
   String get postsLoadMoreError => _v('postsLoadMoreError');
+  String get expertMarketForex => _v('expertMarketForex');
+  String get expertMarketGold => _v('expertMarketGold');
+  String get expertMarketCommodities => _v('expertMarketCommodities');
+  String get expertMarketCrypto => _v('expertMarketCrypto');
+  String get expertMarketStocks => _v('expertMarketStocks');
+  String get expertMarketIndices => _v('expertMarketIndices');
+  String get langNameArabic => _v('langNameArabic');
+  String get langNameEnglish => _v('langNameEnglish');
+  String get langNameFrench => _v('langNameFrench');
+  String get langNameGerman => _v('langNameGerman');
+  String get langNameSpanish => _v('langNameSpanish');
+  String get langNameTurkish => _v('langNameTurkish');
+  String expertLanguages(String languages) => _f('expertLanguages', {'languages': languages});
+  String expertResponseTime(String hint) => _f('expertResponseTime', {'hint': hint});
+  String expertOpenProfile(String name) => _f('expertOpenProfile', {'name': name});
+  String expertSubscribeToPlan(String name, String plan) => _f('expertSubscribeToPlan', {'name': name, 'plan': plan});
+  String get subscribeDemoPayments => _v('subscribeDemoPayments');
+  String get subscribeContinue => _v('subscribeContinue');
+  String checkoutAlreadySubscribed(String name) => _f('checkoutAlreadySubscribed', {'name': name});
+  String get checkoutPlanUnavailable => _v('checkoutPlanUnavailable');
+  String get checkoutOwnPlan => _v('checkoutOwnPlan');
+  String get checkoutSignedOut => _v('checkoutSignedOut');
+  String get checkoutRateLimited => _v('checkoutRateLimited');
+  String checkoutRateLimitedIn(String wait) => _f('checkoutRateLimitedIn', {'wait': wait});
+  String get checkoutFailed => _v('checkoutFailed');
+  String get checkoutPending => _v('checkoutPending');
+  String get checkoutExpired => _v('checkoutExpired');
+  String get checkoutNothingChanged => _v('checkoutNothingChanged');
+  String get checkoutOffline => _v('checkoutOffline');
+  String get checkoutLoading => _v('checkoutLoading');
+  String get checkoutClose => _v('checkoutClose');
+  String get checkoutTitle => _v('checkoutTitle');
+  String get checkoutErrorTitle => _v('checkoutErrorTitle');
+  String get checkoutErrorBody => _v('checkoutErrorBody');
+  String get subscriptionChangedOnServer => _v('subscriptionChangedOnServer');
+  String subscriptionEndsOn(String date) => _f('subscriptionEndsOn', {'date': date});
+  String subscriptionTrialUntil(String date) => _f('subscriptionTrialUntil', {'date': date});
+  String subscriptionRenewsOn(String date) => _f('subscriptionRenewsOn', {'date': date});
+  String get subscriptionPaymentProblem => _v('subscriptionPaymentProblem');
+  String subscriptionPaymentProblemUntil(String date) => _f('subscriptionPaymentProblemUntil', {'date': date});
+  String subscriptionPlan(String plan) => _f('subscriptionPlan', {'plan': plan});
+  String subscriptionCancelTitle(String name) => _f('subscriptionCancelTitle', {'name': name});
+  String subscriptionCancelBody(String date) => _f('subscriptionCancelBody', {'date': date});
+  String get subscriptionKeep => _v('subscriptionKeep');
+  String get subscriptionCancel => _v('subscriptionCancel');
+  String subscriptionCanceledSnack(String date) => _f('subscriptionCanceledSnack', {'date': date});
+  String get subscriptionResume => _v('subscriptionResume');
+  String get subscriptionResumedSnack => _v('subscriptionResumedSnack');
+  String get expertsLoadError => _v('expertsLoadError');
+  String get expertsOfflineBody => _v('expertsOfflineBody');
+  String get expertsLoadMoreError => _v('expertsLoadMoreError');
+  String get expertLoadError => _v('expertLoadError');
+  String get expertNotFound => _v('expertNotFound');
+  String get expertPlansTitle => _v('expertPlansTitle');
+  String get expertNoPlans => _v('expertNoPlans');
+
+  // R8b: بطاقات الخطط، الملف، الـ sheet
+  String get planPerMonth => _v('planPerMonth');
+  String get planPerYear => _v('planPerYear');
+  String planPriceSpokenMonth(String price) => _f('planPriceSpokenMonth', {'price': price});
+  String planPriceSpokenYear(String price) => _f('planPriceSpokenYear', {'price': price});
+
+  /// "N days" - بالعربي: يوم واحد / يومان / 3–10 أيام / 11+ يومًا (أرقام غربية)
+  String dayCount(int count) => switch (count) {
+        1 => _v('dayCount1'),
+        2 => _v('dayCount2'),
+        >= 3 && <= 10 => _f('dayCountFew', {'count': '$count'}),
+        _ => _f('dayCountMany', {'count': '$count'}),
+      };
+
+  /// "7 days free" (شارة الخطة)
+  String planTrialPill(int days) => _f('planTrialPill', {'days': dayCount(days)});
+
+  /// "7-day free trial" (سطر بطاقة القائمة)
+  String planTrialShort(int days) => _f('planTrialShort', {'count': '$days', 'days': dayCount(days)});
+
+  /// "Start 7-day free trial" (زر خطة فيها تجربة)
+  String planStartTrial(int days) => _f('planStartTrial', {'count': '$days', 'days': dayCount(days)});
+
+  /// "Free for 7 days, then 9.99 USD / month"
+  String planTrialThen(int days, String price) => _f('planTrialThen', {'days': dayCount(days), 'price': price});
+  String planSubscribeFor(String price) => _f('planSubscribeFor', {'price': price});
+  String planFrom(String price) => _f('planFrom', {'price': price});
+  String get planYourPlan => _v('planYourPlan');
+  String get planWhatYouGet => _v('planWhatYouGet');
+  String planIncludes(String perks) => _f('planIncludes', {'perks': perks});
+  String get perkPremiumPosts => _v('perkPremiumPosts');
+  String get perkChat => _v('perkChat');
+  String get perkSignalsFeed => _v('perkSignalsFeed');
+  String get planCancelAnyTime => _v('planCancelAnyTime');
+  String get expertOwnProfileNote => _v('expertOwnProfileNote');
+  String get expertBioMore => _v('expertBioMore');
+  String get expertBioLess => _v('expertBioLess');
+
+  /// "N subscribers" - بالعربي: مشترك واحد / مشتركان / 3–10 مشتركين / 11+ مشتركًا
+  String expertSubscribers(int count) => switch (count) {
+        1 => _v('expertSubscribers1'),
+        2 => _v('expertSubscribers2'),
+        >= 3 && <= 10 => _f('expertSubscribersFew', {'count': '$count'}),
+        _ => _f('expertSubscribersMany', {'count': '$count'}),
+      };
+  String subscriptionStatusTitle(String plan) => _f('subscriptionStatusTitle', {'plan': plan});
+  String postSubscribeHint(String name) => _f('postSubscribeHint', {'name': name});
   String get postsOfflineTitle => _v('postsOfflineTitle');
   String get postsOfflineBody => _v('postsOfflineBody');
   String get postsOfflineAction => _v('postsOfflineAction');
@@ -3471,29 +4134,13 @@ class AppLocalizations {
       };
 
   // Experts subscriptions + chat (T2)
-  String expertPricePerMonth(String price) => _f('expertPricePerMonth', {'price': price});
-  String expertPricePerYear(String price) => _f('expertPricePerYear', {'price': price});
   String get expertSubscribed => _v('expertSubscribed');
   String expertSubscribedLabel(String name) => _f('expertSubscribedLabel', {'name': name});
-  String expertPlanLine(String plan, String price) => _f('expertPlanLine', {'plan': plan, 'price': price});
-  String get expertChat => _v('expertChat');
-  String expertChatWith(String name) => _f('expertChatWith', {'name': name});
   String expertSubscribeTo(String name) => _f('expertSubscribeTo', {'name': name});
-  String get expertUnsubscribe => _v('expertUnsubscribe');
-  String expertUnsubscribeFrom(String name) => _f('expertUnsubscribeFrom', {'name': name});
-  String expertUnsubscribeTitle(String name) => _f('expertUnsubscribeTitle', {'name': name});
-  String expertUnsubscribeBody(String name) => _f('expertUnsubscribeBody', {'name': name});
-  String expertUnsubscribed(String name) => _f('expertUnsubscribed', {'name': name});
   String expertSubscribedSnack(String name) => _f('expertSubscribedSnack', {'name': name});
   String get expertOffline => _v('expertOffline');
   String get expertActionFailed => _v('expertActionFailed');
-  String get subscribeIncluded => _v('subscribeIncluded');
-  String subscribeIncludesChat(String name) => _f('subscribeIncludesChat', {'name': name});
-  String subscribeAvailability(String hint) => _f('subscribeAvailability', {'hint': hint});
-  String get subscribeCancelAnytime => _v('subscribeCancelAnytime');
   String get subscribeNote => _v('subscribeNote');
-  String get subscribeSimulated => _v('subscribeSimulated');
-  String get subscribeConfirm => _v('subscribeConfirm');
   String get subscribeOffline => _v('subscribeOffline');
   String get subscribeFailed => _v('subscribeFailed');
   String get chatDisclaimer => _v('chatDisclaimer');
@@ -3505,16 +4152,97 @@ class AppLocalizations {
   String get chatSent => _v('chatSent');
   String get chatNotSent => _v('chatNotSent');
   String get chatOffline => _v('chatOffline');
-  String get chatSimulatedReply => _v('chatSimulatedReply');
   String chatMessageMine(String time, String body, String status) => _f('chatMessageMine', {'time': time, 'body': body, 'status': status});
   String chatMessageTheirs(String name, String time, String body) => _f('chatMessageTheirs', {'name': name, 'time': time, 'body': body});
   String get chatLatest => _v('chatLatest');
   String chatLockedTitle(String name) => _f('chatLockedTitle', {'name': name});
-  String chatLockedBody(String name) => _f('chatLockedBody', {'name': name});
   String get chatLoadError => _v('chatLoadError');
   String get chatOfflineBody => _v('chatOfflineBody');
   String get chatNotFound => _v('chatNotFound');
   String chatCount(String count, String max) => _f('chatCount', {'count': count, 'max': max});
+
+  // Expert chat, real (R6c)
+  String get chatRead => _v('chatRead');
+  String get chatEdited => _v('chatEdited');
+  String get chatDeleted => _v('chatDeleted');
+  String get chatTyping => _v('chatTyping');
+  String chatTypingLabel(String name) => _f('chatTypingLabel', {'name': name});
+  String get chatReadOnly => _v('chatReadOnly');
+  String get chatReadOnlyGeneric => _v('chatReadOnlyGeneric');
+  String chatIncludedIn(String plans) => _f('chatIncludedIn', {'plans': plans});
+  String chatNotOffered(String name) => _f('chatNotOffered', {'name': name});
+  String get chatNoAccess => _v('chatNoAccess');
+  String get chatOpen => _v('chatOpen');
+  String chatOpenHint(String name) => _f('chatOpenHint', {'name': name});
+  String get chatViewPast => _v('chatViewPast');
+  String get chatOlderError => _v('chatOlderError');
+  String get chatLoadingOlder => _v('chatLoadingOlder');
+  String get chatEdit => _v('chatEdit');
+  String get chatDelete => _v('chatDelete');
+  String get chatEditTitle => _v('chatEditTitle');
+  String get chatDeleteTitle => _v('chatDeleteTitle');
+  String get chatDeleteBody => _v('chatDeleteBody');
+  String get chatEditExpired => _v('chatEditExpired');
+  String get chatActionFailed => _v('chatActionFailed');
+  String get chatActionOffline => _v('chatActionOffline');
+  String get chatMessageOptions => _v('chatMessageOptions');
+  String get chatSubscriberFallback => _v('chatSubscriberFallback');
+
+  // Expert signals tab (R6c)
+  String get expertTabProfile => _v('expertTabProfile');
+  String get expertTabSignals => _v('expertTabSignals');
+  String get expertSignalsTitle => _v('expertSignalsTitle');
+  String expertSignalsSubtitle(String name) => _f('expertSignalsSubtitle', {'name': name});
+  String expertSignalsLocked(String plans) => _f('expertSignalsLocked', {'plans': plans});
+  String expertSignalsNoPlan(String name) => _f('expertSignalsNoPlan', {'name': name});
+  String get expertSignalsSeePlans => _v('expertSignalsSeePlans');
+  String get expertSignalsEmptyTitle => _v('expertSignalsEmptyTitle');
+  String expertSignalsEmptyBody(String name) => _f('expertSignalsEmptyBody', {'name': name});
+  String get expertSignalsError => _v('expertSignalsError');
+  String get expertSignalsOffline => _v('expertSignalsOffline');
+  String get expertSignalsMoreError => _v('expertSignalsMoreError');
+  String get signalStrength => _v('signalStrength');
+  String signalStrengthLabel(String level) => _f('signalStrengthLabel', {'level': level});
+  String get strengthWeak => _v('strengthWeak');
+  String get strengthModerate => _v('strengthModerate');
+  String get strengthStrong => _v('strengthStrong');
+  String expertSignalPrice(String price) => _f('expertSignalPrice', {'price': price});
+  String get expertSignalEntry => _v('expertSignalEntry');
+  String get expertSignalStop => _v('expertSignalStop');
+  String expertSignalTarget(int n) => _f('expertSignalTarget', {'n': '$n'});
+  String expertSignalClose(String pct) => _f('expertSignalClose', {'pct': pct});
+  String get expertSignalRisk => _v('expertSignalRisk');
+  String expertSignalRiskPct(String pct) => _f('expertSignalRiskPct', {'pct': pct});
+
+  // Expert dashboard (R6c)
+  String get expertDashboard => _v('expertDashboard');
+  String get expertDashboardSubtitle => _v('expertDashboardSubtitle');
+  String expertDashboardNew(int count) =>
+      count == 1 ? _v('expertDashboardNew1') : _f('expertDashboardNewMany', {'count': '$count'});
+  String get dashSubscribers => _v('dashSubscribers');
+  String get dashNewMessages => _v('dashNewMessages');
+  String get dashPlans => _v('dashPlans');
+  String dashPlansCount(int count) => count == 1 ? _v('dashPlansCount1') : _f('dashPlansCountMany', {'count': '$count'});
+  String get dashMessages => _v('dashMessages');
+  String get dashViewAll => _v('dashViewAll');
+  String get dashNoMessages => _v('dashNoMessages');
+  String get dashNoMessagesBody => _v('dashNoMessagesBody');
+  String get dashMessagesError => _v('dashMessagesError');
+  String dashUnread(int count) => _f('dashUnread', {'count': '$count'});
+  String dashYou(String text) => _f('dashYou', {'text': text});
+  String get dashYourPlans => _v('dashYourPlans');
+  String get dashPlanActive => _v('dashPlanActive');
+  String get dashPlanPaused => _v('dashPlanPaused');
+  String dashPlanTrial(int days) => _f('dashPlanTrial', {'count': '$days'});
+  String get dashNoPlans => _v('dashNoPlans');
+  String get dashPlansError => _v('dashPlansError');
+  String get dashEditOnWeb => _v('dashEditOnWeb');
+  String get dashEditOnWebHint => _v('dashEditOnWebHint');
+  String get dashLinkFailed => _v('dashLinkFailed');
+  String get dashSeeAsTraders => _v('dashSeeAsTraders');
+  String get dashProfileError => _v('dashProfileError');
+  String get dashNoProfile => _v('dashNoProfile');
+  String get dashOfflineSection => _v('dashOfflineSection');
 
   // Model forecast on the Market chart (H1)
   String get forecastToggle => _v('forecastToggle');
@@ -3553,7 +4281,6 @@ class AppLocalizations {
   String get telegramDisconnectLabel => _v('telegramDisconnectLabel');
   String get telegramDisconnectedSnack => _v('telegramDisconnectedSnack');
   String get telegramConnectedSnack => _v('telegramConnectedSnack');
-  String get telegramRestoredSnack => _v('telegramRestoredSnack');
   String get telegramOffline => _v('telegramOffline');
   String get telegramStatusError => _v('telegramStatusError');
   String get telegramStatusLoading => _v('telegramStatusLoading');
@@ -3581,6 +4308,13 @@ class AppLocalizations {
   String get telegramFailed => _v('telegramFailed');
   String get telegramGettingCode => _v('telegramGettingCode');
   String get telegramSheetNote => _v('telegramSheetNote');
+  String get telegramOpen => _v('telegramOpen');
+  String get telegramOpenFailed => _v('telegramOpenFailed');
+  String get telegramDisconnectTitle => _v('telegramDisconnectTitle');
+  String get telegramDisconnectBody => _v('telegramDisconnectBody');
+  String get emailNotAvailable => _v('emailNotAvailable');
+  String get notifPrefsLoadError => _v('notifPrefsLoadError');
+  String get notifPrefsInboxNote => _v('notifPrefsInboxNote');
   String get pushNotAllowed => _v('pushNotAllowed');
   String get pushSettingsHint => _v('pushSettingsHint');
   String get pushWhyTitle => _v('pushWhyTitle');
@@ -3592,6 +4326,97 @@ class AppLocalizations {
   String get pushWhyContinue => _v('pushWhyContinue');
   String get pushWhyNotNow => _v('pushWhyNotNow');
   String get pushTurnedOn => _v('pushTurnedOn');
+
+  // ── R7a: AI setups ──
+  String aiSetupsTitle(String symbol, String timeframe) => _f('aiSetupsTitle', {'symbol': symbol, 'timeframe': timeframe});
+  String get aiGoldName => _v('aiGoldName');
+  String get aiFollowGold => _v('aiFollowGold');
+  String aiFollowSymbol(String symbol) => _f('aiFollowSymbol', {'symbol': symbol});
+  String get aiFollowHint => _v('aiFollowHint');
+  String get aiFollowOffline => _v('aiFollowOffline');
+  String get aiFollowFailed => _v('aiFollowFailed');
+  String get aiFollowError => _v('aiFollowError');
+  String aiSetupsEmpty(String name) => _f('aiSetupsEmpty', {'name': name});
+  String get aiSetupsLoadError => _v('aiSetupsLoadError');
+  String aiSetupsEmptyClosed(String name, String day, String time) =>
+      _f('aiSetupsEmptyClosed', {'name': name, 'day': day, 'time': time});
+  String aiSetupsEmptyClosedUnknown(String name) => _f('aiSetupsEmptyClosedUnknown', {'name': name});
+  String get aiSetupsCurrentTitle => _v('aiSetupsCurrentTitle');
+  String get aiStateDeveloping => _v('aiStateDeveloping');
+  String get aiStateArmed => _v('aiStateArmed');
+  String get aiStateActive => _v('aiStateActive');
+  String get aiStateClosed => _v('aiStateClosed');
+  String get aiStateExpired => _v('aiStateExpired');
+  String get aiStateInvalidated => _v('aiStateInvalidated');
+  String get aiLate => _v('aiLate');
+  String get aiPastTitle => _v('aiPastTitle');
+  String aiSummarySetups(String count) => _f('aiSummarySetups', {'count': count});
+  String get aiSummarySetupOne => _v('aiSummarySetupOne');
+  String aiSummaryTarget(String count) => _f('aiSummaryTarget', {'count': count});
+  String aiSummaryStop(String count) => _f('aiSummaryStop', {'count': count});
+  String aiSummaryExpired(String count) => _f('aiSummaryExpired', {'count': count});
+  String get aiPastNote => _v('aiPastNote');
+  String get aiSmallSample => _v('aiSmallSample');
+  String get aiPastEmpty => _v('aiPastEmpty');
+  String get aiPastError => _v('aiPastError');
+  String get aiPastMore => _v('aiPastMore');
+  String get aiPastMoreError => _v('aiPastMoreError');
+  String get aiOutcomeTarget => _v('aiOutcomeTarget');
+  String get aiOutcomeStop => _v('aiOutcomeStop');
+  String get aiOutcomeExpired => _v('aiOutcomeExpired');
+  String get aiOutcomeOpen => _v('aiOutcomeOpen');
+  String aiRPlus(String value) => _f('aiRPlus', {'value': value});
+  String aiRMinus(String value) => _f('aiRMinus', {'value': value});
+  String get aiSetupBadge => _v('aiSetupBadge');
+  String aiSetupHomeBadge(String direction) => _f('aiSetupHomeBadge', {'direction': direction});
+  String get aiSetupOpenHint => _v('aiSetupOpenHint');
+  String get aiConfidenceTitle => _v('aiConfidenceTitle');
+  String get aiConfidenceHigh => _v('aiConfidenceHigh');
+  String get aiConfidenceModerate => _v('aiConfidenceModerate');
+  String get aiConfidenceLow => _v('aiConfidenceLow');
+  String get aiConfidenceNote => _v('aiConfidenceNote');
+  String aiGrade(String grade) => _f('aiGrade', {'grade': grade});
+  String get aiGradeNote => _v('aiGradeNote');
+  String get aiReasonsTitle => _v('aiReasonsTitle');
+  String get aiExplanationTitle => _v('aiExplanationTitle');
+  String get aiExplanationLoading => _v('aiExplanationLoading');
+  String get aiSizeLots => _v('aiSizeLots');
+  String get aiSizeRisk => _v('aiSizeRisk');
+  String get aiSizeMargin => _v('aiSizeMargin');
+  String get aiSizeNotFeasible => _v('aiSizeNotFeasible');
+  String get aiSizeNeedsProfile => _v('aiSizeNeedsProfile');
+  String get aiSizeUnavailable => _v('aiSizeUnavailable');
+  String get aiSizeLoading => _v('aiSizeLoading');
+  String get aiSizeError => _v('aiSizeError');
+  String aiSetupPublished(String time) => _f('aiSetupPublished', {'time': time});
+  String aiSetupResolved(String time) => _f('aiSetupResolved', {'time': time});
+  String get aiOutcomeTitle => _v('aiOutcomeTitle');
+  String get aiResultR => _v('aiResultR');
+  String get aiSetupNotFound => _v('aiSetupNotFound');
+  String get aiSetupError => _v('aiSetupError');
+  String get aiSetupEndedNote => _v('aiSetupEndedNote');
+  String get aiSetupMadeBy => _v('aiSetupMadeBy');
+
+  // ── R7a2: Signals tab redesign ──
+  String aiHeaderSubtitle(String timeframe) => _f('aiHeaderSubtitle', {'timeframe': timeframe});
+  String aiCurrentEmptyNotFollowing(String name) => _f('aiCurrentEmptyNotFollowing', {'name': name});
+  String aiValidFor(String time) => _f('aiValidFor', {'time': time});
+  String get aiValidUnderMinute => _v('aiValidUnderMinute');
+  String aiDurDays(int count) => _f('aiDurDays', {'count': '$count'});
+  String aiDurHours(int count) => _f('aiDurHours', {'count': '$count'});
+  String aiDurMinutes(int count) => _f('aiDurMinutes', {'count': '$count'});
+  String get aiViewSetup => _v('aiViewSetup');
+  String get aiPerformanceTitle => _v('aiPerformanceTitle');
+  String get aiStatSetups => _v('aiStatSetups');
+  String get aiStatTarget => _v('aiStatTarget');
+  String get aiStatStop => _v('aiStatStop');
+  String get aiStatAvgR => _v('aiStatAvgR');
+  String aiStatAvgRSpoken(String value) => _f('aiStatAvgRSpoken', {'value': value});
+  String get aiPastSetupSpoken => _v('aiPastSetupSpoken');
+  String aiSetupOpened(String time) => _f('aiSetupOpened', {'time': time});
+  String aiSetupClosed(String time) => _f('aiSetupClosed', {'time': time});
+  String get aiUnavailableTitle => _v('aiUnavailableTitle');
+  String get aiUnavailableBody => _v('aiUnavailableBody');
 }
 
 class _AppLocalizationsDelegate

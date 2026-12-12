@@ -7,6 +7,10 @@ import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/motion.dart';
 import '../../../core/widgets/settings_group.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../models/user_model.dart';
+import '../../auth/auth_state.dart';
+import '../../community/view_models/expert_conversations_view_model.dart';
+import '../../community/widgets/unread_badge.dart';
 import '../view_models/profile_view_model.dart';
 import '../widgets/profile_identity_card.dart';
 
@@ -62,6 +66,10 @@ class ProfileScreen extends ConsumerWidget {
         role: state.role,
         onTap: context.pushEditProfile,
       ),
+      // R6c: لوحة الخبير (للخبير بس) مع عدد الرسائل غير المقروءة
+      // (نفس مصدر حارس المسار: authStateProvider)
+      if (ref.watch(authStateProvider) case SignedIn(:final user) when user.role == UserRole.expert)
+        const _ExpertDashboardGroup(),
       SettingsGroup(
         children: [
           SettingsTile(
@@ -127,6 +135,37 @@ class ProfileScreen extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// R6c: "Expert dashboard" + شارة غير المقروء (من `GET /conversations`، ما في
+/// مصدر عدد تاني بالعقد). الصف كله عقدة وحدة (العدد بينضم لها).
+class _ExpertDashboardGroup extends ConsumerWidget {
+  const _ExpertDashboardGroup();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final c = context.colors;
+    final unread = ref.watch(expertUnreadCountProvider) ?? 0;
+    return SettingsGroup(
+      children: [
+        SettingsTile(
+          icon: Icons.space_dashboard_outlined,
+          title: l10n.expertDashboard,
+          subtitle: l10n.expertDashboardSubtitle,
+          onTap: context.pushExpertDashboard,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              UnreadBadge(count: unread, semanticLabel: l10n.expertDashboardNew(unread)),
+              const SizedBox(width: AppSpacing.xxs),
+              ExcludeSemantics(child: Icon(Icons.chevron_right_rounded, color: c.fg3, size: AppSizes.iconLg)),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

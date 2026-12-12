@@ -312,8 +312,11 @@ dependencies:
 Every feature runs on simulated data unless it is named in `USE_REAL_API` at build time:
 
 ```
-flutter run --dart-define=API_BASE_URL=https://<host>/api/v1 --dart-define=USE_REAL_API=auth,assistant,markets,news,insights
+flutter run --dart-define=USE_REAL_API=auth,markets,realtime,alerts,notifications --dart-define=API_BASE_URL=https://triad.blog/api/v1
+flutter build apk --release --dart-define=USE_REAL_API=auth,markets,realtime,alerts,notifications --dart-define=API_BASE_URL=https://triad.blog/api/v1
 ```
+
+The WebSocket URL is derived from the base: `wss://triad.blog/ws/market`. Release and profile builds allow HTTPS only. Debug fallback only (plain HTTP to the server IP, debug builds only): `--dart-define=API_BASE_URL=http://187.127.76.76:8080/api/v1`.
 
 Build with Flutter 3.41.x (3.44+ fails to compile `CupertinoPageTransitionsBuilder`).
 

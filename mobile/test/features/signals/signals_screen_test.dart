@@ -21,8 +21,12 @@ import 'package:trading_app/features/signals/models/model_accuracy.dart';
 import 'package:trading_app/features/signals/models/opportunity.dart';
 import 'package:trading_app/features/signals/models/signal_profile.dart';
 import 'package:trading_app/features/signals/views/signals_screen.dart';
+import 'package:trading_app/features/signals/widgets/accuracy_line.dart';
+import 'package:trading_app/features/signals/widgets/signal_row.dart';
+import 'package:trading_app/features/signals/widgets/strategy_bar.dart';
 import 'package:trading_app/features/signals/widgets/strategy_sheet.dart';
 
+import '../../helpers/legacy_signals_host.dart';
 import '../../helpers/test_app.dart';
 
 Future<void> pumpSignals(
@@ -33,7 +37,7 @@ Future<void> pumpSignals(
 }) async {
   usePhoneSize(tester);
   await tester.pumpWidget(await testScope(
-    const TestApp(home: SignalsScreen()),
+    const TestApp(home: LegacySignalsHost()),
     prefs: prefs,
     locale: locale,
     overrides: overrides,
@@ -42,7 +46,7 @@ Future<void> pumpSignals(
 }
 
 ProviderContainer containerOf(WidgetTester tester) =>
-    ProviderScope.containerOf(tester.element(find.byType(SignalsScreen)));
+    ProviderScope.containerOf(tester.element(find.byType(LegacySignalsHost)));
 
 /// مصدر إشارات بدقة محددة (أو بيفشل)
 final class _FakeSignals implements SignalsRepository {
@@ -77,7 +81,29 @@ final class _FakeSignals implements SignalsRepository {
 void main() {
   for (final mode in ['light', 'dark']) {
     for (final locale in ['en', 'ar']) {
-      testWidgets('accuracy line, strategy card and the list ($mode, $locale)', (tester) async {
+      // R7a2 (user decision 2026-12-12): the Signals tab is real data only. These
+      // parts are hidden from the tab; their code is kept (host = LegacySignalsHost).
+      testWidgets('Signals tab: no accuracy line, no strategy card, no simulated list ($mode, $locale)',
+          (tester) async {
+        usePhoneSize(tester);
+        await tester.pumpWidget(await testScope(
+          const TestApp(home: SignalsScreen()),
+          prefs: {themeModeStorageKey: mode},
+          locale: locale,
+        ));
+        await tester.pumpAndSettle();
+        expect(find.text(locale == 'en' ? 'Strategy' : 'الاستراتيجية'), findsNothing);
+        expect(find.byType(StrategyBar), findsNothing);
+        expect(find.byType(AccuracyLine), findsNothing);
+        expect(find.textContaining(locale == 'en' ? 'Model accuracy' : 'دقة النموذج'), findsNothing);
+        expect(find.text(locale == 'en' ? 'Simulated' : 'محاكاة'), findsNothing);
+        expect(find.byType(SignalRow), findsNothing);
+        expect(find.text(locale == 'en' ? 'Request analysis' : 'طلب تحليل'), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('kept for later: accuracy line, strategy card and the list still render ($mode, $locale)',
+          (tester) async {
         await pumpSignals(tester, prefs: {themeModeStorageKey: mode}, locale: locale);
         expect(find.text(locale == 'en' ? 'Strategy' : 'الاستراتيجية'), findsOneWidget);
         expect(find.textContaining(locale == 'en' ? 'Model accuracy' : 'دقة النموذج'), findsOneWidget);
@@ -120,7 +146,7 @@ void main() {
 
   testWidgets('the strategy sheet saves a new filter and persists it', (tester) async {
     usePhoneSize(tester, height: 1600);
-    await tester.pumpWidget(await testScope(const TestApp(home: SignalsScreen())));
+    await tester.pumpWidget(await testScope(const TestApp(home: LegacySignalsHost())));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Strategy'));
     await tester.pumpAndSettle();
@@ -153,7 +179,7 @@ void main() {
 
   testWidgets('nothing picked: a message and Save is off; Reset restores defaults', (tester) async {
     usePhoneSize(tester, height: 1600);
-    await tester.pumpWidget(await testScope(const TestApp(home: SignalsScreen())));
+    await tester.pumpWidget(await testScope(const TestApp(home: LegacySignalsHost())));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Strategy'));
     await tester.pumpAndSettle();

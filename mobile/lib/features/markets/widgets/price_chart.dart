@@ -20,6 +20,25 @@ import '../view_models/market_view_model.dart';
 /// - توقّع النموذج ([forecast]): خط متقطّع بنفسجي على المسار المتوقّع + نطاق
 ///   ناعم (low / high) من آخر شمعة، بيلحق آخر شمعة مع النبضات بدون طلب
 ///   ([ForecastPath.followFrom])، بدون حركة رسم، والقراءة بالضغط المطوّل بتقراه.
+/// R7a: مستويات AI setup حقيقي (من الخادم بس): خط لكل واحد موجود، مع تسميته
+@immutable
+final class ChartLevels {
+  const ChartLevels({this.entry, this.stop, this.target});
+
+  final double? entry;
+  final double? stop;
+  final double? target;
+
+  bool get isEmpty => entry == null && stop == null && target == null;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ChartLevels && other.entry == entry && other.stop == stop && other.target == target;
+
+  @override
+  int get hashCode => Object.hash(entry, stop, target);
+}
+
 class PriceChart extends StatefulWidget {
   const PriceChart({
     super.key,
@@ -29,6 +48,7 @@ class PriceChart extends StatefulWidget {
     required this.chartType,
     required this.indicators,
     this.read,
+    this.levels,
     this.forecast,
     this.height = mainHeight,
     this.animated = true,
@@ -42,6 +62,9 @@ class PriceChart extends StatefulWidget {
 
   /// رأي النموذج المرسوم (مناطق) - null = بدون مناطق
   final Opportunity? read;
+
+  /// R7a: مستويات setup حقيقي (خطوط) - null = بدون
+  final ChartLevels? levels;
 
   /// توقّع النموذج المرسوم بعد آخر شمعة - null = بدون توقّع
   final ForecastPath? forecast;
@@ -185,10 +208,19 @@ class _PriceChartState extends State<PriceChart> {
       format(high),
       format(low),
     );
+    final levels = widget.levels;
+    final withLevels = levels == null || levels.isEmpty
+        ? chart
+        : [
+            chart,
+            if (levels.entry case final v?) '${l10n.zoneEntry} ${format(v)}',
+            if (levels.stop case final v?) '${l10n.zoneStop} ${format(v)}',
+            if (levels.target case final v?) '${l10n.zoneTarget} ${format(v)}',
+          ].join(', ');
     final forecast = widget.forecast;
     final points = _forecastPoints;
-    if (forecast == null || points.isEmpty) return chart;
-    return '$chart ${forecastSummary(context, forecast, widget.instrument, level: points.last.expected)}';
+    if (forecast == null || points.isEmpty) return withLevels;
+    return '$withLevels ${forecastSummary(context, forecast, widget.instrument, level: points.last.expected)}';
   }
 
   @override
@@ -461,6 +493,8 @@ class _PriceChartState extends State<PriceChart> {
   }
 
   List<PlotBand> _zones(BuildContext context) {
+    final levels = widget.levels;
+    if (levels != null && !levels.isEmpty) return _levelLines(context, levels);
     final read = widget.read;
     if (read == null) return const [];
     final c = context.colors;
@@ -480,6 +514,28 @@ class _PriceChartState extends State<PriceChart> {
       band(read.takeProfitZone, c.chart.zoneTarget, c.up, l10n.zoneTarget),
       band(read.entryZone, c.chart.zoneEntry, c.accent, l10n.zoneEntry),
       band(read.stopLossZone, c.chart.zoneStop, c.down, l10n.zoneStop),
+    ];
+  }
+
+  /// R7a: خط لكل مستوى حقيقي (start = end = خط بـ Syncfusion) + تسميته
+  List<PlotBand> _levelLines(BuildContext context, ChartLevels levels) {
+    final c = context.colors;
+    final l10n = AppLocalizations.of(context)!;
+    PlotBand line(double value, Color color, String label) => PlotBand(
+          start: value,
+          end: value,
+          borderColor: color,
+          borderWidth: 1.5,
+          dashArray: const [6, 3],
+          text: '$label ${widget.instrument.format(value)}',
+          textStyle: context.textTheme.labelSmall!.copyWith(color: color),
+          horizontalTextAlignment: TextAnchor.start,
+          verticalTextAlignment: TextAnchor.end,
+        );
+    return [
+      if (levels.target case final v?) line(v, c.up, l10n.zoneTarget),
+      if (levels.entry case final v?) line(v, c.accent, l10n.zoneEntry),
+      if (levels.stop case final v?) line(v, c.down, l10n.zoneStop),
     ];
   }
 

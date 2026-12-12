@@ -38,6 +38,7 @@ import 'package:trading_app/services/secure_storage_service.dart';
 
 import '../../helpers/fake_api.dart';
 import '../../helpers/fake_instrument_resolver.dart';
+import '../../helpers/fake_notifications.dart';
 import '../../helpers/test_app.dart';
 
 const _goldId = 'srv-gold';
@@ -234,18 +235,14 @@ void main() {
       expect(server.requests, hasLength(3));
     });
 
-    test('delete of a missing row (404) is fine; a 500 is an error; no restore, no local notices', () async {
+    test('delete of a missing row (404) is fine; a 500 is an error; the app never creates notifications', () async {
       server.fail = (o) => o.method == 'DELETE' ? const FakeReply(404, {'detail': 'Not found'}) : null;
       await repo.delete('gone');
       server.fail = (o) => o.method == 'DELETE' ? const FakeReply(500, {'detail': 'boom'}) : null;
       await expectLater(repo.delete('n0'), throwsA(isA<ApiException>()));
-      expect(repo.supportsRestore, isFalse);
-      expect(() => repo.restore('n0'), throwsUnsupportedError);
-      expect(
-        await repo.addPriceAlert(PriceAlertNotice(alertId: 'a', symbol: 'XAU/USD', level: '1', price: '1', at: kTestNow)),
-        isFalse,
-      );
+      // R6d: ما في restore ولا إشعار محلي بالواجهة أصلًا (انشالوا من NotificationsRepository)
       expect(server.sent('POST', '/me/notifications/test'), isEmpty);
+      expect(server.requests.where((r) => r.method == 'POST' && !r.uri.path.endsWith('/read')), isEmpty);
     });
 
     test('429 carries the wait (EN + AR text); offline is an offline error', () async {
@@ -419,8 +416,8 @@ void main() {
     test('real rows go under real:<lang>; simulated rows are never read while the server is on', () async {
       final db = AppDatabaseHolder.memory();
       addTearDown(db.close);
-      // صفوف محاكاة محفوظة قبل (نفس الحساب)
-      final simulated = await SimulatedNotificationsRepository(clock: () => kTestNow).list(languageCode: 'en');
+      // صفوف محاكاة محفوظة قبل R6d (نفس الحساب)
+      final simulated = await FakeNotificationsRepository(clock: () => kTestNow).list(languageCode: 'en');
       await NotificationsCache(db).save('u1', 'sim:en', simulated, kTestNow);
       await NotificationsCache(db).save('u1', 'en', simulated, kTestNow); // قبل R6a: بدون بادئة
 
@@ -447,23 +444,21 @@ void main() {
       expect([for (final n in await c.read(notificationsViewModelProvider.future)) n.id], ['real-1']);
     });
 
-    test('the simulated source reads sim:<lang> only (never real rows)', () async {
+    test('R6d: the cache key is real:<lang> by default; legacy sim: / unprefixed rows are never read', () async {
       final db = AppDatabaseHolder.memory();
       addTearDown(db.close);
-      await NotificationsCache(db).save(
-        'u1',
-        'real:en',
-        [AppNotification(id: 'server', kind: NotificationKind.system, title: 'S', body: '', createdAt: kTestNow)],
-        kTestNow,
-      );
+      final legacy =
+          [AppNotification(id: 'legacy', kind: NotificationKind.system, title: 'S', body: '', createdAt: kTestNow)];
+      await NotificationsCache(db).save('u1', 'sim:en', legacy, kTestNow);
+      await NotificationsCache(db).save('u1', 'en', legacy, kTestNow);
       final repo = CachingNotificationsRepository(
-        source: SimulatedNotificationsRepository(clock: () => kTestNow),
+        source: FakeNotificationsRepository(clock: () => kTestNow),
         cache: NotificationsCache(db),
         isOffline: () => true,
         owner: 'u1',
         clock: () => kTestNow,
       );
-      expect(repo.cacheLanguage('en'), 'sim:en');
+      expect(repo.cacheLanguage('en'), 'real:en');
       await expectLater(repo.list(languageCode: 'en'), throwsA(isA<NoSavedDataException>()));
     });
 

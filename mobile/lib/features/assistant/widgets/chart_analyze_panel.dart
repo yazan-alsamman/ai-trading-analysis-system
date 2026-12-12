@@ -1,9 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
-import '../../../core/data/low_data_mode.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/data/clock.dart';
+import '../../../core/data/low_data_mode.dart';
 import '../../../core/data/network_status.dart';
-import '../../../core/format/formatters.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
@@ -11,12 +13,9 @@ import '../data/chart_image_picker.dart';
 import '../models/chart_analysis.dart';
 import '../view_models/assistant_view_model.dart';
 import '../view_models/chart_quota_view_model.dart';
+import 'quota_line.dart';
 
-/// "Daily limit reached. Resets at 00:00." (وقت الجهاز)
-String chartLimitText(AppLocalizations l10n, ChartAnalysisQuota quota) =>
-    l10n.chartLimitReached(Formatters.clock(quota.resetAt.toLocal()));
-
-/// هل زر الإرفاق شغّال؟ (مش بدون اتصال، مش عم يحلّل، والحد ما خلص)
+/// هل اختيار صورة شغّال؟ (مش بدون اتصال، مش عم يحلّل، والحصة ما خلصت حسب الخادم)
 bool canAttachChart(WidgetRef ref) {
   final offline = ref.watch(networkStatusProvider) == NetworkStatus.offline;
   final analyzing = ref.watch(assistantViewModelProvider.select((s) => s.analyzing));
@@ -24,12 +23,13 @@ bool canAttachChart(WidgetRef ref) {
   return !offline && !analyzing && !reached;
 }
 
-/// اختيار صورة الشارت: sheet (كاميرا / معرض + العدّاد)، وبعدها المعاينة. صورة
-/// مرفوضة = snackbar بالسبب.
+/// اختيار صورة الشارت: sheet (معرض / كاميرا + الحصة)، وبعدها المعاينة. ما
+/// انفتحت الصورة = snackbar.
 Future<void> pickChartImage(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context)!;
   AppHaptics.light();
   final quota = ref.read(chartQuotaNowProvider);
+  final now = ref.read(clockProvider).valueOrNull ?? DateTime.now();
   final source = await showModalBottomSheet<ChartImageSource>(
     useRootNavigator: true,
     context: context,
@@ -52,11 +52,8 @@ Future<void> pickChartImage(BuildContext context, WidgetRef ref) async {
                   const SizedBox(height: AppSpacing.xxs),
                   Text(l10n.asstAttachBody, style: context.textTheme.bodyMedium),
                   if (quota != null) ...[
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      l10n.chartQuotaCount('${quota.used}', '${quota.limit}'),
-                      style: context.textTheme.bodySmall,
-                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    QuotaLine(kind: QuotaKind.chart, quota: quota, now: now),
                   ],
                 ],
               ),
@@ -82,21 +79,15 @@ Future<void> pickChartImage(BuildContext context, WidgetRef ref) async {
     ),
   );
   if (source == null || !context.mounted) return;
-  final problem = await ref.read(assistantViewModelProvider.notifier).pickChart(source);
-  if (problem == null || !context.mounted) return;
+  final opened = await ref.read(assistantViewModelProvider.notifier).pickChart(source);
+  if (opened || !context.mounted) return;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: Text(switch (problem) {
-        ChartImageProblem.type => l10n.asstImageType,
-        ChartImageProblem.size => l10n.asstImageSize,
-        ChartImageProblem.unreadable => l10n.asstImageUnreadable,
-      }),
-    ));
+    ..showSnackBar(SnackBar(content: Text(l10n.asstImageUnreadable)));
 }
 
-/// تحليل صورة الشارت: بدون صورة = الزر الرئيسي الكبير ("Analyze a chart image")
-/// مع العدّاد ([showAction] بحالة المحادثة الفاضية بس)؛ مع صورة = المعاينة.
+/// تحليل صورة الشارت: بدون صورة = الزر الرئيسي ("Analyze a chart image") مع
+/// الحصة ([showAction] بالمحادثة الفاضية بس)؛ مع صورة = المعاينة.
 class ChartAnalyzePanel extends ConsumerWidget {
   const ChartAnalyzePanel({super.key, this.showAction = true});
 
@@ -133,7 +124,7 @@ class _PanelFrame extends StatelessWidget {
   }
 }
 
-/// الزر الرئيسي + سطر العدّاد (أو الحد / بدون اتصال)
+/// الزر الرئيسي + سطر الحصة (من الخادم، أو ولا شي)
 class _ActionCard extends ConsumerWidget {
   const _ActionCard();
 
@@ -142,6 +133,7 @@ class _ActionCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final c = context.colors;
     final quota = ref.watch(chartQuotaNowProvider);
+    final now = ref.watch(clockProvider).valueOrNull ?? DateTime.now();
     final enabled = canAttachChart(ref);
 
     return _PanelFrame(
@@ -155,8 +147,8 @@ class _ActionCard extends ConsumerWidget {
                 child: Container(
                   width: AppSizes.minTap,
                   height: AppSizes.minTap,
-                  decoration: BoxDecoration(color: c.selected, shape: BoxShape.circle),
-                  child: Icon(Icons.candlestick_chart_outlined, color: c.fg, size: AppSizes.iconLg),
+                  decoration: BoxDecoration(color: c.forecastSoft, shape: BoxShape.circle),
+                  child: Icon(Icons.candlestick_chart_outlined, color: c.forecast, size: AppSizes.iconLg),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -170,60 +162,23 @@ class _ActionCard extends ConsumerWidget {
             expand: true,
             onPressed: enabled ? () => pickChartImage(context, ref) : null,
           ),
-          const SizedBox(height: AppSpacing.sm),
-          _QuotaLine(quota: quota),
+          if (quota != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            QuotaLine(kind: QuotaKind.chart, quota: quota, now: now, center: !quota.reached),
+            if (quota.reached) ...[
+              const SizedBox(height: AppSpacing.xxs),
+              Text(l10n.chartLimitChat, style: context.textTheme.bodySmall),
+            ],
+          ],
         ],
       ),
     );
   }
 }
 
-/// سطر تحت الزر: العدّاد، أو الحد خلص (مع إن المحادثة شغّالة). الحد بينعلن
-/// للقارئ الصوتي (live region). بدون اتصال: السطر فوق حقل الكتابة بيشرح (ما منكرّره).
-class _QuotaLine extends StatelessWidget {
-  const _QuotaLine({required this.quota, this.ignoreLimit = false});
-
-  final ChartAnalysisQuota? quota;
-
-  /// الصورة محفوظة: الحد ما بيأثر عليها
-  final bool ignoreLimit;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final c = context.colors;
-    final text = context.textTheme;
-    final quota = this.quota;
-    if (quota == null) return const SizedBox.shrink();
-    if (quota.reached && !ignoreLimit) {
-      return Semantics(
-        liveRegion: true,
-        container: true,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ExcludeSemantics(child: Icon(Icons.hourglass_bottom_rounded, size: AppSizes.iconSm, color: c.warning)),
-            const SizedBox(width: AppSpacing.xs),
-            Expanded(
-              child: Text(
-                '${chartLimitText(l10n, quota)} ${l10n.chartLimitChat}',
-                style: text.bodySmall!.copyWith(color: c.fg),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-    return Text(
-      l10n.chartQuotaCount('${quota.used}', '${quota.limit}'),
-      style: text.bodySmall,
-      textAlign: TextAlign.center,
-    );
-  }
-}
-
-/// المعاينة: الصورة، النوع والحجم، Remove، وAnalyze. أثناء التحليل: تقدّم +
-/// Cancel (بينعلن). فشل = Try again. بدون اتصال = السبب، وما بينبعت شي.
+/// المعاينة قبل الإرسال: الصورة، النوع والحجم، Remove، وسبب الرفض (أكبر من
+/// 5 MB أو نوع غلط) قبل أي إرسال. Send → تقدّم + Cancel (بينعلن). فشل = السبب
+/// الموثّق + Try again (إلا لما الصورة نفسها هي المشكلة).
 class _DraftCard extends ConsumerWidget {
   const _DraftCard();
 
@@ -236,16 +191,20 @@ class _DraftCard extends ConsumerWidget {
     final text = context.textTheme;
     final draft = ref.watch(assistantViewModelProvider.select((s) => s.draft));
     final status = ref.watch(assistantViewModelProvider.select((s) => s.chartStatus));
+    final failure = ref.watch(assistantViewModelProvider.select((s) => s.chartFailure));
     final quota = ref.watch(chartQuotaNowProvider);
     final offline = ref.watch(networkStatusProvider) == NetworkStatus.offline;
+    final now = ref.watch(clockProvider).valueOrNull ?? DateTime.now();
     if (draft == null) return const SizedBox.shrink();
     final vm = ref.read(assistantViewModelProvider.notifier);
     final analyzing = status == ChartStatus.analyzing;
-    final limited = (quota?.reached ?? false) && !draft.cached;
-    final canAnalyze = !analyzing && !offline && !limited;
-    // 0.1 MB أقل شي (ملف صغير ما بينعرض "0 MB")
-    final mb = draft.sizeBytes / (1024 * 1024);
-    final sizeMb = Formatters.trimZeros((mb < 0.1 ? 0.1 : mb).toStringAsFixed(1));
+    final limited = quota?.reached ?? false;
+    final canSend = !analyzing && !offline && !limited && draft.problem == null;
+    final decodeHeight = imageDecodeSize(
+      previewHeight,
+      MediaQuery.devicePixelRatioOf(context),
+      ref.watch(lowDataImageScaleProvider),
+    );
 
     final placeholder = Container(
       height: previewHeight,
@@ -253,39 +212,42 @@ class _DraftCard extends ConsumerWidget {
       alignment: Alignment.center,
       child: Icon(Icons.image_outlined, color: c.fg3, size: AppSizes.iconLg),
     );
+    final bytes = draft.bytes;
+    // فكّ الصورة على حجم العرض بس (H5b: أصغر بالـ Low data mode)
+    final Widget image = bytes != null
+        ? Image.memory(
+            bytes,
+            height: previewHeight,
+            width: double.infinity,
+            cacheHeight: decodeHeight,
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            errorBuilder: (_, __, ___) => placeholder,
+          )
+        : Image.file(
+            File(draft.path),
+            height: previewHeight,
+            width: double.infinity,
+            cacheHeight: decodeHeight,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => placeholder,
+          );
 
     return _PanelFrame(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Semantics(
+            container: true,
             image: true,
             label: l10n.chartPreviewLabel,
-            child: ClipRRect(
-              borderRadius: AppRadii.card,
-              child: Image.memory(
-                draft.bytes,
-                height: previewHeight,
-                width: double.infinity,
-                // فكّ الصورة على حجم العرض بس
-                // H5b: أصغر كمان بالـ Low data mode
-                cacheHeight: imageDecodeSize(
-                  previewHeight,
-                  MediaQuery.devicePixelRatioOf(context),
-                  ref.watch(lowDataImageScaleProvider),
-                ),
-                fit: BoxFit.cover,
-                gaplessPlayback: true,
-                errorBuilder: (_, __, ___) => placeholder,
-              ),
-            ),
+            excludeSemantics: true,
+            child: ClipRRect(borderRadius: AppRadii.card, child: image),
           ),
           const SizedBox(height: AppSpacing.xs),
           Row(
             children: [
-              Expanded(
-                child: Text(l10n.chartFileSize(draft.typeLabel, sizeMb), style: text.bodySmall),
-              ),
+              Expanded(child: Text(chartSizeText(l10n, draft), style: text.bodySmall, textDirection: TextDirection.ltr)),
               AppButton.ghost(
                 label: l10n.chartRemove,
                 icon: Icons.close_rounded,
@@ -297,7 +259,17 @@ class _DraftCard extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          if (analyzing) ...[
+          if (draft.problem case final problem?) ...[
+            // قبل الإرسال: الصورة نفسها مش مقبولة، ما في Send
+            AssistantErrorLine(text: chartProblemText(l10n, problem)),
+            const SizedBox(height: AppSpacing.sm),
+            AppButton.secondary(
+              label: l10n.chartActionTitle,
+              icon: Icons.add_photo_alternate_outlined,
+              expand: true,
+              onPressed: canAttachChart(ref) ? () => pickChartImage(context, ref) : null,
+            ),
+          ] else if (analyzing) ...[
             Semantics(
               container: true,
               liveRegion: true,
@@ -329,37 +301,29 @@ class _DraftCard extends ConsumerWidget {
               },
             ),
           ] else ...[
-            if (status == ChartStatus.failed) ...[
-              Semantics(
-                liveRegion: true,
-                container: true,
-                child: Row(
-                  children: [
-                    ExcludeSemantics(child: Icon(Icons.error_outline_rounded, size: AppSizes.iconMd, color: c.danger)),
-                    const SizedBox(width: AppSpacing.xs),
-                    Expanded(child: Text(l10n.chartFailed, style: text.bodyMedium)),
-                  ],
-                ),
+            if (status == ChartStatus.failed && failure != null) ...[
+              AssistantErrorLine(
+                text: chartFailureText(l10n, failure, now: now),
+                icon: failure.kind == ChartFailureKind.offline ? Icons.cloud_off_outlined : Icons.error_outline_rounded,
+                warning: failure.kind == ChartFailureKind.offline || failure.kind == ChartFailureKind.quota,
               ),
               const SizedBox(height: AppSpacing.sm),
             ],
             AppButton(
-              label: status == ChartStatus.failed ? l10n.tryAgain : l10n.chartAnalyze,
-              icon: status == ChartStatus.failed ? Icons.refresh_rounded : Icons.query_stats_rounded,
+              label: status == ChartStatus.failed ? l10n.tryAgain : l10n.asstSend,
+              icon: status == ChartStatus.failed ? Icons.refresh_rounded : Icons.send_rounded,
               expand: true,
-              onPressed: canAnalyze ? vm.analyzeChart : null,
+              onPressed: canSend ? vm.analyzeChart : null,
             ),
           ],
-          const SizedBox(height: AppSpacing.sm),
-          // ضغط Analyze بدون اتصال: السبب، وما انبعت شي
-          if (offline && status == ChartStatus.offline)
-            Semantics(
-              liveRegion: true,
-              container: true,
-              child: Text(l10n.chartOffline, style: text.bodySmall!.copyWith(color: c.warning)),
-            )
-          else
-            _QuotaLine(quota: quota, ignoreLimit: draft.cached),
+          if (offline && !(status == ChartStatus.failed && failure?.kind == ChartFailureKind.offline)) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(l10n.chartOffline, style: text.bodySmall!.copyWith(color: c.warning)),
+          ],
+          if (quota != null && !analyzing) ...[
+            const SizedBox(height: AppSpacing.sm),
+            QuotaLine(kind: QuotaKind.chart, quota: quota, now: now, center: !quota.reached),
+          ],
         ],
       ),
     );

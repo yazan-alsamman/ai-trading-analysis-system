@@ -22,7 +22,11 @@ Map<String, Object?> notificationToJson(AppNotification n) => {
           },
       'title': n.title,
       'body': n.body,
-      'data': {if (n.symbol != null) 'symbol': n.symbol},
+      'data': {
+        if (n.symbol != null) 'symbol': n.symbol,
+        if (n.conversationId != null) 'conversation_id': n.conversationId,
+        if (n.setupId != null) 'setup_id': n.setupId,
+      },
       'created_at': n.createdAt.toUtc().toIso8601String(),
       'read_at': n.readAt?.toUtc().toIso8601String(),
     };
@@ -109,12 +113,13 @@ class CachingNotificationsRepository with BackgroundCacheWrites implements Notif
     required this.cache,
     required this.isOffline,
     required this.owner,
-    this.sourceKey = simulatedSourceKey,
+    this.sourceKey = realSourceKey,
     this.ownerStillCurrent,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
-  /// R6a: بادئة المصدر بمفتاح الكاش
+  /// R6a: بادئة المصدر بمفتاح الكاش. R6d: الصندوق حقيقي دايمًا ([realSourceKey])؛
+  /// صفوف `sim:` القديمة (قبل R6d) ما بتنقرا أبدًا وبتنمسح مع الحساب.
   static const realSourceKey = 'real';
   static const simulatedSourceKey = 'sim';
 
@@ -140,9 +145,6 @@ class CachingNotificationsRepository with BackgroundCacheWrites implements Notif
 
   @override
   String get cacheLabel => 'NotificationsCache';
-
-  @override
-  bool get supportsRestore => source.supportsRestore;
 
   @override
   Future<int?> unreadCount() => source.unreadCount();
@@ -188,10 +190,4 @@ class CachingNotificationsRepository with BackgroundCacheWrites implements Notif
 
   @override
   Future<void> delete(String id) => source.delete(id);
-
-  @override
-  Future<void> restore(String id) => source.restore(id);
-
-  @override
-  Future<bool> addPriceAlert(PriceAlertNotice notice) => source.addPriceAlert(notice);
 }

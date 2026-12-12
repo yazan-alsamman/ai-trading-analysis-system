@@ -35,11 +35,14 @@ import 'package:trading_app/features/signals/models/model_accuracy.dart';
 import 'package:trading_app/features/signals/models/opportunity.dart';
 import 'package:trading_app/features/signals/models/signal_profile.dart';
 import 'package:trading_app/features/signals/view_models/signals_feed_view_model.dart';
+import 'package:trading_app/features/signals/views/signals_screen.dart';
 import 'package:trading_app/features/signals/widgets/signal_row.dart';
+import 'package:trading_app/features/signals/widgets/strategy_sheet.dart';
 import 'package:trading_app/features/workspaces/widgets/workspace_chip.dart';
 import 'package:trading_app/models/user_model.dart';
 import 'package:trading_app/providers/app_providers.dart';
 
+import '../../helpers/legacy_signals_host.dart';
 import '../../helpers/fake_news_repository.dart';
 import '../../helpers/test_app.dart';
 import '../../helpers/market_cache_keys.dart';
@@ -89,10 +92,12 @@ Future<ProviderContainer> pumpApp(
   String route, {
   required AppDatabaseHolder db,
   FakeConnectivitySource? device,
+  Widget? home,
 }) async {
   usePhoneSize(tester, height: 1400);
   await tester.pumpWidget(await testScope(
-    TestApp(initialRoute: route),
+    // R7a2: [home] = a screen without the router (the hidden Signals parts' host)
+    home != null ? TestApp(home: home) : TestApp(initialRoute: route),
     overrides: [
       ...cachedMarketOverrides(db: db),
       ...cachedFeatureOverrides(),
@@ -143,6 +148,9 @@ final class _GatedSignals implements SignalsRepository {
       inner.requestAnalysis(request, cancel: cancel, onStage: onStage);
 }
 
+/// R7a2: shows the kept Signals widgets' host only when the test says so
+final _showHost = StateProvider<bool>((ref) => false);
+
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
@@ -169,7 +177,6 @@ void main() {
 
     for (final (route, text) in [
       (AppRoutes.home, 'You’re offline, so prices can’t refresh'),
-      (AppRoutes.signals, 'You’re offline, so signals can’t refresh'),
       (AppRoutes.community, 'You’re offline, so news can’t refresh'),
       (AppRoutes.notifications, 'You’re offline, so notifications can’t refresh'),
     ]) {
@@ -184,6 +191,29 @@ void main() {
       });
     }
 
+    // R7a2: the simulated Signals list left the tab (kept for later): its refresh
+    // snackbar is checked on the kept widgets' host; the real-only tab shows each
+    // section's own state and never piles up snackbars.
+    testWidgets('/signals: pull to refresh offline = one snackbar, also when pulled twice (kept list)',
+        (tester) async {
+      final c = await pumpApp(tester, AppRoutes.signals, db: await publicCache(tester), home: const LegacySignalsHost());
+      await setOffline(tester, c, true);
+      await pullToRefresh(tester);
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.textContaining('You’re offline, so signals can’t refresh'), findsOneWidget);
+      await pullToRefresh(tester);
+      expect(find.byType(SnackBar), findsOneWidget);
+    });
+
+    testWidgets('/signals (real data only): pull to refresh offline twice = no snackbar pile-up', (tester) async {
+      final c = await pumpApp(tester, AppRoutes.signals, db: await publicCache(tester));
+      await setOffline(tester, c, true);
+      await pullToRefresh(tester);
+      await pullToRefresh(tester);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(_offlineStrip, findsOneWidget);
+    });
+
     testWidgets('Posts: refresh offline = one snackbar', (tester) async {
       final c = await pumpApp(tester, AppRoutes.community, db: await publicCache(tester));
       await tester.tap(find.text('Posts'));
@@ -196,7 +226,8 @@ void main() {
     testWidgets('Strategy and Workspaces sheets offline: one strip behind them', (tester) async {
       final c = await pumpApp(tester, AppRoutes.signals, db: await publicCache(tester));
       await setOffline(tester, c, true);
-      await tester.tap(find.text('Strategy').first);
+      // R7a2: the Strategy card left the Signals tab; the kept sheet opens from code
+      unawaited(showStrategySheet(tester.element(find.byType(SignalsScreen))));
       await tester.pumpAndSettle();
       expect(_offlineStrip, findsOneWidget);
       Navigator.of(tester.element(find.byType(BottomSheet))).pop();
@@ -233,11 +264,23 @@ void main() {
     });
 
     testWidgets('connectivity returns: the offline state on Signals is not stuck', (tester) async {
+      // R7a2: the simulated list now lives only on the kept widgets' host, opened
+      // after the device went offline (as the tab was before)
       final device = FakeConnectivitySource();
-      final c = await pumpApp(tester, AppRoutes.home, db: emptyCache(), device: device);
+      final c = await pumpApp(
+        tester,
+        AppRoutes.signals,
+        db: emptyCache(),
+        device: device,
+        home: Consumer(builder: (context, ref, _) => ref.watch(_showHost) ? const LegacySignalsHost() : const SizedBox()),
+      );
+      // no shell here (the shell listens to the status): the test listens instead
+      c.listen(networkStatusProvider, (_, __) {});
+      await tester.pumpAndSettle();
       device.emit(NetworkStatus.offline);
       await tester.pumpAndSettle();
-      c.read(appRouterProvider).go(AppRoutes.signals);
+      expect(c.read(networkStatusProvider), NetworkStatus.offline);
+      c.read(_showHost.notifier).state = true;
       await tester.pumpAndSettle();
       expect(find.byType(SignalRow), findsNothing);
       expect(find.text('Signals will load when you’re back online.'), findsOneWidget);
