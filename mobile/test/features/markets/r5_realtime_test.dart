@@ -13,7 +13,8 @@ import 'package:trading_app/core/network/api_config.dart';
 import 'package:trading_app/core/network/api_providers.dart';
 import 'package:trading_app/core/network/realtime_client.dart';
 import 'package:trading_app/features/auth/auth_state.dart';
-import 'package:trading_app/features/home/widgets/watchlist_row.dart';
+import 'package:trading_app/features/home/views/home_screen.dart';
+import 'package:trading_app/features/home/widgets/gold_header_card.dart';
 import 'package:trading_app/features/markets/data/api_market_data_repository.dart';
 import 'package:trading_app/features/markets/data/caching_market_data_repository.dart';
 import 'package:trading_app/features/markets/data/instrument_resolver.dart';
@@ -23,9 +24,9 @@ import 'package:trading_app/features/markets/data/market_providers.dart';
 import 'package:trading_app/features/markets/data/market_status.dart';
 import '../../helpers/fake_market.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
-import 'package:trading_app/features/markets/views/market_screen.dart';
 import 'package:trading_app/features/markets/widgets/feed_status_pill.dart';
 import 'package:trading_app/features/markets/widgets/market_status_pill.dart';
+import 'package:trading_app/features/markets/widgets/price_chart.dart';
 import 'package:trading_app/core/database/app_database_holder.dart';
 import 'package:trading_app/core/database/database_providers.dart';
 import 'package:trading_app/models/user_model.dart';
@@ -521,11 +522,11 @@ void main() {
     // R7a3: real gold shows the market status (session + socket + price age)
     MarketStatus status(WidgetTester tester) => tester.widget<MarketStatusPill>(find.byType(MarketStatusPill)).status;
 
-    testWidgets('Market (gold): live price + 24h change from the tick, chart candle from its 1h stream, pill states',
+    testWidgets('Home (gold, G2): live price + 24h change from the tick, chart candle from its 1h stream, pill states',
         (tester) async {
       usePhoneSize(tester, height: 1800);
       await tester.pumpWidget(await testScope(
-        const TestApp(home: MarketScreen(symbol: 'XAU/USD')),
+        const TestApp(home: HomeScreen()),
         overrides: overrides(),
       ));
       await tester.pumpAndSettle();
@@ -539,7 +540,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('2650.50'), findsOneWidget);
       expect(find.textContaining('1.94%'), findsOneWidget, reason: '(2650.5 − 2600) / 2600');
-      final container = ProviderScope.containerOf(tester.element(find.byType(MarketScreen)));
+      final container = ProviderScope.containerOf(tester.element(find.byType(HomeScreen)));
       final candles = container.read(liveCandlesProvider(('XAU/USD', Timeframe.h1))).requireValue;
       expect(candles.last.close, 2650.5);
       expect(candles.last.high, 2652);
@@ -564,7 +565,7 @@ void main() {
         (tester) async {
       usePhoneSize(tester, height: 1800);
       await tester.pumpWidget(await testScope(
-        const TestApp(home: MarketScreen(symbol: 'XAU/USD')),
+        const TestApp(home: HomeScreen()),
         overrides: overrides(lastBar: DateTime.utc(2026, 10, 16, 20)),
       ));
       await tester.pumpAndSettle();
@@ -579,7 +580,47 @@ void main() {
       expect(find.text('2630.00'), findsOneWidget);
     });
 
-    testWidgets('Home: the gold row follows the tick; ticks update the cached real quote (throttled write)',
+    testWidgets('G2: the Home chart subscribes to its candles only while Home is visible (ref-counted)',
+        (tester) async {
+      usePhoneSize(tester, height: 1800);
+      final visible = ValueNotifier(true);
+      addTearDown(visible.dispose);
+      await tester.pumpWidget(await testScope(
+        TestApp(
+          home: ValueListenableBuilder<bool>(
+            valueListenable: visible,
+            builder: (_, on, child) => TickerMode(enabled: on, child: child!),
+            child: const HomeScreen(),
+          ),
+        ),
+        overrides: overrides(),
+      ));
+      await tester.pumpAndSettle();
+      addTearDown(client.dispose);
+      expect(connector.last.opsOf('subscribe'), contains('candles:srv-gold:1h'));
+      expect(connector.last.opsOf('unsubscribe'), isNot(contains('candles:srv-gold:1h')));
+      final container = ProviderScope.containerOf(tester.element(find.byType(HomeScreen)));
+      const key = ('XAU/USD', Timeframe.h1);
+
+      // hidden (another tab / a screen on top): the chart stream is released
+      visible.value = false;
+      await tester.pumpAndSettle();
+      expect(container.exists(liveCandlesProvider(key)), isFalse);
+      expect(connector.last.opsOf('unsubscribe'), contains('candles:srv-gold:1h'));
+      expect(find.byType(PriceChart), findsOneWidget, reason: 'the last candles stay drawn');
+      // the price stream (1m, shared with Signals) stays
+      expect(connector.last.opsOf('unsubscribe'), isNot(contains('candles:srv-gold:1m')));
+
+      // shown again: subscribed again, the chart follows the live candle
+      visible.value = true;
+      await tester.pumpAndSettle();
+      expect(connector.last.opsOf('subscribe').where((t) => t == 'candles:srv-gold:1h'), hasLength(2));
+      connector.last.push(candleFrame(_goldId, '1h', _lastHour, 2655, open: 2623.5, high: 2656, low: 2620));
+      await tester.pumpAndSettle();
+      expect(container.read(liveCandlesProvider(key)).requireValue.last.close, 2655);
+    });
+
+    testWidgets('Home: the gold header follows the tick; ticks update the cached real quote (throttled write)',
         (tester) async {
       usePhoneSize(tester, height: 1800);
       final db = AppDatabaseHolder.memory();
@@ -587,7 +628,7 @@ void main() {
       await tester.pumpWidget(await testScope(const TestApp(), overrides: overrides(db: db)));
       await tester.pumpAndSettle();
       addTearDown(client.dispose);
-      final row = find.byWidgetPredicate((w) => w is WatchlistRow && w.instrument.symbol == 'XAU/USD');
+      final row = find.byType(GoldHeaderCard);
       expect(find.descendant(of: row, matching: find.text('2624.00')), findsOneWidget);
       connector.last.push(candleFrame(_goldId, '1m', DateTime.utc(2026, 10, 21, 14, 5), 2648.25));
       await tester.pumpAndSettle();

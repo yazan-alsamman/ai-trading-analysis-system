@@ -143,7 +143,7 @@ void main() {
   group('bug 1: one offline strip and one snackbar per offline event', () {
     for (final route in [
       AppRoutes.home,
-      AppRoutes.market('XAU/USD'),
+      AppRoutes.aiSetup('s1'),
       AppRoutes.signals,
       AppRoutes.assistant,
       AppRoutes.community,

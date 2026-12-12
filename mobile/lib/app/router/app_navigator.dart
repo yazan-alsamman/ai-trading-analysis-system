@@ -85,11 +85,10 @@ extension AppNavigator on BuildContext {
 
   // ── Markets ───────────────────────────────────────────────
 
-  /// شاشة الأداة، جوّا التبويب الحالي. ضغطة مزدوجة ما بتفتح شاشتين.
-  Future<void> pushMarket(String symbol) async {
-    if (!_claimPush()) return;
-    await _router.push<void>(AppRoutes.market(symbol, tab: _currentTab));
-  }
+  /// G2: الـ Home = شاشة الذهب (شاشة الأداة انحذفت). كل مدخل كان يفتحها
+  /// (سعر رأس Signals، إشعار تنبيه سعر، صف تنبيه، وسم أداة بخبر / منشور) بيروح
+  /// لتبويب Home على جذره. من أي تبويب أو من شاشة فوق الـ shell.
+  void goToGold() => _router.go(AppRoutes.home);
 
   // ── Signals ───────────────────────────────────────────────
 
@@ -172,7 +171,7 @@ extension AppNavigator on BuildContext {
   Future<void> pushNewsDetail(String articleId) => _router.push<void>(AppRoutes.newsDetail(articleId));
 
   /// N1: قارئ المقال الأصلي (شاشة كاملة بدون شريط سفلي) - نفس حماية الضغطة
-  /// المزدوجة تبع [pushMarket]
+  /// المزدوجة تبع [pushAiSetup]
   Future<void> pushNewsReader(String articleId) async {
     if (!_claimPush()) return;
     await _router.push<void>(AppRoutes.newsReader(articleId));

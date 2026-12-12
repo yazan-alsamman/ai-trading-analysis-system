@@ -32,7 +32,7 @@ import 'package:trading_app/features/comments/models/comment.dart';
 import 'package:trading_app/features/comments/view_models/comments_view_model.dart';
 import 'package:trading_app/features/community/views/community_screen.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
-import 'package:trading_app/features/markets/views/market_screen.dart';
+import 'package:trading_app/features/home/views/home_screen.dart';
 import 'package:trading_app/features/news/data/caching_news_repository.dart';
 import 'package:trading_app/features/news/data/news_repository.dart';
 import 'package:trading_app/features/news/models/news_models.dart';
@@ -792,7 +792,7 @@ void main() {
       }
     });
 
-    testWidgets('a catalog tag opens the Market screen; "Not analysed yet" on the article', (tester) async {
+    testWidgets('G2: a catalog tag opens Home (the gold screen); "Not analysed yet" on the article', (tester) async {
       final server = _NewsServer();
       await _pumpNews(tester, server);
       await _openArticle(tester, 'Story a2');
@@ -802,7 +802,8 @@ void main() {
       expect(tester.getSize(tag).height, greaterThanOrEqualTo(48));
       await tester.tap(tag);
       await tester.pumpAndSettle();
-      expect(find.byType(MarketScreen), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(testRouter(tester).routerDelegate.currentConfiguration.uri.path, AppRoutes.home);
     });
 
     testWidgets('an article outside the loaded list comes from GET /news/{id}; unknown = not found', (tester) async {

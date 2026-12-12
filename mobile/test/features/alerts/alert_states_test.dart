@@ -17,7 +17,7 @@ import 'package:trading_app/features/alerts/models/price_alert.dart';
 import 'package:trading_app/features/alerts/view_models/alerts_view_model.dart';
 import 'package:trading_app/features/alerts/widgets/alerts_section.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
-import 'package:trading_app/features/markets/views/market_screen.dart';
+import 'package:trading_app/features/home/views/home_screen.dart';
 import 'package:trading_app/features/notifications/views/notifications_screen.dart';
 
 import '../../helpers/fake_alerts.dart';
@@ -345,16 +345,16 @@ void main() {
       });
     }
 
-    testWidgets('Market screen: Active then History for this instrument; Set alert with a 1 week expiry',
-        (tester) async {
+    // G2: "Set alert" is on Home (the gold screen); the alert list lives in
+    // Notifications → Alerts only (the Market screen's own section is gone)
+    testWidgets('Home: Set alert with a 1 week expiry → Active in Notifications → Alerts', (tester) async {
       usePhoneSize(tester, height: 2600);
       await tester.pumpWidget(await testScope(
-        const TestApp(home: MarketScreen(symbol: 'XAU/USD')),
+        const TestApp(home: HomeScreen()),
         overrides: storedAlerts([history[2], history[3], history[4]]),
       ));
       await tester.pumpAndSettle();
-      expect(find.text('Alert history'), findsOneWidget);
-      expect(find.text('Active alerts'), findsNothing, reason: 'no active alert for XAU/USD yet');
+      expect(find.text('Alert history'), findsNothing, reason: 'Home shows no alert list');
 
       await tester.tap(find.text('Set alert'));
       await tester.pumpAndSettle();
@@ -365,12 +365,17 @@ void main() {
       await tester.tap(find.text('Create alert'));
       await tester.pumpAndSettle();
 
-      final container = ProviderScope.containerOf(tester.element(find.byType(MarketScreen)));
+      final container = ProviderScope.containerOf(tester.element(find.byType(HomeScreen)));
       final created = container
           .read(alertsViewModelProvider)
           .requireValue
           .firstWhere((a) => a.symbol == 'XAU/USD' && a.status == AlertStatus.active);
       expect(created.expiresAt, kTestNow.add(const Duration(days: 7)));
+
+      await tester.tap(find.byIcon(Icons.notifications_none_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining(RegExp(r'^Alerts')).first);
+      await tester.pumpAndSettle();
       expect(find.text('Active alerts'), findsOneWidget);
       expect(top(tester, find.text('Active alerts')), lessThan(top(tester, find.text('Alert history'))));
       expect(find.textContaining('Active · Until '), findsOneWidget);

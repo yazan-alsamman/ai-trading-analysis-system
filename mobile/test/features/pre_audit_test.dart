@@ -73,9 +73,12 @@ void main() {
       expect(find.text(_noticeEn), findsOneWidget);
     });
 
-    testWidgets('Home', (tester) async {
+    // G2 (USER DECISION 2026-12-13): Home = header, AI setup line, chart, Set
+    // alert only. The AI line carries no model numbers; the detail it opens
+    // carries the notice.
+    testWidgets('Home (G2): no notice block; the AI setup detail carries it', (tester) async {
       await _pump(tester, const HomeScreen(), height: 2000);
-      expect(find.byType(NotAdviceNotice), findsOneWidget);
+      expect(find.byType(NotAdviceNotice), findsNothing);
       expect(find.text('Analysis only, not financial advice. Model probabilities can be wrong.'), findsNothing);
     });
 

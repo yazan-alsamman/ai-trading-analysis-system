@@ -27,7 +27,6 @@ import 'package:trading_app/features/markets/data/market_data_repository.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
 import '../../helpers/fake_market.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
-import 'package:trading_app/features/markets/views/market_screen.dart';
 import 'package:trading_app/features/markets/widgets/last_updated_line.dart';
 import 'package:trading_app/features/markets/widgets/price_chart.dart';
 import 'package:trading_app/features/news/data/caching_news_repository.dart';
@@ -253,7 +252,7 @@ void main() {
     testWidgets('an alert offline (G1: always on the server): needs a connection, the sheet and the price stay', (tester) async {
       await pumpScreen(
         tester,
-        const MarketScreen(symbol: 'XAU/USD'),
+        const HomeScreen(),
         db: await savedCache(tester),
         height: 2400,
       );
@@ -272,7 +271,7 @@ void main() {
 
   group('Low data mode', () {
     testWidgets('off by default: no pill, chart animates with the full window', (tester) async {
-      await pumpScreen(tester, const MarketScreen(symbol: 'XAU/USD'), db: emptyCache(), offline: false);
+      await pumpScreen(tester, const HomeScreen(), db: emptyCache(), offline: false);
       expect(find.byType(LowDataPill), findsNothing);
       final chart = tester.widget<PriceChart>(find.byType(PriceChart));
       expect(chart.animated, isTrue);
@@ -281,7 +280,7 @@ void main() {
 
     testWidgets('on: "Low data mode" pill (polite), chart without animation and a smaller window', (tester) async {
       final handle = tester.ensureSemantics();
-      final container = await pumpScreen(tester, const MarketScreen(symbol: 'XAU/USD'),
+      final container = await pumpScreen(tester, const HomeScreen(),
           db: emptyCache(), offline: false, prefs: {kLowDataModeKey: true});
       expect(find.text('Low data mode'), findsOneWidget);
       final pill = tester.getSemantics(find.byType(LowDataPill));
@@ -410,7 +409,7 @@ void main() {
           await pumpScreen(tester, const NotificationsScreen(), db: db, locale: locale, theme: theme, height: 3200);
           expect(find.byType(LastUpdatedLine), findsOneWidget);
           expect(tester.takeException(), isNull);
-          await pumpScreen(tester, const MarketScreen(symbol: 'XAU/USD'),
+          await pumpScreen(tester, const HomeScreen(),
               db: db, locale: locale, theme: theme, prefs: {kLowDataModeKey: true}, height: 3200);
           expect(find.byType(LowDataPill), findsOneWidget);
           expect(tester.takeException(), isNull);

@@ -261,14 +261,6 @@ class AppLocalizations {
       'simulateOfflineSubtitle': 'Debug builds only',
 
       // FX sessions (redesign 2026-10)
-      'sessionSydney': 'Sydney',
-      'sessionTokyo': 'Tokyo',
-      'sessionLondon': 'London',
-      'sessionNewYork': 'New York',
-      'sessionSummaryClosed': 'Market closed (weekend)',
-      'sessionSummaryBetween': 'Between sessions',
-      'sessionSummaryOne': '{name} session',
-      'sessionSummaryOverlap': '{names} overlap',
       'directionLong': 'Long',
       'directionShort': 'Short',
       'directionNeutral': 'Neutral',
@@ -277,7 +269,6 @@ class AppLocalizations {
       'ohlcHigh': 'High',
       'ohlcLow': 'Low',
       'ohlcClose': 'Close',
-      'watchlist': 'Watchlist',
       'watchlistEmpty': 'Gold isn’t available right now',
       'watchlistEmptyBody': 'The server didn’t list the gold instrument. Try again in a moment.',
       'watchlistError': 'Prices could not be loaded.',
@@ -375,7 +366,6 @@ class AppLocalizations {
       'alertErrorPositive': 'The price must be above zero',
       'alertErrorCurrent': 'That is the current price',
       'alertCreateFailed': 'The alert could not be saved. Try again.',
-      'yourAlerts': 'Your alerts',
       'alertActive': 'Active',
       'alertPaused': 'Paused',
       'alertTriggered': 'Triggered',
@@ -1093,6 +1083,14 @@ class AppLocalizations {
       'aiRMinus': 'minus {value} R',
       'aiSetupBadge': 'AI setup',
       'aiSetupHomeBadge': 'AI setup · {direction}',
+      'aiSetupLineBuy': 'AI setup: Buy gold',
+      'aiSetupLineSell': 'AI setup: Sell gold',
+      'aiSetupLineView': 'View',
+      'goldName': 'Gold',
+      'goldPriceSpoken': '{price} US dollars',
+      'change24hSpokenUp': 'up {value} percent in 24 hours',
+      'change24hSpokenDown': 'down {value} percent in 24 hours',
+      'change24hSpokenFlat': 'unchanged in 24 hours',
       'aiSetupOpenHint': 'Opens the setup details',
       'aiConfidenceTitle': 'Confidence',
       'aiConfidenceHigh': 'High probability',
@@ -1597,14 +1595,6 @@ class AppLocalizations {
       'simulateOfflineSubtitle': 'في نسخ التطوير فقط',
 
       // FX sessions (redesign 2026-10)
-      'sessionSydney': 'سيدني',
-      'sessionTokyo': 'طوكيو',
-      'sessionLondon': 'لندن',
-      'sessionNewYork': 'نيويورك',
-      'sessionSummaryClosed': 'السوق مغلق (عطلة نهاية الأسبوع)',
-      'sessionSummaryBetween': 'بين الجلسات',
-      'sessionSummaryOne': 'جلسة {name}',
-      'sessionSummaryOverlap': 'تداخل {names}',
       'directionLong': 'صعود',
       'directionShort': 'هبوط',
       'directionNeutral': 'محايد',
@@ -1613,7 +1603,6 @@ class AppLocalizations {
       'ohlcHigh': 'أعلى',
       'ohlcLow': 'أدنى',
       'ohlcClose': 'إغلاق',
-      'watchlist': 'قائمة المتابعة',
       'watchlistEmpty': 'الذهب غير متاح حاليًا',
       'watchlistEmptyBody': 'لم يُدرج الخادم أداة الذهب. حاول مرة أخرى بعد قليل.',
       'watchlistError': 'تعذّر تحميل الأسعار.',
@@ -1711,7 +1700,6 @@ class AppLocalizations {
       'alertErrorPositive': 'يجب أن يكون السعر أكبر من صفر',
       'alertErrorCurrent': 'هذا هو السعر الحالي',
       'alertCreateFailed': 'تعذّر حفظ التنبيه. حاول مجددًا.',
-      'yourAlerts': 'تنبيهاتك',
       'alertActive': 'نشط',
       'alertPaused': 'متوقف',
       'alertTriggered': 'تم التنبيه',
@@ -2429,6 +2417,14 @@ class AppLocalizations {
       'aiRMinus': 'ناقص {value} R',
       'aiSetupBadge': 'فرصة ذكاء اصطناعي',
       'aiSetupHomeBadge': 'فرصة ذكاء اصطناعي · {direction}',
+      'aiSetupLineBuy': 'فرصة ذكاء اصطناعي: شراء الذهب',
+      'aiSetupLineSell': 'فرصة ذكاء اصطناعي: بيع الذهب',
+      'aiSetupLineView': 'عرض',
+      'goldName': 'الذهب',
+      'goldPriceSpoken': '{price} دولار أمريكي',
+      'change24hSpokenUp': 'صعود {value} بالمئة خلال 24 ساعة',
+      'change24hSpokenDown': 'هبوط {value} بالمئة خلال 24 ساعة',
+      'change24hSpokenFlat': 'دون تغيير خلال 24 ساعة',
       'aiSetupOpenHint': 'يفتح تفاصيل الفرصة',
       'aiConfidenceTitle': 'الثقة',
       'aiConfidenceHigh': 'احتمال مرتفع',
@@ -2936,14 +2932,6 @@ class AppLocalizations {
   String get simulateOfflineSubtitle => _v('simulateOfflineSubtitle');
 
   // FX sessions (redesign 2026-10)
-  String get sessionSydney => _v('sessionSydney');
-  String get sessionTokyo => _v('sessionTokyo');
-  String get sessionLondon => _v('sessionLondon');
-  String get sessionNewYork => _v('sessionNewYork');
-  String get sessionSummaryClosed => _v('sessionSummaryClosed');
-  String get sessionSummaryBetween => _v('sessionSummaryBetween');
-  String sessionSummaryOne(String name) => _f('sessionSummaryOne', {'name': name});
-  String sessionSummaryOverlap(String names) => _f('sessionSummaryOverlap', {'names': names});
   String get directionLong => _v('directionLong');
   String get directionShort => _v('directionShort');
   String get directionNeutral => _v('directionNeutral');
@@ -2953,7 +2941,6 @@ class AppLocalizations {
   String get ohlcHigh => _v('ohlcHigh');
   String get ohlcLow => _v('ohlcLow');
   String get ohlcClose => _v('ohlcClose');
-  String get watchlist => _v('watchlist');
   String get watchlistEmpty => _v('watchlistEmpty');
   String get watchlistEmptyBody => _v('watchlistEmptyBody');
   String get watchlistError => _v('watchlistError');
@@ -3045,7 +3032,6 @@ class AppLocalizations {
   String get alertErrorPositive => _v('alertErrorPositive');
   String get alertErrorCurrent => _v('alertErrorCurrent');
   String get alertCreateFailed => _v('alertCreateFailed');
-  String get yourAlerts => _v('yourAlerts');
   String get alertActive => _v('alertActive');
   String get alertPaused => _v('alertPaused');
   String get alertTriggered => _v('alertTriggered');
@@ -3851,6 +3837,14 @@ class AppLocalizations {
   String aiRMinus(String value) => _f('aiRMinus', {'value': value});
   String get aiSetupBadge => _v('aiSetupBadge');
   String aiSetupHomeBadge(String direction) => _f('aiSetupHomeBadge', {'direction': direction});
+  String get aiSetupLineBuy => _v('aiSetupLineBuy');
+  String get aiSetupLineSell => _v('aiSetupLineSell');
+  String get aiSetupLineView => _v('aiSetupLineView');
+  String get goldName => _v('goldName');
+  String goldPriceSpoken(String price) => _f('goldPriceSpoken', {'price': price});
+  String change24hSpokenUp(String value) => _f('change24hSpokenUp', {'value': value});
+  String change24hSpokenDown(String value) => _f('change24hSpokenDown', {'value': value});
+  String get change24hSpokenFlat => _v('change24hSpokenFlat');
   String get aiSetupOpenHint => _v('aiSetupOpenHint');
   String get aiConfidenceTitle => _v('aiConfidenceTitle');
   String get aiConfidenceHigh => _v('aiConfidenceHigh');

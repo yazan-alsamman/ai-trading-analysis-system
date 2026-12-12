@@ -24,7 +24,6 @@ import '../../features/help/views/legal_screen.dart';
 import '../../features/home/views/home_screen.dart';
 import '../../features/coach/views/coach_screen.dart';
 import '../../features/coach/views/coach_session_screen.dart';
-import '../../features/markets/views/market_screen.dart';
 import '../../features/membership/views/plans_screen.dart';
 import '../../features/news/views/article_reader_screen.dart';
 import '../../features/news/views/news_detail_screen.dart';
@@ -72,11 +71,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     navigatorKey: appNavigatorKey,
     initialLocation: kDebugMode && _openDesignGallery ? AppRoutes.designSystem : AppRoutes.splash,
     refreshListenable: refresh,
-    redirect: (context, state) => authRedirect(
-      path: state.uri.path,
-      signedIn: ref.read(authStateProvider).isSignedIn,
-      sessionRestored: ref.read(sessionRestoredProvider),
-    ),
+    redirect: (context, state) =>
+        authRedirect(
+          path: state.uri.path,
+          signedIn: ref.read(authStateProvider).isSignedIn,
+          sessionRestored: ref.read(sessionRestoredProvider),
+        ) ??
+        // G2: مسارات شاشة الأداة القديمة → الـ Home (شاشة الذهب)
+        AppRoutes.legacyMarketRedirect(state.uri.path),
     errorBuilder: (context, state) => UnknownRouteScreen(routeName: state.uri.toString()),
     routes: _routes(),
   );
@@ -150,7 +152,6 @@ List<RouteBase> _routes() => [
                 path: AppRoutes.home,
                 builder: (context, state) => const HomeScreen(),
                 routes: [
-                  _marketRoute(),
                   _aiSetupRoute(),
                   GoRoute(path: 'notifications', builder: (context, state) => const NotificationsScreen()),
                 ],
@@ -173,7 +174,6 @@ List<RouteBase> _routes() => [
                       ),
                     ],
                   ),
-                  _marketRoute(),
                   _aiSetupRoute(),
                 ],
               ),
@@ -185,7 +185,6 @@ List<RouteBase> _routes() => [
                 path: AppRoutes.assistant,
                 builder: (context, state) => const AssistantScreen(),
                 routes: [
-                  _marketRoute(),
                   _aiSetupRoute(),
                   // R7b: نتيجة تحليل صورة الشارت
                   GoRoute(
@@ -214,7 +213,6 @@ List<RouteBase> _routes() => [
                       ),
                     ],
                   ),
-                  _marketRoute(),
                   _aiSetupRoute(),
                   // R8: ملف خبير حقيقي
                   GoRoute(
@@ -278,13 +276,6 @@ List<RouteBase> _routes() => [
       ),
     ];
 
-/// شاشة الأداة - بكل فرع (instance جديد لكل واحد)، حتى تنفتح جوّا التبويب يلي
-/// انضغط منه وما تنقل المستخدم لتبويب تاني
-GoRoute _marketRoute() => GoRoute(
-      path: 'market/:symbol',
-      builder: (context, state) => MarketScreen(symbol: state.pathParameters['symbol']!),
-    );
-
 /// R6c: لوحة الخبير (Profile + Community). لغير الخبير المسار بيرجع لجذر التبويب.
 /// "View all" = كل المحادثات؛ "preview" = ملفك متل ما بيشوفه المتداول.
 GoRoute _expertDashboardRoute() => GoRoute(
@@ -309,7 +300,7 @@ GoRoute _expertDashboardRoute() => GoRoute(
       ],
     );
 
-/// R7a: تفاصيل AI setup (`ai-setup/:id`) بكل فرع فيه شاشة الأداة
+/// R7a: تفاصيل AI setup (`ai-setup/:id`) بفروع Home / Signals / Assistant / Community
 GoRoute _aiSetupRoute() => GoRoute(
       path: 'ai-setup/:id',
       builder: (context, state) => AiSetupDetailScreen(setupId: state.pathParameters['id']!),

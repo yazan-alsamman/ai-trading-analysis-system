@@ -111,7 +111,8 @@ class NewsDetailScreen extends ConsumerWidget {
                     children: [
                       if (tone != null) tone,
                       for (final symbol in article.symbols)
-                        SymbolTag(symbol, onTap: () => context.pushMarket(symbol)),
+                        // G2: وسم الذهب → تبويب Home (شاشة الذهب)
+                        SymbolTag(symbol, onTap: context.goToGold),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.lg),

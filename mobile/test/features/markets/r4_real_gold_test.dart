@@ -1,7 +1,6 @@
 // R4: real gold (XAU/USD) prices and candles on the hybrid catalog. Fake Dio /
 // fake repositories only - never the real network.
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,7 +9,9 @@ import 'package:trading_app/core/network/api_config.dart';
 import 'package:trading_app/core/network/api_exception.dart';
 import 'package:trading_app/core/network/api_providers.dart';
 import 'package:trading_app/core/widgets/source_tag.dart';
-import 'package:trading_app/features/home/widgets/watchlist_row.dart';
+import 'package:trading_app/core/widgets/price_flash.dart';
+import 'package:trading_app/features/home/views/home_screen.dart';
+import 'package:trading_app/features/home/widgets/gold_header_card.dart';
 import 'package:trading_app/features/markets/data/api_market_data_repository.dart';
 import 'package:trading_app/features/markets/data/caching_market_data_repository.dart';
 import 'package:trading_app/features/markets/data/instrument_resolver.dart';
@@ -20,10 +21,8 @@ import 'package:trading_app/features/markets/data/market_providers.dart';
 import 'package:trading_app/features/markets/data/market_status.dart';
 import '../../helpers/fake_market.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
-import 'package:trading_app/features/markets/views/market_screen.dart';
 import 'package:trading_app/features/markets/widgets/feed_status_pill.dart';
 import 'package:trading_app/features/markets/widgets/last_updated_line.dart';
-import 'package:trading_app/features/markets/widgets/market_hero.dart';
 import 'package:trading_app/features/markets/widgets/market_status_pill.dart';
 import 'package:trading_app/features/markets/widgets/price_chart.dart';
 
@@ -111,12 +110,24 @@ List<Override> _hybridOverrides({DateTime? lastBar, DateTime? marketNow}) => [
 
 Finder _sourceTag(SourceKind kind) => find.byWidgetPredicate((w) => w is SourceTag && w.kind == kind);
 
-Finder _row(String symbol) => find.byWidgetPredicate((w) => w is WatchlistRow && w.instrument.symbol == symbol);
+/// G2: the gold header on Home (the gold screen)
+Finder _header() => find.byType(GoldHeaderCard);
 
-Future<void> _pumpMarket(WidgetTester tester, String symbol, {DateTime? lastBar, DateTime? marketNow}) async {
-  usePhoneSize(tester, height: 1800);
+/// The header's one screen-reader node
+String _headerLabel(WidgetTester tester) =>
+    tester.getSemantics(find.descendant(of: _header(), matching: find.byType(MarketStatusPill))).label;
+
+Future<void> _pumpHome(
+  WidgetTester tester, {
+  DateTime? lastBar,
+  DateTime? marketNow,
+  String locale = 'en',
+  double height = 1800,
+}) async {
+  usePhoneSize(tester, height: height);
   await tester.pumpWidget(await testScope(
-    TestApp(home: MarketScreen(symbol: symbol)),
+    const TestApp(home: HomeScreen()),
+    locale: locale,
     overrides: _hybridOverrides(lastBar: lastBar, marketNow: marketNow),
   ));
   await tester.pumpAndSettle();
@@ -431,17 +442,18 @@ void main() {
   });
 
   group('screens: hidden elements on the real instrument', () {
-    testWidgets('Market (gold, R7a3 no socket = Delayed, never Live): real price, chart, Set alert; no model read, forecast or sizing',
+    // G2: Home is the gold screen (header + chart + Set alert)
+    testWidgets('Home (gold, R7a3 no socket = Delayed, never Live): real price, chart, Set alert; no model read, forecast or sizing',
         (tester) async {
       final semantics = tester.ensureSemantics();
-      await _pumpMarket(tester, 'XAU/USD');
+      await _pumpHome(tester);
       expect(find.text('2624.00'), findsOneWidget, reason: 'the last close of the 1h × 25 series');
-      // U1: المصدر الحقيقي بوصف الشارة الصوتي بدل شارة "Live" تانية
       expect(_sourceTag(SourceKind.live), findsNothing);
       // R7a3: سوق مفتوح بلا WebSocket (R4) = Delayed، مش Live
       expect(find.text('Live'), findsNothing);
       expect(find.text('Delayed'), findsOneWidget);
-      expect(find.bySemanticsLabel('Delayed, Source: live market data'), findsOneWidget);
+      expect(_headerLabel(tester), allOf(startsWith('Gold, 2,624 US dollars, '), contains(', Delayed')));
+      expect(_headerLabel(tester), isNot(contains('Live')));
       expect(find.text('Simulated'), findsNothing);
       expect(_status(tester), MarketStatus.delayed);
       expect(find.byType(FeedStatusPill), findsNothing);
@@ -455,79 +467,56 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('U1/R7a3: gold = market status pill and no source tag; an old pair link = no tag, no feed pill',
+    testWidgets('U1/R7a3: the gold header = market status pill (real source), no feed pill, no source tag',
         (tester) async {
-      final semantics = tester.ensureSemantics();
-      await _pumpMarket(tester, 'XAU/USD');
+      await _pumpHome(tester);
       expect(find.byType(FeedStatusPill), findsNothing);
-      expect(find.byType(MarketStatusPill), findsOneWidget);
+      expect(find.descendant(of: _header(), matching: find.byType(MarketStatusPill)), findsOneWidget);
       expect(tester.widget<MarketStatusPill>(find.byType(MarketStatusPill)).realSource, isTrue);
       expect(find.byType(SourceTag), findsNothing);
-
-      await tester.pumpWidget(const SizedBox()); // شجرة جديدة للأداة التانية
-      await _pumpMarket(tester, 'EUR/USD');
-      expect(find.byType(FeedStatusPill), findsNothing);
-      expect(find.byType(SourceTag), findsNothing);
-      expect(find.text('Simulated'), findsNothing);
       expect(tester.takeException(), isNull);
-      semantics.dispose();
     });
 
-    testWidgets('G1: an old EUR/USD link shows no simulated tag, model read, forecast or Set alert',
+    testWidgets('Market closed (online): last price, the pill + "Opens …" only, no Last updated, no Old data',
         (tester) async {
-      await _pumpMarket(tester, 'EUR/USD');
-      expect(find.text('Simulated'), findsNothing);
-      expect(_sourceTag(SourceKind.live), findsNothing);
-      expect(find.text('Forecast'), findsNothing);
-      expect(find.text('Request analysis'), findsNothing);
-      expect(find.text('Set alert'), findsNothing, reason: 'not an instrument the server lists');
-    });
-
-    testWidgets('Market closed: last price with its time and the "Market closed" pill, no endless loading',
-        (tester) async {
-      await _pumpMarket(tester, 'XAU/USD', lastBar: DateTime.utc(2026, 10, 16, 20), marketNow: _weekend);
+      await _pumpHome(tester, lastBar: DateTime.utc(2026, 10, 16, 20), marketNow: _weekend);
       expect(_status(tester), MarketStatus.closed(opensAt: DateTime.utc(2026, 10, 18, 22)));
       expect(find.text('Market closed'), findsOneWidget);
+      expect(find.textContaining('Opens'), findsOneWidget);
       expect(find.text('2624.00'), findsOneWidget);
-      expect(tester.widget<LastUpdatedLine>(find.byType(LastUpdatedLine)).updatedAt, DateTime.utc(2026, 10, 16, 21));
+      // G2 stale-data rule: closed + online = the pill explains it
+      expect(find.byType(LastUpdatedLine), findsNothing);
+      expect(find.text('Old data'), findsNothing);
       expect(find.byType(PriceChart), findsOneWidget);
+      // R7a3: closed = no price flash
+      expect(tester.widget<PriceFlash>(find.byType(PriceFlash)).flash, isFalse);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Home: one gold row, no source tag (U2), real price, no model read, no simulated pair', (tester) async {
-      usePhoneSize(tester, height: 1800);
-      await tester.pumpWidget(await testScope(const TestApp(), overrides: _hybridOverrides()));
-      await tester.pumpAndSettle();
-      expect(find.byType(WatchlistRow), findsOneWidget);
-      expect(find.descendant(of: _row('XAU/USD'), matching: find.byType(SourceTag)), findsNothing);
-      expect(find.descendant(of: _row('XAU/USD'), matching: find.text('2624.00')), findsOneWidget);
-      expect(find.descendant(of: _row('XAU/USD'), matching: find.textContaining('setup')), findsNothing);
-      expect(
-        find.descendant(
-            of: _row('XAU/USD'), matching: find.byWidgetPredicate((w) => w.runtimeType.toString() == '_ModelReadLine')),
-        findsNothing,
-      );
+    testWidgets('Home: one gold header, no source tag (U2), real price, no model read, no simulated pair',
+        (tester) async {
+      await _pumpHome(tester);
+      expect(_header(), findsOneWidget);
+      expect(find.descendant(of: _header(), matching: find.byType(SourceTag)), findsNothing);
+      expect(find.descendant(of: _header(), matching: find.text('2624.00')), findsOneWidget);
+      expect(find.textContaining('AI setup'), findsNothing, reason: 'no current setup');
       for (final s in ['EUR/USD', 'GBP/USD', 'USD/JPY']) {
-        expect(_row(s), findsNothing, reason: s);
+        expect(find.textContaining(s), findsNothing, reason: s);
       }
       expect(find.text('Simulated'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
-    // U2 / G1: the gold row has no source tag, and nothing says Simulated
+    // U2 / G1: the gold header has no source tag, and nothing says Simulated
     for (final (locale, simulated, live) in [('en', 'Simulated', 'Live'), ('ar', 'محاكاة', 'مباشر')]) {
-      testWidgets('U2 ($locale): the gold Home row has no source tag; no "$simulated" anywhere',
-          (tester) async {
+      testWidgets('U2 ($locale): the gold Home header has no source tag; no "$simulated" anywhere', (tester) async {
         final semantics = tester.ensureSemantics();
-        usePhoneSize(tester, height: 1800);
-        await tester.pumpWidget(await testScope(const TestApp(), locale: locale, overrides: _hybridOverrides()));
-        await tester.pumpAndSettle();
-        final gold = _row('XAU/USD');
-        expect(find.descendant(of: gold, matching: find.byType(SourceTag)), findsNothing);
-        expect(find.descendant(of: gold, matching: find.text(live)), findsNothing);
+        await _pumpHome(tester, locale: locale);
+        expect(find.descendant(of: _header(), matching: find.byType(SourceTag)), findsNothing);
+        expect(find.descendant(of: _header(), matching: find.text(live)), findsNothing);
         expect(_sourceTag(SourceKind.live), findsNothing);
         expect(find.text(simulated), findsNothing);
-        final goldLabel = tester.getSemantics(gold).label;
+        final goldLabel = _headerLabel(tester);
         expect(goldLabel, isNot(contains(live)));
         expect(goldLabel, isNot(contains(simulated)));
         expect(tester.takeException(), isNull);
@@ -535,63 +524,22 @@ void main() {
       });
     }
 
-    testWidgets('U2 text scale 2.0: the gold symbol line holds the symbol only, no gap where the tag was',
-        (tester) async {
-      usePhoneSize(tester, height: 2400);
+    testWidgets('text scale 2.0: the gold header (Market closed) and the chart fit', (tester) async {
       useLargeText(tester);
-      await tester.pumpWidget(await testScope(const TestApp(), overrides: _hybridOverrides()));
-      await tester.pumpAndSettle();
-      // G1: السطر فيه الرمز بس (ما عاد في شارة ولا Wrap حواليه)
-      expect(find.descendant(of: _row('XAU/USD'), matching: find.byType(MarketSymbolHero)), findsOneWidget);
-      expect(find.descendant(of: _row('XAU/USD'), matching: find.byType(Wrap)), findsNothing);
-      expect(find.descendant(of: _row('XAU/USD'), matching: find.byType(SourceTag)), findsNothing);
+      await _pumpHome(tester, lastBar: DateTime.utc(2026, 10, 16, 20), marketNow: _weekend, height: 2400);
+      expect(find.descendant(of: _header(), matching: find.text('Market closed')), findsOneWidget);
+      expect(find.byType(PriceChart), findsOneWidget);
+      expect(find.descendant(of: _header(), matching: find.byType(SourceTag)), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Home with the market closed: gold row shows the Market closed pill', (tester) async {
-      usePhoneSize(tester, height: 1800);
-      await tester.pumpWidget(
-        await testScope(
-          const TestApp(),
-          overrides: _hybridOverrides(lastBar: DateTime.utc(2026, 10, 16, 20), marketNow: _weekend),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.descendant(of: _row('XAU/USD'), matching: find.text('Market closed')), findsOneWidget);
-    });
-
-    testWidgets('text scale 2.0: gold row (Market closed) and the gold Market screen fit', (tester) async {
-      usePhoneSize(tester, height: 2400);
-      useLargeText(tester);
-      await tester.pumpWidget(
-        await testScope(
-          const TestApp(),
-          overrides: _hybridOverrides(lastBar: DateTime.utc(2026, 10, 16, 20), marketNow: _weekend),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.descendant(of: _row('XAU/USD'), matching: find.text('Market closed')), findsOneWidget);
-      expect(tester.takeException(), isNull);
-      await tester.tap(_row('XAU/USD'));
-      await tester.pumpAndSettle();
-      expect(find.byType(MarketScreen), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('Arabic (R7a3): the real Market screen without the socket reads متأخر, never مباشر, and says the source',
-        (tester) async {
+    testWidgets('Arabic (R7a3): the gold header without the socket reads متأخر, never مباشر', (tester) async {
       final semantics = tester.ensureSemantics();
-      usePhoneSize(tester, height: 1800);
-      await tester.pumpWidget(await testScope(
-        const TestApp(home: MarketScreen(symbol: 'XAU/USD')),
-        locale: 'ar',
-        overrides: _hybridOverrides(),
-      ));
-      await tester.pumpAndSettle();
+      await _pumpHome(tester, locale: 'ar');
       expect(find.descendant(of: find.byType(MarketStatusPill), matching: find.text('متأخر')), findsOneWidget);
       expect(find.text('مباشر'), findsNothing);
       expect(_sourceTag(SourceKind.live), findsNothing);
-      expect(find.bySemanticsLabel('متأخر, المصدر: بيانات سوق مباشرة'), findsOneWidget);
+      expect(_headerLabel(tester), allOf(startsWith('الذهب, '), contains('متأخر')));
       expect(find.text('محاكاة'), findsNothing);
       semantics.dispose();
     });

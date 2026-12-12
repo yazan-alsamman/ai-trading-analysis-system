@@ -11,7 +11,7 @@ import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/core/widgets/app_illustration.dart';
 import 'package:trading_app/features/alerts/models/price_alert.dart';
 import 'package:trading_app/features/alerts/view_models/alerts_view_model.dart';
-import 'package:trading_app/features/markets/views/market_screen.dart';
+import 'package:trading_app/features/home/views/home_screen.dart';
 import 'package:trading_app/features/notifications/data/notifications_repository.dart';
 import 'package:trading_app/features/notifications/models/app_notification.dart';
 import 'package:trading_app/features/notifications/views/notifications_screen.dart';
@@ -153,12 +153,13 @@ void main() {
     expect(find.byTooltip('Mark all as read'), findsNothing);
   });
 
-  testWidgets('tapping an instrument notification opens its Market screen and marks it read', (tester) async {
+  testWidgets('G2: tapping an instrument notification opens Home (the gold screen) and marks it read', (tester) async {
     await pumpNotifications(tester);
     await tester.tap(find.text('XAU/USD · Long on 1h'));
     await tester.pumpAndSettle();
-    expect(find.byType(MarketScreen), findsOneWidget);
-    final container = ProviderScope.containerOf(tester.element(find.byType(MarketScreen)));
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byType(NotificationsScreen), findsNothing);
+    final container = ProviderScope.containerOf(tester.element(find.byType(HomeScreen)));
     expect(container.read(unreadNotificationsProvider), 2);
   });
 

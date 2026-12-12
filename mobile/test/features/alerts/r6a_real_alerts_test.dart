@@ -24,7 +24,7 @@ import 'package:trading_app/features/alerts/view_models/alerts_view_model.dart';
 import 'package:trading_app/features/alerts/widgets/alerts_section.dart';
 import 'package:trading_app/features/auth/auth_state.dart';
 import 'package:trading_app/features/markets/data/instrument_resolver.dart';
-import 'package:trading_app/features/markets/views/market_screen.dart';
+import 'package:trading_app/features/home/views/home_screen.dart';
 import 'package:trading_app/features/notifications/views/notifications_screen.dart';
 import 'package:trading_app/l10n/app_localizations.dart';
 import 'package:trading_app/models/user_model.dart';
@@ -394,16 +394,17 @@ void main() {
   });
 
   group('UI', () {
-    testWidgets('Market (XAU/USD real + alerts on): Set alert is back and creates on the server', (tester) async {
+    // G2: Set alert lives on Home (the gold screen); the list is in Notifications → Alerts
+    testWidgets('Home (XAU/USD real): Set alert creates on the server; the alert is in Notifications → Alerts',
+        (tester) async {
       final server = _Server();
       usePhoneSize(tester, height: 1800);
       await tester.pumpWidget(await testScope(
-        const TestApp(home: MarketScreen(symbol: 'XAU/USD')),
+        const TestApp(home: HomeScreen()),
         overrides: _realOverrides(server),
       ));
       await tester.pumpAndSettle();
       expect(find.text('Set alert'), findsOneWidget);
-      expect(find.byType(AlertsSection), findsOneWidget);
       await tester.tap(find.text('Set alert'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Create alert'));
@@ -411,8 +412,9 @@ void main() {
       final body = server.sent('POST', '/me/price-alerts').single.data as Map;
       expect(body['instrument_id'], _goldId);
       expect(body['repeat'], 'once');
-      expect(find.text('YOUR ALERTS'), findsOneWidget);
-      expect(find.byType(AlertRow), findsOneWidget);
+      expect(find.byType(AlertRow), findsNothing, reason: 'no alert list on Home');
+      final container = ProviderScope.containerOf(tester.element(find.byType(HomeScreen)));
+      expect(container.read(alertsViewModelProvider).requireValue, hasLength(1));
     });
 
     testWidgets('Set alert on the server: the limit (400) is explained and the draft stays', (tester) async {
@@ -422,7 +424,7 @@ void main() {
             : null;
       usePhoneSize(tester, height: 1800);
       await tester.pumpWidget(await testScope(
-        const TestApp(home: MarketScreen(symbol: 'XAU/USD')),
+        const TestApp(home: HomeScreen()),
         locale: 'ar',
         overrides: _realOverrides(server),
       ));

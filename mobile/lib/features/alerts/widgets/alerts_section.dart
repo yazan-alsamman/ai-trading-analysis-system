@@ -4,59 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/formatters.dart';
 import '../../../core/theme/theme_context.dart';
-import '../../../core/widgets/headings.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../markets/data/market_providers.dart';
 import '../../markets/models/market_models.dart';
 import '../models/price_alert.dart';
 import '../view_models/alerts_view_model.dart';
 
-/// تنبيهات هالأداة بشاشة السوق (بتطلع بس إذا في تنبيهات): قسم "Active" وبعده
-/// "History"، سحب للحذف مع Undo، وزر حسب حالة التنبيه.
-/// R6a: الشاشة انسكّرت = حذف تنبيه خادم مأجّل بينبعت هلق.
-class AlertsSection extends ConsumerStatefulWidget {
-  const AlertsSection({super.key, required this.instrument});
-
-  final Instrument instrument;
-
-  @override
-  ConsumerState<AlertsSection> createState() => _AlertsSectionState();
-}
-
-class _AlertsSectionState extends ConsumerState<AlertsSection> {
-  late final AlertsViewModel _alerts;
-
-  @override
-  void initState() {
-    super.initState();
-    _alerts = ref.read(alertsViewModelProvider.notifier);
-  }
-
-  @override
-  void dispose() {
-    _alerts.commitPendingRemovals();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final instrument = widget.instrument;
-    final alerts = ref.watch(alertsForSymbolProvider(instrument.symbol)).valueOrNull ?? const [];
-    if (alerts.isEmpty) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context)!;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.only(start: AppSpacing.xxs, bottom: AppSpacing.xs),
-          child: Semantics(header: true, child: Eyebrow(l10n.yourAlerts)),
-        ),
-        AlertSections(alerts: alerts, rowBuilder: (alert) => AlertRow(alert: alert, instrument: instrument)),
-      ],
-    );
-  }
-}
+// G2: قسم "Your alerts" تبع شاشة الأداة (`AlertsSection`) انحذف معها؛ القائمة
+// الكاملة بالإشعارات → Alerts (نفس [AlertSections] / [AlertRow]).
 
 /// القسمين: "Active" (نشطة + موقوفة) وبعده "History" (اشتغلت + انتهت، الأحدث
 /// أول). قسم فاضي ما بيطلع، إلا "Active" لما [showEmptyActive] (قائمة الإشعارات).

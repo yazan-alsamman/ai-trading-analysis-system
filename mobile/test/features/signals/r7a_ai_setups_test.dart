@@ -794,39 +794,35 @@ void main() {
 
   // ── Market, Home, notifications ─────────────────────────────
 
-  group('Market chart, Home badge, notification tap', () {
-    testWidgets('gold Market: the current setup draws its levels and a card under the chart', (tester) async {
+  group('Home chart + AI setup line, notification tap', () {
+    // G2: Home is the gold screen; its chart draws the current setup's levels
+    testWidgets('Home chart: the current setup draws its levels; the AI setup line opens it', (tester) async {
       await _pump(
         tester,
-        AppRoutes.market('XAU/USD'),
+        AppRoutes.home,
         server: FakeAiSetupsServer(notifications: [_armed()]),
         height: 3000,
       );
       final chart = tester.widget<PriceChart>(find.byType(PriceChart).first);
       expect(chart.levels, const ChartLevels(entry: 2400.5, stop: 2396.0, target: 2407.25));
-      expect(find.text('AI setup'), findsOneWidget);
-      await tester.tap(find.text('AI setup'));
+      expect(find.text('AI setup: Buy gold'), findsOneWidget);
+      await tester.tap(find.text('AI setup: Buy gold'));
       await tester.pumpAndSettle();
       expect(find.byType(AiSetupDetailScreen), findsOneWidget);
     });
 
-    testWidgets('gold Market without a current setup: no levels, no card', (tester) async {
+    testWidgets('Home chart without a current setup: no levels, no AI setup line', (tester) async {
       await _pump(
         tester,
-        AppRoutes.market('XAU/USD'),
+        AppRoutes.home,
         server: FakeAiSetupsServer(notifications: [_armed(state: 'CLOSED')], predictions: _pastThree()),
         height: 3000,
       );
       expect(tester.widget<PriceChart>(find.byType(PriceChart).first).levels, isNull);
-      expect(find.text('AI setup'), findsNothing);
+      expect(find.textContaining('AI setup'), findsNothing);
     });
 
-    testWidgets('Home gold row: "AI setup · Long" only while a setup is current', (tester) async {
-      await _pump(tester, AppRoutes.home, server: FakeAiSetupsServer(notifications: [_armed()]));
-      expect(find.text('AI setup · Long'), findsOneWidget);
-    });
-
-    testWidgets('Home gold row: no badge without a current setup', (tester) async {
+    testWidgets('Home: an expired setup shows no AI setup line', (tester) async {
       await _pump(tester, AppRoutes.home, server: FakeAiSetupsServer(notifications: [_armed(state: 'EXPIRED')]));
       expect(find.textContaining('AI setup'), findsNothing);
     });

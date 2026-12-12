@@ -22,14 +22,13 @@ import 'package:trading_app/core/network/api_config.dart';
 import 'package:trading_app/core/network/api_exception.dart';
 import 'package:trading_app/core/storage/preferences_provider.dart';
 import 'package:trading_app/features/home/views/home_screen.dart';
-import 'package:trading_app/features/home/widgets/watchlist_row.dart';
+import 'package:trading_app/features/home/widgets/gold_header_card.dart';
 import 'package:trading_app/features/markets/data/api_market_data_repository.dart';
 import 'package:trading_app/features/markets/data/instrument_resolver.dart';
 import 'package:trading_app/features/markets/data/market_cache.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
 import 'package:trading_app/features/markets/models/instrument_catalog.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
-import 'package:trading_app/features/markets/views/market_screen.dart';
 
 import '../helpers/fake_ai_setups.dart';
 import '../helpers/fake_instrument_resolver.dart';
@@ -96,7 +95,7 @@ void main() {
       ('Community', AppRoutes.community),
       ('Profile', AppRoutes.profile),
       ('Alerts (inbox)', AppRoutes.notifications),
-      ('Market (gold, alerts)', AppRoutes.market(kGoldSymbol)),
+      ('Old Market link → Home (G2)', '/home/market/XAU%2FUSD'),
     ]) {
       for (final locale in ['en', 'ar']) {
         testWidgets('$name ($locale) renders with gold only', (tester) async {
@@ -105,10 +104,10 @@ void main() {
           await settleMocks(tester);
           expect(tester.takeException(), isNull);
           _expectGoldOnly('$name $locale');
-          if (route == AppRoutes.home) {
-            expect(find.byType(WatchlistRow), findsOneWidget, reason: 'one gold row, no other instrument');
+          if (route == AppRoutes.home || route.contains('/market/')) {
+            expect(find.byType(GoldHeaderCard), findsOneWidget, reason: 'one gold header, no other instrument');
             expect(
-              find.byWidgetPredicate((w) => w is WatchlistRow && w.instrument.symbol == kGoldSymbol),
+              find.byWidgetPredicate((w) => w is GoldHeaderCard && w.instrument.symbol == kGoldSymbol),
               findsOneWidget,
             );
           }
@@ -116,9 +115,9 @@ void main() {
       }
     }
 
-    testWidgets('Market alerts: "Set alert" on gold, the sheet has no instrument picker', (tester) async {
+    testWidgets('Home alerts (G2): "Set alert" on gold, the sheet has no instrument picker', (tester) async {
       usePhoneSize(tester, height: 2400);
-      await tester.pumpWidget(await testScope(const TestApp(home: MarketScreen(symbol: kGoldSymbol))));
+      await tester.pumpWidget(await testScope(const TestApp(home: HomeScreen())));
       await settleMocks(tester);
       await scrollTo(tester, find.text('Set alert'));
       await tester.tap(find.text('Set alert'));
@@ -172,7 +171,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Gold isn’t available right now'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
-      expect(find.byType(WatchlistRow), findsNothing);
+      expect(find.byType(GoldHeaderCard), findsNothing);
       _expectGoldOnly('Home without gold');
 
       // الخادم صار يعرض الذهب: Try again بيجيبه

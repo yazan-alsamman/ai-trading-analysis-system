@@ -16,7 +16,6 @@ import 'package:trading_app/features/assistant/views/assistant_screen.dart';
 import 'package:trading_app/features/auth/views/otp_screen.dart';
 import 'package:trading_app/features/community/views/community_screen.dart';
 import 'package:trading_app/features/home/views/home_screen.dart';
-import 'package:trading_app/features/markets/views/market_screen.dart';
 import 'package:trading_app/features/markets/widgets/price_chart.dart';
 import 'package:trading_app/features/membership/views/plans_screen.dart';
 import 'package:trading_app/features/news/widgets/news_card.dart';
@@ -38,7 +37,6 @@ class _Screen {
 
 const _screens = [
   _Screen('Home', home: HomeScreen()),
-  _Screen('Market', home: MarketScreen(symbol: 'XAU/USD')),
   _Screen('Signals', home: SignalsScreen()),
   _Screen('Assistant', home: AssistantScreen()),
   _Screen('Community', home: CommunityScreen()),
@@ -176,7 +174,7 @@ void main() {
     testWidgets('the price chart has a text summary: last price, change with its direction word, high and low',
         (tester) async {
       final semantics = tester.ensureSemantics();
-      await _pump(tester, const _Screen('Market', home: MarketScreen(symbol: 'XAU/USD')));
+      await _pump(tester, const _Screen('Home', home: HomeScreen()));
       final label = tester.getSemantics(find.byType(PriceChart)).label;
       expect(label, contains('XAU/USD'));
       expect(label, matches(RegExp(r'(Up|Down|Unchanged|Flat)')));

@@ -11,7 +11,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trading_app/app/app.dart';
 import 'package:trading_app/app/router/app_routes.dart';
 import 'package:trading_app/app/shell/app_shell.dart';
-import 'package:trading_app/app/shell/shell_tab.dart';
 import 'package:trading_app/core/network/api_config.dart';
 import 'package:trading_app/core/network/api_exception.dart';
 import 'package:trading_app/core/network/api_providers.dart';
@@ -21,7 +20,7 @@ import 'package:trading_app/features/auth/data/session_store.dart';
 import 'package:trading_app/features/auth/views/splash_screen.dart';
 import 'package:trading_app/features/auth/views/welcome_screen.dart';
 import 'package:trading_app/features/home/views/home_screen.dart';
-import 'package:trading_app/features/markets/views/market_screen.dart';
+import 'package:trading_app/features/signals/views/ai_setup_detail_screen.dart';
 import 'package:trading_app/models/user_model.dart';
 import 'package:trading_app/services/secure_storage_service.dart';
 
@@ -172,9 +171,9 @@ void main() {
             : const FakeReply(401, {'detail': 'Could not validate credentials'}));
     await _coldStart(tester, config: _realAuth, prefs: session.prefs, secure: session.secure, adapter: adapter);
     expect(find.byType(HomeScreen), findsOneWidget);
-    testRouter(tester).push<void>(AppRoutes.market('XAU/USD', tab: ShellTab.signals));
+    testRouter(tester).push<void>(AppRoutes.aiSetup('s1'));
     await settleMocks(tester);
-    expect(find.byType(MarketScreen), findsOneWidget);
+    expect(find.byType(AiSetupDetailScreen), findsOneWidget);
     expired = true;
 
     final container = _container(tester);

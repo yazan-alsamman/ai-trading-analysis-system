@@ -21,7 +21,7 @@ import 'package:trading_app/core/widgets/price_flash.dart';
 import 'package:trading_app/core/widgets/stat_tiles.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
 import 'package:trading_app/features/markets/data/market_status.dart';
-import 'package:trading_app/features/markets/views/market_screen.dart';
+import 'package:trading_app/features/home/views/home_screen.dart';
 import 'package:trading_app/features/markets/widgets/feed_status_pill.dart';
 import 'package:trading_app/features/markets/widgets/market_status_pill.dart';
 import 'package:trading_app/features/markets/widgets/price_chart.dart';
@@ -127,9 +127,11 @@ void main() {
       expect(find.textContaining('Model read'), findsNothing);
     });
 
-    testWidgets('G1: an old pair link (EUR/USD) opens calmly: no read, Request analysis, forecast or tag', (tester) async {
-      await _pump(tester, AppRoutes.market('EUR/USD'), height: 3000);
-      expect(find.byType(MarketScreen), findsOneWidget);
+    testWidgets('G2: an old pair link (EUR/USD) lands calmly on Home: no read, Request analysis, forecast or tag',
+        (tester) async {
+      await _pump(tester, '/home/market/EUR%2FUSD', height: 3000);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(testRouter(tester).state.uri.path, AppRoutes.home);
       expect(tester.takeException(), isNull);
       expect(find.text('Simulated'), findsNothing);
       expect(find.text('Request analysis'), findsNothing);
@@ -140,7 +142,7 @@ void main() {
   // ── Header card ─────────────────────────────────────────────
 
   group('gold header card', () {
-    testWidgets('name, live price, 24h change with a word, market status pill, follow switch; the price opens Market',
+    testWidgets('name, live price, 24h change with a word, market status pill, follow switch; the price opens Home',
         (tester) async {
       await _pump(tester, AppRoutes.signals);
       final header = find.byType(AiInstrumentHeaderCard);
@@ -163,10 +165,12 @@ void main() {
       expect(find.bySemanticsLabel(RegExp('^XAU/USD, ${RegExp.escape(price)}, (Up|Down|Unchanged) .*24h\$')),
           findsOneWidget);
 
+      // G2: the gold chart is on Home → the price switches to the Home tab
       await tester.tap(find.text(price));
       await tester.pumpAndSettle();
-      expect(find.byType(MarketScreen), findsOneWidget);
-      expect(tester.widget<MarketScreen>(find.byType(MarketScreen)).symbol, 'XAU/USD');
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(testRouter(tester).state.uri.path, AppRoutes.home);
+      expect(find.text('Route not found'), findsNothing);
     });
 
     testWidgets('market closed: the pill says so', (tester) async {

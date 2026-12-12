@@ -27,7 +27,7 @@ void main() {
       expect(authRedirect(path: path, signedIn: false, sessionRestored: true), isNull, reason: path);
     }
     expect(
-      authRedirect(path: AppRoutes.market('EUR/USD'), signedIn: false, sessionRestored: true),
+      authRedirect(path: AppRoutes.signals, signedIn: false, sessionRestored: true),
       AppRoutes.welcome,
     );
     expect(authRedirect(path: AppRoutes.home, signedIn: true, sessionRestored: true), isNull);

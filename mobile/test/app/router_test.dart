@@ -22,9 +22,6 @@ import 'package:trading_app/features/community/views/expert_chat_screen.dart';
 import 'package:trading_app/features/community/views/expert_dashboard_screen.dart';
 import 'package:trading_app/features/help/views/legal_screen.dart';
 import 'package:trading_app/features/home/views/home_screen.dart';
-import 'package:trading_app/features/home/widgets/watchlist_row.dart';
-import 'package:trading_app/features/markets/views/market_screen.dart';
-import 'package:trading_app/features/markets/widgets/market_hero.dart';
 import 'package:trading_app/features/profile/views/profile_screen.dart';
 import 'package:trading_app/features/signals/views/ai_setup_detail_screen.dart';
 import 'package:trading_app/features/signals/views/signals_screen.dart';
@@ -70,17 +67,13 @@ Future<void> _openTab(WidgetTester tester, ShellTab tab) async {
   await tester.pumpAndSettle();
 }
 
-/// الـ tag تبع أول Hero جوّا [of]
-Object _heroTag(WidgetTester tester, Finder of) =>
-    tester.widget<Hero>(find.descendant(of: of, matching: find.byType(Hero)).first).tag;
-
 void main() {
   group('guard (authRedirect)', () {
     test('signed out: every protected path → /welcome; public paths stay', () {
       for (final path in [
         AppRoutes.home,
         AppRoutes.signals,
-        AppRoutes.market('XAU/USD', tab: ShellTab.assistant),
+        '/assistant/market/XAU%2FUSD', // G2: an old Market link
         AppRoutes.aiSetup('s1'),
         AppRoutes.coach,
         AppRoutes.expertChat('expert-1'),
@@ -116,9 +109,9 @@ void main() {
     });
 
     testWidgets('signed out: a protected path opens Welcome, with no bar', (tester) async {
-      await _pump(tester, route: AppRoutes.market('EUR/USD'), signedIn: false);
+      await _pump(tester, route: AppRoutes.signals, signedIn: false);
       expect(find.byType(WelcomeScreen), findsOneWidget);
-      expect(find.byType(MarketScreen), findsNothing);
+      expect(find.byType(SignalsScreen), findsNothing);
       expect(find.byType(NavigationBar), findsNothing);
       expect(_location(tester), AppRoutes.welcome);
     });
@@ -195,8 +188,8 @@ void main() {
       height: 1200,
     );
     await _openTab(tester, ShellTab.signals);
-    // G1: a sub-screen inside the tab (gold Market) + a full-screen route (expert chat)
-    testRouter(tester).push<void>(AppRoutes.market('XAU/USD', tab: ShellTab.signals));
+    // a sub-screen inside the tab (AI setup detail) + a full-screen route (expert chat)
+    testRouter(tester).push<void>(AppRoutes.aiSetup('s1'));
     await tester.pumpAndSettle();
     testRouter(tester).push<void>(AppRoutes.expertChat('expert-1'));
     await tester.pumpAndSettle();
@@ -223,48 +216,90 @@ void main() {
       final homeOffset = tester.state<ScrollableState>(_homeList()).position.pixels;
       expect(homeOffset, greaterThan(0));
 
-      // Signals: شاشة الذهب مفتوحة جوّا التبويب (G1)
-      final goldInSignals = AppRoutes.market('XAU/USD', tab: ShellTab.signals);
+      // Signals: شاشة تفاصيل مفتوحة جوّا التبويب (G2: شاشة الذهب انحذفت)
+      final detailInSignals = AppRoutes.aiSetup('s1');
       await _openTab(tester, ShellTab.signals);
-      testRouter(tester).push<void>(goldInSignals);
+      testRouter(tester).push<void>(detailInSignals);
       await tester.pumpAndSettle();
-      expect(find.byType(MarketScreen), findsOneWidget);
-      expect(_location(tester), goldInSignals);
+      expect(find.byType(AiSetupDetailScreen), findsOneWidget);
+      expect(_location(tester), detailInSignals);
 
       await _openTab(tester, ShellTab.profile);
       expect(find.byType(ProfileScreen), findsOneWidget);
-      expect(find.byType(MarketScreen), findsNothing);
+      expect(find.byType(AiSetupDetailScreen), findsNothing);
 
       // رجوع لـ Signals: الشاشة لسّا فوق التبويب
       await _openTab(tester, ShellTab.signals);
-      expect(find.byType(MarketScreen), findsOneWidget);
-      expect(_location(tester), goldInSignals);
+      expect(find.byType(AiSetupDetailScreen), findsOneWidget);
+      expect(_location(tester), detailInSignals);
 
       // رجوع لـ Home: نفس السكرول
       await _openTab(tester, ShellTab.home);
       expect(find.byType(HomeScreen), findsOneWidget);
       expect(tester.state<ScrollableState>(_homeList()).position.pixels, homeOffset);
 
-      // Back من شاشة الذهب بيرجّع لتبويب Signals، مش لتبويب تاني
+      // Back من شاشة التفاصيل بيرجّع لتبويب Signals، مش لتبويب تاني
       await _openTab(tester, ShellTab.signals);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.byType(MarketScreen), findsNothing);
+      expect(find.byType(AiSetupDetailScreen), findsNothing);
       expect(find.byType(SignalsScreen), findsOneWidget);
       expect(_location(tester), AppRoutes.signals);
     });
 
-    testWidgets('a double tap on a Home row opens one Market screen', (tester) async {
+    // G2: Home is a top-level tab (the gold screen): no back arrow, nothing to pop
+    testWidgets('Home is a tab root: no back arrow, Back does not leave it for another screen', (tester) async {
       await _pump(tester);
-      final row = find.byType(WatchlistRow).first;
-      await tester.tap(row);
-      await tester.tap(row, warnIfMissed: false);
-      await tester.pumpAndSettle();
-      expect(find.byType(MarketScreen, skipOffstage: false), findsOneWidget);
+      expect(find.byType(BackButton), findsNothing);
+      expect(find.byTooltip('Back'), findsNothing);
+      expect(Navigator.of(tester.element(find.byType(HomeScreen))).canPop(), isFalse);
+      expect(_location(tester), AppRoutes.home);
+    });
+  });
 
-      await tester.binding.handlePopRoute();
+  // G2: the Market screen and its routes are gone; every old path lands on Home
+  group('old Market paths → Home', () {
+    test('legacyMarketRedirect: old market paths only', () {
+      for (final path in [
+        '/home/market/XAU%2FUSD',
+        '/signals/market/XAU%2FUSD',
+        '/assistant/market/EUR%2FUSD',
+        '/community/market/XAU%2FUSD',
+        '/profile/market/XAU%2FUSD',
+        '/market/XAU%2FUSD',
+        '/market',
+      ]) {
+        expect(AppRoutes.legacyMarketRedirect(path), AppRoutes.home, reason: path);
+      }
+      for (final path in [
+        AppRoutes.home,
+        AppRoutes.signals,
+        AppRoutes.aiSetup('s1'),
+        '/signals/s1',
+        '/does-not-exist',
+        '/profile/help/legal/nope',
+        '/markets',
+      ]) {
+        expect(AppRoutes.legacyMarketRedirect(path), isNull, reason: path);
+      }
+    });
+
+    for (final path in ['/home/market/XAU%2FUSD', '/signals/market/XAU%2FUSD', '/market/XAU%2FUSD']) {
+      testWidgets('deep link $path opens the Home tab (never Route not found)', (tester) async {
+        await _pump(tester, route: path);
+        expect(find.byType(UnknownRouteScreen), findsNothing);
+        expect(find.textContaining('Route not found'), findsNothing);
+        expect(find.byType(HomeScreen), findsOneWidget);
+        expect(_location(tester), AppRoutes.home);
+        expect(tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex, ShellTab.home.index);
+      });
+    }
+
+    testWidgets('going to an old Market path from another tab lands on the Home tab', (tester) async {
+      await _pump(tester, route: AppRoutes.community);
+      testRouter(tester).go('/community/market/XAU%2FUSD');
       await tester.pumpAndSettle();
-      expect(find.byType(MarketScreen, skipOffstage: false), findsNothing);
+      expect(find.byType(UnknownRouteScreen), findsNothing);
       expect(find.byType(HomeScreen), findsOneWidget);
       expect(_location(tester), AppRoutes.home);
     });
@@ -281,19 +316,6 @@ void main() {
   });
 
   group('Hero tags and the bottom bar', () {
-    testWidgets('Home row → Market: same Hero tag, bar stays visible', (tester) async {
-      await _pump(tester);
-      final row = find.byType(WatchlistRow).first;
-      final symbol = tester.widget<WatchlistRow>(row).instrument.symbol;
-      expect(_heroTag(tester, row), MarketSymbolHero.tag(symbol));
-
-      await tester.tap(row);
-      await tester.pumpAndSettle();
-      expect(_heroTag(tester, find.byType(MarketScreen)), MarketSymbolHero.tag(symbol));
-      expect(_visibleBar(), findsOneWidget);
-      expect(_location(tester), AppRoutes.market(symbol));
-    });
-
     // R7a2: the Signals tab lists real AI setups only; a past setup card opens its
     // detail inside the tab with the bar visible (was the simulated row → detail)
     testWidgets('Signals past setup card → AI setup detail: inside the tab, bar stays visible', (tester) async {

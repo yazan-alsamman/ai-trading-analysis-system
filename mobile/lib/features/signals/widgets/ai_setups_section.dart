@@ -18,6 +18,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../markets/data/instrument_resolver.dart';
 import '../../markets/data/market_providers.dart';
 import '../../markets/data/market_status.dart';
+import '../../markets/widgets/gold_price_status.dart';
 import '../../markets/widgets/market_status_pill.dart';
 import '../view_models/ai_setups_view_model.dart';
 import 'ai_setup_widgets.dart';
@@ -166,6 +167,8 @@ class AiInstrumentHeaderCard extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           _PriceArea(symbol: symbol),
+          // G2: قاعدة البيانات القديمة: "Last updated" بلا اتصال بس، ولا "Old data"
+          _OfflineLastUpdated(symbol: symbol),
           const SizedBox(height: AppSpacing.xs),
           Divider(height: 1, thickness: 1, color: c.hairline),
           _FollowSwitch(symbol: symbol),
@@ -175,7 +178,7 @@ class AiInstrumentHeaderCard extends ConsumerWidget {
   }
 }
 
-/// السعر الكبير + تغيّر 24س. الضغط = شاشة الأداة. مع تقليل الحركة: بلا وميض.
+/// السعر الكبير + تغيّر 24س. الضغط = تبويب Home (G2: شاشة الذهب). مع تقليل الحركة: بلا وميض.
 class _PriceArea extends ConsumerWidget {
   const _PriceArea({required this.symbol});
 
@@ -202,7 +205,8 @@ class _PriceArea extends ConsumerWidget {
             : quote.changePercent > 0
                 ? l10n.directionUp
                 : l10n.directionDown;
-    void open() => context.pushMarket(symbol);
+    // G2: الـ Home هو شاشة الذهب (شاشة الأداة انحذفت)
+    void open() => context.goToGold();
 
     return Semantics(
       container: true,
@@ -268,6 +272,24 @@ class _PriceArea extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// G2: بلا اتصال: "Last updated <الوقت>" تحت السعر (gold_price_status.dart)
+class _OfflineLastUpdated extends ConsumerWidget {
+  const _OfflineLastUpdated({required this.symbol});
+
+  final String symbol;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!goldShowsLastUpdated(ref)) return const SizedBox.shrink();
+    final at = ref.watch(quoteProvider(symbol).select((q) => q?.time));
+    if (at == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xxs),
+      child: GoldLastUpdated(updatedAt: at),
     );
   }
 }

@@ -10,7 +10,7 @@ import '../shell/shell_tab.dart';
 // بريد) - ما في objects بتنمرق بالتنقّل.
 //
 // الشاشات ما بتبني المسارات بإيدها: بتستخدم الـ helpers بـ app_navigator.dart
-// (`context.pushMarket(...)` مثلًا). جدول الـ routes نفسه بـ app_router.dart.
+// (`context.pushAiSetup(...)` مثلًا). جدول الـ routes نفسه بـ app_router.dart.
 abstract final class AppRoutes {
   // ── بدون جلسة (الـ navigator الجذر) ─────────────────────────
   static const String splash = '/splash';
@@ -65,9 +65,16 @@ abstract final class AppRoutes {
   static String otp(String phone, {bool fromSettings = false}) =>
       '$otpVerification?phone=${Uri.encodeQueryComponent(phone)}${fromSettings ? '&from=settings' : ''}';
 
-  /// شاشة الأداة - جوّا التبويب يلي انفتحت منه (حتى الـ Hero والشريط السفلي يضلّوا)
-  static String market(String symbol, {ShellTab tab = ShellTab.home}) =>
-      '${AppRoutes.tab(tab)}/market/${_segment(symbol)}';
+  /// G2: شاشة الأداة انحذفت (الـ Home هو شاشة الذهب). أي مسار قديم ليها
+  /// (`/<tab>/market/<symbol>`، `/market/...`: رابط، إشعار قديم) → `/home`، ولا
+  /// مرة "Route not found". null = مش مسار قديم.
+  static String? legacyMarketRedirect(String path) {
+    final segments = Uri.parse(path).pathSegments;
+    if (segments.isEmpty) return null;
+    if (segments.first == 'market') return home;
+    if (segments.length >= 2 && segments[1] == 'market' && tabOf(path) != null) return home;
+    return null;
+  }
 
   /// R7a: تفاصيل AI setup حقيقي - جوّا التبويب الحالي (`/signals/ai-setup/:id`،
   /// `/<tab>/ai-setup/:id`). المعرّف فيه `:` → مرمّز.
