@@ -127,6 +127,21 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.aiInsights);
   }
 
+  /// المدرّب التدريبي من تبويب Signals
+  Future<void> pushCoach() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.coach);
+  }
+
+  /// جلسة مدرّب (بعد "ابدأ"، أو من قائمة جلساتك)
+  Future<void> pushCoachSession(String sessionId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.coachSession(sessionId));
+  }
+
+  /// "جرّب مرة تانية": الجلسة الجديدة محل المنتهية
+  void replaceCoachSession(String sessionId) => _router.pushReplacement(AppRoutes.coachSession(sessionId));
+
   /// Backtest من "Test on past data" بـ Strategy (بيقرأ الاستراتيجية المحفوظة)
   /// - على الجذر فوق الـ sheet، والرجوع بيرجّع لها. نفس حماية الضغطة المزدوجة.
   Future<void> pushBacktest() async {

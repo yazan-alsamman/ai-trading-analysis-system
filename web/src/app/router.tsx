@@ -37,6 +37,8 @@ const ExpertDetailPage = lazy(() => import('@/features/community/ExpertDetailPag
 const CheckoutReturnPage = lazy(() => import('@/features/subscriptions/CheckoutReturnPage').then((m) => ({ default: m.CheckoutReturnPage })));
 const ExpertStudioPage = lazy(() => import('@/features/expertStudio/ExpertStudioPage').then((m) => ({ default: m.ExpertStudioPage })));
 const AISetupsPage = lazy(() => import('@/features/aiSetups/AISetupsPage').then((m) => ({ default: m.AISetupsPage })));
+const CoachPage = lazy(() => import('@/features/coach/CoachPage').then((m) => ({ default: m.CoachPage })));
+const CoachSessionPage = lazy(() => import('@/features/coach/CoachSessionPage').then((m) => ({ default: m.CoachSessionPage })));
 const AIInsightsPage = lazy(() => import('@/features/aiInsights/AIInsightsPage').then((m) => ({ default: m.AIInsightsPage })));
 const NewsSentimentPage = lazy(() => import('@/features/newsSentiment/NewsSentimentPage').then((m) => ({ default: m.NewsSentimentPage })));
 const CalendarPage = lazy(() => import('@/features/calendar/CalendarPage').then((m) => ({ default: m.CalendarPage })));
@@ -100,6 +102,8 @@ export const router = createBrowserRouter([
       { path: '/calendar', element: page(<CalendarPage />) },
       { path: '/strategies', element: page(<StrategiesPage />) },
       { path: '/backtests', element: page(<BacktestsPage />) },
+      { path: '/coach', element: page(<CoachPage />) },
+      { path: '/coach/:sessionId', element: page(<CoachSessionPage />) },
       { path: '/backtests/:backtestId', element: page(<BacktestDetailPage />) },
       {
         path: '/community',

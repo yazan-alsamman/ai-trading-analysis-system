@@ -36,6 +36,7 @@ import { apiBacktestService, apiInstrumentDirectory, apiStrategyService } from '
 import { apiAdminService } from './adminApi';
 import { apiAISetupService, apiCalendarService } from './aiApi';
 import { apiAIInsightsService, apiAssistantService, apiPredictionService } from './aiInsightsApi';
+import { apiCoachService } from './coachApi';
 import { apiMarketContextService } from './extrasApi';
 import { apiSocialService } from './socialApi';
 
@@ -429,6 +430,7 @@ export function createApiServices(cfg: AppConfig, store: SessionStore, onUnautho
     aiSetups: apiAISetupService(http, socket),
     aiInsights: apiAIInsightsService(http),
     calendar: apiCalendarService(http),
+    coach: apiCoachService(http),
     marketContext: apiMarketContextService(http),
     admin: apiAdminService(http),
     workspacesSync: apiWorkspaceSync(http, socket),

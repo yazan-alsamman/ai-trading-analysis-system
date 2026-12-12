@@ -1,0 +1,277 @@
+import { ArrowLeft, CalendarClock, ChevronsRight, Flag, Pause, Play, SkipForward, StepForward, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { usePreferences, useServices, useToast } from '@/app/contexts';
+import { Badge } from '@/components/ui/Badge';
+import { Button, IconButton } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/Dialog';
+import { Page, PageHeader, Panel, Stat } from '@/components/ui/Panel';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { ErrorState, SkeletonRows } from '@/components/ui/StateViews';
+import { COACH_TIMEFRAMES, type CoachBar, type CoachChartTimeframe, type CoachSession } from '@/domain/coach';
+import { usePageTitle } from '@/hooks/usePageTitle';
+import { useResource } from '@/hooks/useResource';
+import { cn } from '@/lib/cn';
+import { formatDateTime, formatMoney, formatPct, formatPrice } from '@/lib/format';
+import { userMessage } from '@/services/errors';
+import { CoachChart } from './CoachChart';
+import { CoachReportView } from './CoachReportView';
+import { mergeBars, STATUS_TONE } from './coachFormat';
+import { DecisionLog, OrderTicket, PositionsPanel } from './coachParts';
+
+const SECONDS: Record<CoachChartTimeframe, number> = {
+  '1m': 60,
+  '5m': 300,
+  '15m': 900,
+  '1h': 3600,
+  '4h': 14_400,
+};
+const PLAY_MS = 900;
+
+export function CoachSessionPage() {
+  const { sessionId = '' } = useParams();
+  const services = useServices();
+  const loaded = useResource(`coach:session:${sessionId}`, (signal) => services.coach.get(sessionId, { signal }));
+  usePageTitle('Coach session');
+  if (loaded.status === 'loading') {
+    return (
+      <Page>
+        <SkeletonRows rows={8} />
+      </Page>
+    );
+  }
+  if (loaded.status === 'error' || !loaded.data) {
+    return (
+      <Page>
+        <ErrorState error={loaded.error} onRetry={loaded.reload} />
+      </Page>
+    );
+  }
+  return <Replay initial={loaded.data} />;
+}
+
+function Replay({ initial }: { initial: CoachSession }) {
+  const services = useServices();
+  const { timeZone } = usePreferences();
+  const { notify } = useToast();
+  const [session, setSession] = useState(initial);
+  const [timeframe, setTimeframe] = useState<CoachChartTimeframe>(initial.step === '1h' ? '1h' : initial.step === '1m' ? '5m' : initial.step);
+  const [bars, setBars] = useState<CoachBar[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [confirm, setConfirm] = useState<'finish' | 'abandon' | null>(null);
+  const busyRef = useRef(false);
+  const id = session.id;
+  const active = session.status === 'active';
+  const sc = session.scenario;
+
+  // the chart's bars: reloaded on a timeframe change (always up to the cursor, never after)
+  useEffect(() => {
+    const controller = new AbortController();
+    services.coach
+      .bars(id, timeframe, { signal: controller.signal })
+      .then(setBars)
+      .catch((e) => {
+        if (!controller.signal.aborted) notify(userMessage(e), 'danger');
+      });
+    return () => controller.abort();
+  }, [id, timeframe, services, notify]);
+
+  const run = useCallback(
+    async (fn: () => Promise<CoachSession>) => {
+      if (busyRef.current) return;
+      busyRef.current = true;
+      setBusy(true);
+      try {
+        setSession(await fn());
+      } catch (e) {
+        notify(userMessage(e), 'danger');
+        setPlaying(false);
+      } finally {
+        busyRef.current = false;
+        setBusy(false);
+      }
+    },
+    [notify],
+  );
+
+  const advance = useCallback(
+    async (input: { steps?: number; to?: 'next_event' }) => {
+      if (busyRef.current) return;
+      busyRef.current = true;
+      setBusy(true);
+      try {
+        const r = await services.coach.advance(id, input);
+        setSession(r.session);
+        if (timeframe === r.session.step) setBars((prev) => mergeBars(prev, r.bars));
+        else setBars(await services.coach.bars(id, timeframe));
+        if (r.session.status !== 'active') setPlaying(false);
+        const closed = r.session.log.filter((e) => e.kind === 'position_closed' && e.at > session.cursor - 1);
+        for (const e of closed.slice(-2)) {
+          const reason = String(e.data.reason ?? '');
+          if (reason !== 'manual') notify(`#${e.positionId} closed: ${reason.replace('_', ' ')} (${formatMoney(Number(e.data.pnl ?? 0), 'USD', { signed: true })})`, 'info');
+        }
+      } catch (e) {
+        notify(userMessage(e), 'danger');
+        setPlaying(false);
+      } finally {
+        busyRef.current = false;
+        setBusy(false);
+      }
+    },
+    [id, services, timeframe, notify, session.cursor],
+  );
+
+  // play: one step at a time while nothing else runs
+  useEffect(() => {
+    if (!playing || !active) return;
+    const timer = window.setInterval(() => void advance({ steps: 1 }), PLAY_MS);
+    return () => window.clearInterval(timer);
+  }, [playing, active, advance]);
+
+  const released = useMemo(
+    () =>
+      session.events
+        .filter((e) => e.scheduledAt < session.cursor)
+        .map((e) => ({
+          time: Math.floor(e.scheduledAt / 1000),
+          title: e.title,
+        })),
+    [session.events, session.cursor],
+  );
+  const next = session.nextEvent;
+  const a = session.account;
+
+  return (
+    <Page>
+      <PageHeader
+        eyebrow="Trading coach"
+        title={sc.titleEn}
+        meta={<Badge tone={STATUS_TONE[session.status]}>{session.status}</Badge>}
+        description={
+          <span dir="rtl" lang="ar" className="block">
+            {sc.titleAr}
+          </span>
+        }
+        actions={
+          <Link to="/coach" className="inline-flex items-center gap-1 text-sm text-fg-3 hover:text-fg">
+            <ArrowLeft size={14} aria-hidden /> All scenarios
+          </Link>
+        }
+      />
+
+      {session.status === 'finished' && <CoachReportView session={session} onRegenerate={() => run(() => services.coach.regenerateReport(id))} busy={busy} />}
+
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <Panel
+            title={`${sc.symbol} · ${formatDateTime(session.cursor, timeZone)}`}
+            meta={<span className="tabular-nums">{formatPrice(a.lastPrice, sc.precision)}</span>}
+            actions={<SegmentedControl label="Chart timeframe" value={timeframe} onChange={setTimeframe} options={COACH_TIMEFRAMES.map((v) => ({ value: v, label: v }))} />}
+            flush
+          >
+            <CoachChart
+              bars={bars}
+              barSeconds={SECONDS[timeframe]}
+              positions={session.positions}
+              orders={session.orders}
+              trades={session.trades}
+              eventTimes={released}
+              precision={sc.precision}
+            />
+            <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-2">
+              <Button size="sm" icon={StepForward} onClick={() => advance({ steps: 1 })} disabled={!active || busy || playing}>
+                Next bar
+              </Button>
+              <Button size="sm" icon={ChevronsRight} onClick={() => advance({ steps: 12 })} disabled={!active || busy || playing}>
+                +12 bars
+              </Button>
+              <Button size="sm" icon={playing ? Pause : Play} onClick={() => setPlaying((p) => !p)} disabled={!active}>
+                {playing ? 'Pause' : 'Play'}
+              </Button>
+              <Button
+                size="sm"
+                icon={SkipForward}
+                onClick={() => advance({ to: 'next_event' })}
+                disabled={!active || busy || playing}
+                title="Stops 15 minutes before the next high-impact USD release"
+              >
+                Next event
+              </Button>
+              <span className="text-xs text-fg-3">step {session.step}</span>
+              <div className="ml-auto flex items-center gap-2">
+                <Button size="sm" variant="primary" icon={Flag} onClick={() => setConfirm('finish')} disabled={!active || busy}>
+                  Finish &amp; score
+                </Button>
+                <IconButton icon={X} label="Abandon session" size="sm" onClick={() => setConfirm('abandon')} disabled={!active || busy} />
+              </div>
+            </div>
+            <div className="h-1 w-full bg-hover" role="progressbar" aria-label="Scenario progress" aria-valuenow={session.progressPct} aria-valuemin={0} aria-valuemax={100}>
+              <div className="h-1 bg-accent transition-all" style={{ width: `${session.progressPct}%` }} />
+            </div>
+          </Panel>
+          <DecisionLog session={session} timeZone={timeZone} />
+        </div>
+
+        <div className="flex flex-col gap-4">
+          <Panel title="Account">
+            <div className="grid grid-cols-2 gap-3">
+              <Stat label="Equity" value={formatMoney(a.equity, 'USD')} />
+              <Stat
+                label="Open P/L"
+                value={<span className={cn(a.openPnl > 0 && 'text-up', a.openPnl < 0 && 'text-down')}>{formatMoney(a.openPnl, 'USD', { signed: true })}</span>}
+              />
+              <Stat label="Free margin" value={formatMoney(a.freeMargin, 'USD')} />
+              <Stat label="Return" value={formatPct(a.returnPct)} />
+              <Stat label="Max drawdown" value={formatPct(a.maxDrawdownPct)} />
+              <Stat label="Margin level" value={a.marginLevelPct === null ? '—' : formatPct(a.marginLevelPct, 0)} />
+            </div>
+          </Panel>
+          {active && <OrderTicket session={session} busy={busy} onSubmit={(input) => run(() => services.coach.placeOrder(id, input))} />}
+          <PositionsPanel
+            session={session}
+            busy={busy}
+            onClose={(pid) => run(() => services.coach.closePosition(id, pid))}
+            onLevels={(pid, levels) => run(() => services.coach.updateLevels(id, pid, levels))}
+            onCancel={(oid) => run(() => services.coach.cancelOrder(id, oid))}
+          />
+          <Panel title="High-impact USD events" meta={<CalendarClock size={14} aria-hidden />}>
+            {session.events.length === 0 && <p className="text-sm text-fg-3">No high-impact USD event in this scenario’s archive.</p>}
+            <ul className="flex flex-col gap-1.5 text-sm">
+              {session.events.map((e) => (
+                <li key={`${e.title}-${e.scheduledAt}`} className={cn('flex flex-col', next?.scheduledAt === e.scheduledAt && next.title === e.title && 'font-semibold')}>
+                  <span>
+                    {e.title} <span className="text-xs text-fg-3">{formatDateTime(e.scheduledAt, timeZone)}</span>
+                  </span>
+                  <span className="text-xs text-fg-3">
+                    forecast {e.forecast ?? '—'} · previous {e.previous ?? '—'}
+                    {e.released ? ` · actual ${e.actual ?? '—'}` : ''}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        </div>
+      </div>
+
+      <ConfirmDialog
+        open={confirm !== null}
+        title={confirm === 'finish' ? 'Finish and score this session?' : 'Abandon this session?'}
+        description={
+          confirm === 'finish'
+            ? 'Open positions close at the last price you have seen and pending orders are cancelled. Writing the report can take up to a minute.'
+            : 'The session ends without a score.'
+        }
+        confirmLabel={confirm === 'finish' ? 'Finish' : 'Abandon'}
+        destructive={confirm === 'abandon'}
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => {
+          const what = confirm;
+          setConfirm(null);
+          setPlaying(false);
+          void run(() => (what === 'finish' ? services.coach.finish(id) : services.coach.abandon(id)));
+        }}
+      />
+    </Page>
+  );
+}

@@ -1,0 +1,166 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:trading_app/core/data/json.dart';
+import 'package:trading_app/features/coach/data/coach_models.dart';
+import 'package:trading_app/features/coach/data/coach_repository.dart';
+import 'package:trading_app/features/coach/views/coach_screen.dart';
+import 'package:trading_app/features/coach/views/coach_session_screen.dart';
+import 'package:trading_app/features/markets/models/market_models.dart';
+
+import '../../helpers/test_app.dart';
+
+/// المدرّب التدريبي: قراءة جلسة حقيقية مسجّلة من الخادم (نفس fixture الويب)،
+/// قائمة السيناريوهات، الإعادة (التالي بيستدعي advance)، والتقرير.
+Map<String, Object?> _fixture() => jsonDecode(File('test/features/coach/coach_session_finished.json').readAsStringSync()) as Map<String, Object?>;
+
+CoachSession sessionFor(String status) => _session(status: status);
+
+CoachSession _session({String status = 'finished'}) {
+  final json = _fixture()..['status'] = status;
+  if (status == 'active') {
+    json['score'] = null;
+    json['report'] = null;
+  }
+  return CoachSession.fromJson(json)!;
+}
+
+final class FakeCoachRepository implements CoachRepository {
+  FakeCoachRepository({required this.current});
+
+  CoachSession current;
+  int advances = 0;
+  final List<CoachOrderInput> orders = [];
+
+  @override
+  Future<List<CoachScenario>> scenarios() async => [
+        current.scenario,
+        CoachScenario.fromJson(
+            Json({..._fixture()['scenario']! as Map<String, Object?>, 'key': 'gold-covid-2020-03', 'title_en': 'COVID crash', 'available': false}))!,
+      ];
+
+  @override
+  Future<List<CoachSessionSummary>> sessions() async => [];
+
+  @override
+  Future<CoachSession> start(String scenarioKey, String step) async => current;
+
+  @override
+  Future<CoachSession> get(String id) async => current;
+
+  @override
+  Future<List<Candle>> bars(String id, Timeframe timeframe) async => [
+        for (var i = 0; i < 30; i++)
+          Candle(
+              time: DateTime.utc(2022, 9, 12).add(Duration(minutes: 15 * i)),
+              open: 1700.0 + i,
+              high: 1702.0 + i,
+              low: 1699.0 + i,
+              close: 1701.0 + i,
+              volume: 0),
+      ];
+
+  @override
+  Future<CoachSession> advance(String id, {int steps = 1, bool toNextEvent = false}) async {
+    advances += steps;
+    return current;
+  }
+
+  @override
+  Future<CoachSession> placeOrder(String id, CoachOrderInput order) async {
+    orders.add(order);
+    return current;
+  }
+
+  @override
+  Future<CoachSession> cancelOrder(String id, int orderId) async => current;
+
+  @override
+  Future<CoachSession> updateLevels(String id, int positionId, {double? stopLoss, double? takeProfit}) async => current;
+
+  @override
+  Future<CoachSession> closePosition(String id, int positionId) async => current;
+
+  @override
+  Future<CoachSession> finish(String id) async => current;
+
+  @override
+  Future<CoachSession> abandon(String id) async => current;
+}
+
+String _texts(WidgetTester tester) => tester.widgetList<Text>(find.byType(Text)).map((t) => t.data ?? '').join('\n');
+
+void main() {
+  test('reads a recorded server session', () {
+    final s = _session();
+    expect(s.status, 'finished');
+    expect(s.scenario.key, 'gold-rates-2022-09');
+    expect(s.score!.total, 40);
+    expect(s.score!.grade, 'D');
+    expect(s.score!.axes.keys, containsAll(['risk', 'execution', 'discipline', 'outcome']));
+    expect(s.trades, hasLength(2));
+    expect(s.report!.fromModel, isFalse);
+    expect(s.report!.summary, isNotEmpty);
+  });
+
+  test('order input sends no price for a market order', () {
+    const order = CoachOrderInput(side: 'buy', type: 'market', lots: 0.1, price: 1700, stopLoss: 1690, note: '  ');
+    expect(order.toJson(), containsPair('price', null));
+    expect(order.toJson(), containsPair('note', null));
+    expect(order.toJson(), containsPair('stop_loss', 1690.0));
+  });
+
+  for (final locale in ['en', 'ar']) {
+    testWidgets('scenario list: available and coming soon ($locale)', (tester) async {
+      usePhoneSize(tester, height: 2400);
+      final repo = FakeCoachRepository(current: _session());
+      await tester.pumpWidget(await testScope(
+        const TestApp(home: CoachScreen()),
+        locale: locale,
+        overrides: [coachRepositoryProvider.overrideWithValue(repo)],
+      ));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final texts = _texts(tester);
+      expect(texts, contains(locale == 'en' ? 'Trading coach' : 'المدرّب التدريبي'));
+      expect(texts, contains(locale == 'en' ? 'Coming soon' : 'قريبًا'));
+    });
+
+    testWidgets('replay: next asks the server ($locale)', (tester) async {
+      usePhoneSize(tester, height: 2400);
+      final repo = FakeCoachRepository(current: _session(status: 'active'));
+      await tester.pumpWidget(await testScope(
+        TestApp(home: CoachSessionScreen(sessionId: repo.current.id)),
+        locale: locale,
+        overrides: [coachRepositoryProvider.overrideWithValue(repo)],
+      ));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text(locale == 'en' ? 'Next ${repo.current.step}' : 'التالي ${repo.current.step}'));
+      await tester.pumpAndSettle();
+      expect(repo.advances, 1);
+      await tester.tap(find.text('\u2066×10\u2069'));
+      await tester.pumpAndSettle();
+      expect(repo.advances, 11);
+    });
+
+    testWidgets('finished session shows the score and report ($locale)', (tester) async {
+      usePhoneSize(tester, height: 3200);
+      final repo = FakeCoachRepository(current: _session());
+      await tester.pumpWidget(await testScope(
+        TestApp(home: CoachSessionScreen(sessionId: repo.current.id)),
+        locale: locale,
+        overrides: [coachRepositoryProvider.overrideWithValue(repo)],
+      ));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final texts = _texts(tester);
+      expect(texts, contains('40'));
+      expect(texts, contains('D'));
+      expect(texts, contains(repo.current.report!.summary));
+      expect(texts, contains(locale == 'en' ? 'Coach’s report' : 'تقرير المدرّب'));
+    });
+  }
+}

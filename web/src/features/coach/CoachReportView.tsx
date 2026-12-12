@@ -1,0 +1,202 @@
+import { RefreshCw, Sparkles } from 'lucide-react';
+import { useMemo } from 'react';
+import { usePreferences } from '@/app/contexts';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Panel, Stat } from '@/components/ui/Panel';
+import { TableRegion, Td, Th } from '@/components/ui/Table';
+import { AXIS_LABEL, type CoachFinding, type CoachSession } from '@/domain/coach';
+import { cn } from '@/lib/cn';
+import { formatDateTime, formatMoney, formatPct, formatPrice } from '@/lib/format';
+import { SeriesChart } from '../chart/SeriesChart';
+
+const AXES: CoachFinding['axis'][] = ['risk', 'execution', 'discipline', 'outcome'];
+
+/** The result of a finished session: the rule score, the AI report, the trades. */
+export function CoachReportView({ session, onRegenerate, busy }: { session: CoachSession; onRegenerate: () => void; busy: boolean }) {
+  const { timeZone } = usePreferences();
+  const score = session.score;
+  const report = session.report;
+  const p = session.scenario.precision;
+  const equity = useMemo(
+    () => [
+      {
+        name: 'Equity',
+        points: session.equityCurve.map((x) => ({
+          time: x.time,
+          value: x.value,
+        })),
+      },
+    ],
+    [session.equityCurve],
+  );
+  if (!score) return null;
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <Panel title="Your score">
+        {score.status === 'no_trades' ? (
+          <p className="text-sm text-fg-2">No trades: nothing to score.</p>
+        ) : (
+          <div className="flex flex-col gap-4">
+            <div className="flex items-baseline gap-3">
+              <span className="text-5xl font-semibold tabular-nums">{score.total}</span>
+              <span className="text-fg-3">/ 100</span>
+              <Badge tone={score.grade === 'A' || score.grade === 'B' ? 'up' : score.grade === 'C' ? 'warning' : 'down'} className="ml-auto text-base">
+                {score.grade}
+              </Badge>
+            </div>
+            <ul className="flex flex-col gap-2">
+              {AXES.map((axis) => {
+                const a = score.axes[axis];
+                if (!a) return null;
+                const pct = a.max ? (a.points / a.max) * 100 : 0;
+                return (
+                  <li key={axis}>
+                    <div className="flex justify-between text-xs">
+                      <span>{AXIS_LABEL[axis]}</span>
+                      <span className="tabular-nums text-fg-3">
+                        {a.points} / {a.max}
+                      </span>
+                    </div>
+                    <div className="mt-1 h-1.5 rounded bg-hover">
+                      <div className={cn('h-1.5 rounded', pct >= 70 ? 'bg-up' : pct >= 45 ? 'bg-warning' : 'bg-down')} style={{ width: `${pct}%` }} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <Stat label="Return" value={formatPct(score.returnPct)} />
+          <Stat label="Buy & hold" value={formatPct(score.buyHoldPct)} hint="the same period" />
+          <Stat label="Max drawdown" value={formatPct(score.maxDrawdownPct)} />
+          <Stat label="Win rate" value={formatPct(score.winRatePct, 0)} hint={`${score.trades} trades`} />
+        </div>
+      </Panel>
+
+      <Panel
+        title="Coach report"
+        meta={
+          report && (
+            <span className="flex items-center gap-1">
+              <Sparkles size={12} aria-hidden /> {report.source === 'model' ? (report.model ?? 'AI model') : 'Template (the model was unavailable)'}
+            </span>
+          )
+        }
+        actions={
+          report?.source === 'template' && score.status === 'scored' ? (
+            <Button size="sm" icon={RefreshCw} onClick={onRegenerate} loading={busy}>
+              Ask the AI again
+            </Button>
+          ) : null
+        }
+      >
+        {report && (
+          <div dir="rtl" lang="ar" className="flex flex-col gap-3 text-sm leading-relaxed">
+            <p className="text-base">{report.summary}</p>
+            {report.strengths.length > 0 && (
+              <section>
+                <h3 className="mb-1 font-semibold text-up">نقاط القوة</h3>
+                <ul className="list-disc pr-5">
+                  {report.strengths.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {report.mistakes.length > 0 && (
+              <section>
+                <h3 className="mb-1 font-semibold text-down">أهم الأخطاء</h3>
+                <ul className="flex flex-col gap-1.5">
+                  {report.mistakes.map((m) => (
+                    <li key={m.title + m.detail}>
+                      <span className="font-medium">{m.title}: </span>
+                      {m.detail}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            <section>
+              <h3 className="mb-1 font-semibold text-accent">تمارين للمرة الجاية</h3>
+              <ol className="list-decimal pr-5">
+                {report.drills.map((d) => (
+                  <li key={d}>{d}</li>
+                ))}
+              </ol>
+            </section>
+          </div>
+        )}
+      </Panel>
+
+      {score.status === 'scored' && (
+        <Panel title="How the score was computed" flush className="lg:col-span-2">
+          <TableRegion label="Score rules">
+            <thead>
+              <tr>
+                <Th>Axis</Th>
+                <Th>القاعدة</Th>
+                <Th numeric>Points</Th>
+                <Th>التفاصيل</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {score.findings.map((f) => (
+                <tr key={f.key} className="border-t border-line">
+                  <Td className="text-fg-3">{AXIS_LABEL[f.axis]}</Td>
+                  <Td dir="rtl">{f.titleAr}</Td>
+                  <Td numeric className={cn(f.points < f.max * 0.5 && 'text-down')}>
+                    {f.points} / {f.max}
+                  </Td>
+                  <Td dir="rtl" className="text-fg-2">
+                    {f.detailAr}
+                  </Td>
+                </tr>
+              ))}
+            </tbody>
+          </TableRegion>
+        </Panel>
+      )}
+
+      {session.trades.length > 0 && (
+        <Panel title="Trades & equity" className="lg:col-span-2">
+          <SeriesChart label="Account equity during the scenario" lines={equity} height={180} />
+          <TableRegion label="Closed trades" className="mt-3">
+            <thead>
+              <tr>
+                <Th>#</Th>
+                <Th>Side</Th>
+                <Th numeric>Lots</Th>
+                <Th>Entry</Th>
+                <Th>Exit</Th>
+                <Th>Reason</Th>
+                <Th numeric>P/L</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {session.trades.map((t) => (
+                <tr key={t.id} className="border-t border-line">
+                  <Td>{t.id}</Td>
+                  <Td>{t.side}</Td>
+                  <Td numeric>{t.lots}</Td>
+                  <Td>
+                    {formatPrice(t.entryPrice, p)} <span className="text-xs text-fg-3">{formatDateTime(t.entryTime, timeZone)}</span>
+                  </Td>
+                  <Td>
+                    {formatPrice(t.exitPrice, p)} <span className="text-xs text-fg-3">{formatDateTime(t.exitTime, timeZone)}</span>
+                  </Td>
+                  <Td>{t.reason.replace('_', ' ')}</Td>
+                  <Td numeric className={cn(t.pnl > 0 && 'text-up', t.pnl < 0 && 'text-down')}>
+                    {formatMoney(t.pnl, 'USD', { signed: true })}
+                  </Td>
+                </tr>
+              ))}
+            </tbody>
+          </TableRegion>
+        </Panel>
+      )}
+    </div>
+  );
+}

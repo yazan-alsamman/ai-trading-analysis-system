@@ -20,6 +20,7 @@ from datetime import UTC, datetime
 from pydantic import TypeAdapter, ValidationError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
+from app.core.config import get_settings
 from app.core.redis import close_redis
 from app.models.candle import Timeframe
 from app.schemas.market import CandleIn
@@ -242,6 +243,44 @@ async def _run(coro: Awaitable[int]) -> int:
         await close_redis()
 
 
+async def sim_import(args) -> int:
+    from pathlib import Path  # noqa: PLC0415
+
+    from app.sim import importer, service  # noqa: PLC0415
+
+    if bool(args.file) == bool(args.from_candles):
+        print("give exactly one of --file or --from-candles")
+        return 2
+    factory = _default_session_factory()
+    async with factory() as session:
+        if args.file:
+            read, kept = await importer.from_file(
+                session, Path(args.file), args.symbol, args.source_tz, args.keep_all
+            )
+        else:
+            read, kept = await importer.from_candles(
+                session, args.from_candles, args.symbol, args.keep_all
+            )
+        print(f"read {read} bars, stored {kept} for {args.symbol}")
+        for key, cov in (await service.coverage(session)).items():
+            span = f"{cov['first']} .. {cov['last']}"
+            print(f"  {key}: {cov['bars']} bars ({cov['coverage_pct']}%) {span}")
+    return 0
+
+
+async def sim_seed_demo(symbol: str, seed: int) -> int:
+    from app.sim import importer  # noqa: PLC0415
+
+    if get_settings().environment == "production":
+        print("refused: synthetic bars never go to production")
+        return 2
+    factory = _default_session_factory()
+    async with factory() as session:
+        kept = await importer.upsert(session, symbol, importer.demo_bars(symbol, seed))
+    print(f"stored {kept} synthetic bars for {symbol}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -286,7 +325,37 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--instrument-prefix", default=None, help="also delete these test markets")
     p.add_argument("--yes", action="store_true", help="really delete (default: dry run)")
 
+    p = sub.add_parser(
+        "sim-import",
+        help="Load coach-simulator bars (docs/coach-simulator.md) from an MT5 export / CSV, or "
+        "from the platform's own 1m candles",
+    )
+    p.add_argument(
+        "--file", default=None, help="MT5 'Export Bars' file or time,open,high,low,close CSV"
+    )
+    p.add_argument(
+        "--from-candles", default=None, help="copy this instrument's 1m candles, e.g. XAU/USD"
+    )
+    p.add_argument("--symbol", default="XAUUSD", help="the scenario symbol (default XAUUSD)")
+    p.add_argument(
+        "--source-tz",
+        default=None,
+        help="the file's clock, e.g. Europe/Athens (FxPro MT5); default UTC",
+    )
+    p.add_argument("--keep-all", action="store_true", help="keep bars outside the scenario windows")
+
+    p = sub.add_parser(
+        "sim-seed-demo",
+        help="DEVELOPMENT ONLY: synthetic coach-simulator bars for every scenario window",
+    )
+    p.add_argument("--symbol", default="XAUUSD")
+    p.add_argument("--seed", type=int, default=7)
+
     args = parser.parse_args(argv)
+    if args.command == "sim-import":
+        return asyncio.run(sim_import(args))
+    if args.command == "sim-seed-demo":
+        return asyncio.run(sim_seed_demo(args.symbol, args.seed))
     if args.command == "create-admin":
         return asyncio.run(create_admin(args.email, args.password))
     if args.command == "seed-instruments":

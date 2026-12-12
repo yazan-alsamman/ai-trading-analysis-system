@@ -18,6 +18,7 @@ import type {
   AISetupService,
   ApiKeyService,
   CalendarService,
+  CoachService,
   AdminService,
   MarketContextService,
   AssistantService,
@@ -417,6 +418,25 @@ const demoCalendar = (): CalendarService => {
   return { events: no, history: no };
 };
 
+const demoCoach = (): CoachService => {
+  const no = backendOnly('The coach simulator');
+  return {
+    scenarios: no,
+    sessions: no,
+    start: no,
+    get: no,
+    bars: no,
+    advance: no,
+    placeOrder: no,
+    cancelOrder: no,
+    updateLevels: no,
+    closePosition: no,
+    finish: no,
+    abandon: no,
+    regenerateReport: no,
+  };
+};
+
 export function createDemoServices(getSession: () => Session | null): Services {
   const market = new DemoMarket();
   return {
@@ -443,6 +463,7 @@ export function createDemoServices(getSession: () => Session | null): Services {
     aiSetups: demoAISetups(),
     aiInsights: demoAIInsights(),
     calendar: demoCalendar(),
+    coach: demoCoach(),
     marketContext: demoMarketContext(),
     admin: demoAdmin(),
   };

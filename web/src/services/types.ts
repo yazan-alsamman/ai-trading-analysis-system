@@ -11,6 +11,7 @@ import type { ChartAnalysis, ChartAnalysisInput, DailyQuota, HeadlineClassificat
 import type { AIExplanation, AIFollow, AIGrade, AISetup, AISetupEvent, AISetupInstrument, AISetupSize, AITake, AITrade } from '@/domain/aiSetups';
 import type { ApiKey, ApiKeyInput, ApiKeyScope, ApiKeyUsageDay } from '@/domain/apiKeys';
 import type { CalendarEvent, CalendarQuery, CalendarResult } from '@/domain/calendar';
+import type { CoachBar, CoachChartTimeframe, CoachOrderInput, CoachScenario, CoachSession, CoachSessionSummary, CoachStep } from '@/domain/coach';
 import type { BacktestComparison, BacktestInput, BacktestProgressEvent, BacktestResult, BacktestStatus, BacktestSummary, BacktestTrade } from '@/domain/backtests';
 import type { AlertTrigger, ChannelStatus, NotificationPreferences, PushDevice, TelegramLink, TestDelivery } from '@/domain/notificationSettings';
 import type { ServerWorkspace, ServerWorkspaceSummary, SharedWorkspace, WorkspaceShare, WorkspaceStateDoc, WorkspaceUpdatedEvent } from '@/domain/serverWorkspaces';
@@ -418,6 +419,24 @@ export interface CalendarService {
   history(eventKey: string, options?: CallOptions): Promise<CalendarEvent[]>;
 }
 
+/** The trading coach simulator (docs/coach-simulator.md): historical scenarios, scored. */
+export interface CoachService {
+  scenarios(options?: CallOptions): Promise<CoachScenario[]>;
+  sessions(options?: CallOptions): Promise<CoachSessionSummary[]>;
+  start(scenarioKey: string, step: CoachStep): Promise<CoachSession>;
+  get(id: string, options?: CallOptions): Promise<CoachSession>;
+  /** The bars up to the cursor, never after it. */
+  bars(id: string, timeframe: CoachChartTimeframe, options?: CallOptions): Promise<CoachBar[]>;
+  advance(id: string, input: { steps?: number; to?: 'next_event' }): Promise<{ session: CoachSession; bars: CoachBar[] }>;
+  placeOrder(id: string, input: CoachOrderInput): Promise<CoachSession>;
+  cancelOrder(id: string, orderId: number): Promise<CoachSession>;
+  updateLevels(id: string, positionId: number, levels: { stopLoss: number | null; takeProfit: number | null }): Promise<CoachSession>;
+  closePosition(id: string, positionId: number): Promise<CoachSession>;
+  finish(id: string): Promise<CoachSession>;
+  abandon(id: string): Promise<CoachSession>;
+  regenerateReport(id: string): Promise<CoachSession>;
+}
+
 /** Read-only market context: news detail, sentiment, sources, server indicators, risk schema, data health. */
 export interface MarketContextService {
   article(articleId: string, options?: CallOptions): Promise<NewsArticle>;
@@ -507,6 +526,7 @@ export interface Services {
   aiSetups: AISetupService;
   aiInsights: AIInsightsService;
   calendar: CalendarService;
+  coach: CoachService;
   marketContext: MarketContextService;
   admin: AdminService;
 }

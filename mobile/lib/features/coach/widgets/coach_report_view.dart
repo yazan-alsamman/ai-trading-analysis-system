@@ -1,0 +1,209 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/router/app_navigator.dart';
+import '../../../core/theme/theme_context.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_card.dart';
+import '../../../l10n/app_localizations.dart';
+import '../data/coach_models.dart';
+import '../data/coach_repository.dart';
+import 'coach_format.dart';
+
+/// نتيجة جلسة منتهية: الدرجة من 100 والتقدير، المحاور الأربعة، تقرير المدرّب
+/// (ملخّص، نقاط قوة، أخطاء، تمارين)، وتفاصيل كل قاعدة. الدرجة من قواعد ثابتة،
+/// والتقرير بيشرحها بس.
+class CoachReportView extends ConsumerStatefulWidget {
+  const CoachReportView({super.key, required this.session});
+
+  final CoachSession session;
+
+  @override
+  ConsumerState<CoachReportView> createState() => _CoachReportViewState();
+}
+
+class _CoachReportViewState extends ConsumerState<CoachReportView> {
+  bool _restarting = false;
+
+  Future<void> _again() async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _restarting = true);
+    try {
+      final s = widget.session;
+      final next = await ref.read(coachRepositoryProvider).start(s.scenario.key, s.step);
+      ref.invalidate(coachSessionsProvider);
+      if (mounted) context.replaceCoachSession(next.id);
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(coachErrorText(l10n, error))));
+    } finally {
+      if (mounted) setState(() => _restarting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final c = context.colors;
+    final gutter = AppSpacing.gutter(context);
+    final s = widget.session;
+    final score = s.score;
+    final report = s.report;
+
+    Widget section(String title, List<Widget> children) => AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(header: true, child: Text(title, style: context.textTheme.titleSmall)),
+              const SizedBox(height: AppSpacing.xs),
+              ...children,
+            ],
+          ),
+        );
+    Widget bullet(String text, {Color? color}) => Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 7),
+                child: Icon(Icons.circle, size: 6, color: color ?? c.fg3),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(child: Text(text, style: context.textTheme.bodyMedium)),
+            ],
+          ),
+        );
+
+    return ListView(
+      padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xxl),
+      children: [
+        AppCard(
+          highlight: true,
+          child: Row(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.coachScore, style: context.textTheme.labelMedium!.copyWith(color: c.fg2)),
+                  Semantics(
+                    label: score?.total == null ? l10n.coachNoScore : l10n.coachScoreSpoken(coachScoreText(score!.total!)),
+                    child: ExcludeSemantics(
+                      child: Text(
+                        score?.total == null ? '—' : coachScoreText(score!.total!),
+                        style: context.textTheme.displaySmall!.copyWith(fontFamily: 'JetBrainsMono', color: c.accent),
+                      ),
+                    ),
+                  ),
+                  Text(l10n.coachOutOf100, style: context.textTheme.bodySmall),
+                ],
+              ),
+              const Spacer(),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (score?.grade != null) Text(score!.grade!, style: context.textTheme.headlineMedium!.copyWith(color: c.accent)),
+                  Text(coachSignedPct(score?.returnPct ?? s.account.returnPct),
+                      style: context.textTheme.titleSmall!.copyWith(color: coachPnlColor(c, s.account.returnPct))),
+                  if (score?.totalR != null) Text('${score!.totalR! >= 0 ? '+' : ''}${score.totalR!.toStringAsFixed(1)}R', style: context.textTheme.bodySmall),
+                ],
+              ),
+            ],
+          ),
+        ),
+        if (score != null && score.total != null && score.cap != null && score.total! >= score.cap!) ...[
+          const SizedBox(height: AppSpacing.sm),
+          AppCard(color: c.dangerSoft, child: Text(l10n.coachCapped(coachScoreText(score.cap!)), style: context.textTheme.bodyMedium)),
+        ],
+        if (score != null && score.axes.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          section(l10n.coachAxes, [
+            for (final MapEntry(key: axis, value: (points, max)) in score.axes.entries)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: Text(coachAxis(l10n, axis), style: context.textTheme.bodyMedium)),
+                        Text(ltr('${coachScoreText(points)} / ${coachScoreText(max)}'), style: context.textTheme.labelLarge),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
+                    LinearProgressIndicator(
+                      value: max <= 0 ? 0 : (points / max).clamp(0.0, 1.0),
+                      minHeight: 6,
+                      borderRadius: AppRadii.pillAll,
+                      color: max > 0 && points / max >= 0.7 ? c.up : (max > 0 && points / max >= 0.4 ? c.warning : c.down),
+                      backgroundColor: c.inset,
+                    ),
+                  ],
+                ),
+              ),
+          ]),
+        ],
+        if (report != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          section(l10n.coachReport, [
+            Text(report.summary, style: context.textTheme.bodyMedium),
+            const SizedBox(height: AppSpacing.xxs),
+            Text(report.fromModel ? l10n.coachReportByModel : l10n.coachReportByTemplate, style: context.textTheme.labelSmall!.copyWith(color: c.fg3)),
+          ]),
+          if (report.strengths.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.md),
+            section(l10n.coachStrengths, [for (final t in report.strengths) bullet(t, color: c.up)]),
+          ],
+          if (report.mistakes.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.md),
+            section(l10n.coachMistakes, [
+              for (final (title, detail) in report.mistakes)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: context.textTheme.titleSmall!.copyWith(color: c.down)),
+                      Text(detail, style: context.textTheme.bodyMedium),
+                    ],
+                  ),
+                ),
+            ]),
+          ],
+          if (report.drills.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.md),
+            section(l10n.coachDrills, [for (final t in report.drills) bullet(t, color: c.accent)]),
+          ],
+        ],
+        if (score != null && score.findings.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: Text(l10n.coachRules, style: context.textTheme.titleSmall),
+            children: [
+              for (final f in score.findings)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: Text(f.titleAr),
+                  subtitle: Text(f.detailAr),
+                  trailing: Text(ltr('${coachScoreText(f.points)}/${coachScoreText(f.max)}'), style: context.textTheme.labelLarge),
+                ),
+              for (final m in score.mistakes)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  leading: Icon(Icons.error_outline_rounded, color: c.down, size: AppSizes.iconMd),
+                  title: Text(m.detailAr),
+                  subtitle: Text(coachScenarioTime(m.at)),
+                ),
+            ],
+          ),
+        ],
+        const SizedBox(height: AppSpacing.md),
+        Text(l10n.coachHindsight, style: context.textTheme.bodySmall),
+        const SizedBox(height: AppSpacing.md),
+        AppButton(label: l10n.coachTryAgain, icon: Icons.replay_rounded, loading: _restarting, onPressed: _again, expand: true),
+      ],
+    );
+  }
+}

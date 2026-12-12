@@ -23,6 +23,8 @@ import '../../features/community/views/expert_detail_screen.dart';
 import '../../features/help/views/help_about_screen.dart';
 import '../../features/help/views/legal_screen.dart';
 import '../../features/home/views/home_screen.dart';
+import '../../features/coach/views/coach_screen.dart';
+import '../../features/coach/views/coach_session_screen.dart';
 import '../../features/ai_insights/views/ai_insights_screen.dart';
 import '../../features/insights/views/insights_screen.dart';
 import '../../features/markets/views/market_screen.dart';
@@ -171,6 +173,16 @@ List<RouteBase> _routes() => [
                 routes: [
                   GoRoute(path: 'insights', builder: (context, state) => const InsightsScreen()),
                   GoRoute(path: 'ai-insights', builder: (context, state) => const AiInsightsScreen()),
+                  GoRoute(
+                    path: 'coach',
+                    builder: (context, state) => const CoachScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':sessionId',
+                        builder: (context, state) => CoachSessionScreen(sessionId: state.pathParameters['sessionId']!),
+                      ),
+                    ],
+                  ),
                   // فوق sheet الـ Strategy (الجذر)، فالرجوع بيرجّع للـ sheet المفتوحة
                   GoRoute(
                     path: 'backtest',

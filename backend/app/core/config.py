@@ -358,6 +358,12 @@ class Settings(BaseSettings):
     paper_max_price_age_minutes: int = 15
     paper_max_open_positions: int = 50
     paper_max_pending_orders: int = 50
+    # Trading coach simulator (docs/coach-simulator.md): historical gold scenarios replayed bar by
+    # bar on a virtual account, scored by rules, with an AI report. Off until the scenario bars
+    # are imported on the server (python -m app.cli sim-import).
+    sim_coach_enabled: bool = False
+    sim_max_active_sessions: int = 3  # per user; the oldest active one must be finished first
+    sim_report_timeout_seconds: float = 40  # hosted model, then Gemini, then the template
 
     @field_validator("api_docs_enabled", "ctrader_account_id", mode="before")
     @classmethod

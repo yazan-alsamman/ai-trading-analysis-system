@@ -38,6 +38,10 @@ class SignalsScreen extends ConsumerWidget {
                 sliver: const AiSetupsSection(),
               ),
               SliverPadding(
+                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, 0),
+                sliver: const SliverToBoxAdapter(child: CoachLink()),
+              ),
+              SliverPadding(
                 padding: EdgeInsets.fromLTRB(gutter, AppSpacing.lg, gutter, AppSpacing.xxl),
                 sliver: const SliverToBoxAdapter(child: NotAdviceNotice()),
               ),
@@ -67,6 +71,38 @@ class AiInsightsLink extends StatelessWidget {
           ExcludeSemantics(child: Icon(Icons.auto_awesome_outlined, size: AppSizes.iconMd, color: c.accent)),
           const SizedBox(width: AppSpacing.sm),
           Expanded(child: Text(l10n.aiInsightsTitle, style: context.textTheme.titleSmall)),
+          ExcludeSemantics(child: Icon(Icons.chevron_right_rounded, size: AppSizes.iconMd, color: c.fg3)),
+        ],
+      ),
+    );
+  }
+}
+
+/// مدخل المدرّب التدريبي: مواقف تاريخية صعبة على الذهب، درجة من 100 وتقرير
+class CoachLink extends StatelessWidget {
+  const CoachLink({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final c = context.colors;
+    return AppCard(
+      onTap: context.pushCoach,
+      semanticLabel: l10n.coachOpen,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      child: Row(
+        children: [
+          ExcludeSemantics(child: Icon(Icons.school_outlined, size: AppSizes.iconMd, color: c.accent)),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.coachTitle, style: context.textTheme.titleSmall),
+                Text(l10n.coachLinkHint, style: context.textTheme.bodySmall),
+              ],
+            ),
+          ),
           ExcludeSemantics(child: Icon(Icons.chevron_right_rounded, size: AppSizes.iconMd, color: c.fg3)),
         ],
       ),
