@@ -8,13 +8,41 @@ import numba
 import numpy as np
 import pandas as pd
 
+from .cand_lab import entries_ok
 from .cand_redundancy import universe as _universe_v1  # reuse loaders, then repair
+from .raw_traits2 import units
 
 TS = "D:/trading_senior/data/processed/"
 
 
-def universe(b) -> pd.DataFrame:
-    U = _universe_v1(b)
+def raw_rows_v3(b) -> pd.DataFrame:
+    """v3 (2026-12-12, owner-approved fixes):
+    - SWARM with the 0.9 H1-ATR stop (r_atr / filled_atr) instead of the fixed $15 stop, whose size went from ~6.5 ATR
+      (2017) to ~0.8 ATR (2026) and made SWARM's R scale change over the years;
+    - exact bar mapping for SWARM; one entry rule set for every family: cand_lab.entries_ok at the signal bar (pos - 1)."""
+    parts = [d.assign(family=f"{e}:{f}") for e, f, d in units(b) if e != "T_SWARM"]
+    rows = pd.read_parquet(TS + "intra_f_h_rows.parquet", columns=["i", "side", "r_atr", "filled_atr", "entry_time"])
+    rows = rows[rows["filled_atr"].astype(bool)]
+    fam = pd.read_parquet(TS + "intra_f_h_fam.parquet", columns=["i", "family"]).drop_duplicates()
+    sw = rows.merge(fam, on="i")
+    pos = b.index.get_indexer(pd.DatetimeIndex(pd.to_datetime(sw["entry_time"], utc=True)))
+    parts.append(pd.DataFrame({"pos": pos, "side": sw["side"].to_numpy(), "r": sw["r_atr"].to_numpy(),
+                               "family": "T_SWARM:" + sw["family"].astype(str)}))
+    U = pd.concat([q[["pos", "side", "r", "family"]] for q in parts], ignore_index=True)
+    U = U[(U["pos"] >= 1) & (U["pos"] < len(b) - 1) & U["r"].notna()].reset_index(drop=True)
+    U["eligible"] = entries_ok(b, U["pos"].to_numpy() - 1)
+    return U
+
+
+def universe(b, version: str = "v3", report: dict | None = None) -> pd.DataFrame:
+    if version == "v3":
+        U = raw_rows_v3(b)
+        if report is not None:
+            e = U.assign(eng=U["family"].str.split(":").str[0]).groupby("eng")["eligible"].mean()
+            report["eligible_share_by_engine"] = e.round(4).to_dict()
+        U = U[U["eligible"]].drop(columns="eligible")
+    else:
+        U = _universe_v1(b)
     # 1. drop rows that were pad-mapped: re-derive exactness from the source times is not possible here, so
     #    drop everything on the last bar (where post-END rows collapsed) and rows whose bar is not their own time.
     U = U[U["pos"] < len(b) - 1].copy()
