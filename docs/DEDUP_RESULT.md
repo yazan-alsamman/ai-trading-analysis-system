@@ -16,13 +16,13 @@
 
 ## Why: the "duplicates" are the best trades
 
-| B, FIRST30: removed trades | count | mean R | engine's overall mean R |
+| B, FIRST30: removed trades | count | mean R | engine's mean R, all its B trades |
 |---|---|---|---|
-| T_SWARM | 585 | **+0.39** | ≈ +0.33 |
-| T_TREND | 730 | **+0.33** | ≈ +0.24 |
-| MODEL | 288 | **+0.42** | ≈ +0.13 |
-| COMP | 116 | +0.33 | ≈ +0.22 |
-| $50 | 203 | +0.17 | ≈ +0.06 |
+| T_SWARM | 585 | **+0.39** | +0.34 |
+| T_TREND | 730 | **+0.33** | +0.23 |
+| MODEL | 288 | **+0.42** | +0.11 |
+| COMP | 116 | +0.33 | +0.22 |
+| $50 | 203 | +0.17 | +0.05 |
 
 - When two engines enter the same side within minutes, that trade is **much better than average** in both windows (A: T_LEVELS removed +0.39, COMP +0.34).
 - So agreement between engines is a **confirmation**, not doubled risk. This matches `AGREE_SELECTOR_RESULT.md` (confirmed trades +0.14 vs −0.03 in 2019–23; +0.37 vs +0.15 in 2025–26).
