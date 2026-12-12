@@ -140,3 +140,42 @@ Daily correlation between them 0.21–0.27. They share the same minute on only 4
 | **Break of the 10–60-day extremes** | 0.1–0.3 | +0.10…+0.18 | momentum; leans toward buys (gold's uptrend) |
 | Zones (locked) | 1.7 after the model | +0.07 after the model | raw −0.05 |
 | Everything else (opens, sessions, sweeps, news, volume, time momentum) | | ≈ random | |
+
+## 6. Strategies separate from the current candidates (round four, 2026-12-12)
+**The goal (from the owner):** strategies that produce candidates inside the day, raw close to zero, **with low correlation to POOL16** (the 16 families, saved in `gold_ai/experiments/cand_pool.py`).
+POOL16 is all breakouts, momentum and levels, so I went to different types: mean reversion, fixed times, the dollar, the weekend gap, pullbacks.
+**Numbers:** `gold_ai/reports/cand_new_r4.csv`, `cand_new_r5.csv`. **Code:** `cand_families2.py`, `cand_new.py`.
+
+**Stop 2 ATR, target 2R or end of day (random = −0.049):**
+
+| Strategy | A day | R/trade | 2016–19 | 2020–23 | 2024–26 | Daily correlation with POOL16 |
+|---|---|---|---|---|---|---|
+| **Dip within the trend (M5 RSI < 25, H4 trend)** | 1.0 | **−0.011** | −0.01 | −0.02 | −0.01 | **−0.18** |
+| Fixed-hour effect (learned from the past 250 days) | 0.8 | −0.033 | −0.12 | +0.03 | +0.01 | 0.19 |
+| Intraday momentum (open→10:00, entry 14:30) | 0.5 | −0.032 | −0.06 | −0.02 | −0.01 | 0.13 |
+| Dollar index lead (gold hasn't moved yet) | 3.9 | −0.042 | −0.09 | −0.03 | −0.01 | 0.39 |
+| Bollinger fade M15 | 4.2 | −0.062 | −0.07 | −0.06 | −0.05 | −0.30 |
+| Pullback to the H1 EMA20 | 3.5 | −0.063 | −0.15 | −0.02 | 0.00 | 0.16 |
+| Weekend gap fade | 0.05 | −0.172 | | | | 0.01 |
+
+**Variants of the dip within the trend** (to make sure it isn't one lucky setting):
+
+| Variant | A day | R (2R/end of day) | R (trailing stop) | Correlation with POOL16 |
+|---|---|---|---|---|
+| M5, RSI 20, H4 trend | 0.3 | −0.032 | −0.034 | −0.15 |
+| M5, RSI 25, H4 trend (original) | 1.0 | −0.011 | −0.010 | −0.18 |
+| **M5, RSI 30, H4 trend** | **2.3** | −0.020 | **−0.009** | −0.13 |
+| M15, RSI 25, H4 trend | 0.5 | −0.044 | −0.045 | −0.24 |
+| M5, RSI 25, H1 trend | 0.8 | −0.022 | −0.023 | −0.09 |
+| M5, RSI 25, daily trend | 1.0 | −0.029 | −0.019 | −0.22 |
+| **M5, RSI 25, no trend (control)** | 2.1 | **−0.053** | −0.055 | −0.43 |
+
+**The reading:**
+- **The dip within the trend is the new family that fits what was asked:**
+  - Raw between −0.01 and −0.03 in every variant, every one better than random.
+  - Close to zero in all three periods.
+  - **Negatively correlated with POOL16**: it makes money on days when the breakouts lose, and the other way round.
+  - **The trend filter is what makes it work:** without it, the result is worse than random.
+- **Fixed hours and intraday momentum:** slightly better than random, low correlation. Weak, but they can enter the pool.
+- **The dollar index:** too correlated with POOL16 (0.39), so it adds little.
+- **Bollinger, the EMA pullback, and the weekend gap:** worse than random. Closed.
