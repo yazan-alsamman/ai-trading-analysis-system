@@ -93,6 +93,10 @@ abstract final class AppRoutes {
 
   static const String insights = '$signals/insights';
   static const String aiInsights = '$signals/ai-insights';
+
+  /// المدرّب التدريبي (سيناريوهات تاريخية) وجلسة وحدة منه
+  static const String coach = '$signals/coach';
+  static String coachSession(String sessionId) => '$coach/${_segment(sessionId)}';
   static const String backtest = '$signals/backtest';
 
   static const String notifications = '$home/notifications';

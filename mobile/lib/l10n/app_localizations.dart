@@ -1486,6 +1486,107 @@ class AppLocalizations {
       'whatsappCouldNotRemove': 'The number couldn’t be removed. Try again.',
       'passwordChangedLogInAgain': 'Password updated. Log in again with your new password.',
       'emailCannotChange': 'The email can’t be changed in the app.',
+      // Coach simulator
+      'coachTitle': 'Trading coach',
+      'coachOpen': 'Open the trading coach',
+      'coachLinkHint': 'Trade real historical crises on a demo account, get a score',
+      'coachIntro': 'Replay hard moments in gold, candle by candle, on a 10,000 USD demo account. You see only the past; the score judges your risk and discipline more than the profit.',
+      'coachOffTitle': 'The coach isn’t available yet',
+      'coachOffBody': 'It opens once the historical data is on the server.',
+      'coachYourSessions': 'Your sessions',
+      'coachBeginner': 'Beginner',
+      'coachIntermediate': 'Intermediate',
+      'coachAdvanced': 'Advanced',
+      'coachDays': '{days} days',
+      'coachStart': 'Start',
+      'coachSoon': 'Coming soon',
+      'coachAccountLine': 'Account {balance} · leverage 1:{leverage}',
+      'coachStepTitle': 'Replay step',
+      'coachStepHint': 'Each “Next” reveals one candle of this size. Smaller is slower but closer to live trading.',
+      'coachStatusActive': 'In progress',
+      'coachStatusAbandoned': 'Abandoned',
+      'coachNoScore': 'No score',
+      'coachMore': 'More',
+      'coachFinish': 'Finish and score',
+      'coachFinishBody': 'Open positions close at the last price, then you get your score and report.',
+      'coachAbandon': 'Abandon',
+      'coachAbandonBody': 'The session ends without a score.',
+      'coachAbandonedTitle': 'Session abandoned',
+      'coachAbandonedBody': 'It ended without a score. Start the scenario again from the coach.',
+      'coachNoBars': 'No candles yet',
+      'coachProgress': 'Scenario progress',
+      'coachNextEvent': 'Next: {title}',
+      'coachForecast': 'forecast {value}',
+      'coachPrevious': 'previous {value}',
+      'coachJump': 'Jump',
+      'coachBuy': 'Buy',
+      'coachSell': 'Sell',
+      'coachNext': 'Next {step}',
+      'coachEquity': 'Equity',
+      'coachOpenPnl': 'Open P/L',
+      'coachReturn': 'Return',
+      'coachFreeMargin': 'Free margin',
+      'coachOpenPositions': 'Open positions',
+      'coachNoPositions': 'No open positions. Waiting is a decision too.',
+      'coachStopValue': 'SL {value}',
+      'coachTargetValue': 'TP {value}',
+      'coachRiskValue': 'risk {value}',
+      'coachEditLevels': 'Edit SL/TP',
+      'coachClose': 'Close',
+      'coachPendingOrders': 'Pending orders',
+      'coachClosedTrades': 'Closed trades ({count})',
+      'coachExitStop': 'Stop loss',
+      'coachExitTarget': 'Take profit',
+      'coachExitStopOut': 'Stop out',
+      'coachExitEnd': 'Scenario end',
+      'coachExitManual': 'Closed by you',
+      'coachMarket': 'Market',
+      'coachLimit': 'Limit',
+      'coachStopOrder': 'Stop',
+      'coachLastPrice': 'Last price {price}',
+      'coachLots': 'Lots',
+      'coachPrice': 'Price',
+      'coachStopLoss': 'Stop loss',
+      'coachTakeProfit': 'Take profit',
+      'coachPlannedRisk': 'Loss at the stop {amount} ({pct}% of equity)',
+      'coachNoStopWarning': 'No stop loss: the risk is unlimited and the score is capped.',
+      'coachWhy': 'Why this trade?',
+      'coachTagTrend': 'Trend',
+      'coachTagLevel': 'Level',
+      'coachTagNews': 'News',
+      'coachTagPattern': 'Pattern',
+      'coachTagGut': 'Gut feeling',
+      'coachNote': 'Note (optional)',
+      'coachPlaceBuy': 'Place buy',
+      'coachPlaceSell': 'Place sell',
+      'coachWidenWarning': 'Moving the stop further away to avoid a loss costs discipline points.',
+      'coachSave': 'Save',
+      'coachErrMargin': 'Not enough free margin for this size.',
+      'coachErrLots': 'Check the size (lots).',
+      'coachErrPrice': 'Check the order price: a buy limit goes below the price, a buy stop above it.',
+      'coachErrStop': 'The stop loss is on the wrong side of the price.',
+      'coachErrTarget': 'The take profit is on the wrong side of the price.',
+      'coachErrNotAvailable': 'This scenario’s data isn’t on the server yet.',
+      'coachErrTooMany': 'Finish or abandon one of your open sessions first.',
+      'coachErrFinished': 'This session has ended.',
+      'coachScore': 'Your score',
+      'coachScoreSpoken': 'Score {value} out of 100',
+      'coachOutOf100': 'out of 100',
+      'coachCapped': 'Capped at {cap}: a trade without a stop or risking more than 2% limits the score.',
+      'coachAxes': 'Breakdown',
+      'coachAxisRisk': 'Risk management',
+      'coachAxisExecution': 'Execution',
+      'coachAxisDiscipline': 'Discipline',
+      'coachAxisOutcome': 'Outcome',
+      'coachReport': 'Coach’s report',
+      'coachReportByModel': 'Written by the AI model from your score.',
+      'coachReportByTemplate': 'Written from your score (template).',
+      'coachStrengths': 'What went well',
+      'coachMistakes': 'What to fix',
+      'coachDrills': 'Practice next',
+      'coachRules': 'Every rule',
+      'coachHindsight': 'A training replay of the past, not advice: nobody knew then what came next.',
+      'coachTryAgain': 'Try this scenario again',
     },
     'ar': {
       // Common
@@ -2929,6 +3030,107 @@ class AppLocalizations {
       'whatsappCouldNotRemove': 'تعذّرت إزالة الرقم. حاول مرة أخرى.',
       'passwordChangedLogInAgain': 'تم تحديث كلمة المرور. سجّل الدخول مجددًا بكلمة المرور الجديدة.',
       'emailCannotChange': 'لا يمكن تغيير البريد الإلكتروني من التطبيق.',
+      // Coach simulator
+      'coachTitle': 'المدرّب التدريبي',
+      'coachOpen': 'افتح المدرّب التدريبي',
+      'coachLinkHint': 'تداول على أزمات تاريخية حقيقية بحساب تجريبي وخود درجة',
+      'coachIntro': 'عيد مواقف صعبة على الذهب شمعة بشمعة، بحساب تجريبي فيه 10,000 دولار. بتشوف الماضي بس، والدرجة بتقيّم إدارة المخاطرة والانضباط أكتر من الربح.',
+      'coachOffTitle': 'المدرّب مش متاح هلق',
+      'coachOffBody': 'رح يفتح أول ما تصير البيانات التاريخية عالسيرفر.',
+      'coachYourSessions': 'جلساتك',
+      'coachBeginner': 'مبتدئ',
+      'coachIntermediate': 'متوسط',
+      'coachAdvanced': 'متقدّم',
+      'coachDays': '{days} أيام',
+      'coachStart': 'ابدأ',
+      'coachSoon': 'قريبًا',
+      'coachAccountLine': 'الحساب {balance} · رافعة 1:{leverage}',
+      'coachStepTitle': 'خطوة الإعادة',
+      'coachStepHint': 'كل "التالي" بيكشف شمعة وحدة من هالحجم. الأصغر أبطأ بس أقرب للتداول الحقيقي.',
+      'coachStatusActive': 'شغّالة',
+      'coachStatusAbandoned': 'متروكة',
+      'coachNoScore': 'بلا درجة',
+      'coachMore': 'المزيد',
+      'coachFinish': 'أنهِ وقيّم',
+      'coachFinishBody': 'الصفقات المفتوحة بتتسكّر على آخر سعر، وبعدين بتاخد درجتك وتقريرك.',
+      'coachAbandon': 'اترك الجلسة',
+      'coachAbandonBody': 'الجلسة بتنتهي بلا درجة.',
+      'coachAbandonedTitle': 'الجلسة متروكة',
+      'coachAbandonedBody': 'انتهت بلا درجة. ابدأ السيناريو من جديد من المدرّب.',
+      'coachNoBars': 'ما في شموع لسّا',
+      'coachProgress': 'التقدّم بالسيناريو',
+      'coachNextEvent': 'الخبر الجاي: {title}',
+      'coachForecast': 'التوقّع {value}',
+      'coachPrevious': 'السابق {value}',
+      'coachJump': 'روح لعنده',
+      'coachBuy': 'شراء',
+      'coachSell': 'بيع',
+      'coachNext': 'التالي {step}',
+      'coachEquity': 'الرصيد الحالي',
+      'coachOpenPnl': 'الربح المفتوح',
+      'coachReturn': 'العائد',
+      'coachFreeMargin': 'الهامش الحر',
+      'coachOpenPositions': 'الصفقات المفتوحة',
+      'coachNoPositions': 'ما في صفقات مفتوحة. الانتظار كمان قرار.',
+      'coachStopValue': 'الوقف {value}',
+      'coachTargetValue': 'الهدف {value}',
+      'coachRiskValue': 'المخاطرة {value}',
+      'coachEditLevels': 'عدّل الوقف والهدف',
+      'coachClose': 'سكّر',
+      'coachPendingOrders': 'الأوامر المعلّقة',
+      'coachClosedTrades': 'الصفقات المسكّرة ({count})',
+      'coachExitStop': 'ضرب الوقف',
+      'coachExitTarget': 'وصل الهدف',
+      'coachExitStopOut': 'إغلاق قسري',
+      'coachExitEnd': 'نهاية السيناريو',
+      'coachExitManual': 'سكّرتها إنت',
+      'coachMarket': 'سوق',
+      'coachLimit': 'حد',
+      'coachStopOrder': 'إيقاف',
+      'coachLastPrice': 'آخر سعر {price}',
+      'coachLots': 'الحجم (لوت)',
+      'coachPrice': 'السعر',
+      'coachStopLoss': 'وقف الخسارة',
+      'coachTakeProfit': 'الهدف',
+      'coachPlannedRisk': 'الخسارة عند الوقف {amount} ({pct}% من الحساب)',
+      'coachNoStopWarning': 'بلا وقف خسارة: المخاطرة مفتوحة والدرجة بتنحد.',
+      'coachWhy': 'ليش هالصفقة؟',
+      'coachTagTrend': 'اتجاه',
+      'coachTagLevel': 'مستوى',
+      'coachTagNews': 'خبر',
+      'coachTagPattern': 'نموذج',
+      'coachTagGut': 'إحساس',
+      'coachNote': 'ملاحظة (اختياري)',
+      'coachPlaceBuy': 'نفّذ الشراء',
+      'coachPlaceSell': 'نفّذ البيع',
+      'coachWidenWarning': 'تبعيد الوقف لتهرب من الخسارة بينقّص من نقاط الانضباط.',
+      'coachSave': 'احفظ',
+      'coachErrMargin': 'الهامش الحر ما بيكفي لهالحجم.',
+      'coachErrLots': 'تأكّد من الحجم (اللوت).',
+      'coachErrPrice': 'تأكّد من سعر الأمر: شراء حد تحت السعر، وشراء إيقاف فوقه.',
+      'coachErrStop': 'وقف الخسارة بالجهة الغلط من السعر.',
+      'coachErrTarget': 'الهدف بالجهة الغلط من السعر.',
+      'coachErrNotAvailable': 'بيانات هالسيناريو مش عالسيرفر لسّا.',
+      'coachErrTooMany': 'أنهِ أو اترك وحدة من جلساتك المفتوحة أول.',
+      'coachErrFinished': 'هالجلسة انتهت.',
+      'coachScore': 'درجتك',
+      'coachScoreSpoken': 'الدرجة {value} من 100',
+      'coachOutOf100': 'من 100',
+      'coachCapped': 'انحدّت عند {cap}: صفقة بلا وقف أو بمخاطرة فوق 2% بتحدّ الدرجة.',
+      'coachAxes': 'التفصيل',
+      'coachAxisRisk': 'إدارة المخاطرة',
+      'coachAxisExecution': 'التنفيذ',
+      'coachAxisDiscipline': 'الانضباط',
+      'coachAxisOutcome': 'النتيجة',
+      'coachReport': 'تقرير المدرّب',
+      'coachReportByModel': 'كتبه نموذج الذكاء الاصطناعي من درجتك.',
+      'coachReportByTemplate': 'مكتوب من درجتك (قالب).',
+      'coachStrengths': 'شو مشي منيح',
+      'coachMistakes': 'شو لازم تصلّح',
+      'coachDrills': 'تمارين للمرة الجاية',
+      'coachRules': 'كل القواعد',
+      'coachHindsight': 'إعادة تدريبية للماضي، مش نصيحة: وقتها ما حدا كان بيعرف شو رح يصير.',
+      'coachTryAgain': 'جرّب السيناريو مرة تانية',
     },
   };
 
@@ -4417,6 +4619,108 @@ class AppLocalizations {
   String aiSetupClosed(String time) => _f('aiSetupClosed', {'time': time});
   String get aiUnavailableTitle => _v('aiUnavailableTitle');
   String get aiUnavailableBody => _v('aiUnavailableBody');
+
+  // Coach simulator
+  String get coachTitle => _v('coachTitle');
+  String get coachOpen => _v('coachOpen');
+  String get coachLinkHint => _v('coachLinkHint');
+  String get coachIntro => _v('coachIntro');
+  String get coachOffTitle => _v('coachOffTitle');
+  String get coachOffBody => _v('coachOffBody');
+  String get coachYourSessions => _v('coachYourSessions');
+  String get coachBeginner => _v('coachBeginner');
+  String get coachIntermediate => _v('coachIntermediate');
+  String get coachAdvanced => _v('coachAdvanced');
+  String coachDays(String days) => _f('coachDays', {'days': days});
+  String get coachStart => _v('coachStart');
+  String get coachSoon => _v('coachSoon');
+  String coachAccountLine(String balance, String leverage) => _f('coachAccountLine', {'balance': balance, 'leverage': leverage});
+  String get coachStepTitle => _v('coachStepTitle');
+  String get coachStepHint => _v('coachStepHint');
+  String get coachStatusActive => _v('coachStatusActive');
+  String get coachStatusAbandoned => _v('coachStatusAbandoned');
+  String get coachNoScore => _v('coachNoScore');
+  String get coachMore => _v('coachMore');
+  String get coachFinish => _v('coachFinish');
+  String get coachFinishBody => _v('coachFinishBody');
+  String get coachAbandon => _v('coachAbandon');
+  String get coachAbandonBody => _v('coachAbandonBody');
+  String get coachAbandonedTitle => _v('coachAbandonedTitle');
+  String get coachAbandonedBody => _v('coachAbandonedBody');
+  String get coachNoBars => _v('coachNoBars');
+  String get coachProgress => _v('coachProgress');
+  String coachNextEvent(String title) => _f('coachNextEvent', {'title': title});
+  String coachForecast(String value) => _f('coachForecast', {'value': value});
+  String coachPrevious(String value) => _f('coachPrevious', {'value': value});
+  String get coachJump => _v('coachJump');
+  String get coachBuy => _v('coachBuy');
+  String get coachSell => _v('coachSell');
+  String coachNext(String step) => _f('coachNext', {'step': step});
+  String get coachEquity => _v('coachEquity');
+  String get coachOpenPnl => _v('coachOpenPnl');
+  String get coachReturn => _v('coachReturn');
+  String get coachFreeMargin => _v('coachFreeMargin');
+  String get coachOpenPositions => _v('coachOpenPositions');
+  String get coachNoPositions => _v('coachNoPositions');
+  String coachStopValue(String value) => _f('coachStopValue', {'value': value});
+  String coachTargetValue(String value) => _f('coachTargetValue', {'value': value});
+  String coachRiskValue(String value) => _f('coachRiskValue', {'value': value});
+  String get coachEditLevels => _v('coachEditLevels');
+  String get coachClose => _v('coachClose');
+  String get coachPendingOrders => _v('coachPendingOrders');
+  String coachClosedTrades(String count) => _f('coachClosedTrades', {'count': count});
+  String get coachExitStop => _v('coachExitStop');
+  String get coachExitTarget => _v('coachExitTarget');
+  String get coachExitStopOut => _v('coachExitStopOut');
+  String get coachExitEnd => _v('coachExitEnd');
+  String get coachExitManual => _v('coachExitManual');
+  String get coachMarket => _v('coachMarket');
+  String get coachLimit => _v('coachLimit');
+  String get coachStopOrder => _v('coachStopOrder');
+  String coachLastPrice(String price) => _f('coachLastPrice', {'price': price});
+  String get coachLots => _v('coachLots');
+  String get coachPrice => _v('coachPrice');
+  String get coachStopLoss => _v('coachStopLoss');
+  String get coachTakeProfit => _v('coachTakeProfit');
+  String coachPlannedRisk(String amount, String pct) => _f('coachPlannedRisk', {'amount': amount, 'pct': pct});
+  String get coachNoStopWarning => _v('coachNoStopWarning');
+  String get coachWhy => _v('coachWhy');
+  String get coachTagTrend => _v('coachTagTrend');
+  String get coachTagLevel => _v('coachTagLevel');
+  String get coachTagNews => _v('coachTagNews');
+  String get coachTagPattern => _v('coachTagPattern');
+  String get coachTagGut => _v('coachTagGut');
+  String get coachNote => _v('coachNote');
+  String get coachPlaceBuy => _v('coachPlaceBuy');
+  String get coachPlaceSell => _v('coachPlaceSell');
+  String get coachWidenWarning => _v('coachWidenWarning');
+  String get coachSave => _v('coachSave');
+  String get coachErrMargin => _v('coachErrMargin');
+  String get coachErrLots => _v('coachErrLots');
+  String get coachErrPrice => _v('coachErrPrice');
+  String get coachErrStop => _v('coachErrStop');
+  String get coachErrTarget => _v('coachErrTarget');
+  String get coachErrNotAvailable => _v('coachErrNotAvailable');
+  String get coachErrTooMany => _v('coachErrTooMany');
+  String get coachErrFinished => _v('coachErrFinished');
+  String get coachScore => _v('coachScore');
+  String coachScoreSpoken(String value) => _f('coachScoreSpoken', {'value': value});
+  String get coachOutOf100 => _v('coachOutOf100');
+  String coachCapped(String cap) => _f('coachCapped', {'cap': cap});
+  String get coachAxes => _v('coachAxes');
+  String get coachAxisRisk => _v('coachAxisRisk');
+  String get coachAxisExecution => _v('coachAxisExecution');
+  String get coachAxisDiscipline => _v('coachAxisDiscipline');
+  String get coachAxisOutcome => _v('coachAxisOutcome');
+  String get coachReport => _v('coachReport');
+  String get coachReportByModel => _v('coachReportByModel');
+  String get coachReportByTemplate => _v('coachReportByTemplate');
+  String get coachStrengths => _v('coachStrengths');
+  String get coachMistakes => _v('coachMistakes');
+  String get coachDrills => _v('coachDrills');
+  String get coachRules => _v('coachRules');
+  String get coachHindsight => _v('coachHindsight');
+  String get coachTryAgain => _v('coachTryAgain');
 }
 
 class _AppLocalizationsDelegate
