@@ -102,3 +102,34 @@
 2. **v1's gain is fragile.** A small change to the candidate list wiped most of it out.
    - So before building more on top of this model, we need to know whether +0.030 is real or just luck in choosing the family list.
 3. **The strong pattern found (evening + buying in 2024–26)** is a property of recent gold behavior, not a rule for the model.
+
+---
+
+## How solid is v1? (plan `MODEL_POOLS_ROBUST_PLAN.md`, sha 5f17c241…)
+- **41 retrains on 2024-01 → 2026-11:**
+  - 5 seed sets;
+  - removing each pool on its own (4);
+  - removing each family on its own (32).
+- **When a family is removed:** the features that depend on it (crowding, agreement, the pool's performance) are rebuilt without it.
+- The first set reproduced v1 exactly (+0.0296).
+
+| Group | Runs | Lift over random > 0 | Smallest lift | Median lift | Largest lift | Median model R/trade | Median daily Sharpe | 2024 positive |
+|---|---|---|---|---|---|---|---|---|
+| Seeds | 5 | **5** | +0.024 | +0.031 | +0.041 | +0.026 | 0.43 | 0 of 5 |
+| Removing a pool | 4 | **4** | +0.017 | +0.033 | +0.044 | +0.016 | 0.27 | 0 of 4 |
+| Removing a family | 32 | **32** | +0.014 | **+0.031** | +0.054 | +0.023 | 0.39 | 4 of 32 |
+
+**The written conditions:**
+- the lift is positive in all seed runs ✔;
+- 3 of 4 pools or more ✔ (4/4);
+- 29 of 32 families or more ✔ (32/32);
+- median ≥ +0.02 ✔ (+0.031).
+- → **v1's gain counts as solid under the conditions we wrote.**
+
+**But be careful:**
+1. **The model's own R/trade** is between +0.007 and +0.042 depending on the run. Part of the "lift" comes from random selection being negative.
+2. **2024 is negative in 37 of 41 runs.** The gain is mostly from 2025–2026.
+3. **Removing any family doesn't kill the gain, but adding COMPRESS (v1.1) cut it to about +0.008.**
+   - Our explanation: COMPRESS added 10% new candidates of a different kind, so it changed the training mix.
+   - So the model is sensitive to **what we add**, not to **what we remove**.
+- The daily Sharpe stays low (0.2–0.7) whatever we do.
