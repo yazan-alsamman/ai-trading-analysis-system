@@ -19,6 +19,29 @@ String chartActionLabel(AppLocalizations l10n, ChartAction action) => switch (ac
       ChartAction.wait => l10n.chartActionWait,
     };
 
+/// R7b2: اسم الشكل الفني (`patterns[].name`، نص حر من النموذج). الأمثلة
+/// الموثّقة (docs/chart-analysis.md + تعليمات النموذج chart_v5: double top،
+/// ascending triangle، head and shoulders، flag، range) + عكسها المباشر
+/// بتنترجم. غير هيك = كما هو بأول حرف كبير، وما بينشال أبدًا.
+String chartPatternLabel(AppLocalizations l10n, String raw) {
+  final key = raw.toLowerCase().replaceAll(RegExp(r'[_\-]+'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+  final known = switch (key) {
+    'range' || 'trading range' || 'sideways range' => l10n.chartPatternRange,
+    'double top' => l10n.chartPatternDoubleTop,
+    'double bottom' => l10n.chartPatternDoubleBottom,
+    'ascending triangle' => l10n.chartPatternAscendingTriangle,
+    'descending triangle' => l10n.chartPatternDescendingTriangle,
+    'head and shoulders' || 'head & shoulders' => l10n.chartPatternHeadShoulders,
+    'inverse head and shoulders' || 'inverse head & shoulders' => l10n.chartPatternInverseHeadShoulders,
+    'flag' => l10n.chartPatternFlag,
+    _ => null,
+  };
+  if (known != null) return known;
+  final text = raw.replaceAll('_', ' ').trim();
+  if (text.isEmpty) return raw;
+  return text[0].toUpperCase() + text.substring(1);
+}
+
 String chartTrendLabel(AppLocalizations l10n, ChartTrend trend) => switch (trend) {
       ChartTrend.up => l10n.chartTrendRising,
       ChartTrend.down => l10n.chartTrendFalling,

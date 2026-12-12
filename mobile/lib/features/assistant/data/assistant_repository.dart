@@ -5,7 +5,6 @@ import '../../../core/data/json.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/api_providers.dart';
-import '../../community/models/post.dart' show plainPostText;
 import '../models/assistant_models.dart';
 import '../models/usage_quota.dart';
 
@@ -54,7 +53,8 @@ final class ApiAssistantRepository implements AssistantRepository {
     };
   }
 
-  /// `AIChatResponse` → [ChatAnswer] (الجواب فيه Markdown بسيط → نص عادي)
+  /// `AIChatResponse` → [ChatAnswer]. R7b2: الجواب بيضل Markdown كما هو
+  /// (بينعرض بـ `MarkdownText`، وبيرجع للخادم بالمحادثة متل ما كتبه).
   static ChatAnswer answerFromJson(Object? raw) {
     final json = Json.from(raw);
     final reply = json?.string('reply')?.trim();
@@ -63,7 +63,7 @@ final class ApiAssistantRepository implements AssistantRepository {
     }
     final disclaimer = json.string('disclaimer')?.trim();
     return ChatAnswer(
-      reply: plainPostText(reply),
+      reply: reply,
       disclaimer: disclaimer == null || disclaimer.isEmpty ? null : disclaimer,
       quota: UsageQuota.fromJson(json.object('quota')),
     );

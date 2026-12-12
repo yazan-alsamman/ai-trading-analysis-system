@@ -703,7 +703,7 @@ class AppLocalizations {
       'asstImageUnreadable': 'The image could not be opened.',
       'asstChartImage': 'Chart image you sent',
       'asstNewChat': 'New conversation',
-      'asstCleared': 'Conversation cleared',
+      'asstWillClear': 'Conversation will be cleared',
       'asstReplying': 'Assistant is replying',
       'asstFailed': 'The assistant could not answer.',
       'asstOffline': 'You are offline. The assistant needs a connection.',
@@ -778,6 +778,15 @@ class AppLocalizations {
       'chartReaderNoAxis': 'no price axis found',
       'chartReaderNoLevels': 'no levels found',
       'chartPatternsTitle': 'Patterns',
+      'chartNotAdvice': 'This analysis is educational, not investment advice.',
+      'chartPatternRange': 'Range',
+      'chartPatternDoubleTop': 'Double top',
+      'chartPatternDoubleBottom': 'Double bottom',
+      'chartPatternAscendingTriangle': 'Ascending triangle',
+      'chartPatternDescendingTriangle': 'Descending triangle',
+      'chartPatternHeadShoulders': 'Head and shoulders',
+      'chartPatternInverseHeadShoulders': 'Inverse head and shoulders',
+      'chartPatternFlag': 'Flag',
       'chartIndicatorsTitle': 'Indicators seen',
       'chartReasoningTitle': 'Why',
       'chartWarningsTitle': 'Warnings',
@@ -2137,7 +2146,7 @@ class AppLocalizations {
       'asstImageUnreadable': 'تعذّر فتح الصورة.',
       'asstChartImage': 'صورة الرسم البياني التي أرسلتها',
       'asstNewChat': 'محادثة جديدة',
-      'asstCleared': 'تم مسح المحادثة',
+      'asstWillClear': 'سيتم مسح المحادثة',
       'asstReplying': 'المساعد يكتب الرد',
       'asstFailed': 'تعذّر على المساعد الإجابة.',
       'asstOffline': 'أنت غير متصل. يحتاج المساعد إلى اتصال.',
@@ -2212,6 +2221,15 @@ class AppLocalizations {
       'chartReaderNoAxis': 'لم يُعثر على محور الأسعار',
       'chartReaderNoLevels': 'لم يُعثر على مستويات',
       'chartPatternsTitle': 'الأشكال الفنية',
+      'chartNotAdvice': 'هذا التحليل تعليمي وليس نصيحة استثمارية.',
+      'chartPatternRange': 'نطاق عرضي',
+      'chartPatternDoubleTop': 'قمة مزدوجة',
+      'chartPatternDoubleBottom': 'قاع مزدوج',
+      'chartPatternAscendingTriangle': 'مثلث صاعد',
+      'chartPatternDescendingTriangle': 'مثلث هابط',
+      'chartPatternHeadShoulders': 'رأس وكتفين',
+      'chartPatternInverseHeadShoulders': 'رأس وكتفين مقلوب',
+      'chartPatternFlag': 'علم',
       'chartIndicatorsTitle': 'المؤشرات الظاهرة',
       'chartReasoningTitle': 'لماذا',
       'chartWarningsTitle': 'تنبيهات',
@@ -3566,7 +3584,7 @@ class AppLocalizations {
   String get asstImageUnreadable => _v('asstImageUnreadable');
   String get asstChartImage => _v('asstChartImage');
   String get asstNewChat => _v('asstNewChat');
-  String get asstCleared => _v('asstCleared');
+  String get asstWillClear => _v('asstWillClear');
   String get asstReplying => _v('asstReplying');
   String get asstFailed => _v('asstFailed');
   String get asstOffline => _v('asstOffline');
@@ -3641,6 +3659,15 @@ class AppLocalizations {
   String get chartReaderNoAxis => _v('chartReaderNoAxis');
   String get chartReaderNoLevels => _v('chartReaderNoLevels');
   String get chartPatternsTitle => _v('chartPatternsTitle');
+  String get chartNotAdvice => _v('chartNotAdvice');
+  String get chartPatternRange => _v('chartPatternRange');
+  String get chartPatternDoubleTop => _v('chartPatternDoubleTop');
+  String get chartPatternDoubleBottom => _v('chartPatternDoubleBottom');
+  String get chartPatternAscendingTriangle => _v('chartPatternAscendingTriangle');
+  String get chartPatternDescendingTriangle => _v('chartPatternDescendingTriangle');
+  String get chartPatternHeadShoulders => _v('chartPatternHeadShoulders');
+  String get chartPatternInverseHeadShoulders => _v('chartPatternInverseHeadShoulders');
+  String get chartPatternFlag => _v('chartPatternFlag');
   String get chartIndicatorsTitle => _v('chartIndicatorsTitle');
   String get chartReasoningTitle => _v('chartReasoningTitle');
   String get chartWarningsTitle => _v('chartWarningsTitle');

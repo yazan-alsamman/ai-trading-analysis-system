@@ -146,6 +146,20 @@ class AssistantViewModel extends Notifier<AssistantState> {
     return previous;
   }
 
+  /// R7b2: آخر الـ snackbar تبع "New conversation": بتنمسح الرسائل يلي كانت
+  /// وقت الضغط ([ids]) وأجوبتها. إذا المستخدم بلّش شي جديد بعدها (سؤال أو صورة)
+  /// = بيضل من أول هالشي الجديد؛ ما في شي جديد = محادثة فاضية ([clear]: الجواب
+  /// أو التحليل الجاري بينلغى). الحصة ما بتتغيّر.
+  void clearMessages(Set<String> ids) {
+    final messages = state.messages;
+    final start = messages.indexWhere((m) => !ids.contains(m.id) && (m is UserText || m is UserImage));
+    if (start < 0) {
+      clear();
+    } else {
+      state = state.copyWith(messages: messages.sublist(start));
+    }
+  }
+
   void restore(List<ChatMessage> messages) {
     if (state.messages.isNotEmpty || state.replying) return;
     state = state.copyWith(messages: messages);

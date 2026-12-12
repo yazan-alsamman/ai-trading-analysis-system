@@ -625,7 +625,7 @@ void main() {
     FakeChartAnalysisRepository stored(ChartAnalysisResult r) => FakeChartAnalysisRepository(quotaValue: _quota())
       ..stored[r.id] = r;
 
-    testWidgets('all sections in order: idea, summary, levels, patterns, indicators, why, warnings; NotAdviceNotice last',
+    testWidgets('all sections in order: idea, summary, levels, patterns, indicators, why, warnings; one notice last',
         (tester) async {
       await _pumpResult(tester, stored(chartResult()));
       expect(find.text(_en.chartResultTitle), findsOneWidget);
@@ -652,7 +652,9 @@ void main() {
       expect(find.text(_en.chartLevelsEngine('XAU/USD', '15m')), findsOneWidget);
       expect(find.text(_en.chartQuotaLeft('3', '5')), findsOneWidget);
       expect(find.text('Educational analysis, not financial advice.'), findsOneWidget);
-      final notice = tester.getTopLeft(find.byType(NotAdviceNotice)).dy;
+      // R7b2: تنبيه واحد آخر شي (نص الخادم)، بدون NotAdviceNotice تبع الإشارات
+      expect(find.byType(NotAdviceNotice), findsNothing);
+      final notice = tester.getTopLeft(find.byType(ChartDisclaimer)).dy;
       expect(notice, greaterThan(tester.getTopLeft(find.byType(QuotaLine)).dy));
       expect(tester.takeException(), isNull);
     });
@@ -682,7 +684,7 @@ void main() {
         expect(_title(t), findsNothing, reason: t);
       }
       expect(find.byType(LevelsRow), findsNothing);
-      expect(find.byType(NotAdviceNotice), findsOneWidget);
+      expect(find.byType(ChartDisclaimer), findsOneWidget);
     });
 
     testWidgets('reader sent: its candles line; no reader_skipped line', (tester) async {
@@ -778,7 +780,7 @@ void main() {
         expect(tester.takeException(), isNull);
         final l10n = locale == 'en' ? _en : _ar;
         expect(find.text(l10n.chartResultTitle), findsOneWidget);
-        expect(find.byType(NotAdviceNotice), findsOneWidget);
+        expect(find.byType(ChartDisclaimer), findsOneWidget);
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       });
     }

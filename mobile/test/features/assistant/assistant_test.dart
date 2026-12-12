@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:trading_app/core/data/json.dart';
 import 'package:trading_app/core/data/network_status.dart';
+import 'package:trading_app/core/format/simple_markdown.dart';
 import 'package:trading_app/core/network/api_config.dart';
 import 'package:trading_app/core/network/api_exception.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
@@ -166,12 +167,12 @@ void main() {
   // ── Response parsing ─────────────────────────────────────────
 
   group('response parsing', () {
-    test('reply, disclaimer and quota; simple Markdown becomes plain text', () {
+    test('reply, disclaimer and quota; the Markdown is kept for the renderer (R7b2)', () {
       final a = ApiAssistantRepository.answerFromJson(
         chatReplyJson(reply: '**Gold** is _up_.', quota: quotaJson(limit: 30, used: 10)),
       );
-      expect(a.reply, isNot(contains('**')));
-      expect(a.reply, contains('Gold'));
+      expect(a.reply, '**Gold** is _up_.');
+      expect(plainMarkdown(a.reply), 'Gold is up.');
       expect(a.disclaimer, 'Not financial advice.');
       expect(a.quota, UsageQuota(limit: 30, used: 10, remaining: 20, resetsAt: _reset));
     });
@@ -416,7 +417,7 @@ void main() {
       await _settleReply(tester);
       expect(find.byType(TypingIndicator), findsNothing);
       expect(find.byType(AssistantBubble), findsOneWidget);
-      expect(find.widgetWithText(SelectableText, 'Gold is up 0.4% today.'), findsOneWidget);
+      expect(find.descendant(of: find.byType(SelectionArea), matching: find.text('Gold is up 0.4% today.')), findsOneWidget);
       expect(find.text('Not financial advice.'), findsOneWidget);
       expect(find.text(_en.chatQuotaLeft('25', '30')), findsOneWidget);
       expect(find.byTooltip(_en.asstNewChat), findsOneWidget);
@@ -469,13 +470,14 @@ void main() {
       expect(find.textContaining(quotaResetText(_en, _reset, kTestNow)), findsWidgets);
     });
 
-    testWidgets('New conversation clears with Undo', (tester) async {
+    testWidgets('New conversation: "will be cleared" with Undo; Undo keeps the messages', (tester) async {
       await _pump(tester);
       await _send(tester, 'Gold?');
       await tester.tap(find.byTooltip(_en.asstNewChat));
-      await tester.pumpAndSettle();
-      expect(find.byType(UserBubble), findsNothing);
-      expect(find.text(_en.asstCleared), findsOneWidget);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text(_en.asstWillClear), findsOneWidget);
+      expect(find.byType(UserBubble), findsOneWidget);
       await tester.tap(find.text(_en.undo));
       await tester.pumpAndSettle();
       expect(find.byType(UserBubble), findsOneWidget);

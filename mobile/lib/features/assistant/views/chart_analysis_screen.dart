@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/clock.dart';
 import '../../../core/format/formatters.dart';
+import '../../../core/format/simple_markdown.dart';
+import '../../../core/format/text_direction.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/headings.dart';
-import '../../../core/widgets/not_advice_notice.dart';
+import '../../../core/widgets/markdown_text.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../core/widgets/stat_tiles.dart';
 import '../../../l10n/app_localizations.dart';
@@ -20,8 +22,9 @@ import '../widgets/quota_line.dart';
 
 /// R7b: نتيجة تحليل صورة الشارت - نفس لغة تفاصيل AI setup (R7a2): كروت،
 /// بنفسجي = ناتج نموذج، الفكرة أيقونة + كلمة، الخطة بتلات أعمدة. كل قسم بلا
-/// بيانات من الخادم **مخفي** (قرار 2026-12-11). سطر الحصة، ونص "مش نصيحة"
-/// تبع الخادم، وNotAdviceNotice آخر شي.
+/// بيانات من الخادم **مخفي** (قرار 2026-12-11). سطر الحصة، وآخر شي **تنبيه
+/// واحد** (R7b2): نص "مش نصيحة" تبع الخادم إذا بعته، وإلا نص التطبيق للتحليل.
+/// نصوص النموذج Markdown بسيط ([MarkdownText])، كل فقرة باتجاهها هي.
 class ChartAnalysisScreen extends ConsumerWidget {
   const ChartAnalysisScreen({super.key, required this.analysisId});
 
@@ -154,8 +157,7 @@ class _Body extends ConsumerWidget {
           iconColor: c.warning,
         ),
       if (quota != null) QuotaLine(kind: QuotaKind.chart, quota: quota, now: now),
-      if (r.disclaimer != null) Text(r.disclaimer!, style: context.textTheme.bodySmall!.copyWith(color: c.fg3)),
-      const NotAdviceNotice(),
+      ChartDisclaimer(serverText: r.disclaimer),
     ];
 
     return ListView(
@@ -297,7 +299,7 @@ class _SummaryCard extends StatelessWidget {
         children: [
           _SectionTitle(l10n.chartSummaryTitle),
           const SizedBox(height: AppSpacing.xs),
-          SelectableText(text, style: context.textTheme.bodyLarge!.copyWith(height: 1.5)),
+          MarkdownText(text, style: context.textTheme.bodyLarge!.copyWith(height: 1.5)),
         ],
       ),
     );
@@ -420,9 +422,9 @@ class _PatternsCard extends StatelessWidget {
             Semantics(
               container: true,
               label: [
-                p.name,
+                chartPatternLabel(l10n, p.name),
                 if (p.confidence != null) Formatters.percent(p.confidence!),
-                if (p.description != null) p.description!,
+                if (p.description != null) plainMarkdown(p.description!),
               ].join('. '),
               excludeSemantics: true,
               child: Column(
@@ -432,7 +434,7 @@ class _PatternsCard extends StatelessWidget {
                     spacing: AppSpacing.xs,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Text(p.name, style: text.titleSmall),
+                      Text(chartPatternLabel(l10n, p.name), style: text.titleSmall),
                       if (p.confidence != null)
                         Text(
                           Formatters.percent(p.confidence!),
@@ -441,7 +443,8 @@ class _PatternsCard extends StatelessWidget {
                         ),
                     ],
                   ),
-                  if (p.description != null) Text(p.description!, style: text.bodyMedium),
+                  if (p.description != null)
+                    MarkdownText(p.description!, style: text.bodyMedium, selectable: false, semantics: false),
                 ],
               ),
             ),
@@ -470,13 +473,22 @@ class _IndicatorsCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Semantics(
               container: true,
-              label: [i.name, if (i.reading != null) i.reading!].join(': '),
+              label: [i.name, if (i.reading != null) plainMarkdown(i.reading!)].join(': '),
               excludeSemantics: true,
               child: Wrap(
                 spacing: AppSpacing.xs,
                 children: [
                   Text(i.name, style: context.textTheme.labelLarge),
-                  if (i.reading != null) Text(i.reading!, style: context.textTheme.bodyMedium!.copyWith(color: c.fg2)),
+                  if (i.reading != null)
+                    Builder(builder: (context) {
+                      final reading = plainMarkdown(i.reading!);
+                      final direction = textDirectionFor(reading, Directionality.of(context));
+                      return Text(
+                        isolateNumbersForRtl(reading, direction),
+                        style: context.textTheme.bodyMedium!.copyWith(color: c.fg2),
+                        textDirection: direction,
+                      );
+                    }),
                 ],
               ),
             ),
@@ -511,7 +523,7 @@ class _ListCard extends StatelessWidget {
               children: [
                 ExcludeSemantics(child: Icon(icon, size: AppSizes.iconSm, color: iconColor ?? c.forecast)),
                 const SizedBox(width: AppSpacing.xs),
-                Expanded(child: Text(item, style: context.textTheme.bodyMedium)),
+                Expanded(child: MarkdownText(item, style: context.textTheme.bodyMedium)),
               ],
             ),
           ],
@@ -553,10 +565,43 @@ class _TriadCard extends StatelessWidget {
           ),
           if (triad.text != null) ...[
             const SizedBox(height: AppSpacing.xs),
-            SelectableText(triad.text!, style: context.textTheme.bodyMedium),
+            MarkdownText(triad.text!, style: context.textTheme.bodyMedium),
           ],
         ],
       ),
+    );
+  }
+}
+
+/// R7b2: تنبيه واحد آخر الشاشة: نص الخادم (`result.disclaimer`، بلغة الجواب
+/// وباتجاهه هو) إذا بعته، وإلا نص التطبيق للتحليل "This analysis is educational,
+/// not investment advice." (مش نص الإشارات). شاشات Signals بتضل على NotAdviceNotice.
+class ChartDisclaimer extends StatelessWidget {
+  const ChartDisclaimer({super.key, this.serverText});
+
+  final String? serverText;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final server = serverText?.trim();
+    final text = server == null || server.isEmpty ? AppLocalizations.of(context)!.chartNotAdvice : server;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: ExcludeSemantics(child: Icon(Icons.info_outline_rounded, size: AppSizes.iconSm, color: c.fg3)),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(
+          child: Text(
+            text,
+            style: context.textTheme.bodySmall!.copyWith(color: c.fg2),
+            textDirection: textDirectionFor(text, Directionality.of(context)),
+          ),
+        ),
+      ],
     );
   }
 }

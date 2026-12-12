@@ -29,7 +29,7 @@ final class ChatTurn {
   int get hashCode => Object.hash(role, content);
 }
 
-/// جواب الخادم (`AIChatResponse`): [reply] نص عادي (علامات Markdown انشالت)
+/// جواب الخادم (`AIChatResponse`): [reply] Markdown بسيط كما رجع (R7b2)
 @immutable
 final class ChatAnswer {
   const ChatAnswer({required this.reply, this.disclaimer, this.quota});
@@ -121,7 +121,7 @@ final class UserText extends ChatMessage {
       UserText(id: id, createdAt: createdAt, text: text, status: status, failure: failure);
 }
 
-/// جواب المساعد (نص الخادم كما هو، كنص عادي)
+/// جواب المساعد (نص الخادم كما هو، Markdown بسيط بينعرض بـ `MarkdownText`)
 final class AssistantReply extends ChatMessage {
   const AssistantReply({required super.id, required super.createdAt, required this.text, this.disclaimer, this.symbol});
 

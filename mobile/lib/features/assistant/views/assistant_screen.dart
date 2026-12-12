@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/shell/widgets/back_to_home_button.dart';
 import '../../../core/data/clock.dart';
 import '../../../core/data/network_status.dart';
+import '../../../core/format/text_direction.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/motion.dart';
 import '../../../l10n/app_localizations.dart';
@@ -16,6 +17,9 @@ import '../widgets/chat_messages.dart';
 import '../widgets/context_chip.dart';
 import '../widgets/quota_line.dart';
 
+/// R7b2: كم بيضل "Conversation will be cleared" + Undo قبل ما تنمسح المحادثة
+const Duration kNewChatUndoWindow = Duration(seconds: 6);
+
 /// تبويب Assistant (R7b، حقيقي دايمًا): فوق شريحة السياق (الأداة). المحادثة
 /// الفاضية بتبلّش بزر "Analyze a chart image" (مع حصة الخادم)، وتحته 3
 /// اقتراحات. بالنص المحادثة (قائمة كسولة)، وتحت حقل الكتابة مع حصة الأسئلة.
@@ -23,17 +27,30 @@ import '../widgets/quota_line.dart';
 class AssistantScreen extends ConsumerWidget {
   const AssistantScreen({super.key});
 
+  /// "New conversation" (قرار المستخدم 2026-12-12): الرسائل بتضل ظاهرة طول ما
+  /// الـ snackbar "Conversation will be cleared" ظاهر؛ Undo = بتضل؛ بتنمسح بس لما
+  /// يخلص الـ snackbar (أو يتسكّر بغير Undo). الحصة ما بتتغيّر.
   void _newChat(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final vm = ref.read(assistantViewModelProvider.notifier);
-    final previous = vm.clear();
-    if (previous.isEmpty) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(l10n.asstCleared),
-        action: SnackBarAction(label: l10n.undo, onPressed: () => vm.restore(previous)),
-      ));
+    // الـ notifier الحالي وقت ما يخلص الـ snackbar (الحساب ممكن يتبدّل بالنص)
+    final container = ProviderScope.containerOf(context, listen: false);
+    final ids = {for (final m in ref.read(assistantViewModelProvider).messages) m.id};
+    if (ids.isEmpty) return;
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    messenger
+        .showSnackBar(SnackBar(
+          content: Text(l10n.asstWillClear),
+          // بيخلص لحاله (snackbar مع action بيضل ظاهر افتراضيًا) حتى المسح يصير
+          persist: false,
+          duration: kNewChatUndoWindow,
+          action: SnackBarAction(label: l10n.undo, onPressed: () {}),
+        ))
+        .closed
+        .then((reason) {
+      if (reason != SnackBarClosedReason.action) {
+        container.read(assistantViewModelProvider.notifier).clearMessages(ids);
+      }
+    });
   }
 
   @override
@@ -338,6 +355,8 @@ class _ComposerState extends ConsumerState<_Composer> {
                     maxLength: maxLength,
                     textCapitalization: TextCapitalization.sentences,
                     textInputAction: TextInputAction.send,
+                    // R7b2: اتجاه الحقل من أول حرف قوي بالمكتوب (فاضي = اتجاه الشاشة)
+                    textDirection: textDirectionFor(_controller.text, Directionality.of(context)),
                     decoration: InputDecoration(hintText: l10n.asstHint, hintMaxLines: 8, counterText: ''),
                     onChanged: (_) => setState(() {}),
                     onSubmitted: (_) => canSend ? _send() : null,

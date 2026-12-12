@@ -6,8 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/router/app_navigator.dart';
 import '../../../core/data/low_data_mode.dart';
 import '../../../core/format/formatters.dart';
+import '../../../core/format/simple_markdown.dart';
+import '../../../core/format/text_direction.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/markdown_text.dart';
 import '../../../core/widgets/not_advice_notice.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/assistant_models.dart';
@@ -73,7 +76,16 @@ class UserBubble extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(message.text, style: text.bodyLarge),
+                    // R7b2: اتجاه الرسالة من أول حرف قوي فيها، مش من لغة التطبيق
+                    Builder(builder: (context) {
+                      final direction = textDirectionFor(message.text, Directionality.of(context));
+                      return Text(
+                        isolateNumbersForRtl(message.text, direction),
+                        style: text.bodyLarge,
+                        textDirection: direction,
+                        textAlign: TextAlign.start,
+                      );
+                    }),
                     const SizedBox(height: AppSpacing.xxs),
                     Text(
                       [time, if (status != null) status].join(' · '),
@@ -175,6 +187,7 @@ class AssistantAvatar extends StatelessWidget {
 
 /// جواب المساعد: كرت بأول السطر (صورة المساعد + الاسم + الوقت)، النص قابل
 /// للتحديد، وتحت نص "مش نصيحة" تبع الخادم (أو NotAdviceNotice إذا ما بعته).
+/// R7b2: النص Markdown بسيط ([MarkdownText])، وكل فقرة باتجاهها هي.
 class AssistantBubble extends StatelessWidget {
   const AssistantBubble({super.key, required this.reply});
 
@@ -194,7 +207,7 @@ class AssistantBubble extends StatelessWidget {
       child: Semantics(
         container: true,
         label: [
-          l10n.asstMessageSpoken(heading, time, reply.text),
+          l10n.asstMessageSpoken(heading, time, plainMarkdown(reply.text)),
           disclaimer ?? l10n.notAdviceNotice,
         ].join('. '),
         excludeSemantics: true,
@@ -218,14 +231,18 @@ class AssistantBubble extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.md),
-                child: SelectableText(reply.text, style: text.bodyLarge!.copyWith(height: 1.5)),
+                child: MarkdownText(reply.text, style: text.bodyLarge!.copyWith(height: 1.5), semantics: false),
               ),
               ColoredBox(
                 color: c.inset,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
                   child: disclaimer != null
-                      ? Text(disclaimer, style: text.bodySmall!.copyWith(color: c.fg3))
+                      ? Text(
+                          disclaimer,
+                          style: text.bodySmall!.copyWith(color: c.fg3),
+                          textDirection: textDirectionFor(disclaimer, Directionality.of(context)),
+                        )
                       : const NotAdviceNotice(),
                 ),
               ),
@@ -260,7 +277,7 @@ class ChartResultCard extends StatelessWidget {
       l10n.asstMessageSpoken(l10n.asstAiName, time, heading),
       if (idea != null) chartActionLabel(l10n, idea.action),
       if (trend != null) chartTrendText(l10n, trend, result.trendStrength),
-      if (summary != null) summary,
+      if (summary != null) plainMarkdown(summary),
       if (result.cached) l10n.chartStored,
     ].join('. ');
 
@@ -304,7 +321,17 @@ class ChartResultCard extends StatelessWidget {
                     ],
                     if (summary != null) ...[
                       const SizedBox(height: AppSpacing.sm),
-                      Text(summary, style: text.bodyMedium, maxLines: 3, overflow: TextOverflow.ellipsis),
+                      Builder(builder: (context) {
+                        final plain = plainMarkdown(summary);
+                        final direction = textDirectionFor(plain, Directionality.of(context));
+                        return Text(
+                          isolateNumbersForRtl(plain, direction),
+                          style: text.bodyMedium,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          textDirection: direction,
+                        );
+                      }),
                     ],
                     if (result.cached) ...[
                       const SizedBox(height: AppSpacing.xs),
