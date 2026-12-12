@@ -1,78 +1,157 @@
 import '../../../core/data/json.dart';
 import '../../../core/network/api_exception.dart';
-import '../../markets/models/market_models.dart';
 import '../models/chart_analysis.dart';
 
-/// تحويل JSON تحليل الصورة (الشكل المقترح للـ API، ونفسه للتخزين المحلي) ↔ domain.
-///
-/// API (مقترح): `ChartAnalysisRead` = `{image_sha256, symbol, timeframe,
-/// pattern, trend, analysed_at}` و `quota` = `{limit, used, reset_at}`.
-/// TODO(API): الشكل مش موجود بالـ backend لسّا؛ إذا اختلف بيتغيّر هالملف بس.
-abstract final class ChartAnalysisDto {
-  /// null لو ناقص أو قيمة مش معروفة (ما منعرض تحليل نص مفهوم)
-  static ChartImageAnalysis? fromJson(Json json) {
-    final sha = json.string('image_sha256');
-    final pattern = ChartPattern.fromApi(json.string('pattern'));
-    final trend = PictureTrend.fromApi(json.string('trend'));
-    final analysedAt = json.dateTime('analysed_at');
-    if (sha == null || sha.isEmpty || pattern == null || trend == null || analysedAt == null) return null;
-    final symbol = json.string('symbol');
-    final timeframe = Timeframe.fromApi(json.string('timeframe'));
-    // رمز بدون إطار (أو العكس) ما بيكفي لنقارن مع الاستراتيجية
-    final known = symbol != null && kProductSymbols.contains(symbol) && timeframe != null;
-    return ChartImageAnalysis(
-      imageSha256: sha,
-      symbol: known ? symbol : null,
-      timeframe: known ? timeframe : null,
-      pattern: pattern,
-      trend: trend,
-      analysedAt: analysedAt,
+/// R7b: `ChartAnalysisRead` (openapi) → [ChartAnalysisResult]. القيم الناقصة أو
+/// بنوع غلط بتصير null / فاضية (القسم بينخفى)، وما في قيمة مخترعة. null = بلا
+/// `id` أو `created_at` (ما منعرض شي ما منقدر نفتحه).
+ChartAnalysisResult? chartAnalysisFromJson(Json? json) {
+  final id = json?.string('id');
+  final createdAt = json?.dateTime('created_at');
+  if (json == null || id == null || id.isEmpty || createdAt == null) return null;
+  final result = json.object('result');
+
+  String? text(Json? j, String key) {
+    final v = j?.string(key)?.trim();
+    return v == null || v.isEmpty ? null : v;
+  }
+
+  List<double> prices(String key) {
+    final raw = result?.raw[key];
+    if (raw is! List) return const [];
+    return [
+      for (final v in raw)
+        if (v is num && v.isFinite && v > 0) v.toDouble(),
+    ];
+  }
+
+  List<String> lines(String key) {
+    final raw = result?.raw[key];
+    if (raw is! List) return const [];
+    return [
+      for (final v in raw)
+        if (v is String && v.trim().isNotEmpty) v.trim(),
+    ];
+  }
+
+  double? ratio(Json? j, String key) {
+    final v = j?.number(key);
+    return v?.clamp(0.0, 1.0).toDouble();
+  }
+
+  double? price(Json? j, String key) {
+    final v = j?.number(key);
+    return v == null || v <= 0 ? null : v;
+  }
+
+  ChartIdea? idea;
+  final ideaJson = result?.object('idea');
+  final action = switch (ideaJson?.string('action')) {
+    'buy' => ChartAction.buy,
+    'sell' => ChartAction.sell,
+    'wait' => ChartAction.wait,
+    _ => null,
+  };
+  if (action != null) {
+    final rr = ideaJson!.number('risk_reward');
+    idea = ChartIdea(
+      action: action,
+      confidence: ratio(ideaJson, 'confidence'),
+      entry: price(ideaJson, 'entry'),
+      entryLow: price(ideaJson, 'entry_low'),
+      entryHigh: price(ideaJson, 'entry_high'),
+      stopLoss: price(ideaJson, 'stop_loss'),
+      takeProfit: price(ideaJson, 'take_profit'),
+      riskReward: rr == null || rr <= 0 ? null : rr,
     );
   }
 
-  static Map<String, Object?> toJson(ChartImageAnalysis a) => {
-        'image_sha256': a.imageSha256,
-        'symbol': a.symbol,
-        'timeframe': a.timeframe?.apiValue,
-        'pattern': a.pattern.apiValue,
-        'trend': a.trend.apiValue,
-        'analysed_at': a.analysedAt.toUtc().toIso8601String(),
-      };
+  final engineJson = result?.object('engine');
+  final readerJson = result?.object('reader');
+  final triadJson = result?.object('triad');
+  final verdict = text(triadJson, 'verdict');
 
-  /// `{limit, used, reset_at}` → الحد (null لو ناقص)
-  static ChartAnalysisQuota? quotaFromJson(Json json) {
-    final limit = json.integer('limit');
-    final used = json.integer('used');
-    final resetAt = json.dateTime('reset_at');
-    if (limit == null || limit <= 0 || used == null || used < 0 || resetAt == null) return null;
-    // وقت الجهاز (العرض والمقارنة مع حدّ اليوم المحلي)
-    return ChartAnalysisQuota(used: used, limit: limit, resetAt: resetAt.toLocal());
-  }
-
-  static Map<String, Object?> quotaToJson(ChartAnalysisQuota q) => {
-        'limit': q.limit,
-        'used': q.used,
-        'reset_at': q.resetAt.toUtc().toIso8601String(),
-      };
+  return ChartAnalysisResult(
+    id: id,
+    createdAt: createdAt,
+    status: text(json, 'status') ?? 'ok',
+    isChart: result?.boolean('is_chart') ?? true,
+    cached: json.boolean('cached') ?? false,
+    symbol: text(result, 'symbol_guess') ?? text(json, 'symbol_hint'),
+    timeframe: text(result, 'timeframe_guess') ?? text(json, 'timeframe_hint'),
+    trend: switch (result?.string('trend')) {
+      'up' => ChartTrend.up,
+      'down' => ChartTrend.down,
+      'sideways' => ChartTrend.sideways,
+      _ => null,
+    },
+    trendStrength: ratio(result, 'trend_strength'),
+    patterns: [
+      for (final p in result?.objects('patterns') ?? const <Json>[])
+        if (text(p, 'name') case final name?)
+          ChartPatternRead(name: name, confidence: ratio(p, 'confidence'), description: text(p, 'description')),
+    ],
+    supportLevels: prices('support_levels'),
+    resistanceLevels: prices('resistance_levels'),
+    indicators: [
+      for (final i in result?.objects('indicators_seen') ?? const <Json>[])
+        if (text(i, 'name') case final name?) ChartIndicatorRead(name: name, reading: text(i, 'reading')),
+    ],
+    idea: idea,
+    summary: text(result, 'summary'),
+    reasoning: lines('reasoning'),
+    warnings: lines('warnings'),
+    disclaimer: text(result, 'disclaimer'),
+    levelsSource: switch (result?.string('levels_source')) {
+      'engine' => ChartLevelsSource.engine,
+      'reader' => ChartLevelsSource.reader,
+      _ => ChartLevelsSource.model,
+    },
+    engine: engineJson == null
+        ? null
+        : ChartEngineRead(
+            symbol: text(engineJson, 'symbol'),
+            timeframe: text(engineJson, 'timeframe'),
+            asOf: engineJson.dateTime('as_of'),
+            latest: engineJson.string('alignment') == 'latest',
+          ),
+    // reader / reader_skipped اختياريين: الموجود بينعرض، الناقص بينخفى
+    reader: readerJson == null
+        ? null
+        : ChartReaderRead(candles: readerJson.integer('candles'), lastClose: price(readerJson, 'last_close')),
+    readerSkipped: text(result, 'reader_skipped'),
+    triad: verdict == null
+        ? null
+        : ChartTriadRead(verdict: verdict, text: text(triadJson, 'text'), label: text(triadJson, 'label')),
+  );
 }
 
-/// أخطاء الـ API → أخطاء الميزة (طبقة الـ repository / DTO):
-/// - 429 `rateLimited` → [DailyLimitReachedException] بوقت `resetAt` (من
-///   `Retry-After` / `RateLimit-Reset`، E1)، وإذا الخادم ما بعت وقت: أول اليوم الجاي.
-/// - ما في اتصال / طوّل → [ChartAnalysisOfflineException].
-/// - غير هيك: نفس الخطأ.
-/// TODO(API): الـ repository الحقيقي بيلفّ كل طلب بـ [mapChartAnalysisErrors].
-Object mapChartAnalysisError(Object error, {required DateTime now}) {
-  if (error is! ApiException) return error;
-  if (error.kind == ApiErrorKind.rateLimited) {
-    return DailyLimitReachedException(error.resetAt ?? nextLocalMidnight(now));
-  }
-  if (error.isOffline) return const ChartAnalysisOfflineException();
-  return error;
-}
-
-extension ChartAnalysisErrorMapping<T> on Future<T> {
-  /// `repo.post(...).mapChartAnalysisErrors(clock)`
-  Future<T> mapChartAnalysisErrors(DateTime Function() clock) =>
-      catchError((Object error) => throw mapChartAnalysisError(error, now: clock()));
+/// خطأ الـ API → خطأ الميزة (docs/chart-analysis.md §3). وقت رجوع الحصة من
+/// `Retry-After` (ثواني لـ 00:00 UTC).
+ChartAnalysisFailure chartFailureFrom(Object error) {
+  if (error is ChartAnalysisFailure) return error;
+  if (error is! ApiException) return const ChartAnalysisFailure(ChartFailureKind.generic);
+  if (error.kind == ApiErrorKind.network) return const ChartAnalysisFailure(ChartFailureKind.offline);
+  if (error.kind == ApiErrorKind.timeout) return const ChartAnalysisFailure(ChartFailureKind.timeout);
+  final kind = switch (error.code) {
+    'quota_exceeded' => ChartFailureKind.quota,
+    'image_too_large' => ChartFailureKind.tooLarge,
+    'unsupported_image' => ChartFailureKind.wrongType,
+    'image_too_small' => ChartFailureKind.tooSmall,
+    'image_too_many_pixels' => ChartFailureKind.tooManyPixels,
+    'invalid_image' => ChartFailureKind.invalidImage,
+    'not_a_chart' => ChartFailureKind.notChart,
+    'blocked' || 'empty_answer' || 'invalid_answer' || 'could_not_analyse' => ChartFailureKind.couldNotAnalyse,
+    'busy' || 'model_busy' || 'model_unavailable' || 'timeout' => ChartFailureKind.busy,
+    'not_configured' => ChartFailureKind.unavailable,
+    _ => switch (error.statusCode) {
+        // Nginx بيرفض فوق 6 MB قبل الخادم (بلا جسم JSON)
+        413 => ChartFailureKind.tooLarge,
+        415 => ChartFailureKind.wrongType,
+        429 => ChartFailureKind.rateLimited,
+        503 => ChartFailureKind.busy,
+        _ => ChartFailureKind.generic,
+      },
+  };
+  return ChartAnalysisFailure(kind, resetAt: error.resetAt?.toUtc(), retryAfter: error.retryAfter);
 }

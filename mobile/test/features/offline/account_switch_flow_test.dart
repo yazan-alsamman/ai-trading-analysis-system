@@ -27,6 +27,7 @@ import 'package:trading_app/features/alerts/models/price_alert.dart';
 import 'package:trading_app/features/alerts/view_models/alerts_view_model.dart';
 import 'package:trading_app/features/assistant/data/chart_analysis_repository.dart';
 import 'package:trading_app/features/assistant/view_models/assistant_view_model.dart';
+import '../../helpers/fake_assistant.dart' show chartResult;
 import 'package:trading_app/features/auth/views/welcome_screen.dart';
 import 'package:trading_app/features/markets/data/caching_market_data_repository.dart';
 import 'package:trading_app/features/markets/data/market_cache.dart';
@@ -186,6 +187,7 @@ void main() {
         tester, c.read(workspacesViewModelProvider.notifier).create(name: 'Gold desk', symbols: const ['XAU/USD']));
     expect(c.read(workspacesViewModelProvider).value!.custom, hasLength(1));
     c.read(assistantViewModelProvider.notifier).send('What is the trend on gold?').ignore();
+    c.read(chartResultsProvider.notifier).put(chartResult());
     await tester.pump(const Duration(seconds: 3));
     expect(c.read(assistantViewModelProvider).messages, isNotEmpty);
     expect(c.read(alertsViewModelProvider).value, hasLength(1));
@@ -222,9 +224,8 @@ void main() {
     expect(await _wait(tester, c.read(alertsViewModelProvider.future)), isEmpty, reason: 'alerts are per account');
     expect(c.read(workspacesViewModelProvider).value!.custom, isEmpty, reason: 'workspaces are per account');
     expect(c.read(assistantViewModelProvider).messages, isEmpty, reason: 'the assistant chat is per account');
-    expect(c.read(chartAnalysisRepositoryProvider), isA<SimulatedChartAnalysisRepository>());
-    expect((c.read(chartAnalysisRepositoryProvider) as SimulatedChartAnalysisRepository).userId, idB,
-        reason: 'the daily limit counter is per account');
+    // R7b: نتائج تحليل الصور (للجلسة بس) والحصص من الخادم لكل حساب
+    expect(c.read(chartResultsProvider), isEmpty, reason: 'chart results are per account');
     expect(await _wait(tester, SignalsCache(db).count(owner: idA)), 0);
     expect((await _wait(tester, MarketCache(db).readQuotes())), isNotNull, reason: 'market data still there');
   });

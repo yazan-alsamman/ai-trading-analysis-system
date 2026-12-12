@@ -7,6 +7,7 @@ import '../../core/theme/theme_context.dart';
 import '../../dev/design_system_screen.dart';
 import '../../features/alerts/widgets/alert_trigger_scope.dart';
 import '../../features/assistant/views/assistant_screen.dart';
+import '../../features/assistant/views/chart_analysis_screen.dart';
 import '../../features/auth/auth_state.dart';
 import '../../features/auth/views/login_screen.dart';
 import '../../features/auth/views/otp_screen.dart';
@@ -189,7 +190,16 @@ List<RouteBase> _routes() => [
               GoRoute(
                 path: AppRoutes.assistant,
                 builder: (context, state) => const AssistantScreen(),
-                routes: [_marketRoute(), _signalDetailRoute('signal/:id'), _aiSetupRoute()],
+                routes: [
+                  _marketRoute(),
+                  _signalDetailRoute('signal/:id'),
+                  _aiSetupRoute(),
+                  // R7b: نتيجة تحليل صورة الشارت
+                  GoRoute(
+                    path: 'chart-analysis/:id',
+                    builder: (context, state) => ChartAnalysisScreen(analysisId: state.pathParameters['id']!),
+                  ),
+                ],
               ),
             ],
           ),

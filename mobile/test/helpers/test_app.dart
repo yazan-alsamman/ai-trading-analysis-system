@@ -57,6 +57,10 @@ import 'package:trading_app/features/community/data/expert_studio_repository.dar
 import 'fake_chat.dart';
 import 'fake_expert_studio.dart';
 import 'fake_notifications.dart';
+import 'fake_assistant.dart';
+import 'package:trading_app/features/assistant/data/assistant_repository.dart';
+import 'package:trading_app/features/assistant/data/chart_analysis_repository.dart';
+import 'package:trading_app/features/assistant/data/chart_image_picker.dart';
 
 /// أربعاء 21 تشرين الأول 2026، 14:05 UTC - وقت ثابت لكل الاختبارات (أسعار حتمية)
 final kTestNow = DateTime.utc(2026, 10, 21, 14, 5);
@@ -205,6 +209,11 @@ Future<ProviderScope> testScope(
       expertChatRepositoryProvider.overrideWith((ref) => FakeChatServer()),
       expertSignalsRepositoryProvider.overrideWith((ref) => FakeExpertSignalsRepository()),
       expertStudioRepositoryProvider.overrideWith((ref) => FakeExpertStudioRepository()),
+      // R7b: الشات وتحليل الصور حقيقيين دايمًا؛ بالاختبارات خوادم بالذاكرة
+      // (بلا حصة معروفة = بلا سطر حصة) وpicker وهمي
+      assistantRepositoryProvider.overrideWith((ref) => FakeAssistantRepository()),
+      chartAnalysisRepositoryProvider.overrideWith((ref) => FakeChartAnalysisRepository()),
+      chartImagePickerProvider.overrideWith((ref) => FakeChartImagePicker()),
       ...overrides,
     ],
     child: child,

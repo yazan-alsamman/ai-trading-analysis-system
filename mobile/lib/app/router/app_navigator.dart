@@ -109,6 +109,12 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.aiSetup(setupId, tab: _currentTab));
   }
 
+  /// R7b: نتيجة تحليل صورة الشارت (من كرتها بالمحادثة) - نفس حماية الضغطة المزدوجة
+  Future<void> pushChartAnalysis(String analysisId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.chartAnalysis(analysisId));
+  }
+
   /// Insights من سطر الدقة - نفس حماية الضغطة المزدوجة تبع [pushMarket]
   Future<void> pushInsights() async {
     if (!_claimPush()) return;

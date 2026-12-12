@@ -51,12 +51,13 @@ void main() {
     expect(ApiConfig.parseRealApi('auth, markets ,nope,'), {ApiFeature.auth, ApiFeature.markets});
   });
 
-  test('R2: the §6e feature names parse (realtime, chartAnalysis, aiSetups); the demo list works', () {
+  test('R2: the §6e feature names parse (realtime, aiSetups); the demo list works', () {
     expect(
       ApiConfig.parseRealApi('auth,markets,realtime,aiSetups'),
       {ApiFeature.auth, ApiFeature.markets, ApiFeature.realtime, ApiFeature.aiSetups},
     );
-    expect(ApiConfig.parseRealApi('chartAnalysis'), {ApiFeature.chartAnalysis});
+    // R7b: chartAnalysis / assistant انشالوا (حقيقيين دايمًا) - الاسم القديم بيتجاهل
+    expect(ApiConfig.parseRealApi('chartAnalysis,assistant'), isEmpty);
     expect(ApiConfig.parseRealApi(' , ,'), isEmpty, reason: 'empty value = everything simulated');
     expect(ApiConfig.parseRealApi('true'), isEmpty, reason: 'not a feature name: ignored, nothing turned on');
     expect(ApiConfig.parseRealApi('Auth,MARKETS,ai_setups'), isEmpty, reason: 'names are exact (camelCase)');

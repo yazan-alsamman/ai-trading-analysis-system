@@ -88,6 +88,9 @@ abstract final class AppRoutes {
         _ => '${AppRoutes.tab(tab)}/ai-setup/${_segment(setupId)}',
       };
 
+  /// R7b: نتيجة تحليل صورة الشارت (تبويب Assistant بس)
+  static String chartAnalysis(String analysisId) => '$assistant/chart-analysis/${_segment(analysisId)}';
+
   static const String insights = '$signals/insights';
   static const String aiInsights = '$signals/ai-insights';
   static const String backtest = '$signals/backtest';

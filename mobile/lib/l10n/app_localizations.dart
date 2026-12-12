@@ -682,83 +682,113 @@ class AppLocalizations {
       'asstContext': 'Context',
       'asstContextLabel': 'Context: {value}',
       'asstContextHint': 'Changes the instrument',
-      'asstContextTitle': 'What the assistant can see',
-      'asstContextBody': 'Pick one instrument. The assistant uses its price, the model’s read on it and your risk limits, and nothing else.',
+      'asstContextTitle': 'What the assistant looks at',
+      'asstContextBody': 'Pick an instrument. The assistant reads its live price and 24-hour change, plus the latest news and upcoming USD events.',
       'asstContextNone': 'No instrument',
-      'asstContextNoneHint': 'General questions only',
+      'asstContextNoneHint': 'General questions',
       'asstEmptyTitle': 'Ask about {symbol}',
       'asstEmptyTitleGeneral': 'Ask about gold and FX',
-      'asstEmptyBody': 'Answers use only the data in this app. The assistant never tells you to buy or sell.',
-      'asstSuggestExplain': 'Explain the current analysis',
-      'asstSuggestInvalidate': 'What would invalidate it?',
-      'asstSuggestRisk': 'Size the risk for my capital',
-      'asstHint': 'Ask about the chart, the model or your risk',
+      'asstEmptyBody': 'Answers use the platform’s live price, news and economic calendar. For learning only: the assistant never tells you to buy or sell.',
+      'asstSessionNote': 'This conversation is kept only while the app is open.',
+      'asstSuggestMoving': 'What is moving {symbol} today?',
+      'asstSuggestMovingGeneral': 'What is moving gold today?',
+      'asstSuggestEvents': 'Which big USD events are coming up?',
+      'asstSuggestNews': 'Sum up the latest news and its mood',
+      'asstHint': 'Ask about prices, news or events',
       'asstSend': 'Send',
       'asstStop': 'Stop',
-      'asstAttach': 'Attach a chart image',
-      'asstAttachTitle': 'Read a chart image',
-      'asstAttachBody': 'PNG or JPG, up to 10 MB. The same image again does not use another analysis.',
-      'asstImageType': 'Use a PNG or JPG image.',
-      'asstImageSize': 'The image is over 10 MB.',
+      'asstAttach': 'Analyze a chart image',
+      'asstAttachTitle': 'Analyze a chart image',
+      'asstAttachBody': 'PNG, JPEG or WebP, up to 5 MB. The same image again within 24 hours does not use another analysis.',
       'asstImageUnreadable': 'The image could not be opened.',
       'asstChartImage': 'Chart image you sent',
-      'asstNewChat': 'New chat',
+      'asstNewChat': 'New conversation',
       'asstCleared': 'Conversation cleared',
       'asstReplying': 'Assistant is replying',
       'asstFailed': 'The assistant could not answer.',
       'asstOffline': 'You are offline. The assistant needs a connection.',
-      'asstRuleBased': 'Rule-based demo, not a language model',
-      'asstAnswerLabel': 'Assistant answer: {kind}',
-      'asstKindExplain': 'Analysis summary',
-      'asstKindInvalidate': 'What would invalidate it',
-      'asstKindRisk': 'Risk sizing',
-      'asstKindChart': 'Chart analysis',
-      'asstKindUnknown': 'What I can answer',
-      'asstNoContext': 'Choose an instrument in Context above and I can answer about its chart, the model’s read and your risk.',
-      'asstUnknown': 'I can explain the model’s read, say what would invalidate it and size the risk with your limits. I can’t predict prices or tell you to buy or sell.',
-      'asstModelUnavailable': 'The AI model is unavailable right now, so this answer is rule-based.',
-      'asstQuotaUsed': 'You have used today’s AI questions, so this answer is rule-based.',
-      'asstExplain': '{symbol} on {timeframe}: the model leans {direction}, with a {probability} chance that the target is reached before the stop. {agree} of {analysed} timeframes agree.\n\nEntry around {entry}, stop at {stop}, target at {target} (reward-to-risk {rr}).',
-      'asstExplainNone': 'The model has no current setup on {symbol}: nothing on 15m, 1h or 4h passes its threshold right now. No setup is an answer too.',
-      'asstInvalidate': 'This read is invalidated if price trades through the stop zone at {stop}. It also expires at {time} UTC; after that it is out of date even if price never moved.\n\nA higher timeframe turning the other way would weaken it too.',
-      'asstInvalidateNone': 'There is no active read on {symbol}, so there is nothing to invalidate yet.',
-      'asstRisk': 'With {capital} capital and {risk} risk per trade, the model’s stop is {pips} pips from entry, which allows about {units} units. That puts {money} at risk if the stop fills at its price.\n\nA stop is an instruction, not a promise: price can gap past it.',
-      'asstRiskNoCapital': 'Set your capital in Profile → Settings → Capital & risk and I can size this for you.\n\nThe rule: money at risk = capital × risk per trade, and size = money at risk ÷ stop distance.',
-      'asstRiskNone': 'There is no active setup on {symbol}, so there is no stop to size against. Open the instrument and use Size this trade with your own entry and stop.',
-      'chartActionTitle': 'Analyze a chart image',
-      'chartActionBody': 'Get the trend, key levels and pattern, checked against your saved strategy.',
-      'chartQuotaCount': '{used} of {limit} analyses today',
-      'chartLimitReached': 'Daily limit reached. Resets at {time}.',
+      'asstAiName': 'AI assistant',
+      'asstMessageSpoken': '{sender}, {time}: {text}',
+      'asstSending': 'Sending…',
+      'asstNotSent': 'Not sent',
+      'chatQuotaLeft': '{remaining} of {limit} questions left today',
+      'chatQuotaNone': 'No questions left today. {reset}',
+      'chartQuotaLeft': '{remaining} of {limit} analyses left today',
+      'chartQuotaNone': 'No analyses left today. {reset}',
+      'quotaResetsToday': 'Resets at {time}.',
+      'quotaResetsTomorrow': 'Resets tomorrow at {time}.',
       'chartLimitChat': 'You can still ask questions in the chat.',
+      'chatErrQuota': 'You’ve used all your questions for today.',
+      'chatErrInvalid': 'This conversation couldn’t be sent. Start a new conversation and try again.',
+      'chatErrUnavailable': 'The assistant isn’t available right now. Try again later.',
+      'chatErrBusy': 'The assistant is busy. Try again in a moment.',
+      'chatErrBusyIn': 'The assistant is busy. Try again in {seconds} s.',
+      'chatErrUnknownInstrument': 'The assistant can’t use this instrument. Choose another one in Context.',
+      'chatErrTimeout': 'The assistant took too long. Try again.',
+      'chatErrOffline': 'You’re offline. Not sent.',
+      'chatErrStopped': 'Stopped before the answer.',
+      'chartActionTitle': 'Analyze a chart image',
+      'chartActionBody': 'Send a screenshot of a price chart. The AI reads the trend, key levels and patterns.',
       'chartPreviewLabel': 'Chart image to analyze',
       'chartFileSize': '{type} · {size} MB',
+      'chartFileSizeUnknownType': '{size} MB',
       'chartRemove': 'Remove',
-      'chartAnalyze': 'Analyze',
       'chartAnalyzing': 'Analyzing the chart image…',
       'chartFailed': 'The chart could not be analyzed.',
       'chartOffline': 'You are offline. Nothing was sent.',
       'chartOrAsk': 'Or ask a question',
+      'chartErrQuota': 'You’ve used all your chart analyses for today.',
+      'chartErrTooLarge': 'This image is over 5 MB. Choose a smaller one or crop it.',
+      'chartErrWrongType': 'Use a PNG, JPEG or WebP image.',
+      'chartErrTooSmall': 'The image is too small. Use at least 200 × 200 pixels.',
+      'chartErrTooManyPixels': 'The image has too many pixels. Use a normal screenshot.',
+      'chartErrInvalid': 'This file couldn’t be read as an image.',
+      'chartErrNotChart': 'This doesn’t look like a price chart. It still used one analysis.',
+      'chartErrCouldNot': 'The picture couldn’t be analysed and it used one analysis. Try another image.',
+      'chartErrBusy': 'The analysis service is busy. Try again in a moment.',
+      'chartErrBusyIn': 'The analysis service is busy. Try again in {seconds} s.',
+      'chartErrUnavailable': 'Chart analysis isn’t available right now. Try again later.',
+      'chartErrTimeout': 'The analysis took too long. Try again.',
+      'chartStored': 'Same image within 24 hours: saved result, not counted',
+      'chartResultTitle': 'Chart analysis',
+      'chartViewAnalysis': 'View analysis',
+      'chartAnalysedAt': 'Analysed {time}',
+      'chartActionWait': 'Wait',
+      'chartIdeaTitle': 'The AI’s idea',
       'chartTrend': 'Trend',
-      'chartKeyLevels': 'Key levels',
-      'chartPattern': 'Pattern',
-      'chartHighProbability': 'High probability',
-      'chartNoSetup': 'No setup on {timeframe}',
-      'chartNoLevels': 'None without a setup',
-      'chartPictureOnly': '{trend}, in the picture only',
-      'chartTrendRising': 'Rising',
-      'chartTrendFalling': 'Falling',
+      'chartTrendRising': 'Uptrend',
+      'chartTrendFalling': 'Downtrend',
       'chartTrendSideways': 'Sideways',
-      'chartPatternChannel': 'Channel',
-      'chartPatternTriangle': 'Triangle',
-      'chartPatternRange': 'Range',
-      'chartPatternFlag': 'Flag',
-      'chartPatternWedge': 'Wedge',
-      'chartReadSignal': '{symbol} on {timeframe}, pattern in the picture: {pattern}. Your strategy ({method}) reads {direction} here, with a {probability} chance that the target is reached before the stop.',
-      'chartReadHigh': 'That is a high probability, not a certainty: price can still reach the stop first.',
-      'chartReadNoSetup': '{symbol} on {timeframe}, pattern in the picture: {pattern}. Your strategy ({method}) has no setup on this timeframe right now, so there are no levels to show. No setup is an answer too.',
-      'chartReadNoInstrument': 'Pattern in the picture: {pattern}. Trend in the picture: {trend}. The symbol and timeframe could not be read, so this is not compared with your strategy. A screenshot that shows both works best.',
-      'chartStored': 'Same image as before: saved result, not counted',
-      'chartYourStrategy': 'your strategy',
+      'chartTrendStrength': 'strength {value}',
+      'chartEntryZone': 'Entry zone {low} – {high}',
+      'chartConfidence': 'The model’s own estimate: {value}',
+      'chartSummaryTitle': 'Summary',
+      'chartKeyLevels': 'Key levels',
+      'chartSupport': 'Support',
+      'chartResistance': 'Resistance',
+      'chartLevelsEngine': 'From live {symbol} {timeframe} prices on the platform.',
+      'chartLevelsEngineLatest': 'The picture’s last candle wasn’t readable, so the newest bar was used.',
+      'chartLevelsReader': 'Read from the picture’s pixels.',
+      'chartLevelsReaderCandles': 'Read from {count} candles in the picture.',
+      'chartLevelsModel': 'Read from the picture by the AI. Exact prices may differ.',
+      'chartReaderSkipped': 'Chart reader not used: {reason}.',
+      'chartReaderUnavailable': 'not available',
+      'chartReaderError': 'an error',
+      'chartReaderNoPlot': 'no chart area found',
+      'chartReaderNoAxis': 'no price axis found',
+      'chartReaderNoLevels': 'no levels found',
+      'chartPatternsTitle': 'Patterns',
+      'chartIndicatorsTitle': 'Indicators seen',
+      'chartReasoningTitle': 'Why',
+      'chartWarningsTitle': 'Warnings',
+      'chartTriadTitle': 'TRIAD reading',
+      'chartTriadSignal': 'Signal',
+      'chartTriadNoTrade': 'No trade',
+      'chartTriadDemo': 'Demo / forward test',
+      'chartResultNotFound': 'This analysis isn’t available.',
+      'chartResultNotChart': 'This picture wasn’t a price chart.',
+      'chartResultError': 'The analysis could not be loaded.',
+      'chartBackToAssistant': 'Back to the assistant',
       'authOffline': 'You are offline. Connect to the internet and try again.',
       'welcomeTitle': 'A clearer way to read the markets.',
       'loginSubtitle': 'Log in to continue your research.',
@@ -2086,24 +2116,24 @@ class AppLocalizations {
       'asstContext': 'السياق',
       'asstContextLabel': 'السياق: {value}',
       'asstContextHint': 'يغيّر الأداة',
-      'asstContextTitle': 'ما يراه المساعد',
-      'asstContextBody': 'اختر أداة واحدة. يستخدم المساعد سعرها وقراءة النموذج لها وحدود المخاطرة لديك، ولا شيء غير ذلك.',
+      'asstContextTitle': 'ما يطّلع عليه المساعد',
+      'asstContextBody': 'اختر أداة. يقرأ المساعد سعرها الحي وتغيّرها خلال 24 ساعة، إضافةً إلى آخر الأخبار وأحداث الدولار القادمة.',
       'asstContextNone': 'بلا أداة',
-      'asstContextNoneHint': 'أسئلة عامة فقط',
+      'asstContextNoneHint': 'أسئلة عامة',
       'asstEmptyTitle': 'اسأل عن {symbol}',
       'asstEmptyTitleGeneral': 'اسأل عن الذهب والعملات',
-      'asstEmptyBody': 'تعتمد الإجابات على بيانات هذا التطبيق فقط، ولا يطلب منك المساعد أبدًا أن تشتري أو تبيع.',
-      'asstSuggestExplain': 'اشرح التحليل الحالي',
-      'asstSuggestInvalidate': 'ما الذي قد يُلغيه؟',
-      'asstSuggestRisk': 'احسب المخاطرة لرأس مالي',
-      'asstHint': 'اسأل عن الرسم أو النموذج أو مخاطرك',
+      'asstEmptyBody': 'تعتمد الإجابات على السعر الحي والأخبار والمفكرة الاقتصادية في المنصة. للتعلّم فقط: لا يطلب منك المساعد أبدًا أن تشتري أو تبيع.',
+      'asstSessionNote': 'تُحفظ هذه المحادثة ما دام التطبيق مفتوحًا فقط.',
+      'asstSuggestMoving': 'ما الذي يحرّك {symbol} اليوم؟',
+      'asstSuggestMovingGeneral': 'ما الذي يحرّك الذهب اليوم؟',
+      'asstSuggestEvents': 'ما أحداث الدولار المهمة القادمة؟',
+      'asstSuggestNews': 'لخّص آخر الأخبار ومزاجها',
+      'asstHint': 'اسأل عن الأسعار أو الأخبار أو الأحداث',
       'asstSend': 'إرسال',
       'asstStop': 'إيقاف',
-      'asstAttach': 'إرفاق صورة رسم بياني',
-      'asstAttachTitle': 'قراءة صورة رسم بياني',
-      'asstAttachBody': 'PNG أو JPG حتى 10 ميغابايت. الصورة نفسها مرة أخرى لا تستهلك تحليلًا إضافيًا.',
-      'asstImageType': 'استخدم صورة PNG أو JPG.',
-      'asstImageSize': 'حجم الصورة أكبر من 10 ميغابايت.',
+      'asstAttach': 'حلّل صورة رسم بياني',
+      'asstAttachTitle': 'تحليل صورة رسم بياني',
+      'asstAttachBody': 'PNG أو JPEG أو WebP حتى 5 ميغابايت. الصورة نفسها خلال 24 ساعة لا تستهلك تحليلًا إضافيًا.',
       'asstImageUnreadable': 'تعذّر فتح الصورة.',
       'asstChartImage': 'صورة الرسم البياني التي أرسلتها',
       'asstNewChat': 'محادثة جديدة',
@@ -2111,58 +2141,88 @@ class AppLocalizations {
       'asstReplying': 'المساعد يكتب الرد',
       'asstFailed': 'تعذّر على المساعد الإجابة.',
       'asstOffline': 'أنت غير متصل. يحتاج المساعد إلى اتصال.',
-      'asstRuleBased': 'عرض قائم على قواعد، وليس نموذجًا لغويًا',
-      'asstAnswerLabel': 'إجابة المساعد: {kind}',
-      'asstKindExplain': 'ملخّص التحليل',
-      'asstKindInvalidate': 'ما الذي يُلغيه',
-      'asstKindRisk': 'حساب المخاطرة',
-      'asstKindChart': 'تحليل الرسم',
-      'asstKindUnknown': 'ما يمكنني الإجابة عنه',
-      'asstNoContext': 'اختر أداة من «السياق» في الأعلى لأجيب عن رسمها وقراءة النموذج ومخاطرك.',
-      'asstUnknown': 'أستطيع شرح قراءة النموذج، وتوضيح ما قد يُلغيها، وحساب المخاطرة وفق حدودك. لا أستطيع توقّع الأسعار ولا أن أطلب منك الشراء أو البيع.',
-      'asstModelUnavailable': 'نموذج الذكاء الاصطناعي غير متاح الآن، لذا هذا الجواب مبني على القواعد.',
-      'asstQuotaUsed': 'استخدمت أسئلة الذكاء الاصطناعي المتاحة لك اليوم، لذا هذا الجواب مبني على القواعد.',
-      'asstExplain': '{symbol} على إطار {timeframe}: يميل النموذج إلى {direction}، مع احتمال {probability} أن يُبلَغ الهدف قبل الوقف. {agree} من {analysed} أطر زمنية متفقة.\n\nالدخول حوالي {entry}، والوقف عند {stop}، والهدف عند {target} (العائد إلى المخاطرة {rr}).',
-      'asstExplainNone': 'لا يوجد لدى النموذج إعداد حالي على {symbol}: لا شيء على 15m أو 1h أو 4h يتجاوز عتبته الآن. وغياب الإعداد إجابة أيضًا.',
-      'asstInvalidate': 'تُلغى هذه القراءة إذا تجاوز السعر منطقة الوقف عند {stop}. وتنتهي صلاحيتها عند {time} بتوقيت UTC، وبعدها تصبح قديمة حتى لو لم يتحرك السعر.\n\nوانقلاب إطار زمني أعلى إلى الاتجاه المعاكس يُضعفها أيضًا.',
-      'asstInvalidateNone': 'لا توجد قراءة نشطة على {symbol}، فلا يوجد ما يُلغى بعد.',
-      'asstRisk': 'برأس مال {capital} ومخاطرة {risk} لكل صفقة، يبعد وقف النموذج {pips} نقطة عن الدخول، ما يسمح بحوالي {units} وحدة. أي أن {money} معرّضة للخسارة إذا نُفّذ الوقف عند سعره.\n\nالوقف أمرٌ وليس وعدًا: قد يقفز السعر متجاوزًا إياه.',
-      'asstRiskNoCapital': 'حدّد رأس مالك من حسابي ← الإعدادات ← رأس المال والمخاطرة لأحسب الحجم لك.\n\nالقاعدة: المبلغ المعرّض = رأس المال × المخاطرة لكل صفقة، والحجم = المبلغ المعرّض ÷ مسافة الوقف.',
-      'asstRiskNone': 'لا يوجد إعداد نشط على {symbol}، فلا يوجد وقف يُحسب الحجم عليه. افتح الأداة واستخدم «احسب حجم الصفقة» بدخولك ووقفك.',
-      'chartActionTitle': 'حلّل صورة رسم بياني',
-      'chartActionBody': 'احصل على الاتجاه والمستويات الرئيسية والشكل الفني، مطابقةً لاستراتيجيتك المحفوظة.',
-      'chartQuotaCount': '{used} من {limit} تحليلات اليوم',
-      'chartLimitReached': 'بلغت الحد اليومي. يُعاد ضبطه عند {time}.',
+      'asstAiName': 'المساعد الذكي',
+      'asstMessageSpoken': '{sender}، {time}: {text}',
+      'asstSending': 'جارٍ الإرسال…',
+      'asstNotSent': 'لم يُرسَل',
+      'chatQuotaLeft': 'الأسئلة المتبقية اليوم: {remaining} من {limit}',
+      'chatQuotaNone': 'لم يبقَ لك أسئلة اليوم. {reset}',
+      'chartQuotaLeft': 'التحليلات المتبقية اليوم: {remaining} من {limit}',
+      'chartQuotaNone': 'لم يبقَ لك تحليلات اليوم. {reset}',
+      'quotaResetsToday': 'يتجدّد الساعة {time}.',
+      'quotaResetsTomorrow': 'يتجدّد غدًا الساعة {time}.',
       'chartLimitChat': 'ما زال بإمكانك طرح الأسئلة في المحادثة.',
+      'chatErrQuota': 'استخدمت كل أسئلتك لهذا اليوم.',
+      'chatErrInvalid': 'تعذّر إرسال هذه المحادثة. ابدأ محادثة جديدة وحاول مرة أخرى.',
+      'chatErrUnavailable': 'المساعد غير متاح الآن. حاول لاحقًا.',
+      'chatErrBusy': 'المساعد مشغول الآن. حاول بعد قليل.',
+      'chatErrBusyIn': 'المساعد مشغول الآن. حاول بعد {seconds} ث.',
+      'chatErrUnknownInstrument': 'لا يستطيع المساعد استخدام هذه الأداة. اختر أداة أخرى من «السياق».',
+      'chatErrTimeout': 'استغرق المساعد وقتًا طويلًا. حاول مرة أخرى.',
+      'chatErrOffline': 'أنت غير متصل. لم يُرسَل.',
+      'chatErrStopped': 'أُوقف قبل الإجابة.',
+      'chartActionTitle': 'حلّل صورة رسم بياني',
+      'chartActionBody': 'أرسل لقطة شاشة لرسم أسعار. يقرأ الذكاء الاصطناعي الاتجاه والمستويات الرئيسية والأشكال الفنية.',
       'chartPreviewLabel': 'صورة الرسم البياني للتحليل',
       'chartFileSize': '{type} · {size} ميغابايت',
+      'chartFileSizeUnknownType': '{size} ميغابايت',
       'chartRemove': 'إزالة',
-      'chartAnalyze': 'حلّل',
       'chartAnalyzing': 'جارٍ تحليل صورة الرسم البياني…',
       'chartFailed': 'تعذّر تحليل الرسم البياني.',
       'chartOffline': 'أنت غير متصل. لم يُرسَل أي شيء.',
       'chartOrAsk': 'أو اطرح سؤالًا',
+      'chartErrQuota': 'استخدمت كل تحليلات الرسوم لهذا اليوم.',
+      'chartErrTooLarge': 'هذه الصورة أكبر من 5 ميغابايت. اختر صورة أصغر أو اقتصّها.',
+      'chartErrWrongType': 'استخدم صورة PNG أو JPEG أو WebP.',
+      'chartErrTooSmall': 'الصورة صغيرة جدًا. استخدم 200 × 200 بكسل على الأقل.',
+      'chartErrTooManyPixels': 'عدد بكسلات الصورة كبير جدًا. استخدم لقطة شاشة عادية.',
+      'chartErrInvalid': 'تعذّرت قراءة هذا الملف كصورة.',
+      'chartErrNotChart': 'لا تبدو هذه الصورة رسمًا بيانيًا للأسعار، وقد احتُسب لها تحليل.',
+      'chartErrCouldNot': 'تعذّر تحليل الصورة واحتُسب لها تحليل. جرّب صورة أخرى.',
+      'chartErrBusy': 'خدمة التحليل مشغولة الآن. حاول بعد قليل.',
+      'chartErrBusyIn': 'خدمة التحليل مشغولة الآن. حاول بعد {seconds} ث.',
+      'chartErrUnavailable': 'تحليل الرسوم غير متاح الآن. حاول لاحقًا.',
+      'chartErrTimeout': 'استغرق التحليل وقتًا طويلًا. حاول مرة أخرى.',
+      'chartStored': 'الصورة نفسها خلال 24 ساعة: نتيجة محفوظة لم تُحتسب',
+      'chartResultTitle': 'تحليل الرسم',
+      'chartViewAnalysis': 'عرض التحليل',
+      'chartAnalysedAt': 'حُلّل {time}',
+      'chartActionWait': 'انتظار',
+      'chartIdeaTitle': 'فكرة الذكاء الاصطناعي',
       'chartTrend': 'الاتجاه',
-      'chartKeyLevels': 'المستويات الرئيسية',
-      'chartPattern': 'الشكل الفني',
-      'chartHighProbability': 'احتمال مرتفع',
-      'chartNoSetup': 'لا يوجد إعداد على {timeframe}',
-      'chartNoLevels': 'لا توجد من دون إعداد',
-      'chartPictureOnly': '{trend}، في الصورة فقط',
       'chartTrendRising': 'صاعد',
       'chartTrendFalling': 'هابط',
       'chartTrendSideways': 'عرضي',
-      'chartPatternChannel': 'قناة',
-      'chartPatternTriangle': 'مثلث',
-      'chartPatternRange': 'نطاق',
-      'chartPatternFlag': 'علم',
-      'chartPatternWedge': 'وتد',
-      'chartReadSignal': '{symbol} على {timeframe}، والشكل الفني في الصورة: {pattern}. تقرأ استراتيجيتك ({method}) هنا {direction}، باحتمال {probability} أن يُبلَغ الهدف قبل الوقف.',
-      'chartReadHigh': 'هذا احتمال مرتفع وليس يقينًا: قد يبلغ السعر الوقف أولًا.',
-      'chartReadNoSetup': '{symbol} على {timeframe}، والشكل الفني في الصورة: {pattern}. لا يوجد لاستراتيجيتك ({method}) إعداد على هذا الإطار الآن، لذا لا توجد مستويات لعرضها. وعدم وجود إعداد إجابة أيضًا.',
-      'chartReadNoInstrument': 'الشكل الفني في الصورة: {pattern}. الاتجاه في الصورة: {trend}. تعذّرت قراءة الرمز والإطار الزمني، لذا لم تُقارَن باستراتيجيتك. الأفضل لقطة شاشة تُظهرهما.',
-      'chartStored': 'الصورة نفسها: نتيجة محفوظة لم تُحتسب',
-      'chartYourStrategy': 'استراتيجيتك',
+      'chartTrendStrength': 'القوة {value}',
+      'chartEntryZone': 'منطقة الدخول {low} – {high}',
+      'chartConfidence': 'تقدير النموذج نفسه: {value}',
+      'chartSummaryTitle': 'الملخّص',
+      'chartKeyLevels': 'المستويات الرئيسية',
+      'chartSupport': 'الدعم',
+      'chartResistance': 'المقاومة',
+      'chartLevelsEngine': 'من أسعار {symbol} {timeframe} الحية في المنصة.',
+      'chartLevelsEngineLatest': 'تعذّرت قراءة آخر شمعة في الصورة، فاستُخدم أحدث شريط.',
+      'chartLevelsReader': 'مقروءة من بكسلات الصورة.',
+      'chartLevelsReaderCandles': 'مقروءة من {count} شمعة في الصورة.',
+      'chartLevelsModel': 'قرأها الذكاء الاصطناعي من الصورة. قد تختلف الأسعار الدقيقة.',
+      'chartReaderSkipped': 'لم يُستخدم قارئ الرسم: {reason}.',
+      'chartReaderUnavailable': 'غير متاح',
+      'chartReaderError': 'حدث خطأ',
+      'chartReaderNoPlot': 'لم يُعثر على منطقة الرسم',
+      'chartReaderNoAxis': 'لم يُعثر على محور الأسعار',
+      'chartReaderNoLevels': 'لم يُعثر على مستويات',
+      'chartPatternsTitle': 'الأشكال الفنية',
+      'chartIndicatorsTitle': 'المؤشرات الظاهرة',
+      'chartReasoningTitle': 'لماذا',
+      'chartWarningsTitle': 'تنبيهات',
+      'chartTriadTitle': 'قراءة TRIAD',
+      'chartTriadSignal': 'إشارة',
+      'chartTriadNoTrade': 'لا صفقة',
+      'chartTriadDemo': 'تجريبي / اختبار مستقبلي',
+      'chartResultNotFound': 'هذا التحليل غير متاح.',
+      'chartResultNotChart': 'لم تكن هذه الصورة رسمًا للأسعار.',
+      'chartResultError': 'تعذّر تحميل التحليل.',
+      'chartBackToAssistant': 'العودة إلى المساعد',
       'authOffline': 'أنت غير متصل. اتصل بالإنترنت وحاول مجددًا.',
       'welcomeTitle': 'طريقة أوضح لقراءة الأسواق.',
       'loginSubtitle': 'سجّل الدخول لمتابعة أبحاثك.',
@@ -3492,17 +3552,17 @@ class AppLocalizations {
   String asstEmptyTitle(String symbol) => _f('asstEmptyTitle', {'symbol': symbol});
   String get asstEmptyTitleGeneral => _v('asstEmptyTitleGeneral');
   String get asstEmptyBody => _v('asstEmptyBody');
-  String get asstSuggestExplain => _v('asstSuggestExplain');
-  String get asstSuggestInvalidate => _v('asstSuggestInvalidate');
-  String get asstSuggestRisk => _v('asstSuggestRisk');
+  String get asstSessionNote => _v('asstSessionNote');
+  String asstSuggestMoving(String symbol) => _f('asstSuggestMoving', {'symbol': symbol});
+  String get asstSuggestMovingGeneral => _v('asstSuggestMovingGeneral');
+  String get asstSuggestEvents => _v('asstSuggestEvents');
+  String get asstSuggestNews => _v('asstSuggestNews');
   String get asstHint => _v('asstHint');
   String get asstSend => _v('asstSend');
   String get asstStop => _v('asstStop');
   String get asstAttach => _v('asstAttach');
   String get asstAttachTitle => _v('asstAttachTitle');
   String get asstAttachBody => _v('asstAttachBody');
-  String get asstImageType => _v('asstImageType');
-  String get asstImageSize => _v('asstImageSize');
   String get asstImageUnreadable => _v('asstImageUnreadable');
   String get asstChartImage => _v('asstChartImage');
   String get asstNewChat => _v('asstNewChat');
@@ -3510,58 +3570,88 @@ class AppLocalizations {
   String get asstReplying => _v('asstReplying');
   String get asstFailed => _v('asstFailed');
   String get asstOffline => _v('asstOffline');
-  String get asstRuleBased => _v('asstRuleBased');
-  String asstAnswerLabel(String kind) => _f('asstAnswerLabel', {'kind': kind});
-  String get asstKindExplain => _v('asstKindExplain');
-  String get asstKindInvalidate => _v('asstKindInvalidate');
-  String get asstKindRisk => _v('asstKindRisk');
-  String get asstKindChart => _v('asstKindChart');
-  String get asstKindUnknown => _v('asstKindUnknown');
-  String get asstNoContext => _v('asstNoContext');
-  String get asstUnknown => _v('asstUnknown');
-  String get asstModelUnavailable => _v('asstModelUnavailable');
-  String get asstQuotaUsed => _v('asstQuotaUsed');
-  String asstExplain(String symbol, String timeframe, String direction, String probability, String agree, String analysed, String entry, String stop, String target, String rr) => _f('asstExplain', {'symbol': symbol, 'timeframe': timeframe, 'direction': direction, 'probability': probability, 'agree': agree, 'analysed': analysed, 'entry': entry, 'stop': stop, 'target': target, 'rr': rr});
-  String asstExplainNone(String symbol) => _f('asstExplainNone', {'symbol': symbol});
-  String asstInvalidate(String stop, String time) => _f('asstInvalidate', {'stop': stop, 'time': time});
-  String asstInvalidateNone(String symbol) => _f('asstInvalidateNone', {'symbol': symbol});
-  String asstRisk(String capital, String risk, String pips, String units, String money) => _f('asstRisk', {'capital': capital, 'risk': risk, 'pips': pips, 'units': units, 'money': money});
-  String get asstRiskNoCapital => _v('asstRiskNoCapital');
-  String asstRiskNone(String symbol) => _f('asstRiskNone', {'symbol': symbol});
+  String get asstAiName => _v('asstAiName');
+  String asstMessageSpoken(String sender, String time, String text) => _f('asstMessageSpoken', {'sender': sender, 'time': time, 'text': text});
+  String get asstSending => _v('asstSending');
+  String get asstNotSent => _v('asstNotSent');
+  String chatQuotaLeft(String remaining, String limit) => _f('chatQuotaLeft', {'remaining': remaining, 'limit': limit});
+  String chatQuotaNone(String reset) => _f('chatQuotaNone', {'reset': reset});
+  String chartQuotaLeft(String remaining, String limit) => _f('chartQuotaLeft', {'remaining': remaining, 'limit': limit});
+  String chartQuotaNone(String reset) => _f('chartQuotaNone', {'reset': reset});
+  String quotaResetsToday(String time) => _f('quotaResetsToday', {'time': time});
+  String quotaResetsTomorrow(String time) => _f('quotaResetsTomorrow', {'time': time});
+  String get chartLimitChat => _v('chartLimitChat');
+  String get chatErrQuota => _v('chatErrQuota');
+  String get chatErrInvalid => _v('chatErrInvalid');
+  String get chatErrUnavailable => _v('chatErrUnavailable');
+  String get chatErrBusy => _v('chatErrBusy');
+  String chatErrBusyIn(String seconds) => _f('chatErrBusyIn', {'seconds': seconds});
+  String get chatErrUnknownInstrument => _v('chatErrUnknownInstrument');
+  String get chatErrTimeout => _v('chatErrTimeout');
+  String get chatErrOffline => _v('chatErrOffline');
+  String get chatErrStopped => _v('chatErrStopped');
   String get chartActionTitle => _v('chartActionTitle');
   String get chartActionBody => _v('chartActionBody');
-  String chartQuotaCount(String used, String limit) => _f('chartQuotaCount', {'used': used, 'limit': limit});
-  String chartLimitReached(String time) => _f('chartLimitReached', {'time': time});
-  String get chartLimitChat => _v('chartLimitChat');
   String get chartPreviewLabel => _v('chartPreviewLabel');
   String chartFileSize(String type, String size) => _f('chartFileSize', {'type': type, 'size': size});
+  String chartFileSizeUnknownType(String size) => _f('chartFileSizeUnknownType', {'size': size});
   String get chartRemove => _v('chartRemove');
-  String get chartAnalyze => _v('chartAnalyze');
   String get chartAnalyzing => _v('chartAnalyzing');
   String get chartFailed => _v('chartFailed');
   String get chartOffline => _v('chartOffline');
   String get chartOrAsk => _v('chartOrAsk');
+  String get chartErrQuota => _v('chartErrQuota');
+  String get chartErrTooLarge => _v('chartErrTooLarge');
+  String get chartErrWrongType => _v('chartErrWrongType');
+  String get chartErrTooSmall => _v('chartErrTooSmall');
+  String get chartErrTooManyPixels => _v('chartErrTooManyPixels');
+  String get chartErrInvalid => _v('chartErrInvalid');
+  String get chartErrNotChart => _v('chartErrNotChart');
+  String get chartErrCouldNot => _v('chartErrCouldNot');
+  String get chartErrBusy => _v('chartErrBusy');
+  String chartErrBusyIn(String seconds) => _f('chartErrBusyIn', {'seconds': seconds});
+  String get chartErrUnavailable => _v('chartErrUnavailable');
+  String get chartErrTimeout => _v('chartErrTimeout');
+  String get chartStored => _v('chartStored');
+  String get chartResultTitle => _v('chartResultTitle');
+  String get chartViewAnalysis => _v('chartViewAnalysis');
+  String chartAnalysedAt(String time) => _f('chartAnalysedAt', {'time': time});
+  String get chartActionWait => _v('chartActionWait');
+  String get chartIdeaTitle => _v('chartIdeaTitle');
   String get chartTrend => _v('chartTrend');
-  String get chartKeyLevels => _v('chartKeyLevels');
-  String get chartPattern => _v('chartPattern');
-  String get chartHighProbability => _v('chartHighProbability');
-  String chartNoSetup(String timeframe) => _f('chartNoSetup', {'timeframe': timeframe});
-  String get chartNoLevels => _v('chartNoLevels');
-  String chartPictureOnly(String trend) => _f('chartPictureOnly', {'trend': trend});
   String get chartTrendRising => _v('chartTrendRising');
   String get chartTrendFalling => _v('chartTrendFalling');
   String get chartTrendSideways => _v('chartTrendSideways');
-  String get chartPatternChannel => _v('chartPatternChannel');
-  String get chartPatternTriangle => _v('chartPatternTriangle');
-  String get chartPatternRange => _v('chartPatternRange');
-  String get chartPatternFlag => _v('chartPatternFlag');
-  String get chartPatternWedge => _v('chartPatternWedge');
-  String chartReadSignal(String symbol, String timeframe, String pattern, String method, String direction, String probability) => _f('chartReadSignal', {'symbol': symbol, 'timeframe': timeframe, 'pattern': pattern, 'method': method, 'direction': direction, 'probability': probability});
-  String get chartReadHigh => _v('chartReadHigh');
-  String chartReadNoSetup(String symbol, String timeframe, String pattern, String method) => _f('chartReadNoSetup', {'symbol': symbol, 'timeframe': timeframe, 'pattern': pattern, 'method': method});
-  String chartReadNoInstrument(String pattern, String trend) => _f('chartReadNoInstrument', {'pattern': pattern, 'trend': trend});
-  String get chartStored => _v('chartStored');
-  String get chartYourStrategy => _v('chartYourStrategy');
+  String chartTrendStrength(String value) => _f('chartTrendStrength', {'value': value});
+  String chartEntryZone(String low, String high) => _f('chartEntryZone', {'low': low, 'high': high});
+  String chartConfidence(String value) => _f('chartConfidence', {'value': value});
+  String get chartSummaryTitle => _v('chartSummaryTitle');
+  String get chartKeyLevels => _v('chartKeyLevels');
+  String get chartSupport => _v('chartSupport');
+  String get chartResistance => _v('chartResistance');
+  String chartLevelsEngine(String symbol, String timeframe) => _f('chartLevelsEngine', {'symbol': symbol, 'timeframe': timeframe});
+  String get chartLevelsEngineLatest => _v('chartLevelsEngineLatest');
+  String get chartLevelsReader => _v('chartLevelsReader');
+  String chartLevelsReaderCandles(String count) => _f('chartLevelsReaderCandles', {'count': count});
+  String get chartLevelsModel => _v('chartLevelsModel');
+  String chartReaderSkipped(String reason) => _f('chartReaderSkipped', {'reason': reason});
+  String get chartReaderUnavailable => _v('chartReaderUnavailable');
+  String get chartReaderError => _v('chartReaderError');
+  String get chartReaderNoPlot => _v('chartReaderNoPlot');
+  String get chartReaderNoAxis => _v('chartReaderNoAxis');
+  String get chartReaderNoLevels => _v('chartReaderNoLevels');
+  String get chartPatternsTitle => _v('chartPatternsTitle');
+  String get chartIndicatorsTitle => _v('chartIndicatorsTitle');
+  String get chartReasoningTitle => _v('chartReasoningTitle');
+  String get chartWarningsTitle => _v('chartWarningsTitle');
+  String get chartTriadTitle => _v('chartTriadTitle');
+  String get chartTriadSignal => _v('chartTriadSignal');
+  String get chartTriadNoTrade => _v('chartTriadNoTrade');
+  String get chartTriadDemo => _v('chartTriadDemo');
+  String get chartResultNotFound => _v('chartResultNotFound');
+  String get chartResultNotChart => _v('chartResultNotChart');
+  String get chartResultError => _v('chartResultError');
+  String get chartBackToAssistant => _v('chartBackToAssistant');
   String get authOffline => _v('authOffline');
   String get welcomeTitle => _v('welcomeTitle');
   String get loginSubtitle => _v('loginSubtitle');

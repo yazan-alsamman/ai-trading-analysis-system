@@ -261,6 +261,20 @@ class AiPlanRow extends ConsumerWidget {
       if (setup.sl case final v?) (l10n.zoneStop, aiPrice(v, p), c.down),
       if (setup.tp case final v?) (l10n.zoneTarget, aiPrice(v, p), c.up),
     ];
+    return LevelsRow(cells: cells);
+  }
+}
+
+/// R7b: صف المستويات بتلات أعمدة (أو أقل) - نفس شكل [AiPlanRow]، لأي
+/// (كلمة، رقم، لون العلامة). بالخط الكبير (> 1.3) بيصيروا سطور تحت بعض.
+class LevelsRow extends StatelessWidget {
+  const LevelsRow({super.key, required this.cells});
+
+  final List<(String label, String value, Color marker)> cells;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
     if (cells.isEmpty) return const SizedBox.shrink();
 
     if (MediaQuery.textScalerOf(context).scale(1) > StatTiles.largeTextScale) {

@@ -42,14 +42,12 @@ enum ApiFeature {
   expertSubscriptions,
   expertChat, // R6c: ما عاد بينقرا (المحادثة حقيقية دايمًا)
   membership,
-  assistant,
+  // R7b: `assistant` و `chartAnalysis` انشالوا - الشات وتحليل الصور حقيقيين
+  // دايمًا (اسم قديم بالأمر بيتجاهل بهدوء، parseRealApi)
 
   /// R5: الـ WebSocket الوحيد (أسعار وشموع حيّة للأدوات الحقيقية بس). مطفي = متل
   /// R4 (ولا polling: سعر وشموع من الـ REST لما تنفتح الشاشة أو بالسحب للتحديث)
   realtime,
-
-  /// R2 (§6e): تحليل صورة الشارت لحاله (R7؛ لهلق بيمشي مع `assistant`)
-  chartAnalysis,
 
   /// R2 (§6e): AI setups كـ Signals (R7)
   aiSetups,
