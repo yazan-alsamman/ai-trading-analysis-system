@@ -85,6 +85,11 @@ DOMAINS: list[tuple[str, str, list[str]]] = [
         ["paper_accounts", "paper_orders", "paper_positions"],
     ),
     (
+        "sim",
+        "Coach simulator (historical replay)",
+        ["sim_candles", "sim_sessions"],
+    ),
+    (
         "ai",
         "AI engine (ai-service setups and models)",
         [

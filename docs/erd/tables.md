@@ -632,6 +632,55 @@ Base class used for declarative class definitions.
 - `ix_paper_positions_open_instrument` (paper_positions.instrument_id) WHERE `status = 'open'`
 - `ix_paper_positions_user_status` (paper_positions.user_id, paper_positions.status, opened_at DESC)
 
+## Coach simulator (historical replay)
+
+### `sim_candles`
+
+Base class used for declarative class definitions.
+
+| Column | Type | Null | Default | Keys |
+|---|---|---|---|---|
+| `symbol` | varchar(16) | no |  | PK |
+| `ts` | timestamp with time zone | no |  | PK |
+| `open` | double precision | no |  |  |
+| `high` | double precision | no |  |  |
+| `low` | double precision | no |  |  |
+| `close` | double precision | no |  |  |
+| `volume` | double precision | no | `0` |  |
+
+**Constraints**
+
+- PK `pk` (symbol, ts)
+
+### `sim_sessions`
+
+Base class used for declarative class definitions.
+
+| Column | Type | Null | Default | Keys |
+|---|---|---|---|---|
+| `id` | uuid | no | `gen_random_uuid()` | PK |
+| `user_id` | uuid | no |  | FK |
+| `scenario_key` | varchar(48) | no |  |  |
+| `step` | varchar(4) | no |  |  |
+| `status` | varchar(10) | no | `active` |  |
+| `cursor` | timestamp with time zone | no |  |  |
+| `state` | jsonb | no |  |  |
+| `score` | jsonb | yes |  |  |
+| `report` | jsonb | yes |  |  |
+| `created_at` | timestamp with time zone | no | `clock_timestamp()` |  |
+| `updated_at` | timestamp with time zone | no | `clock_timestamp()` |  |
+| `finished_at` | timestamp with time zone | yes |  |  |
+
+**Constraints**
+
+- PK `pk` (id)
+- FK (user_id) → users (id) ON DELETE CASCADE
+- CHECK `ck_sim_sessions_status`: `status IN ('active', 'finished', 'abandoned')`
+
+**Indexes**
+
+- `ix_sim_sessions_user_created` (sim_sessions.user_id, created_at DESC)
+
 ## AI engine (ai-service setups and models)
 
 ### `ai_setups`
