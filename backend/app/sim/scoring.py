@@ -290,7 +290,12 @@ def score(state: SimState, ctx: Context) -> dict[str, Any]:
     findings.append(
         Finding(
             "stop_widened", "discipline", max(0.0, 8 - 4 * len(widened)), 8, "عدم تبعيد الوقف",
-            f"بعّدت أو شلت الوقف {len(widened)} مرة.", len(widened),
+            (
+                f"بعّدت أو شلت الوقف {len(widened)} مرة."
+                if widened
+                else "ما بعّدت الوقف ولا مرة."
+            ),
+            len(widened),
         )
     )  # fmt: skip
 
@@ -314,7 +319,12 @@ def score(state: SimState, ctx: Context) -> dict[str, Any]:
     findings.append(
         Finding(
             "revenge", "discipline", max(0.0, 7 - 3.5 * revenge), 7, "التداول الانتقامي",
-            f"{revenge} صفقة انفتحت مباشرة بعد خسارة بنفس الحجم أو أكبر.", revenge,
+            (
+                f"{revenge} صفقة انفتحت مباشرة بعد خسارة بنفس الحجم أو أكبر."
+                if revenge
+                else "ما فتحت صفقة انتقامية بعد أي خسارة."
+            ),
+            revenge,
         )
     )  # fmt: skip
 
@@ -344,7 +354,12 @@ def score(state: SimState, ctx: Context) -> dict[str, Any]:
     findings.append(
         Finding(
             "news", "discipline", max(0.0, 5 - 2.5 * news_hits), 5, "المخاطرة قبل الأخبار",
-            f"{news_hits} صفقة فُتحت قبل خبر قوي بمخاطرة فوق 1% أو بدون وقف.", news_hits,
+            (
+                f"{news_hits} صفقة فُتحت قبل خبر قوي بمخاطرة فوق 1% أو بدون وقف."
+                if news_hits
+                else "ما دخلت قبل الأخبار القوية بمخاطرة كبيرة."
+            ),
+            news_hits,
         )
     )  # fmt: skip
 

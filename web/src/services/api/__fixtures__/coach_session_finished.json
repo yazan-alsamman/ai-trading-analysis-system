@@ -1,0 +1,379 @@
+{
+ "id": "2a137fba-fe08-40b0-8584-5cc8b7f561ca",
+ "scenario": {
+  "key": "gold-rates-2022-09",
+  "symbol": "XAUUSD",
+  "title_ar": "أزمة الفائدة: CPI والفيدرالي (أيلول 2022)",
+  "title_en": "Rate crisis: CPI and the Fed (September 2022)",
+  "briefing_ar": "أيلول 2022. الفيدرالي يرفع الفائدة بأسرع وتيرة منذ الثمانينات والدولار قوي جداً. هذا الأسبوعان فيهما تقرير التضخم (CPI) واجتماع الفيدرالي. خطط لحجمك قبل كل خبر.",
+  "briefing_en": "September 2022. The Fed hikes at the fastest pace since the 1980s and the dollar is very strong. These two weeks hold the CPI report and a Fed meeting. Plan your size before each release.",
+  "difficulty": "intermediate",
+  "skills_ar": [
+   "التداول حول الأخبار",
+   "نسبة العائد للمخاطرة",
+   "الانضباط"
+  ],
+  "start": "2022-09-12T00:00:00Z",
+  "end": "2022-09-23T20:00:00Z",
+  "history_start": "2022-09-07T00:00:00Z",
+  "days": 11.8,
+  "initial_balance": 10000.0,
+  "leverage": 100,
+  "contract_size": 100.0,
+  "cost_per_lot": 30.0,
+  "min_lot": 0.01,
+  "lot_step": 0.01,
+  "max_lot": 20.0,
+  "price_precision": 2,
+  "available": true,
+  "coverage_pct": 0.0
+ },
+ "step": "5m",
+ "status": "finished",
+ "cursor": "2022-09-13T12:15:00Z",
+ "progress_pct": 12.8,
+ "account": {
+  "balance": 7528.0,
+  "equity": 7528.0,
+  "open_pnl": 0,
+  "margin_used": 0,
+  "free_margin": 7528.0,
+  "margin_level_pct": null,
+  "return_pct": -24.72,
+  "max_drawdown_pct": 65.05,
+  "last_price": 1898.09,
+  "last_time": "2022-09-13T12:14:00Z"
+ },
+ "positions": [],
+ "orders": [],
+ "trades": [
+  {
+   "id": 2,
+   "side": "buy",
+   "lots": 0.2,
+   "entry_price": 1913.77,
+   "entry_time": "2022-09-12T00:00:00Z",
+   "exit_price": 1909.77,
+   "exit_time": "2022-09-12T02:46:00Z",
+   "reason": "stop_loss",
+   "stop_loss": 1909.77,
+   "take_profit": 1921.77,
+   "initial_stop_loss": 1909.77,
+   "initial_take_profit": 1921.77,
+   "equity_at_open": 10000.0,
+   "risk_usd": 86.0,
+   "mae": 4.0,
+   "mfe": 4.49,
+   "gross": -80.0,
+   "cost": 6.0,
+   "pnl": -86.0
+  },
+  {
+   "id": 4,
+   "side": "buy",
+   "lots": 2.0,
+   "entry_price": 1909.72,
+   "entry_time": "2022-09-12T04:00:00Z",
+   "exit_price": 1898.09,
+   "exit_time": "2022-09-13T12:15:00Z",
+   "reason": "scenario_end",
+   "stop_loss": null,
+   "take_profit": null,
+   "initial_stop_loss": null,
+   "initial_take_profit": null,
+   "equity_at_open": 9914.0,
+   "risk_usd": null,
+   "mae": 29.94,
+   "mfe": 6.78,
+   "gross": -2326.0,
+   "cost": 60.0,
+   "pnl": -2386.0
+  }
+ ],
+ "log": [
+  {
+   "seq": 1,
+   "at": "2022-09-12T00:00:00Z",
+   "kind": "order_placed",
+   "price": 1913.77,
+   "order_id": 1,
+   "position_id": null,
+   "data": {
+    "lots": 0.2,
+    "side": "buy",
+    "tags": [
+     "trend"
+    ],
+    "type": "market",
+    "stop_loss": 1909.77,
+    "take_profit": 1921.77
+   }
+  },
+  {
+   "seq": 2,
+   "at": "2022-09-12T00:00:00Z",
+   "kind": "order_filled",
+   "price": 1913.77,
+   "order_id": 1,
+   "position_id": 2,
+   "data": {
+    "lots": 0.2,
+    "side": "buy",
+    "equity": 10000.0,
+    "risk_usd": 86.0,
+    "stop_loss": 1909.77,
+    "take_profit": 1921.77
+   }
+  },
+  {
+   "seq": 3,
+   "at": "2022-09-12T02:46:00Z",
+   "kind": "position_closed",
+   "price": 1909.77,
+   "order_id": null,
+   "position_id": 2,
+   "data": {
+    "pnl": -86.0,
+    "lots": 0.2,
+    "side": "buy",
+    "reason": "stop_loss"
+   }
+  },
+  {
+   "seq": 4,
+   "at": "2022-09-12T04:00:00Z",
+   "kind": "order_placed",
+   "price": 1909.72,
+   "order_id": 3,
+   "position_id": null,
+   "data": {
+    "lots": 2.0,
+    "side": "buy",
+    "tags": [
+     "trend"
+    ],
+    "type": "market",
+    "stop_loss": null,
+    "take_profit": null
+   }
+  }
+ ],
+ "events": [
+  {
+   "title": "Fed Chair Powell Speaks",
+   "currency": "USD",
+   "impact": "high",
+   "scheduled_at": "2022-09-08T13:10:00Z",
+   "forecast": null,
+   "previous": null,
+   "actual": null,
+   "released": true
+  },
+  {
+   "title": "CPI m/m",
+   "currency": "USD",
+   "impact": "high",
+   "scheduled_at": "2022-09-13T12:30:00Z",
+   "forecast": "-0.1%",
+   "previous": "0.0%",
+   "actual": null,
+   "released": false
+  }
+ ],
+ "next_event": {
+  "title": "CPI m/m",
+  "currency": "USD",
+  "impact": "high",
+  "scheduled_at": "2022-09-13T12:30:00Z",
+  "forecast": "-0.1%",
+  "previous": "0.0%",
+  "actual": null,
+  "released": false
+ },
+ "equity_curve": [
+  [
+   "2022-09-12T00:00:00Z",
+   10000.0
+  ],
+  [
+   "2022-09-12T00:15:00Z",
+   9977.0
+  ],
+  [
+   "2022-09-12T00:30:00Z",
+   10004.6
+  ]
+ ],
+ "score": {
+  "axes": {
+   "risk": {
+    "max": 40.0,
+    "points": 15.0
+   },
+   "outcome": {
+    "max": 10.0,
+    "points": 0.0
+   },
+   "execution": {
+    "max": 25.0,
+    "points": 0.0
+   },
+   "discipline": {
+    "max": 25.0,
+    "points": 25.0
+   }
+  },
+  "grade": "D",
+  "total": 40.0,
+  "status": "scored",
+  "trades": 2,
+  "net_pnl": -2472.0,
+  "findings": [
+   {
+    "key": "stop_coverage",
+    "max": 15,
+    "axis": "risk",
+    "value": 50.0,
+    "points": 7.5,
+    "title_ar": "وقف الخسارة",
+    "detail_ar": "1 من 2 صفقات كان لها وقف خسارة خلال 5 دقائق من الدخول."
+   },
+   {
+    "key": "risk_per_trade",
+    "max": 10,
+    "axis": "risk",
+    "value": 0.86,
+    "points": 5.0,
+    "title_ar": "المخاطرة بالصفقة",
+    "detail_ar": "متوسط المخاطرة 0.9% من الحساب بالصفقة."
+   },
+   {
+    "key": "drawdown",
+    "max": 10,
+    "axis": "risk",
+    "value": 65.05,
+    "points": 0,
+    "title_ar": "أقصى تراجع",
+    "detail_ar": "أقصى تراجع بالحساب 65.0%."
+   },
+   {
+    "key": "planned_rr",
+    "max": 5,
+    "axis": "risk",
+    "value": null,
+    "points": 2.5,
+    "title_ar": "نسبة العائد للمخاطرة المخططة",
+    "detail_ar": "يُحسب من الهدف والوقف عند الدخول: 2 أو أكثر علامة كاملة."
+   },
+   {
+    "key": "exit_efficiency",
+    "max": 10,
+    "axis": "execution",
+    "value": null,
+    "points": 0,
+    "title_ar": "كفاءة الخروج",
+    "detail_ar": "ما في صفقة رابحة."
+   },
+   {
+    "key": "payoff",
+    "max": 10,
+    "axis": "execution",
+    "value": 0.0,
+    "points": 0.0,
+    "title_ar": "حجم الربح مقابل الخسارة",
+    "detail_ar": "كل الصفقات خسرت."
+   },
+   {
+    "key": "entry_timing",
+    "max": 5,
+    "axis": "execution",
+    "value": 0.0,
+    "points": 0.0,
+    "title_ar": "توقيت الدخول",
+    "detail_ar": "0 من 2 صفقات ما رجعت ضدك أكتر من ATR واحد (15 دقيقة)."
+   },
+   {
+    "key": "stop_widened",
+    "max": 8,
+    "axis": "discipline",
+    "value": 0,
+    "points": 8,
+    "title_ar": "عدم تبعيد الوقف",
+    "detail_ar": "بعّدت أو شلت الوقف 0 مرة."
+   },
+   {
+    "key": "revenge",
+    "max": 7,
+    "axis": "discipline",
+    "value": 0,
+    "points": 7.0,
+    "title_ar": "التداول الانتقامي",
+    "detail_ar": "0 صفقة انفتحت مباشرة بعد خسارة بنفس الحجم أو أكبر."
+   },
+   {
+    "key": "overtrading",
+    "max": 5,
+    "axis": "discipline",
+    "value": 1.0,
+    "points": 5,
+    "title_ar": "الإفراط بالتداول",
+    "detail_ar": "1.0 صفقة باليوم."
+   },
+   {
+    "key": "news",
+    "max": 5,
+    "axis": "discipline",
+    "value": 0,
+    "points": 5.0,
+    "title_ar": "المخاطرة قبل الأخبار",
+    "detail_ar": "0 صفقة فُتحت قبل خبر قوي بمخاطرة فوق 1% أو بدون وقف."
+   },
+   {
+    "key": "return",
+    "max": 10,
+    "axis": "outcome",
+    "value": -24.72,
+    "points": 0,
+    "title_ar": "النتيجة",
+    "detail_ar": "العائد -24.72%."
+   }
+  ],
+  "mistakes": [
+   {
+    "at": "2022-09-12T04:00:00+00:00",
+    "kind": "no_stop",
+    "trade_id": 4,
+    "detail_ar": "الصفقة #4 فُتحت بدون وقف خسارة."
+   }
+  ],
+  "stop_outs": 0,
+  "return_pct": -24.72,
+  "buy_hold_pct": -0.82,
+  "win_rate_pct": 0.0,
+  "max_drawdown_pct": 65.05
+ },
+ "report": {
+  "model": null,
+  "drills": [
+   "حط وقف خسارة مع كل أمر قبل ما تضغط تنفيذ، حتى لو كان بعيد.",
+   "اكتب خطة الصفقة (الدخول، الوقف، الهدف) قبل التنفيذ.",
+   "جرّب نسبة عائد لمخاطرة 2 أو أكتر بكل صفقة."
+  ],
+  "source": "template",
+  "summary": "درجتك 40.0 من 100 (تقدير D)، والعائد -24.72%. أقوى محور عندك: الانضباط.",
+  "mistakes": [
+   {
+    "title": "صفقة بدون وقف",
+    "detail": "الصفقة #4 فُتحت بدون وقف خسارة."
+   }
+  ],
+  "strengths": [
+   "عدم تبعيد الوقف: بعّدت أو شلت الوقف 0 مرة.",
+   "التداول الانتقامي: 0 صفقة انفتحت مباشرة بعد خسارة بنفس الحجم أو أكبر.",
+   "الإفراط بالتداول: 1.0 صفقة باليوم."
+  ],
+  "prompt_version": "coach_report_v1"
+ },
+ "created_at": "2026-12-12T15:48:59.175618Z",
+ "finished_at": "2026-12-12T15:49:11.321381Z"
+}

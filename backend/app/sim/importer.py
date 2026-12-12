@@ -31,7 +31,7 @@ from app.models.sim import SimCandle
 from app.sim.engine import Bar
 from app.sim.scenarios import SCENARIOS
 
-CHUNK = 5_000
+CHUNK = 4_000  # 7 parameters a row; asyncpg allows 32,767 a statement
 
 
 def in_scenarios(symbol: str, ts: datetime) -> bool:

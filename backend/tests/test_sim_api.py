@@ -205,3 +205,13 @@ def test_parse_mt5_export_and_csv():
         importer.parse_lines(["time,open,high,low,close", "2020-03-09T00:01:00Z,1,1,0.5,1.5"])
     assert importer.in_scenarios("XAUUSD", datetime(2020, 3, 10, tzinfo=UTC))
     assert not importer.in_scenarios("XAUUSD", datetime(2019, 1, 1, tzinfo=UTC))
+
+
+async def test_upsert_many_bars_in_chunks(session: AsyncSession):
+    """More rows than one statement can carry (asyncpg: 32,767 parameters)."""
+    start = SC.start
+    many = [_bar(start + timedelta(minutes=i), 2400.0) for i in range(9_000)]
+    stored = await importer.upsert(session, SC.symbol, many, keep_all=True)
+    assert stored == len(many) > 4_000
+    again = await importer.upsert(session, SC.symbol, many, keep_all=True)  # idempotent
+    assert again == stored

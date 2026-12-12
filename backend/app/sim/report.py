@@ -242,9 +242,9 @@ def template(score: dict[str, Any]) -> Report:
         key=lambda a: axes[a]["points"] / axes[a]["max"] if axes[a]["max"] else 0,
         default=None,
     )
-    summary = (
-        f"درجتك {score['total']} من 100 (تقدير {score['grade']})، والعائد {score['return_pct']}%."
-    )
+    total = float(score["total"])
+    total_text = f"{total:.0f}" if total.is_integer() else f"{total}"
+    summary = f"درجتك {total_text} من 100 (تقدير {score['grade']})، والعائد {score['return_pct']}%."
     if best_axis:
         summary += f" أقوى محور عندك: {AXIS_AR[best_axis]}."
     by_kind: dict[str, dict[str, Any]] = {}

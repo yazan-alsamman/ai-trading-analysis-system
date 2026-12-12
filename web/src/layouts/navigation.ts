@@ -6,6 +6,7 @@ import {
   Crosshair,
   CandlestickChart,
   FlaskConical,
+  GraduationCap,
   Workflow,
   Compass,
   Gauge,
@@ -88,13 +89,21 @@ const NEWS_SENTIMENT: NavItem = {
   backendOnly: true,
 };
 const CALENDAR: NavItem = { to: '/calendar', label: 'Economic calendar', icon: CalendarDays, description: 'Scheduled macro events by currency and impact', shortcut: 'g n', backendOnly: true };
+const COACH: NavItem = {
+  to: '/coach',
+  label: 'Trading coach',
+  icon: GraduationCap,
+  description: 'Practise on historical gold crises bar by bar and get a score and an AI coaching report',
+  shortcut: 'g l',
+  backendOnly: true,
+};
 const BACKTESTS: NavItem = { to: '/backtests', label: 'Backtests', icon: FlaskConical, description: 'Replay a strategy on historical candles', shortcut: 'g b', backendOnly: true };
 
 /** Primary navigation, grouped by the research workflow. */
 export const NAV_GROUPS: readonly NavGroup[] = [
   { label: 'Research', items: [WORKSPACE, SIGNALS, AI_SETUPS, AI_INSIGHTS, NEWS_SENTIMENT, STRATEGIES, ASSISTANT] },
   { label: 'Risk & monitoring', items: [RISK, ALERTS] },
-  { label: 'Review', items: [BACKTESTS, INSIGHTS] },
+  { label: 'Review', items: [BACKTESTS, COACH, INSIGHTS] },
   { label: 'Market intelligence', items: [CALENDAR, COMMUNITY] },
 ];
 
