@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trading_app/core/data/json.dart';
 import 'package:trading_app/core/network/api_exception.dart';
 import 'package:trading_app/features/notifications/data/notification_preferences_repository.dart';
+import 'package:trading_app/features/notifications/data/notification_test_repository.dart';
 import 'package:trading_app/features/notifications/data/notifications_repository.dart';
 import 'package:trading_app/features/notifications/data/telegram_link_repository.dart';
 import 'package:trading_app/features/notifications/models/app_notification.dart';
@@ -388,4 +389,31 @@ List<Override> notificationServerOverrides(FakeNotificationServer server, {FakeT
       telegramLinkRepositoryProvider.overrideWith(
         (ref) => telegram ?? FakeTelegramLinkRepository(server, clock: ref.watch(telegramClockProvider)),
       ),
+      notificationTestRepositoryProvider.overrideWith((ref) => FakeNotificationTestRepository(server)),
     ];
+
+/// R6e: `POST /me/notifications/test` in memory. [linked] follows [server]
+/// (telegram not linked → 409 like the server); [reply] decides the delivery.
+class FakeNotificationTestRepository implements NotificationTestRepository {
+  FakeNotificationTestRepository([this.server]);
+
+  final FakeNotificationServer? server;
+
+  /// Every channel sent, in order
+  final List<NotificationChannel> sent = [];
+  NotificationTestDelivery reply = NotificationTestDelivery.queued;
+  Object? failNext;
+
+  @override
+  Future<NotificationTestDelivery> send(NotificationChannel channel) async {
+    sent.add(channel);
+    if (failNext case final e?) {
+      failNext = null;
+      throw e;
+    }
+    if (channel == NotificationChannel.telegram && server != null && !server!.telegramLinked) {
+      throw const NotificationTestNotLinkedException();
+    }
+    return reply;
+  }
+}

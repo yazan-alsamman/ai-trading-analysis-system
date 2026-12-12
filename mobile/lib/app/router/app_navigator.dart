@@ -184,6 +184,12 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.expertDashboardMessages(tab: _currentTab));
   }
 
+  /// R6e: قائمة مشتركين الخبير
+  Future<void> pushExpertDashboardSubscribers() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.expertDashboardSubscribers(tab: _currentTab));
+  }
+
   Future<void> pushOwnExpertPreview() async {
     if (!_claimPush()) return;
     await _router.push<void>(AppRoutes.expertDashboardPreview(tab: _currentTab));

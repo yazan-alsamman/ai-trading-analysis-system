@@ -13,10 +13,13 @@ String postErrorText(AppLocalizations l10n, Object error, {bool creating = false
   if (error.isOffline) return offline;
   if (error.code != null && apiErrorCodeText(l10n, error.code!) != null) return apiErrorText(l10n, error);
   return switch (error.kind) {
-    // TODO(B02): النشر للمتداول بيحتاج تغيير الخادم (D0b)؛ إذا صاحب الـ backend
-    // رفض: "New post" بينخفى للمتداول (D6 5). لهلق: 403 = رسالة والمسودة بتضل.
+    // R6e (2026-12-12): كل الأدوار بتنشر (المتداول كمان). 403 = الحساب ممنوع هلق:
+    // رسالة والمسودة بتضل، وزر "New post" ما بينخفى أبدًا بسبب خطأ.
     ApiErrorKind.forbidden => creating ? l10n.postForbidden : l10n.postNotAllowed,
     ApiErrorKind.notFound => l10n.postGone,
+    // 422 على `visibility`: "Subscribers only" للخبير بس (الخادم بيرفضها لغيره)
+    ApiErrorKind.validation when creating && error.fieldErrors.containsKey('visibility') =>
+      l10n.postVisibilityRejected,
     ApiErrorKind.validation => creating ? l10n.postRejected : l10n.postActionFailed,
     // الحدّ اليومي للنشر (Retry-After)؛ باقي الـ 429 بالثواني متل كل التطبيق
     ApiErrorKind.rateLimited when creating => switch (error.retryAfter) {

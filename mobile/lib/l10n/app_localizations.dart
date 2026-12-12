@@ -846,7 +846,7 @@ class AppLocalizations {
       'postShowLess': 'Show less',
       'newPostSubscribersOnly': 'Subscribers only',
       'newPostSubscribersOnlyHint': 'Only your subscribers can read the full post. Others see a short preview.',
-      'postForbidden': 'Posting isn’t open to your account yet. Your text is kept.',
+      'postForbidden': 'You can’t post from this account right now. Your text is kept.',
       'postDailyLimit': 'You’ve reached today’s post limit. Try again in {wait}.',
       'postDailyLimitLater': 'You’ve reached today’s post limit. Try again later.',
       'waitHours': '{n} h',
@@ -1248,15 +1248,15 @@ class AppLocalizations {
       'forecastError': 'The forecast could not be loaded.',
       'forecastOffline': 'You’re offline, so the forecast is hidden. It comes back when you’re online.',
       // Telegram link + notification permission (H4b)
-      'telegramNotConnected': 'Not connected',
-      'telegramConnectFirst': 'Connect Telegram first to turn this on.',
-      'telegramConnected': 'Connected',
-      'telegramConnectedAs': 'Connected as {handle}',
-      'telegramConnect': 'Connect Telegram',
-      'telegramDisconnect': 'Disconnect',
-      'telegramDisconnectLabel': 'Disconnect Telegram',
-      'telegramDisconnectedSnack': 'Telegram disconnected',
-      'telegramConnectedSnack': 'Telegram connected',
+      'telegramNotConnected': 'Not linked',
+      'telegramConnectFirst': 'Link Telegram first to turn this on.',
+      'telegramConnected': 'Linked',
+      'telegramConnectedAs': 'Linked as {handle}',
+      'telegramConnect': 'Link Telegram',
+      'telegramDisconnect': 'Unlink',
+      'telegramDisconnectLabel': 'Unlink Telegram',
+      'telegramDisconnectedSnack': 'Telegram unlinked',
+      'telegramConnectedSnack': 'Telegram linked',
       'telegramOffline': 'You’re offline, so nothing was sent. Try again when you’re online.',
       'telegramStatusError': 'Couldn’t check your Telegram connection.',
       'telegramStatusLoading': 'Checking your Telegram connection',
@@ -1278,16 +1278,16 @@ class AppLocalizations {
       'telegramBotCopied': 'Bot name copied',
       'telegramCheck': 'Check connection',
       'telegramCodeExpired': 'Code expired',
-      'telegramCodeExpiredBody': 'This code can’t be used any more. Get a new one to connect.',
+      'telegramCodeExpiredBody': 'This code can’t be used any more. Try again to get a new one.',
       'telegramNewCode': 'Get a new code',
       'telegramNotYet': 'Not connected yet. Send the code to the bot, then check again.',
       'telegramFailed': 'Something went wrong. Please try again.',
       'telegramGettingCode': 'Getting your code',
-      'telegramSheetNote': 'You can disconnect any time in Notification preferences.',
+      'telegramSheetNote': 'You can unlink any time in Notification preferences.',
       'telegramOpen': 'Open Telegram',
-      'telegramOpenFailed': 'Telegram didn’t open. Copy the message below and send it to the bot.',
-      'telegramDisconnectTitle': 'Disconnect Telegram?',
-      'telegramDisconnectBody': 'Notifications will stop going to Telegram. To connect again, you’ll need a new code.',
+      'telegramOpenFailed': 'Telegram didn’t open. Copy the link and open it on a device with Telegram, or send the message below to the bot.',
+      'telegramDisconnectTitle': 'Unlink Telegram?',
+      'telegramDisconnectBody': 'Notifications will stop going to Telegram. To link again, you’ll need a new code.',
       'emailNotAvailable': 'Email is not available',
       'notifPrefsLoadError': 'Your notification settings could not be loaded.',
       'notifPrefsInboxNote': 'Every notification also appears in your inbox in the app.',
@@ -1587,6 +1587,50 @@ class AppLocalizations {
       'coachRules': 'Every rule',
       'coachHindsight': 'A training replay of the past, not advice: nobody knew then what came next.',
       'coachTryAgain': 'Try this scenario again',
+      // R6e
+      'postVisibilityRejected': '“Subscribers only” is for expert accounts. Turn it off to post for everyone. Your text is kept.',
+      'subsRenews': 'Renews {date}',
+      'subsEnds': 'Ends {date}',
+      'subsTrialEnds': 'Trial ends {date}',
+      'subsOverdueSince': 'Payment overdue since {date}',
+      'subsEnded': 'Ended {date}',
+      'subsSince': 'Subscribed since {date}',
+      'subsStatusActive': 'Active',
+      'subsStatusTrialing': 'Trialing',
+      'subsStatusPastDue': 'Past due',
+      'subsStatusCanceled': 'Canceled',
+      'subsStatusExpired': 'Expired',
+      'subsFilterAll': 'All',
+      'subsEmptyActive': 'No active subscribers',
+      'subsEmptyTrialing': 'No one is on a free trial',
+      'subsEmptyPastDue': 'No overdue payments',
+      'subsEmptyCanceled': 'No canceled subscriptions',
+      'subsEmptyExpired': 'No expired subscriptions',
+      'subsEmptyAll': 'No subscribers yet',
+      'subsEmptyAllBody': 'When traders subscribe to your plans, they appear here.',
+      'subsEmptyFilterBody': 'Try another filter.',
+      'subsOfflineTitle': 'You’re offline',
+      'subsLoadError': 'Couldn’t load your subscribers.',
+      'subsLoading': 'Loading subscribers',
+      'subsForbiddenTitle': 'Subscribers are for expert accounts',
+      'subsForbiddenBody': 'This account isn’t set up as an expert now, so there’s no list to show.',
+      'subsMoreFailed': 'Couldn’t load more subscribers.',
+      'subsPlanSpoken': 'Plan {plan}',
+      'subsOpenHint': 'Opens the list',
+      'telegramWaiting': 'Waiting for Telegram… code valid for {time}',
+      'telegramWaitingSpoken': 'Waiting for Telegram',
+      'telegramLinkLabel': 'Link to the bot',
+      'telegramCopyLink': 'Copy link',
+      'telegramLinkCopied': 'Link copied',
+      'notifSendTest': 'Send test',
+      'notifSendTestTelegram': 'Send a test message to Telegram',
+      'notifSendTestEmail': 'Send a test email',
+      'notifTestSentTelegram': 'Test sent. Check Telegram.',
+      'notifTestSentEmail': 'Test sent. Check your email.',
+      'notifTestLinkFirst': 'Link Telegram first.',
+      'notifTestUnavailable': 'This channel can’t send right now. Try again later.',
+      'notifTestFailed': 'Couldn’t send the test. Try again in a moment.',
+      'notifTestWait': 'Available again in 30 seconds',
     },
     'ar': {
       // Common
@@ -2390,7 +2434,7 @@ class AppLocalizations {
       'postShowLess': 'عرض أقل',
       'newPostSubscribersOnly': 'للمشتركين فقط',
       'newPostSubscribersOnlyHint': 'يقرأ المنشور كاملًا مشتركوك فقط، ويرى غيرهم مقتطفًا قصيرًا.',
-      'postForbidden': 'النشر غير متاح لحسابك بعد. نصّك محفوظ.',
+      'postForbidden': 'لا يمكنك النشر من هذا الحساب الآن. نصّك محفوظ.',
       'postDailyLimit': 'بلغت حدّ المنشورات اليوم. حاول مجددًا بعد {wait}.',
       'postDailyLimitLater': 'بلغت حدّ المنشورات اليوم. حاول مجددًا لاحقًا.',
       'waitHours': '{n} س',
@@ -2799,7 +2843,7 @@ class AppLocalizations {
       'telegramConnect': 'ربط تيليغرام',
       'telegramDisconnect': 'فك الربط',
       'telegramDisconnectLabel': 'فك ربط تيليغرام',
-      'telegramDisconnectedSnack': 'تم فصل تيليغرام',
+      'telegramDisconnectedSnack': 'تم فك ربط تيليغرام',
       'telegramConnectedSnack': 'تم ربط تيليغرام',
       'telegramOffline': 'أنت غير متصل، لذلك لم يُرسل شيء. حاول مجددًا عند عودة الاتصال.',
       'telegramStatusError': 'تعذّر التحقق من ربط تيليغرام.',
@@ -2822,14 +2866,14 @@ class AppLocalizations {
       'telegramBotCopied': 'تم نسخ اسم البوت',
       'telegramCheck': 'التحقق من الربط',
       'telegramCodeExpired': 'انتهت صلاحية الرمز',
-      'telegramCodeExpiredBody': 'لم يعد بالإمكان استخدام هذا الرمز. احصل على رمز جديد للربط.',
+      'telegramCodeExpiredBody': 'لم يعد بالإمكان استخدام هذا الرمز. حاول مجددًا للحصول على رمز جديد.',
       'telegramNewCode': 'الحصول على رمز جديد',
       'telegramNotYet': 'لم يتم الربط بعد. أرسل الرمز إلى البوت، ثم تحقّق مجددًا.',
       'telegramFailed': 'حدث خطأ ما. حاول مجددًا.',
       'telegramGettingCode': 'جارٍ تجهيز الرمز',
       'telegramSheetNote': 'يمكنك فك الربط في أي وقت من تفضيلات الإشعارات.',
       'telegramOpen': 'افتح تيليغرام',
-      'telegramOpenFailed': 'لم يُفتح تيليغرام. انسخ الرسالة أدناه وأرسلها إلى البوت.',
+      'telegramOpenFailed': 'لم يُفتح تيليغرام. انسخ الرابط وافتحه على جهاز فيه تيليغرام، أو أرسل الرسالة أدناه إلى البوت.',
       'telegramDisconnectTitle': 'فصل تيليغرام؟',
       'telegramDisconnectBody': 'ستتوقف الإشعارات عن الوصول إلى تيليغرام. لإعادة الربط ستحتاج إلى رمز جديد.',
       'emailNotAvailable': 'البريد الإلكتروني غير متاح',
@@ -3131,6 +3175,50 @@ class AppLocalizations {
       'coachRules': 'كل القواعد',
       'coachHindsight': 'إعادة تدريبية للماضي، مش نصيحة: وقتها ما حدا كان بيعرف شو رح يصير.',
       'coachTryAgain': 'جرّب السيناريو مرة تانية',
+      // R6e
+      'postVisibilityRejected': 'خيار «للمشتركين فقط» لحسابات الخبراء. أطفئه لتنشر للجميع. نصّك محفوظ.',
+      'subsRenews': 'يتجدّد في {date}',
+      'subsEnds': 'ينتهي في {date}',
+      'subsTrialEnds': 'تنتهي التجربة في {date}',
+      'subsOverdueSince': 'الدفعة متأخرة منذ {date}',
+      'subsEnded': 'انتهى في {date}',
+      'subsSince': 'مشترك منذ {date}',
+      'subsStatusActive': 'فعّال',
+      'subsStatusTrialing': 'تجربة مجانية',
+      'subsStatusPastDue': 'دفعة متأخرة',
+      'subsStatusCanceled': 'ملغى',
+      'subsStatusExpired': 'منتهي',
+      'subsFilterAll': 'الكل',
+      'subsEmptyActive': 'لا يوجد مشتركون فعّالون',
+      'subsEmptyTrialing': 'لا أحد في تجربة مجانية',
+      'subsEmptyPastDue': 'لا توجد دفعات متأخرة',
+      'subsEmptyCanceled': 'لا توجد اشتراكات ملغاة',
+      'subsEmptyExpired': 'لا توجد اشتراكات منتهية',
+      'subsEmptyAll': 'لا يوجد مشتركون بعد',
+      'subsEmptyAllBody': 'عندما يشترك المتداولون في خططك يظهرون هنا.',
+      'subsEmptyFilterBody': 'جرّب فلترًا آخر.',
+      'subsOfflineTitle': 'أنت غير متصل',
+      'subsLoadError': 'تعذّر تحميل مشتركيك.',
+      'subsLoading': 'جارٍ تحميل المشتركين',
+      'subsForbiddenTitle': 'قائمة المشتركين لحسابات الخبراء',
+      'subsForbiddenBody': 'هذا الحساب ليس حساب خبير الآن، لذلك لا توجد قائمة لعرضها.',
+      'subsMoreFailed': 'تعذّر تحميل المزيد من المشتركين.',
+      'subsPlanSpoken': 'الخطة {plan}',
+      'subsOpenHint': 'يفتح القائمة',
+      'telegramWaiting': 'بانتظار تيليغرام… الرمز صالح لمدة {time}',
+      'telegramWaitingSpoken': 'بانتظار تيليغرام',
+      'telegramLinkLabel': 'رابط البوت',
+      'telegramCopyLink': 'نسخ الرابط',
+      'telegramLinkCopied': 'تم نسخ الرابط',
+      'notifSendTest': 'إرسال تجربة',
+      'notifSendTestTelegram': 'إرسال رسالة تجريبية إلى تيليغرام',
+      'notifSendTestEmail': 'إرسال بريد تجريبي',
+      'notifTestSentTelegram': 'أُرسلت التجربة. تحقّق من تيليغرام.',
+      'notifTestSentEmail': 'أُرسلت التجربة. تحقّق من بريدك.',
+      'notifTestLinkFirst': 'اربط تيليغرام أولًا.',
+      'notifTestUnavailable': 'لا يمكن الإرسال عبر هذه القناة الآن. حاول لاحقًا.',
+      'notifTestFailed': 'تعذّر إرسال التجربة. حاول بعد قليل.',
+      'notifTestWait': 'متاح مجددًا بعد 30 ثانية',
     },
   };
 
@@ -4721,6 +4809,50 @@ class AppLocalizations {
   String get coachRules => _v('coachRules');
   String get coachHindsight => _v('coachHindsight');
   String get coachTryAgain => _v('coachTryAgain');
+  // R6e
+  String get postVisibilityRejected => _v('postVisibilityRejected');
+  String subsRenews(String date) => _f('subsRenews', {'date': date});
+  String subsEnds(String date) => _f('subsEnds', {'date': date});
+  String subsTrialEnds(String date) => _f('subsTrialEnds', {'date': date});
+  String subsOverdueSince(String date) => _f('subsOverdueSince', {'date': date});
+  String subsEnded(String date) => _f('subsEnded', {'date': date});
+  String subsSince(String date) => _f('subsSince', {'date': date});
+  String get subsStatusActive => _v('subsStatusActive');
+  String get subsStatusTrialing => _v('subsStatusTrialing');
+  String get subsStatusPastDue => _v('subsStatusPastDue');
+  String get subsStatusCanceled => _v('subsStatusCanceled');
+  String get subsStatusExpired => _v('subsStatusExpired');
+  String get subsFilterAll => _v('subsFilterAll');
+  String get subsEmptyActive => _v('subsEmptyActive');
+  String get subsEmptyTrialing => _v('subsEmptyTrialing');
+  String get subsEmptyPastDue => _v('subsEmptyPastDue');
+  String get subsEmptyCanceled => _v('subsEmptyCanceled');
+  String get subsEmptyExpired => _v('subsEmptyExpired');
+  String get subsEmptyAll => _v('subsEmptyAll');
+  String get subsEmptyAllBody => _v('subsEmptyAllBody');
+  String get subsEmptyFilterBody => _v('subsEmptyFilterBody');
+  String get subsOfflineTitle => _v('subsOfflineTitle');
+  String get subsLoadError => _v('subsLoadError');
+  String get subsLoading => _v('subsLoading');
+  String get subsForbiddenTitle => _v('subsForbiddenTitle');
+  String get subsForbiddenBody => _v('subsForbiddenBody');
+  String get subsMoreFailed => _v('subsMoreFailed');
+  String subsPlanSpoken(String plan) => _f('subsPlanSpoken', {'plan': plan});
+  String get subsOpenHint => _v('subsOpenHint');
+  String telegramWaiting(String time) => _f('telegramWaiting', {'time': time});
+  String get telegramWaitingSpoken => _v('telegramWaitingSpoken');
+  String get telegramLinkLabel => _v('telegramLinkLabel');
+  String get telegramCopyLink => _v('telegramCopyLink');
+  String get telegramLinkCopied => _v('telegramLinkCopied');
+  String get notifSendTest => _v('notifSendTest');
+  String get notifSendTestTelegram => _v('notifSendTestTelegram');
+  String get notifSendTestEmail => _v('notifSendTestEmail');
+  String get notifTestSentTelegram => _v('notifTestSentTelegram');
+  String get notifTestSentEmail => _v('notifTestSentEmail');
+  String get notifTestLinkFirst => _v('notifTestLinkFirst');
+  String get notifTestUnavailable => _v('notifTestUnavailable');
+  String get notifTestFailed => _v('notifTestFailed');
+  String get notifTestWait => _v('notifTestWait');
 }
 
 class _AppLocalizationsDelegate

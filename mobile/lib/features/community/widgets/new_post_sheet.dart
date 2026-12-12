@@ -13,6 +13,13 @@ import '../models/post.dart';
 import '../post_error_text.dart';
 import '../view_models/posts_view_model.dart';
 
+/// الأدوار يلي بتقدر تبعت `visibility: subscribers` (R6e، العقد: docs/news-posts.md
+/// "experts only; 422 for other roles"؛ المحلّل والأدمن لأ). غيرهم ما بيشوفوا
+/// "Subscribers only" أبدًا (مش حتى معطّل).
+const Set<UserRole> kSubscriberPostRoles = {UserRole.expert};
+
+bool canPostForSubscribers(UserRole? role) => role != null && kSubscriberPostRoles.contains(role);
+
 /// "New post" بـ bottom sheet (لكل حساب مسجّل، D0b): النص (لحد [kPostMaxLength]
 /// حرف، العدّاد ظاهر)، أداة اختيارية من الأدوات الحقيقية بس (الـ resolver: الخادم
 /// بدو UUID؛ الأزواج المحاكاة ما بتنعرض، ولا أداة حقيقية = ما في قسم)، "Subscribers
@@ -64,7 +71,7 @@ class _NewPostSheetState extends ConsumerState<_NewPostSheet> {
       _posting = true;
       _error = null;
     });
-    final expert = ref.read(currentUserRoleProvider) == UserRole.expert;
+    final expert = canPostForSubscribers(ref.read(currentUserRoleProvider));
     try {
       final ok = await ref.read(postsViewModelProvider.notifier).create(
             _body.text,
@@ -90,7 +97,7 @@ class _NewPostSheetState extends ConsumerState<_NewPostSheet> {
     final text = context.textTheme;
     final gutter = AppSpacing.gutter(context);
     final me = ref.watch(postAuthorProvider);
-    final expert = ref.watch(currentUserRoleProvider) == UserRole.expert;
+    final expert = canPostForSubscribers(ref.watch(currentUserRoleProvider));
     // أدوات حقيقية بس، بترتيب الكاتالوج
     final resolved = ref.watch(resolvedInstrumentsProvider).valueOrNull ?? const <String, ResolvedInstrument>{};
     final instruments = [

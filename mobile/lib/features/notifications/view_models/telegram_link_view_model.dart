@@ -121,6 +121,33 @@ class TelegramCodeController extends AutoDisposeNotifier<TelegramCodeState> {
     }
   }
 
+  /// R6e: فحص ساكت وهو بيستنّى Telegram (كل 5 ثواني + لما التطبيق يرجع للواجهة):
+  /// طلب `channels` واحد إذا الكود صالح وما في طلب شغّال؛ انربط → [TelegramCodeState.linked]؛
+  /// لسّا لأ أو فشل = ولا رسالة. بيوقف لحالو لما الكود ينتهي أو الشيت يتسكّر.
+  Future<void> poll() async {
+    final code = state.code;
+    if (code == null || state.checking || state.requesting || state.linked != null || _polling) return;
+    if (code.isExpiredAt(_now()) || _offline) return;
+    _polling = true;
+    try {
+      final channels = await ref.read(notificationChannelsProvider.notifier).refresh();
+      if (_disposed || state.code != code || state.linked != null) return;
+      if (channels.telegramLinked) {
+        final name = channels.telegram.username;
+        state = state.copyWith(
+          clearIssue: true,
+          linked: TelegramLinked(handle: name == null ? null : (name.startsWith('@') ? name : '@$name')),
+        );
+      }
+    } catch (_) {
+      // ساكت: المحاولة الجاية بعد 5 ثواني
+    } finally {
+      _polling = false;
+    }
+  }
+
+  var _polling = false;
+
   /// "Check connection": طلب `channels` واحد (ضغطة مكرّرة وهو شغّال = ولا شي)
   Future<void> check() async {
     final code = state.code;

@@ -35,8 +35,11 @@ String _isolated(BuildContext context, String text) =>
     Directionality.of(context) == TextDirection.rtl ? '$_lri$text$_pdi' : text;
 
 /// "9.99 USD" (للعرض، معزول بالـ RTL)
-String planAmountLabel(BuildContext context, ExpertPlan plan) =>
-    _isolated(context, planAmount(plan.price, plan.currency));
+String planAmountLabel(BuildContext context, ExpertPlan plan) => amountLabel(context, plan.price, plan.currency);
+
+/// R6e: أي مبلغ بنفس الصيغة (مشتركين الخبير)، معزول بالـ RTL
+String amountLabel(BuildContext context, double price, String currency) =>
+    _isolated(context, planAmount(price, currency));
 
 /// "/ month" · "/ year"
 String planIntervalLabel(AppLocalizations l10n, ExpertPlan plan) =>

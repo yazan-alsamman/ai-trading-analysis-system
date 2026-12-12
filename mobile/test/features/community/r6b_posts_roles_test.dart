@@ -502,7 +502,7 @@ void main() {
 
     final cases = <(String, Object, String, String)>[
       ('403', const ApiException(ApiErrorKind.forbidden, statusCode: 403),
-          'Posting isn’t open to your account yet. Your text is kept.', 'النشر غير متاح لحسابك بعد. نصّك محفوظ.'),
+          'You can’t post from this account right now. Your text is kept.', 'لا يمكنك النشر من هذا الحساب الآن. نصّك محفوظ.'),
       ('429', const ApiException(ApiErrorKind.rateLimited, statusCode: 429, retryAfter: Duration(minutes: 90)),
           'You’ve reached today’s post limit. Try again in 2 h.', 'بلغت حدّ المنشورات اليوم. حاول مجددًا بعد 2 س.'),
       ('422', const ApiException(ApiErrorKind.validation, statusCode: 422),

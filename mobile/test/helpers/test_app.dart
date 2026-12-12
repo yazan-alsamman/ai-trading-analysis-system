@@ -39,6 +39,7 @@ import 'package:trading_app/features/notifications/data/notification_permission_
 import 'package:trading_app/features/notifications/data/notification_preferences_repository.dart';
 import 'package:trading_app/features/notifications/data/notifications_repository.dart';
 import 'package:trading_app/features/notifications/data/push_device_repository.dart';
+import 'package:trading_app/features/notifications/data/notification_test_repository.dart';
 import 'package:trading_app/features/notifications/data/telegram_link_repository.dart';
 import 'package:trading_app/l10n/app_localizations.dart';
 import 'package:trading_app/models/user_model.dart';
@@ -54,8 +55,10 @@ import 'package:trading_app/features/community/data/experts_repository.dart';
 import 'package:trading_app/features/community/data/expert_chat_repository.dart';
 import 'package:trading_app/features/community/data/expert_signals_repository.dart';
 import 'package:trading_app/features/community/data/expert_studio_repository.dart';
+import 'package:trading_app/features/community/data/expert_subscribers_repository.dart';
 import 'fake_chat.dart';
 import 'fake_expert_studio.dart';
+import 'fake_expert_subscribers.dart';
 import 'fake_notifications.dart';
 import 'fake_assistant.dart';
 import 'package:trading_app/features/assistant/data/assistant_repository.dart';
@@ -195,6 +198,11 @@ Future<ProviderScope> testScope(
       telegramLinkRepositoryProvider.overrideWith(
         (ref) => FakeTelegramLinkRepository(ref.watch(_fakeNotificationServerProvider), clock: ref.watch(telegramClockProvider)),
       ),
+      // R6e: "Send test" + مشتركين الخبير بالذاكرة (ولا مرة الشبكة)
+      notificationTestRepositoryProvider.overrideWith(
+        (ref) => FakeNotificationTestRepository(ref.watch(_fakeNotificationServerProvider)),
+      ),
+      expertSubscribersRepositoryProvider.overrideWith((ref) => FakeExpertSubscribersRepository()),
       notificationPermissionServiceProvider.overrideWith(
         (ref) => SimulatedNotificationPermissionService(
           ref.watch(sharedPreferencesProvider),

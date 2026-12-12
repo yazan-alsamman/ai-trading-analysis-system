@@ -22,6 +22,7 @@ import '../models/chat_message.dart';
 import '../models/expert.dart';
 import '../models/expert_plan.dart';
 import '../view_models/expert_conversations_view_model.dart';
+import '../view_models/expert_subscribers_view_model.dart';
 import '../widgets/plan_card.dart';
 import '../widgets/unread_badge.dart';
 
@@ -31,8 +32,9 @@ import '../widgets/unread_badge.dart';
 //
 // من فوق لتحت: بطاقة الخبير، 3 أرقام (مشتركين، رسائل جديدة، خطط)، "Messages"
 // (آخر 3 + View all)، "Your plans" (قراءة بس + رابط Expert Studio عالويب)،
-// "See your page as traders see it". ما في قائمة مشتركين: العقد ما فيه مسار
-// بيعرضهم (HANDOFF §8 سؤال للـ backend)، فالعدد بس. كل قسم إلو تحميل / خطأ /
+// "See your page as traders see it". مربع المشتركين (العدد من `subscribers_count`،
+// يعني trialing + active + past_due بالسماح) بيفتح القائمة (R6e، `GET /me/subscribers`).
+// كل قسم إلو تحميل / خطأ /
 // offline لحاله (قسم فاشل ما بيخبّي الباقي). السحب = الكل من جديد. حي: رسالة
 // جديدة بتحدّث سطرها واللوحة مفتوحة.
 
@@ -114,6 +116,9 @@ class _ExpertDashboardScreenState extends ConsumerState<ExpertDashboardScreen> {
                       subscribers: detail.valueOrNull?.subscribersCount,
                       unread: unread,
                       plans: activePlans,
+                      // R6e: المربع بيفتح القائمة؛ بعد 403 (ما عاد خبير) المدخل بينخفى
+                      onSubscribers:
+                          ref.watch(expertSubscribersForbiddenProvider) ? null : context.pushExpertDashboardSubscribers,
                     ),
                     const SizedBox(height: AppSpacing.xl),
                     _SectionTitle(
@@ -446,18 +451,28 @@ class _HeaderCard extends StatelessWidget {
 /// لحد 3 مربعات (بس يلي انقرى رقمها). كل مربع عقدة وحدة ("12 subscribers")؛
 /// بالخط الكبير بيلتفّوا. R7a2: نفس [StatTiles] تبع "AI performance".
 class _StatsRow extends StatelessWidget {
-  const _StatsRow({required this.subscribers, required this.unread, required this.plans});
+  const _StatsRow({required this.subscribers, required this.unread, required this.plans, this.onSubscribers});
 
   final int? subscribers;
   final int? unread;
   final int? plans;
+
+  /// R6e: يفتح شاشة المشتركين (null = رقم بس)
+  final VoidCallback? onSubscribers;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return StatTiles(tiles: [
       if (subscribers case final n?)
-        StatTileData(icon: Icons.group_outlined, value: '$n', label: l10n.dashSubscribers, spoken: l10n.expertSubscribers(n)),
+        StatTileData(
+          icon: Icons.group_outlined,
+          value: '$n',
+          label: l10n.dashSubscribers,
+          spoken: l10n.expertSubscribers(n),
+          onTap: onSubscribers,
+          hint: l10n.subsOpenHint,
+        ),
       if (unread case final n?)
         StatTileData(
           icon: Icons.mark_chat_unread_outlined,

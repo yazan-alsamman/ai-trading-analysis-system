@@ -353,16 +353,18 @@ void main() {
       expect(switchIn(tester, 'Opportunities', 'Email').value, isFalse);
     });
 
-    testWidgets('Email not available on the server: its switches disabled + one reason line', (tester) async {
+    // R6e (user decision): a channel with no server support is hidden, row and switches
+    testWidgets('Email not available on the server: its row and switches are hidden', (tester) async {
       await pump(tester, server: FakeNotificationServer(channels: channelsJson(emailOn: false, linked: true)));
-      expect(find.text('Email is not available'), findsOneWidget);
-      expect(switches(tester, 'Email').every((s) => s.onChanged == null), isTrue);
+      expect(find.text('Email is not available'), findsNothing);
+      expect(find.text('trader@example.com'), findsNothing);
+      expect(switches(tester, 'Email'), isEmpty);
       expect(switches(tester, 'Telegram').every((s) => s.onChanged != null), isTrue);
     });
 
-    testWidgets('Telegram not linked: its switches disabled + "Connect Telegram first"', (tester) async {
+    testWidgets('Telegram not linked: its switches disabled + "Link Telegram first"', (tester) async {
       await pump(tester);
-      expect(find.text('Connect Telegram first to turn this on.'), findsOneWidget);
+      expect(find.text('Link Telegram first to turn this on.'), findsOneWidget);
       expect(switches(tester, 'Telegram').every((s) => s.onChanged == null), isTrue);
       expect(switches(tester, 'Email').every((s) => s.onChanged != null), isTrue);
       expect(find.text('trader@example.com'), findsOneWidget);

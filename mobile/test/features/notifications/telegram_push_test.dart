@@ -431,7 +431,7 @@ void main() {
               Switch(value: tile.value, onChanged: tile.onChanged),
         ];
 
-    Future<void> openSheet(WidgetTester tester, {String label = 'Connect Telegram'}) async {
+    Future<void> openSheet(WidgetTester tester, {String label = 'Link Telegram'}) async {
       await tester.ensureVisible(find.text(label));
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
@@ -440,7 +440,7 @@ void main() {
     testWidgets('not connected: Telegram switches disabled with one reason line; Connect opens the sheet with a code',
         (tester) async {
       await pump(tester);
-      expect(find.text('Connect Telegram first to turn this on.'), findsOneWidget);
+      expect(find.text('Link Telegram first to turn this on.'), findsOneWidget);
       final switches = telegramSwitches(tester);
       expect(switches, hasLength(3));
       expect(switches.every((s) => s.onChanged == null), isTrue);
@@ -450,24 +450,32 @@ void main() {
       expect(find.text('/start $_code1'), findsOneWidget);
       expect(find.text('@TriadTestBot'), findsOneWidget);
       expect(find.text('Open Telegram'), findsOneWidget);
-      expect(find.text('Valid for 10:00'), findsOneWidget);
+      expect(find.text('Waiting for Telegram… code valid for 10:00'), findsOneWidget);
       expect(find.text('Check connection'), findsOneWidget);
       expect(find.text('Simulated'), findsNothing);
     });
 
-    testWidgets('Open Telegram opens the deep link outside the app; if it cannot, the message + Copy stay',
-        (tester) async {
+    testWidgets('Link opens the deep link outside the app at once; Open Telegram opens it again; if it cannot, '
+        'the link + Copy, the bot name and the message stay', (tester) async {
       await pump(tester);
       await openSheet(tester);
+      // R6e: POST link → deep_link opened at once (external application)
+      expect(launcher.opened.map((u) => u.toString()), ['https://t.me/TriadTestBot?start=$_code1']);
+      expect(find.textContaining('Telegram didn’t open'), findsNothing);
       await tester.tap(find.text('Open Telegram'));
       await tester.pumpAndSettle();
-      expect(launcher.opened.single.toString(), 'https://t.me/TriadTestBot?start=$_code1');
-      expect(find.textContaining('Telegram didn’t open'), findsNothing);
+      expect(launcher.opened, hasLength(2));
 
       launcher.opens = false;
       await tester.tap(find.text('Open Telegram'));
       await tester.pumpAndSettle();
-      expect(find.text('Telegram didn’t open. Copy the message below and send it to the bot.'), findsOneWidget);
+      expect(
+        find.text('Telegram didn’t open. Copy the link and open it on a device with Telegram, or send the message below to the bot.'),
+        findsOneWidget,
+      );
+      expect(find.text('https://t.me/TriadTestBot?start=$_code1'), findsOneWidget);
+      expect(find.bySemanticsLabel('Copy link'), findsOneWidget);
+      expect(find.text('@TriadTestBot'), findsOneWidget);
       expect(find.text('/start $_code1'), findsOneWidget);
       expect(find.bySemanticsLabel('Copy code'), findsOneWidget);
     });
@@ -476,6 +484,7 @@ void main() {
       await pump(tester);
       widgetRepo.deepLinks = false;
       await openSheet(tester);
+      expect(launcher.opened, isEmpty);
       expect(find.text('Open Telegram'), findsNothing);
       expect(find.text('/start $_code1'), findsOneWidget);
     });
@@ -485,18 +494,18 @@ void main() {
       await openSheet(tester);
       widgetClock.advance(const Duration(minutes: 8, seconds: 30));
       await tester.pump(const Duration(seconds: 1));
-      expect(find.text('Valid for 1:30'), findsOneWidget);
-      expect(find.bySemanticsLabel('Valid for about 2 min'), findsOneWidget, reason: 'spoken in minutes, not seconds');
+      expect(find.text('Waiting for Telegram… code valid for 1:30'), findsOneWidget);
+      expect(find.bySemanticsLabel('Waiting for Telegram. Valid for about 2 min'), findsOneWidget, reason: 'spoken in minutes, not seconds');
 
       widgetClock.advance(const Duration(minutes: 1, seconds: 30));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Code expired'), findsOneWidget);
       expect(find.text('/start $_code1'), findsNothing);
       expect(find.text('Check connection'), findsNothing);
-      await tester.tap(find.text('Get a new code'));
+      await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
       expect(find.text('/start $_code2'), findsOneWidget);
-      expect(find.text('Valid for 10:00'), findsOneWidget);
+      expect(find.text('Waiting for Telegram… code valid for 10:00'), findsOneWidget);
     });
 
     testWidgets('Check connection: one channels call per tap; linked → sheet closes, snackbar, handle, switches on',
@@ -514,38 +523,38 @@ void main() {
       await tester.pumpAndSettle();
       expect(widgetServer.channelReads, reads + 2);
       expect(find.byType(TelegramConnectSheet), findsNothing);
-      expect(find.text('Telegram connected'), findsOneWidget);
-      expect(find.text('Connected as @trader_tg'), findsOneWidget);
+      expect(find.text('Telegram linked'), findsOneWidget);
+      expect(find.text('Linked as @trader_tg'), findsOneWidget);
       expect(telegramSwitches(tester).every((s) => s.onChanged != null), isTrue);
-      expect(find.text('Disconnect'), findsOneWidget);
+      expect(find.text('Unlink'), findsOneWidget);
     });
 
     testWidgets('Disconnect asks first; Cancel keeps it; Disconnect sends DELETE (no Undo)', (tester) async {
       await pump(tester, linked: true);
-      expect(find.text('Connected as @trader_tg'), findsOneWidget);
-      await tester.tap(find.text('Disconnect'));
+      expect(find.text('Linked as @trader_tg'), findsOneWidget);
+      await tester.tap(find.text('Unlink'));
       await tester.pumpAndSettle();
-      expect(find.text('Disconnect Telegram?'), findsOneWidget);
+      expect(find.text('Unlink Telegram?'), findsOneWidget);
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(widgetRepo.unlinks, 0);
 
-      await tester.tap(find.text('Disconnect'));
+      await tester.tap(find.text('Unlink'));
       await tester.pumpAndSettle();
-      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Disconnect')));
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Unlink')));
       await tester.pumpAndSettle();
       expect(widgetRepo.unlinks, 1);
-      expect(find.text('Telegram disconnected'), findsOneWidget);
+      expect(find.text('Telegram unlinked'), findsOneWidget);
       expect(find.text('Undo'), findsNothing);
-      expect(find.text('Connect Telegram'), findsOneWidget);
+      expect(find.text('Link Telegram'), findsOneWidget);
       expect(telegramSwitches(tester).every((s) => s.onChanged == null), isTrue);
     });
 
     testWidgets('a double tap on Connect opens one sheet and requests one code', (tester) async {
       await pump(tester);
-      await tester.ensureVisible(find.text('Connect Telegram'));
-      await tester.tap(find.text('Connect Telegram'));
-      await tester.tap(find.text('Connect Telegram'), warnIfMissed: false);
+      await tester.ensureVisible(find.text('Link Telegram'));
+      await tester.tap(find.text('Link Telegram'));
+      await tester.tap(find.text('Link Telegram'), warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(find.byType(TelegramConnectSheet), findsOneWidget);
       expect(widgetRepo.requests, 1);
@@ -561,7 +570,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(widgetServer.channelReads, reads);
       expect(widgetRepo.requests, 1);
-      expect(find.text('Connect Telegram first to turn this on.'), findsOneWidget);
+      expect(find.text('Link Telegram first to turn this on.'), findsOneWidget);
     });
 
     testWidgets('offline: the sheet says why and requests nothing; Try again works when back online',
@@ -605,7 +614,7 @@ void main() {
       expect(find.text('Couldn’t check your Telegram connection.'), findsOneWidget);
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
-      expect(find.text('Connect Telegram'), findsOneWidget);
+      expect(find.text('Link Telegram'), findsOneWidget);
     });
 
     testWidgets('409 when asking for a code: the sheet closes, the Telegram row and switches disappear, no error',
@@ -614,14 +623,14 @@ void main() {
       widgetRepo.configured = false;
       await openSheet(tester);
       expect(find.byType(TelegramConnectSheet), findsNothing);
-      expect(find.text('Connect Telegram'), findsNothing);
+      expect(find.text('Link Telegram'), findsNothing);
       expect(telegramSwitches(tester), isEmpty);
       expect(find.text('Something went wrong. Please try again.'), findsNothing);
     });
 
     testWidgets('Telegram not configured on the server: no row, no switches', (tester) async {
       await pump(tester, setup: (server) => server.channelsBody = channelsJson(telegramOn: false));
-      expect(find.text('Connect Telegram'), findsNothing);
+      expect(find.text('Link Telegram'), findsNothing);
       expect(telegramSwitches(tester), isEmpty);
       expect(find.text('Email'), findsNWidgets(4));
     });
@@ -643,7 +652,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
 
-          final connect = find.text(locale == 'ar' ? 'ربط تيليغرام' : 'Connect Telegram');
+          final connect = find.text(locale == 'ar' ? 'ربط تيليغرام' : 'Link Telegram');
           await tester.ensureVisible(connect);
           await tester.pumpAndSettle();
           expect(tester.getSize(find.ancestor(of: connect, matching: find.byType(OutlinedButton))).height,
@@ -673,8 +682,8 @@ void main() {
       tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
       addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
       await pump(tester);
-      await tester.ensureVisible(find.text('Connect Telegram'));
-      await tester.tap(find.text('Connect Telegram'));
+      await tester.ensureVisible(find.text('Link Telegram'));
+      await tester.tap(find.text('Link Telegram'));
       await tester.pump();
       await tester.pump();
       final opened = tester.getTopLeft(find.byType(TelegramConnectSheet)).dy;

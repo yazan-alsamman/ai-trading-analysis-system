@@ -19,6 +19,7 @@ import '../../features/community/views/community_screen.dart';
 import '../../features/community/view_models/expert_chat_view_model.dart';
 import '../../features/community/views/expert_chat_screen.dart';
 import '../../features/community/views/expert_dashboard_screen.dart';
+import '../../features/community/views/expert_subscribers_screen.dart';
 import '../../features/community/views/expert_detail_screen.dart';
 import '../../features/help/views/help_about_screen.dart';
 import '../../features/help/views/legal_screen.dart';
@@ -318,6 +319,8 @@ GoRoute _expertDashboardRoute() => GoRoute(
       builder: (context, state) => const ExpertDashboardScreen(),
       routes: [
         GoRoute(path: 'messages', builder: (context, state) => const ExpertConversationsScreen()),
+        // R6e: مشتركينك (`GET /me/subscribers`)
+        GoRoute(path: 'subscribers', builder: (context, state) => const ExpertSubscribersScreen()),
         GoRoute(
           path: 'preview',
           builder: (context, state) => Consumer(

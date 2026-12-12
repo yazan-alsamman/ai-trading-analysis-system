@@ -122,6 +122,10 @@ abstract final class AppRoutes {
   /// كل محادثات اللوحة ("View all")
   static String expertDashboardMessages({ShellTab tab = ShellTab.profile}) => '${expertDashboard(tab: tab)}/messages';
 
+  /// R6e: مشتركينك (من مربع "Subscribers")
+  static String expertDashboardSubscribers({ShellTab tab = ShellTab.profile}) =>
+      '${expertDashboard(tab: tab)}/subscribers';
+
   /// "See your page as traders see it": ملفك متل ما بيشوفه المتداول
   static String expertDashboardPreview({ShellTab tab = ShellTab.profile}) => '${expertDashboard(tab: tab)}/preview';
 

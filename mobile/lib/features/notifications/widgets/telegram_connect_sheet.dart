@@ -49,8 +49,13 @@ class TelegramConnectSheet extends ConsumerStatefulWidget {
 }
 
 class _TelegramConnectSheetState extends ConsumerState<TelegramConnectSheet> {
+  /// R6e: وهو بيستنّى Telegram، القنوات بتنقرا كل هالمدة (وكمان لما التطبيق يرجع)
+  static const pollEvery = Duration(seconds: 5);
+
   Timer? _ticker;
+  Timer? _poller;
   Timer? _copiedReset;
+  AppLifecycleListener? _lifecycle;
   String? _copied;
   var _closing = false;
   var _openFailed = false;
@@ -62,6 +67,10 @@ class _TelegramConnectSheetState extends ConsumerState<TelegramConnectSheet> {
   void initState() {
     super.initState();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    // R6e: بيستنّى Telegram: كل 5 ثواني + لما المستخدم يرجع من Telegram. بيوقف
+    // لما ينربط / Cancel / الكود ينتهي (poll ما بيعمل شي) / الشيت يتسكّر (dispose)
+    _poller = Timer.periodic(pollEvery, (_) => _poll());
+    _lifecycle = AppLifecycleListener(onResume: _poll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) ref.read(telegramCodeProvider.notifier).requestCode();
     });
@@ -70,8 +79,15 @@ class _TelegramConnectSheetState extends ConsumerState<TelegramConnectSheet> {
   @override
   void dispose() {
     _ticker?.cancel();
+    _poller?.cancel();
+    _lifecycle?.dispose();
     _copiedReset?.cancel();
     super.dispose();
+  }
+
+  void _poll() {
+    if (!mounted || _closing) return;
+    ref.read(telegramCodeProvider.notifier).poll();
   }
 
   DateTime _now() => ref.read(telegramClockProvider)().toUtc();
@@ -142,6 +158,13 @@ class _TelegramConnectSheetState extends ConsumerState<TelegramConnectSheet> {
       if (next.code != previous?.code) {
         _announcedMinute = null;
         _openFailed = false;
+        // R6e: Link → كود → Telegram بينفتح لحالو (التطبيق الخارجي)؛ ما انفتح =
+        // الرابط + Copy واسم البوت تحت
+        if (next.code?.deepLink case final link?) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && !_closing && ref.read(telegramCodeProvider).code == next.code) _open(link);
+          });
+        }
       }
     });
 
@@ -200,9 +223,12 @@ class _TelegramConnectSheetState extends ConsumerState<TelegramConnectSheet> {
               title: l10n.telegramCodeExpired,
               message: l10n.telegramCodeExpiredBody,
               icon: Icons.timer_off_outlined,
-              action: AppButton(label: l10n.telegramNewCode, onPressed: vm.requestCode, expand: true),
+              action: AppButton(label: l10n.tryAgain, icon: Icons.refresh_rounded, onPressed: vm.requestCode, expand: true),
             )
           else ...[
+            // R6e: "Waiting for Telegram… code valid for 9:41" (عدّ تنازلي من `expires_in`)
+            _Countdown(left: code.remaining(_now())),
+            const SizedBox(height: AppSpacing.md),
             _StepLabel(l10n.telegramStepBot),
             const SizedBox(height: AppSpacing.xs),
             if (code.deepLink case final link?) ...[
@@ -217,6 +243,16 @@ class _TelegramConnectSheetState extends ConsumerState<TelegramConnectSheet> {
                 Semantics(
                   liveRegion: true,
                   child: Text(l10n.telegramOpenFailed, style: text.bodyMedium!.copyWith(color: c.fg)),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                // الرابط نفسه (بينقرا وبينسخ) لجهاز تاني فيه Telegram
+                _CopyRow(
+                  value: link.toString(),
+                  semanticsLabel: l10n.telegramLinkLabel,
+                  style: text.bodyMedium!.copyWith(color: c.fg),
+                  copyLabel: _copied == link.toString() ? l10n.telegramCopied : l10n.telegramCopy,
+                  copyTooltip: l10n.telegramCopyLink,
+                  onCopy: () => _copy(link.toString(), l10n.telegramLinkCopied),
                 ),
               ],
               const SizedBox(height: AppSpacing.sm),
@@ -243,8 +279,6 @@ class _TelegramConnectSheetState extends ConsumerState<TelegramConnectSheet> {
               copyTooltip: l10n.telegramCopyCode,
               onCopy: () => _copy(code.startMessage, l10n.telegramCodeCopied),
             ),
-            const SizedBox(height: AppSpacing.xs),
-            _Countdown(left: code.remaining(_now())),
             const SizedBox(height: AppSpacing.md),
             _StepLabel(l10n.telegramStepCheck),
             const SizedBox(height: AppSpacing.sm),
@@ -282,6 +316,9 @@ class _TelegramConnectSheetState extends ConsumerState<TelegramConnectSheet> {
               expand: true,
               onPressed: vm.check,
             ),
+            const SizedBox(height: AppSpacing.xs),
+            // R6e: Cancel = ما عاد يستنّى (الشيت بيتسكّر، القراية كل 5 ثواني بتوقف)
+            AppButton.ghost(label: l10n.cancel, expand: true, onPressed: () => Navigator.of(context).pop(false)),
           ],
           const SizedBox(height: AppSpacing.md),
           Text(l10n.telegramSheetNote, style: text.bodySmall),
@@ -359,8 +396,8 @@ class _CopyRow extends StatelessWidget {
   }
 }
 
-/// "Valid for 9:41" بيتحدّث كل ثانية عالشاشة، بس القارئ الصوتي بيسمع الدقايق
-/// بس (ما بيتغيّر كل ثانية، ومش live region)
+/// "Waiting for Telegram… code valid for 9:41" بيتحدّث كل ثانية عالشاشة، بس القارئ
+/// الصوتي بيسمع الدقايق بس (ما بيتغيّر كل ثانية، ومش live region)
 class _Countdown extends StatelessWidget {
   const _Countdown({required this.left});
 
@@ -373,20 +410,24 @@ class _Countdown extends StatelessWidget {
     final minutes = left.inMinutes;
     final seconds = left.inSeconds % 60;
     final clock = '$minutes:${seconds.toString().padLeft(2, '0')}';
-    final spoken = left < const Duration(minutes: 1)
+    final valid = left < const Duration(minutes: 1)
         ? l10n.telegramValidUnderMinute
         : l10n.telegramValidMinutes('${left.inSeconds % 60 == 0 ? minutes : minutes + 1}');
     return Semantics(
-      label: spoken,
+      label: '${l10n.telegramWaitingSpoken}. $valid',
       child: ExcludeSemantics(
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.timer_outlined, size: AppSizes.iconSm, color: c.fg2),
-            const SizedBox(width: AppSpacing.xxs),
+            Icon(Icons.hourglass_top_rounded, size: AppSizes.iconMd, color: c.fg2),
+            const SizedBox(width: AppSpacing.xs),
             Flexible(
               child: Text(
-                l10n.telegramValidFor(clock),
-                style: context.textTheme.bodySmall!.copyWith(color: c.fg2),
+                // الوقت معزول LTR جوّا النص العربي
+                l10n.telegramWaiting(Directionality.of(context) == TextDirection.rtl
+                    ? '${String.fromCharCode(0x2066)}$clock${String.fromCharCode(0x2069)}'
+                    : clock),
+                style: context.textTheme.bodyMedium!.copyWith(color: c.fg),
               ),
             ),
           ],
