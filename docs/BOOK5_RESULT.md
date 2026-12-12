@@ -43,3 +43,33 @@
 - the best 10 days' share dropped to 38%.
 - → **Passed.** ✔
 - **A small note:** one fewer winning month (15/17 vs. 16/17), and the drawdown divided by the swing is slightly deeper.
+
+---
+
+## The composite strategy's robustness (plan `COMP_ROBUST_PLAN.md`, sha 472733e5…)
+- The original version was rebuilt in new code and gave the same trades exactly (3,234).
+- **11 variants, one change each.** R/trade with the `S2_T2_HEOD` exit; ΔSharpe = adding it to BOOK4 as a fifth engine (2024-07 → 2026-11, BOOK4 = 1.705).
+
+| Variant | R 2019–23 | R 2024–26 | Positive years (of 11) | ΔSharpe |
+|---|---|---|---|---|
+| **The original** | +0.031 | +0.107 | 7 | +0.38 |
+| 5-minute timeframe | −0.028 | +0.088 | 7 | +0.18 |
+| 30-minute timeframe | −0.017 | +0.145 | 5 | +0.27 |
+| EMA 10/30 | +0.036 | +0.137 | 8 | +0.45 |
+| EMA 30/100 | +0.010 | +0.108 | 7 | +0.46 |
+| MACD 8/21/5 | +0.005 | +0.125 | 7 | +0.30 |
+| MACD 19/39/9 | +0.043 | +0.159 | 8 | +0.40 |
+| Wider RSI | +0.012 | +0.114 | 7 | +0.41 |
+| Narrower RSI | +0.046 | +0.095 | 6 | +0.30 |
+| Without VWAP | +0.022 | +0.106 | 8 | +0.36 |
+| Without the H4 trend | +0.009 | +0.043 | 6 | +0.13 |
+| H1 trend instead of H4 | +0.031 | +0.064 | 6 | +0.23 |
+
+**The verdict per the plan:**
+- **11 of 11 variants** are positive in 2024–26 and raise the portfolio's Sharpe (needed 8);
+- the variants' median is +0.108, the same as the original.
+- → **Robust.** ✔
+
+**What we learn:**
+- The exact numbers barely matter. **The most important condition is the H4 trend:** without it the profit falls to +0.043. With the H1 trend it's +0.064.
+- The original isn't the best variant. It's in the middle, which means we didn't happen to land on the lucky numbers.
