@@ -14,8 +14,10 @@ from .cand_lab import load
 from .mp_data import OUT
 from .mp_eval import take
 
-PLAN = PKG / "plans" / "BOOK4_PLAN.md"
-LEVELS_END = pd.Timestamp("2025-06-30")
+import os
+V2 = os.environ.get("BOOK4") == "v2"           # v2: owner allowed LEVELS after 2025-06 (2026-12-12)
+PLAN = PKG / "plans" / ("BOOK4_PLAN_v2.md" if V2 else "BOOK4_PLAN.md")
+LEVELS_END = pd.Timestamp("2026-11-30" if V2 else "2025-06-30")
 
 
 def tday_of(b: pd.DataFrame, ts: pd.Series) -> pd.Series:
@@ -63,7 +65,7 @@ def main() -> None:
     E = engines(b)
     alld = pd.DatetimeIndex(sorted(pd.to_datetime(b["tday"].unique())))
     wins = {"A 2024-01..2025-06": ("2024-01-01", "2025-06-30", ["MODEL", "$50", "LEVELS", "ZONES"]),
-            "B 2024-01..2026-11": ("2024-01-01", "2026-11-30", ["MODEL", "$50", "ZONES"]),
+            "B 2024-01..2026-11": ("2024-01-01", "2026-11-30", ["MODEL", "$50", "ZONES"] + (["LEVELS"] if V2 else [])),
             "C 2019..2023": ("2019-01-01", "2023-12-31", ["MODEL", "$50", "LEVELS"])}
     rows = []
     for wn, (a, z, names) in wins.items():
@@ -79,7 +81,7 @@ def main() -> None:
             rows.append({"window": wn, "book": " + ".join(c), **s})
         print(wn, "daily corr:\n", pd.DataFrame(ds).corr().round(2).to_string(), flush=True)
     R = pd.DataFrame(rows)
-    R.to_csv(REPORTS / "book4.csv", index=False)
+    R.to_csv(REPORTS / ("book4_v2.csv" if V2 else "book4.csv"), index=False)
     pd.set_option("display.width", 260); pd.set_option("display.max_colwidth", 60)
     print(R.drop(columns=["R_by_year"]).round(3).to_string(index=False))
     for _, x in R[R["book"].str.contains(r"\+")].iterrows():

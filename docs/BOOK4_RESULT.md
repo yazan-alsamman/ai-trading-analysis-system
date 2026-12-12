@@ -41,3 +41,25 @@
 - **B:** the zones raise the Sharpe from 1.14 to 1.27 and lower the concentration from 70% to 61%, and every year is positive. ✔
 - → **Adding LEVELS and the zones is useful.**
 - **The best portfolio we can use today** (LEVELS not allowed after 2025-06): **model + $50 + zones**, Sharpe 1.27.
+
+---
+
+## v2: LEVELS through 2026-11 (plan `BOOK4_PLAN_v2.md`, sha 3358144d…)
+- **The owner allowed using LEVELS after 2025-06 (2026-12-12).** The decision came after seeing the v1 result.
+- LEVELS's 2026-07 → 2026-11 period is its holdout, opened earlier.
+
+**The correlations (2024-01 → 2026-11):** LEVELS–model 0.07, LEVELS–$50 0.07, LEVELS–zones 0.11. **The most independent engine.**
+
+| 2024-01 → 2026-11 | Per day | R/trade | Total | Daily Sharpe | Winning days | Best 10 days | Max drawdown | Winning months | By year (2024/25/26) |
+|---|---|---|---|---|---|---|---|---|---|
+| LEVELS on its own | 0.9 | +0.123 | +83R | 1.31 | 54% | 87% | −23R | 20/35 | |
+| Model + $50 + zones | 9.2 | +0.071 | +480R | 1.27 | 45% | 61% | −113R | 25/35 | +137 / +192 / +151 |
+| **All four** | 10.1 | +0.076 | **+563R** | **1.44** | 46% | **54%** | −119R | 26/35 | **+170 / +220 / +173** |
+| $50 + zones + LEVELS (without the model, for information) | 4.7 | +0.072 | +249R | **1.61** | 46% | 52% | −53R | 23/35 | +91 / +37 / +121 |
+
+**The verdict per the plan:** the four engines beat model + $50 + zones on the Sharpe (1.44 vs. 1.27) and lower the concentration (54% vs. 61%). → **Adding LEVELS is useful.** ✔
+
+**For information (seen after the result, not chosen):**
+- The three portfolio without the model has a higher Sharpe (1.61) and a much smaller drawdown (−53R), but a lower total.
+- The model adds a lot of profit, but with a big daily swing.
+- A smaller weight for the model may be better for the daily Sharpe. That needs its own plan.
