@@ -573,6 +573,11 @@ NUMERIC_VARS = (
     "paper_take_profit",
     "paper_limit_price",
     "paper_bad_price",
+    "sim_stop_loss",
+    "sim_take_profit",
+    "sim_new_stop_loss",
+    "sim_limit_price",
+    "sim_bad_price",
 )
 
 SKIP_NO_NEWS_COMMENT = """// No comment created in this run (News → Comment on article not sent): skip.
@@ -600,6 +605,31 @@ PAPER_ERRORS = (
     "`invalid_stop_loss`, `invalid_take_profit`, `insufficient_margin`, `no_contract_spec`, "
     "`unsupported_currency` (only USD / USDT / USDC quotes), `inactive_instrument`; 503 "
     "`not_configured` (`PAPER_TRADING_ENABLED=false`)."
+)
+
+SIM_PRICES = """// Prices around the scenario's last revealed close (from Start session), valid on any scenario.
+const last = Number(pm.variables.get("sim_last_price"));
+if (!last || !pm.variables.get("sim_session_id")) { pm.execution.skipRequest(); } else {
+  const d = (x) => Number(x.toFixed(2));
+  pm.variables.set("sim_stop_loss", d(last - 8));
+  pm.variables.set("sim_take_profit", d(last + 15));
+  pm.variables.set("sim_new_stop_loss", d(last - 6));
+  pm.variables.set("sim_limit_price", d(last - 20));
+  pm.variables.set("sim_bad_price", d(last + 20));
+}"""
+SKIP_NO_SIM = """// No session started in this run (simulator off or scenario not imported): skip.
+if (!pm.variables.get("sim_session_id")) pm.execution.skipRequest();"""
+SKIP_NO_SIM_POSITION = """// No open simulator position in this run: skip.
+if (!pm.variables.get("sim_session_id") || !pm.variables.get("sim_position_id")) pm.execution.skipRequest();"""
+SKIP_NO_SIM_ORDER = """// No pending simulator order in this run: skip.
+if (!pm.variables.get("sim_session_id") || !pm.variables.get("sim_order_id")) pm.execution.skipRequest();"""
+SIM_START_TESTS = """// Off (503) or the scenario's bars not imported (409): the rest of the folder skips.
+if (pm.response.code !== 201) store.set("sim_session_id", "");"""
+SIM_ERRORS = (
+    "Errors (`detail.code`): 404 `not_found`; 409 `finished`, `no_price`, `not_pending`; 422 "
+    "`invalid_lots` (0.01 to 20 in steps of 0.01), `invalid_price`, `invalid_stop_loss`, "
+    "`invalid_take_profit`, `insufficient_margin`; 503 `not_configured` "
+    "(`SIM_COACH_ENABLED=false`)."
 )
 
 SKIP_NO_AI_SETUP = """// No AI setup id yet (send Admin → AI Engine → List AI setups, or set ai_setup_id): skip.
@@ -3621,6 +3651,280 @@ FOLDERS: list[Folder] = [
                 variants=[
                     Variant("422 Balance too small", 422, body={"initial_balance": 50}),
                 ],
+            ),
+        ],
+    ),
+    Folder(
+        "Coach Simulator",
+        "A training mode (`docs/coach-simulator.md`): a historical gold market (the NFP day of "
+        "August 2024, the 2020 crash, the 2022 rate crisis, ...) replayed **bar by bar** on a "
+        "virtual account, then a **score out of 100** computed by rules and an **AI coaching "
+        "report in Arabic**. No real money, no broker, nothing about today's market. JWT only.\n\n"
+        "* Off unless `SIM_COACH_ENABLED=true` (503 `not_configured`); a scenario is "
+        "`available` only once its bars are imported on the server (else 409 `not_available`). "
+        "In both cases the runner skips the rest of the folder.\n"
+        "* Each session starts with 10,000 USD, leverage 1:100, 1 lot = 100 oz. The server owns "
+        "the cursor: bars are never sent past it, and an event's `actual` stays hidden until "
+        "its release.\n"
+        "* Pending orders and SL/TP run on every revealed 1m bar; the cost per lot is the "
+        "larger of 30 USD and the bar's spread × 100 oz, doubled within 5 minutes of a "
+        "high-impact USD release.\n"
+        "* At most `SIM_MAX_ACTIVE_SESSIONS` (3) active sessions per user (409 "
+        "`too_many_sessions`); finish or abandon one first.\n"
+        "* Order prices are set from the session's last close (`sim_last_price`) by the "
+        "requests' pre-request scripts.\n\n" + SIM_ERRORS,
+        [
+            Req(
+                "sim_scenarios",
+                "List scenarios",
+                "GET",
+                "/me/sim/scenarios",
+                "Every scenario with its Arabic and English title and briefing (the market at "
+                "the start only), `difficulty`, `skills_ar`, `start` / `end` / `history_start`, "
+                "the account (`initial_balance`, `leverage`, `contract_size`, `cost_per_lot`, "
+                "lots `min_lot` / `lot_step` / `max_lot`), `available` and `coverage_pct` "
+                "(share of the window's bars imported).",
+                expect=[200, 503],
+            ),
+            Req(
+                "sim_start",
+                "Start session",
+                "POST",
+                "/me/sim/sessions",
+                "`{scenario_key, step}`: `step` is the bar revealed by each advance (`1m`, `5m`, "
+                "`15m`, `1h`; default `5m`). A fresh account, the cursor at the scenario's "
+                "start. Answers the session: `scenario`, `status` (`active`, `finished`, "
+                "`abandoned`), `cursor`, `progress_pct`, `account` (`balance`, `equity`, "
+                "`open_pnl`, `margin_used`, `free_margin`, `margin_level_pct`, `return_pct`, "
+                "`max_drawdown_pct`, `last_price`, `last_time`), `positions`, pending `orders`, "
+                "`trades`, the last 50 `log` entries, the high-impact USD `events` with "
+                "`next_event`, `equity_curve`, `score` and `report` (null until finished). "
+                "Stores `sim_session_id` and `sim_last_price`.",
+                body={"scenario_key": "gold-nfp-2024-08", "step": "5m"},
+                expect=[201, 409, 503],
+                captures={"sim_session_id": "id", "sim_last_price": "account.last_price"},
+                tests=SIM_START_TESTS,
+                variants=[
+                    Variant(
+                        "404 Unknown scenario",
+                        404,
+                        body={"scenario_key": "gold-moon-2030", "step": "5m"},
+                    ),
+                    Variant(
+                        "422 Unknown step",
+                        422,
+                        body={"scenario_key": "gold-nfp-2024-08", "step": "1d"},
+                    ),
+                ],
+            ),
+            Req(
+                "sim_session_get",
+                "Get session",
+                "GET",
+                "/me/sim/sessions/:session_id",
+                "The session as Start session answers it. Only its owner sees it (404).",
+                path_vars={"session_id": ("{{sim_session_id}}", "From Start session")},
+                pre=SKIP_NO_SIM,
+                variants=[
+                    Variant(
+                        "404 Not found",
+                        404,
+                        path_vars={"session_id": "00000000-0000-0000-0000-000000000000"},
+                    ),
+                ],
+            ),
+            Req(
+                "sim_bars",
+                "Get bars",
+                "GET",
+                "/me/sim/sessions/:session_id/bars",
+                "Every bar from the scenario's history start up to the cursor, **never after "
+                "it**: `[{ts, open, high, low, close}]`. `timeframe`: 1m, 5m, 15m, 1h, 4h.",
+                path_vars={"session_id": ("{{sim_session_id}}", "From Start session")},
+                query=[("timeframe", "5m", "1m | 5m | 15m | 1h | 4h")],
+                pre=SKIP_NO_SIM,
+            ),
+            Req(
+                "sim_order_market",
+                "Place market order",
+                "POST",
+                "/me/sim/sessions/:session_id/orders",
+                "`{side: buy|sell, type: market|limit|stop, lots, price?, stop_loss?, "
+                "take_profit?, note?, tags?}`. A market order fills at the last revealed close "
+                "and answers the session with the new position. `note` (≤ 280) and `tags` "
+                "(`trend`, `level`, `news`, `pattern`, `gut`) are the reason, kept in the "
+                "decision log. Here: a buy with a stop 8 USD below and a target 15 USD above. "
+                "Stores `sim_position_id`.",
+                path_vars={"session_id": ("{{sim_session_id}}", "From Start session")},
+                body={
+                    "side": "buy",
+                    "type": "market",
+                    "lots": 0.1,
+                    "stop_loss": "{{sim_stop_loss}}",
+                    "take_profit": "{{sim_take_profit}}",
+                    "note": "Uptrend into the London open, stop under the Asian low",
+                    "tags": ["trend", "level"],
+                },
+                captures={"sim_position_id": "positions.0.id"},
+                pre=SIM_PRICES,
+                variants=[
+                    Variant(
+                        "422 Lots not a multiple of the step",
+                        422,
+                        body={"side": "buy", "type": "market", "lots": 0.015},
+                    ),
+                    Variant(
+                        "422 Stop loss above the price",
+                        422,
+                        body={
+                            "side": "buy",
+                            "type": "market",
+                            "lots": 0.1,
+                            "stop_loss": "{{sim_bad_price}}",
+                        },
+                    ),
+                ],
+            ),
+            Req(
+                "sim_order_limit",
+                "Place limit order",
+                "POST",
+                "/me/sim/sessions/:session_id/orders",
+                "A limit or stop order waits in `orders` until a revealed 1m bar reaches its "
+                "price (a gap fills at the open). A limit buy must be below the price, a stop "
+                "buy above (the opposite for sells). Here: a buy limit 20 USD below, stored as "
+                "`sim_order_id`.",
+                path_vars={"session_id": ("{{sim_session_id}}", "From Start session")},
+                body={"side": "buy", "type": "limit", "lots": 0.1, "price": "{{sim_limit_price}}"},
+                captures={"sim_order_id": "orders.0.id"},
+                pre=SIM_PRICES,
+            ),
+            Req(
+                "sim_order_cancel",
+                "Cancel order",
+                "DELETE",
+                "/me/sim/sessions/:session_id/orders/:order_id",
+                "Cancels a pending order and answers the session.",
+                path_vars={
+                    "session_id": ("{{sim_session_id}}", "From Start session"),
+                    "order_id": ("{{sim_order_id}}", "From Place limit order"),
+                },
+                pre=SKIP_NO_SIM_ORDER,
+                variants=[Variant("409 Not pending", 409)],
+            ),
+            Req(
+                "sim_position_update",
+                "Set stop loss / take profit",
+                "PATCH",
+                "/me/sim/sessions/:session_id/positions/:position_id",
+                "Moves (or removes with `null`) the stop loss and take profit. A **widened or "
+                "removed stop costs discipline points** in the score. Here: the stop tightened "
+                "to 6 USD below the entry.",
+                path_vars={
+                    "session_id": ("{{sim_session_id}}", "From Start session"),
+                    "position_id": ("{{sim_position_id}}", "From Place market order"),
+                },
+                body={"stop_loss": "{{sim_new_stop_loss}}", "take_profit": "{{sim_take_profit}}"},
+                pre=SIM_PRICES + "\n" + SKIP_NO_SIM_POSITION,
+                variants=[
+                    Variant(
+                        "422 Stop loss above the price",
+                        422,
+                        body={"stop_loss": "{{sim_bad_price}}", "take_profit": None},
+                    ),
+                ],
+            ),
+            Req(
+                "sim_position_close",
+                "Close position",
+                "POST",
+                "/me/sim/sessions/:session_id/positions/:position_id/close",
+                "Closes at the last revealed close; the trade moves to `trades` with its "
+                "`pnl`. 404 when a revealed bar already closed it at its stop or target.",
+                path_vars={
+                    "session_id": ("{{sim_session_id}}", "From Start session"),
+                    "position_id": ("{{sim_position_id}}", "From Place market order"),
+                },
+                expect=[200, 404],
+                pre=SKIP_NO_SIM_POSITION,
+            ),
+            Req(
+                "sim_advance",
+                "Advance",
+                "POST",
+                "/me/sim/sessions/:session_id/advance",
+                "`{steps}` reveals the next 1–500 bars of the session's step (weekends and gaps "
+                'skipped); `{to: "next_event"}` jumps to 15 minutes before the next high-impact '
+                "USD release. Answers `{session, bars, log}`: the new bars and what this advance "
+                "did (`order_filled`, `position_closed` with `reason` `stop_loss` / "
+                "`take_profit` / `stop_out`, ...). Reaching the end finishes the session.",
+                path_vars={"session_id": ("{{sim_session_id}}", "From Start session")},
+                body={"steps": 6},
+                pre=SKIP_NO_SIM,
+                variants=[
+                    Variant("200 Jump to the next event", 200, body={"to": "next_event"}),
+                    Variant("422 Too many steps", 422, body={"steps": 501}),
+                ],
+            ),
+            Req(
+                "sim_finish",
+                "Finish session",
+                "POST",
+                "/me/sim/sessions/:session_id/finish",
+                "Ends now: open positions close at the last revealed price, then `score` "
+                "(`total` out of 100, `grade` A–F, `axes` risk / execution / discipline / "
+                "outcome, each rule in `findings` with its points, every lost point in "
+                "`mistakes` with its trade and time, `capped` when one risky trade capped the "
+                "total at 55, plus `return_pct`, `total_r`, `win_rate_pct`, `buy_hold_pct`; a "
+                "session without a trade is not scored) and `report` (Arabic `summary`, "
+                "`strengths`, up to 3 `mistakes`, 3 `drills`; `source`: `model` or "
+                "`template`).",
+                path_vars={"session_id": ("{{sim_session_id}}", "From Start session")},
+                pre=SKIP_NO_SIM,
+                variants=[Variant("409 Already finished", 409)],
+            ),
+            Req(
+                "sim_report",
+                "Regenerate report",
+                "POST",
+                "/me/sim/sessions/:session_id/report",
+                "Asks the model again for a finished session (when the first report came from "
+                "the template). A model answer is kept only when every number in it appears in "
+                "the facts. 409 `not_finished` on an active session.",
+                path_vars={"session_id": ("{{sim_session_id}}", "From Start session")},
+                pre=SKIP_NO_SIM,
+            ),
+            Req(
+                "sim_sessions",
+                "List sessions",
+                "GET",
+                "/me/sim/sessions",
+                "My sessions, newest first: `scenario_key`, `title_ar`, `status`, `step`, "
+                "`total`, `grade`, `return_pct`. Paginated.",
+                query=[("limit", "20", "1–100"), ("offset", "0", "")],
+                expect=[200, 503],
+            ),
+            Req(
+                "sim_start_2",
+                "Start another session",
+                "POST",
+                "/me/sim/sessions",
+                "A second session for Abandon session (`step: 1h`). Stores `sim_session_id`.",
+                body={"scenario_key": "gold-nfp-2024-08", "step": "1h"},
+                expect=[201, 409, 503],
+                captures={"sim_session_id": "id"},
+                tests=SIM_START_TESTS,
+                pre=SKIP_NO_SIM,
+            ),
+            Req(
+                "sim_abandon",
+                "Abandon session",
+                "POST",
+                "/me/sim/sessions/:session_id/abandon",
+                "Drops the session without a score (`status: abandoned`) and frees an active slot.",
+                path_vars={"session_id": ("{{sim_session_id}}", "From Start another session")},
+                pre=SKIP_NO_SIM,
+                variants=[Variant("409 Already ended", 409)],
             ),
         ],
     ),

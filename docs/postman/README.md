@@ -41,24 +41,24 @@ collection or the committed file against the VPS.
 ## Structure
 
 ```
-01 · Health                 09 · Backtests              17 · Experts & Subscriptions
-02 · Auth                   10 · Workspaces             18 · Chat
-03 · Users (me)             11 · API Keys               19 · Expert Studio
-     WhatsApp Number & OTP       Using an API key       20 · Notifications
-04 · Market Data            12 · News                   21 · Admin
-     Chart Image Analysis   13 · Community                   Users · Market Data · cTrader Feed
-     AI Assistant Chat      14 · Price Alerts                API Keys & Rate Limits
-05 · Indicators             15 · Paper Trading               AI Engine · News & Moderation
-06 · Strategies & Signals   16 · TRIAD                       Subscriptions & Chat · Notifications
-     Predictions                                             WhatsApp Codes (OTP)
-07 · Risk Management                                    22 · Realtime (WebSocket)
-08 · Custom Strategies
+01 · Health                 09 · Backtests              17 · TRIAD
+02 · Auth                   10 · Workspaces             18 · Experts & Subscriptions
+03 · Users (me)             11 · API Keys               19 · Chat
+     WhatsApp Number & OTP       Using an API key       20 · Expert Studio
+04 · Market Data            12 · News                   21 · Notifications
+     Chart Image Analysis   13 · Community              22 · Admin
+     AI Assistant Chat      14 · Price Alerts                Users · Market Data · cTrader Feed
+05 · Indicators             15 · Paper Trading               API Keys & Rate Limits
+06 · Strategies & Signals   16 · Coach Simulator             AI Engine · News & Moderation
+     Predictions                                             Subscriptions & Chat · Notifications
+07 · Risk Management                                         WhatsApp Codes (OTP)
+08 · Custom Strategies                                  23 · Realtime (WebSocket)
 ```
 
 Folders are ordered for the **Collection Runner** / Newman: each folder creates what it needs,
 uses it and deletes it again, and ids flow between requests through environment variables
 (`instrument_id`, `workspace_id`, `backtest_id`, …). A 429 is waited out (`Retry-After`) and the
-request is sent again. Postman v2.1 files cannot hold WebSocket requests, so folder 22 documents
+request is sent again. Postman v2.1 files cannot hold WebSocket requests, so folder 23 documents
 `/ws/market` (URL, messages, chat events, close codes) for a **New → WebSocket** tab.
 
 ```bash
