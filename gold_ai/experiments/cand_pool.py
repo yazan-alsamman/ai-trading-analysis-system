@@ -41,3 +41,19 @@ def load_dip(exit_: str = POOL_EXIT) -> pd.DataFrame:
         parts.append(e)
     p = pd.concat(parts, ignore_index=True).sort_values("m")
     return p.drop_duplicates(["m", "side"]).reset_index(drop=True)
+
+
+# X6 (2026-12-12): third pool, sources other than gold's candle shapes (round 8). Files n_<family>.parquet.
+# Driver-market families (silver/S&P/USDJPY): data before 2023 has bad ticks (cleaned, still read with care).
+X6 = ["silver_gap", "spx_haven", "jpy_haven", "fix_pm_follow", "fix_am_follow", "autocorr_switch"]
+
+
+def load_named(names: list[str], exit_: str = POOL_EXIT) -> pd.DataFrame:
+    parts = []
+    for f in names:
+        e = pd.read_parquet(LAB / f"n_{f}.parquet")
+        e = e[e["exit"] == exit_].copy()
+        e["family"] = f
+        parts.append(e)
+    p = pd.concat(parts, ignore_index=True).sort_values("m")
+    return p.drop_duplicates(["m", "side"]).reset_index(drop=True)

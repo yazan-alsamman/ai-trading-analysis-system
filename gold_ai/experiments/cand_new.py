@@ -9,6 +9,7 @@ from ..settings import REPORTS
 from . import cand_families2 as F
 from .cand_lab import OUT, evaluate, load
 from . import cand_families3 as G
+from . import cand_families4 as H
 from .cand_pool import POOL_EXIT, load_dip, load_pool
 from .zones_build import KEY
 
@@ -64,7 +65,18 @@ def main(round_: str = "r4") -> None:
         "composite_macd": lambda: G.composite_macd(b),
         "supertrend_adx": lambda: G.supertrend_adx(b),
     }
-    strategies = {"r4": r4, "r5": r5, "r6": r6, "r7": r7}[round_]
+    r8 = {  # other sources: other markets, London fixings, spread shocks, self-switching rule
+        "silver_gap": lambda: H.silver_gap(b, KEY),
+        "spx_haven": lambda: H.haven_flow(b, KEY, "USSPX500", -1),
+        "jpy_haven": lambda: H.haven_flow(b, KEY, "USDJPY", -1),
+        "fix_pm_fade": lambda: H.london_fix(b, "15:00", fade=True),
+        "fix_pm_follow": lambda: H.london_fix(b, "15:00", fade=False),
+        "fix_am_fade": lambda: H.london_fix(b, "10:30", fade=True),
+        "fix_am_follow": lambda: H.london_fix(b, "10:30", fade=False),
+        "spread_shock": lambda: H.spread_shock(b),
+        "autocorr_switch": lambda: H.autocorr_switch(b),
+    }
+    strategies = {"r4": r4, "r5": r5, "r6": r6, "r7": r7, "r8": r8}[round_]
     rows = []
     for name, f in strategies.items():
         ev = evaluate(b, f())
@@ -76,7 +88,7 @@ def main(round_: str = "r4") -> None:
             y = pd.to_datetime(q["tday"]).dt.year
             row = {"strategy": name, "exit": ex, "per_day": len(q) / nd, "R": q["r"].mean(), "gross": q["gross"].mean(),
                    "16-19": q[y <= 2019]["r"].mean(), "20-23": q[(y >= 2020) & (y <= 2023)]["r"].mean(),
-                   "24-26": q[y >= 2024]["r"].mean(), "yrs_pos": int((q.groupby(y)["r"].mean() > 0).sum()),
+                   "24-26": q[y >= 2024]["r"].mean(), "23+": q[y >= 2023]["r"].mean(), "yrs_pos": int((q.groupby(y)["r"].mean() > 0).sum()),
                    "buy": q[q["side"] > 0]["r"].mean(), "sell": q[q["side"] < 0]["r"].mean()}
             if ex == POOL_EXIT:
                 dd = q.groupby(pd.to_datetime(q["tday"]))["r"].sum().reindex(days, fill_value=0.0)

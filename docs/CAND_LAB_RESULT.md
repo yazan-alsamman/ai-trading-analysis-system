@@ -235,3 +235,45 @@ POOL16 is all breakouts, momentum and levels, so I went to different types: mean
   - positive in 7 of 11 years, and its sells aren't losing;
   - but it isn't independent: correlation 0.4–0.46 with the two pools.
 - **Conclusion:** we don't need more candidates of the same kinds. 55 a day is enough. New ideas from the same candles mostly overlap with what we have.
+
+## 9. The last search: sources other than gold's candles (round eight) and the third pool X6
+**The idea:** after seeing that new ideas from the same candles repeat what we already have, I looked for sources that are different in substance:
+- **Other markets:** silver, the S&P 500, and the yen. Their data before 2023 has bad ticks; I cleaned it, and I'm still reading it with care.
+- **The London gold fixing times:** 10:30 and 15:00 London.
+- **Spread shocks.**
+- **A rule that switches by itself between momentum and reversion:** based on the autocorrelation of the last two days.
+
+**Code:** `cand_families4.py`. **Numbers:** `gold_ai/reports/cand_new_r8.csv`.
+
+| Strategy | A day | R (2 ATR, 2R/end of day) | 2016–19 | 2020–23 | 2024–26 | Since 2023 | Corr. POOL16 | Corr. DIP8 |
+|---|---|---|---|---|---|---|---|---|
+| Random | | −0.049 | | | | | | |
+| Gold lagging silver (catch-up) | 4.3 | −0.033 | −0.06 | −0.03 | −0.01 | −0.02 | −0.12 | 0.07 |
+| Sharp drop in the S&P 500 → buy gold | 4.1 | −0.032 | −0.09 | −0.02 | 0.00 | −0.01 | 0.15 | 0.05 |
+| Strengthening yen → buy gold | 2.7 | −0.027 | −0.03 | −0.04 | −0.01 | −0.03 | 0.32 | 0.03 |
+| Follow the move into the PM fix (15:00) | 0.5 | **−0.001** | −0.07 | +0.02 | +0.05 | +0.04 | 0.25 | 0.06 |
+| ↳ fade it (for comparison) | 0.5 | −0.056 | | | | | | |
+| Follow the move into the AM fix (10:30) | 0.3 | −0.016 | −0.02 | −0.01 | −0.02 | −0.01 | 0.28 | 0.02 |
+| ↳ fade it (for comparison) | 0.3 | −0.045 | | | | | | |
+| Self-switching rule (momentum/reversion) | 4.1 | −0.037 | −0.10 | −0.02 | +0.04 | +0.01 | 0.15 | 0.00 |
+| Spread shock | 0.02 | | | | | | | |
+
+The spread shock is too rare to measure.
+
+**The third pool X6** (`cand_pool.load_named(X6)`): the six families above, without the spread shock and without the fade versions.
+
+| | A day | R | 2016–19 | 2020–23 | 2024–26 | Buys / sells |
+|---|---|---|---|---|---|---|
+| POOL16 (breaks and momentum) | 16.8 | −0.027 | −0.06 | −0.03 | +0.03 | −0.021 / −0.033 |
+| DIP8 (pullbacks within the trend) | 39.8 | −0.029 | −0.06 | −0.02 | 0.00 | −0.032 / −0.026 |
+| **X6 (other sources)** | **15.9** | **−0.031** | −0.07 | −0.03 | +0.01 | −0.037 / −0.026 |
+| **All three** | **69.5** | **−0.030** | −0.06 | −0.02 | +0.01 | −0.030 / −0.029 |
+
+**Daily correlation between the pools:** POOL16–DIP8 0.11, POOL16–X6 0.31, DIP8–X6 0.07.
+
+**Correlation between the X6 families themselves:** between −0.07 and +0.14. They are almost completely independent of each other. That's the most important thing in this round.
+
+**The end of the search:**
+- 70 candidates a day over 22 hours, from three groups that are nearly independent.
+- All of them are raw near zero, between −0.03 and 0.00, while random is −0.05.
+- The search for candidates is closed here. The next question is the model.
