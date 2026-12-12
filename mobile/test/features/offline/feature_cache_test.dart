@@ -46,6 +46,7 @@ import 'package:trading_app/features/signals/models/signal_profile.dart';
 import 'package:trading_app/models/user_model.dart';
 
 import '../../helpers/fake_news_repository.dart';
+import '../../helpers/fake_notifications.dart';
 import '../../helpers/test_app.dart';
 
 /// مصدر إشارات بيقدر "يوقع" (الخادم ما بيرد)
@@ -111,8 +112,6 @@ final class _SwitchableNotifications implements NotificationsRepository {
       failing ? Future.error(StateError('server down')) : inner.page(languageCode: languageCode, offset: offset);
   @override
   Future<int?> unreadCount() => inner.unreadCount();
-  @override
-  bool get supportsRestore => inner.supportsRestore;
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -396,7 +395,7 @@ void main() {
   group('notifications cache', () {
     test('the inbox is per account: written through, read offline, never by another account', () async {
       final db = memoryDb();
-      final source = _SwitchableNotifications(SimulatedNotificationsRepository(clock: () => kTestNow));
+      final source = _SwitchableNotifications(FakeNotificationsRepository(clock: () => kTestNow));
       var offline = false;
       CachingNotificationsRepository repo(String owner) => CachingNotificationsRepository(
           source: source, cache: NotificationsCache(db), isOffline: () => offline, owner: owner, clock: () => kTestNow);
@@ -431,7 +430,7 @@ void main() {
       await NewsCache(db).saveArticles(
           'en', await FakeNewsRepository(clock: () => kTestNow).firstPage(languageCode: 'en'), kTestNow);
       await NotificationsCache(db).save(
-          'u1', 'en', await SimulatedNotificationsRepository(clock: () => kTestNow).list(languageCode: 'en'), kTestNow);
+          'u1', 'en', await FakeNotificationsRepository(clock: () => kTestNow).list(languageCode: 'en'), kTestNow);
 
       final auth = StateProvider<AuthState>(
         (ref) => const SignedIn(UserModel(id: 'u1', email: 'trader@example.com')),

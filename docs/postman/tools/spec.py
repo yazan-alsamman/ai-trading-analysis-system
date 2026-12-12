@@ -4319,6 +4319,19 @@ FOLDERS: list[Folder] = [
                 "net, refunded) and recent invoices. Subscribers appear by display name only.",
             ),
             Req(
+                "experts_subscribers",
+                "My subscribers",
+                "GET",
+                "/me/subscribers",
+                "My subscribers, newest first: subscription id, subscriber (display name only, "
+                "never the email), plan `{id, name}`, status, price, interval, the current period, "
+                "`cancel_at_period_end`, `past_due_since` and `ended_at`. Experts only (403).",
+                query=[("limit", "50", "1–100"), ("offset", "0", "")],
+                optional_query=[
+                    ("status", "active", "trialing | active | past_due | canceled | expired"),
+                ],
+            ),
+            Req(
                 "plans_deactivate",
                 "Deactivate plan",
                 "DELETE",

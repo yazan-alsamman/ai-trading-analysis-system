@@ -9,10 +9,13 @@ import 'package:flutter/foundation.dart';
 //                  فالاختبارات ما بتلمس سيرفر حقيقي أبدًا.
 //   USE_REAL_API   قائمة أسماء [ApiFeature] مفصولة بفواصل؛ فاضية = كل شي محاكاة.
 //
-// السيرفر (HTTP لسّا، Android/iOS بيسمحوله هو بس):
-//   flutter run --dart-define=API_BASE_URL=http://187.127.76.76:8080/api/v1 \
-//               --dart-define=USE_REAL_API=auth,markets,realtime,aiSetups
-// backend محلي (docker compose) من محاكي Android:
+// السيرفر (S2: HTTPS على triad.blog، الـ WebSocket بيصير wss://triad.blog/ws/market):
+//   flutter run --dart-define=USE_REAL_API=auth,markets,realtime,alerts,notifications \
+//               --dart-define=API_BASE_URL=https://triad.blog/api/v1
+// release: flutter build apk --release مع نفس الـ dart-defines.
+// بديل طوارئ بالـ debug بس (HTTP عالـ IP، release بيمنعه):
+//   flutter run --dart-define=USE_REAL_API=… --dart-define=API_BASE_URL=http://187.127.76.76:8080/api/v1
+// backend محلي (docker compose) من محاكي Android (debug بس):
 //   flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1 --dart-define=USE_REAL_API=auth
 // الـ WebSocket بينحسب من نفس العنوان ([webSocketUrl]).
 
@@ -29,24 +32,22 @@ enum ApiFeature {
   workspaces,
   alerts,
   riskLimits,
-  notificationPreferences,
-  notifications,
-  telegramLink,
+  notificationPreferences, // R6d: ما عاد بينقرا (التفضيلات حقيقية دايمًا)
+  notifications, // R6d: ما عاد بينقرا (الصندوق حقيقي دايمًا)
+  telegramLink, // R6d: ما عاد بينقرا (ربط Telegram حقيقي دايمًا)
   pushDevices,
   news, // N1: ما عاد بينقرا (الأخبار حقيقية دايمًا)
   posts, // R6b: ما عاد بينقرا (المنشورات حقيقية دايمًا)
   experts,
   expertSubscriptions,
-  expertChat,
+  expertChat, // R6c: ما عاد بينقرا (المحادثة حقيقية دايمًا)
   membership,
-  assistant,
+  // R7b: `assistant` و `chartAnalysis` انشالوا - الشات وتحليل الصور حقيقيين
+  // دايمًا (اسم قديم بالأمر بيتجاهل بهدوء، parseRealApi)
 
   /// R5: الـ WebSocket الوحيد (أسعار وشموع حيّة للأدوات الحقيقية بس). مطفي = متل
   /// R4 (ولا polling: سعر وشموع من الـ REST لما تنفتح الشاشة أو بالسحب للتحديث)
   realtime,
-
-  /// R2 (§6e): تحليل صورة الشارت لحاله (R7؛ لهلق بيمشي مع `assistant`)
-  chartAnalysis,
 
   /// R2 (§6e): AI setups كـ Signals (R7)
   aiSetups,
@@ -65,8 +66,12 @@ final class ApiConfig {
   /// عنوان وهمي واضح - طلب عليه بيفشل كـ network (ما بيوصل لحدا)
   static const String fakeDevBaseUrl = 'https://api.trading-app.invalid/api/v1';
 
-  /// السيرفر الحقيقي (BACKEND_GUIDE §2.1) - بينبعت بـ --dart-define، مش افتراضي
-  static const String serverBaseUrl = 'http://187.127.76.76:8080/api/v1';
+  /// السيرفر الحقيقي بـ HTTPS (S2، docs/https.md) - بينبعت بـ --dart-define، مش افتراضي
+  static const String serverBaseUrl = 'https://triad.blog/api/v1';
+
+  /// نفس السيرفر عالـ IP بـ HTTP: **بديل طوارئ بالـ debug بس** (cleartext مسموح
+  /// بس بـ src/debug؛ release و profile بيمنعوه)
+  static const String legacyDebugIpBaseUrl = 'http://187.127.76.76:8080/api/v1';
 
   /// من --dart-define (API_BASE_URL و USE_REAL_API)
   factory ApiConfig.fromEnvironment() => ApiConfig(

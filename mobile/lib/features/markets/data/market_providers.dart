@@ -331,6 +331,8 @@ final quoteProvider = Provider.family<Quote?, String>(
 /// R5: أداة حقيقية مع الـ WebSocket: عم يتصل = Connecting، انقطع وعم يرجع =
 /// Reconnecting، متصل = Live. السوق المسكّر بيضل "Market closed" لحد أول نبضة
 /// حقيقية (هي بتمسح `closed`). المحاكاة متل قبل.
+/// R7a3: هاي حالة **الاتصال** بس. ولا شاشة بتعرضها لأداة حقيقية: الشارة
+/// هناك = `marketStatusProvider` (market_status.dart: الجلسة + socket + عمر السعر).
 final instrumentFeedStatusProvider = Provider.family<FeedStatus, String>((ref, symbol) {
   final status = ref.watch(feedStatusProvider);
   if (status != FeedStatus.live) return status;

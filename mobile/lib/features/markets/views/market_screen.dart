@@ -16,12 +16,16 @@ import '../../forecast/widgets/forecast_legend.dart';
 import '../../forecast/widgets/forecast_toggle.dart';
 import '../../risk/widgets/size_trade_sheet.dart';
 import '../../signals/models/opportunity.dart';
+import '../../signals/view_models/ai_setups_view_model.dart';
+import '../../signals/widgets/ai_setup_widgets.dart';
+import '../../../app/router/app_navigator.dart';
 import '../../signals/widgets/request_analysis_sheet.dart';
 import '../../../core/data/low_data_mode.dart';
 import '../../../core/widgets/low_data_pill.dart';
 import '../data/caching_market_data_repository.dart';
 import '../data/instrument_resolver.dart';
 import '../data/market_providers.dart';
+import '../data/market_status.dart';
 import '../models/instrument_catalog.dart';
 import '../models/market_models.dart';
 import '../view_models/market_view_model.dart';
@@ -30,6 +34,7 @@ import '../widgets/indicators_sheet.dart';
 import '../widgets/instrument_source_tag.dart';
 import '../widgets/last_updated_line.dart';
 import '../widgets/market_hero.dart';
+import '../widgets/market_status_pill.dart';
 import '../widgets/price_chart.dart';
 import '../widgets/signal_summary.dart';
 
@@ -77,6 +82,8 @@ class MarketScreen extends ConsumerWidget {
           _PriceBlock(instrument: instrument),
           const SizedBox(height: AppSpacing.md),
           _ChartCard(instrument: instrument),
+          // R7a: setup حقيقي حالي → كرت صغير تحت الرسم (غير هيك ولا شي)
+          _AiSetupUnderChart(symbol: symbol),
           if (simulatedOutput) ...[
             const SizedBox(height: AppSpacing.md),
             _ModelReadCard(instrument: instrument),
@@ -158,13 +165,18 @@ class _PriceBlock extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final quote = ref.watch(quoteProvider(instrument.symbol));
-    // R4: أداة حقيقية آخر سعرها من سوق مسكّر → "Market closed"
     final feed = ref.watch(instrumentFeedStatusProvider(instrument.symbol));
+    // R7a3: أداة حقيقية = حالة السوق (جلسة + socket + عمر السعر)، مش الاتصال لحالو
+    final status = ref.watch(marketStatusProvider(instrument.symbol));
+    // معلومة الاتصال (Offline / Stale / Feed error) بتضل جنبها، وما بتكون "Live" أبدًا
+    final connection = ref.watch(feedStatusProvider);
+    final showConnection = status != null &&
+        (connection == FeedStatus.offline || connection == FeedStatus.stale || connection == FeedStatus.error);
     // H5a: سعر محفوظ (بدون اتصال / المصدر فشل) → "Last updated" تحت الشارة؛
-    // R4: كمان لما السوق مسكّر (وقت آخر سعر)
-    final saved = ref.watch(marketShowingSavedProvider) || feed == FeedStatus.marketClosed;
+    // R4/R7a3: كمان لما السوق مسكّر أو السعر متأخر (وقت آخر سعر)
+    final saved = ref.watch(marketShowingSavedProvider) ||
+        (status != null ? status.kind != MarketStatusKind.live : feed == FeedStatus.marketClosed);
     final source = ref.watch(instrumentSourceKnownProvider(instrument.symbol));
-    final real = source == InstrumentSource.real;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,6 +198,8 @@ class _PriceBlock extends ConsumerWidget {
                   price: quote.price,
                   text: instrument.format(quote.price),
                   style: context.type.numHero,
+                  // R7a3: سوق مسكّر = بلا وميض
+                  flash: !(status?.isClosed ?? false),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
@@ -208,7 +222,13 @@ class _PriceBlock extends ConsumerWidget {
           children: [
             // U1: أداة حقيقية = الشارة لحالها (المصدر بوصفها الصوتي)، بدون
             // "Live" مكرّرة؛ المحاكاة بتضل شارتها "Simulated" متل ما هي
-            FeedStatusPill(status: feed, realSource: real),
+            // R7a3: أداة حقيقية = حالة السوق؛ المحاكاة = شارة التدفّق متل قبل؛
+            // لسّا مش معروفة = ولا شارة (ما في "Live" من الاتصال لحالو)
+            if (status != null)
+              MarketStatusPill(status: status, realSource: true)
+            else if (source == InstrumentSource.simulated)
+              FeedStatusPill(status: feed),
+            if (showConnection) FeedStatusPill(status: connection),
             if (source == InstrumentSource.simulated) InstrumentSourceTag(symbol: instrument.symbol),
             // H5b: أبطأ تحديث + شموع أقل - منقول
             if (ref.watch(lowDataModeProvider)) const LowDataPill(),
@@ -239,6 +259,8 @@ class _ChartCard extends ConsumerWidget {
     // R4: أداة حقيقية = بدون مناطق خطة ولا توقّع محاكى
     final simulatedOutput = ref.watch(showsSimulatedOutputProvider(symbol));
     final shown = simulatedOutput ? ref.watch(_shownReadProvider(symbol)) : null;
+    // R7a: على أداة حقيقية الخطوط الوحيدة = مستويات الـ setup الحقيقي الحالي
+    final aiSetup = simulatedOutput ? null : ref.watch(currentAiSetupProvider(symbol));
     final forecast = simulatedOutput ? ref.watch(forecastViewModelProvider(symbol)) : null;
 
     return AppCard(
@@ -334,6 +356,9 @@ class _ChartCard extends ConsumerWidget {
                       chartType: view.chartType,
                       indicators: view.indicators,
                       read: shown,
+                      levels: aiSetup == null
+                          ? null
+                          : ChartLevels(entry: aiSetup.entry, stop: aiSetup.sl, target: aiSetup.tp),
                       forecast: forecast is ForecastReady ? forecast.path : null,
                       // H5b: Low data mode = بدون حركة الرسم
                       animated: !ref.watch(lowDataModeProvider),
@@ -364,6 +389,32 @@ class _ChartCard extends ConsumerWidget {
           // تحت شرائح الإطار: ظهوره ما بيزيح أدوات الرسم
           if (simulatedOutput) ForecastLegend(instrument: instrument),
         ],
+      ),
+    );
+  }
+}
+
+/// R7a: "AI setup" تحت الرسم بس لما في setup حقيقي حالي (ARMED / ACTIVE)؛ الاشتراك
+/// الحي بـ `ai_setups` طول ما الشاشة مفتوحة
+class _AiSetupUnderChart extends ConsumerWidget {
+  const _AiSetupUnderChart({required this.symbol});
+
+  final String symbol;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(aiSetupsAvailableProvider(symbol))) return const SizedBox.shrink();
+    ref.watch(aiSetupsLiveProvider(symbol));
+    final setup = ref.watch(currentAiSetupProvider(symbol));
+    if (setup == null) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: AiSetupCard(
+        setup: setup,
+        symbol: symbol,
+        title: l10n.aiSetupBadge,
+        onTap: () => context.pushAiSetup(setup.setupId),
       ),
     );
   }

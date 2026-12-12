@@ -8,6 +8,7 @@ import '../../../core/network/api_config.dart';
 import '../../../core/network/api_providers.dart';
 import '../models/instrument_catalog.dart';
 import '../models/market_models.dart';
+import '../models/market_session.dart';
 import 'market_dtos.dart';
 
 // ═══════════════════════════════════════════════════════════
@@ -29,8 +30,13 @@ const String kRealInstrumentSource = 'fxpro';
 /// How one catalog instrument is served right now.
 @immutable
 final class ResolvedInstrument {
-  const ResolvedInstrument({required this.symbol, this.id, required this.precision, required this.isReal})
-      : assert(!isReal || id != null, 'a real instrument needs its server id');
+  const ResolvedInstrument({
+    required this.symbol,
+    this.id,
+    required this.precision,
+    required this.isReal,
+    this.sessionCalendar,
+  }) : assert(!isReal || id != null, 'a real instrument needs its server id');
 
   /// The catalog's simulated entry (no id, catalog precision).
   factory ResolvedInstrument.simulated(CatalogInstrument entry) =>
@@ -42,6 +48,10 @@ final class ResolvedInstrument {
   final String? id;
   final int precision;
   final bool isReal;
+
+  /// R7a3: the server's `session_calendar` (null = missing / unusable → the
+  /// local rule, `localSessionCalendar`)
+  final SessionCalendar? sessionCalendar;
 
   InstrumentSource get source => isReal ? InstrumentSource.real : InstrumentSource.simulated;
 
@@ -59,10 +69,11 @@ final class ResolvedInstrument {
       other.symbol == symbol &&
       other.id == id &&
       other.precision == precision &&
-      other.isReal == isReal;
+      other.isReal == isReal &&
+      other.sessionCalendar == sessionCalendar;
 
   @override
-  int get hashCode => Object.hash(symbol, id, precision, isReal);
+  int get hashCode => Object.hash(symbol, id, precision, isReal, sessionCalendar);
 
   @override
   String toString() => 'ResolvedInstrument($symbol, ${isReal ? 'real $id' : 'simulated'}, $precision)';
@@ -103,6 +114,7 @@ List<ResolvedInstrument> resolveCatalog(Iterable<InstrumentDto> serverRows) {
           // the server's precision wins over the catalog default
           precision: (bySymbol[entry.symbol]!.pricePrecision ?? entry.precision).clamp(0, 8),
           isReal: true,
+          sessionCalendar: SessionCalendar.tryParse(bySymbol[entry.symbol]!.sessionCalendar),
         )
       else
         ResolvedInstrument.simulated(entry),

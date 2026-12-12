@@ -10,6 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../data/notification_permission_service.dart';
 import '../view_models/push_permission_view_model.dart';
 
+/// TODO(R10): مش معروض (Push مخفي لحد FCM، R6d)؛ باقي للـ R10.
 /// قناة Push (H4b): أول تشغيل بيعرض "Why we ask" قبل سؤال النظام. مرفوض =
 /// حالة قصيرة + تلميح الإعدادات (فينا نسأل كمان مرة)؛ محظور = التلميح بس
 /// والمفتاح معطّل (من إعدادات الهاتف بس).

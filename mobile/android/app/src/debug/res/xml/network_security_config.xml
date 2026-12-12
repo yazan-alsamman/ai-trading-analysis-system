@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- R2, debug builds only: the backend server (as in main) + 10.0.2.2 = the
-     host machine from the Android emulator (local backend on port 8000).
-     Release and profile builds use src/main/res/xml/network_security_config.xml. -->
+<!-- Debug builds only (S2, 2026-12-11): the app uses https://triad.blog; plain
+     HTTP is kept for 10.0.2.2 = the host machine from the Android emulator
+     (local backend on port 8000) and 187.127.76.76 (emergency fallback while
+     developing). Release and profile builds use
+     src/main/res/xml/network_security_config.xml (no cleartext at all). -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false" />
     <domain-config cleartextTrafficPermitted="true">

@@ -27,10 +27,10 @@ import 'package:trading_app/features/markets/data/market_providers.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
 import 'package:trading_app/features/markets/views/market_screen.dart';
 import 'package:trading_app/features/notifications/data/notifications_repository.dart';
-import 'package:trading_app/features/notifications/models/app_notification.dart';
 import 'package:trading_app/features/notifications/view_models/notifications_view_model.dart';
 import 'package:trading_app/features/notifications/views/notifications_screen.dart';
 
+import '../../helpers/fake_notifications.dart';
 import '../../helpers/test_app.dart';
 
 PriceAlert alertOf(
@@ -422,10 +422,12 @@ void main() {
     });
   });
 
-  group('trigger from the quote stream + notification', () {
+  // R6d: الصندوق من الخادم دايمًا؛ تنبيه محلي (زوج محاكى، D0 10) بيصير
+  // Triggered وبيروح للسجل وما بيعمل ولا صف بالصندوق
+  group('trigger from the quote stream (local alert → History, no inbox row)', () {
     late ManualMarket market;
     late SharedPreferences prefs;
-    late SimulatedNotificationsRepository notifications;
+    late FakeNotificationsRepository notifications;
     late ProviderContainer c;
     final binding = TestWidgetsFlutterBinding.instance;
     void lifecycle(List<AppLifecycleState> states) => states.forEach(binding.handleAppLifecycleStateChanged);
@@ -435,7 +437,7 @@ void main() {
       prefs = await prefsWith(values);
       // اللغة (localeProvider) بتنقرأ من التخزين الآمن
       FlutterSecureStorage.setMockInitialValues({'app_locale': 'en'});
-      notifications = SimulatedNotificationsRepository(clock: () => kTestNow, prefs: prefs);
+      notifications = FakeNotificationsRepository(clock: () => kTestNow);
       c = ProviderContainer(overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         connectivityOverride(),
@@ -456,17 +458,14 @@ void main() {
       await flush();
     }
 
-    List<AppNotification> alertNotifications() => [
-          for (final n in c.read(notificationsViewModelProvider).requireValue)
-            if (n.id.startsWith('alert-')) n,
-        ];
+    List<String> inboxIds() => [for (final n in c.read(notificationsViewModelProvider).requireValue) n.id];
+    const seeded = ['notif-1', 'notif-2', 'notif-3', 'notif-4', 'notif-5', 'notif-6'];
 
-    test('a tick across the level → Triggered + exactly one price-alert notification that opens the instrument',
-        () async {
+    test('a tick across the level → Triggered (moves to History), the inbox and the bell do not change', () async {
       await start(storedAlerts([alertOf('a', value: 1.085)]));
       market.controller.add([q('EUR/USD', 1.0849, kTestNow.add(const Duration(seconds: 2)))]);
       await flush();
-      expect(alertNotifications(), isEmpty);
+      expect(c.read(alertsViewModelProvider).requireValue.single.status, AlertStatus.active);
 
       for (final p in [1.08512, 1.0849, 1.0853, 1.0851]) {
         market.controller.add([q('EUR/USD', p, kTestNow.add(const Duration(seconds: 5)))]);
@@ -475,35 +474,24 @@ void main() {
       final alert = c.read(alertsViewModelProvider).requireValue.single;
       expect(alert.status, AlertStatus.triggered);
       expect(alert.triggeredPrice, 1.08512);
-      final list = alertNotifications();
-      expect(list, hasLength(1));
-      expect(list.single.kind, NotificationKind.priceAlert);
-      expect(list.single.symbol, 'EUR/USD');
-      expect(list.single.title, 'EUR/USD reached 1.08500');
-      expect(list.single.body, contains('1.08512'));
-      expect(c.read(unreadNotificationsProvider), 4, reason: '3 seeded + the new one');
-
-      // إعادة تشغيل: ما في إشعار تاني (التنبيه محفوظ Triggered والإشعار محفوظ)
-      expect(await SimulatedNotificationsRepository(prefs: prefs).addPriceAlert(PriceAlertNotice(
-              alertId: 'a', symbol: 'EUR/USD', level: '1.08500', price: '1.08512', at: kTestNow)),
-          isFalse);
+      expect(inboxIds(), seeded, reason: 'the app never writes to the server inbox');
+      expect(c.read(unreadNotificationsProvider), 3, reason: 'only the 3 seeded unread');
     });
 
-    test('H4b: in-app channel or price-alert kind off → Triggered, but no in-app notification', () async {
-      for (final stored in [
-        {'channels': ['push', 'email'], 'kinds': ['priceAlert', 'opportunity', 'system']},
-        {'channels': ['inApp'], 'kinds': ['opportunity', 'system']},
-      ]) {
-        await start({
-          ...storedAlerts([alertOf('a', value: 1.085)]),
-          'notification_preferences': jsonEncode(stored),
-        });
-        market.controller.add([q('EUR/USD', 1.0853, kTestNow.add(const Duration(seconds: 5)))]);
-        await flush();
-        expect(c.read(alertsViewModelProvider).requireValue.single.status, AlertStatus.triggered);
-        expect(alertNotifications(), isEmpty, reason: '$stored');
-        expect(await notifications.list(languageCode: 'en'), isNot(contains(predicate<AppNotification>((n) => n.id == 'alert-a'))));
-      }
+    test('a fired local alert never reaches the inbox source, not after a refresh either', () async {
+      await start(storedAlerts([alertOf('a', value: 1.085), alertOf('b', symbol: 'GBP/USD', value: 1.0)]));
+      market.controller.add([
+        q('EUR/USD', 1.0853, kTestNow.add(const Duration(seconds: 5))),
+        q('GBP/USD', 1.2, kTestNow.add(const Duration(seconds: 5))),
+      ]);
+      await flush();
+      expect(
+        c.read(alertsViewModelProvider).requireValue.map((a) => a.status),
+        everyElement(AlertStatus.triggered),
+      );
+      await c.read(notificationsViewModelProvider.notifier).refresh();
+      expect(inboxIds(), seeded);
+      expect((await notifications.list(languageCode: 'en')).map((n) => n.id), seeded);
     });
 
     test('crossed while in the background → triggers once on resume (fresh price, no tick needed)', () async {
@@ -519,48 +507,26 @@ void main() {
       final alert = c.read(alertsViewModelProvider).requireValue.single;
       expect(alert.status, AlertStatus.triggered);
       expect(alert.triggeredPrice, 1.0861);
-      expect(alertNotifications(), hasLength(1));
+      final firedAt = alert.lastTriggeredAt;
 
-      // رجوع تاني + نبضات: لسّا إشعار واحد
+      // رجوع تاني + نبضات: ما بيشتغل مرة تانية
       lifecycle(const [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]);
       lifecycle(const [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]);
       market.controller.add([q('EUR/USD', 1.09, kTestNow.add(const Duration(hours: 10)))]);
       await flush();
-      expect(alertNotifications(), hasLength(1));
+      final again = c.read(alertsViewModelProvider).requireValue.single;
+      expect(again.triggeredPrice, 1.0861);
+      expect(again.lastTriggeredAt, firedAt);
+      expect(inboxIds(), seeded);
     });
 
-    test('resumed after a long background with the expiry passed → Expired, no notification', () async {
+    test('resumed after a long background with the expiry passed → Expired, nothing fires', () async {
       await start(storedAlerts([alertOf('a', value: 1.085, expiresAt: kTestNow.subtract(const Duration(seconds: 1)))]));
       expect(c.read(alertsViewModelProvider).requireValue.single.status, AlertStatus.expired);
       market.controller.add([q('EUR/USD', 1.2, kTestNow.add(const Duration(seconds: 3)))]);
       await flush();
-      expect(alertNotifications(), isEmpty);
-    });
-  });
-
-  group('SimulatedNotificationsRepository.addPriceAlert', () {
-    final notice = PriceAlertNotice(alertId: 'a1', symbol: 'XAU/USD', level: '2400.00', price: '2400.55', at: kTestNow);
-
-    test('one notification per alert, stored across restarts with read/deleted; text in the request language',
-        () async {
-      final prefs = await prefsWith();
-      final repo = SimulatedNotificationsRepository(clock: () => kTestNow, prefs: prefs);
-      expect(await repo.addPriceAlert(notice), isTrue);
-      expect(await repo.addPriceAlert(notice), isFalse);
-      final en = (await repo.list(languageCode: 'en')).first;
-      expect(en.id, 'alert-a1');
-      expect(en.title, 'XAU/USD reached 2400.00');
-      final ar = (await repo.list(languageCode: 'ar')).first;
-      expect(ar.title, 'XAU/USD بلغ 2400.00');
-      await repo.setRead('alert-a1', read: true);
-
-      final reopened = SimulatedNotificationsRepository(clock: () => kTestNow, prefs: prefs);
-      final again = (await reopened.list(languageCode: 'en')).where((n) => n.id == 'alert-a1').single;
-      expect(again.isRead, isTrue);
-      await reopened.delete('alert-a1');
-      final third = SimulatedNotificationsRepository(clock: () => kTestNow, prefs: prefs);
-      expect((await third.list(languageCode: 'en')).where((n) => n.id == 'alert-a1'), isEmpty);
-      expect(await third.addPriceAlert(notice), isFalse, reason: 'a deleted one is not created again');
+      expect(c.read(alertsViewModelProvider).requireValue.single.status, AlertStatus.expired);
+      expect(inboxIds(), seeded);
     });
   });
 

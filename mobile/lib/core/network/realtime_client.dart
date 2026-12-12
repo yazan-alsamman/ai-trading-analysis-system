@@ -27,6 +27,18 @@ import 'auth_interceptor.dart' show RefreshResult;
 //   اتصال كل الـ topics بتنبعت من جديد (السيرفر ما بيتذكّرها).
 // - [RealtimeClient.setActive]: false (خلفية / بلا نت) = سكّر وما في إعادة اتصال؛
 //   true = اتصال جديد واشتراك من جديد. [RealtimeClient.dispose] (تسجيل خروج) = خلص.
+// - R6c: topic `chat` لكل محادثة (`{"op":"subscribe","topic":"chat","conversation_id"}`،
+//   الأحداث `chat_message` / `chat_message_updated` / `chat_read` / `chat_typing` على
+//   `chat:<id>`) + `{"op":"typing","conversation_id"}` ([RealtimeClient.sendTyping]).
+//   بعد كل إعادة اشتراك (اتصال جديد بعد انقطاع / خلفية) كل topic كان مشترك قبل
+//   بياخد frame محلي `{"type": kRealtimeResubscribed}`: المستمع بيجيب يلي فاته مرة وحدة.
+// - R6d: topic المستخدم ([RealtimeTopic.user]): السيرفر بيبعت `notification` و
+//   `price_alert` على `user:<id>` لحالو (ما في subscribe، docs/websocket.md). الاستماع
+//   عليه بيحسب متل أي topic، فطالما في مستمع (الـ shell: المستخدم داخل) الـ socket
+//   مفتوح بالواجهة ومع نت، حتى بلا سوق ولا محادثة.
+// - R7a: topic `ai_setups` لكل أداة حقيقية (`{"op":"subscribe","topic":"ai_setups",
+//   "instrument_id"}`، الـ frames `ai_setup` على `ai:setups:<id>`) طول ما تبويب Signals أو
+//   شاشة الأداة مفتوحين.
 
 /// حالة الاتصال (الشارة: connecting / reconnecting / Live)
 enum RealtimeState { idle, connecting, connected, reconnecting, closed }
@@ -36,6 +48,10 @@ const int kRealtimeUnauthorized = 4401;
 
 /// كود الإغلاق: اتصالات كتير أو بسرعة (انتظار ≥ 3 ث)
 const int kRealtimeRateLimited = 4429;
+
+/// R6c: frame محلي (مش من السيرفر) بيوصل لمستمعي topic بعد ما ينبعت اشتراكه من
+/// جديد على اتصال جديد: يلي انبعت وقت الانقطاع ضاع، فالمستمع بيجيبه بالـ REST.
+const String kRealtimeResubscribed = 'realtime_resubscribed';
 
 final RegExp _secretParam = RegExp(r'''((?:access_|refresh_)?token|api_key)=[^&#\s"']*''', caseSensitive: false);
 
@@ -52,17 +68,45 @@ String redactToken(String text, [String? secret]) {
 final class RealtimeTopic {
   const RealtimeTopic._(this.key, this._fields);
 
+  /// R6d: topic المستخدم نفسه (`user:<id>`، تلقائي): `notification`، `price_alert`.
+  /// ما بينبعتلو subscribe ولا unsubscribe؛ الاستماع بس بيخلّي الـ socket مفتوح.
+  static const RealtimeTopic user = RealtimeTopic._(userKey, null);
+
+  /// مفتاح [user] (المحلي؛ السيرفر بيكتب `user:<uuid>`)
+  static const String userKey = 'user';
+
+  /// أنواع الـ frames يلي بتوصل على topic المستخدم وبتهمّ التطبيق
+  static const Set<String> userFrameTypes = {'notification', 'price_alert'};
+
   /// `candles:<instrument_id>:<timeframe>` - الـ id من الخادم بس، ولا مرة بالكود
   factory RealtimeTopic.candles(String instrumentId, String timeframe) => RealtimeTopic._(
         'candles:$instrumentId:$timeframe',
         {'topic': 'candles', 'instrument_id': instrumentId, 'timeframe': timeframe},
       );
 
-  final String key;
-  final Map<String, Object?> _fields;
+  /// R7a: تغييرات حالة الـ AI setups لأداة: السيرفر بيكتبها `ai:setups:<instrument_id>`
+  /// (docs/notifications.md "Live view")؛ الـ id من الخادم بس
+  factory RealtimeTopic.aiSetups(String instrumentId) => RealtimeTopic._(
+        '$aiSetupsPrefix$instrumentId',
+        {'topic': 'ai_setups', 'instrument_id': instrumentId},
+      );
 
-  String get subscribeFrame => jsonEncode({'op': 'subscribe', ..._fields});
-  String get unsubscribeFrame => jsonEncode({'op': 'unsubscribe', ..._fields});
+  /// بادئة مفتاح [RealtimeTopic.aiSetups]
+  static const String aiSetupsPrefix = 'ai:setups:';
+
+  /// R6c: محادثة خبير `chat:<conversation_id>` (المشاركين والأدمن بس، غير هيك
+  /// السيرفر بيرجع `error` `forbidden`)
+  factory RealtimeTopic.chat(String conversationId) => RealtimeTopic._(
+        'chat:$conversationId',
+        {'topic': 'chat', 'conversation_id': conversationId},
+      );
+
+  final String key;
+  final Map<String, Object?>? _fields;
+
+  /// null = topic تلقائي ([user]): ما في شي ينبعت
+  String? get subscribeFrame => _fields == null ? null : jsonEncode({'op': 'subscribe', ..._fields});
+  String? get unsubscribeFrame => _fields == null ? null : jsonEncode({'op': 'unsubscribe', ..._fields});
 
   @override
   bool operator ==(Object other) => other is RealtimeTopic && other.key == key;
@@ -159,6 +203,9 @@ final class _TopicEntry {
 
   final RealtimeTopic topic;
   final List<StreamController<Map<String, Object?>>> sinks = [];
+
+  /// اشتراكه انبعت على اتصال قبل (الاشتراك الجاي = إعادة → [kRealtimeResubscribed])
+  bool subscribedBefore = false;
 }
 
 /// الـ socket الوحيد (شوف الشرح فوق)
@@ -261,6 +308,16 @@ class RealtimeClient {
     return sink.stream;
   }
 
+  /// R6c: "عم يكتب" بمحادثة (`{"op":"typing","conversation_id"}`). بينبعت بس إذا
+  /// الـ socket مفتوح والـ topic `chat:<id>` مشترك (السيرفر بيطلبه). التقنين (مرة
+  /// كل 3 ث) عند المتصل. true = انبعت.
+  bool sendTyping(String conversationId) {
+    if (_disposed || _channel == null) return false;
+    if (!_topics.containsKey(RealtimeTopic.chat(conversationId).key)) return false;
+    _send(jsonEncode({'op': 'typing', 'conversation_id': conversationId}));
+    return true;
+  }
+
   /// التطبيق بالواجهة ومتّصل؟ false = سكّر الـ socket (الاشتراكات بتضل)،
   /// true = اتصال جديد واشتراك من جديد
   void setActive(bool active) {
@@ -306,6 +363,7 @@ class RealtimeClient {
     _idleTimer = null;
     if (_channel != null) {
       _send(topic.subscribeFrame);
+      _topics[topic.key]!.subscribedBefore = true;
     } else {
       _ensureConnecting();
     }
@@ -382,8 +440,17 @@ class RealtimeClient {
       cancelOnError: true,
     );
     _setState(RealtimeState.connected);
-    for (final entry in _topics.values) {
+    for (final entry in _topics.values.toList()) {
       _send(entry.topic.subscribeFrame);
+      if (entry.subscribedBefore) {
+        // R6c: يلي انبعت وقت الانقطاع ضاع: المستمع بيجيبه بالـ REST (مرة وحدة)
+        const frame = <String, Object?>{'type': kRealtimeResubscribed};
+        final view = Map<String, Object?>.unmodifiable({...frame, 'topic': entry.topic.key});
+        for (final sink in entry.sinks.toList()) {
+          if (!sink.isClosed) sink.add(view);
+        }
+      }
+      entry.subscribedBefore = true;
     }
     _pingTimer = _timers.every(pingInterval, () => _send(_pingFrame));
     _armSilence(gen);
@@ -414,10 +481,23 @@ class RealtimeClient {
     }
     final frame = <String, Object?>{for (final e in decoded.entries) '${e.key}': e.value};
     var key = frame['topic'];
+    // R6d: topic المستخدم (`user:<uuid>`) → [RealtimeTopic.user]
+    if ((key is String && key.startsWith('user:')) || RealtimeTopic.userFrameTypes.contains(type)) {
+      key = RealtimeTopic.userKey;
+    }
     if (key is! String || !_topics.containsKey(key)) {
       final id = frame['instrument_id'];
       final tf = frame['timeframe'];
-      key = type == 'candle' && id is String && tf is String ? 'candles:$id:$tf' : null;
+      final conversation = frame['conversation_id'];
+      key = type == 'candle' && id is String && tf is String
+          ? 'candles:$id:$tf'
+          // R6c: أحداث المحادثة بلا `topic` (متل مثال `chat_message_updated` بـ chat.md)
+          : type.startsWith('chat_') && conversation is String
+              ? 'chat:$conversation'
+              // R7a: `ai_setup` بلا topic معروف: لـ topic الـ setups الوحيد المشترك
+              : type == 'ai_setup'
+                  ? _onlyAiSetupsTopic()
+                  : null;
     }
     final entry = _topics[key];
     if (entry == null) return; // topic ما حدا مشترك فيه (أو pong / heartbeat / subscribed)
@@ -425,6 +505,12 @@ class RealtimeClient {
     for (final sink in entry.sinks.toList()) {
       if (!sink.isClosed) sink.add(view);
     }
+  }
+
+  /// R7a: إذا في topic ‏AI setups واحد مشترك = هو؛ غير هيك (ولا واحد / أكتر) null
+  String? _onlyAiSetupsTopic() {
+    final keys = [for (final k in _topics.keys) if (k.startsWith(RealtimeTopic.aiSetupsPrefix)) k];
+    return keys.length == 1 ? keys.single : null;
   }
 
   void _onClosed(int gen, RealtimeChannel channel) {
@@ -507,7 +593,8 @@ class RealtimeClient {
     });
   }
 
-  void _send(String frame) {
+  void _send(String? frame) {
+    if (frame == null) return;
     try {
       _channel?.send(frame);
     } catch (_) {

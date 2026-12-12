@@ -30,9 +30,9 @@ import 'package:trading_app/features/signals/models/model_accuracy.dart';
 import 'package:trading_app/features/signals/models/opportunity.dart';
 import 'package:trading_app/features/signals/models/signal_profile.dart';
 import 'package:trading_app/features/signals/views/signal_detail_screen.dart';
-import 'package:trading_app/features/signals/views/signals_screen.dart';
 import 'package:trading_app/features/signals/widgets/signal_row.dart';
 
+import '../../helpers/legacy_signals_host.dart';
 import '../../helpers/test_app.dart';
 
 Opportunity signal(
@@ -347,7 +347,7 @@ void main() {
       usePhoneSize(tester, height: 1200);
       final repo = FakeSignals()..byId['s'] = signal('s');
       await tester.pumpWidget(await testScope(
-        const TestApp(home: SignalsScreen()),
+        const TestApp(home: LegacySignalsHost()),
         overrides: [signalsRepositoryProvider.overrideWithValue(repo)],
       ));
       await tester.pumpAndSettle();

@@ -102,6 +102,19 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.signalDetail(signalId, symbol: symbol, tab: tab));
   }
 
+  /// R7a: تفاصيل AI setup (قسم Signals، شاشة الأداة، إشعار `ai_setup`) - جوّا
+  /// التبويب الحالي، نفس حماية الضغطة المزدوجة.
+  Future<void> pushAiSetup(String setupId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.aiSetup(setupId, tab: _currentTab));
+  }
+
+  /// R7b: نتيجة تحليل صورة الشارت (من كرتها بالمحادثة) - نفس حماية الضغطة المزدوجة
+  Future<void> pushChartAnalysis(String analysisId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.chartAnalysis(analysisId));
+  }
+
   /// Insights من سطر الدقة - نفس حماية الضغطة المزدوجة تبع [pushMarket]
   Future<void> pushInsights() async {
     if (!_claimPush()) return;
@@ -127,10 +140,38 @@ extension AppNavigator on BuildContext {
 
   // ── Community ─────────────────────────────────────────────
 
-  /// محادثة خبير (زر Chat ببطاقته) - نفس حماية الضغطة المزدوجة تبع [pushMarket]
+  /// R8: ملف خبير (من بطاقته أو من منشور مقفول) - نفس حماية الضغطة المزدوجة
+  Future<void> pushExpertDetail(String expertId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.expertDetail(expertId));
+  }
+
+  /// R6c: محادثتك مع خبير (زر "Chat" بملفه / ببطاقة الاشتراك)
   Future<void> pushExpertChat(String expertId) async {
     if (!_claimPush()) return;
     await _router.push<void>(AppRoutes.expertChat(expertId));
+  }
+
+  /// R6c: محادثة بمعرّفها (لوحة الخبير، إشعار `chat_message`)
+  Future<void> pushConversation(String conversationId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.conversation(conversationId));
+  }
+
+  /// R6c: لوحة الخبير، بنفس التبويب (Profile أو Community)
+  Future<void> pushExpertDashboard() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.expertDashboard(tab: _currentTab));
+  }
+
+  Future<void> pushExpertDashboardMessages() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.expertDashboardMessages(tab: _currentTab));
+  }
+
+  Future<void> pushOwnExpertPreview() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.expertDashboardPreview(tab: _currentTab));
   }
 
   // ── News ──────────────────────────────────────────────────

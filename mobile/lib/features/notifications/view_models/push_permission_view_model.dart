@@ -6,9 +6,19 @@ import '../../../core/data/app_lifecycle.dart';
 import '../../../core/data/network_status.dart';
 import '../../../core/storage/preferences_provider.dart';
 import '../data/notification_permission_service.dart';
-import '../data/notification_preferences_repository.dart';
 import '../data/push_device_repository.dart';
-import '../models/notification_preferences.dart';
+
+/// TODO(R10): Push مخفي (ولا عمود ولا صف) لحد ما يجي FCM؛ هالكود باقي بس
+/// ما حدا بيستعملو. "Push شغّال على هالجهاز" بالذاكرة بس (R6d: ما في تخزين
+/// تفضيلات محلي)؛ مع R10 بيصير من الخادم (`matrix.*.push` + `/me/devices`).
+class PushOptInNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool on) => state = on;
+}
+
+final pushOptInProvider = NotifierProvider<PushOptInNotifier, bool>(PushOptInNotifier.new);
 
 /// إذن الإشعارات (H4b). بيرجع يقرأ لما التطبيق يرجع للواجهة (المستخدم ممكن
 /// غيّرو من إعدادات الهاتف).
@@ -37,11 +47,11 @@ class PushPermissionViewModel extends AsyncNotifier<PushPermission> {
     if (_busy) return null;
     _busy = true;
     try {
-      final preferences = ref.read(notificationPreferencesProvider.notifier);
+      final preferences = ref.read(pushOptInProvider.notifier);
       var permission = state.valueOrNull ?? await future;
       if (permission == PushPermission.notAsked && !await explain()) {
         // "Not now": المحفوظ متل المعروض (مطفي)
-        await preferences.setChannel(NotificationChannel.push, false);
+        preferences.set(false);
         return permission;
       }
       // محظور = ما في سؤال (من إعدادات الهاتف بس)
@@ -49,15 +59,14 @@ class PushPermissionViewModel extends AsyncNotifier<PushPermission> {
         permission = await _service.request();
         state = AsyncData(permission);
       }
-      await preferences.setChannel(NotificationChannel.push, permission == PushPermission.granted);
+      preferences.set(permission == PushPermission.granted);
       return permission;
     } finally {
       _busy = false;
     }
   }
 
-  Future<void> disable() =>
-      ref.read(notificationPreferencesProvider.notifier).setChannel(NotificationChannel.push, false);
+  Future<void> disable() async => ref.read(pushOptInProvider.notifier).set(false);
 }
 
 final pushPermissionProvider =
@@ -65,7 +74,7 @@ final pushPermissionProvider =
 
 /// Push فعليًا شغّال؟ (مفعّل **و** مسموح بالنظام)
 final pushChannelActiveProvider = Provider<bool>((ref) {
-  final on = ref.watch(notificationPreferencesProvider.select((p) => p.channels.contains(NotificationChannel.push)));
+  final on = ref.watch(pushOptInProvider);
   return on && ref.watch(pushPermissionProvider).valueOrNull == PushPermission.granted;
 });
 

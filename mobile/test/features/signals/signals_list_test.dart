@@ -22,10 +22,10 @@ import 'package:trading_app/features/signals/models/analysis_request.dart';
 import 'package:trading_app/features/signals/models/model_accuracy.dart';
 import 'package:trading_app/features/signals/models/opportunity.dart';
 import 'package:trading_app/features/signals/models/signal_profile.dart';
-import 'package:trading_app/features/signals/views/signals_screen.dart';
 import 'package:trading_app/features/signals/widgets/signal_row.dart';
 import 'package:trading_app/features/signals/widgets/strategy_sheet.dart';
 
+import '../../helpers/legacy_signals_host.dart';
 import '../../helpers/test_app.dart';
 
 Opportunity signal(
@@ -102,7 +102,7 @@ Future<void> pumpList(
 }) async {
   usePhoneSize(tester, height: 1200);
   await tester.pumpWidget(await testScope(
-    const TestApp(home: SignalsScreen()),
+    const TestApp(home: LegacySignalsHost()),
     locale: locale,
     prefs: prefs,
     overrides: [signalsRepositoryProvider.overrideWithValue(repo), ...overrides],
@@ -120,7 +120,7 @@ Future<void> pumpRow(WidgetTester tester, Opportunity o, {String locale = 'en', 
 }
 
 ProviderContainer containerOf(WidgetTester tester) =>
-    ProviderScope.containerOf(tester.element(find.byType(SignalsScreen)));
+    ProviderScope.containerOf(tester.element(find.byType(LegacySignalsHost)));
 
 void main() {
   group('SignalRow', () {

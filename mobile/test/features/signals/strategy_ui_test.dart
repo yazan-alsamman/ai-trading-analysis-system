@@ -32,12 +32,12 @@ import 'package:trading_app/features/signals/models/opportunity.dart';
 import 'package:trading_app/features/signals/models/signal_profile.dart';
 import 'package:trading_app/features/signals/view_models/signal_detail_view_model.dart';
 import 'package:trading_app/features/signals/views/signal_detail_screen.dart';
-import 'package:trading_app/features/signals/views/signals_screen.dart';
 import 'package:trading_app/features/signals/widgets/request_analysis_sheet.dart';
 import 'package:trading_app/features/signals/widgets/signal_row.dart';
 import 'package:trading_app/features/signals/widgets/strategy_bar.dart';
 import 'package:trading_app/features/signals/widgets/strategy_sheet.dart';
 
+import '../../helpers/legacy_signals_host.dart';
 import '../../helpers/test_app.dart';
 
 /// I1: 4 catalog instruments → at [kTestNow] RSI Reversal has no detected read
@@ -128,7 +128,7 @@ Future<ProviderContainer> _pumpSignals(
 }) async {
   usePhoneSize(tester, height: height);
   await tester.pumpWidget(await testScope(
-    const TestApp(home: SignalsScreen()),
+    const TestApp(home: LegacySignalsHost()),
     locale: locale,
     prefs: {themeModeStorageKey: theme, ...prefs},
     overrides: [
@@ -140,7 +140,7 @@ Future<ProviderContainer> _pumpSignals(
     ],
   ));
   await tester.pumpAndSettle();
-  return ProviderScope.containerOf(tester.element(find.byType(SignalsScreen, skipOffstage: false)));
+  return ProviderScope.containerOf(tester.element(find.byType(LegacySignalsHost, skipOffstage: false)));
 }
 
 Finder _inRequest(Finder finder) => find.descendant(of: find.byType(RequestAnalysisSheet), matching: finder);
@@ -374,7 +374,7 @@ void main() {
       repo.analyzing.complete();
       await tester.pumpAndSettle();
       expect(find.byType(SignalDetailScreen), findsNothing);
-      expect(find.byType(SignalsScreen), findsOneWidget);
+      expect(find.byType(LegacySignalsHost), findsOneWidget);
     });
 
     testWidgets('"Change for this request" uses another method once and never saves it', (tester) async {
