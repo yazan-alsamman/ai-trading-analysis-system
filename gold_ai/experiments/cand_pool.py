@@ -24,3 +24,20 @@ def load_pool(exit_: str = POOL_EXIT) -> pd.DataFrame:
         parts.append(e)
     p = pd.concat(parts, ignore_index=True).sort_values("m")
     return p.drop_duplicates(["m", "side"]).reset_index(drop=True)
+
+
+# DIP8 (2026-12-12): second pool, pullbacks WITHIN the H4 trend (round 4-6). Files n_<family>.parquet.
+# Raw 39.8 a day over 22 hours, -0.029R (S2_T2_HEOD), buys = sells; daily correlation with POOL16 0.11.
+DIP8 = ["rsi_dip_trend", "rsi_m5_30_h4", "failed_break_trend", "down_streak_trend", "rsi2_m15_trend",
+        "zscore_dip_trend", "vwap_dip_trend", "drop_from_high_trend"]
+
+
+def load_dip(exit_: str = POOL_EXIT) -> pd.DataFrame:
+    parts = []
+    for f in DIP8:
+        e = pd.read_parquet(LAB / f"n_{f}.parquet")
+        e = e[e["exit"] == exit_].copy()
+        e["family"] = f
+        parts.append(e)
+    p = pd.concat(parts, ignore_index=True).sort_values("m")
+    return p.drop_duplicates(["m", "side"]).reset_index(drop=True)

@@ -185,3 +185,87 @@ def rsi_dip(b: pd.DataFrame, tf: str = "5min", lo: float = 25.0, trend: str | No
     s = pd.concat([pd.DataFrame({"m": q["m"].to_numpy()[buy], "side": 1}),
                    pd.DataFrame({"m": q["m"].to_numpy()[sell], "side": -1})])
     return dedup(s, b, 60)
+
+
+# ---- Round 6: more pullback-within-trend ideas. Trend = slope of the EMA50 over 3 completed bars of `tf`. ----
+
+def trend_sign(b: pd.DataFrame, tf: str = "4h") -> np.ndarray:
+    """+1 / -1 / 0 per minute from the last COMPLETED `tf` bar (no partial bar)."""
+    ht = b["close"].resample(tf).last().dropna()
+    e = ht.ewm(span=50, adjust=False).mean()
+    sl = e - e.shift(3)
+    sl.index = sl.index + pd.Timedelta(tf)
+    return np.sign(sl.reindex(b.index, method="ffill").to_numpy())
+
+
+def _with_trend(b, buy, sell, tr, gap=60):
+    if tr is not None:
+        buy, sell = buy & (tr > 0), sell & (tr < 0)
+    s = pd.concat([pd.DataFrame({"m": np.flatnonzero(buy), "side": 1}),
+                   pd.DataFrame({"m": np.flatnonzero(sell), "side": -1})])
+    return dedup(s, b, gap)
+
+
+def vwap_dip_trend(b: pd.DataFrame, k: float = 1.0, use_trend: bool = True) -> pd.DataFrame:
+    """Price k ATR_H1 below the day's VWAP in an uptrend -> buy (mirror)."""
+    from .range_build import day_vwap
+    vw = day_vwap(b)
+    c, a = b["close"].to_numpy(), b["atr"].to_numpy()
+    d = (c - vw) / a
+    return _with_trend(b, d <= -k, d >= k, trend_sign(b) if use_trend else None)
+
+
+def zscore_dip_trend(b: pd.DataFrame, z: float = 2.0, n: int = 60, use_trend: bool = True) -> pd.DataFrame:
+    """Close z SD below its n-minute mean (past n minutes incl. this one) in an uptrend -> buy (mirror)."""
+    c = b["close"]
+    zz = ((c - c.rolling(n).mean()) / c.rolling(n).std()).to_numpy()
+    return _with_trend(b, zz <= -z, zz >= z, trend_sign(b) if use_trend else None)
+
+
+def drop_from_high_trend(b: pd.DataFrame, k: float = 1.5) -> pd.DataFrame:
+    """In an uptrend, price is k ATR_H1 below the day's high so far -> buy (mirror from the day's low)."""
+    g = b.groupby("tday")
+    hi, lo = g["high"].cummax().to_numpy(), g["low"].cummin().to_numpy()
+    c, a = b["close"].to_numpy(), b["atr"].to_numpy()
+    return _with_trend(b, (hi - c) >= k * a, (c - lo) >= k * a, trend_sign(b))
+
+
+def failed_break_trend(b: pd.DataFrame, look: int = 120) -> pd.DataFrame:
+    """In an uptrend, a minute trades below the low of the previous `look` minutes and closes back above it
+    (failed breakdown) -> buy (mirror). Stop 0.2 ATR beyond that minute's extreme."""
+    h, l, c, a = (b[x].to_numpy() for x in ("high", "low", "close", "atr"))
+    pl = b["low"].rolling(look).min().shift(1).to_numpy()
+    ph = b["high"].rolling(look).max().shift(1).to_numpy()
+    tr = trend_sign(b)
+    buy = (l < pl) & (c > pl) & (tr > 0)
+    sell = (h > ph) & (c < ph) & (tr < 0)
+    s = pd.concat([pd.DataFrame({"m": np.flatnonzero(buy), "side": 1, "stop_px": (l - 0.2 * a)[buy]}),
+                   pd.DataFrame({"m": np.flatnonzero(sell), "side": -1, "stop_px": (h + 0.2 * a)[sell]})])
+    return dedup(s, b, 60)
+
+
+def down_streak_trend(b: pd.DataFrame, n: int = 4) -> pd.DataFrame:
+    """n consecutive down M5 closes in an M5-completed sense, in an uptrend -> buy (mirror)."""
+    q = tf_bars(b, "5min")
+    d = np.sign(q["c"].diff()).to_numpy()
+    dn = pd.Series(d < 0).rolling(n).sum().to_numpy() == n
+    up = pd.Series(d > 0).rolling(n).sum().to_numpy() == n
+    tr = trend_sign(b)[q["m"].to_numpy()]
+    m = q["m"].to_numpy()
+    s = pd.concat([pd.DataFrame({"m": m[dn & (tr > 0)], "side": 1}),
+                   pd.DataFrame({"m": m[up & (tr < 0)], "side": -1})])
+    return dedup(s, b, 60)
+
+
+def rsi2_m15_trend(b: pd.DataFrame, lo: float = 10.0) -> pd.DataFrame:
+    """Short-memory RSI(2) on M15 below lo in an uptrend -> buy (mirror)."""
+    q = tf_bars(b, "15min")
+    d = q["c"].diff()
+    up = d.clip(lower=0).ewm(alpha=1 / 2, adjust=False).mean()
+    dn = (-d.clip(upper=0)).ewm(alpha=1 / 2, adjust=False).mean()
+    rsi = (100 - 100 / (1 + up / dn.replace(0, np.nan))).to_numpy()
+    tr = trend_sign(b)[q["m"].to_numpy()]
+    m = q["m"].to_numpy()
+    s = pd.concat([pd.DataFrame({"m": m[(rsi < lo) & (tr > 0)], "side": 1}),
+                   pd.DataFrame({"m": m[(rsi > 100 - lo) & (tr < 0)], "side": -1})])
+    return dedup(s, b, 60)

@@ -39,7 +39,17 @@ def main(round_: str = "r4") -> None:
         "rsi_m5_25_d1": lambda: F.rsi_dip(b, "5min", 25, "1D"),
         "rsi_m5_25_notrend": lambda: F.rsi_dip(b, "5min", 25, None),
     }
-    strategies = {"r4": r4, "r5": r5}[round_]
+    r6 = {  # more pullback-within-trend ideas (H4 EMA50 slope) + two no-trend controls
+        "vwap_dip_trend": lambda: F.vwap_dip_trend(b),
+        "vwap_dip_notrend": lambda: F.vwap_dip_trend(b, use_trend=False),
+        "zscore_dip_trend": lambda: F.zscore_dip_trend(b),
+        "zscore_dip_notrend": lambda: F.zscore_dip_trend(b, use_trend=False),
+        "drop_from_high_trend": lambda: F.drop_from_high_trend(b),
+        "failed_break_trend": lambda: F.failed_break_trend(b),
+        "down_streak_trend": lambda: F.down_streak_trend(b),
+        "rsi2_m15_trend": lambda: F.rsi2_m15_trend(b),
+    }
+    strategies = {"r4": r4, "r5": r5, "r6": r6}[round_]
     rows = []
     for name, f in strategies.items():
         ev = evaluate(b, f())

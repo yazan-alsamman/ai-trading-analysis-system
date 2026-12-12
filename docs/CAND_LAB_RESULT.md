@@ -179,3 +179,31 @@ POOL16 is all breakouts, momentum and levels, so I went to different types: mean
 - **Fixed hours and intraday momentum:** slightly better than random, low correlation. Weak, but they can enter the pool.
 - **The dollar index:** too correlated with POOL16 (0.39), so it adds little.
 - **Bollinger, the EMA pullback, and the weekend gap:** worse than random. Closed.
+
+## 7. More pullback-within-trend ideas (round six) and the second pool DIP8
+**Trend everywhere:** the slope of the EMA50 over the last 3 completed H4 bars. **Numbers:** `gold_ai/reports/cand_new_r6.csv`.
+
+| Idea | A day | R (2 ATR, 2R/end of day) | R (3 ATR, end of day) | Correlation with POOL16 |
+|---|---|---|---|---|
+| Failed break of the last 2 hours' low/high, with the trend | 6.0 | **−0.017** | **−0.005** | 0.16 |
+| 4 consecutive M5 bars against the trend | 6.0 | −0.021 | −0.006 | 0.26 |
+| RSI(2) on M15 against the trend | 5.3 | −0.025 | −0.008 | 0.13 |
+| Price 2 SD from its last-hour mean, with the trend | 9.0 | −0.024 | −0.009 | 0.27 |
+| ↳ same without trend (control) | 18.2 | −0.049 | −0.033 | 0.42 |
+| Price 1 ATR from the VWAP, with the trend | 4.0 | −0.039 | −0.030 | −0.28 |
+| ↳ same without trend (control) | 9.2 | −0.062 | −0.049 | −0.59 |
+| Price 1.5 ATR from the day's high/low, with the trend | 9.7 | −0.043 | −0.026 | 0.02 |
+
+**Every idea did better with the trend than without it.** This confirms that the trend filter is where the value comes from.
+
+**The second pool DIP8** (`cand_pool.load_dip`): the 8 pullback ideas from rounds four through six.
+
+| | A day | R (2 ATR, 2R/end of day) | 2016–19 | 2020–23 | 2024–26 | Buys / sells |
+|---|---|---|---|---|---|---|
+| Random | | −0.049 | | | | |
+| POOL16 | 16.8 | −0.027 | −0.06 | −0.03 | +0.03 | buy-heavy |
+| **DIP8** | **39.8** | **−0.029** | −0.06 | −0.02 | 0.00 | **−0.032 / −0.026 (balanced)** |
+| **Both** | **55.4** | **−0.029** | −0.06 | −0.02 | +0.01 | |
+
+- **Daily correlation between DIP8 and POOL16: 0.11 (0.18 with a 3 ATR stop).** Nearly independent.
+- **55 candidates a day over 22 hours,** all near zero. This is the base the model will choose from.
