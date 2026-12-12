@@ -73,3 +73,27 @@
 **What we learn:**
 - The exact numbers barely matter. **The most important condition is the H4 trend:** without it the profit falls to +0.043. With the H1 trend it's +0.064.
 - The original isn't the best variant. It's in the middle, which means we didn't happen to land on the lucky numbers.
+
+---
+
+## The composite strategy's exit (plan `COMP_EXIT_PLAN.md`, sha 2870e429…)
+- Six exits on the same signals (3,234). The portfolio = BOOK4 + COMP with that exit, with equal risk.
+- CUR reproduced BOOK5's number exactly (2.085).
+
+| Exit | R 2019–23 | R 2024–26 | Positive years | Sharpe 2024-07 → 2026-11 | Best 10 days | Max drawdown | Sharpe 2019–23 |
+|---|---|---|---|---|---|---|---|
+| **CUR** stop 2 ATR, target 2R | +0.031 | +0.107 | 7 | **2.09** | **40%** | −79R | **1.03** |
+| NOTGT same stop, no target | +0.013 | +0.140 | 8 | 2.12 | 41% | −82R | 0.94 |
+| TRAIL trailing | +0.026 | +0.055 | 7 | 1.92 | 46% | −76R | 1.05 |
+| S1T2 smaller stop | −0.048 | +0.047 | 4 | 1.74 | 50% | −79R | 0.71 |
+| DYN_PART the $50 exit | −0.016 | +0.052 | 6 | 1.84 | 47% | −77R | 0.84 |
+| DYN_NONE the model's exit | +0.020 | +0.165 | 9 | 1.99 | 45% | −83R | 0.92 |
+
+**The verdict per the plan:**
+- **No alternative passed. CUR stays.**
+- The closest is NOTGT: +0.04 only in the recent window (we needed +0.05), and it's weaker in 2019–23.
+
+**What we learn:**
+- **The target 2R suits the composite:** it gives the most even profit distribution (40%) and the best result in the old years.
+- **No target raises the profit per trade in 2024–26** (+0.14 to +0.165), but it concentrates the profit in fewer days and is weaker in the old years. It's the same pattern we saw before.
+- **A smaller stop hurts clearly:** the cost eats it.
