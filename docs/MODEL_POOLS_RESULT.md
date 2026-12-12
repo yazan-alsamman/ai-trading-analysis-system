@@ -227,3 +227,22 @@
 **Caution:**
 - Most of the profit is from buys and from trades with the daily trend in a rising market.
 - In 2018–23 the gain is weak.
+
+---
+
+## How solid is the model with no target? (plan `MODEL_POOLS_NOTARGET_ROBUST_PLAN.md`, sha a3904777…)
+- **41 retrains on 2024-01 → 2026-11.** The first set reproduced the result exactly (+0.079, Sharpe 0.95).
+
+| Group | Runs | Lift over random > 0 | Lift (smallest / median / largest) | Model R/trade (smallest / median) | Daily Sharpe (smallest / median) | 2024 / 2025 / 2026 positive |
+|---|---|---|---|---|---|---|
+| Seeds | 5 | **5** | +0.026 / +0.046 / +0.069 | +0.060 / +0.079 | 0.71 / 0.95 | 5 / 5 / 4 |
+| Removing a pool | 4 | **4** | +0.034 / +0.069 / +0.112 | +0.061 / +0.091 | 0.77 / 0.98 | 3 / 4 / 4 |
+| Removing a family | 32 | **32** | +0.036 / **+0.070** / +0.100 | +0.064 / +0.095 | 0.74 / **1.11** | **32 / 32 / 30** |
+
+**The conditions:** 5/5 ✔, 4/4 ✔, 32/32 ✔, median +0.070 ≥ +0.02 ✔ → **solid.**
+- And clearly stronger than v1:
+  - the smallest model R/trade in any run is +0.060;
+  - the smallest daily Sharpe is 0.71;
+  - 2024 is positive in 40 of 41 runs (v1: 4 of 41).
+- **For information only (not chosen, it was seen after the result):** removing POOL16 gave +0.140 and Sharpe 1.49. POOL16 weighs the model down here too.
+- **The weakest year is 2026:** negative in 3 runs out of 41 (between −0.016 and −0.029).
