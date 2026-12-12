@@ -107,3 +107,9 @@
 {"utc": "2026-12-12T08:40:01+00:00", "experiment": "PULLBACK_TRADER", "status": "started", "commit": "52541199bb1160badc0bcb30b28ac29cdc984548+dirty", "plan": "859766117d01"}
 {"utc": "2026-12-12T08:40:48+00:00", "experiment": "PULLBACK_TRADER", "status": "ok", "commit": "52541199bb1160badc0bcb30b28ac29cdc984548+dirty", "plan": "859766117d01"}
 {"utc": "2026-12-12T08:43:55+00:00", "experiment": "MODEL_POOLS_ROBUST", "status": "finished", "commit": "f758f6df57ddf01d1ecb9dc665d48aa7f67b5f74", "plan": "a3904777cd95"}
+{"utc": "2026-12-12T08:44:14+00:00", "experiment": "PULLBACK_AI_BUILD", "status": "started", "commit": "4c021b41e5b78bb27ac9e1aa4f0027a4a9e04ff0+dirty", "plan": "7df63fa9dd04"}
+{"utc": "2026-12-12T08:44:35+00:00", "experiment": "PULLBACK_AI_BUILD", "status": "ok", "commit": "4c021b41e5b78bb27ac9e1aa4f0027a4a9e04ff0+dirty", "plan": "7df63fa9dd04", "n": 97087}
+{"utc": "2026-12-12T08:44:44+00:00", "experiment": "PULLBACK_AI_TRAIN", "status": "started", "commit": "4c021b41e5b78bb27ac9e1aa4f0027a4a9e04ff0+dirty", "plan": "7df63fa9dd04"}
+{"utc": "2026-12-12T08:47:00+00:00", "experiment": "PULLBACK_AI_TRAIN", "status": "ok", "commit": "4c021b41e5b78bb27ac9e1aa4f0027a4a9e04ff0+dirty", "plan": "7df63fa9dd04"}
+{"utc": "2026-12-12T08:51:12+00:00", "experiment": "BOOK_NT_R50", "status": "started", "commit": "dd12db99ec3cc7b5fdd473e2ec6da7c1ccfcbe8f+dirty", "plan": "03ef9fca834f"}
+{"utc": "2026-12-12T08:51:25+00:00", "experiment": "BOOK_NT_R50", "status": "finished", "commit": "dd12db99ec3cc7b5fdd473e2ec6da7c1ccfcbe8f+dirty", "plan": "03ef9fca834f"}
