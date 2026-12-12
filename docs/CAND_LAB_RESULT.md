@@ -71,3 +71,38 @@ Daily correlation 0.23.
 
 ## Next
 Build the round-levels engine properly: a limit on open trades, choosing the exit with neighboring settings, and then a monthly filter on top of a pool that's already positive.
+
+## 4. More candidates (round two, 2026-12-12)
+**What I tried:** crossing more levels where trader orders tend to collect. Every family was also tested against the same levels shifted by ±0.5 ATR_H1 as a comparison. A second touch is allowed after price moves 1 ATR away. **Numbers:** `gold_ai/reports/cand_lab_levels2.csv`.
+
+**Stop 2 ATR, target 2R or end of day:**
+
+| Level | A day | R/trade | Shifted +0.5 | Shifted −0.5 | 2024–26 |
+|---|---|---|---|---|---|
+| Day open | 1.3 | −0.043 | −0.037 | −0.064 | −0.05 |
+| Week open | 0.8 | −0.022 | −0.054 | −0.035 | +0.02 |
+| Month open | 0.4 | −0.070 | −0.062 | −0.046 | −0.10 |
+| Previous close | 1.6 | −0.043 | −0.042 | −0.068 | −0.02 |
+| London open (03:00) | 2.1 | −0.052 | −0.025 | −0.055 | −0.01 |
+| NY open (09:30) | 1.6 | −0.082 | −0.096 | −0.071 | −0.04 |
+| Previous day high/low | 1.7 | −0.025 | −0.001 | −0.018 | 0.00 |
+| Previous month high/low | 0.3 | +0.013 | +0.006 | −0.014 | +0.14 |
+| **20-day high/low** | 0.4 | **+0.071** | **+0.091** | **+0.078** | **+0.18** |
+| Running day high/low (after 3 hours) | many | −0.019 | | | +0.06 |
+
+**The reading:**
+- **All the opens and the previous close = random.**
+- **20-day high/low is positive, but its shifted versions are just as positive.** So the exact level doesn't matter; what matters is that price is near the 20-day extreme and moving with it (momentum near the extremes).
+  - It's positive mostly since 2020 and strongest in 2024–26 (+0.18).
+  - By hour: Asia +0.36 and London +0.13; NY and evening ≈ 0.
+- **The round levels are still the only level where the exact spot matters.**
+
+**The survivors so far (raw, with no model):**
+
+| | 2016–2026 Sharpe | 2024+ Sharpe |
+|---|---|---|
+| Round $50 crossings | 1.14 | 1.87 |
+| Momentum near 20-day extremes | 0.71 | 1.75 |
+| **Both** | **1.24** | **2.19** |
+
+Daily correlation between them 0.21–0.27. They share the same minute on only 4% of trades.

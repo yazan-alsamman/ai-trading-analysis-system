@@ -269,3 +269,61 @@ def round_all(b: pd.DataFrame, step: float, off: float = 0.0, start: int = 0, en
                 lvls_today[L] = (i, False)
                 out.append((i, 1 if up[i] else -1))
     return pd.DataFrame(out, columns=["m", "side"])
+
+
+def cross_levels(b: pd.DataFrame, levels: dict[str, np.ndarray], retouch_atr: float | None = 1.0,
+                 shift_atr: float = 0.0) -> pd.DataFrame:
+    """Generic level cross: price crosses a level (array per bar, NaN = not known yet) -> trade the cross direction.
+    Once per level per day; again after price moved retouch_atr * ATR_H1 away from it. shift_atr moves every level
+    by that many ATR_H1 (fixed at the day's first bar) - the placebo control."""
+    td = b["tday"].to_numpy()
+    h, l, c = (b[x].to_numpy() for x in ("high", "low", "close"))
+    a = b["atr"].to_numpy()
+    pc = np.r_[np.nan, c[:-1]]
+    if shift_atr:
+        a0 = pd.Series(a).groupby(td).transform("first").to_numpy()
+    out = []
+    for name, L in levels.items():
+        L = L + shift_atr * a0 if shift_atr else L
+        up = (pc < L) & (h >= L)
+        dn = (pc > L) & (l <= L)
+        idx = np.flatnonzero(up | dn)
+        last_day, armed, last_lv = None, True, np.nan
+        far_since = np.full(len(c), False)
+        if retouch_atr is not None:
+            far_since = np.abs(c - L) >= retouch_atr * a
+        k_prev = -1
+        for i in idx:
+            if td[i] != last_day or L[i] != last_lv:
+                last_day, armed, last_lv = td[i], True, L[i]
+            elif not armed and retouch_atr is not None and far_since[k_prev + 1:i].any():
+                armed = True
+            if armed:
+                out.append((i, 1 if up[i] else -1, name))
+                armed, k_prev = False, i
+    return pd.DataFrame(out, columns=["m", "side", "level"])
+
+
+def more_levels(b: pd.DataFrame) -> dict[str, np.ndarray]:
+    """Levels known in advance or fixed once set. Values are NaN until known."""
+    td = b["tday"].to_numpy()
+    mod = b["ny_mod"].to_numpy()
+    o = b["open"].to_numpy()
+    day = b.groupby("tday").agg(op=("open", "first"), hi=("high", "max"), lo=("low", "min"), cl=("close", "last"))
+    r = lambda s: s.reindex(td).to_numpy()  # noqa: E731
+    wk = day.index - pd.to_timedelta(day.index.dayofweek, unit="D")
+    wopen = day.groupby(wk)["op"].transform("first")
+    mkey = day.index.to_period("M")
+    mopen = day.groupby(mkey)["op"].transform("first")
+    mon = day.groupby(mkey).agg(hi=("hi", "max"), lo=("lo", "min"))
+    pm = mon.shift(1).reindex(mkey)
+    pm.index = day.index
+    d20 = day[["hi", "lo"]].rolling(20).agg({"hi": "max", "lo": "min"}).shift(1)
+
+    def session_open(minute):
+        s = pd.Series(np.where(mod == minute, o, np.nan)).groupby(td).transform("max").to_numpy()
+        return np.where(mod >= minute, s, np.nan) if minute < 1020 else s
+    return {"DO": r(day["op"]), "WO": r(wopen), "MO": r(mopen), "PDC": r(day["cl"].shift(1)),
+            "PMH": r(pm["hi"]), "PML": r(pm["lo"]), "D20H": r(d20["hi"]), "D20L": r(d20["lo"]),
+            "LDO": session_open(180), "NYO": session_open(570),
+            "PDH": r(day["hi"].shift(1)), "PDL": r(day["lo"].shift(1))}
