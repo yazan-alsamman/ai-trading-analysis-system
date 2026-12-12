@@ -31,6 +31,7 @@ from app.api.v1 import (
     price_alerts,
     recommendations,
     risk,
+    sim,
     strategies,
     subscriptions,
     triad,
@@ -83,6 +84,7 @@ limited_router.include_router(recommendations.router)
 limited_router.include_router(chart_analysis.router)
 limited_router.include_router(ai_chat.router)
 limited_router.include_router(paper.router)
+limited_router.include_router(sim.router)
 limited_router.include_router(triad.router)
 limited_router.include_router(triad.admin_router)
 

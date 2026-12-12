@@ -55,6 +55,7 @@ from app.models.notification import (
     UserDevice,
 )
 from app.models.paper import PaperAccount, PaperOrder, PaperPosition
+from app.models.sim import SimCandle, SimSession
 from app.models.prediction import SignalOutcome
 from app.models.price_alert import AlertCondition, AlertRepeat, PriceAlert
 from app.models.refresh_token import RefreshToken
@@ -161,6 +162,8 @@ __all__ = [
     "PaperAccount",
     "PaperOrder",
     "PaperPosition",
+    "SimCandle",
+    "SimSession",
     "TriadEvent",
     "TriadExplain",
 ]
