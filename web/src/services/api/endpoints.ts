@@ -211,6 +211,20 @@ export const endpoints = {
     triadClosed: '/triad/setups/closed', // ?source=demo_account|paper|all → items + summary
     classifyHeadlines: '/news/sentiment/classify', // POST {text} | {texts} → label per headline (F2 FinBERT, docs/news-nlp.md)
   },
+  coach: {
+    scenarios: '/me/sim/scenarios', // docs/coach-simulator.md
+    sessions: '/me/sim/sessions', // GET Page · POST start
+    session: (sid: string) => `/me/sim/sessions/${id(sid)}`,
+    bars: (sid: string) => `/me/sim/sessions/${id(sid)}/bars`, // ?timeframe (never past the cursor)
+    advance: (sid: string) => `/me/sim/sessions/${id(sid)}/advance`,
+    orders: (sid: string) => `/me/sim/sessions/${id(sid)}/orders`,
+    order: (sid: string, orderId: number) => `/me/sim/sessions/${id(sid)}/orders/${orderId}`,
+    position: (sid: string, positionId: number) => `/me/sim/sessions/${id(sid)}/positions/${positionId}`,
+    close: (sid: string, positionId: number) => `/me/sim/sessions/${id(sid)}/positions/${positionId}/close`,
+    finish: (sid: string) => `/me/sim/sessions/${id(sid)}/finish`,
+    abandon: (sid: string) => `/me/sim/sessions/${id(sid)}/abandon`,
+    report: (sid: string) => `/me/sim/sessions/${id(sid)}/report`,
+  },
   calendar: {
     events: '/calendar/events', // ?start&end (≤ 31 days)&currencies&min_impact&as_of
     history: (eventKey: string) => `/calendar/events/${id(eventKey)}/history`,

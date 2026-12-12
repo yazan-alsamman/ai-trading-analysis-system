@@ -1,0 +1,26 @@
+erDiagram
+    sim_candles {
+        varchar symbol PK
+        timestamptz ts PK
+        double open
+        double high
+        double low
+        double close
+        double volume
+    }
+    sim_sessions {
+        uuid id PK
+        uuid user_id FK
+        varchar scenario_key
+        varchar step
+        varchar status
+        timestamptz cursor
+        jsonb state
+        jsonb score
+        jsonb report
+        timestamptz created_at
+        timestamptz updated_at
+        timestamptz finished_at
+    }
+    users
+    sim_sessions }o--|| users : "user_id"

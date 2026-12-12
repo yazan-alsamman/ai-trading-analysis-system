@@ -1,0 +1,110 @@
+# Trading coach simulator
+
+A training mode: the user trades a historical gold market (the 2020 crash, the 2022 rate
+crisis, ...) bar by bar on a virtual account, then gets a **score out of 100** computed by
+rules and an **AI coaching report in Arabic**. No real money, no broker, and nothing about
+today's market: the report only looks back at the scenario.
+
+Code: `backend/app/sim/` (`scenarios.py`, `engine.py`, `scoring.py`, `report.py`,
+`service.py`, `importer.py`), routes `backend/app/api/v1/sim.py`, tables `sim_candles` and
+`sim_sessions` (migration 0030). Web: `web/src/features/coach/` (`/coach`). Tests:
+`backend/tests/test_sim_engine.py`, `test_sim_scoring.py`, `test_sim_api.py`,
+`web/src/services/api/coachApi.test.ts`.
+
+Off by default: `SIM_COACH_ENABLED=false` until the scenario bars are imported on the server.
+
+## Scenarios
+
+Defined in `backend/app/sim/scenarios.py` (XAUUSD, times UTC). The briefing describes the
+market at the start only, never what came after.
+
+| key | window | difficulty |
+|---|---|---|
+| `gold-nfp-2024-08` | 2024-08-02 06:00 → 20:00 (one NFP day) | beginner |
+| `gold-covid-2020-03` | 2020-03-09 → 2020-03-27 | advanced |
+| `gold-ath-2020-08` | 2020-08-05 → 2020-08-14 | intermediate |
+| `gold-ukraine-2022-02` | 2022-02-22 → 2022-03-11 | advanced |
+| `gold-rates-2022-09` | 2022-09-12 → 2022-09-23 (CPI + FOMC) | intermediate |
+| `gold-svb-2023-03` | 2023-03-09 → 2023-03-24 | intermediate |
+
+Each starts with a 10,000 USD account, leverage 1:100, 1 lot = 100 oz, a 30 USD round-trip
+cost per lot, lots 0.01 to 20. A scenario shows `history_days` of bars before its start.
+
+## Importing bars
+
+The bars are broker data: they live in the server database only, never in this public
+repository. Only bars inside a scenario window are kept (unless `--keep-all`).
+
+```bash
+# an MT5 "Export Bars" file (ai-service/tools/mt5/ExportHistory.mq5 with GOLD_name=GOLD),
+# server time Europe/Athens for FxPro
+python -m app.cli sim-import --file GOLDFX_M1_2018_2026.csv --source-tz Europe/Athens
+# or a CSV with time,open,high,low,close (UTC unless --source-tz)
+python -m app.cli sim-import --file xau_m1.csv
+# or the platform's own 1m candles (a scenario inside the period the feed has stored)
+python -m app.cli sim-import --from-candles XAU/USD
+```
+
+Every run prints the coverage of each scenario. `python -m app.cli sim-seed-demo` writes
+synthetic bars for development and refuses to run with `ENVIRONMENT=production`.
+
+The high-impact USD events come from the calendar archive (`economic_events`,
+[economic-calendar.md](economic-calendar.md)): the newest stored version of each event in
+the window. An event's `actual` is hidden until the cursor passes its release time.
+
+## Replay
+
+- `POST /me/sim/sessions {scenario_key, step}` starts a session: the cursor is the scenario
+  start; a market order fills at the last close before it.
+- The server owns the cursor. `GET .../bars?timeframe=` returns every bar from the history
+  start up to the cursor and never after it. `POST .../advance {steps}` reveals the next
+  `steps` bars of the step timeframe (weekends and gaps skipped, at most 500);
+  `{to: "next_event"}` jumps to 15 minutes before the next high-impact USD release.
+- Orders: market / limit / stop with stop loss and take profit, edit levels, close, cancel.
+  Fills follow the paper trading engine ([paper-trading.md](paper-trading.md)): pending
+  orders and SL/TP run on every revealed 1m bar, gaps fill at the open, the stop wins a bar
+  that reaches both. A gap fill drops a level that is already past. Margin = price × lots ×
+  contract size / leverage. **Stop out**: when the equity at a bar's worst price falls to
+  half the margin used, every position is closed.
+- Every action is logged with its scenario time, price, size, levels, the risk in USD and
+  the equity at that moment, plus an optional reason (tags `trend`, `level`, `news`,
+  `pattern`, `gut` and a note).
+- Reaching the end, or `POST .../finish`, closes positions at the last revealed price, scores
+  the session and writes the report. `POST .../abandon` ends without a score. A user has at
+  most `SIM_MAX_ACTIVE_SESSIONS` active sessions.
+
+## Score (out of 100)
+
+Computed by `scoring.py` from the decision log, never by the model. Process outweighs the
+result: the outcome is 10 points.
+
+| axis | rule | points |
+|---|---|---|
+| risk | a stop on each trade (at entry or within 5 minutes) | 15 × share of trades |
+| risk | risk per trade (loss at the first stop + cost, % of equity): ≤1% full, ≤2% 75%, ≤3% 40%, ≤5% 15%, more or no stop 0 | 10 × average |
+| risk | max drawdown: ≤3% 10, ≤6% 7, ≤10% 4, ≤20% 1, more or a stop out 0 | 10 |
+| risk | planned reward:risk: ≥2 full, ≥1.5 80%, ≥1 40%; a stop but no target 20% | 5 × average |
+| execution | exit efficiency of the winners (captured move / best move available) | 10 |
+| execution | average win / average loss: ≥1.5 10, ≥1 7, ≥0.7 4, else 1 | 10 |
+| execution | entry timing: trades that never went more than one 15m ATR against you | 5 × share |
+| discipline | widened or removed stops: −4 each | 8 |
+| discipline | revenge trades (opened ≤15 min after a loss, same size or bigger): −3.5 each | 7 |
+| discipline | trades per trading day: ≤6 5, ≤10 3, ≤15 1 | 5 |
+| discipline | opened ≤15 min before a high-impact USD release with risk > 1% or no stop: −2.5 each | 5 |
+| outcome | return: ≥3% 10, >0 7, ≥−2% 4, ≥−5% 2 | 10 |
+
+Grades: A ≥ 85, B ≥ 70, C ≥ 55, D ≥ 40, F below. A session without a trade has no score.
+Every point lost is listed with its trade number and time (`mistakes`).
+
+## Report
+
+`report.py` sends the facts (scenario, score, rules, mistakes, trades) to the hosted model
+(OpenRouter), then Gemini, within `SIM_REPORT_TIMEOUT_SECONDS` (prompt
+`app/sim/prompts/coach_report_v1.md`). An answer is used only when it has the expected
+shape (summary, strengths, up to 3 mistakes, 3 drills) and **every number in it appears in
+the facts**; otherwise the template writes the report from the same facts. The stored
+report says which (`source`: `model` or `template`). `POST .../report` asks the model again.
+
+This is not a research experiment: no model is trained, nothing forecasts a direction, and
+no test set is read. The rule thresholds above are a judgement and can be reviewed by the
+research lead.
