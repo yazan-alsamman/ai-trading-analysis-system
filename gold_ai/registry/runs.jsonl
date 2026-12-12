@@ -153,3 +153,6 @@
 {"utc": "2026-12-12T12:26:55+00:00", "experiment": "DEDUP", "status": "started", "commit": "53357c06037dd52bc00214657450d2782aba3633+dirty", "plan": "b2a095fca025"}
 {"utc": "2026-12-12T12:27:09+00:00", "experiment": "DEDUP", "status": "finished", "commit": "53357c06037dd52bc00214657450d2782aba3633+dirty", "plan": "b2a095fca025", "chosen": "None"}
 {"utc": "2026-12-12T13:41:33+00:00", "experiment": "UNIFIED_ENGINE", "status": "plan_frozen", "commit": "4a04e95f4b519bc6d0ba553509c6aaba774b068a+dirty", "plan": "1f209501cbe1"}
+{"utc": "2026-12-12T13:44:26+00:00", "experiment": "UNIFIED_STAGE0", "status": "started", "commit": "372f1648f0b0b673dcc39981c435c3d97a3c2fb6+dirty", "plan": "1f209501cbe1"}
+{"utc": "2026-12-12T13:44:55+00:00", "experiment": "UNIFIED_STAGE0", "status": "finished", "commit": "372f1648f0b0b673dcc39981c435c3d97a3c2fb6+dirty", "plan": "1f209501cbe1", "rows": 1852460}
+{"utc": "2026-12-12T13:45:43+00:00", "experiment": "UNIFIED_STAGE0_TABLE", "status": "finished", "commit": "372f1648f0b0b673dcc39981c435c3d97a3c2fb6+dirty", "plan": "1f209501cbe1", "trades": 1400189}
