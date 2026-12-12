@@ -194,3 +194,36 @@
    - that's the same level as the model.
    - **That means most of what the model "chooses" in 2024–26 can be got with one trend rule.**
 - **The verdict per the plan:** R beats M and T in R/trade, but the gain is inside the seed noise, comes from one year, and is clearly worse in the old years. → **Freedom of direction doesn't add anything reliable.** The gain is the trend.
+
+---
+
+## The model with no target (plan `MODEL_POOLS_NOTARGET_PLAN.md`, sha 200d7a36…)
+**The setup:**
+- Same stop (1.25 ATR), **no target**, closing at the end of the day at the latest.
+- The recent-performance features were rebuilt on the new outcomes.
+- Everything else as in v1.
+
+| 2024–26 | Per day | R/trade | Winning days | Best 10 days | Daily Sharpe | Total | Max drawdown | By year (2024/25/26) | R buys / sells |
+|---|---|---|---|---|---|---|---|---|---|
+| v1 partial target | 6.0 | +0.030 | 46.6% | 127% | 0.50 | +130R | −92R | −0.019 / +0.078 / +0.046 | +0.071 / −0.020 |
+| **Model, no target** | 5.4 | **+0.079** | 42.5% | **80%** | **0.95** | **+313R** | −87R | **+0.051 / +0.139 / +0.047** | +0.147 / +0.002 |
+| Random, no target (mean of 50) | 8.8 | +0.029 (sd 0.015) | 42.7% | 293% | 0.56 | +188R | −156R | | +0.068 / −0.019 |
+| All candidates raw, no target | 75 | +0.037 | 38.6% | 97% | 0.90 | | −861R | +0.007 / +0.052 / +0.054 | |
+
+- **Against random:** no random draw out of 50 reached the model's R/trade, and 6% reached its Sharpe.
+- **2018–23:** model −0.036 vs. random −0.045 (24% of draws reached it). A weak gain in the old years.
+- **Details for 2024–26:**
+  - 24 winning months out of 35; the worst month −57R, the best +78R;
+  - the worst day −20R, the best day +31R;
+  - the total without the best 10 days: +62R.
+- **Where the profit comes from:**
+  - 57% of the chosen trades are in the direction of the daily trend: **+0.150**;
+  - against the trend: −0.017;
+  - buys +0.147, sells +0.002.
+
+**The verdict per the plan:** it beats v1 on the daily Sharpe (0.95 vs. 0.50) and beats its random baseline. → **No target + model is better than partial + model** in 2024–26.
+- The concentration (the best 10 days' share) got **lower**, not higher, compared with v1, but the winning days dropped from 47% to 42%.
+
+**Caution:**
+- Most of the profit is from buys and from trades with the daily trend in a rising market.
+- In 2018–23 the gain is weak.

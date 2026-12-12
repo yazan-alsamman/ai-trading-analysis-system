@@ -53,6 +53,7 @@ def main() -> None:
             pt += mdl.predict(X[te]) / 3; pr += mdl.predict(X[tr]) / 3
         pred[te], thr[te] = pt, np.quantile(pr, 0.8)
     print("trained", flush=True)
+    pd.DataFrame({"pred": pred, "thr": thr, "r": nt["r"], "xi": nt["xi"]}).to_parquet(OUT / "preds_notarget.parquet")
     t_ = np.where(np.isfinite(pred), thr, np.inf)
     sel_nt = take(nt, np.nan_to_num(pred, nan=-np.inf), t_)
     P = pd.read_parquet(OUT / "preds.parquet")
@@ -72,9 +73,9 @@ def main() -> None:
             rows.append({"arm": name, "window": wn, **stats(q, dd),
                          "by_year": q.groupby(q["t"].dt.year)["r"].mean().round(3).to_dict()})
         rs = pd.DataFrame([stats(nt[s & w], dd) for s in rnd])
-        rows.append({"arm": "RANDOM no target (mean 50)", "window": wn, **rs.mean().to_dict(),
-                     "share_random_>=_model": float((rs["R/trade"] >= rows[-3]["R/trade"]).mean()),
-                     "share_random_Sharpe_>=_model": float((rs["dSharpe"] >= rows[-3]["dSharpe"]).mean())})
+        rows.append({"arm": "RANDOM no target (mean 50)", "window": wn, **rs.mean().to_dict(), "R_sd": rs["R/trade"].std(),
+                     "share_random_>=_model": float((rs["R/trade"] >= rows[-2]["R/trade"]).mean()),
+                     "share_random_Sharpe_>=_model": float((rs["dSharpe"] >= rows[-2]["dSharpe"]).mean())})
     R = pd.DataFrame(rows)
     R.to_csv(REPORTS / "model_pools_notarget.csv", index=False)
     pd.set_option("display.width", 260)

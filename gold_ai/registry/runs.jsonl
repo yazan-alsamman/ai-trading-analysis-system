@@ -98,3 +98,7 @@
 {"utc": "2026-12-12T08:07:26+00:00", "experiment": "PULLBACK", "status": "ok", "commit": "d435b26167f7d97ecb79008000900c00d666b546+dirty", "plan": "0281f873cdeb"}
 {"utc": "2026-12-12T08:07:45+00:00", "experiment": "MODEL_POOLS_DIR", "status": "started", "commit": "9ade3f5fd26c469b182cd793e354c23f389ebb45+dirty", "plan": "f44d57ee288b"}
 {"utc": "2026-12-12T08:10:17+00:00", "experiment": "MODEL_POOLS_DIR", "status": "finished", "commit": "b9407efee53c644889fb55470e88919ff4137715", "plan": "f44d57ee288b"}
+{"utc": "2026-12-12T08:15:44+00:00", "experiment": "MODEL_POOLS_NOTARGET", "status": "started", "commit": "d1362ad9039a7ed6a7a3b12ff0c548f21e5f96ad", "plan": "200d7a364c8e"}
+{"utc": "2026-12-12T08:17:16+00:00", "experiment": "MODEL_POOLS_NOTARGET", "status": "finished", "commit": "d1362ad9039a7ed6a7a3b12ff0c548f21e5f96ad", "plan": "200d7a364c8e"}
+{"utc": "2026-12-12T08:17:34+00:00", "experiment": "MODEL_POOLS_NOTARGET", "status": "started", "commit": "d1362ad9039a7ed6a7a3b12ff0c548f21e5f96ad+dirty", "plan": "200d7a364c8e"}
+{"utc": "2026-12-12T08:18:59+00:00", "experiment": "MODEL_POOLS_NOTARGET", "status": "finished", "commit": "d1362ad9039a7ed6a7a3b12ff0c548f21e5f96ad+dirty", "plan": "200d7a364c8e"}
