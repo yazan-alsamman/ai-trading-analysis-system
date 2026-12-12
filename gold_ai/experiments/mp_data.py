@@ -11,7 +11,11 @@ from .cand_pool import LAB, X6, load_dip, load_named, load_pool
 from .exit_lab import context, sim_dyn, stops_targets
 from .zones_build import DATASETS
 
-OUT = DATASETS / "model_pools"
+import os
+VERSION = os.environ.get("MP_VERSION", "v1")           # v1 = plan MODEL_POOLS_PLAN.md, v1.1 = + COMPRESS
+OUT = DATASETS / ("model_pools" if VERSION == "v1" else f"model_pools_{VERSION.replace('.', '')}")
+PLAN_FILE = "MODEL_POOLS_PLAN.md" if VERSION == "v1" else f"MODEL_POOLS_PLAN_{VERSION}.md"
+SUFFIX = "" if VERSION == "v1" else "_" + VERSION.replace(".", "")
 STOP, TARGET = "atr125", "partial"
 CLIP = (-1.5, 3.0)
 
@@ -21,6 +25,9 @@ def raw_candidates() -> pd.DataFrame:
     r50 = pd.read_parquet(LAB / "r50_retouch_S2T2.parquet", columns=["m", "side"]).drop_duplicates()
     cmp_ = pd.read_parquet(LAB / "n_composite_macd.parquet", columns=["m", "side"]).drop_duplicates()
     parts += [r50.assign(family="r50_retouch", pool="STRONG"), cmp_.assign(family="composite_macd", pool="STRONG")]
+    if VERSION != "v1":
+        com = pd.read_parquet(LAB / "n_compress.parquet", columns=["m", "side"]).drop_duplicates()
+        parts.append(com.assign(family="compress", pool="STRONG"))
     c = pd.concat(parts, ignore_index=True)[["m", "side", "family", "pool"]]
     c["n_agree"] = c.groupby(["m", "side"])["family"].transform("size")
     return c.drop_duplicates(["m", "side"]).sort_values("m").reset_index(drop=True)   # family = first found

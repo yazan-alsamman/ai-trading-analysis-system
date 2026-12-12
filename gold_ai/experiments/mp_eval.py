@@ -8,7 +8,7 @@ import pandas as pd
 
 from ..settings import REPORTS
 from .cand_lab import load
-from .mp_data import OUT
+from .mp_data import OUT, SUFFIX
 
 MAX_OPEN = 5
 MAIN = ("W12", "thr80")
@@ -97,8 +97,8 @@ def main() -> None:
         rows.append({"rule": "RANDOM same rate (best of 50)", "window": wn, "R/trade": x["R/trade"].max(),
                      "dSharpe": x["dSharpe"].max()})
     R = pd.DataFrame(rows)
-    R.to_csv(REPORTS / "model_pools_eval.csv", index=False)
-    Rn.to_csv(REPORTS / "model_pools_random.csv", index=False)
+    R.to_csv(REPORTS / f"model_pools_eval{SUFFIX}.csv", index=False)
+    Rn.to_csv(REPORTS / f"model_pools_random{SUFFIX}.csv", index=False)
     # main rule details
     q = cand[sel_main].copy()
     q.to_parquet(OUT / "main_trades.parquet")

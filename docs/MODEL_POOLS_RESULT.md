@@ -51,3 +51,54 @@
    - The reason: directional features like the daily trend favor buys when gold is rising.
    - But the correlation with gold's daily move is low (0.05).
 4. **Raw round $50 on its own is still better on the daily Sharpe** (1.42 vs. 0.50) and on the drawdown, with fewer trades.
+
+---
+
+## v1.1: adding COMPRESS (plan `MODEL_POOLS_PLAN_v1.1.md`, sha 8a968c0b…)
+**Rebuilding COMPRESS:**
+- rebuilt through 2026-11 (`cand_families5.py`);
+- it matched all 20,092 minutes of the old file;
+- it added about 7.7 candidates a day (79 a day in total).
+
+| 2024–26, main rule | v1 | **v1.1** |
+|---|---|---|
+| R/trade | +0.030 | **+0.006** |
+| Daily Sharpe | 0.50 | **0.11** |
+| Beats random selection? | yes (no draw out of 50 reached it) | **no** (26% of draws matched or beat it) |
+| By year | −0.019 / +0.078 / +0.046 | −0.032 / +0.015 / +0.047 |
+
+- **COMPRESS's own contribution after selection:** 468 trades, −0.004 (−1.8R).
+- **v1.1 fails the first condition.**
+- **The more important point:** adding one family dropped the result from +0.030 to +0.006. **That means v1's gain isn't solid.** It changes a lot with a small change in the candidates.
+
+## v1.2: treating the concentration with a daily rule chosen monthly (plan `MODEL_POOLS_PLAN_v1.2.md`, sha 596cec6a…)
+**Diagnosis:**
+- Days with more than 9 trades lose (−355R in 2024–26). These are choppy days.
+- **"The first 3 trades a day" looks very strong in 2024–26** (+0.105, Sharpe 1.20).
+- **But it's worse in 2018–23** (−0.052).
+- **Its gain comes from the 18:00–23:00 NY evening trades and from buying in the last two years.**
+
+| 2024–26 | v1 as is | **v1 + monthly choice** | Random + the same monthly choice (mean of 20) | v1.1 + monthly choice |
+|---|---|---|---|---|
+| A day | 6.0 | 3.6 | 3.6 | 3.7 |
+| R/trade | +0.030 | **+0.050** | +0.014 | +0.014 |
+| Daily Sharpe | 0.50 | **0.67** | 0.22 | 0.19 |
+| Profit from the best 10 days | 127% | **112%** | — | 387% |
+| Max drawdown | −92R | −75R | −75R | −66R |
+| By year | −0.019 / +0.078 / +0.046 | **−0.054 / +0.147 / +0.075** | | −0.006 / −0.048 / +0.079 |
+
+- **On v1:** v1.2 passes its written conditions (higher Sharpe, lower concentration, two positive years out of three).
+  - **But the improvement is small:** the best 10 days still bring in more than the whole profit.
+  - **2024 got worse.**
+- **On v1.1:** it doesn't help (below the random comparison).
+- **The chosen rules shift a lot from month to month.** For v1 in 2024–26:
+  - first2 for 6 months;
+  - stop2 for 11 months;
+  - first6 for 7 months;
+  - and the rest scattered.
+
+## The honest reading
+1. **Treating the concentration with daily rules didn't solve the problem.** It improved the numbers a little, but the profit is still concentrated in a few days.
+2. **v1's gain is fragile.** A small change to the candidate list wiped most of it out.
+   - So before building more on top of this model, we need to know whether +0.030 is real or just luck in choosing the family list.
+3. **The strong pattern found (evening + buying in 2024–26)** is a property of recent gold behavior, not a rule for the model.

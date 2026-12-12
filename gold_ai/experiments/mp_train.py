@@ -10,9 +10,9 @@ import pandas as pd
 
 from ..registry import git_commit, log_run, verify
 from ..settings import PKG
-from .mp_data import OUT
+from .mp_data import OUT, PLAN_FILE
 
-PLAN = PKG / "plans" / "MODEL_POOLS_PLAN.md"
+PLAN = PKG / "plans" / PLAN_FILE
 PARAMS = dict(objective="regression", n_estimators=300, learning_rate=0.03, num_leaves=15, min_child_samples=200,
               subsample=0.8, subsample_freq=1, colsample_bytree=0.8, reg_lambda=1.0, verbose=-1)
 SEEDS = (1, 2, 3)

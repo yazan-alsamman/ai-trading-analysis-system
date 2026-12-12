@@ -88,3 +88,5 @@
 {"utc": "2026-12-12T01:29:55+00:00", "experiment": "ZONES_V2_LOCKED_forward", "status": "ok", "commit": "3c972d9dcf8029576eee5b335e11c09056775e2f+dirty", "through": "SEMI_HOLDOUT", "trades": 1261, "total_R": 88.99868645923081, "last_month": "2026-11", "health": "OK", "seconds": 42}
 {"utc": "2026-12-12T02:58:17+00:00", "experiment": "MODEL_POOLS_TRAIN", "status": "started", "commit": "b5e1b4c9edb9829c78c8c2cf7ddc41b2f278a692+dirty", "plan": "330b0f22a7b4"}
 {"utc": "2026-12-12T03:05:42+00:00", "experiment": "MODEL_POOLS_TRAIN", "status": "finished", "commit": "b5e1b4c9edb9829c78c8c2cf7ddc41b2f278a692+dirty", "plan": "330b0f22a7b4"}
+{"utc": "2026-12-12T03:09:44+00:00", "experiment": "MODEL_POOLS_TRAIN", "status": "started", "commit": "bc593367289da24a6a527b0d04959388fa76a4f8+dirty", "plan": "8a968c0bcc39"}
+{"utc": "2026-12-12T03:13:49+00:00", "experiment": "MODEL_POOLS_TRAIN", "status": "finished", "commit": "db0795c84292d745cc09114ff4a58f7843a4df80+dirty", "plan": "8a968c0bcc39"}
