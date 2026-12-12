@@ -119,3 +119,6 @@
 {"utc": "2026-12-12T09:25:37+00:00", "experiment": "BOOK4", "status": "finished", "commit": "89e592a18e312727f1d5649ee700d52b05ae2151+dirty", "plan": "3358144d6ec2"}
 {"utc": "2026-12-12T09:27:50+00:00", "experiment": "BOOK4_WEIGHT", "status": "started", "commit": "e298fb444877c6488574a6f50114685bc73d58b1+dirty", "plan": "d4bc53346a03"}
 {"utc": "2026-12-12T09:28:03+00:00", "experiment": "BOOK4_WEIGHT", "status": "finished", "commit": "e298fb444877c6488574a6f50114685bc73d58b1+dirty", "plan": "d4bc53346a03"}
+{"utc": "2026-12-12T09:29:16+00:00", "experiment": "MODEL_POOLS_HYBRID", "status": "started", "commit": "a5477db170e9fd3e54a430534c9b75a6acb64927+dirty", "plan": "adda355bcd8a"}
+{"utc": "2026-12-12T09:29:54+00:00", "experiment": "BOOK4_RISK", "status": "started", "commit": "a5477db170e9fd3e54a430534c9b75a6acb64927+dirty", "plan": "b0adfeed46d3"}
+{"utc": "2026-12-12T09:30:11+00:00", "experiment": "BOOK4_RISK", "status": "finished", "commit": "a5477db170e9fd3e54a430534c9b75a6acb64927+dirty", "plan": "b0adfeed46d3"}

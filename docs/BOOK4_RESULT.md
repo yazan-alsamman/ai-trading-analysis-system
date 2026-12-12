@@ -88,3 +88,33 @@
 - A small fixed weight (0.25–0.5) gives a higher Sharpe (1.63–1.65), a smaller drawdown, and less concentration in both windows.
 - **But the choice of 0.5 was made after seeing the numbers.**
 - A rule that's justified in advance is **equal risk:** each engine gets a weight so that its daily swing equals the others'. This needs its own plan.
+
+---
+
+## Equal-risk weights (plan `BOOK4_RISK_PLAN.md`, sha b0adfeed…)
+- **Every month:**
+  - each engine's weight = 1 / its daily swing over the 12 months before;
+  - then the weights are scaled to sum to 4.
+- **A fixed rule, nothing chosen from the result.**
+
+| | Window | Total | Daily Sharpe | Winning days | Best 10 days | Max drawdown | Winning months | By year |
+|---|---|---|---|---|---|---|---|---|
+| **Equal risk** | 2024-07 → 2026-11 | +299R | **1.71** | 48% | **52%** | **−72R** | 21/29 | +35 / +111 / +153 |
+| Fixed 1 | 2024-07 → 2026-11 | +482R | 1.49 | 46% | 61% | −119R | 22/29 | +89 / +220 / +173 |
+| Equal risk | 2024-01 → 2026-11 | +380R | 1.51 | 47% | 58% | −72R | 25/35 | +116 / +111 / +153 |
+| Fixed 1 | 2024-01 → 2026-11 | +563R | 1.44 | 46% | 54% | −119R | 26/35 | +170 / +220 / +173 |
+
+**The weights it chose:**
+- the model **0.21–0.34**;
+- $50 1.07–1.76;
+- the zones 0.75–0.97;
+- LEVELS 1.17–1.69.
+
+The weights are stable from month to month (no sudden jumps like the earlier rule).
+
+**The verdict per the plan:** Sharpe 1.71 vs. 1.49, and the best 10 days' share 52% vs. 61%. → **Passed.** ✔
+
+**About the smaller total:**
+- It's smaller because the model's weight is small.
+- But the daily swing is also smaller (the drawdown −72R vs. −119R).
+- With the same drawdown we can raise the risk per trade about 1.6×, and the total becomes ≈ +480R with a higher Sharpe.
