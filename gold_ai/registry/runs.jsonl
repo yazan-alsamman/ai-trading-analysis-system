@@ -117,3 +117,5 @@
 {"utc": "2026-12-12T08:58:36+00:00", "experiment": "BOOK4", "status": "finished", "commit": "2e70d8e91d071fe1510f48d97ef2dfe2bba3456e+dirty", "plan": "76f5ebeff37f"}
 {"utc": "2026-12-12T09:25:23+00:00", "experiment": "BOOK4", "status": "started", "commit": "89e592a18e312727f1d5649ee700d52b05ae2151+dirty", "plan": "3358144d6ec2"}
 {"utc": "2026-12-12T09:25:37+00:00", "experiment": "BOOK4", "status": "finished", "commit": "89e592a18e312727f1d5649ee700d52b05ae2151+dirty", "plan": "3358144d6ec2"}
+{"utc": "2026-12-12T09:27:50+00:00", "experiment": "BOOK4_WEIGHT", "status": "started", "commit": "e298fb444877c6488574a6f50114685bc73d58b1+dirty", "plan": "d4bc53346a03"}
+{"utc": "2026-12-12T09:28:03+00:00", "experiment": "BOOK4_WEIGHT", "status": "finished", "commit": "e298fb444877c6488574a6f50114685bc73d58b1+dirty", "plan": "d4bc53346a03"}

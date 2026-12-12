@@ -63,3 +63,28 @@
 - The three portfolio without the model has a higher Sharpe (1.61) and a much smaller drawdown (−53R), but a lower total.
 - The model adds a lot of profit, but with a big daily swing.
 - A smaller weight for the model may be better for the daily Sharpe. That needs its own plan.
+
+---
+
+## The model's weight (plan `BOOK4_WEIGHT_PLAN.md`, sha d4bc5334…)
+- **Every month:** the weight (0 / 0.25 / 0.5 / 0.75 / 1) that gave the highest daily Sharpe over the 12 months before.
+- The other engines at 1R.
+
+| 2024-07 → 2026-11 | Trades a day | Total | Daily Sharpe | Best 10 days | Max drawdown | By year (2024 H2 / 2025 / 2026) |
+|---|---|---|---|---|---|---|
+| **Adaptive weight** | 7.4 | +318R | 1.44 | 72% | −104R | +24 / +151 / +143 |
+| Fixed 1 (as it is) | 10.3 | +482R | **1.49** | 61% | −119R | +89 / +220 / +173 |
+| Fixed 0.5 (for information) | 7.6 | +332R | 1.63 | 53% | −82R | +57 / +128 / +147 |
+| Fixed 0.25 (for information) | 6.3 | +257R | 1.65 | 52% | −65R | +40 / +82 / +134 |
+| Fixed 0 (without the model) | 5.0 | +182R | 1.42 | 63% | −53R | +24 / +37 / +121 |
+
+**The verdict per the plan:** the adaptive weight **didn't beat** the fixed weight 1 (1.44 vs. 1.49), and it raised the concentration. → **Failed.**
+- **Why:**
+  - at the end of 2024 it switched the model off (weight 0), right before its big year in 2025;
+  - then it brought it back after the profit was over.
+  - Choosing by the past 12 months chases the past.
+
+**For information:**
+- A small fixed weight (0.25–0.5) gives a higher Sharpe (1.63–1.65), a smaller drawdown, and less concentration in both windows.
+- **But the choice of 0.5 was made after seeing the numbers.**
+- A rule that's justified in advance is **equal risk:** each engine gets a weight so that its daily swing equals the others'. This needs its own plan.
