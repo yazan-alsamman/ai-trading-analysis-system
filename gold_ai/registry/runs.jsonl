@@ -142,3 +142,5 @@
 {"utc": "2026-12-12T11:27:28+00:00", "experiment": "COMP_EXIT", "status": "finished", "commit": "c77d6f4921bcede4d120f64b497ec030c9872e49+dirty", "plan": "2870e4293cce"}
 {"utc": "2026-12-12T11:45:58+00:00", "experiment": "TREND_FILTER", "status": "started", "commit": "3ab1c6c86bcf77b015103902895132724b99331e+dirty", "plan": "19591a3f6785"}
 {"utc": "2026-12-12T11:46:07+00:00", "experiment": "TREND_FILTER", "status": "finished", "commit": "3ab1c6c86bcf77b015103902895132724b99331e+dirty", "plan": "19591a3f6785", "chosen": "None"}
+{"utc": "2026-12-12T11:51:28+00:00", "experiment": "AGREE_SELECTOR", "status": "started", "commit": "cfa9c2e4e5f8e8807b1da10f7bf9a3dadca90e3c+dirty", "plan": "e6ffdbc15b4b"}
+{"utc": "2026-12-12T11:51:38+00:00", "experiment": "AGREE_SELECTOR", "status": "finished", "commit": "cfa9c2e4e5f8e8807b1da10f7bf9a3dadca90e3c+dirty", "plan": "e6ffdbc15b4b", "chosen": "None"}
