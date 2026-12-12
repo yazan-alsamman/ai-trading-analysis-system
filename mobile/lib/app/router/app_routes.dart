@@ -81,6 +81,16 @@ abstract final class AppRoutes {
     };
   }
 
+  /// R7a: تفاصيل AI setup حقيقي - جوّا التبويب الحالي (`/signals/ai-setup/:id`،
+  /// `/<tab>/ai-setup/:id`). المعرّف فيه `:` → مرمّز.
+  static String aiSetup(String setupId, {ShellTab tab = ShellTab.signals}) => switch (tab) {
+        ShellTab.signals || ShellTab.profile => '$signals/ai-setup/${_segment(setupId)}',
+        _ => '${AppRoutes.tab(tab)}/ai-setup/${_segment(setupId)}',
+      };
+
+  /// R7b: نتيجة تحليل صورة الشارت (تبويب Assistant بس)
+  static String chartAnalysis(String analysisId) => '$assistant/chart-analysis/${_segment(analysisId)}';
+
   static const String insights = '$signals/insights';
   static const String aiInsights = '$signals/ai-insights';
   static const String backtest = '$signals/backtest';
@@ -91,7 +101,25 @@ abstract final class AppRoutes {
 
   /// N1: قارئ المقال الأصلي (شاشة كاملة على الجذر، فوق صفحة الخبر)
   static String newsReader(String articleId) => '${newsDetail(articleId)}/read';
-  static String expertChat(String expertId) => '$community/experts/${_segment(expertId)}/chat';
+  /// R8: ملف خبير (الخطط، الاشتراك)
+  static String expertDetail(String expertId) => '$community/experts/${_segment(expertId)}';
+
+  /// R6c: محادثتك مع خبير (المشترك: فتح / إنشاء من ملفه)
+  static String expertChat(String expertId) => '${expertDetail(expertId)}/chat';
+
+  /// R6c: محادثة معروفة بمعرّفها (لوحة الخبير، إشعار `chat_message`) - شاشة
+  /// كاملة على الجذر
+  static String conversation(String conversationId) => '/conversations/${_segment(conversationId)}';
+
+  /// R6c: لوحة الخبير (للخبير بس) - من Profile، أو من Community لما يفتح ملفه
+  static String expertDashboard({ShellTab tab = ShellTab.profile}) =>
+      '${AppRoutes.tab(tab == ShellTab.community ? ShellTab.community : ShellTab.profile)}/expert-dashboard';
+
+  /// كل محادثات اللوحة ("View all")
+  static String expertDashboardMessages({ShellTab tab = ShellTab.profile}) => '${expertDashboard(tab: tab)}/messages';
+
+  /// "See your page as traders see it": ملفك متل ما بيشوفه المتداول
+  static String expertDashboardPreview({ShellTab tab = ShellTab.profile}) => '${expertDashboard(tab: tab)}/preview';
 
   static const String editProfile = '$profile/edit';
   static const String security = '$profile/security';

@@ -7,13 +7,16 @@ import '../theme/theme_context.dart';
 ///
 /// الوميض مش المعنى الوحيد: التغيّر دايمًا معروض جنبه بسهم وإشارة.
 class PriceFlash extends StatefulWidget {
-  const PriceFlash({super.key, required this.price, required this.text, this.style});
+  const PriceFlash({super.key, required this.price, required this.text, this.style, this.flash = true});
 
   final double price;
 
   /// السعر منسّق بدقة الأداة
   final String text;
   final TextStyle? style;
+
+  /// R7a3: false = no flash (a real market that is closed)
+  final bool flash;
 
   @override
   State<PriceFlash> createState() => _PriceFlashState();
@@ -30,7 +33,7 @@ class _PriceFlashState extends State<PriceFlash> with SingleTickerProviderStateM
   @override
   void didUpdateWidget(PriceFlash old) {
     super.didUpdateWidget(old);
-    if (widget.price != old.price && widget.text != old.text && !context.reduceMotion) {
+    if (widget.flash && widget.price != old.price && widget.text != old.text && !context.reduceMotion) {
       _up = widget.price > old.price;
       _controller.forward(from: 0);
     }

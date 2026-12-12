@@ -22,8 +22,8 @@ enum SubscriptionStatus {
   }
 }
 
-/// اشتراك المستخدم عند خبير (`SubscriptionRead` بـ backend/app/schemas/experts.py).
-/// بيانات الدفع (`payment_method`) ما بتنقرا ولا بتنحفظ بالتطبيق.
+/// اشتراك المستخدم عند خبير (`SubscriptionRead`، `GET /me/subscriptions` = المصدر
+/// الوحيد للحالة). بيانات الدفع (`payment_method`) والفواتير ما بتنقرا أبدًا.
 @immutable
 final class ExpertSubscription {
   const ExpertSubscription({
@@ -41,6 +41,9 @@ final class ExpertSubscription {
     required this.createdAt,
     this.cancelAtPeriodEnd = false,
     this.canceledAt,
+    this.nextChargeAt,
+    this.graceEndsAt,
+    this.endedAt,
   });
 
   final String id;
@@ -53,17 +56,31 @@ final class ExpertSubscription {
   final String currency;
   final PlanInterval interval;
   final Map<String, bool> perks;
+
+  /// آخر التجربة (`trialing`) / التجديد الجاي / آخر يوم بعد الإلغاء
   final DateTime currentPeriodEnd;
   final DateTime createdAt;
+
+  /// انلغى بآخر الفترة (الوصول بيضل لـ [currentPeriodEnd]، و Resume بيرجّعه)
   final bool cancelAtPeriodEnd;
   final DateTime? canceledAt;
+  final DateTime? nextChargeAt;
 
-  /// "مش منتهي" متل الـ backend: تجربة / فعّال / دفعة متأخرة (فترة سماح)
+  /// `past_due`: آخر فترة السماح (3 أيام)
+  final DateTime? graceEndsAt;
+  final DateTime? endedAt;
+
+  /// الوصول متل الخادم: تجربة / فعّال / دفعة متأخرة (فترة سماح)
   bool get isEntitled =>
       status == SubscriptionStatus.trialing ||
       status == SubscriptionStatus.active ||
       status == SubscriptionStatus.pastDue;
 
-  /// قاعدة الوصول للمحادثة: اشتراك مش منتهي وفيه ميزة `chat`
-  bool get allowsChat => isEntitled && (perks['chat'] ?? false);
+  bool hasPerk(String perk) => isEntitled && (perks[perk] ?? false);
+
+  /// قاعدة الوصول للمحادثة (R6c): اشتراك مش منتهي وفيه ميزة `chat`
+  bool get allowsChat => hasPerk('chat');
+
+  /// التاريخ تحت "Subscribed": آخر التجربة / التجديد / النهاية بعد الإلغاء
+  DateTime get renewsOn => nextChargeAt ?? currentPeriodEnd;
 }

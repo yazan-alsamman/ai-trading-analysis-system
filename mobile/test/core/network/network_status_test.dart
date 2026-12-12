@@ -6,7 +6,6 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:trading_app/app/router/app_routes.dart';
 import 'package:trading_app/core/data/network_status.dart';
 import 'package:trading_app/core/network/api_exception.dart';
 import 'package:trading_app/core/network/connectivity_source.dart';
@@ -21,6 +20,7 @@ import 'package:trading_app/features/signals/models/opportunity.dart';
 import 'package:trading_app/features/signals/models/signal_profile.dart';
 import 'package:trading_app/features/signals/view_models/signals_feed_view_model.dart';
 
+import '../../helpers/legacy_signals_host.dart';
 import '../../helpers/test_app.dart';
 
 final class _FailingSource implements ConnectivitySource {
@@ -155,7 +155,8 @@ void main() {
       final repo = _UnreachableSignals();
       usePhoneSize(tester);
       await tester.pumpWidget(await testScope(
-        const TestApp(initialRoute: AppRoutes.signals),
+        // R7a2: the simulated list left the Signals tab (kept for later, own host)
+        const TestApp(home: LegacySignalsHost()),
         overrides: [signalsRepositoryProvider.overrideWithValue(repo)],
       ));
       await settleMocks(tester);

@@ -9,19 +9,16 @@ import '../../../core/database/cache_support.dart';
 import '../../../core/database/user_cache_guard.dart';
 import '../../../providers/locale_provider.dart';
 import '../data/caching_notifications_repository.dart';
-import '../data/notification_preferences_repository.dart';
 import '../data/notifications_repository.dart';
 import '../models/app_notification.dart';
-import '../models/notification_preferences.dart' as prefs;
 
 /// ViewModel مركز الإشعارات (مشترك: الجرس بالـ Home بيقرأ عدد غير المقروء).
 ///
 /// - تبديل اللغة بيعيد التحميل (النص من الخادم بلغة الحساب).
 /// - مقروء / حذف متفائلين (الواجهة فورًا) وبيرجعوا لو فشل الطلب.
 /// - سحب للتحديث مرتين ورا بعض: نتيجة الطلب الأقدم بتنرمى (عدّاد أجيال).
-/// - H4b: تنبيهات السعر والفرص بتتبع التفضيلات (قناة "داخل التطبيق" + النوع)؛
-///   المطفي ما بيظهر بالقائمة ولا بالجرس - **بالمحاكاة بس**: الخادم بيعبّي
-///   الصندوق دايمًا (R6a).
+/// - R6d: الخادم بيعبّي الصندوق دايمًا (ما في فلتر "داخل التطبيق")؛ إشعار حي
+///   (WebSocket `notification`) بينضاف فوق مرة وحدة ([insertLive]).
 /// - R6a (الخادم): صفحات ([loadMore])، عدد غير المقروء من `/unread-count`
 ///   ([serverUnread]) بدون polling (فتح التطبيق، فتح الشاشة، السحب)، والحذف
 ///   مأجّل ([commitRemove] / [undoRemove] / [commitPendingRemovals]) لأنو ما في
@@ -57,7 +54,6 @@ class NotificationsViewModel extends AsyncNotifier<List<AppNotification>> {
   @override
   Future<List<AppNotification>> build() async {
     final language = ref.watch(localeProvider.select((l) => l.languageCode));
-    ref.watch(_inAppKindsProvider);
     final repo = ref.watch(notificationsRepositoryProvider);
     // H5c: حساب تاني (أو خروج): الصندوق والعدّاد القديمين بينمسحوا من الذاكرة
     // قبل إعادة البناء (Riverpod بيحمل القيمة السابقة لقدّام، حتى offline)
@@ -85,7 +81,7 @@ class NotificationsViewModel extends AsyncNotifier<List<AppNotification>> {
     _generation++;
     final (first, unread) = await _firstPage(repo, language);
     _apply(first, unread);
-    return _delivered(first.items);
+    return first.items;
   }
 
   /// أول صفحة + عدد غير المقروء (فشل العدّاد ما بيوقف القائمة)
@@ -119,10 +115,10 @@ class NotificationsViewModel extends AsyncNotifier<List<AppNotification>> {
     if (generation != _generation) return;
     _apply(first, unread);
     // حذف لسّا مأجّل ما بيرجع يبيّن مع القائمة الجديدة
-    state = AsyncData(_delivered([
+    state = AsyncData([
       for (final n in first.items)
         if (!_pendingDeletes.isPending(n.id)) n,
-    ]));
+    ]);
   }
 
   /// R6a: الصفحة الجاية (زر "Show more"). مكرّر (انزاح بالخادم) بينرمى.
@@ -141,10 +137,8 @@ class NotificationsViewModel extends AsyncNotifier<List<AppNotification>> {
       final seen = {for (final n in state.valueOrNull ?? current) n.id};
       state = AsyncData([
         ...?state.valueOrNull,
-        ..._delivered([
-          for (final n in next.items)
-            if (!seen.contains(n.id) && !_pendingDeletes.isPending(n.id)) n,
-        ]),
+        for (final n in next.items)
+          if (!seen.contains(n.id) && !_pendingDeletes.isPending(n.id)) n,
       ]);
     } finally {
       _loadingMore = false;
@@ -158,19 +152,39 @@ class NotificationsViewModel extends AsyncNotifier<List<AppNotification>> {
     if (current != null) state = AsyncData([...current]);
   }
 
-  List<AppNotification> _delivered(List<AppNotification> list) {
-    // R6a: الخادم بيعبّي الصندوق دايمًا، ما في فلتر "داخل التطبيق" (H4b TODO(API))
-    if (ref.read(notificationsRealProvider)) return list;
-    final allowed = ref.read(_inAppKindsProvider);
-    return [
-      for (final n in list)
-        if (switch (n.kind) {
-          NotificationKind.priceAlert => allowed.priceAlert,
-          NotificationKind.opportunity => allowed.opportunity,
-          NotificationKind.system => true,
-        })
-          n,
-    ];
+  /// R6d: إشعار وصل عالـ WebSocket (`notification`). الصندوق محمّل = بينضاف
+  /// فوق مرة وحدة (نفس الـ id = بيتحدّث بمكانه فوق، متل "N people liked")،
+  /// والجرس +1 إذا جديد وغير مقروء. مش محمّل = ولا شي (بينحمّل لاحقًا ومعو).
+  /// true = انضاف أو تحدّث.
+  bool insertLive(AppNotification notification) {
+    final current = state.valueOrNull;
+    if (current == null || state.isLoading || _pendingDeletes.isPending(notification.id)) return false;
+    final index = current.indexWhere((n) => n.id == notification.id);
+    final before = index < 0 ? null : current[index];
+    if (before == null) {
+      if (!notification.isRead) _adjustUnread(1);
+    } else if (before.isRead && !notification.isRead) {
+      _adjustUnread(1);
+    } else if (!before.isRead && notification.isRead) {
+      _adjustUnread(-1);
+    }
+    state = AsyncData([notification, for (final n in current) if (n.id != notification.id) n]);
+    return true;
+  }
+
+  /// R6d: بعد إعادة اتصال الـ WebSocket: عدد غير المقروء مرة وحدة (يلي وصل
+  /// وقت الانقطاع ما انضاف). فشل = بيضل متل ما هو.
+  Future<void> refreshUnreadCount() async {
+    if (state.valueOrNull == null || ref.read(networkStatusProvider) == NetworkStatus.offline) return;
+    final generation = _generation;
+    try {
+      final count = await _repo.unreadCount();
+      if (count == null || generation != _generation) return;
+      _serverUnread = count;
+      _notify();
+    } catch (_) {
+      // الفتح / السحب الجاي بيصحّحه
+    }
   }
 
   void _adjustUnread(int delta) {
@@ -182,7 +196,7 @@ class NotificationsViewModel extends AsyncNotifier<List<AppNotification>> {
     final before = _find(id);
     if (before == null || before.isRead == read) return;
     // الخادم ما عندو "غير مقروء" (السحب بيعلّم مقروء بس)
-    if (!read && !_repo.supportsRestore) return;
+    if (!read) return;
     _adjustUnread(read ? -1 : 1);
     _replace(before.withRead(read));
     try {
@@ -209,8 +223,8 @@ class NotificationsViewModel extends AsyncNotifier<List<AppNotification>> {
     }
   }
 
-  /// بيرجّع الإشعار المحذوف (لزر Undo). المحاكاة: الحذف هلق ([restore] بيرجّعه).
-  /// الخادم (R6a): الصف بيختفي هلق والـ DELETE بيستنّى [commitRemove].
+  /// بيرجّع الإشعار المحذوف (لزر Undo). الصف بيختفي هلق والـ DELETE بيستنّى
+  /// [commitRemove] (R6a: ما في restore بالخادم).
   Future<AppNotification?> remove(String id) async {
     final current = state.valueOrNull ?? const <AppNotification>[];
     final index = current.indexWhere((n) => n.id == id);
@@ -219,28 +233,18 @@ class NotificationsViewModel extends AsyncNotifier<List<AppNotification>> {
     if (!removed.isRead) _adjustUnread(-1);
     state = AsyncData([...current]..removeAt(index));
     final repo = _repo;
-    if (!repo.supportsRestore) {
-      _pendingDeletes.add(id, () async {
-        try {
-          await repo.delete(id);
-          _committedDeletes++;
-        } catch (_) {
-          // ما انحذف: بيرجع مكانه
-          if (!removed.isRead) _adjustUnread(1);
-          _insert(removed);
-          rethrow;
-        }
-      });
-      return removed;
-    }
-    try {
-      await repo.delete(id);
-      return removed;
-    } catch (_) {
-      if (!removed.isRead) _adjustUnread(1);
-      _insert(removed);
-      rethrow;
-    }
+    _pendingDeletes.add(id, () async {
+      try {
+        await repo.delete(id);
+        _committedDeletes++;
+      } catch (_) {
+        // ما انحذف: بيرجع مكانه
+        if (!removed.isRead) _adjustUnread(1);
+        _insert(removed);
+        rethrow;
+      }
+    });
+    return removed;
   }
 
   /// R6a: الـ snackbar تسكّرت بدون Undo → الـ DELETE هلق. الفشل بيرجّع الصف
@@ -255,13 +259,8 @@ class NotificationsViewModel extends AsyncNotifier<List<AppNotification>> {
       // ما انبعت شي: الصف بيرجع بس
       if (!notification.isRead) _adjustUnread(1);
       _insert(notification);
-      return;
     }
-    // انبعت (أو الخادم): ما في استرجاع، وما منعيد إنشاء إشعار عملو الخادم
-    if (!_repo.supportsRestore) return;
-    await _repo.restore(notification.id);
-    if (!notification.isRead) _adjustUnread(1);
-    _insert(notification);
+    // انبعت: ما في استرجاع، وما منعيد إنشاء إشعار عملو الخادم
   }
 
   AppNotification? _find(String id) {
@@ -285,15 +284,6 @@ class NotificationsViewModel extends AsyncNotifier<List<AppNotification>> {
     state = AsyncData(current);
   }
 }
-
-/// أنواع بتوصل داخل التطبيق (H4b) - تغيير غيرها ما بيعيد التحميل
-final _inAppKindsProvider = Provider<({bool priceAlert, bool opportunity})>((ref) {
-  final p = ref.watch(notificationPreferencesProvider);
-  return (
-    priceAlert: p.deliversInApp(prefs.NotificationKind.priceAlert),
-    opportunity: p.deliversInApp(prefs.NotificationKind.opportunity),
-  );
-});
 
 final notificationsViewModelProvider =
     AsyncNotifierProvider<NotificationsViewModel, List<AppNotification>>(NotificationsViewModel.new);

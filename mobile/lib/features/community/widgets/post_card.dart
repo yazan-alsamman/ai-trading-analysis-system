@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/router/app_navigator.dart';
 import '../../../core/data/clock.dart';
 import '../../../core/format/formatters.dart';
 import '../../../core/theme/theme_context.dart';
+import '../../../core/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../models/user_model.dart';
+import '../data/experts_repository.dart';
 import '../models/post.dart';
 import 'author_role_badge.dart';
 
@@ -15,7 +19,8 @@ import 'author_role_badge.dart';
 /// لمنشورات غيرك.
 ///
 /// مقفول (`locked`، منشور للمشتركين): قفل + "For subscribers"، العنوان والمقتطف
-/// كما رجعوا، وبدل زر التعليقات سطر "Comments are for subscribers" (ما في Subscribe لهلق، R8).
+/// كما رجعوا، وبدل زر التعليقات سطر "Comments are for subscribers". R8: زر
+/// "Subscribe" بس إذا الكاتب خبير إلو ملف حقيقي بخطة ([_LockedSubscribe]).
 class PostCard extends ConsumerWidget {
   const PostCard({
     super.key,
@@ -155,6 +160,7 @@ class PostCard extends ConsumerWidget {
                         padding: const EdgeInsets.only(top: AppSpacing.xxs),
                         child: _SymbolChip(symbol: symbol, onTap: onSymbol == null ? null : () => onSymbol!(symbol)),
                       ),
+                    if (post.locked) _LockedSubscribe(post: post),
                   ],
                 ),
               ),
@@ -173,6 +179,43 @@ class PostCard extends ConsumerWidget {
                 ],
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// R8: منشور مقفول → "Subscribe" (بيفتح ملف الكاتب) بس لما الكاتب ينطابق
+/// بملف خبير حقيقي: الدور `expert` + `GET /experts/{author.id}` موجود (معرّف
+/// الخبير = معرّف حسابه، نفس `author.id`) + فيه خطة. غير هيك ولا زر (متل R6b).
+class _LockedSubscribe extends ConsumerWidget {
+  const _LockedSubscribe({required this.post});
+
+  final Post post;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = post.authorId;
+    if (!post.locked || post.isOwn || id == null || post.authorRole != UserRole.expert) {
+      return const SizedBox.shrink();
+    }
+    final expert = ref.watch(expertDetailProvider(id)).valueOrNull;
+    if (expert == null || expert.id != id || expert.plans.isEmpty) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(top: AppSpacing.sm, end: AppSpacing.xs),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: MergeSemantics(
+          child: Semantics(
+            hint: l10n.postSubscribeHint(expert.name),
+            child: AppButton.secondary(
+              label: l10n.expertSubscribe,
+              icon: Icons.lock_open_rounded,
+              compact: true,
+              onPressed: () => context.pushExpertDetail(id),
+            ),
           ),
         ),
       ),

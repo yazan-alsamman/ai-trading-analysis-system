@@ -23,9 +23,9 @@ import 'package:trading_app/features/markets/data/simulated_market_source.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
 import 'package:trading_app/features/signals/data/signals_repository.dart';
 import 'package:trading_app/features/signals/models/model_accuracy.dart';
-import 'package:trading_app/features/signals/views/signals_screen.dart';
 import 'package:trading_app/features/signals/widgets/accuracy_line.dart';
 
+import '../../helpers/legacy_signals_host.dart';
 import '../../helpers/test_app.dart';
 
 Map<String, Object?> payload({int days = 30, int resolved = 40, int hits = 22}) => {
@@ -505,7 +505,7 @@ void main() {
   group('accuracy line → Insights', () {
     testWidgets('opens once on a double tap, back returns to Signals', (tester) async {
       usePhoneSize(tester, height: 1200);
-      await tester.pumpWidget(await testScope(const TestApp(home: SignalsScreen())));
+      await tester.pumpWidget(await testScope(const TestApp(home: LegacySignalsHost())));
       await tester.pumpAndSettle();
       final line = find.byType(AccuracyLine);
       expect(tester.getSize(line).height, greaterThanOrEqualTo(48));
@@ -525,9 +525,9 @@ void main() {
 
     testWidgets('the Insights headline equals the accuracy line', (tester) async {
       usePhoneSize(tester, height: 1200);
-      await tester.pumpWidget(await testScope(const TestApp(home: SignalsScreen())));
+      await tester.pumpWidget(await testScope(const TestApp(home: LegacySignalsHost())));
       await tester.pumpAndSettle();
-      final container = ProviderScope.containerOf(tester.element(find.byType(SignalsScreen)));
+      final container = ProviderScope.containerOf(tester.element(find.byType(LegacySignalsHost)));
       final line = container.read(modelAccuracyProvider).requireValue;
       await tester.tap(find.byType(AccuracyLine));
       await tester.pumpAndSettle();

@@ -8,15 +8,12 @@ import 'package:trading_app/core/network/api_exception.dart';
 import 'package:trading_app/features/assistant/data/assistant_repository.dart';
 import 'package:trading_app/features/assistant/models/assistant_models.dart';
 import 'package:trading_app/features/auth/data/auth_api.dart';
-import 'package:trading_app/features/risk/models/risk_limits.dart';
 import 'package:trading_app/models/user_model.dart';
 
 import '../../helpers/fake_api.dart';
 
 /// الربط الحقيقي: الدخول (`/auth/login` + `/users/me`) والمساعد (`/ai/chat`).
 void main() {
-  const context = AssistantContext(limits: RiskLimits.defaults);
-
   group('AuthApi', () {
     test('login: tokens from /auth/login, user from /users/me with the new access token', () async {
       final adapter = FakeApiAdapter((o) {
@@ -78,7 +75,7 @@ void main() {
   });
 
   group('ApiAssistantRepository', () {
-    test('sends the question and language; the answer is the model reply plus its disclaimer', () async {
+    test('sends the turns and language; the answer is the model reply, its disclaimer and quota', () async {
       final adapter = FakeApiAdapter((_) => const FakeReply(200, {
             'reply': 'Gold is driven by the dollar and yields today.',
             'language': 'en',
@@ -87,10 +84,11 @@ void main() {
             'quota': {'limit': 30, 'used': 1, 'remaining': 29, 'resets_at': '2026-12-02T00:00:00Z'},
             'disclaimer': 'Educational only, not financial advice.',
           }));
-      final answer = await ApiAssistantRepository(fakeApiClient(adapter)).ask('What moves gold?', context: context, languageCode: 'en');
-      expect(answer.simulated, isFalse);
-      expect(answer.text, contains('dollar and yields'));
-      expect(answer.text, contains('not financial advice'));
+      final answer = await ApiAssistantRepository(fakeApiClient(adapter))
+          .ask(turns: const [ChatTurn.user('What moves gold?')], language: 'en');
+      expect(answer.reply, contains('dollar and yields'));
+      expect(answer.disclaimer, contains('not financial advice'));
+      expect(answer.quota!.remaining, 29);
       expect(adapter.to('/ai/chat').single.data, {
         'messages': [
           {'role': 'user', 'content': 'What moves gold?'},
@@ -99,22 +97,24 @@ void main() {
       });
     });
 
-    test('503 → rule-based answer that says the model is unavailable', () async {
+    test('R7b: 503 not_configured is an error with its reason (no rule-based answer any more)', () async {
       final adapter = FakeApiAdapter((_) => const FakeReply(503, {'detail': {'code': 'not_configured', 'message': 'x'}}));
-      final answer = await ApiAssistantRepository(fakeApiClient(adapter)).ask('اشرح التحليل', context: context, languageCode: 'ar');
-      expect(answer.simulated, isTrue);
-      expect(answer.text, startsWith('نموذج الذكاء الاصطناعي غير متاح الآن'));
+      await expectLater(
+        ApiAssistantRepository(fakeApiClient(adapter)).ask(turns: const [ChatTurn.user('اشرح')], language: 'ar'),
+        throwsA(isA<ChatFailure>().having((f) => f.kind, 'kind', ChatFailureKind.unavailable)),
+      );
     });
 
-    test('429 quota_exceeded → rule-based answer; a 422 from the model is an error', () async {
+    test('429 quota_exceeded and 422 blocked are errors with their reasons', () async {
       final quota = FakeApiAdapter((_) => const FakeReply(429, {'detail': {'code': 'quota_exceeded', 'message': 'x'}}));
-      final answer = await ApiAssistantRepository(fakeApiClient(quota)).ask('hi', context: context, languageCode: 'en');
-      expect(answer.text, startsWith('You have used today’s AI questions'));
-
+      await expectLater(
+        ApiAssistantRepository(fakeApiClient(quota)).ask(turns: const [ChatTurn.user('hi')], language: 'en'),
+        throwsA(isA<ChatFailure>().having((f) => f.kind, 'kind', ChatFailureKind.quota)),
+      );
       final blocked = FakeApiAdapter((_) => const FakeReply(422, {'detail': {'code': 'blocked', 'message': 'x'}}));
       await expectLater(
-        ApiAssistantRepository(fakeApiClient(blocked)).ask('hi', context: context, languageCode: 'en'),
-        throwsA(isA<ApiException>()),
+        ApiAssistantRepository(fakeApiClient(blocked)).ask(turns: const [ChatTurn.user('hi')], language: 'en'),
+        throwsA(isA<ChatFailure>().having((f) => f.kind, 'kind', ChatFailureKind.blocked)),
       );
     });
   });

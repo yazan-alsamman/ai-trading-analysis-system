@@ -2,19 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/router/app_navigator.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/settings_group.dart';
 import '../../../l10n/app_localizations.dart';
-import '../data/notification_preferences_repository.dart';
-import '../models/notification_preferences.dart';
 import '../models/telegram_link.dart';
+import '../view_models/notification_preferences_view_model.dart';
 import '../view_models/telegram_link_view_model.dart';
 import 'telegram_connect_sheet.dart';
 
-/// قناة Telegram بتفضيلات الإشعارات (H4b): المفتاح معطّل لحد ما ينربط (مع
-/// السبب)، وتحتو حالة الربط + "Connect Telegram" أو "Disconnect" (Undo).
+/// صف Telegram بتفضيلات الإشعارات (R6d): حالة الربط من الخادم + "Connect
+/// Telegram" أو "Disconnect" (تأكيد، بعدين DELETE؛ ما في Undo). الخادم ما عندو
+/// بوت = الصف مخفي (بلا خطأ).
 class TelegramChannelTile extends ConsumerStatefulWidget {
   const TelegramChannelTile({super.key});
 
@@ -36,31 +37,27 @@ class _TelegramChannelTileState extends ConsumerState<TelegramChannelTile> {
   }
 
   Future<void> _disconnect() async {
+    if (!context.isTopmostRoute || ref.read(telegramDisconnectProvider)) return;
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
-    final vm = ref.read(telegramLinkProvider.notifier);
-    void show(String message, {SnackBarAction? action}) => messenger
+    final vm = ref.read(telegramDisconnectProvider.notifier);
+    void show(String message) => messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message), action: action));
+      ..showSnackBar(SnackBar(content: Text(message)));
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.telegramDisconnectTitle),
+        content: Text(l10n.telegramDisconnectBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
+          TextButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l10n.telegramDisconnect)),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
     try {
-      final undo = await vm.disconnect();
-      if (undo == null || !mounted) return;
-      show(
-        l10n.telegramDisconnectedSnack,
-        action: SnackBarAction(
-          label: l10n.undo,
-          onPressed: () async {
-            try {
-              await vm.undoDisconnect(undo);
-              show(l10n.telegramRestoredSnack);
-            } on TelegramOfflineException {
-              show(l10n.telegramOffline);
-            } catch (_) {
-              show(l10n.telegramFailed);
-            }
-          },
-        ),
-      );
+      if (await vm.disconnect()) show(l10n.telegramDisconnectedSnack);
     } on TelegramOfflineException {
       show(l10n.telegramOffline);
     } catch (_) {
@@ -74,11 +71,11 @@ class _TelegramChannelTileState extends ConsumerState<TelegramChannelTile> {
     final c = context.colors;
     final text = context.textTheme;
     final link = ref.watch(telegramLinkProvider);
-    final active = ref.watch(telegramChannelActiveProvider);
+    final busy = ref.watch(telegramDisconnectProvider);
     final status = link.valueOrNull;
 
-    // انقطع الربط من مكان تاني (فك الربط) → إعلان للقارئ
-    ref.listen<AsyncValue<TelegramLinkStatus>>(telegramLinkProvider, (previous, next) {
+    // انقطع الربط → إعلان للقارئ
+    ref.listen<AsyncValue<TelegramLinkStatus?>>(telegramLinkProvider, (previous, next) {
       final was = previous?.valueOrNull?.isLinked;
       final now = next.valueOrNull?.isLinked;
       if (was == true && now == false && mounted) {
@@ -86,18 +83,22 @@ class _TelegramChannelTileState extends ConsumerState<TelegramChannelTile> {
       }
     });
 
+    // الخادم ما عندو بوت: ولا صف
+    if (link.hasValue && status == null) return const SizedBox.shrink();
+
     final subtitle = switch (status) {
       TelegramLinked(:final handle?) => l10n.telegramConnectedAs(handle),
       TelegramLinked() => l10n.telegramConnected,
-      _ => l10n.telegramConnectFirst,
+      TelegramNotLinked() => l10n.telegramConnectFirst,
+      null => null,
     };
 
     final Widget footer;
-    if (link.isLoading && status == null) {
+    if (link.isLoading && !link.hasValue) {
       footer = LoadingRegion(
         child: Semantics(label: l10n.telegramStatusLoading, child: const Skeleton(width: 160, height: AppSpacing.xl)),
       );
-    } else if (link.hasError && status == null) {
+    } else if (link.hasError && !link.hasValue) {
       footer = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -109,7 +110,7 @@ class _TelegramChannelTileState extends ConsumerState<TelegramChannelTile> {
             label: l10n.tryAgain,
             icon: Icons.refresh_rounded,
             compact: true,
-            onPressed: () => ref.read(telegramLinkProvider.notifier).retry(),
+            onPressed: () => ref.invalidate(notificationChannelsProvider),
           ),
         ],
       );
@@ -118,12 +119,13 @@ class _TelegramChannelTileState extends ConsumerState<TelegramChannelTile> {
         label: l10n.telegramDisconnectLabel,
         button: true,
         excludeSemantics: true,
-        onTap: _disconnect,
+        onTap: busy ? null : _disconnect,
         child: AppButton.ghost(
           label: l10n.telegramDisconnect,
           icon: Icons.link_off_rounded,
           compact: true,
-          onPressed: _disconnect,
+          loading: busy,
+          onPressed: busy ? null : _disconnect,
         ),
       );
     } else {
@@ -138,15 +140,7 @@ class _TelegramChannelTileState extends ConsumerState<TelegramChannelTile> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SettingsSwitchTile(
-          icon: Icons.send_rounded,
-          title: l10n.channelTelegram,
-          subtitle: subtitle,
-          value: active,
-          onChanged: status is TelegramLinked
-              ? (on) => ref.read(notificationPreferencesProvider.notifier).setChannel(NotificationChannel.telegram, on)
-              : null,
-        ),
+        SettingsTile(icon: Icons.send_rounded, title: l10n.channelTelegram, subtitle: subtitle),
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(SettingsGroup.textIndent, 0, AppSpacing.md, AppSpacing.sm),
           child: Align(alignment: AlignmentDirectional.centerStart, child: footer),

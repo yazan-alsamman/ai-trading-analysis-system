@@ -6,9 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/alerts/data/alerts_repository.dart';
 import '../../features/auth/auth_state.dart';
-import '../../features/community/data/expert_subscriptions_repository.dart';
-import '../../features/notifications/data/notifications_repository.dart';
-import '../../features/notifications/data/telegram_link_repository.dart';
 import '../../features/signals/data/signal_profile_repository.dart';
 import '../../features/workspaces/data/workspaces_repository.dart';
 import '../storage/preferences_provider.dart';
@@ -60,10 +57,19 @@ const List<String> kAccountPrefsKeys = [
   LocalWorkspacesRepository.storageKey,
   LocalWorkspacesRepository.activeKey,
   LocalAlertsRepository.storageKey,
-  SimulatedNotificationsRepository.alertsStorageKey,
-  LocalExpertSubscriptionsRepository.storageKey,
-  SimulatedTelegramLinkRepository.storageKey,
+  // R8: اشتراكات الخبراء المحاكاة القديمة (انحذفت؛ المفتاح بينمسح بس)
+  kLegacyExpertSubscriptionsKey,
+  // R6d: الصندوق المحاكى وربط Telegram المحاكى والتفضيلات المحلية (انحذفوا؛
+  // المفاتيح القديمة بتنمسح بس)
+  ...kLegacyNotificationKeys,
 ];
+
+/// R6d: مفاتيح قديمة (قبل R6d) ما عاد تنكتب: إشعارات التنبيهات المحاكاة، ربط
+/// Telegram المحاكى، تفضيلات الإشعارات المحلية
+const List<String> kLegacyNotificationKeys = ['alert_notifications', 'telegram_link', 'notification_preferences'];
+
+/// R8: مفتاح الاشتراكات المحاكاة (قبل R8) - ما عاد ينكتب، بينمسح مع حساب تاني
+const String kLegacyExpertSubscriptionsKey = 'expert_subscriptions';
 
 /// لمين البيانات المحلية بـ [kAccountPrefsKeys]
 const String kAccountPrefsOwnerKey = 'account_prefs_owner';

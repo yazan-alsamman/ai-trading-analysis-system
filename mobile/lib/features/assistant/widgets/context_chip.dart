@@ -7,8 +7,9 @@ import '../../markets/data/instrument_resolver.dart';
 import '../../markets/models/market_models.dart';
 import '../view_models/assistant_view_model.dart';
 
-/// شريحة السياق: "Context · EUR/USD ▾" - المساعد بيعرف بس هالأداة (سعرها،
-/// رأي النموذج عليها) وحدودك. الضغط بيفتح اختيار الأداة.
+/// شريحة السياق: "Context · XAU/USD ▾" - الأداة يلي بيقرأ الخادم سعرها
+/// (`instrument_id`، R7b). الخيارات = الأدوات الحقيقية بس (أداة محاكاة ما إلها
+/// معرّف عالخادم)، أو "بلا أداة". الضغط بيفتح اختيار الأداة.
 class ContextChip extends ConsumerWidget {
   const ContextChip({super.key});
 
@@ -58,14 +59,18 @@ class ContextChip extends ConsumerWidget {
       useSafeArea: true,
       isScrollControlled: true,
       showDragHandle: true,
-      // R4: الأجوبة محاكاة → أداة حقيقية (الذهب) مش من الخيارات لحد R7
-      builder: (_) => _ContextSheet(
-        current: current,
-        symbols: [for (final s in kProductSymbols) if (ref.read(showsSimulatedOutputProvider(s))) s],
-      ),
+      // R7b: الأدوات الحقيقية بس (لسّا ما انقرت القائمة = الذهب، افتراض الخادم)
+      builder: (_) => _ContextSheet(current: current, symbols: contextSymbols(ref)),
     );
     if (choice != null) ref.read(assistantViewModelProvider.notifier).setContext(choice.symbol);
   }
+}
+
+/// خيارات السياق: الأدوات الحقيقية بترتيب الكتالوج؛ ولا وحدة معروفة = الذهب
+List<String> contextSymbols(WidgetRef ref) {
+  final real = ref.read(realSymbolsProvider);
+  final symbols = [for (final s in kProductSymbols) if (real.contains(s)) s];
+  return symbols.isEmpty ? const ['XAU/USD'] : symbols;
 }
 
 /// غلاف حتى "بدون أداة" (null) ينفرق عن "سكّر الـ sheet بدون اختيار"
@@ -80,7 +85,7 @@ class _ContextSheet extends StatelessWidget {
 
   final String? current;
 
-  /// الأدوات المحاكاة بس (R4)
+  /// الأدوات الحقيقية بس (R7b)
   final List<String> symbols;
 
   @override

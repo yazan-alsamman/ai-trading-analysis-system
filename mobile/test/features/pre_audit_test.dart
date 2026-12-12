@@ -21,6 +21,7 @@ import 'package:trading_app/core/widgets/not_advice_notice.dart';
 import 'package:trading_app/features/assistant/data/assistant_repository.dart';
 import 'package:trading_app/features/assistant/views/assistant_screen.dart';
 import 'package:trading_app/features/assistant/widgets/chat_messages.dart';
+import '../helpers/fake_assistant.dart';
 import 'package:trading_app/features/auth/data/session_store.dart';
 import 'package:trading_app/features/community/views/community_screen.dart';
 import 'package:trading_app/features/home/views/home_screen.dart';
@@ -192,17 +193,16 @@ void main() {
     });
 
     testWidgets('Assistant model replies (Arabic)', (tester) async {
-      const latency = Duration(milliseconds: 300);
+      // R7b: الجواب من الخادم؛ بلا `disclaimer` منه = NotAdviceNotice تبع التطبيق
       await _pump(tester, const AssistantScreen(), locale: 'ar', height: 1400, overrides: [
-        assistantRepositoryProvider.overrideWithValue(RuleBasedAssistantRepository(latency: latency)),
+        assistantRepositoryProvider.overrideWithValue(FakeAssistantRepository(disclaimer: null)),
       ]);
       expect(find.byType(NotAdviceNotice), findsNothing, reason: 'no model reply yet');
-      await tester.tap(find.text('اشرح التحليل الحالي'));
+      await tester.tap(find.text('ما الذي يحرّك XAU/USD اليوم؟'));
       await tester.pump();
-      await tester.pump(latency);
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pumpAndSettle();
-      expect(find.descendant(of: find.byType(ReplyCard), matching: find.text(_noticeAr)), findsOneWidget);
+      expect(find.descendant(of: find.byType(AssistantBubble), matching: find.text(_noticeAr)), findsOneWidget);
     });
 
     for (final locale in ['en', 'ar']) {

@@ -51,12 +51,13 @@ void main() {
     expect(ApiConfig.parseRealApi('auth, markets ,nope,'), {ApiFeature.auth, ApiFeature.markets});
   });
 
-  test('R2: the §6e feature names parse (realtime, chartAnalysis, aiSetups); the demo list works', () {
+  test('R2: the §6e feature names parse (realtime, aiSetups); the demo list works', () {
     expect(
       ApiConfig.parseRealApi('auth,markets,realtime,aiSetups'),
       {ApiFeature.auth, ApiFeature.markets, ApiFeature.realtime, ApiFeature.aiSetups},
     );
-    expect(ApiConfig.parseRealApi('chartAnalysis'), {ApiFeature.chartAnalysis});
+    // R7b: chartAnalysis / assistant انشالوا (حقيقيين دايمًا) - الاسم القديم بيتجاهل
+    expect(ApiConfig.parseRealApi('chartAnalysis,assistant'), isEmpty);
     expect(ApiConfig.parseRealApi(' , ,'), isEmpty, reason: 'empty value = everything simulated');
     expect(ApiConfig.parseRealApi('true'), isEmpty, reason: 'not a feature name: ignored, nothing turned on');
     expect(ApiConfig.parseRealApi('Auth,MARKETS,ai_setups'), isEmpty, reason: 'names are exact (camelCase)');
@@ -65,7 +66,21 @@ void main() {
   test('R2: the default base URL never reaches a real server; the server URL is only a dart-define', () {
     expect(ApiConfig.fakeDevBaseUrl, endsWith('.invalid/api/v1'));
     expect(ApiConfig.fromEnvironment().baseUrl, isNot(ApiConfig.serverBaseUrl));
-    expect(ApiConfig.serverBaseUrl, 'http://187.127.76.76:8080/api/v1');
+  });
+
+  test('S2: the server constant is HTTPS on triad.blog; the IP is only a named debug fallback', () {
+    expect(ApiConfig.serverBaseUrl, 'https://triad.blog/api/v1');
+    expect(Uri.parse(ApiConfig.serverBaseUrl).scheme, 'https');
+    expect(ApiConfig.legacyDebugIpBaseUrl, 'http://187.127.76.76:8080/api/v1');
+    expect(ApiConfig.fromEnvironment().baseUrl, isNot(ApiConfig.legacyDebugIpBaseUrl));
+    expect(Uri.parse(ApiConfig.fromEnvironment().baseUrl).host, 'api.trading-app.invalid',
+        reason: 'tests stay offline: the default is still the fake .invalid host');
+  });
+
+  test('S2: WebSocket over HTTPS = wss://triad.blog/ws/market (no port, no /api/v1)', () {
+    expect(const ApiConfig(baseUrl: ApiConfig.serverBaseUrl).webSocketUrl, 'wss://triad.blog/ws/market');
+    expect(ApiConfig.webSocketUrlFor('https://triad.blog/api/v1/'), 'wss://triad.blog/ws/market');
+    expect(ApiConfig.webSocketUrlFor(ApiConfig.legacyDebugIpBaseUrl), 'ws://187.127.76.76:8080/ws/market');
   });
 
   test('R2: WebSocket URL from the base URL (http→ws, https→wss, /api/v1→/ws/market)', () {
@@ -97,11 +112,11 @@ void main() {
       _container({}, [sharedPreferencesProvider.overrideWithValue(prefs)]).read(alertsRepositoryProvider),
       isA<LocalAlertsRepository>(),
     );
-    // R6a: notifications flag on → the server inbox (cache on top)
+    // R6d: the inbox is always the server (the `notifications` flag is no longer read)
     expect(c.read(notificationsSourceRepositoryProvider), isA<ApiNotificationsRepository>());
     expect(
       _container({}, [sharedPreferencesProvider.overrideWithValue(prefs)]).read(notificationsSourceRepositoryProvider),
-      isA<SimulatedNotificationsRepository>(),
+      isA<ApiNotificationsRepository>(),
     );
     // H5a: the switch is on the source; the offline cache sits on top of it
     // markets is connected: the real source sits under the cache

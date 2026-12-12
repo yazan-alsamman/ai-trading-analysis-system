@@ -42,6 +42,8 @@ final class AppNotification {
     this.symbol,
     this.readAt,
     this.type,
+    this.conversationId,
+    this.setupId,
   });
 
   final String id;
@@ -58,6 +60,12 @@ final class AppNotification {
   final String? symbol;
   final DateTime? readAt;
 
+  /// R6c: `data.conversation_id` (نوع `chat_message`): الضغط بيفتح المحادثة إذا لسّا إلك
+  final String? conversationId;
+
+  /// R7a: `data.setup_id` (نوع `ai_setup`): الضغط بيفتح تفاصيل الـ setup
+  final String? setupId;
+
   bool get isRead => readAt != null;
 
   AppNotification withRead(bool read, {DateTime? at}) => AppNotification(
@@ -69,27 +77,7 @@ final class AppNotification {
         symbol: symbol,
         readAt: read ? (readAt ?? at ?? DateTime.now().toUtc()) : null,
         type: type,
+        conversationId: conversationId,
+        setupId: setupId,
       );
-}
-
-/// بيانات إشعار "تنبيه سعر اشتغل" (H4a). المستوى والسعر منسّقين بدقة الأداة
-/// (أرقام لاتينية باللغتين)، والنص بينبني بلغة الطلب وقت القراءة.
-@immutable
-final class PriceAlertNotice {
-  const PriceAlertNotice({
-    required this.alertId,
-    required this.symbol,
-    required this.level,
-    required this.price,
-    required this.at,
-  });
-
-  final String alertId;
-  final String symbol;
-  final String level;
-  final String price;
-  final DateTime at;
-
-  /// إشعار واحد لكل تنبيه اشتغل (نفس الـ id = ما بيتكرّر)
-  String get notificationId => 'alert-$alertId';
 }

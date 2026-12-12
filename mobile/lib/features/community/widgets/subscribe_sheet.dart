@@ -1,52 +1,142 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/format/formatters.dart';
 import '../../../app/router/app_navigator.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/source_tag.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../profile/widgets/profile_identity_card.dart';
+import '../data/expert_subscriptions_repository.dart';
+import '../data/experts_repository.dart';
 import '../models/expert.dart';
 import '../models/expert_plan.dart';
+import '../subscription_error_text.dart';
 import '../view_models/expert_subscriptions_view_model.dart';
+import '../view_models/posts_view_model.dart';
+import '../views/checkout_screen.dart';
+import 'checkout_web_page.dart';
+import 'plan_card.dart';
 
-/// السعر مع المدة: "USD 29.00 / month"
-String planPriceLabel(AppLocalizations l10n, ExpertPlan plan) {
-  final price = Formatters.money(plan.price, plan.currency);
-  return plan.interval == PlanInterval.month ? l10n.expertPricePerMonth(price) : l10n.expertPricePerYear(price);
+/// نتيجة الـ sheet: جلسة دفع انفتحت، أو مشترك أصلًا (409)
+sealed class _SheetResult {
+  const _SheetResult();
 }
 
-/// "Subscribe" بـ bottom sheet: خطة الخبير (السعر بالشهر، شو بتتضمن)، ملاحظة إنها
-/// نصيحة من شخص مش نصيحة مالية، "Simulated" (ما في دفع ولا بيانات بطاقة)، وزر
-/// تأكيد + Cancel. ضغطتين على Subscribe = sheet وحدة. بيرجّع true لما يشترك
-/// (وبيطلع snackbar).
-Future<bool> showSubscribeSheet(BuildContext context, Expert expert) async {
-  if (expert.plan == null || !context.isTopmostRoute) return false;
+final class _Opened extends _SheetResult {
+  const _Opened(this.session);
+  final CheckoutSession session;
+}
+
+final class _AlreadySubscribed extends _SheetResult {
+  const _AlreadySubscribed();
+}
+
+/// عملية اشتراك وحدة بنفس الوقت لكل navigator جذري (يعني بكل التطبيق)
+final _flowRunning = Expando<bool>('subscribeFlow');
+
+/// "Subscribe" (R8): sheet تأكيد قصير → `POST /subscriptions/checkout` → صفحة
+/// الدفع بـ WebView → `GET /me/subscriptions` → snackbar حسب الحالة الحقيقية.
+/// [plan] = الخطة المختارة (الافتراضي الأرخص). true = صار مشترك.
+Future<bool> showSubscribeSheet(BuildContext context, Expert expert, {ExpertPlan? plan}) async {
+  final chosen = plan ?? expert.plan;
+  final root = Navigator.of(context, rootNavigator: true);
+  if (chosen == null || _flowRunning[root] == true || !context.isTopmostRoute) return false;
+  _flowRunning[root] = true;
+  try {
+    return await _subscribeFlow(context, expert, chosen);
+  } finally {
+    _flowRunning[root] = null;
+  }
+}
+
+Future<bool> _subscribeFlow(BuildContext context, Expert expert, ExpertPlan plan) async {
   final l10n = AppLocalizations.of(context)!;
   final messenger = ScaffoldMessenger.of(context);
+  final container = ProviderScope.containerOf(context, listen: false);
   AppHaptics.light();
-  final subscribed = await showModalBottomSheet<bool>(
+  final result = await showModalBottomSheet<_SheetResult>(
     useRootNavigator: true,
     context: context,
     sheetAnimationStyle: context.reduceMotion ? AnimationStyle.noAnimation : null,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    builder: (_) => SubscribeSheet(expert: expert),
+    builder: (_) => SubscribeSheet(expert: expert, plan: plan),
   );
-  if (subscribed != true) return false;
-  messenger
+  void show(String message, {SnackBarAction? action}) => messenger
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(l10n.expertSubscribedSnack(expert.name))));
-  return true;
+    ..showSnackBar(SnackBar(content: Text(message), action: action));
+
+  switch (result) {
+    case null:
+      return false;
+    case _AlreadySubscribed():
+      // الحالة انقرت من جديد (الـ VM) والبطاقة بتبيّنها
+      show(l10n.checkoutAlreadySubscribed(expert.name));
+      return false;
+    case _Opened(:final session):
+      if (!context.mounted) return false;
+      final outcome = await openCheckoutScreen(context, session: session, planName: plan.name);
+      return _afterCheckout(
+        container,
+        show,
+        l10n,
+        expert,
+        outcome,
+        retry: () {
+          if (context.mounted) unawaited(showSubscribeSheet(context, expert, plan: plan));
+        },
+      );
+  }
 }
 
+/// الحالة من `GET /me/subscriptions` بس (مش من رابط الصفحة)
+Future<bool> _afterCheckout(
+  ProviderContainer container,
+  void Function(String message, {SnackBarAction? action}) show,
+  AppLocalizations l10n,
+  Expert expert,
+  CheckoutOutcome outcome, {
+  required VoidCallback retry,
+}) async {
+  final vm = container.read(expertSubscriptionsProvider.notifier);
+  await vm.refresh();
+  container.invalidate(expertDetailProvider(expert.id));
+  final entitled = container.read(expertSubscriptionsProvider).valueOrNull?[expert.id]?.isEntitled ?? false;
+  if (entitled) {
+    AppHaptics.confirm();
+    show(l10n.expertSubscribedSnack(expert.name));
+    // منشوراته المقفولة: الخادم بيقرّر إذا انفتحت
+    if (container.exists(postsViewModelProvider)) {
+      unawaited(container.read(postsViewModelProvider.notifier).refresh().catchError((Object _) {}));
+    }
+    return true;
+  }
+  switch (outcome) {
+    case CheckoutOutcome.failed:
+      show(l10n.checkoutFailed, action: SnackBarAction(label: l10n.tryAgain, onPressed: retry));
+    case CheckoutOutcome.succeeded || CheckoutOutcome.finished:
+      show(l10n.checkoutPending);
+    case CheckoutOutcome.expired:
+      show(l10n.checkoutExpired);
+    case CheckoutOutcome.closed:
+      show(l10n.checkoutNothingChanged);
+  }
+  return false;
+}
+
+/// sheet التأكيد (R8b): الخطة + السعر (نفس صيغة البطاقة)، سطر التجربة، "What you
+/// get" (من `perks` تبع الخادم بس)، "Cancel any time"، "دفع تجريبي"، "مش نصيحة
+/// مالية"، وزر "Continue to payment" + "Cancel". بيتمرّر (حجم خط 2.0).
+/// خطأ → السبب بالـ sheet وما بينفتح شي.
 class SubscribeSheet extends ConsumerStatefulWidget {
-  const SubscribeSheet({super.key, required this.expert});
+  const SubscribeSheet({super.key, required this.expert, required this.plan});
 
   final Expert expert;
+  final ExpertPlan plan;
 
   @override
   ConsumerState<SubscribeSheet> createState() => _SubscribeSheetState();
@@ -64,17 +154,21 @@ class _SubscribeSheetState extends ConsumerState<SubscribeSheet> {
       _error = null;
     });
     try {
-      final s = await ref.read(expertSubscriptionsProvider.notifier).subscribe(widget.expert);
+      final session = await ref.read(expertSubscriptionsProvider.notifier).checkout(widget.expert.id, widget.plan);
       if (!mounted) return;
-      if (s != null) {
-        AppHaptics.confirm();
-        Navigator.of(context).pop(true);
+      if (session != null) {
+        Navigator.of(context).pop(_Opened(session));
         return;
       }
-    } on ExpertsOfflineException {
-      if (mounted) setState(() => _error = l10n.subscribeOffline);
-    } catch (_) {
-      if (mounted) setState(() => _error = l10n.subscribeFailed);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      if (e.kind == ApiErrorKind.conflict) {
+        Navigator.of(context).pop(const _AlreadySubscribed());
+        return;
+      }
+      setState(() => _error = checkoutErrorText(l10n, e, expertName: widget.expert.name));
+    } catch (e) {
+      if (mounted) setState(() => _error = checkoutErrorText(l10n, e, expertName: widget.expert.name));
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -86,19 +180,25 @@ class _SubscribeSheetState extends ConsumerState<SubscribeSheet> {
     final text = context.textTheme;
     final gutter = AppSpacing.gutter(context);
     final expert = widget.expert;
-    final plan = expert.plan!;
+    final plan = widget.plan;
+    final trial = planTrialLine(context, plan);
 
-    Widget included(IconData icon, String label) => Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.xs),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, size: AppSizes.iconMd, color: c.accent),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(child: Text(label, style: text.bodyMedium!.copyWith(color: c.fg))),
-            ],
-          ),
-        );
+    Widget note(IconData icon, String label, {Color? background}) {
+      final row = Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: AppSizes.iconMd, color: c.fg),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(child: Text(label, style: text.bodyMedium!.copyWith(color: c.fg))),
+        ],
+      );
+      return background == null
+          ? row
+          : DecoratedBox(
+              decoration: BoxDecoration(color: background, borderRadius: AppRadii.card),
+              child: Padding(padding: const EdgeInsets.all(AppSpacing.sm), child: row),
+            );
+    }
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.lg),
@@ -120,12 +220,12 @@ class _SubscribeSheetState extends ConsumerState<SubscribeSheet> {
                 tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 constraints: const BoxConstraints(minWidth: AppSizes.minTap, minHeight: AppSizes.minTap),
                 icon: Icon(Icons.close_rounded, color: c.fg2),
-                onPressed: () => Navigator.of(context).pop(false),
+                onPressed: _busy ? null : () => Navigator.of(context).pop(),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          // الخطة والسعر
+          // الخطة والسعر والتجربة والمزايا
           DecoratedBox(
             decoration: BoxDecoration(
               color: c.inset,
@@ -135,53 +235,32 @@ class _SubscribeSheetState extends ConsumerState<SubscribeSheet> {
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(plan.name, style: text.titleMedium),
+                  Text(plan.name, style: text.titleMedium!.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: AppSpacing.xxs),
-                  Text(planPriceLabel(l10n, plan), style: context.type.numLarge),
-                  const SizedBox(height: AppSpacing.xs),
-                  const SourceTag(SourceKind.demo),
+                  PlanPriceText(plan: plan),
+                  if (trial != null) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(trial, style: text.bodyMedium!.copyWith(color: c.fg)),
+                  ],
                   if (plan.description.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.sm),
-                    Text(plan.description, style: text.bodyMedium),
+                    Text(plan.description, style: text.bodyMedium!.copyWith(color: c.fg2)),
                   ],
+                  PlanPerksList(plan: plan),
                 ],
               ),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          Semantics(header: true, child: Text(l10n.subscribeIncluded, style: text.labelLarge)),
-          if (plan.includesChat && expert.chatEnabled)
-            included(Icons.chat_bubble_outline_rounded, l10n.subscribeIncludesChat(expert.name)),
-          if (expert.availability.isNotEmpty)
-            included(Icons.schedule_rounded, l10n.subscribeAvailability(expert.availability)),
-          included(Icons.event_busy_outlined, l10n.subscribeCancelAnytime),
-          const SizedBox(height: AppSpacing.md),
-          // نصيحة من شخص، مش نصيحة مالية
-          DecoratedBox(
-            decoration: BoxDecoration(color: c.warningSoft, borderRadius: AppRadii.card),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.info_outline_rounded, size: AppSizes.iconMd, color: c.fg),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(child: Text(l10n.subscribeNote, style: text.bodyMedium!.copyWith(color: c.fg))),
-                ],
-              ),
-            ),
-          ),
+          note(Icons.event_available_outlined, l10n.planCancelAnyTime),
           const SizedBox(height: AppSpacing.sm),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.credit_card_off_outlined, size: AppSizes.iconSm, color: c.fg3),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(child: Text(l10n.subscribeSimulated, style: text.bodySmall)),
-            ],
-          ),
+          // docs/subscriptions.md: "Payments are demo only: no real money"
+          note(Icons.credit_card_off_outlined, l10n.subscribeDemoPayments),
+          const SizedBox(height: AppSpacing.sm),
+          // نصيحة من شخص، مش نصيحة مالية
+          note(Icons.info_outline_rounded, l10n.subscribeNote, background: c.warningSoft),
           if (_error case final error?) ...[
             const SizedBox(height: AppSpacing.sm),
             Semantics(
@@ -198,8 +277,8 @@ class _SubscribeSheetState extends ConsumerState<SubscribeSheet> {
           ],
           const SizedBox(height: AppSpacing.lg),
           AppButton(
-            label: l10n.subscribeConfirm,
-            icon: Icons.check_rounded,
+            label: l10n.subscribeContinue,
+            icon: Icons.lock_outline_rounded,
             expand: true,
             loading: _busy,
             onPressed: _confirm,
@@ -208,7 +287,7 @@ class _SubscribeSheetState extends ConsumerState<SubscribeSheet> {
           AppButton.ghost(
             label: l10n.cancel,
             expand: true,
-            onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+            onPressed: _busy ? null : () => Navigator.of(context).pop(),
           ),
         ],
       ),

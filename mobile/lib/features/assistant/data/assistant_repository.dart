@@ -1,188 +1,127 @@
-import 'package:flutter/widgets.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/format/formatters.dart';
-import '../../../core/widgets/direction_badge.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../risk/models/risk_limits.dart';
-import '../../risk/models/trade_sizing.dart';
-import '../models/assistant_models.dart';
 import '../../../core/data/json.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/network/api_config.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/api_providers.dart';
+import '../models/assistant_models.dart';
+import '../models/usage_quota.dart';
 
-/// مصدر أجوبة المساعد - بيتبدّل بتنفيذ API (الخادم بينادي النموذج الحقيقي،
-/// والمفاتيح ما بتوصل للجهاز أبدًا). الجواب بلغة [languageCode].
+/// R7b: شات المساعد - حقيقي دايمًا (ما في `USE_REAL_API` ولا أجوبة قواعد).
+/// docs/ai-chat.md: `POST /ai/chat` (مش streaming: جواب واحد كامل)،
+/// `GET /ai/chat/quota`. الخادم stateless: المحادثة كلها بكل سؤال.
+/// ما منسجّل السؤال ولا الجواب ولا العنوان الكامل.
 abstract interface class AssistantRepository {
-  /// [kind] معروف لما السؤال من الاقتراحات، وإلا المصدر بيصنّف لحاله
-  Future<AssistantAnswer> ask(
-    String question, {
-    ReplyKind? kind,
-    required AssistantContext context,
-    required String languageCode,
-  });
+  /// الحصة اليومية (يوم UTC). بيرمي [ChatFailure] لما ما بتنقرا.
+  Future<UsageQuota> quota();
+
+  /// [turns] الأقدم أول، وآخر واحد سؤال المستخدم. بيرمي [ChatFailure].
+  Future<ChatAnswer> ask({required List<ChatTurn> turns, required String language, String? instrumentId});
 }
 
-/// مساعد قواعد (مش نموذج لغوي): بيصنّف السؤال بكلمات مفتاحية وبيجاوب من
-/// بيانات السياق بس (السعر، رأي النموذج، حدود المخاطرة). كل جواب "Simulated".
-class RuleBasedAssistantRepository implements AssistantRepository {
-  RuleBasedAssistantRepository({this.latency = Duration.zero});
-
-  final Duration latency;
-
-  static final _explainWords = RegExp(r'explain|analys|summar|read|signal|اشرح|تحليل|حلل|ملخص|رأي|إشارة', caseSensitive: false);
-  static final _invalidateWords = RegExp(r'invalid|wrong|cancel|break|يبطل|إلغاء|يلغي|يفشل|خطأ', caseSensitive: false);
-  static final _riskWords = RegExp(r'risk|size|capital|lot|stop|مخاطر|حجم|رأس المال|وقف', caseSensitive: false);
-
-  static ReplyKind classify(String question) {
-    if (_invalidateWords.hasMatch(question)) return ReplyKind.invalidate;
-    if (_riskWords.hasMatch(question)) return ReplyKind.risk;
-    if (_explainWords.hasMatch(question)) return ReplyKind.explain;
-    return ReplyKind.unknown;
-  }
-
-  Future<void> _wait() async {
-    if (latency > Duration.zero) await Future<void>.delayed(latency);
-  }
-
-  @override
-  Future<AssistantAnswer> ask(
-    String question, {
-    ReplyKind? kind,
-    required AssistantContext context,
-    required String languageCode,
-  }) async {
-    await _wait();
-    final l10n = AppLocalizations(Locale(languageCode));
-    final resolved = kind ?? classify(question);
-    final instrument = context.instrument;
-    if (instrument == null && resolved != ReplyKind.unknown) {
-      return AssistantAnswer(kind: resolved, text: l10n.asstNoContext);
-    }
-    final best = context.read?.best;
-    final text = switch (resolved) {
-      ReplyKind.explain when best == null => l10n.asstExplainNone(instrument!.symbol),
-      ReplyKind.explain => l10n.asstExplain(
-          instrument!.symbol,
-          best!.timeframe.label,
-          best.direction.label(l10n),
-          Formatters.percent(best.probability),
-          '${context.read!.agreeing}',
-          '${context.read!.analysed}',
-          instrument.format(best.entryZone.mid),
-          instrument.format(best.stopLossZone.mid),
-          instrument.format(best.takeProfitZone.mid),
-          '1:${Formatters.trimZeros(best.riskReward.toStringAsFixed(1))}',
-        ),
-      ReplyKind.invalidate when best == null => l10n.asstInvalidateNone(instrument!.symbol),
-      ReplyKind.invalidate => l10n.asstInvalidate(
-          instrument!.format(best!.stopLossZone.mid),
-          Formatters.clock(best.validUntil.toUtc()),
-        ),
-      ReplyKind.risk => _risk(l10n, context),
-      ReplyKind.chart || ReplyKind.unknown => l10n.asstUnknown,
-    };
-    return AssistantAnswer(kind: resolved == ReplyKind.chart ? ReplyKind.unknown : resolved, text: text);
-  }
-
-  String _risk(AppLocalizations l10n, AssistantContext context) {
-    final instrument = context.instrument!;
-    final best = context.read?.best;
-    if (best == null) return l10n.asstRiskNone(instrument.symbol);
-    final limits = context.limits;
-    if (!limits.hasCapital) return l10n.asstRiskNoCapital;
-    final result = computeTradeSize(
-      instrument: instrument,
-      capital: limits.capital,
-      riskPct: limits.maxRiskPerTradePct,
-      entry: best.entryZone.mid,
-      stop: best.stopLossZone.mid,
-      target: best.takeProfitZone.mid,
-      maxRiskPerTradePct: limits.maxRiskPerTradePct,
-    );
-    if (result is! TradeSize) return l10n.asstRiskNone(instrument.symbol);
-    return l10n.asstRisk(
-      Formatters.money(limits.capital!, RiskLimits.currency),
-      Formatters.plainPercent(limits.maxRiskPerTradePct),
-      Formatters.grouped(result.pips, decimals: 1),
-      Formatters.grouped(result.units),
-      Formatters.money(result.moneyAtRisk, RiskLimits.currency),
-    );
-  }
-}
-
-/// المساعد الحقيقي: `POST /ai/chat` (Gemini بالخادم، مع سياق السعر والأخبار
-/// والأحداث من قاعدة البيانات - docs/ai-chat.md). المفاتيح ما بتوصل للجهاز.
-/// الخادم ما بيشوف رأي الاستراتيجية بالتطبيق، فالجواب من سياقه هو.
-/// 503 (النموذج مطفأ أو مشغول) أو 429 `quota_exceeded` → جواب القواعد مع سطر بيقول ليش.
-class ApiAssistantRepository implements AssistantRepository {
-  ApiAssistantRepository(this._client, {AssistantRepository? fallback})
-      : _fallback = fallback ?? RuleBasedAssistantRepository();
+final class ApiAssistantRepository implements AssistantRepository {
+  ApiAssistantRepository(this._client);
 
   final ApiClient _client;
-  final AssistantRepository _fallback;
 
-  /// حد الخادم لطول السؤال
+  /// openapi `AIChatRequest.messages`: 1..20 دور
+  static const int maxTurns = 20;
+
+  /// openapi `ChatTurn.content`: 1..2000 حرف
   static const int maxChars = 2000;
 
+  /// الخادم: 40 ثانية + محاولة وحدة (`AI_CHAT_TIMEOUT_SECONDS`)
+  static const Duration receiveTimeout = Duration(seconds: 90);
+
+  /// جسم الطلب (openapi `AIChatRequest`، `additionalProperties: false`): آخر
+  /// [maxTurns] دور، كل نص مقصوص لـ [maxChars]، و`instrument_id` بس لأداة
+  /// حقيقية (بدونه الخادم بيستعمل الذهب).
+  static Map<String, Object?> requestBody({
+    required List<ChatTurn> turns,
+    required String language,
+    String? instrumentId,
+  }) {
+    final kept = turns.length > maxTurns ? turns.sublist(turns.length - maxTurns) : turns;
+    return {
+      'messages': [
+        for (final t in kept)
+          {'role': t.role, 'content': t.content.length > maxChars ? t.content.substring(0, maxChars) : t.content},
+      ],
+      'language': language == 'ar' ? 'ar' : 'en',
+      if (instrumentId != null) 'instrument_id': instrumentId,
+    };
+  }
+
+  /// `AIChatResponse` → [ChatAnswer]. R7b2: الجواب بيضل Markdown كما هو
+  /// (بينعرض بـ `MarkdownText`، وبيرجع للخادم بالمحادثة متل ما كتبه).
+  static ChatAnswer answerFromJson(Object? raw) {
+    final json = Json.from(raw);
+    final reply = json?.string('reply')?.trim();
+    if (json == null || reply == null || reply.isEmpty) {
+      throw const ApiException(ApiErrorKind.server, message: 'Chat response without a reply');
+    }
+    final disclaimer = json.string('disclaimer')?.trim();
+    return ChatAnswer(
+      reply: reply,
+      disclaimer: disclaimer == null || disclaimer.isEmpty ? null : disclaimer,
+      quota: UsageQuota.fromJson(json.object('quota')),
+    );
+  }
+
   @override
-  Future<AssistantAnswer> ask(
-    String question, {
-    ReplyKind? kind,
-    required AssistantContext context,
-    required String languageCode,
-  }) async {
-    final trimmed = question.trim();
-    final text = trimmed.length > maxChars ? trimmed.substring(0, maxChars) : trimmed;
+  Future<UsageQuota> quota() async {
     try {
-      return await _client.post<AssistantAnswer>(
-        '/ai/chat',
-        body: {
-          'messages': [
-            {'role': 'user', 'content': text},
-          ],
-          'language': languageCode == 'ar' ? 'ar' : 'en',
-        },
-        decode: (raw) {
-          final json = Json.from(raw);
-          final reply = json?.string('reply')?.trim();
-          if (json == null || reply == null || reply.isEmpty) {
-            throw const ApiException(ApiErrorKind.server, message: 'Chat response without a reply');
-          }
-          final disclaimer = json.string('disclaimer')?.trim();
-          return AssistantAnswer(
-            kind: kind ?? ReplyKind.unknown,
-            text: disclaimer == null || disclaimer.isEmpty ? reply : '$reply\n\n$disclaimer',
-            simulated: false,
-          );
-        },
+      return await _client.get<UsageQuota>(
+        '/ai/chat/quota',
+        decode: (raw) =>
+            UsageQuota.fromJson(Json.from(raw)) ??
+            (throw const ApiException(ApiErrorKind.server, message: 'Chat quota response not readable')),
       );
-    } on ApiException catch (e) {
-      final String? why;
-      if (e.kind == ApiErrorKind.server && e.statusCode == 503) {
-        why = 'unavailable';
-      } else if (e.kind == ApiErrorKind.rateLimited && e.code == 'quota_exceeded') {
-        // 429 الحصة اليومية: detail = {code: quota_exceeded, ...} - حد الطلبات العام ما إله رمز
-        why = 'quota';
-      } else {
-        why = null;
-      }
-      if (why == null) rethrow;
-      final l10n = AppLocalizations(Locale(languageCode));
-      final local = await _fallback.ask(question, kind: kind, context: context, languageCode: languageCode);
-      final note = why == 'quota' ? l10n.asstQuotaUsed : l10n.asstModelUnavailable;
-      return AssistantAnswer(kind: local.kind, text: '$note\n\n${local.text}', chart: local.chart);
+    } catch (e) {
+      throw chatFailureFrom(e);
+    }
+  }
+
+  @override
+  Future<ChatAnswer> ask({required List<ChatTurn> turns, required String language, String? instrumentId}) async {
+    try {
+      return await _client.post<ChatAnswer>(
+        '/ai/chat',
+        body: requestBody(turns: turns, language: language, instrumentId: instrumentId),
+        options: Options(receiveTimeout: receiveTimeout),
+        decode: answerFromJson,
+      );
+    } catch (e) {
+      throw chatFailureFrom(e);
     }
   }
 }
 
+/// خطأ الـ API → خطأ الشات (docs/ai-chat.md "Errors")
+ChatFailure chatFailureFrom(Object error) {
+  if (error is ChatFailure) return error;
+  if (error is! ApiException) return const ChatFailure(ChatFailureKind.generic);
+  if (error.kind == ApiErrorKind.network) return const ChatFailure(ChatFailureKind.offline);
+  if (error.kind == ApiErrorKind.timeout) return const ChatFailure(ChatFailureKind.timeout);
+  final kind = switch (error.code) {
+    'quota_exceeded' => ChatFailureKind.quota,
+    'empty_answer' || 'could_not_answer' => ChatFailureKind.rephrase,
+    'blocked' => ChatFailureKind.blocked,
+    'not_configured' => ChatFailureKind.unavailable,
+    'model_busy' || 'model_unavailable' || 'timeout' => ChatFailureKind.busy,
+    _ => switch (error.statusCode) {
+        404 => ChatFailureKind.unknownInstrument,
+        422 || 400 => ChatFailureKind.invalid,
+        429 => ChatFailureKind.rateLimited,
+        503 => ChatFailureKind.busy,
+        _ => ChatFailureKind.generic,
+      },
+  };
+  return ChatFailure(kind, resetAt: error.resetAt?.toUtc(), retryAfter: error.retryAfter);
+}
+
+/// العميل نفسه بيحمل جلسة الحساب الحالي
 final assistantRepositoryProvider = Provider<AssistantRepository>(
-  (ref) => apiSource(
-    ref,
-    ApiFeature.assistant,
-    simulated: () => RuleBasedAssistantRepository(latency: const Duration(milliseconds: 900)),
-    real: () => ApiAssistantRepository(ref.watch(apiClientProvider)),
-  ),
+  (ref) => ApiAssistantRepository(ref.watch(apiClientProvider)),
 );

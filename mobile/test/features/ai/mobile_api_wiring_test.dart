@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trading_app/core/data/json.dart';
 import 'package:trading_app/features/ai_insights/data/ai_insights_repository.dart';
-import 'package:trading_app/features/assistant/data/chart_analysis_repository.dart';
+import 'package:trading_app/features/assistant/data/chart_analysis_dto.dart';
 import 'package:trading_app/features/assistant/models/chart_analysis.dart';
 import 'package:trading_app/features/auth/data/auth_api.dart';
 import 'package:trading_app/features/markets/data/api_market_data_repository.dart';
@@ -113,32 +113,33 @@ void main() {
     expect(comments.single.isOwn, isTrue);
   });
 
-  test('chart image analysis: server reading → symbol, timeframe, pattern and trend', () {
-    final a = ApiChartAnalysisRepository.analysisFromServer(
-      const Json({
-        'status': 'ok',
-        'created_at': '2026-12-01T10:00:00Z',
-        'result': {
-          'is_chart': true,
-          'symbol_guess': 'XAUUSD',
-          'timeframe_guess': '1H',
-          'trend': 'up',
-          'patterns': [
-            {'name': 'Ascending Triangle', 'confidence': 0.6, 'description': ''},
-          ],
-        },
-      }),
-      sha256: 'abc',
-      now: DateTime.utc(2026),
-    );
-    expect(a.symbol, 'XAU/USD');
-    expect(a.timeframe, Timeframe.h1);
-    expect(a.pattern, ChartPattern.triangle);
-    expect(a.trend, PictureTrend.rising);
-    expect(
-      () => ApiChartAnalysisRepository.analysisFromServer(const Json({'status': 'not_chart', 'result': {'is_chart': false}}), sha256: 'x', now: DateTime.utc(2026)),
-      throwsA(anything),
-    );
+  test('chart image analysis: the server reading as sent (symbol, timeframe, pattern, trend); not_chart = no result', () {
+    final a = chartAnalysisFromJson(const Json({
+      'id': 'ca-1',
+      'status': 'ok',
+      'created_at': '2026-12-01T10:00:00Z',
+      'result': {
+        'is_chart': true,
+        'symbol_guess': 'XAUUSD',
+        'timeframe_guess': '1H',
+        'trend': 'up',
+        'patterns': [
+          {'name': 'Ascending Triangle', 'confidence': 0.6, 'description': ''},
+        ],
+      },
+    }))!;
+    expect(a.symbol, 'XAUUSD');
+    expect(a.timeframe, '1H');
+    expect(a.patterns.single.name, 'Ascending Triangle');
+    expect(a.patterns.single.description, isNull, reason: 'empty text = hidden');
+    expect(a.trend, ChartTrend.up);
+    final notChart = chartAnalysisFromJson(const Json({
+      'id': 'ca-2',
+      'status': 'not_chart',
+      'created_at': '2026-12-01T10:00:00Z',
+      'result': {'is_chart': false},
+    }))!;
+    expect(notChart.isOk, isFalse);
   });
 
   test('AI insights: typical range, rule-based setups and TRIAD from the backend', () async {

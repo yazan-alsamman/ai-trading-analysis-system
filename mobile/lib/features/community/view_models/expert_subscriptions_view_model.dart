@@ -1,34 +1,43 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/network_status.dart';
+import '../../../core/network/api_exception.dart';
 import '../data/expert_subscriptions_repository.dart';
-import '../models/expert.dart';
+import '../models/expert_plan.dart';
 import '../models/expert_subscription.dart';
 
-/// الطلب ما انبعت لأنو الجهاز بدون اتصال (اشتراك، إلغاء، تراجع) - ما تغيّر شي
+/// الطلب ما انبعت لأنو الجهاز بدون اتصال - ما تغيّر شي
 final class ExpertsOfflineException implements Exception {
   const ExpertsOfflineException();
 }
 
-/// اشتراكاتك عند الخبراء: آخر اشتراك لكل خبير (`expertId` → اشتراك).
+/// اشتراكاتك عند الخبراء (R8): آخر اشتراك لكل خبير (`expertId` → اشتراك)، من
+/// `GET /me/subscriptions` بس.
 ///
-/// - مش autoDispose: البطاقات وشاشة المحادثة بيقروا نفس الحالة.
-/// - ضغطتين ورا بعض (اشتراك / إلغاء / تراجع لنفس الخبير) = طلب واحد.
-/// - بدون اتصال: ما في طلب ([ExpertsOfflineException]) وما تغيّر شي.
+/// - مش autoDispose: البطاقات والتفاصيل والمنشورات المقفولة بيقروا نفس الحالة.
+/// - [refresh]: لما تنفتح Experts، بعد ما تتسكّر صفحة الدفع، لما يرجع التطبيق
+///   من الخلفية وشاشة خبير مفتوحة، وبالسحب للتحديث. ولا polling. طلبين بنفس
+///   الوقت = طلب واحد.
+/// - إلغاء / رجوع / دفع: ضغطتين لنفس الخبير = طلب واحد؛ بدون اتصال ما في طلب.
 class ExpertSubscriptionsViewModel extends AsyncNotifier<Map<String, ExpertSubscription>> {
   final Set<String> _busy = {};
+  Future<bool>? _refreshing;
 
   ExpertSubscriptionsRepository get _repo => ref.read(expertSubscriptionsRepositoryProvider);
 
-  @override
-  Future<Map<String, ExpertSubscription>> build() async {
-    final list = await ref.watch(expertSubscriptionsRepositoryProvider).mine();
+  static Map<String, ExpertSubscription> _byExpert(List<ExpertSubscription> list) {
     // القائمة الأحدث أول: أول اشتراك لكل خبير هو الحالي
     final out = <String, ExpertSubscription>{};
     for (final s in list) {
       out.putIfAbsent(s.expertId, () => s);
     }
     return out;
+  }
+
+  @override
+  Future<Map<String, ExpertSubscription>> build() async {
+    _busy.clear();
+    return _byExpert(await ref.watch(expertSubscriptionsRepositoryProvider).mine());
   }
 
   bool isBusy(String expertId) => _busy.contains(expertId);
@@ -41,46 +50,72 @@ class ExpertSubscriptionsViewModel extends AsyncNotifier<Map<String, ExpertSubsc
     state = AsyncData({...?state.valueOrNull, s.expertId: s});
   }
 
-  /// null = ما في خطة / في طلب جاري لنفس الخبير. مشترك أصلًا = نفس الاشتراك.
-  Future<ExpertSubscription?> subscribe(Expert expert) async {
-    final plan = expert.plan;
-    if (plan == null || _busy.contains(expert.id)) return null;
-    final existing = state.valueOrNull?[expert.id];
-    if (existing != null && existing.isEntitled) return existing;
-    _requireOnline();
-    _busy.add(expert.id);
+  /// يقرأ الحالة من جديد. true = انقرت. فشل مع حالة قديمة = القديمة بتضل
+  /// (بلا خطأ عالشاشة)؛ بدون حالة = حالة الخطأ (Try again).
+  Future<bool> refresh() => _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
+
+  Future<bool> _refresh() async {
+    // أول تحميل لسّا ماشي: نفس الجواب (ما في طلب تاني)
+    if (state.isLoading && !state.hasValue) {
+      try {
+        await future;
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
     try {
-      final s = await _repo.subscribe(expert: expert, plan: plan);
-      _put(s);
-      return s;
-    } finally {
-      _busy.remove(expert.id);
+      state = AsyncData(_byExpert(await _repo.mine()));
+      return true;
+    } catch (e, st) {
+      if (!state.hasValue) state = AsyncError<Map<String, ExpertSubscription>>(e, st);
+      return false;
     }
   }
 
-  /// بيرجّع الاشتراك قبل الإلغاء (للـ Undo). null = مش مشترك / في طلب جاري.
-  Future<ExpertSubscription?> unsubscribe(String expertId) async {
-    final current = state.valueOrNull?[expertId];
-    if (current == null || !current.isEntitled || _busy.contains(expertId)) return null;
+  /// بيفتح جلسة دفع لـ [plan] عند [expertId]. null = في طلب ماشي لنفس الخبير.
+  /// 409 (مشترك أصلًا) → الحالة بتنقرا من جديد قبل ما يطلع الخطأ.
+  Future<CheckoutSession?> checkout(String expertId, ExpertPlan plan) async {
+    if (_busy.contains(expertId)) return null;
     _requireOnline();
     _busy.add(expertId);
     try {
-      _put(await _repo.cancel(current.id));
-      return current;
+      return await _repo.checkout(plan.id);
+    } on ApiException catch (e) {
+      if (e.kind == ApiErrorKind.conflict) await refresh();
+      rethrow;
     } finally {
       _busy.remove(expertId);
     }
   }
 
-  /// Undo الإلغاء: نفس الاشتراك بيرجع فعّال
-  Future<void> undoUnsubscribe(ExpertSubscription previous) async {
-    if (_busy.contains(previous.expertId)) return;
+  /// إلغاء بآخر الفترة. null = مش مشترك / ملغى أصلًا / في طلب ماشي.
+  Future<ExpertSubscription?> cancel(String expertId) =>
+      _change(expertId, (s) => !s.cancelAtPeriodEnd, (s) => _repo.cancel(s.id));
+
+  /// رجوع عن الإلغاء. null = مش ملغى / في طلب ماشي.
+  Future<ExpertSubscription?> resume(String expertId) =>
+      _change(expertId, (s) => s.cancelAtPeriodEnd, (s) => _repo.resume(s.id));
+
+  Future<ExpertSubscription?> _change(
+    String expertId,
+    bool Function(ExpertSubscription s) applies,
+    Future<ExpertSubscription> Function(ExpertSubscription s) send,
+  ) async {
+    final current = state.valueOrNull?[expertId];
+    if (current == null || !current.isEntitled || !applies(current) || _busy.contains(expertId)) return null;
     _requireOnline();
-    _busy.add(previous.expertId);
+    _busy.add(expertId);
     try {
-      _put(await _repo.resume(previous.id));
+      final updated = await send(current);
+      _put(updated);
+      return updated;
+    } on ApiException catch (e) {
+      // انتهى أو تغيّر عالخادم: الحالة الصح بتنقرا
+      if (e.kind == ApiErrorKind.conflict || e.kind == ApiErrorKind.notFound) await refresh();
+      rethrow;
     } finally {
-      _busy.remove(previous.expertId);
+      _busy.remove(expertId);
     }
   }
 }

@@ -1,37 +1,61 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/json.dart';
-import '../../../providers/locale_provider.dart';
-import '../../markets/models/market_models.dart';
+import '../../../core/database/user_cache_guard.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/network/api_page.dart';
+import '../../../core/network/api_providers.dart';
 import '../models/expert.dart';
 import '../models/expert_plan.dart';
-import '../../../core/network/api_config.dart';
-import '../../../core/network/api_providers.dart';
 
-/// مصدر الخبراء - بيتبدّل بتنفيذ API
+// ═══════════════════════════════════════════════════════════
+// الخبراء (R8): الخادم دايمًا (D0 2: ما إلهم بُعد أداة، المحاكاة انحذفت)
+// ═══════════════════════════════════════════════════════════
+//
+// `GET /experts?limit&offset` → `Page[ExpertCard]` (الأكتر مشتركين أول).
+// `language` / `market` / `q` بالخادم **فلاتر** (لغة الخبير، مش لغة النص):
+// ما منبعتها، كل الخبراء بيبيّنوا بأي لغة واجهة.
+// `GET /experts/{id}` → `ExpertDetail` (+ `plans` الفعّالة، `entitlements` تبع
+// المتصل). `is_subscribed` بينتجاهل: حالة الاشتراك من `GET /me/subscriptions` بس.
+
 abstract interface class ExpertsRepository {
-  /// API: `GET /experts?language=` (`Page[ExpertCard]`) + `GET /experts/{id}` (`ExpertDetail.plans`).
-  /// TODO(API): الـ backend ما فيه `specialties`؛ `markets` عنده فئات (`forex`, `gold`) مش
-  /// رموز؛ `languages` رموز (`ar`, `en`) مش أسماء. `is_subscribed` بينتجاهل: حالة
-  /// الاشتراك من `GET /me/subscriptions` بس.
-  Future<List<Expert>> experts({required String languageCode});
+  /// صفحة من القائمة (عنصر ما بينقرا بينشال بهدوء)
+  Future<ApiPage<Expert>> page({required int offset});
+
+  /// ملف واحد. null = مش موجود (404).
+  Future<Expert?> detail(String expertId);
 }
 
-/// `PlanRead` (أو `PlanBrief` بدون perks) → domain (null لو ناقص أو موقوف)
-ExpertPlan? expertPlanFromJson(Json json) {
+PlanInterval? _interval(String? value) => switch (value) {
+      'month' => PlanInterval.month,
+      'year' => PlanInterval.year,
+      _ => null,
+    };
+
+/// `PlanRead` (أو `PlanBrief` بدون perks) → domain (null لو ناقص، أو موقوف إلا مع
+/// [includeInactive]: خطط الخبير نفسه بلوحته)
+ExpertPlan? expertPlanFromJson(Json json, {bool includeInactive = false}) {
   final id = json.string('id');
   final name = json.string('name')?.trim();
   final price = json.number('price');
-  final currency = json.string('currency');
-  final interval = switch (json.string('interval')) {
-    'month' => PlanInterval.month,
-    'year' => PlanInterval.year,
-    _ => null,
-  };
-  if (id == null || name == null || name.isEmpty || price == null || price < 0 || currency == null || interval == null) {
+  final currency = json.string('currency')?.trim();
+  final interval = _interval(json.string('interval'));
+  if (id == null ||
+      id.isEmpty ||
+      name == null ||
+      name.isEmpty ||
+      price == null ||
+      price < 0 ||
+      currency == null ||
+      currency.isEmpty ||
+      interval == null) {
     return null;
   }
-  if (json.boolean('is_active') == false) return null;
+  final active = json.boolean('is_active') ?? true;
+  if (!active && !includeInactive) return null;
   final perks = json.object('perks');
   return ExpertPlan(
     id: id,
@@ -41,18 +65,19 @@ ExpertPlan? expertPlanFromJson(Json json) {
     currency: currency,
     interval: interval,
     trialDays: (json.integer('trial_days') ?? 0).clamp(0, 30),
-    // بدون perks (`PlanBrief`) = الافتراضي تبع الـ backend (`Perks`)
+    // بدون perks (`PlanBrief`) = null: ما منخترع مزايا
     perks: perks == null
-        ? const {'chat': true, 'premium_posts': true, 'signals_feed': false}
+        ? null
         : {
             for (final e in perks.raw.entries)
               if (e.value is bool) e.key: e.value! as bool,
           },
+    isActive: active,
   );
 }
 
-/// `ExpertCard` / `ExpertDetail` → domain (null لو ناقص). بيقبل الأسماء القديمة
-/// (`name`, `availability`) كمان.
+/// `ExpertCard` / `ExpertDetail` → domain (null لو ناقص: بلا id أو اسم).
+/// فئات أسواق ولغات ما منعرفها بتنشال؛ `specialties` و `rating` ما بينقروا.
 Expert? expertFromJson(Json json) {
   List<String> strings(String key) => switch (json.raw[key]) {
         final List<Object?> list => [
@@ -61,127 +86,102 @@ Expert? expertFromJson(Json json) {
           ],
         _ => const [],
       };
-  final id = json.string('id');
-  final name = (json.string('display_name') ?? json.string('name'))?.trim();
-  final headline = json.string('headline')?.trim();
-  final availability = (json.string('response_time_hint') ?? json.string('availability'))?.trim();
-  if (id == null || name == null || name.isEmpty || headline == null || availability == null) return null;
-  // أول خطة فعّالة من `plans` (التفاصيل)، وإلا `cheapest_plan` (البطاقة)
-  final plans = mapValid(json.objects('plans'), expertPlanFromJson);
-  final cheapest = json.object('cheapest_plan');
+  final id = json.string('id')?.trim();
+  final name = json.string('display_name')?.trim();
+  if (id == null || id.isEmpty || name == null || name.isEmpty) return null;
+  final detailed = json.raw['plans'] is List;
+  final List<ExpertPlan> plans;
+  if (detailed) {
+    plans = mapValid(json.objects('plans'), expertPlanFromJson)..sort((a, b) => a.price.compareTo(b.price));
+  } else {
+    final cheapest = json.object('cheapest_plan');
+    final plan = cheapest == null ? null : expertPlanFromJson(cheapest);
+    plans = [if (plan != null) plan];
+  }
+  final hint = json.string('response_time_hint')?.trim();
+  final entitlements = json.object('entitlements');
   return Expert(
     id: id,
     name: name,
-    headline: headline,
-    specialties: strings('specialties'),
-    // قاعدة المنتج: فوركس + ذهب بس - أي رمز تاني بينشال
-    markets: [
+    headline: json.string('headline')?.trim() ?? '',
+    markets: {
       for (final m in strings('markets'))
-        if (kProductSymbols.contains(m)) m
-    ],
-    languages: strings('languages'),
-    availability: availability,
-    chatEnabled: json.boolean('chat_enabled') ?? true,
-    plan: plans.isNotEmpty ? plans.first : (cheapest == null ? null : expertPlanFromJson(cheapest)),
+        if (ExpertMarket.fromApi(m) case final market?) market,
+    }.toList(),
+    languages: {
+      for (final l in strings('languages'))
+        if (ExpertLanguage.fromApi(l) case final language?) language,
+    }.toList(),
+    responseTimeHint: hint == null || hint.isEmpty ? null : hint,
+    bio: json.string('bio')?.trim() ?? '',
+    subscribersCount: (json.integer('subscribers_count') ?? 0).clamp(0, 1 << 31),
+    chatEnabled: json.boolean('chat_enabled') ?? false,
+    plans: plans,
+    entitlements: {
+      if (entitlements != null)
+        for (final e in entitlements.raw.entries)
+          if (e.value is bool) e.key: e.value! as bool,
+    },
+    detailed: detailed,
   );
 }
 
-/// ملفات تجريبية (أسماء وهمية) لحد ما ينربط الـ API - الشاشة بتقول "Simulated"
-final class SimulatedExpertsRepository implements ExpertsRepository {
-  const SimulatedExpertsRepository();
+/// `Page[ExpertCard]` → صفحة (null = الجسم مش صفحة)
+ApiPage<Expert>? parseExpertsPage(Object? raw) => ApiPage.fromJson(raw, expertFromJson);
+
+final class ApiExpertsRepository implements ExpertsRepository {
+  ApiExpertsRepository(this._client, {this.pageSize = 20});
+
+  final ApiClient _client;
+
+  /// الخادم: 1–50، الافتراضي 20
+  final int pageSize;
 
   @override
-  Future<List<Expert>> experts({required String languageCode}) async =>
-      mapValid(_rows(arabic: languageCode == 'ar'), (r) => expertFromJson(Json(r)));
+  Future<ApiPage<Expert>> page({required int offset}) => _client.get<ApiPage<Expert>>(
+        '/experts',
+        query: {'limit': pageSize, 'offset': offset < 0 ? 0 : offset},
+        decode: (raw) =>
+            parseExpertsPage(raw) ?? (throw const ApiException(ApiErrorKind.server, message: 'Experts page not readable')),
+      );
 
-  static Map<String, Object?> _plan(String expertId, String name, String description, String price) => {
-        'id': '$expertId-plan',
-        'expert_id': expertId,
-        'name': name,
-        'description': description,
-        'price': price,
-        'currency': 'USD',
-        'interval': 'month',
-        'trial_days': 0,
-        // الميزات يلي مبنية بالتطبيق بس (المحادثة)
-        'perks': {'chat': true, 'premium_posts': false, 'signals_feed': false},
-        'is_active': true,
-      };
-
-  static List<Map<String, Object?>> _rows({required bool arabic}) => [
-        {
-          'id': 'expert-1',
-          'display_name': arabic ? 'لينا حداد' : 'Lina Haddad',
-          'headline': arabic ? 'محللة ذهب واقتصاد كلي، 12 سنة خبرة' : 'Gold and macro analyst, 12 years in the market',
-          'specialties': arabic ? ['الذهب', 'البيانات الاقتصادية'] : ['Gold', 'Economic data'],
-          'markets': ['XAU/USD', 'EUR/USD'],
-          'languages': arabic ? ['العربية', 'الإنجليزية'] : ['Arabic', 'English'],
-          'chat_enabled': true,
-          'response_time_hint': arabic ? 'أيام الأسبوع، جلسة لندن' : 'Weekdays, London session',
-          'plans': [
-            _plan(
-              'expert-1',
-              arabic ? 'مكتب الذهب' : 'Gold desk',
-              arabic ? 'آراء لينا في الذهب وأثر البيانات الاقتصادية.' : 'Lina’s views on gold and how economic data moves it.',
-              '29.00',
-            ),
-          ],
-        },
-        {
-          'id': 'expert-2',
-          'display_name': arabic ? 'عمر صالح' : 'Omar Saleh',
-          'headline': arabic ? 'متداول عملات رئيسية، اتجاهات وكسر مستويات' : 'FX majors trader, trends and breakouts',
-          'specialties': arabic ? ['تتبّع الاتجاه', 'الكسر'] : ['Trend following', 'Breakouts'],
-          'markets': ['EUR/USD', 'GBP/USD', 'USD/JPY'],
-          'languages': arabic ? ['العربية', 'الإنجليزية'] : ['Arabic', 'English'],
-          'chat_enabled': true,
-          'response_time_hint': arabic ? 'من الاثنين للخميس، جلسة نيويورك' : 'Monday to Thursday, New York session',
-          'plans': [
-            _plan(
-              'expert-2',
-              arabic ? 'العملات الرئيسية' : 'FX majors',
-              arabic ? 'كيف يقرأ عمر الاتجاهات والكسر في العملات الرئيسية.' : 'How Omar reads trends and breakouts on the majors.',
-              '19.00',
-            ),
-          ],
-        },
-        {
-          'id': 'expert-3',
-          'display_name': arabic ? 'سارة نصّار' : 'Sara Nassar',
-          'headline': arabic ? 'مدرّبة إدارة مخاطر وحجم الصفقات' : 'Risk management and position sizing coach',
-          'specialties': arabic ? ['إدارة المخاطر', 'حجم الصفقة'] : ['Risk management', 'Position sizing'],
-          'markets': ['AUD/USD', 'NZD/USD', 'USD/CAD', 'USD/CHF'],
-          'languages': arabic ? ['الإنجليزية'] : ['English'],
-          'chat_enabled': true,
-          'response_time_hint': arabic ? 'بالموعد، جلستا سيدني وطوكيو' : 'By appointment, Sydney and Tokyo sessions',
-          'plans': [
-            _plan(
-              'expert-3',
-              arabic ? 'تدريب المخاطر' : 'Risk coaching',
-              arabic ? 'مراجعة حجم صفقاتك وحدود المخاطرة مع سارة.' : 'Go over your position sizes and risk limits with Sara.',
-              '15.00',
-            ),
-          ],
-        },
-      ];
+  @override
+  Future<Expert?> detail(String expertId) async {
+    try {
+      return await _client.get<Expert>(
+        '/experts/${Uri.encodeComponent(expertId)}',
+        decode: (raw) => switch (Json.from(raw)) {
+          final json? => expertFromJson(json),
+          null => null,
+        } ??
+            (throw const ApiException(ApiErrorKind.server, message: 'Expert not readable')),
+      );
+    } on ApiException catch (e) {
+      // 404 = مش موجود؛ 422 = معرّف مش UUID (ما في ملف بهالمعرّف)
+      if (e.kind == ApiErrorKind.notFound || e.statusCode == 422) return null;
+      rethrow;
+    }
+  }
 }
 
-final expertsRepositoryProvider = Provider<ExpertsRepository>(
-  (ref) => apiSource(ref, ApiFeature.experts, simulated: () => const SimulatedExpertsRepository()),
-);
-
-/// الخبراء بلغة الواجهة الحالية (بيتحدّثوا لما تتغيّر اللغة)
-final expertsProvider = FutureProvider.autoDispose<List<Expert>>((ref) {
-  final languageCode = ref.watch(localeProvider).languageCode;
-  return ref.watch(expertsRepositoryProvider).experts(languageCode: languageCode);
+/// حساب تاني = مستودع جديد (الحالة والـ entitlements تبع المتصل)
+final expertsRepositoryProvider = Provider<ExpertsRepository>((ref) {
+  ref.watch(cacheOwnerProvider);
+  return ApiExpertsRepository(ref.watch(apiClientProvider));
 });
 
-/// خبير واحد بمعرّفه (شاشة المحادثة) - `AsyncData(null)` = مش موجود
+/// ملف خبير بالتفاصيل (null = مش موجود). بيضل 5 دقايق بعد آخر مستمع (منشورات
+/// مقفولة لنفس الخبير ما بتعيد الطلب)؛ السحب للتحديث / بعد الدفع = invalidate.
+final expertDetailProvider = FutureProvider.autoDispose.family<Expert?, String>((ref, expertId) async {
+  final link = ref.keepAlive();
+  Timer? timer;
+  ref.onCancel(() => timer = Timer(const Duration(minutes: 5), link.close));
+  ref.onResume(() => timer?.cancel());
+  ref.onDispose(() => timer?.cancel());
+  return ref.watch(expertsRepositoryProvider).detail(expertId);
+});
+
+/// خبير بمعرّفه (شاشة المحادثة، R6c) - `AsyncData(null)` = مش موجود
 final expertByIdProvider = Provider.autoDispose.family<AsyncValue<Expert?>, String>(
-  (ref, id) => ref.watch(expertsProvider).whenData((list) {
-    for (final e in list) {
-      if (e.id == id) return e;
-    }
-    return null;
-  }),
+  (ref, id) => ref.watch(expertDetailProvider(id)),
 );

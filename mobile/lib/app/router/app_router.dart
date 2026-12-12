@@ -7,6 +7,7 @@ import '../../core/theme/theme_context.dart';
 import '../../dev/design_system_screen.dart';
 import '../../features/alerts/widgets/alert_trigger_scope.dart';
 import '../../features/assistant/views/assistant_screen.dart';
+import '../../features/assistant/views/chart_analysis_screen.dart';
 import '../../features/auth/auth_state.dart';
 import '../../features/auth/views/login_screen.dart';
 import '../../features/auth/views/otp_screen.dart';
@@ -15,7 +16,10 @@ import '../../features/auth/views/splash_screen.dart';
 import '../../features/auth/views/welcome_screen.dart';
 import '../../features/backtest/views/backtest_screen.dart';
 import '../../features/community/views/community_screen.dart';
+import '../../features/community/view_models/expert_chat_view_model.dart';
 import '../../features/community/views/expert_chat_screen.dart';
+import '../../features/community/views/expert_dashboard_screen.dart';
+import '../../features/community/views/expert_detail_screen.dart';
 import '../../features/help/views/help_about_screen.dart';
 import '../../features/help/views/legal_screen.dart';
 import '../../features/home/views/home_screen.dart';
@@ -25,6 +29,7 @@ import '../../features/markets/views/market_screen.dart';
 import '../../features/membership/views/plans_screen.dart';
 import '../../features/news/views/article_reader_screen.dart';
 import '../../features/news/views/news_detail_screen.dart';
+import '../../features/notifications/widgets/notifications_live_scope.dart';
 import '../../features/notifications/views/notification_preferences_screen.dart';
 import '../../features/notifications/views/notifications_screen.dart';
 import '../../features/notifications/widgets/push_registration_scope.dart';
@@ -32,9 +37,13 @@ import '../../features/profile/views/edit_profile_screen.dart';
 import '../../features/profile/views/profile_screen.dart';
 import '../../features/profile/views/security_screen.dart';
 import '../../features/settings/views/settings_screen.dart';
+import '../../features/signals/views/ai_setup_detail_screen.dart';
 import '../../features/signals/views/signal_detail_screen.dart';
 import '../../features/signals/views/signals_screen.dart';
+import '../../core/database/user_cache_guard.dart';
+import '../../models/user_model.dart';
 import '../shell/app_shell.dart';
+import '../shell/shell_tab.dart';
 import 'app_routes.dart';
 import 'navigator_key.dart';
 
@@ -125,11 +134,20 @@ List<RouteBase> _routes() => [
         },
       ),
       GoRoute(path: AppRoutes.designSystem, builder: (context, state) => const DesignSystemScreen()),
+      // R6c: محادثة بمعرّفها (لوحة الخبير، إشعار) - شاشة كاملة فوق الـ shell
+      GoRoute(
+        path: '/conversations/:id',
+        builder: (context, state) => ExpertChatScreen(target: ChatTarget.conversation(state.pathParameters['id']!)),
+      ),
 
       // ── الـ shell: 5 فروع (نفس ترتيب ShellTab) ────────────────
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
-            AlertTriggerScope(child: PushRegistrationScope(child: AppShell(navigationShell: navigationShell))),
+            AlertTriggerScope(
+              child: NotificationsLiveScope(
+                child: PushRegistrationScope(child: AppShell(navigationShell: navigationShell)),
+              ),
+            ),
         branches: [
           StatefulShellBranch(
             routes: [
@@ -139,6 +157,7 @@ List<RouteBase> _routes() => [
                 routes: [
                   _marketRoute(),
                   _signalDetailRoute('signal/:id'),
+                  _aiSetupRoute(),
                   GoRoute(path: 'notifications', builder: (context, state) => const NotificationsScreen()),
                 ],
               ),
@@ -159,7 +178,8 @@ List<RouteBase> _routes() => [
                     builder: (context, state) => const BacktestScreen(),
                   ),
                   _marketRoute(),
-                  // آخر شي: ':id' ما لازم يبلع 'insights' / 'ai-insights' / 'backtest'
+                  _aiSetupRoute(),
+                  // آخر شي: ':id' ما لازم يبلع 'insights' / 'ai-insights' / 'backtest' / 'ai-setup'
                   _signalDetailRoute(':id'),
                 ],
               ),
@@ -170,7 +190,16 @@ List<RouteBase> _routes() => [
               GoRoute(
                 path: AppRoutes.assistant,
                 builder: (context, state) => const AssistantScreen(),
-                routes: [_marketRoute(), _signalDetailRoute('signal/:id')],
+                routes: [
+                  _marketRoute(),
+                  _signalDetailRoute('signal/:id'),
+                  _aiSetupRoute(),
+                  // R7b: نتيجة تحليل صورة الشارت
+                  GoRoute(
+                    path: 'chart-analysis/:id',
+                    builder: (context, state) => ChartAnalysisScreen(analysisId: state.pathParameters['id']!),
+                  ),
+                ],
               ),
             ],
           ),
@@ -194,12 +223,23 @@ List<RouteBase> _routes() => [
                   ),
                   _marketRoute(),
                   _signalDetailRoute('signal/:id'),
-                  // محادثة = شاشة كاملة بدون شريط سفلي (الجذر)
+                  _aiSetupRoute(),
+                  // R8: ملف خبير حقيقي
                   GoRoute(
-                    path: 'experts/:id/chat',
-                    parentNavigatorKey: appNavigatorKey,
-                    builder: (context, state) => ExpertChatScreen(expertId: state.pathParameters['id']!),
+                    path: 'experts/:id',
+                    builder: (context, state) => ExpertDetailScreen(expertId: state.pathParameters['id']!),
+                    routes: [
+                      // R6c: محادثة = شاشة كاملة بدون شريط سفلي (الجذر)
+                      GoRoute(
+                        path: 'chat',
+                        parentNavigatorKey: appNavigatorKey,
+                        builder: (context, state) =>
+                            ExpertChatScreen(target: ChatTarget.expert(state.pathParameters['id']!)),
+                      ),
+                    ],
                   ),
+                  // R6c: الخبير بيفتح ملفه من Experts → لوحته
+                  _expertDashboardRoute(),
                 ],
               ),
             ],
@@ -213,6 +253,7 @@ List<RouteBase> _routes() => [
                   GoRoute(path: 'edit', builder: (context, state) => const EditProfileScreen()),
                   GoRoute(path: 'security', builder: (context, state) => const SecurityScreen()),
                   GoRoute(path: 'plans', builder: (context, state) => const PlansScreen()),
+                  _expertDashboardRoute(),
                   GoRoute(
                     path: 'settings',
                     builder: (context, state) => const SettingsScreen(),
@@ -252,6 +293,28 @@ GoRoute _marketRoute() => GoRoute(
       builder: (context, state) => MarketScreen(symbol: state.pathParameters['symbol']!),
     );
 
+/// R6c: لوحة الخبير (Profile + Community). لغير الخبير المسار بيرجع لجذر التبويب.
+/// "View all" = كل المحادثات؛ "preview" = ملفك متل ما بيشوفه المتداول.
+GoRoute _expertDashboardRoute() => GoRoute(
+      path: 'expert-dashboard',
+      redirect: (context, state) {
+        final auth = ProviderScope.containerOf(context, listen: false).read(authStateProvider);
+        final expert = auth is SignedIn && auth.user.role == UserRole.expert;
+        if (expert) return null;
+        return AppRoutes.tab(AppRoutes.tabOf(state.uri.path) ?? ShellTab.profile);
+      },
+      builder: (context, state) => const ExpertDashboardScreen(),
+      routes: [
+        GoRoute(path: 'messages', builder: (context, state) => const ExpertConversationsScreen()),
+        GoRoute(
+          path: 'preview',
+          builder: (context, state) => Consumer(
+            builder: (context, ref, _) => ExpertDetailScreen(expertId: ref.watch(cacheOwnerProvider)),
+          ),
+        ),
+      ],
+    );
+
 /// تفاصيل إشارة - `:id` بفرع Signals، و`signal/:id` بالفروع يلي فيها شاشة
 /// السوق (نتيجة "Request analysis" بتنفتح بنفس التبويب). `?symbol=` لازم.
 GoRoute _signalDetailRoute(String path) => GoRoute(
@@ -261,6 +324,12 @@ GoRoute _signalDetailRoute(String path) => GoRoute(
         if (symbol == null || symbol.isEmpty) return UnknownRouteScreen(routeName: state.uri.toString());
         return SignalDetailScreen(signalId: state.pathParameters['id']!, symbol: symbol);
       },
+    );
+
+/// R7a: تفاصيل AI setup (`ai-setup/:id`) بكل فرع فيه شاشة الأداة
+GoRoute _aiSetupRoute() => GoRoute(
+      path: 'ai-setup/:id',
+      builder: (context, state) => AiSetupDetailScreen(setupId: state.pathParameters['id']!),
     );
 
 /// انتقال شاشات الدخول (Welcome / Log in / Create account / Verify email):
