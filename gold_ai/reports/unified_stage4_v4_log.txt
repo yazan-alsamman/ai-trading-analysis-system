@@ -1,0 +1,13 @@
+M2 {'A_sharpe': np.float64(0.222), 'A_top10%': np.float64(380.039), 'A_win_days%': np.float64(37.396), 'A_win_months%': np.float64(50.0), 'A_maxDD/vol': np.float64(-2.327), 'A_worst_month/vol': np.float64(-0.52), 'A_R/trade': np.float64(0.031), 'A_trades/day': 3.752, 'B_sharpe': np.float64(nan), 'B_top10%': np.float64(nan), 'B_win_days%': nan, 'B_win_months%': np.float64(0.0), 'B_maxDD/vol': nan, 'B_worst_month/vol': nan, 'B_R/trade': nan, 'B_trades/day': 0.0, 'q_by_year': {2018: 0.05, 2019: 0.02, 2020: 0.02, 2021: 0.05, 2022: 0.05, 2023: 0.02}, 'trades': 6627}
+M1 {'A_sharpe': np.float64(0.077), 'A_top10%': np.float64(1111.478), 'A_win_days%': np.float64(35.885), 'A_win_months%': np.float64(41.667), 'A_maxDD/vol': np.float64(-2.491), 'A_worst_month/vol': np.float64(-0.622), 'A_R/trade': np.float64(0.008), 'A_trades/day': 6.285, 'B_sharpe': np.float64(nan), 'B_top10%': np.float64(nan), 'B_win_days%': nan, 'B_win_months%': np.float64(0.0), 'B_maxDD/vol': nan, 'B_worst_month/vol': nan, 'B_R/trade': nan, 'B_trades/day': 0.0, 'q_by_year': {2018: 0.05, 2019: 0.02, 2020: 0.02, 2021: 0.05, 2022: 0.1, 2023: 0.02}, 'trades': 10727}
+                  arm  A_sharpe  A_top10%  A_R/trade  A_trades/day  B_sharpe  B_top10%  B_R/trade  B_trades/day  sharpe_2019  sharpe_2020  sharpe_2021  sharpe_2022  sharpe_2023  sharpe_2024  sharpe_2025  sharpe_2026
+                   M2     0.222   380.039      0.031         3.752       NaN       NaN        NaN           0.0       -1.253        1.063       -0.203       -0.433        1.529          NaN          NaN          NaN
+                   M1     0.077  1111.478      0.008         6.285       NaN       NaN        NaN           0.0       -1.425        1.633       -0.192       -1.302        1.417          NaN          NaN          NaN
+REFERENCE BOOK5+TRIAD     0.796    76.335        NaN           NaN     3.674    37.311        NaN           NaN        0.079        1.589        0.968        0.684        0.603        0.994         2.71        3.621
+arm          baseline  A_sharpe  A_top10%  B_sharpe  B_top10%
+ M2         BL1_net30     0.452   201.757       NaN       NaN
+ M2   BL2_family_past     0.144   617.740       NaN       NaN
+ M2 BL3_random_mean20    -0.601  -158.955       NaN       NaN
+ M1         BL1_net30     0.587   138.731       NaN       NaN
+ M1   BL2_family_past    -0.601  -121.172       NaN       NaN
+ M1 BL3_random_mean20    -1.348   -61.306       NaN       NaN
