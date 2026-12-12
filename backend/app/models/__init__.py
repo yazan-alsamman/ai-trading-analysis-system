@@ -55,11 +55,11 @@ from app.models.notification import (
     UserDevice,
 )
 from app.models.paper import PaperAccount, PaperOrder, PaperPosition
-from app.models.sim import SimCandle, SimSession
 from app.models.prediction import SignalOutcome
 from app.models.price_alert import AlertCondition, AlertRepeat, PriceAlert
 from app.models.refresh_token import RefreshToken
 from app.models.risk import RiskProfile, SignalPlan
+from app.models.sim import SimCandle, SimSession
 from app.models.social import (
     Comment,
     ContentReport,
