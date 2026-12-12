@@ -80,3 +80,6 @@
 {"utc": "2026-12-12T02:19:33+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "CAND LAB round 8 [SILVER]", "commit": "e40acfa8d273a61cbfab3794e509507ad1280c63+dirty"}
 {"utc": "2026-12-12T02:19:41+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "CAND LAB round 8 [USSPX500]", "commit": "e40acfa8d273a61cbfab3794e509507ad1280c63+dirty"}
 {"utc": "2026-12-12T02:19:47+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "CAND LAB round 8 [USDJPY]", "commit": "e40acfa8d273a61cbfab3794e509507ad1280c63+dirty"}
+{"utc": "2026-12-12T02:24:21+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "CAND LAB: raw candidates + exits, through 2026-11-05 (owner approved 2026-12-11)", "commit": "3efbbac897e4c5bbd2981ff969a7a4003a06cfd5"}
+{"utc": "2026-12-12T02:36:28+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "CAND LAB: raw candidates + exits, through 2026-11-05 (owner approved 2026-12-11)", "commit": "3efbbac897e4c5bbd2981ff969a7a4003a06cfd5+dirty"}
+{"utc": "2026-12-12T02:37:04+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "CAND LAB: raw candidates + exits, through 2026-11-05 (owner approved 2026-12-11)", "commit": "3efbbac897e4c5bbd2981ff969a7a4003a06cfd5+dirty"}
