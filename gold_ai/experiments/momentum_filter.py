@@ -41,9 +41,10 @@ def scores(b, T: dict) -> dict:
     return out
 
 
-def main() -> None:
-    sha = verify(PLAN)
-    log_run("MOMENTUM_FILTER", "started", plan=sha[:12])
+def main(plan=PLAN, tag: str = "MOMENTUM_FILTER", only: list[str] | None = None, prefix: str = "") -> None:
+    """only: engines the filter applies to (None = all); arm names get `prefix`."""
+    sha = verify(plan)
+    log_run(tag, "started", plan=sha[:12])
     b = load(); T = scores(b, trades(b))
     days = pd.bdate_range("2018-01-01", END)
     kA = (days >= A0) & (days <= A1); kB = (days >= "2025-07-01") & (days <= END)
@@ -53,10 +54,11 @@ def main() -> None:
     for arm in ["BASE", "M20", "M40", "LOW3"]:
         D = {}
         for n, d in T.items():
-            drop = d[f"drop_{arm}"] if arm != "BASE" else pd.Series(False, index=d.index)
+            use = arm != "BASE" and (only is None or n in only)
+            drop = d[f"drop_{arm}"] if use else pd.Series(False, index=d.index)
             for w, k in (("A", (d["t"] >= A0) & (d["t"] <= A1)), ("B", (d["t"] >= "2025-07-01") & (d["t"] <= END))):
                 y = d[k & drop]
-                removed.append({"arm": arm, "engine": n, "window": w, "removed": len(y), "of": int(k.sum()),
+                removed.append({"arm": arm if arm == "BASE" else prefix + arm, "engine": n, "window": w, "removed": len(y), "of": int(k.sum()),
                                 "R_removed": y["r"].sum(), "R_removed_mean": y["r"].mean(), "R_kept_mean": d[k & ~drop]["r"].mean()})
             D[n] = d[~drop].groupby("t")["r"].sum().reindex(days, fill_value=0.0)
         D = pd.DataFrame(D)
@@ -70,9 +72,10 @@ def main() -> None:
         BA = pd.DataFrame({"OURS": oA, "TRIAD": tA})
         res["A"] = equal_risk(BA, {"OURS": pd.Timestamp("2019-01-01"), "TRIAD": pd.Timestamp("2019-01-01")}, ["OURS", "TRIAD"], "2019-01")
         for w, k in (("A", kA), ("B", kB)):
-            rows.append({"arm": arm, "window": w, **st(res[w][k]), "total": res[w][k].sum()})
+            rows.append({"arm": arm if arm == "BASE" else prefix + arm, "window": w, **st(res[w][k]), "total": res[w][k].sum()})
     R = pd.DataFrame(rows); X = pd.DataFrame(removed)
-    R.to_csv(REPORTS / "momentum_filter.csv", index=False); X.to_csv(REPORTS / "momentum_filter_removed.csv", index=False)
+    out = tag.lower()
+    R.to_csv(REPORTS / f"{out}.csv", index=False); X.to_csv(REPORTS / f"{out}_removed.csv", index=False)
     pd.set_option("display.width", 260)
     print(R.round(3).to_string(index=False)); print(X[X["arm"] != "BASE"].round(3).to_string(index=False))
     S = R.pivot(index="arm", columns="window", values="dSharpe"); Tp = R.pivot(index="arm", columns="window", values="top10%")
@@ -84,7 +87,7 @@ def main() -> None:
             ok.append(a)
     ch = max(ok, key=lambda a: S.loc[a, "B"]) if ok else None
     print("PASSING:", ok, "| CHOSEN (candidate only, needs FORWARD):", ch or "none -> no filter")
-    log_run("MOMENTUM_FILTER", "finished", plan=sha[:12], chosen=str(ch))
+    log_run(tag, "finished", plan=sha[:12], chosen=str(ch))
 
 
 if __name__ == "__main__":
