@@ -18,6 +18,7 @@ Base URL `/api/v1`, login token (`Authorization: Bearer …`) unless noted. Chat
 | PATCH | `/me/plans/{id}` | any field except `currency`/`interval` |
 | DELETE | `/me/plans/{id}` | deactivates (plans are never deleted; subscriptions refer to them) |
 | GET | `/me/earnings` | below |
+| GET | `/me/subscribers` | the expert's subscribers, newest first: `?status=active` (trialing, active, past_due, canceled, expired), `limit` (≤100, default 50), `offset`. Page of `{id, subscriber: {id, display_name, role}, plan: {id, name}, status, price, currency, interval, current_period_start, current_period_end, cancel_at_period_end, past_due_since, ended_at, created_at}`; never the email; 403 for non-experts |
 
 **Price changes** never change a running period: a subscription keeps the price it was bought
 at (copied onto it). At its **next renewal** it moves to the plan's current price and perks (a

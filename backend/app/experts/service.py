@@ -532,6 +532,55 @@ async def earnings(session: AsyncSession, user: User, now: datetime | None = Non
     }
 
 
+# --- subscribers (expert view) -------------------------------------------------------------------
+
+
+async def my_subscribers(
+    session: AsyncSession,
+    user: User,
+    *,
+    status_: SubscriptionStatus | None,
+    limit: int,
+    offset: int,
+) -> tuple[list[dict], int]:
+    """The expert's own subscribers, newest first: who (display name only, never the email),
+    which plan, status and period. ``status_`` filters; None lists every status."""
+    require_expert(user)
+    where = [Subscription.expert_id == user.id]
+    if status_ is not None:
+        where.append(Subscription.status == status_)
+    total = await session.scalar(select(func.count()).select_from(Subscription).where(*where))
+    rows = (
+        await session.execute(
+            select(Subscription, User, SubscriptionPlan.name)
+            .join(User, User.id == Subscription.user_id)
+            .join(SubscriptionPlan, SubscriptionPlan.id == Subscription.plan_id)
+            .where(*where)
+            .order_by(Subscription.created_at.desc(), Subscription.id)
+            .limit(limit)
+            .offset(offset)
+        )
+    ).all()
+    return [
+        {
+            "id": s.id,
+            "subscriber": person(u),
+            "plan": {"id": s.plan_id, "name": plan_name},
+            "status": s.status,
+            "price": s.price,
+            "currency": s.currency,
+            "interval": s.interval,
+            "current_period_start": s.current_period_start,
+            "current_period_end": s.current_period_end,
+            "cancel_at_period_end": s.cancel_at_period_end,
+            "past_due_since": s.past_due_since,
+            "ended_at": s.ended_at,
+            "created_at": s.created_at,
+        }
+        for s, u, plan_name in rows
+    ], total or 0
+
+
 # --- admin ---------------------------------------------------------------------------------------
 
 

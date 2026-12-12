@@ -223,6 +223,22 @@ class AdminSubscriptionRead(BaseModel):
     created_at: datetime
 
 
+class ExpertSubscriberRead(BaseModel):
+    id: uuid.UUID = Field(description="subscription id")
+    subscriber: PersonRef
+    plan: dict[str, Any] = Field(description="{id, name}")
+    status: SubscriptionStatus
+    price: Decimal
+    currency: str
+    interval: PlanInterval
+    current_period_start: datetime
+    current_period_end: datetime
+    cancel_at_period_end: bool
+    past_due_since: datetime | None
+    ended_at: datetime | None
+    created_at: datetime
+
+
 class FastForward(_Strict):
     to: Literal["period_end", "grace_end"] = "period_end"
 
