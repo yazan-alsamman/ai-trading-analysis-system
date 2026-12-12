@@ -145,7 +145,7 @@ def load() -> pd.DataFrame:
     return b
 
 
-def entries_ok(b: pd.DataFrame, m: np.ndarray) -> np.ndarray:
+def entries_ok(b: pd.DataFrame, m: np.ndarray, allow_news: bool = False) -> np.ndarray:
     """Valid entry at bar m+1: contiguous minute, not banned/news, spread ok, >= 15 min before the forced exit."""
     c = costs()
     j = m + 1
@@ -154,18 +154,18 @@ def entries_ok(b: pd.DataFrame, m: np.ndarray) -> np.ndarray:
     t = b.index.as_unit("ns").asi8
     flat = b["flat_utc"].dt.as_unit("ns").astype("int64").to_numpy()
     ok &= (t[j] - t[np.where(ok, m, 0)]) == 60_000_000_000
-    ok &= ~b["entry_ban"].to_numpy()[j] & ~b["news_block"].to_numpy()[j]
+    ok &= ~b["entry_ban"].to_numpy()[j] & (allow_news | ~b["news_block"].to_numpy()[j])
     ok &= b["spread_px"].to_numpy()[j] <= c["max_spread_pts"] * c["point"]
     ok &= t[j] < flat[j] - 15 * 60_000_000_000
     ok &= np.isfinite(b["atr"].to_numpy()[j])
     return ok
 
 
-def evaluate(b: pd.DataFrame, cand: pd.DataFrame) -> pd.DataFrame:
+def evaluate(b: pd.DataFrame, cand: pd.DataFrame, allow_news: bool = False) -> pd.DataFrame:
     """cand: m, side, [stop_px]. Returns one row per candidate x exit."""
     c = costs()
     comm = c["commission_lot_rt"] / c["contract_oz"]
-    cand = cand[entries_ok(b, cand["m"].to_numpy())].reset_index(drop=True)
+    cand = cand[entries_ok(b, cand["m"].to_numpy(), allow_news)].reset_index(drop=True)
     o, h, l = (b[x].to_numpy(np.float64) for x in ("open", "high", "low"))
     spr = b["spread_px"].to_numpy(np.float64)
     t = b.index.as_unit("ns").asi8

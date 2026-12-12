@@ -327,3 +327,48 @@ def more_levels(b: pd.DataFrame) -> dict[str, np.ndarray]:
             "PMH": r(pm["hi"]), "PML": r(pm["lo"]), "D20H": r(d20["hi"]), "D20L": r(d20["lo"]),
             "LDO": session_open(180), "NYO": session_open(570),
             "PDH": r(day["hi"].shift(1)), "PDL": r(day["lo"].shift(1))}
+
+
+def news_moves(b: pd.DataFrame, cat: str, after: int, min_z: float, follow: bool) -> pd.DataFrame:
+    """USD release (category A or B, one per release time). Move = close `after` minutes after the release minus the
+    close of the minute before it, in ATR_H1. |move| >= min_z -> trade with it (follow) or against it (fade).
+    Evaluate with allow_news=True (these entries sit inside the normal news block)."""
+    from ..data.calendar import news_events
+    ev = news_events()
+    t_rel = pd.DatetimeIndex(ev.loc[ev["cat"] == cat, "time"].drop_duplicates())
+    t = b.index
+    c = b["close"].to_numpy()
+    a = b["atr"].to_numpy()
+    i0 = t.searchsorted(t_rel - pd.Timedelta(minutes=1))
+    i1 = t.searchsorted(t_rel + pd.Timedelta(minutes=after - 1))
+    ok = (i1 < len(t)) & (i0 < len(t))
+    i0, i1, tr = i0[ok], i1[ok], t_rel[ok]
+    ok = (t[i0] == tr - pd.Timedelta(minutes=1)) & (t[i1] == tr + pd.Timedelta(minutes=after - 1))
+    i0, i1 = i0[ok], i1[ok]
+    z = (c[i1] - c[i0]) / a[i1]
+    keep = np.abs(z) >= min_z
+    side = np.sign(z[keep]).astype(int) * (1 if follow else -1)
+    return pd.DataFrame({"m": i1[keep], "side": side})
+
+
+def extreme_cross(b: pd.DataFrame, n_days: int) -> pd.DataFrame:
+    """First cross of the previous n_days' high (buy) or low (sell) per day."""
+    td = b["tday"].to_numpy()
+    day = b.groupby("tday").agg(hi=("high", "max"), lo=("low", "min"))
+    ext = day.rolling(n_days).agg({"hi": "max", "lo": "min"}).shift(1)
+    L = {"H": ext["hi"].reindex(td).to_numpy(), "L": ext["lo"].reindex(td).to_numpy()}
+    return cross_levels(b, L, retouch_atr=None)
+
+
+def tv_surge(b: pd.DataFrame, follow: bool, vol_x: float = 5.0, rng_x: float = 3.0) -> pd.DataFrame:
+    """A minute with tick volume >= vol_x and range >= rng_x times their 60-minute medians (past only):
+    trade with its close direction (follow) or against it (fade). At most one per 30 minutes per side."""
+    tv = b["tick_volume"].astype(float)
+    rg = b["high"] - b["low"]
+    tv_m = tv.rolling(60, min_periods=30).median().shift(1)
+    rg_m = rg.rolling(60, min_periods=30).median().shift(1)
+    d = np.sign(b["close"] - b["open"]).to_numpy()
+    hit = ((tv >= vol_x * tv_m) & (rg >= rng_x * rg_m)).to_numpy() & (d != 0)
+    m = np.flatnonzero(hit)
+    c = pd.DataFrame({"m": m, "side": (d[m] * (1 if follow else -1)).astype(int)})
+    return dedup(c, b, 30)

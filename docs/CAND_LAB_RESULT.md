@@ -106,3 +106,37 @@ Build the round-levels engine properly: a limit on open trades, choosing the exi
 | **Both** | **1.24** | **2.19** |
 
 Daily correlation between them 0.21–0.27. They share the same minute on only 4% of trades.
+
+## 5. Round three: news, multi-day extremes, tick-volume spikes
+**Numbers:** `gold_ai/reports/cand_lab_news.csv`, `cand_lab_extremes_tv.csv`.
+
+**USD news** (category A = jobs, CPI, the Fed; B = the rest):
+- **The test:** the move 5, 15 or 30 minutes after the release, if it's ≥ 0.5 ATR, followed or faded.
+- **The result:** the sign flips with the waiting time and the period.
+  - The best: follow category A after 30 minutes, +0.064 (2 ATR stop), positive in 7 of 11 years, but **only 317 trades in 11 years.**
+  - Category B is all ≈ 0 or negative.
+- **Verdict:** no stable candidate. Note: these entries are inside the normal news window (`allow_news=True`).
+
+**Breaking the high/low of the last N days** (first cross per day):
+
+| N | A day | R/trade (2 ATR, 2R/end of day) | 2016–19 | 2020–23 | 2024–26 | Positive years | Buys | Sells |
+|---|---|---|---|---|---|---|---|---|
+| 2 | 0.60 | −0.015 | −0.05 | −0.06 | +0.09 | 6 | +0.04 | −0.08 |
+| 5 | 0.39 | +0.037 | −0.04 | +0.04 | +0.13 | 8 | +0.09 | −0.03 |
+| 10 | 0.28 | +0.095 | +0.07 | +0.06 | +0.18 | 9 | +0.16 | 0.00 |
+| 20 | 0.19 | +0.129 | +0.04 | +0.04 | +0.37 | 8 | +0.19 | +0.03 |
+| 60 | 0.11 | +0.175 | −0.05 | +0.16 | +0.44 | 7 | +0.25 | 0.00 |
+
+- **The longer the period, the stronger.** This is the same momentum effect as "near the 20-day extreme".
+- **But the profit is mostly on buys, and gold tripled from 2016 to 2026.** So part of it is the long-term uptrend. Sells ≈ 0: not losing, but not winning either.
+- With a 1R target and a one-hour exit, the 60-day version is positive in every period including sells (+0.16), but it's 0.11 a day only.
+
+**Tick-volume spikes** (one minute with volume ≥ 5× and range ≥ 3× its last hour): following and fading both lose (−0.06 to −0.16).
+
+## Summary so far
+| Family | A day (all years) | Raw | Note |
+|---|---|---|---|
+| **Round $50/$100 crossings** | ~1 (4 in 2026) | +0.08…+0.18 | the only one where the exact level matters; both directions; all years |
+| **Break of the 10–60-day extremes** | 0.1–0.3 | +0.10…+0.18 | momentum; leans toward buys (gold's uptrend) |
+| Zones (locked) | 1.7 after the model | +0.07 after the model | raw −0.05 |
+| Everything else (opens, sessions, sweeps, news, volume, time momentum) | | ≈ random | |
