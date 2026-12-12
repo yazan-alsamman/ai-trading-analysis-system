@@ -16,8 +16,8 @@ import 'shell_tab.dart';
 /// - تبديل التبويب: fade سريع (200ms) - فوري لما الحركة مقلّلة.
 /// - زر الرجوع بأندرويد: شاشة فرعية → بترجع لتبويبها؛ من جذر أي تبويب غير
 ///   Home → Home أولًا؛ من جذر Home → بيطلع من التطبيق.
-/// - الشاشات الفرعية (Market، تفاصيل إشارة، Insights...) جوّا تبويبها والشريط
-///   ظاهر؛ الدخول ومحادثة الخبير وBacktest فوق الـ shell بدون شريط.
+/// - الشاشات الفرعية (Market، تفاصيل AI setup...) جوّا تبويبها والشريط
+///   ظاهر؛ الدخول ومحادثة الخبير فوق الـ shell بدون شريط.
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.navigationShell});
 

@@ -472,8 +472,6 @@ class _AlertListRow extends ConsumerWidget {
       alert: alert,
       instrument: instrument,
       showSymbol: true,
-      // R6a: تنبيهات الخادم والمحلية بنفس القائمة → كل صف بمصدره
-      showSource: ref.watch(alertsMixedSourcesProvider),
       onTap: () => context.pushMarket(alert.symbol),
     );
   }

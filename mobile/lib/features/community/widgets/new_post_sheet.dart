@@ -98,11 +98,11 @@ class _NewPostSheetState extends ConsumerState<_NewPostSheet> {
     final gutter = AppSpacing.gutter(context);
     final me = ref.watch(postAuthorProvider);
     final expert = canPostForSubscribers(ref.watch(currentUserRoleProvider));
-    // أدوات حقيقية بس، بترتيب الكاتالوج
+    // أدوات الخادم بس (الذهب، G1)
     final resolved = ref.watch(resolvedInstrumentsProvider).valueOrNull ?? const <String, ResolvedInstrument>{};
     final instruments = [
       for (final symbol in kProductSymbols)
-        if (resolved[symbol] case final r? when r.isReal && r.id != null) r,
+        if (resolved[symbol] case final r?) r,
     ];
 
     return SingleChildScrollView(

@@ -1,11 +1,18 @@
+// G1: سوق وهمي **للاختبارات بس** (كان `FakeMarketSource` بالتطبيق قبل
+// G1). التطبيق ما عاد فيه محاكاة؛ هون مصدر حتمي على شكل الـ API، بالكتالوج بس
+// (الذهب)، حتى اختبارات الواجهة تنبني بدون شبكة.
+
 import 'dart:math' as math;
 
-import '../models/instrument_catalog.dart';
-import '../models/market_models.dart';
+import 'package:trading_app/core/data/json.dart';
+import 'package:trading_app/features/markets/data/market_data_repository.dart';
+import 'package:trading_app/features/markets/data/market_dtos.dart';
+import 'package:trading_app/features/markets/models/instrument_catalog.dart';
+import 'package:trading_app/features/markets/models/market_models.dart';
 
 /// مواصفات أداة محاكاة: سعر الأساس، التذبذب اليومي، والـ seed
-final class SimulatedInstrumentSpec {
-  const SimulatedInstrumentSpec(this.symbol, this.market, this.precision, this.base, this.dailyVol, this.seed);
+final class FakeInstrumentSpec {
+  const FakeInstrumentSpec(this.symbol, this.market, this.precision, this.base, this.dailyVol, this.seed);
 
   final String symbol;
   final String market;
@@ -28,20 +35,13 @@ final class SimulatedInstrumentSpec {
 /// - بيرجع أشكال الـ API الخام (JSON) حتى الـ repository يمرّ بنفس طبقة
 ///   الـ DTO → domain يلي رح يستخدمها الـ API الحقيقي.
 /// - المحاكاة شغّالة 24/7 (بدون عطلة الويكند) حتى التحديثات الحيّة تنفحص بأي وقت.
-final class SimulatedMarketSource {
-  SimulatedMarketSource({DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+final class FakeMarketSource {
+  FakeMarketSource({DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
 
   final DateTime Function() _clock;
 
-  static const List<SimulatedInstrumentSpec> specs = [
-    SimulatedInstrumentSpec('EUR/USD', 'forex', 5, 1.08762, 0.0045, 11),
-    SimulatedInstrumentSpec('XAU/USD', 'commodity', 2, 2045.30, 0.0100, 17),
-    SimulatedInstrumentSpec('GBP/USD', 'forex', 5, 1.26541, 0.0055, 23),
-    SimulatedInstrumentSpec('USD/JPY', 'forex', 3, 151.284, 0.0060, 29),
-    SimulatedInstrumentSpec('USD/CHF', 'forex', 5, 0.88421, 0.0050, 31),
-    SimulatedInstrumentSpec('AUD/USD', 'forex', 5, 0.65873, 0.0065, 37),
-    SimulatedInstrumentSpec('USD/CAD', 'forex', 5, 1.36218, 0.0045, 41),
-    SimulatedInstrumentSpec('NZD/USD', 'forex', 5, 0.60512, 0.0068, 43),
+  static const List<FakeInstrumentSpec> specs = [
+    FakeInstrumentSpec(kGoldSymbol, 'commodity', 2, 2045.30, 0.0100, 17),
   ];
 
   /// (الفترة بالثواني، الوزن من التذبذب اليومي)
@@ -65,15 +65,14 @@ final class SimulatedMarketSource {
 
   DateTime now() => _clock().toUtc();
 
-  /// I1: the specs the product lists (catalog order). The other specs stay
-  /// in [specs] until D0 2 deletes them, but no list shows them (hide list (g)).
-  static final List<SimulatedInstrumentSpec> listed = List.unmodifiable([
+  /// The specs the product lists (catalog order; gold).
+  static final List<FakeInstrumentSpec> listed = List.unmodifiable([
     for (final c in kInstrumentCatalog)
       for (final s in specs)
         if (s.symbol == c.symbol) s,
   ]);
 
-  SimulatedInstrumentSpec? spec(String symbol) {
+  FakeInstrumentSpec? spec(String symbol) {
     for (final s in specs) {
       if (s.symbol == symbol) return s;
     }
@@ -86,9 +85,9 @@ final class SimulatedMarketSource {
   List<Map<String, Object?>> instrumentsJson() => [
         for (final s in listed)
           {
-            'id': null,
+            'id': 'test-${s.symbol}',
             'symbol': s.symbol,
-            'source': 'simulated',
+            'source': 'fxpro',
             'market': s.market,
             'base_asset': s.symbol.split('/').first,
             'quote_asset': s.symbol.split('/').last,
@@ -130,7 +129,7 @@ final class SimulatedMarketSource {
     return s == null ? double.nan : _price(s, time);
   }
 
-  double _price(SimulatedInstrumentSpec s, DateTime time) {
+  double _price(FakeInstrumentSpec s, DateTime time) {
     final t = time.toUtc().millisecondsSinceEpoch / 1000;
     var logDeviation = 0.0;
     for (var k = 0; k < _octaves.length; k++) {
@@ -140,15 +139,15 @@ final class SimulatedMarketSource {
     return s.base * math.exp(logDeviation);
   }
 
-  Map<String, Object?> _quote(SimulatedInstrumentSpec s, DateTime now) => {
+  Map<String, Object?> _quote(FakeInstrumentSpec s, DateTime now) => {
         'symbol': s.symbol,
         'price': _round(_price(s, now), s.precision),
         'reference': _round(_price(s, now.subtract(const Duration(hours: 24))), s.precision),
         'time': now.millisecondsSinceEpoch / 1000,
-        'provenance': 'demo',
+        'provenance': 'live',
       };
 
-  Map<String, Object?> _candle(SimulatedInstrumentSpec s, DateTime start, DateTime end, Timeframe tf) {
+  Map<String, Object?> _candle(FakeInstrumentSpec s, DateTime start, DateTime end, Timeframe tf) {
     final open = _price(s, start);
     final close = _price(s, end);
     var high = math.max(open, close);
@@ -201,6 +200,49 @@ final class SimulatedMarketSource {
     return h / 4294967296.0;
   }
 
-  /// hash عام لمصادر محاكاة تانية (فرص النموذج) بنفس الخوارزمية
   static double hash01(int seed, int salt, int i) => _hash01(seed, salt, i);
+}
+
+/// [MarketDataRepository] على [FakeMarketSource]: نفس مسار DTO → domain متل الـ API
+class FakeMarketDataRepository implements MarketDataRepository {
+  FakeMarketDataRepository({
+    FakeMarketSource? source,
+    this.tickInterval = const Duration(milliseconds: 1500),
+    this.latency = Duration.zero,
+  }) : source = source ?? FakeMarketSource();
+
+  final FakeMarketSource source;
+  final Duration tickInterval;
+
+  /// تأخير مصطنع للطلبات (حالات التحميل) - صفر افتراضيًا
+  final Duration latency;
+
+  Future<void> _wait() => latency == Duration.zero ? Future.value() : Future.delayed(latency);
+
+  @override
+  Future<List<Instrument>> instruments() async {
+    await _wait();
+    return mapValid(source.instrumentsJson(), (m) => InstrumentDto.fromJson(Json(m)).toDomain());
+  }
+
+  @override
+  Future<List<Candle>> candles(String symbol, Timeframe timeframe, {int limit = 300}) async {
+    await _wait();
+    return candlesFromJson(Json(source.candlesJson(symbol, timeframe, limit: limit)));
+  }
+
+  @override
+  Future<List<Quote>> quotes() async {
+    await _wait();
+    return _mapQuotes(source.quotesJson());
+  }
+
+  @override
+  Stream<List<Quote>> ticks() => Stream.periodic(tickInterval, (_) => _mapQuotes(source.quotesJson()));
+
+  @override
+  Stream<Candle> liveCandles(String symbol, Timeframe timeframe) => const Stream.empty();
+
+  static List<Quote> _mapQuotes(List<Map<String, Object?>> raw) =>
+      mapValid(raw, (m) => QuoteDto.fromJson(Json(m)).toDomain());
 }

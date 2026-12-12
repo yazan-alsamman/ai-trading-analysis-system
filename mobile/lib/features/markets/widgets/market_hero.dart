@@ -18,9 +18,10 @@ class MarketSymbolHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // مع تقليل الحركة الرمز ما بيطير بين الشاشتين
+    // مع تقليل الحركة الرمز ما بيطير بين الشاشتين. G1: تبويب مخفي (TickerMode
+    // مطفي) ما بيشارك: صف الذهب بالـ Home وشاشة الذهب بتبويب تاني نفس الـ tag
     return HeroMode(
-      enabled: !context.reduceMotion,
+      enabled: !context.reduceMotion && TickerMode.valuesOf(context).enabled,
       child: Hero(
         tag: heroTag ?? tag(symbol),
         child: Material(

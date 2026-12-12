@@ -9,7 +9,6 @@ import 'package:trading_app/core/network/api_providers.dart';
 import 'package:trading_app/features/markets/data/instrument_resolver.dart';
 import 'package:trading_app/features/markets/data/market_dtos.dart';
 import 'package:trading_app/features/markets/models/instrument_catalog.dart';
-import 'package:trading_app/features/markets/models/market_models.dart';
 
 import '../../helpers/fake_api.dart';
 import '../../helpers/fake_instrument_resolver.dart';
@@ -34,17 +33,10 @@ ResolvedInstrument _of(List<ResolvedInstrument> list, String symbol) => list.fir
 
 void main() {
   group('resolveCatalog', () {
-    test('found: gold real with the server id and precision; the 3 pairs simulated', () {
+    test('found: gold with the server id and precision; nothing else (G1: gold only)', () {
       final list = resolveCatalog(_dtos([_row('XAU/USD', id: 'srv-gold', market: 'commodity', precision: 3)]));
-      expect(list.map((r) => r.symbol), kProductSymbols);
-      expect(_of(list, 'XAU/USD'), const ResolvedInstrument(symbol: 'XAU/USD', id: 'srv-gold', precision: 3, isReal: true));
-      for (final s in ['EUR/USD', 'GBP/USD', 'USD/JPY']) {
-        final r = _of(list, s);
-        expect(r.isReal, isFalse, reason: s);
-        expect(r.id, isNull, reason: 'a simulated instrument never carries an id');
-        expect(r.source, InstrumentSource.simulated);
-      }
-      expect(_of(list, 'USD/JPY').precision, 3);
+      expect(list.map((r) => r.symbol), [kGoldSymbol]);
+      expect(_of(list, 'XAU/USD'), const ResolvedInstrument(symbol: 'XAU/USD', id: 'srv-gold', precision: 3));
     });
 
     test('server precision missing → the catalog default', () {
@@ -52,10 +44,8 @@ void main() {
       expect(_of(list, 'XAU/USD').precision, 2);
     });
 
-    test('not found: nothing listed → every instrument simulated', () {
-      final list = resolveCatalog(const []);
-      expect(list.every((r) => !r.isReal && r.id == null), isTrue);
-      expect(list.map((r) => r.precision), [5, 2, 5, 3]);
+    test('not found: nothing listed → nothing resolved (no simulated fallback)', () {
+      expect(resolveCatalog(const []), isEmpty);
     });
 
     test('duplicate symbol with two sources → the fxpro row wins', () {
@@ -67,22 +57,20 @@ void main() {
       }
     });
 
-    test('a non-fxpro source alone, an inactive row, crypto or a missing id stay simulated', () {
+    test('a non-fxpro source alone, an inactive row, crypto or a missing id → not resolved', () {
       for (final row in [
         _row('XAU/USD', id: 'x', source: 'ctrader', market: 'commodity'),
         _row('XAU/USD', id: 'x', market: 'commodity', active: false),
         _row('XAU/USD', id: 'x', market: 'crypto'),
         _row('XAU/USD', id: '', market: 'commodity'),
       ]) {
-        expect(_of(resolveCatalog(_dtos([row])), 'XAU/USD').isReal, isFalse, reason: '$row');
+        expect(resolveCatalog(_dtos([row])), isEmpty, reason: '$row');
       }
     });
 
-    test('a pair the server lists stays simulated while its catalog flag is off; outside the catalog is ignored', () {
+    test('a pair the server lists (EUR/USD) or one outside the catalog is ignored', () {
       final list = resolveCatalog(_dtos([_row('EUR/USD', id: 'srv-eur'), _row('USD/CHF', id: 'srv-chf'), _gold]));
-      expect(_of(list, 'EUR/USD').isReal, isFalse);
-      expect(list.map((r) => r.symbol), isNot(contains('USD/CHF')));
-      expect(_of(list, 'XAU/USD').isReal, isTrue);
+      expect(list.map((r) => r.symbol), [kGoldSymbol]);
     });
 
     test('symbols are matched case-insensitively', () {
@@ -104,10 +92,9 @@ void main() {
       await resolver.resolve();
       expect(adapter.to('/market/instruments'), hasLength(1));
       expect(adapter.requests.single.uri.queryParameters, {'limit': '100', 'is_active': 'true'});
-      expect(resolver.lastFailed, isFalse);
     });
 
-    test('offline → all simulated, never throws, and the next call tries again', () async {
+    test('offline → the error reaches the caller (no simulated answer), and the next call tries again', () async {
       var online = false;
       final adapter = FakeApiAdapter((o) {
         if (!online) {
@@ -118,18 +105,23 @@ void main() {
         });
       });
       final resolver = ApiInstrumentResolver.client(fakeApiClient(adapter));
-      final first = await resolver.resolve();
-      expect(first.every((r) => !r.isReal), isTrue);
-      expect(resolver.lastFailed, isTrue);
+      await expectLater(resolver.resolve(), throwsA(isA<ApiException>()));
 
       online = true;
-      expect(_of(await resolver.resolve(), 'XAU/USD').isReal, isTrue);
-      expect(resolver.lastFailed, isFalse);
+      expect(_of(await resolver.resolve(), 'XAU/USD').id, 'srv-gold');
     });
 
-    test('a server error answers simulated too', () async {
-      final resolver = ApiInstrumentResolver(() async => throw const ApiException(ApiErrorKind.server, statusCode: 500));
-      expect((await resolver.resolve()).any((r) => r.isReal), isFalse);
+    test('a server error is rethrown; a list without gold is asked again next time', () async {
+      var calls = 0;
+      final failing = ApiInstrumentResolver(() async => throw const ApiException(ApiErrorKind.server, statusCode: 500));
+      await expectLater(failing.resolve(), throwsA(isA<ApiException>()));
+      final empty = ApiInstrumentResolver(() async {
+        calls++;
+        return const <InstrumentDto>[];
+      });
+      expect(await empty.resolve(), isEmpty);
+      expect(await empty.resolve(), isEmpty);
+      expect(calls, 2);
     });
 
     test('concurrent callers share one request', () async {
@@ -145,50 +137,41 @@ void main() {
   });
 
   group('providers', () {
-    test('markets flag off → simulated resolver, every tag simulated, no network', () async {
+    test('G1: no flag: the app resolver is always the server one', () {
       final c = ProviderContainer(overrides: [connectivityOverride()]);
       addTearDown(c.dispose);
-      expect(c.read(instrumentResolverProvider), isA<SimulatedInstrumentResolver>());
-      await c.read(resolvedInstrumentsProvider.future);
-      for (final s in kProductSymbols) {
-        expect(c.read(instrumentSourceProvider(s)), InstrumentSource.simulated, reason: s);
-      }
+      expect(c.read(instrumentResolverProvider), isA<ApiInstrumentResolver>());
     });
 
-    test('markets flag on (R4) → the server list: gold real with its server id, one request', () async {
+    test('the server list → gold with its server id, one request; the gold providers follow', () async {
       FlutterSecureStorage.setMockInitialValues({});
       final adapter = FakeApiAdapter((o) => FakeReply(200, {
             'items': [_gold],
           }));
       final c = ProviderContainer(overrides: [
         connectivityOverride(),
-        apiConfigProvider.overrideWithValue(const ApiConfig(baseUrl: kTestApiBaseUrl, realApi: {ApiFeature.markets})),
+        apiConfigProvider.overrideWithValue(const ApiConfig(baseUrl: kTestApiBaseUrl)),
         apiHttpAdapterProvider.overrideWithValue(adapter),
       ]);
       addTearDown(c.dispose);
-      expect(c.read(instrumentResolverProvider), isA<ApiInstrumentResolver>());
       final resolved = await c.read(resolvedInstrumentsProvider.future);
-      expect(resolved['XAU/USD'], const ResolvedInstrument(symbol: 'XAU/USD', id: 'srv-gold', precision: 2, isReal: true));
-      expect(resolved.values.where((r) => r.isReal), hasLength(1));
-      expect(c.read(instrumentSourceProvider('XAU/USD')), InstrumentSource.real);
-      expect(c.read(instrumentSourceProvider('EUR/USD')), InstrumentSource.simulated);
+      expect(resolved, {'XAU/USD': const ResolvedInstrument(symbol: 'XAU/USD', id: 'srv-gold', precision: 2)});
+      expect((await c.read(goldInstrumentProvider.future))!.id, 'srv-gold');
+      expect(c.read(goldSymbolProvider), kGoldSymbol);
       await c.read(resolvedInstrumentsProvider.future);
       expect(adapter.to('/market/instruments'), hasLength(1));
       expect(adapter.requests.single.uri.queryParameters, {'limit': '100', 'is_active': 'true'});
     });
 
-    test('per-instrument tag: gold real, the rest simulated; loading or unknown → simulated', () async {
+    test('realSymbols: empty while loading, gold once resolved', () async {
       final c = ProviderContainer(overrides: [
         connectivityOverride(),
         instrumentResolverProvider.overrideWithValue(FakeInstrumentResolver(real: {'XAU/USD': 'srv-gold'})),
       ]);
       addTearDown(c.dispose);
-      expect(c.read(instrumentSourceProvider('XAU/USD')), InstrumentSource.simulated, reason: 'still loading');
+      expect(c.read(realSymbolsProvider), isEmpty, reason: 'still loading');
       await c.read(resolvedInstrumentsProvider.future);
-      expect(c.read(instrumentSourceProvider('XAU/USD')), InstrumentSource.real);
-      expect(c.read(instrumentSourceProvider('xau/usd')), InstrumentSource.real);
-      expect(c.read(instrumentSourceProvider('EUR/USD')), InstrumentSource.simulated);
-      expect(c.read(instrumentSourceProvider('USD/CHF')), InstrumentSource.simulated);
+      expect(c.read(realSymbolsProvider), {kGoldSymbol});
     });
   });
 }

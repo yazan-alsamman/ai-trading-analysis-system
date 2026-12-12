@@ -8,7 +8,7 @@ enum MarketKind { forex, commodity }
 /// أدوات المنتج بترتيب العرض - مشتقّة من [kInstrumentCatalog] (I1، المكان الوحيد)
 final List<String> kProductSymbols = List.unmodifiable([for (final c in kInstrumentCatalog) c.symbol]);
 
-/// أداة مالية (immutable). [symbol] بصيغة الـ backend: `EUR/USD`، `XAU/USD`.
+/// أداة مالية (immutable). [symbol] بصيغة الـ backend: `XAU/USD` (G1: الذهب بس).
 /// الاسم الكامل المترجم من `AppLocalizations.instrumentName(symbol)`.
 @immutable
 final class Instrument {

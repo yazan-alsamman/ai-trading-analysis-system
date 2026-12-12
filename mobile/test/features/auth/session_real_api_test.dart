@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trading_app/app/app.dart';
 import 'package:trading_app/app/router/app_routes.dart';
 import 'package:trading_app/app/shell/app_shell.dart';
+import 'package:trading_app/app/shell/shell_tab.dart';
 import 'package:trading_app/core/network/api_config.dart';
 import 'package:trading_app/core/network/api_exception.dart';
 import 'package:trading_app/core/network/api_providers.dart';
@@ -20,7 +21,7 @@ import 'package:trading_app/features/auth/data/session_store.dart';
 import 'package:trading_app/features/auth/views/splash_screen.dart';
 import 'package:trading_app/features/auth/views/welcome_screen.dart';
 import 'package:trading_app/features/home/views/home_screen.dart';
-import 'package:trading_app/features/insights/views/insights_screen.dart';
+import 'package:trading_app/features/markets/views/market_screen.dart';
 import 'package:trading_app/models/user_model.dart';
 import 'package:trading_app/services/secure_storage_service.dart';
 
@@ -41,7 +42,7 @@ const _user = UserModel(id: 'u1', email: 'real@example.com', displayName: 'Rana 
   );
 }
 
-const _realAuth = ApiConfig(baseUrl: kTestApiBaseUrl, realApi: {ApiFeature.auth});
+const _realAuth = ApiConfig(baseUrl: kTestApiBaseUrl);
 
 ProviderContainer _container(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(Navigator).first));
@@ -161,14 +162,20 @@ void main() {
   testWidgets('refresh rejected deep inside a tab → signed out, saved session cleared, /welcome with nothing to pop',
       (tester) async {
     final session = _realSession();
-    final adapter = FakeApiAdapter((o) => o.uri.path.endsWith('/auth/refresh')
-        ? const FakeReply(401, {'detail': 'Token has expired'})
-        : const FakeReply(401, {'detail': 'Could not validate credentials'}));
+    // G1: AI setups / calendar are always real and load at start: until the session
+    // expires the server answers 404 (nothing there), then every account call is refused
+    var expired = false;
+    final adapter = FakeApiAdapter((o) => !expired
+        ? const FakeReply(404, {'detail': 'Not found'})
+        : o.uri.path.endsWith('/auth/refresh')
+            ? const FakeReply(401, {'detail': 'Token has expired'})
+            : const FakeReply(401, {'detail': 'Could not validate credentials'}));
     await _coldStart(tester, config: _realAuth, prefs: session.prefs, secure: session.secure, adapter: adapter);
     expect(find.byType(HomeScreen), findsOneWidget);
-    testRouter(tester).push<void>(AppRoutes.insights);
+    testRouter(tester).push<void>(AppRoutes.market('XAU/USD', tab: ShellTab.signals));
     await settleMocks(tester);
-    expect(find.byType(InsightsScreen), findsOneWidget);
+    expect(find.byType(MarketScreen), findsOneWidget);
+    expired = true;
 
     final container = _container(tester);
     // dio بيستعمل مؤقتات حقيقية (المهل): الطلب بيمشي برّا الوقت الوهمي

@@ -64,6 +64,9 @@ List<Post> feedOf(ProviderContainer c) => c.read(postsViewModelProvider).value!.
 Override goldReal() =>
     instrumentResolverProvider.overrideWithValue(FakeInstrumentResolver(real: {'XAU/USD': 'instrument-XAU/USD'}));
 
+/// G1: the server lists no gold (no instrument to tag)
+Override noInstrument() => instrumentResolverProvider.overrideWithValue(FakeInstrumentResolver());
+
 Future<void> openComposer(WidgetTester tester) async {
   await tester.tap(find.widgetWithText(FloatingActionButton, 'New post'));
   await tester.pumpAndSettle();

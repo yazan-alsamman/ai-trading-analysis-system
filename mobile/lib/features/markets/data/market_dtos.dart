@@ -1,4 +1,5 @@
 import '../../../core/data/json.dart';
+import '../models/instrument_catalog.dart';
 import '../models/market_models.dart';
 
 // أشكال الـ API الخام (DTO) + تحويلها لـ domain. الواجهة ما بتشوف غير الـ domain.
@@ -69,11 +70,9 @@ final class InstrumentDto {
     );
   }
 
-  static int _defaultPrecision(String symbol) => switch (symbol) {
-        'XAU/USD' => 2,
-        _ when symbol.endsWith('/JPY') => 3,
-        _ => 5,
-      };
+  /// الدقة الافتراضية (دقة الخادم بتغلب): الكتالوج، وغير هيك 5 (3 للين)
+  static int _defaultPrecision(String symbol) =>
+      catalogInstrument(symbol)?.precision ?? (symbol.endsWith('/JPY') ? 3 : 5);
 }
 
 /// `CandleOut`: time (unix seconds UTC), open, high, low, close, volume

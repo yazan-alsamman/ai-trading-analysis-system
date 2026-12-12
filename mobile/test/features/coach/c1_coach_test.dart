@@ -374,18 +374,18 @@ void main() {
       usePhoneSize(tester, height: 2400);
       await tester.pumpWidget(await testScope(
         const TestApp(initialRoute: AppRoutes.signals),
-        overrides: [...aiSetupsOverrides(FakeAiSetupsServer(), aiSetups: aiSetups), coachRepositoryProvider.overrideWithValue(coach)],
+        overrides: [...aiSetupsOverrides(FakeAiSetupsServer(), real: aiSetups ? const {'XAU/USD': kTestGoldId} : const <String, String>{}), coachRepositoryProvider.overrideWithValue(coach)],
       ));
       await tester.pumpAndSettle();
     }
 
     for (final aiSetups in [true, false]) {
-      testWidgets('shown when the server has the coach on (aiSetups $aiSetups)', (tester) async {
+      testWidgets('shown when the server has the coach on (gold listed $aiSetups)', (tester) async {
         await pumpSignals(tester, FakeCoachServer(scenarioList: _scenarios()), aiSetups: aiSetups);
         expect(find.byType(CoachLink), findsOneWidget);
       });
 
-      testWidgets('hidden when the server switch is off (aiSetups $aiSetups)', (tester) async {
+      testWidgets('hidden when the server switch is off (gold listed $aiSetups)', (tester) async {
         await pumpSignals(tester, FakeCoachServer.off(), aiSetups: aiSetups);
         expect(find.byType(CoachLink), findsNothing);
         expect(find.text('Trading coach'), findsNothing);

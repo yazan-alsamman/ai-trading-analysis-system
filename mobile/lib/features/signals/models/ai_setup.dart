@@ -296,3 +296,7 @@ final class AiSetupHistorySummary {
 
   bool get isSmallSample => total < smallSample;
 }
+
+/// The detail screen shows the first [kTopReasons] reasons; the rest sit behind
+/// "More reasons (N)" (moved from the deleted simulated `signal_rationale.dart`, G1).
+const int kTopReasons = 3;

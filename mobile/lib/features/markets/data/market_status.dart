@@ -5,10 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/app_lifecycle.dart';
 import '../../../core/data/json.dart';
-import '../../../core/network/api_config.dart';
 import '../../../core/network/api_providers.dart';
 import '../../../core/network/realtime_client.dart';
-import '../models/instrument_catalog.dart';
 import '../models/market_session.dart';
 import 'instrument_resolver.dart';
 import 'market_providers.dart';
@@ -24,7 +22,7 @@ import 'market_providers.dart';
 //
 // One timer to the next change (session boundary or the price turning
 // 2 min old), never a per-second poll; re-evaluated when the app resumes.
-// Simulated instruments: null (they keep `instrumentFeedStatusProvider`).
+// An instrument the server did not list: null (G1: gold is the only one).
 // ═══════════════════════════════════════════════════════════
 
 /// The clock of the market status (tests inject a fixed / moving one).
@@ -63,10 +61,9 @@ final class MarketStatus {
   String toString() => 'MarketStatus(${kind.name}${opensAt == null ? '' : ', opens $opensAt'})';
 }
 
-/// `GET /market/instruments/{id}` → its `session_calendar` (only with
-/// `markets` in USE_REAL_API; null otherwise = never asked).
+/// `GET /market/instruments/{id}` → its `session_calendar` (null = never
+/// asked; tests only).
 final sessionCalendarFetcherProvider = Provider<Future<SessionCalendar?> Function(String id)?>((ref) {
-  if (!ref.watch(useRealApiProvider(ApiFeature.markets))) return null;
   final client = ref.watch(apiClientProvider);
   return (id) => client.get<SessionCalendar?>(
         '/market/instruments/${Uri.encodeComponent(id)}',
@@ -86,7 +83,7 @@ class SessionCalendarNotifier extends FamilyNotifier<SessionCalendar?, String> {
   SessionCalendar? build(String symbol) {
     _generation++;
     final resolved = ref.watch(resolvedInstrumentsProvider.select((v) => v.valueOrNull?[symbol]));
-    _id = resolved != null && resolved.isReal ? resolved.id : null;
+    _id = resolved?.id;
     if (_id == null) return null;
     ref.listen<bool>(appActiveProvider, (previous, next) {
       if (previous == false && next) unawaited(refresh());
@@ -115,10 +112,10 @@ class SessionCalendarNotifier extends FamilyNotifier<SessionCalendar?, String> {
 final sessionCalendarProvider =
     NotifierProvider.family<SessionCalendarNotifier, SessionCalendar?, String>(SessionCalendarNotifier.new);
 
-/// The session of a REAL [symbol] now (null = not real / not known yet).
+/// The session of the resolved [symbol] now (null = not resolved yet).
 /// Rebuilt exactly at the next boundary and when the app resumes.
 final marketSessionProvider = Provider.family<MarketSession?, String>((ref, symbol) {
-  if (ref.watch(instrumentSourceKnownProvider(symbol)) != InstrumentSource.real) return null;
+  if (!ref.watch(realSymbolsProvider).contains(symbol)) return null;
   ref.watch(appActiveProvider);
   final calendar = ref.watch(sessionCalendarProvider(symbol)) ?? localSessionCalendar(symbol);
   if (calendar == null) return const MarketSession(open: true);
@@ -136,7 +133,7 @@ final marketSessionProvider = Provider.family<MarketSession?, String>((ref, symb
 });
 
 /// The one MarketStatus of a REAL [symbol] (Market screen, Signals header,
-/// Home row). null = simulated or not known yet.
+/// Home row). null = not resolved yet.
 final marketStatusProvider = Provider.family<MarketStatus?, String>((ref, symbol) {
   final session = ref.watch(marketSessionProvider(symbol));
   if (session == null) return null;

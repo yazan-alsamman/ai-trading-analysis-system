@@ -53,15 +53,12 @@ extension MembershipCopy on AppLocalizations {
         FeatureId.alertDelivery => memFAlertDelivery,
         FeatureId.assistant => memFAssistant,
         FeatureId.researchHistory => memFResearchHistory,
-        FeatureId.savedWorkspaces => memFSavedWorkspaces,
       };
 
   String scopeLabel(AccessScope scope) => switch (scope) {
         AccessScope.gold => memScopeGold,
         AccessScope.allInstruments => memScopeAllInstruments,
         AccessScope.timeframes => memScopeTimeframes,
-        AccessScope.oneWorkspace => memScopeOneWorkspace,
-        AccessScope.multipleWorkspaces => memScopeMultipleWorkspaces,
       };
 
   /// النص المقروء لقيمة الوصول (للقارئ الصوتي والجداول)

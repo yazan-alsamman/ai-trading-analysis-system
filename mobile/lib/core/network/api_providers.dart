@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/app_providers.dart';
@@ -20,11 +19,6 @@ import 'token_store.dart';
 
 /// الإعدادات من --dart-define (الاختبارات بتعمل override)
 final apiConfigProvider = Provider<ApiConfig>((ref) => ApiConfig.fromEnvironment());
-
-/// نقطة التبديل لكل ميزة: الـ API الحقيقي ولا المحاكاة (USE_REAL_API)
-final useRealApiProvider = Provider.family<bool, ApiFeature>(
-  (ref, feature) => ref.watch(apiConfigProvider).usesRealApi(feature),
-);
 
 /// الـ access + refresh tokens بالتخزين الآمن
 final tokenStoreProvider = Provider<TokenStore>((ref) => TokenStore(ref.watch(secureStorageServiceProvider)));
@@ -49,24 +43,6 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   return client;
 });
 
-/// المكان الوحيد بكل ملف providers يلي بيختار المصدر:
-///
-///   final alertsRepositoryProvider = Provider<AlertsRepository>((ref) => apiSource(
-///         ref, ApiFeature.alerts,
-///         simulated: () => InMemoryAlertsRepository(),
-///         // real: () => ApiAlertsRepository(ref.watch(apiClientProvider)),  ← مرحلة الربط
-///       ));
-///
-/// ميزة مفعّلة بـ USE_REAL_API وما إلها [real] لسّا → بتضل محاكاة (مع تحذير).
-T apiSource<T>(Ref ref, ApiFeature feature, {required T Function() simulated, T Function()? real}) {
-  if (!ref.watch(useRealApiProvider(feature))) return simulated();
-  if (real == null) {
-    debugPrint('apiSource: ${feature.name} has no real repository yet, using the simulated one');
-    return simulated();
-  }
-  return real();
-}
-
 // ═══════════════════════════════════════════════════════════
 // R5: الـ WebSocket الوحيد ([RealtimeClient])
 // ═══════════════════════════════════════════════════════════
@@ -77,13 +53,15 @@ final realtimeConnectorProvider = Provider<RealtimeConnector>((ref) => connectIo
 /// مؤقّتات الـ socket (الاختبارات: ساعة وهمية)
 final realtimeTimersProvider = Provider<RealtimeTimers>((ref) => const SystemRealtimeTimers());
 
-/// الـ socket الوحيد: موجود بس إذا `realtime` بـ USE_REAL_API **و** في حساب داخل
-/// (null غير هيك = ولا تحديث حي، متل R4). حساب تاني / خروج → نسخة جديدة (القديمة
-/// بتتسكّر). بالخلفية أو بلا نت بيتسكّر، وبيرجع يتصل لما يرجعوا.
+/// الـ socket الوحيد: موجود بس إذا في حساب داخل (null = ما في حدا داخل).
+/// G1: دايمًا حقيقي (ما عاد في USE_REAL_API). حساب تاني / خروج → نسخة جديدة
+/// (القديمة بتتسكّر). بالخلفية أو بلا نت بيتسكّر، وبيرجع يتصل لما يرجعوا.
 /// 4401 → نفس refresh الـ REST (واحد بنفس الوقت، الزوج الجديد بينحفظ)؛ refresh
 /// مرفوض (400/401) → AuthController.endSession متل الـ REST.
-final realtimeClientProvider = Provider<RealtimeClient?>((ref) {
-  if (!ref.watch(useRealApiProvider(ApiFeature.realtime))) return null;
+final realtimeClientProvider = Provider<RealtimeClient?>(createRealtimeClient);
+
+/// منطق [realtimeClientProvider] (الاختبارات بترجّعه بعد ما testScope يطفيه)
+RealtimeClient? createRealtimeClient(Ref ref) {
   if (ref.watch(cacheOwnerProvider).isEmpty) return null;
   final tokens = ref.watch(tokenStoreProvider);
   final client = RealtimeClient(
@@ -106,7 +84,7 @@ final realtimeClientProvider = Provider<RealtimeClient?>((ref) {
   });
   ref.onDispose(client.dispose);
   return client;
-});
+}
 
 /// حالة الـ socket للشارة (null = ما في WebSocket)
 final realtimeStateProvider = Provider<RealtimeState?>((ref) {

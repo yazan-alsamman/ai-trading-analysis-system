@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+
+import 'instrument_catalog.dart';
 import '../../../core/data/json.dart';
 
 // ═══════════════════════════════════════════════════════════
@@ -182,7 +184,7 @@ const SessionCalendar kLocalGoldSession = SessionCalendar(
 
 /// The local fallback for [symbol]; null = no local rule (treated as open).
 SessionCalendar? localSessionCalendar(String symbol) =>
-    symbol.trim().toUpperCase() == 'XAU/USD' ? kLocalGoldSession : null;
+    symbol.trim().toUpperCase() == kGoldSymbol ? kLocalGoldSession : null;
 
 /// The session at one instant.
 @immutable

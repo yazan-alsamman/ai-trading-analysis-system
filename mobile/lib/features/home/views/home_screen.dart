@@ -13,24 +13,20 @@ import '../../../core/widgets/low_data_suggestion.dart';
 import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/motion.dart';
 import '../../../core/widgets/not_advice_notice.dart';
-import '../../../core/widgets/source_tag.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../markets/data/caching_market_data_repository.dart';
-import '../../markets/data/instrument_resolver.dart';
 import '../../markets/data/market_providers.dart';
 import '../../notifications/view_models/notifications_view_model.dart';
+import '../../markets/models/instrument_catalog.dart';
 import '../../markets/models/fx_sessions.dart';
 import '../../markets/widgets/feed_status_pill.dart';
 import '../../markets/widgets/last_updated_line.dart';
-import '../../workspaces/models/workspace.dart';
-import '../../workspaces/view_models/workspaces_view_model.dart';
-import '../../workspaces/widgets/workspace_chip.dart';
 import '../view_models/watchlist_view_model.dart';
 import '../widgets/watchlist_row.dart';
 
-/// تبويب Home: شريط علوي (الجرس + سطر حالة الجلسات)، قائمة المتابعة
-/// (أدوات مساحة العمل الفعّالة بسعرها ورسم 24س ورأي النموذج، والـ chip فوقها
-/// بيبدّل المساحة)، وسطر إخلاء مسؤولية.
+/// تبويب Home: شريط علوي (الجرس + سطر حالة الجلسات)، صف الذهب (سعره ورسم
+/// 24س وحالة السوق والـ AI setup الحالي)، وسطر إخلاء مسؤولية. G1: الذهب بس
+/// (التصميم الجديد بـ G2).
 /// كل صف بيفتح شاشة الأداة. السحب للتحديث بيعيد تحميل كل شي.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -53,20 +49,15 @@ class HomeScreen extends ConsumerWidget {
     }
   }
 
-  /// ما في أدوات: إذا المساحة الفعّالة خاصة وأدواتها مش متوفرة → زر
-  /// "Show all instruments"؛ وإلا القائمة نفسها فاضية (سحب للتحديث)
+  /// الخادم ما بيعرض الذهب هلق (ولا أداة فعّالة): حالة هادية + "Try again"
   Widget _emptyState(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final custom = !(ref.read(activeWorkspaceProvider).valueOrNull?.isDefault ?? true);
-    if (!custom) {
-      return EmptyState(icon: Icons.show_chart_rounded, title: l10n.watchlistEmpty, message: l10n.watchlistEmptyBody);
-    }
     return EmptyState(
-      icon: Icons.layers_outlined,
-      title: l10n.workspaceEmptyTitle,
-      message: l10n.workspaceEmptyBody,
-      actionLabel: l10n.workspaceShowAll,
-      onAction: () => ref.read(workspacesViewModelProvider.notifier).setActive(Workspace.defaultId),
+      icon: Icons.show_chart_rounded,
+      title: l10n.watchlistEmpty,
+      message: l10n.watchlistEmptyBody,
+      actionLabel: l10n.tryAgain,
+      onAction: ref.read(watchlistViewModelProvider.notifier).retry,
     );
   }
 
@@ -75,10 +66,6 @@ class HomeScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final gutter = AppSpacing.gutter(context);
     final watchlist = ref.watch(homeWatchlistProvider);
-    final skeletonRows = ref.watch(activeWorkspaceProvider.select((w) => w.valueOrNull?.symbols.length)) ?? 8;
-    // R4: كل الأدوات محاكاة → شارة وحدة فوق القائمة (متل قبل)؛ في أداة حقيقية →
-    // شارة لكل صف (Live / Simulated) بدل هالشارة
-    final allSimulated = ref.watch(instrumentSourcesKnownProvider) && ref.watch(realSymbolsProvider).isEmpty;
 
     return Scaffold(
       body: RefreshIndicator(
@@ -91,16 +78,9 @@ class HomeScreen extends ConsumerWidget {
             SliverPadding(
               padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.xs),
               sliver: SliverToBoxAdapter(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(l10n.watchlist, style: context.textTheme.titleMedium),
-                      ),
-                    ),
-                    if (allSimulated) const SourceTag(SourceKind.demo),
-                  ],
+                child: Semantics(
+                  header: true,
+                  child: Text(l10n.watchlist, style: context.textTheme.titleMedium),
                 ),
               ),
             ),
@@ -113,18 +93,12 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xs),
-              sliver: const SliverToBoxAdapter(
-                child: Align(alignment: AlignmentDirectional.centerStart, child: WorkspaceChip()),
-              ),
-            ),
-            SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: gutter),
               sliver: SliverToBoxAdapter(
                 child: watchlist.when(
                   skipLoadingOnRefresh: true,
                   loading: () => LoadingRegion(
-                    child: _RowsCard(children: [for (var i = 0; i < skeletonRows; i++) const _SkeletonRow()]),
+                    child: _RowsCard(children: [for (var i = 0; i < kInstrumentCatalog.length; i++) const _SkeletonRow()]),
                   ),
                   // H5a: بدون اتصال وما في أسعار محفوظة لسّا → حالة الـ offline
                   // (بتتحمّل لحالها لما يرجع الاتصال)

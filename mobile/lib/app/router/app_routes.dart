@@ -69,18 +69,6 @@ abstract final class AppRoutes {
   static String market(String symbol, {ShellTab tab = ShellTab.home}) =>
       '${AppRoutes.tab(tab)}/market/${_segment(symbol)}';
 
-  /// تفاصيل إشارة - [symbol] حتى العنوان (Hero) يطلع من أول إطار.
-  /// بتبويب Signals: `/signals/:id`؛ بباقي التبويبات يلي فيها شاشة السوق
-  /// (نتيجة "Request analysis" من شاشة الأداة): `/<tab>/signal/:id`، حتى
-  /// تنفتح بنفس التبويب والرجوع يرجّع لشاشة الأداة. Profile ما فيه سوق → Signals.
-  static String signalDetail(String id, {required String symbol, ShellTab tab = ShellTab.signals}) {
-    final query = '?symbol=${Uri.encodeQueryComponent(symbol)}';
-    return switch (tab) {
-      ShellTab.signals || ShellTab.profile => '$signals/${_segment(id)}$query',
-      _ => '${AppRoutes.tab(tab)}/signal/${_segment(id)}$query',
-    };
-  }
-
   /// R7a: تفاصيل AI setup حقيقي - جوّا التبويب الحالي (`/signals/ai-setup/:id`،
   /// `/<tab>/ai-setup/:id`). المعرّف فيه `:` → مرمّز.
   static String aiSetup(String setupId, {ShellTab tab = ShellTab.signals}) => switch (tab) {
@@ -91,13 +79,9 @@ abstract final class AppRoutes {
   /// R7b: نتيجة تحليل صورة الشارت (تبويب Assistant بس)
   static String chartAnalysis(String analysisId) => '$assistant/chart-analysis/${_segment(analysisId)}';
 
-  static const String insights = '$signals/insights';
-  static const String aiInsights = '$signals/ai-insights';
-
   /// المدرّب التدريبي (سيناريوهات تاريخية) وجلسة وحدة منه
   static const String coach = '$signals/coach';
   static String coachSession(String sessionId) => '$coach/${_segment(sessionId)}';
-  static const String backtest = '$signals/backtest';
 
   static const String notifications = '$home/notifications';
 
@@ -137,6 +121,6 @@ abstract final class AppRoutes {
   static const String helpAbout = '$profile/help';
   static String legal(LegalDocument document) => '$helpAbout/legal/${document.name}';
 
-  /// الرموز والمعرّفات فيها '/' (EUR/USD) - بتنشفّر كجزء واحد، وgo_router بيفكّها
+  /// الرموز والمعرّفات فيها '/' (XAU/USD) - بتنشفّر كجزء واحد، وgo_router بيفكّها
   static String _segment(String value) => Uri.encodeComponent(value);
 }

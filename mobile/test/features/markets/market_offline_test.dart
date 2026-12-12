@@ -17,7 +17,7 @@ import 'package:trading_app/features/home/views/home_screen.dart';
 import 'package:trading_app/features/home/widgets/watchlist_row.dart';
 import 'package:trading_app/features/markets/data/market_cache.dart';
 import 'package:trading_app/features/markets/data/market_data_repository.dart';
-import 'package:trading_app/features/markets/data/simulated_market_source.dart';
+import '../../helpers/fake_market.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
 import 'package:trading_app/features/markets/views/market_screen.dart';
 import 'package:trading_app/features/markets/widgets/last_updated_line.dart';
@@ -55,14 +55,14 @@ AppDatabaseHolder emptyCache() {
   return db;
 }
 
-/// كاش فيه أسعار الأدوات الـ 8 (وقتها [at]) وشموع ساعة لكل أداة
+/// كاش فيه سعر الذهب (وقتو [at]) وشموع الساعة
 Future<AppDatabaseHolder> savedCache(WidgetTester tester, {DateTime? at}) async {
   final db = emptyCache();
   final cache = MarketCache(db);
-  final sim = SimulatedMarketDataRepository(source: SimulatedMarketSource(clock: () => at ?? kTestNow));
-  await settle(tester, cache.saveQuotes(simKeyed(await sim.quotes()), at ?? kTestNow));
+  final sim = FakeMarketDataRepository(source: FakeMarketSource(clock: () => at ?? kTestNow));
+  await settle(tester, cache.saveQuotes(cacheKeyed(await sim.quotes()), at ?? kTestNow));
   for (final symbol in kProductSymbols) {
-    await settle(tester, cache.saveCandles(simKey(symbol), Timeframe.h1, await sim.candles(symbol, Timeframe.h1), at ?? kTestNow));
+    await settle(tester, cache.saveCandles(cacheKey(symbol), Timeframe.h1, await sim.candles(symbol, Timeframe.h1), at ?? kTestNow));
   }
   return db;
 }
@@ -100,14 +100,14 @@ Future<void> goOnline(WidgetTester tester, ProviderContainer container) async {
 
 void main() {
   group('Home', () {
-    testWidgets('offline with saved prices: rows, Offline pill, "Last updated", Simulated stays', (tester) async {
+    testWidgets('offline with saved prices: the gold row, Offline pill, "Last updated", no source tag', (tester) async {
       await pumpOffline(tester, const HomeScreen(), db: await savedCache(tester));
 
-      expect(find.byType(WatchlistRow), findsNWidgets(4));
+      expect(find.byType(WatchlistRow), findsOneWidget);
       expect(find.text('Offline'), findsOneWidget);
       expect(find.textContaining('Last updated'), findsOneWidget);
       expect(find.text('Old data'), findsNothing);
-      expect(find.byType(SourceTag), findsOneWidget); // "Simulated" ما بيروح
+      expect(find.byType(SourceTag), findsNothing); // G1: ما في "Simulated"
       expect(find.text('Live'), findsNothing); // المحفوظ مش حيّ أبدًا
       expect(tester.takeException(), isNull);
     });
@@ -133,7 +133,7 @@ void main() {
       await tester.fling(find.byType(CustomScrollView), const Offset(0, 500), 1200);
       await tester.pumpAndSettle();
       expect(find.textContaining('You’re offline, so prices can’t refresh'), findsOneWidget);
-      expect(find.byType(WatchlistRow), findsNWidgets(4));
+      expect(find.byType(WatchlistRow), findsOneWidget);
     });
 
     testWidgets('back online: refreshes by itself, the saved-data line goes away', (tester) async {
@@ -142,7 +142,7 @@ void main() {
       await goOnline(tester, container);
       expect(find.textContaining('Last updated'), findsNothing);
       expect(find.text('Offline'), findsNothing);
-      expect(find.byType(WatchlistRow), findsNWidgets(4));
+      expect(find.byType(WatchlistRow), findsOneWidget);
     });
 
     testWidgets('no saved data + offline: the offline state (not an empty list), then loads online',
@@ -154,7 +154,7 @@ void main() {
       expect(find.text('Try again'), findsNothing); // بيرجع لحالو
 
       await goOnline(tester, container);
-      expect(find.byType(WatchlistRow), findsNWidgets(4));
+      expect(find.byType(WatchlistRow), findsOneWidget);
       expect(find.text('You’re offline'), findsNothing);
     });
 
@@ -166,7 +166,7 @@ void main() {
         overrides: cachedMarketOverrides(db: db, source: _FailingSource()),
       ));
       await tester.pumpAndSettle();
-      expect(find.byType(WatchlistRow), findsNWidgets(4));
+      expect(find.byType(WatchlistRow), findsOneWidget);
       expect(find.text('Stale'), findsOneWidget);
       expect(find.textContaining('Last updated'), findsOneWidget);
     });
@@ -190,7 +190,7 @@ void main() {
 
     testWidgets('flag off: offline Home exactly as before (live source, no saved-data line)', (tester) async {
       await pumpOffline(tester, const HomeScreen(), db: emptyCache(), enabled: false);
-      expect(find.byType(WatchlistRow), findsNWidgets(4));
+      expect(find.byType(WatchlistRow), findsOneWidget);
       expect(find.textContaining('Last updated'), findsNothing);
       expect(find.text('Offline'), findsNothing);
       expect(find.textContaining('Prices haven’t been saved'), findsNothing);
@@ -202,19 +202,19 @@ void main() {
   });
 
   group('Market screen', () {
-    testWidgets('offline: chart from saved candles, Offline pill, "Last updated", forecast hidden', (tester) async {
-      await pumpOffline(tester, const MarketScreen(symbol: 'EUR/USD'), db: await savedCache(tester), height: 1400);
+    testWidgets('offline: chart from saved candles, Offline pill, "Last updated"', (tester) async {
+      await pumpOffline(tester, const MarketScreen(symbol: 'XAU/USD'), db: await savedCache(tester), height: 1400);
       expect(find.byType(PriceChart), findsOneWidget);
       expect(find.text('Offline'), findsOneWidget);
       expect(find.textContaining('Last updated'), findsOneWidget);
       expect(find.text('Live'), findsNothing);
-      expect(find.byType(SourceTag), findsWidgets);
+      expect(find.byType(SourceTag), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('offline on a timeframe never saved: explains instead of an empty chart', (tester) async {
       final container =
-          await pumpOffline(tester, const MarketScreen(symbol: 'EUR/USD'), db: await savedCache(tester), height: 1400);
+          await pumpOffline(tester, const MarketScreen(symbol: 'XAU/USD'), db: await savedCache(tester), height: 1400);
       await tester.tap(find.widgetWithText(ChoiceChip, '1m'));
       await tester.pumpAndSettle();
       expect(find.byType(PriceChart), findsNothing);
@@ -225,7 +225,7 @@ void main() {
     });
 
     testWidgets('no saved data + offline: the offline state', (tester) async {
-      await pumpOffline(tester, const MarketScreen(symbol: 'EUR/USD'), db: emptyCache());
+      await pumpOffline(tester, const MarketScreen(symbol: 'XAU/USD'), db: emptyCache());
       expect(find.byType(PriceChart), findsNothing);
       expect(find.text('You’re offline'), findsOneWidget);
       expect(find.textContaining('Prices haven’t been saved on this phone yet'), findsOneWidget);
@@ -266,8 +266,6 @@ void main() {
 
 /// مصدر دايمًا فاشل (السيرفر واقع وإحنا متصلين)
 final class _FailingSource implements MarketDataRepository {
-  @override
-  bool get isSimulated => true;
   @override
   Future<List<Instrument>> instruments() => Future.error(StateError('down'));
   @override

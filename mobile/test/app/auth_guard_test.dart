@@ -55,7 +55,7 @@ void main() {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         authStateProvider.overrideWith((ref) => ref.watch(session)),
-        ...simulatedMarketOverrides(),
+        ...fakeMarketOverrides(),
       ],
       child: const TradingApp(),
     ));

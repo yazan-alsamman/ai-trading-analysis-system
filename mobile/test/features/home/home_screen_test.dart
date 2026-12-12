@@ -1,4 +1,4 @@
-// اختبارات الـ Home: قائمة المتابعة (8 أدوات بسعرها ورأي النموذج)، الثيمين
+// اختبارات الـ Home: قائمة المتابعة (G1: صف الذهب لحاله بسعره)، الثيمين
 // والعربي والخط الكبير، فتح شاشة الأداة، حالات الخطأ/الفاضي، وسباق التحديث.
 
 import 'dart:async';
@@ -13,9 +13,8 @@ import 'package:trading_app/core/widgets/source_tag.dart';
 import 'package:trading_app/features/home/view_models/watchlist_view_model.dart';
 import 'package:trading_app/features/home/views/home_screen.dart';
 import 'package:trading_app/features/home/widgets/watchlist_row.dart';
-import 'package:trading_app/features/markets/data/market_data_repository.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
-import 'package:trading_app/features/markets/data/simulated_market_source.dart';
+import '../../helpers/fake_market.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
 import 'package:trading_app/features/markets/views/market_screen.dart';
 
@@ -39,8 +38,8 @@ Future<void> pumpHome(
 }
 
 /// repository بأدوات بنتحكّم فيها (فاضي / خطأ / طلبات معلّقة)
-final class FakeInstrumentsRepo extends SimulatedMarketDataRepository {
-  FakeInstrumentsRepo() : super(source: SimulatedMarketSource(clock: () => kTestNow));
+final class FakeInstrumentsRepo extends FakeMarketDataRepository {
+  FakeInstrumentsRepo() : super(source: FakeMarketSource(clock: () => kTestNow));
 
   Object? error;
   List<Instrument>? instrumentsOverride;
@@ -61,13 +60,12 @@ final class FakeInstrumentsRepo extends SimulatedMarketDataRepository {
 
 void main() {
   for (final theme in ['light', 'dark']) {
-    testWidgets('watchlist: 4 instruments with price, change and model read ($theme)', (tester) async {
-      // أطول: سطر رأي النموذج بيلتف بخط الاختبار المربّع بدل ما ينقص
+    testWidgets('watchlist: the gold row with price and change, no source tag ($theme)', (tester) async {
       await pumpHome(tester, theme: theme, height: 1100);
       expect(find.text('Home'), findsOneWidget);
       expect(find.text('Watchlist'), findsOneWidget);
-      expect(find.byType(WatchlistRow), findsNWidgets(4));
-      expect(find.byType(SourceTag), findsOneWidget); // "Simulated" مرّة وحدة للقائمة
+      expect(find.byType(WatchlistRow), findsOneWidget);
+      expect(find.byType(SourceTag), findsNothing); // G1: ما في "Simulated"
       // السطر: التاريخ + حالة الجلسات (أربعاء 14:05 UTC)
       expect(find.textContaining('London · New York overlap'), findsOneWidget);
       expect(find.text('Signals are for educational purposes and are not investment advice.'), findsOneWidget);
@@ -75,13 +73,11 @@ void main() {
     });
   }
 
-  testWidgets('every row reads its price, change and model read aloud', (tester) async {
+  testWidgets('the gold row reads its price and change aloud (no model read)', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpHome(tester);
-    final eur = find.bySemanticsLabel(RegExp(r'^EUR/USD, Euro / US Dollar, \d\.\d{5}, (Up|Down|Unchanged) '));
-    expect(eur, findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(r'^XAU/USD, .*, \d{4}\.\d{2}, ')), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(r'Model read: ')), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp(r'^XAU/USD, .*, \d{4}\.\d{2}, (Up|Down|Unchanged) ')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'Model read: ')), findsNothing);
     semantics.dispose();
   });
 
@@ -98,7 +94,7 @@ void main() {
       useLargeText(tester);
       await pumpHome(tester, locale: locale, height: 2400);
       expect(tester.takeException(), isNull);
-      expect(find.byType(WatchlistRow), findsNWidgets(4));
+      expect(find.byType(WatchlistRow), findsOneWidget);
     });
   }
 
@@ -106,12 +102,12 @@ void main() {
     usePhoneSize(tester, height: 900);
     await tester.pumpWidget(await testScope(const TestApp()));
     await tester.pumpAndSettle();
-    final row = find.widgetWithText(WatchlistRow, 'GBP/USD');
+    final row = find.widgetWithText(WatchlistRow, 'XAU/USD');
     await tester.tap(row);
     await tester.tap(row, warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(find.byType(MarketScreen), findsOneWidget);
-    expect(find.text('British Pound / US Dollar'), findsOneWidget);
+    expect(find.text('Gold / US Dollar'), findsWidgets);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -127,13 +123,14 @@ void main() {
     repo.error = null;
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
-    expect(find.byType(WatchlistRow), findsNWidgets(4));
+    expect(find.byType(WatchlistRow), findsOneWidget);
   });
 
-  testWidgets('empty state', (tester) async {
+  testWidgets('empty state: gold not listed by the server → calm "not available" + Try again', (tester) async {
     final repo = FakeInstrumentsRepo()..instrumentsOverride = const [];
     await pumpHome(tester, overrides: [marketDataRepositoryProvider.overrideWithValue(repo)]);
-    expect(find.text('No instruments yet'), findsOneWidget);
+    expect(find.text('Gold isn’t available right now'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
   });
 
   testWidgets('pull to refresh: a failure keeps the list and shows a snackbar', (tester) async {
@@ -142,7 +139,7 @@ void main() {
     repo.error = StateError('timeout');
     await tester.fling(find.byType(CustomScrollView), const Offset(0, 500), 1200);
     await tester.pumpAndSettle();
-    expect(find.byType(WatchlistRow), findsNWidgets(4));
+    expect(find.byType(WatchlistRow), findsOneWidget);
     expect(find.text('Prices could not be loaded.'), findsOneWidget);
   });
 
@@ -150,7 +147,7 @@ void main() {
     final repo = FakeInstrumentsRepo();
     final container = ProviderContainer(overrides: [
       connectivityOverride(),
-      ...simulatedMarketOverrides(),
+      ...fakeMarketOverrides(),
       marketDataRepositoryProvider.overrideWithValue(repo),
     ]);
     addTearDown(container.dispose);
@@ -161,11 +158,12 @@ void main() {
     final vm = container.read(watchlistViewModelProvider.notifier);
     final older = vm.refresh();
     final newer = vm.refresh();
-    repo.pending[1].complete(all.take(2).toList()); // الأحدث بيخلص أول
+    expect(all, hasLength(1));
+    repo.pending[1].complete(const []); // الأحدث بيخلص أول
     await newer;
     repo.pending[0].complete(all); // الأقدم بيخلص بعدين: لازم ينرمى
     await older;
-    expect(container.read(watchlistViewModelProvider).value, hasLength(2));
+    expect(container.read(watchlistViewModelProvider).value, isEmpty);
   });
 
   testWidgets('a hidden Home (tab not shown) skips tick rebuilds and catches up when shown', (tester) async {
@@ -199,8 +197,8 @@ void main() {
 }
 
 /// السوق المحاكى بس النبضات يدوية
-final class _TickingRepo extends SimulatedMarketDataRepository {
-  _TickingRepo() : super(source: SimulatedMarketSource(clock: () => kTestNow));
+final class _TickingRepo extends FakeMarketDataRepository {
+  _TickingRepo() : super(source: FakeMarketSource(clock: () => kTestNow));
 
   final tickController = StreamController<List<Quote>>.broadcast();
 

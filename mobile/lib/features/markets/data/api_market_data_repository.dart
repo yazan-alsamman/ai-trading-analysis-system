@@ -152,48 +152,7 @@ Quote? quoteFromLiveCandle(
   return Quote(symbol: symbol, price: candle.close, reference: reference, time: end.isAfter(at) ? at : end);
 }
 
-/// أدوات المنتج بالخادم: رمز → Instrument (فيه الـ UUID). بينحفظ أول مرة،
-/// والفشل بيمسحه حتى المحاولة الجاية تعيد الطلب.
-final class InstrumentIndex {
-  InstrumentIndex(this._client);
-
-  final ApiClient _client;
-  Future<Map<String, Instrument>>? _cache;
-
-  Future<Map<String, Instrument>> load() {
-    final cached = _cache;
-    if (cached != null) return cached;
-    final future = _client.get<Map<String, Instrument>>(
-      '/market/instruments',
-      query: {'limit': 100, 'is_active': true},
-      decode: (raw) {
-        final items = Json.from(raw)?.objects('items') ?? const [];
-        final list = mapValid(items, (j) => InstrumentDto.fromJson(j).toDomain());
-        return {
-          for (final i in list)
-            if (kProductSymbols.contains(i.symbol) && i.id != null) i.symbol: i,
-        };
-      },
-    );
-    _cache = future;
-    future.catchError((Object _) {
-      _cache = null;
-      return const <String, Instrument>{};
-    });
-    return future;
-  }
-
-  /// الأداة بالرمز، أو [ApiException] notFound لو مش موجودة بالخادم
-  Future<Instrument> require(String symbol) async {
-    final found = (await load())[symbol.toUpperCase()];
-    if (found == null) {
-      throw ApiException(ApiErrorKind.notFound, statusCode: 404, message: '$symbol is not on the backend');
-    }
-    return found;
-  }
-}
-
-/// الأدوات الحقيقية بس (الـ hybrid بيوجّه لهون حسب [ResolvedInstrument.isReal]).
+/// أداة الخادم (الذهب، G1) من الـ resolver.
 class ApiMarketDataRepository implements MarketDataRepository {
   ApiMarketDataRepository(
     this._client, {
@@ -219,12 +178,8 @@ class ApiMarketDataRepository implements MarketDataRepository {
   bool _loadingReference = false;
   DateTime? _referenceTriedAt;
 
-  @override
-  bool get isSimulated => false;
-
   Future<Map<String, ResolvedInstrument>> _real() async => {
-        for (final r in await resolver.resolve())
-          if (r.isReal) r.symbol: r,
+        for (final r in await resolver.resolve()) r.symbol: r,
       };
 
   @override
@@ -287,7 +242,6 @@ class ApiMarketDataRepository implements MarketDataRepository {
         if (cancelled) return;
         for (final r in real.values) {
           final id = r.id;
-          if (id == null) continue;
           subs.add(client.topic(RealtimeTopic.candles(id, Timeframe.m1.apiValue)).listen((frame) {
             final quote = _tickQuote(r.symbol, frame);
             if (quote != null && !cancelled) out.add([quote]);

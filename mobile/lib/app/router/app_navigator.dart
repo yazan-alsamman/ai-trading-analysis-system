@@ -93,15 +93,6 @@ extension AppNavigator on BuildContext {
 
   // ── Signals ───────────────────────────────────────────────
 
-  /// تفاصيل إشارة (قائمة Signals، أو نتيجة "Request analysis") - جوّا التبويب
-  /// الحالي، نفس حماية الضغطة المزدوجة تبع [pushMarket].
-  /// [symbol] معروف من الصف، فالعنوان (Hero) بيطلع من أول إطار حتى أثناء التحميل.
-  Future<void> pushSignalDetail(String signalId, {required String symbol}) async {
-    if (!_claimPush()) return;
-    final tab = AppRoutes.tabOf(_router.routerDelegate.currentConfiguration.uri.path) ?? ShellTab.signals;
-    await _router.push<void>(AppRoutes.signalDetail(signalId, symbol: symbol, tab: tab));
-  }
-
   /// R7a: تفاصيل AI setup (قسم Signals، شاشة الأداة، إشعار `ai_setup`) - جوّا
   /// التبويب الحالي، نفس حماية الضغطة المزدوجة.
   Future<void> pushAiSetup(String setupId) async {
@@ -113,18 +104,6 @@ extension AppNavigator on BuildContext {
   Future<void> pushChartAnalysis(String analysisId) async {
     if (!_claimPush()) return;
     await _router.push<void>(AppRoutes.chartAnalysis(analysisId));
-  }
-
-  /// Insights من سطر الدقة - نفس حماية الضغطة المزدوجة تبع [pushMarket]
-  Future<void> pushInsights() async {
-    if (!_claimPush()) return;
-    await _router.push<void>(AppRoutes.insights);
-  }
-
-  /// AI insights (النطاق المعتاد، الـ rule-based setups، TRIAD) من تبويب Signals
-  Future<void> pushAiInsights() async {
-    if (!_claimPush()) return;
-    await _router.push<void>(AppRoutes.aiInsights);
   }
 
   /// المدرّب التدريبي من تبويب Signals
@@ -141,13 +120,6 @@ extension AppNavigator on BuildContext {
 
   /// "جرّب مرة تانية": الجلسة الجديدة محل المنتهية
   void replaceCoachSession(String sessionId) => _router.pushReplacement(AppRoutes.coachSession(sessionId));
-
-  /// Backtest من "Test on past data" بـ Strategy (بيقرأ الاستراتيجية المحفوظة)
-  /// - على الجذر فوق الـ sheet، والرجوع بيرجّع لها. نفس حماية الضغطة المزدوجة.
-  Future<void> pushBacktest() async {
-    if (!_claimPush()) return;
-    await _router.push<void>(AppRoutes.backtest);
-  }
 
   // ── Membership ────────────────────────────────────────────
 

@@ -24,33 +24,21 @@ final class MarketViewState {
     this.timeframe = Timeframe.h1,
     this.chartType = ChartType.candles,
     this.indicators = const {},
-    this.readTimeframe,
-    this.showForecast = false,
   });
 
   final Timeframe timeframe;
   final ChartType chartType;
   final Set<ChartIndicator> indicators;
 
-  /// أي رأي للنموذج مرسوم على الرسم (مناطق الدخول/الهدف/الوقف) - null = الأقوى
-  final Timeframe? readTimeframe;
-
-  /// مفتاح "Forecast" بشريط الرسم: توقّع النموذج (خط متقطّع + نطاق) بعد آخر شمعة
-  final bool showForecast;
-
   MarketViewState copyWith({
     Timeframe? timeframe,
     ChartType? chartType,
     Set<ChartIndicator>? indicators,
-    Timeframe? Function()? readTimeframe,
-    bool? showForecast,
   }) =>
       MarketViewState(
         timeframe: timeframe ?? this.timeframe,
         chartType: chartType ?? this.chartType,
         indicators: indicators ?? this.indicators,
-        readTimeframe: readTimeframe == null ? this.readTimeframe : readTimeframe(),
-        showForecast: showForecast ?? this.showForecast,
       );
 }
 
@@ -71,13 +59,6 @@ class MarketViewModel extends AutoDisposeFamilyNotifier<MarketViewState, String>
     final next = {...state.indicators};
     if (!next.remove(indicator)) next.add(indicator);
     state = state.copyWith(indicators: Set.unmodifiable(next));
-  }
-
-  void toggleForecast() => state = state.copyWith(showForecast: !state.showForecast);
-
-  /// نفس الإطار مرّة تانية = رجوع للأقوى
-  void showRead(Timeframe timeframe) {
-    state = state.copyWith(readTimeframe: () => state.readTimeframe == timeframe ? null : timeframe);
   }
 }
 

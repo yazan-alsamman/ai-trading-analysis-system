@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trading_app/core/data/json.dart';
-import 'package:trading_app/features/ai_insights/data/ai_insights_repository.dart';
 import 'package:trading_app/features/assistant/data/chart_analysis_dto.dart';
 import 'package:trading_app/features/assistant/models/chart_analysis.dart';
 import 'package:trading_app/features/auth/data/auth_api.dart';
@@ -140,83 +139,5 @@ void main() {
       'result': {'is_chart': false},
     }))!;
     expect(notChart.isOk, isFalse);
-  });
-
-  test('AI insights: typical range, rule-based setups and TRIAD from the backend', () async {
-    final adapter = FakeApiAdapter((o) {
-      final path = o.uri.path;
-      if (path.endsWith('/market/instruments')) return const FakeReply(200, instruments);
-      if (path.endsWith('/ai/volatility/today')) {
-        return const FakeReply(200, {
-          'instrument_id': 'i-xau',
-          'day': '2026-12-02',
-          'status': 'ok',
-          'expected_move_pct': 1.2,
-          'range_pct': {'p20': 0.8, 'p50': 1.1, 'p80': 1.6},
-          'range_usd': {'p20': 20, 'p50': 28, 'p80': 41},
-          'level': 'lively',
-          'level_label': {'ar': 'نشط', 'en': 'lively'},
-        });
-      }
-      if (path.endsWith('/predictions')) {
-        return const FakeReply(200, {
-          'items': [
-            {'id': 'ai:1', 'source': 'ai', 'symbol': 'XAU/USD', 'timeframe': '15m', 'direction': 'buy', 'generated_at': '2026-12-01T10:00:00Z', 'outcome': 'tp_hit'},
-          ],
-          'total': 1,
-        });
-      }
-      if (path.endsWith('/triad/setups/open')) {
-        return const FakeReply(200, {
-          'items': [
-            {
-              'setup_id': 's1',
-              'brain': 'gold',
-              'symbol': 'XAUUSD',
-              'state': 'signalled',
-              'expired': false,
-              'last_ts': '2026-12-02T08:00:00Z',
-              'signal': {'side': 'sell', 'ref_price': 2650.5, 'sl_dist': 6},
-            },
-          ],
-          'total': 1,
-        });
-      }
-      return const FakeReply(200, {
-        'advisory': 'TRIAD forward test on a demo account.',
-        'items': [
-          {
-            'setup_id': 's0',
-            'brain': 'gold',
-            'symbol': 'XAUUSD',
-            'state': 'closed',
-            'expired': false,
-            'last_ts': '2026-12-01T18:00:00Z',
-            'opened': {'side': 'buy', 'entry_price': 2640},
-            'closed': {'exit_reason': 'tp', 'r': 1.5},
-          },
-        ],
-        'total': 1,
-      });
-    });
-    final client = fakeApiClient(adapter);
-    final repo = ApiAiInsightsRepository(client, InstrumentIndex(client));
-    final range = await repo.typicalRange('XAU/USD');
-    expect(range!.published, isTrue);
-    expect(range.rangePct!.p80, 1.6);
-    expect(range.levelLabelAr, 'نشط');
-    expect(adapter.to('/ai/volatility/today').single.uri.queryParameters['instrument_id'], 'i-xau');
-    expect(await repo.typicalRange('GBP/USD'), isNull, reason: 'not on the server');
-
-    final setups = await repo.ruleBasedSetups();
-    expect(setups.single.outcome, 'tp_hit');
-    expect(adapter.to('/predictions').single.uri.queryParameters['source'], 'ai');
-
-    final board = await repo.triad();
-    expect(board.open.single.side, 'sell');
-    expect(board.open.single.refPrice, 2650.5);
-    expect(board.closed.single.r, 1.5);
-    expect(board.closed.single.side, 'buy');
-    expect(board.advisory, startsWith('TRIAD'));
   });
 }

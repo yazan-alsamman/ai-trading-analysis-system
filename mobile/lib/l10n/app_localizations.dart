@@ -194,12 +194,9 @@ class AppLocalizations {
       'memFAlertDelivery': 'Email & Telegram delivery',
       'memFAssistant': 'AI assistant',
       'memFResearchHistory': 'Research history',
-      'memFSavedWorkspaces': 'Saved workspaces',
       'memScopeGold': 'Gold (XAU/USD)',
-      'memScopeAllInstruments': 'Gold + 7 FX majors',
+      'memScopeAllInstruments': 'All available instruments',
       'memScopeTimeframes': '15m · 1h · 4h',
-      'memScopeOneWorkspace': 'One workspace',
-      'memScopeMultipleWorkspaces': 'Multiple workspaces',
       'memIncluded': 'Included',
       'memNotIncluded': 'Not included',
       'memGroupResearch': 'Research',
@@ -237,13 +234,6 @@ class AppLocalizations {
 
       // Markets (redesign 2026-10)
       'selected': 'Selected',
-      'instrumentEURUSD': 'Euro / US Dollar',
-      'instrumentGBPUSD': 'British Pound / US Dollar',
-      'instrumentUSDJPY': 'US Dollar / Japanese Yen',
-      'instrumentUSDCHF': 'US Dollar / Swiss Franc',
-      'instrumentAUDUSD': 'Australian Dollar / US Dollar',
-      'instrumentUSDCAD': 'US Dollar / Canadian Dollar',
-      'instrumentNZDUSD': 'New Zealand Dollar / US Dollar',
       'instrumentXAUUSD': 'Gold / US Dollar',
 
       // Shell + Profile (redesign 2026-10)
@@ -266,8 +256,6 @@ class AppLocalizations {
       'loggingOut': 'Logging out…',
       'offlineBannerTitle': 'You’re offline',
       'offlineBannerBody': 'Showing the last received data.',
-      'signalsEmptyTitle': 'No signals match your strategy',
-      'signalsEmptyBody': 'Try a lower minimum probability, or add instruments and timeframes in Strategy.',
       'developer': 'Developer',
       'simulateOffline': 'Simulate offline',
       'simulateOfflineSubtitle': 'Debug builds only',
@@ -290,11 +278,8 @@ class AppLocalizations {
       'ohlcLow': 'Low',
       'ohlcClose': 'Close',
       'watchlist': 'Watchlist',
-      'noSetup': 'No setup',
-      'modelReadLabel': 'Model read: {direction}, {probability}, {timeframe}',
-      'noSetupLabel': 'Model read: no setup right now',
-      'watchlistEmpty': 'No instruments yet',
-      'watchlistEmptyBody': 'Pull down to refresh.',
+      'watchlistEmpty': 'Gold isn’t available right now',
+      'watchlistEmptyBody': 'The server didn’t list the gold instrument. Try again in a moment.',
       'watchlistError': 'Prices could not be loaded.',
       'openChartHint': 'Opens the chart',
       'notificationsUnread': 'Notifications, {count} unread',
@@ -372,16 +357,9 @@ class AppLocalizations {
       'zoneEntry': 'Entry',
       'zoneTarget': 'Target',
       'zoneStop': 'Stop',
-      'modelRead': 'Model read',
       'probabilityCaption': 'chance the target is reached before the stop',
       'riskRewardLabel': 'Reward : risk',
-      'timeframesAgree': '{count} of {total} timeframes agree',
       'validUntil': 'Valid until {time}',
-      'noSetupTitle': 'No setup right now',
-      'noSetupBody': 'The model sees no clear opportunity on 15m, 1h or 4h. That is a valid answer.',
-      'signalDisclaimer': 'A probability, not a promise. An entry zone may not be filled, and a stop does not cap losses.',
-      'showReadOnChart': 'Show the {timeframe} read on the chart',
-      'readNoSetup': '{timeframe}: no setup',
       'setAlert': 'Set alert',
       'priceAlert': 'Price alert',
       'alertTargetLabel': 'Target price',
@@ -431,12 +409,6 @@ class AppLocalizations {
       'alertExpiryMonth': '1 month',
       'alertExpiryHint': 'An expired alert stops and never fires.',
       'alertsOffline': 'You’re offline. Alerts are checked again when prices update.',
-      'workspaceUndo': 'Undo',
-      'workspaceRedo': 'Redo',
-      'workspaceUndoLabel': 'Undo last workspace change',
-      'workspaceRedoLabel': 'Redo last workspace change',
-      'workspaceUndone': 'Change undone',
-      'workspaceRedone': 'Change redone',
       // Design system (redesign 2026-10)
       'appName': 'AI Trading Assistance',
       'appTagline': 'Gold & FX research',
@@ -448,7 +420,6 @@ class AppLocalizations {
       'sourceHistorical': 'Historical',
       'sourceModel': 'Model output',
       'sourceUser': 'Your input',
-      'sourceDemo': 'Simulated',
       'sourceUnavailable': 'Not connected',
       'directionUp': 'Up',
       'directionDown': 'Down',
@@ -500,12 +471,8 @@ class AppLocalizations {
       'neverTradesBody': 'It does not connect to a broker and never places, changes or closes an order. Every decision stays with you.',
       'faqModelReadQ': 'What is a model read?',
       'faqModelReadA': 'The model’s estimate, for one instrument and timeframe, of the chance that the target is reached before the stop. It is a probability, not a promise, and it can be wrong.',
-      'faqSimulatedQ': 'Why does some data say “Simulated”?',
-      'faqSimulatedA': 'Until the app is connected to the live service, prices and model outputs are generated on your phone. They show how the app works, not what the market is doing.',
       'faqAccuracyQ': 'How accurate is the model?',
       'faqAccuracyA': 'Signals shows the share of past signals that reached the target before the stop, and how many signals that share is based on. Past accuracy is not a promise of future results.',
-      'faqStrategyQ': 'What does “Strategy” change?',
-      'faqStrategyA': 'Which signals you see. Your analysis method decides how signals are found; your instruments, timeframes, directions and minimums filter the list.',
       'thirdPartyNotices': 'Third-party notices',
       'thirdPartyNoticesSubtitle': 'Open-source licences, fonts included',
       'versionLine': 'Version {version} ({build})',
@@ -513,16 +480,14 @@ class AppLocalizations {
       'legalUpdated': 'Last updated 25 October 2026',
       'legalRiskIntro': 'Please read this before using any analysis in the app. It explains what the app does, what it does not do, and the limits of everything it shows.',
       'legalRisk1Title': '1. What the app is',
-      'legalRisk1Body': 'AI Trading Assistance is a research and decision-support tool for gold (XAU/USD) and major FX pairs. It shows charts, a model’s assessment and position-sizing calculations based on figures you enter. It is not financial advice, it is not a broker, and it never places, changes or closes trades. Any trading decision, and its consequences, are yours.',
+      'legalRisk1Body': 'AI Trading Assistance is a research and decision-support tool for gold (XAU/USD). It shows charts, a model’s assessment and position-sizing calculations based on figures you enter. It is not financial advice, it is not a broker, and it never places, changes or closes trades. Any trading decision, and its consequences, are yours.',
       'legalRisk2Title': '2. Trading risk',
-      'legalRisk2Body': 'Trading gold and FX carries a high level of risk and may not suit everyone. Leveraged products can lose value quickly. Do not trade money you cannot afford to lose. A stop-loss is an instruction, not a promise: prices can gap past it. An entry zone is an area of interest, and an order there may not be filled.',
+      'legalRisk2Body': 'Trading gold carries a high level of risk and may not suit everyone. Leveraged products can lose value quickly. Do not trade money you cannot afford to lose. A stop-loss is an instruction, not a promise: prices can gap past it. An entry zone is an area of interest, and an order there may not be filled.',
       'legalRisk3Title': '3. Model outputs are estimates',
       'legalRisk3Body': 'The probability is the model’s estimate that the target is reached before the stop. It can be wrong, and it is not a prediction that something will happen. The reasons shown explain the output; they do not prove the market will follow.',
-      'legalRisk4Title': '4. Simulated data',
-      'legalRisk4Body': 'Until the app is connected to the live service, market data, model outputs and accuracy figures are simulated on your phone and labelled “Simulated”. They are examples of the workflow, not market information. Past or simulated results are not a promise of future results.',
-      'legalRisk5Title': '5. Risk calculations depend on your inputs',
+      'legalRisk5Title': '4. Risk calculations depend on your inputs',
       'legalRisk5Body': 'Position size, money at risk and limit checks are calculated from the capital, risk percentage, entry and stop you enter, and assume the stop fills at its price. The app never guesses broker details: it shows size in units of the base asset, not lots, and does not calculate margin.',
-      'legalRisk6Title': '6. About this document',
+      'legalRisk6Title': '5. About this document',
       'legalRisk6Body': 'This disclosure is informational. It was written for a graduation project and has not been reviewed as a legal document; it is not a substitute for advice from a licensed professional.',
       'legalDataIntro': 'This page lists what the app keeps on your phone and why. It describes the app as built today.',
       'legalData1Title': 'No analytics or trackers',
@@ -536,45 +501,7 @@ class AppLocalizations {
       'expertsEmpty': 'No experts listed yet',
       'expertMarkets': 'Markets: {markets}',
       'expertSubscribe': 'Subscribe',
-      'accuracyLine': 'Model accuracy {rate} · {count} past signals · last {days} days',
-      'accuracyNoResults': 'No finished signals in the last {days} days yet',
-      'accuracyCaption': 'Share of past signals that reached the target before the stop.',
-      'accuracyError': 'Accuracy could not be loaded.',
-      'strategyIntro': 'Choose how signals are found and which ones you see.',
-      'strategyInstruments': 'Instruments',
-      'strategyTimeframes': 'Timeframes',
-      'strategyDirections': 'Directions',
-      'strategyMinProbability': 'Minimum probability',
-      'strategyMinRiskReward': 'Minimum reward : risk',
-      'strategyAny': 'Any',
-      'strategyRiskFit': 'Only signals that fit my risk limits',
-      'strategyRiskFitHint': 'Uses your capital and limits from Settings.',
-      'strategyRiskFitNoCapital': 'Set your capital in Settings → Capital & risk to check this.',
-      'strategyPickOne': 'Pick at least one instrument, timeframe and direction.',
-      'strategyReset': 'Reset to defaults',
-      'strategySaved': 'Strategy saved',
-      'strategySavedState': 'Saved',
       'sizeTrade': 'Size this trade',
-      'sizeFromRead': 'From the {timeframe} model plan',
-      'sizePosition': 'Position size',
-      'sizeUnits': '{units} {currency}',
-      'sizeOunces': '{units} oz',
-      'sizeMoneyAtRisk': 'Money at risk',
-      'sizeStopDistance': 'Stop distance',
-      'sizePips': '{pips} pips',
-      'sizeReward': 'If the target is reached',
-      'sizeRiskLabel': 'Risk for this trade',
-      'sizeTargetLabel': 'Target (optional)',
-      'sizeCapitalHint': 'Set it once in Settings → Capital & risk to fill this in.',
-      'sizeIncomplete': 'Enter capital, risk, entry and stop to see the size.',
-      'sizeErrStopEqual': 'The stop must differ from the entry.',
-      'sizeErrTarget': 'The target must be on the other side of the entry from the stop.',
-      'sizeErrRisk': 'Risk cannot be more than 100% of capital.',
-      'sizeNote': 'A calculation only. Size is in units of the base asset because lots depend on your broker. The app never places trades.',
-      'limitWithin': 'Within your limit',
-      'limitNear': 'Close to your limit',
-      'limitBreach': 'Above your limit',
-      'limitDetail': '{risk} of capital against your {limit} per-trade limit.',
       // Auth, Assistant, Notifications, News (redesign 2026-10, stage C)
       'welcomeBody': 'Charts, a model’s probabilities and your own risk limits for gold and FX, with every decision left to you.',
       'createAccountAction': 'Create account',
@@ -945,174 +872,20 @@ class AppLocalizations {
       'postsOfflineAction': 'You’re offline. Try again when you’re connected.',
       // Signals list + detail (stage D1)
       'signalsListTitle': 'Opportunities',
-      'signalsError': 'Signals could not be loaded.',
-      'signalsOfflineBody': 'Signals will load when you’re back online.',
       'signalsOfflineAction': 'You’re offline. Try again when connected.',
-      'signalRowLabel': '{symbol}, {name}. {direction}, {probability} chance, {timeframe}, {age}',
-      'signalRowHint': 'Opens the signal',
-      'signalGenerated': 'Generated {age}',
       'signalPlanTitle': 'The plan',
-      'signalPipsAway': '{pips} pips from entry',
-      'signalWhyTitle': 'Why the model sees this',
-      'reasonAgreement': '{count} of {total} timeframes point the same way.',
-      'reasonChance': 'About {count} in 10 similar setups reached the target before the stop. This one can still fail.',
-      'reasonRewardRisk': 'The target is {ratio}× as far away as the stop.',
-      'reasonVolatilityHigh': 'This instrument is moving fast, so price can pass the levels quickly.',
-      'reasonVolatilityLow': 'Price is moving calmly, so the plan may take longer to play out.',
       // Strategy (A3): method reasons, influence, request analysis
-      'reasonMaCrossUp': 'The 10-period average is above the 30-period average on the {timeframe} chart, so the trend points up.',
-      'reasonMaCrossDown': 'The 10-period average is below the 30-period average on the {timeframe} chart, so the trend points down.',
-      'reasonRsiOversold': 'RSI (14) is {value} on the {timeframe} chart: price fell far and fast, so a turn up has a higher probability.',
-      'reasonRsiOverbought': 'RSI (14) is {value} on the {timeframe} chart: price rose far and fast, so a turn down has a higher probability.',
-      'reasonNoSetupMa': 'The 10- and 30-period averages on the {timeframe} chart show no confirmed cross yet.',
-      'reasonNoSetupRsi': 'RSI (14) is {value} on the {timeframe} chart: no confirmed turn yet.',
-      'reasonInfluenceHigh': 'High',
-      'reasonInfluenceMedium': 'Medium',
-      'reasonInfluenceLow': 'Low',
-      'reasonInfluenceLabel': 'Influence: {level}',
-      'strategyTitle': 'Strategy',
-      'strategyUsed': 'Strategy used: {method}',
-      'requestedByYou': 'Requested by you',
-      'analysisNoClearSetup': 'No clear setup right now',
       // Strategy UI (A3b): method section, card line, Request analysis
-      'strategyMethodTitle': 'Analysis method',
-      'strategyMethodsError': 'The analysis methods couldn’t load.',
       'strategyCardSummary': '{method} · {instruments}',
-      'strategyCardDefault': 'Default: {method} · {instruments}',
-      'strategyAboveProbability': 'above {value}',
-      'requestAnalysisTitle': 'Request analysis',
-      'requestAnalysisIntro': 'Analyze one instrument now. Results show a high-probability setup or say there is none.',
-      'requestInstrument': 'Instrument',
-      'requestPickInstrument': 'Pick an instrument to analyze.',
-      'requestTimeframe': 'Timeframe',
-      'requestMethodSaved': '{method} · from your saved strategy',
-      'requestMethodOverride': '{method} · this request only',
-      'requestChangeMethod': 'Change for this request',
-      'requestUseSaved': 'Use my saved method',
-      'requestOverrideNote': 'This applies to this request only. Your saved strategy doesn’t change.',
-      'requestAnalyze': 'Analyze',
-      'requestStepPending': 'Sending your request…',
-      'requestStepAnalyzing': 'Analyzing {symbol} · {timeframe} with {method}…',
-      'requestFailed': 'The analysis didn’t finish. Nothing was saved.',
-      'requestInvalid': 'This request can’t be analyzed. Check the instrument and timeframe.',
-      'requestOffline': 'You’re offline, so nothing was sent. Connect, then try again.',
-      'requestNoSetupBody': 'Try another timeframe or method, or check again later.',
       'reasonsShowMore': 'More reasons ({count})',
       'reasonsShowLess': 'Fewer reasons',
-      'signalExpiredTitle': 'This signal has expired',
-      'signalExpiredBody': 'It was valid until {time}. Its levels are out of date; open the market for the current read.',
-      'signalNotFoundTitle': 'Signal not available',
-      'signalNotFoundBody': 'It may have expired or been replaced by a newer read.',
-      'signalDetailError': 'The signal could not be loaded.',
-      'openMarket': 'Open market',
       'backToSignals': 'Back to Signals',
-      'signalExpiredBadge': 'Expired',
-      'signalSummaryLabel': '{direction}, {probability} chance the target is reached before the stop, {timeframe}',
 
       // Insights
-      'insightsTitle': 'Insights',
-      'insightsPeriodsLabel': 'Period',
-      'insightsPeriod7': '7 days',
-      'insightsPeriod30': '30 days',
-      'insightsPeriod90': '90 days',
-      'insightsHitRate': 'Hit rate · last {period}',
-      'insightsHeadlineCount': '{hits} of {count} finished signals reached the target before the stop',
-      'insightsHeadlineMisses': '{count} hit the stop first',
-      'insightsHeadlineLabel': 'Hit rate over the last {period}: {rate}. {hits} of {count} finished signals reached the target before the stop.',
-      'insightsOverTime': 'Over time',
-      'insightsChartCaption': 'Each point covers the signals that finished in that stretch. Tap a point to see how many.',
-      'insightsChartLabel': 'Hit rate over time, last {period}: lowest {low}, highest {high}.',
-      'insightsChartPoint': '{rate} · {count} signals',
-      'insightsChartNoPoints': 'Not enough finished signals to draw a trend.',
-      'insightsByInstrument': 'By instrument',
-      'insightsByTimeframe': 'By timeframe',
-      'insightsSignalsCount': '{count} signals',
-      'insightsSmallSample': 'Small sample',
-      'insightsRowLabel': '{name}: {rate}, {hits} of {count} signals reached the target.',
-      'insightsRowEmptyLabel': '{name}: no finished signals.',
-      'insightsNoteTitle': 'How to read this',
-      'insightsIntro': 'The accuracy of the AI model’s signals. It is the same whichever analysis method you choose.',
-      'insightsNoteBody': 'This is the AI model’s own record, independent of the analysis method in your strategy. Only signals that reached the target or the stop are counted; open and expired signals are left out. Figures from fewer than {min} signals are marked “Small sample”. Past results are not a promise of future results.',
-      'insightsSimulatedNote': 'These figures are simulated on your phone until the app is connected to the live service.',
-      'insightsEmptyTitle': 'No finished signals in this period',
-      'insightsEmptyBody': 'A signal counts here once it reaches the target or the stop.',
-      'insightsShowLonger': 'Show 90 days',
-      'insightsError': 'The track record could not be loaded.',
-      'insightsOfflineBody': 'The track record will load when you’re back online.',
-      'accuracyOpenHint': 'Opens Insights',
 
       // Backtest
-      'strategyTestPast': 'Test on past data',
-      'strategyTestUsesSaved': 'Uses your saved strategy. Save first to test your changes.',
-      'strategyRemove': 'Remove strategy',
-      'strategyRemoved': 'Strategy removed. Showing every instrument.',
-      'strategyAllInstruments': 'all instruments',
-      'backtestUsingSaved': 'Using your saved strategy',
-      'backtestUsingDefault': 'Using the default strategy',
-      'backtestTitle': 'Backtest',
-      'backtestDisclaimerSimulated': 'Simulated · past results are not a promise of future results',
-      'backtestDisclaimer': 'Past results are not a promise of future results',
-      'backtestIntro': 'See how past signals that match your strategy turned out.',
-      'backtestPeriod1y': '1 year',
-      'backtestPeriod2y': '2 years',
-      'backtestPeriod3y': '3 years',
-      'backtestPeriod5y': '5 years',
-      'backtestStrategyLine': 'Filters: {timeframes} · {directions} · probability {probability} · reward : risk {rr}',
-      'backtestRun': 'Run test',
-      'backtestPickInstrument': 'Pick at least one instrument.',
-      'backtestIdle': 'Choose instruments and a period, then run the test.',
-      'backtestRunning': 'Testing on past data…',
-      'backtestResults': 'Results · last {period}',
-      'backtestSignals': 'Signals',
-      'backtestSignalsCaption': 'matched your strategy and reached the target or the stop',
-      'backtestHitRate': 'Hit rate',
-      'backtestHitRateCaption': '{hits} of {count} signals reached the target first',
-      'backtestAvgRiskReward': 'Average reward : risk',
-      'backtestAvgRiskRewardCaption': 'planned, across {count} signals',
-      'backtestMaxDrawdown': 'Max drawdown',
-      'backtestMaxDrawdownCaption': 'largest drop from a high, across {count} signals',
-      'backtestFigureLabel': '{name}: {value}, {caption}.',
-      'backtestR': '{value} R',
-      'backtestEquityTitle': 'Result over time',
-      'backtestEquityCaption': 'In R, from {count} signals. 1 R is the amount at risk on one signal (entry to stop): a target adds its reward : risk, a stop takes away 1 R. Costs are not included.',
-      'backtestEquityLabel': 'Result over time in R from {count} signals: ends at {end}, lowest {low}, highest {high}.',
-      'backtestEquityPoint': '{r} · {count} signals',
-      'backtestEmptyTitle': 'No past signals matched your strategy',
-      'backtestEmptyBody': 'Try more instruments, a longer period, or wider filters in Strategy.',
-      'backtestTryYear': 'Try 1 year',
-      'backtestError': 'The test could not be run.',
-      'backtestOfflineBody': 'The test will run when you’re back online.',
-      'backtestNote': 'Each past signal counts once it reached its target or its stop; open and expired signals are left out. Figures from fewer than {min} signals are marked “Small sample”. This describes the past, not what will happen next.',
       // Workspaces (D4)
       'workspaces': 'Workspaces',
-      'workspaceAll': 'All instruments',
-      'workspacesIntro': 'Pick what the Home watchlist shows.',
-      'workspacesHint': 'Make your own lists, for example one for gold and one for the majors.',
-      'workspaceChipLabel': 'Workspace: {name}, {count}',
-      'workspaceChipHint': 'Opens workspaces',
-      'workspaceNew': 'New workspace',
-      'workspaceEditTitle': 'Edit workspace',
-      'workspaceEditNamed': 'Edit {name}',
-      'workspaceName': 'Name',
-      'workspaceNameHint': 'For example: Gold and majors',
-      'workspaceInstruments': 'Instruments',
-      'workspaceNameRequired': 'Enter a name.',
-      'workspaceNameTooLong': 'Use {max} characters or fewer.',
-      'workspaceNameTaken': 'You already have a workspace with this name.',
-      'workspacePickInstrument': 'Pick at least one instrument.',
-      'workspaceLimit': 'You can have up to {max} workspaces. Delete one to add another.',
-      'workspaceSavedState': 'Saved',
-      'workspaceSaved': 'Workspace saved',
-      'workspaceUpdated': 'Changes saved',
-      'workspaceDeleted': '“{name}” deleted',
-      'workspaceDeletedActive': '“{name}” deleted. Showing all instruments.',
-      'workspaceDelete': 'Delete workspace',
-      'workspaceSwitched': 'Home shows {name}',
-      'workspaceBack': 'Back to workspaces',
-      'workspaceSaveError': 'Could not save. Try again.',
-      'workspaceEmptyTitle': 'No instruments to show',
-      'workspaceEmptyBody': 'None of this workspace’s instruments are available right now.',
-      'workspaceShowAll': 'Show all instruments',
       'workspaceCount1': '1 instrument',
       'workspaceCount2': '2 instruments',
       'workspaceCountFew': '{count} instruments',
@@ -1226,27 +999,6 @@ class AppLocalizations {
       'dashNoProfile': 'You don’t have an expert profile yet. Set it up on the web.',
       'dashOfflineSection': 'You’re offline. This loads when you’re back online.',
       // Model forecast on the Market chart (H1)
-      'forecastToggle': 'Forecast',
-      'forecastToggleLoading': 'Forecast, loading',
-      'forecastLabel': 'Model forecast · {probability} · {direction}',
-      'forecastLikelihoodHigh': 'high',
-      'forecastLikelihoodModerate': 'moderate',
-      'forecastLikelihoodLow': 'low',
-      'forecastDetail': 'Expected level {price} by {time}, over the next {count} candles. The model gives a {likelihood} probability ({probability}).',
-      'forecastChartLabel': 'Model forecast: {direction}, {likelihood} probability ({probability}). Expected level {price} by {time}.',
-      'forecastReadout': 'Model forecast',
-      'forecastExpected': 'Expected',
-      'forecastRange': 'Range',
-      'forecastOutdated': 'Outdated',
-      'forecastOutdatedBody': 'This forecast has passed its validity, so it is no longer drawn.',
-      'forecastRefresh': 'Refresh forecast',
-      'forecastNone': 'No forecast right now',
-      'forecastNoneBody': 'Your strategy sees no clear setup right now. That is a valid answer.',
-      'forecastTimeframeBody': 'Not available for this timeframe. Forecasts cover {timeframes}.',
-      'forecastListSeparator': ', ',
-      'forecastFollows': 'Follows your strategy’s {basis} signal, with a lower probability on {timeframe}.',
-      'forecastError': 'The forecast could not be loaded.',
-      'forecastOffline': 'You’re offline, so the forecast is hidden. It comes back when you’re online.',
       // Telegram link + notification permission (H4b)
       'telegramNotConnected': 'Not linked',
       'telegramConnectFirst': 'Link Telegram first to turn this on.',
@@ -1305,7 +1057,6 @@ class AppLocalizations {
       'aiSetupsTitle': 'AI setups · {symbol} · {timeframe}',
       'aiGoldName': 'gold',
       'aiFollowGold': 'Notify me of new gold setups',
-      'aiFollowSymbol': 'Notify me of new {symbol} setups',
       'aiFollowHint': 'Follow to get new setups when the AI finds one.',
       'aiFollowOffline': 'Following needs a connection.',
       'aiFollowFailed': 'That could not be changed. Try again.',
@@ -1388,50 +1139,7 @@ class AppLocalizations {
       'aiSetupClosed': 'Closed {time}',
       'aiUnavailableTitle': 'AI setups are not available',
       'aiUnavailableBody': 'Gold setups found by the platform’s AI appear here when the service is connected.',
-      'aiInsightsTitle': 'AI insights',
-      'aiInsightsOpen': 'Open AI insights',
-      'aiInsightsIntro': 'What the platform’s AI engine published. Analysis only: the platform never places trades.',
-      'typicalRangeTitle': 'Today’s typical range',
-      'typicalRangeWindow': 'New York trading day, 02:00–16:45',
-      'typicalRangeMove': 'Typical move size',
-      'typicalRangeMoveHint': 'Size of the day’s range, not its direction',
-      'typicalRangePct': 'Typical range % (p20–p80)',
-      'typicalRangeUsd': 'Typical range USD (p20–p80)',
-      'typicalRangeMedian': 'median {value}',
-      'typicalRangeNote': 'The typical range is where the day’s high-to-low range fell on about 60% of past days. It is not a target and not an expected high or low. The activity label is a description only: no direction, no trade.',
-      'typicalRangePending': 'Not published yet for {day}',
-      'typicalRangeBeforeWindow': 'The New York trading day starts at 02:00 New York time.',
-      'typicalRangeWeekend': 'No trading day today (weekend).',
-      'typicalRangeNotReceived': 'The AI engine has not published today’s typical range yet.',
-      'typicalRangeNoInstrument': 'This instrument is not on the server yet.',
-      'ruleSetupsTitle': 'Rule-based setups',
-      'ruleSetupsNote': 'Setups proposed by the AI engine’s rules. Version 1 has no trained model and its rules are not validated after costs, so no probability, score or win rate is shown.',
-      'ruleSetupsEmpty': 'No setups published yet.',
-      'setupBuy': 'Buy',
-      'setupSell': 'Sell',
-      'outcomeOpen': 'Open',
-      'outcomeTp': 'Target reached',
-      'outcomeSl': 'Stop reached',
-      'outcomeExpired': 'Expired',
-      'triadTitle': 'TRIAD signals',
-      'triadOpen': 'Open now',
-      'triadClosed': 'Recently closed',
-      'triadEmpty': 'No TRIAD signals yet.',
-      'triadSignalled': 'Signalled',
-      'triadOpened': 'Trade open',
-      'triadSkipped': 'Skipped',
-      'triadExpired': 'Expired, no trade',
-      'triadClosedState': 'Closed',
-      'triadRef': 'Ref. price {price}',
-      'triadEntry': 'Entry {price}',
-      'triadStopDist': 'Stop distance {value}',
-      'triadExit': 'Exit: {reason}',
-      'triadR': '{value} R',
-      'exitSl': 'stop',
-      'exitTp': 'target',
       'exitTime': 'time',
-      'exitManual': 'manual',
-      'aiSectionError': 'Could not load this section.',
       // R2: أخطاء الـ API (api_error_text.dart)
       'apiErrOffline': 'You’re offline. Check your connection and try again.',
       'apiErrTimeout': 'That took too long. Try again.',
@@ -1822,12 +1530,9 @@ class AppLocalizations {
       'memFAlertDelivery': 'الإرسال عبر البريد وتلغرام',
       'memFAssistant': 'مساعد الذكاء الاصطناعي',
       'memFResearchHistory': 'سجل الأبحاث',
-      'memFSavedWorkspaces': 'مساحات العمل المحفوظة',
       'memScopeGold': 'الذهب (XAU/USD)',
-      'memScopeAllInstruments': 'الذهب + 7 أزواج رئيسية',
+      'memScopeAllInstruments': 'كل الأدوات المتاحة',
       'memScopeTimeframes': '15m · 1h · 4h',
-      'memScopeOneWorkspace': 'مساحة عمل واحدة',
-      'memScopeMultipleWorkspaces': 'مساحات عمل متعددة',
       'memIncluded': 'مشمولة',
       'memNotIncluded': 'غير مشمولة',
       'memGroupResearch': 'البحث',
@@ -1865,13 +1570,6 @@ class AppLocalizations {
 
       // Markets (redesign 2026-10)
       'selected': 'محدد',
-      'instrumentEURUSD': 'اليورو / الدولار الأمريكي',
-      'instrumentGBPUSD': 'الجنيه الإسترليني / الدولار الأمريكي',
-      'instrumentUSDJPY': 'الدولار الأمريكي / الين الياباني',
-      'instrumentUSDCHF': 'الدولار الأمريكي / الفرنك السويسري',
-      'instrumentAUDUSD': 'الدولار الأسترالي / الدولار الأمريكي',
-      'instrumentUSDCAD': 'الدولار الأمريكي / الدولار الكندي',
-      'instrumentNZDUSD': 'الدولار النيوزيلندي / الدولار الأمريكي',
       'instrumentXAUUSD': 'الذهب / الدولار الأمريكي',
 
       // Shell + Profile (redesign 2026-10)
@@ -1894,8 +1592,6 @@ class AppLocalizations {
       'loggingOut': 'جارٍ تسجيل الخروج…',
       'offlineBannerTitle': 'أنت غير متصل',
       'offlineBannerBody': 'نعرض آخر بيانات وصلت.',
-      'signalsEmptyTitle': 'لا توجد إشارات تطابق استراتيجيتك',
-      'signalsEmptyBody': 'جرّب احتمالًا أدنى، أو أضف أدوات وأطرًا زمنية من الاستراتيجية.',
       'developer': 'المطوّر',
       'simulateOffline': 'محاكاة عدم الاتصال',
       'simulateOfflineSubtitle': 'في نسخ التطوير فقط',
@@ -1918,11 +1614,8 @@ class AppLocalizations {
       'ohlcLow': 'أدنى',
       'ohlcClose': 'إغلاق',
       'watchlist': 'قائمة المتابعة',
-      'noSetup': 'لا توجد فرصة',
-      'modelReadLabel': 'قراءة النموذج: {direction}، {probability}، {timeframe}',
-      'noSetupLabel': 'قراءة النموذج: لا توجد فرصة الآن',
-      'watchlistEmpty': 'لا توجد أدوات بعد',
-      'watchlistEmptyBody': 'اسحب للأسفل للتحديث.',
+      'watchlistEmpty': 'الذهب غير متاح حاليًا',
+      'watchlistEmptyBody': 'لم يُدرج الخادم أداة الذهب. حاول مرة أخرى بعد قليل.',
       'watchlistError': 'تعذّر تحميل الأسعار.',
       'openChartHint': 'يفتح الرسم البياني',
       'notificationsUnread': 'الإشعارات، {count} غير مقروءة',
@@ -2000,16 +1693,9 @@ class AppLocalizations {
       'zoneEntry': 'الدخول',
       'zoneTarget': 'الهدف',
       'zoneStop': 'الوقف',
-      'modelRead': 'قراءة النموذج',
       'probabilityCaption': 'فرصة بلوغ الهدف قبل الوقف',
       'riskRewardLabel': 'العائد : المخاطرة',
-      'timeframesAgree': '{count} من {total} أطر زمنية متفقة',
       'validUntil': 'صالحة حتى {time}',
-      'noSetupTitle': 'لا توجد فرصة الآن',
-      'noSetupBody': 'لا يرى النموذج فرصة واضحة على 15m أو 1h أو 4h، وهذه إجابة صحيحة.',
-      'signalDisclaimer': 'احتمال وليس وعدًا. منطقة الدخول قد لا تُنفَّذ، والوقف لا يحدّ الخسارة بالضرورة.',
-      'showReadOnChart': 'اعرض قراءة {timeframe} على الرسم',
-      'readNoSetup': '{timeframe}: لا توجد فرصة',
       'setAlert': 'ضبط تنبيه',
       'priceAlert': 'تنبيه سعر',
       'alertTargetLabel': 'السعر المستهدف',
@@ -2059,12 +1745,6 @@ class AppLocalizations {
       'alertExpiryMonth': 'شهر واحد',
       'alertExpiryHint': 'التنبيه المنتهي يتوقف ولا يُطلق أبدًا.',
       'alertsOffline': 'أنت غير متصل. تُفحص التنبيهات من جديد عندما تتحدّث الأسعار.',
-      'workspaceUndo': 'تراجع',
-      'workspaceRedo': 'إعادة',
-      'workspaceUndoLabel': 'تراجع عن آخر تغيير في مساحات العمل',
-      'workspaceRedoLabel': 'أعد آخر تغيير في مساحات العمل',
-      'workspaceUndone': 'تم التراجع عن التغيير',
-      'workspaceRedone': 'تمت إعادة التغيير',
       // Design system (redesign 2026-10)
       'appName': 'AI Trading Assistance',
       'appTagline': 'أبحاث الذهب والعملات',
@@ -2076,7 +1756,6 @@ class AppLocalizations {
       'sourceHistorical': 'تاريخي',
       'sourceModel': 'مخرجات النموذج',
       'sourceUser': 'إدخالك',
-      'sourceDemo': 'محاكاة',
       'sourceUnavailable': 'غير متصل',
       'directionUp': 'صعود',
       'directionDown': 'هبوط',
@@ -2128,12 +1807,8 @@ class AppLocalizations {
       'neverTradesBody': 'لا يتصل بأي وسيط، ولا يفتح أمرًا أو يعدّله أو يغلقه أبدًا. القرار دائمًا لك.',
       'faqModelReadQ': 'ما هي قراءة النموذج؟',
       'faqModelReadA': 'تقدير النموذج، لأداة وإطار زمني محددين، لاحتمال بلوغ الهدف قبل الوقف. إنه احتمال وليس وعدًا، وقد يكون خاطئًا.',
-      'faqSimulatedQ': 'لماذا تظهر بعض البيانات بعبارة «محاكاة»؟',
-      'faqSimulatedA': 'إلى أن يُربط التطبيق بالخدمة الحية، تُولَّد الأسعار ومخرجات النموذج على هاتفك. هي توضّح طريقة عمل التطبيق، لا ما يحدث في السوق.',
       'faqAccuracyQ': 'ما مدى دقة النموذج؟',
       'faqAccuracyA': 'يعرض تبويب الإشارات نسبة الإشارات السابقة التي بلغت الهدف قبل الوقف، وعدد الإشارات التي بُنيت عليها النسبة. الدقة السابقة ليست وعدًا بنتائج مستقبلية.',
-      'faqStrategyQ': 'ماذا تغيّر «الاستراتيجية»؟',
-      'faqStrategyA': 'ما تراه من إشارات. طريقة التحليل تحدّد كيف تُكتشف الإشارات، والأدوات والأطر الزمنية والاتجاهات والحدود الدنيا التي تختارها تصفّي القائمة.',
       'thirdPartyNotices': 'تراخيص الطرف الثالث',
       'thirdPartyNoticesSubtitle': 'تراخيص المصادر المفتوحة، ومنها الخطوط',
       'versionLine': 'الإصدار {version} ({build})',
@@ -2141,16 +1816,14 @@ class AppLocalizations {
       'legalUpdated': 'آخر تحديث: 25 تشرين الأول 2026',
       'legalRiskIntro': 'يُرجى قراءة هذا قبل استخدام أي تحليل في التطبيق. يوضّح ما يفعله التطبيق وما لا يفعله، وحدود كل ما يعرضه.',
       'legalRisk1Title': '1. ما هو التطبيق',
-      'legalRisk1Body': 'AI Trading Assistance أداة بحث ودعم قرار للذهب (XAU/USD) وأزواج العملات الرئيسية. يعرض الرسوم البيانية وتقييم النموذج وحسابات حجم الصفقة بناءً على أرقام تُدخلها. ليس نصيحة مالية، وليس وسيطًا، ولا يفتح الصفقات أو يعدّلها أو يغلقها أبدًا. أي قرار تداول وعواقبه تعود إليك.',
+      'legalRisk1Body': 'AI Trading Assistance أداة بحث ودعم قرار للذهب (XAU/USD). يعرض الرسوم البيانية وتقييم النموذج وحسابات حجم الصفقة بناءً على أرقام تُدخلها. ليس نصيحة مالية، وليس وسيطًا، ولا يفتح الصفقات أو يعدّلها أو يغلقها أبدًا. أي قرار تداول وعواقبه تعود إليك.',
       'legalRisk2Title': '2. مخاطر التداول',
-      'legalRisk2Body': 'ينطوي تداول الذهب والعملات على مخاطر عالية وقد لا يناسب الجميع. المنتجات ذات الرافعة قد تفقد قيمتها بسرعة. لا تتداول بمال لا تستطيع تحمّل خسارته. أمر وقف الخسارة تعليمة وليس وعدًا، فقد يقفز السعر متجاوزًا إياه. ومنطقة الدخول منطقة اهتمام، وقد لا يُنفَّذ أمر عندها.',
+      'legalRisk2Body': 'ينطوي تداول الذهب على مخاطر عالية وقد لا يناسب الجميع. المنتجات ذات الرافعة قد تفقد قيمتها بسرعة. لا تتداول بمال لا تستطيع تحمّل خسارته. أمر وقف الخسارة تعليمة وليس وعدًا، فقد يقفز السعر متجاوزًا إياه. ومنطقة الدخول منطقة اهتمام، وقد لا يُنفَّذ أمر عندها.',
       'legalRisk3Title': '3. مخرجات النموذج تقديرات',
       'legalRisk3Body': 'الاحتمال هو تقدير النموذج لبلوغ الهدف قبل الوقف. قد يكون خاطئًا، وليس تنبؤًا بأن شيئًا ما سيحدث. الأسباب المعروضة تشرح المخرجات، ولا تثبت أن السوق سيتبعها.',
-      'legalRisk4Title': '4. البيانات المحاكاة',
-      'legalRisk4Body': 'إلى أن يُربط التطبيق بالخدمة الحية، تُحاكى بيانات السوق ومخرجات النموذج وأرقام الدقة على هاتفك وتُعلَّم بعبارة «محاكاة». هي أمثلة على طريقة العمل، وليست معلومات عن السوق. النتائج السابقة أو المحاكاة ليست وعدًا بنتائج مستقبلية.',
-      'legalRisk5Title': '5. حسابات المخاطرة تعتمد على مدخلاتك',
+      'legalRisk5Title': '4. حسابات المخاطرة تعتمد على مدخلاتك',
       'legalRisk5Body': 'يُحسب حجم الصفقة والمبلغ المعرّض للخسارة ومطابقة الحدود من رأس المال ونسبة المخاطرة والدخول والوقف التي تُدخلها، مع افتراض تنفيذ الوقف عند سعره. لا يخمّن التطبيق تفاصيل الوسيط: يعرض الحجم بوحدات الأصل الأساسي لا باللوتات، ولا يحسب الهامش.',
-      'legalRisk6Title': '6. عن هذه الوثيقة',
+      'legalRisk6Title': '5. عن هذه الوثيقة',
       'legalRisk6Body': 'هذا الإفصاح للمعلومات فقط. كُتب ضمن مشروع تخرّج ولم يُراجَع كوثيقة قانونية، ولا يغني عن استشارة مختص مرخّص.',
       'legalDataIntro': 'تعرض هذه الصفحة ما يحتفظ به التطبيق على هاتفك ولماذا، كما هو التطبيق اليوم.',
       'legalData1Title': 'لا تحليلات ولا تتبّع',
@@ -2164,45 +1837,7 @@ class AppLocalizations {
       'expertsEmpty': 'لا يوجد خبراء بعد',
       'expertMarkets': 'الأسواق: {markets}',
       'expertSubscribe': 'اشترك',
-      'accuracyLine': 'دقة النموذج {rate} · {count} إشارة سابقة · آخر {days} يومًا',
-      'accuracyNoResults': 'لا إشارات مكتملة في آخر {days} يومًا بعد',
-      'accuracyCaption': 'نسبة الإشارات السابقة التي بلغت الهدف قبل الوقف.',
-      'accuracyError': 'تعذّر تحميل الدقة.',
-      'strategyIntro': 'اختر كيف تُكتشف الإشارات وأيّها تراه.',
-      'strategyInstruments': 'الأدوات',
-      'strategyTimeframes': 'الأطر الزمنية',
-      'strategyDirections': 'الاتجاهات',
-      'strategyMinProbability': 'أدنى احتمال',
-      'strategyMinRiskReward': 'أدنى عائد : مخاطرة',
-      'strategyAny': 'أي',
-      'strategyRiskFit': 'فقط الإشارات التي تناسب حدود مخاطرتي',
-      'strategyRiskFitHint': 'يستخدم رأس مالك وحدودك من الإعدادات.',
-      'strategyRiskFitNoCapital': 'حدّد رأس مالك من الإعدادات ← رأس المال والمخاطرة لتفعيل هذا الفحص.',
-      'strategyPickOne': 'اختر أداة وإطارًا زمنيًا واتجاهًا واحدًا على الأقل.',
-      'strategyReset': 'استعادة الافتراضي',
-      'strategySaved': 'تم حفظ الاستراتيجية',
-      'strategySavedState': 'تم الحفظ',
       'sizeTrade': 'احسب حجم الصفقة',
-      'sizeFromRead': 'من خطة النموذج على {timeframe}',
-      'sizePosition': 'حجم الصفقة',
-      'sizeUnits': '{units} {currency}',
-      'sizeOunces': '{units} oz',
-      'sizeMoneyAtRisk': 'المبلغ المعرّض للخسارة',
-      'sizeStopDistance': 'مسافة الوقف',
-      'sizePips': '{pips} نقطة',
-      'sizeReward': 'إذا بلغ الهدف',
-      'sizeRiskLabel': 'مخاطرة هذه الصفقة',
-      'sizeTargetLabel': 'الهدف (اختياري)',
-      'sizeCapitalHint': 'حدّده مرة واحدة من الإعدادات ← رأس المال والمخاطرة ليُملأ هنا.',
-      'sizeIncomplete': 'أدخل رأس المال والمخاطرة والدخول والوقف لترى الحجم.',
-      'sizeErrStopEqual': 'يجب أن يختلف الوقف عن سعر الدخول.',
-      'sizeErrTarget': 'يجب أن يكون الهدف في الجهة المقابلة للوقف من سعر الدخول.',
-      'sizeErrRisk': 'لا يمكن أن تتجاوز المخاطرة 100% من رأس المال.',
-      'sizeNote': 'حساب فقط. الحجم بوحدات الأصل الأساسي لأن اللوتات تعتمد على الوسيط. التطبيق لا ينفّذ أي صفقة.',
-      'limitWithin': 'ضمن حدّك',
-      'limitNear': 'قريب من حدّك',
-      'limitBreach': 'فوق حدّك',
-      'limitDetail': '{risk} من رأس المال مقابل حدّك {limit} للصفقة.',
       // Auth, Assistant, Notifications, News (redesign 2026-10, stage C)
       'welcomeBody': 'رسوم بيانية واحتمالات نموذج وحدود مخاطرك الخاصة للذهب والعملات، وكل قرار يبقى لك.',
       'createAccountAction': 'إنشاء حساب',
@@ -2573,174 +2208,20 @@ class AppLocalizations {
       'postsOfflineAction': 'أنت غير متصل. حاول مجددًا عند الاتصال.',
       // Signals list + detail (stage D1)
       'signalsListTitle': 'الفرص',
-      'signalsError': 'تعذّر تحميل الإشارات.',
-      'signalsOfflineBody': 'ستظهر الإشارات عند عودة الاتصال.',
       'signalsOfflineAction': 'أنت غير متصل. حاول مجددًا عند الاتصال.',
-      'signalRowLabel': '{symbol}، {name}. {direction}، احتمال {probability}، {timeframe}، {age}',
-      'signalRowHint': 'يفتح الإشارة',
-      'signalGenerated': 'صدرت {age}',
       'signalPlanTitle': 'الخطة',
-      'signalPipsAway': '{pips} نقطة عن الدخول',
-      'signalWhyTitle': 'لماذا يرى النموذج ذلك',
-      'reasonAgreement': '{count} من {total} أطر زمنية تشير إلى الاتجاه نفسه.',
-      'reasonChance': 'نحو {count} من كل 10 إعدادات مشابهة بلغت الهدف قبل الوقف، وقد تفشل هذه المرة.',
-      'reasonRewardRisk': 'الهدف أبعد من الوقف بـ {ratio} مرة.',
-      'reasonVolatilityHigh': 'هذه الأداة تتحرك بسرعة، وقد يتجاوز السعر المستويات بسرعة.',
-      'reasonVolatilityLow': 'السعر يتحرك بهدوء، وقد تحتاج الخطة وقتًا أطول.',
       // الاستراتيجية (A3): أسباب الطرق، درجة التأثير، طلب التحليل
-      'reasonMaCrossUp': 'متوسط 10 فترات فوق متوسط 30 فترة على إطار {timeframe}، فالاتجاه نحو الصعود.',
-      'reasonMaCrossDown': 'متوسط 10 فترات تحت متوسط 30 فترة على إطار {timeframe}، فالاتجاه نحو الهبوط.',
-      'reasonRsiOversold': 'مؤشر RSI (14) عند {value} على إطار {timeframe}: هبط السعر كثيرًا وبسرعة، فاحتمال الارتداد للصعود أعلى.',
-      'reasonRsiOverbought': 'مؤشر RSI (14) عند {value} على إطار {timeframe}: ارتفع السعر كثيرًا وبسرعة، فاحتمال الارتداد للهبوط أعلى.',
-      'reasonNoSetupMa': 'لا يُظهر متوسطا 10 و30 فترة على إطار {timeframe} تقاطعًا مؤكدًا بعد.',
-      'reasonNoSetupRsi': 'مؤشر RSI (14) عند {value} على إطار {timeframe}: لا انعكاس مؤكد بعد.',
-      'reasonInfluenceHigh': 'مرتفع',
-      'reasonInfluenceMedium': 'متوسط',
-      'reasonInfluenceLow': 'منخفض',
-      'reasonInfluenceLabel': 'التأثير: {level}',
-      'strategyTitle': 'الاستراتيجية',
-      'strategyUsed': 'الاستراتيجية المستخدمة: {method}',
-      'requestedByYou': 'طلبتَها أنت',
-      'analysisNoClearSetup': 'لا يوجد إعداد واضح الآن',
       // واجهة الاستراتيجية (A3b): قسم الطريقة، سطر البطاقة، طلب التحليل
-      'strategyMethodTitle': 'طريقة التحليل',
-      'strategyMethodsError': 'تعذّر تحميل طرق التحليل.',
       'strategyCardSummary': '{method} · {instruments}',
-      'strategyCardDefault': 'الافتراضي: {method} · {instruments}',
-      'strategyAboveProbability': 'فوق {value}',
-      'requestAnalysisTitle': 'طلب تحليل',
-      'requestAnalysisIntro': 'حلّل أداة واحدة الآن. تُظهر النتيجة إعدادًا عالي الاحتمال أو تخبرك أنه لا يوجد.',
-      'requestInstrument': 'الأداة',
-      'requestPickInstrument': 'اختر أداة لتحليلها.',
-      'requestTimeframe': 'الإطار الزمني',
-      'requestMethodSaved': '{method} · من استراتيجيتك المحفوظة',
-      'requestMethodOverride': '{method} · لهذا الطلب فقط',
-      'requestChangeMethod': 'غيّرها لهذا الطلب',
-      'requestUseSaved': 'استخدم طريقتي المحفوظة',
-      'requestOverrideNote': 'ينطبق هذا على هذا الطلب فقط. لا تتغير استراتيجيتك المحفوظة.',
-      'requestAnalyze': 'حلّل',
-      'requestStepPending': 'جارٍ إرسال طلبك…',
-      'requestStepAnalyzing': 'جارٍ تحليل {symbol} · {timeframe} بطريقة {method}…',
-      'requestFailed': 'لم يكتمل التحليل. لم يُحفظ شيء.',
-      'requestInvalid': 'لا يمكن تحليل هذا الطلب. تحقّق من الأداة والإطار الزمني.',
-      'requestOffline': 'أنت غير متصل، لذلك لم يُرسل شيء. اتصل ثم حاول مجددًا.',
-      'requestNoSetupBody': 'جرّب إطارًا زمنيًا أو طريقة أخرى، أو تحقّق لاحقًا.',
       'reasonsShowMore': 'أسباب أخرى ({count})',
       'reasonsShowLess': 'أسباب أقل',
-      'signalExpiredTitle': 'انتهت صلاحية هذه الإشارة',
-      'signalExpiredBody': 'كانت صالحة حتى {time}. مستوياتها قديمة؛ افتح السوق لقراءة النموذج الحالية.',
-      'signalNotFoundTitle': 'الإشارة غير متاحة',
-      'signalNotFoundBody': 'ربما انتهت صلاحيتها أو حلّت محلها قراءة أحدث.',
-      'signalDetailError': 'تعذّر تحميل الإشارة.',
-      'openMarket': 'افتح السوق',
       'backToSignals': 'العودة إلى الإشارات',
-      'signalExpiredBadge': 'منتهية',
-      'signalSummaryLabel': '{direction}، احتمال {probability} أن يُبلغ الهدف قبل الوقف، {timeframe}',
 
       // Insights
-      'insightsTitle': 'أداء النموذج',
-      'insightsPeriodsLabel': 'الفترة',
-      'insightsPeriod7': '7 أيام',
-      'insightsPeriod30': '30 يومًا',
-      'insightsPeriod90': '90 يومًا',
-      'insightsHitRate': 'نسبة الإصابة · آخر {period}',
-      'insightsHeadlineCount': '{hits} من {count} إشارة مكتملة بلغت الهدف قبل الوقف',
-      'insightsHeadlineMisses': '{count} بلغت الوقف أولًا',
-      'insightsHeadlineLabel': 'نسبة الإصابة في آخر {period}: {rate}. {hits} من {count} إشارة مكتملة بلغت الهدف قبل الوقف.',
-      'insightsOverTime': 'عبر الزمن',
-      'insightsChartCaption': 'كل نقطة تمثّل الإشارات التي اكتملت في تلك المدة. اضغط على نقطة لترى عددها.',
-      'insightsChartLabel': 'نسبة الإصابة عبر الزمن، آخر {period}: الأدنى {low}، الأعلى {high}.',
-      'insightsChartPoint': '{rate} · {count} إشارة',
-      'insightsChartNoPoints': 'لا توجد إشارات مكتملة كافية لرسم اتجاه.',
-      'insightsByInstrument': 'حسب الأداة',
-      'insightsByTimeframe': 'حسب الإطار الزمني',
-      'insightsSignalsCount': '{count} إشارة',
-      'insightsSmallSample': 'عيّنة صغيرة',
-      'insightsRowLabel': '{name}: {rate}، {hits} من {count} إشارة بلغت الهدف.',
-      'insightsRowEmptyLabel': '{name}: لا إشارات مكتملة.',
-      'insightsNoteTitle': 'كيف تقرأ هذه الأرقام',
-      'insightsIntro': 'دقة إشارات نموذج الذكاء الاصطناعي. لا تتغير مهما كانت طريقة التحليل التي تختارها.',
-      'insightsNoteBody': 'هذا سجل نموذج الذكاء الاصطناعي نفسه، ولا يتأثر بطريقة التحليل في استراتيجيتك. تُحسب فقط الإشارات التي بلغت الهدف أو الوقف؛ الإشارات المفتوحة والمنتهية لا تُحسب. الأرقام المبنية على أقل من {min} إشارات معلَّمة بـ «عيّنة صغيرة». النتائج السابقة ليست وعدًا بنتائج مستقبلية.',
-      'insightsSimulatedNote': 'هذه الأرقام محاكاة على هاتفك إلى أن يُربط التطبيق بالخدمة الفعلية.',
-      'insightsEmptyTitle': 'لا إشارات مكتملة في هذه الفترة',
-      'insightsEmptyBody': 'تُحسب الإشارة هنا عندما تبلغ الهدف أو الوقف.',
-      'insightsShowLonger': 'اعرض 90 يومًا',
-      'insightsError': 'تعذّر تحميل سجل النموذج.',
-      'insightsOfflineBody': 'سيظهر سجل النموذج عند عودة الاتصال.',
-      'accuracyOpenHint': 'يفتح أداء النموذج',
 
       // Backtest
-      'strategyTestPast': 'اختبر على بيانات سابقة',
-      'strategyTestUsesSaved': 'يستخدم استراتيجيتك المحفوظة. احفظ أولًا لاختبار تعديلاتك.',
-      'strategyRemove': 'إزالة الاستراتيجية',
-      'strategyRemoved': 'أُزيلت الاستراتيجية. تظهر كل الأدوات.',
-      'strategyAllInstruments': 'كل الأدوات',
-      'backtestUsingSaved': 'يستخدم استراتيجيتك المحفوظة',
-      'backtestUsingDefault': 'يستخدم الاستراتيجية الافتراضية',
-      'backtestTitle': 'اختبار تاريخي',
-      'backtestDisclaimerSimulated': 'محاكاة · النتائج السابقة ليست وعدًا بنتائج مستقبلية',
-      'backtestDisclaimer': 'النتائج السابقة ليست وعدًا بنتائج مستقبلية',
-      'backtestIntro': 'شاهد ما آلت إليه الإشارات السابقة المطابقة لاستراتيجيتك.',
-      'backtestPeriod1y': 'سنة واحدة',
-      'backtestPeriod2y': 'سنتين',
-      'backtestPeriod3y': '3 سنوات',
-      'backtestPeriod5y': '5 سنوات',
-      'backtestStrategyLine': 'الفلاتر: {timeframes} · {directions} · الاحتمال {probability} · العائد : المخاطرة {rr}',
-      'backtestRun': 'شغّل الاختبار',
-      'backtestPickInstrument': 'اختر أداة واحدة على الأقل.',
-      'backtestIdle': 'اختر الأدوات والفترة، ثم شغّل الاختبار.',
-      'backtestRunning': 'جارٍ الاختبار على بيانات سابقة…',
-      'backtestResults': 'النتائج · آخر {period}',
-      'backtestSignals': 'الإشارات',
-      'backtestSignalsCaption': 'طابقت استراتيجيتك وبلغت الهدف أو الوقف',
-      'backtestHitRate': 'نسبة الإصابة',
-      'backtestHitRateCaption': '{hits} من {count} إشارة بلغت الهدف أولًا',
-      'backtestAvgRiskReward': 'متوسط العائد : المخاطرة',
-      'backtestAvgRiskRewardCaption': 'المخطط له، عبر {count} إشارة',
-      'backtestMaxDrawdown': 'أقصى تراجع',
-      'backtestMaxDrawdownCaption': 'أكبر هبوط عن أعلى مستوى، عبر {count} إشارة',
-      'backtestFigureLabel': '{name}: {value}، {caption}.',
-      'backtestR': '{value} R',
-      'backtestEquityTitle': 'النتيجة عبر الزمن',
-      'backtestEquityCaption': 'بوحدة R، من {count} إشارة. ‏1 R هي قيمة المخاطرة في إشارة واحدة (من الدخول إلى الوقف): الهدف يضيف العائد : المخاطرة، والوقف يطرح 1 R. التكاليف غير محسوبة.',
-      'backtestEquityLabel': 'النتيجة عبر الزمن بوحدة R من {count} إشارة: تنتهي عند {end}، الأدنى {low}، الأعلى {high}.',
-      'backtestEquityPoint': '{r} · {count} إشارة',
-      'backtestEmptyTitle': 'لم تطابق أي إشارة سابقة استراتيجيتك',
-      'backtestEmptyBody': 'جرّب أدوات أكثر أو فترة أطول أو فلاتر أوسع في الاستراتيجية.',
-      'backtestTryYear': 'جرّب سنة واحدة',
-      'backtestError': 'تعذّر تشغيل الاختبار.',
-      'backtestOfflineBody': 'سيعمل الاختبار عند عودة الاتصال.',
-      'backtestNote': 'تُحسب كل إشارة سابقة عندما تبلغ هدفها أو وقفها؛ الإشارات المفتوحة والمنتهية لا تُحسب. الأرقام المبنية على أقل من {min} إشارات معلَّمة بـ «عيّنة صغيرة». هذا وصف لما مضى، لا لما سيحدث.',
       // Workspaces (D4)
       'workspaces': 'مساحات العمل',
-      'workspaceAll': 'كل الأدوات',
-      'workspacesIntro': 'اختر ما تعرضه قائمة المتابعة في الرئيسية.',
-      'workspacesHint': 'أنشئ قوائمك الخاصة، مثلًا واحدة للذهب وأخرى للعملات الرئيسية.',
-      'workspaceChipLabel': 'مساحة العمل: {name}، {count}',
-      'workspaceChipHint': 'يفتح مساحات العمل',
-      'workspaceNew': 'مساحة عمل جديدة',
-      'workspaceEditTitle': 'تعديل مساحة العمل',
-      'workspaceEditNamed': 'تعديل {name}',
-      'workspaceName': 'الاسم',
-      'workspaceNameHint': 'مثلًا: الذهب والعملات الرئيسية',
-      'workspaceInstruments': 'الأدوات',
-      'workspaceNameRequired': 'أدخل اسمًا.',
-      'workspaceNameTooLong': 'استخدم {max} حرفًا أو أقل.',
-      'workspaceNameTaken': 'لديك مساحة عمل بهذا الاسم.',
-      'workspacePickInstrument': 'اختر أداة واحدة على الأقل.',
-      'workspaceLimit': 'يمكنك إنشاء {max} مساحات عمل كحدّ أقصى. احذف واحدة لإضافة أخرى.',
-      'workspaceSavedState': 'تم الحفظ',
-      'workspaceSaved': 'تم حفظ مساحة العمل',
-      'workspaceUpdated': 'تم حفظ التغييرات',
-      'workspaceDeleted': 'حُذفت «{name}»',
-      'workspaceDeletedActive': 'حُذفت «{name}». تظهر كل الأدوات.',
-      'workspaceDelete': 'حذف مساحة العمل',
-      'workspaceSwitched': 'الرئيسية تعرض {name}',
-      'workspaceBack': 'العودة إلى مساحات العمل',
-      'workspaceSaveError': 'تعذّر الحفظ. حاول مرة أخرى.',
-      'workspaceEmptyTitle': 'لا توجد أدوات للعرض',
-      'workspaceEmptyBody': 'لا تتوفر أي من أدوات مساحة العمل هذه الآن.',
-      'workspaceShowAll': 'عرض كل الأدوات',
       'workspaceCount1': 'أداة واحدة',
       'workspaceCount2': 'أداتان',
       'workspaceCountFew': '{count} أدوات',
@@ -2854,27 +2335,6 @@ class AppLocalizations {
       'dashNoProfile': 'ليس لديك ملف خبير بعد. أنشئه على الويب.',
       'dashOfflineSection': 'أنت غير متصل. يظهر هذا عند عودة الاتصال.',
       // توقّع النموذج على رسم الأداة (H1)
-      'forecastToggle': 'التوقّع',
-      'forecastToggleLoading': 'التوقّع، قيد التحميل',
-      'forecastLabel': 'توقّع النموذج · {probability} · {direction}',
-      'forecastLikelihoodHigh': 'مرتفع',
-      'forecastLikelihoodModerate': 'متوسط',
-      'forecastLikelihoodLow': 'منخفض',
-      'forecastDetail': 'المستوى المتوقّع {price} بحلول {time}، خلال الشموع القادمة ({count}). الاحتمال {likelihood} ({probability}) حسب النموذج.',
-      'forecastChartLabel': 'توقّع النموذج: {direction}، احتمال {likelihood} ({probability}). المستوى المتوقّع {price} بحلول {time}.',
-      'forecastReadout': 'توقّع النموذج',
-      'forecastExpected': 'المتوقّع',
-      'forecastRange': 'النطاق',
-      'forecastOutdated': 'قديم',
-      'forecastOutdatedBody': 'انتهت صلاحية هذا التوقّع، لذلك لم يعد مرسومًا.',
-      'forecastRefresh': 'تحديث التوقّع',
-      'forecastNone': 'لا يوجد توقّع الآن',
-      'forecastNoneBody': 'لا ترى استراتيجيتك فرصة واضحة الآن. وهذه إجابة صحيحة.',
-      'forecastTimeframeBody': 'غير متاح لهذا الإطار. التوقّعات متاحة على {timeframes}.',
-      'forecastListSeparator': '، ',
-      'forecastFollows': 'يتبع إشارة استراتيجيتك على {basis}، باحتمال أقل على {timeframe}.',
-      'forecastError': 'تعذّر تحميل التوقّع.',
-      'forecastOffline': 'أنت غير متصل، لذلك التوقّع مخفي. سيعود عند عودة الاتصال.',
       // ربط تيليغرام وإذن الإشعارات (H4b)
       'telegramNotConnected': 'غير مربوط',
       'telegramConnectFirst': 'اربط تيليغرام أولًا لتشغيل هذه القناة.',
@@ -2933,7 +2393,6 @@ class AppLocalizations {
       'aiSetupsTitle': 'فرص الذكاء الاصطناعي · {symbol} · {timeframe}',
       'aiGoldName': 'الذهب',
       'aiFollowGold': 'أعلمني بفرص الذهب الجديدة',
-      'aiFollowSymbol': 'أعلمني بفرص {symbol} الجديدة',
       'aiFollowHint': 'تابع لتصلك الفرص الجديدة عندما يجد الذكاء الاصطناعي واحدة.',
       'aiFollowOffline': 'المتابعة تحتاج إلى اتصال.',
       'aiFollowFailed': 'تعذّر تغيير ذلك. حاول مجددًا.',
@@ -3016,50 +2475,7 @@ class AppLocalizations {
       'aiSetupClosed': 'أُغلقت {time}',
       'aiUnavailableTitle': 'فرص الذكاء الاصطناعي غير متاحة',
       'aiUnavailableBody': 'تظهر هنا فرص الذهب التي يجدها الذكاء الاصطناعي في المنصّة عند اتصال الخدمة.',
-      'aiInsightsTitle': 'تحليلات الذكاء الاصطناعي',
-      'aiInsightsOpen': 'فتح تحليلات الذكاء الاصطناعي',
-      'aiInsightsIntro': 'يلي نشره محرّك الذكاء الاصطناعي بالمنصّة. تحليل بس: المنصّة ما بتفتح صفقات.',
-      'typicalRangeTitle': 'النطاق المعتاد لليوم',
-      'typicalRangeWindow': 'يوم تداول نيويورك، 02:00–16:45',
-      'typicalRangeMove': 'حجم الحركة المعتاد',
-      'typicalRangeMoveHint': 'حجم نطاق اليوم، مش اتجاهه',
-      'typicalRangePct': 'النطاق المعتاد % (p20–p80)',
-      'typicalRangeUsd': 'النطاق المعتاد بالدولار (p20–p80)',
-      'typicalRangeMedian': 'الوسيط {value}',
-      'typicalRangeNote': 'النطاق المعتاد هو المكان يلي وقع فيه مدى اليوم (من الأعلى للأدنى) بحوالي 60% من الأيام الماضية. مش هدف، ومش أعلى أو أدنى متوقع. وصف النشاط وصف بس: بدون اتجاه وبدون صفقة.',
-      'typicalRangePending': 'لسّا ما انتشر ليوم {day}',
-      'typicalRangeBeforeWindow': 'يوم تداول نيويورك بيبلّش الساعة 02:00 بتوقيت نيويورك.',
-      'typicalRangeWeekend': 'ما في يوم تداول اليوم (عطلة).',
-      'typicalRangeNotReceived': 'محرّك الذكاء الاصطناعي لسّا ما نشر نطاق اليوم.',
-      'typicalRangeNoInstrument': 'هالأداة لسّا مش موجودة عالخادم.',
-      'ruleSetupsTitle': 'Setups مبنية على قواعد',
-      'ruleSetupsNote': 'Setups بيقترحها محرّك الذكاء الاصطناعي من قواعده. النسخة الأولى ما فيها نموذج مدرّب وقواعدها مش متحقّق منها بعد التكاليف، فما منعرض احتمال ولا تقييم ولا نسبة نجاح.',
-      'ruleSetupsEmpty': 'لسّا ما في setups منشورة.',
-      'setupBuy': 'شراء',
-      'setupSell': 'بيع',
-      'outcomeOpen': 'مفتوح',
-      'outcomeTp': 'وصل للهدف',
-      'outcomeSl': 'وصل للوقف',
-      'outcomeExpired': 'انتهى',
-      'triadTitle': 'إشارات TRIAD',
-      'triadOpen': 'مفتوحة هلّق',
-      'triadClosed': 'مسكّرة مؤخرًا',
-      'triadEmpty': 'لسّا ما في إشارات TRIAD.',
-      'triadSignalled': 'إشارة',
-      'triadOpened': 'صفقة مفتوحة',
-      'triadSkipped': 'متجاوزة',
-      'triadExpired': 'انتهت بدون صفقة',
-      'triadClosedState': 'مسكّرة',
-      'triadRef': 'السعر المرجعي {price}',
-      'triadEntry': 'الدخول {price}',
-      'triadStopDist': 'مسافة الوقف {value}',
-      'triadExit': 'الخروج: {reason}',
-      'triadR': '{value} R',
-      'exitSl': 'الوقف',
-      'exitTp': 'الهدف',
       'exitTime': 'الوقت',
-      'exitManual': 'يدوي',
-      'aiSectionError': 'ما قدرنا نحمّل هالقسم.',
       // R2: أخطاء الـ API (api_error_text.dart)
       'apiErrOffline': 'أنت غير متصل. تحقّق من الاتصال وحاول مرة أخرى.',
       'apiErrTimeout': 'استغرق الطلب وقتًا طويلًا. حاول مرة أخرى.',
@@ -3448,12 +2864,9 @@ class AppLocalizations {
   String get memFAlertDelivery => _v('memFAlertDelivery');
   String get memFAssistant => _v('memFAssistant');
   String get memFResearchHistory => _v('memFResearchHistory');
-  String get memFSavedWorkspaces => _v('memFSavedWorkspaces');
   String get memScopeGold => _v('memScopeGold');
   String get memScopeAllInstruments => _v('memScopeAllInstruments');
   String get memScopeTimeframes => _v('memScopeTimeframes');
-  String get memScopeOneWorkspace => _v('memScopeOneWorkspace');
-  String get memScopeMultipleWorkspaces => _v('memScopeMultipleWorkspaces');
   String get memIncluded => _v('memIncluded');
   String get memNotIncluded => _v('memNotIncluded');
   String get memGroupResearch => _v('memGroupResearch');
@@ -3518,8 +2931,6 @@ class AppLocalizations {
   String get loggingOut => _v('loggingOut');
   String get offlineBannerTitle => _v('offlineBannerTitle');
   String get offlineBannerBody => _v('offlineBannerBody');
-  String get signalsEmptyTitle => _v('signalsEmptyTitle');
-  String get signalsEmptyBody => _v('signalsEmptyBody');
   String get developer => _v('developer');
   String get simulateOffline => _v('simulateOffline');
   String get simulateOfflineSubtitle => _v('simulateOfflineSubtitle');
@@ -3543,9 +2954,6 @@ class AppLocalizations {
   String get ohlcLow => _v('ohlcLow');
   String get ohlcClose => _v('ohlcClose');
   String get watchlist => _v('watchlist');
-  String get noSetup => _v('noSetup');
-  String modelReadLabel(String direction, String probability, String timeframe) => _f('modelReadLabel', {'direction': direction, 'probability': probability, 'timeframe': timeframe});
-  String get noSetupLabel => _v('noSetupLabel');
   String get watchlistEmpty => _v('watchlistEmpty');
   String get watchlistEmptyBody => _v('watchlistEmptyBody');
   String get watchlistError => _v('watchlistError');
@@ -3619,16 +3027,9 @@ class AppLocalizations {
   String get zoneEntry => _v('zoneEntry');
   String get zoneTarget => _v('zoneTarget');
   String get zoneStop => _v('zoneStop');
-  String get modelRead => _v('modelRead');
   String get probabilityCaption => _v('probabilityCaption');
   String get riskRewardLabel => _v('riskRewardLabel');
-  String timeframesAgree(String count, String total) => _f('timeframesAgree', {'count': count, 'total': total});
   String validUntil(String time) => _f('validUntil', {'time': time});
-  String get noSetupTitle => _v('noSetupTitle');
-  String get noSetupBody => _v('noSetupBody');
-  String get signalDisclaimer => _v('signalDisclaimer');
-  String showReadOnChart(String timeframe) => _f('showReadOnChart', {'timeframe': timeframe});
-  String readNoSetup(String timeframe) => _f('readNoSetup', {'timeframe': timeframe});
   String get setAlert => _v('setAlert');
   String get priceAlert => _v('priceAlert');
   String get alertTargetLabel => _v('alertTargetLabel');
@@ -3679,12 +3080,6 @@ class AppLocalizations {
   String get alertExpiryMonth => _v('alertExpiryMonth');
   String get alertExpiryHint => _v('alertExpiryHint');
   String get alertsOffline => _v('alertsOffline');
-  String get workspaceUndo => _v('workspaceUndo');
-  String get workspaceRedo => _v('workspaceRedo');
-  String get workspaceUndoLabel => _v('workspaceUndoLabel');
-  String get workspaceRedoLabel => _v('workspaceRedoLabel');
-  String get workspaceUndone => _v('workspaceUndone');
-  String get workspaceRedone => _v('workspaceRedone');
 
   // Design system (redesign 2026-10)
   String get appName => _v('appName');
@@ -3697,7 +3092,6 @@ class AppLocalizations {
   String get sourceHistorical => _v('sourceHistorical');
   String get sourceModel => _v('sourceModel');
   String get sourceUser => _v('sourceUser');
-  String get sourceDemo => _v('sourceDemo');
   String get sourceUnavailable => _v('sourceUnavailable');
   String get directionUp => _v('directionUp');
   String get directionDown => _v('directionDown');
@@ -3750,12 +3144,8 @@ class AppLocalizations {
   String get neverTradesBody => _v('neverTradesBody');
   String get faqModelReadQ => _v('faqModelReadQ');
   String get faqModelReadA => _v('faqModelReadA');
-  String get faqSimulatedQ => _v('faqSimulatedQ');
-  String get faqSimulatedA => _v('faqSimulatedA');
   String get faqAccuracyQ => _v('faqAccuracyQ');
   String get faqAccuracyA => _v('faqAccuracyA');
-  String get faqStrategyQ => _v('faqStrategyQ');
-  String get faqStrategyA => _v('faqStrategyA');
   String get thirdPartyNotices => _v('thirdPartyNotices');
   String get thirdPartyNoticesSubtitle => _v('thirdPartyNoticesSubtitle');
   String versionLine(String version, String build) => _f('versionLine', {'version': version, 'build': build});
@@ -3768,8 +3158,6 @@ class AppLocalizations {
   String get legalRisk2Body => _v('legalRisk2Body');
   String get legalRisk3Title => _v('legalRisk3Title');
   String get legalRisk3Body => _v('legalRisk3Body');
-  String get legalRisk4Title => _v('legalRisk4Title');
-  String get legalRisk4Body => _v('legalRisk4Body');
   String get legalRisk5Title => _v('legalRisk5Title');
   String get legalRisk5Body => _v('legalRisk5Body');
   String get legalRisk6Title => _v('legalRisk6Title');
@@ -3786,45 +3174,7 @@ class AppLocalizations {
   String get expertsEmpty => _v('expertsEmpty');
   String expertMarkets(String markets) => _f('expertMarkets', {'markets': markets});
   String get expertSubscribe => _v('expertSubscribe');
-  String accuracyLine(String rate, String count, String days) => _f('accuracyLine', {'rate': rate, 'count': count, 'days': days});
-  String accuracyNoResults(String days) => _f('accuracyNoResults', {'days': days});
-  String get accuracyCaption => _v('accuracyCaption');
-  String get accuracyError => _v('accuracyError');
-  String get strategyIntro => _v('strategyIntro');
-  String get strategyInstruments => _v('strategyInstruments');
-  String get strategyTimeframes => _v('strategyTimeframes');
-  String get strategyDirections => _v('strategyDirections');
-  String get strategyMinProbability => _v('strategyMinProbability');
-  String get strategyMinRiskReward => _v('strategyMinRiskReward');
-  String get strategyAny => _v('strategyAny');
-  String get strategyRiskFit => _v('strategyRiskFit');
-  String get strategyRiskFitHint => _v('strategyRiskFitHint');
-  String get strategyRiskFitNoCapital => _v('strategyRiskFitNoCapital');
-  String get strategyPickOne => _v('strategyPickOne');
-  String get strategyReset => _v('strategyReset');
-  String get strategySaved => _v('strategySaved');
-  String get strategySavedState => _v('strategySavedState');
   String get sizeTrade => _v('sizeTrade');
-  String sizeFromRead(String timeframe) => _f('sizeFromRead', {'timeframe': timeframe});
-  String get sizePosition => _v('sizePosition');
-  String sizeUnits(String units, String currency) => _f('sizeUnits', {'units': units, 'currency': currency});
-  String sizeOunces(String units) => _f('sizeOunces', {'units': units});
-  String get sizeMoneyAtRisk => _v('sizeMoneyAtRisk');
-  String get sizeStopDistance => _v('sizeStopDistance');
-  String sizePips(String pips) => _f('sizePips', {'pips': pips});
-  String get sizeReward => _v('sizeReward');
-  String get sizeRiskLabel => _v('sizeRiskLabel');
-  String get sizeTargetLabel => _v('sizeTargetLabel');
-  String get sizeCapitalHint => _v('sizeCapitalHint');
-  String get sizeIncomplete => _v('sizeIncomplete');
-  String get sizeErrStopEqual => _v('sizeErrStopEqual');
-  String get sizeErrTarget => _v('sizeErrTarget');
-  String get sizeErrRisk => _v('sizeErrRisk');
-  String get sizeNote => _v('sizeNote');
-  String get limitWithin => _v('limitWithin');
-  String get limitNear => _v('limitNear');
-  String get limitBreach => _v('limitBreach');
-  String limitDetail(String risk, String limit) => _f('limitDetail', {'risk': risk, 'limit': limit});
 
   // Auth, Assistant, Notifications, News (redesign 2026-10, stage C)
   String get welcomeBody => _v('welcomeBody');
@@ -4212,131 +3562,18 @@ class AppLocalizations {
   String get postsOfflineAction => _v('postsOfflineAction');
   // Signals list + detail (stage D1)
   String get signalsListTitle => _v('signalsListTitle');
-  String get signalsError => _v('signalsError');
-  String get signalsOfflineBody => _v('signalsOfflineBody');
   String get signalsOfflineAction => _v('signalsOfflineAction');
-  String signalRowLabel(String symbol, String name, String direction, String probability, String timeframe, String age) =>
-      _f('signalRowLabel', {
-        'symbol': symbol,
-        'name': name,
-        'direction': direction,
-        'probability': probability,
-        'timeframe': timeframe,
-        'age': age,
-      });
-  String get signalRowHint => _v('signalRowHint');
-  String signalGenerated(String age) => _f('signalGenerated', {'age': age});
   String get signalPlanTitle => _v('signalPlanTitle');
-  String signalPipsAway(String pips) => _f('signalPipsAway', {'pips': pips});
-  String get signalWhyTitle => _v('signalWhyTitle');
-  String reasonAgreement(String count, String total) => _f('reasonAgreement', {'count': count, 'total': total});
-  String reasonChance(String count) => _f('reasonChance', {'count': count});
-  String reasonRewardRisk(String ratio) => _f('reasonRewardRisk', {'ratio': ratio});
-  String get reasonVolatilityHigh => _v('reasonVolatilityHigh');
-  String get reasonVolatilityLow => _v('reasonVolatilityLow');
-  String reasonMaCrossUp(String timeframe) => _f('reasonMaCrossUp', {'timeframe': timeframe});
-  String reasonMaCrossDown(String timeframe) => _f('reasonMaCrossDown', {'timeframe': timeframe});
-  String reasonRsiOversold(String value, String timeframe) =>
-      _f('reasonRsiOversold', {'value': value, 'timeframe': timeframe});
-  String reasonRsiOverbought(String value, String timeframe) =>
-      _f('reasonRsiOverbought', {'value': value, 'timeframe': timeframe});
-  String reasonNoSetupMa(String timeframe) => _f('reasonNoSetupMa', {'timeframe': timeframe});
-  String reasonNoSetupRsi(String value, String timeframe) =>
-      _f('reasonNoSetupRsi', {'value': value, 'timeframe': timeframe});
-  String get reasonInfluenceHigh => _v('reasonInfluenceHigh');
-  String get reasonInfluenceMedium => _v('reasonInfluenceMedium');
-  String get reasonInfluenceLow => _v('reasonInfluenceLow');
-  String reasonInfluenceLabel(String level) => _f('reasonInfluenceLabel', {'level': level});
-  String get strategyTitle => _v('strategyTitle');
-  String strategyUsed(String method) => _f('strategyUsed', {'method': method});
-  String get requestedByYou => _v('requestedByYou');
-  String get analysisNoClearSetup => _v('analysisNoClearSetup');
-  String get strategyMethodTitle => _v('strategyMethodTitle');
-  String get strategyMethodsError => _v('strategyMethodsError');
   String strategyCardSummary(String method, String instruments) =>
       _f('strategyCardSummary', {'method': method, 'instruments': instruments});
-  String strategyCardDefault(String method, String instruments) =>
-      _f('strategyCardDefault', {'method': method, 'instruments': instruments});
-  String strategyAboveProbability(String value) => _f('strategyAboveProbability', {'value': value});
-  String get requestAnalysisTitle => _v('requestAnalysisTitle');
-  String get requestAnalysisIntro => _v('requestAnalysisIntro');
-  String get requestInstrument => _v('requestInstrument');
-  String get requestPickInstrument => _v('requestPickInstrument');
-  String get requestTimeframe => _v('requestTimeframe');
-  String requestMethodSaved(String method) => _f('requestMethodSaved', {'method': method});
-  String requestMethodOverride(String method) => _f('requestMethodOverride', {'method': method});
-  String get requestChangeMethod => _v('requestChangeMethod');
-  String get requestUseSaved => _v('requestUseSaved');
-  String get requestOverrideNote => _v('requestOverrideNote');
-  String get requestAnalyze => _v('requestAnalyze');
-  String get requestStepPending => _v('requestStepPending');
-  String requestStepAnalyzing(String symbol, String timeframe, String method) =>
-      _f('requestStepAnalyzing', {'symbol': symbol, 'timeframe': timeframe, 'method': method});
-  String get requestFailed => _v('requestFailed');
-  String get requestInvalid => _v('requestInvalid');
-  String get requestOffline => _v('requestOffline');
-  String get requestNoSetupBody => _v('requestNoSetupBody');
   String reasonsShowMore(String count) => _f('reasonsShowMore', {'count': count});
   String get reasonsShowLess => _v('reasonsShowLess');
-  String get signalExpiredTitle => _v('signalExpiredTitle');
-  String signalExpiredBody(String time) => _f('signalExpiredBody', {'time': time});
-  String get signalNotFoundTitle => _v('signalNotFoundTitle');
-  String get signalNotFoundBody => _v('signalNotFoundBody');
-  String get signalDetailError => _v('signalDetailError');
-  String get openMarket => _v('openMarket');
   String get backToSignals => _v('backToSignals');
-  String get signalExpiredBadge => _v('signalExpiredBadge');
-  String signalSummaryLabel(String direction, String probability, String timeframe) =>
-      _f('signalSummaryLabel', {'direction': direction, 'probability': probability, 'timeframe': timeframe});
 
   // Insights
-  String get insightsTitle => _v('insightsTitle');
 
   // ── AI insights ──
-  String get aiInsightsTitle => _v('aiInsightsTitle');
-  String get aiInsightsOpen => _v('aiInsightsOpen');
-  String get aiInsightsIntro => _v('aiInsightsIntro');
-  String get typicalRangeTitle => _v('typicalRangeTitle');
-  String get typicalRangeWindow => _v('typicalRangeWindow');
-  String get typicalRangeMove => _v('typicalRangeMove');
-  String get typicalRangeMoveHint => _v('typicalRangeMoveHint');
-  String get typicalRangePct => _v('typicalRangePct');
-  String get typicalRangeUsd => _v('typicalRangeUsd');
-  String typicalRangeMedian(String value) => _f('typicalRangeMedian', {'value': value});
-  String get typicalRangeNote => _v('typicalRangeNote');
-  String typicalRangePending(String day) => _f('typicalRangePending', {'day': day});
-  String get typicalRangeBeforeWindow => _v('typicalRangeBeforeWindow');
-  String get typicalRangeWeekend => _v('typicalRangeWeekend');
-  String get typicalRangeNotReceived => _v('typicalRangeNotReceived');
-  String get typicalRangeNoInstrument => _v('typicalRangeNoInstrument');
-  String get ruleSetupsTitle => _v('ruleSetupsTitle');
-  String get ruleSetupsNote => _v('ruleSetupsNote');
-  String get ruleSetupsEmpty => _v('ruleSetupsEmpty');
-  String get setupBuy => _v('setupBuy');
-  String get setupSell => _v('setupSell');
-  String get outcomeOpen => _v('outcomeOpen');
-  String get outcomeTp => _v('outcomeTp');
-  String get outcomeSl => _v('outcomeSl');
-  String get outcomeExpired => _v('outcomeExpired');
-  String get triadTitle => _v('triadTitle');
-  String get triadOpen => _v('triadOpen');
-  String get triadClosed => _v('triadClosed');
-  String get triadEmpty => _v('triadEmpty');
-  String get triadSignalled => _v('triadSignalled');
-  String get triadOpened => _v('triadOpened');
-  String get triadSkipped => _v('triadSkipped');
-  String get triadExpired => _v('triadExpired');
-  String get triadClosedState => _v('triadClosedState');
-  String triadRef(String price) => _f('triadRef', {'price': price});
-  String triadEntry(String price) => _f('triadEntry', {'price': price});
-  String triadStopDist(String value) => _f('triadStopDist', {'value': value});
-  String triadExit(String reason) => _f('triadExit', {'reason': reason});
-  String triadR(String value) => _f('triadR', {'value': value});
-  String get exitSl => _v('exitSl');
-  String get exitTp => _v('exitTp');
   String get exitTime => _v('exitTime');
-  String get exitManual => _v('exitManual');
-  String get aiSectionError => _v('aiSectionError');
 
   // R3: auth
   String get authErrWrongCredentials => _v('authErrWrongCredentials');
@@ -4393,107 +3630,9 @@ class AppLocalizations {
   String get apiErrCouldNotAnalyse => _v('apiErrCouldNotAnalyse');
   String get apiErrQuotaExceeded => _v('apiErrQuotaExceeded');
   String get apiErrRephrase => _v('apiErrRephrase');
-  String get insightsPeriodsLabel => _v('insightsPeriodsLabel');
-  String get insightsPeriod7 => _v('insightsPeriod7');
-  String get insightsPeriod30 => _v('insightsPeriod30');
-  String get insightsPeriod90 => _v('insightsPeriod90');
-  String insightsHitRate(String period) => _f('insightsHitRate', {'period': period});
-  String insightsHeadlineCount(String hits, String count) => _f('insightsHeadlineCount', {'hits': hits, 'count': count});
-  String insightsHeadlineMisses(String count) => _f('insightsHeadlineMisses', {'count': count});
-  String insightsHeadlineLabel(String period, String rate, String hits, String count) => _f('insightsHeadlineLabel', {'period': period, 'rate': rate, 'hits': hits, 'count': count});
-  String get insightsOverTime => _v('insightsOverTime');
-  String get insightsChartCaption => _v('insightsChartCaption');
-  String insightsChartLabel(String period, String low, String high) => _f('insightsChartLabel', {'period': period, 'low': low, 'high': high});
-  String insightsChartPoint(String rate, String count) => _f('insightsChartPoint', {'rate': rate, 'count': count});
-  String get insightsChartNoPoints => _v('insightsChartNoPoints');
-  String get insightsByInstrument => _v('insightsByInstrument');
-  String get insightsByTimeframe => _v('insightsByTimeframe');
-  String insightsSignalsCount(String count) => _f('insightsSignalsCount', {'count': count});
-  String get insightsSmallSample => _v('insightsSmallSample');
-  String insightsRowLabel(String name, String rate, String hits, String count) => _f('insightsRowLabel', {'name': name, 'rate': rate, 'hits': hits, 'count': count});
-  String insightsRowEmptyLabel(String name) => _f('insightsRowEmptyLabel', {'name': name});
-  String get insightsNoteTitle => _v('insightsNoteTitle');
-  String get insightsIntro => _v('insightsIntro');
-  String insightsNoteBody(String min) => _f('insightsNoteBody', {'min': min});
-  String get insightsSimulatedNote => _v('insightsSimulatedNote');
-  String get insightsEmptyTitle => _v('insightsEmptyTitle');
-  String get insightsEmptyBody => _v('insightsEmptyBody');
-  String get insightsShowLonger => _v('insightsShowLonger');
-  String get insightsError => _v('insightsError');
-  String get insightsOfflineBody => _v('insightsOfflineBody');
-  String get accuracyOpenHint => _v('accuracyOpenHint');
-  String get strategyTestPast => _v('strategyTestPast');
-  String get strategyTestUsesSaved => _v('strategyTestUsesSaved');
-  String get strategyRemove => _v('strategyRemove');
-  String get strategyRemoved => _v('strategyRemoved');
-  String get strategyAllInstruments => _v('strategyAllInstruments');
-  String get backtestUsingSaved => _v('backtestUsingSaved');
-  String get backtestUsingDefault => _v('backtestUsingDefault');
-  String get backtestTitle => _v('backtestTitle');
-  String get backtestDisclaimerSimulated => _v('backtestDisclaimerSimulated');
-  String get backtestDisclaimer => _v('backtestDisclaimer');
-  String get backtestIntro => _v('backtestIntro');
-  String get backtestPeriod1y => _v('backtestPeriod1y');
-  String get backtestPeriod2y => _v('backtestPeriod2y');
-  String get backtestPeriod3y => _v('backtestPeriod3y');
-  String get backtestPeriod5y => _v('backtestPeriod5y');
-  String backtestStrategyLine(String timeframes, String directions, String probability, String rr) => _f('backtestStrategyLine', {'timeframes': timeframes, 'directions': directions, 'probability': probability, 'rr': rr});
-  String get backtestRun => _v('backtestRun');
-  String get backtestPickInstrument => _v('backtestPickInstrument');
-  String get backtestIdle => _v('backtestIdle');
-  String get backtestRunning => _v('backtestRunning');
-  String backtestResults(String period) => _f('backtestResults', {'period': period});
-  String get backtestSignals => _v('backtestSignals');
-  String get backtestSignalsCaption => _v('backtestSignalsCaption');
-  String get backtestHitRate => _v('backtestHitRate');
-  String backtestHitRateCaption(String hits, String count) => _f('backtestHitRateCaption', {'hits': hits, 'count': count});
-  String get backtestAvgRiskReward => _v('backtestAvgRiskReward');
-  String backtestAvgRiskRewardCaption(String count) => _f('backtestAvgRiskRewardCaption', {'count': count});
-  String get backtestMaxDrawdown => _v('backtestMaxDrawdown');
-  String backtestMaxDrawdownCaption(String count) => _f('backtestMaxDrawdownCaption', {'count': count});
-  String backtestFigureLabel(String name, String value, String caption) => _f('backtestFigureLabel', {'name': name, 'value': value, 'caption': caption});
-  String backtestR(String value) => _f('backtestR', {'value': value});
-  String get backtestEquityTitle => _v('backtestEquityTitle');
-  String backtestEquityCaption(String count) => _f('backtestEquityCaption', {'count': count});
-  String backtestEquityLabel(String count, String end, String low, String high) => _f('backtestEquityLabel', {'count': count, 'end': end, 'low': low, 'high': high});
-  String backtestEquityPoint(String r, String count) => _f('backtestEquityPoint', {'r': r, 'count': count});
-  String get backtestEmptyTitle => _v('backtestEmptyTitle');
-  String get backtestEmptyBody => _v('backtestEmptyBody');
-  String get backtestTryYear => _v('backtestTryYear');
-  String get backtestError => _v('backtestError');
-  String get backtestOfflineBody => _v('backtestOfflineBody');
-  String backtestNote(String min) => _f('backtestNote', {'min': min});
 
   // Workspaces (D4)
   String get workspaces => _v('workspaces');
-  String get workspaceAll => _v('workspaceAll');
-  String get workspacesIntro => _v('workspacesIntro');
-  String get workspacesHint => _v('workspacesHint');
-  String workspaceChipLabel(String name, String count) => _f('workspaceChipLabel', {'name': name, 'count': count});
-  String get workspaceChipHint => _v('workspaceChipHint');
-  String get workspaceNew => _v('workspaceNew');
-  String get workspaceEditTitle => _v('workspaceEditTitle');
-  String workspaceEditNamed(String name) => _f('workspaceEditNamed', {'name': name});
-  String get workspaceName => _v('workspaceName');
-  String get workspaceNameHint => _v('workspaceNameHint');
-  String get workspaceInstruments => _v('workspaceInstruments');
-  String get workspaceNameRequired => _v('workspaceNameRequired');
-  String workspaceNameTooLong(String max) => _f('workspaceNameTooLong', {'max': max});
-  String get workspaceNameTaken => _v('workspaceNameTaken');
-  String get workspacePickInstrument => _v('workspacePickInstrument');
-  String workspaceLimit(String max) => _f('workspaceLimit', {'max': max});
-  String get workspaceSavedState => _v('workspaceSavedState');
-  String get workspaceSaved => _v('workspaceSaved');
-  String get workspaceUpdated => _v('workspaceUpdated');
-  String workspaceDeleted(String name) => _f('workspaceDeleted', {'name': name});
-  String workspaceDeletedActive(String name) => _f('workspaceDeletedActive', {'name': name});
-  String get workspaceDelete => _v('workspaceDelete');
-  String workspaceSwitched(String name) => _f('workspaceSwitched', {'name': name});
-  String get workspaceBack => _v('workspaceBack');
-  String get workspaceSaveError => _v('workspaceSaveError');
-  String get workspaceEmptyTitle => _v('workspaceEmptyTitle');
-  String get workspaceEmptyBody => _v('workspaceEmptyBody');
-  String get workspaceShowAll => _v('workspaceShowAll');
 
   /// "N instruments" - بالعربي: واحدة / اثنتان / 3–10 جمع / 11+ مفرد
   String workspaceInstrumentCount(int count) => switch (count) {
@@ -4615,32 +3754,6 @@ class AppLocalizations {
   String get dashOfflineSection => _v('dashOfflineSection');
 
   // Model forecast on the Market chart (H1)
-  String get forecastToggle => _v('forecastToggle');
-  String get forecastToggleLoading => _v('forecastToggleLoading');
-  String forecastLabel(String probability, String direction) =>
-      _f('forecastLabel', {'probability': probability, 'direction': direction});
-  String get forecastLikelihoodHigh => _v('forecastLikelihoodHigh');
-  String get forecastLikelihoodModerate => _v('forecastLikelihoodModerate');
-  String get forecastLikelihoodLow => _v('forecastLikelihoodLow');
-  String forecastDetail(String price, String time, String count, String likelihood, String probability) => _f(
-      'forecastDetail', {'price': price, 'time': time, 'count': count, 'likelihood': likelihood, 'probability': probability});
-  String forecastChartLabel(String direction, String likelihood, String probability, String price, String time) => _f(
-      'forecastChartLabel',
-      {'direction': direction, 'likelihood': likelihood, 'probability': probability, 'price': price, 'time': time});
-  String get forecastReadout => _v('forecastReadout');
-  String get forecastExpected => _v('forecastExpected');
-  String get forecastRange => _v('forecastRange');
-  String get forecastOutdated => _v('forecastOutdated');
-  String get forecastOutdatedBody => _v('forecastOutdatedBody');
-  String get forecastRefresh => _v('forecastRefresh');
-  String get forecastNone => _v('forecastNone');
-  String get forecastNoneBody => _v('forecastNoneBody');
-  String forecastTimeframeBody(String timeframes) => _f('forecastTimeframeBody', {'timeframes': timeframes});
-  String get forecastListSeparator => _v('forecastListSeparator');
-  String forecastFollows(String basis, String timeframe) =>
-      _f('forecastFollows', {'basis': basis, 'timeframe': timeframe});
-  String get forecastError => _v('forecastError');
-  String get forecastOffline => _v('forecastOffline');
   // H4b
   String get telegramNotConnected => _v('telegramNotConnected');
   String get telegramConnectFirst => _v('telegramConnectFirst');
@@ -4701,7 +3814,6 @@ class AppLocalizations {
   String aiSetupsTitle(String symbol, String timeframe) => _f('aiSetupsTitle', {'symbol': symbol, 'timeframe': timeframe});
   String get aiGoldName => _v('aiGoldName');
   String get aiFollowGold => _v('aiFollowGold');
-  String aiFollowSymbol(String symbol) => _f('aiFollowSymbol', {'symbol': symbol});
   String get aiFollowHint => _v('aiFollowHint');
   String get aiFollowOffline => _v('aiFollowOffline');
   String get aiFollowFailed => _v('aiFollowFailed');

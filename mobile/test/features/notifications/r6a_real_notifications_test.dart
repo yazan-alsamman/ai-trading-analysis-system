@@ -117,7 +117,6 @@ final class _Active extends AppActiveNotifier {
 List<Override> _realOverrides(_Inbox server) => [
       apiConfigProvider.overrideWithValue(const ApiConfig(
         baseUrl: kTestApiBaseUrl,
-        realApi: {ApiFeature.notifications, ApiFeature.markets, ApiFeature.alerts},
       )),
       apiClientProvider.overrideWithValue(fakeApiClient(server.adapter)),
       instrumentResolverProvider.overrideWithValue(FakeInstrumentResolver(real: {'XAU/USD': _goldId})),

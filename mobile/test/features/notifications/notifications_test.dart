@@ -86,7 +86,7 @@ void main() {
       await pumpNotifications(tester, theme: theme);
       expect(find.byType(NotificationRow), findsNWidgets(6));
       expect(find.text('Inbox · 3'), findsOneWidget);
-      expect(find.text('EUR/USD · Long on 1h'), findsOneWidget);
+      expect(find.text('XAU/USD · Long on 1h'), findsOneWidget);
       expect(find.text('12m ago'), findsOneWidget);
       expect(find.text('2d ago'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -129,7 +129,7 @@ void main() {
     expect(find.byType(NotificationRow), findsNWidgets(6));
     expect(
       tester.widget<NotificationRow>(find.byType(NotificationRow).first).notification.title,
-      'EUR/USD · Long on 1h',
+      'XAU/USD · Long on 1h',
     );
   });
 
@@ -141,7 +141,7 @@ void main() {
           (id) => CustomSemanticsAction.getAction(id)!.label,
         );
     expect(labels, containsAll(['Mark as read', 'Delete']));
-    expect(node.label, startsWith('Unread, Opportunities, EUR/USD · Long on 1h'));
+    expect(node.label, startsWith('Unread, Opportunities, XAU/USD · Long on 1h'));
     semantics.dispose();
   });
 
@@ -155,7 +155,7 @@ void main() {
 
   testWidgets('tapping an instrument notification opens its Market screen and marks it read', (tester) async {
     await pumpNotifications(tester);
-    await tester.tap(find.text('EUR/USD · Long on 1h'));
+    await tester.tap(find.text('XAU/USD · Long on 1h'));
     await tester.pumpAndSettle();
     expect(find.byType(MarketScreen), findsOneWidget);
     final container = ProviderScope.containerOf(tester.element(find.byType(MarketScreen)));
@@ -183,18 +183,17 @@ void main() {
       expect(find.byType(AppIllustration), findsOneWidget);
     });
 
-    testWidgets('lists alerts of every instrument with their symbol', (tester) async {
+    testWidgets('lists the gold alerts with their symbol (G1: gold only)', (tester) async {
       await pumpNotifications(tester);
       final container = ProviderScope.containerOf(tester.element(find.byType(NotificationsScreen)));
       final vm = container.read(alertsViewModelProvider.notifier);
-      await vm.create(const AlertDraft(symbol: 'EUR/USD', condition: AlertCondition.crossesAbove, value: 1.2));
+      await vm.create(const AlertDraft(symbol: 'XAU/USD', condition: AlertCondition.crossesAbove, value: 2500));
       await vm.create(const AlertDraft(symbol: 'XAU/USD', condition: AlertCondition.crossesBelow, value: 2000));
       await tester.pumpAndSettle();
       expect(find.text('Alerts · 2'), findsOneWidget);
       await tester.tap(find.text('Alerts · 2'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('EUR/USD ·'), findsOneWidget);
-      expect(find.textContaining('XAU/USD ·'), findsOneWidget);
+      expect(find.textContaining('XAU/USD ·'), findsNWidgets(2));
     });
   });
 
@@ -216,7 +215,7 @@ void main() {
   testWidgets('Arabic: RTL, translated, no overflow', (tester) async {
     await pumpNotifications(tester, locale: 'ar', theme: 'dark');
     expect(find.text('الوارد · 3'), findsOneWidget);
-    expect(find.text('EUR/USD · صعود على 1h'), findsOneWidget);
+    expect(find.text('XAU/USD · صعود على 1h'), findsOneWidget);
     expect(Directionality.of(tester.element(find.byType(NotificationsScreen))), TextDirection.rtl);
     expect(tester.takeException(), isNull);
   });

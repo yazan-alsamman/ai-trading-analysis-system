@@ -35,9 +35,7 @@ class HelpAboutScreen extends StatelessWidget {
 
     final faqs = [
       (l10n.faqModelReadQ, l10n.faqModelReadA),
-      (l10n.faqSimulatedQ, l10n.faqSimulatedA),
       (l10n.faqAccuracyQ, l10n.faqAccuracyA),
-      (l10n.faqStrategyQ, l10n.faqStrategyA),
     ];
 
     return Scaffold(

@@ -1,5 +1,5 @@
-// H5b: الواجهة فوق كاش الميزات (Drift بالذاكرة جوّا الوقت الوهمي): Signals
-// والتفاصيل والأخبار والإشعارات من النسخة المحفوظة بدون اتصال ("Last updated"
+// H5b: الواجهة فوق كاش الميزات (Drift بالذاكرة جوّا الوقت الوهمي): الأخبار
+// والإشعارات والسوق من النسخة المحفوظة بدون اتصال ("Last updated"
 // + شارة Offline)، حالة الـ offline بسببها لما ما في شي محفوظ، الأفعال بتقول
 // إنها بدها اتصال والمسودة بتضل، والـ Low data mode (الإعداد، الشارة، الاقتراح،
 // فترة تحديث الأسعار بالساعة الوهمية، الرسم بدون حركة ونافذة أصغر).
@@ -19,14 +19,13 @@ import 'package:trading_app/core/database/cache_support.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/core/widgets/low_data_pill.dart';
 import 'package:trading_app/core/widgets/settings_group.dart';
-import 'package:trading_app/features/alerts/view_models/alerts_view_model.dart';
 import 'package:trading_app/features/comments/models/comment.dart';
 import 'package:trading_app/features/comments/widgets/comments_sheet.dart';
 import 'package:trading_app/features/home/views/home_screen.dart';
 import 'package:trading_app/features/markets/data/market_cache.dart';
 import 'package:trading_app/features/markets/data/market_data_repository.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
-import 'package:trading_app/features/markets/data/simulated_market_source.dart';
+import '../../helpers/fake_market.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
 import 'package:trading_app/features/markets/views/market_screen.dart';
 import 'package:trading_app/features/markets/widgets/last_updated_line.dart';
@@ -41,13 +40,7 @@ import 'package:trading_app/features/notifications/data/notifications_repository
 import 'package:trading_app/features/notifications/views/notifications_screen.dart';
 import 'package:trading_app/features/notifications/widgets/notification_row.dart';
 import 'package:trading_app/features/settings/views/settings_screen.dart';
-import 'package:trading_app/features/signals/data/caching_signals_repository.dart';
-import 'package:trading_app/features/signals/data/signals_repository.dart';
-import 'package:trading_app/features/signals/models/signal_profile.dart';
-import 'package:trading_app/features/signals/views/signal_detail_screen.dart';
-import 'package:trading_app/features/signals/widgets/signal_row.dart';
 
-import '../../helpers/legacy_signals_host.dart';
 import '../../helpers/fake_news_repository.dart';
 import '../../helpers/fake_notifications.dart';
 import '../../helpers/test_app.dart';
@@ -82,25 +75,20 @@ AppDatabaseHolder emptyCache() {
 /// صاحب الصفوف بـ testScope (المستخدم الداخل)
 const owner = 'test-user';
 
-/// كاش فيه: أسعار + شموع ساعة، قائمة Signals للحساب، الأخبار (en)، الإشعارات (en)
+/// كاش فيه: أسعار + شموع الذهب، الأخبار (en)، الإشعارات (en)
 Future<AppDatabaseHolder> savedCache(
   WidgetTester tester, {
-  bool signals = true,
   bool news = true,
   bool notifications = true,
 }) async {
   final db = emptyCache();
-  final source = SimulatedMarketSource(clock: () => kTestNow);
-  final market = SimulatedMarketDataRepository(source: source);
-  await settle(tester, MarketCache(db).saveQuotes(simKeyed(await market.quotes()), kTestNow));
+  final source = FakeMarketSource(clock: () => kTestNow);
+  final market = FakeMarketDataRepository(source: source);
+  await settle(tester, MarketCache(db).saveQuotes(cacheKeyed(await market.quotes()), kTestNow));
   for (final symbol in kProductSymbols) {
     for (final tf in Timeframe.modelTimeframes) {
-      await settle(tester, MarketCache(db).saveCandles(simKey(symbol), tf, await market.candles(symbol, tf), kTestNow));
+      await settle(tester, MarketCache(db).saveCandles(cacheKey(symbol), tf, await market.candles(symbol, tf), kTestNow));
     }
-  }
-  if (signals) {
-    final feed = await SimulatedSignalsRepository(source: source).feed(SignalProfile.defaults);
-    await settle(tester, SignalsCache(db).saveList(SignalsCache.feedScope, owner, feed, kTestNow));
   }
   if (news) {
     final repo = FakeNewsRepository(clock: () => kTestNow);
@@ -108,9 +96,12 @@ Future<AppDatabaseHolder> savedCache(
     await settle(tester, NewsCache(db).saveMood(await repo.mood(), kTestNow, source: 'real'));
   }
   if (notifications) {
-    final list = await FakeNotificationsRepository(clock: () => kTestNow).list(languageCode: 'en');
-    // R6a / R6d: مفتاح الكاش فيه المصدر؛ الصندوق حقيقي دايمًا (`real:`)
-    await settle(tester, NotificationsCache(db).save(owner, 'real:en', list, kTestNow));
+    // R6a / R6d: مفتاح الكاش فيه المصدر؛ الصندوق حقيقي دايمًا (`real:`). الصندوق
+    // محفوظ باللغتين (الشاشة بتقرأ نسخة لغة التطبيق)
+    for (final language in ['en', 'ar']) {
+      final list = await FakeNotificationsRepository(clock: () => kTestNow).list(languageCode: language);
+      await settle(tester, NotificationsCache(db).save(owner, 'real:$language', list, kTestNow));
+    }
   }
   return db;
 }
@@ -178,13 +169,11 @@ final class _ManualTicks implements MarketDataRepository {
   final controller = StreamController<List<Quote>>.broadcast();
 
   @override
-  bool get isSimulated => true;
-  @override
   Future<List<Instrument>> instruments() async => const [];
   @override
   Future<List<Candle>> candles(String symbol, Timeframe timeframe, {int limit = 300}) async => const [];
   @override
-  Future<List<Quote>> quotes() async => [Quote(symbol: 'EUR/USD', price: 1, reference: 1, time: kTestNow)];
+  Future<List<Quote>> quotes() async => [Quote(symbol: 'XAU/USD', price: 1, reference: 1, time: kTestNow)];
   @override
   Stream<List<Quote>> ticks() => controller.stream;
 
@@ -194,53 +183,6 @@ final class _ManualTicks implements MarketDataRepository {
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
-
-  group('Signals', () {
-    testWidgets('offline with a saved list: rows, Offline pill, polite "Last updated"', (tester) async {
-      final handle = tester.ensureSemantics();
-      final container = await pumpScreen(tester, const LegacySignalsHost(), db: await savedCache(tester), height: 2600);
-      final saved = await settle(tester, SignalsCache(emptyCache()).readList(SignalsCache.feedScope, owner));
-      expect(saved, isNull, reason: 'another database has nothing');
-
-      expect(find.byType(SignalRow), findsWidgets);
-      expect(find.text('Offline'), findsOneWidget);
-      final line = tester.getSemantics(find.byType(LastUpdatedLine));
-      expect(line.label, startsWith('Last updated '));
-      expect(line.getSemanticsData().flagsCollection.isLiveRegion, isTrue);
-      expect(container.read(signalsSavedAtProvider(CachingSignalsRepository.feedKey)), kTestNow);
-      expect(tester.takeException(), isNull);
-      handle.dispose();
-    });
-
-    testWidgets('pull to refresh offline says why; the saved list stays', (tester) async {
-      await pumpScreen(tester, const LegacySignalsHost(), db: await savedCache(tester), height: 2600);
-      final rows = find.byType(SignalRow).evaluate().length;
-      unawaited(tester.state<RefreshIndicatorState>(find.byType(RefreshIndicator)).show());
-      await tester.pumpAndSettle();
-      expect(find.textContaining('You’re offline, so signals can’t refresh'), findsOneWidget);
-      expect(find.byType(SignalRow), findsNWidgets(rows));
-    });
-
-    testWidgets('nothing saved + offline: the offline state with its reason, then loads online', (tester) async {
-      final container = await pumpScreen(tester, const LegacySignalsHost(), db: await savedCache(tester, signals: false));
-      expect(find.byType(SignalRow), findsNothing);
-      expect(find.text('Signals will load when you’re back online.'), findsOneWidget);
-      await goOnline(tester, container);
-      expect(find.byType(SignalRow), findsWidgets);
-      expect(find.textContaining('Last updated'), findsNothing);
-    });
-
-    testWidgets('signal detail opens from the saved list offline with "Last updated"', (tester) async {
-      final db = await savedCache(tester);
-      final feed = (await settle(tester, SignalsCache(db).readList(SignalsCache.feedScope, owner)))!.value;
-      final signal = feed.first;
-      await pumpScreen(tester, SignalDetailScreen(signalId: signal.id, symbol: signal.symbol), db: db, height: 2600);
-      expect(find.textContaining('Last updated'), findsOneWidget);
-      expect(find.text('Offline'), findsOneWidget);
-      expect(find.byType(PriceChart), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-  });
 
   group('News', () {
     testWidgets('offline with saved news: articles + "Last updated"; back online refreshes by itself', (tester) async {
@@ -308,30 +250,29 @@ void main() {
       expect(find.text('Comments need a connection. They load by themselves when you’re back online.'), findsOneWidget);
     });
 
-    testWidgets('an alert on a real API offline: needs a connection, the sheet and the price stay', (tester) async {
+    testWidgets('an alert offline (G1: always on the server): needs a connection, the sheet and the price stay', (tester) async {
       await pumpScreen(
         tester,
-        const MarketScreen(symbol: 'EUR/USD'),
+        const MarketScreen(symbol: 'XAU/USD'),
         db: await savedCache(tester),
-        overrides: [alertsNeedConnectionProvider.overrideWithValue(true)],
         height: 2400,
       );
       await scrollTo(tester, find.text('Set alert'));
       await tester.tap(find.text('Set alert'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.widgetWithText(TextField, 'Target price'), '1.5');
+      await tester.enterText(find.widgetWithText(TextField, 'Target price'), '2500');
       await tester.pump();
       await tester.tap(find.text('Create alert'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Alerts are saved on the server, so this needs a connection'), findsOneWidget);
       expect(find.text('Create alert'), findsOneWidget, reason: 'sheet still open');
-      expect(find.text('1.5'), findsOneWidget, reason: 'draft kept');
+      expect(find.text('2500'), findsOneWidget, reason: 'draft kept');
     });
   });
 
   group('Low data mode', () {
     testWidgets('off by default: no pill, chart animates with the full window', (tester) async {
-      await pumpScreen(tester, const MarketScreen(symbol: 'EUR/USD'), db: emptyCache(), offline: false);
+      await pumpScreen(tester, const MarketScreen(symbol: 'XAU/USD'), db: emptyCache(), offline: false);
       expect(find.byType(LowDataPill), findsNothing);
       final chart = tester.widget<PriceChart>(find.byType(PriceChart));
       expect(chart.animated, isTrue);
@@ -340,7 +281,7 @@ void main() {
 
     testWidgets('on: "Low data mode" pill (polite), chart without animation and a smaller window', (tester) async {
       final handle = tester.ensureSemantics();
-      final container = await pumpScreen(tester, const MarketScreen(symbol: 'EUR/USD'),
+      final container = await pumpScreen(tester, const MarketScreen(symbol: 'XAU/USD'),
           db: emptyCache(), offline: false, prefs: {kLowDataModeKey: true});
       expect(find.text('Low data mode'), findsOneWidget);
       final pill = tester.getSemantics(find.byType(LowDataPill));
@@ -424,13 +365,13 @@ void main() {
         for (var i = 1; i <= 10; i++) {
           await tester.pump(const Duration(milliseconds: 1500));
           repo.controller.add([
-            Quote(symbol: 'EUR/USD', price: 1 + i / 1000, reference: 1, time: kTestNow.add(Duration(milliseconds: 1500 * i))),
+            Quote(symbol: 'XAU/USD', price: 2000.0 + i, reference: 2000, time: kTestNow.add(Duration(milliseconds: 1500 * i))),
           ]);
           await tester.pump();
         }
         await tester.pump(const Duration(seconds: 5));
-        final last = container.read(liveQuotesProvider).value!['EUR/USD']!.price;
-        expect(last, 1.010, reason: 'the newest price is never lost');
+        final last = container.read(liveQuotesProvider).value!['XAU/USD']!.price;
+        expect(last, 2010, reason: 'the newest price is never lost');
         container.dispose();
         await repo.controller.close();
         return updates;
@@ -463,13 +404,13 @@ void main() {
           expect(tester.takeException(), isNull);
         });
 
-        testWidgets('$locale $theme: offline Signals + Notifications + Market pill fit', (tester) async {
+        testWidgets('$locale $theme: offline Notifications + Market pill fit', (tester) async {
           useLargeText(tester);
           final db = await savedCache(tester);
-          await pumpScreen(tester, const LegacySignalsHost(), db: db, locale: locale, theme: theme, height: 3200);
+          await pumpScreen(tester, const NotificationsScreen(), db: db, locale: locale, theme: theme, height: 3200);
           expect(find.byType(LastUpdatedLine), findsOneWidget);
           expect(tester.takeException(), isNull);
-          await pumpScreen(tester, const MarketScreen(symbol: 'EUR/USD'),
+          await pumpScreen(tester, const MarketScreen(symbol: 'XAU/USD'),
               db: db, locale: locale, theme: theme, prefs: {kLowDataModeKey: true}, height: 3200);
           expect(find.byType(LowDataPill), findsOneWidget);
           expect(tester.takeException(), isNull);
@@ -483,6 +424,8 @@ void main() {
       await pumpScreen(tester, const HomeScreen(),
           db: emptyCache(), offline: false, connection: FakeConnectivitySource(NetworkStatus.online, true));
       expect(find.text('Use less data?'), findsOneWidget);
+      // G1: real AI setups load on Home too; let that request finish
+      await tester.pump(const Duration(milliseconds: 10));
       expect(tester.takeException(), isNull);
     });
   });

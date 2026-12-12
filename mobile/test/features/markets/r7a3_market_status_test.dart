@@ -69,10 +69,7 @@ final class _CalendarResolver implements InstrumentResolver {
   @override
   Future<List<ResolvedInstrument>> resolve() async => [
         for (final entry in kInstrumentCatalog)
-          if (entry.symbol == _gold)
-            ResolvedInstrument(symbol: _gold, id: 'srv-gold', precision: 2, isReal: true, sessionCalendar: calendar)
-          else
-            ResolvedInstrument.simulated(entry),
+          if (entry.symbol == _gold) ResolvedInstrument(symbol: _gold, id: 'srv-gold', precision: 2, sessionCalendar: calendar),
       ];
 }
 
@@ -448,6 +445,8 @@ void main() {
       active.set(true);
       await tester.pump();
       expect(find.text('Market closed'), findsOneWidget);
+      // G1: the server calendar is always real → resume re-reads it; let that request finish
+      await tester.pump(const Duration(milliseconds: 10));
     });
 
     testWidgets('reduced motion: the flip has no animation', (tester) async {
@@ -558,23 +557,6 @@ void main() {
       expect(tester.widget<PriceFlash>(find.descendant(of: row, matching: find.byType(PriceFlash))).flash, isFalse);
       expect(tester.getSemantics(row).label, contains('Market closed, opens ${_deviceTime(_sundayOpen)}'));
       semantics.dispose();
-    });
-
-    testWidgets('simulated pairs unchanged on a closed weekend: feed pill + Simulated tag, no MarketStatus',
-        (tester) async {
-      usePhoneSize(tester, height: 1800);
-      await tester.pumpWidget(await testScope(
-        const TestApp(home: MarketScreen(symbol: 'EUR/USD')),
-        overrides: [
-          ...aiSetupsOverrides(FakeAiSetupsServer()),
-          marketNowProvider.overrideWithValue(() => _saturday),
-        ],
-      ));
-      await tester.pumpAndSettle();
-      expect(find.byType(MarketStatusPill), findsNothing);
-      expect(tester.widget<FeedStatusPill>(find.byType(FeedStatusPill)).status, FeedStatus.live);
-      expect(find.text('Simulated'), findsWidgets);
-      expect(find.text('Market closed'), findsNothing);
     });
 
     for (final locale in ['en', 'ar']) {

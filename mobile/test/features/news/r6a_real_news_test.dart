@@ -108,7 +108,7 @@ Map<String, Object?> _comment(
 /// خادم أخبار بالذاكرة (المسارات من docs/api/openapi.json)
 final class _NewsServer {
   _NewsServer({List<Map<String, Object?>>? articles, List<Map<String, Object?>>? comments})
-      : articles = articles ?? [_article('a1'), _article('a2', sentiment: null, symbols: const ['EUR/USD', 'BTC/USDT'])],
+      : articles = articles ?? [_article('a1'), _article('a2', sentiment: null, symbols: const ['XAU/USD', 'EUR/USD', 'BTC/USDT'])],
         comments = comments ??
             [
               _comment('c1', body: 'Gold looks strong.'),
@@ -219,7 +219,7 @@ final class _Active extends AppActiveNotifier {
 
 /// الأخبار على الخادم الوهمي: المصدر الحقيقي + طبقة الكاش الحقيقية
 List<Override> _realOverrides(_NewsServer server, {_FakeLauncher? launcher, FakeReaderPages? pages}) => [
-      apiConfigProvider.overrideWithValue(const ApiConfig(baseUrl: kTestApiBaseUrl, realApi: {ApiFeature.news})),
+      apiConfigProvider.overrideWithValue(const ApiConfig(baseUrl: kTestApiBaseUrl)),
       apiClientProvider.overrideWithValue(fakeApiClient(server.adapter)),
       newsSourceRepositoryProvider.overrideWith((ref) => ApiNewsRepository(ref.watch(apiClientProvider), pageSize: 2)),
       newsRepositoryProvider.overrideWith(createNewsRepository),
@@ -308,7 +308,8 @@ void main() {
       expect([for (final a in page.items) a.id], ['a1', 'a2', 'a3', 'a4']);
       expect(page.nextOffset, 8, reason: 'dropped items still move the offset');
       expect(page.hasMore, isTrue);
-      expect(page.items[0].symbols, ['XAU/USD', 'EUR/USD']);
+      // G1: the catalog is gold only → a pair the server tags is dropped too
+      expect(page.items[0].symbols, ['XAU/USD']);
       expect(page.items[0].sentiment, Sentiment.positive);
       expect(page.items[0].url, _url);
       // null = "Not analysed yet"؛ قيمة ما منعرفها = بدون شارة (ما منخمّن)
@@ -649,7 +650,8 @@ void main() {
       expect(find.byType(NotAnalysedTag), findsOneWidget);
       expect(find.text('Not analysed yet'), findsOneWidget);
       expect(find.text('BTC/USDT'), findsNothing);
-      expect(find.text('EUR/USD'), findsOneWidget);
+      expect(find.text('EUR/USD'), findsNothing, reason: 'G1: gold is the only catalog tag');
+      expect(find.text('XAU/USD'), findsNWidgets(2));
       // U2/U3: الخادم بدون شارة؛ ولا "Simulated" بالـ mood line أو بالـ semantics
       expect(find.byType(SourceTag), findsNothing);
       expect(find.text('Simulated'), findsNothing);
@@ -682,7 +684,7 @@ void main() {
           const TestApp(home: CommunityScreen()),
           locale: locale,
           overrides: [
-            apiConfigProvider.overrideWithValue(const ApiConfig(baseUrl: kTestApiBaseUrl, realApi: {})),
+            apiConfigProvider.overrideWithValue(const ApiConfig(baseUrl: kTestApiBaseUrl)),
             apiClientProvider.overrideWithValue(fakeApiClient(server.adapter)),
             // المنطق الحقيقي (testScope بيحط الـ fake مباشرة)
             newsRepositoryProvider.overrideWith(createNewsRepository),
@@ -796,7 +798,7 @@ void main() {
       await _openArticle(tester, 'Story a2');
       expect(find.text('Not analysed yet'), findsOneWidget);
       expect(find.text('The tone tag is a model’s reading of the text, not a price forecast.'), findsNothing);
-      final tag = find.widgetWithText(InkWell, 'EUR/USD');
+      final tag = find.widgetWithText(InkWell, 'XAU/USD');
       expect(tester.getSize(tag).height, greaterThanOrEqualTo(48));
       await tester.tap(tag);
       await tester.pumpAndSettle();

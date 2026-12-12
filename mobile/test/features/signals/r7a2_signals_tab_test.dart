@@ -27,11 +27,8 @@ import 'package:trading_app/features/markets/widgets/market_status_pill.dart';
 import 'package:trading_app/features/markets/widgets/price_chart.dart';
 import 'package:trading_app/features/signals/views/ai_setup_detail_screen.dart';
 import 'package:trading_app/features/signals/views/signals_screen.dart';
-import 'package:trading_app/features/signals/widgets/accuracy_line.dart';
 import 'package:trading_app/features/signals/widgets/ai_setup_widgets.dart';
 import 'package:trading_app/features/signals/widgets/ai_setups_section.dart';
-import 'package:trading_app/features/signals/widgets/signal_row.dart';
-import 'package:trading_app/features/signals/widgets/strategy_bar.dart';
 
 import '../../helpers/fake_ai_setups.dart';
 import '../../helpers/test_app.dart';
@@ -83,7 +80,7 @@ Future<void> _pump(
     TestApp(initialRoute: route),
     locale: locale,
     prefs: {themeModeStorageKey: theme},
-    overrides: [...aiSetupsOverrides(server ?? FakeAiSetupsServer(), aiSetups: aiSetups), ...extra],
+    overrides: [...aiSetupsOverrides(server ?? FakeAiSetupsServer(), real: aiSetups ? const {'XAU/USD': kTestGoldId} : const <String, String>{}), ...extra],
   ));
   await tester.pumpAndSettle();
 }
@@ -99,13 +96,10 @@ void main() {
       for (final pair in ['EUR/USD', 'GBP/USD', 'USD/JPY']) {
         expect(find.textContaining(pair), findsNothing, reason: pair);
       }
-      expect(find.byType(SignalRow), findsNothing);
-      expect(find.byType(StrategyBar), findsNothing);
       expect(find.text('Strategy'), findsNothing);
       expect(find.text('Request analysis'), findsNothing);
-      expect(find.byType(AccuracyLine), findsNothing);
       expect(find.textContaining('Model accuracy'), findsNothing);
-      expect(find.byType(AiInsightsLink), findsNothing);
+      expect(find.text('AI insights'), findsNothing);
       expect(find.text('Simulated'), findsNothing);
     }
 
@@ -116,26 +110,30 @@ void main() {
       expectNoHiddenParts();
     });
 
-    testWidgets('aiSetups off: a calm empty state, still none of the hidden parts', (tester) async {
+    testWidgets('gold not listed by the server: a calm empty state, still none of the hidden parts', (tester) async {
       await _pump(tester, AppRoutes.signals, aiSetups: false);
       expect(find.text('AI setups are not available'), findsOneWidget);
       expect(find.byType(AppIllustration), findsOneWidget);
       expectNoHiddenParts();
     });
 
-    testWidgets('Home keeps the simulated reads and their "Simulated" tags', (tester) async {
+    testWidgets('G1: Home shows gold only, no simulated pair, no "Simulated" tag, no model read', (tester) async {
       await _pump(tester, AppRoutes.home);
+      expect(find.text('XAU/USD'), findsWidgets);
       for (final pair in ['EUR/USD', 'GBP/USD', 'USD/JPY']) {
-        expect(find.bySemanticsLabel(RegExp('^$pair, .*Simulated.*Model read')), findsOneWidget, reason: pair);
+        expect(find.textContaining(pair), findsNothing, reason: pair);
       }
+      expect(find.text('Simulated'), findsNothing);
+      expect(find.textContaining('Model read'), findsNothing);
     });
 
-    testWidgets('a simulated Market screen keeps its read, Request analysis, forecast and tag', (tester) async {
+    testWidgets('G1: an old pair link (EUR/USD) opens calmly: no read, Request analysis, forecast or tag', (tester) async {
       await _pump(tester, AppRoutes.market('EUR/USD'), height: 3000);
       expect(find.byType(MarketScreen), findsOneWidget);
-      expect(find.text('Simulated'), findsWidgets);
-      expect(find.text('Request analysis'), findsOneWidget);
-      expect(find.text('Forecast'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      expect(find.text('Simulated'), findsNothing);
+      expect(find.text('Request analysis'), findsNothing);
+      expect(find.text('Forecast'), findsNothing);
     });
   });
 

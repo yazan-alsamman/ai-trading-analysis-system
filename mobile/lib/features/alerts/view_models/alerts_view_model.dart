@@ -2,8 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/user_cache_guard.dart';
 import '../../../core/data/network_status.dart';
-import '../../../core/network/api_config.dart';
-import '../../../core/network/api_providers.dart';
 
 import '../../../core/data/app_lifecycle.dart';
 import '../../../core/data/deferred_commits.dart';
@@ -11,38 +9,24 @@ import '../../../core/network/api_error_text.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../markets/data/instrument_resolver.dart';
-import '../../markets/models/instrument_catalog.dart';
 import '../../markets/models/market_models.dart';
 import '../data/alerts_repository.dart';
 import '../models/price_alert.dart';
 
-/// H5b: التنبيهات على الخادم (API حقيقي) والجهاز بدون اتصال: الإنشاء والحذف
-/// والإيقاف بيقولوا إنهن بدهن اتصال، وما في طابور مخفي. التنبيهات المحلية
-/// (`LocalAlertsRepository`، اليوم) بتشتغل بدون اتصال متل قبل.
+/// H5b: التنبيهات على الخادم والجهاز بدون اتصال: الإنشاء والحذف والإيقاف
+/// بيقولوا إنهن بدهن اتصال، وما في طابور مخفي.
 final class AlertsOfflineException implements Exception {
   const AlertsOfflineException();
 }
 
-/// كل التنبيهات بدها اتصال؟ R6a: لأ - الهجين بيقرّر لكل تنبيه (تنبيه خادم
-/// [PriceAlert.remote] / أداة حقيقية = بدو اتصال؛ المحلي بيشتغل بدونه). true
-/// (override) = كل شي بدو اتصال.
-final alertsNeedConnectionProvider = Provider<bool>((ref) => false);
+/// كل التنبيهات بدها اتصال؟ G1: التنبيهات على الخادم بس، فكل إنشاء / حذف /
+/// إيقاف بدو اتصال (true). مكشوف كـ provider للاختبارات.
+final alertsNeedConnectionProvider = Provider<bool>((ref) => true);
 
-/// R6a: "Set alert" وتنبيهات الأداة بشاشة السوق: أداة محاكاة = محلي (متل قبل)؛
-/// أداة حقيقية = بس إذا `alerts` بـ USE_REAL_API (على الخادم)؛ لسّا ما انعرف
-/// المصدر = لأ (ولا شي محاكى على أداة يمكن تكون حقيقية).
-final alertsAvailableProvider = Provider.family<bool, String>((ref, symbol) {
-  return switch (ref.watch(instrumentSourceKnownProvider(symbol))) {
-    null => false,
-    InstrumentSource.simulated => true,
-    InstrumentSource.real => ref.watch(useRealApiProvider(ApiFeature.alerts)),
-  };
-});
-
-/// R6a: في تنبيهات خادم ممكنة (أداة حقيقية + `alerts`)؟ قائمة الإشعارات بتعلّم
-/// كل صف بمصدره ("Live" / "Simulated") لما الاتنين ممكن يجتمعوا.
-final alertsMixedSourcesProvider = Provider<bool>(
-  (ref) => ref.watch(useRealApiProvider(ApiFeature.alerts)) && ref.watch(realSymbolsProvider).isNotEmpty,
+/// "Set alert" وتنبيهات الأداة بشاشة السوق: بس لما الأداة محلولة من الخادم
+/// (G1: الذهب؛ لسّا مش معروفة = لأ).
+final alertsAvailableProvider = Provider.family<bool, String>(
+  (ref, symbol) => ref.watch(realSymbolsProvider).contains(symbol),
 );
 
 /// R6a: نص خطأ تنبيه (EN + AR) من المحلّل الموحّد: بدون اتصال (H5b)، الحد
@@ -76,8 +60,6 @@ class AlertsViewModel extends AsyncNotifier<List<PriceAlert>> {
   /// حذف مأجّل لسّا ما انبعت؟ (الاختبارات)
   bool isRemovalPending(String id) => _pendingDeletes.isPending(id);
 
-  /// تنبيهات عم تنفحص هلق (نبضات سريعة ورا بعض ما بتكرّر الطلب)
-  final Set<String> _checking = {};
 
   AlertsRepository get _repo => ref.read(alertsRepositoryProvider);
 
@@ -92,7 +74,6 @@ class AlertsViewModel extends AsyncNotifier<List<PriceAlert>> {
     ref.listen<bool>(appActiveProvider, (_, active) {
       if (!active) commitPendingRemovals();
     });
-    await repo.expireDue(ref.read(alertsClockProvider)());
     final list = await repo.list();
     // حذف لسّا مأجّل ما بيرجع يبيّن
     return [
@@ -137,9 +118,7 @@ class AlertsViewModel extends AsyncNotifier<List<PriceAlert>> {
   /// null = في طلب إنشاء جاري أصلًا (ضغطة مزدوجة). الخطأ بيوصل للمنادي.
   Future<PriceAlert?> create(AlertDraft draft) async {
     if (_creating) return null;
-    _requireOnline(
-      remote: ref.read(useRealApiProvider(ApiFeature.alerts)) && ref.read(realSymbolsProvider).contains(draft.symbol),
-    );
+    _requireOnline(remote: true);
     _creating = true;
     try {
       final alert = await _serial(() => _repo.create(draft));
@@ -221,41 +200,6 @@ class AlertsViewModel extends AsyncNotifier<List<PriceAlert>> {
     } catch (_) {
       _replace(before);
       rethrow;
-    }
-  }
-
-  /// فحص الأسعار (من النبضات، ولما التطبيق يرجع للواجهة): بينهي يلي انتهت
-  /// مدتهم، وبيشغّل يلي السعر عبر مستواهم. بيرجّع يلي اشتغلوا **هلق** (كل
-  /// تنبيه مرة وحدة بس، حتى مع نبضات كتير ورا بعض حوالين المستوى).
-  Future<List<PriceAlert>> checkQuotes(Map<String, Quote> quotes) async {
-    List<PriceAlert> list;
-    try {
-      list = state.valueOrNull ?? await future;
-    } catch (_) {
-      return const [];
-    }
-    final now = _now();
-    final due = list.any((a) => a.isDue(now));
-    final hits = <(String, Quote)>[
-      for (final a in list)
-        if (quotes[a.symbol] case final q? when !_checking.contains(a.id) && a.reactsTo(q.price)) (a.id, q),
-    ];
-    if (!due && hits.isEmpty) return const [];
-    _checking.addAll(hits.map((h) => h.$1));
-    try {
-      return await _serial(() async {
-        final triggered = <PriceAlert>[];
-        if (due) (await _repo.expireDue(now)).forEach(_replace);
-        for (final (id, quote) in hits) {
-          final changed = await _repo.applyPrice(id, price: quote.price, at: quote.time);
-          if (changed == null) continue;
-          _replace(changed);
-          if (changed.status == AlertStatus.triggered) triggered.add(changed);
-        }
-        return triggered;
-      });
-    } finally {
-      _checking.removeAll(hits.map((h) => h.$1));
     }
   }
 

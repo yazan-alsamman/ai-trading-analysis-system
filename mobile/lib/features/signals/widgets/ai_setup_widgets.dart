@@ -100,8 +100,9 @@ String aiOutcomeLabel(AppLocalizations l10n, AiSetupOutcome outcome, [String? ra
       AiSetupOutcome.unknown => aiRawLabel(raw),
     };
 
-/// اسم الأداة بجمل الـ AI ("gold" / "الذهب"، وإلا الرمز)
-String aiInstrumentName(AppLocalizations l10n, String symbol) => symbol == 'XAU/USD' ? l10n.aiGoldName : symbol;
+/// اسم الأداة بجمل الـ AI ("gold" / "الذهب")؛ رمز مش من الكتالوج = الرمز نفسه
+String aiInstrumentName(AppLocalizations l10n, String symbol) =>
+    catalogInstrument(symbol) != null ? l10n.aiGoldName : symbol;
 
 /// شارة صغيرة: أيقونة + كلمة على خلفية ناعمة
 class AiTagBadge extends StatelessWidget {

@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/formatters.dart';
 import '../../../core/theme/theme_context.dart';
-import '../../../core/widgets/source_tag.dart';
 import '../../../core/widgets/headings.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../markets/data/market_providers.dart';
@@ -176,17 +175,12 @@ class AlertRow extends ConsumerWidget {
     required this.alert,
     required this.instrument,
     this.showSymbol = false,
-    this.showSource = false,
     this.onTap,
   });
 
   final PriceAlert alert;
   final Instrument instrument;
   final bool showSymbol;
-
-  /// R6a: شارة المصدر بالصف - القائمة المختلطة بالإشعارات. U3: بس للمحلي
-  /// ("Simulated")؛ تنبيه الخادم بلا شارة وبلا "Live" بالقارئ، وبلا فراغ
-  final bool showSource;
   final VoidCallback? onTap;
 
   void _failed(BuildContext context, [Object? error]) {
@@ -255,8 +249,7 @@ class AlertRow extends ConsumerWidget {
     final canResume = state.actions.contains(AlertAction.resume);
     final canSetAgain = state.actions.contains(AlertAction.setAgain);
     final time = state.time(alert);
-    // U3: الحقيقي (الخادم) بلا شارة مصدر؛ المحاكاة بتضل "Simulated"
-    final showDemoTag = showSource && !alert.remote;
+    // U3 / G1: كل التنبيهات من الخادم، بلا شارة مصدر
     final details = [
       state.label(l10n, instrument.format),
       if (time != null) alert.status.isHistory ? alertTime(context, time) : l10n.alertUntil(alertTime(context, time)),
@@ -288,7 +281,7 @@ class AlertRow extends ConsumerWidget {
         children: [
           Semantics(
             // الحالة أول شي بعد القاعدة: "Active" / "Triggered at 1.09012" / "Expired"
-            label: l10n.alertRowLabel(showDemoTag ? '$rule, ${l10n.sourceDemo}' : rule, details.join('. ')),
+            label: l10n.alertRowLabel(rule, details.join('. ')),
             customSemanticsActions: {
               CustomSemanticsAction(label: l10n.alertDelete): () => _delete(context, ref),
             },
@@ -309,10 +302,6 @@ class AlertRow extends ConsumerWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(rule, style: text.titleSmall),
-                                if (showDemoTag) ...[
-                                  const SizedBox(height: AppSpacing.xxs),
-                                  const SourceTag(SourceKind.demo),
-                                ],
                                 const SizedBox(height: 2),
                                 Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,

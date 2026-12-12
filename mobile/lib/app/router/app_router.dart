@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/theme/theme_context.dart';
 import '../../dev/design_system_screen.dart';
-import '../../features/alerts/widgets/alert_trigger_scope.dart';
 import '../../features/assistant/views/assistant_screen.dart';
 import '../../features/assistant/views/chart_analysis_screen.dart';
 import '../../features/auth/auth_state.dart';
@@ -14,7 +13,6 @@ import '../../features/auth/views/otp_screen.dart';
 import '../../features/auth/views/register_screen.dart';
 import '../../features/auth/views/splash_screen.dart';
 import '../../features/auth/views/welcome_screen.dart';
-import '../../features/backtest/views/backtest_screen.dart';
 import '../../features/community/views/community_screen.dart';
 import '../../features/community/view_models/expert_chat_view_model.dart';
 import '../../features/community/views/expert_chat_screen.dart';
@@ -26,8 +24,6 @@ import '../../features/help/views/legal_screen.dart';
 import '../../features/home/views/home_screen.dart';
 import '../../features/coach/views/coach_screen.dart';
 import '../../features/coach/views/coach_session_screen.dart';
-import '../../features/ai_insights/views/ai_insights_screen.dart';
-import '../../features/insights/views/insights_screen.dart';
 import '../../features/markets/views/market_screen.dart';
 import '../../features/membership/views/plans_screen.dart';
 import '../../features/news/views/article_reader_screen.dart';
@@ -41,7 +37,6 @@ import '../../features/profile/views/profile_screen.dart';
 import '../../features/profile/views/security_screen.dart';
 import '../../features/settings/views/settings_screen.dart';
 import '../../features/signals/views/ai_setup_detail_screen.dart';
-import '../../features/signals/views/signal_detail_screen.dart';
 import '../../features/signals/views/signals_screen.dart';
 import '../../core/database/user_cache_guard.dart';
 import '../../models/user_model.dart';
@@ -63,8 +58,7 @@ const _openDesignGallery = bool.fromEnvironment('DESIGN_GALLERY');
 // - الـ shell = StatefulShellRoute.indexedStack: 5 فروع، كل فرع إلو navigator
 //   (حالته وسكروله محفوظين، بينبنى أول ما ينفتح). الشاشات الفرعية جوّا فرعها
 //   (الشريط السفلي ظاهر والـ Hero بنفس الـ navigator)، إلا يلي لازم تغطي الشاشة
-//   كلها: الدخول، محادثة الخبير، وBacktest (لازم يطلع فوق sheet الـ Strategy
-//   يلي على الـ navigator الجذر، والرجوع يرجّع للـ sheet).
+//   كلها: الدخول ومحادثة الخبير.
 final appRouterProvider = Provider<GoRouter>((ref) {
   final refresh = _RouterRefresh();
   ref.listen<AuthState>(authStateProvider, (previous, next) {
@@ -146,10 +140,8 @@ List<RouteBase> _routes() => [
       // ── الـ shell: 5 فروع (نفس ترتيب ShellTab) ────────────────
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
-            AlertTriggerScope(
-              child: NotificationsLiveScope(
-                child: PushRegistrationScope(child: AppShell(navigationShell: navigationShell)),
-              ),
+            NotificationsLiveScope(
+              child: PushRegistrationScope(child: AppShell(navigationShell: navigationShell)),
             ),
         branches: [
           StatefulShellBranch(
@@ -159,7 +151,6 @@ List<RouteBase> _routes() => [
                 builder: (context, state) => const HomeScreen(),
                 routes: [
                   _marketRoute(),
-                  _signalDetailRoute('signal/:id'),
                   _aiSetupRoute(),
                   GoRoute(path: 'notifications', builder: (context, state) => const NotificationsScreen()),
                 ],
@@ -172,8 +163,6 @@ List<RouteBase> _routes() => [
                 path: AppRoutes.signals,
                 builder: (context, state) => const SignalsScreen(),
                 routes: [
-                  GoRoute(path: 'insights', builder: (context, state) => const InsightsScreen()),
-                  GoRoute(path: 'ai-insights', builder: (context, state) => const AiInsightsScreen()),
                   GoRoute(
                     path: 'coach',
                     builder: (context, state) => const CoachScreen(),
@@ -184,16 +173,8 @@ List<RouteBase> _routes() => [
                       ),
                     ],
                   ),
-                  // فوق sheet الـ Strategy (الجذر)، فالرجوع بيرجّع للـ sheet المفتوحة
-                  GoRoute(
-                    path: 'backtest',
-                    parentNavigatorKey: appNavigatorKey,
-                    builder: (context, state) => const BacktestScreen(),
-                  ),
                   _marketRoute(),
                   _aiSetupRoute(),
-                  // آخر شي: ':id' ما لازم يبلع 'insights' / 'ai-insights' / 'backtest' / 'ai-setup'
-                  _signalDetailRoute(':id'),
                 ],
               ),
             ],
@@ -205,7 +186,6 @@ List<RouteBase> _routes() => [
                 builder: (context, state) => const AssistantScreen(),
                 routes: [
                   _marketRoute(),
-                  _signalDetailRoute('signal/:id'),
                   _aiSetupRoute(),
                   // R7b: نتيجة تحليل صورة الشارت
                   GoRoute(
@@ -235,7 +215,6 @@ List<RouteBase> _routes() => [
                     ],
                   ),
                   _marketRoute(),
-                  _signalDetailRoute('signal/:id'),
                   _aiSetupRoute(),
                   // R8: ملف خبير حقيقي
                   GoRoute(
@@ -328,17 +307,6 @@ GoRoute _expertDashboardRoute() => GoRoute(
           ),
         ),
       ],
-    );
-
-/// تفاصيل إشارة - `:id` بفرع Signals، و`signal/:id` بالفروع يلي فيها شاشة
-/// السوق (نتيجة "Request analysis" بتنفتح بنفس التبويب). `?symbol=` لازم.
-GoRoute _signalDetailRoute(String path) => GoRoute(
-      path: path,
-      builder: (context, state) {
-        final symbol = state.uri.queryParameters['symbol'];
-        if (symbol == null || symbol.isEmpty) return UnknownRouteScreen(routeName: state.uri.toString());
-        return SignalDetailScreen(signalId: state.pathParameters['id']!, symbol: symbol);
-      },
     );
 
 /// R7a: تفاصيل AI setup (`ai-setup/:id`) بكل فرع فيه شاشة الأداة

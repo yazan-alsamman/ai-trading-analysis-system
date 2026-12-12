@@ -68,10 +68,10 @@ String chartPrice(double value, String? symbol) {
   return Formatters.trimZeros(value.toStringAsFixed(value >= 100 ? 2 : 5));
 }
 
-/// "XAUUSD" / "OANDA:XAUUSD" / "GOLD" → "XAU/USD" (للدقة بس)
+/// "XAUUSD" / "OANDA:XAUUSD" / "GOLD" → [kGoldSymbol] (للدقة بس)
 String? _normalizedSymbol(String raw) {
   final letters = raw.toUpperCase().split(':').last.replaceAll(RegExp('[^A-Z]'), '');
-  if (letters.startsWith('GOLD')) return 'XAU/USD';
+  if (letters.startsWith('GOLD')) return kGoldSymbol;
   if (letters.length < 6) return null;
   return '${letters.substring(0, 3)}/${letters.substring(3, 6)}';
 }

@@ -6,36 +6,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trading_app/core/database/app_database_holder.dart';
-import 'package:trading_app/core/data/clock.dart';
 import 'package:trading_app/core/network/api_config.dart';
 import 'package:trading_app/core/network/api_exception.dart';
 import 'package:trading_app/core/network/api_providers.dart';
 import 'package:trading_app/core/widgets/source_tag.dart';
-import 'package:trading_app/features/alerts/widgets/alerts_section.dart';
-import 'package:trading_app/features/forecast/widgets/forecast_toggle.dart';
 import 'package:trading_app/features/home/widgets/watchlist_row.dart';
 import 'package:trading_app/features/markets/data/api_market_data_repository.dart';
 import 'package:trading_app/features/markets/data/caching_market_data_repository.dart';
-import 'package:trading_app/features/markets/data/hybrid_market_data_repository.dart';
 import 'package:trading_app/features/markets/data/instrument_resolver.dart';
 import 'package:trading_app/features/markets/data/market_cache.dart';
 import 'package:trading_app/features/markets/data/market_data_repository.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
 import 'package:trading_app/features/markets/data/market_status.dart';
-import 'package:trading_app/features/markets/data/simulated_market_source.dart';
-import 'package:trading_app/features/markets/models/instrument_catalog.dart';
+import '../../helpers/fake_market.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
 import 'package:trading_app/features/markets/views/market_screen.dart';
 import 'package:trading_app/features/markets/widgets/feed_status_pill.dart';
-import 'package:trading_app/features/markets/widgets/instrument_source_tag.dart';
 import 'package:trading_app/features/markets/widgets/last_updated_line.dart';
 import 'package:trading_app/features/markets/widgets/market_hero.dart';
 import 'package:trading_app/features/markets/widgets/market_status_pill.dart';
 import 'package:trading_app/features/markets/widgets/price_chart.dart';
-import 'package:trading_app/features/markets/widgets/signal_summary.dart';
-import 'package:trading_app/features/signals/data/signals_repository.dart';
-import 'package:trading_app/features/signals/models/opportunity.dart';
-import 'package:trading_app/features/signals/view_models/signals_feed_view_model.dart';
 
 import '../../helpers/fake_api.dart';
 import '../../helpers/fake_instrument_resolver.dart';
@@ -80,11 +70,10 @@ final class _FakeRealGold implements MarketDataRepository {
 
   final DateTime lastBar;
 
-  @override
-  bool get isSimulated => false;
 
   @override
-  Future<List<Instrument>> instruments() async => const [];
+  Future<List<Instrument>> instruments() async =>
+      const [Instrument(symbol: 'XAU/USD', kind: MarketKind.commodity, precision: 2)];
 
   @override
   Future<List<Candle>> candles(String symbol, Timeframe timeframe, {int limit = 300}) async {
@@ -106,27 +95,19 @@ final class _FakeRealGold implements MarketDataRepository {
   Stream<Candle> liveCandles(String symbol, Timeframe timeframe) => const Stream.empty();
 }
 
-/// Gold real (fake server id), the 3 pairs simulated, on the hybrid repository.
 /// R7a3: Saturday 17 Oct 2026 12:00 UTC: gold's session is closed (local rule)
 final _weekend = DateTime.utc(2026, 10, 17, 12);
 
 MarketStatus? _status(WidgetTester tester) =>
     tester.widgetList<MarketStatusPill>(find.byType(MarketStatusPill)).map((p) => p.status).firstOrNull;
 
-List<Override> _hybridOverrides({DateTime? lastBar, DateTime? marketNow}) {
-  final resolver = FakeInstrumentResolver(real: {'XAU/USD': _goldId});
-  final source = SimulatedMarketSource(clock: () => kTestNow);
-  return [
-    instrumentResolverProvider.overrideWithValue(resolver),
-    simulatedMarketSourceProvider.overrideWithValue(source),
-    marketDataRepositoryProvider.overrideWithValue(HybridMarketDataRepository(
-      real: _FakeRealGold(lastBar: lastBar ?? DateTime.utc(2026, 10, 21, 14)),
-      simulated: SimulatedMarketDataRepository(source: source),
-      resolver: resolver,
-    )),
-    if (marketNow != null) marketNowProvider.overrideWithValue(() => marketNow),
-  ];
-}
+/// Gold (fake server id) on the real-side fake (G1: no hybrid, no simulated pairs)
+List<Override> _hybridOverrides({DateTime? lastBar, DateTime? marketNow}) => [
+      instrumentResolverProvider.overrideWithValue(FakeInstrumentResolver(real: {'XAU/USD': _goldId})),
+      marketDataRepositoryProvider
+          .overrideWithValue(_FakeRealGold(lastBar: lastBar ?? DateTime.utc(2026, 10, 21, 14))),
+      if (marketNow != null) marketNowProvider.overrideWithValue(() => marketNow),
+    ];
 
 Finder _sourceTag(SourceKind kind) => find.byWidgetPredicate((w) => w is SourceTag && w.kind == kind);
 
@@ -139,15 +120,6 @@ Future<void> _pumpMarket(WidgetTester tester, String symbol, {DateTime? lastBar,
     overrides: _hybridOverrides(lastBar: lastBar, marketNow: marketNow),
   ));
   await tester.pumpAndSettle();
-}
-
-final class _FixedFeed extends SignalsFeedViewModel {
-  _FixedFeed(this.list);
-
-  final List<Opportunity> list;
-
-  @override
-  Future<List<Opportunity>> build() async => list;
 }
 
 void main() {
@@ -267,7 +239,7 @@ void main() {
       expect(adapter.requests.single.uri.queryParameters, {'timeframe': '1h', 'limit': '25'});
     });
 
-    test('a simulated symbol is never sent to the server', () async {
+    test('a symbol the server did not list (old EUR/USD) is never sent to the server', () async {
       await expectLater(repo.candles('EUR/USD', Timeframe.h1), throwsA(isA<ApiException>()));
       expect(adapter.requests, isEmpty);
     });
@@ -319,16 +291,15 @@ void main() {
     });
   });
 
-  group('resolver + fallback on the app providers (markets flag on, fake Dio)', () {
+  group('resolver on the app providers (G1: always real, fake Dio)', () {
     // the auth interceptor reads the (empty) token store on every request
     setUp(() => FlutterSecureStorage.setMockInitialValues({}));
 
     ProviderContainer container(FakeApiAdapter adapter) {
       final c = ProviderContainer(overrides: [
         connectivityOverride(),
-        apiConfigProvider.overrideWithValue(const ApiConfig(baseUrl: kTestApiBaseUrl, realApi: {ApiFeature.markets})),
+        apiConfigProvider.overrideWithValue(const ApiConfig(baseUrl: kTestApiBaseUrl)),
         apiHttpAdapterProvider.overrideWithValue(adapter),
-        simulatedMarketSourceProvider.overrideWithValue(SimulatedMarketSource(clock: () => kTestNow)),
       ]);
       addTearDown(c.dispose);
       return c;
@@ -341,29 +312,27 @@ void main() {
           ]));
         });
 
-    test('found: gold from the server (by its id), the 3 pairs from the simulation', () async {
+    test('found: gold from the server (by its id); nothing else', () async {
       final adapter = server(instruments: [_goldRow()]);
       final c = container(adapter);
       final repo = c.read(marketSourceRepositoryProvider);
-      expect(repo, isA<HybridMarketDataRepository>());
+      expect(repo, isA<ApiMarketDataRepository>());
       final quotes = {for (final q in await repo.quotes()) q.symbol: q};
       expect(quotes['XAU/USD']!.price, 2624);
-      expect(quotes.keys, containsAll(['EUR/USD', 'GBP/USD', 'USD/JPY']));
+      expect(quotes.keys, ['XAU/USD']);
       expect(adapter.to('/market/instruments/$_goldId/candles'), hasLength(1));
-      expect(c.read(instrumentSourceProvider('XAU/USD')), InstrumentSource.real);
-      expect(c.read(showsSimulatedOutputProvider('XAU/USD')), isFalse);
-      expect(c.read(showsSimulatedOutputProvider('EUR/USD')), isTrue);
       expect(c.read(realSymbolsProvider), {'XAU/USD'});
+      expect((await c.read(goldInstrumentProvider.future))!.id, _goldId);
     });
 
-    test('not found: the server does not list gold → gold simulated, no candle request', () async {
+    test('not found: the server does not list gold → no gold at all (calm "not available"), no candle request', () async {
       final adapter = server(instruments: const []);
       final c = container(adapter);
-      final gold = (await c.read(marketSourceRepositoryProvider).quotes()).firstWhere((q) => q.symbol == 'XAU/USD');
-      expect(gold.price, lessThan(2300), reason: 'the simulation (≈2045), not the server');
+      expect(await c.read(marketSourceRepositoryProvider).quotes(), isEmpty);
       expect(adapter.to('/candles'), isEmpty);
-      expect(c.read(instrumentSourceProvider('XAU/USD')), InstrumentSource.simulated);
-      expect(c.read(showsSimulatedOutputProvider('XAU/USD')), isTrue);
+      expect(await c.read(goldInstrumentProvider.future), isNull);
+      expect(c.read(goldSymbolProvider), isNull);
+      expect(c.read(realSymbolsProvider), isEmpty);
     });
 
     test('duplicate source: a non-fxpro row is ignored, the fxpro row (its id) is used', () async {
@@ -376,34 +345,28 @@ void main() {
       expect(adapter.to('/market/instruments/other/candles'), isEmpty);
     });
 
-    test('resolution fails (server error) → that instrument falls back to simulated, never half-real', () async {
+    test('resolution fails (server error) → an error (never simulated prices), one request until a retry', () async {
       final adapter = server(instruments: [_goldRow()], status: 500);
       final c = container(adapter);
       final repo = c.read(marketSourceRepositoryProvider);
-      final gold = (await repo.quotes()).firstWhere((q) => q.symbol == 'XAU/USD');
-      final candles = await repo.candles('XAU/USD', Timeframe.h1, limit: 5);
-      expect(gold.price, lessThan(2300));
-      expect(candles.last.close, lessThan(2300), reason: 'price and chart from the same (simulated) source');
+      await expectLater(repo.quotes(), throwsA(anything));
       expect(adapter.to('/candles'), isEmpty);
-      expect(c.read(instrumentSourceProvider('XAU/USD')), InstrumentSource.simulated);
+      await expectLater(c.read(goldInstrumentProvider.future), throwsA(anything));
       expect(adapter.to('/market/instruments'), hasLength(1), reason: 'one answer per session until a retry');
     });
 
-    test('markets flag off → no request at all, everything simulated and shown with its model output', () async {
+    test('G1: no flag: the market source is always the API repository under the cache', () async {
       final adapter = server(instruments: [_goldRow()]);
-      final c = ProviderContainer(overrides: [connectivityOverride(), apiHttpAdapterProvider.overrideWithValue(adapter)]);
-      addTearDown(c.dispose);
-      expect(c.read(marketSourceRepositoryProvider), isA<SimulatedMarketDataRepository>());
-      expect(c.read(showsSimulatedOutputProvider('XAU/USD')), isTrue);
-      expect(c.read(realSymbolsProvider), isEmpty);
-      expect(adapter.requests, isEmpty);
+      final c = container(adapter);
+      expect(c.read(marketSourceRepositoryProvider), isA<ApiMarketDataRepository>());
+      expect(c.read(marketDataRepositoryProvider), isA<CachingMarketDataRepository>());
     });
 
-    test('while the server list is loading the source is unknown → no simulated output shown', () {
+    test('while the server list is loading no instrument is known (no symbol shown, nothing simulated)', () {
       final c = container(server(instruments: [_goldRow()]));
-      expect(c.read(instrumentSourceKnownProvider('XAU/USD')), isNull);
-      expect(c.read(showsSimulatedOutputProvider('EUR/USD')), isFalse);
-      expect(c.read(instrumentSourcesKnownProvider), isFalse);
+      expect(c.read(realSymbolsProvider), isEmpty);
+      expect(c.read(goldSymbolProvider), isNull);
+      expect(c.read(goldInstrumentProvider).isLoading, isTrue);
     });
   });
 
@@ -415,21 +378,16 @@ void main() {
       addTearDown(db.close);
     });
 
-    CachingMarketDataRepository caching(MarketDataRepository source, Map<String, InstrumentSource> sources,
-            {bool offline = false}) =>
+    CachingMarketDataRepository caching(MarketDataRepository source, {bool offline = false}) =>
         CachingMarketDataRepository(
           source: source,
           cache: MarketCache(db),
           isOffline: () => offline,
-          sources: () async => sources,
           clock: () => kTestNow,
         );
 
-    final realGold = {'XAU/USD': InstrumentSource.real};
-    final simGold = {'XAU/USD': InstrumentSource.simulated};
-
-    test('real gold is saved as real:XAU/USD, the pairs as sim:', () async {
-      final r = caching(_FakeRealGold(lastBar: DateTime.utc(2026, 10, 21, 14)), realGold);
+    test('gold is saved as real:XAU/USD (G1: no sim: key is written)', () async {
+      final r = caching(_FakeRealGold(lastBar: DateTime.utc(2026, 10, 21, 14)));
       await r.quotes();
       await r.candles('XAU/USD', Timeframe.h1);
       await r.flushWrites();
@@ -438,90 +396,42 @@ void main() {
       expect(await MarketCache(db).readCandles('XAU/USD', Timeframe.h1), isNull);
     });
 
-    test('a cached REAL gold is never shown as simulated (and offline with it real → shown)', () async {
-      final online = caching(_FakeRealGold(lastBar: DateTime.utc(2026, 10, 21, 14)), realGold);
+    test('offline: the cached real gold is shown (Offline pill + "Last updated")', () async {
+      final online = caching(_FakeRealGold(lastBar: DateTime.utc(2026, 10, 21, 14)));
       await online.quotes();
       await online.candles('XAU/USD', Timeframe.h1);
       await online.flushWrites();
 
-      final asSimulated = caching(SimulatedMarketDataRepository(), simGold, offline: true);
-      await expectLater(asSimulated.quotes(), throwsA(isA<MarketOfflineException>()));
-      await expectLater(asSimulated.candles('XAU/USD', Timeframe.h1), throwsA(isA<MarketOfflineException>()));
-
-      final asReal = caching(_FakeRealGold(lastBar: DateTime.utc(2026, 10, 21, 14)), realGold, offline: true);
-      expect((await asReal.quotes()).single.price, 2624);
-      expect(asReal.servingCache.value, isTrue, reason: 'Offline pill + "Last updated"');
-      expect(await asReal.candles('XAU/USD', Timeframe.h1), isNotEmpty);
+      final offline = caching(_FakeRealGold(lastBar: DateTime.utc(2026, 10, 21, 14)), offline: true);
+      expect((await offline.quotes()).single.price, 2624);
+      expect(offline.servingCache.value, isTrue, reason: 'Offline pill + "Last updated"');
+      expect(await offline.candles('XAU/USD', Timeframe.h1), isNotEmpty);
     });
 
-    test('a cached SIMULATED gold is never shown as real', () async {
-      final sim = caching(SimulatedMarketDataRepository(source: SimulatedMarketSource(clock: () => kTestNow)), simGold);
-      await sim.quotes();
-      await sim.candles('XAU/USD', Timeframe.h1);
-      await sim.flushWrites();
-
-      final asReal = caching(_FakeRealGold(lastBar: DateTime.utc(2026, 10, 21, 14)), realGold, offline: true);
-      final shown = await asReal.quotes();
-      expect(shown.map((q) => q.symbol), isNot(contains('XAU/USD')));
-      await expectLater(asReal.candles('XAU/USD', Timeframe.h1), throwsA(isA<MarketOfflineException>()));
+    test('a pre-G1 SIMULATED gold row (sim:XAU/USD) is never read', () async {
+      await MarketCache(db).saveQuotes([Quote(symbol: 'sim:XAU/USD', price: 2045, reference: 2040, time: kTestNow)], kTestNow);
+      await MarketCache(db).saveCandles('sim:XAU/USD', Timeframe.h1, _hourly(DateTime.utc(2026, 10, 21, 14), 3), kTestNow);
+      final offline = caching(_FakeRealGold(lastBar: DateTime.utc(2026, 10, 21, 14)), offline: true);
+      await expectLater(offline.quotes(), throwsA(isA<MarketOfflineException>()));
+      await expectLater(offline.candles('XAU/USD', Timeframe.h1), throwsA(isA<MarketOfflineException>()));
     });
 
     test('rows saved before R4 (no source in the key) are never read', () async {
       await MarketCache(db).saveQuotes([Quote(symbol: 'XAU/USD', price: 2045, reference: 2040, time: kTestNow)], kTestNow);
-      final r = caching(SimulatedMarketDataRepository(), simGold, offline: true);
+      final r = caching(FakeMarketDataRepository(), offline: true);
       await expectLater(r.quotes(), throwsA(isA<MarketOfflineException>()));
     });
 
     test('key helpers round-trip', () {
-      expect(MarketCache.key(InstrumentSource.real, 'XAU/USD'), 'real:XAU/USD');
-      expect(MarketCache.parseKey('sim:EUR/USD'), (InstrumentSource.simulated, 'EUR/USD'));
+      expect(MarketCache.key('XAU/USD'), 'real:XAU/USD');
+      expect(MarketCache.parseKey('real:XAU/USD'), 'XAU/USD');
+      expect(MarketCache.parseKey('sim:EUR/USD'), isNull, reason: 'pre-G1 simulated rows are never read');
       expect(MarketCache.parseKey('EUR/USD'), isNull);
     });
   });
 
-  group('signals list + assistant: no simulated model reads on the real instrument', () {
-    Future<List<Opportunity>> feedWithGold() async {
-      final repo = SimulatedSignalsRepository(source: SimulatedMarketSource(clock: () => kTestNow));
-      return [...await repo.opportunities('EUR/USD'), ...await repo.opportunities('XAU/USD')];
-    }
-
-    ProviderContainer container(List<Opportunity> feed, InstrumentResolver resolver) {
-      final c = ProviderContainer(overrides: [
-        connectivityOverride(),
-        clockProvider.overrideWith((ref) => Stream.value(kTestNow)),
-        instrumentResolverProvider.overrideWithValue(resolver),
-        signalsFeedViewModelProvider.overrideWith(() => _FixedFeed(feed)),
-      ]);
-      addTearDown(c.dispose);
-      return c;
-    }
-
-    Future<List<Opportunity>> visible(ProviderContainer c) async {
-      c.listen(visibleSignalsProvider, (_, __) {});
-      await c.read(signalsFeedViewModelProvider.future);
-      await c.read(resolvedInstrumentsProvider.future);
-      await c.read(clockProvider.future);
-      return c.read(visibleSignalsProvider).requireValue;
-    }
-
-    test('gold real → its simulated signals are left out; the pairs stay', () async {
-      final feed = await feedWithGold();
-      final shown = await visible(container(feed, FakeInstrumentResolver(real: {'XAU/USD': _goldId})));
-      expect(shown.where((o) => o.symbol == 'XAU/USD'), isEmpty);
-      final all = await visible(container(feed, const SimulatedInstrumentResolver()));
-      expect(shown.length, all.where((o) => o.symbol != 'XAU/USD').length);
-      expect(all.where((o) => o.symbol == 'XAU/USD'), isNotEmpty, reason: 'flag off: gold simulated, listed');
-    });
-
-    test('the model-read provider gives nothing for the real instrument', () async {
-      final c = container(const [], FakeInstrumentResolver(real: {'XAU/USD': _goldId}));
-      await c.read(resolvedInstrumentsProvider.future);
-      expect(await c.read(opportunitiesProvider('XAU/USD').future), isEmpty);
-    });
-  });
-
   group('screens: hidden elements on the real instrument', () {
-    testWidgets('Market (gold real, R7a3 no socket = Delayed, never Live): real price, chart; no model read, plan bands, forecast, sizing, alerts',
+    testWidgets('Market (gold, R7a3 no socket = Delayed, never Live): real price, chart, Set alert; no model read, forecast or sizing',
         (tester) async {
       final semantics = tester.ensureSemantics();
       await _pumpMarket(tester, 'XAU/USD');
@@ -536,46 +446,41 @@ void main() {
       expect(_status(tester), MarketStatus.delayed);
       expect(find.byType(FeedStatusPill), findsNothing);
       expect(find.byType(PriceChart), findsOneWidget);
-      expect(tester.widget<PriceChart>(find.byType(PriceChart)).read, isNull);
-      expect(tester.widget<PriceChart>(find.byType(PriceChart)).forecast, isNull);
-      expect(find.byType(SignalSummary), findsNothing);
       expect(find.text('Size this trade'), findsNothing);
-      expect(find.byType(ForecastToggle), findsNothing);
-      expect(find.byType(AlertsSection), findsNothing);
-      expect(find.text('Set alert'), findsNothing);
+      expect(find.text('Forecast'), findsNothing);
+      expect(find.text('Request analysis'), findsNothing);
+      // G1: alerts are always real (on the server) → Set alert on gold
+      expect(find.text('Set alert'), findsOneWidget);
       expect(tester.takeException(), isNull);
       semantics.dispose();
     });
 
-    testWidgets('U1/R7a3: real instrument = market status pill and no source tag; simulated = feed pill + Simulated tag',
+    testWidgets('U1/R7a3: gold = market status pill and no source tag; an old pair link = no tag, no feed pill',
         (tester) async {
       final semantics = tester.ensureSemantics();
       await _pumpMarket(tester, 'XAU/USD');
       expect(find.byType(FeedStatusPill), findsNothing);
       expect(find.byType(MarketStatusPill), findsOneWidget);
       expect(tester.widget<MarketStatusPill>(find.byType(MarketStatusPill)).realSource, isTrue);
-      expect(find.byType(InstrumentSourceTag), findsNothing);
       expect(find.byType(SourceTag), findsNothing);
 
       await tester.pumpWidget(const SizedBox()); // شجرة جديدة للأداة التانية
       await _pumpMarket(tester, 'EUR/USD');
-      expect(find.byType(FeedStatusPill), findsOneWidget);
-      expect(find.byType(MarketStatusPill), findsNothing);
-      expect(tester.widget<FeedStatusPill>(find.byType(FeedStatusPill)).realSource, isFalse);
-      expect(find.byType(InstrumentSourceTag), findsOneWidget);
-      expect(find.descendant(of: find.byType(InstrumentSourceTag), matching: _sourceTag(SourceKind.demo)), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp('live market data')), findsNothing);
+      expect(find.byType(FeedStatusPill), findsNothing);
+      expect(find.byType(SourceTag), findsNothing);
+      expect(find.text('Simulated'), findsNothing);
+      expect(tester.takeException(), isNull);
       semantics.dispose();
     });
 
-    testWidgets('Market (EUR/USD simulated beside real gold): Simulated tag + its model read and Set alert',
+    testWidgets('G1: an old EUR/USD link shows no simulated tag, model read, forecast or Set alert',
         (tester) async {
       await _pumpMarket(tester, 'EUR/USD');
-      expect(_sourceTag(SourceKind.demo), findsWidgets);
+      expect(find.text('Simulated'), findsNothing);
       expect(_sourceTag(SourceKind.live), findsNothing);
-      expect(find.byType(SignalSummary), findsOneWidget);
-      expect(find.byType(ForecastToggle), findsOneWidget);
-      expect(find.text('Set alert'), findsOneWidget);
+      expect(find.text('Forecast'), findsNothing);
+      expect(find.text('Request analysis'), findsNothing);
+      expect(find.text('Set alert'), findsNothing, reason: 'not an instrument the server lists');
     });
 
     testWidgets('Market closed: last price with its time and the "Market closed" pill, no endless loading',
@@ -589,10 +494,11 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Home: per-row source tags; gold row = no tag (U2), real price and no model read', (tester) async {
+    testWidgets('Home: one gold row, no source tag (U2), real price, no model read, no simulated pair', (tester) async {
       usePhoneSize(tester, height: 1800);
       await tester.pumpWidget(await testScope(const TestApp(), overrides: _hybridOverrides()));
       await tester.pumpAndSettle();
+      expect(find.byType(WatchlistRow), findsOneWidget);
       expect(find.descendant(of: _row('XAU/USD'), matching: find.byType(SourceTag)), findsNothing);
       expect(find.descendant(of: _row('XAU/USD'), matching: find.text('2624.00')), findsOneWidget);
       expect(find.descendant(of: _row('XAU/USD'), matching: find.textContaining('setup')), findsNothing);
@@ -601,21 +507,16 @@ void main() {
             of: _row('XAU/USD'), matching: find.byWidgetPredicate((w) => w.runtimeType.toString() == '_ModelReadLine')),
         findsNothing,
       );
-      expect(
-        find.descendant(
-            of: _row('EUR/USD'), matching: find.byWidgetPredicate((w) => w.runtimeType.toString() == '_ModelReadLine')),
-        findsOneWidget,
-      );
       for (final s in ['EUR/USD', 'GBP/USD', 'USD/JPY']) {
-        expect(find.descendant(of: _row(s), matching: _sourceTag(SourceKind.demo)), findsOneWidget, reason: s);
+        expect(_row(s), findsNothing, reason: s);
       }
-      expect(find.text('Simulated'), findsNWidgets(3), reason: 'no list-wide tag above mixed rows');
+      expect(find.text('Simulated'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
-    // U2: صف الذهب بالـ Home بدون شارة مصدر؛ الأزواج المحاكاة بتضل "Simulated"
+    // U2 / G1: the gold row has no source tag, and nothing says Simulated
     for (final (locale, simulated, live) in [('en', 'Simulated', 'Live'), ('ar', 'محاكاة', 'مباشر')]) {
-      testWidgets('U2 ($locale): the real Home row has no source tag, simulated rows keep "$simulated"',
+      testWidgets('U2 ($locale): the gold Home row has no source tag; no "$simulated" anywhere',
           (tester) async {
         final semantics = tester.ensureSemantics();
         usePhoneSize(tester, height: 1800);
@@ -623,39 +524,26 @@ void main() {
         await tester.pumpAndSettle();
         final gold = _row('XAU/USD');
         expect(find.descendant(of: gold, matching: find.byType(SourceTag)), findsNothing);
-        expect(find.descendant(of: gold, matching: find.byType(InstrumentSourceTag)), findsNothing);
         expect(find.descendant(of: gold, matching: find.text(live)), findsNothing);
         expect(_sourceTag(SourceKind.live), findsNothing);
-        for (final s in ['EUR/USD', 'GBP/USD', 'USD/JPY']) {
-          expect(find.descendant(of: _row(s), matching: find.text(simulated)), findsOneWidget, reason: s);
-        }
-        expect(find.text(simulated), findsNWidgets(3));
-        // الوصف الصوتي متل الشكل: الذهب بلا كلمة مصدر، المحاكى بيقول "Simulated"
+        expect(find.text(simulated), findsNothing);
         final goldLabel = tester.getSemantics(gold).label;
         expect(goldLabel, isNot(contains(live)));
         expect(goldLabel, isNot(contains(simulated)));
-        expect(tester.getSemantics(_row('EUR/USD')).label, contains(simulated));
         expect(tester.takeException(), isNull);
         semantics.dispose();
       });
     }
 
-    testWidgets('U2 text scale 2.0: the gold symbol lines up with the simulated rows, no gap where the tag was',
+    testWidgets('U2 text scale 2.0: the gold symbol line holds the symbol only, no gap where the tag was',
         (tester) async {
       usePhoneSize(tester, height: 2400);
       useLargeText(tester);
       await tester.pumpWidget(await testScope(const TestApp(), overrides: _hybridOverrides()));
       await tester.pumpAndSettle();
-      Finder hero(String s) => find.descendant(of: _row(s), matching: find.byType(MarketSymbolHero));
-      Finder wrap(String s) => find.descendant(of: _row(s), matching: find.byType(Wrap)).first;
-      final goldStart = tester.getTopLeft(hero('XAU/USD')).dx;
-      for (final s in ['EUR/USD', 'GBP/USD', 'USD/JPY']) {
-        expect(tester.getTopLeft(hero(s)).dx, goldStart, reason: s);
-        expect(find.descendant(of: _row(s), matching: _sourceTag(SourceKind.demo)), findsOneWidget, reason: s);
-      }
-      // السطر فيه الرمز بس: ما في ولد فاضي ولا مسافة بعده
-      expect(tester.widget<Wrap>(wrap('XAU/USD')).children, hasLength(1));
-      expect(tester.getSize(wrap('XAU/USD')).width, tester.getSize(hero('XAU/USD')).width);
+      // G1: السطر فيه الرمز بس (ما عاد في شارة ولا Wrap حواليه)
+      expect(find.descendant(of: _row('XAU/USD'), matching: find.byType(MarketSymbolHero)), findsOneWidget);
+      expect(find.descendant(of: _row('XAU/USD'), matching: find.byType(Wrap)), findsNothing);
       expect(find.descendant(of: _row('XAU/USD'), matching: find.byType(SourceTag)), findsNothing);
       expect(tester.takeException(), isNull);
     });

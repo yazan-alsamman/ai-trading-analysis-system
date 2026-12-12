@@ -50,12 +50,13 @@ void main() {
         'published_at': '2026-10-21T12:00:00Z',
         'sentiment': {'label': 'negative', 'score': -0.4},
         'instruments': [
+          {'symbol': 'xau/usd'},
           {'symbol': 'eur/usd'},
           {'symbol': 'BTC/USDT'},
         ],
       }))!;
       expect(article.title, 'Title');
-      expect(article.symbols, ['EUR/USD']);
+      expect(article.symbols, ['XAU/USD']); // G1: gold is the only product instrument
       expect(article.sentiment, Sentiment.negative);
       expect(article.summary, 'Short'); // N1: الملخص بس (ما في body)
       expect(article.commentsCount, 0);

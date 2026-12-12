@@ -5,12 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/json.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/network/api_config.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/api_providers.dart';
 import '../../../core/network/realtime_client.dart';
 import '../../../core/widgets/direction_badge.dart';
-import '../../ai_insights/data/ai_insights_repository.dart' show RuleBasedSetup;
+import 'prediction_read.dart';
 import '../models/ai_setup.dart';
 
 // ═══════════════════════════════════════════════════════════
@@ -221,11 +220,10 @@ final class ApiAiSetupsRepository implements AiSetupsRepository {
   }
 }
 
-/// `aiSetups` بـ USE_REAL_API → الحقيقي؛ غير هيك null (ولا AI setups أبدًا، ولا محاكاة)
-final aiSetupsRepositoryProvider = Provider<AiSetupsRepository?>((ref) {
-  if (!ref.watch(useRealApiProvider(ApiFeature.aiSetups))) return null;
-  return ApiAiSetupsRepository(ref.watch(apiClientProvider), realtime: ref.watch(realtimeClientProvider));
-});
+/// AI setups حقيقية دايمًا (G1: ما عاد في USE_REAL_API؛ ولا محاكاة أبدًا)
+final aiSetupsRepositoryProvider = Provider<AiSetupsRepository>(
+  (ref) => ApiAiSetupsRepository(ref.watch(apiClientProvider), realtime: ref.watch(realtimeClientProvider)),
+);
 
 // ── التحويل (ولا دالة بترمي: عنصر ما بينقرا = null وبينتشال) ─────────────
 

@@ -19,7 +19,6 @@ import '../../markets/data/instrument_resolver.dart';
 import '../../markets/data/market_providers.dart';
 import '../../markets/data/market_status.dart';
 import '../../markets/widgets/market_status_pill.dart';
-import '../data/ai_setups_repository.dart';
 import '../view_models/ai_setups_view_model.dart';
 import 'ai_setup_widgets.dart';
 
@@ -56,7 +55,6 @@ class AiSetupsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    if (ref.watch(aiSetupsRepositoryProvider) == null) return const SliverToBoxAdapter(child: _Unavailable());
     final symbols = ref.watch(aiSetupSymbolsProvider);
     // الاشتراك الحي طول ما التبويب مبني (مش بس لما الكرت ظاهر)
     for (final s in symbols) {
@@ -303,7 +301,8 @@ class _FollowSwitch extends ConsumerWidget {
     final follow = ref.watch(aiFollowViewModelProvider(symbol));
     final offline = ref.watch(networkStatusProvider) == NetworkStatus.offline;
     final following = follow.valueOrNull ?? false;
-    final title = symbol == 'XAU/USD' ? l10n.aiFollowGold : l10n.aiFollowSymbol(symbol);
+    // G1: الأداة الوحيدة هي الذهب
+    final title = l10n.aiFollowGold;
     final String? subtitle = offline
         ? l10n.aiFollowOffline
         : follow.hasError && !follow.hasValue

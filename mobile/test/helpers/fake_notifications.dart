@@ -50,11 +50,11 @@ class FakeNotificationsRepository implements NotificationsRepository {
   final List<String> deleted = [];
 
   static const _seeds = [
-    _Seed('signal', 'EUR/USD', Duration(minutes: 12), read: false),
+    _Seed('signal', 'XAU/USD', Duration(minutes: 12), read: false),
     _Seed('price_alert', 'XAU/USD', Duration(minutes: 47), read: false),
-    _Seed('signal', 'GBP/USD', Duration(hours: 2, minutes: 10), read: false),
+    _Seed('signal', 'XAU/USD', Duration(hours: 2, minutes: 10), read: false),
     _Seed('system', null, Duration(hours: 5), read: true),
-    _Seed('price_alert', 'USD/JPY', Duration(days: 1, hours: 2), read: true),
+    _Seed('price_alert', 'XAU/USD', Duration(days: 1, hours: 2), read: true),
     _Seed('system', null, Duration(days: 2), read: true),
   ];
 
@@ -62,20 +62,20 @@ class FakeNotificationsRepository implements NotificationsRepository {
     final ar = languageCode == 'ar';
     return switch (id) {
       'notif-1' => ar
-          ? ('EUR/USD · صعود على 1h', 'يرى النموذج احتمال 64% أن يُبلَغ الهدف قبل الوقف. هذا احتمال وليس وعدًا.')
-          : ('EUR/USD · Long on 1h', 'The model sees a 64% chance the target is reached before the stop. A probability, not a promise.'),
+          ? ('XAU/USD · صعود على 1h', 'يرى النموذج احتمال 64% أن يُبلَغ الهدف قبل الوقف. هذا احتمال وليس وعدًا.')
+          : ('XAU/USD · Long on 1h', 'The model sees a 64% chance the target is reached before the stop. A probability, not a promise.'),
       'notif-2' => ar
           ? ('XAU/USD ارتفع إلى مستواك', 'تجاوز السعر صعودًا المستوى الذي حددته. أُوقف هذا التنبيه الآن.')
           : ('XAU/USD rose to your level', 'Price crossed above the level you set. This alert is now off.'),
       'notif-3' => ar
-          ? ('GBP/USD · هبوط على 4h', 'يرى النموذج احتمال 58% أن يُبلَغ الهدف قبل الوقف. هذا احتمال وليس وعدًا.')
-          : ('GBP/USD · Short on 4h', 'The model sees a 58% chance the target is reached before the stop. A probability, not a promise.'),
+          ? ('XAU/USD · هبوط على 4h', 'يرى النموذج احتمال 58% أن يُبلَغ الهدف قبل الوقف. هذا احتمال وليس وعدًا.')
+          : ('XAU/USD · Short on 4h', 'The model sees a 58% chance the target is reached before the stop. A probability, not a promise.'),
       'notif-4' => ar
           ? ('صيانة الخدمة الليلة', 'قد تتأخر بعض التحديثات لبضع دقائق.')
           : ('Service maintenance tonight', 'Some updates may arrive a few minutes late.'),
       'notif-5' => ar
-          ? ('USD/JPY انخفض إلى مستواك', 'تجاوز السعر هبوطًا المستوى الذي حددته. أُوقف هذا التنبيه الآن.')
-          : ('USD/JPY fell to your level', 'Price crossed below the level you set. This alert is now off.'),
+          ? ('XAU/USD انخفض إلى مستواك', 'تجاوز السعر هبوطًا المستوى الذي حددته. أُوقف هذا التنبيه الآن.')
+          : ('XAU/USD fell to your level', 'Price crossed below the level you set. This alert is now off.'),
       _ => ar
           ? ('أهلًا بك في AI Trading Assistance', 'ابدأ بقائمة المتابعة في الرئيسية. التطبيق لا ينفّذ أي صفقة، وكل قرار يبقى لك.')
           : ('Welcome to AI Trading Assistance', 'Start with the watchlist on Home. The app never places trades; every decision stays with you.'),

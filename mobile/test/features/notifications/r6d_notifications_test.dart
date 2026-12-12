@@ -42,6 +42,7 @@ import 'package:trading_app/features/notifications/views/notification_preference
 import 'package:trading_app/models/user_model.dart';
 import 'package:trading_app/providers/locale_provider.dart';
 
+import '../../helpers/fake_alerts.dart';
 import '../../helpers/fake_api.dart';
 import '../../helpers/fake_chat.dart';
 import '../../helpers/fake_expert_studio.dart';
@@ -63,7 +64,7 @@ final class _Launcher implements ExternalLinkLauncher {
 }
 
 /// Alerts "server" that counts `list()` (the refresh after `price_alert`)
-class _CountingAlerts extends InMemoryAlertsRepository {
+class _CountingAlerts extends FakeAlertsRepository {
   _CountingAlerts() : super(clock: () => kTestNow);
 
   int lists = 0;
@@ -576,7 +577,7 @@ void main() {
         sharedPreferencesProvider.overrideWithValue(prefs),
         connectivityOverride(),
         apiConfigProvider.overrideWithValue(
-          const ApiConfig(baseUrl: kTestApiBaseUrl, realApi: {ApiFeature.auth, ApiFeature.realtime}),
+          const ApiConfig(baseUrl: kTestApiBaseUrl),
         ),
         authStateProvider.overrideWith((ref) => ref.watch(auth)),
         realtimeConnectorProvider.overrideWithValue(connector.call),

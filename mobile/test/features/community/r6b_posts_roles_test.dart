@@ -36,7 +36,7 @@ import '../../helpers/fake_api.dart';
 import '../../helpers/fake_auth_api.dart';
 import '../../helpers/fake_posts_repository.dart';
 import '../../helpers/test_app.dart';
-import 'posts_test.dart' show feedOf, goldReal, openComposer, openPosts, sheetField;
+import 'posts_test.dart' show feedOf, goldReal, noInstrument, openComposer, openPosts, sheetField;
 
 AppLocalizations l10nFor(String locale) => AppLocalizations(Locale(locale));
 
@@ -494,7 +494,7 @@ void main() {
       }
 
       await tester.pumpWidget(const SizedBox());
-      await openPosts(tester); // الـ resolver محاكى: ما في أداة حقيقية
+      await openPosts(tester, overrides: [noInstrument()]); // G1: الخادم ما بيعرض الذهب: ما في أداة
       await openComposer(tester);
       expect(find.text('Instrument (optional)'), findsNothing);
       expect(find.byType(ChoiceChip), findsNothing);

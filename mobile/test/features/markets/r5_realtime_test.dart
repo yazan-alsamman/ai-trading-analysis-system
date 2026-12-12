@@ -16,20 +16,18 @@ import 'package:trading_app/features/auth/auth_state.dart';
 import 'package:trading_app/features/home/widgets/watchlist_row.dart';
 import 'package:trading_app/features/markets/data/api_market_data_repository.dart';
 import 'package:trading_app/features/markets/data/caching_market_data_repository.dart';
-import 'package:trading_app/features/markets/data/hybrid_market_data_repository.dart';
 import 'package:trading_app/features/markets/data/instrument_resolver.dart';
 import 'package:trading_app/features/markets/data/market_cache.dart';
 import 'package:trading_app/features/markets/data/market_data_repository.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
 import 'package:trading_app/features/markets/data/market_status.dart';
-import 'package:trading_app/features/markets/data/simulated_market_source.dart';
+import '../../helpers/fake_market.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
 import 'package:trading_app/features/markets/views/market_screen.dart';
 import 'package:trading_app/features/markets/widgets/feed_status_pill.dart';
 import 'package:trading_app/features/markets/widgets/market_status_pill.dart';
 import 'package:trading_app/core/database/app_database_holder.dart';
 import 'package:trading_app/core/database/database_providers.dart';
-import 'package:trading_app/features/markets/models/instrument_catalog.dart';
 import 'package:trading_app/models/user_model.dart';
 
 import '../../helpers/fake_api.dart';
@@ -84,8 +82,6 @@ final class _LiveRepo implements MarketDataRepository {
   final live = StreamController<Candle>.broadcast();
   final liveAsked = <String>[];
 
-  @override
-  bool get isSimulated => false;
 
   @override
   Future<List<Instrument>> instruments() async => const [];
@@ -375,73 +371,21 @@ void main() {
       expect(current(Timeframe.h1).last, later);
       expect(current(Timeframe.h1), hasLength(26));
     });
-
-    test('a simulated instrument keeps the simulated tick merge (no live candle stream)', () async {
-      container.listen(liveCandlesProvider(('EUR/USD', Timeframe.h1)), (_, __) {});
-      await container.read(liveCandlesProvider(('EUR/USD', Timeframe.h1)).future);
-      expect(repo.liveAsked, isEmpty);
-    });
   });
 
-  group('hybrid routing (no mixing)', () {
-    test('liveCandles: gold → the real side only; EUR/USD → the simulated side (none)', () async {
-      final real = _LiveRepo();
-      final hybrid = HybridMarketDataRepository(
-        real: real,
-        simulated: SimulatedMarketDataRepository(source: SimulatedMarketSource(clock: () => kTestNow)),
-        resolver: FakeInstrumentResolver(real: {'XAU/USD': _goldId}),
-      );
-      expect(await hybrid.liveCandles('EUR/USD', Timeframe.h1).toList(), isEmpty);
-      expect(real.liveAsked, isEmpty);
-      final sub = hybrid.liveCandles('XAU/USD', Timeframe.h1).listen((_) {});
-      await flushRealtime();
-      expect(real.liveAsked, ['XAU/USD 1h']);
-      await sub.cancel();
-    });
-
-    test('ticks: real gold ticks never carry a simulated symbol and vice versa', () async {
-      final timers = FakeRealtimeTimers();
-      final connector = FakeRealtimeConnector(timers: timers);
-      final client = _client(connector, timers);
-      addTearDown(client.dispose);
-      final resolver = FakeInstrumentResolver(real: {'XAU/USD': _goldId});
-      final api = ApiMarketDataRepository(fakeApiClient(_goldServer()), resolver: resolver, now: () => kTestNow, realtime: client);
-      final hybrid = HybridMarketDataRepository(
-        real: api,
-        simulated: SimulatedMarketDataRepository(
-          source: SimulatedMarketSource(clock: () => kTestNow),
-          tickInterval: const Duration(milliseconds: 1),
-        ),
-        resolver: resolver,
-      );
-      await hybrid.quotes();
-      final batches = <List<Quote>>[];
-      final sub = hybrid.ticks().listen(batches.add);
-      await flushRealtime();
-      connector.last.push(candleFrame(_goldId, '1m', DateTime.utc(2026, 10, 21, 14, 5), 2650));
-      await Future<void>.delayed(const Duration(milliseconds: 5));
-      await sub.cancel();
-      final gold = [for (final b in batches) for (final q in b) if (q.symbol == 'XAU/USD') q];
-      expect(gold.map((q) => q.price), [2650], reason: 'gold only from the socket, never simulated');
-      expect(batches.expand((b) => b).where((q) => q.symbol != 'XAU/USD'), isNotEmpty);
-      // the socket only ever carries the real instrument
-      expect(connector.last.opsOf('subscribe'), ['candles:srv-gold:1m']);
-    });
-  });
-
-  group('gate: realtime flag + signed in', () {
+  group('gate: signed in (G1: no realtime flag)', () {
     late FakeRealtimeConnector connector;
     late FakeRealtimeTimers timers;
     late StateProvider<AuthState> auth;
 
-    ProviderContainer build(Set<ApiFeature> features) {
+    ProviderContainer build({bool signedIn = true}) {
       FlutterSecureStorage.setMockInitialValues({'auth_token': 'access-1', 'auth_refresh_token': 'r1'});
       timers = FakeRealtimeTimers();
       connector = FakeRealtimeConnector(timers: timers);
-      auth = StateProvider<AuthState>((ref) => const SignedIn(UserModel(id: 'u1', email: 'a@b.c')));
+      auth = StateProvider<AuthState>((ref) => signedIn ? const SignedIn(UserModel(id: 'u1', email: 'a@b.c')) : const SignedOut());
       final c = ProviderContainer(overrides: [
         connectivityOverride(),
-        apiConfigProvider.overrideWithValue(ApiConfig(baseUrl: kTestApiBaseUrl, realApi: features)),
+        apiConfigProvider.overrideWithValue(const ApiConfig(baseUrl: kTestApiBaseUrl)),
         authStateProvider.overrideWith((ref) => ref.watch(auth)),
         realtimeConnectorProvider.overrideWithValue(connector.call),
         realtimeTimersProvider.overrideWithValue(timers),
@@ -451,14 +395,14 @@ void main() {
       return c;
     }
 
-    test('flag off → no WebSocket at all', () {
-      final c = build({ApiFeature.auth, ApiFeature.markets});
+    test('signed out from the start → no WebSocket at all', () {
+      final c = build(signedIn: false);
       expect(c.read(realtimeClientProvider), isNull);
       expect(c.read(realtimeStateProvider), isNull);
     });
 
-    test('flag on but signed out → none; signed in → one client; logout closes it', () async {
-      final c = build({ApiFeature.auth, ApiFeature.markets, ApiFeature.realtime});
+    test('signed in → one client (always real); logout closes it', () async {
+      final c = build();
       c.listen(realtimeStateProvider, (_, __) {});
       final client = c.read(realtimeClientProvider)!;
       client.topic(RealtimeTopic.candles(_goldId, '1m')).listen((_) {});
@@ -475,7 +419,7 @@ void main() {
     });
 
     test('background and offline pause the socket; back → a fresh connection', () async {
-      final c = build({ApiFeature.markets, ApiFeature.realtime});
+      final c = build();
       final client = c.read(realtimeClientProvider)!;
       client.topic(RealtimeTopic.candles(_goldId, '1m')).listen((_) {});
       await flushRealtime();
@@ -539,14 +483,9 @@ void main() {
       container.read(simulatedOfflineProvider.notifier).state = true;
       expect(gold(), FeedStatus.offline);
     });
-
-    test('a simulated instrument ignores the socket state', () {
-      container.read(_fakeRealtimeState.notifier).state = RealtimeState.reconnecting;
-      expect(container.read(instrumentFeedStatusProvider('EUR/USD')), FeedStatus.live);
-    });
   });
 
-  group('screens (real gold on the hybrid repository, fake socket)', () {
+  group('screens (real gold on the API repository, fake socket)', () {
     late FakeRealtimeTimers timers;
     late FakeRealtimeConnector connector;
     late RealtimeClient client;
@@ -556,20 +495,16 @@ void main() {
       connector = FakeRealtimeConnector(timers: timers);
       client = _client(connector, timers);
       final resolver = FakeInstrumentResolver(real: {'XAU/USD': _goldId});
-      final source = SimulatedMarketSource(clock: () => kTestNow);
-      final hybrid = HybridMarketDataRepository(
-        real: ApiMarketDataRepository(
-          fakeApiClient(_goldServer(lastBar), now: () => kTestNow),
-          resolver: resolver,
-          now: () => kTestNow,
-          realtime: client,
-        ),
-        simulated: SimulatedMarketDataRepository(source: source),
+      final source = FakeMarketSource(clock: () => kTestNow);
+      final hybrid = ApiMarketDataRepository(
+        fakeApiClient(_goldServer(lastBar), now: () => kTestNow),
         resolver: resolver,
+        now: () => kTestNow,
+        realtime: client,
       );
       return [
         instrumentResolverProvider.overrideWithValue(resolver),
-        simulatedMarketSourceProvider.overrideWithValue(source),
+        fakeMarketSourceProvider.overrideWithValue(source),
         realtimeClientProvider.overrideWithValue(client),
         if (db == null)
           marketDataRepositoryProvider.overrideWithValue(hybrid)
@@ -583,7 +518,6 @@ void main() {
       ];
     }
 
-    FeedStatus pill(WidgetTester tester) => tester.widget<FeedStatusPill>(find.byType(FeedStatusPill)).status;
     // R7a3: real gold shows the market status (session + socket + price age)
     MarketStatus status(WidgetTester tester) => tester.widget<MarketStatusPill>(find.byType(MarketStatusPill)).status;
 
@@ -621,6 +555,8 @@ void main() {
       await tester.pump();
       expect(status(tester), MarketStatus.live);
       expect(connector.last.opsOf('subscribe'), containsAll(['candles:srv-gold:1m', 'candles:srv-gold:1h']));
+      // G1: AI setups are always real → the reconnect refreshes them too; let that request finish
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });
 
@@ -643,25 +579,6 @@ void main() {
       expect(find.text('2630.00'), findsOneWidget);
     });
 
-    testWidgets('Market (EUR/USD simulated): never on the socket, simulated pill unaffected by its state',
-        (tester) async {
-      usePhoneSize(tester, height: 1800);
-      await tester.pumpWidget(await testScope(
-        const TestApp(home: MarketScreen(symbol: 'EUR/USD')),
-        overrides: overrides(),
-      ));
-      await tester.pumpAndSettle();
-      addTearDown(client.dispose);
-      // only the Home-wide price feed (gold 1m) is on the socket; no EUR/USD topic
-      for (final socket in connector.channels) {
-        expect(socket.opsOf('subscribe').where((t) => !t.contains(_goldId)), isEmpty);
-        expect(socket.opsOf('subscribe'), isNot(contains('candles:srv-gold:1h')));
-      }
-      connector.last.serverClose(1006);
-      await tester.pump();
-      expect(pill(tester), FeedStatus.live);
-    });
-
     testWidgets('Home: the gold row follows the tick; ticks update the cached real quote (throttled write)',
         (tester) async {
       usePhoneSize(tester, height: 1800);
@@ -680,7 +597,7 @@ void main() {
       final repo = container.read(marketDataRepositoryProvider) as CachingMarketDataRepository;
       await _settle(tester, repo.flushWrites());
       final saved = await _settle(tester, container.read(marketCacheProvider).readQuotes());
-      final gold = saved!.value.where((q) => q.symbol == MarketCache.key(InstrumentSource.real, 'XAU/USD')).single;
+      final gold = saved!.value.where((q) => q.symbol == MarketCache.key('XAU/USD')).single;
       expect(gold.price, 2648.25);
     });
 
