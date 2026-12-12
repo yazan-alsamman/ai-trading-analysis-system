@@ -19,10 +19,11 @@ from .mp_eval import take
 from .mp_features import CAT, crowding, market_context, market_features, recent_perf
 from .mp_train import PARAMS
 
-PLAN = PKG / "plans" / "MODEL_POOLS_ROBUST_PLAN.md"
+NOTARGET = os.environ.get("MP_EXIT") == "notarget"
+PLAN = PKG / "plans" / ("MODEL_POOLS_NOTARGET_ROBUST_PLAN.md" if NOTARGET else "MODEL_POOLS_ROBUST_PLAN.md")
 EVAL = pd.period_range("2024-01", "2026-11", freq="M")
 SEED_SETS = [(1, 2, 3), (11, 12, 13), (21, 22, 23), (31, 32, 33), (41, 42, 43)]
-RES = REPORTS / "model_pools_robust.csv"
+RES = REPORTS / ("model_pools_robust_notarget.csv" if NOTARGET else "model_pools_robust.csv")
 
 
 def membership() -> pd.DataFrame:
@@ -102,7 +103,11 @@ def main() -> None:
     b = load()
     ctx = market_context(b)
     v1 = pd.read_parquet(OUT / "cands.parquet")
-    outcomes = v1[["m", "side", "j", "xi", "tday", "risk", "tdist", "cost", "r", "why", "mfe", "label"]]
+    outcomes = v1[["m", "side", "j", "xi", "tday", "risk", "tdist", "cost", "r", "why", "mfe", "label"]].copy()
+    if NOTARGET:                      # no-target outcomes from mp_notarget (same row order as v1)
+        nt = pd.read_parquet(OUT / "preds_notarget.parquet")
+        outcomes["r"], outcomes["xi"] = nt["r"].to_numpy(), nt["xi"].to_numpy()
+        outcomes["label"] = outcomes["r"].clip(*CLIP)
     mem = membership()
     mem = mem[mem.set_index(["m", "side"]).index.isin(outcomes.set_index(["m", "side"]).index)]
     done = set(pd.read_csv(RES)["run"]) if RES.exists() else set()
