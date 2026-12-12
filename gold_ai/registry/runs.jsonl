@@ -85,3 +85,4 @@
 {"utc": "2026-12-11T15:45:48+00:00", "experiment": "LEVELS_AUDIT_SPEC", "status": "frozen", "commit": "150b94caa5dd19a5b0e554ad83f0f5e67fb8c3c0+dirty", "sha": "e08c24f43c36"}
 {"utc": "2026-12-11T15:46:48+00:00", "experiment": "LEVELS_AUDIT", "status": "started", "commit": "eef976efbc232dae405faa6003618a7e7e236616", "spec": "e08c24f43c36"}
 {"utc": "2026-12-11T15:46:56+00:00", "experiment": "LEVELS_AUDIT", "status": "ok", "commit": "eef976efbc232dae405faa6003618a7e7e236616", "spec": "e08c24f43c36", "book_arithmetic_confirmed": true, "edge_strong_to_2025_06": false, "edge_stable_both_periods": false}
+{"utc": "2026-12-12T01:29:55+00:00", "experiment": "ZONES_V2_LOCKED_forward", "status": "ok", "commit": "3c972d9dcf8029576eee5b335e11c09056775e2f+dirty", "through": "SEMI_HOLDOUT", "trades": 1261, "total_R": 88.99868645923081, "last_month": "2026-11", "health": "OK", "seconds": 42}

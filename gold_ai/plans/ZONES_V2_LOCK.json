@@ -1,0 +1,18 @@
+{
+ "engine": "zones_v2_gold",
+ "locked": "2026-12-12",
+ "files": {
+  "gold_ai/experiments/zones_forward.py": "658a3ec8b2d0e02ca20b22b0bb4c040c71520f151f60a8d5d45833ec60a2eae6",
+  "gold_ai/experiments/zones_build.py": "7b9b42c1985ed9a204d90d74594164fa65cc74bb8d310f58c6e4facc1f28519c",
+  "gold_ai/experiments/zones_model.py": "75118b539542f1f0c03cbeaf713d2c20c219f026753eae65d511bf104d1d7835",
+  "gold_ai/experiments/zones_trend.py": "8ab26678627cb4e29b151d0058103405cf5aa4516325faf1ad9c81b13a47bcb1",
+  "gold_ai/data/bars.py": "ea0891a8b0d850f4fc730c816102eb3bf498cb59794728a6e95b4359b2d98c7a",
+  "gold_ai/data/calendar.py": "0aeed114a2f05322374ec94589363e5c6c95600bcdd6a0e35d2f182ffb472422",
+  "gold_ai/labeling/sampler.py": "45e2329f463fd40f4271c88e86f7305cd9175974c3d68d21257e6440d5bf6a59",
+  "gold_ai/periods.py": "cfff9cbb6214815607794ad6e6f2c4c65567d0c7781f42f1c3521b08e1c38cd0",
+  "gold_ai/settings.py": "de0d6facbafdac3aecec2c1ffea864dda61ca3d3d9ec7381c933bea688fbaafb",
+  "gold_ai/config/costs.yaml": "23beca575dbd7a73d5c1c4c79ba78a051e75aca8992b4f89d6dcf5e7fb0f368b",
+  "gold_ai/config/news.yaml": "96671840362cf04c25598e62f01c4462124d900232a85b4d8abd167346849f19",
+  "gold_ai/config/periods.yaml": "49c65aea758b637e32eb53e17d662ad7aff573fc9d8ea866739d38444861cb81"
+ }
+}

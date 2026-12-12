@@ -131,7 +131,7 @@ def simulate(o, h, l, spr, t, flat, j, side, stop, tgt):
     return -1, np.nan, -1
 
 
-def build(cfg: dict, market: str = "GOLD") -> pd.DataFrame:
+def build(cfg: dict, market: str = "GOLD", bars: pd.DataFrame | None = None) -> pd.DataFrame:
     CLUSTER, BUF, MIN_TGT, FALLBACK_R, TGT_RANGE, MIN_RISK, MIN_RR = (cfg[k] for k in (
         "cluster", "buf", "min_tgt", "fallback_r", "tgt_range", "min_risk", "min_rr"))
     USE, MIN_SRC = cfg["use"], cfg["min_src"]
@@ -139,7 +139,7 @@ def build(cfg: dict, market: str = "GOLD") -> pd.DataFrame:
         c = costs()
         comm_frac, comm_fix = 0.0, c["commission_lot_rt"] / c["contract_oz"]
         max_spr = c["max_spread_pts"] * c["point"]
-        b = prepare_bars(load_m1(through="SEMI_HOLDOUT", key=KEY, purpose=PURPOSE))
+        b = bars if bars is not None else prepare_bars(load_m1(through="SEMI_HOLDOUT", key=KEY, purpose=PURPOSE))
     else:
         from .markets import load_market
         b, comm_frac, comm_fix, max_spr = load_market(market, KEY, PURPOSE + " (multi-market)")

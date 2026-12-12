@@ -54,3 +54,4 @@
 {"utc": "2026-12-11T17:21:31+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "ZONES v1: monthly walk-forward through 2026-11-05 (owner approved 2026-12-11) (multi-market) [USDSEK]", "commit": "153189cb42e4a312ebdf2cb1d7d3045735407197+dirty"}
 {"utc": "2026-12-11T17:21:53+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "ZONES v1: monthly walk-forward through 2026-11-05 (owner approved 2026-12-11) (multi-market) [BITCOIN]", "commit": "153189cb42e4a312ebdf2cb1d7d3045735407197+dirty"}
 {"utc": "2026-12-11T17:22:22+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "ZONES multi: leak check after cleaning [USSPX500]", "commit": "153189cb42e4a312ebdf2cb1d7d3045735407197+dirty"}
+{"utc": "2026-12-12T01:29:16+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "ZONES v2 LOCKED: monthly forward run", "commit": "3c972d9dcf8029576eee5b335e11c09056775e2f+dirty"}
