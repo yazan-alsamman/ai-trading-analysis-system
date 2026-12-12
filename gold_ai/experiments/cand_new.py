@@ -8,10 +8,12 @@ import pandas as pd
 from ..settings import REPORTS
 from . import cand_families2 as F
 from .cand_lab import OUT, evaluate, load
-from .cand_pool import POOL_EXIT, load_pool
+from . import cand_families3 as G
+from .cand_pool import POOL_EXIT, load_dip, load_pool
 from .zones_build import KEY
 
-EXITS = ["S1_T1_H60", "S1_T2_HEOD", "S2_T2_HEOD", "S2_T0_HEOD", "S2_TRAIL_HEOD", "S3_T0_HEOD"]
+EXITS = ["S1_T1_H60", "S1_T2_HEOD", "S2_T2_HEOD", "S2_T0_HEOD", "S2_TRAIL_HEOD", "S3_T0_HEOD",
+         "Sstruct_T2_HEOD", "Sstruct_T0_HEOD"]
 
 
 def main(round_: str = "r4") -> None:
@@ -20,6 +22,8 @@ def main(round_: str = "r4") -> None:
     pool = load_pool()
     days = pd.DatetimeIndex(sorted(pd.to_datetime(b["tday"].unique())))
     pd_daily = pool.groupby(pd.to_datetime(pool["tday"]))["r"].sum().reindex(days, fill_value=0.0)
+    dip = load_dip()
+    dip_daily = dip.groupby(pd.to_datetime(dip["tday"]))["r"].sum().reindex(days, fill_value=0.0)
     t_ns = b.index.as_unit("ns").asi8
     pool_t = {s: np.sort(t_ns[pool.loc[pool["side"] == s, "m"].to_numpy()]) for s in (1, -1)}
     r4 = {
@@ -49,7 +53,18 @@ def main(round_: str = "r4") -> None:
         "down_streak_trend": lambda: F.down_streak_trend(b),
         "rsi2_m15_trend": lambda: F.rsi2_m15_trend(b),
     }
-    strategies = {"r4": r4, "r5": r5, "r6": r6}[round_]
+    r7 = {  # SMC / ICT ideas + composite multi-confirmation technical strategies
+        "fvg_retest": lambda: G.fvg_retest(b),
+        "fvg_retest_trend": lambda: G.fvg_retest(b, trend=True),
+        "order_block": lambda: G.order_block(b),
+        "order_block_trend": lambda: G.order_block(b, trend=True),
+        "bos_retest": lambda: G.bos_retest(b),
+        "sweep_mss": lambda: G.sweep_mss(b),
+        "killzone_sweep": lambda: G.killzone_sweep(b),
+        "composite_macd": lambda: G.composite_macd(b),
+        "supertrend_adx": lambda: G.supertrend_adx(b),
+    }
+    strategies = {"r4": r4, "r5": r5, "r6": r6, "r7": r7}[round_]
     rows = []
     for name, f in strategies.items():
         ev = evaluate(b, f())
@@ -66,6 +81,7 @@ def main(round_: str = "r4") -> None:
             if ex == POOL_EXIT:
                 dd = q.groupby(pd.to_datetime(q["tday"]))["r"].sum().reindex(days, fill_value=0.0)
                 row["corr_pool_daily"] = dd.corr(pd_daily)
+                row["corr_dip_daily"] = dd.corr(dip_daily)
                 tt = t_ns[q["m"].to_numpy()]
                 near = np.zeros(len(q), bool)
                 for s in (1, -1):

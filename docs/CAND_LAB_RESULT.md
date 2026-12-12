@@ -207,3 +207,31 @@ POOL16 is all breakouts, momentum and levels, so I went to different types: mean
 
 - **Daily correlation between DIP8 and POOL16: 0.11 (0.18 with a 3 ATR stop).** Nearly independent.
 - **55 candidates a day over 22 hours,** all near zero. This is the base the model will choose from.
+
+## 8. SMC / ICT ideas and composite technical strategies (round seven)
+**The request (owner):** entirely new ideas such as SMC/ICT, or composite strategies with several entry confirmations.
+**Exact definitions:** in `cand_families3.py`. They use completed bars only. **Numbers:** `gold_ai/reports/cand_new_r7.csv`.
+
+| Strategy | A day | R (2 ATR, 2R/end of day) | R (3 ATR, end of day) | R (structural stop) | 2016–19 | 2020–23 | 2024–26 | Corr. POOL16 | Corr. DIP8 |
+|---|---|---|---|---|---|---|---|---|---|
+| Random | | −0.049 | −0.031 | | | | | | |
+| FVG retest (M5) | 2.9 | −0.047 | −0.032 | −0.115 | −0.09 | −0.04 | +0.02 | 0.52 | 0.05 |
+| FVG + H4 trend | 1.5 | −0.035 | −0.027 | −0.104 | −0.10 | −0.04 | +0.07 | 0.41 | 0.51 |
+| Order block (M15) | 0.2 | −0.063 | −0.041 | −0.136 | −0.19 | −0.01 | +0.04 | 0.14 | 0.01 |
+| Order block + trend | 0.1 | −0.051 | −0.035 | −0.104 | | | | 0.13 | 0.13 |
+| BOS + retest (with the trend) | 3.9 | −0.015 | **+0.001** | −0.133 | −0.07 | −0.02 | +0.06 | 0.47 | **0.69** |
+| Liquidity sweep + MSS (M5) | 8.6 | −0.045 | −0.027 | −0.102 | −0.10 | −0.04 | +0.02 | 0.60 | 0.09 |
+| Killzone sweeps (London/NY) | 1.4 | −0.052 | −0.027 | −0.159 | −0.06 | −0.03 | −0.07 | −0.24 | 0.11 |
+| **Composite: EMA + MACD + RSI + VWAP + H4 trend** | 1.2 | **+0.028** | **+0.030** | | −0.07 | +0.06 | +0.11 | 0.40 | 0.46 |
+| Supertrend + ADX + trend | 0.5 | −0.033 | −0.011 | | −0.03 | −0.03 | −0.03 | 0.23 | 0.43 |
+
+**The reading:**
+- **Most SMC/ICT ideas, run on their own, behave like random** (FVG, order block, sweep + MSS, killzones).
+- **The ones that are better than random are the same things we already have under a different name:**
+  - BOS + retest is a pullback within the trend: its correlation with DIP8 is 0.69.
+  - FVG and the sweep are highly correlated with POOL16 (0.5–0.6).
+- **SMC structural stops (behind the gap or the block) are very bad, −0.10 to −0.16.** The stop is small, so the cost eats it. This matches what we saw before.
+- **The composite strategy with several confirmations is the only positive raw one (+0.03):**
+  - positive in 7 of 11 years, and its sells aren't losing;
+  - but it isn't independent: correlation 0.4–0.46 with the two pools.
+- **Conclusion:** we don't need more candidates of the same kinds. 55 a day is enough. New ideas from the same candles mostly overlap with what we have.
