@@ -2,15 +2,18 @@
 session, revealing bars without ever sending one past the cursor, orders and SL on revealed
 bars, "next event", finishing with a score and a report, ownership and limits."""
 
+import gzip
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.security import create_access_token
 from app.models.economic_event import EconomicEvent
+from app.models.sim import SimCandle
 from app.sim import importer
 from app.sim.engine import Bar
 from app.sim.scenarios import BY_KEY
@@ -215,3 +218,20 @@ async def test_upsert_many_bars_in_chunks(session: AsyncSession):
     assert stored == len(many) > 4_000
     again = await importer.upsert(session, SC.symbol, many, keep_all=True)  # idempotent
     assert again == stored
+
+
+async def test_import_fadi_csv_gz_with_spread(session: AsyncSession, tmp_path):
+    """Fadi's export: UTC ``YYYY-MM-DD HH:MM:SS`` open minute, spread in USD, gzipped."""
+    path = tmp_path / "xau_m1.csv.gz"
+    body = "time,open,high,low,close,spread\n2020-03-10 00:00:00,1650,1652,1649,1651,0.25\n"
+    path.write_bytes(gzip.compress(body.encode()))
+    read, kept = await importer.from_file(session, path, "XAUUSD", None, False)
+    assert (read, kept) == (1, 1)
+    row = (
+        await session.execute(
+            select(SimCandle).where(
+                SimCandle.symbol == "XAUUSD", SimCandle.ts == datetime(2020, 3, 10, tzinfo=UTC)
+            )
+        )
+    ).scalar_one()
+    assert row.spread == 0.25 and row.close == 1651

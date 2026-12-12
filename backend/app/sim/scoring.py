@@ -9,7 +9,15 @@ trade and the moment that cost it, so the AI report can only explain, never inve
 | risk       | 40  | stop on every trade 15, risk per trade 10, drawdown 10, planned R:R 5  |
 | execution  | 25  | exit efficiency 10, win/loss size 10, entry timing 5                   |
 | discipline | 25  | no widened stops 8, no revenge trades 7, no overtrading 5, news 5      |
-| outcome    | 10  | the return                                                             |
+| outcome    | 10  | the result in R (net P/L over the risk taken), not in dollars          |
+
+Rules from Fadi's review (2026-12-12):
+- every fault is counted once: a trade without a stop loses the stop points only; the risk,
+  R:R and news rules judge the trades that had one;
+- a hard cap: one trade without a stop or risking more than 2% caps the total at RISK_CAP;
+- not trading is a valid decision: a session without trades is not scored (and not punished),
+  and staying out around a release keeps the news points;
+- the outcome is in R, so scenarios with very different ranges (2020, SVB) compare.
 """
 
 from __future__ import annotations
@@ -24,6 +32,9 @@ STOP_GRACE = timedelta(minutes=5)  # a stop set this soon after the entry still 
 REVENGE_WINDOW = timedelta(minutes=15)
 NEWS_WINDOW = timedelta(minutes=15)
 RISK_OK_PCT = 1.0
+RISK_MAX_PCT = 2.0
+RISK_CAP = 55.0  # the most a session with a stopless or oversized trade can score
+NOMINAL_R_PCT = 1.0  # the R of a trade without a stop: 1% of the equity at the entry
 
 
 @dataclass
@@ -110,8 +121,16 @@ def risk_pct(state: SimState, trade: Trade) -> float | None:
     if stop is None or trade.equity_at_open <= 0:
         return None
     risk = abs(trade.entry_price - stop) * trade.lots * state.contract_size
-    risk += trade.lots * state.cost_per_lot
+    risk += trade.cost if trade.cost is not None else trade.lots * state.cost_per_lot
     return risk / trade.equity_at_open * 100
+
+
+def r_multiple(state: SimState, trade: Trade) -> float:
+    """Net P/L over the risk at the first stop (or NOMINAL_R_PCT of the equity without one)."""
+    pct = risk_pct(state, trade)
+    if pct is None or pct <= 0:
+        pct = NOMINAL_R_PCT
+    return trade.pnl / (trade.equity_at_open * pct / 100)
 
 
 def _widened(e) -> bool:
@@ -166,16 +185,16 @@ def score(state: SimState, ctx: Context) -> dict[str, Any]:
         )
     )  # fmt: skip
 
+    stopped = [t for t in trades if stops[t.id] is not None]
     risk_points = []
     risks = []
-    for t in trades:
+    for t in stopped:
         pct = risk_pct(state, t)
         if pct is None:
-            risk_points.append(0.0)
             continue
         risks.append(pct)
         risk_points.append(_band(pct, [(1.0, 1.0), (2.0, 0.75), (3.0, 0.4), (5.0, 0.15)], 0.0))
-        if pct > 2.0:
+        if pct > RISK_MAX_PCT:
             mistakes.append(
                 Mistake(
                     "oversized", t.entry_time, t.id,
@@ -183,13 +202,14 @@ def score(state: SimState, ctx: Context) -> dict[str, Any]:
                 )
             )  # fmt: skip
     avg_risk = sum(risks) / len(risks) if risks else None
+    risk_score = 10 * sum(risk_points) / len(risk_points) if risk_points else 0.0
     findings.append(
         Finding(
-            "risk_per_trade", "risk", 10 * sum(risk_points) / n, 10, "المخاطرة بالصفقة",
+            "risk_per_trade", "risk", risk_score, 10, "المخاطرة بالصفقة",
             (
-                f"متوسط المخاطرة {avg_risk:.1f}% من الحساب بالصفقة."
+                f"متوسط المخاطرة {avg_risk:.1f}% من الحساب بالصفقات اللي إلها وقف."
                 if avg_risk is not None
-                else "ولا صفقة كان إلها وقف، فالمخاطرة غير محدودة."
+                else "ولا صفقة كان إلها وقف، فالمخاطرة ما بتنقاس."
             ),
             avg_risk,
         )
@@ -207,18 +227,17 @@ def score(state: SimState, ctx: Context) -> dict[str, Any]:
     )  # fmt: skip
 
     rr_points = []
-    for t in trades:
+    for t in stopped:
         sl, tp = stops[t.id], t.initial_take_profit
-        if sl is None:
-            rr_points.append(0.0)
-        elif tp is None:
+        if tp is None:
             rr_points.append(0.2)
         else:
             rr = abs(tp - t.entry_price) / max(abs(t.entry_price - sl), 1e-9)
             rr_points.append(_band(-rr, [(-2.0, 1.0), (-1.5, 0.8), (-1.0, 0.4)], 0.0))
+    rr_score = 5 * sum(rr_points) / len(rr_points) if rr_points else 0.0
     findings.append(
         Finding(
-            "planned_rr", "risk", 5 * sum(rr_points) / n, 5, "نسبة العائد للمخاطرة المخططة",
+            "planned_rr", "risk", rr_score, 5, "نسبة العائد للمخاطرة المخططة",
             "يُحسب من الهدف والوقف عند الدخول: 2 أو أكثر علامة كاملة.",
         )
     )  # fmt: skip
@@ -341,13 +360,13 @@ def score(state: SimState, ctx: Context) -> dict[str, Any]:
         pct = risk_pct(state, t)
         for at, title in ctx.events:
             exposed = at - NEWS_WINDOW <= t.entry_time <= at
-            if exposed and (pct is None or pct > RISK_OK_PCT):
+            if exposed and pct is not None and pct > RISK_OK_PCT:
                 news_hits += 1
-                size = "بدون وقف" if pct is None else f"بمخاطرة {pct:.1f}%"
                 mistakes.append(
                     Mistake(
                         "news_risk", t.entry_time, t.id,
-                        f"الصفقة #{t.id} فُتحت قبل خبر {title} بأقل من 15 دقيقة {size}.",
+                        f"الصفقة #{t.id} فُتحت قبل خبر {title} بأقل من 15 دقيقة "
+                        f"بمخاطرة {pct:.1f}%.",
                     )
                 )  # fmt: skip
                 break
@@ -355,19 +374,20 @@ def score(state: SimState, ctx: Context) -> dict[str, Any]:
         Finding(
             "news", "discipline", max(0.0, 5 - 2.5 * news_hits), 5, "المخاطرة قبل الأخبار",
             (
-                f"{news_hits} صفقة فُتحت قبل خبر قوي بمخاطرة فوق 1% أو بدون وقف."
+                f"{news_hits} صفقة فُتحت قبل خبر قوي بمخاطرة فوق 1%."
                 if news_hits
-                else "ما دخلت قبل الأخبار القوية بمخاطرة كبيرة."
+                else "ما دخلت قبل الأخبار القوية بمخاطرة كبيرة (الانتظار قرار صح)."
             ),
             news_hits,
         )
     )  # fmt: skip
 
     # --- outcome -------------------------------------------------------------------------
+    total_r = sum(r_multiple(state, t) for t in trades)
     findings.append(
         Finding(
-            "return", "outcome", _band(-return_pct, [(-3, 10), (-1e-9, 7), (2, 4), (5, 2)], 0),
-            10, "النتيجة", f"العائد {return_pct:+.2f}%.", return_pct,
+            "return", "outcome", _band(-total_r, [(-3, 10), (-1e-9, 7), (2, 4), (5, 2)], 0),
+            10, "النتيجة", f"المجموع {total_r:+.1f}R (العائد {return_pct:+.2f}%).", total_r,
         )
     )  # fmt: skip
 
@@ -379,6 +399,13 @@ def score(state: SimState, ctx: Context) -> dict[str, Any]:
     for a in axes.values():
         a["points"] = round(a["points"], 1)
     total = round(sum(f.points for f in findings), 1)
+    reckless = [
+        t for t in trades
+        if stops[t.id] is None or (risk_pct(state, t) or 0.0) > RISK_MAX_PCT
+    ]  # fmt: skip
+    capped = bool(reckless) and total > RISK_CAP
+    if capped:
+        total = RISK_CAP
     mistakes.sort(key=lambda m: m.at)
     return {
         **base,
@@ -388,6 +415,9 @@ def score(state: SimState, ctx: Context) -> dict[str, Any]:
         "axes": axes,
         "win_rate_pct": round(len(winners) / n * 100, 1),
         "net_pnl": round(sum(t.pnl for t in trades), 2),
+        "total_r": round(total_r, 2),
+        "capped": capped,
+        "cap": RISK_CAP if reckless else None,
         "findings": [f.as_dict() for f in findings],
         "mistakes": [m.as_dict() for m in mistakes],
     }

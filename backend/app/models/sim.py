@@ -39,6 +39,7 @@ class SimCandle(Base):
     low: Mapped[float] = mapped_column(Double)
     close: Mapped[float] = mapped_column(Double)
     volume: Mapped[float] = mapped_column(Double, default=0.0, server_default=text("0"))
+    spread: Mapped[float | None] = mapped_column(Double, nullable=True)  # USD, MT5 minimum
 
 
 class SimSession(Base):

@@ -31,6 +31,7 @@ def upgrade() -> None:
         sa.Column("low", sa.Double(), nullable=False),
         sa.Column("close", sa.Double(), nullable=False),
         sa.Column("volume", sa.Double(), nullable=False, server_default=sa.text("0")),
+        sa.Column("spread", sa.Double(), nullable=True),
     )
     op.create_table(
         "sim_sessions",

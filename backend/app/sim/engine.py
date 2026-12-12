@@ -28,6 +28,8 @@ from app.sim.scenarios import Scenario
 
 EPS = 1e-9
 STOP_OUT_LEVEL = 0.5  # equity / margin used
+NEWS_COST_WINDOW = timedelta(minutes=5)
+NEWS_COST_FACTOR = 2.0
 EQUITY_SAMPLE = timedelta(minutes=15)
 
 Side = Literal["buy", "sell"]
@@ -40,6 +42,7 @@ class Bar(BaseModel):
     high: float
     low: float
     close: float
+    spread: float | None = None  # the broker's (minimum) spread in the minute, in USD
 
 
 class SimError(Exception):
@@ -65,6 +68,7 @@ class Position(BaseModel):
     margin: float
     equity_at_open: float
     risk_usd: float | None = None  # loss at the initial stop, cost included; None without one
+    cost: float | None = None  # the round trip cost fixed at the fill (spread, news margin)
     mae: float = 0.0  # the worst move against the position, in price units
     mfe: float = 0.0  # the best move for it
     order_id: int
@@ -142,6 +146,9 @@ class SimState(BaseModel):
     equity_peak: float = 0.0
     max_drawdown_pct: float = 0.0
     stop_outs: int = 0
+    spread: float | None = None  # of the bar being processed (or the last one)
+    news_times: list[datetime] = Field(default_factory=list)  # high-impact releases
+    news_cost_factor: float = NEWS_COST_FACTOR
 
     # --- money -----------------------------------------------------------------------------
 
@@ -150,6 +157,15 @@ class SimState(BaseModel):
 
     def gross(self, side: str, entry: float, price: float, lots: float) -> float:
         return (price - entry) * self.direction(side) * lots * self.contract_size
+
+    def trade_cost(self, lots: float, at: datetime) -> float:
+        """The round trip cost of ``lots`` opened at ``at``: the larger of the scenario's
+        floor and the bar's spread, times NEWS_COST_FACTOR within NEWS_COST_WINDOW of a
+        high-impact release (MT5 keeps the minimum spread of each minute: news costs more)."""
+        per_lot = max(self.cost_per_lot, (self.spread or 0.0) * self.contract_size)
+        if any(abs(at - t) <= NEWS_COST_WINDOW for t in self.news_times):
+            per_lot *= self.news_cost_factor
+        return lots * per_lot
 
     def margin_for(self, price: float, lots: float) -> float:
         return price * lots * self.contract_size / max(self.leverage, 1)
@@ -215,6 +231,7 @@ def new_state(scenario: Scenario) -> SimState:
 def warm_up(state: SimState, bar: Bar) -> None:
     """The last bar before the start: the price a first market order fills at."""
     state.last_price = bar.close
+    state.spread = bar.spread
     state.last_time = bar.ts
     if not state.equity_curve:
         state.equity_curve.append((bar.ts + timedelta(minutes=1), round(state.equity(), 2)))
@@ -392,14 +409,16 @@ def _fill(state: SimState, order: Order, price: float, at: datetime) -> Position
     if tp is not None and (tp <= price if up else tp >= price):
         tp = None
     equity = state.equity()
+    cost = state.trade_cost(order.lots, at)
     risk = None
     if sl is not None:
-        risk = abs(price - sl) * order.lots * state.contract_size + order.lots * state.cost_per_lot
+        risk = abs(price - sl) * order.lots * state.contract_size + cost
     position = Position(
         id=state._id(), side=order.side, lots=order.lots, entry_price=price, entry_time=at,
         stop_loss=sl, take_profit=tp, initial_stop_loss=sl, initial_take_profit=tp,
         margin=margin, equity_at_open=round(equity, 2),
-        risk_usd=round(risk, 2) if risk is not None else None, order_id=order.id,
+        risk_usd=round(risk, 2) if risk is not None else None, cost=round(cost, 2),
+        order_id=order.id,
     )  # fmt: skip
     state.positions.append(position)
     order.status = "filled"
@@ -415,7 +434,7 @@ def _fill(state: SimState, order: Order, price: float, at: datetime) -> Position
 
 def _close(state: SimState, position: Position, price: float, at: datetime, reason: str) -> Trade:
     gross = state.gross(position.side, position.entry_price, price, position.lots)
-    cost = position.lots * state.cost_per_lot
+    cost = position.cost if position.cost is not None else position.lots * state.cost_per_lot
     pnl = gross - cost
     state.balance += pnl
     state.positions = [p for p in state.positions if p.id != position.id]
@@ -489,6 +508,7 @@ def _sample(state: SimState, at: datetime, force: bool = False) -> None:
 def step(state: SimState, bar: Bar) -> None:
     """One revealed 1m bar: pending fills, SL/TP exits, then the mark to market."""
     end = bar.ts + timedelta(minutes=1)
+    state.spread = bar.spread
     for order in [o for o in state.orders if o.status == "pending"]:
         fill = _order_trigger(order, bar)
         if fill is not None:
@@ -549,10 +569,10 @@ def aggregate(bars: list[Bar], interval: timedelta) -> list[Bar]:
             last.high = max(last.high, bar.high)
             last.low = min(last.low, bar.low)
             last.close = bar.close
+            if bar.spread is not None:
+                last.spread = max(last.spread or 0.0, bar.spread)
         else:
-            out.append(
-                Bar(ts=bucket_ts, open=bar.open, high=bar.high, low=bar.low, close=bar.close)
-            )
+            out.append(bar.model_copy())
     return out
 
 

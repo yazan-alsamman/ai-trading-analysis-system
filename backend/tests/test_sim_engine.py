@@ -183,3 +183,25 @@ def test_aggregate_and_atr():
     assert len(agg) == 2
     assert agg[0].open == 100 and agg[0].close == 104.5 and agg[0].high == 105
     assert engine.atr(agg) == pytest.approx(6.0)  # 110 - 104
+
+
+def flat_spread(ts: datetime, spread: float) -> Bar:
+    return Bar(ts=ts, open=1700, high=1700, low=1700, close=1700, spread=spread)
+
+
+def test_cost_uses_the_spread_and_a_news_margin():
+    s = engine.new_state(SC)
+    t0 = datetime(2022, 9, 13, 12, 0, tzinfo=UTC)
+    s.news_times = [t0 + timedelta(minutes=30)]
+    engine.warm_up(s, Bar(ts=t0, open=1700, high=1700, low=1700, close=1700, spread=0.2))
+    floor = SC.cost_per_lot  # 0.20 * 100 = 20 < the floor
+    engine.place_order(s, side="buy", type_="market", lots=1)
+    assert s.positions[0].cost == floor
+    engine.step(s, flat_spread(t0 + timedelta(minutes=1), 0.8))
+    engine.place_order(s, side="buy", type_="market", lots=1)
+    assert s.positions[1].cost == 80  # 0.80 spread on 100 oz
+    engine.step(s, flat_spread(t0 + timedelta(minutes=27), 0.8))
+    engine.place_order(s, side="buy", type_="market", lots=1)
+    assert s.positions[2].cost == 80 * engine.NEWS_COST_FACTOR
+    engine.finish(s)
+    assert [t.cost for t in s.trades] == [floor, 80, 160]

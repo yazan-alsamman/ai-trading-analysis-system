@@ -166,3 +166,57 @@ async def test_build_uses_a_valid_model_answer(monkeypatch):
     built = await report.build(SC, s, result)
     assert built["source"] == "model" and built["model"] == "test-model"
     assert built["mistakes"][0]["detail"] == "الصفقة #3 خسرت."
+
+
+# --- Fadi's review (2026-12-12) ----------------------------------------------------------------
+
+
+def test_a_missing_stop_is_counted_once():
+    """One stopless trade among disciplined ones loses the stop points only, not the risk,
+    R:R or news points again."""
+    s = fresh()
+    engine.place_order(s, side="buy", type_="market", lots=0.05, stop_loss=1690, take_profit=1720)
+    engine.step(s, bar(0, 1700, 1721, 1699, 1715))
+    engine.place_order(s, side="buy", type_="market", lots=0.01)  # no stop, tiny
+    engine.step(s, flat(1, 1716))
+    engine.finish(s)
+    result = scoring.score(s, scoring.Context(events=[(T0 + timedelta(minutes=5), "CPI")]))
+    assert finding(result, "stop_coverage")["points"] == 7.5
+    assert finding(result, "risk_per_trade")["points"] == 10
+    assert finding(result, "planned_rr")["points"] == 5
+    assert finding(result, "news")["points"] == 5
+
+
+def test_a_stopless_or_oversized_trade_caps_the_total():
+    s = fresh()
+    engine.place_order(s, side="buy", type_="market", lots=0.02)  # no stop, small, wins
+    engine.step(s, bar(0, 1700, 1760, 1699, 1750))
+    engine.close_position(s, s.positions[0].id)
+    engine.finish(s)
+    result = scoring.score(s, scoring.Context())
+    assert result["cap"] == scoring.RISK_CAP
+    assert result["total"] <= scoring.RISK_CAP
+    assert "انحدّت" in report.template(result).summary
+    tidy = scoring.score(disciplined(), scoring.Context())
+    assert tidy["cap"] is None and tidy["capped"] is False
+
+
+def test_outcome_is_in_r():
+    """The same 1R loss scores the same whatever the dollar size."""
+    totals = []
+    for lots, sl in ((0.05, 1690), (0.01, 1650)):  # $50 at 10 points, $50 at 50 points
+        s = fresh()
+        engine.place_order(s, side="buy", type_="market", lots=lots, stop_loss=sl)
+        engine.step(s, bar(0, 1700, 1700, sl - 1, sl))
+        engine.finish(s)
+        result = scoring.score(s, scoring.Context())
+        totals.append(finding(result, "return"))
+    assert totals[0]["points"] == totals[1]["points"]
+    assert -1.2 < totals[0]["value"] < -0.9
+
+
+def test_waiting_out_a_release_keeps_the_news_points():
+    s = disciplined()
+    far = T0 + timedelta(hours=5)
+    result = scoring.score(s, scoring.Context(events=[(far, "NFP")]))
+    assert finding(result, "news")["points"] == 5

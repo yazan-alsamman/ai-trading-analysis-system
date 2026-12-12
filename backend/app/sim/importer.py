@@ -2,8 +2,9 @@
 
 - ``from_file``: an MT5 "Export Bars" file (``<DATE> <TIME> <OPEN> ...``, tab separated, in
   the broker's server time: pass ``source_tz``, Europe/Athens for FxPro) or a plain CSV with a
-  header ``time,open,high,low,close[,volume]`` (ISO 8601 or epoch seconds, UTC unless
-  ``source_tz``). The repository's ``ai-service/tools/mt5/ExportHistory.mq5`` writes the first.
+  header ``time,open,high,low,close[,spread]`` (spread in USD; ISO 8601 or epoch seconds, UTC
+  unless ``source_tz``; ``.csv.gz`` is read too). The repository's
+  ``ai-service/tools/mt5/ExportHistory.mq5`` writes the first.
 - ``from_candles``: copy the platform's own 1m candles of an instrument (for a scenario inside
   the period the live feed has stored).
 - ``demo_bars``: synthetic bars for development only (a random walk): never on production.
@@ -14,6 +15,7 @@ Only bars inside a scenario window (history start to end) are kept unless ``keep
 from __future__ import annotations
 
 import csv
+import gzip
 import math
 import random
 from collections.abc import Iterable
@@ -31,7 +33,7 @@ from app.models.sim import SimCandle
 from app.sim.engine import Bar
 from app.sim.scenarios import SCENARIOS
 
-CHUNK = 4_000  # 7 parameters a row; asyncpg allows 32,767 a statement
+CHUNK = 4_000  # 8 parameters a row; asyncpg allows 32,767 a statement
 
 
 def in_scenarios(symbol: str, ts: datetime) -> bool:
@@ -76,6 +78,11 @@ def parse_lines(lines: Iterable[str], source_tz: str | None = None) -> list[Bar]
                     high=float(row[fields["high"]]),
                     low=float(row[fields["low"]]),
                     close=float(row[fields["close"]]),
+                    spread=(
+                        float(row[fields["spread"]])
+                        if "spread" in fields and row[fields["spread"]].strip()
+                        else None
+                    ),
                 )
             )
     for b in bars:
@@ -95,13 +102,13 @@ async def upsert(
         stmt = insert(SimCandle).values(
             [
                 {"symbol": symbol, "ts": b.ts, "open": b.open, "high": b.high, "low": b.low,
-                 "close": b.close}
+                 "close": b.close, "spread": b.spread}
                 for b in chunk
             ]
         )  # fmt: skip
         stmt = stmt.on_conflict_do_update(
             index_elements=["symbol", "ts"],
-            set_={c: stmt.excluded[c] for c in ("open", "high", "low", "close")},
+            set_={c: stmt.excluded[c] for c in ("open", "high", "low", "close", "spread")},
         )
         await session.execute(stmt)
     await session.commit()
@@ -111,10 +118,11 @@ async def upsert(
 async def from_file(
     session: AsyncSession, path: Path, symbol: str, source_tz: str | None, keep_all: bool
 ) -> tuple[int, int]:
-    with path.open(encoding="utf-8-sig", errors="replace") as fh:
-        text = fh.read()
-    if "\x00" in text:  # MT5 may write UTF-16
-        text = path.read_text(encoding="utf-16")
+    raw = gzip.decompress(path.read_bytes()) if path.suffix == ".gz" else path.read_bytes()
+    if raw[:2] in (b"\xff\xfe", b"\xfe\xff") or b"\x00" in raw[:200]:  # MT5 may write UTF-16
+        text = raw.decode("utf-16")
+    else:
+        text = raw.decode("utf-8-sig", errors="replace")
     bars = parse_lines(text.splitlines(), source_tz)
     return len(bars), await upsert(session, symbol, bars, keep_all)
 

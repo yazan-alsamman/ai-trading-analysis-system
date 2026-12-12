@@ -227,8 +227,8 @@ DEFAULT_DRILLS = [
 def template(score: dict[str, Any]) -> Report:
     if score.get("status") == "no_trades":
         return Report(
-            summary="ما فتحت ولا صفقة بهالسيناريو، فما في درجة. أحياناً عدم التداول قرار صحيح "
-            "بالأزمات، بس التمرين بيحتاج صفقات لنقيّم إدارتك للمخاطر.",
+            summary="ما فتحت ولا صفقة بهالسيناريو، وهاد مش غلط: عدم التداول بالأزمات قرار "
+            "صحيح كتير أوقات. ما في درجة لأنو ما في قرارات نقيّمها، عيد السيناريو إذا بدك تقييم.",
             strengths=["حافظت على رأس المال كامل."],
             mistakes=[],
             drills=DEFAULT_DRILLS,
@@ -247,6 +247,8 @@ def template(score: dict[str, Any]) -> Report:
     summary = f"درجتك {total_text} من 100 (تقدير {score['grade']})، والعائد {score['return_pct']}%."
     if best_axis:
         summary += f" أقوى محور عندك: {AXIS_AR[best_axis]}."
+    if score.get("capped"):
+        summary += f" الدرجة انحدّت عند {score['cap']:.0f} لأنو في صفقة بلا وقف أو بمخاطرة فوق 2%."
     by_kind: dict[str, dict[str, Any]] = {}
     for m in score.get("mistakes", []):
         by_kind.setdefault(m["kind"], m)

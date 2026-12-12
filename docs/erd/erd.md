@@ -549,6 +549,7 @@ erDiagram
         double low
         double close
         double volume
+        double spread
     }
     sim_sessions {
         uuid id PK

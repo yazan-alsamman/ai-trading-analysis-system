@@ -64,26 +64,44 @@ async def _bars(
     session: AsyncSession, symbol: str, start: datetime, end: datetime, limit: int = MAX_1M_ROWS
 ) -> list[Bar]:
     rows = await session.execute(
-        select(SimCandle.ts, SimCandle.open, SimCandle.high, SimCandle.low, SimCandle.close)
+        select(
+            SimCandle.ts,
+            SimCandle.open,
+            SimCandle.high,
+            SimCandle.low,
+            SimCandle.close,
+            SimCandle.spread,
+        )
         .where(SimCandle.symbol == symbol, SimCandle.ts >= start, SimCandle.ts < end)
         .order_by(SimCandle.ts)
         .limit(limit)
     )
-    return [Bar(ts=r.ts, open=r.open, high=r.high, low=r.low, close=r.close) for r in rows]
+    return [_bar(r) for r in rows]
+
+
+def _bar(row) -> Bar:
+    return Bar(
+        ts=row.ts, open=row.open, high=row.high, low=row.low, close=row.close, spread=row.spread
+    )
 
 
 async def _last_bar_before(session: AsyncSession, symbol: str, at: datetime) -> Bar | None:
     row = (
         await session.execute(
-            select(SimCandle.ts, SimCandle.open, SimCandle.high, SimCandle.low, SimCandle.close)
+            select(
+                SimCandle.ts,
+                SimCandle.open,
+                SimCandle.high,
+                SimCandle.low,
+                SimCandle.close,
+                SimCandle.spread,
+            )
             .where(SimCandle.symbol == symbol, SimCandle.ts < at)
             .order_by(SimCandle.ts.desc())
             .limit(1)
         )
     ).first()
-    return (
-        Bar(ts=row.ts, open=row.open, high=row.high, low=row.low, close=row.close) if row else None
-    )
+    return _bar(row) if row else None
 
 
 async def coverage(session: AsyncSession) -> dict[str, dict[str, Any]]:
@@ -284,6 +302,8 @@ async def start(session: AsyncSession, user: User, key: str, step: str) -> SimSe
         raise _error(409, "not_available", "this scenario's bars are not imported yet")
     state = engine.new_state(scenario)
     engine.warm_up(state, warm)
+    releases = await _events(session, scenario.start, scenario.end)
+    state.news_times = [e.scheduled_at for e in releases if e.scheduled_at]
     now = datetime.now(UTC)
     sim = SimSession(
         user_id=user.id,

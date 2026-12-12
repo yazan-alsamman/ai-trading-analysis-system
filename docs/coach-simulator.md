@@ -27,8 +27,10 @@ market at the start only, never what came after.
 | `gold-rates-2022-09` | 2022-09-12 → 2022-09-23 (CPI + FOMC) | intermediate |
 | `gold-svb-2023-03` | 2023-03-09 → 2023-03-24 | intermediate |
 
-Each starts with a 10,000 USD account, leverage 1:100, 1 lot = 100 oz, a 30 USD round-trip
-cost per lot, lots 0.01 to 20. A scenario shows `history_days` of bars before its start.
+Each starts with a 10,000 USD account, leverage 1:100, 1 lot = 100 oz, lots 0.01 to 20.
+**Cost**: fixed at the fill, per lot the larger of 30 USD and the bar's spread × 100 oz, doubled
+within 5 minutes of a high-impact USD release (MT5 keeps each minute's *minimum* spread, so
+news minutes would look too cheap). A scenario shows `history_days` of bars before its start.
 
 ## Importing bars
 
@@ -39,8 +41,9 @@ repository. Only bars inside a scenario window are kept (unless `--keep-all`).
 # an MT5 "Export Bars" file (ai-service/tools/mt5/ExportHistory.mq5 with GOLD_name=GOLD),
 # server time Europe/Athens for FxPro
 python -m app.cli sim-import --file GOLDFX_M1_2018_2026.csv --source-tz Europe/Athens
-# or a CSV with time,open,high,low,close (UTC unless --source-tz)
-python -m app.cli sim-import --file xau_m1.csv
+# or a CSV with time,open,high,low,close[,spread] (UTC unless --source-tz; spread in USD),
+# plain or .csv.gz, like Fadi's FxPro export (2020-2024, UTC open minute, 2026-12-12)
+python -m app.cli sim-import --file xau_m1_2020_2024.csv.gz
 # or the platform's own 1m candles (a scenario inside the period the feed has stored)
 python -m app.cli sim-import --from-candles XAU/USD
 ```
@@ -81,17 +84,22 @@ result: the outcome is 10 points.
 | axis | rule | points |
 |---|---|---|
 | risk | a stop on each trade (at entry or within 5 minutes) | 15 × share of trades |
-| risk | risk per trade (loss at the first stop + cost, % of equity): ≤1% full, ≤2% 75%, ≤3% 40%, ≤5% 15%, more or no stop 0 | 10 × average |
+| risk | risk per trade, trades with a stop (loss at the first stop + cost, % of equity): ≤1% full, ≤2% 75%, ≤3% 40%, ≤5% 15%, more 0 | 10 × average |
 | risk | max drawdown: ≤3% 10, ≤6% 7, ≤10% 4, ≤20% 1, more or a stop out 0 | 10 |
-| risk | planned reward:risk: ≥2 full, ≥1.5 80%, ≥1 40%; a stop but no target 20% | 5 × average |
+| risk | planned reward:risk, trades with a stop: ≥2 full, ≥1.5 80%, ≥1 40%; no target 20% | 5 × average |
 | execution | exit efficiency of the winners (captured move / best move available) | 10 |
 | execution | average win / average loss: ≥1.5 10, ≥1 7, ≥0.7 4, else 1 | 10 |
 | execution | entry timing: trades that never went more than one 15m ATR against you | 5 × share |
 | discipline | widened or removed stops: −4 each | 8 |
 | discipline | revenge trades (opened ≤15 min after a loss, same size or bigger): −3.5 each | 7 |
 | discipline | trades per trading day: ≤6 5, ≤10 3, ≤15 1 | 5 |
-| discipline | opened ≤15 min before a high-impact USD release with risk > 1% or no stop: −2.5 each | 5 |
-| outcome | return: ≥3% 10, >0 7, ≥−2% 4, ≥−5% 2 | 10 |
+| discipline | opened ≤15 min before a high-impact USD release with a stop and risk > 1%: −2.5 each | 5 |
+| outcome | the sum of R (net P/L / risk at the first stop; 1% of equity without one): ≥3R 10, >0 7, ≥−2R 4, ≥−5R 2 | 10 |
+
+Fadi's review (2026-12-12): a fault counts once (a stopless trade loses the stop points
+only); **cap**: one trade without a stop or risking more than 2% caps the total at 55; not
+trading is a valid decision (no score, no penalty; staying out of a release keeps the news
+points); the outcome is in R so 2020 and SVB compare.
 
 Grades: A ≥ 85, B ≥ 70, C ≥ 55, D ≥ 40, F below. A session without a trade has no score.
 Every point lost is listed with its trade number and time (`mistakes`).

@@ -647,6 +647,7 @@ Base class used for declarative class definitions.
 | `low` | double precision | no |  |  |
 | `close` | double precision | no |  |  |
 | `volume` | double precision | no | `0` |  |
+| `spread` | double precision | yes |  |  |
 
 **Constraints**
 
