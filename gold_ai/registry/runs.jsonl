@@ -92,3 +92,5 @@
 {"utc": "2026-12-12T03:13:49+00:00", "experiment": "MODEL_POOLS_TRAIN", "status": "finished", "commit": "db0795c84292d745cc09114ff4a58f7843a4df80+dirty", "plan": "8a968c0bcc39"}
 {"utc": "2026-12-12T03:18:07+00:00", "experiment": "MODEL_POOLS_ROBUST", "status": "started", "commit": "f581c77fa728e0531e5d37c045c0d8c54f39cba0", "plan": "5f17c241994c"}
 {"utc": "2026-12-12T03:34:43+00:00", "experiment": "MODEL_POOLS_ROBUST", "status": "finished", "commit": "d73b6cf0de83a48d523ccb4398a0ca8c07877b94+dirty", "plan": "5f17c241994c"}
+{"utc": "2026-12-12T03:41:39+00:00", "experiment": "MODEL_POOLS_V2", "status": "started", "commit": "25db21843fe819407499298ad5770e8f6cde8e07", "plan": "edcbd80448f9"}
+{"utc": "2026-12-12T03:49:09+00:00", "experiment": "MODEL_POOLS_V2", "status": "finished", "commit": "ba140f86a879f556850eff1042617406afa2c48e", "plan": "edcbd80448f9"}

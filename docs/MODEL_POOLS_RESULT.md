@@ -133,3 +133,33 @@
    - Our explanation: COMPRESS added 10% new candidates of a different kind, so it changed the training mix.
    - So the model is sensitive to **what we add**, not to **what we remove**.
 - The daily Sharpe stays low (0.2–0.7) whatever we do.
+
+---
+
+## v2: "identity card" features for each signal (plan `MODEL_POOLS_PLAN_v2.md`, sha edcbd804…)
+- **28 new features** (`mp_setup.py`): the impulse and the pullback at two scales, RSI and the z-score with the trade, the trigger candle, time since the day's extremes, and tick-volume activity.
+- **The fork session:**
+  - confirmed no leakage (the cut test), and checked the zigzag by hand on 600/600 rows;
+  - measured the ceiling: 2024–26 v1 0.019 → v1+setup 0.022 (random placebo 0.014), so the ceiling barely rose (`docs/MP_SETUP_CEILING_RESULT.md`).
+
+| 2024–26 | v1 (3 seed sets) | v2 (3 seed sets) |
+|---|---|---|
+| R/trade | +0.030 / +0.018 / +0.026 | +0.019 / +0.029 / +0.026 (mean **+0.025**) |
+| Lift over random | +0.035 / +0.024 / +0.033 | +0.028 / +0.038 / +0.036 |
+| Daily Sharpe | 0.50 / 0.30 / 0.43 | 0.32 / 0.49 / 0.45 |
+| 2024 | **−0.019 in all three** | **+0.014 / +0.029 / +0.017** |
+| 2025 | +0.078 / +0.046 / +0.057 | +0.017 / +0.017 / +0.031 |
+| 2026 | +0.046 / +0.040 / +0.054 | +0.028 / +0.040 / +0.031 |
+| Lift over random 2018–23 | +0.024 / +0.030 / +0.022 | **+0.038 / +0.039 / +0.047** |
+
+**The written conditions:**
+1. The mean of v2 (+0.025) beats the best of v1 (+0.030)? ✘
+2. Beats random in all three sets? ✔
+3. Lift in 2018–23 not lower than v1? ✔ (higher)
+- → **v2 isn't an improvement under the main condition.**
+
+**What changed, though:**
+- **v2 spread the profit more evenly over the years:** the three years positive in all three sets, while v1 always loses 2024.
+- v2's lift in the old years is clearly higher.
+- But the total and the daily Sharpe didn't go up.
+- **The new features took 21% of the model's importance.** The strongest of them: the duration of the original move (`z10_imp_min`) and its size.
