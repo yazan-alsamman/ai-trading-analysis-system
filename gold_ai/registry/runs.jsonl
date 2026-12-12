@@ -125,3 +125,5 @@
 {"utc": "2026-12-12T09:31:39+00:00", "experiment": "MODEL_POOLS_HYBRID", "status": "ok", "commit": "0cb7f6da5f1ff24e5a7a1a5314b7d4b4122dc20c+dirty", "plan": "adda355bcd8a"}
 {"utc": "2026-12-12T09:40:12+00:00", "experiment": "BOOK_TRIAD", "status": "started", "commit": "ff1e84d8276dfa648d9c242db413a8b0efda5083+dirty", "plan": "9abae96ee74b"}
 {"utc": "2026-12-12T09:40:25+00:00", "experiment": "BOOK_TRIAD", "status": "finished", "commit": "ff1e84d8276dfa648d9c242db413a8b0efda5083+dirty", "plan": "9abae96ee74b"}
+{"utc": "2026-12-12T09:45:55+00:00", "experiment": "BOOK4_LOCKED_run", "status": "ok", "commit": "f9403548ba2c8e4148e6ff3d51580c64199fdf00+dirty", "through": "2026-11-05", "dSharpe": 1.705336419036844, "total_R": 299.17606780320557, "maxDD": -72.2781221233889}
+{"utc": "2026-12-12T09:46:21+00:00", "experiment": "BOOK4_LOCKED_run", "status": "ok", "commit": "b649f7c6a2e5ca8bedb333173e05995a5e0cfc6a+dirty", "through": "2026-11-05", "dSharpe": 1.705336419036844, "total_R": 299.17606780320557, "maxDD": -72.2781221233889}
