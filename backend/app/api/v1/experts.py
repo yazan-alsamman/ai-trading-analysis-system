@@ -8,6 +8,7 @@ from fastapi import APIRouter, Query, Response, status
 
 from app.api.deps import CurrentUser, SessionDep
 from app.experts import service
+from app.models.expert import SubscriptionStatus
 from app.schemas.common import Page
 from app.schemas.experts import (
     EarningsRead,
@@ -15,6 +16,7 @@ from app.schemas.experts import (
     ExpertDetail,
     ExpertProfileIn,
     ExpertProfileRead,
+    ExpertSubscriberRead,
     PlanIn,
     PlanRead,
     PlanUpdate,
@@ -102,3 +104,19 @@ async def deactivate_plan(plan_id: uuid.UUID, user: CurrentUser, session: Sessio
 @router.get("/me/earnings", response_model=EarningsRead)
 async def my_earnings(user: CurrentUser, session: SessionDep):
     return await service.earnings(session, user)
+
+
+@router.get("/me/subscribers", response_model=Page[ExpertSubscriberRead])
+async def my_subscribers(
+    user: CurrentUser,
+    session: SessionDep,
+    status_: Annotated[SubscriptionStatus | None, Query(alias="status")] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+):
+    """The expert's subscribers (name, plan, status, period), newest first. Experts only (403
+    otherwise). ``status`` filters (trialing, active, past_due, canceled, expired)."""
+    items, total = await service.my_subscribers(
+        session, user, status_=status_, limit=limit, offset=offset
+    )
+    return Page[ExpertSubscriberRead](items=items, total=total, limit=limit, offset=offset)
