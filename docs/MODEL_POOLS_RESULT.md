@@ -163,3 +163,34 @@
 - v2's lift in the old years is clearly higher.
 - But the total and the daily Sharpe didn't go up.
 - **The new features took 21% of the model's importance.** The strongest of them: the duration of the original move (`z10_imp_min`) and its size.
+
+---
+
+## Freedom to learn direction (plan `MODEL_POOLS_DIR_PLAN.md`, sha f44d57ee…)
+**The arms:**
+- **M** = v1 (mirror);
+- **D** = v1 + buy/sell;
+- **R** = raw features + buy/sell;
+- **T** = a no-AI rule: only candidates in the direction of the daily trend.
+
+| 2024–26 | Per day | R/trade | Winning days | Best 10 days | Daily Sharpe | Buy % (2024/25/26) | By year (2024/25/26) | 2018–23 |
+|---|---|---|---|---|---|---|---|---|
+| M | 6.0 | +0.030 | 46.6% | 127% | 0.50 | 56/68/38 | −0.019 / +0.078 / +0.046 | −0.036 |
+| D | 5.9 | +0.031 | 46.7% | 126% | 0.52 | 58/69/36 | −0.022 / +0.082 / +0.051 | **−0.024** |
+| R | 6.0 | **+0.036** | 48.9% | 102% | **0.62** | 60/**81**/44 | −0.037 / **+0.155** / +0.010 | **−0.060** |
+| T + random at the same count | 8.6 | +0.024 | 48.8% | 144% | 0.52 | 75% | −0.022 / +0.072 / +0.035 | −0.058 |
+| **T all candidates with the trend (raw)** | **44** | **+0.029** | 46.1% | 91% | **0.69** | 77% | −0.021 / +0.087 / +0.013 | −0.054 |
+
+**The reading:**
+1. **D ≈ M:** knowing buy/sell on top of the mirror didn't change anything in 2024–26 (it's within seed noise: v1 ranges 0.018–0.036). It's slightly better in 2018–23.
+2. **R** is the best on paper in 2024–26, **but all of its gain is from 2025:**
+   - 81% buys;
+   - +0.155 in 2025;
+   - while 2024 is −0.037 and 2026 +0.010;
+   - and in 2018–23 it's the worst (−0.060).
+   - This is exactly "riding a year's trend", the same pattern as ED and P2.
+3. **The surprise is the simple rule:**
+   - all candidates in the direction of the daily trend, with no model, give +0.029 and Sharpe 0.69 in 2024–26, at 44 trades a day;
+   - that's the same level as the model.
+   - **That means most of what the model "chooses" in 2024–26 can be got with one trend rule.**
+- **The verdict per the plan:** R beats M and T in R/trade, but the gain is inside the seed noise, comes from one year, and is clearly worse in the old years. → **Freedom of direction doesn't add anything reliable.** The gain is the trend.
