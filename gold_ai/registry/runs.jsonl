@@ -132,3 +132,5 @@
 {"utc": "2026-12-12T10:25:42+00:00", "experiment": "NEW_ENGINE_SCREEN", "status": "started", "commit": "ee06cf48d52d4b073bf1723b90a1c71c2dec60e8+dirty", "plan": "31563400a60a"}
 {"utc": "2026-12-12T10:26:22+00:00", "experiment": "NEW_ENGINE_SCREEN", "status": "started", "commit": "ee06cf48d52d4b073bf1723b90a1c71c2dec60e8+dirty", "plan": "31563400a60a"}
 {"utc": "2026-12-12T10:27:02+00:00", "experiment": "NEW_ENGINE_SCREEN", "status": "finished", "commit": "ee06cf48d52d4b073bf1723b90a1c71c2dec60e8+dirty", "plan": "31563400a60a", "passed": 1}
+{"utc": "2026-12-12T10:30:24+00:00", "experiment": "BOOK5", "status": "started", "commit": "9599e52e7497203d0c0f0305049bcd92c3f2b964+dirty", "plan": "5c5ce0b01a0c"}
+{"utc": "2026-12-12T10:30:37+00:00", "experiment": "BOOK5", "status": "finished", "commit": "9599e52e7497203d0c0f0305049bcd92c3f2b964+dirty", "plan": "5c5ce0b01a0c"}
