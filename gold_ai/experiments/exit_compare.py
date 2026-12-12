@@ -59,7 +59,7 @@ def main() -> None:
         js = (cand["m"].to_numpy() + 1).astype(np.int64)
         sd = cand["side"].to_numpy().astype(np.int64)
         for st, tt in EXITS:
-            r, w, mfe = sim_dyn(o, h, l, spr, t, flat, js, sd, risks[st].astype(np.float64),
+            r, w, mfe, _ = sim_dyn(o, h, l, spr, t, flat, js, sd, risks[st].astype(np.float64),
                                 tg[st][tt].astype(np.float64), 1 if tt == "partial" else 0, comm)
             q = pd.DataFrame({"tday": tday[js], "r": r}).dropna()
             for wn, (a, z) in WINDOWS.items():

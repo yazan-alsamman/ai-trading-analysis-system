@@ -42,6 +42,7 @@ def sim_dyn(o, h, l, spr, t, flat, js, sides, risks, tdist, partial, comm):
     r = np.full(n, np.nan)
     why = np.full(n, -1, np.int64)
     mfe = np.full(n, np.nan)
+    xout = np.full(n, -1, np.int64)
     for q in range(n):
         j, s, rk, td = js[q], sides[q], risks[q], tdist[q]
         fill = o[j] + spr[j] if s > 0 else o[j]
@@ -110,7 +111,8 @@ def sim_dyn(o, h, l, spr, t, flat, js, sides, risks, tdist, partial, comm):
             r[q] = (s * (px - fill) - comm) / rk
             why[q] = w
         mfe[q] = s * (best - fill) / rk
-    return r, why, mfe
+        xout[q] = xi
+    return r, why, mfe, xout
 
 
 def candidates() -> pd.DataFrame:
@@ -182,7 +184,7 @@ def run() -> pd.DataFrame:
     out = []
     for st in STOPS:
         for tt in TARGETS:
-            r, w, mfe = sim_dyn(o, h, l, spr, t, flat, js, sides, risks[st].astype(np.float64),
+            r, w, mfe, _ = sim_dyn(o, h, l, spr, t, flat, js, sides, risks[st].astype(np.float64),
                                 tg[st][tt].astype(np.float64), 1 if tt == "partial" else 0, comm)
             d = base.copy()
             d["stop"], d["target"] = st, tt

@@ -86,3 +86,5 @@
 {"utc": "2026-12-11T15:46:48+00:00", "experiment": "LEVELS_AUDIT", "status": "started", "commit": "eef976efbc232dae405faa6003618a7e7e236616", "spec": "e08c24f43c36"}
 {"utc": "2026-12-11T15:46:56+00:00", "experiment": "LEVELS_AUDIT", "status": "ok", "commit": "eef976efbc232dae405faa6003618a7e7e236616", "spec": "e08c24f43c36", "book_arithmetic_confirmed": true, "edge_strong_to_2025_06": false, "edge_stable_both_periods": false}
 {"utc": "2026-12-12T01:29:55+00:00", "experiment": "ZONES_V2_LOCKED_forward", "status": "ok", "commit": "3c972d9dcf8029576eee5b335e11c09056775e2f+dirty", "through": "SEMI_HOLDOUT", "trades": 1261, "total_R": 88.99868645923081, "last_month": "2026-11", "health": "OK", "seconds": 42}
+{"utc": "2026-12-12T02:58:17+00:00", "experiment": "MODEL_POOLS_TRAIN", "status": "started", "commit": "b5e1b4c9edb9829c78c8c2cf7ddc41b2f278a692+dirty", "plan": "330b0f22a7b4"}
+{"utc": "2026-12-12T03:05:42+00:00", "experiment": "MODEL_POOLS_TRAIN", "status": "finished", "commit": "b5e1b4c9edb9829c78c8c2cf7ddc41b2f278a692+dirty", "plan": "330b0f22a7b4"}
