@@ -146,3 +146,10 @@
 {"utc": "2026-12-12T11:51:38+00:00", "experiment": "AGREE_SELECTOR", "status": "finished", "commit": "cfa9c2e4e5f8e8807b1da10f7bf9a3dadca90e3c+dirty", "plan": "e6ffdbc15b4b", "chosen": "None"}
 {"utc": "2026-12-12T11:54:41+00:00", "experiment": "AGREE_V2", "status": "started", "commit": "0587104c280c6f72e766b052b5f5d5708266acb0+dirty", "plan": "ef2611beedad"}
 {"utc": "2026-12-12T11:54:50+00:00", "experiment": "AGREE_V2", "status": "finished", "commit": "0587104c280c6f72e766b052b5f5d5708266acb0+dirty", "plan": "ef2611beedad", "chosen": "None"}
+{"utc": "2026-12-12T12:18:21+00:00", "experiment": "MOMENTUM_FILTER", "status": "started", "commit": "50b3c9409133549de967fd3589f3d6faea21ca1f+dirty", "plan": "f3969a7ed624"}
+{"utc": "2026-12-12T12:18:31+00:00", "experiment": "MOMENTUM_FILTER", "status": "finished", "commit": "50b3c9409133549de967fd3589f3d6faea21ca1f+dirty", "plan": "f3969a7ed624", "chosen": "None"}
+{"utc": "2026-12-12T12:22:39+00:00", "experiment": "MOMENTUM_FILTER_MODEL", "status": "started", "commit": "08b1339725c82615493df1c29508a33fbd35b573+dirty", "plan": "51433da79087"}
+{"utc": "2026-12-12T12:22:50+00:00", "experiment": "MOMENTUM_FILTER_MODEL", "status": "finished", "commit": "08b1339725c82615493df1c29508a33fbd35b573+dirty", "plan": "51433da79087", "chosen": "MOD_LOW3"}
+{"utc": "2026-12-12T12:26:55+00:00", "experiment": "DEDUP", "status": "started", "commit": "53357c06037dd52bc00214657450d2782aba3633+dirty", "plan": "b2a095fca025"}
+{"utc": "2026-12-12T12:27:09+00:00", "experiment": "DEDUP", "status": "finished", "commit": "53357c06037dd52bc00214657450d2782aba3633+dirty", "plan": "b2a095fca025", "chosen": "None"}
+{"utc": "2026-12-12T13:41:33+00:00", "experiment": "UNIFIED_ENGINE", "status": "plan_frozen", "commit": "4a04e95f4b519bc6d0ba553509c6aaba774b068a+dirty", "plan": "1f209501cbe1"}
