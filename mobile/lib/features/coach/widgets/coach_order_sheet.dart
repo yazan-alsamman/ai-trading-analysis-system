@@ -95,7 +95,8 @@ class _OrderSheetState extends ConsumerState<_OrderSheet> {
     final lots = _parse(_lots);
     final risk = entry == null || lots == null ? null : sc.plannedRisk(entry, _parse(_stop), lots);
     final riskPct = risk == null ? null : risk / widget.session.account.equity * 100;
-    final riskColor = riskPct == null ? c.danger : (riskPct <= 1 ? c.up : (riskPct <= 2 ? c.warning : c.danger));
+    // المخاطرة مش اتجاه: محايد ≤ 1%، تحذير ≤ 2%، خطر فوق (النص بيحكي الرقم)
+    final riskColor = riskPct == null ? c.danger : (riskPct <= 1 ? c.fg2 : (riskPct <= 2 ? c.warning : c.danger));
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -263,7 +264,7 @@ class _LevelsSheetState extends ConsumerState<_LevelsSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('#${p.id} ${coachSide(l10n, p.side)} ${coachLots(p.lots)}', style: context.textTheme.titleMedium),
+              Text('#${p.id} ${coachSide(l10n, p.side)} ${ltr(coachLots(p.lots))}', style: context.textTheme.titleMedium),
               const SizedBox(height: AppSpacing.xs),
               Text(l10n.coachWidenWarning, style: context.textTheme.bodySmall),
               const SizedBox(height: AppSpacing.md),

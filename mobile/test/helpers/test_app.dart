@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:trading_app/features/coach/data/coach_repository.dart';
 import 'package:trading_app/app/router/app_router.dart';
 import 'package:trading_app/app/router/app_routes.dart';
 import 'package:trading_app/app/router/navigator_key.dart';
@@ -61,6 +62,7 @@ import 'fake_expert_studio.dart';
 import 'fake_expert_subscribers.dart';
 import 'fake_notifications.dart';
 import 'fake_assistant.dart';
+import 'fake_coach.dart';
 import 'package:trading_app/features/assistant/data/assistant_repository.dart';
 import 'package:trading_app/features/assistant/data/chart_analysis_repository.dart';
 import 'package:trading_app/features/assistant/data/chart_image_picker.dart';
@@ -222,6 +224,8 @@ Future<ProviderScope> testScope(
       assistantRepositoryProvider.overrideWith((ref) => FakeAssistantRepository()),
       chartAnalysisRepositoryProvider.overrideWith((ref) => FakeChartAnalysisRepository()),
       chartImagePickerProvider.overrideWith((ref) => FakeChartImagePicker()),
+      // C1: المدرّب حقيقي دايمًا؛ الافتراضي مطفي (كرت Signals مخفي، ولا شبكة)
+      coachRepositoryProvider.overrideWith((ref) => FakeCoachServer.off()),
       ...overrides,
     ],
     child: child,

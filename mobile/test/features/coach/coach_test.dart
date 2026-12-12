@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trading_app/core/data/json.dart';
+import 'package:trading_app/core/widgets/markdown_text.dart';
 import 'package:trading_app/features/coach/data/coach_models.dart';
 import 'package:trading_app/features/coach/data/coach_repository.dart';
 import 'package:trading_app/features/coach/views/coach_screen.dart';
@@ -113,7 +114,8 @@ void main() {
   });
 
   for (final locale in ['en', 'ar']) {
-    testWidgets('scenario list: available and coming soon ($locale)', (tester) async {
+    // C1: كان "available and coming soon"؛ هلق السيناريو المش متاح مخفي (§2 ولا "قريبًا")
+    testWidgets('scenario list: available shown, unavailable hidden ($locale)', (tester) async {
       usePhoneSize(tester, height: 2400);
       final repo = FakeCoachRepository(current: _session());
       await tester.pumpWidget(await testScope(
@@ -125,7 +127,9 @@ void main() {
       expect(tester.takeException(), isNull);
       final texts = _texts(tester);
       expect(texts, contains(locale == 'en' ? 'Trading coach' : 'المدرّب التدريبي'));
-      expect(texts, contains(locale == 'en' ? 'Coming soon' : 'قريبًا'));
+      expect(texts, isNot(contains(locale == 'en' ? 'Coming soon' : 'قريبًا')));
+      expect(texts, contains(repo.current.scenario.title(locale == 'ar')));
+      expect(texts, isNot(contains('COVID crash')), reason: 'available: false is hidden');
     });
 
     testWidgets('replay: next asks the server ($locale)', (tester) async {
@@ -159,7 +163,8 @@ void main() {
       final texts = _texts(tester);
       expect(texts, contains('40'));
       expect(texts, contains('D'));
-      expect(texts, contains(repo.current.report!.summary));
+      // C1: الملخّص بـ MarkdownText (باتجاه كل فقرة)
+      expect(tester.widgetList<MarkdownText>(find.byType(MarkdownText)).map((m) => m.source), contains(repo.current.report!.summary));
       expect(texts, contains(locale == 'en' ? 'Coach’s report' : 'تقرير المدرّب'));
     });
   }

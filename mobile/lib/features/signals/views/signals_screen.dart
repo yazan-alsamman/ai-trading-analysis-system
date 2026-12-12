@@ -7,6 +7,7 @@ import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/not_advice_notice.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../coach/data/coach_repository.dart';
 import '../widgets/ai_setups_section.dart';
 
 /// تبويب "Signals" = بيانات حقيقية بس (R7a2، قرار المستخدم 2026-12-12): الـ AI
@@ -21,13 +22,18 @@ class SignalsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final gutter = AppSpacing.gutter(context);
+    // C1: كرت المدرّب بس لما الخادم يقول الميزة شغّالة (مطفية / مش معروفة = مخفي)
+    final coachOn = ref.watch(coachAvailableProvider).valueOrNull ?? false;
 
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
           // فشل قسم بيضل بقسمه (رسالته + Try again)، فما في snackbar هون
-          onRefresh: () => AiSetupsSection.refresh(ref),
+          onRefresh: () {
+            ref.invalidate(coachScenariosProvider);
+            return AiSetupsSection.refresh(ref);
+          },
           color: context.colors.accent,
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -37,10 +43,11 @@ class SignalsScreen extends ConsumerWidget {
                 padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
                 sliver: const AiSetupsSection(),
               ),
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, 0),
-                sliver: const SliverToBoxAdapter(child: CoachLink()),
-              ),
+              if (coachOn)
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, 0),
+                  sliver: const SliverToBoxAdapter(child: CoachLink()),
+                ),
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(gutter, AppSpacing.lg, gutter, AppSpacing.xxl),
                 sliver: const SliverToBoxAdapter(child: NotAdviceNotice()),

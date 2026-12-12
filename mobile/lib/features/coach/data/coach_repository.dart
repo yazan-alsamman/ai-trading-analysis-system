@@ -9,7 +9,10 @@ import '../../markets/models/market_models.dart';
 import 'coach_models.dart';
 
 // `/me/sim` (docs/coach-simulator.md). دايمًا الخادم: ما في محاكاة محليّة، والميزة
-// مقفولة بـ SIM_COACH_ENABLED عالخادم (مقفولة = 404 → "مش متاحة").
+// مقفولة بـ SIM_COACH_ENABLED عالخادم (مقفولة = 503 `not_configured` من
+// `GET /me/sim/scenarios`، backend `service.require_enabled`؛ خادم قديم = 404).
+// ما في حقل لغة بأي طلب (العقد ما فيه): العناوين EN + AR جاية سوا، والتقرير عربي.
+// تدريب بس: حساب افتراضي على بيانات تاريخية، ولا مرة مال حقيقي.
 
 /// إنهاء الجلسة بيستنى تقرير الـ AI (النموذج، Gemini، القالب): لحد ~45 ث
 const kCoachFinishTimeout = Duration(seconds: 60);
@@ -111,3 +114,15 @@ final coachRepositoryProvider = Provider<CoachRepository>((ref) => ApiCoachRepos
 final coachScenariosProvider = FutureProvider.autoDispose<List<CoachScenario>>((ref) => ref.watch(coachRepositoryProvider).scenarios());
 
 final coachSessionsProvider = FutureProvider.autoDispose<List<CoachSessionSummary>>((ref) => ref.watch(coachRepositoryProvider).sessions());
+
+/// كرت "Trading coach" بتبويب Signals (C1): بيطلع بس لما الخادم يقول الميزة شغّالة
+/// (`GET /me/sim/scenarios` = 200). مطفية (503 `not_configured` / 404) أو مش
+/// معروفة بعد خطأ = مخفي (قسم بلا دعم من الخادم بينخفى). ما إلو علاقة بـ aiSetups.
+final coachAvailableProvider = FutureProvider.autoDispose<bool>((ref) async {
+  try {
+    await ref.watch(coachScenariosProvider.future);
+    return true;
+  } catch (_) {
+    return false;
+  }
+});

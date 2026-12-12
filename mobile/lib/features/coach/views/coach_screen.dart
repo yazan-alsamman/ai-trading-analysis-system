@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/app_navigator.dart';
-import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
@@ -14,7 +13,8 @@ import '../data/coach_repository.dart';
 import '../widgets/coach_format.dart';
 
 /// المدرّب التدريبي: السيناريوهات التاريخية + جلساتك. الضغط على "ابدأ" بيسأل عن
-/// خطوة الإعادة وبيفتح الجلسة.
+/// خطوة الإعادة وبيفتح الجلسة. C1: سيناريو مش متاح مخفي (ولا "قريبًا")، فاضي /
+/// مطفي / offline / خطأ + Try again، وسوم المهارات بلغة التطبيق.
 class CoachScreen extends ConsumerWidget {
   const CoachScreen({super.key});
 
@@ -24,6 +24,7 @@ class CoachScreen extends ConsumerWidget {
     final gutter = AppSpacing.gutter(context);
     final scenarios = ref.watch(coachScenariosProvider);
     final sessions = ref.watch(coachSessionsProvider);
+    final byKey = {for (final s in scenarios.valueOrNull ?? const <CoachScenario>[]) s.key: s};
 
     Future<void> refresh() async {
       ref.invalidate(coachScenariosProvider);
@@ -56,17 +57,32 @@ class CoachScreen extends ConsumerWidget {
                         ],
                       ],
                       error: (error, _) => [
-                        if (error is ApiException && error.kind == ApiErrorKind.notFound)
+                        if (coachIsOff(error))
                           EmptyState(icon: Icons.school_outlined, title: l10n.coachOffTitle, message: l10n.coachOffBody)
+                        else if (coachIsOffline(error))
+                          EmptyState(
+                            icon: Icons.cloud_off_rounded,
+                            title: l10n.subsOfflineTitle,
+                            message: l10n.dashOfflineSection,
+                            actionLabel: l10n.tryAgain,
+                            onAction: refresh,
+                          )
                         else
-                          ErrorState(message: coachErrorText(l10n, error), onRetry: () => ref.invalidate(coachScenariosProvider)),
+                          ErrorState(message: coachErrorText(l10n, error), onRetry: refresh),
                       ],
-                      data: (list) => [
-                        for (final s in list) ...[
-                          _ScenarioCard(scenario: s),
-                          const SizedBox(height: AppSpacing.md),
-                        ],
-                      ],
+                      data: (list) {
+                        // سيناريو شموعه مش مستوردة = مخفي (§2: ولا "قريبًا")
+                        final ready = [for (final s in list) if (s.available) s];
+                        if (ready.isEmpty) {
+                          return [EmptyState(icon: Icons.school_outlined, title: l10n.coachEmptyTitle, message: l10n.coachEmptyBody, illustrated: true)];
+                        }
+                        return [
+                          for (final s in ready) ...[
+                            _ScenarioCard(scenario: s),
+                            const SizedBox(height: AppSpacing.md),
+                          ],
+                        ];
+                      },
                     ),
                     if (sessions.valueOrNull?.isNotEmpty ?? false) ...[
                       const SizedBox(height: AppSpacing.sm),
@@ -74,7 +90,7 @@ class CoachScreen extends ConsumerWidget {
                       const SizedBox(height: AppSpacing.xs),
                       AppCard(
                         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-                        child: Column(children: [for (final s in sessions.value!) _SessionTile(item: s)]),
+                        child: Column(children: [for (final s in sessions.value!) _SessionTile(item: s, scenario: byKey[s.scenarioKey])]),
                       ),
                     ],
                   ],
@@ -126,41 +142,57 @@ class _ScenarioCardState extends ConsumerState<_ScenarioCard> {
     final c = context.colors;
     final s = widget.scenario;
     final ar = l10n.isArabic;
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Semantics(header: true, child: Text(s.title(ar), style: context.textTheme.titleMedium))),
-              const SizedBox(width: AppSpacing.xs),
-              CoachPill(text: coachDifficulty(l10n, s.difficulty), color: coachDifficultyColor(c, s.difficulty)),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xxs),
-          Text(
-            '${ltr('${coachDate(s.start)} → ${coachDate(s.end)}')} · ${l10n.coachDays('${s.days.round()}')}',
-            style: context.textTheme.bodySmall,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(s.briefing(ar), style: context.textTheme.bodyMedium, maxLines: 4, overflow: TextOverflow.ellipsis),
-          if (s.skillsAr.isNotEmpty) ...[
+    // الخادم بيبعت العنوان والملخّص بالعربي والإنجليزي، بس الوسوم بالعربي (جدول C1)
+    final skills = [for (final skill in s.skillsAr) coachSkillLabel(l10n, skill)];
+    // البطاقة عقدة وحدة (العنوان، المستوى، التاريخ، الملخّص، المهارات، ابدأ)
+    return MergeSemantics(
+      child: AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // خط كبير: الشارة تحت العنوان (ولا overflow)؛ الحجم العادي متل ما هو
+            if (MediaQuery.textScalerOf(context).scale(10) > 13)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CoachServerText(s.title(ar), style: context.textTheme.titleMedium),
+                  const SizedBox(height: AppSpacing.xxs),
+                  CoachPill(text: coachDifficulty(l10n, s.difficulty), color: coachDifficultyColor(c, s.difficulty)),
+                ],
+              )
+            else
+              Row(
+                children: [
+                  Expanded(child: CoachServerText(s.title(ar), style: context.textTheme.titleMedium)),
+                  const SizedBox(width: AppSpacing.xs),
+                  CoachPill(text: coachDifficulty(l10n, s.difficulty), color: coachDifficultyColor(c, s.difficulty)),
+                ],
+              ),
+            const SizedBox(height: AppSpacing.xxs),
+            Text(
+              '${coachDateRange(context, s.start, s.end)} · ${coachDaysLabel(l10n, s.days)}',
+              style: context.textTheme.bodySmall,
+            ),
             const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [for (final skill in s.skillsAr) CoachPill(text: skill, color: c.fg2)],
+            CoachServerText(s.briefing(ar), style: context.textTheme.bodyMedium, maxLines: 4, overflow: TextOverflow.ellipsis),
+            if (skills.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: [for (final skill in skills) CoachPill(text: skill, color: c.fg2)],
+              ),
+            ],
+            const SizedBox(height: AppSpacing.md),
+            AppButton(
+              label: l10n.coachStart,
+              icon: Icons.play_arrow_rounded,
+              loading: _starting,
+              onPressed: _start,
+              expand: true,
             ),
           ],
-          const SizedBox(height: AppSpacing.md),
-          AppButton(
-            label: s.available ? l10n.coachStart : l10n.coachSoon,
-            icon: s.available ? Icons.play_arrow_rounded : Icons.hourglass_empty_rounded,
-            loading: _starting,
-            onPressed: s.available ? _start : null,
-            expand: true,
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -190,7 +222,7 @@ class _StepSheetState extends State<_StepSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(s.title(l10n.isArabic), style: context.textTheme.titleMedium),
+            CoachServerText(s.title(l10n.isArabic), style: context.textTheme.titleMedium),
             const SizedBox(height: AppSpacing.xs),
             Text(
               l10n.coachAccountLine(coachMoney(s.initialBalance), '${s.leverage}'),
@@ -217,9 +249,12 @@ class _StepSheetState extends State<_StepSheet> {
 }
 
 class _SessionTile extends StatelessWidget {
-  const _SessionTile({required this.item});
+  const _SessionTile({required this.item, this.scenario});
 
   final CoachSessionSummary item;
+
+  /// السيناريو من القائمة (عنوانه الإنجليزي: `SimSessionItem` فيه `title_ar` بس)
+  final CoachScenario? scenario;
 
   @override
   Widget build(BuildContext context) {
@@ -228,18 +263,20 @@ class _SessionTile extends StatelessWidget {
     final trailing = switch (item.status) {
       'active' => CoachPill(text: l10n.coachStatusActive, color: c.accent),
       'abandoned' => CoachPill(text: l10n.coachStatusAbandoned, color: c.fg3),
-      _ => item.total == null
+      'finished' => item.total == null
           ? CoachPill(text: l10n.coachNoScore, color: c.fg3)
           : Text('${coachScoreText(item.total!)} · ${item.grade ?? ''}', style: context.textTheme.titleSmall),
+      _ => CoachPill(text: coachSessionStatus(l10n, item.status), color: c.fg3),
     };
+    final title = scenario?.title(l10n.isArabic) ?? (item.titleAr.isEmpty ? item.scenarioKey : item.titleAr);
     return ListTile(
       contentPadding: EdgeInsets.zero,
       dense: true,
       onTap: () => context.pushCoachSession(item.id),
-      title: Text(item.titleAr, style: context.textTheme.bodyMedium),
+      title: CoachServerText(title, style: context.textTheme.bodyMedium),
       subtitle: Text(
         [
-          coachDateTime(item.createdAt.toLocal()),
+          coachLocalDateTime(context, item.createdAt),
           if (item.returnPct != null) coachSignedPct(item.returnPct!),
         ].join(' · '),
         style: context.textTheme.bodySmall,

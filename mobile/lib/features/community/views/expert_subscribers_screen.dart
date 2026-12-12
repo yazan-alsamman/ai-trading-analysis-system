@@ -29,7 +29,10 @@ import '../widgets/subscription_status.dart';
 /// - active بلا إلغاء → "Renews <current_period_end>"
 /// - active ملغى بآخر الفترة → "Ends <current_period_end>"
 /// - trialing → "Trial ends <current_period_end>" (docs/subscriptions.md: أول دفعة
-///   عند `current_period_end`، يعني التجربة بتخلص وقتها)
+///   عند `current_period_end`؛ C1 تأكّد بالكود: backend payments/service.py بيحط
+///   `current_period_end = now + trial_days` للتجربة)
+/// - trialing ملغى (cancel_at_period_end) → نفس السطر + "· Won't renew"
+///   ([subscriberWontRenew]، بالبطاقة أيقونة + كلمة بلون تحذير هادي)
 /// - past_due → "Payment overdue since <past_due_since>"
 /// - canceled / expired → "Ended <ended_at>"
 /// تاريخ ناقص = ما في سطر (أبدًا "null" ولا عنوان فاضي).
@@ -43,6 +46,9 @@ String? subscriberDateLine(AppLocalizations l10n, ExpertSubscriber s, String Fun
     SubscriptionStatus.canceled || SubscriptionStatus.expired => line(s.endedAt, l10n.subsEnded),
   };
 }
+
+/// تجربة ملغاة: بتضل "Trialing" (الخادم ما بيغيّر الحالة) بس ما رح تتجدّد
+bool subscriberWontRenew(ExpertSubscriber s) => s.status == SubscriptionStatus.trialing && s.cancelAtPeriodEnd;
 
 /// كلمة الحالة (مع أيقونة بالبطاقة، أبدًا لون بس)
 String subscriberStatusLabel(AppLocalizations l10n, SubscriptionStatus status) => switch (status) {
@@ -298,6 +304,7 @@ class SubscriberCard extends StatelessWidget {
     final plan = s.planName.isEmpty ? null : s.planName;
     final status = subscriberStatusLabel(l10n, s.status);
     final dateLine = subscriberDateLine(l10n, s, date);
+    final wontRenew = subscriberWontRenew(s);
     final since = l10n.subsSince(date(s.createdAt));
     final price = switch ((s.price, s.currency)) {
       (final p?, final cur?) => [
@@ -312,6 +319,7 @@ class SubscriberCard extends StatelessWidget {
       status,
       if (price != null) price,
       if (dateLine != null) dateLine,
+      if (wontRenew) l10n.subsWontRenew,
       since,
     ].join('. ');
 
@@ -344,9 +352,18 @@ class SubscriberCard extends StatelessWidget {
                       if (price != null) Text(price, style: text.bodyMedium!.copyWith(color: c.fg)),
                     ],
                   ),
-                  if (dateLine != null) ...[
+                  if (dateLine != null || wontRenew) ...[
                     const SizedBox(height: AppSpacing.xs),
-                    Text(dateLine, style: text.bodyMedium!.copyWith(color: c.fg2)),
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xxs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (dateLine != null) Text(dateLine, style: text.bodyMedium!.copyWith(color: c.fg2)),
+                        if (dateLine != null && wontRenew) Text('·', style: text.bodyMedium!.copyWith(color: c.fg2)),
+                        if (wontRenew) const _WontRenew(),
+                      ],
+                    ),
                   ],
                   const SizedBox(height: AppSpacing.xxs),
                   Text(since, style: text.bodySmall),
@@ -356,6 +373,29 @@ class SubscriberCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// "Won't renew": أيقونة + كلمة بلون تحذير هادي (أبدًا لون بس)
+class _WontRenew extends StatelessWidget {
+  const _WontRenew();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.event_busy_rounded, size: AppSizes.iconSm, color: c.warning),
+        const SizedBox(width: AppSpacing.xxs),
+        Flexible(
+          child: Text(
+            AppLocalizations.of(context)!.subsWontRenew,
+            style: context.textTheme.bodyMedium!.copyWith(color: c.fg, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -8,7 +8,7 @@ import '../theme/theme_context.dart';
 /// تاني بالخط الكبير بدل ما يطلع برا الشاشة. [back] هو زر الرجوع:
 /// `BackToHomeButton` بالتبويبات، و[PageBackButton] بصفحات التفاصيل.
 class PageHeader extends StatelessWidget {
-  const PageHeader({super.key, required this.title, required this.back, this.actions = const [], this.icon});
+  const PageHeader({super.key, required this.title, required this.back, this.actions = const [], this.icon, this.maxLines});
 
   final String title;
   final Widget back;
@@ -18,6 +18,9 @@ class PageHeader extends StatelessWidget {
 
   /// أزرار أيقونة بآخر الصف (48×48 كل وحدة)
   final List<Widget> actions;
+
+  /// حد الأسطر (null = بلا حد، الافتراضي). C1: عنوان طويل بخط كبير ما بياكل الشاشة
+  final int? maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +45,7 @@ class PageHeader extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(title, style: context.textTheme.displaySmall),
+              child: Text(title, style: context.textTheme.displaySmall, maxLines: maxLines, overflow: maxLines == null ? null : TextOverflow.ellipsis),
             ),
           ),
           ...actions,

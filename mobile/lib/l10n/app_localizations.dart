@@ -1497,9 +1497,7 @@ class AppLocalizations {
       'coachBeginner': 'Beginner',
       'coachIntermediate': 'Intermediate',
       'coachAdvanced': 'Advanced',
-      'coachDays': '{days} days',
       'coachStart': 'Start',
-      'coachSoon': 'Coming soon',
       'coachAccountLine': 'Account {balance} · leverage 1:{leverage}',
       'coachStepTitle': 'Replay step',
       'coachStepHint': 'Each “Next” reveals one candle of this size. Smaller is slower but closer to live trading.',
@@ -1587,6 +1585,48 @@ class AppLocalizations {
       'coachRules': 'Every rule',
       'coachHindsight': 'A training replay of the past, not advice: nobody knew then what came next.',
       'coachTryAgain': 'Try this scenario again',
+      'coachEmptyTitle': 'No scenarios right now',
+      'coachEmptyBody': 'New scenarios appear here when they’re ready.',
+      'coachPracticeLabel': 'Virtual account · Practice',
+      'coachProfitSpoken': 'profit {value}',
+      'coachLossSpoken': 'loss {value}',
+      'coachFlatSpoken': 'no profit or loss',
+      'coachNext10Spoken': 'Next 10 candles',
+      'coachPositionSpoken': 'Position {id}, {side}, {lots} lots at {price}, {pnl}',
+      'coachOrderSpoken': 'Pending order {id}, {side}, {type}, {lots} lots at {price}',
+      'coachTradeSpoken': 'Trade {id}, {side}, {lots} lots, {entry} to {exit}, {reason}, {pnl}',
+      'coachFinishedAt': 'Finished {time}',
+      'coachSkillPositionSizeNews': 'Position size before news',
+      'coachSkillStopLoss': 'Stop loss',
+      'coachSkillPatience': 'Patience',
+      'coachSkillVolSizing': 'Sizing by volatility',
+      'coachSkillMargin': 'Margin',
+      'coachSkillDrawdown': 'Handling drawdown',
+      'coachSkillChaseTrend': 'Chasing the trend',
+      'coachSkillTrailStop': 'Moving the stop',
+      'coachSkillTakeProfit': 'Taking profit',
+      'coachSkillGaps': 'Price gaps',
+      'coachSkillNewsStops': 'Stops around news',
+      'coachSkillNoRevenge': 'No revenge trading',
+      'coachSkillTradeNews': 'Trading around news',
+      'coachSkillRewardRisk': 'Reward-to-risk ratio',
+      'coachSkillDiscipline': 'Discipline',
+      'coachSkillReversal': 'Trend change',
+      'coachSkillCutLosers': 'Cutting losers',
+      'coachSkillLetWinners': 'Letting winners run',
+      'coachRuleStopCoverage': 'Stop on every trade',
+      'coachRuleRiskPerTrade': 'Risk per trade',
+      'coachRuleDrawdown': 'Max drawdown',
+      'coachRulePlannedRr': 'Planned reward-to-risk',
+      'coachRuleExitEfficiency': 'Exit efficiency',
+      'coachRulePayoff': 'Win size vs loss size',
+      'coachRuleEntryTiming': 'Entry timing',
+      'coachRuleStopWidened': 'No widened stops',
+      'coachRuleRevenge': 'Revenge trading',
+      'coachRuleOvertrading': 'Overtrading',
+      'coachRuleNews': 'Risk before news',
+      'coachRuleReturn': 'Outcome',
+      'subsWontRenew': 'Won’t renew',
       // R6e
       'postVisibilityRejected': '“Subscribers only” is for expert accounts. Turn it off to post for everyone. Your text is kept.',
       'subsRenews': 'Renews {date}',
@@ -3085,9 +3125,7 @@ class AppLocalizations {
       'coachBeginner': 'مبتدئ',
       'coachIntermediate': 'متوسط',
       'coachAdvanced': 'متقدّم',
-      'coachDays': '{days} أيام',
       'coachStart': 'ابدأ',
-      'coachSoon': 'قريبًا',
       'coachAccountLine': 'الحساب {balance} · رافعة 1:{leverage}',
       'coachStepTitle': 'خطوة الإعادة',
       'coachStepHint': 'كل "التالي" بيكشف شمعة وحدة من هالحجم. الأصغر أبطأ بس أقرب للتداول الحقيقي.',
@@ -3175,6 +3213,48 @@ class AppLocalizations {
       'coachRules': 'كل القواعد',
       'coachHindsight': 'إعادة تدريبية للماضي، مش نصيحة: وقتها ما حدا كان بيعرف شو رح يصير.',
       'coachTryAgain': 'جرّب السيناريو مرة تانية',
+      'coachEmptyTitle': 'ما في سيناريوهات هلق',
+      'coachEmptyBody': 'السيناريوهات الجديدة بتطلع هون لما تجهز.',
+      'coachPracticeLabel': 'حساب افتراضي · تدريب',
+      'coachProfitSpoken': 'ربح {value}',
+      'coachLossSpoken': 'خسارة {value}',
+      'coachFlatSpoken': 'بلا ربح ولا خسارة',
+      'coachNext10Spoken': 'التالي 10 شموع',
+      'coachPositionSpoken': 'صفقة {id}، {side}، {lots} لوت على {price}، {pnl}',
+      'coachOrderSpoken': 'أمر معلّق {id}، {side}، {type}، {lots} لوت على {price}',
+      'coachTradeSpoken': 'صفقة {id}، {side}، {lots} لوت، من {entry} إلى {exit}، {reason}، {pnl}',
+      'coachFinishedAt': 'انتهت {time}',
+      'coachSkillPositionSizeNews': 'حجم الصفقة قبل الخبر',
+      'coachSkillStopLoss': 'وقف الخسارة',
+      'coachSkillPatience': 'الصبر',
+      'coachSkillVolSizing': 'التحجيم بالتقلب',
+      'coachSkillMargin': 'الهامش',
+      'coachSkillDrawdown': 'تحمّل التراجع',
+      'coachSkillChaseTrend': 'ملاحقة الترند',
+      'coachSkillTrailStop': 'تحريك الوقف',
+      'coachSkillTakeProfit': 'جني الأرباح',
+      'coachSkillGaps': 'الفجوات السعرية',
+      'coachSkillNewsStops': 'الوقف على الأخبار',
+      'coachSkillNoRevenge': 'عدم الانتقام',
+      'coachSkillTradeNews': 'التداول حول الأخبار',
+      'coachSkillRewardRisk': 'نسبة العائد للمخاطرة',
+      'coachSkillDiscipline': 'الانضباط',
+      'coachSkillReversal': 'تغيّر الاتجاه',
+      'coachSkillCutLosers': 'قطع الخاسر',
+      'coachSkillLetWinners': 'ترك الرابح',
+      'coachRuleStopCoverage': 'وقف الخسارة',
+      'coachRuleRiskPerTrade': 'المخاطرة بالصفقة',
+      'coachRuleDrawdown': 'أقصى تراجع',
+      'coachRulePlannedRr': 'نسبة العائد للمخاطرة المخططة',
+      'coachRuleExitEfficiency': 'كفاءة الخروج',
+      'coachRulePayoff': 'حجم الربح مقابل الخسارة',
+      'coachRuleEntryTiming': 'توقيت الدخول',
+      'coachRuleStopWidened': 'عدم تبعيد الوقف',
+      'coachRuleRevenge': 'التداول الانتقامي',
+      'coachRuleOvertrading': 'الإفراط بالتداول',
+      'coachRuleNews': 'المخاطرة قبل الأخبار',
+      'coachRuleReturn': 'النتيجة',
+      'subsWontRenew': 'لن يتجدّد',
       // R6e
       'postVisibilityRejected': 'خيار «للمشتركين فقط» لحسابات الخبراء. أطفئه لتنشر للجميع. نصّك محفوظ.',
       'subsRenews': 'يتجدّد في {date}',
@@ -4719,9 +4799,7 @@ class AppLocalizations {
   String get coachBeginner => _v('coachBeginner');
   String get coachIntermediate => _v('coachIntermediate');
   String get coachAdvanced => _v('coachAdvanced');
-  String coachDays(String days) => _f('coachDays', {'days': days});
   String get coachStart => _v('coachStart');
-  String get coachSoon => _v('coachSoon');
   String coachAccountLine(String balance, String leverage) => _f('coachAccountLine', {'balance': balance, 'leverage': leverage});
   String get coachStepTitle => _v('coachStepTitle');
   String get coachStepHint => _v('coachStepHint');
@@ -4809,6 +4887,53 @@ class AppLocalizations {
   String get coachRules => _v('coachRules');
   String get coachHindsight => _v('coachHindsight');
   String get coachTryAgain => _v('coachTryAgain');
+
+  // C1 (2026-12-13): حالات المدرّب، التسمية "حساب افتراضي"، الكلام المنطوق، ووسوم المهارات والقواعد
+  String get coachEmptyTitle => _v('coachEmptyTitle');
+  String get coachEmptyBody => _v('coachEmptyBody');
+  String get coachPracticeLabel => _v('coachPracticeLabel');
+  String coachProfitSpoken(String value) => _f('coachProfitSpoken', {'value': value});
+  String coachLossSpoken(String value) => _f('coachLossSpoken', {'value': value});
+  String get coachFlatSpoken => _v('coachFlatSpoken');
+  String get coachNext10Spoken => _v('coachNext10Spoken');
+  String coachPositionSpoken(String id, String side, String lots, String price, String pnl) =>
+      _f('coachPositionSpoken', {'id': id, 'side': side, 'lots': lots, 'price': price, 'pnl': pnl});
+  String coachOrderSpoken(String id, String side, String type, String lots, String price) =>
+      _f('coachOrderSpoken', {'id': id, 'side': side, 'type': type, 'lots': lots, 'price': price});
+  String coachTradeSpoken(String id, String side, String lots, String entry, String exit, String reason, String pnl) =>
+      _f('coachTradeSpoken', {'id': id, 'side': side, 'lots': lots, 'entry': entry, 'exit': exit, 'reason': reason, 'pnl': pnl});
+  String coachFinishedAt(String time) => _f('coachFinishedAt', {'time': time});
+  String get coachSkillPositionSizeNews => _v('coachSkillPositionSizeNews');
+  String get coachSkillStopLoss => _v('coachSkillStopLoss');
+  String get coachSkillPatience => _v('coachSkillPatience');
+  String get coachSkillVolSizing => _v('coachSkillVolSizing');
+  String get coachSkillMargin => _v('coachSkillMargin');
+  String get coachSkillDrawdown => _v('coachSkillDrawdown');
+  String get coachSkillChaseTrend => _v('coachSkillChaseTrend');
+  String get coachSkillTrailStop => _v('coachSkillTrailStop');
+  String get coachSkillTakeProfit => _v('coachSkillTakeProfit');
+  String get coachSkillGaps => _v('coachSkillGaps');
+  String get coachSkillNewsStops => _v('coachSkillNewsStops');
+  String get coachSkillNoRevenge => _v('coachSkillNoRevenge');
+  String get coachSkillTradeNews => _v('coachSkillTradeNews');
+  String get coachSkillRewardRisk => _v('coachSkillRewardRisk');
+  String get coachSkillDiscipline => _v('coachSkillDiscipline');
+  String get coachSkillReversal => _v('coachSkillReversal');
+  String get coachSkillCutLosers => _v('coachSkillCutLosers');
+  String get coachSkillLetWinners => _v('coachSkillLetWinners');
+  String get coachRuleStopCoverage => _v('coachRuleStopCoverage');
+  String get coachRuleRiskPerTrade => _v('coachRuleRiskPerTrade');
+  String get coachRuleDrawdown => _v('coachRuleDrawdown');
+  String get coachRulePlannedRr => _v('coachRulePlannedRr');
+  String get coachRuleExitEfficiency => _v('coachRuleExitEfficiency');
+  String get coachRulePayoff => _v('coachRulePayoff');
+  String get coachRuleEntryTiming => _v('coachRuleEntryTiming');
+  String get coachRuleStopWidened => _v('coachRuleStopWidened');
+  String get coachRuleRevenge => _v('coachRuleRevenge');
+  String get coachRuleOvertrading => _v('coachRuleOvertrading');
+  String get coachRuleNews => _v('coachRuleNews');
+  String get coachRuleReturn => _v('coachRuleReturn');
+  String get subsWontRenew => _v('subsWontRenew');
   // R6e
   String get postVisibilityRejected => _v('postVisibilityRejected');
   String subsRenews(String date) => _f('subsRenews', {'date': date});

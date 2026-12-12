@@ -17,6 +17,7 @@ import '../widgets/coach_report_view.dart';
 
 /// جلسة إعادة وحدة: الرسم لحد المؤشّر، الحساب، التالي / للخبر الجاي، شراء وبيع،
 /// الصفقات المفتوحة والأوامر المعلّقة. المنتهية = الدرجة والتقرير.
+/// تدريب بس (حساب افتراضي، بيانات تاريخية): التسمية "Virtual account · Practice" فوق.
 class CoachSessionScreen extends ConsumerWidget {
   const CoachSessionScreen({super.key, required this.sessionId});
 
@@ -35,16 +36,26 @@ class CoachSessionScreen extends ConsumerWidget {
           children: [
             PageHeader(
               title: session?.scenario.title(l10n.isArabic) ?? l10n.coachTitle,
+              // خط كبير: سطرين بس (العنوان كامل بالـ semantics)، حتى يضل مكان للجلسة
+              maxLines: MediaQuery.textScalerOf(context).scale(10) > 13 ? 2 : null,
               back: const PageBackButton(),
               actions: [if (session != null && session.active) _SessionMenu(sessionId: sessionId)],
             ),
             Expanded(
               child: value.when(
                 loading: () => Center(child: Semantics(label: l10n.loading, child: const CircularProgressIndicator())),
-                error: (error, _) => ErrorState(
-                  message: coachErrorText(l10n, error),
-                  onRetry: () => ref.invalidate(coachSessionControllerProvider(sessionId)),
-                ),
+                error: (error, _) => coachIsOffline(error)
+                    ? EmptyState(
+                        icon: Icons.cloud_off_rounded,
+                        title: l10n.subsOfflineTitle,
+                        message: l10n.dashOfflineSection,
+                        actionLabel: l10n.tryAgain,
+                        onAction: () => ref.invalidate(coachSessionControllerProvider(sessionId)),
+                      )
+                    : ErrorState(
+                        message: coachErrorText(l10n, error),
+                        onRetry: () => ref.invalidate(coachSessionControllerProvider(sessionId)),
+                      ),
                 data: (view) => switch (view.session.status) {
                   'active' => _Replay(view: view),
                   'finished' => CoachReportView(session: view.session),
@@ -121,29 +132,37 @@ class _Replay extends ConsumerWidget {
     final id = s.id;
     final first = s.positions.isEmpty ? null : s.positions.first;
     final next = s.nextEvent;
+    // خط كبير: الوقت فوق والأطر تحته (ولا overflow)
+    final large = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final time = Text(coachScenarioTime(context, s.cursor), style: context.textTheme.labelMedium!.copyWith(color: c.fg2));
+    final chips = [
+      for (final tf in kCoachChartTimeframes)
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: AppSpacing.xxs),
+          child: ChoiceChip(
+            label: Text(tf.label),
+            visualDensity: VisualDensity.compact,
+            selected: tf == view.timeframe,
+            onSelected: view.busy ? null : (_) => coachAct(context, ref, id, (ctl) => ctl.setTimeframe(tf)),
+          ),
+        ),
+    ];
 
     return Stack(
       children: [
         ListView(
           padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xxl * 3),
           children: [
+            const CoachPracticeLabel(),
+            const SizedBox(height: AppSpacing.xs),
             _AccountStrip(session: s),
             const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                Expanded(child: Text(coachScenarioTime(s.cursor), style: context.textTheme.labelMedium!.copyWith(color: c.fg2))),
-                for (final tf in kCoachChartTimeframes)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(start: AppSpacing.xxs),
-                    child: ChoiceChip(
-                      label: Text(tf.label),
-                      visualDensity: VisualDensity.compact,
-                      selected: tf == view.timeframe,
-                      onSelected: view.busy ? null : (_) => coachAct(context, ref, id, (ctl) => ctl.setTimeframe(tf)),
-                    ),
-                  ),
-              ],
-            ),
+            if (large) ...[
+              time,
+              const SizedBox(height: AppSpacing.xxs),
+              Wrap(runSpacing: AppSpacing.xxs, children: chips),
+            ] else
+              Row(children: [Expanded(child: time), ...chips]),
             const SizedBox(height: AppSpacing.xs),
             if (view.candles.isEmpty)
               SizedBox(height: PriceChart.compactHeight, child: Center(child: Text(l10n.coachNoBars, style: context.textTheme.bodySmall)))
@@ -219,9 +238,16 @@ class _Replay extends ConsumerWidget {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
-                      child: AppButton.secondary(
-                        label: ltr('×10'),
-                        onPressed: view.busy ? null : () => coachAct(context, ref, id, (ctl) => ctl.run((r, i) => r.advance(i, steps: 10))),
+                      child: Semantics(
+                        label: l10n.coachNext10Spoken,
+                        excludeSemantics: true,
+                        button: true,
+                        enabled: !view.busy,
+                        onTap: view.busy ? null : () => coachAct(context, ref, id, (ctl) => ctl.run((r, i) => r.advance(i, steps: 10))),
+                        child: AppButton.secondary(
+                          label: ltr('×10'),
+                          onPressed: view.busy ? null : () => coachAct(context, ref, id, (ctl) => ctl.run((r, i) => r.advance(i, steps: 10))),
+                        ),
                       ),
                     ),
                   ],
@@ -230,6 +256,23 @@ class _Replay extends ConsumerWidget {
             ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// "Virtual account · Practice": التطبيق ما بيتداول بمال حقيقي أبدًا (§1)
+class CoachPracticeLabel extends StatelessWidget {
+  const CoachPracticeLabel({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Row(
+      children: [
+        ExcludeSemantics(child: Icon(Icons.school_outlined, size: AppSizes.iconSm, color: c.fg2)),
+        const SizedBox(width: AppSpacing.xxs),
+        Flexible(child: Text(AppLocalizations.of(context)!.coachPracticeLabel, style: context.textTheme.labelMedium!.copyWith(color: c.fg2))),
       ],
     );
   }
@@ -299,8 +342,8 @@ class _EventCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.coachNextEvent(event.title), style: context.textTheme.titleSmall),
-                Text([coachScenarioTime(event.scheduledAt), if (details.isNotEmpty) details].join(' · '), style: context.textTheme.bodySmall),
+                CoachServerText(l10n.coachNextEvent(event.title), style: context.textTheme.titleSmall),
+                Text([coachScenarioTime(context, event.scheduledAt), if (details.isNotEmpty) details].join(' · '), style: context.textTheme.bodySmall),
               ],
             ),
           ),
@@ -338,29 +381,46 @@ class _Positions extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      Icon(pos.isBuy ? Icons.north_east_rounded : Icons.south_east_rounded, size: AppSizes.iconSm, color: pos.isBuy ? c.up : c.down),
-                      const SizedBox(width: AppSpacing.xxs),
-                      Expanded(
-                        child: Text(
-                          '#${pos.id} ${coachSide(l10n, pos.side)} ${ltr('${coachLots(pos.lots)} @ ${pos.entryPrice.toStringAsFixed(p)}')}',
-                          style: context.textTheme.bodyMedium,
-                        ),
-                      ),
-                      Text(coachSignedMoney(pos.openPnl), style: context.textTheme.titleSmall!.copyWith(color: coachPnlColor(c, pos.openPnl))),
-                    ],
-                  ),
-                  Text(
-                    [
+                  // عقدة وحدة: الصفقة + الربح / الخسارة بكلمة؛ الأزرار عقد لحالها
+                  Semantics(
+                    container: true,
+                    excludeSemantics: true,
+                    label: [
+                      l10n.coachPositionSpoken(
+                          '${pos.id}', coachSide(l10n, pos.side), coachLots(pos.lots), pos.entryPrice.toStringAsFixed(p), coachPnlSpoken(l10n, pos.openPnl)),
                       l10n.coachStopValue(pos.stopLoss?.toStringAsFixed(p) ?? '—'),
                       l10n.coachTargetValue(pos.takeProfit?.toStringAsFixed(p) ?? '—'),
                       if (pos.riskUsd != null) l10n.coachRiskValue(coachMoney(pos.riskUsd!)),
-                    ].join(' · '),
-                    style: context.textTheme.bodySmall!.copyWith(color: pos.stopLoss == null ? c.danger : null),
+                    ].join(', '),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(pos.isBuy ? Icons.north_east_rounded : Icons.south_east_rounded, size: AppSizes.iconSm, color: pos.isBuy ? c.up : c.down),
+                            const SizedBox(width: AppSpacing.xxs),
+                            Expanded(
+                              child: Text(
+                                '#${pos.id} ${coachSide(l10n, pos.side)} ${ltr('${coachLots(pos.lots)} @ ${pos.entryPrice.toStringAsFixed(p)}')}',
+                                style: context.textTheme.bodyMedium,
+                              ),
+                            ),
+                            Text(coachSignedMoney(pos.openPnl), style: context.textTheme.titleSmall!.copyWith(color: coachPnlColor(c, pos.openPnl))),
+                          ],
+                        ),
+                        Text(
+                          [
+                            l10n.coachStopValue(pos.stopLoss?.toStringAsFixed(p) ?? '—'),
+                            l10n.coachTargetValue(pos.takeProfit?.toStringAsFixed(p) ?? '—'),
+                            if (pos.riskUsd != null) l10n.coachRiskValue(coachMoney(pos.riskUsd!)),
+                          ].join(' · '),
+                          style: context.textTheme.bodySmall!.copyWith(color: pos.stopLoss == null ? c.danger : null),
+                        ),
+                      ],
+                    ),
                   ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
+                  Wrap(
+                    alignment: WrapAlignment.end,
                     children: [
                       TextButton(
                         onPressed: view.busy ? null : () => showCoachLevelsSheet(context, ref, s, pos),
@@ -400,9 +460,21 @@ class _Orders extends ConsumerWidget {
             ListTile(
               contentPadding: EdgeInsets.zero,
               dense: true,
-              title: Text('#${o.id} ${coachSide(l10n, o.side)} ${o.type} ${coachLots(o.lots)} @ ${o.price?.toStringAsFixed(p) ?? '—'}'),
-              subtitle:
-                  Text('${l10n.coachStopValue(o.stopLoss?.toStringAsFixed(p) ?? '—')} · ${l10n.coachTargetValue(o.takeProfit?.toStringAsFixed(p) ?? '—')}'),
+              title: Semantics(
+                container: true,
+                excludeSemantics: true,
+                label: [
+                  l10n.coachOrderSpoken('${o.id}', coachSide(l10n, o.side), coachOrderType(l10n, o.type), coachLots(o.lots), o.price?.toStringAsFixed(p) ?? '—'),
+                  l10n.coachStopValue(o.stopLoss?.toStringAsFixed(p) ?? '—'),
+                  l10n.coachTargetValue(o.takeProfit?.toStringAsFixed(p) ?? '—'),
+                ].join(', '),
+                child: Text(
+                    '#${o.id} ${coachSide(l10n, o.side)} ${coachOrderType(l10n, o.type)} ${ltr('${coachLots(o.lots)} @ ${o.price?.toStringAsFixed(p) ?? '—'}')}'),
+              ),
+              subtitle: ExcludeSemantics(
+                child: Text(
+                    '${l10n.coachStopValue(o.stopLoss?.toStringAsFixed(p) ?? '—')} · ${l10n.coachTargetValue(o.takeProfit?.toStringAsFixed(p) ?? '—')}'),
+              ),
               trailing: TextButton(
                 onPressed: view.busy ? null : () => coachAct(context, ref, s.id, (ctl) => ctl.run((r, i) => r.cancelOrder(i, o.id))),
                 child: Text(l10n.cancel),
@@ -430,12 +502,21 @@ class _ClosedTrades extends StatelessWidget {
         children: [
           Semantics(header: true, child: Text(l10n.coachClosedTrades('${session.trades.length}'), style: context.textTheme.titleSmall)),
           for (final t in session.trades.reversed)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              title: Text('#${t.id} ${coachSide(l10n, t.side)} ${coachLots(t.lots)} · ${ltr('${t.entryPrice.toStringAsFixed(p)} → ${t.exitPrice.toStringAsFixed(p)}')}'),
-              subtitle: Text('${coachExitReason(l10n, t.reason)} · ${coachScenarioTime(t.exitTime)}'),
-              trailing: Text(coachSignedMoney(t.pnl), style: context.textTheme.titleSmall!.copyWith(color: coachPnlColor(c, t.pnl))),
+            Semantics(
+              container: true,
+              excludeSemantics: true,
+              label: [
+                l10n.coachTradeSpoken('${t.id}', coachSide(l10n, t.side), coachLots(t.lots), t.entryPrice.toStringAsFixed(p), t.exitPrice.toStringAsFixed(p),
+                    coachExitReason(l10n, t.reason), coachPnlSpoken(l10n, t.pnl)),
+                coachScenarioTime(context, t.exitTime),
+              ].join(', '),
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: Text('#${t.id} ${coachSide(l10n, t.side)} ${coachLots(t.lots)} · ${ltr('${t.entryPrice.toStringAsFixed(p)} → ${t.exitPrice.toStringAsFixed(p)}')}'),
+                subtitle: Text('${coachExitReason(l10n, t.reason)} · ${coachScenarioTime(context, t.exitTime)}'),
+                trailing: Text(coachSignedMoney(t.pnl), style: context.textTheme.titleSmall!.copyWith(color: coachPnlColor(c, t.pnl))),
+              ),
             ),
         ],
       ),
