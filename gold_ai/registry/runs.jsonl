@@ -122,3 +122,6 @@
 {"utc": "2026-12-12T09:29:16+00:00", "experiment": "MODEL_POOLS_HYBRID", "status": "started", "commit": "a5477db170e9fd3e54a430534c9b75a6acb64927+dirty", "plan": "adda355bcd8a"}
 {"utc": "2026-12-12T09:29:54+00:00", "experiment": "BOOK4_RISK", "status": "started", "commit": "a5477db170e9fd3e54a430534c9b75a6acb64927+dirty", "plan": "b0adfeed46d3"}
 {"utc": "2026-12-12T09:30:11+00:00", "experiment": "BOOK4_RISK", "status": "finished", "commit": "a5477db170e9fd3e54a430534c9b75a6acb64927+dirty", "plan": "b0adfeed46d3"}
+{"utc": "2026-12-12T09:31:39+00:00", "experiment": "MODEL_POOLS_HYBRID", "status": "ok", "commit": "0cb7f6da5f1ff24e5a7a1a5314b7d4b4122dc20c+dirty", "plan": "adda355bcd8a"}
+{"utc": "2026-12-12T09:40:12+00:00", "experiment": "BOOK_TRIAD", "status": "started", "commit": "ff1e84d8276dfa648d9c242db413a8b0efda5083+dirty", "plan": "9abae96ee74b"}
+{"utc": "2026-12-12T09:40:25+00:00", "experiment": "BOOK_TRIAD", "status": "finished", "commit": "ff1e84d8276dfa648d9c242db413a8b0efda5083+dirty", "plan": "9abae96ee74b"}
