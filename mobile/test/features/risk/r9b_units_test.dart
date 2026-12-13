@@ -346,9 +346,10 @@ void main() {
       await _openLimits(tester);
       final lev = find.byType(TextField).at(4);
       final field = tester.widget<TextField>(lev);
-      expect((field.decoration!.prefixText, field.decoration!.suffixText), (null, '1:'));
+      // R9c: "1:" نفسه معزول (كان بينرسم ":1")
+      expect((field.decoration!.prefixText, field.decoration!.suffixText), (null, _i('1:')));
       expect((field.textAlign, field.textDirection), (TextAlign.left, TextDirection.ltr));
-      final ratio = find.descendant(of: lev, matching: find.text('1:'));
+      final ratio = find.descendant(of: lev, matching: find.text(_i('1:')));
       final input = find.descendant(of: lev, matching: find.byType(EditableText));
       expect(tester.getRect(ratio).right, lessThanOrEqualTo(tester.getRect(input).left + 1));
 

@@ -347,10 +347,12 @@ class _RiskLimitsScreenState extends ConsumerState<RiskLimitsScreen> {
         field(RiskField.maxDrawdown, l10n.riskDrawdownLabel, pctHelper(l10n.riskDrawdownUnit, RiskField.maxDrawdown),
             suffix: '%'),
         // R9b: "1:" + الرقم = "1:100" من اليسار لليمين حتى بالعربي: بالـ RTL
-        // "1:" بآخر الحقل (يسار) والرقم LTR لازق فيه (كان بيطلع "100:1")
+        // "1:" بآخر الحقل (يسار) والرقم LTR لازق فيه (كان بيطلع "100:1").
+        // R9c: "1:" نفسه معزول LTR (كان بينرسم ":1" → ":1100"). العنوان
+        // والشرح والغلط بيضلّوا باتجاه التطبيق؛ المكتوب أرقام بس.
         field(RiskField.leverage, l10n.riskLeverageLabel, l10n.riskLeverageUnit(u.leverage(100), u.number(100)),
-            prefix: rtl ? null : '1:',
-            suffix: rtl ? '1:' : null,
+            prefix: rtl ? null : u.leverageLead,
+            suffix: rtl ? u.leverageLead : null,
             textAlign: rtl ? TextAlign.left : TextAlign.start,
             inputDirection: TextDirection.ltr,
             action: TextInputAction.done),

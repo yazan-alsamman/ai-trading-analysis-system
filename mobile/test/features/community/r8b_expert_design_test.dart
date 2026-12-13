@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'package:trading_app/app/router/app_routes.dart';
+import 'package:trading_app/core/format/unit_text.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/features/community/data/expert_subscriptions_repository.dart';
 import 'package:trading_app/features/community/data/experts_repository.dart';
@@ -286,9 +287,10 @@ void main() {
 
   group('Plan cards', () {
     test('price: number then currency, Western digits, no .00 for whole numbers', () {
-      expect(planAmount(9.99, 'USD'), '9.99 USD');
-      expect(planAmount(29, 'USD'), '29 USD');
-      expect(planAmount(1200.5, 'EUR'), '1,200.50 EUR');
+      final u = UnitText(AppLocalizations(const Locale('en')));
+      expect(u.moneyFormatted(planNumber(9.99), 'USD'), '9.99 USD');
+      expect(u.moneyFormatted(planNumber(29), 'USD'), '29 USD');
+      expect(u.moneyFormatted(planNumber(1200.5), 'EUR'), '1,200.50 EUR');
     });
 
     testWidgets('EN: one card per plan, price "9.99 USD / month", trial pill only with trial_days > 0, perks only from the server',
@@ -355,10 +357,11 @@ void main() {
     testWidgets('AR: the amount keeps a fixed left-to-right order inside Arabic text; plural days', (tester) async {
       await pumpCommunity(tester, rows: [mixedExpert()], locale: 'ar');
       await openProfile(tester, 'expert-9');
-      expect(find.text('${lri}9.99 USD$pdi / شهر'), findsOneWidget);
+      // R9c: السعر الكبير كمان "دولار" (كان "9.99 USD")
+      expect(find.text('${lri}9.99$pdi دولار / شهر'), findsOneWidget);
       expect(find.text('7 أيام مجانًا'), findsOneWidget);
       expect(find.text('ابدأ التجربة المجانية (7 أيام)'), findsOneWidget);
-      // R9b: بالنص الجاري (الزر) = "دولار"؛ الخانة الكبيرة بتضل بالرمز
+      // R9b: بالنص الجاري (الزر) = "دولار"
       expect(find.text('اشترك · ${lri}9.99$pdi دولار / شهر'), findsOneWidget);
       expect(find.textContaining('USD 9.99'), findsNothing);
     });

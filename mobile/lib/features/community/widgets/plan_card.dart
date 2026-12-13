@@ -12,7 +12,7 @@ import '../models/expert_plan.dart';
 // R8b: خطة الاشتراك (بطاقة بالملف، نفس الصيغة بالـ sheet وسطر القائمة)
 // ═══════════════════════════════════════════════════════════
 //
-// السعر الكبير بالبطاقة = "9.99 USD" (رمز، معزول LTR بالعربي) و"/ month" أصغر.
+// السعر الكبير بالبطاقة = "9.99 USD" / "9.99 دولار" (R9c: نفس القالب) و"/ month" أصغر.
 // R9b: السعر بالنص الجاري (الزر، التجربة، "From …"، المشتركين) من قالب
 // UnitText: "9.99 USD / month" / "9.99 دولار / شهر".
 // المزايا من `perks` تبع الخادم بس (ما في = ما في قائمة).
@@ -27,12 +27,10 @@ String planNumber(double price) {
   return parts.last == '00' ? whole : '$whole.${parts.last}';
 }
 
-/// "9.99 USD" / "29 USD" / "1,200.50 EUR" (الرمز، للخانة الكبيرة)
-String planAmount(double price, String currency) => '${planNumber(price)} $currency';
-
-/// "9.99 USD" بالخانة الكبيرة (معزول كله بالعربي)
+/// السعر الكبير: "9.99 USD" / "9.99 دولار" (R9c: نفس قالب النص الجاري، الرقم
+/// معزول؛ "USD" بالعربي بس بمربعات مختبر الاستراتيجيات الصغيرة)
 String planAmountLabel(BuildContext context, ExpertPlan plan) =>
-    UnitText(AppLocalizations.of(context)!).iso(planAmount(plan.price, plan.currency));
+    UnitText(AppLocalizations.of(context)!).moneyFormatted(planNumber(plan.price), plan.currency);
 
 /// R9b: سعر بالنص الجاري: "9.99 USD / month" / "9.99 دولار / شهر"؛ بلا فترة = "9.99 USD"
 String priceLine(AppLocalizations l10n, double price, String currency, PlanInterval? interval) {

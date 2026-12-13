@@ -86,6 +86,10 @@ class UnitText {
   /// "1:100" (النسبة كلها معزولة)
   String leverage(double n) => iso(l10n.unitLeverage(Formatters.grouped(n, decimals: 2)));
 
+  /// R9c: "1:" لحاله قدّام خانة الرافعة (من نفس القالب، معزول بالعربي):
+  /// بلا عزل الـ ":" المحايدة بتنقلب بالـ RTL وبيطلع ":1100" بدل "1:100"
+  String get leverageLead => iso(l10n.unitLeverage(''));
+
   /// "0.03 lots" / "0.03 لوت"
   String lots(double v) => l10n.unitLots(iso(lotsNumber(v)));
 
