@@ -2,8 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trading_app/core/data/json.dart';
 import 'package:trading_app/core/network/api_exception.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
+import 'package:trading_app/features/strategy_lab/data/custom_strategies_repository.dart';
 import 'package:trading_app/features/strategy_lab/data/strategy_lab_repository.dart';
 import 'package:trading_app/features/strategy_lab/models/strategy_lab_models.dart';
+
+import 'fake_custom_strategies.dart';
 
 // R7c: مختبر الاستراتيجيات بالذاكرة (ولا شبكة): الكتالوج، الـ preview، الاختبارات
 // (حالات متتالية لكل سؤال)، الصفقات، الإلغاء، القائمة + الرصيد.
@@ -255,7 +258,8 @@ class FakeStrategyLabRepository implements StrategyLabRepository {
   }
 }
 
-/// override المستودع
-List<Override> strategyLabOverrides(FakeStrategyLabRepository repo) => [
+/// override المستودع (R7d: + استراتيجياتي بالذاكرة، فاضية افتراضيًا)
+List<Override> strategyLabOverrides(FakeStrategyLabRepository repo, {FakeCustomStrategiesRepository? custom}) => [
       strategyLabRepositoryProvider.overrideWithValue(repo),
+      customStrategiesRepositoryProvider.overrideWithValue(custom ?? FakeCustomStrategiesRepository()),
     ];

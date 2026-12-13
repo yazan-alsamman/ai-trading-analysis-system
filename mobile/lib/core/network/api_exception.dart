@@ -54,6 +54,7 @@ final class ApiException implements Exception {
     this.message,
     this.code,
     this.fieldErrors = const {},
+    this.fieldPaths = const {},
     this.retryAfter,
     this.resetAt,
     this.requestId,
@@ -71,6 +72,10 @@ final class ApiException implements Exception {
 
   /// 422: اسم الحقل (آخر جزء من `loc`) → الرسالة
   final Map<String, String> fieldErrors;
+
+  /// R7d: 422: المسار الكامل من `loc` بلا `body` (`definition.buy.all[2].right`،
+  /// `name`) → الرسالة (لنربط الخطأ بالحقل الصح بالمحرّرات المتداخلة)
+  final Map<String, String> fieldPaths;
 
   /// 429 / 503: بعد قديش منجرّب (ما في إعادة تلقائية: المتّصل بيقرّر وبيعرضها)
   final Duration? retryAfter;
@@ -151,6 +156,7 @@ final class ApiException implements Exception {
       message: message ?? (fields.isNotEmpty ? fields.values.first : null),
       code: code,
       fieldErrors: fields,
+      fieldPaths: _fieldPaths(detail),
       retryAfter: retryAfter,
       resetAt: kind == ApiErrorKind.rateLimited && retryAfter != null ? now().add(retryAfter) : null,
       requestId: requestId,
@@ -168,6 +174,31 @@ final class ApiException implements Exception {
       if (msg is! String) continue;
       final field = loc is List && loc.isNotEmpty ? '${loc.last}' : '';
       result.putIfAbsent(field, () => msg);
+    }
+    return result;
+  }
+
+  /// R7d: `loc` كامل → مسار (`["body", "definition", "buy", "all", 2]` =
+  /// `definition.buy.all[2]`)
+  static Map<String, String> _fieldPaths(Object? detail) {
+    if (detail is! List) return const {};
+    final result = <String, String>{};
+    for (final item in detail) {
+      if (item is! Map) continue;
+      final loc = item['loc'];
+      final msg = item['msg'];
+      if (msg is! String || loc is! List) continue;
+      final out = StringBuffer();
+      for (final (i, part) in loc.indexed) {
+        if (i == 0 && part == 'body') continue;
+        if (part is int) {
+          out.write('[$part]');
+        } else {
+          if (out.isNotEmpty) out.write('.');
+          out.write('$part');
+        }
+      }
+      result.putIfAbsent(out.toString(), () => msg);
     }
     return result;
   }

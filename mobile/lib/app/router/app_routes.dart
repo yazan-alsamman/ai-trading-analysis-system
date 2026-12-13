@@ -94,6 +94,10 @@ abstract final class AppRoutes {
   static const String strategyLab = '$signals/strategy-lab';
   static String backtestResult(String backtestId) => '$strategyLab/backtests/${_segment(backtestId)}';
 
+  /// R7d: إنشاء استراتيجية / تعديل قواعد استراتيجية للمستخدم
+  static const String customStrategyNew = '$strategyLab/custom/new';
+  static String customStrategyEdit(String strategyId) => '$strategyLab/custom/${_segment(strategyId)}/edit';
+
   static const String notifications = '$home/notifications';
 
   static String newsDetail(String articleId) => '$community/news/${_segment(articleId)}';

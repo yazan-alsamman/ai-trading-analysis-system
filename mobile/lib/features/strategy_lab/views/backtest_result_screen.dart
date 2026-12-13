@@ -11,6 +11,7 @@ import '../../markets/data/instrument_resolver.dart';
 import '../../markets/data/market_status.dart';
 import '../models/strategy_lab_models.dart';
 import '../view_models/strategy_lab_providers.dart';
+import '../widgets/my_strategies_section.dart';
 import '../widgets/strategy_lab_text.dart';
 import '../widgets/strategy_lab_widgets.dart';
 
@@ -66,7 +67,8 @@ class _BacktestResultScreenState extends ConsumerState<BacktestResultScreen> {
     if (run != null) {
       final params = <String, double>{for (final e in run.params.entries) e.key: e.value};
       final info = ref.watch(strategyCatalogProvider).valueOrNull?.byKey(run.strategyKey);
-      final name = info == null ? strategyPlainName(l10n, run.strategyKey) : strategyDisplayName(l10n, info, params);
+      // R7d: استراتيجية المستخدم = اسمها (القائمة / لقطة الاختبار / "استراتيجية مخصّصة")
+      final name = info == null ? runStrategyName(l10n, ref, run) : strategyDisplayName(l10n, info, params);
       final period = [
         if (run.timeframe case final tf?) '${tf.label} · ${l10n.goldName}',
         if ((run.start, run.end) case (final s?, final e?)) '${labDate(context, s)} – ${labDate(context, e)}',

@@ -25,6 +25,7 @@ import '../../features/home/views/home_screen.dart';
 import '../../features/coach/views/coach_screen.dart';
 import '../../features/coach/views/coach_session_screen.dart';
 import '../../features/strategy_lab/views/backtest_result_screen.dart';
+import '../../features/strategy_lab/views/custom_strategy_editor_screen.dart';
 import '../../features/strategy_lab/views/strategy_lab_screen.dart';
 import '../../features/membership/views/plans_screen.dart';
 import '../../features/news/views/article_reader_screen.dart';
@@ -183,6 +184,14 @@ List<RouteBase> _routes() => [
                       GoRoute(
                         path: 'backtests/:backtestId',
                         builder: (context, state) => BacktestResultScreen(backtestId: state.pathParameters['backtestId']!),
+                      ),
+                      GoRoute(
+                        path: 'custom/new',
+                        builder: (context, state) => const CustomStrategyEditorScreen(),
+                      ),
+                      GoRoute(
+                        path: 'custom/:strategyId/edit',
+                        builder: (context, state) => CustomStrategyEditorScreen(strategyId: state.pathParameters['strategyId']!),
                       ),
                     ],
                   ),

@@ -14,7 +14,9 @@ import '../../markets/data/instrument_resolver.dart';
 import '../../markets/data/market_status.dart';
 import '../../markets/models/market_models.dart';
 import '../data/strategy_lab_repository.dart';
+import '../models/custom_strategy_models.dart';
 import '../models/strategy_lab_models.dart';
+import 'custom_strategies_providers.dart';
 
 // ═══════════════════════════════════════════════════════════
 // R7c: حالة مختبر الاستراتيجيات. الخادم بيقرّر كل شي (الإشارة، الاختبار،
@@ -212,12 +214,15 @@ final strategyLabSettingsProvider =
 /// إعداداتها الفعلية (الافتراضي + المحفوظ السليم)
 @immutable
 final class SelectedStrategy {
-  const SelectedStrategy({required this.strategy, required this.values, required this.timeframe, required this.range});
+  const SelectedStrategy({required this.strategy, required this.values, required this.timeframe, required this.range, this.custom});
 
   final StrategyInfo strategy;
   final Map<String, double> values;
   final Timeframe timeframe;
   final BacktestRange range;
+
+  /// R7d: استراتيجية المستخدم المختارة (بلا إعدادات: `params` = `{}` دايمًا)
+  final CustomStrategySummary? custom;
 
   Map<String, num> get requestParams => strategyRequestParams(strategy, values);
 
@@ -228,6 +233,22 @@ Map<String, num> strategyRequestParams(StrategyInfo s, Map<String, double> value
 
 final selectedStrategyProvider = Provider<AsyncValue<SelectedStrategy>>((ref) {
   final settings = ref.watch(strategyLabSettingsProvider);
+  // R7d: `custom:<uuid>` = من قائمة استراتيجياتي (بلا إعدادات). مش موجودة (انحذفت /
+  // حذف مأجّل / ما انحمّلت بلا اتصال) = الافتراضي الجاهز، والمحفوظ بيضل (بترجع لما تبيّن)
+  if (isCustomStrategyKey(settings.strategyKey)) {
+    final mine = ref.watch(myStrategiesProvider);
+    final match = ref.watch(myStrategyByKeyProvider(settings.strategyKey));
+    if (match != null) {
+      return AsyncData(SelectedStrategy(
+        strategy: StrategyInfo(key: match.key, title: match.name, params: const []),
+        values: const {},
+        timeframe: settings.timeframe,
+        range: settings.range,
+        custom: match,
+      ));
+    }
+    if (mine.isLoading && !mine.hasValue && !mine.hasError) return const AsyncLoading();
+  }
   return ref.watch(strategyCatalogProvider).whenData((catalog) {
     final strategy = catalog.byKey(settings.strategyKey) ?? catalog.byKey(StrategyKeys.fallbackDefault) ?? catalog.first;
     final values = strategy.defaults;

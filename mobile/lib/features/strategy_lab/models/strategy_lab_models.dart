@@ -535,6 +535,7 @@ final class BacktestRun {
     this.equity = const [],
     this.instrumentSymbol,
     this.moneyInQuote = false,
+    this.strategyName,
   });
 
   final String id;
@@ -564,6 +565,10 @@ final class BacktestRun {
   /// لما `config` انبعت وما فيه `conversion` (`libs/backtest/config.py`: بلا
   /// conversion كل شي بعملة التسعير؛ الملخّص بالقائمة ما فيه config = مش معروف)
   final bool moneyInQuote;
+
+  /// R7d: اسم استراتيجية المستخدم لحظة الاختبار (`config.strategy.name`، التفاصيل
+  /// بس) - بيضل حتى لو انحذفت / تغيّر اسمها
+  final String? strategyName;
 
   /// عملة المبالغ ("USD" للذهب) - null = مش مؤكدة = ما منعرض رقم المبلغ
   String? get moneyCurrency {
@@ -602,6 +607,7 @@ final class BacktestRun {
       costPerUnit: j.number('cost_per_unit'),
       instrumentSymbol: j.object('instrument')?.string('symbol'),
       moneyInQuote: config != null && config.raw['conversion'] == null,
+      strategyName: config?.object('strategy')?.string('name'),
       equity: [
         for (final p in j.objects('equity'))
           if ((fromUnixSeconds(p.raw['time']), p.number('value')) case (final t?, final v?)) (time: t, value: v),

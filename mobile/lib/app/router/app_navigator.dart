@@ -117,6 +117,12 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.backtestResult(backtestId));
   }
 
+  /// R7d: إنشاء استراتيجية ([strategyId] null) أو تعديل قواعدها - نفس حماية الضغطة المزدوجة
+  Future<void> pushCustomStrategyEditor({String? strategyId}) async {
+    if (!_claimPush()) return;
+    await _router.push<Object?>(strategyId == null ? AppRoutes.customStrategyNew : AppRoutes.customStrategyEdit(strategyId));
+  }
+
   /// المدرّب التدريبي من تبويب Signals
   Future<void> pushCoach() async {
     if (!_claimPush()) return;

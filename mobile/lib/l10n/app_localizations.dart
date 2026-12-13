@@ -1527,6 +1527,121 @@ class AppLocalizations {
       'reasonStDown': 'Supertrend flipped down',
       'reasonDcUp': 'Close broke above the channel high',
       'reasonDcDown': 'Close broke below the channel low',
+      'myStrategies': 'My strategies',
+      'myStrategiesCount': '{used} of {limit} strategies',
+      'myStrategiesEmptyTitle': 'No strategies of your own yet',
+      'myStrategiesEmptyBody': 'Build your own rules from indicators, for example “RSI 14 is below 30”, then test them on past gold prices.',
+      'myStrategiesCreate': 'Create strategy',
+      'myStrategiesLimitReached': 'You’ve reached the limit of {limit} strategies. Delete one to create another.',
+      'myStrategiesError': 'Couldn’t load your strategies.',
+      'myStrategiesOffline': 'You’re offline. Your strategies will load when you’re back online.',
+      'myStrategiesNeedConnection': 'You’re offline. Creating, editing and deleting strategies needs a connection.',
+      'myStrategyEdited': 'Edited {time}',
+      'myStrategyInUse': 'In use',
+      'myStrategyUse': 'Use in lab',
+      'myStrategyEdit': 'Edit rules',
+      'myStrategyRename': 'Rename',
+      'myStrategyDuplicate': 'Duplicate',
+      'myStrategyDelete': 'Delete',
+      'myStrategyMore': 'More actions',
+      'myStrategyDeleted': 'Strategy deleted',
+      'myStrategyDuplicated': 'Copy created: {name}',
+      'myStrategyRenamed': 'Name saved',
+      'myStrategySaved': 'Strategy saved',
+      'myStrategyActionFailed': 'Couldn’t do that. Try again.',
+      'myStrategyUsedByComposite': 'This strategy is part of one of your combined strategies, so it can’t be deleted.',
+      'myStrategyNotEditable': 'This strategy uses nested groups or combines strategies, so it can only be edited on the web. You can still test it here.',
+      'myStrategyCantRun': 'This strategy can’t run right now.',
+      'myStrategyRulesOffline': 'The rules will show when you’re back online.',
+      'myStrategyRulesError': 'Couldn’t load the rules.',
+      'myStrategyLabel': 'My strategy',
+      'myStrategyRenameTitle': 'Rename strategy',
+      'myStrategyOpensInLab': 'Uses it in the lab',
+      'customStrategyFallbackName': 'Custom strategy',
+      'labStrategyRules': 'Rules',
+      'ruleEditorNewTitle': 'New strategy',
+      'ruleEditorEditTitle': 'Edit strategy',
+      'ruleIntro': 'Rules run on closed candles. A signal appears on the candle where the rule becomes true.',
+      'ruleName': 'Name',
+      'ruleNameHelp': 'Up to 60 characters',
+      'ruleType': 'Type',
+      'ruleSignals': 'Signals',
+      'ruleSidesBoth': 'Both',
+      'ruleBuyWhen': 'Buy when',
+      'ruleSellWhen': 'Sell when',
+      'ruleJoinAll': 'All are true (AND)',
+      'ruleJoinAny': 'Any is true (OR)',
+      'ruleAddCondition': 'Add condition',
+      'ruleNoConditions': 'Add at least one condition.',
+      'ruleSummaryTitle': 'Summary',
+      'ruleSummaryEmpty': 'Add conditions to see the whole rule here.',
+      'ruleSave': 'Save strategy',
+      'ruleMoveUp': 'Move up',
+      'ruleMoveDown': 'Move down',
+      'ruleRemove': 'Remove',
+      'ruleEditCondition': 'Edit condition',
+      'ruleNewCondition': 'New condition',
+      'ruleConditionN': 'Condition {n}',
+      'ruleSaveFailed': 'Couldn’t save the strategy.',
+      'ruleFixErrors': 'Check the highlighted fields.',
+      'ruleVersionConflict': 'This strategy was changed on another device. Reload it, then apply your change again.',
+      'ruleReload': 'Reload',
+      'ruleSchemaError': 'Couldn’t load the strategy builder.',
+      'ruleEditorOffline': 'You’re offline. Saving needs a connection; your changes stay here.',
+      'ruleEditorOfflineNoData': 'You’re offline. The strategy builder needs a connection.',
+      'ruleDiscardBody': 'Your changes to this strategy will be lost.',
+      'ruleOperator': 'Condition',
+      'ruleLeft': 'Value',
+      'ruleRight': 'Compared with',
+      'ruleLower': 'From',
+      'ruleUpper': 'To',
+      'ruleBars': 'Candles in a row',
+      'ruleOperandIndicator': 'Indicator',
+      'ruleOperandPrice': 'Price',
+      'ruleOperandNumber': 'Number',
+      'ruleOutput': 'Line',
+      'ruleShift': 'Candles ago',
+      'ruleShiftHelp': '0 = the current candle',
+      'ruleMultiplier': 'Multiplier',
+      'ruleMultiplierHelp': '1 = the value as it is',
+      'ruleDone': 'Done',
+      'ruleOpGt': 'is above',
+      'ruleOpLt': 'is below',
+      'ruleOpGte': 'is at or above',
+      'ruleOpLte': 'is at or below',
+      'ruleOpCrossAbove': 'crosses above',
+      'ruleOpCrossBelow': 'crosses below',
+      'ruleOpBetween': 'is between',
+      'ruleOpRising': 'is rising',
+      'ruleOpFalling': 'is falling',
+      'ruleSentGt': '{a} is above {b}',
+      'ruleSentLt': '{a} is below {b}',
+      'ruleSentGte': '{a} is at or above {b}',
+      'ruleSentLte': '{a} is at or below {b}',
+      'ruleSentCrossAbove': '{a} crosses above {b}',
+      'ruleSentCrossBelow': '{a} crosses below {b}',
+      'ruleSentBetween': '{a} is between {lower} and {upper}',
+      'ruleSentRising': '{a} is rising over {bars}',
+      'ruleSentFalling': '{a} is falling over {bars}',
+      'ruleSentBuy': 'Buy when {rules}',
+      'ruleSentSell': 'Sell when {rules}',
+      'ruleAnd': 'and',
+      'ruleOr': 'or',
+      'ruleCandles1': '1 candle',
+      'ruleCandles2': '2 candles',
+      'ruleCandlesFew': '{n} candles',
+      'ruleCandlesMany': '{n} candles',
+      'ruleTimes': '{m} × {x}',
+      'ruleAgo': '{x}, {n} ago',
+      'ruleErrRequired': 'Required',
+      'ruleErrChooseType': 'Choose a type.',
+      'ruleErrNameTaken': 'You already have a strategy with this name.',
+      'ruleErrTooLong': 'At most {max} characters',
+      'ruleErrTooMany': 'At most {max} conditions in one strategy.',
+      'ruleErrUnknownIndicator': 'This indicator isn’t available.',
+      'ruleErrOutput': 'Choose a line.',
+      'ruleErrLowerUpper': '“From” must not be above “To”.',
+      'ruleErrRow': 'Fix this condition.',
     },
     'ar': {
       // Common
@@ -3011,6 +3126,121 @@ class AppLocalizations {
       'reasonStDown': 'انقلب Supertrend للأسفل',
       'reasonDcUp': 'اخترق الإغلاق أعلى القناة',
       'reasonDcDown': 'كسر الإغلاق أدنى القناة',
+      'myStrategies': 'استراتيجياتي',
+      'myStrategiesCount': '{used} من {limit} استراتيجيات',
+      'myStrategiesEmptyTitle': 'لا استراتيجيات خاصة بك بعد',
+      'myStrategiesEmptyBody': 'ابنِ قواعدك من المؤشرات، مثل «RSI 14 أدنى من 30»، ثم اختبرها على أسعار الذهب السابقة.',
+      'myStrategiesCreate': 'إنشاء استراتيجية',
+      'myStrategiesLimitReached': 'وصلت إلى الحد ({limit} استراتيجيات). احذف واحدة لإنشاء أخرى.',
+      'myStrategiesError': 'تعذّر تحميل استراتيجياتك.',
+      'myStrategiesOffline': 'أنت غير متصل. ستظهر استراتيجياتك عند عودة الاتصال.',
+      'myStrategiesNeedConnection': 'أنت غير متصل. إنشاء الاستراتيجيات وتعديلها وحذفها يحتاج إلى اتصال.',
+      'myStrategyEdited': 'آخر تعديل {time}',
+      'myStrategyInUse': 'مستخدمة',
+      'myStrategyUse': 'استخدامها في المختبر',
+      'myStrategyEdit': 'تعديل القواعد',
+      'myStrategyRename': 'إعادة التسمية',
+      'myStrategyDuplicate': 'نسخ',
+      'myStrategyDelete': 'حذف',
+      'myStrategyMore': 'إجراءات أخرى',
+      'myStrategyDeleted': 'تم حذف الاستراتيجية',
+      'myStrategyDuplicated': 'تم إنشاء نسخة: {name}',
+      'myStrategyRenamed': 'تم حفظ الاسم',
+      'myStrategySaved': 'تم حفظ الاستراتيجية',
+      'myStrategyActionFailed': 'تعذّر تنفيذ ذلك. حاول مجددًا.',
+      'myStrategyUsedByComposite': 'هذه الاستراتيجية جزء من استراتيجية مركّبة لديك، لذا لا يمكن حذفها.',
+      'myStrategyNotEditable': 'تستخدم هذه الاستراتيجية مجموعات متداخلة أو تجمع استراتيجيات، لذا تُعدَّل على الويب فقط. ما زال بإمكانك اختبارها هنا.',
+      'myStrategyCantRun': 'لا يمكن تشغيل هذه الاستراتيجية حاليًا.',
+      'myStrategyRulesOffline': 'ستظهر القواعد عند عودة الاتصال.',
+      'myStrategyRulesError': 'تعذّر تحميل القواعد.',
+      'myStrategyLabel': 'استراتيجيتي',
+      'myStrategyRenameTitle': 'إعادة تسمية الاستراتيجية',
+      'myStrategyOpensInLab': 'يستخدمها في المختبر',
+      'customStrategyFallbackName': 'استراتيجية مخصّصة',
+      'labStrategyRules': 'القواعد',
+      'ruleEditorNewTitle': 'استراتيجية جديدة',
+      'ruleEditorEditTitle': 'تعديل الاستراتيجية',
+      'ruleIntro': 'تعمل القواعد على الشموع المغلقة. تظهر الإشارة على الشمعة التي تصبح فيها القاعدة صحيحة.',
+      'ruleName': 'الاسم',
+      'ruleNameHelp': 'حتى 60 حرفًا',
+      'ruleType': 'النوع',
+      'ruleSignals': 'الإشارات',
+      'ruleSidesBoth': 'كلاهما',
+      'ruleBuyWhen': 'شراء عندما',
+      'ruleSellWhen': 'بيع عندما',
+      'ruleJoinAll': 'كلها صحيحة (و)',
+      'ruleJoinAny': 'أيٌّ منها صحيح (أو)',
+      'ruleAddCondition': 'إضافة شرط',
+      'ruleNoConditions': 'أضف شرطًا واحدًا على الأقل.',
+      'ruleSummaryTitle': 'الملخّص',
+      'ruleSummaryEmpty': 'أضف شروطًا لترى القاعدة كاملة هنا.',
+      'ruleSave': 'حفظ الاستراتيجية',
+      'ruleMoveUp': 'نقل للأعلى',
+      'ruleMoveDown': 'نقل للأسفل',
+      'ruleRemove': 'إزالة',
+      'ruleEditCondition': 'تعديل الشرط',
+      'ruleNewCondition': 'شرط جديد',
+      'ruleConditionN': 'الشرط {n}',
+      'ruleSaveFailed': 'تعذّر حفظ الاستراتيجية.',
+      'ruleFixErrors': 'راجع الحقول المحدّدة.',
+      'ruleVersionConflict': 'تم تغيير هذه الاستراتيجية من جهاز آخر. أعد تحميلها ثم طبّق تغييرك مجددًا.',
+      'ruleReload': 'إعادة التحميل',
+      'ruleSchemaError': 'تعذّر تحميل منشئ الاستراتيجيات.',
+      'ruleEditorOffline': 'أنت غير متصل. الحفظ يحتاج إلى اتصال، وتبقى تغييراتك هنا.',
+      'ruleEditorOfflineNoData': 'أنت غير متصل. منشئ الاستراتيجيات يحتاج إلى اتصال.',
+      'ruleDiscardBody': 'ستضيع تغييراتك على هذه الاستراتيجية.',
+      'ruleOperator': 'الشرط',
+      'ruleLeft': 'القيمة',
+      'ruleRight': 'مقارنةً بـ',
+      'ruleLower': 'من',
+      'ruleUpper': 'إلى',
+      'ruleBars': 'عدد الشموع المتتالية',
+      'ruleOperandIndicator': 'مؤشر',
+      'ruleOperandPrice': 'السعر',
+      'ruleOperandNumber': 'رقم',
+      'ruleOutput': 'الخط',
+      'ruleShift': 'قبل كم شمعة',
+      'ruleShiftHelp': '0 = الشمعة الحالية',
+      'ruleMultiplier': 'المضاعف',
+      'ruleMultiplierHelp': '1 = القيمة كما هي',
+      'ruleDone': 'تم',
+      'ruleOpGt': 'أعلى من',
+      'ruleOpLt': 'أدنى من',
+      'ruleOpGte': 'أعلى من أو يساوي',
+      'ruleOpLte': 'أدنى من أو يساوي',
+      'ruleOpCrossAbove': 'يقطع صعودًا',
+      'ruleOpCrossBelow': 'يقطع هبوطًا',
+      'ruleOpBetween': 'بين',
+      'ruleOpRising': 'صاعد',
+      'ruleOpFalling': 'هابط',
+      'ruleSentGt': '{a} أعلى من {b}',
+      'ruleSentLt': '{a} أدنى من {b}',
+      'ruleSentGte': '{a} أعلى من {b} أو يساويه',
+      'ruleSentLte': '{a} أدنى من {b} أو يساويه',
+      'ruleSentCrossAbove': '{a} يقطع {b} صعودًا',
+      'ruleSentCrossBelow': '{a} يقطع {b} هبوطًا',
+      'ruleSentBetween': '{a} بين {lower} و{upper}',
+      'ruleSentRising': '{a} صاعد خلال {bars}',
+      'ruleSentFalling': '{a} هابط خلال {bars}',
+      'ruleSentBuy': 'شراء عندما {rules}',
+      'ruleSentSell': 'بيع عندما {rules}',
+      'ruleAnd': 'و',
+      'ruleOr': 'أو',
+      'ruleCandles1': 'شمعة واحدة',
+      'ruleCandles2': 'شمعتين',
+      'ruleCandlesFew': '{n} شموع',
+      'ruleCandlesMany': '{n} شمعة',
+      'ruleTimes': '{m} × {x}',
+      'ruleAgo': '{x} قبل {n}',
+      'ruleErrRequired': 'مطلوب',
+      'ruleErrChooseType': 'اختر نوعًا.',
+      'ruleErrNameTaken': 'لديك استراتيجية بهذا الاسم.',
+      'ruleErrTooLong': 'بحد أقصى {max} حرفًا',
+      'ruleErrTooMany': 'بحد أقصى {max} شرطًا في الاستراتيجية الواحدة.',
+      'ruleErrUnknownIndicator': 'هذا المؤشر غير متاح.',
+      'ruleErrOutput': 'اختر خطًا.',
+      'ruleErrLowerUpper': 'يجب ألا تكون «من» أعلى من «إلى».',
+      'ruleErrRow': 'صحّح هذا الشرط.',
     },
   };
 
@@ -4537,6 +4767,123 @@ class AppLocalizations {
   String get reasonStDown => _v('reasonStDown');
   String get reasonDcUp => _v('reasonDcUp');
   String get reasonDcDown => _v('reasonDcDown');
+
+  // R7d: استراتيجيات المستخدم
+  String get myStrategies => _v('myStrategies');
+  String myStrategiesCount(String used, String limit) => _f('myStrategiesCount', {'used': used, 'limit': limit});
+  String get myStrategiesEmptyTitle => _v('myStrategiesEmptyTitle');
+  String get myStrategiesEmptyBody => _v('myStrategiesEmptyBody');
+  String get myStrategiesCreate => _v('myStrategiesCreate');
+  String myStrategiesLimitReached(String limit) => _f('myStrategiesLimitReached', {'limit': limit});
+  String get myStrategiesError => _v('myStrategiesError');
+  String get myStrategiesOffline => _v('myStrategiesOffline');
+  String get myStrategiesNeedConnection => _v('myStrategiesNeedConnection');
+  String myStrategyEdited(String time) => _f('myStrategyEdited', {'time': time});
+  String get myStrategyInUse => _v('myStrategyInUse');
+  String get myStrategyUse => _v('myStrategyUse');
+  String get myStrategyEdit => _v('myStrategyEdit');
+  String get myStrategyRename => _v('myStrategyRename');
+  String get myStrategyDuplicate => _v('myStrategyDuplicate');
+  String get myStrategyDelete => _v('myStrategyDelete');
+  String get myStrategyMore => _v('myStrategyMore');
+  String get myStrategyDeleted => _v('myStrategyDeleted');
+  String myStrategyDuplicated(String name) => _f('myStrategyDuplicated', {'name': name});
+  String get myStrategyRenamed => _v('myStrategyRenamed');
+  String get myStrategySaved => _v('myStrategySaved');
+  String get myStrategyActionFailed => _v('myStrategyActionFailed');
+  String get myStrategyUsedByComposite => _v('myStrategyUsedByComposite');
+  String get myStrategyNotEditable => _v('myStrategyNotEditable');
+  String get myStrategyCantRun => _v('myStrategyCantRun');
+  String get myStrategyRulesOffline => _v('myStrategyRulesOffline');
+  String get myStrategyRulesError => _v('myStrategyRulesError');
+  String get myStrategyLabel => _v('myStrategyLabel');
+  String get myStrategyRenameTitle => _v('myStrategyRenameTitle');
+  String get myStrategyOpensInLab => _v('myStrategyOpensInLab');
+  String get customStrategyFallbackName => _v('customStrategyFallbackName');
+  String get labStrategyRules => _v('labStrategyRules');
+  String get ruleEditorNewTitle => _v('ruleEditorNewTitle');
+  String get ruleEditorEditTitle => _v('ruleEditorEditTitle');
+  String get ruleIntro => _v('ruleIntro');
+  String get ruleName => _v('ruleName');
+  String get ruleNameHelp => _v('ruleNameHelp');
+  String get ruleType => _v('ruleType');
+  String get ruleSignals => _v('ruleSignals');
+  String get ruleSidesBoth => _v('ruleSidesBoth');
+  String get ruleBuyWhen => _v('ruleBuyWhen');
+  String get ruleSellWhen => _v('ruleSellWhen');
+  String get ruleJoinAll => _v('ruleJoinAll');
+  String get ruleJoinAny => _v('ruleJoinAny');
+  String get ruleAddCondition => _v('ruleAddCondition');
+  String get ruleNoConditions => _v('ruleNoConditions');
+  String get ruleSummaryTitle => _v('ruleSummaryTitle');
+  String get ruleSummaryEmpty => _v('ruleSummaryEmpty');
+  String get ruleSave => _v('ruleSave');
+  String get ruleMoveUp => _v('ruleMoveUp');
+  String get ruleMoveDown => _v('ruleMoveDown');
+  String get ruleRemove => _v('ruleRemove');
+  String get ruleEditCondition => _v('ruleEditCondition');
+  String get ruleNewCondition => _v('ruleNewCondition');
+  String ruleConditionN(String n) => _f('ruleConditionN', {'n': n});
+  String get ruleSaveFailed => _v('ruleSaveFailed');
+  String get ruleFixErrors => _v('ruleFixErrors');
+  String get ruleVersionConflict => _v('ruleVersionConflict');
+  String get ruleReload => _v('ruleReload');
+  String get ruleSchemaError => _v('ruleSchemaError');
+  String get ruleEditorOffline => _v('ruleEditorOffline');
+  String get ruleEditorOfflineNoData => _v('ruleEditorOfflineNoData');
+  String get ruleDiscardBody => _v('ruleDiscardBody');
+  String get ruleOperator => _v('ruleOperator');
+  String get ruleLeft => _v('ruleLeft');
+  String get ruleRight => _v('ruleRight');
+  String get ruleLower => _v('ruleLower');
+  String get ruleUpper => _v('ruleUpper');
+  String get ruleBars => _v('ruleBars');
+  String get ruleOperandIndicator => _v('ruleOperandIndicator');
+  String get ruleOperandPrice => _v('ruleOperandPrice');
+  String get ruleOperandNumber => _v('ruleOperandNumber');
+  String get ruleOutput => _v('ruleOutput');
+  String get ruleShift => _v('ruleShift');
+  String get ruleShiftHelp => _v('ruleShiftHelp');
+  String get ruleMultiplier => _v('ruleMultiplier');
+  String get ruleMultiplierHelp => _v('ruleMultiplierHelp');
+  String get ruleDone => _v('ruleDone');
+  String get ruleOpGt => _v('ruleOpGt');
+  String get ruleOpLt => _v('ruleOpLt');
+  String get ruleOpGte => _v('ruleOpGte');
+  String get ruleOpLte => _v('ruleOpLte');
+  String get ruleOpCrossAbove => _v('ruleOpCrossAbove');
+  String get ruleOpCrossBelow => _v('ruleOpCrossBelow');
+  String get ruleOpBetween => _v('ruleOpBetween');
+  String get ruleOpRising => _v('ruleOpRising');
+  String get ruleOpFalling => _v('ruleOpFalling');
+  String ruleSentGt(String a, String b) => _f('ruleSentGt', {'a': a, 'b': b});
+  String ruleSentLt(String a, String b) => _f('ruleSentLt', {'a': a, 'b': b});
+  String ruleSentGte(String a, String b) => _f('ruleSentGte', {'a': a, 'b': b});
+  String ruleSentLte(String a, String b) => _f('ruleSentLte', {'a': a, 'b': b});
+  String ruleSentCrossAbove(String a, String b) => _f('ruleSentCrossAbove', {'a': a, 'b': b});
+  String ruleSentCrossBelow(String a, String b) => _f('ruleSentCrossBelow', {'a': a, 'b': b});
+  String ruleSentBetween(String a, String lower, String upper) => _f('ruleSentBetween', {'a': a, 'lower': lower, 'upper': upper});
+  String ruleSentRising(String a, String bars) => _f('ruleSentRising', {'a': a, 'bars': bars});
+  String ruleSentFalling(String a, String bars) => _f('ruleSentFalling', {'a': a, 'bars': bars});
+  String ruleSentBuy(String rules) => _f('ruleSentBuy', {'rules': rules});
+  String ruleSentSell(String rules) => _f('ruleSentSell', {'rules': rules});
+  String get ruleAnd => _v('ruleAnd');
+  String get ruleOr => _v('ruleOr');
+  String get ruleCandles1 => _v('ruleCandles1');
+  String get ruleCandles2 => _v('ruleCandles2');
+  String ruleCandlesFew(String n) => _f('ruleCandlesFew', {'n': n});
+  String ruleCandlesMany(String n) => _f('ruleCandlesMany', {'n': n});
+  String ruleTimes(String m, String x) => _f('ruleTimes', {'m': m, 'x': x});
+  String ruleAgo(String x, String n) => _f('ruleAgo', {'x': x, 'n': n});
+  String get ruleErrRequired => _v('ruleErrRequired');
+  String get ruleErrChooseType => _v('ruleErrChooseType');
+  String get ruleErrNameTaken => _v('ruleErrNameTaken');
+  String ruleErrTooLong(String max) => _f('ruleErrTooLong', {'max': max});
+  String ruleErrTooMany(String max) => _f('ruleErrTooMany', {'max': max});
+  String get ruleErrUnknownIndicator => _v('ruleErrUnknownIndicator');
+  String get ruleErrOutput => _v('ruleErrOutput');
+  String get ruleErrLowerUpper => _v('ruleErrLowerUpper');
+  String get ruleErrRow => _v('ruleErrRow');
 }
 
 class _AppLocalizationsDelegate

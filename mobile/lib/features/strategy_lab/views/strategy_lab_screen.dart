@@ -18,8 +18,12 @@ import '../../markets/models/market_models.dart';
 import '../../markets/view_models/market_view_model.dart';
 import '../../markets/widgets/price_chart.dart';
 import '../data/strategy_lab_repository.dart';
+import '../models/custom_strategy_models.dart';
 import '../models/strategy_lab_models.dart';
+import '../view_models/custom_strategies_providers.dart';
 import '../view_models/strategy_lab_providers.dart';
+import '../widgets/custom_strategy_text.dart';
+import '../widgets/my_strategies_section.dart';
 import '../widgets/strategy_lab_text.dart';
 import '../widgets/strategy_lab_widgets.dart';
 
@@ -36,6 +40,9 @@ class StrategyLabScreen extends ConsumerStatefulWidget {
 
 class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
   final Map<String, TextEditingController> _controllers = {};
+
+  /// R7d: "Use in lab" من استراتيجياتي = رجوع لفوق (الإشارة + Run)
+  final ScrollController _scroll = ScrollController();
   String? _controllersFor;
   Map<String, ParamErrorKind> _errors = const {};
   bool _starting = false;
@@ -50,6 +57,7 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
 
   @override
   void dispose() {
+    _scroll.dispose();
     for (final c in _controllers.values) {
       c.dispose();
     }
@@ -89,12 +97,13 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
   }
 
   Future<void> _pickStrategy(StrategyCatalog catalog, SelectedStrategy sel) async {
+    final mine = ref.read(myStrategiesProvider).valueOrNull ?? const <CustomStrategySummary>[];
     final key = await showModalBottomSheet<String>(
       context: context,
       useRootNavigator: true,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (context) => _StrategySheet(catalog: catalog, selected: sel.strategy.key),
+      builder: (context) => _StrategySheet(catalog: catalog, mine: mine, selected: sel.strategy.key),
     );
     if (key == null || key == sel.strategy.key || !mounted) return;
     ref.read(strategyLabSettingsProvider.notifier).selectStrategy(key);
@@ -143,9 +152,23 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
     }
   }
 
+  /// R7d: استراتيجية من "استراتيجياتي" = المختارة + رجوع لفوق
+  void _useCustom(CustomStrategySummary s) {
+    ref.read(strategyLabSettingsProvider.notifier).selectStrategy(s.key);
+    if (_scroll.hasClients) {
+      if (context.reduceMotion) {
+        _scroll.jumpTo(0);
+      } else {
+        _scroll.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic);
+      }
+    }
+  }
+
   Future<void> _refresh() async {
     // R7c3: بلا اتصال = ولا طلب (وآخر قائمة اختبارات بتضل)؛ بيتحدّث لحالو لما يرجع
     if (!ref.read(labConnectionProvider).online) return;
+    // R7d: استراتيجياتي كمان (القائمة بتضل إذا فشل)
+    ref.read(myStrategiesProvider.notifier).refresh().ignore();
     if (ref.read(resolvedInstrumentsProvider).hasError) ref.invalidate(resolvedInstrumentsProvider);
     ref.invalidate(strategySignalProvider);
     ref.invalidate(pastBacktestsProvider);
@@ -212,6 +235,7 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
                 onRefresh: _refresh,
                 color: context.colors.accent,
                 child: CustomScrollView(
+                  controller: _scroll,
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
                     SliverPadding(
@@ -245,6 +269,9 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
     }
     _syncControllers(selected);
     final strategy = selected.strategy;
+    final custom = selected.custom;
+    final eyebrow = custom != null ? l10n.myStrategyLabel : strategyCategory(l10n, strategy);
+    final description = custom != null ? '' : strategyDescription(l10n, strategy);
     final paramsOk = _errors.isEmpty;
     final job = _watchJob(visible);
     final wait = job == null ? BacktestQueueWait.none : _lastWait;
@@ -278,8 +305,8 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
           onTap: () => _pickStrategy(catalog, selected),
           semanticLabel: [
             '${l10n.labStrategy}: ${strategyDisplayName(l10n, strategy, selected.values)}',
-            if (strategyCategory(l10n, strategy) case final cat when cat.isNotEmpty) cat,
-            strategyDescription(l10n, strategy),
+            if (eyebrow.isNotEmpty) eyebrow,
+            if (description.isNotEmpty) description,
             l10n.labChangeStrategy,
           ].join('. '),
           child: Row(
@@ -288,11 +315,12 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (strategyCategory(l10n, strategy) case final cat when cat.isNotEmpty)
-                      Text(cat, style: context.textTheme.labelSmall!.copyWith(color: c.fg2)),
+                    if (eyebrow.isNotEmpty) Text(eyebrow, style: context.textTheme.labelSmall!.copyWith(color: c.fg2)),
                     Text(strategyDisplayName(l10n, strategy, selected.values), style: context.textTheme.titleSmall),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(strategyDescription(l10n, strategy), style: context.textTheme.bodySmall),
+                    if (description.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(description, style: context.textTheme.bodySmall),
+                    ],
                   ],
                 ),
               ),
@@ -320,6 +348,11 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
           ),
           top: 0,
         ),
+      ],
+      // ── R7d: قواعد استراتيجية المستخدم (بدل الإعدادات) ──
+      if (custom != null) ...[
+        _box(LabSectionTitle(l10n.labStrategyRules), top: AppSpacing.lg),
+        _box(_CustomRulesCard(strategy: custom), top: 0),
       ],
       // ── الإطار ──
       _box(LabSectionTitle(l10n.timeframe), top: AppSpacing.lg),
@@ -426,6 +459,8 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
       },
       // ── الاختبارات السابقة ──
       ..._past(context),
+      // ── R7d: استراتيجياتي ──
+      _box(MyStrategiesSection(onUse: _useCustom), top: AppSpacing.lg),
     ];
   }
 
@@ -558,7 +593,7 @@ class PastBacktestRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final c = context.colors;
-    final title = strategyPlainName(l10n, run.strategyKey);
+    final title = runStrategyName(l10n, ref, run);
     final period = [
       if (run.timeframe case final tf?) tf.label,
       if ((run.start, run.end) case (final s?, final e?)) '${labDate(context, s)} – ${labDate(context, e)}',
@@ -602,10 +637,13 @@ class PastBacktestRow extends ConsumerWidget {
 }
 
 class _StrategySheet extends StatelessWidget {
-  const _StrategySheet({required this.catalog, required this.selected});
+  const _StrategySheet({required this.catalog, required this.selected, this.mine = const []});
 
   final StrategyCatalog catalog;
   final String selected;
+
+  /// R7d: استراتيجياتي (بعد الجاهزة)
+  final List<CustomStrategySummary> mine;
 
   @override
   Widget build(BuildContext context) {
@@ -633,9 +671,80 @@ class _StrategySheet extends StatelessWidget {
                           .join(' · '),
                     ),
                   ),
+                if (mine.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Align(alignment: AlignmentDirectional.centerStart, child: LabSectionTitle(l10n.myStrategies)),
+                  for (final s in mine)
+                    RadioListTile<String>(
+                      value: s.key,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(s.name),
+                      subtitle: Text(l10n.myStrategyLabel),
+                    ),
+                ],
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// R7d: قواعد استراتيجية المستخدم المختارة (جملة لكل جهة) + "Edit rules"
+class _CustomRulesCard extends ConsumerWidget {
+  const _CustomRulesCard({required this.strategy});
+
+  final CustomStrategySummary strategy;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final text = context.textTheme;
+    final offline = ref.watch(labConnectionProvider.select((c) => !c.online));
+    final detail = ref.watch(customStrategyDetailProvider((id: strategy.id, version: strategy.version)));
+    final def = detail.valueOrNull?.definition;
+    final sentences = customRuleSentences(l10n, ref, strategy);
+    final editable = strategy.isBuilder && def != null && def.editable;
+    final Widget rules;
+    if (sentences != null) {
+      rules = Semantics(
+        container: true,
+        label: sentences.map(plainRuleText).join('. '),
+        excludeSemantics: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final line in sentences) Padding(padding: const EdgeInsets.only(bottom: AppSpacing.xxs), child: Text(line, style: text.bodyMedium)),
+          ],
+        ),
+      );
+    } else if (detail.hasError && !detail.isLoading) {
+      final err = detail.error;
+      rules = Text(
+        err is ApiException && err.isOffline ? l10n.myStrategyRulesOffline : l10n.myStrategyRulesError,
+        style: text.bodyMedium,
+      );
+    } else {
+      rules = const LoadingRegion(child: Skeleton(height: AppSpacing.huge, radius: AppRadii.card));
+    }
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          rules,
+          if (detail.valueOrNull?.valid == false) Text(l10n.myStrategyCantRun, style: text.bodySmall!.copyWith(color: context.colors.danger)),
+          if (def != null && !def.editable) Text(l10n.myStrategyNotEditable, style: text.bodySmall),
+          if (editable)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AppButton.ghost(
+                label: l10n.myStrategyEdit,
+                icon: Icons.edit_outlined,
+                compact: true,
+                onPressed: offline ? null : () => context.pushCustomStrategyEditor(strategyId: strategy.id),
+              ),
+            ),
         ],
       ),
     );
