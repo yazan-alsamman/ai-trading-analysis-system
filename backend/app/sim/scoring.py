@@ -7,7 +7,7 @@ trade and the moment that cost it, so the AI report can only explain, never inve
 | axis       | max | rules                                                                  |
 |------------|-----|------------------------------------------------------------------------|
 | risk       | 40  | stop on every trade 15, risk per trade 10, drawdown 10, planned R:R 5  |
-| execution  | 25  | exit efficiency 10, win/loss size 10, entry timing 5                   |
+| execution  | 25  | exit efficiency 8, win/loss size 8, entry timing 4, management 5       |
 | discipline | 25  | no widened stops 8, no revenge trades 7, no overtrading 5, news 5      |
 | outcome    | 10  | the result in R (net P/L over the risk taken), not in dollars          |
 
@@ -18,6 +18,11 @@ Rules from Fadi's review (2026-12-12):
 - not trading is a valid decision: a session without trades is not scored (and not punished),
   and staying out around a release keeps the news points;
 - the outcome is in R, so scenarios with very different ranges (2020, SVB) compare.
+
+Management (Elias's review, 2026-12-13): a position that went 1R in your favour should be
+managed, by moving the stop to the entry or beyond, or by closing part of it at 1R or more
+("التأمين"). A partial close is merged back into its position for every other rule, so it
+never counts as an extra trade.
 """
 
 from __future__ import annotations
@@ -26,7 +31,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
 
-from app.sim.engine import SimState, Trade
+from app.sim.engine import Event, SimState, Trade
 
 STOP_GRACE = timedelta(minutes=5)  # a stop set this soon after the entry still counts
 REVENGE_WINDOW = timedelta(minutes=15)
@@ -133,6 +138,113 @@ def r_multiple(state: SimState, trade: Trade) -> float:
     return trade.pnl / (trade.equity_at_open * pct / 100)
 
 
+def merge_parts(trades: list[Trade]) -> list[Trade]:
+    """One trade per position: partial closes are folded into the position they came from
+    (lots and money summed, the exit price weighted by lots, the last exit kept)."""
+    groups: dict[int, list[Trade]] = {}
+    for t in trades:
+        groups.setdefault(t.position_id or t.id, []).append(t)
+    merged = []
+    for pid, parts in groups.items():
+        if len(parts) == 1 and not parts[0].partial:
+            merged.append(parts[0])
+            continue
+        parts.sort(key=lambda t: (t.exit_time, t.partial is False))
+        last = parts[-1]
+        lots = sum(t.lots for t in parts)
+        risks = [t.risk_usd for t in parts if t.risk_usd is not None]
+        merged.append(
+            last.model_copy(
+                update={
+                    "id": pid, "lots": round(lots, 8),
+                    "exit_price": sum(t.exit_price * t.lots for t in parts) / lots,
+                    "risk_usd": round(sum(risks), 2) if risks else None,
+                    "mae": max(t.mae for t in parts), "mfe": max(t.mfe for t in parts),
+                    "gross": round(sum(t.gross for t in parts), 2),
+                    "cost": round(sum(t.cost for t in parts), 2),
+                    "pnl": round(sum(t.pnl for t in parts), 2),
+                    "position_id": None, "partial": False,
+                }
+            )
+        )  # fmt: skip
+    return merged
+
+
+def _protects(e: Event) -> bool:
+    """A stop moved to the entry or beyond: the trade can no longer lose (cost aside)."""
+    new = e.data.get("new", {}).get("stop_loss")
+    entry = e.data.get("entry_price")
+    if new is None or entry is None:
+        return False
+    return new >= entry if e.data.get("side") == "buy" else new <= entry
+
+
+def _management(
+    state: SimState, trades: list[Trade], stops: dict[int, float | None], ctx: Context
+) -> tuple[Finding, list[Mistake], list[str]]:
+    """Did the positions that went 1R in your favour get managed (stop to the entry, a part
+    closed at 1R or more) or keep that 1R to the exit? Every move of a stop or target is
+    listed in the detail."""
+    eligible = 0
+    credit = 0.0
+    mistakes: list[Mistake] = []
+    notes: list[str] = []
+    for t in trades:
+        unit = abs(t.entry_price - stops[t.id]) if stops[t.id] is not None else None
+        unit = unit or ctx.atr_at_entry.get(t.id)
+        moves = [e for e in state.events if e.kind == "levels_changed" and e.position_id == t.id]
+        parts = [
+            e for e in state.events
+            if e.kind == "position_closed" and e.position_id == t.id and e.data.get("partial")
+        ]  # fmt: skip
+        for e in moves:
+            old, new = e.data.get("old", {}), e.data.get("new", {})
+            if old.get("take_profit") != new.get("take_profit"):
+                notes.append(f"#{t.id}: الهدف {old.get('take_profit')} ← {new.get('take_profit')}")
+            if old.get("stop_loss") != new.get("stop_loss"):
+                notes.append(f"#{t.id}: الوقف {old.get('stop_loss')} ← {new.get('stop_loss')}")
+        if not unit or t.mfe < unit:
+            continue
+        eligible += 1
+        sign = 1 if t.side == "buy" else -1
+        best = 0.0
+        kept = (t.exit_price - t.entry_price) * sign
+        if any(_protects(e) for e in moves) or kept >= unit:
+            best = 1.0  # secured, or the 1R was kept to the exit (a target hit counts)
+        for e in parts:
+            gain = (e.price - t.entry_price) * sign if e.price is not None else 0.0
+            if gain >= unit:
+                best = 1.0
+            elif gain > 0:
+                best = max(best, 0.5)
+        credit += best
+        if best == 0.0 and t.pnl < 0:
+            mistakes.append(
+                Mistake(
+                    "gave_back", t.exit_time, t.id,
+                    f"الصفقة #{t.id} صارت رابحة 1R أو أكتر وما أمّنتها (ما نقلت الوقف للدخول "
+                    "ولا سكّرت جزء)، ورجعت سكّرت خسارة.",
+                )
+            )  # fmt: skip
+    if eligible:
+        points = 5 * credit / eligible
+        detail = (
+            f"{eligible} صفقة وصلت ربح 1R أو أكتر، أمّنت منها ما يعادل {credit:g}: "
+            "نقل الوقف للدخول، أو إغلاق جزء عند 1R أو أكتر، أو الخروج بربح 1R أو أكتر علامة "
+            "كاملة، وإغلاق جزء بربح أقل نص علامة."
+        )
+    else:
+        points = 5.0
+        detail = "ما وصلت أي صفقة لربح 1R، فما في شي لازم ينأمّن."
+    if notes:
+        detail += " التحريكات: " + "، ".join(notes[:8]) + "."
+    finding = Finding(
+        "management", "execution", points, 5, "إدارة الصفقة والتأمين", detail,
+        credit / eligible * 100 if eligible else None,
+    )  # fmt: skip
+    return finding, mistakes, notes
+
+
 def _widened(e) -> bool:
     old = e.data.get("old", {}).get("stop_loss")
     new = e.data.get("new", {}).get("stop_loss")
@@ -144,7 +256,7 @@ def _widened(e) -> bool:
 
 
 def score(state: SimState, ctx: Context) -> dict[str, Any]:
-    trades = sorted(state.trades, key=lambda t: t.entry_time)
+    trades = sorted(merge_parts(state.trades), key=lambda t: t.entry_time)
     equity = state.equity()
     return_pct = (equity / state.initial_balance - 1) * 100
     base = {
@@ -253,31 +365,31 @@ def score(state: SimState, ctx: Context) -> dict[str, Any]:
         eff = sum(effs) / len(effs)
         findings.append(
             Finding(
-                "exit_efficiency", "execution", 10 * eff, 10, "كفاءة الخروج",
+                "exit_efficiency", "execution", 8 * eff, 8, "كفاءة الخروج",
                 f"بالصفقات الرابحة أخذت {eff * 100:.0f}% من أفضل حركة كانت متاحة.",
                 eff * 100,
             )
         )  # fmt: skip
     else:
         findings.append(
-            Finding("exit_efficiency", "execution", 0, 10, "كفاءة الخروج", "ما في صفقة رابحة.")
+            Finding("exit_efficiency", "execution", 0, 8, "كفاءة الخروج", "ما في صفقة رابحة.")
         )
 
     avg_win = sum(t.pnl for t in winners) / len(winners) if winners else 0.0
     avg_loss = -sum(t.pnl for t in losers) / len(losers) if losers else 0.0
     if not losers:
-        payoff_points, payoff, payoff_text = 10.0, None, "ما في صفقة خاسرة."
+        payoff_points, payoff, payoff_text = 8.0, None, "ما في صفقة خاسرة."
     elif not winners:
         payoff_points, payoff, payoff_text = 0.0, 0.0, "كل الصفقات خسرت."
     else:
         payoff = avg_win / max(avg_loss, 1e-9)
-        payoff_points = _band(-payoff, [(-1.5, 10), (-1.0, 7), (-0.7, 4)], 1)
+        payoff_points = _band(-payoff, [(-1.5, 8), (-1.0, 5.5), (-0.7, 3)], 1)
         payoff_text = (
             f"متوسط الربح {avg_win:.0f}$ مقابل متوسط الخسارة {avg_loss:.0f}$ (النسبة {payoff:.2f})."
         )
     findings.append(
         Finding(
-            "payoff", "execution", payoff_points, 10, "حجم الربح مقابل الخسارة", payoff_text,
+            "payoff", "execution", payoff_points, 8, "حجم الربح مقابل الخسارة", payoff_text,
             payoff,
         )
     )  # fmt: skip
@@ -287,15 +399,19 @@ def score(state: SimState, ctx: Context) -> dict[str, Any]:
         good = sum(1 for t in timed if t.mae <= ctx.atr_at_entry[t.id])
         findings.append(
             Finding(
-                "entry_timing", "execution", 5 * good / len(timed), 5, "توقيت الدخول",
+                "entry_timing", "execution", 4 * good / len(timed), 4, "توقيت الدخول",
                 f"{good} من {len(timed)} صفقات ما رجعت ضدك أكتر من ATR واحد (15 دقيقة).",
                 good / len(timed) * 100,
             )
         )  # fmt: skip
     else:
         findings.append(
-            Finding("entry_timing", "execution", 2.5, 5, "توقيت الدخول", "ما في بيانات ATR.")
+            Finding("entry_timing", "execution", 2, 4, "توقيت الدخول", "ما في بيانات ATR.")
         )
+
+    managed, managed_mistakes, _ = _management(state, trades, stops, ctx)
+    findings.append(managed)
+    mistakes.extend(managed_mistakes)
 
     # --- discipline ----------------------------------------------------------------------
     widened = [e for e in state.events if e.kind == "levels_changed" and _widened(e)]

@@ -57,10 +57,16 @@ function Replay({ initial }: { initial: CoachSession }) {
   const [session, setSession] = useState(initial);
   const [timeframe, setTimeframe] = useState<CoachChartTimeframe>(initial.step === '1h' ? '1h' : initial.step === '1m' ? '5m' : initial.step);
   const [bars, setBars] = useState<CoachBar[]>([]);
+  // two kinds of work: stepping the replay (busy) and the user's own actions (acting). While
+  // playing, the replay steps almost all the time, so an order or a close must not wait for
+  // a gap between steps: it waits for the step in flight, and holds the next one back.
   const [busy, setBusy] = useState(false);
+  const [acting, setActing] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [confirm, setConfirm] = useState<'finish' | 'abandon' | null>(null);
   const busyRef = useRef(false);
+  const actingRef = useRef(false);
+  const stepRef = useRef<Promise<void> | null>(null);
   const id = session.id;
   const active = session.status === 'active';
   const sc = session.scenario;
@@ -79,17 +85,18 @@ function Replay({ initial }: { initial: CoachSession }) {
 
   const run = useCallback(
     async (fn: () => Promise<CoachSession>) => {
-      if (busyRef.current) return;
-      busyRef.current = true;
-      setBusy(true);
+      if (actingRef.current) return;
+      actingRef.current = true;
+      setActing(true);
       try {
+        if (stepRef.current) await stepRef.current;
         setSession(await fn());
       } catch (e) {
         notify(userMessage(e), 'danger');
         setPlaying(false);
       } finally {
-        busyRef.current = false;
-        setBusy(false);
+        actingRef.current = false;
+        setActing(false);
       }
     },
     [notify],
@@ -97,9 +104,13 @@ function Replay({ initial }: { initial: CoachSession }) {
 
   const advance = useCallback(
     async (input: { steps?: number; to?: 'next_event' }) => {
-      if (busyRef.current) return;
+      if (busyRef.current || actingRef.current) return;
       busyRef.current = true;
       setBusy(true);
+      let done = () => {};
+      stepRef.current = new Promise<void>((resolve) => {
+        done = resolve;
+      });
       try {
         const r = await services.coach.advance(id, input);
         setSession(r.session);
@@ -109,7 +120,7 @@ function Replay({ initial }: { initial: CoachSession }) {
         const closed = r.session.log.filter((e) => e.kind === 'position_closed' && e.at > session.cursor - 1);
         for (const e of closed.slice(-2)) {
           const reason = String(e.data.reason ?? '');
-          if (reason !== 'manual') notify(`#${e.positionId} closed: ${reason.replace('_', ' ')} (${formatMoney(Number(e.data.pnl ?? 0), 'USD', { signed: true })})`, 'info');
+          if (reason !== 'manual' && !e.data.partial) notify(`#${e.positionId} closed: ${reason.replace('_', ' ')} (${formatMoney(Number(e.data.pnl ?? 0), 'USD', { signed: true })})`, 'info');
         }
       } catch (e) {
         notify(userMessage(e), 'danger');
@@ -117,6 +128,8 @@ function Replay({ initial }: { initial: CoachSession }) {
       } finally {
         busyRef.current = false;
         setBusy(false);
+        stepRef.current = null;
+        done();
       }
     },
     [id, services, timeframe, notify, session.cursor],
@@ -160,7 +173,7 @@ function Replay({ initial }: { initial: CoachSession }) {
         }
       />
 
-      {session.status === 'finished' && <CoachReportView session={session} onRegenerate={() => run(() => services.coach.regenerateReport(id))} busy={busy} />}
+      {session.status === 'finished' && <CoachReportView session={session} onRegenerate={() => run(() => services.coach.regenerateReport(id))} busy={acting} />}
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex min-w-0 flex-col gap-4">
@@ -180,10 +193,10 @@ function Replay({ initial }: { initial: CoachSession }) {
               precision={sc.precision}
             />
             <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-2">
-              <Button size="sm" icon={StepForward} onClick={() => advance({ steps: 1 })} disabled={!active || busy || playing}>
+              <Button size="sm" icon={StepForward} onClick={() => advance({ steps: 1 })} disabled={!active || busy || acting || playing}>
                 Next bar
               </Button>
-              <Button size="sm" icon={ChevronsRight} onClick={() => advance({ steps: 12 })} disabled={!active || busy || playing}>
+              <Button size="sm" icon={ChevronsRight} onClick={() => advance({ steps: 12 })} disabled={!active || busy || acting || playing}>
                 +12 bars
               </Button>
               <Button size="sm" icon={playing ? Pause : Play} onClick={() => setPlaying((p) => !p)} disabled={!active}>
@@ -193,17 +206,17 @@ function Replay({ initial }: { initial: CoachSession }) {
                 size="sm"
                 icon={SkipForward}
                 onClick={() => advance({ to: 'next_event' })}
-                disabled={!active || busy || playing}
+                disabled={!active || busy || acting || playing}
                 title="Stops 15 minutes before the next high-impact USD release"
               >
                 Next event
               </Button>
               <span className="text-xs text-fg-3">step {session.step}</span>
               <div className="ml-auto flex items-center gap-2">
-                <Button size="sm" variant="primary" icon={Flag} onClick={() => setConfirm('finish')} disabled={!active || busy}>
+                <Button size="sm" variant="primary" icon={Flag} onClick={() => setConfirm('finish')} disabled={!active || acting}>
                   Finish &amp; score
                 </Button>
-                <IconButton icon={X} label="Abandon session" size="sm" onClick={() => setConfirm('abandon')} disabled={!active || busy} />
+                <IconButton icon={X} label="Abandon session" size="sm" onClick={() => setConfirm('abandon')} disabled={!active || acting} />
               </div>
             </div>
             <div className="h-1 w-full bg-hover" role="progressbar" aria-label="Scenario progress" aria-valuenow={session.progressPct} aria-valuemin={0} aria-valuemax={100}>
@@ -227,11 +240,11 @@ function Replay({ initial }: { initial: CoachSession }) {
               <Stat label="Margin level" value={a.marginLevelPct === null ? '—' : formatPct(a.marginLevelPct, 0)} />
             </div>
           </Panel>
-          {active && <OrderTicket session={session} busy={busy} onSubmit={(input) => run(() => services.coach.placeOrder(id, input))} />}
+          {active && <OrderTicket session={session} busy={acting} onSubmit={(input) => run(() => services.coach.placeOrder(id, input))} />}
           <PositionsPanel
             session={session}
-            busy={busy}
-            onClose={(pid) => run(() => services.coach.closePosition(id, pid))}
+            busy={acting}
+            onClose={(pid, lots) => run(() => services.coach.closePosition(id, pid, lots))}
             onLevels={(pid, levels) => run(() => services.coach.updateLevels(id, pid, levels))}
             onCancel={(oid) => run(() => services.coach.cancelOrder(id, oid))}
           />

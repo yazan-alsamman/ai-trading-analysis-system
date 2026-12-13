@@ -13,6 +13,7 @@ from app.schemas.sim import (
     SimAdvance,
     SimAdvanceRead,
     SimBar,
+    SimClose,
     SimLevelsUpdate,
     SimOrderCreate,
     SimScenarioRead,
@@ -126,11 +127,17 @@ async def update_position(
 
 @router.post("/sessions/{session_id}/positions/{position_id}/close", response_model=SimSessionRead)
 async def close_position(
-    session_id: uuid.UUID, position_id: int, user: CurrentUser, session: SessionDep
+    session_id: uuid.UUID,
+    position_id: int,
+    user: CurrentUser,
+    session: SessionDep,
+    data: SimClose | None = None,
 ):
+    """Close the position, or only ``lots`` of it (a partial close, scored as management)."""
     sim, _ = await service.act(
-        session, user, session_id, engine.close_position, position_id=position_id
-    )
+        session, user, session_id, engine.close_position, position_id=position_id,
+        lots=data.lots if data else None,
+    )  # fmt: skip
     return await _view(session, sim)
 
 

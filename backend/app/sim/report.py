@@ -27,7 +27,7 @@ from app.sim.scenarios import Scenario
 logger = logging.getLogger(__name__)
 
 PROMPT = Path(__file__).parent / "prompts" / "coach_report_v1.md"
-PROMPT_VERSION = "coach_report_v1"
+PROMPT_VERSION = "coach_report_v1.1"
 TEMPERATURE = 0.3
 MAX_TOKENS = 1200
 SCHEMA: dict[str, Any] = {
@@ -78,6 +78,7 @@ def facts(scenario: Scenario, state: SimState, score: dict[str, Any]) -> dict[st
             "stop_loss_at_entry": t.initial_stop_loss,
             "take_profit_at_entry": t.initial_take_profit,
             "pnl_usd": t.pnl,
+            "partial_close_of": t.position_id,
         }
         for t in sorted(state.trades, key=lambda t: t.entry_time)
     ][:30]
@@ -99,6 +100,8 @@ def facts(scenario: Scenario, state: SimState, score: dict[str, Any]) -> dict[st
             "net_pnl_usd": score.get("net_pnl"),
             "trades": score.get("trades"),
             "stop_outs": score.get("stop_outs"),
+            "total_r": score.get("total_r"),
+            "capped_at": score.get("cap") if score.get("capped") else None,
         },
         "rules": [
             {k: f[k] for k in ("title_ar", "points", "max", "detail_ar")}
@@ -216,6 +219,7 @@ DRILLS = {
     "stop_widened": "لما يقرب السعر من الوقف، لا تحركه. اقبل الخسارة واكتب السبب.",
     "revenge": "بعد أي خسارة استنى 15 دقيقة على الأقل قبل الصفقة الجاية.",
     "news_risk": "قبل أي خبر قوي إما ما تفتح صفقة أو خفّض المخاطرة لأقل من 1%.",
+    "gave_back": "لما تصير الصفقة رابحة 1R، انقل الوقف لسعر الدخول أو سكّر نصها (التأمين).",
 }
 DEFAULT_DRILLS = [
     "اكتب خطة الصفقة (الدخول، الوقف، الهدف) قبل التنفيذ.",
@@ -278,6 +282,7 @@ _KIND_AR = {
     "stop_widened": "تبعيد الوقف",
     "revenge": "تداول انتقامي",
     "news_risk": "مخاطرة قبل خبر",
+    "gave_back": "ربح ما تأمّن",
 }
 
 

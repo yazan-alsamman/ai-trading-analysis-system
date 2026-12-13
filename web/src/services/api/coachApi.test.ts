@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mergeBars } from '@/features/coach/coachFormat';
+import { halfLots, mergeBars } from '@/features/coach/coachFormat';
 import { apiCoachService } from './coachApi';
 import { createHttpClient } from './http';
 
@@ -40,6 +40,24 @@ describe('coach → /me/sim', () => {
     expect(JSON.parse(String(init.body))).toEqual({ side: 'sell', type: 'market', lots: 0.1, price: null, stop_loss: 1910, take_profit: null, note: null, tags: ['news'] });
   });
 
+  it('maps the cap and a partial close, and sends lots only for a partial close', async () => {
+    const capped = structuredClone(finished) as { score: Record<string, unknown>; trades: Record<string, unknown>[] };
+    capped.score = { ...capped.score, total: 55, capped: true, cap: 55, total_r: 1.25 };
+    capped.trades = [...capped.trades, { ...capped.trades[0], id: 99, position_id: 1, partial: true }];
+    const f = respond(200, capped);
+    vi.stubGlobal('fetch', f);
+    const s = await apiCoachService(http()).closePosition('abc', 3, 0.04);
+    expect(s.score?.cappedAt).toBe(55);
+    expect(s.score?.totalR).toBe(1.25);
+    expect(s.trades.at(-1)).toMatchObject({ partial: true, positionId: 1 });
+    expect(s.trades[0]).toMatchObject({ partial: false, positionId: null });
+    const [url, init] = lastCall(f);
+    expect(new URL(url).pathname).toBe('/api/v1/me/sim/sessions/abc/positions/3/close');
+    expect(JSON.parse(String(init.body))).toEqual({ lots: 0.04 });
+    await apiCoachService(http()).closePosition('abc', 3);
+    expect(lastCall(f)[1].body ?? null).toBeNull();
+  });
+
   it('asks for chart bars by timeframe and maps them to unix seconds', async () => {
     const f = respond(200, [{ ts: '2022-09-12T00:00:00Z', open: 1, high: 2, low: 0.5, close: 1.5 }]);
     vi.stubGlobal('fetch', f);
@@ -55,5 +73,11 @@ describe('mergeBars', () => {
     expect(mergeBars([b(1), b(2)], [b(3)]).map((x) => x.time)).toEqual([1, 2, 3]);
     expect(mergeBars([b(1), b(2, 5)], [b(2, 9), b(3)]).map((x) => x.close)).toEqual([1, 9, 1]);
     expect(mergeBars([b(1)], [])).toEqual([b(1)]);
+  });
+
+  it('halves a position on the lot step, or not at all at the minimum', () => {
+    expect(halfLots(0.1, 0.01, 0.01)).toBe(0.05);
+    expect(halfLots(0.03, 0.01, 0.01)).toBe(0.02);
+    expect(halfLots(0.01, 0.01, 0.01)).toBeNull();
   });
 });
