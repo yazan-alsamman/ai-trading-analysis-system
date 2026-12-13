@@ -33,7 +33,8 @@ def candidates(b):
     T["engine"] = T["family"].map(pd.read_csv(SUB / "engines.csv").set_index("family")["engine"])
     C = T.sort_values(["pos", "side"], kind="stable").drop_duplicates(["engine", "pos", "side"]).reset_index(drop=True)
     S = pd.read_parquet(SUB / "sim.parquet")
-    assert len(S) == len(C) and (S[["pos", "side", "engine"]].to_numpy() == C[["pos", "side", "engine"]].to_numpy()).all()
+    assert len(S) == len(C) and (S[["pos", "side"]].to_numpy() == C[["pos", "side"]].to_numpy()).all() \
+        and (S["engine"].fillna("").to_numpy() == C["engine"].fillna("").to_numpy()).all()   # NaN = family not used (v2)
     for c in S.columns:
         if c.startswith(("src_", "A075_", "A125_")):
             C[c] = S[c].to_numpy()
@@ -64,31 +65,58 @@ def fit_predict(Xtr, y, w, Xte):
     return s / len(SEEDS)
 
 
+PARTS = SUB / "step3_parts"
+
+
+def part_path(e: str):
+    return PARTS / (e.replace(":", "__").replace("$", "D") + ".parquet")
+
+
+def shard(opts: dict, k: int, n: int) -> list:
+    """Balanced split of engines over n processes (load = combos x DEV entries/day); same results as one process."""
+    per_day = pd.read_csv(REPORTS / "sub_step1_summary.csv").set_index("engine")["per_day"]
+    load_ = {e: len(c) * (1.0 + per_day[e]) for e, c in opts.items()}
+    bins = [[] for _ in range(n)]; tot = [0.0] * n
+    for e in sorted(load_, key=load_.get, reverse=True):
+        j = tot.index(min(tot)); bins[j].append(e); tot[j] += load_[e]
+    return sorted(bins[k])
+
+
+def merge() -> None:
+    opts = options()
+    P = pd.concat([pd.read_parquet(part_path(e)) for e in sorted(opts)], ignore_index=True)
+    P.to_parquet(SUB / "step3_scores.parquet"); print("merged", len(P), "rows from", len(opts), "engines")
+
+
 def train() -> None:
     sha = verify(PLAN); sa = sha if V2 else verify(AMEND1)
-    log_run("SUB_STEP3_TRAIN", "started", plan=sha[:12], amend1=sa[:12])
-    b = load(); C = candidates(b); opts = options()
+    k, n = (int(x) for x in sys.argv[2].split("/")) if len(sys.argv) > 2 else (0, 1)
+    log_run("SUB_STEP3_TRAIN", "started", plan=sha[:12], amend1=sa[:12], shard=f"{k}/{n}")
+    b = load(); C = candidates(b); opts = options(); PARTS.mkdir(parents=True, exist_ok=True)
+    mine = shard(opts, k, n)
     F = pd.read_parquet(DEST / "features.parquet")
     t = pd.to_datetime(C["t"]); force_t = b.index[np.minimum(C["force"].to_numpy(), len(b) - 1)]
     cuts = pd.date_range("2020-01-01", "2025-04-01", freq="QS"); step = pd.DateOffset(months=3)
-    out = []
-    for e in sorted(opts):
+    for e in mine:
+        if part_path(e).exists():
+            print(e, "already done", flush=True); continue
+        out = []
         m = (C["engine"] == e).to_numpy()
         Ce = C[m]; te_t = t[m]; fe = force_t[m]
         X = F.iloc[Ce["tid"].to_numpy()].reset_index(drop=True)
         w = 1.0 / Ce["cid"].map(Ce["cid"].value_counts()).to_numpy()
         for combo in opts[e]:
-            y = Ce[combo].to_numpy(); t0 = time.time(); n = 0
+            y = Ce[combo].to_numpy(); t0 = time.time(); nc = 0
             for Cu in cuts:
                 tr = ((te_t < Cu).to_numpy() & (fe < Cu.tz_localize("UTC")) & np.isfinite(y))
                 te = ((te_t >= Cu) & (te_t < Cu + step)).to_numpy()
                 if te.sum() == 0 or tr.sum() < 500:
                     continue
-                s = fit_predict(X[tr], y[tr], w[tr], X[te]); n += 1
+                s = fit_predict(X[tr], y[tr], w[tr], X[te]); nc += 1
                 out.append(pd.DataFrame({"row": np.flatnonzero(m)[te], "engine": e, "combo": combo, "cut": Cu, "score": s}))
-            print(e, combo, "cuts", n, f"{time.time() - t0:.0f}s", flush=True)
-    P = pd.concat(out, ignore_index=True); P.to_parquet(SUB / "step3_scores.parquet")
-    log_run("SUB_STEP3_TRAIN", "finished", plan=sha[:12], amend1=sa[:12], rows=int(len(P)))
+            print(e, combo, "cuts", nc, f"{time.time() - t0:.0f}s", flush=True)
+        pd.concat(out, ignore_index=True).to_parquet(part_path(e))
+    log_run("SUB_STEP3_TRAIN", "finished", plan=sha[:12], amend1=sa[:12], shard=f"{k}/{n}")
 
 
 def select(C: pd.DataFrame, P: pd.DataFrame, combo: str, q: float) -> pd.DataFrame:
@@ -140,4 +168,4 @@ def choose() -> None:
 
 
 if __name__ == "__main__":
-    {"train": train, "choose": choose}[sys.argv[1]]()
+    {"train": train, "choose": choose, "merge": merge}[sys.argv[1]]()

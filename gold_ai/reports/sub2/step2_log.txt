@@ -1,0 +1,57 @@
+simulated src_tp1 mean R -0.1094
+simulated src_tp2 mean R -0.1074
+simulated src_none mean R -0.0893
+simulated A075_tp1 mean R -0.1433
+simulated A075_tp2 mean R -0.1416
+simulated A075_none mean R -0.1201
+simulated A125_tp1 mean R -0.0853
+simulated A125_tp2 mean R -0.0818
+simulated A125_none mean R -0.067
+                    engine     combo  median_fold_sharpe     F1     F2     F3     F4     F5  DEV_trades  DEV_R_per_trade
+           $50:r50_retouch   src_tp2               1.257  0.281  0.337  1.530  1.257  2.553        1102            0.084
+         MODEL:r50_retouch A075_none               0.944  0.889  0.450  1.203  0.944  2.156         667            0.198
+       MODEL:fix_pm_follow A125_none               0.683  0.689  0.975  0.683  0.675 -2.252         434            0.071
+       MODEL:rsi_dip_trend  A125_tp2               0.682  0.682 -0.779  1.034 -1.190  0.815         831            0.004
+             MODEL:lvl_r50   src_tp2               0.611  0.611 -0.827  0.848  2.096 -0.113         417            0.090
+       COMP:composite_macd   src_tp2               0.540  0.540  1.389  1.156  0.196  0.228        1355            0.070
+      MODEL:composite_macd A125_none               0.497  0.497  0.696  0.521 -0.322 -0.610        1181            0.037
+              MODEL:lvl_pw  A125_tp2               0.491 -1.233 -0.248  0.578  1.388  0.491         266            0.031
+              MODEL:lvl_pd  src_none               0.437 -0.719  0.437  0.850 -0.612  1.884         601            0.036
+           LEVELS:break_PW  src_none               0.352 -1.147  0.352 -0.009  1.395  1.316         865            0.024
+          MODEL:asia_break  A125_tp1               0.132 -2.280  0.132 -3.852  0.460  2.268        1009           -0.066
+           LEVELS:break_PD  src_none               0.103  0.103  0.197 -1.044 -1.389  1.905        1864           -0.012
+  MODEL:m15_impulse_follow  src_none               0.084 -1.656 -1.012  0.084  0.153  0.480        3743           -0.029
+   MODEL:down_streak_trend  src_none               0.040 -1.479  0.058 -0.173  0.040  0.698        6387           -0.017
+       MODEL:vwap_pullback A075_none               0.032 -0.915 -1.904  0.032  1.240  1.518        1949           -0.009
+       MODEL:fix_am_follow   src_tp2               0.028  0.028  0.299  0.291 -0.638 -0.558         387           -0.009
+    MODEL:zscore_dip_trend  src_none               0.001 -1.762  0.001  0.102  0.733 -0.358        9768           -0.013
+      MODEL:rsi2_m15_trend  src_none              -0.010 -0.249 -0.439  0.070  0.294 -0.010        5061           -0.005
+           MODEL:lvl_pivot  src_none              -0.024 -0.527 -0.493  0.293  0.695 -0.024         681            0.002
+  MODEL:failed_break_trend  src_none              -0.064 -0.663  0.291 -0.064  0.472 -0.712        6607           -0.004
+        LEVELS:break_ROUND A125_none              -0.203 -1.702 -1.686 -0.203  0.040  0.872        2291           -0.028
+              MODEL:orb_ny   src_tp2              -0.268 -0.158 -1.461 -0.046 -0.361 -0.268        1132           -0.032
+         ZONES:zone_bounce A075_none              -0.329 -1.892 -1.512 -0.329  0.602  1.140        5986           -0.044
+     MODEL:autocorr_switch A125_none              -0.382 -0.382 -1.736 -3.776  0.805  0.903        3667           -0.057
+            MODEL:pd_sweep  src_none              -0.397  0.955 -1.477 -0.374 -0.397 -3.204         723           -0.072
+               MODEL:tsmom  src_none              -0.401  0.365 -1.398 -0.586 -0.401  1.040        2518           -0.023
+          MODEL:orb_london  src_none              -0.472 -2.338 -0.748 -0.440 -0.302 -0.472        1574           -0.077
+            MODEL:lvl_asia   src_tp2              -0.520 -2.201 -0.520 -1.463 -0.472  1.118        1294           -0.072
+MODEL:drop_from_high_trend  src_none              -0.560 -0.238  0.050 -0.560 -1.297 -2.862       10432           -0.044
+    MODEL:m15_impulse_fade A075_none              -0.643 -0.170 -1.708 -0.980 -0.643 -0.272        3815           -0.052
+          ZONES:zone_break  src_none              -0.685 -3.433  0.761 -1.727 -0.685  0.428        4384           -0.072
+          T_SWARM:COMPRESS A125_none              -0.899 -3.494 -0.899 -3.435  0.007  0.610       17394           -0.055
+             T_SWARM:LEVEL A125_none              -0.939 -3.493 -0.730 -3.251 -0.939  0.600       19577           -0.048
+        MODEL:rsi_m5_30_h4   src_tp1              -0.957 -1.381 -0.708 -0.898 -0.957 -1.392        2013           -0.054
+           LEVELS:break_H4 A125_none              -0.961 -3.306 -0.961 -3.205 -0.630  0.799       11035           -0.056
+           MODEL:jpy_haven  src_none              -1.104 -0.791 -1.104 -3.438 -0.065 -2.833        3256           -0.087
+           T_SWARM:IMPULSE A125_none              -1.244 -4.021 -1.244 -2.897 -0.800 -0.156       34901           -0.058
+          MODEL:silver_gap  src_none              -1.337 -1.337 -1.253 -2.538  1.363 -4.129        4798           -0.052
+      MODEL:vwap_dip_trend A125_none              -1.428 -1.428 -3.376  0.808 -1.162 -3.741        4321           -0.103
+            T_SWARM:DAYEXT  src_none              -1.589 -3.434 -1.450 -1.589 -1.778  0.019       22994           -0.079
+          T_SWARM:TIMEGRID A125_none              -1.640 -3.398 -1.640 -3.897 -1.377  0.337       91094           -0.053
+               T_TREND:all A125_none              -1.704 -3.713 -1.545 -3.429 -1.704  0.421       70442           -0.054
+          T_SWARM:NEAR-INV A125_none              -1.704 -3.706 -1.545 -3.429 -1.704  0.430       70440           -0.054
+         LEVELS:break_ASIA  src_none              -1.705 -2.687  0.038 -2.710 -1.705 -1.637        2889           -0.057
+          T_SWARM:PULLBACK A125_none              -1.754 -3.539 -1.710 -3.229 -1.754  0.624       65121           -0.054
+           T_SWARM:SESSION  src_none              -2.010 -2.010  0.300 -3.269 -2.036 -1.359        6002           -0.061
+           MODEL:spx_haven   src_tp1              -2.266 -2.604 -4.236 -2.266 -2.128 -0.965        5497           -0.052
