@@ -175,7 +175,7 @@ class Settings(BaseSettings):
     # never deletes stored labels.
     news_nlp_scope: Literal["gold_strict", "gold", "all"] = "gold_strict"
     # Posts and comments (Y18)
-    post_roles: str = "analyst,expert,admin"  # who may publish posts (everyone may comment)
+    post_roles: str = "trader,analyst,expert,admin"  # who may publish posts (everyone may comment)
     post_edit_window_hours: int = 24  # authors edit their posts within this time; admins always
     posts_per_day: int = 10  # per user, rolling 24 h
     comments_per_hour: int = 60  # per user, rolling hour

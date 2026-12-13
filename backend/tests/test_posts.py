@@ -117,7 +117,12 @@ def test_markdown_accepts_normal_text(text: str) -> None:
 # --- posts ---------------------------------------------------------------------------------------
 
 
-async def test_roles_and_create(client: AsyncClient, session, analyst, trader, users) -> None:
+async def test_roles_and_create(
+    client: AsyncClient, session, analyst, trader, users, monkeypatch
+) -> None:
+    # traders may post by default (POST_ROLES); a deployment can still leave them out
+    assert "trader" in get_settings().post_role_set
+    monkeypatch.setattr(get_settings(), "post_roles", "analyst,expert,admin")
     res = await client.post(POSTS, json={"title": "t", "body": "b"}, headers=trader[1])
     assert res.status_code == 403
     expert = await users("expert", UserRole.expert)
