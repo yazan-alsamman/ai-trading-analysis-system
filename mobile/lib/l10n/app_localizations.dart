@@ -152,86 +152,6 @@ class AppLocalizations {
       'pushNotifications': 'Push Notifications',
       'other': 'Other',
 
-      // Membership (redesign 2026-10)
-      'memPricingTba': 'Pricing to be announced',
-      'memNoPayment': 'No commercial terms have been set. No payment is taken.',
-      'memCtaHint': 'Not available yet',
-      'memEssentialName': 'Essential',
-      'memEssentialTagline': 'Gold research, done properly.',
-      'memEssentialAudience': 'Traders focused on gold who want structured analysis and disciplined position sizing.',
-      'memEssentialH1': 'Gold workspace with the model’s levels',
-      'memEssentialH2': 'Evidence, invalidation and missing data',
-      'memEssentialH3': 'Capital & risk tools',
-      'memEssentialH4': 'Model analytics for full transparency',
-      'memEssentialCta': 'Choose Essential',
-      'memProfessionalName': 'Professional',
-      'memProfessionalTagline': 'Personalised research across gold and FX.',
-      'memProfessionalAudience': 'Active traders who follow several instruments and want setups filtered by their own rules.',
-      'memProfessionalH1': 'Gold and the seven FX majors',
-      'memProfessionalH2': 'Personalised signals with every check shown',
-      'memProfessionalH3': 'Multi-timeframe alignment',
-      'memProfessionalH4': 'Alert delivery by email & Telegram',
-      'memProfessionalCta': 'Choose Professional',
-      'memEliteName': 'Elite',
-      'memEliteTagline': 'The complete research desk.',
-      'memEliteAudience': 'Traders who want every module, including the assistant to question the evidence.',
-      'memEliteH1': 'Everything in Professional',
-      'memEliteH2': 'AI assistant in every module',
-      'memEliteH3': 'Research history (planned)',
-      'memEliteH4': 'Every future research view',
-      'memEliteCta': 'Choose Elite',
-      'memFWorkspace': 'Market workspace',
-      'memFInstruments': 'Instruments',
-      'memFTimeframes': 'Chart timeframes',
-      'memFAiAnalysis': 'AI analysis',
-      'memFExplanations': 'Research explanations',
-      'memFTfAlignment': 'Multi-timeframe alignment',
-      'memFSignalFilters': 'Personalised signal filters',
-      'memFWatchlist': 'Watchlist',
-      'memFRiskTools': 'Capital & risk tools',
-      'memFAnalytics': 'Model analytics',
-      'memFAlerts': 'Price alerts',
-      'memFAlertDelivery': 'Email & Telegram delivery',
-      'memFAssistant': 'AI assistant',
-      'memFResearchHistory': 'Research history',
-      'memScopeGold': 'Gold (XAU/USD)',
-      'memScopeAllInstruments': 'All available instruments',
-      'memScopeTimeframes': '15m · 1h · 4h',
-      'memIncluded': 'Included',
-      'memNotIncluded': 'Not included',
-      'memGroupResearch': 'Research',
-      'memGroupPersonalisation': 'Personalisation',
-      'memGroupRiskReview': 'Risk & review',
-      'memGroupAssistantWorkflow': 'Assistant & workflow',
-      'memStatusLegend': 'What each status means',
-      'memStatusAvailable': 'Works now',
-      'memStatusAvailableDesc': 'Fully functional in the app with your own inputs.',
-      'memStatusDemo': 'Demo data',
-      'memStatusDemoDesc': 'The interface works; it runs on simulated market data and model output.',
-      'memStatusBackend': 'Needs backend',
-      'memStatusBackendDesc': 'The interface exists; delivery or storage needs a backend service that is not connected.',
-      'memStatusPlanned': 'Planned',
-      'memStatusPlannedDesc': 'Not built yet. Shown so the package is complete.',
-      'memCompareEyebrow': 'Compare plans',
-      'memComparePlan': 'Plan to compare',
-      'memFaqEyebrow': 'Membership FAQ',
-      'memFaqCostQ': 'What does each plan cost?',
-      'memFaqCostA': 'Pricing has not been set by the project owner, so every plan shows “Pricing to be announced”. No price in this app is an offer.',
-      'memFaqSubscribeQ': 'Can I subscribe today?',
-      'memFaqSubscribeA': 'Not yet: no billing service is connected. You can compare the plans and see what each one includes. Nothing is charged.',
-      'memFaqDemoQ': 'What does “Demo data” mean in the comparison?',
-      'memFaqDemoA': 'The feature works in the interface but runs on simulated market data and model output until the backend is connected.',
-      'memFaqLimitQ': 'Will my plan limit what I can see?',
-      'memFaqLimitA': 'Not today. Real access control will happen on the server once membership is connected; until then no module is restricted.',
-      'memFaqRiskQ': 'Why are risk tools and analytics in every plan?',
-      'memFaqRiskA': 'Because sizing risk correctly and seeing how the model has performed should never be a premium feature.',
-      'memSheetTitle': 'Your selection',
-      'memSheetSelectedPlan': 'Selected plan',
-      'memActivationTitle': 'Paid activation is not available yet.',
-      'memActivationBody': 'No billing service is connected, so nothing is charged and no subscription is created.',
-      'memClose': 'Close',
-      'memCurrentPlan': 'Current plan',
-
       // Markets (redesign 2026-10)
       'selected': 'Selected',
       'instrumentXAUUSD': 'Gold / US Dollar',
@@ -249,8 +169,6 @@ class AppLocalizations {
       'roleExpert': 'Expert',
       'roleAdmin': 'Admin',
       'toolExperts': 'Experts',
-      'toolPlans': 'Plans',
-      'toolPlansSubtitle': 'Compare membership plans',
       'appearanceSubtitle': 'Light, dark, or follow your device',
       'editProfileHint': 'Edit profile',
       'loggingOut': 'Logging out…',
@@ -420,7 +338,6 @@ class AppLocalizations {
       'showPassword': 'Show password',
       'hidePassword': 'Hide password',
       // Profile + Settings (redesign 2026-10, stage B)
-      'profilePlan': 'Plan',
       'passwordAndSecurity': 'Password & security',
       'passwordAndSecuritySubtitle': 'Change your password',
       'settings': 'Settings',
@@ -543,6 +460,9 @@ class AppLocalizations {
       'moodMixed': 'Mixed',
       'moodNone': 'Not enough news yet',
       'moodCounts': '{positive} positive, {neutral} neutral, {negative} negative',
+      'moodTitleWindow': 'Market mood · {period}',
+      'moodLastPeriod': 'Last {period}',
+      'moodNoGoldNews': 'No gold news right now',
       'sentimentPositive': 'Positive',
       'sentimentNegative': 'Negative',
       'sentimentLabel': 'News tone: {label}',
@@ -657,6 +577,9 @@ class AppLocalizations {
       'chartErrBusyIn': 'The analysis service is busy. Try again in {seconds} s.',
       'chartErrUnavailable': 'Chart analysis isn’t available right now. Try again later.',
       'chartErrTimeout': 'The analysis took too long. Try again.',
+      'chartStillAnalysing': 'Still analysing, this can take up to {duration}',
+      'chartTakingLong': 'This is taking longer than expected',
+      'chartCheckResult': 'Check result',
       'chartStored': 'Same image within 24 hours: saved result, not counted',
       'chartResultTitle': 'Chart analysis',
       'chartViewAnalysis': 'View analysis',
@@ -1081,6 +1004,7 @@ class AppLocalizations {
       'goldPriceSpoken': '{price} US dollars',
       'change24hSpokenUp': 'up {value} percent in 24 hours',
       'change24hSpokenDown': 'down {value} percent in 24 hours',
+      'goldRange24h': '24h range {low} – {high}',
       'change24hSpokenFlat': 'unchanged in 24 hours',
       'aiSetupOpenHint': 'Opens the setup details',
       'aiConfidenceTitle': 'Confidence',
@@ -1396,6 +1320,9 @@ class AppLocalizations {
       'labRange3m': '3 months',
       'labRange6m': '6 months',
       'labRange1y': '1 year',
+      'labRangeNotOn1m': '{range}: Not available on 1-minute candles',
+      'labRangeSwitched': '{from} isn\'t available on 1-minute candles, so the period is now {to}.',
+      'labGoldDataStarts': 'Gold data starts on {date}',
       'labRun': 'Run backtest',
       'labQuota': '{left} of {limit} backtests left today',
       'labRules': 'Fills at the next candle open; if stop and target are hit in the same candle, the stop counts; gold cost {cost} per unit.',
@@ -1673,6 +1600,8 @@ class AppLocalizations {
       'unitPctBelowPeak': '{pct} below the peak',
       'unitLeverage': '1:{n}',
       'unitLots': '{lots} lots',
+      'unitMinutes': '{n} minutes',
+      'unitDays': '{n} days',
       'unitPricePerMonth': '{amount} / month',
       'unitPricePerYear': '{amount} / year',
     },
@@ -1784,86 +1713,6 @@ class AppLocalizations {
       'pushNotifications': 'الإشعارات الفورية',
       'other': 'أخرى',
 
-      // Membership (redesign 2026-10)
-      'memPricingTba': 'سيُعلَن عن الأسعار لاحقًا',
-      'memNoPayment': 'لم تُحدَّد أي شروط تجارية. لا يُؤخذ أي مبلغ.',
-      'memCtaHint': 'غير متاح بعد',
-      'memEssentialName': 'Essential',
-      'memEssentialTagline': 'أبحاث الذهب، كما يجب.',
-      'memEssentialAudience': 'للمتداولين المركّزين على الذهب الذين يريدون تحليلًا منظمًا وتحديدًا منضبطًا لحجم الصفقة.',
-      'memEssentialH1': 'مساحة عمل للذهب مع مستويات النموذج',
-      'memEssentialH2': 'الأدلة وشروط الإبطال والبيانات الناقصة',
-      'memEssentialH3': 'أدوات رأس المال والمخاطر',
-      'memEssentialH4': 'تحليلات النموذج لشفافية كاملة',
-      'memEssentialCta': 'اختر Essential',
-      'memProfessionalName': 'Professional',
-      'memProfessionalTagline': 'أبحاث مخصّصة للذهب والعملات.',
-      'memProfessionalAudience': 'للمتداولين النشطين الذين يتابعون عدة أدوات ويريدون فرصًا مفلترة حسب قواعدهم.',
-      'memProfessionalH1': 'الذهب وأزواج العملات الرئيسية السبعة',
-      'memProfessionalH2': 'إشارات مخصّصة مع عرض كل فحص',
-      'memProfessionalH3': 'توافق الأطر الزمنية',
-      'memProfessionalH4': 'إرسال التنبيهات عبر البريد وتلغرام',
-      'memProfessionalCta': 'اختر Professional',
-      'memEliteName': 'Elite',
-      'memEliteTagline': 'مكتب الأبحاث الكامل.',
-      'memEliteAudience': 'للمتداولين الذين يريدون كل الوحدات، بما فيها المساعد لمناقشة الأدلة.',
-      'memEliteH1': 'كل ما في Professional',
-      'memEliteH2': 'مساعد الذكاء الاصطناعي في كل وحدة',
-      'memEliteH3': 'سجل الأبحاث (مخطط له)',
-      'memEliteH4': 'كل واجهات البحث المستقبلية',
-      'memEliteCta': 'اختر Elite',
-      'memFWorkspace': 'مساحة عمل السوق',
-      'memFInstruments': 'الأدوات',
-      'memFTimeframes': 'الأطر الزمنية للرسم',
-      'memFAiAnalysis': 'تحليل الذكاء الاصطناعي',
-      'memFExplanations': 'شروحات البحث',
-      'memFTfAlignment': 'توافق الأطر الزمنية',
-      'memFSignalFilters': 'فلاتر إشارات مخصّصة',
-      'memFWatchlist': 'قائمة المتابعة',
-      'memFRiskTools': 'أدوات رأس المال والمخاطر',
-      'memFAnalytics': 'تحليلات النموذج',
-      'memFAlerts': 'تنبيهات السعر',
-      'memFAlertDelivery': 'الإرسال عبر البريد وتلغرام',
-      'memFAssistant': 'مساعد الذكاء الاصطناعي',
-      'memFResearchHistory': 'سجل الأبحاث',
-      'memScopeGold': 'الذهب (XAU/USD)',
-      'memScopeAllInstruments': 'كل الأدوات المتاحة',
-      'memScopeTimeframes': '15m · 1h · 4h',
-      'memIncluded': 'مشمولة',
-      'memNotIncluded': 'غير مشمولة',
-      'memGroupResearch': 'البحث',
-      'memGroupPersonalisation': 'التخصيص',
-      'memGroupRiskReview': 'المخاطر والمراجعة',
-      'memGroupAssistantWorkflow': 'المساعد وسير العمل',
-      'memStatusLegend': 'معنى كل حالة',
-      'memStatusAvailable': 'يعمل الآن',
-      'memStatusAvailableDesc': 'يعمل بالكامل في التطبيق بمدخلاتك.',
-      'memStatusDemo': 'بيانات تجريبية',
-      'memStatusDemoDesc': 'الواجهة تعمل؛ وتعتمد على بيانات سوق ومخرجات نموذج محاكاة.',
-      'memStatusBackend': 'يحتاج الخادم',
-      'memStatusBackendDesc': 'الواجهة موجودة؛ الإرسال أو التخزين يحتاج خدمة خادم غير متصلة.',
-      'memStatusPlanned': 'مخطط له',
-      'memStatusPlannedDesc': 'لم تُبنَ بعد. تظهر لتكتمل الخطة.',
-      'memCompareEyebrow': 'قارن الخطط',
-      'memComparePlan': 'الخطة للمقارنة',
-      'memFaqEyebrow': 'أسئلة العضوية',
-      'memFaqCostQ': 'كم تكلّف كل خطة؟',
-      'memFaqCostA': 'لم يحدد مالك المشروع الأسعار بعد، لذلك تظهر كل خطة بعبارة «سيُعلَن عن الأسعار لاحقًا». لا يُعد أي سعر في هذا التطبيق عرضًا.',
-      'memFaqSubscribeQ': 'هل يمكنني الاشتراك اليوم؟',
-      'memFaqSubscribeA': 'ليس بعد: لا توجد خدمة دفع متصلة. يمكنك مقارنة الخطط ومعرفة ما تتضمنه كل منها. لا يُحتسب أي مبلغ.',
-      'memFaqDemoQ': 'ماذا تعني «بيانات تجريبية» في المقارنة؟',
-      'memFaqDemoA': 'الميزة تعمل في الواجهة لكنها تعتمد على بيانات سوق ومخرجات نموذج محاكاة حتى يُربط الخادم.',
-      'memFaqLimitQ': 'هل ستحدّ خطتي مما أراه؟',
-      'memFaqLimitA': 'ليس اليوم. التحكم الفعلي بالوصول سيتم على الخادم عند ربط العضوية؛ وحتى ذلك الحين لا توجد أي وحدة مقيّدة.',
-      'memFaqRiskQ': 'لماذا أدوات المخاطر والتحليلات في كل خطة؟',
-      'memFaqRiskA': 'لأن تقدير المخاطر بشكل صحيح ومعرفة أداء النموذج يجب ألا تكون ميزة مدفوعة أبدًا.',
-      'memSheetTitle': 'اختيارك',
-      'memSheetSelectedPlan': 'الخطة المختارة',
-      'memActivationTitle': 'التفعيل المدفوع غير متاح بعد.',
-      'memActivationBody': 'لا توجد خدمة دفع متصلة، لذلك لا يُحتسب أي مبلغ ولا يُنشأ أي اشتراك.',
-      'memClose': 'إغلاق',
-      'memCurrentPlan': 'الخطة الحالية',
-
       // Markets (redesign 2026-10)
       'selected': 'محدد',
       'instrumentXAUUSD': 'الذهب / الدولار الأمريكي',
@@ -1881,8 +1730,6 @@ class AppLocalizations {
       'roleExpert': 'خبير',
       'roleAdmin': 'مسؤول',
       'toolExperts': 'الخبراء',
-      'toolPlans': 'الخطط',
-      'toolPlansSubtitle': 'قارن خطط الاشتراك',
       'appearanceSubtitle': 'فاتح أو داكن أو حسب جهازك',
       'editProfileHint': 'تعديل الملف الشخصي',
       'loggingOut': 'جارٍ تسجيل الخروج…',
@@ -2052,7 +1899,6 @@ class AppLocalizations {
       'showPassword': 'إظهار كلمة المرور',
       'hidePassword': 'إخفاء كلمة المرور',
       // Profile + Settings (redesign 2026-10, stage B)
-      'profilePlan': 'الخطة',
       'passwordAndSecurity': 'كلمة المرور والأمان',
       'passwordAndSecuritySubtitle': 'غيّر كلمة المرور',
       'settings': 'الإعدادات',
@@ -2175,6 +2021,9 @@ class AppLocalizations {
       'moodMixed': 'متباين',
       'moodNone': 'لا توجد أخبار كافية بعد',
       'moodCounts': '{positive} إيجابي، {neutral} محايد، {negative} سلبي',
+      'moodTitleWindow': 'مزاج السوق · {period}',
+      'moodLastPeriod': 'آخر {period}',
+      'moodNoGoldNews': 'لا توجد أخبار عن الذهب حاليًا',
       'sentimentPositive': 'إيجابي',
       'sentimentNegative': 'سلبي',
       'sentimentLabel': 'نبرة الخبر: {label}',
@@ -2289,6 +2138,9 @@ class AppLocalizations {
       'chartErrBusyIn': 'خدمة التحليل مشغولة الآن. حاول بعد {seconds} ث.',
       'chartErrUnavailable': 'تحليل الرسوم غير متاح الآن. حاول لاحقًا.',
       'chartErrTimeout': 'استغرق التحليل وقتًا طويلًا. حاول مرة أخرى.',
+      'chartStillAnalysing': 'ما زال التحليل جاريًا، قد يستغرق حتى {duration}',
+      'chartTakingLong': 'يستغرق هذا وقتًا أطول من المتوقع',
+      'chartCheckResult': 'تحقّق من النتيجة',
       'chartStored': 'الصورة نفسها خلال 24 ساعة: نتيجة محفوظة لم تُحتسب',
       'chartResultTitle': 'تحليل الرسم',
       'chartViewAnalysis': 'عرض التحليل',
@@ -2713,6 +2565,7 @@ class AppLocalizations {
       'goldPriceSpoken': '{price} دولار أمريكي',
       'change24hSpokenUp': 'صعود {value} بالمئة خلال 24 ساعة',
       'change24hSpokenDown': 'هبوط {value} بالمئة خلال 24 ساعة',
+      'goldRange24h': 'نطاق 24 ساعة {low} – {high}',
       'change24hSpokenFlat': 'دون تغيير خلال 24 ساعة',
       'aiSetupOpenHint': 'يفتح تفاصيل الفرصة',
       'aiConfidenceTitle': 'الثقة',
@@ -3028,6 +2881,9 @@ class AppLocalizations {
       'labRange3m': '3 أشهر',
       'labRange6m': '6 أشهر',
       'labRange1y': 'سنة',
+      'labRangeNotOn1m': '{range}: غير متاحة على شموع الدقيقة الواحدة',
+      'labRangeSwitched': 'مدة {from} غير متاحة على شموع الدقيقة الواحدة، لذلك أصبحت المدة {to}.',
+      'labGoldDataStarts': 'تبدأ بيانات الذهب في {date}',
       'labRun': 'شغّل الاختبار',
       'labQuota': 'تبقّى {left} من {limit} اختبارًا اليوم',
       'labRules': 'التنفيذ عند افتتاح الشمعة التالية؛ إذا لُمس الوقف والهدف في الشمعة نفسها يُحتسب الوقف؛ تكلفة الذهب {cost} لكل وحدة.',
@@ -3305,6 +3161,8 @@ class AppLocalizations {
       'unitPctBelowPeak': '{pct} تحت القمة',
       'unitLeverage': '1:{n}',
       'unitLots': '{lots} لوت',
+      'unitMinutes': '{n} دقائق',
+      'unitDays': '{n} أيام',
       'unitPricePerMonth': '{amount} / شهر',
       'unitPricePerYear': '{amount} / سنة',
     },
@@ -3414,86 +3272,6 @@ class AppLocalizations {
   String get pushNotifications => _v('pushNotifications');
   String get other => _v('other');
 
-  // Membership (redesign 2026-10)
-  String get memPricingTba => _v('memPricingTba');
-  String get memNoPayment => _v('memNoPayment');
-  String get memCtaHint => _v('memCtaHint');
-  String get memEssentialName => _v('memEssentialName');
-  String get memEssentialTagline => _v('memEssentialTagline');
-  String get memEssentialAudience => _v('memEssentialAudience');
-  String get memEssentialH1 => _v('memEssentialH1');
-  String get memEssentialH2 => _v('memEssentialH2');
-  String get memEssentialH3 => _v('memEssentialH3');
-  String get memEssentialH4 => _v('memEssentialH4');
-  String get memEssentialCta => _v('memEssentialCta');
-  String get memProfessionalName => _v('memProfessionalName');
-  String get memProfessionalTagline => _v('memProfessionalTagline');
-  String get memProfessionalAudience => _v('memProfessionalAudience');
-  String get memProfessionalH1 => _v('memProfessionalH1');
-  String get memProfessionalH2 => _v('memProfessionalH2');
-  String get memProfessionalH3 => _v('memProfessionalH3');
-  String get memProfessionalH4 => _v('memProfessionalH4');
-  String get memProfessionalCta => _v('memProfessionalCta');
-  String get memEliteName => _v('memEliteName');
-  String get memEliteTagline => _v('memEliteTagline');
-  String get memEliteAudience => _v('memEliteAudience');
-  String get memEliteH1 => _v('memEliteH1');
-  String get memEliteH2 => _v('memEliteH2');
-  String get memEliteH3 => _v('memEliteH3');
-  String get memEliteH4 => _v('memEliteH4');
-  String get memEliteCta => _v('memEliteCta');
-  String get memFWorkspace => _v('memFWorkspace');
-  String get memFInstruments => _v('memFInstruments');
-  String get memFTimeframes => _v('memFTimeframes');
-  String get memFAiAnalysis => _v('memFAiAnalysis');
-  String get memFExplanations => _v('memFExplanations');
-  String get memFTfAlignment => _v('memFTfAlignment');
-  String get memFSignalFilters => _v('memFSignalFilters');
-  String get memFWatchlist => _v('memFWatchlist');
-  String get memFRiskTools => _v('memFRiskTools');
-  String get memFAnalytics => _v('memFAnalytics');
-  String get memFAlerts => _v('memFAlerts');
-  String get memFAlertDelivery => _v('memFAlertDelivery');
-  String get memFAssistant => _v('memFAssistant');
-  String get memFResearchHistory => _v('memFResearchHistory');
-  String get memScopeGold => _v('memScopeGold');
-  String get memScopeAllInstruments => _v('memScopeAllInstruments');
-  String get memScopeTimeframes => _v('memScopeTimeframes');
-  String get memIncluded => _v('memIncluded');
-  String get memNotIncluded => _v('memNotIncluded');
-  String get memGroupResearch => _v('memGroupResearch');
-  String get memGroupPersonalisation => _v('memGroupPersonalisation');
-  String get memGroupRiskReview => _v('memGroupRiskReview');
-  String get memGroupAssistantWorkflow => _v('memGroupAssistantWorkflow');
-  String get memStatusLegend => _v('memStatusLegend');
-  String get memStatusAvailable => _v('memStatusAvailable');
-  String get memStatusAvailableDesc => _v('memStatusAvailableDesc');
-  String get memStatusDemo => _v('memStatusDemo');
-  String get memStatusDemoDesc => _v('memStatusDemoDesc');
-  String get memStatusBackend => _v('memStatusBackend');
-  String get memStatusBackendDesc => _v('memStatusBackendDesc');
-  String get memStatusPlanned => _v('memStatusPlanned');
-  String get memStatusPlannedDesc => _v('memStatusPlannedDesc');
-  String get memCompareEyebrow => _v('memCompareEyebrow');
-  String get memComparePlan => _v('memComparePlan');
-  String get memFaqEyebrow => _v('memFaqEyebrow');
-  String get memFaqCostQ => _v('memFaqCostQ');
-  String get memFaqCostA => _v('memFaqCostA');
-  String get memFaqSubscribeQ => _v('memFaqSubscribeQ');
-  String get memFaqSubscribeA => _v('memFaqSubscribeA');
-  String get memFaqDemoQ => _v('memFaqDemoQ');
-  String get memFaqDemoA => _v('memFaqDemoA');
-  String get memFaqLimitQ => _v('memFaqLimitQ');
-  String get memFaqLimitA => _v('memFaqLimitA');
-  String get memFaqRiskQ => _v('memFaqRiskQ');
-  String get memFaqRiskA => _v('memFaqRiskA');
-  String get memSheetTitle => _v('memSheetTitle');
-  String get memSheetSelectedPlan => _v('memSheetSelectedPlan');
-  String get memActivationTitle => _v('memActivationTitle');
-  String get memActivationBody => _v('memActivationBody');
-  String get memClose => _v('memClose');
-  String get memCurrentPlan => _v('memCurrentPlan');
-
   // Markets (redesign 2026-10)
   String get selected => _v('selected');
 
@@ -3516,8 +3294,6 @@ class AppLocalizations {
   String get roleExpert => _v('roleExpert');
   String get roleAdmin => _v('roleAdmin');
   String get toolExperts => _v('toolExperts');
-  String get toolPlans => _v('toolPlans');
-  String get toolPlansSubtitle => _v('toolPlansSubtitle');
   String get appearanceSubtitle => _v('appearanceSubtitle');
   String get editProfileHint => _v('editProfileHint');
   String get loggingOut => _v('loggingOut');
@@ -3685,7 +3461,6 @@ class AppLocalizations {
   String get hidePassword => _v('hidePassword');
 
   // Profile + Settings (redesign 2026-10, stage B)
-  String get profilePlan => _v('profilePlan');
   String get passwordAndSecurity => _v('passwordAndSecurity');
   String get passwordAndSecuritySubtitle => _v('passwordAndSecuritySubtitle');
   String get settings => _v('settings');
@@ -3809,6 +3584,12 @@ class AppLocalizations {
   String get moodMixed => _v('moodMixed');
   String get moodNone => _v('moodNone');
   String moodCounts(String positive, String neutral, String negative) => _f('moodCounts', {'positive': positive, 'neutral': neutral, 'negative': negative});
+  /// Y2: عنوان المزاج بنافذة غير الـ 24 ساعة
+  String moodTitleWindow(String period) => _f('moodTitleWindow', {'period': period});
+  /// Y2: "Last 7 days" ({period} = UnitText.days(7))
+  String moodLastPeriod(String period) => _f('moodLastPeriod', {'period': period});
+  /// Y2: الـ 24 ساعة والـ 7 أيام صفر (ولا مرة 0 / 0 / 0)
+  String get moodNoGoldNews => _v('moodNoGoldNews');
   String get sentimentPositive => _v('sentimentPositive');
   String get sentimentNegative => _v('sentimentNegative');
   String sentimentLabel(String label) => _f('sentimentLabel', {'label': label});
@@ -3923,6 +3704,12 @@ class AppLocalizations {
   String chartErrBusyIn(String seconds) => _f('chartErrBusyIn', {'seconds': seconds});
   String get chartErrUnavailable => _v('chartErrUnavailable');
   String get chartErrTimeout => _v('chartErrTimeout');
+  /// Y2: بعد 20 ث من الانتظار ({duration} = UnitText.minutes(2))
+  String chartStillAnalysing(String duration) => _f('chartStillAnalysing', {'duration': duration});
+  /// Y2: الطلب انقطع (مهلة أو اتصال) والخادم ممكن يكون خلّص
+  String get chartTakingLong => _v('chartTakingLong');
+  /// Y2: نفس الصورة من جديد (المحفوظ بلا حساب)
+  String get chartCheckResult => _v('chartCheckResult');
   String get chartStored => _v('chartStored');
   String get chartResultTitle => _v('chartResultTitle');
   String get chartViewAnalysis => _v('chartViewAnalysis');
@@ -4431,6 +4218,8 @@ class AppLocalizations {
   String goldPriceSpoken(String price) => _f('goldPriceSpoken', {'price': price});
   String change24hSpokenUp(String value) => _f('change24hSpokenUp', {'value': value});
   String change24hSpokenDown(String value) => _f('change24hSpokenDown', {'value': value});
+  /// Y2: سطر النطاق بكرت الذهب (high_24h / low_24h من الخادم)
+  String goldRange24h(String low, String high) => _f('goldRange24h', {'low': low, 'high': high});
   String get change24hSpokenFlat => _v('change24hSpokenFlat');
   String get aiSetupOpenHint => _v('aiSetupOpenHint');
   String get aiConfidenceTitle => _v('aiConfidenceTitle');
@@ -4701,6 +4490,12 @@ class AppLocalizations {
   String get labRange3m => _v('labRange3m');
   String get labRange6m => _v('labRange6m');
   String get labRange1y => _v('labRange1y');
+  /// Y2: تحت الفترات لما الإطار 1m (ونفسها لـ 422 شموع كتير)
+  String labRangeNotOn1m(String range) => _f('labRangeNotOn1m', {'range': range});
+  /// Y2: سنة + التبديل لـ 1m → 6 شهور (أسماء الفترات من rangeLabel)
+  String labRangeSwitched(String from, String to) => _f('labRangeSwitched', {'from': from, 'to': to});
+  /// Y2: {date} = labDate (تاريخ الجهاز)
+  String labGoldDataStarts(String date) => _f('labGoldDataStarts', {'date': date});
   String get labRun => _v('labRun');
   String labQuota(String left, String limit) => _f('labQuota', {'left': left, 'limit': limit});
   String labRules(String cost) => _f('labRules', {'cost': cost});
@@ -4982,6 +4777,10 @@ class AppLocalizations {
   String unitPctBelowPeak(String pct) => _f('unitPctBelowPeak', {'pct': pct});
   String unitLeverage(String n) => _f('unitLeverage', {'n': n});
   String unitLots(String lots) => _f('unitLots', {'lots': lots});
+  /// Y2: "2 minutes" / "2 دقائق" (الرقم معزول بالعربي)
+  String unitMinutes(String n) => _f('unitMinutes', {'n': n});
+  /// Y2: "7 days" / "7 أيام"
+  String unitDays(String n) => _f('unitDays', {'n': n});
   String unitPricePerMonth(String amount) => _f('unitPricePerMonth', {'amount': amount});
   String unitPricePerYear(String amount) => _f('unitPricePerYear', {'amount': amount});
 }

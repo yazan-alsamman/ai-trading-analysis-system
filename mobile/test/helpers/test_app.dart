@@ -34,8 +34,6 @@ import 'package:trading_app/features/markets/data/market_data_repository.dart';
 import 'package:trading_app/features/markets/models/instrument_catalog.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
 import 'package:trading_app/features/markets/data/market_status.dart';
-import 'package:trading_app/features/membership/data/membership_repository.dart';
-import 'package:trading_app/features/membership/models/membership_models.dart';
 import 'package:trading_app/features/news/data/news_repository.dart';
 import 'package:trading_app/features/news/models/news_models.dart';
 import 'package:trading_app/features/notifications/data/notification_permission_service.dart';
@@ -490,19 +488,3 @@ void expectArrowBesideTitle(
   expect(a.width, greaterThanOrEqualTo(48));
   expect(a.height, greaterThanOrEqualTo(48));
 }
-
-/// مستودع عضوية وهمي بخطة حالية محددة (متل ما رح يرجّع الـ backend)
-final class FakeMembershipRepository implements MembershipRepository {
-  const FakeMembershipRepository(this.plan);
-
-  final PlanId? plan;
-
-  @override
-  Future<MembershipCatalog> fetchCatalog() async => kMembershipCatalog;
-
-  @override
-  Future<PlanId?> fetchCurrentPlan() async => plan;
-}
-
-Override currentPlanIs(PlanId? plan) =>
-    membershipRepositoryProvider.overrideWithValue(FakeMembershipRepository(plan));

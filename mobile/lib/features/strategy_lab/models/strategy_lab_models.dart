@@ -405,10 +405,22 @@ enum BacktestRange {
     }
     return null;
   }
+
+  /// Y2 (جواب صاحب الـ backend 2026-12-13): 1 / 3 / 6 شهور على كل إطار؛ سنة من
+  /// 5m وطالع. على 1m السنة ~352 ألف شمعة (الحد 200 ألف) → 422.
+  bool availableOn(Timeframe timeframe) => !(this == y1 && timeframe == Timeframe.m1);
+
+  /// الفترة المسموحة على [timeframe]: سنة على 1m → 6 شهور
+  BacktestRange fitFor(Timeframe timeframe) => availableOn(timeframe) ? this : m6;
 }
 
-/// الأطر المتاحة بالمختبر (1m كتير ضجيج وطويل على الاختبار)
-const List<Timeframe> kLabTimeframes = [Timeframe.m15, Timeframe.h1, Timeframe.h4, Timeframe.d1];
+/// Y2: بيانات الذهب بتبلّش من هاليوم (جواب صاحب الـ backend 2026-12-13): بداية
+/// أي فترة اختبار ما بتكون قبله
+final DateTime kGoldDataStartUtc = DateTime.utc(2025, 10, 26);
+
+/// الأطر المتاحة بالمختبر. Y2: 1m انضاف (صاحب الـ backend أكّد إنو 1 / 3 / 6
+/// شهور شغّالة عليه؛ السنة لأ → [BacktestRange.availableOn])
+const List<Timeframe> kLabTimeframes = [Timeframe.m1, Timeframe.m15, Timeframe.h1, Timeframe.h4, Timeframe.d1];
 
 /// جسم `POST /backtests` (`BacktestCreate`، extra=forbid): الحقول هي بالضبط، بلا `config`
 /// (الخادم بيعبّي الافتراضي و`cost_per_unit` تبع الذهب 0.25 لحالو)
@@ -423,7 +435,8 @@ final class BacktestRequest {
     required this.end,
   });
 
-  /// [now] − [range]؛ النهاية = بداية الدقيقة (مش بالمستقبل)
+  /// [now] − [range]؛ النهاية = بداية الدقيقة (مش بالمستقبل). Y2: البداية ما
+  /// بتكون قبل [kGoldDataStartUtc] (قبلها ما في بيانات ذهب).
   factory BacktestRequest.forRange({
     required String instrumentId,
     required Timeframe timeframe,
@@ -439,10 +452,14 @@ final class BacktestRequest {
       timeframe: timeframe,
       strategyKey: strategyKey,
       params: params,
-      start: end.subtract(Duration(days: range.days)),
+      start: clampToGoldData(end.subtract(Duration(days: range.days))),
       end: end,
     );
   }
+
+  /// Y2: بداية فترة قبل بيانات الذهب → أول يوم فيه بيانات
+  static DateTime clampToGoldData(DateTime start) =>
+      start.isBefore(kGoldDataStartUtc) ? kGoldDataStartUtc : start.toUtc();
 
   final String instrumentId;
   final Timeframe timeframe;

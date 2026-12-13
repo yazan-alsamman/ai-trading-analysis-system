@@ -76,6 +76,17 @@ abstract final class AppRoutes {
     return null;
   }
 
+  /// Y2: شاشة "Plans" (خطط التطبيق) انحذفت: ما في خطط للتطبيق، بس خطط الخبراء
+  /// (جوّا Community / Experts، ما بتنلمس). `/profile/plans…` و`/plans…` → Profile،
+  /// ولا مرة "Route not found". null = مش مسار قديم.
+  static String? legacyPlansRedirect(String path) {
+    final segments = Uri.parse(path).pathSegments;
+    if (segments.isEmpty) return null;
+    if (segments.first == 'plans') return profile;
+    if (segments.length >= 2 && segments.first == 'profile' && segments[1] == 'plans') return profile;
+    return null;
+  }
+
   /// R7a: تفاصيل AI setup حقيقي - جوّا التبويب الحالي (`/signals/ai-setup/:id`،
   /// `/<tab>/ai-setup/:id`). المعرّف فيه `:` → مرمّز.
   static String aiSetup(String setupId, {ShellTab tab = ShellTab.signals}) => switch (tab) {
@@ -130,7 +141,6 @@ abstract final class AppRoutes {
 
   static const String editProfile = '$profile/edit';
   static const String security = '$profile/security';
-  static const String plans = '$profile/plans';
   static const String appSettings = '$profile/settings';
   /// R9: مجموعة "Trading" بـ Profile (حدود المخاطرة + تفضيلات الإشعارات)
   static const String notificationPreferences = '$profile/notifications';

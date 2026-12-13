@@ -87,6 +87,18 @@ final class NewsArticle {
       );
 }
 
+/// Y2: نافذة `GET /news/sentiment?window=` (العقد: `1h` / `24h` / `7d`)
+enum MoodWindow {
+  day('24h'),
+  week('7d');
+
+  const MoodWindow(this.api);
+
+  final String api;
+
+  static MoodWindow fromApi(String? value) => value == week.api ? week : day;
+}
+
 /// مزاج السوق خلال 24 ساعة - `SentimentAggregate.overall` بالـ backend
 @immutable
 final class MarketMood {
@@ -95,11 +107,16 @@ final class MarketMood {
     required this.neutral,
     required this.negative,
     required this.meanScore,
+    this.window = MoodWindow.day,
   });
 
   final int positive;
   final int neutral;
   final int negative;
+
+  /// Y2: نافذة الأعداد (`window` بالجواب): 24 ساعة عادةً، 7 أيام لما الـ 24
+  /// ساعة صفر (ويكند بلا أخبار ذهب)
+  final MoodWindow window;
 
   /// -1 (سلبي جدًا) .. 1 (إيجابي جدًا) - null لما ما في أخبار مقيّمة
   final double? meanScore;

@@ -367,7 +367,20 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
                 selected: selected.timeframe == tf,
                 showCheckmark: false,
                 materialTapTargetSize: MaterialTapTargetSize.padded,
-                onSelected: (_) => ref.read(strategyLabSettingsProvider.notifier).setTimeframe(tf),
+                onSelected: (_) {
+                  final adjusted = ref.read(strategyLabSettingsProvider.notifier).setTimeframe(tf);
+                  // Y2: سنة على 1m → 6 شهور، ومنقول
+                  if (adjusted) {
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(SnackBar(
+                        content: Text(l10n.labRangeSwitched(
+                          rangeLabel(l10n, BacktestRange.y1),
+                          rangeLabel(l10n, BacktestRange.m6),
+                        )),
+                      ));
+                  }
+                },
               ),
           ],
         ),
@@ -402,9 +415,22 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
                     selected: selected.range == r,
                     showCheckmark: false,
                     materialTapTargetSize: MaterialTapTargetSize.padded,
-                    onSelected: (_) => ref.read(strategyLabSettingsProvider.notifier).setRange(r),
+                    // Y2: سنة مش متاحة على شموع الدقيقة (معطّلة + السبب تحت)
+                    onSelected: r.availableOn(selected.timeframe)
+                        ? (_) => ref.read(strategyLabSettingsProvider.notifier).setRange(r)
+                        : null,
                   ),
               ],
+            ),
+            if (!BacktestRange.y1.availableOn(selected.timeframe)) ...[
+              const SizedBox(height: AppSpacing.xxs),
+              Text(labYearNotOn1mText(l10n), style: context.textTheme.bodySmall!.copyWith(color: c.fg2)),
+            ],
+            // Y2: من وين بتبلّش بيانات الذهب (تاريخ الجهاز، EN + AR)
+            const SizedBox(height: AppSpacing.xxs),
+            Text(
+              l10n.labGoldDataStarts(labDate(context, kGoldDataStartLocalDay)),
+              style: context.textTheme.bodySmall!.copyWith(color: c.fg2),
             ),
             const SizedBox(height: AppSpacing.sm),
             AppButton(

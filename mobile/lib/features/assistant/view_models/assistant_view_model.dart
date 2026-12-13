@@ -1,7 +1,11 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/network_status.dart';
+import '../../../core/data/sha256.dart';
 import '../../../core/database/user_cache_guard.dart';
 import '../../../providers/locale_provider.dart';
 import '../../markets/data/instrument_resolver.dart';
@@ -13,6 +17,13 @@ import '../models/assistant_models.dart';
 import '../models/chart_analysis.dart';
 import '../../markets/models/instrument_catalog.dart';
 import 'chart_quota_view_model.dart';
+
+/// Y2: بعد هالمدة من الانتظار بينضاف "Still analysing, this can take up to 2 minutes"
+const Duration kChartSlowAfter = Duration(seconds: 20);
+
+/// Y2: "Check result" بيدوّر بالسجل على تحليلات من وقت المحاولة ناقص هالهامش
+/// (ساعة الخادم وساعة الجهاز مش دايمًا متطابقين؛ البصمة هي الأساس)
+const Duration kChartCheckSkew = Duration(minutes: 2);
 
 /// حالة تحليل الصورة المختارة
 enum ChartStatus {
@@ -32,6 +43,7 @@ final class AssistantState {
     this.draft,
     this.chartStatus = ChartStatus.idle,
     this.chartFailure,
+    this.chartSlow = false,
   });
 
   /// السياق الافتراضي: الذهب (الأداة الحقيقية، ونفس افتراض الخادم)
@@ -51,6 +63,10 @@ final class AssistantState {
   final ChartStatus chartStatus;
   final ChartAnalysisFailure? chartFailure;
 
+  /// Y2: التحليل صار أطول من [kChartSlowAfter] → "Still analysing, this can
+  /// take up to 2 minutes" (الـ Cancel بيضل)
+  final bool chartSlow;
+
   bool get analyzing => chartStatus == ChartStatus.analyzing;
 
   AssistantState copyWith({
@@ -60,6 +76,7 @@ final class AssistantState {
     ChartDraft? Function()? draft,
     ChartStatus? chartStatus,
     ChartAnalysisFailure? Function()? chartFailure,
+    bool? chartSlow,
   }) =>
       AssistantState(
         messages: messages ?? this.messages,
@@ -68,6 +85,7 @@ final class AssistantState {
         draft: draft == null ? this.draft : draft(),
         chartStatus: chartStatus ?? this.chartStatus,
         chartFailure: chartFailure == null ? this.chartFailure : chartFailure(),
+        chartSlow: chartSlow ?? this.chartSlow,
       );
 }
 
@@ -86,10 +104,21 @@ class AssistantViewModel extends Notifier<AssistantState> {
   var _seq = 0;
   var _picking = false;
 
+  /// Y2: مؤقّت "Still analysing" + قطع طلب التحليل + وقت / بايتات المحاولة
+  /// (لـ "Check result")
+  Timer? _slowTimer;
+  CancelToken? _chartCancel;
+  DateTime? _attemptStart;
+  Uint8List? _attemptBytes;
+
   @override
   AssistantState build() {
     // المحادثة لكل حساب: حساب تاني / خروج = محادثة فاضية
     ref.watch(cacheOwnerProvider);
+    ref.onDispose(() {
+      _slowTimer?.cancel();
+      _chartCancel?.cancel();
+    });
     return const AssistantState();
   }
 
@@ -266,22 +295,43 @@ class AssistantViewModel extends Notifier<AssistantState> {
     }
   }
 
-  /// شيل الصورة المختارة (وتجاهل تحليلها إذا شغّال)
+  /// شيل الصورة المختارة (وقطع تحليلها إذا شغّال)
   void removeChart() {
     if (state.draft == null) return;
-    _chartGeneration++;
-    state = state.copyWith(draft: () => null, chartStatus: ChartStatus.idle, chartFailure: () => null);
+    _stopChartRequest();
+    state = state.copyWith(
+      draft: () => null,
+      chartStatus: ChartStatus.idle,
+      chartFailure: () => null,
+      chartSlow: false,
+    );
   }
 
-  /// إلغاء التحليل الجاري - الصورة بتضل بالمعاينة
+  /// إلغاء التحليل الجاري - الصورة بتضل بالمعاينة. Y2: الطلب بينقطع فعلًا؛
+  /// قبل ما تنحفظ النتيجة المحاولة بترجع للحصة (سطر الحصة بيتحدّث بعدها).
   void cancelChart() {
     if (!state.analyzing) return;
-    _chartGeneration++;
-    state = state.copyWith(chartStatus: ChartStatus.idle);
+    _stopChartRequest();
+    state = state.copyWith(chartStatus: ChartStatus.idle, chartSlow: false);
   }
 
-  /// Send (و Try again): بس صورة نجحت بالفحص؛ بدون اتصال ما بينبعت شي
-  Future<void> analyzeChart() async {
+  /// النتيجة المتأخرة بتنتجاهل (عدّاد الأجيال) والطلب بينقطع
+  void _stopChartRequest() {
+    _chartGeneration++;
+    _slowTimer?.cancel();
+    _chartCancel?.cancel();
+    _chartCancel = null;
+  }
+
+  /// Y2 "Check result" بعد "This is taking longer than expected": أولًا السجل
+  /// (`GET /analysis/chart-image`: نفس البصمة واللغة من وقت المحاولة)، وإلا
+  /// نفس البايتات من جديد (الخادم بيرجّع المحفوظ بلا حساب إذا خلّص). ولا مرة
+  /// صورة جديدة.
+  Future<void> checkChartResult() => analyzeChart(check: true);
+
+  /// Send (و Try again): بس صورة نجحت بالفحص؛ بدون اتصال ما بينبعت شي.
+  /// [check] = "Check result" (شوف [checkChartResult]).
+  Future<void> analyzeChart({bool check = false}) async {
     final draft = state.draft;
     final bytes = draft?.bytes;
     final type = draft?.type;
@@ -294,21 +344,43 @@ class AssistantViewModel extends Notifier<AssistantState> {
       return;
     }
     final generation = ++_chartGeneration;
-    state = state.copyWith(chartStatus: ChartStatus.analyzing, chartFailure: () => null);
+    // وقت المحاولة الأولى لهالصورة (الـ Check result بيدوّر من عنده)
+    final attemptStart = check && _attemptBytes == bytes ? (_attemptStart ?? DateTime.now()) : DateTime.now();
+    _attemptStart = attemptStart;
+    _attemptBytes = bytes;
+    state = state.copyWith(chartStatus: ChartStatus.analyzing, chartFailure: () => null, chartSlow: false);
+    _slowTimer?.cancel();
+    _slowTimer = Timer(kChartSlowAfter, () {
+      if (generation == _chartGeneration && state.analyzing) state = state.copyWith(chartSlow: true);
+    });
     final quota = ref.read(chartQuotaProvider.notifier);
+    final repository = ref.read(chartAnalysisRepositoryProvider);
+    final cancel = _chartCancel = CancelToken();
     try {
-      final result = await ref.read(chartAnalysisRepositoryProvider).analyze(
-            ChartImageUpload(bytes: bytes, fileName: draft.fileName, type: type),
-            language: _language,
-          );
+      ChartAnalysisResult? result;
+      if (check) {
+        result = await repository.recentFor(
+          sha256: await sha256HexAsync(bytes),
+          language: _language,
+          since: attemptStart.subtract(kChartCheckSkew),
+        );
+        if (generation != _chartGeneration) return;
+      }
+      result ??= await repository.analyze(
+        ChartImageUpload(bytes: bytes, fileName: draft.fileName, type: type),
+        language: _language,
+        cancelToken: cancel,
+      );
       // الطلب انحسب (أو لا إذا `cached`) حتى لو انلغى هون: الخادم بيقول
-      quota.refresh();
+      _refreshChartQuota();
       ref.read(chartResultsProvider.notifier).put(result);
       if (generation != _chartGeneration) return;
+      _slowTimer?.cancel();
       final now = DateTime.now();
       state = state.copyWith(
         draft: () => null,
         chartStatus: ChartStatus.idle,
+        chartSlow: false,
         messages: [
           ...state.messages,
           UserImage(id: _id(), createdAt: now, path: draft.path),
@@ -316,16 +388,30 @@ class AssistantViewModel extends Notifier<AssistantState> {
         ],
       );
     } catch (error) {
-      final failure = chartFailureFrom(error);
+      var failure = chartFailureFrom(error);
+      // Y2: الطلب انبعت وانقطع (مهلة أو الاتصال وقع): الخادم ممكن يكمّل ويحفظ
+      if (failure.kind == ChartFailureKind.timeout || failure.kind == ChartFailureKind.offline) {
+        failure = const ChartAnalysisFailure(ChartFailureKind.takingLong);
+      }
       if (failure.kind == ChartFailureKind.quota) {
         quota.exhausted(failure.resetAt);
-      } else if (failure.kind != ChartFailureKind.offline) {
-        // not_chart و could_not_analyse بينحسبوا: الرقم من الخادم
-        quota.refresh();
+      } else {
+        // كل نتيجة (حتى الإلغاء والانقطاع): الرقم من الخادم (not_chart و
+        // could_not_analyse بينحسبوا؛ الإلغاء قبل الحفظ بيرجّع المحاولة)
+        _refreshChartQuota();
       }
       if (generation != _chartGeneration) return;
-      state = state.copyWith(chartStatus: ChartStatus.failed, chartFailure: () => failure);
+      _slowTimer?.cancel();
+      state = state.copyWith(chartStatus: ChartStatus.failed, chartFailure: () => failure, chartSlow: false);
+    } finally {
+      if (identical(_chartCancel, cancel)) _chartCancel = null;
     }
+  }
+
+  /// R7c3: ولا طلب بلا اتصال (الحصة بتنقرا لما يرجع الاتصال / الشاشة)
+  void _refreshChartQuota() {
+    if (ref.read(networkStatusProvider) == NetworkStatus.offline) return;
+    ref.read(chartQuotaProvider.notifier).refresh();
   }
 }
 

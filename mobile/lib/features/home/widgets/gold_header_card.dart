@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/clock.dart';
 import '../../../core/data/low_data_mode.dart';
+import '../../../core/format/unit_text.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/direction_text.dart';
@@ -31,14 +32,16 @@ class GoldHeaderCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final symbol = instrument.symbol;
     // التبويب مخفي (IndexedStack) أو شاشة فوقه: ما في إعادة بناء مع كل نبضة
-    final quote = TickerMode.valuesOf(context).enabled
-        ? ref.watch(quoteProvider(symbol))
-        : ref.read(quoteProvider(symbol));
+    final visible = TickerMode.valuesOf(context).enabled;
+    final quote = visible ? ref.watch(quoteProvider(symbol)) : ref.read(quoteProvider(symbol));
+    // Y2: سعر الخادم من جديد كل 5 دقايق وبالـ resume، والكرت ظاهر بس
+    if (visible) ref.watch(quoteAutoRefreshProvider(symbol));
     final status = ref.watch(marketStatusProvider(symbol));
     final offline = goldShowsLastUpdated(ref);
     final now = ref.watch(clockProvider).valueOrNull ?? DateTime.now();
     final lowData = ref.watch(lowDataModeProvider);
 
+    final range = goldRangeText(l10n, instrument, quote);
     final spoken = goldSpokenSummary(
       context,
       l10n,
@@ -57,9 +60,9 @@ class GoldHeaderCard extends ConsumerWidget {
           Semantics(
             container: true,
             header: true,
-            label: spoken,
+            label: range == null ? spoken : '$spoken, ${stripBidiIsolates(range)}',
             excludeSemantics: true,
-            child: _info(context, l10n, quote: quote, status: status, offline: offline),
+            child: _info(context, l10n, quote: quote, status: status, offline: offline, range: range),
           ),
           // H5b: أبطأ تحديث + شموع أقل - منقول (عقدتها الخاصة، منطقة حيّة)
           if (lowData) ...[
@@ -77,6 +80,7 @@ class GoldHeaderCard extends ConsumerWidget {
     required Quote? quote,
     required MarketStatus? status,
     required bool offline,
+    required String? range,
   }) {
     final c = context.colors;
     final symbol = instrument.symbol;
@@ -140,6 +144,11 @@ class GoldHeaderCard extends ConsumerWidget {
                   ),
                 ],
               ),
+            // Y2: سطر صغير هادي تحت السعر، بس لما الخادم بعت high_24h / low_24h
+            if (range != null) ...[
+              const SizedBox(height: AppSpacing.xxs),
+              Text(range, style: context.textTheme.labelSmall!.copyWith(color: c.fg3)),
+            ],
             // بلا اتصال بس: عمر السعر المحفوظ (ولا "Old data")
             if (offline && quote != null) ...[
               const SizedBox(height: AppSpacing.xs),
@@ -155,6 +164,14 @@ class GoldHeaderCard extends ConsumerWidget {
     if (rounded == 0) return l10n.directionFlat;
     return changePercent > 0 ? l10n.directionUp : l10n.directionDown;
   }
+}
+
+/// Y2: "24h range 3,712.40 – 3,745.10" (أرقام الذهب بدقّته، معزولة بالعربي)؛
+/// null = الخادم ما بعت النطاق (خادم قديم / كاش) → ما في سطر
+String? goldRangeText(AppLocalizations l10n, Instrument instrument, Quote? quote) {
+  if (quote == null || !quote.hasRange) return null;
+  final u = UnitText(l10n);
+  return l10n.goldRange24h(u.iso(instrument.format(quote.low24h!)), u.iso(instrument.format(quote.high24h!)));
 }
 
 /// skeleton الكرت (تحميل الذهب)

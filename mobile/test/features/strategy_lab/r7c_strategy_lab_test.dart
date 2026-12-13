@@ -441,7 +441,7 @@ void main() {
 
     test('a saved value the server no longer accepts = defaults; unknown key = first strategy', () async {
       SharedPreferences.setMockInitialValues({
-        kStrategyLabPrefsKey: jsonEncode({'strategy_key': 'ma_crossover', 'params': {'fast': 40, 'slow': 21}, 'timeframe': '1m'}),
+        kStrategyLabPrefsKey: jsonEncode({'strategy_key': 'ma_crossover', 'params': {'fast': 40, 'slow': 21}, 'timeframe': '5m'}),
       });
       final prefs = await SharedPreferences.getInstance();
       final c = ProviderContainer(overrides: [

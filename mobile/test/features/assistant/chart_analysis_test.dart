@@ -565,20 +565,21 @@ void main() {
       expect(find.text(_en.asstSend), findsOneWidget);
     });
 
-    for (final (error, text) in [
-      (apiError(422, 'not_a_chart'), _en.chartErrNotChart),
-      (apiError(503, 'busy', retryAfter: const Duration(seconds: 10)), _en.chartErrBusyIn('10')),
-      (apiError(413, 'image_too_large'), _en.chartErrTooLarge),
-      (const ApiException(ApiErrorKind.timeout), _en.chartErrTimeout),
+    // Y2: المهلة = "taking longer" + "Check result" (نفس الصورة، test/features/y2)
+    for (final (error, text, retry) in [
+      (apiError(422, 'not_a_chart'), _en.chartErrNotChart, _en.tryAgain),
+      (apiError(503, 'busy', retryAfter: const Duration(seconds: 10)), _en.chartErrBusyIn('10'), _en.tryAgain),
+      (apiError(413, 'image_too_large'), _en.chartErrTooLarge, _en.tryAgain),
+      (const ApiException(ApiErrorKind.timeout), _en.chartTakingLong, _en.chartCheckResult),
     ]) {
-      testWidgets('server error ${error.code ?? error.kind.name}: the reason and Try again', (tester) async {
+      testWidgets('server error ${error.code ?? error.kind.name}: the reason and $retry', (tester) async {
         final chart = FakeChartAnalysisRepository()..nextError = error;
         await _pumpAssistant(tester, chart: chart);
         await _pick(tester);
         await tester.tap(find.text(_en.asstSend));
         await tester.pumpAndSettle();
         expect(find.text(text), findsOneWidget);
-        await tester.tap(find.text(_en.tryAgain));
+        await tester.tap(find.text(retry));
         await tester.pumpAndSettle();
         expect(find.byType(ChartResultCard), findsOneWidget);
       });

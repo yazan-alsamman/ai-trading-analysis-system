@@ -20,10 +20,16 @@ abstract interface class ChartAnalysisRepository {
   Future<UsageQuota> quota();
 
   /// تحليل [image] بلغة [language] (`ar` / `en`). بيرمي [ChartAnalysisFailure].
-  Future<ChartAnalysisResult> analyze(ChartImageUpload image, {required String language});
+  /// [cancelToken]: Cancel بيقطع الطلب (Y2: قبل ما تنحفظ النتيجة المحاولة بترجع للحصة).
+  Future<ChartAnalysisResult> analyze(ChartImageUpload image, {required String language, CancelToken? cancelToken});
 
   /// تحليل سابق من حسابك؛ null = مش موجود (404).
   Future<ChartAnalysisResult?> byId(String id);
+
+  /// Y2 "Check result": أحدث تحليل ناجح بسجلّك (`GET /analysis/chart-image`،
+  /// الأحدث أول) لنفس الصورة ([sha256]) ونفس اللغة، انعمل من [since] وطالع.
+  /// null = ما في (أو السجل ما انقرا: المتّصل بيبعت نفس البايتات من جديد).
+  Future<ChartAnalysisResult?> recentFor({required String sha256, required String language, required DateTime since});
 }
 
 final class ApiChartAnalysisRepository implements ChartAnalysisRepository {
@@ -33,9 +39,14 @@ final class ApiChartAnalysisRepository implements ChartAnalysisRepository {
 
   static const String path = '/analysis/chart-image';
 
-  /// Nginx + الخادم بيستنّوا لحد 150 ثانية (TRIAD + نصه، docs §5)
-  static const Duration sendTimeout = Duration(seconds: 60);
+  /// Y2 (جواب صاحب الـ backend 2026-12-13): Nginx بيستنّى 150 ث على الطبقتين،
+  /// والقطع عند 60 ث كان مهلة الإرسال تبع التطبيق → الإرسال والاستلام 150 ث
+  /// لهالطلب بس؛ مهلة الاتصال متل ما هي (من [ApiConfig]).
+  static const Duration sendTimeout = Duration(seconds: 150);
   static const Duration receiveTimeout = Duration(seconds: 150);
+
+  /// كم تحليل منقرا من السجل لـ "Check result" (الأحدث أول)
+  static const int recentLimit = 5;
 
   /// حقول الطلب (openapi `Body_analyse_chart_image_api_v1_analysis_chart_image_post`):
   /// `image` (إجباري) + `language`. `symbol` و`timeframe` تلميحات اختيارية ما
@@ -57,7 +68,7 @@ final class ApiChartAnalysisRepository implements ChartAnalysisRepository {
   }
 
   @override
-  Future<ChartAnalysisResult> analyze(ChartImageUpload image, {required String language}) async {
+  Future<ChartAnalysisResult> analyze(ChartImageUpload image, {required String language, CancelToken? cancelToken}) async {
     try {
       return await _client.multipart<ChartAnalysisResult>(
         path,
@@ -66,6 +77,7 @@ final class ApiChartAnalysisRepository implements ChartAnalysisRepository {
           ApiFile(field: 'image', bytes: image.bytes, fileName: image.fileName, contentType: image.type.mime),
         ],
         options: Options(sendTimeout: sendTimeout, receiveTimeout: receiveTimeout),
+        cancelToken: cancelToken,
         decode: (raw) {
           final result = chartAnalysisFromJson(Json.from(raw));
           if (result == null || !result.isOk) {
@@ -93,6 +105,46 @@ final class ApiChartAnalysisRepository implements ChartAnalysisRepository {
       throw chartFailureFrom(e);
     }
   }
+
+  @override
+  Future<ChartAnalysisResult?> recentFor({
+    required String sha256,
+    required String language,
+    required DateTime since,
+  }) async {
+    try {
+      final items = await _client.get<List<ChartAnalysisResult>>(
+        path,
+        query: const {'limit': recentLimit, 'offset': 0},
+        decode: (raw) => [
+          for (final item in Json.from(raw)?.objects('items') ?? const <Json>[])
+            if (chartAnalysisFromJson(item) case final result?) result,
+        ],
+      );
+      return matchRecent(items, sha256: sha256, language: language, since: since);
+    } catch (_) {
+      // السجل مش ضروري: بلاه منبعت نفس البايتات (الخادم بيرجّع المحفوظ بلا حساب)
+      return null;
+    }
+  }
+}
+
+/// Y2: أول تحليل ناجح بنفس البصمة واللغة، وقته من [since] وطالع (قائمة
+/// الخادم الأحدث أول). البصمة هي الأساس (مش ساعة الجهاز لحالها).
+ChartAnalysisResult? matchRecent(
+  List<ChartAnalysisResult> items, {
+  required String sha256,
+  required String language,
+  required DateTime since,
+}) {
+  final want = sha256.toLowerCase();
+  for (final item in items) {
+    if (!item.isOk || item.imageSha256 != want) continue;
+    if (item.language != null && item.language != language) continue;
+    if (item.createdAt.isBefore(since)) continue;
+    return item;
+  }
+  return null;
 }
 
 /// العميل نفسه بيحمل جلسة الحساب الحالي (تبديل الحساب = طلبات الحساب الجديد)

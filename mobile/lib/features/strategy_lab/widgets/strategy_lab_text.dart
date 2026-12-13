@@ -161,9 +161,26 @@ String labDateTime(BuildContext context, DateTime time) {
 /// تاريخ بتوقيت الجهاز ("Dec 7, 2026")
 String labDate(BuildContext context, DateTime time) => MaterialLocalizations.of(context).formatShortDate(time.toLocal());
 
+/// Y2: "1 year: not available on 1-minute candles" (التلميح تحت الفترات، ونفس
+/// الجملة لـ 422 "شموع كتير")
+String labYearNotOn1mText(AppLocalizations l10n) => l10n.labRangeNotOn1m(rangeLabel(l10n, BacktestRange.y1));
+
+/// Y2: يوم بداية بيانات الذهب كيوم بالتقويم (مش لحظة UTC: بمنطقة ورا UTC كان
+/// بيطلع 25 تشرين الأول)
+final DateTime kGoldDataStartLocalDay =
+    DateTime(kGoldDataStartUtc.year, kGoldDataStartUtc.month, kGoldDataStartUtc.day);
+
+/// Y2: 422 "The range has N <tf> bars; at most M per backtest" (docs/backtesting.md:
+/// "more than 200,000 bars (the message gives the count)"؛ ما في رمز → النص الإنجليزي)
+bool isTooManyCandles(Object error) =>
+    error is ApiException &&
+    error.statusCode == 422 &&
+    RegExp(r'\bbars\b.*\bat most\b', caseSensitive: false).hasMatch(error.message ?? '');
+
 /// خطأ إنشاء / قراءة اختبار: الحدّين (429) بجمل واضحة + وقت الرجوع، بلا اتصال،
 /// وغير هيك نص الخادم / العام
 String backtestErrorText(BuildContext context, AppLocalizations l10n, Object error, DateTime now) {
+  if (isTooManyCandles(error)) return labYearNotOn1mText(l10n);
   if (BacktestLimit.of(error) case final limit?) {
     switch (limit.kind) {
       case BacktestLimitKind.running:

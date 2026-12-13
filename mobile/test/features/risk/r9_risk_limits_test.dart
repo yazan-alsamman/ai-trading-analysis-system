@@ -421,7 +421,7 @@ void main() {
       expect(find.text('Notification preferences'), findsOneWidget);
       // باقي الصفوف بنفس الترتيب
       double y(String t) => tester.getTopLeft(find.text(t)).dy;
-      final order = ['Risk limits', 'Notification preferences', 'Plan', 'Password & security', 'Settings', 'Help & about', 'Log out'];
+      final order = ['Risk limits', 'Notification preferences', 'Password & security', 'Settings', 'Help & about', 'Log out'];
       for (var i = 1; i < order.length; i++) {
         expect(y(order[i - 1]), lessThan(y(order[i])), reason: order[i]);
       }

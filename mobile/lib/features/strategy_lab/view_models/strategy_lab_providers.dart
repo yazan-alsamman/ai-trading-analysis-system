@@ -145,6 +145,8 @@ final class StrategyLabSettings {
     final map = raw is Map ? raw : const {};
     final params = map['params'];
     final tf = Timeframe.fromApi(map['timeframe'] as String?);
+    final timeframe = tf != null && kLabTimeframes.contains(tf) ? tf : Timeframe.h1;
+    final range = BacktestRange.fromDays(map['range_days'] is int ? map['range_days'] as int : null) ?? BacktestRange.m3;
     return StrategyLabSettings(
       strategyKey: map['strategy_key'] is String ? map['strategy_key'] as String : StrategyKeys.fallbackDefault,
       params: {
@@ -152,8 +154,9 @@ final class StrategyLabSettings {
           for (final e in params.entries)
             if (e.value is num) '${e.key}': (e.value as num).toDouble(),
       },
-      timeframe: tf != null && kLabTimeframes.contains(tf) ? tf : Timeframe.h1,
-      range: BacktestRange.fromDays(map['range_days'] is int ? map['range_days'] as int : null) ?? BacktestRange.m3,
+      timeframe: timeframe,
+      // Y2: سنة محفوظة مع 1m (ما بتصير من الشاشة) = 6 شهور
+      range: range.fitFor(timeframe),
     );
   }
 
@@ -202,9 +205,19 @@ class StrategyLabSettingsNotifier extends Notifier<StrategyLabSettings> {
 
   void resetParams() => _set(state.copyWith(params: const {}));
 
-  void setTimeframe(Timeframe timeframe) => _set(state.copyWith(timeframe: timeframe));
+  /// Y2: true = الفترة انغيّرت لتناسب الإطار (سنة → 6 شهور على 1m)، والشاشة بتقول
+  bool setTimeframe(Timeframe timeframe) {
+    final range = state.range.fitFor(timeframe);
+    final adjusted = range != state.range;
+    _set(state.copyWith(timeframe: timeframe, range: range));
+    return adjusted;
+  }
 
-  void setRange(BacktestRange range) => _set(state.copyWith(range: range));
+  /// Y2: فترة مش متاحة على الإطار الحالي (سنة على 1m) ما بتنختار
+  void setRange(BacktestRange range) {
+    if (!range.availableOn(state.timeframe)) return;
+    _set(state.copyWith(range: range));
+  }
 }
 
 final strategyLabSettingsProvider =

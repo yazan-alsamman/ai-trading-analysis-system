@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/data/clock.dart';
 import '../../../core/data/low_data_mode.dart';
 import '../../../core/data/network_status.dart';
+import '../../../core/format/unit_text.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
@@ -198,6 +199,9 @@ class _DraftCard extends ConsumerWidget {
     if (draft == null) return const SizedBox.shrink();
     final vm = ref.read(assistantViewModelProvider.notifier);
     final analyzing = status == ChartStatus.analyzing;
+    final slow = ref.watch(assistantViewModelProvider.select((s) => s.chartSlow));
+    final slowText = l10n.chartStillAnalysing(UnitText(l10n).minutes(2));
+    final takingLong = status == ChartStatus.failed && failure?.kind == ChartFailureKind.takingLong;
     final limited = quota?.reached ?? false;
     final canSend = !analyzing && !offline && !limited && draft.problem == null;
     final decodeHeight = imageDecodeSize(
@@ -273,7 +277,7 @@ class _DraftCard extends ConsumerWidget {
             Semantics(
               container: true,
               liveRegion: true,
-              label: l10n.chartAnalyzing,
+              label: slow ? '${l10n.chartAnalyzing} ${stripBidiIsolates(slowText)}' : l10n.chartAnalyzing,
               excludeSemantics: true,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -287,6 +291,11 @@ class _DraftCard extends ConsumerWidget {
                     const SizedBox(height: AppSpacing.xs),
                   ],
                   Text(l10n.chartAnalyzing, style: text.bodyMedium),
+                  // Y2: بعد 20 ث (الـ Cancel بيضل تحت)
+                  if (slow) ...[
+                    const SizedBox(height: AppSpacing.xxs),
+                    Text(slowText, style: text.bodySmall),
+                  ],
                 ],
               ),
             ),
@@ -304,17 +313,32 @@ class _DraftCard extends ConsumerWidget {
             if (status == ChartStatus.failed && failure != null) ...[
               AssistantErrorLine(
                 text: chartFailureText(l10n, failure, now: now),
-                icon: failure.kind == ChartFailureKind.offline ? Icons.cloud_off_outlined : Icons.error_outline_rounded,
-                warning: failure.kind == ChartFailureKind.offline || failure.kind == ChartFailureKind.quota,
+                icon: switch (failure.kind) {
+                  ChartFailureKind.offline => Icons.cloud_off_outlined,
+                  ChartFailureKind.takingLong => Icons.hourglass_bottom_rounded,
+                  _ => Icons.error_outline_rounded,
+                },
+                warning: failure.kind == ChartFailureKind.offline ||
+                    failure.kind == ChartFailureKind.quota ||
+                    takingLong,
               ),
               const SizedBox(height: AppSpacing.sm),
             ],
-            AppButton(
-              label: status == ChartStatus.failed ? l10n.tryAgain : l10n.asstSend,
-              icon: status == ChartStatus.failed ? Icons.refresh_rounded : Icons.send_rounded,
-              expand: true,
-              onPressed: canSend ? vm.analyzeChart : null,
-            ),
+            // Y2: انقطع بعد الإرسال → "Check result" (نفس البايتات، ولا مرة صورة جديدة)
+            if (takingLong)
+              AppButton(
+                label: l10n.chartCheckResult,
+                icon: Icons.manage_search_rounded,
+                expand: true,
+                onPressed: canSend ? vm.checkChartResult : null,
+              )
+            else
+              AppButton(
+                label: status == ChartStatus.failed ? l10n.tryAgain : l10n.asstSend,
+                icon: status == ChartStatus.failed ? Icons.refresh_rounded : Icons.send_rounded,
+                expand: true,
+                onPressed: canSend ? vm.analyzeChart : null,
+              ),
           ],
           if (offline && !(status == ChartStatus.failed && failure?.kind == ChartFailureKind.offline)) ...[
             const SizedBox(height: AppSpacing.sm),

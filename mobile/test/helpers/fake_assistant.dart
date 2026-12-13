@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -54,6 +55,8 @@ Map<String, Object?> chartAnalysisJson({
   bool cached = false,
   Map<String, Object?> result = const {},
   bool withReader = true,
+  String sha256 = 'abc',
+  String language = 'en',
 }) {
   final base = <String, Object?>{
     'is_chart': true,
@@ -101,12 +104,12 @@ Map<String, Object?> chartAnalysisJson({
     'id': id,
     'created_at': (createdAt ?? DateTime.utc(2026, 10, 21, 14)).toIso8601String(),
     'status': status,
-    'language': 'en',
+    'language': language,
     'symbol_hint': null,
     'timeframe_hint': null,
     'model': 'test-model',
     'prompt_version': 'v1',
-    'image': {'sha256': 'abc', 'bytes': 64, 'width': 800, 'height': 600, 'mime': 'image/png'},
+    'image': {'sha256': sha256, 'bytes': 64, 'width': 800, 'height': 600, 'mime': 'image/png'},
     'result': merged,
     'error': null,
     'usage': null,
@@ -231,10 +234,21 @@ final class FakeChartAnalysisRepository implements ChartAnalysisRepository {
     return q;
   }
 
+  /// Y2: `GET /analysis/chart-image` (الأحدث أول)؛ null = السجل بيفشل
+  List<ChartAnalysisResult>? history = const [];
+  int historyCalls = 0;
+
+  /// آخر [CancelToken] وصل (Cancel بيقطعه)
+  CancelToken? lastCancelToken;
+
   @override
-  Future<ChartAnalysisResult> analyze(ChartImageUpload image, {required String language}) async {
+  Future<ChartAnalysisResult> analyze(ChartImageUpload image, {required String language, CancelToken? cancelToken}) async {
     uploads.add((image: image, language: language));
+    lastCancelToken = cancelToken;
     if (gate case final g?) await g.future;
+    if (cancelToken?.isCancelled ?? false) {
+      throw chartFailureFrom(const ApiException(ApiErrorKind.unknown, message: 'cancelled'));
+    }
     if (nextError case final e?) {
       nextError = null;
       throw chartFailureFrom(e);
@@ -252,6 +266,18 @@ final class FakeChartAnalysisRepository implements ChartAnalysisRepository {
   Future<ChartAnalysisResult?> byId(String id) async {
     if (byIdError case final e?) throw chartFailureFrom(e);
     return stored[id];
+  }
+
+  @override
+  Future<ChartAnalysisResult?> recentFor({
+    required String sha256,
+    required String language,
+    required DateTime since,
+  }) async {
+    historyCalls++;
+    final items = history;
+    if (items == null) return null;
+    return matchRecent(items, sha256: sha256, language: language, since: since);
   }
 }
 

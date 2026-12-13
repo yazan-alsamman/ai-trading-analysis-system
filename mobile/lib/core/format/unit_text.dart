@@ -104,6 +104,12 @@ class UnitText {
   /// رمز (XAU/USD) معزول
   String symbol(String s) => iso(s);
 
+  /// Y2: "2 minutes" / "2 دقائق"
+  String minutes(int n) => l10n.unitMinutes(iso(Formatters.grouped(n.toDouble(), decimals: 0)));
+
+  /// Y2: "7 days" / "7 أيام"
+  String days(int n) => l10n.unitDays(iso(Formatters.grouped(n.toDouble(), decimals: 0)));
+
   /// عبارات مكتملة بـ " · " (كل عبارة بتضل كاملة)
   static String join(Iterable<String> phrases) => phrases.where((p) => p.isNotEmpty).join(kPhraseSeparator);
 }

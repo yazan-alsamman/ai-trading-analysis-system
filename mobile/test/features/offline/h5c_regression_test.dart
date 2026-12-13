@@ -149,7 +149,7 @@ void main() {
       AppRoutes.community,
       AppRoutes.notifications,
       AppRoutes.newsDetail('fed-rate-decision'),
-      AppRoutes.plans,
+      AppRoutes.security,
     ]) {
       testWidgets('$route: exactly one offline strip', (tester) async {
         final c = await pumpApp(tester, route, db: await publicCache(tester));

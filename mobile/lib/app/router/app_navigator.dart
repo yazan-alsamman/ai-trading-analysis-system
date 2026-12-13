@@ -138,10 +138,6 @@ extension AppNavigator on BuildContext {
   /// "جرّب مرة تانية": الجلسة الجديدة محل المنتهية
   void replaceCoachSession(String sessionId) => _router.pushReplacement(AppRoutes.coachSession(sessionId));
 
-  // ── Membership ────────────────────────────────────────────
-
-  Future<void> pushPlans() => _router.push<void>(AppRoutes.plans);
-
   // ── Community ─────────────────────────────────────────────
 
   /// R8: ملف خبير (من بطاقته أو من منشور مقفول) - نفس حماية الضغطة المزدوجة

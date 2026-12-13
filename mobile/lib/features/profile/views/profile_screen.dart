@@ -18,8 +18,9 @@ import '../view_models/profile_view_model.dart';
 import '../widgets/profile_identity_card.dart';
 
 /// تبويب Profile: بطاقة الهوية + مجموعة "Trading" (حدود المخاطرة وتفضيلات
-/// الإشعارات، R9 USER DECISION 2026-12-13) + أربع وجهات (الخطة، كلمة المرور
-/// والأمان، الإعدادات، المساعدة وحول) + تسجيل الخروج. كل التفاصيل بشاشاتها الفرعية.
+/// الإشعارات، R9 USER DECISION 2026-12-13) + تلات وجهات (كلمة المرور والأمان،
+/// الإعدادات، المساعدة وحول) + تسجيل الخروج. كل التفاصيل بشاشاتها الفرعية.
+/// (Y2: صف "Plan" انحذف مع شاشته: ما في خطط للتطبيق، بس خطط الخبراء.)
 ///
 /// الدور المعماري: **View** - بترسم [ProfileState] بس، وكل فعل بيروح
 /// لـ [ProfileViewModel] أو لشاشة فرعية.
@@ -76,12 +77,6 @@ class ProfileScreen extends ConsumerWidget {
       const _TradingGroup(),
       SettingsGroup(
         children: [
-          SettingsTile(
-            icon: Icons.workspace_premium_outlined,
-            title: l10n.profilePlan,
-            subtitle: l10n.toolPlansSubtitle,
-            onTap: context.pushPlans,
-          ),
           SettingsTile(
             icon: Icons.lock_outline_rounded,
             title: l10n.passwordAndSecurity,

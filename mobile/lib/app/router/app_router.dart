@@ -27,7 +27,6 @@ import '../../features/coach/views/coach_session_screen.dart';
 import '../../features/strategy_lab/views/backtest_result_screen.dart';
 import '../../features/strategy_lab/views/custom_strategy_editor_screen.dart';
 import '../../features/strategy_lab/views/strategy_lab_screen.dart';
-import '../../features/membership/views/plans_screen.dart';
 import '../../features/news/views/article_reader_screen.dart';
 import '../../features/news/views/news_detail_screen.dart';
 import '../../features/notifications/widgets/notifications_live_scope.dart';
@@ -82,7 +81,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           sessionRestored: ref.read(sessionRestoredProvider),
         ) ??
         // G2: مسارات شاشة الأداة القديمة → الـ Home (شاشة الذهب)
-        AppRoutes.legacyMarketRedirect(state.uri.path),
+        AppRoutes.legacyMarketRedirect(state.uri.path) ??
+        // Y2: شاشة Plans انحذفت → Profile
+        AppRoutes.legacyPlansRedirect(state.uri.path),
     errorBuilder: (context, state) => UnknownRouteScreen(routeName: state.uri.toString()),
     routes: _routes(),
   );
@@ -264,7 +265,6 @@ List<RouteBase> _routes() => [
                 routes: [
                   GoRoute(path: 'edit', builder: (context, state) => const EditProfileScreen()),
                   GoRoute(path: 'security', builder: (context, state) => const SecurityScreen()),
-                  GoRoute(path: 'plans', builder: (context, state) => const PlansScreen()),
                   _expertDashboardRoute(),
                   // R9: مجموعة "Trading" بـ Profile (USER DECISION 2026-12-13)
                   GoRoute(path: 'risk-limits', builder: (context, state) => const RiskLimitsScreen()),

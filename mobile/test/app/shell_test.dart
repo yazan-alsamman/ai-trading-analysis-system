@@ -5,9 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:trading_app/app/shell/app_shell.dart';
 import 'package:trading_app/app/shell/widgets/back_to_home_button.dart';
-import 'package:trading_app/features/membership/views/plans_screen.dart';
 import 'package:trading_app/features/home/views/home_screen.dart';
 import 'package:trading_app/features/profile/views/profile_screen.dart';
+import 'package:trading_app/features/profile/views/security_screen.dart';
 import 'package:trading_app/features/signals/views/signals_screen.dart';
 
 import '../helpers/test_app.dart';
@@ -148,10 +148,10 @@ void main() {
     testWidgets('a detail screen keeps its own arrow back to its tab', (tester) async {
       await pumpShell(tester);
       await openTab(tester, 4);
-      await scrollTo(tester, find.text('Plan'));
-      await tester.tap(find.text('Plan'));
+      await scrollTo(tester, find.text('Password & security'));
+      await tester.tap(find.text('Password & security'));
       await tester.pumpAndSettle();
-      expect(find.byType(PlansScreen), findsOneWidget);
+      expect(find.byType(SecurityScreen), findsOneWidget);
       expect(find.byType(BackButton), findsOneWidget); // سهم شاشة التفاصيل نفسها
       expect(find.byType(ProfileScreen).hitTestable(), findsNothing);
 

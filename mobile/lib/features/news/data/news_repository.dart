@@ -97,6 +97,7 @@ MarketMood? marketMoodFromJson(Json json) {
     neutral: neutral,
     negative: negative,
     meanScore: mean?.clamp(-1.0, 1.0),
+    window: MoodWindow.fromApi(json.string('window')),
   );
 }
 
@@ -211,15 +212,37 @@ class ApiNewsRepository implements NewsRepository {
     }
   }
 
+  /// Y2 (جواب صاحب الـ backend 2026-12-13): المهمّة بتشتغل كل 5 دقايق؛ 0 / 0 / 0
+  /// = ما في أخبار ذهب آخر 24 ساعة (ويكند) → منطلب `window=7d` (موثّق بالعقد).
+  /// الـ 7 أيام فشلت = منرجّع الـ 24 ساعة الصفر (الشاشة بتقول "No gold news right now").
   @override
-  Future<MarketMood> mood() => _client.get<MarketMood>(
+  Future<MarketMood> mood() async {
+    final day = await _mood(MoodWindow.day);
+    if (day.scored > 0) return day;
+    try {
+      return await _mood(MoodWindow.week);
+    } on ApiException {
+      return day;
+    }
+  }
+
+  Future<MarketMood> _mood(MoodWindow window) => _client.get<MarketMood>(
         '/news/sentiment',
-        query: {'window': '24h'},
+        query: {'window': window.api},
         decode: (raw) {
           final json = Json.from(raw);
           final mood = json == null ? null : marketMoodFromJson(json);
           if (mood == null) throw const ApiException(ApiErrorKind.server, message: 'Sentiment response without overall');
-          return mood;
+          // الجواب بلا `window` (قديم): النافذة يلي طلبناها
+          return json!.string('window') == null
+              ? MarketMood(
+                  positive: mood.positive,
+                  neutral: mood.neutral,
+                  negative: mood.negative,
+                  meanScore: mood.meanScore,
+                  window: window,
+                )
+              : mood;
         },
       );
 
