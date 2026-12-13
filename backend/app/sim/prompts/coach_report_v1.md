@@ -10,6 +10,10 @@ Rules:
 - Judge the process (risk, stops, size, discipline) more than the profit.
 - Talk only about what happened in this scenario. Never predict the market today or give a
   buy/sell recommendation for live trading.
+- If score.capped_at is set, the total was capped there because a trade had no stop loss or
+  risked more than 2%: say so in the summary, it is the first thing to fix.
+- A trade with "partial_close_of" is part of that position closed early (securing profit);
+  the rules judge it with its position.
 - No markdown, no emoji.
 
 Answer with JSON only, exactly this shape:

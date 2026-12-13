@@ -166,8 +166,7 @@ class _Replay extends ConsumerWidget {
               semanticsLabel: l10n.coachProgress,
             ),
             const SizedBox(height: AppSpacing.sm),
-            if (next != null)
-              _EventCard(event: next, busy: view.busy, onJump: () => coachAct(context, ref, id, (ctl) => ctl.run((r, i) => r.advance(i, toNextEvent: true)))),
+            if (next != null) _EventCard(event: next, busy: view.busy, onJump: () => coachAct(context, ref, id, (ctl) => ctl.run((r, i) => r.advance(i, toNextEvent: true)))),
             const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
@@ -359,13 +358,18 @@ class _Positions extends ConsumerWidget {
                     ].join(' · '),
                     style: context.textTheme.bodySmall!.copyWith(color: pos.stopLoss == null ? c.danger : null),
                   ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
+                  Wrap(
+                    alignment: WrapAlignment.end,
                     children: [
                       TextButton(
                         onPressed: view.busy ? null : () => showCoachLevelsSheet(context, ref, s, pos),
                         child: Text(l10n.coachEditLevels),
                       ),
+                      if (coachHalfLots(pos.lots, s.scenario.lotStep, s.scenario.minLot) != null)
+                        TextButton(
+                          onPressed: view.busy ? null : () => showCoachPartialSheet(context, ref, s, pos),
+                          child: Text(l10n.coachClosePart),
+                        ),
                       TextButton(
                         onPressed: view.busy ? null : () => coachAct(context, ref, s.id, (ctl) => ctl.run((r, i) => r.closePosition(i, pos.id))),
                         child: Text(l10n.coachClose),
@@ -401,8 +405,7 @@ class _Orders extends ConsumerWidget {
               contentPadding: EdgeInsets.zero,
               dense: true,
               title: Text('#${o.id} ${coachSide(l10n, o.side)} ${o.type} ${coachLots(o.lots)} @ ${o.price?.toStringAsFixed(p) ?? '—'}'),
-              subtitle:
-                  Text('${l10n.coachStopValue(o.stopLoss?.toStringAsFixed(p) ?? '—')} · ${l10n.coachTargetValue(o.takeProfit?.toStringAsFixed(p) ?? '—')}'),
+              subtitle: Text('${l10n.coachStopValue(o.stopLoss?.toStringAsFixed(p) ?? '—')} · ${l10n.coachTargetValue(o.takeProfit?.toStringAsFixed(p) ?? '—')}'),
               trailing: TextButton(
                 onPressed: view.busy ? null : () => coachAct(context, ref, s.id, (ctl) => ctl.run((r, i) => r.cancelOrder(i, o.id))),
                 child: Text(l10n.cancel),
@@ -433,7 +436,8 @@ class _ClosedTrades extends StatelessWidget {
             ListTile(
               contentPadding: EdgeInsets.zero,
               dense: true,
-              title: Text('#${t.id} ${coachSide(l10n, t.side)} ${coachLots(t.lots)} · ${ltr('${t.entryPrice.toStringAsFixed(p)} → ${t.exitPrice.toStringAsFixed(p)}')}'),
+              title: Text(
+                  '${t.partial && t.positionId != null ? l10n.coachPartOf('${t.positionId}') : '#${t.id}'} ${coachSide(l10n, t.side)} ${coachLots(t.lots)} · ${ltr('${t.entryPrice.toStringAsFixed(p)} → ${t.exitPrice.toStringAsFixed(p)}')}'),
               subtitle: Text('${coachExitReason(l10n, t.reason)} · ${coachScenarioTime(t.exitTime)}'),
               trailing: Text(coachSignedMoney(t.pnl), style: context.textTheme.titleSmall!.copyWith(color: coachPnlColor(c, t.pnl))),
             ),

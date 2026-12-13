@@ -234,6 +234,8 @@ final class CoachTrade {
     required this.exitTime,
     required this.reason,
     required this.pnl,
+    this.positionId,
+    this.partial = false,
   });
 
   final int id;
@@ -242,6 +244,10 @@ final class CoachTrade {
   final double entryPrice;
   final double exitPrice;
   final DateTime exitTime;
+
+  /// على إغلاق جزئي: الصفقة اللي ضلّ باقيها مفتوح
+  final int? positionId;
+  final bool partial;
 
   /// manual / stop_loss / take_profit / stop_out / scenario_end
   final String reason;
@@ -260,6 +266,8 @@ final class CoachTrade {
       exitTime: at,
       reason: json.string('reason') ?? 'manual',
       pnl: json.number('pnl') ?? 0,
+      positionId: json.integer('position_id'),
+      partial: json.boolean('partial') ?? false,
     );
   }
 }
@@ -498,15 +506,7 @@ final class CoachSession {
 /// سطر بقائمة جلساتك
 @immutable
 final class CoachSessionSummary {
-  const CoachSessionSummary(
-      {required this.id,
-      required this.scenarioKey,
-      required this.titleAr,
-      required this.status,
-      required this.createdAt,
-      this.total,
-      this.grade,
-      this.returnPct});
+  const CoachSessionSummary({required this.id, required this.scenarioKey, required this.titleAr, required this.status, required this.createdAt, this.total, this.grade, this.returnPct});
 
   final String id;
   final String scenarioKey;
@@ -548,8 +548,7 @@ Candle? coachCandle(Json json) {
 /// أمر جديد من التذكرة
 @immutable
 final class CoachOrderInput {
-  const CoachOrderInput(
-      {required this.side, required this.type, required this.lots, this.price, this.stopLoss, this.takeProfit, this.note, this.tags = const []});
+  const CoachOrderInput({required this.side, required this.type, required this.lots, this.price, this.stopLoss, this.takeProfit, this.note, this.tags = const []});
 
   final String side;
   final String type;
@@ -570,4 +569,11 @@ final class CoachOrderInput {
         'note': (note?.trim().isEmpty ?? true) ? null : note!.trim(),
         'tags': tags,
       };
+}
+
+/// نص الصفقة على خطوة اللوت (null = ما بينفع: أحد الجزأين أصغر من الحد الأدنى)
+double? coachHalfLots(double lots, double step, double min) {
+  final half = (lots / 2 / step).round() * step;
+  if (half < min - 1e-9 || lots - half < min - 1e-9) return null;
+  return double.parse(half.toStringAsFixed(8));
 }

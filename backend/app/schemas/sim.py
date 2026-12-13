@@ -61,6 +61,10 @@ class SimLevelsUpdate(BaseModel):
     take_profit: float | None = Field(None, gt=0)
 
 
+class SimClose(BaseModel):
+    lots: float | None = Field(None, gt=0)  # a partial close; empty closes the whole position
+
+
 class SimBar(BaseModel):
     ts: datetime
     open: float

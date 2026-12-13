@@ -1,4 +1,4 @@
-import { Check, Pencil, X } from 'lucide-react';
+import { Check, Pencil, Scissors, X } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -7,6 +7,7 @@ import { Panel } from '@/components/ui/Panel';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { COACH_TAGS, plannedRisk, type CoachOrderInput, type CoachOrderType, type CoachPosition, type CoachSession, type CoachSide, type CoachTag } from '@/domain/coach';
 import { cn } from '@/lib/cn';
+import { halfLots } from './coachFormat';
 import { formatDateTime, formatMoney, formatPct, formatPrice } from '@/lib/format';
 
 const parse = (v: string): number | null => {
@@ -146,6 +147,38 @@ function LevelsEditor({
   );
 }
 
+function PartialClose({
+  position,
+  minLot,
+  lotStep,
+  busy,
+  onClose,
+  onCancel,
+}: {
+  position: CoachPosition;
+  minLot: number;
+  lotStep: number;
+  busy: boolean;
+  onClose: (lots: number) => void;
+  onCancel: () => void;
+}) {
+  const [lots, setLots] = useState(String(halfLots(position.lots, lotStep, minLot) ?? minLot));
+  const n = parse(lots);
+  const ok = n !== null && n >= minLot - 1e-9 && position.lots - n >= minLot - 1e-9;
+  return (
+    <div className="mt-2 flex flex-col gap-1">
+      <div className="flex items-end gap-2">
+        <Field label={`Lots to close (of ${position.lots})`}>{({ id }) => <Input id={id} inputMode="decimal" value={lots} onChange={(e) => setLots(e.target.value)} />}</Field>
+        <Button size="sm" disabled={busy || !ok} onClick={() => n !== null && onClose(n)}>
+          Close part
+        </Button>
+        <IconButton icon={X} label="Cancel" size="sm" onClick={onCancel} />
+      </div>
+      <p className="text-xs text-fg-3">Securing part of a winner at 1R or more, or moving the stop to your entry, is scored under trade management.</p>
+    </div>
+  );
+}
+
 export function PositionsPanel({
   session,
   busy,
@@ -155,11 +188,13 @@ export function PositionsPanel({
 }: {
   session: CoachSession;
   busy: boolean;
-  onClose: (positionId: number) => void;
+  onClose: (positionId: number, lots?: number) => void;
   onLevels: (positionId: number, levels: { stopLoss: number | null; takeProfit: number | null }) => void;
   onCancel: (orderId: number) => void;
 }) {
   const [editing, setEditing] = useState<number | null>(null);
+  const [parting, setParting] = useState<number | null>(null);
+  const sc = session.scenario;
   const p = session.scenario.precision;
   const active = session.status === 'active';
   if (session.positions.length === 0 && session.orders.length === 0) return null;
@@ -179,7 +214,26 @@ export function PositionsPanel({
               SL {formatPrice(pos.stopLoss, p)} · TP {formatPrice(pos.takeProfit, p)}
               {active && (
                 <span className="ml-auto flex gap-1">
-                  <IconButton icon={Pencil} label="Edit stop and target" size="sm" onClick={() => setEditing(pos.id)} />
+                  <IconButton
+                    icon={Pencil}
+                    label="Edit stop and target"
+                    size="sm"
+                    onClick={() => {
+                      setParting(null);
+                      setEditing(pos.id);
+                    }}
+                  />
+                  {halfLots(pos.lots, sc.lotStep, sc.minLot) !== null && (
+                    <IconButton
+                      icon={Scissors}
+                      label="Close part of the position"
+                      size="sm"
+                      onClick={() => {
+                        setEditing(null);
+                        setParting(pos.id);
+                      }}
+                    />
+                  )}
                   <Button size="sm" onClick={() => onClose(pos.id)} disabled={busy}>
                     Close
                   </Button>
@@ -195,6 +249,19 @@ export function PositionsPanel({
                 onSave={(levels) => {
                   onLevels(pos.id, levels);
                   setEditing(null);
+                }}
+              />
+            )}
+            {parting === pos.id && (
+              <PartialClose
+                position={pos}
+                minLot={sc.minLot}
+                lotStep={sc.lotStep}
+                busy={busy}
+                onCancel={() => setParting(null)}
+                onClose={(lots) => {
+                  onClose(pos.id, lots);
+                  setParting(null);
                 }}
               />
             )}
@@ -237,6 +304,7 @@ export function DecisionLog({ session, timeZone }: { session: CoachSession; time
             const detail = [
               d.side && `${String(d.side)} ${String(d.lots ?? '')}`,
               d.reason && String(d.reason).replace('_', ' '),
+              d.partial === true && `partial, ${String(d.remaining_lots ?? '')} left`,
               typeof d.pnl === 'number' && formatMoney(d.pnl, 'USD', { signed: true }),
               d.note && `“${String(d.note)}”`,
             ]

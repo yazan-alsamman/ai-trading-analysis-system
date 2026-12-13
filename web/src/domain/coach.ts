@@ -97,6 +97,9 @@ export interface CoachTrade {
   exitTime: number;
   reason: string;
   pnl: number;
+  /** set on a partial close: the position that stays open */
+  positionId: number | null;
+  partial: boolean;
 }
 
 export interface CoachLogEntry {
@@ -145,6 +148,9 @@ export interface CoachScore {
   buyHoldPct: number | null;
   winRatePct: number | null;
   netPnl: number | null;
+  totalR: number | null;
+  /** the total was held at this cap (a trade without a stop or risking over 2%) */
+  cappedAt: number | null;
   findings: CoachFinding[];
   mistakes: CoachMistake[];
 }
