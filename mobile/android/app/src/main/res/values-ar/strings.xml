@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- R10b: اسم التطبيق تحت الأيقونة لما لغة الهاتف عربي (مش لغة التطبيق) -->
+    <string name="app_name">التداول الذكي</string>
+</resources>

@@ -17,6 +17,10 @@ import 'package:flutter/foundation.dart';
 /// قناة Android يلي الخادم بيبعت عليها (`android.notification.channel_id`)
 const kPushChannelId = 'signals';
 
+/// R10b: أيقونة الإشعار الصغيرة (res/drawable/ic_stat_notify.xml، شعار التطبيق
+/// أبيض على شفاف؛ نفسها بالـ manifest لـ FCM)
+const kPushSmallIcon = 'ic_stat_notify';
+
 /// رسالة Push وحدة (من الواجهة، أو ضغطة من الخلفية / التطبيق المسكّر)
 @immutable
 final class PushMessage {

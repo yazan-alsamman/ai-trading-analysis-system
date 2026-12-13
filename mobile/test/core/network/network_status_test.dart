@@ -1,5 +1,5 @@
 // E1: networkStatusProvider من مصدر الاتصال الحقيقي (connectivity_plus، هون
-// وهمي)، "Simulate offline" (debug) بيفرض offline فوقه، وخطأ network / timeout
+// وهمي)، R10b: ما في "Simulate offline" (الجهاز بس)، وخطأ network / timeout
 // من الـ API بيطلع حالة الـ offline الموجودة بالشاشة.
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -60,23 +60,18 @@ void main() {
       expect(c.read(networkStatusProvider), NetworkStatus.online);
     });
 
-    test('debug "Simulate offline" forces offline over the device; off returns to the device state', () async {
-      final (c, device) = setUpWith(NetworkStatus.online);
+    test('R10b: no debug override: the device state always wins (also after an offline start)', () async {
+      final device = FakeConnectivitySource(NetworkStatus.offline);
+      final c = ProviderContainer(overrides: offlineFromStart(device));
+      addTearDown(c.dispose);
+      expect(c.read(networkStatusProvider), NetworkStatus.offline, reason: 'offline from the first frame');
       await pumpEventQueue();
-      c.read(networkStatusProvider.notifier).set(NetworkStatus.offline);
-      expect(c.read(networkStatusProvider), NetworkStatus.offline);
-      expect(c.read(simulatedOfflineProvider), isTrue);
-      device.emit(NetworkStatus.online);
-      await pumpEventQueue();
-      expect(c.read(networkStatusProvider), NetworkStatus.offline, reason: 'still forced');
-
-      device.emit(NetworkStatus.offline);
-      await pumpEventQueue();
-      c.read(networkStatusProvider.notifier).set(NetworkStatus.online);
-      expect(c.read(networkStatusProvider), NetworkStatus.offline, reason: 'the device itself is offline');
       device.emit(NetworkStatus.online);
       await pumpEventQueue();
       expect(c.read(networkStatusProvider), NetworkStatus.online);
+      device.emit(NetworkStatus.offline);
+      await pumpEventQueue();
+      expect(c.read(networkStatusProvider), NetworkStatus.offline);
     });
 
     test('a source that fails (no plugin) leaves the app online, no crash', () async {

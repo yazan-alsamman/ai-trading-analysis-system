@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -6,6 +8,19 @@ plugins {
     // R10a: FCM. لازم app/google-services.json (كل مطوّر بيحط نسختو، ما بينرفع عالـ git)
     id("com.google.gms.google-services")
 }
+
+// R10b: مفتاح التوقيع برّا الـ repo. android/key.properties (git-ignored) فيه
+// storeFile / storePassword / keyAlias / keyPassword (الـ .jks برّا الـ repo، HANDOFF §4a R10b).
+// مش موجود = release بيتوقّع بمفتاح الـ debug مع سطر تحذير واحد.
+val keystorePropertiesFile = rootProject.file("key.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) keystorePropertiesFile.inputStream().use { load(it) }
+}
+val hasReleaseKey = keystorePropertiesFile.exists()
+
+fun keyProperty(name: String): String =
+    keystoreProperties.getProperty(name)?.takeIf { it.isNotBlank() }
+        ?: throw GradleException("android/key.properties: '$name' is missing")
 
 android {
     namespace = "com.example.trading_app"
@@ -35,12 +50,30 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = file(keyProperty("storeFile"))
+                storePassword = keyProperty("storePassword")
+                keyAlias = keyProperty("keyAlias")
+                keyPassword = keyProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // R10b: مفتاح الـ release من key.properties؛ بدونو مفتاح الـ debug (مؤقت)
+            signingConfig = signingConfigs.getByName(if (hasReleaseKey) "release" else "debug")
         }
+    }
+}
+
+// R10b: تحذير واحد بس لما في بناء release بلا key.properties. على stderr (logger.error)
+// لأن flutter build بيشغّل Gradle بـ -q وبيخبّي الـ WARN.
+gradle.taskGraph.whenReady {
+    if (!hasReleaseKey && allTasks.any { it.project == project && it.name.endsWith("Release") }) {
+        logger.error("WARNING: release signed with the DEBUG key: create android/key.properties")
     }
 }
 

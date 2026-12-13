@@ -320,8 +320,9 @@ void main() {
   group('run configuration: no flags', () {
     test('ApiConfig from the environment has only the base URL', () {
       final config = ApiConfig.fromEnvironment();
-      // بالاختبارات ما في dart-define: العنوان الوهمي (.invalid)، ولا flag تاني
-      expect(config.baseUrl, ApiConfig.fakeDevBaseUrl);
+      // R10b: بلا dart-define = السيرفر الحقيقي (الاختبارات ما بتوصلو: testScope +
+      // flutter_test_config.dart)، ولا flag تاني
+      expect(config.baseUrl, ApiConfig.serverBaseUrl);
     });
 
     test('lib/ never reads USE_REAL_API (only API_BASE_URL is a dart-define)', () {

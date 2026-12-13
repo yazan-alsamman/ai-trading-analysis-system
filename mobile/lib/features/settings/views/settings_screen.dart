@@ -1,7 +1,7 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/debug_tools.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/motion.dart';
 import '../../../core/widgets/page_header.dart';
@@ -13,8 +13,8 @@ import '../view_models/settings_view_model.dart';
 import '../widgets/appearance_selector.dart';
 import '../widgets/language_sheet.dart';
 
-/// Settings (من Profile): المظهر، اللغة، Low data، وقسم Developer بنسخ التطوير
-/// بس. R9: حدود المخاطرة وتفضيلات الإشعارات صاروا بمجموعة "Trading" بـ Profile.
+/// Settings (من Profile): المظهر، اللغة، Low data، وقسم Developer بنسخ الـ debug
+/// بس (R10b: ولا مرة بالـ release؛ "Simulate offline" انحذف). R9: حدود المخاطرة وتفضيلات الإشعارات صاروا بمجموعة "Trading" بـ Profile.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -66,27 +66,18 @@ class SettingsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      // TODO(B12): "Simulate offline" (debug بس) بيفرض offline فوق مصدر الاتصال
-      // الحقيقي (E1) - بينحذف بالكامل قبل ربط الـ API (راجع REQUIREMENTS.md).
-      if (kDebugMode)
+      // R10b: قسم Developer بالـ debug بس (debugToolsEnabledProvider)، ولا مرة بالـ release
+      if (ref.watch(debugToolsEnabledProvider) && ref.watch(marketCacheEnabledProvider))
         SettingsGroup(
           title: l10n.developer,
           children: [
-            SettingsSwitchTile(
-              icon: Icons.cloud_off_rounded,
-              title: l10n.simulateOffline,
-              subtitle: l10n.simulateOfflineSubtitle,
-              value: state.simulatingOffline,
-              onChanged: vm.setSimulatedOffline,
-            ),
             // H5a: بيمسح الأسعار والشموع المحفوظة للاستخدام بدون اتصال
-            if (ref.watch(marketCacheEnabledProvider))
-              SettingsTile(
-                icon: Icons.delete_sweep_outlined,
-                title: l10n.clearMarketCache,
-                subtitle: l10n.clearMarketCacheSubtitle,
-                onTap: () => _clearMarketCache(context, ref),
-              ),
+            SettingsTile(
+              icon: Icons.delete_sweep_outlined,
+              title: l10n.clearMarketCache,
+              subtitle: l10n.clearMarketCacheSubtitle,
+              onTap: () => _clearMarketCache(context, ref),
+            ),
           ],
         ),
     ];

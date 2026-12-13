@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- R10b: notification accent on a dark system theme = brand gold (dark AppPalette.accent) -->
+    <color name="notification_accent">#E2BD72</color>
+</resources>

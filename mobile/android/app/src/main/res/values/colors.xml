@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- R10a: لون إشعارات الهاتف (ذهبي الهوية، الثيم الفاتح AppPalette.accent) -->
+    <!-- R10a / R10b: notification accent = brand gold (light theme AppPalette.accent,
+         readable on a light notification shade); values-night = the dark-theme gold. -->
     <color name="notification_accent">#7C540D</color>
 </resources>

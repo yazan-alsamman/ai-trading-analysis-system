@@ -14,25 +14,29 @@ import '../network/connectivity_source.dart';
 //
 // E1: الحالة من مصدر الاتصال الحقيقي ([connectivitySourceProvider]،
 // connectivity_plus). قبل أول قراءة = online (ما منحبس الشاشات بلحظة
-// الإقلاع). "Simulate offline" (debug بس) بيفرض offline فوق الحالة الحقيقية.
+// الإقلاع). R10b: "Simulate offline" (debug) انحذف بالكامل: الحالة من الجهاز بس.
 
 enum NetworkStatus { online, offline }
 
-// TODO(B12): "Simulate offline" (قسم Developer، debug بس) - بينحذف مع
-// [NetworkStatusViewModel.set] قبل ما يطلع التطبيق عالـ API الحقيقي.
-final simulatedOfflineProvider = StateProvider<bool>((ref) => false);
-
 class NetworkStatusViewModel extends Notifier<NetworkStatus> {
-  /// آخر حالة من الجهاز (بدون الفرض تبع debug)
-  NetworkStatus _device = NetworkStatus.online;
+  /// [initial] = الحالة قبل أول قراءة من الجهاز (online بالتطبيق؛ الاختبارات
+  /// بتبلّش offline من أول فريم)
+  NetworkStatusViewModel({this.initial = NetworkStatus.online});
+
+  final NetworkStatus initial;
+
+  /// آخر حالة من الجهاز
+  late NetworkStatus _device = initial;
+
+  /// وصل تغيير قبل القراءة الأولى (أحدث منها)
+  bool _changed = false;
 
   @override
   NetworkStatus build() {
     final source = ref.watch(connectivitySourceProvider);
-    var changed = false;
     final sub = source.changes().listen(
       (status) {
-        changed = true;
+        _changed = true;
         _device = status;
         _publish();
       },
@@ -42,28 +46,23 @@ class NetworkStatusViewModel extends Notifier<NetworkStatus> {
     ref.onDispose(sub.cancel);
     unawaited(source.current().then((status) {
       // تغيير وصل قبل القراءة الأولى أحدث منها
-      if (changed) return;
+      if (_changed) return;
       _device = status;
       _publish();
     }, onError: (Object error) => debugPrint('NetworkStatus: connectivity check failed: $error')));
-    ref.listen<bool>(simulatedOfflineProvider, (_, __) => _publish());
-    return _effective;
+    return _device;
   }
-
-  NetworkStatus get _effective =>
-      kDebugMode && ref.read(simulatedOfflineProvider) ? NetworkStatus.offline : _device;
 
   void _publish() {
-    final next = _effective;
-    if (next != state) state = next;
+    if (_device != state) state = _device;
   }
 
-  // TODO(B12): "Simulate offline" (debug) والاختبارات هنن المستخدمين الوحيدين:
-  // offline = فرض عدم الاتصال، online = رجوع للحالة الحقيقية تبع الجهاز.
+  /// للاختبارات بس: متل تغيير وصل من الجهاز (ما في أي واجهة بتستعمله)
+  @visibleForTesting
   void set(NetworkStatus status) {
-    if (!kDebugMode) return;
-    ref.read(simulatedOfflineProvider.notifier).state = status == NetworkStatus.offline;
-    state = _effective;
+    _changed = true;
+    _device = status;
+    _publish();
   }
 }
 

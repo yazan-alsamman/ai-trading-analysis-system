@@ -85,7 +85,7 @@ Future<ProviderContainer> pumpOffline(
     prefs: {themeModeStorageKey: theme},
     overrides: [
       ...cachedMarketOverrides(db: db, enabled: enabled),
-      if (offline) simulatedOfflineProvider.overrideWith((ref) => true),
+      if (offline) ...offlineFromStart(),
     ],
   ));
   await tester.pumpAndSettle();

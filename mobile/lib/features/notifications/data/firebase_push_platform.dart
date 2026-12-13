@@ -112,8 +112,22 @@ final class FirebasePushPlatform implements PushPlatform {
     }
   }
 
+  bool _initialized = false;
+
   @override
   Future<void> ensureChannel({required String name, required String description}) async {
+    // R10b: أيقونة الإشعار الصغيرة نفسها لأي إشعار من flutter_local_notifications
+    // (FCM بياخدها من الـ manifest: default_notification_icon). فشلها ما بيوقّف القناة.
+    if (!_initialized) {
+      _initialized = true;
+      try {
+        await _local.initialize(
+          settings: const InitializationSettings(android: AndroidInitializationSettings(kPushSmallIcon)),
+        );
+      } catch (e) {
+        _log('local notifications init', e);
+      }
+    }
     try {
       await _android?.createNotificationChannel(AndroidNotificationChannel(
         kPushChannelId,

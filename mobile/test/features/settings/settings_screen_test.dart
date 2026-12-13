@@ -45,8 +45,9 @@ void main() {
             : ['حدود المخاطرة', 'تفضيلات الإشعارات']) {
           expect(find.text(gone), findsNothing, reason: gone);
         }
-        // "Simulate offline" باقي لحد B12 (debug بس)
-        expect(find.text(locale == 'en' ? 'Simulate offline' : 'محاكاة عدم الاتصال'), findsOneWidget);
+        // R10b: "Simulate offline" انحذف؛ Developer (debug) فيه "Clear saved market data" بس
+        expect(find.text(locale == 'en' ? 'Simulate offline' : 'محاكاة عدم الاتصال'), findsNothing);
+        expect(find.text(locale == 'en' ? 'DEVELOPER' : 'المطوّر'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }

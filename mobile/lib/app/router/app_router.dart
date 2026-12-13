@@ -1,8 +1,8 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/debug_tools.dart';
 import '../../core/theme/theme_context.dart';
 import '../../dev/design_system_screen.dart';
 import '../../features/assistant/views/assistant_screen.dart';
@@ -69,10 +69,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     if ((previous?.isSignedIn ?? false) && !next.isSignedIn) refresh.notify();
   });
   ref.listen<bool>(sessionRestoredProvider, (_, __) => refresh.notify());
+  // R10b: معرض الـ design system بنسخ الـ debug بس (بالـ release المسار مش موجود)
+  final debugTools = ref.read(debugToolsEnabledProvider);
 
   final router = GoRouter(
     navigatorKey: appNavigatorKey,
-    initialLocation: kDebugMode && _openDesignGallery ? AppRoutes.designSystem : AppRoutes.splash,
+    initialLocation: debugTools && _openDesignGallery ? AppRoutes.designSystem : AppRoutes.splash,
     refreshListenable: refresh,
     redirect: (context, state) =>
         authRedirect(
@@ -85,7 +87,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         // Y2: شاشة Plans انحذفت → Profile
         AppRoutes.legacyPlansRedirect(state.uri.path),
     errorBuilder: (context, state) => UnknownRouteScreen(routeName: state.uri.toString()),
-    routes: _routes(),
+    routes: _routes(debugTools: debugTools),
   );
   ref.onDispose(() {
     router.dispose();
@@ -117,7 +119,7 @@ class _RouterRefresh extends ChangeNotifier {
   void notify() => notifyListeners();
 }
 
-List<RouteBase> _routes() => [
+List<RouteBase> _routes({required bool debugTools}) => [
       // ── بدون جلسة: الـ navigator الجذر، بدون شريط سفلي ─────────
       GoRoute(path: AppRoutes.splash, builder: (context, state) => const SplashScreen()),
       GoRoute(path: AppRoutes.welcome, pageBuilder: (context, state) => _authPage(state, const WelcomeScreen())),
@@ -137,7 +139,7 @@ List<RouteBase> _routes() => [
           );
         },
       ),
-      GoRoute(path: AppRoutes.designSystem, builder: (context, state) => const DesignSystemScreen()),
+      if (debugTools) GoRoute(path: AppRoutes.designSystem, builder: (context, state) => const DesignSystemScreen()),
       // R6c: محادثة بمعرّفها (لوحة الخبير، إشعار) - شاشة كاملة فوق الـ shell
       GoRoute(
         path: '/conversations/:id',

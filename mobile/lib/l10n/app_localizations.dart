@@ -175,8 +175,6 @@ class AppLocalizations {
       'offlineBannerTitle': 'You’re offline',
       'offlineBannerBody': 'Showing the last received data.',
       'developer': 'Developer',
-      'simulateOffline': 'Simulate offline',
-      'simulateOfflineSubtitle': 'Debug builds only',
 
       // FX sessions (redesign 2026-10)
       'directionLong': 'Long',
@@ -1745,8 +1743,6 @@ class AppLocalizations {
       'offlineBannerTitle': 'أنت غير متصل',
       'offlineBannerBody': 'نعرض آخر بيانات وصلت.',
       'developer': 'المطوّر',
-      'simulateOffline': 'محاكاة عدم الاتصال',
-      'simulateOfflineSubtitle': 'في نسخ التطوير فقط',
 
       // FX sessions (redesign 2026-10)
       'directionLong': 'صعود',
@@ -3318,8 +3314,6 @@ class AppLocalizations {
   String get offlineBannerTitle => _v('offlineBannerTitle');
   String get offlineBannerBody => _v('offlineBannerBody');
   String get developer => _v('developer');
-  String get simulateOffline => _v('simulateOffline');
-  String get simulateOfflineSubtitle => _v('simulateOfflineSubtitle');
 
   // FX sessions (redesign 2026-10)
   String get directionLong => _v('directionLong');

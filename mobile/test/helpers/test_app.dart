@@ -298,6 +298,14 @@ final class FakeConnectivitySource implements ConnectivitySource, ConnectionType
 Override connectivityOverride([FakeConnectivitySource? source]) =>
     connectivitySourceProvider.overrideWithValue(source ?? FakeConnectivitySource());
 
+/// R10b (بدل "Simulate offline" المحذوف): الجهاز offline من أول فريم (قبل أول
+/// قراءة كمان). رجوع الاتصال: `networkStatusProvider.notifier).set(online)` أو
+/// [FakeConnectivitySource.emit].
+List<Override> offlineFromStart([FakeConnectivitySource? device]) => [
+      connectivityOverride(device ?? FakeConnectivitySource(NetworkStatus.offline)),
+      networkStatusProvider.overrideWith(() => NetworkStatusViewModel(initial: NetworkStatus.offline)),
+    ];
+
 /// جلسة محفوظة على الجهاز (متل ما بتضل بعد ما المستخدم سكّر التطبيق وهو داخل):
 /// [prefs] (بيانات المستخدم) و[secure] (الـ tokens: access + refresh صالح 14 يوم)،
 /// لـ testScope

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- R10b: the name under the launcher icon. Android picks it from the PHONE's
+         language (values-ar when the system is Arabic), not from the app's own
+         language setting. -->
+    <string name="app_name">AI Trading</string>
+</resources>

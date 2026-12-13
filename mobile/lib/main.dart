@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
+import 'core/debug_tools.dart';
 import 'core/storage/preferences_provider.dart';
 import 'features/notifications/data/firebase_push_platform.dart';
 import 'features/notifications/data/push_platform.dart';
@@ -15,6 +16,8 @@ import 'features/notifications/data/push_platform.dart';
 // ═══════════════════════════════════════════════════════════
 
 Future<void> main() async {
+  // R10b: نسخ الـ release / profile ما بتكتب ولا سطر debugPrint عالـ logcat
+  silenceDebugLogsOutsideDebug();
   WidgetsFlutterBinding.ensureInitialized();
   
   // ضبط اتجاه الشاشة - عمودي فقط
