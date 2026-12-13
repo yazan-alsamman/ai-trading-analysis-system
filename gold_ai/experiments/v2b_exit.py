@@ -58,7 +58,7 @@ def main() -> None:
         best = dev["top10%"].idxmin()
     print("\nDEV top10<=60%:", list(ok.index), "| CHOSEN:", best)
     print("E0 reproduces TEST 2.02:", abs(O[(O.exit == "E0") & (O.period == "TEST")]["sharpe"].iloc[0] - 2.018) <= 0.02)
-    O.to_csv(REPORTS / "sub2" / "v2b_exit.csv", index=False); log_run("V2B_EXIT", "finished", plan=sha[:12], chosen=best)
+    O.to_csv(REPORTS / "v2b_exit.csv", index=False); log_run("V2B_EXIT", "finished", plan=sha[:12], chosen=best)
 
 
 if __name__ == "__main__":
