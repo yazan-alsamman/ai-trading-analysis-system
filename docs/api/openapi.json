@@ -2299,6 +2299,201 @@
         ]
       }
     },
+    "/api/v1/market/instruments/{instrument_id}/quote": {
+      "get": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Get Quote",
+        "description": "Latest price with ``change_24h``: the newest 1m close against the 1m close at or before\nexactly 24 h earlier (the window ends at the newest candle, so a closed market shows its\nlast trading day). The AI chat uses the same numbers. 404 without any 1m candle.",
+        "operationId": "market_get_quote",
+        "parameters": [
+          {
+            "name": "instrument_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Instrument Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuoteOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed: role, API-key scope, or the resource's rules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (or not visible to you)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded (Retry-After header)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerJWT": []
+          },
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/market/quotes": {
+      "get": {
+        "tags": [
+          "market"
+        ],
+        "summary": "List Quotes",
+        "description": "Quotes for several instruments in one call (as ``.../quote``); instruments without\nprice data are left out.",
+        "operationId": "market_list_quotes",
+        "parameters": [
+          {
+            "name": "instrument_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "minItems": 1,
+              "maxItems": 20,
+              "description": "repeat it",
+              "title": "Instrument Id"
+            },
+            "description": "repeat it"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QuoteOut"
+                  },
+                  "title": "Response List Quotes Api V1 Market Quotes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed: role, API-key scope, or the resource's rules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (or not visible to you)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded (Retry-After header)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerJWT": []
+          },
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
     "/api/v1/admin/instruments": {
       "post": {
         "tags": [
@@ -12641,7 +12836,7 @@
           "posts"
         ],
         "summary": "Create Post",
-        "description": "Analysts, experts and admins. Followers get a ``new_post`` notification.",
+        "description": "The roles in ``POST_ROLES`` (default: traders, analysts, experts and admins; 403 for any\nother role). Followers get a ``new_post`` notification.",
         "operationId": "posts_create_post",
         "requestBody": {
           "required": true,
@@ -35610,6 +35805,123 @@
           "end"
         ],
         "title": "QuietHours"
+      },
+      "QuoteOut": {
+        "properties": {
+          "instrument_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Instrument Id"
+          },
+          "symbol": {
+            "type": "string",
+            "title": "Symbol"
+          },
+          "price": {
+            "type": "number",
+            "title": "Price",
+            "description": "close of the newest 1m candle"
+          },
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts",
+            "description": "UTC start of that 1m candle"
+          },
+          "ref_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref Price",
+            "description": "close of the last 1m candle at or before ts - 24 h (null: no data that far)"
+          },
+          "ref_ts": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref Ts"
+          },
+          "change_24h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change 24H",
+            "description": "percent, (price - ref_price) / ref_price * 100"
+          },
+          "change_24h_abs": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change 24H Abs",
+            "description": "price - ref_price, in price units"
+          },
+          "high_24h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High 24H",
+            "description": "highest 1m high in (ts - 24 h, ts]"
+          },
+          "low_24h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low 24H",
+            "description": "lowest 1m low in (ts - 24 h, ts]"
+          },
+          "market_closed": {
+            "type": "boolean",
+            "title": "Market Closed",
+            "description": "the newest candle is older than 30 minutes (last known price)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "instrument_id",
+          "symbol",
+          "price",
+          "ts",
+          "ref_price",
+          "ref_ts",
+          "change_24h",
+          "change_24h_abs",
+          "high_24h",
+          "low_24h",
+          "market_closed"
+        ],
+        "title": "QuoteOut",
+        "description": "Latest price and its 24 h change (``market_service.get_quote``); the AI chat quotes the\nsame numbers."
       },
       "ReadMarker": {
         "properties": {

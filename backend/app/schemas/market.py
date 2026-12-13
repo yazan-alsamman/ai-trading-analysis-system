@@ -152,6 +152,27 @@ class InstrumentRead(BaseModel):
     updated_at: datetime
 
 
+class QuoteOut(BaseModel):
+    """Latest price and its 24 h change (``market_service.get_quote``); the AI chat quotes the
+    same numbers."""
+
+    instrument_id: uuid.UUID
+    symbol: str
+    price: float = Field(description="close of the newest 1m candle")
+    ts: datetime = Field(description="UTC start of that 1m candle")
+    ref_price: float | None = Field(
+        description="close of the last 1m candle at or before ts - 24 h (null: no data that far)"
+    )
+    ref_ts: datetime | None
+    change_24h: float | None = Field(description="percent, (price - ref_price) / ref_price * 100")
+    change_24h_abs: float | None = Field(description="price - ref_price, in price units")
+    high_24h: float | None = Field(description="highest 1m high in (ts - 24 h, ts]")
+    low_24h: float | None = Field(description="lowest 1m low in (ts - 24 h, ts]")
+    market_closed: bool = Field(
+        description="the newest candle is older than 30 minutes (last known price)"
+    )
+
+
 # --- candles --------------------------------------------------------------------------------
 
 

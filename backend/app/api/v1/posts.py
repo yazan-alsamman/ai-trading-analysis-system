@@ -77,7 +77,8 @@ async def list_posts(
     openapi_extra=CREATE_COST,
 )
 async def create_post(data: PostCreate, user: CurrentUser, session: SessionDep):
-    """Analysts, experts and admins. Followers get a ``new_post`` notification."""
+    """The roles in ``POST_ROLES`` (default: traders, analysts, experts and admins; 403 for any
+    other role). Followers get a ``new_post`` notification."""
     post = await service.create_post(session, user, data)
     return await _one(session, user, post)
 

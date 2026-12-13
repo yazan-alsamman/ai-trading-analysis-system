@@ -106,8 +106,8 @@ The list (any logged-in user): `key`, `name`, `kind` (`rss`, `api`, `manual`), `
 
 ## Posts
 
-Analyses written by the roles in `POST_ROLES` (default analysts, experts and admins; production
-also allows traders since 2026-12-11). Everyone can read (subject to
+Analyses written by the roles in `POST_ROLES` (default traders, analysts, experts and admins,
+as in production since 2026-12-11). Everyone can read (subject to
 visibility), comment and like.
 
 ### `POST /posts` (rate-limit cost 2)
@@ -132,7 +132,7 @@ visibility), comment and like.
 | `attachments` | up to 5 references, see below |
 | `visibility` | `public` (default) \| `followers` (the author's followers, the author and admins) \| `subscribers` (experts only, Y19: see below) |
 
-Answers 201 with the post. 403 for traders, 422 for invalid input (an unknown instrument, an
+Answers 201 with the post. 403 for a role not in `POST_ROLES`, 422 for invalid input (an unknown instrument, an
 attachment you may not use, raw HTML), 429 over the daily limit (`POSTS_PER_DAY`, default 10
 per rolling 24 h; `Retry-After` says when). The author's followers get a `new_post`
 notification.
@@ -358,7 +358,7 @@ their own actions.
 
 | Setting | Default |
 |---|---|
-| `POST_ROLES` | `analyst,expert,admin` (prod: `trader,analyst,expert,admin` since 2026-12-11) |
+| `POST_ROLES` | `trader,analyst,expert,admin` (the same in production since 2026-12-11) |
 | `POST_EDIT_WINDOW_HOURS` | 24 |
 | `POSTS_PER_DAY` / `COMMENTS_PER_HOUR` / `REPORTS_PER_DAY` | 10 / 60 / 20 |
 | `CONTENT_CREATE_COST` | 2 (rate-limit units of POST /posts, comments, reports) |
