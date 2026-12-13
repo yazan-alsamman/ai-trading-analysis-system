@@ -12,11 +12,13 @@ import '../../../l10n/app_localizations.dart';
 import '../models/app_notification.dart';
 import '../models/notification_preferences.dart';
 import '../view_models/notification_preferences_view_model.dart';
+import '../../auth/auth_state.dart';
+import '../widgets/send_test_button.dart';
 import '../widgets/telegram_channel_tile.dart';
 
 /// تفضيلات الإشعارات (R6d، من Settings) - الخادم هو المرجع:
-/// - Channels: البريد (العنوان، أو "Email is not available") و Telegram (ربط /
-///   فك؛ مخفي إذا الخادم ما عندو بوت).
+/// - Channels: البريد (إيميل الحساب + "Send test"؛ مخفي إذا الخادم ما عندو بريد) و
+///   Telegram (ربط / فك + "Send test"؛ مخفي إذا الخادم ما عندو بوت). R6e.
 /// - لكل نوع (Price alerts / Opportunities / System، نفس فلاتر الصندوق) مفتاح
 ///   لكل قناة متاحة (Email، Telegram). قناة ما بتنفع = مفاتيحها معطّلة (السبب
 ///   بسطر واحد بـ Channels).
@@ -67,9 +69,16 @@ class NotificationPreferencesScreen extends ConsumerWidget {
     } else {
       final info = channels.valueOrNull;
       // القنوات لسّا ما انقرت أو فشلت: المفاتيح معطّلة (ما منعرف إذا بتنفع)
+      // قناة ما بيدعمها الخادم (`enabled_on_server` false) = مخفية كلها (قرار المستخدم)
       final visible = [
         for (final channel in shownChannels)
-          if (channel != NotificationChannel.telegram || info == null || info.telegramConfigured) channel,
+          if (info == null ||
+              switch (channel) {
+                NotificationChannel.telegram => info.telegramConfigured,
+                NotificationChannel.email => info.email.enabledOnServer,
+                NotificationChannel.push => info.push.enabledOnServer,
+              })
+            channel,
       ];
       bool usable(NotificationChannel channel) => !offline && info != null && info.usable(channel);
       final vm = ref.read(notificationPreferencesProvider.notifier);
@@ -84,7 +93,7 @@ class NotificationPreferencesScreen extends ConsumerWidget {
           SettingsGroup(
             title: l10n.notifChannels,
             children: [
-              _EmailTile(info: info, loading: channels.isLoading && info == null),
+              _EmailTile(info: info),
               const TelegramChannelTile(),
             ],
           ),
@@ -137,24 +146,37 @@ class NotificationPreferencesScreen extends ConsumerWidget {
       };
 }
 
-/// البريد: العنوان، أو "Email is not available" (الخادم ما عندو بريد)
-class _EmailTile extends StatelessWidget {
-  const _EmailTile({required this.info, required this.loading});
+/// البريد (R6e): مخفي إذا الخادم ما عندو بريد. العنوان يلي بيوصله البريد = إيميل
+/// الحساب من `/users/me` بس (ما في طلب جديد)؛ ما في = "To your account email".
+/// "Send test" لما البريد شغّال عالخادم.
+class _EmailTile extends ConsumerWidget {
+  const _EmailTile({required this.info});
 
   final NotificationChannels? info;
-  final bool loading;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final email = info?.email;
-    final subtitle = switch (email) {
-      null => loading ? l10n.telegramStatusLoading : null,
-      ChannelInfo(enabledOnServer: false) => l10n.emailNotAvailable,
-      ChannelInfo(:final address?) => address,
-      _ => l10n.channelEmailHint,
+    if (email != null && !email.enabledOnServer) return const SizedBox.shrink();
+    final account = switch (ref.watch(authStateProvider)) {
+      SignedIn(:final user) when user.email.trim().isNotEmpty => user.email.trim(),
+      _ => null,
     };
-    return SettingsTile(icon: Icons.mail_outline_rounded, title: l10n.channelEmail, subtitle: subtitle);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SettingsTile(icon: Icons.mail_outline_rounded, title: l10n.channelEmail, subtitle: account ?? l10n.channelEmailHint),
+        if (email != null)
+          const Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(SettingsGroup.textIndent, 0, AppSpacing.md, AppSpacing.sm),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SendTestButton(channel: NotificationChannel.email),
+            ),
+          ),
+      ],
+    );
   }
 }
 

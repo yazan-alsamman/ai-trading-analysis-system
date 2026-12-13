@@ -262,24 +262,17 @@ final class TestAppActive extends AppActiveNotifier {
   bool build() => true;
 }
 
-/// Gold real (resolver) + `markets` + `aiSetups` (+ `realtime` with a fake socket)
+/// Gold resolved + [server] as the API (+ the real socket on a fake connector)
 List<Override> aiSetupsOverrides(
   FakeAiSetupsServer server, {
   Map<String, String> real = const {'XAU/USD': kTestGoldId},
-  bool aiSetups = true,
   FakeRealtimeConnector? connector,
   FakeRealtimeTimers? timers,
 }) =>
     [
-      apiConfigProvider.overrideWithValue(ApiConfig(
-        baseUrl: kTestApiBaseUrl,
-        realApi: {
-          ApiFeature.markets,
-          if (aiSetups) ApiFeature.aiSetups,
-          if (connector != null) ApiFeature.realtime,
-        },
-      )),
+      apiConfigProvider.overrideWithValue(const ApiConfig(baseUrl: kTestApiBaseUrl)),
       apiClientProvider.overrideWithValue(fakeApiClient(server.adapter)),
+      if (connector != null) realtimeClientProvider.overrideWith(createRealtimeClient),
       instrumentResolverProvider.overrideWithValue(FakeInstrumentResolver(real: real)),
       if (connector != null) realtimeConnectorProvider.overrideWithValue(connector.call),
       if (timers != null) realtimeTimersProvider.overrideWithValue(timers),

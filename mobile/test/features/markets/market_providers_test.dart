@@ -24,8 +24,6 @@ final class ManualRepo implements MarketDataRepository {
   int quoteCalls = 0;
 
   @override
-  bool get isSimulated => true;
-  @override
   Future<List<Instrument>> instruments() async => const [];
   @override
   Future<List<Candle>> candles(String symbol, Timeframe timeframe, {int limit = 300}) async => const [];
@@ -47,47 +45,6 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final t0 = DateTime.utc(2026, 10, 21, 14);
-
-  group('mergeTick', () {
-    final candles = [candle(t0, 1.0), candle(t0.add(const Duration(hours: 1)), 1.1)];
-    final lastStart = t0.add(const Duration(hours: 1));
-
-    test('same bucket updates close and widens high/low', () {
-      final up = mergeTick(candles, quote('X', 1.3, lastStart.add(const Duration(minutes: 5))), Timeframe.h1)!;
-      expect(up.length, 2);
-      expect(up.last.close, 1.3);
-      expect(up.last.high, 1.3);
-      final down = mergeTick(up, quote('X', 0.9, lastStart.add(const Duration(minutes: 6))), Timeframe.h1)!;
-      expect(down.last.low, 0.9);
-      expect(down.last.high, 1.3);
-      expect(down.last.open, 1.1);
-    });
-
-    test('unchanged price or an older tick returns the same list (no rebuild)', () {
-      expect(identical(mergeTick(candles, quote('X', 1.1, lastStart), Timeframe.h1), candles), isTrue);
-      expect(identical(mergeTick(candles, quote('X', 5, t0.subtract(const Duration(hours: 3))), Timeframe.h1), candles),
-          isTrue);
-    });
-
-    test('the next bucket appends a candle opening at the previous close', () {
-      final next = mergeTick(candles, quote('X', 1.2, lastStart.add(const Duration(hours: 1))), Timeframe.h1)!;
-      expect(next.length, 3);
-      expect(next.last.open, 1.1);
-      expect(next.last.close, 1.2);
-      expect(next.last.time, lastStart.add(const Duration(hours: 1)));
-    });
-
-    test('keeps at most maxLength candles', () {
-      final next = mergeTick(candles, quote('X', 1.2, lastStart.add(const Duration(hours: 1))), Timeframe.h1,
-          maxLength: 2)!;
-      expect(next.length, 2);
-      expect(next.first.time, lastStart);
-    });
-
-    test('a gap of more than one bucket asks for a reload (null)', () {
-      expect(mergeTick(candles, quote('X', 1.2, lastStart.add(const Duration(hours: 3))), Timeframe.h1), isNull);
-    });
-  });
 
   group('mergeNewerQuotes', () {
     test('newer wins, older is ignored, unchanged keeps the same map', () {

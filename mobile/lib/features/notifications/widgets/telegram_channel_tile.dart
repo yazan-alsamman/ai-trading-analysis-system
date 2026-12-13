@@ -8,9 +8,11 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/settings_group.dart';
 import '../../../l10n/app_localizations.dart';
+import '../models/notification_preferences.dart';
 import '../models/telegram_link.dart';
 import '../view_models/notification_preferences_view_model.dart';
 import '../view_models/telegram_link_view_model.dart';
+import 'send_test_button.dart';
 import 'telegram_connect_sheet.dart';
 
 /// صف Telegram بتفضيلات الإشعارات (R6d): حالة الربط من الخادم + "Connect
@@ -115,18 +117,26 @@ class _TelegramChannelTileState extends ConsumerState<TelegramChannelTile> {
         ],
       );
     } else if (status is TelegramLinked) {
-      footer = Semantics(
-        label: l10n.telegramDisconnectLabel,
-        button: true,
-        excludeSemantics: true,
-        onTap: busy ? null : _disconnect,
-        child: AppButton.ghost(
-          label: l10n.telegramDisconnect,
-          icon: Icons.link_off_rounded,
-          compact: true,
-          loading: busy,
-          onPressed: busy ? null : _disconnect,
-        ),
+      // R6e: Unlink + "Send test" (Telegram مربوط بس)
+      footer = Wrap(
+        spacing: AppSpacing.xs,
+        runSpacing: AppSpacing.xxs,
+        children: [
+          Semantics(
+            label: l10n.telegramDisconnectLabel,
+            button: true,
+            excludeSemantics: true,
+            onTap: busy ? null : _disconnect,
+            child: AppButton.ghost(
+              label: l10n.telegramDisconnect,
+              icon: Icons.link_off_rounded,
+              compact: true,
+              loading: busy,
+              onPressed: busy ? null : _disconnect,
+            ),
+          ),
+          const SendTestButton(channel: NotificationChannel.telegram),
+        ],
       );
     } else {
       footer = AppButton.secondary(

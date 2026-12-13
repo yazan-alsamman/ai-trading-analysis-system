@@ -44,7 +44,8 @@ class UrlLauncherExternalLinkLauncher implements ExternalLinkLauncher {
     try {
       return await _launch(uri, launcher.LaunchMode.externalApplication);
     } catch (error) {
-      debugPrint('ExternalLinkLauncher: external launch failed: $error');
+      // نوع الخطأ بس: رسالته ممكن فيها الرابط (رابط Telegram فيه كود الربط، R6e)
+      debugPrint('ExternalLinkLauncher: external launch failed (${error.runtimeType})');
       return false;
     }
   }

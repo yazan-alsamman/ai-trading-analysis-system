@@ -28,14 +28,13 @@ final class MarketOfflineException implements Exception {
 ///   [tickWriteInterval] على الأكتر (مش كتابة لكل نبضة)، والباقي بينكتب لما
 ///   الاشتراك يتسكّر.
 /// - [servingCache]: آخر قراءة أسعار إجت من الكاش؟ (الشارة ما بتقول Live)
-/// - R4: كل صف محفوظ مفتاحه فيه المصدر ([MarketCache.key]) حسب [sources]
-///   (حلّ الأدوات نفسه تبع الواجهة): المحفوظ من مصدر ما بيرجع إلا لنفس المصدر.
+/// - كل صف محفوظ مفتاحه `real:<SYMBOL>` ([MarketCache.key]). G1: ما عاد في
+///   صفوف `sim:` (بتنمسح مرة وحدة عند الإقلاع، `legacySimCleanupProvider`).
 class CachingMarketDataRepository implements MarketDataRepository {
   CachingMarketDataRepository({
     required this.source,
     required this.cache,
     required this.isOffline,
-    this.sources,
     DateTime Function()? clock,
     this.tickWriteInterval = const Duration(seconds: 5),
   }) : _clock = clock ?? DateTime.now;
@@ -44,8 +43,6 @@ class CachingMarketDataRepository implements MarketDataRepository {
   final MarketCache cache;
   final bool Function() isOffline;
 
-  /// رمز → مصدره (null = كله محاكاة). رمز مش موجود = محاكاة.
-  final Future<Map<String, InstrumentSource>> Function()? sources;
   final DateTime Function() _clock;
   final Duration tickWriteInterval;
 
@@ -60,9 +57,6 @@ class CachingMarketDataRepository implements MarketDataRepository {
   /// كم مرة انكتبت دفعة نبضات (الاختبارات)
   @visibleForTesting
   int tickWrites = 0;
-
-  @override
-  bool get isSimulated => source.isSimulated;
 
   @override
   Future<List<Instrument>> instruments() async {
@@ -83,7 +77,7 @@ class CachingMarketDataRepository implements MarketDataRepository {
         final quotes = await source.quotes();
         servingCache.value = false;
         final at = _clock();
-        _write(() async => cache.saveQuotes(_keyedQuotes(quotes, await _keyer()), at));
+        _write(() async => cache.saveQuotes(_keyedQuotes(quotes), at));
         return quotes;
       } catch (error) {
         return _quotesFromCache(error);
@@ -98,7 +92,7 @@ class CachingMarketDataRepository implements MarketDataRepository {
       try {
         final candles = await source.candles(symbol, timeframe, limit: limit);
         final at = _clock();
-        _write(() async => cache.saveCandles((await _keyer())(symbol), timeframe, candles, at));
+        _write(() async => cache.saveCandles(MarketCache.key(symbol), timeframe, candles, at));
         return candles;
       } catch (error) {
         return _candlesFromCache(symbol, timeframe, limit, error);
@@ -165,17 +159,12 @@ class CachingMarketDataRepository implements MarketDataRepository {
     final now = at ?? _clock();
     _lastTickWrite = now;
     tickWrites++;
-    _write(() async => cache.saveQuotes(_keyedQuotes(batch, await _keyer()), now));
+    _write(() async => cache.saveQuotes(_keyedQuotes(batch), now));
   }
 
-  /// رمز → مفتاح الكاش حسب مصدره الحالي
-  Future<String Function(String symbol)> _keyer() async {
-    final map = await sources?.call() ?? const <String, InstrumentSource>{};
-    return (symbol) => MarketCache.key(map[symbol] ?? InstrumentSource.simulated, symbol);
-  }
-
-  static List<Quote> _keyedQuotes(Iterable<Quote> quotes, String Function(String) key) => [
-        for (final q in quotes) Quote(symbol: key(q.symbol), price: q.price, reference: q.reference, time: q.time),
+  static List<Quote> _keyedQuotes(Iterable<Quote> quotes) => [
+        for (final q in quotes)
+          Quote(symbol: MarketCache.key(q.symbol), price: q.price, reference: q.reference, time: q.time),
       ];
 
   void _write(Future<void> Function() write) {
@@ -199,10 +188,9 @@ class CachingMarketDataRepository implements MarketDataRepository {
   Future<List<Quote>?> _readOwnQuotes() async {
     final cached = await _read(cache.readQuotes);
     if (cached == null) return null;
-    final key = await _keyer();
     final own = [
       for (final q in cached.value)
-        if (MarketCache.parseKey(q.symbol) case (_, final symbol) when key(symbol) == q.symbol)
+        if (MarketCache.parseKey(q.symbol) case final symbol?)
           Quote(symbol: symbol, price: q.price, reference: q.reference, time: q.time),
     ];
     return own.isEmpty ? null : own;
@@ -216,8 +204,7 @@ class CachingMarketDataRepository implements MarketDataRepository {
   }
 
   Future<List<Candle>> _candlesFromCache(String symbol, Timeframe timeframe, int limit, Object error) async {
-    final key = (await _keyer())(symbol);
-    final cached = await _read(() => cache.readCandles(key, timeframe, limit: limit));
+    final cached = await _read(() => cache.readCandles(MarketCache.key(symbol), timeframe, limit: limit));
     if (cached == null) throw error;
     return cached.value;
   }
@@ -235,7 +222,7 @@ class CachingMarketDataRepository implements MarketDataRepository {
     return mapValid(
       [
         for (final s in ordered)
-          {'symbol': s, 'market': s.startsWith('XAU') ? 'commodity' : 'forex', 'is_active': true},
+          {'symbol': s, 'market': catalogInstrument(s)?.kind == MarketKind.forex ? 'forex' : 'commodity', 'is_active': true},
       ],
       (m) => InstrumentDto.fromJson(Json(m)).toDomain(),
     );

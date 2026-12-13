@@ -5,11 +5,12 @@ import '../../../core/theme/theme_context.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../markets/data/instrument_resolver.dart';
 import '../../markets/models/market_models.dart';
+import '../../markets/models/instrument_catalog.dart';
 import '../view_models/assistant_view_model.dart';
 
 /// شريحة السياق: "Context · XAU/USD ▾" - الأداة يلي بيقرأ الخادم سعرها
-/// (`instrument_id`، R7b). الخيارات = الأدوات الحقيقية بس (أداة محاكاة ما إلها
-/// معرّف عالخادم)، أو "بلا أداة". الضغط بيفتح اختيار الأداة.
+/// (`instrument_id`، R7b). الخيارات = أدوات الخادم (G1: الذهب) أو "بلا أداة"،
+/// فضلّ في اختيار حقيقي (مع سياق / بلا سياق). الضغط بيفتحه.
 class ContextChip extends ConsumerWidget {
   const ContextChip({super.key});
 
@@ -70,7 +71,7 @@ class ContextChip extends ConsumerWidget {
 List<String> contextSymbols(WidgetRef ref) {
   final real = ref.read(realSymbolsProvider);
   final symbols = [for (final s in kProductSymbols) if (real.contains(s)) s];
-  return symbols.isEmpty ? const ['XAU/USD'] : symbols;
+  return symbols.isEmpty ? const [kGoldSymbol] : symbols;
 }
 
 /// غلاف حتى "بدون أداة" (null) ينفرق عن "سكّر الـ sheet بدون اختيار"

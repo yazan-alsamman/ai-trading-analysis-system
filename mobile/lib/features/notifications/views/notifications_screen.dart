@@ -202,6 +202,7 @@ class _Inbox extends ConsumerWidget {
   }
 
   /// R6a: بيفتح الأداة بس إذا بالكتالوج (غير هيك ما في شي ظاهر، بس مقروء).
+  /// G2: "الأداة" = تبويب Home.
   /// R6c: `chat_message` بيفتح المحادثة إذا لسّا إلك (`GET /conversations/{id}`)،
   /// غير هيك بس مقروء.
   void _open(BuildContext context, WidgetRef ref, AppNotification notification) {
@@ -215,8 +216,9 @@ class _Inbox extends ConsumerWidget {
       context.pushAiSetup(notification.setupId!);
       return;
     }
+    // G2: تنبيه سعر (أو أي إشعار لأداة من الكتالوج) → تبويب Home (شاشة الذهب)
     if (notification.symbol case final symbol? when catalogInstrument(symbol) != null) {
-      context.pushMarket(catalogInstrument(symbol)!.symbol);
+      context.goToGold();
     }
   }
 
@@ -472,9 +474,7 @@ class _AlertListRow extends ConsumerWidget {
       alert: alert,
       instrument: instrument,
       showSymbol: true,
-      // R6a: تنبيهات الخادم والمحلية بنفس القائمة → كل صف بمصدره
-      showSource: ref.watch(alertsMixedSourcesProvider),
-      onTap: () => context.pushMarket(alert.symbol),
+      onTap: context.goToGold,
     );
   }
 }

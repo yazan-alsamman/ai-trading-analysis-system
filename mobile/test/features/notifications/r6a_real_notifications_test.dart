@@ -24,7 +24,7 @@ import 'package:trading_app/core/storage/preferences_provider.dart';
 import 'package:trading_app/features/auth/auth_state.dart';
 import 'package:trading_app/features/markets/data/instrument_resolver.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
-import 'package:trading_app/features/markets/views/market_screen.dart';
+import 'package:trading_app/features/home/views/home_screen.dart';
 import 'package:trading_app/features/notifications/data/api_notifications_repository.dart';
 import 'package:trading_app/features/notifications/data/caching_notifications_repository.dart';
 import 'package:trading_app/features/notifications/data/notifications_repository.dart';
@@ -117,7 +117,6 @@ final class _Active extends AppActiveNotifier {
 List<Override> _realOverrides(_Inbox server) => [
       apiConfigProvider.overrideWithValue(const ApiConfig(
         baseUrl: kTestApiBaseUrl,
-        realApi: {ApiFeature.notifications, ApiFeature.markets, ApiFeature.alerts},
       )),
       apiClientProvider.overrideWithValue(fakeApiClient(server.adapter)),
       instrumentResolverProvider.overrideWithValue(FakeInstrumentResolver(real: {'XAU/USD': _goldId})),
@@ -530,18 +529,20 @@ void main() {
       expect(find.text('Inbox · 4'), findsOneWidget);
     });
 
-    testWidgets('a catalog instrument opens its Market screen; one outside the catalog does nothing visible',
+    testWidgets('G2: a gold price alert opens Home (the gold screen); one outside the catalog does nothing visible',
         (tester) async {
       final server = _Inbox(seed());
       await _pumpScreen(tester, server);
       await tester.tap(find.text('Price alert: BTC/USDT btc'));
       await tester.pumpAndSettle();
-      expect(find.byType(MarketScreen), findsNothing);
+      expect(find.byType(HomeScreen), findsNothing);
       expect(find.byType(NotificationsScreen), findsOneWidget);
       expect(server.sent('POST', '/me/notifications/btc/read'), hasLength(1));
       await tester.tap(find.text('Price alert: XAU/USD gold'));
       await tester.pumpAndSettle();
-      expect(find.byType(MarketScreen), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(NotificationsScreen), findsNothing);
+      expect(find.text('Route not found'), findsNothing);
     });
 
     testWidgets('swipe delete: gone at once, Undo cancels (no DELETE), closing the snackbar sends it',

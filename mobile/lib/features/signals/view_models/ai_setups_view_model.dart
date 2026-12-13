@@ -22,9 +22,8 @@ import '../models/ai_setup.dart';
 // - المتابعة: متفائلة، بترجع لو فشلت؛ بلا اتصال = ما في تبديل.
 // - التاريخ: `/predictions` صفحات 20، طلب واحد بنفس الوقت.
 
-/// الأدوات يلي إلها AI setups (حقيقية بالحلّ، بترتيب الكتالوج). `aiSetups` مطفي = ولا وحدة
+/// الأدوات يلي إلها AI setups (المحلولة من الخادم، بترتيب الكتالوج: الذهب، G1)
 final aiSetupSymbolsProvider = Provider<List<String>>((ref) {
-  if (ref.watch(aiSetupsRepositoryProvider) == null) return const [];
   final real = ref.watch(realSymbolsProvider);
   return [
     for (final c in kInstrumentCatalog)
@@ -39,8 +38,7 @@ final aiSetupsAvailableProvider = Provider.family<bool, String>(
 
 /// معرّف الخادم للأداة الحقيقية (من الحلّ بس، ولا مرة مكتوب)
 final aiInstrumentIdProvider = FutureProvider.family<String?, String>((ref, symbol) async {
-  final resolved = (await ref.watch(resolvedInstrumentsProvider.future))[symbol];
-  return resolved != null && resolved.isReal ? resolved.id : null;
+  return (await ref.watch(resolvedInstrumentsProvider.future))[symbol]?.id;
 });
 
 /// الوقت الحالي (ساعة التطبيق، دقيقة بدقيقة)
@@ -57,7 +55,6 @@ class AiSetupsStore extends AsyncNotifier<Map<String, AiSetup>> {
   Future<Map<String, AiSetup>> build() async {
     ref.watch(cacheOwnerProvider);
     final repo = ref.watch(aiSetupsRepositoryProvider);
-    if (repo == null) return const {};
     final list = await repo.fromNotifications();
     final map = {for (final s in list) s.setupId: s};
     for (final s in _pending.values) {
@@ -88,7 +85,6 @@ class AiSetupsStore extends AsyncNotifier<Map<String, AiSetup>> {
   /// بعد انقطاع / سحب للتحديث: القائمة من جديد (الفشل بيخلّي القديمة)
   Future<void> refresh() async {
     final repo = ref.read(aiSetupsRepositoryProvider);
-    if (repo == null) return;
     final list = await repo.fromNotifications();
     final current = state.valueOrNull ?? const {};
     final next = Map<String, AiSetup>.of(current);
@@ -121,7 +117,7 @@ final currentAiSetupProvider = Provider.family<AiSetup?, String>((ref, symbol) {
 /// شاشة الأداة). بعد انقطاع: القائمة من جديد مرة وحدة.
 final aiSetupsLiveProvider = Provider.autoDispose.family<void, String>((ref, symbol) {
   final repo = ref.watch(aiSetupsRepositoryProvider);
-  if (repo == null || !ref.watch(aiSetupsAvailableProvider(symbol))) return;
+  if (!ref.watch(aiSetupsAvailableProvider(symbol))) return;
   final id = ref.watch(aiInstrumentIdProvider(symbol)).valueOrNull;
   if (id == null) return;
   final subscription = repo.live(id).listen((event) {
@@ -152,7 +148,7 @@ class AiFollowViewModel extends AutoDisposeFamilyAsyncNotifier<bool, String> {
     ref.watch(cacheOwnerProvider);
     final repo = ref.watch(aiSetupsRepositoryProvider);
     final id = await ref.watch(aiInstrumentIdProvider(symbol).future);
-    if (repo == null || id == null) return false;
+    if (id == null) return false;
     return (await repo.follows()).contains(id);
   }
 
@@ -164,7 +160,7 @@ class AiFollowViewModel extends AutoDisposeFamilyAsyncNotifier<bool, String> {
     if (ref.read(networkStatusProvider) == NetworkStatus.offline) throw const AiSetupsOfflineException();
     final repo = ref.read(aiSetupsRepositoryProvider);
     final id = await ref.read(aiInstrumentIdProvider(arg).future);
-    if (repo == null || id == null) return;
+    if (id == null) return;
     _busy = true;
     state = AsyncData(on);
     try {
@@ -226,7 +222,7 @@ class AiSetupHistoryViewModel extends AutoDisposeFamilyAsyncNotifier<AiSetupHist
     ref.watch(cacheOwnerProvider);
     final repo = ref.watch(aiSetupsRepositoryProvider);
     final id = await ref.watch(aiInstrumentIdProvider(symbol).future);
-    if (repo == null || id == null) return const AiSetupHistoryState(items: [], hasMore: false, nextOffset: 0);
+    if (id == null) return const AiSetupHistoryState(items: [], hasMore: false, nextOffset: 0);
     final page = await repo.history(instrumentId: id, limit: pageSize);
     _remember(page.items);
     return AiSetupHistoryState(items: page.items, hasMore: page.hasMore, nextOffset: page.nextOffset);
@@ -239,7 +235,7 @@ class AiSetupHistoryViewModel extends AutoDisposeFamilyAsyncNotifier<AiSetupHist
     if (current == null || !current.hasMore || current.loadingMore) return;
     final repo = ref.read(aiSetupsRepositoryProvider);
     final id = await ref.read(aiInstrumentIdProvider(arg).future);
-    if (repo == null || id == null) return;
+    if (id == null) return;
     state = AsyncData(current.copyWith(loadingMore: true, loadMoreFailed: false));
     try {
       final page = await repo.history(instrumentId: id, offset: current.nextOffset, limit: pageSize);
@@ -287,7 +283,6 @@ final aiKnownSetupsProvider = NotifierProvider<AiKnownSetups, Map<String, AiSetu
 /// `GET /predictions/ai:<id>` مرة وحدة لكل فتحة
 final _aiPredictionProvider = FutureProvider.autoDispose.family<AiSetup?, String>((ref, setupId) async {
   final repo = ref.watch(aiSetupsRepositoryProvider);
-  if (repo == null) return null;
   return repo.prediction(setupId);
 });
 
@@ -339,7 +334,6 @@ final class AiSizeUnavailable extends AiSizeResult {
 
 final aiSetupSizeProvider = FutureProvider.autoDispose.family<AiSizeResult, String>((ref, setupId) async {
   final repo = ref.watch(aiSetupsRepositoryProvider);
-  if (repo == null) return const AiSizeUnavailable();
   try {
     return AiSizeReady(await repo.size(setupId));
   } on ApiException catch (e) {
@@ -353,7 +347,6 @@ final aiSetupSizeProvider = FutureProvider.autoDispose.family<AiSizeResult, Stri
 final aiSetupExplanationProvider =
     FutureProvider.autoDispose.family<String?, ({String setupId, String language})>((ref, key) async {
   final repo = ref.watch(aiSetupsRepositoryProvider);
-  if (repo == null) return null;
   try {
     return await repo.explanation(key.setupId, language: key.language);
   } catch (_) {

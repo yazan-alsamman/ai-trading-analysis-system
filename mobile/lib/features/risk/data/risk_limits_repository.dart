@@ -6,8 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/data/json.dart';
 import '../../../core/storage/preferences_provider.dart';
 import '../models/risk_limits.dart';
-import '../../../core/network/api_config.dart';
-import '../../../core/network/api_providers.dart';
 
 /// مصدر رأس المال والحدود - بيتبدّل بتنفيذ API (إعدادات الحساب) بعدين
 abstract interface class RiskLimitsRepository {
@@ -42,11 +40,8 @@ final class LocalRiskLimitsRepository implements RiskLimitsRepository {
 }
 
 final riskLimitsRepositoryProvider = Provider<RiskLimitsRepository>(
-  (ref) => apiSource(
-    ref,
-    ApiFeature.riskLimits,
-    simulated: () => LocalRiskLimitsRepository(ref.watch(sharedPreferencesProvider)),
-  ),
+  // R9: محلي بالجهاز لحد `/me/risk-profile`
+  (ref) => LocalRiskLimitsRepository(ref.watch(sharedPreferencesProvider)),
 );
 
 /// الحدود الحالية - Settings بتعدّلها، وحساب الحجم بيقرأ منها

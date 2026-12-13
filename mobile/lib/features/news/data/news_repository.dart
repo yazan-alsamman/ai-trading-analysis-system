@@ -114,8 +114,8 @@ abstract interface class NewsRepository implements ThreadedCommentsSource {
   Future<MarketMood> mood();
 }
 
-/// مصدر الأخبار نفسه: الخادم دايمًا (N1، متل الدخول من R3). اسم `news` بـ
-/// USE_REAL_API ما عاد بينقرا (بيضل بالـ enum حتى أوامر التشغيل القديمة تشتغل).
+/// مصدر الأخبار نفسه: الخادم دايمًا (N1، متل الدخول من R3). اسم `news`
+/// ما عاد إلو flag (G1: ما في USE_REAL_API أبدًا).
 final newsSourceRepositoryProvider = Provider<NewsRepository>(
   (ref) => ApiNewsRepository(ref.watch(apiClientProvider)),
 );

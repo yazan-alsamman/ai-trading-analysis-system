@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/app_navigator.dart';
+import '../../../core/format/simple_markdown.dart';
+import '../../../core/format/text_direction.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/markdown_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/coach_models.dart';
 import '../data/coach_repository.dart';
@@ -12,7 +15,9 @@ import 'coach_format.dart';
 
 /// نتيجة جلسة منتهية: الدرجة من 100 والتقدير، المحاور الأربعة، تقرير المدرّب
 /// (ملخّص، نقاط قوة، أخطاء، تمارين)، وتفاصيل كل قاعدة. الدرجة من قواعد ثابتة،
-/// والتقرير بيشرحها بس.
+/// والتقرير بيشرحها بس. C1: التقرير عربي من الخادم (ما في حقل لغة) فبيضل متل
+/// ما إجا باتجاه كل فقرة (+ MarkdownText إذا فيه Markdown)؛ عناوين القواعد من
+/// مفتاحها الثابت بلغة التطبيق؛ ولا لون up / down إلا للربح والخسارة.
 class CoachReportView extends ConsumerStatefulWidget {
   const CoachReportView({super.key, required this.session});
 
@@ -20,6 +25,16 @@ class CoachReportView extends ConsumerStatefulWidget {
 
   @override
   ConsumerState<CoachReportView> createState() => _CoachReportViewState();
+}
+
+/// Markdown من الخادم باتجاه كل فقرة؛ النص المنطوق بلا رموز وبيندمج بعقدة القسم
+Widget _markdown(String text, TextStyle? style) {
+  final plain = plainMarkdown(text);
+  return Semantics(
+    label: plain,
+    textDirection: firstStrongDirection(plain),
+    child: MarkdownText(text, style: style, selectable: false, semantics: false),
+  );
 }
 
 class _CoachReportViewState extends ConsumerState<CoachReportView> {
@@ -49,16 +64,21 @@ class _CoachReportViewState extends ConsumerState<CoachReportView> {
     final score = s.score;
     final report = s.report;
 
-    Widget section(String title, List<Widget> children) => AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(header: true, child: Text(title, style: context.textTheme.titleSmall)),
-              const SizedBox(height: AppSpacing.xs),
-              ...children,
-            ],
+    // كل قسم عقدة وحدة لقارئ الشاشة
+    Widget section(String title, List<Widget> children) => MergeSemantics(
+          child: AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(header: true, child: Text(title, style: context.textTheme.titleSmall)),
+                const SizedBox(height: AppSpacing.xs),
+                ...children,
+              ],
+            ),
           ),
         );
+    // نص حر من الخادم: Markdown إذا فيه علامات، وإلا نص باتجاهه
+    Widget free(String text, TextStyle? style) => plainMarkdown(text) != text ? _markdown(text, style) : CoachServerText(text, style: style);
     Widget bullet(String text, {Color? color}) => Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
           child: Row(
@@ -69,7 +89,7 @@ class _CoachReportViewState extends ConsumerState<CoachReportView> {
                 child: Icon(Icons.circle, size: 6, color: color ?? c.fg3),
               ),
               const SizedBox(width: AppSpacing.xs),
-              Expanded(child: Text(text, style: context.textTheme.bodyMedium)),
+              Expanded(child: free(text, context.textTheme.bodyMedium)),
             ],
           ),
         );
@@ -77,37 +97,45 @@ class _CoachReportViewState extends ConsumerState<CoachReportView> {
     return ListView(
       padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xxl),
       children: [
-        AppCard(
-          highlight: true,
-          child: Row(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.coachScore, style: context.textTheme.labelMedium!.copyWith(color: c.fg2)),
-                  Semantics(
-                    label: score?.total == null ? l10n.coachNoScore : l10n.coachScoreSpoken(coachScoreText(score!.total!)),
-                    child: ExcludeSemantics(
-                      child: Text(
-                        score?.total == null ? '—' : coachScoreText(score!.total!),
-                        style: context.textTheme.displaySmall!.copyWith(fontFamily: 'JetBrainsMono', color: c.accent),
+        MergeSemantics(
+          child: AppCard(
+            highlight: true,
+            // Wrap = نفس الصف بالحجم العادي، وبالخط الكبير العمود التاني بينزل تحت
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.md,
+              runSpacing: AppSpacing.xs,
+              children: [
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.coachScore, style: context.textTheme.labelMedium!.copyWith(color: c.fg2)),
+                    Semantics(
+                      label: score?.total == null ? l10n.coachNoScore : l10n.coachScoreSpoken(coachScoreText(score!.total!)),
+                      child: ExcludeSemantics(
+                        child: Text(
+                          score?.total == null ? '—' : coachScoreText(score!.total!),
+                          style: context.textTheme.displaySmall!.copyWith(fontFamily: 'JetBrainsMono', color: c.accent),
+                        ),
                       ),
                     ),
-                  ),
-                  Text(l10n.coachOutOf100, style: context.textTheme.bodySmall),
-                ],
-              ),
-              const Spacer(),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  if (score?.grade != null) Text(score!.grade!, style: context.textTheme.headlineMedium!.copyWith(color: c.accent)),
-                  Text(coachSignedPct(score?.returnPct ?? s.account.returnPct),
-                      style: context.textTheme.titleSmall!.copyWith(color: coachPnlColor(c, s.account.returnPct))),
-                  if (score?.totalR != null) Text('${score!.totalR! >= 0 ? '+' : ''}${score.totalR!.toStringAsFixed(1)}R', style: context.textTheme.bodySmall),
-                ],
-              ),
-            ],
+                    Text(l10n.coachOutOf100, style: context.textTheme.bodySmall),
+                  ],
+                ),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (score?.grade != null) Text(score!.grade!, style: context.textTheme.headlineMedium!.copyWith(color: c.accent)),
+                    Text(coachSignedPct(score?.returnPct ?? s.account.returnPct),
+                        style: context.textTheme.titleSmall!.copyWith(color: coachPnlColor(c, score?.returnPct ?? s.account.returnPct))),
+                    if (score?.totalR != null) Text(ltr('${score!.totalR! >= 0 ? '+' : '−'}${score.totalR!.abs().toStringAsFixed(1)}R'), style: context.textTheme.bodySmall),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
         if (score != null && score.total != null && score.cap != null && score.total! >= score.cap!) ...[
@@ -134,7 +162,8 @@ class _CoachReportViewState extends ConsumerState<CoachReportView> {
                       value: max <= 0 ? 0 : (points / max).clamp(0.0, 1.0),
                       minHeight: 6,
                       borderRadius: AppRadii.pillAll,
-                      color: max > 0 && points / max >= 0.7 ? c.up : (max > 0 && points / max >= 0.4 ? c.warning : c.down),
+                      // مقياس نقاط مش اتجاه: لون العلامة (ولا up / down)
+                      color: c.accent,
                       backgroundColor: c.inset,
                     ),
                   ],
@@ -145,13 +174,20 @@ class _CoachReportViewState extends ConsumerState<CoachReportView> {
         if (report != null) ...[
           const SizedBox(height: AppSpacing.md),
           section(l10n.coachReport, [
-            Text(report.summary, style: context.textTheme.bodyMedium),
+            _markdown(report.summary, context.textTheme.bodyMedium),
             const SizedBox(height: AppSpacing.xxs),
-            Text(report.fromModel ? l10n.coachReportByModel : l10n.coachReportByTemplate, style: context.textTheme.labelSmall!.copyWith(color: c.fg3)),
+            Text(
+              [
+                report.fromModel ? l10n.coachReportByModel : l10n.coachReportByTemplate,
+                // وقت حقيقي من الخادم = توقيت الجهاز
+                if (s.finishedAt != null) l10n.coachFinishedAt(coachLocalDateTime(context, s.finishedAt!)),
+              ].join(' · '),
+              style: context.textTheme.labelSmall!.copyWith(color: c.fg3),
+            ),
           ]),
           if (report.strengths.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),
-            section(l10n.coachStrengths, [for (final t in report.strengths) bullet(t, color: c.up)]),
+            section(l10n.coachStrengths, [for (final t in report.strengths) bullet(t, color: c.accent)]),
           ],
           if (report.mistakes.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),
@@ -162,8 +198,8 @@ class _CoachReportViewState extends ConsumerState<CoachReportView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: context.textTheme.titleSmall!.copyWith(color: c.down)),
-                      Text(detail, style: context.textTheme.bodyMedium),
+                      free(title, context.textTheme.titleSmall!.copyWith(color: c.fg)),
+                      free(detail, context.textTheme.bodyMedium),
                     ],
                   ),
                 ),
@@ -184,17 +220,17 @@ class _CoachReportViewState extends ConsumerState<CoachReportView> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   dense: true,
-                  title: Text(f.titleAr),
-                  subtitle: Text(f.detailAr),
+                  title: CoachServerText(coachRuleTitle(l10n, f.key, f.titleAr)),
+                  subtitle: CoachServerText(f.detailAr),
                   trailing: Text(ltr('${coachScoreText(f.points)}/${coachScoreText(f.max)}'), style: context.textTheme.labelLarge),
                 ),
               for (final m in score.mistakes)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   dense: true,
-                  leading: Icon(Icons.error_outline_rounded, color: c.down, size: AppSizes.iconMd),
-                  title: Text(m.detailAr),
-                  subtitle: Text(coachScenarioTime(m.at)),
+                  leading: Icon(Icons.error_outline_rounded, color: c.warning, size: AppSizes.iconMd),
+                  title: CoachServerText(m.detailAr),
+                  subtitle: Text(coachScenarioTime(context, m.at)),
                 ),
             ],
           ),

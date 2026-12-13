@@ -7,13 +7,12 @@ import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/not_advice_notice.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../coach/data/coach_repository.dart';
 import '../widgets/ai_setups_section.dart';
 
-/// تبويب "Signals" = بيانات حقيقية بس (R7a2، قرار المستخدم 2026-12-12): الـ AI
-/// setups تبع XAU/USD (كرت الرأس، الحالي، الأداء، السابقة). إشارات الطرق
-/// المحاكاة (EUR/USD، GBP/USD، USD/JPY)، كرت الـ Strategy، زر "Request analysis"،
-/// سطر دقة النموذج (Insights) ومدخل AI insights **مخفيين من هون** (كودهم باقي،
-/// Home وشاشات الأدوات المحاكاة متل ما هي). السحب للتحديث بيحدّث الأقسام.
+/// تبويب "Signals" = بيانات حقيقية بس (R7a2؛ G1: التطبيق ذهب بس): الـ AI setups
+/// تبع الذهب (كرت الرأس، الحالي، الأداء، السابقة) + كرت المدرّب. السحب للتحديث
+/// بيحدّث الأقسام.
 class SignalsScreen extends ConsumerWidget {
   const SignalsScreen({super.key});
 
@@ -21,13 +20,18 @@ class SignalsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final gutter = AppSpacing.gutter(context);
+    // C1: كرت المدرّب بس لما الخادم يقول الميزة شغّالة (مطفية / مش معروفة = مخفي)
+    final coachOn = ref.watch(coachAvailableProvider).valueOrNull ?? false;
 
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
           // فشل قسم بيضل بقسمه (رسالته + Try again)، فما في snackbar هون
-          onRefresh: () => AiSetupsSection.refresh(ref),
+          onRefresh: () {
+            ref.invalidate(coachScenariosProvider);
+            return AiSetupsSection.refresh(ref);
+          },
           color: context.colors.accent,
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -37,10 +41,11 @@ class SignalsScreen extends ConsumerWidget {
                 padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
                 sliver: const AiSetupsSection(),
               ),
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, 0),
-                sliver: const SliverToBoxAdapter(child: CoachLink()),
-              ),
+              if (coachOn)
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, 0),
+                  sliver: const SliverToBoxAdapter(child: CoachLink()),
+                ),
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(gutter, AppSpacing.lg, gutter, AppSpacing.xxl),
                 sliver: const SliverToBoxAdapter(child: NotAdviceNotice()),
@@ -48,31 +53,6 @@ class SignalsScreen extends ConsumerWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// مدخل AI insights (النطاق المعتاد لليوم، الـ rule-based setups، إشارات TRIAD).
-/// R7a2: مخفي من تبويب Signals (محفوظ لبعدين، HANDOFF "hidden, kept for later").
-class AiInsightsLink extends StatelessWidget {
-  const AiInsightsLink({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final c = context.colors;
-    return AppCard(
-      onTap: context.pushAiInsights,
-      semanticLabel: l10n.aiInsightsOpen,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-      child: Row(
-        children: [
-          ExcludeSemantics(child: Icon(Icons.auto_awesome_outlined, size: AppSizes.iconMd, color: c.accent)),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(child: Text(l10n.aiInsightsTitle, style: context.textTheme.titleSmall)),
-          ExcludeSemantics(child: Icon(Icons.chevron_right_rounded, size: AppSizes.iconMd, color: c.fg3)),
-        ],
       ),
     );
   }

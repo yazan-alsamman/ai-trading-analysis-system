@@ -13,37 +13,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:trading_app/app/router/app_router.dart';
 import 'package:trading_app/app/router/app_routes.dart';
 import 'package:trading_app/core/data/network_status.dart';
 import 'package:trading_app/core/database/app_database_holder.dart';
 import 'package:trading_app/core/database/user_cache_guard.dart';
 import 'package:trading_app/features/auth/auth_state.dart';
 import 'package:trading_app/features/markets/data/market_cache.dart';
-import 'package:trading_app/features/markets/data/market_data_repository.dart';
-import 'package:trading_app/features/markets/data/market_providers.dart';
-import 'package:trading_app/features/markets/data/simulated_market_source.dart';
+import '../../helpers/fake_market.dart';
 import 'package:trading_app/features/news/data/caching_news_repository.dart';
 import 'package:trading_app/features/notifications/data/caching_notifications_repository.dart';
 import 'package:trading_app/features/notifications/data/notifications_repository.dart';
+import 'package:trading_app/features/notifications/models/app_notification.dart';
 import 'package:trading_app/features/notifications/view_models/notifications_view_model.dart';
-import 'package:trading_app/features/signals/data/caching_signals_repository.dart';
-import 'package:trading_app/features/signals/data/signals_repository.dart';
-import 'package:trading_app/features/signals/models/analysis_method.dart';
-import 'package:trading_app/features/signals/models/analysis_request.dart';
-import 'package:trading_app/features/signals/models/model_accuracy.dart';
-import 'package:trading_app/features/signals/models/opportunity.dart';
-import 'package:trading_app/features/signals/models/signal_profile.dart';
-import 'package:trading_app/features/signals/view_models/signals_feed_view_model.dart';
-import 'package:trading_app/features/signals/views/signals_screen.dart';
-import 'package:trading_app/features/signals/widgets/signal_row.dart';
-import 'package:trading_app/features/signals/widgets/strategy_sheet.dart';
-import 'package:trading_app/features/workspaces/widgets/workspace_chip.dart';
 import 'package:trading_app/models/user_model.dart';
 import 'package:trading_app/providers/app_providers.dart';
 
-import '../../helpers/legacy_signals_host.dart';
 import '../../helpers/fake_news_repository.dart';
+import '../../helpers/fake_notifications.dart';
 import '../../helpers/test_app.dart';
 import '../../helpers/market_cache_keys.dart';
 
@@ -76,8 +62,8 @@ AppDatabaseHolder emptyCache() {
 /// أسعار + أخبار محفوظين (عامين، مش لحساب)
 Future<AppDatabaseHolder> publicCache(WidgetTester tester) async {
   final db = emptyCache();
-  final market = SimulatedMarketDataRepository(source: SimulatedMarketSource(clock: () => kTestNow));
-  await settle(tester, MarketCache(db).saveQuotes(simKeyed(await market.quotes()), kTestNow));
+  final market = FakeMarketDataRepository(source: FakeMarketSource(clock: () => kTestNow));
+  await settle(tester, MarketCache(db).saveQuotes(cacheKeyed(await market.quotes()), kTestNow));
   final news = FakeNewsRepository(clock: () => kTestNow);
   await settle(tester, NewsCache(db).saveArticles('real:en', await news.firstPage(languageCode: 'en'), kTestNow));
   await settle(tester, NewsCache(db).saveMood(await news.mood(), kTestNow, source: 'real'));
@@ -92,12 +78,10 @@ Future<ProviderContainer> pumpApp(
   String route, {
   required AppDatabaseHolder db,
   FakeConnectivitySource? device,
-  Widget? home,
 }) async {
   usePhoneSize(tester, height: 1400);
   await tester.pumpWidget(await testScope(
-    // R7a2: [home] = a screen without the router (the hidden Signals parts' host)
-    home != null ? TestApp(home: home) : TestApp(initialRoute: route),
+    TestApp(initialRoute: route),
     overrides: [
       ...cachedMarketOverrides(db: db),
       ...cachedFeatureOverrides(),
@@ -119,37 +103,39 @@ Future<void> pullToRefresh(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// مصدر إشارات بقائمة بتوصل لما الاختبار يقرّر (طلب بالطريق وقت الخروج)
-final class _GatedSignals implements SignalsRepository {
-  _GatedSignals(this.inner);
+/// صندوق إشعارات بقائمة بتوصل لما الاختبار يقرّر (طلب بالطريق وقت الخروج)
+final class _GatedNotifications implements NotificationsRepository {
+  _GatedNotifications(this.inner);
 
-  final SignalsRepository inner;
+  final NotificationsRepository inner;
   Completer<void>? gate;
 
-  @override
-  bool get isSimulated => true;
-  @override
-  Future<ModelAccuracy> accuracy() => inner.accuracy();
-  @override
-  Future<List<Opportunity>> feed(SignalProfile profile) async {
+  Future<void> _wait() async {
     final wait = gate;
     if (wait != null) await wait.future;
-    return inner.feed(profile);
   }
 
   @override
-  Future<Opportunity?> opportunity(String id) => inner.opportunity(id);
-  @override
-  Future<List<Opportunity>> opportunities(String symbol, {String methodId = AnalysisMethod.defaultId}) =>
-      inner.opportunities(symbol, methodId: methodId);
-  @override
-  Future<Opportunity> requestAnalysis(AnalysisRequest request,
-          {AnalysisCancelToken? cancel, void Function(AnalysisStage stage)? onStage}) =>
-      inner.requestAnalysis(request, cancel: cancel, onStage: onStage);
-}
+  Future<List<AppNotification>> list({required String languageCode}) async {
+    await _wait();
+    return inner.list(languageCode: languageCode);
+  }
 
-/// R7a2: shows the kept Signals widgets' host only when the test says so
-final _showHost = StateProvider<bool>((ref) => false);
+  @override
+  Future<NotificationsPage> page({required String languageCode, required int offset}) async {
+    await _wait();
+    return inner.page(languageCode: languageCode, offset: offset);
+  }
+
+  @override
+  Future<int?> unreadCount() => inner.unreadCount();
+  @override
+  Future<void> setRead(String id, {required bool read}) => inner.setRead(id, read: read);
+  @override
+  Future<void> markAllRead() => inner.markAllRead();
+  @override
+  Future<void> delete(String id) => inner.delete(id);
+}
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -157,7 +143,7 @@ void main() {
   group('bug 1: one offline strip and one snackbar per offline event', () {
     for (final route in [
       AppRoutes.home,
-      AppRoutes.market('EUR/USD'),
+      AppRoutes.aiSetup('s1'),
       AppRoutes.signals,
       AppRoutes.assistant,
       AppRoutes.community,
@@ -191,20 +177,6 @@ void main() {
       });
     }
 
-    // R7a2: the simulated Signals list left the tab (kept for later): its refresh
-    // snackbar is checked on the kept widgets' host; the real-only tab shows each
-    // section's own state and never piles up snackbars.
-    testWidgets('/signals: pull to refresh offline = one snackbar, also when pulled twice (kept list)',
-        (tester) async {
-      final c = await pumpApp(tester, AppRoutes.signals, db: await publicCache(tester), home: const LegacySignalsHost());
-      await setOffline(tester, c, true);
-      await pullToRefresh(tester);
-      expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.textContaining('You’re offline, so signals can’t refresh'), findsOneWidget);
-      await pullToRefresh(tester);
-      expect(find.byType(SnackBar), findsOneWidget);
-    });
-
     testWidgets('/signals (real data only): pull to refresh offline twice = no snackbar pile-up', (tester) async {
       final c = await pumpApp(tester, AppRoutes.signals, db: await publicCache(tester));
       await setOffline(tester, c, true);
@@ -221,23 +193,6 @@ void main() {
       await setOffline(tester, c, true);
       await pullToRefresh(tester);
       expect(find.byType(SnackBar), findsOneWidget);
-    });
-
-    testWidgets('Strategy and Workspaces sheets offline: one strip behind them', (tester) async {
-      final c = await pumpApp(tester, AppRoutes.signals, db: await publicCache(tester));
-      await setOffline(tester, c, true);
-      // R7a2: the Strategy card left the Signals tab; the kept sheet opens from code
-      unawaited(showStrategySheet(tester.element(find.byType(SignalsScreen))));
-      await tester.pumpAndSettle();
-      expect(_offlineStrip, findsOneWidget);
-      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
-      await tester.pumpAndSettle();
-
-      c.read(appRouterProvider).go(AppRoutes.home);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(WorkspaceChip).first);
-      await tester.pumpAndSettle();
-      expect(_offlineStrip, findsOneWidget);
     });
 
     testWidgets('a comment offline: one message, the draft stays; back online it sends', (tester) async {
@@ -264,32 +219,18 @@ void main() {
     });
 
     testWidgets('connectivity returns: the offline state on Signals is not stuck', (tester) async {
-      // R7a2: the simulated list now lives only on the kept widgets' host, opened
-      // after the device went offline (as the tab was before)
+      // G1: the real Signals tab (AI setups) follows the device connection
       final device = FakeConnectivitySource();
-      final c = await pumpApp(
-        tester,
-        AppRoutes.signals,
-        db: emptyCache(),
-        device: device,
-        home: Consumer(builder: (context, ref, _) => ref.watch(_showHost) ? const LegacySignalsHost() : const SizedBox()),
-      );
-      // no shell here (the shell listens to the status): the test listens instead
-      c.listen(networkStatusProvider, (_, __) {});
-      await tester.pumpAndSettle();
+      await pumpApp(tester, AppRoutes.signals, db: emptyCache(), device: device);
       device.emit(NetworkStatus.offline);
       await tester.pumpAndSettle();
-      expect(c.read(networkStatusProvider), NetworkStatus.offline);
-      c.read(_showHost.notifier).state = true;
-      await tester.pumpAndSettle();
-      expect(find.byType(SignalRow), findsNothing);
-      expect(find.text('Signals will load when you’re back online.'), findsOneWidget);
+      expect(_offlineStrip, findsOneWidget);
       device.emit(NetworkStatus.online);
       await tester.pumpAndSettle();
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pumpAndSettle();
-      expect(find.byType(SignalRow), findsWidgets);
       expect(_offlineStrip, findsNothing);
+      expect(find.text('Past setups could not be loaded.'), findsNothing);
     });
   });
 
@@ -320,7 +261,7 @@ void main() {
     Future<(ProviderContainer, StateController<AuthState>)> container(
       WidgetTester tester,
       AppDatabaseHolder db, {
-      SignalsRepository? signals,
+      NotificationsRepository? notifications,
       String first = 'a',
     }) async {
       final auth = StateProvider<AuthState>((ref) => SignedIn(UserModel(id: first, email: '$first@example.com')));
@@ -328,46 +269,38 @@ void main() {
       final c = ProviderContainer(overrides: [
         ...base,
         ...cachedMarketOverrides(db: db),
-        ...cachedFeatureOverrides(signals: signals),
+        ...cachedFeatureOverrides(notifications: notifications),
         authStateProvider.overrideWith((ref) => ref.watch(auth)),
       ]);
       addTearDown(c.dispose);
       c.listen(userCacheGuardProvider, (_, __) {});
-      c.listen(signalsFeedViewModelProvider, (_, __) {});
       c.listen(notificationsViewModelProvider, (_, __) {});
       c.listen(unreadNotificationsProvider, (_, __) {});
-      await settle(tester, c.read(signalsFeedViewModelProvider.future));
       await settle(tester, c.read(notificationsViewModelProvider.future));
       return (c, c.read(auth.notifier));
     }
 
     Future<void> flush(WidgetTester tester, ProviderContainer c) async {
-      await settle(tester, (c.read(signalsRepositoryProvider) as CachingSignalsRepository).flushWrites());
       await settle(tester, (c.read(notificationsRepositoryProvider) as CachingNotificationsRepository).flushWrites());
     }
 
-    testWidgets('sign-out then another account (offline): no feed, inbox or badge of the first account',
+    testWidgets('sign-out then another account (offline): no inbox or badge of the first account',
         (tester) async {
       final db = await publicCache(tester);
       final (c, auth) = await container(tester, db);
-      expect(c.read(signalsFeedViewModelProvider).value, isNotEmpty);
       expect(c.read(unreadNotificationsProvider), greaterThan(0));
       await flush(tester, c);
-      expect(await settle(tester, SignalsCache(db).count(owner: 'a')), greaterThan(0));
+      expect(await settle(tester, NotificationsCache(db).count(owner: 'a')), greaterThan(0));
 
       auth.state = const SignedOut();
       await tester.pump(const Duration(milliseconds: 50));
       c.read(networkStatusProvider.notifier).set(NetworkStatus.offline);
       auth.state = const SignedIn(UserModel(id: 'b', email: 'b@example.com'));
       await tester.pump(const Duration(milliseconds: 50));
-      await settle(tester, c.read(signalsFeedViewModelProvider.future).then((_) {}, onError: (_) {}));
       await settle(tester, c.read(notificationsViewModelProvider.future).then((_) {}, onError: (_) {}));
 
-      expect(c.read(signalsFeedViewModelProvider).valueOrNull ?? const [], isEmpty);
-      expect(c.read(signalsFeedViewModelProvider).error, isA<SignalsOfflineException>());
       expect(c.read(notificationsViewModelProvider).valueOrNull ?? const [], isEmpty);
       expect(c.read(unreadNotificationsProvider), 0);
-      expect(await settle(tester, SignalsCache(db).count(owner: 'a')), 0);
       expect(await settle(tester, NotificationsCache(db).count()), 0);
       // بيانات السوق مش لحساب: بتضل
       expect((await settle(tester, MarketCache(db).readQuotes()))!.value, isNotEmpty);
@@ -379,7 +312,6 @@ void main() {
       await flush(tester, c);
       auth.state = const SignedIn(UserModel(id: 'b', email: 'b@example.com'));
       await tester.pump(const Duration(milliseconds: 50));
-      expect(await settle(tester, SignalsCache(db).count(owner: 'a')), 0);
       expect(await settle(tester, NotificationsCache(db).count(owner: 'a')), 0);
     });
 
@@ -400,26 +332,26 @@ void main() {
     testWidgets('the same account back after sign-out (offline): nothing stale, even from a late write',
         (tester) async {
       final db = await publicCache(tester);
-      final gated = _GatedSignals(SimulatedSignalsRepository(source: SimulatedMarketSource(clock: () => kTestNow)));
-      final (c, auth) = await container(tester, db, signals: gated);
+      final gated = _GatedNotifications(FakeNotificationsRepository(clock: () => kTestNow));
+      final (c, auth) = await container(tester, db, notifications: gated);
       await flush(tester, c);
       // تحديث بالطريق وقت الخروج: جوابه بيوصل بعد المسح
       gated.gate = Completer<void>();
-      final refresh = c.read(signalsFeedViewModelProvider.notifier).refresh().then((_) {}, onError: (_) {});
+      final refresh = c.read(notificationsViewModelProvider.notifier).refresh().then((_) {}, onError: (_) {});
       await tester.pump();
       auth.state = const SignedOut();
       await tester.pump(const Duration(milliseconds: 50));
       gated.gate!.complete();
       await settle(tester, refresh);
+      await settle(tester, (c.read(notificationsRepositoryProvider) as CachingNotificationsRepository).flushWrites());
       await tester.pump(const Duration(milliseconds: 50));
-      expect(await settle(tester, SignalsCache(db).count(owner: 'a')), 0, reason: 'late write dropped');
+      expect(await settle(tester, NotificationsCache(db).count(owner: 'a')), 0, reason: 'late write dropped');
 
       c.read(networkStatusProvider.notifier).set(NetworkStatus.offline);
       auth.state = const SignedIn(UserModel(id: 'a', email: 'a@example.com'));
       await tester.pump(const Duration(milliseconds: 50));
-      await settle(tester, c.read(signalsFeedViewModelProvider.future).then((_) {}, onError: (_) {}));
-      expect(c.read(signalsFeedViewModelProvider).valueOrNull ?? const [], isEmpty);
-      expect(c.read(signalsFeedViewModelProvider).error, isA<SignalsOfflineException>());
+      await settle(tester, c.read(notificationsViewModelProvider.future).then((_) {}, onError: (_) {}));
+      expect(c.read(notificationsViewModelProvider).valueOrNull ?? const [], isEmpty);
     });
 
     testWidgets('session end (refresh refused) clears like a sign-out', (tester) async {
@@ -428,18 +360,17 @@ void main() {
       await flush(tester, c);
       auth.state = const SignedOut(); // endSession() = نفس الانتقال
       await tester.pump(const Duration(milliseconds: 50));
-      expect(await settle(tester, SignalsCache(db).count(owner: 'a')), 0);
       expect(await settle(tester, NotificationsCache(db).count()), 0);
     });
 
     testWidgets('app start with a different saved account: rows of other accounts are cleared', (tester) async {
       final db = await publicCache(tester);
-      final feed = await SimulatedSignalsRepository(source: SimulatedMarketSource(clock: () => kTestNow))
-          .feed(SignalProfile.defaults);
-      await settle(tester, SignalsCache(db).saveList(SignalsCache.feedScope, 'old', feed, kTestNow));
+      final inbox = await FakeNotificationsRepository(clock: () => kTestNow).list(languageCode: 'en');
+      await settle(tester, NotificationsCache(db).save('old', 'en', inbox, kTestNow));
+      expect(await settle(tester, NotificationsCache(db).count(owner: 'old')), greaterThan(0));
       await container(tester, db, first: 'new');
       await tester.pump(const Duration(milliseconds: 50));
-      expect(await settle(tester, SignalsCache(db).count(owner: 'old')), 0);
+      expect(await settle(tester, NotificationsCache(db).count(owner: 'old')), 0);
     });
   });
 }

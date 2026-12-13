@@ -33,6 +33,8 @@ class TradingApp extends ConsumerWidget {
 
     // H5b: تسجيل الخروج / تبديل الحساب بيمسح الصفوف الخاصة بالمستخدم من الكاش
     ref.watch(userCacheGuardProvider);
+    // G1: بقايا الأزواج المحاكاة بتنمسح مرة وحدة
+    ref.watch(legacySimCleanupProvider);
 
     // لغة التطبيق الحالية - أي تغيير عبر localeProvider.setLocale()
     // (من شاشة Profile) بيعيد بناء كامل الشجرة تلقائيًا بما فيها

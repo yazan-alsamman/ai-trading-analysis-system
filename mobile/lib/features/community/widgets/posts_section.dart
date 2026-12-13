@@ -282,7 +282,8 @@ class _PostItem extends ConsumerWidget {
       post: post,
       onLike: () => _like(context, ref),
       onComments: () => showCommentsSheet(context, thread: (target: CommentTarget.post, id: post.id)),
-      onSymbol: context.pushMarket,
+      // G2: وسم الذهب → تبويب Home (شاشة الذهب)
+      onSymbol: (_) => context.goToGold(),
       onDelete: post.isOwn ? () => _delete(context, ref) : null,
       onReport: post.isOwn ? null : () => _report(context, ref),
     );

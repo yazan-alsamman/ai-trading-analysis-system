@@ -9,10 +9,14 @@ import '../data/market_cache.dart';
 /// H5a: "Last updated 14:05" (+ "Old data" إذا أقدم من [kCacheOldAfter]) لما
 /// الأسعار المعروضة محفوظة مش حيّة. Semantics: منطقة حيّة (Android = polite)،
 /// فبيتقرا مرة لما يظهر أو لما الوقت يتغيّر، مش مع كل إطار.
+///
+/// G2 (قرار المستخدم 2026-12-13): عرض سعر الذهب بلا شارة "Old data" أبدًا
+/// ([showOldTag] = false)؛ الأخبار والإشعارات (SavedDataStatus) بتخلّيها.
 class LastUpdatedLine extends ConsumerWidget {
-  const LastUpdatedLine({super.key, required this.updatedAt});
+  const LastUpdatedLine({super.key, required this.updatedAt, this.showOldTag = true});
 
   final DateTime updatedAt;
+  final bool showOldTag;
 
   /// نفس اليوم = الساعة بس؛ يوم تاني = التاريخ + الساعة (وقت الجهاز)
   static String format(BuildContext context, DateTime time, DateTime now) {
@@ -32,7 +36,7 @@ class LastUpdatedLine extends ConsumerWidget {
     final c = context.colors;
     final l10n = AppLocalizations.of(context)!;
     final now = ref.watch(clockProvider).valueOrNull ?? DateTime.now();
-    final old = isOldData(updatedAt, now);
+    final old = showOldTag && isOldData(updatedAt, now);
     final text = l10n.lastUpdated(format(context, updatedAt, now));
 
     return Semantics(

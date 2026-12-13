@@ -44,15 +44,27 @@ class CoachSessionController extends AutoDisposeFamilyAsyncNotifier<CoachSession
     final current = state.valueOrNull;
     if (current == null || current.busy) return null;
     state = AsyncData(current.copyWith(busy: true));
+    final CoachSession session;
     try {
-      final session = await action(_repo, arg);
-      final moved = session.cursor != current.session.cursor;
-      final candles = moved ? await _repo.bars(arg, current.timeframe) : current.candles;
+      session = await action(_repo, arg);
+    } catch (error) {
+      // الفعل فشل: الجلسة متل ما هي وقابلة للاستعمال، والسبب للـ snackbar
+      state = AsyncData(current.copyWith(busy: false));
+      return error;
+    }
+    ref.invalidate(coachSessionsProvider);
+    if (session.cursor == current.session.cursor) {
+      state = AsyncData(current.copyWith(session: session, busy: false));
+      return null;
+    }
+    // C1: الفعل نجح عالخادم؛ فشل الشموع ما بيرجّع الجلسة القديمة (ما منعيد أمر انبعت)
+    state = AsyncData(current.copyWith(session: session, busy: true));
+    try {
+      final candles = await _repo.bars(arg, current.timeframe);
       state = AsyncData(current.copyWith(session: session, candles: candles, busy: false));
-      ref.invalidate(coachSessionsProvider);
       return null;
     } catch (error) {
-      state = AsyncData(current.copyWith(busy: false));
+      state = AsyncData(current.copyWith(session: session, busy: false));
       return error;
     }
   }

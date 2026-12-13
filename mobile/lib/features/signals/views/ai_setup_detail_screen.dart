@@ -14,14 +14,12 @@ import '../../../core/widgets/headings.dart';
 import '../../../core/widgets/not_advice_notice.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../forecast/models/forecast_path.dart';
 import '../../markets/data/caching_market_data_repository.dart';
 import '../../markets/data/market_providers.dart';
 import '../../markets/models/market_models.dart';
 import '../../markets/view_models/market_view_model.dart';
 import '../../markets/widgets/price_chart.dart';
 import '../models/ai_setup.dart';
-import '../models/signal_rationale.dart' show kTopReasons;
 import '../view_models/ai_setups_view_model.dart';
 import '../widgets/ai_setup_widgets.dart';
 
@@ -396,11 +394,12 @@ class _ConfidenceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final l10n = AppLocalizations.of(context)!;
-    final word = switch (ForecastLikelihood.of(probability)) {
-      ForecastLikelihood.high => l10n.aiConfidenceHigh,
-      ForecastLikelihood.moderate => l10n.aiConfidenceModerate,
-      ForecastLikelihood.low => l10n.aiConfidenceLow,
-    };
+    // 0.7+ عالي، 0.6+ متوسط، غير هيك منخفض (نفس عتبات قبل G1)
+    final word = probability >= 0.7
+        ? l10n.aiConfidenceHigh
+        : probability >= 0.6
+            ? l10n.aiConfidenceModerate
+            : l10n.aiConfidenceLow;
     final percent = Formatters.percent(probability);
     return AppCard(
       child: Semantics(

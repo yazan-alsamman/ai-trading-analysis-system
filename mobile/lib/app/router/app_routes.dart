@@ -10,7 +10,7 @@ import '../shell/shell_tab.dart';
 // بريد) - ما في objects بتنمرق بالتنقّل.
 //
 // الشاشات ما بتبني المسارات بإيدها: بتستخدم الـ helpers بـ app_navigator.dart
-// (`context.pushMarket(...)` مثلًا). جدول الـ routes نفسه بـ app_router.dart.
+// (`context.pushAiSetup(...)` مثلًا). جدول الـ routes نفسه بـ app_router.dart.
 abstract final class AppRoutes {
   // ── بدون جلسة (الـ navigator الجذر) ─────────────────────────
   static const String splash = '/splash';
@@ -65,20 +65,15 @@ abstract final class AppRoutes {
   static String otp(String phone, {bool fromSettings = false}) =>
       '$otpVerification?phone=${Uri.encodeQueryComponent(phone)}${fromSettings ? '&from=settings' : ''}';
 
-  /// شاشة الأداة - جوّا التبويب يلي انفتحت منه (حتى الـ Hero والشريط السفلي يضلّوا)
-  static String market(String symbol, {ShellTab tab = ShellTab.home}) =>
-      '${AppRoutes.tab(tab)}/market/${_segment(symbol)}';
-
-  /// تفاصيل إشارة - [symbol] حتى العنوان (Hero) يطلع من أول إطار.
-  /// بتبويب Signals: `/signals/:id`؛ بباقي التبويبات يلي فيها شاشة السوق
-  /// (نتيجة "Request analysis" من شاشة الأداة): `/<tab>/signal/:id`، حتى
-  /// تنفتح بنفس التبويب والرجوع يرجّع لشاشة الأداة. Profile ما فيه سوق → Signals.
-  static String signalDetail(String id, {required String symbol, ShellTab tab = ShellTab.signals}) {
-    final query = '?symbol=${Uri.encodeQueryComponent(symbol)}';
-    return switch (tab) {
-      ShellTab.signals || ShellTab.profile => '$signals/${_segment(id)}$query',
-      _ => '${AppRoutes.tab(tab)}/signal/${_segment(id)}$query',
-    };
+  /// G2: شاشة الأداة انحذفت (الـ Home هو شاشة الذهب). أي مسار قديم ليها
+  /// (`/<tab>/market/<symbol>`، `/market/...`: رابط، إشعار قديم) → `/home`، ولا
+  /// مرة "Route not found". null = مش مسار قديم.
+  static String? legacyMarketRedirect(String path) {
+    final segments = Uri.parse(path).pathSegments;
+    if (segments.isEmpty) return null;
+    if (segments.first == 'market') return home;
+    if (segments.length >= 2 && segments[1] == 'market' && tabOf(path) != null) return home;
+    return null;
   }
 
   /// R7a: تفاصيل AI setup حقيقي - جوّا التبويب الحالي (`/signals/ai-setup/:id`،
@@ -91,13 +86,9 @@ abstract final class AppRoutes {
   /// R7b: نتيجة تحليل صورة الشارت (تبويب Assistant بس)
   static String chartAnalysis(String analysisId) => '$assistant/chart-analysis/${_segment(analysisId)}';
 
-  static const String insights = '$signals/insights';
-  static const String aiInsights = '$signals/ai-insights';
-
   /// المدرّب التدريبي (سيناريوهات تاريخية) وجلسة وحدة منه
   static const String coach = '$signals/coach';
   static String coachSession(String sessionId) => '$coach/${_segment(sessionId)}';
-  static const String backtest = '$signals/backtest';
 
   static const String notifications = '$home/notifications';
 
@@ -122,6 +113,10 @@ abstract final class AppRoutes {
   /// كل محادثات اللوحة ("View all")
   static String expertDashboardMessages({ShellTab tab = ShellTab.profile}) => '${expertDashboard(tab: tab)}/messages';
 
+  /// R6e: مشتركينك (من مربع "Subscribers")
+  static String expertDashboardSubscribers({ShellTab tab = ShellTab.profile}) =>
+      '${expertDashboard(tab: tab)}/subscribers';
+
   /// "See your page as traders see it": ملفك متل ما بيشوفه المتداول
   static String expertDashboardPreview({ShellTab tab = ShellTab.profile}) => '${expertDashboard(tab: tab)}/preview';
 
@@ -133,6 +128,6 @@ abstract final class AppRoutes {
   static const String helpAbout = '$profile/help';
   static String legal(LegalDocument document) => '$helpAbout/legal/${document.name}';
 
-  /// الرموز والمعرّفات فيها '/' (EUR/USD) - بتنشفّر كجزء واحد، وgo_router بيفكّها
+  /// الرموز والمعرّفات فيها '/' (XAU/USD) - بتنشفّر كجزء واحد، وgo_router بيفكّها
   static String _segment(String value) => Uri.encodeComponent(value);
 }

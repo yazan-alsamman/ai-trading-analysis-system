@@ -119,13 +119,12 @@ class CachingNotificationsRepository with BackgroundCacheWrites implements Notif
   }) : _clock = clock ?? DateTime.now;
 
   /// R6a: بادئة المصدر بمفتاح الكاش. R6d: الصندوق حقيقي دايمًا ([realSourceKey])؛
-  /// صفوف `sim:` القديمة (قبل R6d) ما بتنقرا أبدًا وبتنمسح مع الحساب.
+  /// صفوف `sim:` القديمة (قبل R6d) ما بتنقرا أبدًا وبتنمسح مرة وحدة عند الإقلاع (G1).
   static const realSourceKey = 'real';
-  static const simulatedSourceKey = 'sim';
 
   final NotificationsRepository source;
 
-  /// [realSourceKey] أو [simulatedSourceKey]
+  /// [realSourceKey] (G1: ما في غيره)
   final String sourceKey;
 
   /// مفتاح الكاش (عمود `language`): `<source>:<lang>`

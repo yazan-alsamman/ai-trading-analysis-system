@@ -85,22 +85,12 @@ extension AppNavigator on BuildContext {
 
   // ── Markets ───────────────────────────────────────────────
 
-  /// شاشة الأداة، جوّا التبويب الحالي. ضغطة مزدوجة ما بتفتح شاشتين.
-  Future<void> pushMarket(String symbol) async {
-    if (!_claimPush()) return;
-    await _router.push<void>(AppRoutes.market(symbol, tab: _currentTab));
-  }
+  /// G2: الـ Home = شاشة الذهب (شاشة الأداة انحذفت). كل مدخل كان يفتحها
+  /// (سعر رأس Signals، إشعار تنبيه سعر، صف تنبيه، وسم أداة بخبر / منشور) بيروح
+  /// لتبويب Home على جذره. من أي تبويب أو من شاشة فوق الـ shell.
+  void goToGold() => _router.go(AppRoutes.home);
 
   // ── Signals ───────────────────────────────────────────────
-
-  /// تفاصيل إشارة (قائمة Signals، أو نتيجة "Request analysis") - جوّا التبويب
-  /// الحالي، نفس حماية الضغطة المزدوجة تبع [pushMarket].
-  /// [symbol] معروف من الصف، فالعنوان (Hero) بيطلع من أول إطار حتى أثناء التحميل.
-  Future<void> pushSignalDetail(String signalId, {required String symbol}) async {
-    if (!_claimPush()) return;
-    final tab = AppRoutes.tabOf(_router.routerDelegate.currentConfiguration.uri.path) ?? ShellTab.signals;
-    await _router.push<void>(AppRoutes.signalDetail(signalId, symbol: symbol, tab: tab));
-  }
 
   /// R7a: تفاصيل AI setup (قسم Signals، شاشة الأداة، إشعار `ai_setup`) - جوّا
   /// التبويب الحالي، نفس حماية الضغطة المزدوجة.
@@ -113,18 +103,6 @@ extension AppNavigator on BuildContext {
   Future<void> pushChartAnalysis(String analysisId) async {
     if (!_claimPush()) return;
     await _router.push<void>(AppRoutes.chartAnalysis(analysisId));
-  }
-
-  /// Insights من سطر الدقة - نفس حماية الضغطة المزدوجة تبع [pushMarket]
-  Future<void> pushInsights() async {
-    if (!_claimPush()) return;
-    await _router.push<void>(AppRoutes.insights);
-  }
-
-  /// AI insights (النطاق المعتاد، الـ rule-based setups، TRIAD) من تبويب Signals
-  Future<void> pushAiInsights() async {
-    if (!_claimPush()) return;
-    await _router.push<void>(AppRoutes.aiInsights);
   }
 
   /// المدرّب التدريبي من تبويب Signals
@@ -141,13 +119,6 @@ extension AppNavigator on BuildContext {
 
   /// "جرّب مرة تانية": الجلسة الجديدة محل المنتهية
   void replaceCoachSession(String sessionId) => _router.pushReplacement(AppRoutes.coachSession(sessionId));
-
-  /// Backtest من "Test on past data" بـ Strategy (بيقرأ الاستراتيجية المحفوظة)
-  /// - على الجذر فوق الـ sheet، والرجوع بيرجّع لها. نفس حماية الضغطة المزدوجة.
-  Future<void> pushBacktest() async {
-    if (!_claimPush()) return;
-    await _router.push<void>(AppRoutes.backtest);
-  }
 
   // ── Membership ────────────────────────────────────────────
 
@@ -184,6 +155,12 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.expertDashboardMessages(tab: _currentTab));
   }
 
+  /// R6e: قائمة مشتركين الخبير
+  Future<void> pushExpertDashboardSubscribers() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.expertDashboardSubscribers(tab: _currentTab));
+  }
+
   Future<void> pushOwnExpertPreview() async {
     if (!_claimPush()) return;
     await _router.push<void>(AppRoutes.expertDashboardPreview(tab: _currentTab));
@@ -194,7 +171,7 @@ extension AppNavigator on BuildContext {
   Future<void> pushNewsDetail(String articleId) => _router.push<void>(AppRoutes.newsDetail(articleId));
 
   /// N1: قارئ المقال الأصلي (شاشة كاملة بدون شريط سفلي) - نفس حماية الضغطة
-  /// المزدوجة تبع [pushMarket]
+  /// المزدوجة تبع [pushAiSetup]
   Future<void> pushNewsReader(String articleId) async {
     if (!_claimPush()) return;
     await _router.push<void>(AppRoutes.newsReader(articleId));

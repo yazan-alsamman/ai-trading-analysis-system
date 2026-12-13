@@ -486,10 +486,9 @@ void main() {
       expect(q.closed, isTrue);
     });
 
-    test('Home row, Market screen and Signals header read the same Quote.changePercent', () {
+    test('Home gold header and Signals header read the same Quote.changePercent', () {
       for (final path in [
-        'lib/features/home/widgets/watchlist_row.dart',
-        'lib/features/markets/views/market_screen.dart',
+        'lib/features/home/widgets/gold_header_card.dart',
         'lib/features/signals/widgets/ai_setups_section.dart',
       ]) {
         expect(File(path).readAsStringSync(), contains('quote.changePercent'), reason: path);

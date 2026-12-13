@@ -36,7 +36,7 @@ import '../../helpers/fake_api.dart';
 import '../../helpers/fake_auth_api.dart';
 import '../../helpers/fake_posts_repository.dart';
 import '../../helpers/test_app.dart';
-import 'posts_test.dart' show feedOf, goldReal, openComposer, openPosts, sheetField;
+import 'posts_test.dart' show feedOf, goldReal, noInstrument, openComposer, openPosts, sheetField;
 
 AppLocalizations l10nFor(String locale) => AppLocalizations(Locale(locale));
 
@@ -494,7 +494,7 @@ void main() {
       }
 
       await tester.pumpWidget(const SizedBox());
-      await openPosts(tester); // الـ resolver محاكى: ما في أداة حقيقية
+      await openPosts(tester, overrides: [noInstrument()]); // G1: الخادم ما بيعرض الذهب: ما في أداة
       await openComposer(tester);
       expect(find.text('Instrument (optional)'), findsNothing);
       expect(find.byType(ChoiceChip), findsNothing);
@@ -502,7 +502,7 @@ void main() {
 
     final cases = <(String, Object, String, String)>[
       ('403', const ApiException(ApiErrorKind.forbidden, statusCode: 403),
-          'Posting isn’t open to your account yet. Your text is kept.', 'النشر غير متاح لحسابك بعد. نصّك محفوظ.'),
+          'You can’t post from this account right now. Your text is kept.', 'لا يمكنك النشر من هذا الحساب الآن. نصّك محفوظ.'),
       ('429', const ApiException(ApiErrorKind.rateLimited, statusCode: 429, retryAfter: Duration(minutes: 90)),
           'You’ve reached today’s post limit. Try again in 2 h.', 'بلغت حدّ المنشورات اليوم. حاول مجددًا بعد 2 س.'),
       ('422', const ApiException(ApiErrorKind.validation, statusCode: 422),

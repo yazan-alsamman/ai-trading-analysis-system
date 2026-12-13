@@ -23,7 +23,6 @@ import 'package:trading_app/features/markets/widgets/price_chart.dart';
 import 'package:trading_app/features/notifications/data/notifications_repository.dart';
 import 'package:trading_app/features/notifications/models/app_notification.dart';
 import 'package:trading_app/features/signals/data/ai_setups_repository.dart';
-import 'package:trading_app/features/signals/data/signal_profile_repository.dart';
 import 'package:trading_app/features/signals/models/ai_setup.dart';
 import 'package:trading_app/core/widgets/direction_badge.dart';
 import 'package:trading_app/features/signals/view_models/ai_setups_view_model.dart';
@@ -115,7 +114,7 @@ Future<FakeAiSetupsServer> _pump(
     TestApp(initialRoute: route),
     locale: locale,
     prefs: {themeModeStorageKey: theme, ...prefs},
-    overrides: [...aiSetupsOverrides(s, aiSetups: aiSetups), ...extra],
+    overrides: [...aiSetupsOverrides(s, real: aiSetups ? const {'XAU/USD': kTestGoldId} : const <String, String>{}), ...extra],
   ));
   await tester.pumpAndSettle();
   return s;
@@ -294,7 +293,7 @@ void main() {
   // ── Data + view models ───────────────────────────────────────
 
   group('repository + view models', () {
-    test('aiSetups off → no repository, no instrument, nothing requested', () async {
+    test('gold not listed by the server → no AI instrument, nothing requested', () async {
       final server = FakeAiSetupsServer(predictions: _pastThree());
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
@@ -302,10 +301,9 @@ void main() {
         sharedPreferencesProvider.overrideWithValue(prefs),
         authStateProvider.overrideWithValue(const SignedIn(UserModel(id: 'u1', email: 'a@b.c'))),
         connectivityOverride(),
-        ...aiSetupsOverrides(server, aiSetups: false),
+        ...aiSetupsOverrides(server, real: const {}),
       ]);
       addTearDown(c.dispose);
-      expect(c.read(aiSetupsRepositoryProvider), isNull);
       expect(c.read(aiSetupSymbolsProvider), isEmpty);
       expect(server.adapter.requests, isEmpty);
     });
@@ -606,7 +604,8 @@ void main() {
         tester,
         AppRoutes.signals,
         server: FakeAiSetupsServer(predictions: _pastThree(), notifications: [_armed()]),
-        prefs: {LocalSignalProfileRepository.storageKey: jsonEncode(profile)},
+        // G1: a strategy left on the device (old key) is never read
+        prefs: {'signal_profile': jsonEncode(profile)},
       );
       expect(find.text('AI setups · 15m'), findsOneWidget);
       expect(find.byType(AiSetupCard), findsOneWidget);
@@ -615,7 +614,7 @@ void main() {
       expect(find.text('EUR/USD'), findsNothing);
     });
 
-    testWidgets('aiSetups off: no section at all (never a simulated AI setup)', (tester) async {
+    testWidgets('gold not listed: no AI setups, a calm empty state (never a simulated AI setup)', (tester) async {
       await _pump(tester, AppRoutes.signals, aiSetups: false);
       expect(find.byType(AiSetupsSection), findsOneWidget);
       expect(find.text('AI setups · 15m'), findsNothing);
@@ -674,8 +673,6 @@ void main() {
       expect(find.text('2400.50'), findsOneWidget);
       final chart = tester.widget<PriceChart>(find.byType(PriceChart));
       expect(chart.levels, const ChartLevels(entry: 2400.5, stop: 2396.0, target: 2407.25));
-      expect(chart.read, isNull);
-      expect(chart.forecast, isNull);
 
       expect(_eyebrow('Confidence'), findsNothing);
       expect(find.textContaining('Grade'), findsNothing);
@@ -797,40 +794,35 @@ void main() {
 
   // ── Market, Home, notifications ─────────────────────────────
 
-  group('Market chart, Home badge, notification tap', () {
-    testWidgets('gold Market: the current setup draws its levels and a card under the chart', (tester) async {
+  group('Home chart + AI setup line, notification tap', () {
+    // G2: Home is the gold screen; its chart draws the current setup's levels
+    testWidgets('Home chart: the current setup draws its levels; the AI setup line opens it', (tester) async {
       await _pump(
         tester,
-        AppRoutes.market('XAU/USD'),
+        AppRoutes.home,
         server: FakeAiSetupsServer(notifications: [_armed()]),
         height: 3000,
       );
       final chart = tester.widget<PriceChart>(find.byType(PriceChart).first);
       expect(chart.levels, const ChartLevels(entry: 2400.5, stop: 2396.0, target: 2407.25));
-      expect(chart.read, isNull);
-      expect(find.text('AI setup'), findsOneWidget);
-      await tester.tap(find.text('AI setup'));
+      expect(find.text('AI setup: Buy gold'), findsOneWidget);
+      await tester.tap(find.text('AI setup: Buy gold'));
       await tester.pumpAndSettle();
       expect(find.byType(AiSetupDetailScreen), findsOneWidget);
     });
 
-    testWidgets('gold Market without a current setup: no levels, no card', (tester) async {
+    testWidgets('Home chart without a current setup: no levels, no AI setup line', (tester) async {
       await _pump(
         tester,
-        AppRoutes.market('XAU/USD'),
+        AppRoutes.home,
         server: FakeAiSetupsServer(notifications: [_armed(state: 'CLOSED')], predictions: _pastThree()),
         height: 3000,
       );
       expect(tester.widget<PriceChart>(find.byType(PriceChart).first).levels, isNull);
-      expect(find.text('AI setup'), findsNothing);
+      expect(find.textContaining('AI setup'), findsNothing);
     });
 
-    testWidgets('Home gold row: "AI setup · Long" only while a setup is current', (tester) async {
-      await _pump(tester, AppRoutes.home, server: FakeAiSetupsServer(notifications: [_armed()]));
-      expect(find.text('AI setup · Long'), findsOneWidget);
-    });
-
-    testWidgets('Home gold row: no badge without a current setup', (tester) async {
+    testWidgets('Home: an expired setup shows no AI setup line', (tester) async {
       await _pump(tester, AppRoutes.home, server: FakeAiSetupsServer(notifications: [_armed(state: 'EXPIRED')]));
       expect(find.textContaining('AI setup'), findsNothing);
     });

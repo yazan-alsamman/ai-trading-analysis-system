@@ -2,7 +2,6 @@
 // local alerts on the 3 simulated pairs, routed by the I1/R4 resolver. Fake Dio
 // only - never the real network.
 
-import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -20,14 +19,12 @@ import 'package:trading_app/core/storage/preferences_provider.dart';
 import 'package:trading_app/core/widgets/source_tag.dart';
 import 'package:trading_app/features/alerts/data/alerts_repository.dart';
 import 'package:trading_app/features/alerts/data/api_alerts_repository.dart';
-import 'package:trading_app/features/alerts/data/hybrid_alerts_repository.dart';
 import 'package:trading_app/features/alerts/models/price_alert.dart';
 import 'package:trading_app/features/alerts/view_models/alerts_view_model.dart';
 import 'package:trading_app/features/alerts/widgets/alerts_section.dart';
 import 'package:trading_app/features/auth/auth_state.dart';
 import 'package:trading_app/features/markets/data/instrument_resolver.dart';
-import 'package:trading_app/features/markets/models/market_models.dart';
-import 'package:trading_app/features/markets/views/market_screen.dart';
+import 'package:trading_app/features/home/views/home_screen.dart';
 import 'package:trading_app/features/notifications/views/notifications_screen.dart';
 import 'package:trading_app/l10n/app_localizations.dart';
 import 'package:trading_app/models/user_model.dart';
@@ -128,16 +125,6 @@ final class _Server {
   }
 }
 
-/// تنبيه محلي (محاكاة) بصيغة التخزين
-Map<String, Object?> _local(String id, String symbol, {double value = 1.1}) => PriceAlertDto.toJson(PriceAlert(
-      id: id,
-      symbol: symbol,
-      condition: AlertCondition.crossesAbove,
-      value: value,
-      status: AlertStatus.active,
-      createdAt: kTestNow.subtract(const Duration(hours: 2)),
-    ));
-
 final class _Active extends AppActiveNotifier {
   @override
   bool build() => true;
@@ -148,20 +135,20 @@ final class _Active extends AppActiveNotifier {
 List<Override> _realOverrides(_Server server, {Map<String, String> real = const {'XAU/USD': _goldId}}) => [
       apiConfigProvider.overrideWithValue(const ApiConfig(
         baseUrl: kTestApiBaseUrl,
-        realApi: {ApiFeature.markets, ApiFeature.alerts},
       )),
       apiClientProvider.overrideWithValue(fakeApiClient(server.adapter)),
       instrumentResolverProvider.overrideWithValue(FakeInstrumentResolver(real: real)),
       appActiveProvider.overrideWith(_Active.new),
+      // G1: the real (server) alerts, not testScope's in-memory default
+      alertsRepositoryProvider.overrideWith(createAlertsRepository),
     ];
 
 Future<ProviderContainer> _container(
   _Server server, {
-  List<Map<String, Object?>> local = const [],
   Map<String, String> real = const {'XAU/USD': _goldId},
   FakeConnectivitySource? connectivity,
 }) async {
-  SharedPreferences.setMockInitialValues({LocalAlertsRepository.storageKey: jsonEncode(local)});
+  SharedPreferences.setMockInitialValues({});
   FlutterSecureStorage.setMockInitialValues({'app_locale': 'en'});
   final prefs = await SharedPreferences.getInstance();
   final c = ProviderContainer(overrides: [
@@ -183,13 +170,11 @@ PriceAlert _byId(ProviderContainer c, String id) => _alerts(c).firstWhere((a) =>
 
 const _goldDraft = AlertDraft(symbol: 'XAU/USD', condition: AlertCondition.crossesAbove, value: 2700.5, note: 'tp1');
 
-Future<void> _pumpNotificationsAlerts(WidgetTester tester, _Server server,
-    {String locale = 'en', List<Map<String, Object?>> local = const []}) async {
+Future<void> _pumpNotificationsAlerts(WidgetTester tester, _Server server, {String locale = 'en'}) async {
   usePhoneSize(tester, height: 1400);
   await tester.pumpWidget(await testScope(
     const TestApp(home: NotificationsScreen()),
     locale: locale,
-    prefs: {LocalAlertsRepository.storageKey: jsonEncode(local)},
     overrides: _realOverrides(server),
   ));
   await tester.pumpAndSettle();
@@ -305,63 +290,25 @@ void main() {
       expect(await repo.delete('missing'), isNull);
       expect(repo.restorable('r0'), isFalse);
       expect(() => repo.restore(paused), throwsUnsupportedError);
-      expect(await repo.applyPrice('r0', price: 99999, at: kTestNow), isNull);
-      expect(await repo.expireDue(kTestNow.add(const Duration(days: 999))), isEmpty);
     });
   });
 
-  group('hybrid routing by the resolver', () {
-    test('XAU/USD (real) → the server; EUR/USD (simulated) → local, no request', () async {
+  group('G1: every alert is on the server (no local alerts, no hybrid)', () {
+    test('XAU/USD → the server, with the resolver id', () async {
       final server = _Server();
       final c = await _container(server);
-      final local = await _vm(c).create(const AlertDraft(symbol: 'EUR/USD', condition: AlertCondition.crossesAbove, value: 1.2));
-      expect(local!.remote, isFalse);
-      expect(server.sent('POST'), isEmpty);
       final remote = await _vm(c).create(_goldDraft);
       expect(remote!.remote, isTrue);
       expect(server.sent('POST', '/me/price-alerts'), hasLength(1));
-      expect(_alerts(c).map((a) => a.id), containsAll([local.id, remote.id]));
+      expect(server.sent('POST').single.data['instrument_id'], _goldId);
+      expect(_alerts(c).single.id, remote.id);
     });
 
-    test('one list, never mixed: local gold alerts (pre-R6a) and server alerts off the catalog are hidden', () async {
-      final server = _Server([_remote('gold-1'), _remote('btc-1', symbol: 'BTC/USDT')]);
-      final c = await _container(server, local: [_local('eur-1', 'EUR/USD'), _local('old-gold', 'XAU/USD', value: 2000)]);
-      final ids = {for (final a in _alerts(c)) a.id: a.remote};
-      expect(ids, {'gold-1': true, 'eur-1': false});
-    });
-
-    test('no real instrument → no request at all (all local, like before)', () async {
+    test('gold not listed by the server: Set alert is unavailable; the list still comes from the server', () async {
       final server = _Server([_remote('gold-1')]);
-      final c = await _container(server, real: const {}, local: [_local('gold-local', 'XAU/USD', value: 2000)]);
-      expect(_alerts(c).single.id, 'gold-local');
-      expect(server.requests, isEmpty);
-    });
-
-    test('a server failure after a good read keeps the last server list; the first failure is an error', () async {
-      final server = _Server([_remote('gold-1')]);
-      final hybrid = HybridAlertsRepository(
-        real: ApiAlertsRepository(fakeApiClient(server.adapter), instrumentId: (_) async => _goldId, clock: () => kTestNow),
-        local: InMemoryAlertsRepository(clock: () => kTestNow),
-        resolver: FakeInstrumentResolver(real: {'XAU/USD': _goldId}),
-      );
-      server.fail = (o) => o.uri.path.endsWith('/me/price-alerts') ? const FakeReply(500, {'detail': 'x'}) : null;
-      await expectLater(hybrid.list(), throwsA(isA<ApiException>()));
-      server.fail = null;
-      expect((await hybrid.list()).single.id, 'gold-1');
-      server.fail = (_) => FakeReply.fail((o) => DioException.connectionError(requestOptions: o, reason: 'down'));
-      expect((await hybrid.list()).single.id, 'gold-1');
-      expect(hybrid.restorable('gold-1'), isFalse);
-    });
-
-    test('the app never fires or expires a server alert (price checks skip it)', () async {
-      final server = _Server([_remote('gold-1', value: 2000)]);
-      final c = await _container(server);
-      final triggered = await _vm(c).checkQuotes({
-        'XAU/USD': Quote(symbol: 'XAU/USD', price: 2100, reference: 2000, time: kTestNow),
-      });
-      expect(triggered, isEmpty);
-      expect(_byId(c, 'gold-1').status, AlertStatus.active);
-      expect(server.sent('PATCH'), isEmpty);
+      final c = await _container(server, real: const {});
+      expect(c.read(alertsAvailableProvider('XAU/USD')), isFalse);
+      expect(_alerts(c).single.id, 'gold-1');
     });
   });
 
@@ -392,31 +339,27 @@ void main() {
       expect(_alerts(c).single.id, 'gold-2');
     });
 
-    test('background commits; a local alert is still deleted at once (restorable)', () async {
+    test('background commits the pending delete', () async {
       final server = _Server([_remote('gold-1')]);
-      final c = await _container(server, local: [_local('eur-1', 'EUR/USD')]);
-      await _vm(c).remove('eur-1');
-      expect(_vm(c).isRemovalPending('eur-1'), isFalse);
+      final c = await _container(server);
       await _vm(c).remove('gold-1');
+      expect(_vm(c).isRemovalPending('gold-1'), isTrue);
       (c.read(appActiveProvider.notifier) as _Active).set(false);
       await Future<void>.delayed(const Duration(milliseconds: 20));
       expect(server.sent('DELETE', '/gold-1'), hasLength(1));
     });
 
-    test('offline: server alerts need a connection (nothing changes); local alerts still work', () async {
+    test('offline: alerts need a connection (nothing changes, nothing sent)', () async {
       final connectivity = FakeConnectivitySource();
       final server = _Server([_remote('gold-1')]);
-      final c = await _container(server, local: [_local('eur-1', 'EUR/USD')], connectivity: connectivity);
+      final c = await _container(server, connectivity: connectivity);
       c.read(networkStatusProvider.notifier).set(NetworkStatus.offline);
       await expectLater(_vm(c).remove('gold-1'), throwsA(isA<AlertsOfflineException>()));
       await expectLater(_vm(c).create(_goldDraft), throwsA(isA<AlertsOfflineException>()));
       await expectLater(_vm(c).setActive('gold-1', active: false), throwsA(isA<AlertsOfflineException>()));
       expect(_byId(c, 'gold-1').status, AlertStatus.active);
-      await _vm(c).setActive('eur-1', active: false);
-      expect(_byId(c, 'eur-1').status, AlertStatus.paused);
-      expect(await _vm(c).create(const AlertDraft(symbol: 'GBP/USD', condition: AlertCondition.crossesAbove, value: 1.4)),
-          isNotNull);
       expect(server.sent('POST'), isEmpty);
+      expect(server.sent('PATCH'), isEmpty);
     });
   });
 
@@ -451,16 +394,17 @@ void main() {
   });
 
   group('UI', () {
-    testWidgets('Market (XAU/USD real + alerts on): Set alert is back and creates on the server', (tester) async {
+    // G2: Set alert lives on Home (the gold screen); the list is in Notifications → Alerts
+    testWidgets('Home (XAU/USD real): Set alert creates on the server; the alert is in Notifications → Alerts',
+        (tester) async {
       final server = _Server();
       usePhoneSize(tester, height: 1800);
       await tester.pumpWidget(await testScope(
-        const TestApp(home: MarketScreen(symbol: 'XAU/USD')),
+        const TestApp(home: HomeScreen()),
         overrides: _realOverrides(server),
       ));
       await tester.pumpAndSettle();
       expect(find.text('Set alert'), findsOneWidget);
-      expect(find.byType(AlertsSection), findsOneWidget);
       await tester.tap(find.text('Set alert'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Create alert'));
@@ -468,8 +412,9 @@ void main() {
       final body = server.sent('POST', '/me/price-alerts').single.data as Map;
       expect(body['instrument_id'], _goldId);
       expect(body['repeat'], 'once');
-      expect(find.text('YOUR ALERTS'), findsOneWidget);
-      expect(find.byType(AlertRow), findsOneWidget);
+      expect(find.byType(AlertRow), findsNothing, reason: 'no alert list on Home');
+      final container = ProviderScope.containerOf(tester.element(find.byType(HomeScreen)));
+      expect(container.read(alertsViewModelProvider).requireValue, hasLength(1));
     });
 
     testWidgets('Set alert on the server: the limit (400) is explained and the draft stays', (tester) async {
@@ -479,7 +424,7 @@ void main() {
             : null;
       usePhoneSize(tester, height: 1800);
       await tester.pumpWidget(await testScope(
-        const TestApp(home: MarketScreen(symbol: 'XAU/USD')),
+        const TestApp(home: HomeScreen()),
         locale: 'ar',
         overrides: _realOverrides(server),
       ));
@@ -493,48 +438,38 @@ void main() {
       expect(find.text('ملاحظة'), findsOneWidget);
     });
 
-    // U3: real (server) alert rows carry no source tag; simulated keep "Simulated"
-    testWidgets('Notifications → Alerts: real alert row has no source tag, simulated keeps "Simulated"', (tester) async {
+    // U3 / G1: alert rows carry no source tag (every alert is real)
+    testWidgets('Notifications → Alerts: no source tag, nothing says Simulated or Live', (tester) async {
       final server = _Server([_remote('gold-1')]);
-      await _pumpNotificationsAlerts(tester, server, local: [_local('eur-1', 'EUR/USD')]);
+      await _pumpNotificationsAlerts(tester, server);
       final gold = _rowOf('XAU/USD');
-      final eur = _rowOf('EUR/USD');
       expect(find.descendant(of: gold, matching: find.byType(SourceTag)), findsNothing);
-      expect(find.byWidgetPredicate((w) => w is SourceTag && w.kind == SourceKind.live), findsNothing);
+      expect(find.byType(SourceTag), findsNothing);
       expect(find.text('Live'), findsNothing);
-      expect(find.descendant(of: eur, matching: find.text('Simulated')), findsOneWidget);
+      expect(find.text('Simulated'), findsNothing);
       expect(find.textContaining('XAU/USD · Rises to'), findsOneWidget);
-      // screen reader: real = instrument + condition + state, no "Live"
-      expect(_rowLabel(tester, gold), allOf(startsWith('XAU/USD · Rises to'), isNot(contains('Live'))));
-      expect(_rowLabel(tester, eur), contains('Simulated'));
+      // screen reader: instrument + condition + state, no "Live" / "Simulated"
+      expect(_rowLabel(tester, gold),
+          allOf(startsWith('XAU/USD · Rises to'), isNot(contains('Live')), isNot(contains('Simulated'))));
     });
 
-    testWidgets('Arabic: real alert row has no مباشر (tag or label), simulated keeps محاكاة', (tester) async {
+    testWidgets('Arabic: no مباشر and no محاكاة (tag or label)', (tester) async {
       final server = _Server([_remote('gold-1', note: 'هدف أول')]);
-      await _pumpNotificationsAlerts(tester, server, locale: 'ar', local: [_local('eur-1', 'EUR/USD')]);
+      await _pumpNotificationsAlerts(tester, server, locale: 'ar');
       final gold = _rowOf('XAU/USD');
       expect(find.descendant(of: gold, matching: find.byType(SourceTag)), findsNothing);
       expect(find.text('مباشر'), findsNothing);
-      expect(find.descendant(of: _rowOf('EUR/USD'), matching: find.text('محاكاة')), findsOneWidget);
-      expect(_rowLabel(tester, gold), isNot(contains('مباشر')));
-      expect(_rowLabel(tester, _rowOf('EUR/USD')), contains('محاكاة'));
+      expect(find.text('محاكاة'), findsNothing);
+      expect(_rowLabel(tester, gold), allOf(isNot(contains('مباشر')), isNot(contains('محاكاة'))));
     });
 
     for (final locale in ['en', 'ar']) {
-      testWidgets('text scale 2 ($locale): real and simulated rows aligned, no gap where the tag was', (tester) async {
+      testWidgets('text scale 2 ($locale): no overflow, the status line sits right under the rule', (tester) async {
         useLargeText(tester);
         final server = _Server([_remote('gold-1')]);
-        await _pumpNotificationsAlerts(tester, server, locale: locale, local: [_local('eur-1', 'EUR/USD')]);
+        await _pumpNotificationsAlerts(tester, server, locale: locale);
         expect(tester.takeException(), isNull);
         final goldRule = find.descendant(of: _rowOf('XAU/USD'), matching: find.textContaining('XAU/USD')).first;
-        final eurRule = find.descendant(of: _rowOf('EUR/USD'), matching: find.textContaining('EUR/USD')).first;
-        // same start edge (left in EN, right in AR)
-        if (locale == 'ar') {
-          expect(tester.getTopRight(goldRule).dx, closeTo(tester.getTopRight(eurRule).dx, 0.5));
-        } else {
-          expect(tester.getTopLeft(goldRule).dx, closeTo(tester.getTopLeft(eurRule).dx, 0.5));
-        }
-        // real row: the status line sits right under the rule (only the 2 px spacer)
         final goldDetails = find.descendant(
             of: find.descendant(of: _rowOf('XAU/USD'), matching: find.byType(Flexible)).first,
             matching: find.byType(Text));

@@ -30,11 +30,10 @@ enum FeatureId {
   alertDelivery,
   assistant,
   researchHistory,
-  savedWorkspaces,
 }
 
-/// نطاق مكتوب بدل "مشمول" فقط (متل "Gold + 7 FX majors")
-enum AccessScope { gold, allInstruments, timeframes, oneWorkspace, multipleWorkspaces }
+/// نطاق مكتوب بدل "مشمول" فقط (متل "All available instruments")
+enum AccessScope { gold, allInstruments, timeframes }
 
 /// وصول خطة لميزة: مشمولة / غير مشمولة / مشمولة بنطاق محدد
 @immutable

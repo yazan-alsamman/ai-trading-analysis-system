@@ -254,7 +254,7 @@ void main() {
             ShellTab.signals.index,
           ));
       await tester.pumpAndSettle();
-      testRouter(tester).push<void>(AppRoutes.insights);
+      testRouter(tester).push<void>(AppRoutes.aiSetup('s1'));
       await settleMocks(tester);
 
       await _container(tester).read(authControllerProvider).endSession();

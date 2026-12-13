@@ -23,7 +23,6 @@ import 'package:trading_app/features/auth/views/login_screen.dart';
 import 'package:trading_app/features/auth/views/otp_screen.dart';
 import 'package:trading_app/features/auth/widgets/auth_scaffold.dart';
 import 'package:trading_app/features/profile/views/security_screen.dart';
-import 'package:trading_app/features/signals/data/signal_profile_repository.dart';
 import 'package:trading_app/l10n/app_localizations.dart';
 import 'package:trading_app/models/user_model.dart';
 import 'package:trading_app/providers/app_providers.dart';
@@ -199,7 +198,7 @@ void main() {
       await auth.login(email: 'lina@example.com', password: 'research42');
       expect(c.read(cacheOwnerProvider), 'uid_lina@example.com');
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(LocalSignalProfileRepository.storageKey, '{"saved":"strategy"}');
+      await prefs.setString(kLegacyNotificationKeys.first, '{"saved":"per-account"}');
 
       await auth.logout();
       expect(api.calls, contains('logout'));
@@ -208,7 +207,7 @@ void main() {
       expect(await SecureStorageService().readAccessToken(), isNull);
       expect(await SecureStorageService().readRefreshToken(), isNull);
       expect(prefs.getString(SessionStore.userKey), isNull);
-      expect(prefs.getString(LocalSignalProfileRepository.storageKey), isNull, reason: 'per-account data cleared');
+      expect(prefs.getString(kLegacyNotificationKeys.first), isNull, reason: 'per-account data cleared');
     });
 
     test('logout offline still signs out locally', () async {

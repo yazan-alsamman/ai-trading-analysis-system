@@ -11,10 +11,12 @@ import 'package:trading_app/features/alerts/data/alerts_repository.dart';
 import 'package:trading_app/features/alerts/models/price_alert.dart';
 import 'package:trading_app/features/alerts/view_models/alerts_view_model.dart';
 
-const _draft = AlertDraft(symbol: 'EUR/USD', condition: AlertCondition.crossesAbove, value: 1.09);
+import '../../helpers/fake_alerts.dart';
+
+const _draft = AlertDraft(symbol: 'XAU/USD', condition: AlertCondition.crossesAbove, value: 2050.5);
 
 /// repository بطلبات بنتحكّم متى بتخلص أو بتفشل
-final class ControlledRepo extends InMemoryAlertsRepository {
+final class ControlledRepo extends FakeAlertsRepository {
   Completer<void>? gate;
   bool failNext = false;
   int creates = 0;
@@ -48,6 +50,8 @@ final class ControlledRepo extends InMemoryAlertsRepository {
 }
 
 void main() {
+  // G1: AlertsViewModel بيقرأ حالة الاتصال (connectivity) قبل الإنشاء
+  TestWidgetsFlutterBinding.ensureInitialized();
   group('PriceAlertDto', () {
     test('parses backend PriceAlertRead', () {
       final a = const PriceAlertDto(Json({
@@ -128,9 +132,9 @@ void main() {
     });
   });
 
-  group('InMemoryAlertsRepository', () {
+  group('FakeAlertsRepository', () {
     test('create, pause, delete, restore', () async {
-      final repo = InMemoryAlertsRepository();
+      final repo = FakeAlertsRepository();
       final a = await repo.create(_draft);
       expect((await repo.list()).single.id, a.id);
       expect((await repo.setActive(a.id, active: false)).isActive, isFalse);
@@ -142,7 +146,7 @@ void main() {
     });
 
     test('a note over 200 characters is rejected', () {
-      final repo = InMemoryAlertsRepository();
+      final repo = FakeAlertsRepository();
       expect(
         repo.create(AlertDraft(symbol: 'EUR/USD', condition: AlertCondition.crossesAbove, value: 1, note: 'x' * 201)),
         throwsArgumentError,
@@ -219,7 +223,8 @@ void main() {
       await container.read(alertsViewModelProvider.future);
       await vm().create(_draft);
       await vm().create(const AlertDraft(symbol: 'XAU/USD', condition: AlertCondition.crossesAbove, value: 2100));
-      expect(container.read(alertsForSymbolProvider('XAU/USD')).value, hasLength(1));
+      // G1: both on gold; an instrument the app no longer lists has none
+      expect(container.read(alertsForSymbolProvider('XAU/USD')).value, hasLength(2));
       expect(container.read(alertsForSymbolProvider('GBP/USD')).value, isEmpty);
     });
   });

@@ -16,7 +16,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trading_app/core/data/json.dart';
 import 'package:trading_app/core/data/network_status.dart';
 import 'package:trading_app/core/format/simple_markdown.dart';
-import 'package:trading_app/core/network/api_config.dart';
 import 'package:trading_app/core/network/api_exception.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/core/widgets/not_advice_notice.dart';
@@ -570,7 +569,7 @@ void main() {
     final hits = <String>[];
     final banned = RegExp(
       r'RuleBasedAssistantRepository|SimulatedChartAnalysisRepository|ReplyKind|AssistantContext|'
-      r'chartReadingText|ChartImageAnalysis\b|ApiFeature\.assistant|ApiFeature\.chartAnalysis|PictureTrend',
+      r'chartReadingText|ChartImageAnalysis\b|ApiFeature|parseRealApi|PictureTrend',
     );
     for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {
       if (!file.path.endsWith('.dart')) continue;
@@ -580,10 +579,6 @@ void main() {
       }
     }
     expect(hits, isEmpty);
-    expect(ApiFeature.values.map((f) => f.name), isNot(contains('assistant')));
-    expect(ApiFeature.values.map((f) => f.name), isNot(contains('chartAnalysis')));
-    // the old flag names in a run command are ignored quietly
-    expect(ApiConfig.parseRealApi('assistant,chartAnalysis,markets'), {ApiFeature.markets});
   });
 
   test('nothing in the assistant feature logs a message, a reply, an image or a URL', () {

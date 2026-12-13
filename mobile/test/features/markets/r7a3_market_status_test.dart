@@ -15,7 +15,8 @@ import 'package:trading_app/core/theme/theme_context.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/core/widgets/direction_text.dart';
 import 'package:trading_app/core/widgets/price_flash.dart';
-import 'package:trading_app/features/home/widgets/watchlist_row.dart';
+import 'package:trading_app/features/home/views/home_screen.dart';
+import 'package:trading_app/features/home/widgets/gold_header_card.dart';
 import 'package:trading_app/features/markets/data/instrument_resolver.dart';
 import 'package:trading_app/features/markets/data/market_dtos.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
@@ -23,7 +24,6 @@ import 'package:trading_app/features/markets/data/market_status.dart';
 import 'package:trading_app/features/markets/models/instrument_catalog.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
 import 'package:trading_app/features/markets/models/market_session.dart';
-import 'package:trading_app/features/markets/views/market_screen.dart';
 import 'package:trading_app/features/markets/widgets/feed_status_pill.dart';
 import 'package:trading_app/features/markets/widgets/market_status_pill.dart';
 import 'package:trading_app/features/signals/widgets/ai_setups_section.dart';
@@ -69,10 +69,7 @@ final class _CalendarResolver implements InstrumentResolver {
   @override
   Future<List<ResolvedInstrument>> resolve() async => [
         for (final entry in kInstrumentCatalog)
-          if (entry.symbol == _gold)
-            ResolvedInstrument(symbol: _gold, id: 'srv-gold', precision: 2, isReal: true, sessionCalendar: calendar)
-          else
-            ResolvedInstrument.simulated(entry),
+          if (entry.symbol == _gold) ResolvedInstrument(symbol: _gold, id: 'srv-gold', precision: 2, sessionCalendar: calendar),
       ];
 }
 
@@ -156,11 +153,12 @@ Future<void> _pumpSignals(
 MarketStatus _pillIn(WidgetTester tester, Finder scope) =>
     tester.widget<MarketStatusPill>(find.descendant(of: scope, matching: find.byType(MarketStatusPill))).status;
 
-Future<void> _openMarketFromHeader(WidgetTester tester) async {
+/// G2: the Signals header price opens Home (the gold screen)
+Future<void> _openGoldFromHeader(WidgetTester tester) async {
   final price = find.descendant(of: find.byType(AiInstrumentHeaderCard), matching: find.byType(PriceFlash));
   await tester.tap(price);
   await tester.pumpAndSettle();
-  expect(find.byType(MarketScreen), findsOneWidget);
+  expect(find.byType(HomeScreen), findsOneWidget);
 }
 
 void main() {
@@ -448,6 +446,8 @@ void main() {
       active.set(true);
       await tester.pump();
       expect(find.text('Market closed'), findsOneWidget);
+      // G1: the server calendar is always real → resume re-reads it; let that request finish
+      await tester.pump(const Duration(milliseconds: 10));
     });
 
     testWidgets('reduced motion: the flip has no animation', (tester) async {
@@ -501,7 +501,7 @@ void main() {
   // ── Screens ─────────────────────────────────────────────────
 
   group('screens share one MarketStatus', () {
-    testWidgets('closed: Signals header and Market screen show the same "Market closed" + Opens; no flash; 24h kept',
+    testWidgets('closed: Signals header and Home show the same "Market closed" + Opens; no flash; 24h kept',
         (tester) async {
       await _pumpSignals(tester, _saturday);
       final header = find.byType(AiInstrumentHeaderCard);
@@ -518,8 +518,8 @@ void main() {
       expect(find.textContaining(_deviceTime(_sundayOpen)), findsNWidgets(2), reason: 'pill line + empty text');
 
       final change = ProviderScope.containerOf(tester.element(header)).read(quoteProvider(_gold))!.changePercent;
-      await _openMarketFromHeader(tester);
-      final market = find.byType(MarketScreen);
+      await _openGoldFromHeader(tester);
+      final market = find.byType(GoldHeaderCard);
       expect(_pillIn(tester, market), headerStatus);
       expect(find.descendant(of: market, matching: find.text('Market closed')), findsOneWidget);
       expect(find.descendant(of: market, matching: find.text('Opens ${_deviceTime(_sundayOpen)}')), findsOneWidget);
@@ -535,12 +535,15 @@ void main() {
       expect(_pillIn(tester, header), MarketStatus.delayed);
       expect(tester.widget<PriceFlash>(find.descendant(of: header, matching: find.byType(PriceFlash))).flash, isTrue);
       expect(find.textContaining('every 15 minutes'), findsOneWidget);
-      await _openMarketFromHeader(tester);
-      expect(_pillIn(tester, find.byType(MarketScreen)), MarketStatus.delayed);
+      await _openGoldFromHeader(tester);
+      expect(_pillIn(tester, find.byType(GoldHeaderCard)), MarketStatus.delayed);
+      expect(tester.widget<PriceFlash>(find.descendant(of: find.byType(GoldHeaderCard), matching: find.byType(PriceFlash))).flash,
+          isTrue);
       expect(find.byType(FeedStatusPill), findsNothing, reason: 'no connection pill for real gold when online');
     });
 
-    testWidgets('Home gold row: the same closed status (pill + spoken Opens), no flash', (tester) async {
+    testWidgets('Home gold header: the same closed status (pill + Opens line, spoken in one node), no flash',
+        (tester) async {
       final semantics = tester.ensureSemantics();
       usePhoneSize(tester, height: 1800);
       await tester.pumpWidget(await testScope(
@@ -551,35 +554,24 @@ void main() {
         ],
       ));
       await tester.pumpAndSettle();
-      final row = find.byWidgetPredicate((w) => w is WatchlistRow && w.instrument.symbol == _gold);
+      final row = find.byWidgetPredicate((w) => w is GoldHeaderCard && w.instrument.symbol == _gold);
       expect(_pillIn(tester, row), MarketStatus.closed(opensAt: _sundayOpen));
-      expect(tester.widget<MarketStatusPill>(find.descendant(of: row, matching: find.byType(MarketStatusPill))).showOpens,
-          isFalse);
+      // G2: the header shows the "Opens …" line (the old row did not)
+      expect(find.descendant(of: row, matching: find.text('Opens ${_deviceTime(_sundayOpen)}')), findsOneWidget);
       expect(tester.widget<PriceFlash>(find.descendant(of: row, matching: find.byType(PriceFlash))).flash, isFalse);
-      expect(tester.getSemantics(row).label, contains('Market closed, opens ${_deviceTime(_sundayOpen)}'));
+      final label = tester.getSemantics(find.descendant(of: row, matching: find.byType(MarketStatusPill))).label;
+      expect(label, startsWith('Gold, '));
+      expect(label, contains(' US dollars, '));
+      expect(label, contains('percent in 24 hours, Market closed, opens ${_deviceTime(_sundayOpen)}'));
+      // G2 stale-data rule: closed + online = no Last updated, no Old data
+      expect(find.textContaining('Last updated'), findsNothing);
+      expect(find.text('Old data'), findsNothing);
       semantics.dispose();
-    });
-
-    testWidgets('simulated pairs unchanged on a closed weekend: feed pill + Simulated tag, no MarketStatus',
-        (tester) async {
-      usePhoneSize(tester, height: 1800);
-      await tester.pumpWidget(await testScope(
-        const TestApp(home: MarketScreen(symbol: 'EUR/USD')),
-        overrides: [
-          ...aiSetupsOverrides(FakeAiSetupsServer()),
-          marketNowProvider.overrideWithValue(() => _saturday),
-        ],
-      ));
-      await tester.pumpAndSettle();
-      expect(find.byType(MarketStatusPill), findsNothing);
-      expect(tester.widget<FeedStatusPill>(find.byType(FeedStatusPill)).status, FeedStatus.live);
-      expect(find.text('Simulated'), findsWidgets);
-      expect(find.text('Market closed'), findsNothing);
     });
 
     for (final locale in ['en', 'ar']) {
       for (final theme in ['light', 'dark']) {
-        testWidgets('text scale 2.0 ($locale, $theme): closed header + Market screen fit, RTL', (tester) async {
+        testWidgets('text scale 2.0 ($locale, $theme): closed Signals header + Home fit, RTL', (tester) async {
           useLargeText(tester);
           await _pumpSignals(tester, _saturday, locale: locale, theme: theme, height: 3200);
           final header = find.byType(AiInstrumentHeaderCard);
@@ -587,8 +579,8 @@ void main() {
           expect(find.descendant(of: header, matching: find.text(word)), findsOneWidget);
           expect(Directionality.of(tester.element(header)), locale == 'ar' ? TextDirection.rtl : TextDirection.ltr);
           expect(tester.takeException(), isNull);
-          await _openMarketFromHeader(tester);
-          expect(find.descendant(of: find.byType(MarketScreen), matching: find.text(word)), findsOneWidget);
+          await _openGoldFromHeader(tester);
+          expect(find.descendant(of: find.byType(GoldHeaderCard), matching: find.text(word)), findsOneWidget);
           expect(tester.takeException(), isNull);
         });
       }

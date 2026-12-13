@@ -128,7 +128,7 @@ final class _Launcher implements ExternalLinkLauncher {
 /// الأخبار على الخادم الوهمي (المصدر الحقيقي + الكاش الحقيقي، بدون `news` بـ
 /// USE_REAL_API: الأخبار حقيقية دايمًا)
 List<Override> _overrides(_Server server, {int pageSize = 30, _Launcher? launcher, FakeReaderPages? pages}) => [
-      apiConfigProvider.overrideWithValue(const ApiConfig(baseUrl: kTestApiBaseUrl, realApi: {})),
+      apiConfigProvider.overrideWithValue(const ApiConfig(baseUrl: kTestApiBaseUrl)),
       apiClientProvider.overrideWithValue(fakeApiClient(server.adapter)),
       newsSourceRepositoryProvider.overrideWith((ref) => ApiNewsRepository(ref.watch(apiClientProvider), pageSize: pageSize)),
       newsRepositoryProvider.overrideWith(createNewsRepository),
@@ -190,14 +190,12 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('news is always real (simulated news deleted)', () {
-    test('the real repository with or without `news` in USE_REAL_API', () async {
-      for (final realApi in [<ApiFeature>{}, {ApiFeature.news}]) {
-        final c = ProviderContainer(overrides: [
-          apiConfigProvider.overrideWithValue(ApiConfig(baseUrl: kTestApiBaseUrl, realApi: realApi)),
-        ]);
-        addTearDown(c.dispose);
-        expect(c.read(newsSourceRepositoryProvider), isA<ApiNewsRepository>(), reason: '$realApi');
-      }
+    test('the real repository, with no flag at all (G1: USE_REAL_API is gone)', () async {
+      final c = ProviderContainer(overrides: [
+        apiConfigProvider.overrideWithValue(const ApiConfig(baseUrl: kTestApiBaseUrl)),
+      ]);
+      addTearDown(c.dispose);
+      expect(c.read(newsSourceRepositoryProvider), isA<ApiNewsRepository>());
     });
 
     test('nothing in lib/ references SimulatedNewsRepository or a simulated news path', () {

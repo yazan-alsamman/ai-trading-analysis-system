@@ -11,6 +11,7 @@ import '../data/chart_analysis_repository.dart';
 import '../data/chart_image_picker.dart';
 import '../models/assistant_models.dart';
 import '../models/chart_analysis.dart';
+import '../../markets/models/instrument_catalog.dart';
 import 'chart_quota_view_model.dart';
 
 /// حالة تحليل الصورة المختارة
@@ -34,7 +35,7 @@ final class AssistantState {
   });
 
   /// السياق الافتراضي: الذهب (الأداة الحقيقية، ونفس افتراض الخادم)
-  static const String defaultSymbol = 'XAU/USD';
+  static const String defaultSymbol = kGoldSymbol;
 
   /// الأقدم أول
   final List<ChatMessage> messages;
@@ -182,8 +183,7 @@ class AssistantViewModel extends Notifier<AssistantState> {
     if (symbol == null) return null;
     try {
       final resolved = await ref.read(resolvedInstrumentsProvider.future);
-      final r = resolved[symbol];
-      return r != null && r.isReal ? r.id : null;
+      return resolved[symbol]?.id;
     } catch (_) {
       return null;
     }

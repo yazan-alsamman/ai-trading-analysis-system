@@ -170,12 +170,4 @@ class ApiAlertsRepository implements AlertsRepository {
   /// ما في route: الحذف بيتأجّل (Undo بيلغيه قبل ما ينبعت)
   @override
   Future<PriceAlert> restore(PriceAlert alert) async => throw UnsupportedError('The server has no restore route');
-
-  /// الخادم بيفحص الأسعار
-  @override
-  Future<PriceAlert?> applyPrice(String id, {required double price, required DateTime at}) async => null;
-
-  /// الخادم بينهي المدة
-  @override
-  Future<List<PriceAlert>> expireDue(DateTime now) async => const [];
 }

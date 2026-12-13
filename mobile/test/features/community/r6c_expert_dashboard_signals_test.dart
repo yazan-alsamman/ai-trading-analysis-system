@@ -496,7 +496,6 @@ void main() {
         overrides: [
           apiConfigProvider.overrideWithValue(const ApiConfig(
             baseUrl: kTestApiBaseUrl,
-            realApi: {ApiFeature.notifications, ApiFeature.markets, ApiFeature.alerts},
           )),
           apiClientProvider.overrideWithValue(fakeApiClient(adapter)),
           notificationsSourceRepositoryProvider.overrideWith((ref) => ApiNotificationsRepository(ref.watch(apiClientProvider))),

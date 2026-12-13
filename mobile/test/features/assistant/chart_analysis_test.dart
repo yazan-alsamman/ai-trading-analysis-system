@@ -33,7 +33,6 @@ import 'package:trading_app/features/assistant/views/chart_analysis_screen.dart'
 import 'package:trading_app/features/assistant/widgets/chat_messages.dart';
 import 'package:trading_app/features/assistant/widgets/quota_line.dart';
 import 'package:trading_app/features/markets/data/instrument_resolver.dart';
-import 'package:trading_app/features/markets/views/market_screen.dart';
 import 'package:trading_app/features/signals/widgets/ai_setup_widgets.dart';
 import 'package:trading_app/l10n/app_localizations.dart';
 
@@ -806,22 +805,6 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
-  });
-
-  // ── Simulated pairs keep working ──────────────────────────────
-
-  testWidgets('simulated pairs still work and stay tagged (EUR/USD Market: read, Request analysis, forecast)',
-      (tester) async {
-    usePhoneSize(tester, height: 3000);
-    await tester.pumpWidget(await testScope(
-      TestApp(initialRoute: AppRoutes.market('EUR/USD')),
-      overrides: aiSetupsOverrides(FakeAiSetupsServer()),
-    ));
-    await tester.pumpAndSettle();
-    expect(find.byType(MarketScreen), findsOneWidget);
-    expect(find.text('Simulated'), findsWidgets);
-    expect(find.text('Request analysis'), findsOneWidget);
-    expect(find.text('Forecast'), findsOneWidget);
   });
 
   test('AR texts exist for every chart error', () {

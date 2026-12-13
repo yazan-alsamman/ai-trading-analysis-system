@@ -5,21 +5,15 @@ import '../../../core/format/formatters.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/direction_text.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../forecast/models/forecast_path.dart';
-import '../../forecast/widgets/forecast_legend.dart';
-import '../../signals/models/opportunity.dart';
 import '../models/market_models.dart';
 import '../view_models/market_view_model.dart';
 
-/// رسم الأسعار (Syncfusion): شموع / خط / مساحة + المؤشرات + مناطق النموذج.
+/// رسم الأسعار (Syncfusion): شموع / خط / مساحة + المؤشرات + مستويات AI setup حقيقي.
 ///
 /// - السحب أفقيًا للتاريخ، القرص للتكبير، والضغط المطوّل لقراءة شمعة.
 /// - الحركة بتصير بس لما يتغيّر الإطار أو النوع (350ms)؛ النبضات الحيّة
 ///   بتحدّث آخر شمعة بدون حركة.
 /// - RSI و MACD بلوحات تحت الرسم ومحاذاة محورها مع الرسم الرئيسي.
-/// - توقّع النموذج ([forecast]): خط متقطّع بنفسجي على المسار المتوقّع + نطاق
-///   ناعم (low / high) من آخر شمعة، بيلحق آخر شمعة مع النبضات بدون طلب
-///   ([ForecastPath.followFrom])، بدون حركة رسم، والقراءة بالضغط المطوّل بتقراه.
 /// R7a: مستويات AI setup حقيقي (من الخادم بس): خط لكل واحد موجود، مع تسميته
 @immutable
 final class ChartLevels {
@@ -47,9 +41,7 @@ class PriceChart extends StatefulWidget {
     required this.timeframe,
     required this.chartType,
     required this.indicators,
-    this.read,
     this.levels,
-    this.forecast,
     this.height = mainHeight,
     this.animated = true,
   });
@@ -60,14 +52,8 @@ class PriceChart extends StatefulWidget {
   final ChartType chartType;
   final Set<ChartIndicator> indicators;
 
-  /// رأي النموذج المرسوم (مناطق) - null = بدون مناطق
-  final Opportunity? read;
-
   /// R7a: مستويات setup حقيقي (خطوط) - null = بدون
   final ChartLevels? levels;
-
-  /// توقّع النموذج المرسوم بعد آخر شمعة - null = بدون توقّع
-  final ForecastPath? forecast;
 
   /// ارتفاع الرسم الرئيسي ([compactHeight] بتفاصيل الإشارة)
   final double height;
@@ -103,27 +89,6 @@ class _PriceChartState extends State<PriceChart> {
 
   /// نقاط التوقّع من آخر شمعة: بتنحسب من جديد بس لما يتغيّر التوقّع أو آخر شمعة
   /// (≤ 11 نقطة)، وفهرسها بالوقت للقراءة بالضغط المطوّل
-  (ForecastPath, DateTime, double)? _forecastKey;
-  List<ForecastPoint> _forecastCache = const [];
-  Map<int, ForecastPoint>? _forecastByTimeCache;
-
-  List<ForecastPoint> get _forecastPoints {
-    final forecast = widget.forecast;
-    if (forecast == null || widget.candles.isEmpty) return const [];
-    final last = widget.candles.last;
-    final key = (forecast, last.time, last.close);
-    if (_forecastKey != key) {
-      _forecastKey = key;
-      _forecastCache = forecast.followFrom(last.time, last.close);
-      _forecastByTimeCache = null;
-    }
-    return _forecastCache;
-  }
-
-  Map<int, ForecastPoint> get _forecastByTime => _forecastByTimeCache ??= {
-        // أول نقطة = آخر شمعة نفسها (قراءتها قراءة الشمعة)
-        for (final p in _forecastPoints.skip(1)) p.time.millisecondsSinceEpoch: p,
-      };
 
   /// نفس الـ instance بين النبضات (instance جديد كل build كان يصفّر القراءة المفتوحة)
   late TrackballBehavior _trackballBehavior;
@@ -217,10 +182,7 @@ class _PriceChartState extends State<PriceChart> {
             if (levels.stop case final v?) '${l10n.zoneStop} ${format(v)}',
             if (levels.target case final v?) '${l10n.zoneTarget} ${format(v)}',
           ].join(', ');
-    final forecast = widget.forecast;
-    final points = _forecastPoints;
-    if (forecast == null || points.isEmpty) return withLevels;
-    return '$withLevels ${forecastSummary(context, forecast, widget.instrument, level: points.last.expected)}';
+    return withLevels;
   }
 
   @override
@@ -261,7 +223,6 @@ class _PriceChartState extends State<PriceChart> {
                 ),
                 series: <CartesianSeries<dynamic, DateTime>>[
                   _series(context, animationMs),
-                  ..._forecastSeries(context),
                 ],
                 indicators: _overlayIndicators(context, animationMs),
               ),
@@ -324,37 +285,6 @@ class _PriceChartState extends State<PriceChart> {
 
   /// التوقّع: نطاق ناعم + خط متقطّع (الشكل مش اللون بس). بدون حركة رسم أبدًا
   /// (ما بيعيد يرسم نفسه مع النبضات، ومع تقليل الحركة كمان).
-  List<CartesianSeries<ForecastPoint, DateTime>> _forecastSeries(BuildContext context) {
-    final points = _forecastPoints;
-    if (points.length < 2) return const [];
-    final c = context.colors;
-    DateTime x(ForecastPoint p, int _) => p.time;
-    return [
-      RangeAreaSeries<ForecastPoint, DateTime>(
-        key: const ValueKey('forecast-band'),
-        dataSource: points,
-        xValueMapper: x,
-        highValueMapper: (p, _) => p.high,
-        lowValueMapper: (p, _) => p.low,
-        color: c.chart.forecastRegion,
-        borderWidth: 0,
-        animationDuration: 0,
-        name: 'forecast-band',
-      ),
-      LineSeries<ForecastPoint, DateTime>(
-        key: const ValueKey('forecast-line'),
-        dataSource: points,
-        xValueMapper: x,
-        yValueMapper: (p, _) => p.expected,
-        color: c.forecast,
-        width: 2,
-        dashArray: const [6, 4],
-        animationDuration: 0,
-        name: 'forecast',
-      ),
-    ];
-  }
-
   List<TechnicalIndicator<Candle, DateTime>> _overlayIndicators(BuildContext context, int animationMs) {
     final chart = context.colors.chart;
     final data = widget.candles;
@@ -494,27 +424,8 @@ class _PriceChartState extends State<PriceChart> {
 
   List<PlotBand> _zones(BuildContext context) {
     final levels = widget.levels;
-    if (levels != null && !levels.isEmpty) return _levelLines(context, levels);
-    final read = widget.read;
-    if (read == null) return const [];
-    final c = context.colors;
-    final l10n = AppLocalizations.of(context)!;
-    PlotBand band(PriceZone z, Color fill, Color text, String label) => PlotBand(
-          start: z.low,
-          end: z.high,
-          color: fill,
-          borderColor: text.withValues(alpha: 0.5),
-          borderWidth: 1,
-          text: label,
-          textStyle: context.textTheme.labelSmall!.copyWith(color: text),
-          horizontalTextAlignment: TextAnchor.start,
-          verticalTextAlignment: TextAnchor.middle,
-        );
-    return [
-      band(read.takeProfitZone, c.chart.zoneTarget, c.up, l10n.zoneTarget),
-      band(read.entryZone, c.chart.zoneEntry, c.accent, l10n.zoneEntry),
-      band(read.stopLossZone, c.chart.zoneStop, c.down, l10n.zoneStop),
-    ];
+    if (levels == null || levels.isEmpty) return const [];
+    return _levelLines(context, levels);
   }
 
   /// R7a: خط لكل مستوى حقيقي (start = end = خط بـ Syncfusion) + تسميته
@@ -551,10 +462,7 @@ class _PriceChartState extends State<PriceChart> {
         final x = details.groupingModeInfo?.points.firstOrNull?.x ?? details.point?.x;
         if (x is! DateTime) return const SizedBox.shrink();
         final candle = _byTime[x.millisecondsSinceEpoch];
-        if (candle != null) return _CandleReadout(candle: candle, instrument: widget.instrument);
-        // بعد آخر شمعة: قراءة التوقّع (المتوقّع + النطاق)
-        final point = _forecastByTime[x.millisecondsSinceEpoch];
-        return point == null ? const SizedBox.shrink() : _ForecastReadout(point: point, instrument: widget.instrument);
+        return candle == null ? const SizedBox.shrink() : _CandleReadout(candle: candle, instrument: widget.instrument);
       },
     );
   }
@@ -597,58 +505,6 @@ class _CandleReadout extends StatelessWidget {
             row(l10n.ohlcHigh, candle.high),
             row(l10n.ohlcLow, candle.low),
             row(l10n.ohlcClose, candle.close),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// قراءة نقطة من التوقّع (الضغط المطوّل بعد آخر شمعة): الوقت + المتوقّع + النطاق
-class _ForecastReadout extends StatelessWidget {
-  const _ForecastReadout({required this.point, required this.instrument});
-
-  final ForecastPoint point;
-  final Instrument instrument;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final l10n = AppLocalizations.of(context)!;
-    final local = point.time.toLocal();
-    final when = '${MaterialLocalizations.of(context).formatShortDate(local)} ${Formatters.clock(local)}';
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.raised,
-        borderRadius: AppRadii.card,
-        border: Border.all(color: c.forecast.withValues(alpha: 0.6)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xs),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.forecastReadout, style: context.textTheme.labelSmall!.copyWith(color: c.forecast)),
-            Text(when, style: context.textTheme.labelSmall),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('${l10n.forecastExpected} ', style: context.textTheme.labelSmall),
-                Text(instrument.format(point.expected), style: context.type.numSmall.copyWith(color: c.fg)),
-              ],
-            ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('${l10n.forecastRange} ', style: context.textTheme.labelSmall),
-                Text(
-                  '${instrument.format(point.low)} – ${instrument.format(point.high)}',
-                  style: context.type.numSmall.copyWith(color: c.fg),
-                  textDirection: TextDirection.ltr,
-                ),
-              ],
-            ),
           ],
         ),
       ),

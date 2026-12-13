@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trading_app/core/network/api_exception.dart';
-import 'package:trading_app/features/signals/view_models/signals_feed_view_model.dart';
+import 'package:trading_app/features/alerts/view_models/alerts_view_model.dart';
 
 import '../../helpers/fake_api.dart';
 
@@ -169,21 +169,21 @@ void main() {
   group('offline mapping', () {
     test('network / timeout become the feature offline exception', () async {
       await expectLater(
-        Future<int>.error(const ApiException(ApiErrorKind.network)).offlineAs(() => const SignalsOfflineException()),
-        throwsA(isA<SignalsOfflineException>()),
+        Future<int>.error(const ApiException(ApiErrorKind.network)).offlineAs(() => const AlertsOfflineException()),
+        throwsA(isA<AlertsOfflineException>()),
       );
       await expectLater(
-        Future<int>.error(const ApiException(ApiErrorKind.timeout)).offlineAs(() => const SignalsOfflineException()),
-        throwsA(isA<SignalsOfflineException>()),
+        Future<int>.error(const ApiException(ApiErrorKind.timeout)).offlineAs(() => const AlertsOfflineException()),
+        throwsA(isA<AlertsOfflineException>()),
       );
     });
 
     test('other errors pass through unchanged; values too', () async {
       await expectLater(
-        Future<int>.error(const ApiException(ApiErrorKind.server)).offlineAs(() => const SignalsOfflineException()),
+        Future<int>.error(const ApiException(ApiErrorKind.server)).offlineAs(() => const AlertsOfflineException()),
         throwsA(isA<ApiException>().having((e) => e.kind, 'kind', ApiErrorKind.server)),
       );
-      expect(await Future.value(7).offlineAs(() => const SignalsOfflineException()), 7);
+      expect(await Future.value(7).offlineAs(() => const AlertsOfflineException()), 7);
     });
   });
 }

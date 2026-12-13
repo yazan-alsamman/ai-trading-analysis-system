@@ -13,6 +13,8 @@ final class StatTileData {
     required this.label,
     required this.spoken,
     this.valueColor,
+    this.onTap,
+    this.hint,
   });
 
   final IconData icon;
@@ -22,6 +24,12 @@ final class StatTileData {
 
   /// لون القيمة (مثلًا R بالإشارة)؛ null = لون النص العادي
   final Color? valueColor;
+
+  /// R6e: المربع بيفتح شاشة (زر + سهم)؛ null = رقم بس (مش قابل للضغط)
+  final VoidCallback? onTap;
+
+  /// للقارئ الصوتي لما في [onTap] (مثلًا "Opens the list")
+  final String? hint;
 }
 
 /// صف مربعات أرقام (R6c dashboard + R7a2 "AI performance"): [perRow] بالصف،
@@ -50,13 +58,26 @@ class StatTiles extends StatelessWidget {
             child: Semantics(
               container: true,
               label: data.spoken,
+              hint: data.onTap == null ? null : data.hint,
+              button: data.onTap != null,
+              onTap: data.onTap,
               excludeSemantics: true,
               child: AppCard(
                 padding: const EdgeInsets.all(AppSpacing.sm),
+                onTap: data.onTap,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(data.icon, size: AppSizes.iconMd, color: context.colors.fg2),
+                    Row(
+                      children: [
+                        Icon(data.icon, size: AppSizes.iconMd, color: context.colors.fg2),
+                        if (data.onTap != null) ...[
+                          const Spacer(),
+                          // السهم بينقلب بالـ RTL (متل Profile)
+                          Icon(Icons.chevron_right_rounded, size: AppSizes.iconMd, color: context.colors.fg3),
+                        ],
+                      ],
+                    ),
                     const SizedBox(height: AppSpacing.xxs),
                     Text(
                       data.value,

@@ -24,7 +24,7 @@ import 'package:trading_app/features/community/views/community_screen.dart';
 import 'package:trading_app/features/community/widgets/author_role_badge.dart';
 import 'package:trading_app/features/community/widgets/post_card.dart';
 import 'package:trading_app/features/markets/data/instrument_resolver.dart';
-import 'package:trading_app/features/markets/views/market_screen.dart';
+import 'package:trading_app/features/home/views/home_screen.dart';
 import 'package:trading_app/models/user_model.dart';
 
 import '../../helpers/fake_instrument_resolver.dart';
@@ -63,6 +63,9 @@ List<Post> feedOf(ProviderContainer c) => c.read(postsViewModelProvider).value!.
 /// XAU/USD حقيقي (معرّف الخادم الوهمي)، الباقي محاكاة
 Override goldReal() =>
     instrumentResolverProvider.overrideWithValue(FakeInstrumentResolver(real: {'XAU/USD': 'instrument-XAU/USD'}));
+
+/// G1: the server lists no gold (no instrument to tag)
+Override noInstrument() => instrumentResolverProvider.overrideWithValue(FakeInstrumentResolver());
 
 Future<void> openComposer(WidgetTester tester) async {
   await tester.tap(find.widgetWithText(FloatingActionButton, 'New post'));
@@ -424,14 +427,14 @@ void main() {
     });
   });
 
-  testWidgets('the instrument chip opens its Market screen; a symbol outside the catalog has no chip', (tester) async {
+  testWidgets('G2: the instrument chip opens Home (the gold screen); a symbol outside the catalog has no chip', (tester) async {
     await openPosts(tester, height: 3000);
     final rami = find.ancestor(of: find.text('Rami Khoury'), matching: find.byType(PostCard));
     expect(find.descendant(of: rami, matching: find.text('BTC/USDT')), findsNothing);
     expect(find.descendant(of: rami, matching: find.byIcon(Icons.candlestick_chart_outlined)), findsNothing);
     await tester.tap(find.descendant(of: find.byType(PostCard).first, matching: find.text('XAU/USD')));
     await tester.pumpAndSettle();
-    expect(find.byType(MarketScreen), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 
   testWidgets('empty: illustration and a way to write the first post', (tester) async {

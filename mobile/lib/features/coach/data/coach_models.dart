@@ -68,7 +68,7 @@ final class CoachScenario {
   final double maxLot;
   final int precision;
 
-  /// شموعه مستوردة عالخادم؟ (لأ = "قريبًا")
+  /// شموعه مستوردة عالخادم؟ (لأ = مخفي من القائمة، C1)
   final bool available;
   final double coveragePct;
 
@@ -455,6 +455,8 @@ final class CoachSession {
     this.nextEvent,
     this.score,
     this.report,
+    this.createdAt,
+    this.finishedAt,
   });
 
   final String id;
@@ -473,6 +475,10 @@ final class CoachSession {
   final CoachEvent? nextEvent;
   final CoachScore? score;
   final CoachReport? report;
+
+  /// أوقات حقيقية من الخادم (بتنعرض بتوقيت الجهاز)
+  final DateTime? createdAt;
+  final DateTime? finishedAt;
 
   bool get active => status == 'active';
 
@@ -499,6 +505,8 @@ final class CoachSession {
       nextEvent: CoachEvent.fromJson(json.object('next_event')),
       score: CoachScore.fromJson(json.object('score')),
       report: CoachReport.fromJson(json.object('report')),
+      createdAt: json.dateTime('created_at'),
+      finishedAt: json.dateTime('finished_at'),
     );
   }
 }

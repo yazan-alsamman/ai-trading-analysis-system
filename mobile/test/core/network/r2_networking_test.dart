@@ -306,7 +306,7 @@ void main() {
           : const FakeReply(401, {'detail': 'Could not validate credentials'}));
       final c = ProviderContainer(overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
-        apiConfigProvider.overrideWithValue(const ApiConfig(baseUrl: kTestApiBaseUrl, realApi: {ApiFeature.auth})),
+        apiConfigProvider.overrideWithValue(const ApiConfig(baseUrl: kTestApiBaseUrl)),
         apiHttpAdapterProvider.overrideWithValue(adapter),
       ]);
       addTearDown(c.dispose);
