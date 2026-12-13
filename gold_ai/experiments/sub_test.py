@@ -9,9 +9,8 @@ import numpy as np
 import pandas as pd
 
 from ..registry import log_run, verify
-from ..settings import REPORTS
 from .cand_lab import load
-from .sub_step1 import PLAN, SUB
+from .sub_step1 import PLAN, REPORTS, SUB, V2
 from .sub_step3 import AMEND1, candidates, fit_predict
 from .sub_step45 import AMEND2, combine2, random_inside, sharpe
 from .unified_book_build import eq_risk
@@ -50,7 +49,7 @@ def stats(x: pd.Series, n_trades=None, r=None) -> dict:
 
 
 def main() -> None:
-    sha = verify(PLAN); verify(AMEND1); verify(AMEND2)
+    sha = verify(PLAN); (V2 or verify(AMEND1)); verify(AMEND2)
     log_run("SUB_TEST", "started", plan=sha[:12])
     b = load(); C = candidates(b); C["t"] = pd.to_datetime(C["t"])
     F = pd.read_parquet(DEST / "features.parquet")

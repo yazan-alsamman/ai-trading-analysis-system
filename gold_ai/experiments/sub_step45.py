@@ -6,9 +6,8 @@ import numpy as np
 import pandas as pd
 
 from ..registry import log_run, verify
-from ..settings import REPORTS
 from .cand_lab import load
-from .sub_step1 import PLAN, SUB
+from .sub_step1 import PLAN, REPORTS, SUB, V2
 from .sub_step2 import FOLDS, fold_sharpes
 from .sub_step3 import AMEND1, candidates, select
 
@@ -54,7 +53,7 @@ def combine2(ref: pd.Series, bk: pd.Series, s: float) -> pd.Series:
 
 
 def main() -> None:
-    sha = verify(PLAN); sa = verify(AMEND1); verify(AMEND2)
+    sha = verify(PLAN); sa = sha if V2 else verify(AMEND1); verify(AMEND2)
     b = load(); C = candidates(b); C["t"] = pd.to_datetime(C["t"])
     P = pd.read_parquet(SUB / "step3_scores.parquet")
     CH = pd.read_csv(SUB / "step3_choice.csv")

@@ -11,10 +11,9 @@ import pandas as pd
 import xgboost as xgb
 
 from ..registry import log_run, verify
-from ..settings import REPORTS
 from .cand_lab import load
 from .mp_train import SEEDS
-from .sub_step1 import PLAN, SUB
+from .sub_step1 import PLAN, REPORTS, SUB, V2
 from .sub_step2 import FOLDS, fold_sharpes
 from .unified_stage0 import DEST
 from .unified_stage2 import opportunity
@@ -22,6 +21,7 @@ from .unified_stage3 import XGB
 
 AMEND1 = PLAN.parent / "SUBENGINE_PLAN_AMEND1.md"
 QS = (0.40, 0.20, 0.10)
+QS_BIG_V2 = (0.10, 0.05, 0.02)
 BIG_PER_DAY = 3.0
 
 
@@ -65,7 +65,7 @@ def fit_predict(Xtr, y, w, Xte):
 
 
 def train() -> None:
-    sha = verify(PLAN); sa = verify(AMEND1)
+    sha = verify(PLAN); sa = sha if V2 else verify(AMEND1)
     log_run("SUB_STEP3_TRAIN", "started", plan=sha[:12], amend1=sa[:12])
     b = load(); C = candidates(b); opts = options()
     F = pd.read_parquet(DEST / "features.parquet")
@@ -107,7 +107,7 @@ def select(C: pd.DataFrame, P: pd.DataFrame, combo: str, q: float) -> pd.DataFra
 
 
 def choose() -> None:
-    sha = verify(PLAN); sa = verify(AMEND1)
+    sha = verify(PLAN); sa = sha if V2 else verify(AMEND1)
     b = load(); C = candidates(b); opts = options()
     P = pd.read_parquet(SUB / "step3_scores.parquet")
     rows = []
@@ -116,7 +116,7 @@ def choose() -> None:
         raw = Ce.sort_values("pos", kind="stable").drop_duplicates("cid")
         c0 = combos[0]
         cand = [("no_model", c0, None, raw.dropna(subset=[c0]))]
-        for q in QS:
+        for q in (QS_BIG_V2 if (V2 and len(combos) > 1) else QS):
             for c in combos:
                 Pe = P[(P["engine"] == e) & (P["combo"] == c)]
                 cand.append((f"q{q:g}", c, q, select(C, Pe, c, q).dropna(subset=[c])))
