@@ -1,0 +1,44 @@
+witnesses: 18 + 14
+MODEL:lvl_pivot 118 23s
+COMP:composite_macd 799 42s
+MODEL:orb_ny 182 37s
+MODEL:m15_impulse_fade 115 65s
+MODEL:m15_impulse_follow 132 63s
+MODEL:fix_am_follow 62 13s
+T_SWARM:SESSION 186 67s
+ZONES:zone_break 596 65s
+MODEL:orb_london 241 50s
+MODEL:rsi_m5_30_h4 300 60s
+T_SWARM:PULLBACK 2375 106s
+MODEL:pd_sweep 384 24s
+MODEL:lvl_asia 186 40s
+MODEL:jpy_haven 444 64s
+S1 cap=none 1.539
+S1 cap=2 1.66
+S2 cap=none 1.355
+S2 cap=2 1.501
+S3 cap=none 1.789
+S3 cap=2 1.917
+S4 cap=none 1.323
+S4 cap=2 1.46
+    variant  dev_sharpe scheme  cap  2021  2022  2023  2024  2025  top10%
+   REF full       0.811    NaN  NaN   NaN   NaN   NaN   NaN   NaN     NaN
+S1 cap=none       1.539     S1  0.0 0.667 1.009 1.533 1.875 2.373  49.546
+   S1 cap=2       1.660     S1  2.0 1.151 1.351 1.586 1.990 2.045  43.758
+S2 cap=none       1.355     S2  0.0 0.642 0.940 1.337 1.572 2.171  55.545
+   S2 cap=2       1.501     S2  2.0 1.218 1.303 1.440 1.702 1.786  48.018
+S3 cap=none       1.789     S3  0.0 1.175 1.194 1.829 2.032 2.668  44.150
+   S3 cap=2       1.917     S3  2.0 1.717 1.466 1.924 2.167 2.338  40.455
+S4 cap=none       1.323     S4  0.0 0.519 0.912 1.263 1.613 2.120  56.912
+   S4 cap=2       1.460     S4  2.0 1.056 1.288 1.340 1.729 1.750  48.706
+
+CHOSEN on DEV: S3 cap=2 1.917
+
+== TEST (information)
+                                      book  TEST_sharpe  win_days%  win_months%  maxDD/vol  top10_days%
+                                  REF full        3.674     49.573       94.118     -0.490       37.311
+                     REF weighted S3 cap=2        3.502     49.573       88.235     -0.318       51.893
+luck median (n shuffled within engine-day)        3.794        NaN          NaN        NaN          NaN
+weighted beats 0/20 shuffles; range 3.66..4.16
+2025-07..12 REF full 3.748 | weighted 4.429
+2026-01..11 REF full 3.621 | weighted 2.844
