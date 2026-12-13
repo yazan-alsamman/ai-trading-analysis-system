@@ -302,7 +302,7 @@ if (json && pm.response.code === 200) {
     followable ? store.set("author_user_id", followable.author.id) : store.unset("author_user_id");
 }"""
 
-CREATE_POST_TESTS = """// Traders cannot publish: skip the requests that work on the new post.
+CREATE_POST_TESTS = """// A role outside POST_ROLES cannot publish: skip the requests that work on the new post.
 if (pm.response.code === 403) {
     store.unset("post_id");
     pm.execution.setNextRequest("Follow user");
@@ -1044,7 +1044,7 @@ FOLDERS: list[Folder] = [
                     ("source", "binance", "Data source"),
                     ("is_active", "true", ""),
                 ],
-                captures={"instrument_id": "items.0.id"},
+                captures={"instrument_id": "items.0.id", "instrument_id_2": "items.1.id"},
             ),
             Req(
                 "market_instrument",
@@ -1098,6 +1098,41 @@ FOLDERS: list[Folder] = [
                     ),
                     Variant("422 Invalid timeframe", 422, query={"timeframe": "2h"}),
                 ],
+            ),
+            Req(
+                "market_quote",
+                "Get quote (24 h change)",
+                "GET",
+                "/market/instruments/:instrument_id/quote",
+                "The latest price with its 24 h change: `price` and `ts` (the newest 1m candle), "
+                "`ref_price` / `ref_ts` (the 1m close at or before exactly 24 h earlier; null "
+                "without data that far), `change_24h` (percent), `change_24h_abs` (price units), "
+                "`high_24h`, `low_24h` and `market_closed` (newest candle older than 30 minutes: "
+                "the last known price). The window ends at the newest candle, so a closed market "
+                "shows its last trading day. The AI chat quotes the same numbers. 404 without any "
+                "1m candle.",
+                path_vars={"instrument_id": ("{{instrument_id}}", "Instrument UUID")},
+                variants=[
+                    Variant(
+                        "404 Instrument not found",
+                        404,
+                        path_vars={"instrument_id": "00000000-0000-0000-0000-000000000000"},
+                    )
+                ],
+            ),
+            Req(
+                "market_quotes",
+                "Get quotes (several instruments)",
+                "GET",
+                "/market/quotes",
+                "Quotes for up to 20 instruments in one call, as **Get quote**: repeat "
+                "`instrument_id` (duplicates are ignored). Instruments without price data are "
+                "left out; an unknown id is 404.",
+                query=[("instrument_id", "{{instrument_id}}", "Instrument UUID; repeat it")],
+                optional_query=[
+                    ("instrument_id", "{{instrument_id_2}}", "another instrument (up to 20)")
+                ],
+                variants=[Variant("422 No instrument", 422, query={"instrument_id": ""})],
             ),
             Req(
                 "calendar_events",
@@ -1205,7 +1240,8 @@ FOLDERS: list[Folder] = [
                         "* Each new call takes one unit of the daily quota; 422 `not_a_chart` "
                         "is counted too. 429 `quota_exceeded` with `Retry-After` (seconds to "
                         "00:00 UTC); 503 `busy`, `model_busy`, `model_unavailable` or `timeout` "
-                        "with `Retry-After` (no quota taken).",
+                        "with `Retry-After` (no quota taken). A request cancelled before a "
+                        "result is stored (the client or a proxy hung up) gives the unit back.",
                         files=[
                             (
                                 "image",
@@ -3080,8 +3116,9 @@ FOLDERS: list[Folder] = [
         "Community",
         "Posts, comments, likes, follows, public profiles and reports (`docs/news-posts.md`). JWT "
         "only.\n\n"
-        "- Analysts, experts and admins publish posts (traders get 403, and the runner skips "
-        "to **Follow user**); everyone can read, comment and like.\n"
+        "- The roles in `POST_ROLES` publish posts (default: traders, analysts, experts and "
+        "admins; any other role gets 403, and the runner skips to **Follow user**); everyone "
+        "can read, comment and like.\n"
         "- `visibility`: `public`, `followers`, or `subscribers` (experts only): readers without "
         "the expert's `premium_posts` perk get a teaser (`locked: true`, the first 200 "
         "characters, no attachments, comments hidden and closed).\n"
@@ -3122,7 +3159,8 @@ FOLDERS: list[Folder] = [
                 "Create post",
                 "POST",
                 "/posts",
-                "Analysts, experts and admins. `title` one line (≤ 140), `body` Markdown "
+                "The roles in `POST_ROLES` (default: traders, analysts, experts and admins; 403 "
+                "otherwise). `title` one line (≤ 140), `body` Markdown "
                 "(≤ 20,000), optional `instrument_id` / `timeframe` / `direction`, up to 5 "
                 "`attachments` (`backtest` and `custom_strategy` of your own or a public "
                 "strategy, a shared workspace, any `signal`), `visibility` `public` or "
