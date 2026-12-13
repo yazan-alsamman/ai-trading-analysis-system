@@ -15146,7 +15146,6 @@ components:
           $ref: '#/components/schemas/SubscriptionStatus'
         price:
           type: string
-          pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
           title: Price
         currency:
           type: string
@@ -17543,7 +17542,6 @@ components:
           title: Kind
         amount:
           type: string
-          pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
           title: Amount
         currency:
           type: string
@@ -17554,13 +17552,11 @@ components:
         platform_fee:
           anyOf:
           - type: string
-            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
           - type: 'null'
           title: Platform Fee
         net:
           anyOf:
           - type: string
-            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
           - type: 'null'
           title: Net
         subscriber:
@@ -17611,7 +17607,6 @@ components:
           title: By Status
         mrr:
           type: string
-          pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
           title: Mrr
           description: monthly recurring revenue of paying subscriptions
         churn_30d_pct:
@@ -18186,7 +18181,6 @@ components:
           $ref: '#/components/schemas/SubscriptionStatus'
         price:
           type: string
-          pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
           title: Price
         currency:
           type: string
@@ -19191,7 +19185,6 @@ components:
           title: Kind
         amount:
           type: string
-          pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
           title: Amount
         currency:
           type: string
@@ -19543,19 +19536,15 @@ components:
           title: Month
         gross:
           type: string
-          pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
           title: Gross
         platform_fee:
           type: string
-          pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
           title: Platform Fee
         net:
           type: string
-          pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
           title: Net
         refunded:
           type: string
-          pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
           title: Refunded
         invoices:
           type: integer
@@ -21232,7 +21221,6 @@ components:
           title: Name
         price:
           type: string
-          pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
           title: Price
         currency:
           type: string
@@ -21269,7 +21257,6 @@ components:
             maximum: 100000.0
             minimum: 0.0
           - type: string
-            pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,10}|(?=[\d.]{1,13}0*$)\d{0,10}\.\d{0,2}0*$)
           title: Price
         currency:
           type: string
@@ -21332,7 +21319,6 @@ components:
           title: Description
         price:
           type: string
-          pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
           title: Price
         currency:
           type: string
@@ -21389,7 +21375,6 @@ components:
             maximum: 100000.0
             minimum: 0.0
           - type: string
-            pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,10}|(?=[\d.]{1,13}0*$)\d{0,10}\.\d{0,2}0*$)
           - type: 'null'
           title: Price
         trial_days:
@@ -24627,7 +24612,6 @@ components:
           $ref: '#/components/schemas/SubscriptionStatus'
         price:
           type: string
-          pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
           title: Price
         currency:
           type: string
