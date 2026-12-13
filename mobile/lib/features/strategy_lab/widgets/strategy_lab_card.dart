@@ -17,11 +17,14 @@ import 'strategy_lab_widgets.dart';
 /// المختارة، إشارتها الحالية من الخادم، ملخّص آخر اختبار (لحد 3 أرقام) إذا في،
 /// و"Open strategy lab". الذهب مش محلول / الكتالوج لسا = ولا شي (ولا فراغ).
 /// R7c2: الـ preview فشل / مش متاح = الكرت فيه بس "Open strategy lab".
+/// R7c3: وبلا اتصال كمان (فورًا)؛ رجوع الاتصال / التطبيق = سؤال واحد والكرت بيرجع.
 class StrategyLabSection extends ConsumerWidget {
   const StrategyLabSection({super.key});
 
   /// السحب للتحديث بالتبويب
   static void refresh(WidgetRef ref) {
+    // R7c3: بلا اتصال = ولا طلب؛ رجوع الاتصال بيحدّث لحالو
+    if (!ref.read(labConnectionProvider).online) return;
     ref.invalidate(strategySignalProvider);
     ref.invalidate(pastBacktestsProvider);
   }
@@ -34,7 +37,10 @@ class StrategyLabSection extends ConsumerWidget {
     final selected = ref.watch(selectedStrategyProvider).valueOrNull;
     if (symbol == null || selected == null) return const SizedBox.shrink();
     final name = strategyDisplayName(l10n, selected.strategy, selected.values);
-    final signalFailed = ref.watch(strategySignalProvider(selected.signalQuery).select((s) => s.hasError && !s.isLoading));
+    // R7c3: بلا اتصال = نفس الفشل فورًا (بس "Open strategy lab"، ولا إشارة قديمة)
+    final offline = ref.watch(labConnectionProvider.select((c) => !c.online));
+    final signalFailed =
+        offline || ref.watch(strategySignalProvider(selected.signalQuery).select((s) => s.hasError && !s.isLoading));
     final last = ref.watch(lastCompletedBacktestProvider(selected.strategy.key));
     final tiles = last?.metrics == null || signalFailed
         ? const <StatTileData>[]

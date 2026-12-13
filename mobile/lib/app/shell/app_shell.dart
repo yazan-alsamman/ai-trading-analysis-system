@@ -6,6 +6,7 @@ import '../../core/data/low_data_mode.dart';
 import '../../core/theme/theme_context.dart';
 import '../../core/widgets/offline_banner.dart';
 import '../../l10n/app_localizations.dart';
+import 'nav_label_scale.dart';
 import 'shell_tab.dart';
 
 /// الهيكل الرئيسي بعد تسجيل الدخول: 5 تبويبات + شريط "غير متصل"
@@ -83,6 +84,7 @@ class _AppShellState extends ConsumerState<AppShell> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final labels = [l10n.navHome, l10n.navSignals, l10n.navAssistant, l10n.navCommunity, l10n.navProfile];
 
     return PopScope(
       canPop: _current == ShellTab.home.index,
@@ -98,37 +100,41 @@ class _AppShellState extends ConsumerState<AppShell> with SingleTickerProviderSt
           mainAxisSize: MainAxisSize.min,
           children: [
             const OfflineBanner(),
-            NavigationBar(
-              selectedIndex: _current,
-              onDestinationSelected: _select,
-              destinations: [
-                NavigationDestination(
-                  icon: const Icon(Icons.home_outlined),
-                  selectedIcon: const Icon(Icons.home_rounded),
-                  label: l10n.navHome,
-                ),
-                NavigationDestination(
-                  icon: const Icon(Icons.insights_outlined),
-                  selectedIcon: const Icon(Icons.insights_rounded),
-                  label: l10n.navSignals,
-                ),
-                NavigationDestination(
-                  // راس روبوت = المساعد (مبني بـ Material، بدون صور)
-                  icon: const Icon(Icons.smart_toy_outlined),
-                  selectedIcon: const Icon(Icons.smart_toy),
-                  label: l10n.navAssistant,
-                ),
-                NavigationDestination(
-                  icon: const Icon(Icons.forum_outlined),
-                  selectedIcon: const Icon(Icons.forum_rounded),
-                  label: l10n.navCommunity,
-                ),
-                NavigationDestination(
-                  icon: const Icon(Icons.person_outline_rounded),
-                  selectedIcon: const Icon(Icons.person_rounded),
-                  label: l10n.navProfile,
-                ),
-              ],
+            // R7c3: الأسماء سطر واحد بأي حجم خط (بتصغر لتساع، ولا كسر كلمة)
+            NavLabelFit(
+              labels: labels,
+              child: NavigationBar(
+                selectedIndex: _current,
+                onDestinationSelected: _select,
+                destinations: [
+                  NavigationDestination(
+                    icon: const Icon(Icons.home_outlined),
+                    selectedIcon: const Icon(Icons.home_rounded),
+                    label: labels[0],
+                  ),
+                  NavigationDestination(
+                    icon: const Icon(Icons.insights_outlined),
+                    selectedIcon: const Icon(Icons.insights_rounded),
+                    label: labels[1],
+                  ),
+                  NavigationDestination(
+                    // راس روبوت = المساعد (مبني بـ Material، بدون صور)
+                    icon: const Icon(Icons.smart_toy_outlined),
+                    selectedIcon: const Icon(Icons.smart_toy),
+                    label: labels[2],
+                  ),
+                  NavigationDestination(
+                    icon: const Icon(Icons.forum_outlined),
+                    selectedIcon: const Icon(Icons.forum_rounded),
+                    label: labels[3],
+                  ),
+                  NavigationDestination(
+                    icon: const Icon(Icons.person_outline_rounded),
+                    selectedIcon: const Icon(Icons.person_rounded),
+                    label: labels[4],
+                  ),
+                ],
+              ),
             ),
           ],
         ),

@@ -5,7 +5,10 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/data/app_lifecycle.dart';
+import '../../../core/data/network_status.dart';
 import '../../../core/database/user_cache_guard.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/storage/preferences_provider.dart';
 import '../../markets/data/instrument_resolver.dart';
 import '../../markets/data/market_status.dart';
@@ -24,16 +27,83 @@ final class GoldUnavailableException implements Exception {
   const GoldUnavailableException();
 }
 
-/// الكتالوج: من الخادم؛ فشل / فاضي = النسخة المحلية (B3، VERIFY) حتى الشاشة
-/// تضل تشتغل (الإشارة والاختبار بدهن الخادم على كل حال).
-final strategyCatalogProvider = FutureProvider<StrategyCatalog>((ref) async {
-  try {
-    final list = await ref.watch(strategyLabRepositoryProvider).catalog();
-    final usable = [for (final s in list) if (s.params.isNotEmpty || StrategyKeys.all.contains(s.key)) s];
-    if (usable.isNotEmpty) return StrategyCatalog(strategies: usable, fromServer: true);
-  } on Object {
-    // النسخة المحلية تحت
+// ── R7c3: الاتصال ────────────────────────────────────────────
+
+/// رجوع الاتصال / رجوع التطبيق للواجهة بيستنى هالمدة قبل ما يسأل الخادم: تقلّب
+/// سريع (on / off / on) = طلب واحد بس بالآخر
+const Duration kLabRefreshDebounce = Duration(seconds: 2);
+
+/// حالة الاتصال تبع المختبر: [online] = فينا نسأل الخادم؛ [epoch] بيزيد مرة وحدة
+/// بعد كل رجوع اتصال / رجوع للتطبيق (بعد [kLabRefreshDebounce]) = "اسأل من جديد"
+@immutable
+final class LabConnection {
+  const LabConnection({required this.online, this.epoch = 0});
+
+  final bool online;
+  final int epoch;
+
+  @override
+  bool operator ==(Object other) => other is LabConnection && other.online == online && other.epoch == epoch;
+
+  @override
+  int get hashCode => Object.hash(online, epoch);
+}
+
+/// المصدر: [networkStatusProvider] (نفس شريط "غير متصل") + [appActiveProvider].
+/// انقطاع = offline فورًا (الإشارة بتختفي، ولا طلب)؛ رجوع / resume = بعد المهلة
+/// online + epoch جديد (طلب واحد لكل شي ظاهر).
+class LabConnectionNotifier extends Notifier<LabConnection> {
+  Timer? _timer;
+
+  bool get _deviceOnline => ref.read(networkStatusProvider) != NetworkStatus.offline;
+
+  @override
+  LabConnection build() {
+    ref.onDispose(() => _timer?.cancel());
+    ref.listen<NetworkStatus>(networkStatusProvider, (previous, next) {
+      if (next == NetworkStatus.offline) {
+        _timer?.cancel();
+        if (state.online) state = LabConnection(online: false, epoch: state.epoch);
+      } else {
+        _scheduleRefresh();
+      }
+    });
+    ref.listen<bool>(appActiveProvider, (previous, next) {
+      if (next && previous == false && _deviceOnline) _scheduleRefresh();
+    });
+    return LabConnection(online: _deviceOnline);
   }
+
+  void _scheduleRefresh() {
+    _timer?.cancel();
+    _timer = Timer(kLabRefreshDebounce, () {
+      if (!_deviceOnline) return;
+      state = LabConnection(online: true, epoch: state.epoch + 1);
+    });
+  }
+}
+
+final labConnectionProvider = NotifierProvider<LabConnectionNotifier, LabConnection>(LabConnectionNotifier.new);
+
+/// خطأ "بلا اتصال" بدون ما نبعت طلب (نفس نوع خطأ الشبكة الحقيقي)
+const ApiException _labOffline = ApiException(ApiErrorKind.network);
+
+bool _labOnline(Ref ref) => ref.read(labConnectionProvider).online;
+
+/// الكتالوج: من الخادم؛ فشل / فاضي / بلا اتصال = النسخة المحلية (B3، VERIFY)
+/// حتى الشاشة تضل تشتغل (الإشارة والاختبار بدهن الخادم على كل حال). R7c3: النسخة
+/// المحلية بتسأل الخادم مرة وحدة عند رجوع الاتصال / التطبيق؛ نسخة الخادم بتضل.
+final strategyCatalogProvider = FutureProvider<StrategyCatalog>((ref) async {
+  if (_labOnline(ref)) {
+    try {
+      final list = await ref.watch(strategyLabRepositoryProvider).catalog();
+      final usable = [for (final s in list) if (s.params.isNotEmpty || StrategyKeys.all.contains(s.key)) s];
+      if (usable.isNotEmpty) return StrategyCatalog(strategies: usable, fromServer: true);
+    } on Object {
+      // النسخة المحلية تحت
+    }
+  }
+  ref.listen<int>(labConnectionProvider.select((c) => c.epoch), (_, __) => ref.invalidateSelf());
   return const StrategyCatalog(strategies: kLocalStrategyCatalog, fromServer: false);
 });
 
@@ -200,9 +270,12 @@ final class StrategySignalQuery {
 const Duration kSignalCacheFor = Duration(minutes: 5);
 
 /// ما بيقولو الخادم هلّق للاستراتيجية (preview لآخر [kSignalWindow] شمعة
-/// مغلقة: النهاية = بداية آخر شمعة مغلقة، فولا شمعة عم تتشكّل)
+/// مغلقة: النهاية = بداية آخر شمعة مغلقة، فولا شمعة عم تتشكّل).
+/// R7c3: انقطاع = خطأ offline فورًا بلا طلب (القيمة القديمة بتنرمى، ما منعرض إشارة
+/// قديمة)؛ رجوع الاتصال / التطبيق (epoch) = طلب واحد للي ظاهر.
 final strategySignalProvider =
     FutureProvider.autoDispose.family<CurrentStrategySignal, StrategySignalQuery>((ref, query) async {
+  if (!ref.watch(labConnectionProvider).online) throw _labOffline;
   final gold = await ref.watch(goldInstrumentProvider.future);
   if (gold == null) throw const GoldUnavailableException();
   final now = ref.read(marketNowProvider)();
@@ -221,9 +294,13 @@ final strategySignalProvider =
 
 // ── الاختبارات ───────────────────────────────────────────────
 
-/// الاختبارات السابقة على الذهب (الأحدث أولًا، [kPastBacktestsShown])
+/// الاختبارات السابقة على الذهب (الأحدث أولًا، [kPastBacktestsShown]).
+/// R7c3: انقطاع = آخر قائمة بتضل (نتائج محفوظة مش حيّة) وما في طلب؛ ما في قائمة =
+/// خطأ offline بلا طلب؛ رجوع الاتصال / التطبيق = سؤال واحد.
 final pastBacktestsProvider = FutureProvider.autoDispose<BacktestList>((ref) async {
   ref.watch(cacheOwnerProvider);
+  ref.watch(labConnectionProvider.select((c) => c.epoch));
+  if (!_labOnline(ref)) throw _labOffline;
   final gold = await ref.watch(goldInstrumentProvider.future);
   if (gold == null) throw const GoldUnavailableException();
   return ref.watch(strategyLabRepositoryProvider).backtests(instrumentId: gold.id);
@@ -307,13 +384,26 @@ class BacktestJobNotifier extends AutoDisposeFamilyAsyncNotifier<BacktestRun, St
 
   StrategyLabRepository get _repo => ref.read(strategyLabRepositoryProvider);
 
+  bool get _online => ref.read(labConnectionProvider).online;
+
   @override
   Future<BacktestRun> build(String id) async {
     _disposed = false;
+    _attempt = 0;
     ref.onDispose(() {
       _disposed = true;
       _timer?.cancel();
     });
+    // R7c3: انقطاع = السؤال بيوقف (آخر حالة بتضل)؛ رجوع الاتصال / التطبيق = سؤال
+    // فوري واحد وbackoff من الأول، بس إذا لسا شغّال (أو ما عنا حالة)
+    ref.listen<LabConnection>(labConnectionProvider, (previous, next) {
+      if (!next.online) {
+        _timer?.cancel();
+      } else if (previous != null && next.epoch != previous.epoch && (state.valueOrNull?.status.isActive ?? true)) {
+        ref.invalidateSelf();
+      }
+    });
+    if (!_online) throw _labOffline;
     final run = await ref.watch(strategyLabRepositoryProvider).backtest(id);
     _schedule(run);
     return run;
@@ -327,7 +417,7 @@ class BacktestJobNotifier extends AutoDisposeFamilyAsyncNotifier<BacktestRun, St
 
   void _schedule(BacktestRun run) {
     _timer?.cancel();
-    if (_disposed || !run.status.isActive || _gaveUp(run)) return;
+    if (_disposed || !_online || !run.status.isActive || _gaveUp(run)) return;
     final delays = ref.read(backtestPollDelaysProvider);
     final delay = delays[math.min(_attempt, delays.length - 1)];
     _attempt++;
@@ -335,7 +425,7 @@ class BacktestJobNotifier extends AutoDisposeFamilyAsyncNotifier<BacktestRun, St
   }
 
   Future<void> _poll({bool force = false}) async {
-    if (_disposed) return;
+    if (_disposed || !_online) return;
     final before = state.valueOrNull;
     if (!force && before != null && _gaveUp(before)) return;
     try {
@@ -353,6 +443,7 @@ class BacktestJobNotifier extends AutoDisposeFamilyAsyncNotifier<BacktestRun, St
 
   /// `DELETE /backtests/{id}` (queued / running = إلغاء) ثم سؤال فوري
   Future<void> cancel() async {
+    if (!_online) throw _labOffline;
     await _repo.cancelBacktest(arg);
     if (_disposed) return;
     _attempt = 0;
@@ -427,6 +518,11 @@ class BacktestTradesNotifier extends AutoDisposeFamilyAsyncNotifier<BacktestTrad
   Future<void> loadMore() async {
     final current = state.valueOrNull;
     if (current == null || current.loadingMore || !current.hasMore) return;
+    // R7c3: بلا اتصال = ولا طلب ("Try again" بيضل)
+    if (!ref.read(labConnectionProvider).online) {
+      state = AsyncData(current.copyWith(moreFailed: true));
+      return;
+    }
     state = AsyncData(current.copyWith(loadingMore: true, moreFailed: false));
     try {
       final page = await ref.read(strategyLabRepositoryProvider).trades(arg, offset: current.items.length);

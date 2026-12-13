@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/app_navigator.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
@@ -101,7 +102,8 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
 
   Future<void> _run(SelectedStrategy sel) async {
     final gold = ref.read(goldInstrumentProvider).valueOrNull;
-    if (gold == null || _starting) return;
+    // R7c3: بلا اتصال = ولا طلب (الزر أصلًا معطّل)
+    if (gold == null || _starting || !ref.read(labConnectionProvider).online) return;
     setState(() {
       _starting = true;
       _runError = null;
@@ -142,6 +144,8 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
   }
 
   Future<void> _refresh() async {
+    // R7c3: بلا اتصال = ولا طلب (وآخر قائمة اختبارات بتضل)؛ بيتحدّث لحالو لما يرجع
+    if (!ref.read(labConnectionProvider).online) return;
     if (ref.read(resolvedInstrumentsProvider).hasError) ref.invalidate(resolvedInstrumentsProvider);
     ref.invalidate(strategySignalProvider);
     ref.invalidate(pastBacktestsProvider);
@@ -164,6 +168,8 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
       return job;
     }
     if (job.isLoading && kept != null) return AsyncData(kept);
+    // R7c3: انقطع الاتصال والشاشة رجعت = آخر حالة بتضل (بيسأل لحالو لما يرجع)
+    if (job.error case final ApiException e when e.isOffline && kept != null) return AsyncData(kept);
     return job;
   }
 
@@ -245,8 +251,11 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
     // R7c2: وقفنا نسأل بعد 5 د بالطابور = Run بيرجع متاح (الخادم بيقول 429 إذا في 2)
     final running = (job?.valueOrNull?.status.isActive ?? false) && wait != BacktestQueueWait.gaveUp;
     final signal = paramsOk ? ref.watch(strategySignalProvider(selected.signalQuery)) : null;
-    // R7c2: الـ preview فشل / مش متاح = قسم الإشارة الحالية مخفي كلو (ولا رسالة خطأ)
-    final signalHidden = signal != null && signal.hasError && !signal.isLoading;
+    // R7c3: بلا اتصال = ولا طلب جديد، والإشارة القديمة ما بتنعرض
+    final offline = ref.watch(labConnectionProvider.select((c) => !c.online));
+    // R7c2: الـ preview فشل / مش متاح = قسم الإشارة الحالية مخفي كلو (ولا رسالة خطأ)؛
+    // R7c3: وبلا اتصال كمان (فورًا)؛ بيرجع لحالو لما يوصل الجواب بعد رجوع الاتصال
+    final signalHidden = paramsOk && (offline || (signal != null && signal.hasError && !signal.isLoading));
     final quota = ref.watch(pastBacktestsProvider).valueOrNull?.quota;
     final now = ref.read(marketNowProvider)();
 
@@ -369,8 +378,12 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
               icon: Icons.play_arrow_rounded,
               expand: true,
               loading: _starting,
-              onPressed: paramsOk && !running && !_starting ? () => _run(selected) : null,
+              onPressed: paramsOk && !running && !_starting && !offline ? () => _run(selected) : null,
             ),
+            if (offline) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(l10n.labOffline, style: context.textTheme.bodySmall),
+            ],
             if (quota != null) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(l10n.labQuota('${quota.remaining}', '${quota.limit}'), style: context.textTheme.bodySmall),
@@ -505,15 +518,19 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
       loading: () => [title, _box(const LoadingRegion(child: Skeleton(height: AppSpacing.huge * 2, radius: AppRadii.card)), top: 0)],
       error: (error, _) => [
         title,
-        _box(
-          Row(
-            children: [
-              Expanded(child: Text(l10n.labPastError, style: context.textTheme.bodyMedium)),
-              AppButton.ghost(label: l10n.tryAgain, compact: true, onPressed: () => ref.invalidate(pastBacktestsProvider)),
-            ],
+        // R7c3: بلا اتصال = سطر هادي بلا زر (بتنحمّل لحالها لما يرجع الاتصال)
+        if (error is ApiException && error.isOffline)
+          _box(Text(l10n.labPastOffline, style: context.textTheme.bodyMedium), top: 0)
+        else
+          _box(
+            Row(
+              children: [
+                Expanded(child: Text(l10n.labPastError, style: context.textTheme.bodyMedium)),
+                AppButton.ghost(label: l10n.tryAgain, compact: true, onPressed: () => ref.invalidate(pastBacktestsProvider)),
+              ],
+            ),
+            top: 0,
           ),
-          top: 0,
-        ),
       ],
       data: (list) => [
         title,

@@ -1466,6 +1466,7 @@ class AppLocalizations {
       'labPastBacktests': 'Past backtests',
       'labPastEmpty': 'No backtests yet.',
       'labPastError': 'Couldn’t load your past backtests.',
+      'labPastOffline': 'You’re offline. Past backtests will load when you’re back online.',
       'labStatusCompleted': 'Completed',
       'labStatusFailed': 'Failed',
       'labStatusCancelled': 'Cancelled',
@@ -2949,6 +2950,7 @@ class AppLocalizations {
       'labPastBacktests': 'الاختبارات السابقة',
       'labPastEmpty': 'لا اختبارات بعد.',
       'labPastError': 'تعذّر تحميل اختباراتك السابقة.',
+      'labPastOffline': 'أنت غير متصل. ستظهر اختباراتك السابقة عند عودة الاتصال.',
       'labStatusCompleted': 'مكتمل',
       'labStatusFailed': 'فشل',
       'labStatusCancelled': 'ملغى',
@@ -4474,6 +4476,7 @@ class AppLocalizations {
   String get labPastBacktests => _v('labPastBacktests');
   String get labPastEmpty => _v('labPastEmpty');
   String get labPastError => _v('labPastError');
+  String get labPastOffline => _v('labPastOffline');
   String get labStatusCompleted => _v('labStatusCompleted');
   String get labStatusFailed => _v('labStatusFailed');
   String get labStatusCancelled => _v('labStatusCancelled');
