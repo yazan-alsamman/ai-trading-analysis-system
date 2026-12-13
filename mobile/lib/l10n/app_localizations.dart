@@ -1401,8 +1401,6 @@ class AppLocalizations {
       'labSignalNoneDetail': 'Nothing on the last closed candle',
       'labLastSignal': 'Last signal: {side} · {time}',
       'labMarketClosedBasis': 'Market closed · based on the last closed candle',
-      'labSignalError': 'Couldn’t load the current signal.',
-      'labSignalOffline': 'You’re offline. The signal needs a connection.',
       'labMarkersSpoken': '{count} signals marked on the chart',
       'labBacktest': 'Backtest',
       'labRange': 'Period',
@@ -1417,6 +1415,10 @@ class AppLocalizations {
       'labQueued': 'Queued',
       'labRunning': 'Running · {progress}%',
       'labRunningHint': 'The server is testing. You can leave this screen; the test keeps running.',
+      'labQueueLong': 'Waiting for the server to start this backtest…',
+      'labKeepWaiting': 'Keep waiting',
+      'labQueueGaveUp': 'The server hasn’t started it yet. Try again later.',
+      'labQueueGaveUpHint': 'It stays in Past backtests.',
       'labCancel': 'Cancel backtest',
       'labCancelled': 'Backtest cancelled',
       'labFailed': 'The backtest failed.',
@@ -1428,17 +1430,21 @@ class AppLocalizations {
       'labStatTrades': 'Trades',
       'labStatWinRate': 'Win rate',
       'labStatReturn': 'Total return',
-      'labStatAvgTrade': 'Average trade',
+      'labStatAvgTrade': 'Average per trade',
       'labStatDrawdown': 'Max drawdown',
       'labStatProfitFactor': 'Profit factor',
       'labStatTradesSpoken': '{value} trades',
       'labStatWinRateSpoken': 'Win rate {value}',
       'labStatReturnSpoken': 'Total return {value}',
-      'labStatAvgTradeSpoken': 'Average trade {value}',
+      'labStatAvgTradeSpoken': 'Average per trade {value}',
       'labStatDrawdownSpoken': 'Maximum drawdown {value}',
       'labStatProfitFactorSpoken': 'Profit factor {value}',
       'labEquity': 'Equity curve',
-      'labEquitySpoken': 'Equity curve from {start} to {end}. Lowest {low}, highest {high}.',
+      'labEquitySpoken': 'Equity from {start} on {startDate} to {end} on {endDate}. Lowest {low} on {lowDate}, highest {high} on {highDate}.',
+      'labEquityStart': 'Start {value}',
+      'labEquityEnd': 'End {value}',
+      'labEquityHigh': 'High {value}',
+      'labEquityLow': 'Low {value}',
       'labTrades': 'Trades',
       'labTradesEmpty': 'No trades in this period.',
       'labShowMoreTrades': 'Show more trades',
@@ -1487,7 +1493,7 @@ class AppLocalizations {
       'stratDonchianDesc': 'Buy on the first close above the channel high; sell on the first close below its low.',
       'paramFast': 'Fast EMA',
       'paramSlow': 'Slow EMA',
-      'paramAdxMin': 'Minimum ADX (0 = off)',
+      'paramAdxMin': 'Minimum ADX',
       'paramRsiLength': 'RSI length',
       'paramOversold': 'Oversold level',
       'paramOverbought': 'Overbought level',
@@ -1498,7 +1504,16 @@ class AppLocalizations {
       'paramAtrLength': 'ATR length',
       'paramMultiplier': 'ATR multiplier',
       'paramChannelLength': 'Channel length',
-      'paramVolumeFactor': 'Volume factor (0 = off)',
+      'paramVolumeFactor': 'Volume factor',
+      'paramZeroFilterHelp': 'Only keep buys below the zero line and sells above it, turns after a real move',
+      'labParamZeroOff': '0 turns this filter off',
+      'labParamOff': 'Off',
+      'stratCatTrend': 'Trend following',
+      'stratCatMeanReversion': 'Mean reversion',
+      'stratCatMomentum': 'Momentum',
+      'stratCatBreakout': 'Breakout',
+      'stratOutcomeRight': 'Right after {bars} candles',
+      'stratOutcomeWrong': 'Wrong after {bars} candles',
       'reasonEmaCrossUp': 'Fast EMA crossed above the slow EMA',
       'reasonEmaCrossDown': 'Fast EMA crossed below the slow EMA',
       'reasonRsiUp': 'RSI came back above oversold',
@@ -2869,8 +2884,6 @@ class AppLocalizations {
       'labSignalNoneDetail': 'لا شيء على آخر شمعة مغلقة',
       'labLastSignal': 'آخر إشارة: {side} · {time}',
       'labMarketClosedBasis': 'السوق مغلق · بناءً على آخر شمعة مغلقة',
-      'labSignalError': 'تعذّر تحميل الإشارة الحالية.',
-      'labSignalOffline': 'أنت غير متصل. الإشارة تحتاج إلى اتصال.',
       'labMarkersSpoken': '{count} إشارات معلّمة على الرسم',
       'labBacktest': 'اختبار على البيانات السابقة',
       'labRange': 'الفترة',
@@ -2885,6 +2898,10 @@ class AppLocalizations {
       'labQueued': 'في الانتظار',
       'labRunning': 'قيد التشغيل · {progress}%',
       'labRunningHint': 'الخادم يختبر الآن. يمكنك مغادرة هذه الشاشة؛ الاختبار يستمر.',
+      'labQueueLong': 'بانتظار أن يبدأ الخادم هذا الاختبار…',
+      'labKeepWaiting': 'تابع الانتظار',
+      'labQueueGaveUp': 'لم يبدأ الخادم هذا الاختبار بعد. حاول لاحقًا.',
+      'labQueueGaveUpHint': 'يبقى في الاختبارات السابقة.',
       'labCancel': 'إلغاء الاختبار',
       'labCancelled': 'أُلغي الاختبار',
       'labFailed': 'فشل الاختبار.',
@@ -2896,17 +2913,21 @@ class AppLocalizations {
       'labStatTrades': 'الصفقات',
       'labStatWinRate': 'نسبة الربح',
       'labStatReturn': 'العائد الكلي',
-      'labStatAvgTrade': 'متوسط الصفقة',
+      'labStatAvgTrade': 'المتوسط لكل صفقة',
       'labStatDrawdown': 'أكبر تراجع',
       'labStatProfitFactor': 'معامل الربح',
       'labStatTradesSpoken': '{value} صفقات',
       'labStatWinRateSpoken': 'نسبة الربح {value}',
       'labStatReturnSpoken': 'العائد الكلي {value}',
-      'labStatAvgTradeSpoken': 'متوسط الصفقة {value}',
+      'labStatAvgTradeSpoken': 'المتوسط لكل صفقة {value}',
       'labStatDrawdownSpoken': 'أكبر تراجع {value}',
       'labStatProfitFactorSpoken': 'معامل الربح {value}',
       'labEquity': 'منحنى رأس المال',
-      'labEquitySpoken': 'منحنى رأس المال من {start} إلى {end}. الأدنى {low}، الأعلى {high}.',
+      'labEquitySpoken': 'رأس المال من {start} في {startDate} إلى {end} في {endDate}. الأدنى {low} في {lowDate}، الأعلى {high} في {highDate}.',
+      'labEquityStart': 'البداية {value}',
+      'labEquityEnd': 'النهاية {value}',
+      'labEquityHigh': 'الأعلى {value}',
+      'labEquityLow': 'الأدنى {value}',
       'labTrades': 'الصفقات',
       'labTradesEmpty': 'لا صفقات في هذه الفترة.',
       'labShowMoreTrades': 'عرض المزيد من الصفقات',
@@ -2955,7 +2976,7 @@ class AppLocalizations {
       'stratDonchianDesc': 'شراء عند أول إغلاق فوق أعلى القناة، وبيع عند أول إغلاق تحت أدناها.',
       'paramFast': 'المتوسط السريع',
       'paramSlow': 'المتوسط البطيء',
-      'paramAdxMin': 'أدنى ADX (0 = متوقف)',
+      'paramAdxMin': 'أدنى ADX',
       'paramRsiLength': 'طول RSI',
       'paramOversold': 'مستوى التشبّع البيعي',
       'paramOverbought': 'مستوى التشبّع الشرائي',
@@ -2966,7 +2987,16 @@ class AppLocalizations {
       'paramAtrLength': 'طول ATR',
       'paramMultiplier': 'مضاعف ATR',
       'paramChannelLength': 'طول القناة',
-      'paramVolumeFactor': 'معامل الحجم (0 = متوقف)',
+      'paramVolumeFactor': 'معامل الحجم',
+      'paramZeroFilterHelp': 'يُبقي فقط الشراء تحت خط الصفر والبيع فوقه، أي الانعطافات بعد حركة حقيقية',
+      'labParamZeroOff': 'القيمة 0 توقف هذا الفلتر',
+      'labParamOff': 'متوقف',
+      'stratCatTrend': 'تتبّع الاتجاه',
+      'stratCatMeanReversion': 'العودة إلى المتوسط',
+      'stratCatMomentum': 'الزخم',
+      'stratCatBreakout': 'الاختراق',
+      'stratOutcomeRight': 'صحيحة بعد {bars} شموع',
+      'stratOutcomeWrong': 'خاطئة بعد {bars} شموع',
       'reasonEmaCrossUp': 'المتوسط السريع قطع البطيء صعودًا',
       'reasonEmaCrossDown': 'المتوسط السريع قطع البطيء هبوطًا',
       'reasonRsiUp': 'عاد RSI فوق مستوى التشبّع البيعي',
@@ -4378,8 +4408,6 @@ class AppLocalizations {
   String get labSignalNoneDetail => _v('labSignalNoneDetail');
   String labLastSignal(String side, String time) => _f('labLastSignal', {'side': side, 'time': time});
   String get labMarketClosedBasis => _v('labMarketClosedBasis');
-  String get labSignalError => _v('labSignalError');
-  String get labSignalOffline => _v('labSignalOffline');
   String labMarkersSpoken(String count) => _f('labMarkersSpoken', {'count': count});
   String get labBacktest => _v('labBacktest');
   String get labRange => _v('labRange');
@@ -4415,7 +4443,16 @@ class AppLocalizations {
   String labStatDrawdownSpoken(String value) => _f('labStatDrawdownSpoken', {'value': value});
   String labStatProfitFactorSpoken(String value) => _f('labStatProfitFactorSpoken', {'value': value});
   String get labEquity => _v('labEquity');
-  String labEquitySpoken(String start, String end, String low, String high) => _f('labEquitySpoken', {'start': start, 'end': end, 'low': low, 'high': high});
+  String labEquitySpoken({required String start, required String startDate, required String end, required String endDate, required String low, required String lowDate, required String high, required String highDate}) =>
+      _f('labEquitySpoken', {'start': start, 'startDate': startDate, 'end': end, 'endDate': endDate, 'low': low, 'lowDate': lowDate, 'high': high, 'highDate': highDate});
+  String labEquityStart(String value) => _f('labEquityStart', {'value': value});
+  String labEquityEnd(String value) => _f('labEquityEnd', {'value': value});
+  String labEquityHigh(String value) => _f('labEquityHigh', {'value': value});
+  String labEquityLow(String value) => _f('labEquityLow', {'value': value});
+  String get labQueueLong => _v('labQueueLong');
+  String get labKeepWaiting => _v('labKeepWaiting');
+  String get labQueueGaveUp => _v('labQueueGaveUp');
+  String get labQueueGaveUpHint => _v('labQueueGaveUpHint');
   String get labTrades => _v('labTrades');
   String get labTradesEmpty => _v('labTradesEmpty');
   String get labShowMoreTrades => _v('labShowMoreTrades');
@@ -4476,6 +4513,15 @@ class AppLocalizations {
   String get paramMultiplier => _v('paramMultiplier');
   String get paramChannelLength => _v('paramChannelLength');
   String get paramVolumeFactor => _v('paramVolumeFactor');
+  String get paramZeroFilterHelp => _v('paramZeroFilterHelp');
+  String get labParamZeroOff => _v('labParamZeroOff');
+  String get labParamOff => _v('labParamOff');
+  String get stratCatTrend => _v('stratCatTrend');
+  String get stratCatMeanReversion => _v('stratCatMeanReversion');
+  String get stratCatMomentum => _v('stratCatMomentum');
+  String get stratCatBreakout => _v('stratCatBreakout');
+  String stratOutcomeRight(String bars) => _f('stratOutcomeRight', {'bars': bars});
+  String stratOutcomeWrong(String bars) => _f('stratOutcomeWrong', {'bars': bars});
   String get reasonEmaCrossUp => _v('reasonEmaCrossUp');
   String get reasonEmaCrossDown => _v('reasonEmaCrossDown');
   String get reasonRsiUp => _v('reasonRsiUp');

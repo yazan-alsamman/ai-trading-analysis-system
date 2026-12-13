@@ -27,6 +27,10 @@ abstract final class StrategyKeys {
   static const fallbackDefault = maCrossover;
 }
 
+/// R7c2: شكل حقل الإعداد (من وصف الخادم): [toggle] = مفتاح تشغيل مع شرح،
+/// [zeroOff] = رقم + "0 بيوقّف هالفلتر" + "Off" جنبه لما يكون 0، [number] = رقم
+enum StrategyParamKind { toggle, zeroOff, number }
+
 /// إعداد واحد للاستراتيجية (`Param.to_dict`: name, type int|float, default, min, max, title)
 @immutable
 final class StrategyParamSpec {
@@ -50,6 +54,16 @@ final class StrategyParamSpec {
 
   /// int من 0 لـ 1 = مفتاح تشغيل (مثلًا `zero_filter`)
   bool get isToggle => isInteger && min == 0 && max == 1;
+
+  /// R7c2: نوع الحقل من وصف الخادم (ولا مرة من الاسم): مفتاح، رقم، أو رقم
+  /// "0 = off" (عنوانو بيقول هيك و0 مسموح)
+  StrategyParamKind get kind {
+    if (isToggle) return StrategyParamKind.toggle;
+    if (min <= 0 && max >= 0 && _zeroOff.hasMatch(title)) return StrategyParamKind.zeroOff;
+    return StrategyParamKind.number;
+  }
+
+  static final RegExp _zeroOff = RegExp(r'\b0\s*=\s*off\b', caseSensitive: false);
 
   static StrategyParamSpec? fromJson(Json j) {
     final name = j.string('name');
@@ -121,36 +135,36 @@ final class StrategyInfo {
 }
 
 /// الكتالوج المحلي: نسخة B3 من `libs/strategies` (الأسماء، القيم الافتراضية،
-/// الحدود). بينستعمل بس إذا `GET /strategies` فشل أو رجع فاضي. VERIFY: بيضل
-/// مطابق للخادم (الخادم بيرفض الإعدادات الغلط بـ 422 على كل حال).
+/// الحدود، وعناوين الإعدادات متل الخادم حتى نوع الحقل يطلع نفسه). بينستعمل
+/// بس إذا `GET /strategies` فشل أو رجع فاضي. VERIFY: بيضل مطابق للخادم (الخادم بيرفض الإعدادات الغلط بـ 422 على كل حال).
 const List<StrategyInfo> kLocalStrategyCatalog = [
   StrategyInfo(key: StrategyKeys.maCrossover, category: 'trend', params: [
-    StrategyParamSpec(name: 'fast', isInteger: true, defaultValue: 9, min: 1, max: 500),
-    StrategyParamSpec(name: 'slow', isInteger: true, defaultValue: 21, min: 1, max: 500),
-    StrategyParamSpec(name: 'adx_min', isInteger: false, defaultValue: 0, min: 0, max: 100),
+    StrategyParamSpec(name: 'fast', isInteger: true, defaultValue: 9, min: 1, max: 500, title: 'Fast EMA'),
+    StrategyParamSpec(name: 'slow', isInteger: true, defaultValue: 21, min: 1, max: 500, title: 'Slow EMA'),
+    StrategyParamSpec(name: 'adx_min', isInteger: false, defaultValue: 0, min: 0, max: 100, title: 'Minimum ADX (0 = off)'),
   ]),
   StrategyInfo(key: StrategyKeys.rsiReversal, category: 'mean_reversion', params: [
-    StrategyParamSpec(name: 'length', isInteger: true, defaultValue: 14, min: 1, max: 500),
-    StrategyParamSpec(name: 'oversold', isInteger: false, defaultValue: 30, min: 1, max: 99),
-    StrategyParamSpec(name: 'overbought', isInteger: false, defaultValue: 70, min: 1, max: 99),
+    StrategyParamSpec(name: 'length', isInteger: true, defaultValue: 14, min: 1, max: 500, title: 'RSI length'),
+    StrategyParamSpec(name: 'oversold', isInteger: false, defaultValue: 30, min: 1, max: 99, title: 'Oversold level'),
+    StrategyParamSpec(name: 'overbought', isInteger: false, defaultValue: 70, min: 1, max: 99, title: 'Overbought level'),
   ]),
   StrategyInfo(key: StrategyKeys.macdCross, category: 'momentum', params: [
-    StrategyParamSpec(name: 'fast', isInteger: true, defaultValue: 12, min: 1, max: 500),
-    StrategyParamSpec(name: 'slow', isInteger: true, defaultValue: 26, min: 1, max: 500),
-    StrategyParamSpec(name: 'signal', isInteger: true, defaultValue: 9, min: 1, max: 500),
-    StrategyParamSpec(name: 'zero_filter', isInteger: true, defaultValue: 0, min: 0, max: 1),
+    StrategyParamSpec(name: 'fast', isInteger: true, defaultValue: 12, min: 1, max: 500, title: 'Fast EMA'),
+    StrategyParamSpec(name: 'slow', isInteger: true, defaultValue: 26, min: 1, max: 500, title: 'Slow EMA'),
+    StrategyParamSpec(name: 'signal', isInteger: true, defaultValue: 9, min: 1, max: 500, title: 'Signal EMA'),
+    StrategyParamSpec(name: 'zero_filter', isInteger: true, defaultValue: 0, min: 0, max: 1, title: 'Zero-line filter (0 = off, 1 = on)'),
   ]),
   StrategyInfo(key: StrategyKeys.bollingerReversion, category: 'mean_reversion', params: [
-    StrategyParamSpec(name: 'length', isInteger: true, defaultValue: 20, min: 1, max: 500),
-    StrategyParamSpec(name: 'std', isInteger: false, defaultValue: 2, min: 0.1, max: 10),
+    StrategyParamSpec(name: 'length', isInteger: true, defaultValue: 20, min: 1, max: 500, title: 'Length'),
+    StrategyParamSpec(name: 'std', isInteger: false, defaultValue: 2, min: 0.1, max: 10, title: 'Standard deviations'),
   ]),
   StrategyInfo(key: StrategyKeys.supertrendFlip, category: 'trend', params: [
-    StrategyParamSpec(name: 'length', isInteger: true, defaultValue: 10, min: 1, max: 500),
-    StrategyParamSpec(name: 'multiplier', isInteger: false, defaultValue: 3, min: 0.1, max: 10),
+    StrategyParamSpec(name: 'length', isInteger: true, defaultValue: 10, min: 1, max: 500, title: 'ATR length'),
+    StrategyParamSpec(name: 'multiplier', isInteger: false, defaultValue: 3, min: 0.1, max: 10, title: 'ATR multiplier'),
   ]),
   StrategyInfo(key: StrategyKeys.donchianBreakout, category: 'breakout', params: [
-    StrategyParamSpec(name: 'length', isInteger: true, defaultValue: 20, min: 1, max: 500),
-    StrategyParamSpec(name: 'volume_factor', isInteger: false, defaultValue: 0, min: 0, max: 10),
+    StrategyParamSpec(name: 'length', isInteger: true, defaultValue: 20, min: 1, max: 500, title: 'Channel length'),
+    StrategyParamSpec(name: 'volume_factor', isInteger: false, defaultValue: 0, min: 0, max: 10, title: 'Volume factor (0 = off)'),
   ]),
 ];
 
@@ -464,7 +478,8 @@ final class BacktestMetrics {
   final double? winRatePct;
   final double? totalReturnPct;
 
-  /// `expectancy` = متوسط صافي الربح لكل صفقة (بعملة الحساب)
+  /// `expectancy` = متوسط صافي الربح لكل صفقة (`metrics.py`: mean(net_pnl))،
+  /// بعملة [BacktestRun.moneyCurrency]
   final double? averageTrade;
 
   /// سالب بالعقد (مثلًا −8.1)
@@ -518,6 +533,8 @@ final class BacktestRun {
     this.costModel,
     this.costPerUnit,
     this.equity = const [],
+    this.instrumentSymbol,
+    this.moneyInQuote = false,
   });
 
   final String id;
@@ -540,6 +557,22 @@ final class BacktestRun {
   final double? costPerUnit;
   final List<EquityPoint> equity;
 
+  /// `instrument.symbol` (مثلًا "XAU/USD")
+  final String? instrumentSymbol;
+
+  /// R7c2: المبالغ (الرصيد، الربح، `expectancy`) بعملة التسعير تبع الأداة: صح بس
+  /// لما `config` انبعت وما فيه `conversion` (`libs/backtest/config.py`: بلا
+  /// conversion كل شي بعملة التسعير؛ الملخّص بالقائمة ما فيه config = مش معروف)
+  final bool moneyInQuote;
+
+  /// عملة المبالغ ("USD" للذهب) - null = مش مؤكدة = ما منعرض رقم المبلغ
+  String? get moneyCurrency {
+    final symbol = instrumentSymbol;
+    if (!moneyInQuote || symbol == null || !symbol.contains('/')) return null;
+    final quote = symbol.split('/').last.trim();
+    return quote.isEmpty ? null : quote;
+  }
+
   static BacktestRun? fromJson(Object? raw) {
     final j = Json.from(raw);
     if (j == null) return null;
@@ -547,6 +580,7 @@ final class BacktestRun {
     final status = BacktestStatus.fromApi(j.string('status'));
     if (id == null || status == null) return null;
     final params = j.object('params');
+    final config = j.object('config');
     return BacktestRun(
       id: id,
       status: status,
@@ -566,6 +600,8 @@ final class BacktestRun {
       finishedAt: fromIsoUtc(j.raw['finished_at']),
       costModel: j.string('cost_model'),
       costPerUnit: j.number('cost_per_unit'),
+      instrumentSymbol: j.object('instrument')?.string('symbol'),
+      moneyInQuote: config != null && config.raw['conversion'] == null,
       equity: [
         for (final p in j.objects('equity'))
           if ((fromUnixSeconds(p.raw['time']), p.number('value')) case (final t?, final v?)) (time: t, value: v),

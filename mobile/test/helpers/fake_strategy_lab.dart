@@ -91,6 +91,7 @@ Map<String, Object?> backtestJson({
   Map<String, Object?>? headline,
   List<(DateTime, double)> equity = const [],
   String? error,
+  Map<String, Object?>? config = const {'initial_capital': 10000.0, 'cost_per_unit': 0.25},
 }) =>
     {
       'id': id,
@@ -108,6 +109,7 @@ Map<String, Object?> backtestJson({
       'metrics': metrics,
       'created_at': '2026-12-13T09:00:01+00:00',
       'finished_at': status == 'completed' ? '2026-12-13T09:00:06+00:00' : null,
+      if (config != null) 'config': config,
       'cost_model': 'fixed_per_unit',
       'cost_per_unit': 0.25,
       'equity': [

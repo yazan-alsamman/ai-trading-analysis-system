@@ -256,6 +256,47 @@ const List<Duration> kBacktestPollDelays = [
 
 final backtestPollDelaysProvider = Provider<List<Duration>>((ref) => kBacktestPollDelays);
 
+// ── R7c2: انتظار طويل بالطابور ─────────────────────────────────
+
+/// "queued" أكتر من هيك = "Waiting for the server to start this backtest…"
+const Duration kQueueLongAfter = Duration(seconds: 60);
+
+/// "queued" أكتر من هيك = "The server hasn't started it yet" + وقف السؤال
+const Duration kQueueGiveUpAfter = Duration(minutes: 5);
+
+/// [none] = عادي؛ [long] = رسالة + Keep waiting / Cancel؛ [keptWaiting] = المستخدم
+/// قال Keep waiting (رجع كرت التقدّم)؛ [gaveUp] = وقفنا نسأل (الاختبار بيضل محفوظ)
+enum BacktestQueueWait { none, long, keptWaiting, gaveUp }
+
+/// من أي وقت الاختبار "queued" (بساعة الجهاز من أول مرة شفناه هيك: ساعة الخادم
+/// ما منقارنها بساعة الجهاز، الفرق بينهن ممكن يكون يوم، R8c) + مين قال Keep waiting.
+/// لكل حساب (حساب تاني = بيتصفّر).
+final class BacktestQueueClock {
+  final Map<String, DateTime> since = {};
+  final Set<String> keptWaiting = {};
+
+  /// كم صرلو بالطابور (null = مش queued؛ وبينمسح)
+  Duration? waited(String id, BacktestRun run, DateTime now) {
+    if (run.status != BacktestStatus.queued) {
+      since.remove(id);
+      keptWaiting.remove(id);
+      return null;
+    }
+    return now.difference(since.putIfAbsent(id, () => now));
+  }
+
+  BacktestQueueWait waitOf(String id, Duration? waited) {
+    if (waited == null || waited < kQueueLongAfter) return BacktestQueueWait.none;
+    if (waited >= kQueueGiveUpAfter) return BacktestQueueWait.gaveUp;
+    return keptWaiting.contains(id) ? BacktestQueueWait.keptWaiting : BacktestQueueWait.long;
+  }
+}
+
+final backtestQueueClockProvider = Provider<BacktestQueueClock>((ref) {
+  ref.watch(cacheOwnerProvider);
+  return BacktestQueueClock();
+});
+
 /// اختبار واحد (`GET /backtests/{id}`). طول ما في حدا عم يتفرّج (الشاشة ظاهرة)
 /// وهو queued / running: سؤال مع backoff. الشاشة بتسكّر / بتختفي = الـ provider
 /// بينحذف = السؤال بيوقف؛ بترجع = بيبلّش من جديد بسؤال فوري.
@@ -278,18 +319,25 @@ class BacktestJobNotifier extends AutoDisposeFamilyAsyncNotifier<BacktestRun, St
     return run;
   }
 
+  /// R7c2: صرلو بالطابور [kQueueGiveUpAfter] = ما عاد نسأل
+  bool _gaveUp(BacktestRun run) {
+    final waited = ref.read(backtestQueueClockProvider).waited(arg, run, ref.read(marketNowProvider)());
+    return waited != null && waited >= kQueueGiveUpAfter;
+  }
+
   void _schedule(BacktestRun run) {
     _timer?.cancel();
-    if (_disposed || !run.status.isActive) return;
+    if (_disposed || !run.status.isActive || _gaveUp(run)) return;
     final delays = ref.read(backtestPollDelaysProvider);
     final delay = delays[math.min(_attempt, delays.length - 1)];
     _attempt++;
     _timer = Timer(delay, _poll);
   }
 
-  Future<void> _poll() async {
+  Future<void> _poll({bool force = false}) async {
     if (_disposed) return;
     final before = state.valueOrNull;
+    if (!force && before != null && _gaveUp(before)) return;
     try {
       final run = await _repo.backtest(arg);
       if (_disposed) return;
@@ -309,12 +357,44 @@ class BacktestJobNotifier extends AutoDisposeFamilyAsyncNotifier<BacktestRun, St
     if (_disposed) return;
     _attempt = 0;
     _timer?.cancel();
-    await _poll();
+    await _poll(force: true);
   }
 }
 
 final backtestJobProvider =
     AsyncNotifierProvider.autoDispose.family<BacktestJobNotifier, BacktestRun, String>(BacktestJobNotifier.new);
+
+/// R7c2: حالة الانتظار بالطابور لاختبار (بتتحدّث لحالها عند 60 ث و5 د). بس
+/// الشاشة الظاهرة بتتفرّج عليها (متل [backtestJobProvider]).
+class BacktestQueueWaitNotifier extends AutoDisposeFamilyNotifier<BacktestQueueWait, String> {
+  Timer? _timer;
+
+  @override
+  BacktestQueueWait build(String id) {
+    _timer?.cancel();
+    ref.onDispose(() => _timer?.cancel());
+    final run = ref.watch(backtestJobProvider(id)).valueOrNull;
+    if (run == null) return BacktestQueueWait.none;
+    final clock = ref.read(backtestQueueClockProvider);
+    final waited = clock.waited(id, run, ref.read(marketNowProvider)());
+    if (waited != null) {
+      final next = waited < kQueueLongAfter
+          ? kQueueLongAfter - waited
+          : (waited < kQueueGiveUpAfter ? kQueueGiveUpAfter - waited : null);
+      if (next != null) _timer = Timer(next, ref.invalidateSelf);
+    }
+    return clock.waitOf(id, waited);
+  }
+
+  /// "Keep waiting": رجوع لكرت التقدّم (حد الـ 5 دقايق بيضل)
+  void keepWaiting() {
+    ref.read(backtestQueueClockProvider).keptWaiting.add(arg);
+    ref.invalidateSelf();
+  }
+}
+
+final backtestQueueWaitProvider =
+    NotifierProvider.autoDispose.family<BacktestQueueWaitNotifier, BacktestQueueWait, String>(BacktestQueueWaitNotifier.new);
 
 /// صفقات اختبار مكتمل: صفحات [kBacktestTradesPage] (طلب وحدة بنفس الوقت)
 @immutable

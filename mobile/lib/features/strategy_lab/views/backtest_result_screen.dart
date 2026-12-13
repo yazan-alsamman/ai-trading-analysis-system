@@ -28,6 +28,7 @@ class BacktestResultScreen extends ConsumerStatefulWidget {
 class _BacktestResultScreenState extends ConsumerState<BacktestResultScreen> {
   bool _cancelling = false;
   BacktestRun? _last;
+  BacktestQueueWait _wait = BacktestQueueWait.none;
 
   Future<void> _cancel() async {
     final l10n = AppLocalizations.of(context)!;
@@ -54,6 +55,7 @@ class _BacktestResultScreenState extends ConsumerState<BacktestResultScreen> {
 
     AsyncValue<BacktestRun>? job;
     if (visible) {
+      _wait = ref.watch(backtestQueueWaitProvider(widget.backtestId));
       final watched = ref.watch(backtestJobProvider(widget.backtestId));
       job = watched;
       if (watched.valueOrNull case final run?) _last = run;
@@ -86,7 +88,16 @@ class _BacktestResultScreenState extends ConsumerState<BacktestResultScreen> {
             ),
           ),
         ),
-        ...backtestResultSlivers(context, ref, run: run, precision: precision, onCancel: _cancel, cancelling: _cancelling),
+        ...backtestResultSlivers(
+          context,
+          ref,
+          run: run,
+          precision: precision,
+          onCancel: _cancel,
+          cancelling: _cancelling,
+          wait: _wait,
+          onKeepWaiting: () => ref.read(backtestQueueWaitProvider(widget.backtestId).notifier).keepWaiting(),
+        ),
       ];
     } else if (job?.hasError ?? false) {
       final error = job!.error!;

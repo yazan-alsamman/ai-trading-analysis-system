@@ -16,6 +16,7 @@ import 'strategy_lab_widgets.dart';
 /// واحد محايد (مش ستايل الـ AI البنفسجي) + "Rule-based · not AI": الاستراتيجية
 /// المختارة، إشارتها الحالية من الخادم، ملخّص آخر اختبار (لحد 3 أرقام) إذا في،
 /// و"Open strategy lab". الذهب مش محلول / الكتالوج لسا = ولا شي (ولا فراغ).
+/// R7c2: الـ preview فشل / مش متاح = الكرت فيه بس "Open strategy lab".
 class StrategyLabSection extends ConsumerWidget {
   const StrategyLabSection({super.key});
 
@@ -33,8 +34,20 @@ class StrategyLabSection extends ConsumerWidget {
     final selected = ref.watch(selectedStrategyProvider).valueOrNull;
     if (symbol == null || selected == null) return const SizedBox.shrink();
     final name = strategyDisplayName(l10n, selected.strategy, selected.values);
+    final signalFailed = ref.watch(strategySignalProvider(selected.signalQuery).select((s) => s.hasError && !s.isLoading));
     final last = ref.watch(lastCompletedBacktestProvider(selected.strategy.key));
-    final tiles = last?.metrics == null ? const <StatTileData>[] : backtestStatTiles(context, last!.metrics!, max: 3);
+    final tiles = last?.metrics == null || signalFailed
+        ? const <StatTileData>[]
+        : backtestStatTiles(context, last!.metrics!, max: 3, currency: last.moneyCurrency);
+    final open = Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: AppButton.secondary(
+        label: l10n.labOpen,
+        trailingIcon: Icons.chevron_right_rounded,
+        compact: true,
+        onPressed: context.pushStrategyLab,
+      ),
+    );
 
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.lg),
@@ -43,39 +56,33 @@ class StrategyLabSection extends ConsumerWidget {
         children: [
           LabSectionTitle(l10n.labTitle),
           AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xxs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(name, style: context.textTheme.titleSmall),
-                    const RuleBasedTag(),
-                  ],
-                ),
-                Text('${selected.timeframe.label} · ${l10n.goldName}', style: context.textTheme.bodySmall!.copyWith(color: c.fg2)),
-                const SizedBox(height: AppSpacing.sm),
-                StrategySignalSummary(query: selected.signalQuery, symbol: symbol, title: name, compact: true),
-                if (tiles.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(l10n.labLastBacktest, style: context.textTheme.labelSmall!.copyWith(color: c.fg3)),
-                  const SizedBox(height: AppSpacing.xxs),
-                  StatTiles(tiles: tiles, perRow: 3),
-                ],
-                const SizedBox(height: AppSpacing.xs),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: AppButton.secondary(
-                    label: l10n.labOpen,
-                    trailingIcon: Icons.chevron_right_rounded,
-                    compact: true,
-                    onPressed: context.pushStrategyLab,
+            child: signalFailed
+                ? open
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xxs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(name, style: context.textTheme.titleSmall),
+                          const RuleBasedTag(),
+                        ],
+                      ),
+                      Text('${selected.timeframe.label} · ${l10n.goldName}', style: context.textTheme.bodySmall!.copyWith(color: c.fg2)),
+                      const SizedBox(height: AppSpacing.sm),
+                      StrategySignalSummary(query: selected.signalQuery, symbol: symbol, title: name),
+                      if (tiles.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(l10n.labLastBacktest, style: context.textTheme.labelSmall!.copyWith(color: c.fg3)),
+                        const SizedBox(height: AppSpacing.xxs),
+                        StatTiles(tiles: tiles, perRow: 3),
+                      ],
+                      const SizedBox(height: AppSpacing.xs),
+                      open,
+                    ],
                   ),
-                ),
-              ],
-            ),
           ),
         ],
       ),

@@ -148,12 +148,16 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
     if (ref.read(strategyCatalogProvider).valueOrNull?.fromServer == false) ref.invalidate(strategyCatalogProvider);
   }
 
+  /// R7c2: آخر حالة انتظار بالطابور (لما الشاشة مخفية)
+  BacktestQueueWait _lastWait = BacktestQueueWait.none;
+
   /// الاختبار الشغّال: بس لما الشاشة ظاهرة بنتفرّج عليه (= السؤال شغّال)
   AsyncValue<BacktestRun>? _watchJob(bool visible) {
     final id = ref.watch(activeBacktestIdProvider);
     if (id == null) return null;
     final kept = _lastRun?.id == id ? _lastRun!.run : null;
     if (!visible) return kept == null ? null : AsyncData(kept);
+    _lastWait = ref.watch(backtestQueueWaitProvider(id));
     final job = ref.watch(backtestJobProvider(id));
     if (job.valueOrNull case final run?) {
       _lastRun = (id: id, run: run);
@@ -237,7 +241,12 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
     final strategy = selected.strategy;
     final paramsOk = _errors.isEmpty;
     final job = _watchJob(visible);
-    final running = job?.valueOrNull?.status.isActive ?? false;
+    final wait = job == null ? BacktestQueueWait.none : _lastWait;
+    // R7c2: وقفنا نسأل بعد 5 د بالطابور = Run بيرجع متاح (الخادم بيقول 429 إذا في 2)
+    final running = (job?.valueOrNull?.status.isActive ?? false) && wait != BacktestQueueWait.gaveUp;
+    final signal = paramsOk ? ref.watch(strategySignalProvider(selected.signalQuery)) : null;
+    // R7c2: الـ preview فشل / مش متاح = قسم الإشارة الحالية مخفي كلو (ولا رسالة خطأ)
+    final signalHidden = signal != null && signal.hasError && !signal.isLoading;
     final quota = ref.watch(pastBacktestsProvider).valueOrNull?.quota;
     final now = ref.read(marketNowProvider)();
 
@@ -258,14 +267,20 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
       _box(
         AppCard(
           onTap: () => _pickStrategy(catalog, selected),
-          semanticLabel: '${l10n.labStrategy}: ${strategyDisplayName(l10n, strategy, selected.values)}. '
-              '${strategyDescription(l10n, strategy)}. ${l10n.labChangeStrategy}',
+          semanticLabel: [
+            '${l10n.labStrategy}: ${strategyDisplayName(l10n, strategy, selected.values)}',
+            if (strategyCategory(l10n, strategy) case final cat when cat.isNotEmpty) cat,
+            strategyDescription(l10n, strategy),
+            l10n.labChangeStrategy,
+          ].join('. '),
           child: Row(
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (strategyCategory(l10n, strategy) case final cat when cat.isNotEmpty)
+                      Text(cat, style: context.textTheme.labelSmall!.copyWith(color: c.fg2)),
                     Text(strategyDisplayName(l10n, strategy, selected.values), style: context.textTheme.titleSmall),
                     const SizedBox(height: AppSpacing.xxs),
                     Text(strategyDescription(l10n, strategy), style: context.textTheme.bodySmall),
@@ -300,58 +315,53 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
       // ── الإطار ──
       _box(LabSectionTitle(l10n.timeframe), top: AppSpacing.lg),
       _box(
-        Semantics(
+        LabChipRow(
           label: l10n.timeframe,
-          child: Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: [
-              for (final tf in kLabTimeframes)
-                ChoiceChip(
-                  label: Text(tf.label, style: context.type.numSmall),
-                  selected: selected.timeframe == tf,
-                  showCheckmark: false,
-                  materialTapTargetSize: MaterialTapTargetSize.padded,
-                  onSelected: (_) => ref.read(strategyLabSettingsProvider.notifier).setTimeframe(tf),
-                ),
-            ],
-          ),
+          children: [
+            for (final tf in kLabTimeframes)
+              ChoiceChip(
+                label: Text(tf.label, style: context.type.numSmall),
+                selected: selected.timeframe == tf,
+                showCheckmark: false,
+                materialTapTargetSize: MaterialTapTargetSize.padded,
+                onSelected: (_) => ref.read(strategyLabSettingsProvider.notifier).setTimeframe(tf),
+              ),
+          ],
         ),
         top: 0,
       ),
       // ── الإشارة الحالية ──
-      _box(LabSectionTitle(l10n.labCurrentSignal), top: AppSpacing.lg),
-      _box(
-        AppCard(
-          child: paramsOk
-              ? StrategySignalSummary(query: selected.signalQuery, symbol: gold.symbol)
-              : Text(l10n.labFixParams, style: context.textTheme.bodyMedium),
+      if (!signalHidden) ...[
+        _box(LabSectionTitle(l10n.labCurrentSignal), top: AppSpacing.lg),
+        _box(
+          AppCard(
+            child: paramsOk
+                ? StrategySignalSummary(query: selected.signalQuery, symbol: gold.symbol)
+                : Text(l10n.labFixParams, style: context.textTheme.bodyMedium),
+          ),
+          top: 0,
         ),
-        top: 0,
-      ),
-      if (paramsOk) _signalChart(context, gold, selected, visible),
+        if (paramsOk) _signalChart(context, gold, selected, visible),
+      ],
       // ── الاختبار ──
       _box(LabSectionTitle(l10n.labBacktest), top: AppSpacing.lg),
       _box(
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Semantics(
+            // R7c2: صف واحد (بيتمرّر أفقيًا إذا ما وسع، "1 year" ولا مرة لحالو بسطر)
+            LabChipRow(
               label: l10n.labRange,
-              child: Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  for (final r in BacktestRange.values)
-                    ChoiceChip(
-                      label: Text(rangeLabel(l10n, r)),
-                      selected: selected.range == r,
-                      showCheckmark: false,
-                      materialTapTargetSize: MaterialTapTargetSize.padded,
-                      onSelected: (_) => ref.read(strategyLabSettingsProvider.notifier).setRange(r),
-                    ),
-                ],
-              ),
+              children: [
+                for (final r in BacktestRange.values)
+                  ChoiceChip(
+                    label: Text(rangeLabel(l10n, r)),
+                    selected: selected.range == r,
+                    showCheckmark: false,
+                    materialTapTargetSize: MaterialTapTargetSize.padded,
+                    onSelected: (_) => ref.read(strategyLabSettingsProvider.notifier).setRange(r),
+                  ),
+              ],
             ),
             const SizedBox(height: AppSpacing.sm),
             AppButton(
@@ -390,6 +400,8 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
             precision: gold.precision,
             cancelling: _cancelling,
             onCancel: () => _cancel(run.id),
+            wait: wait,
+            onKeepWaiting: () => ref.read(backtestQueueWaitProvider(run.id).notifier).keepWaiting(),
           ),
         AsyncError(:final error) => [
             _box(ErrorState(
@@ -408,10 +420,14 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
     final l10n = AppLocalizations.of(context)!;
     final label = paramLabel(l10n, sel.strategy.key, p);
     final controller = _controllers[p.name]!;
-    if (p.isToggle) {
+    final kind = p.kind;
+    if (kind == StrategyParamKind.toggle) {
+      // R7c2: مفتاح + شرح سطر واحد (القارئ الصوتي بيقرا العنوان + الشرح)
+      final help = paramToggleHelp(l10n, sel.strategy.key, p);
       return SwitchListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(label),
+        subtitle: help == null ? null : Text(help),
         value: parseParamInput(controller.text) == 1,
         onChanged: (on) {
           controller.text = on ? '1' : '0';
@@ -420,6 +436,8 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
       );
     }
     final error = _errors[p.name];
+    final zeroOff = kind == StrategyParamKind.zeroOff;
+    final range = l10n.labParamRange(p.format(p.min), p.format(p.max));
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: TextField(
@@ -429,10 +447,12 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
         textInputAction: TextInputAction.next,
         decoration: InputDecoration(
           labelText: label,
-          helperText: error == null ? l10n.labParamRange(p.format(p.min), p.format(p.max)) : null,
+          // R7c2: "0 = off" بعنوان الخادم = سطر "0 بيوقّف هالفلتر" + "Off" جنب الحقل لما يكون 0
+          helperText: error == null ? (zeroOff ? '$range\n${l10n.labParamZeroOff}' : range) : null,
+          suffixText: zeroOff && error == null && parseParamInput(controller.text) == 0 ? l10n.labParamOff : null,
           errorText: error == null ? null : paramErrorText(l10n, p, error),
           errorMaxLines: 3,
-          helperMaxLines: 2,
+          helperMaxLines: 4,
         ),
         onChanged: (_) => _onParamChanged(sel),
       ),
@@ -590,7 +610,11 @@ class _StrategySheet extends StatelessWidget {
                     value: s.key,
                     contentPadding: EdgeInsets.zero,
                     title: Text(strategyPlainName(l10n, s.key, serverTitle: s.title)),
-                    subtitle: Text(strategyDescription(l10n, s)),
+                    subtitle: Text(
+                      [if (strategyCategory(l10n, s) case final cat when cat.isNotEmpty) cat, strategyDescription(l10n, s)]
+                          .where((t) => t.isNotEmpty)
+                          .join(' · '),
+                    ),
                   ),
               ],
             ),

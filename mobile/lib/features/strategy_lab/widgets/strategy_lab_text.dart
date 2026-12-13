@@ -52,23 +52,42 @@ String strategyDescription(AppLocalizations l10n, StrategyInfo s) => switch (s.k
       _ => s.description,
     };
 
-/// عنوان الإعداد (نفس معنى عنوان الخادم)
-String paramLabel(AppLocalizations l10n, String strategyKey, StrategyParamSpec p) => switch ((strategyKey, p.name)) {
-      (_, 'fast') => l10n.paramFast,
-      (_, 'slow') => l10n.paramSlow,
-      (_, 'adx_min') => l10n.paramAdxMin,
+/// R7c2: نوع الاستراتيجية (`category`)؛ مفتاح مش معروف = نص الخادم متل ما هو
+String strategyCategory(AppLocalizations l10n, StrategyInfo s) => switch (s.key) {
+      StrategyKeys.maCrossover || StrategyKeys.supertrendFlip => l10n.stratCatTrend,
+      StrategyKeys.rsiReversal || StrategyKeys.bollingerReversion => l10n.stratCatMeanReversion,
+      StrategyKeys.macdCross => l10n.stratCatMomentum,
+      StrategyKeys.donchianBreakout => l10n.stratCatBreakout,
+      _ => s.category,
+    };
+
+/// عنوان الإعداد: ترجمتنا بس لـ (استراتيجية معروفة، إعداد معروف)؛ غير هيك
+/// عنوان الخادم متل ما انبعت (إنجليزي، (f) 30)
+String paramLabel(AppLocalizations l10n, String strategyKey, StrategyParamSpec p) =>
+    _localParamLabel(l10n, strategyKey, p.name) ?? (p.title.isEmpty ? p.name : p.title);
+
+String? _localParamLabel(AppLocalizations l10n, String strategyKey, String name) => switch ((strategyKey, name)) {
+      (StrategyKeys.maCrossover || StrategyKeys.macdCross, 'fast') => l10n.paramFast,
+      (StrategyKeys.maCrossover || StrategyKeys.macdCross, 'slow') => l10n.paramSlow,
+      (StrategyKeys.maCrossover, 'adx_min') => l10n.paramAdxMin,
       (StrategyKeys.rsiReversal, 'length') => l10n.paramRsiLength,
-      (_, 'oversold') => l10n.paramOversold,
-      (_, 'overbought') => l10n.paramOverbought,
-      (_, 'signal') => l10n.paramSignal,
-      (_, 'zero_filter') => l10n.paramZeroFilter,
+      (StrategyKeys.rsiReversal, 'oversold') => l10n.paramOversold,
+      (StrategyKeys.rsiReversal, 'overbought') => l10n.paramOverbought,
+      (StrategyKeys.macdCross, 'signal') => l10n.paramSignal,
+      (StrategyKeys.macdCross, 'zero_filter') => l10n.paramZeroFilter,
+      (StrategyKeys.bollingerReversion, 'length') => l10n.paramLength,
+      (StrategyKeys.bollingerReversion, 'std') => l10n.paramStd,
       (StrategyKeys.supertrendFlip, 'length') => l10n.paramAtrLength,
+      (StrategyKeys.supertrendFlip, 'multiplier') => l10n.paramMultiplier,
       (StrategyKeys.donchianBreakout, 'length') => l10n.paramChannelLength,
-      (_, 'length') => l10n.paramLength,
-      (_, 'std') => l10n.paramStd,
-      (_, 'multiplier') => l10n.paramMultiplier,
-      (_, 'volume_factor') => l10n.paramVolumeFactor,
-      _ => p.title.isEmpty ? p.name : p.title,
+      (StrategyKeys.donchianBreakout, 'volume_factor') => l10n.paramVolumeFactor,
+      _ => null,
+    };
+
+/// R7c2: شرح سطر واحد لمفتاح تشغيل (معروف بس؛ غير المعروف بلا شرح)
+String? paramToggleHelp(AppLocalizations l10n, String strategyKey, StrategyParamSpec p) => switch ((strategyKey, p.name)) {
+      (StrategyKeys.macdCross, 'zero_filter') => l10n.paramZeroFilterHelp,
+      _ => null,
     };
 
 String paramErrorText(AppLocalizations l10n, StrategyParamSpec spec, ParamErrorKind error) => switch (error) {

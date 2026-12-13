@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/formatters.dart';
-import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
@@ -56,17 +55,40 @@ class LabSectionTitle extends StatelessWidget {
       );
 }
 
+/// R7c2: صف شرائح واحد (الإطار، الفترة): بيتمرّر أفقيًا إذا ما وسع (خط كبير /
+/// شاشة صغيرة)، فولا شريحة بتنزل لحالها لسطر تاني
+class LabChipRow extends StatelessWidget {
+  const LabChipRow({super.key, required this.label, required this.children});
+
+  final String label;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: label,
+        container: true,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0) const SizedBox(width: AppSpacing.xs),
+                children[i],
+              ],
+            ],
+          ),
+        ),
+      );
+}
+
 /// سطر الإشارة الحالية (عقدة وحدة للقارئ الصوتي): Buy / Sell / No signal + الوقت
 /// + السبب، وسطر "السوق مغلق" إذا مغلق. [title] = اسم الاستراتيجية (بالكرت).
 class StrategySignalSummary extends ConsumerWidget {
-  const StrategySignalSummary({super.key, required this.query, required this.symbol, this.title, this.compact = false});
+  const StrategySignalSummary({super.key, required this.query, required this.symbol, this.title});
 
   final StrategySignalQuery query;
   final String symbol;
   final String? title;
-
-  /// بالكرت: الخطأ بلا زر نص (زر أيقونة) حتى ما يتزاحم مع أزرار التبويب
-  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -78,24 +100,9 @@ class StrategySignalSummary extends ConsumerWidget {
     return signal.when(
       skipLoadingOnRefresh: false,
       loading: () => const LoadingRegion(child: Skeleton(height: AppSpacing.huge, radius: AppRadii.card)),
-      error: (error, _) {
-        final offline = error is ApiException && error.isOffline;
-        final text = offline ? l10n.labSignalOffline : l10n.labSignalError;
-        void retry() => ref.invalidate(strategySignalProvider(query));
-        return Row(
-          children: [
-            ExcludeSemantics(
-              child: Icon(offline ? Icons.cloud_off_rounded : Icons.error_outline_rounded, size: AppSizes.iconMd, color: c.fg2),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            Expanded(child: Text(text, style: context.textTheme.bodyMedium)),
-            if (compact)
-              IconButton(onPressed: retry, tooltip: l10n.tryAgain, icon: const Icon(Icons.refresh_rounded))
-            else
-              AppButton.ghost(label: l10n.tryAgain, compact: true, onPressed: retry),
-          ],
-        );
-      },
+      // R7c2: الـ preview فشل / مش متاح = ولا شي (الشاشة والكرت بيخفّوا القسم
+      // كلو؛ السحب للتحديث بيرجع يسأل). "No signal" من الخادم = بيانات حقيقية تحت.
+      error: (_, __) => const SizedBox.shrink(),
       data: (s) {
         final side = s.side;
         final color = switch (side) {
@@ -155,7 +162,9 @@ class StrategySignalSummary extends ConsumerWidget {
 }
 
 /// أرقام الاختبار (يلي بعتها الخادم بس؛ الناقص مخفي). [max] = كم مربع (الكرت 3).
-List<StatTileData> backtestStatTiles(BuildContext context, BacktestMetrics m, {int? max}) {
+/// [currency] = عملة المبالغ ([BacktestRun.moneyCurrency])؛ null = "المتوسط لكل
+/// صفقة" مخفي (R7c2: ولا رقم بلا معنى واضح).
+List<StatTileData> backtestStatTiles(BuildContext context, BacktestMetrics m, {int? max, String? currency}) {
   final l10n = AppLocalizations.of(context)!;
   final c = context.colors;
   Color? signColor(double v) => v > 0 ? c.up : (v < 0 ? c.down : null);
@@ -177,12 +186,12 @@ List<StatTileData> backtestStatTiles(BuildContext context, BacktestMetrics m, {i
       ),
     if (m.trades case final v?)
       StatTileData(icon: Icons.swap_vert_rounded, value: '$v', label: l10n.labStatTrades, spoken: l10n.labStatTradesSpoken('$v')),
-    if (m.averageTrade case final v?)
+    if ((m.averageTrade, currency) case (final v?, final unit?))
       StatTileData(
         icon: Icons.functions_rounded,
-        value: signedAmount(v),
+        value: '${signedAmount(v)} $unit',
         label: l10n.labStatAvgTrade,
-        spoken: l10n.labStatAvgTradeSpoken(signedAmount(v)),
+        spoken: l10n.labStatAvgTradeSpoken('${signedAmount(v)} $unit'),
         valueColor: signColor(v),
       ),
     if (m.maxDrawdownPct case final v?)
@@ -203,21 +212,40 @@ List<StatTileData> backtestStatTiles(BuildContext context, BacktestMetrics m, {i
   return max == null ? tiles : tiles.take(max).toList();
 }
 
-/// منحنى رأس المال (CustomPaint، محايد) + ملخّص نصي للقارئ الصوتي
+/// منحنى رأس المال (CustomPaint، محايد) + ملخّص نصي للقارئ الصوتي. R7c2: قيمة
+/// البداية والنهاية فوق، الأعلى والأدنى معلّمين بقيمهن على الخط، وتاريخ البداية
+/// والنهاية تحت (توقيت الجهاز، لغة التطبيق). محور الوقت من اليسار لليمين دايمًا
+/// (متل الرسم الرئيسي) حتى بالعربي.
 class EquityCurve extends StatelessWidget {
   const EquityCurve({super.key, required this.points, this.height = 140});
 
   final List<EquityPoint> points;
   final double height;
 
-  static String spokenSummary(AppLocalizations l10n, List<EquityPoint> points) {
-    var low = points.first.value, high = points.first.value;
+  static ({EquityPoint low, EquityPoint high}) extremes(List<EquityPoint> points) {
+    var low = points.first, high = points.first;
     for (final p in points) {
-      low = math.min(low, p.value);
-      high = math.max(high, p.value);
+      if (p.value < low.value) low = p;
+      if (p.value > high.value) high = p;
     }
-    String f(double v) => Formatters.grouped(v, decimals: 2);
-    return l10n.labEquitySpoken(f(points.first.value), f(points.last.value), f(low), f(high));
+    return (low: low, high: high);
+  }
+
+  static String value(double v) => Formatters.grouped(v, decimals: 2);
+
+  static String spokenSummary(AppLocalizations l10n, MaterialLocalizations dates, List<EquityPoint> points) {
+    final (:low, :high) = extremes(points);
+    String day(DateTime t) => dates.formatShortMonthDay(t.toLocal());
+    return l10n.labEquitySpoken(
+      start: value(points.first.value),
+      startDate: day(points.first.time),
+      end: value(points.last.value),
+      endDate: day(points.last.time),
+      low: value(low.value),
+      lowDate: day(low.time),
+      high: value(high.value),
+      highDate: day(high.time),
+    );
   }
 
   @override
@@ -225,40 +253,116 @@ class EquityCurve extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     if (points.length < 2) return const SizedBox.shrink();
     final c = context.colors;
+    final small = context.textTheme.labelSmall!.copyWith(color: c.fg2);
+    final strong = context.textTheme.labelMedium!.copyWith(color: c.fg);
+    final (:low, :high) = extremes(points);
+    final markStyle = small.copyWith(color: c.fg);
+    final scaler = MediaQuery.textScalerOf(context);
+    // مساحة فوق / تحت الخط لاسم الأعلى / الأدنى
+    final band = scaler.scale(markStyle.fontSize ?? 11) * (markStyle.height ?? 1.4) + AppSpacing.xxs * 2;
+    // اتجاه النص تبع اللغة (عربي = RTL جوّا التسمية)؛ المحور نفسه LTR
+    final dir = Directionality.of(context);
+
     return Semantics(
       container: true,
-      label: '${l10n.labEquity}. ${spokenSummary(l10n, points)}',
+      label: '${l10n.labEquity}. ${spokenSummary(l10n, MaterialLocalizations.of(context), points)}',
       excludeSemantics: true,
-      child: SizedBox(
-        height: height,
-        width: double.infinity,
-        child: CustomPaint(painter: _EquityPainter(points: points, line: c.fg, fill: c.fg.withValues(alpha: 0.08), grid: c.chart.grid)),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _EdgeRow(
+              start: Text(l10n.labEquityStart(value(points.first.value)), style: strong, textDirection: dir),
+              end: Text(l10n.labEquityEnd(value(points.last.value)), style: strong, textDirection: dir, textAlign: TextAlign.right),
+            ),
+            SizedBox(
+              height: height + band * 2,
+              width: double.infinity,
+              child: CustomPaint(
+                painter: EquityPainter(
+                  points: points,
+                  line: c.fg,
+                  fill: c.fg.withValues(alpha: 0.08),
+                  grid: c.chart.grid,
+                  band: band,
+                  highLabel: high.value == low.value ? null : l10n.labEquityHigh(value(high.value)),
+                  lowLabel: high.value == low.value ? null : l10n.labEquityLow(value(low.value)),
+                  labelStyle: markStyle,
+                  textScaler: scaler,
+                  textDirection: dir,
+                ),
+              ),
+            ),
+            _EdgeRow(
+              start: Text(labDate(context, points.first.time), style: small, textDirection: dir),
+              end: Text(labDate(context, points.last.time), style: small, textDirection: dir, textAlign: TextAlign.right),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _EquityPainter extends CustomPainter {
-  _EquityPainter({required this.points, required this.line, required this.fill, required this.grid});
+/// صف بطرفين (يسار / يمين)؛ الطويل بيلتفّ بدل ما يطلع برّا
+class _EdgeRow extends StatelessWidget {
+  const _EdgeRow({required this.start, required this.end});
+
+  final Widget start;
+  final Widget end;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: start),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(child: Align(alignment: Alignment.centerRight, child: end)),
+        ],
+      );
+}
+
+/// رسم المنحنى (عام للاختبارات: تسميات الأعلى / الأدنى)
+class EquityPainter extends CustomPainter {
+  EquityPainter({
+    required this.points,
+    required this.line,
+    required this.fill,
+    required this.grid,
+    required this.band,
+    required this.labelStyle,
+    required this.textScaler,
+    required this.textDirection,
+    this.highLabel,
+    this.lowLabel,
+  });
 
   final List<EquityPoint> points;
   final Color line;
   final Color fill;
   final Color grid;
 
+  /// مساحة النص فوق وتحت الخط
+  final double band;
+  final String? highLabel;
+  final String? lowLabel;
+  final TextStyle labelStyle;
+  final TextScaler textScaler;
+
+  /// لغة النص (عربي = RTL داخل التسمية)؛ المحور نفسه دايمًا من اليسار
+  final TextDirection textDirection;
+
   @override
   void paint(Canvas canvas, Size size) {
-    var low = points.first.value, high = points.first.value;
-    for (final p in points) {
-      low = math.min(low, p.value);
-      high = math.max(high, p.value);
-    }
-    final span = high - low == 0 ? 1.0 : high - low;
+    final (:low, :high) = EquityCurve.extremes(points);
+    final span = high.value - low.value == 0 ? 1.0 : high.value - low.value;
     final t0 = points.first.time.millisecondsSinceEpoch.toDouble();
     final tSpan = math.max(1.0, points.last.time.millisecondsSinceEpoch - t0);
+    final plotTop = band, plotHeight = math.max(1.0, size.height - band * 2);
     Offset at(EquityPoint p) => Offset(
           (p.time.millisecondsSinceEpoch - t0) / tSpan * size.width,
-          size.height - (p.value - low) / span * (size.height - 4) - 2,
+          plotTop + plotHeight - (p.value - low.value) / span * plotHeight,
         );
     // خط البداية (رأس المال الأول)
     final startY = at(points.first).dy;
@@ -269,8 +373,8 @@ class _EquityPainter extends CustomPainter {
       path.lineTo(o.dx, o.dy);
     }
     final area = Path.from(path)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
+      ..lineTo(size.width, plotTop + plotHeight)
+      ..lineTo(0, plotTop + plotHeight)
       ..close();
     canvas.drawPath(area, Paint()..color = fill);
     canvas.drawPath(
@@ -281,10 +385,40 @@ class _EquityPainter extends CustomPainter {
         ..strokeWidth = 1.5
         ..strokeJoin = StrokeJoin.round,
     );
+    // الأعلى والأدنى: نقطة + القيمة (فوق الأعلى، تحت الأدنى)
+    void mark(EquityPoint p, String? label, {required bool above}) {
+      if (label == null) return;
+      final o = at(p);
+      canvas.drawCircle(o, 3.5, Paint()..color = line);
+      final tp = TextPainter(
+        text: TextSpan(text: label, style: labelStyle),
+        textDirection: textDirection,
+        textScaler: textScaler,
+        maxLines: 1,
+        ellipsis: '…',
+      )..layout(maxWidth: size.width);
+      final x = (o.dx - tp.width / 2).clamp(0.0, math.max(0.0, size.width - tp.width)).toDouble();
+      final y = above ? math.max(0.0, o.dy - tp.height - AppSpacing.xxs) : math.min(size.height - tp.height, o.dy + AppSpacing.xxs);
+      tp.paint(canvas, Offset(x, y));
+      tp.dispose();
+    }
+
+    mark(high, highLabel, above: true);
+    mark(low, lowLabel, above: false);
   }
 
   @override
-  bool shouldRepaint(_EquityPainter old) => old.points != points || old.line != line || old.fill != fill || old.grid != grid;
+  bool shouldRepaint(EquityPainter old) =>
+      old.points != points ||
+      old.line != line ||
+      old.fill != fill ||
+      old.grid != grid ||
+      old.band != band ||
+      old.highLabel != highLabel ||
+      old.lowLabel != lowLabel ||
+      old.labelStyle != labelStyle ||
+      old.textScaler != textScaler ||
+      old.textDirection != textDirection;
 }
 
 /// قواعد الخادم بسطر واحد + "نتائج سابقة، وليست وعدًا"
@@ -313,16 +447,28 @@ class BacktestRulesCaption extends StatelessWidget {
 
 /// اختبار شغّال: الحالة + التقدّم + إلغاء
 class BacktestProgressCard extends StatelessWidget {
-  const BacktestProgressCard({super.key, required this.run, required this.onCancel, this.cancelling = false});
+  const BacktestProgressCard({
+    super.key,
+    required this.run,
+    required this.onCancel,
+    this.cancelling = false,
+    this.wait = BacktestQueueWait.none,
+    this.onKeepWaiting,
+  });
 
   final BacktestRun run;
   final VoidCallback onCancel;
   final bool cancelling;
 
+  /// R7c2: طابور طويل (60 ث = رسالة + Keep waiting؛ 5 د = وقفنا نسأل)
+  final BacktestQueueWait wait;
+  final VoidCallback? onKeepWaiting;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final status = statusText(l10n, run);
+    if (wait == BacktestQueueWait.long || wait == BacktestQueueWait.gaveUp) return _waiting(context, l10n, status);
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -354,6 +500,51 @@ class BacktestProgressCard extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: AppButton.secondary(label: l10n.labCancel, compact: true, loading: cancelling, onPressed: cancelling ? null : onCancel),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// الطابور طويل: رسالة (منطقة حيّة) + Keep waiting (قبل الـ 5 د) + Cancel
+  /// (`DELETE` بيلغي الـ queued)
+  Widget _waiting(BuildContext context, AppLocalizations l10n, String status) {
+    final gaveUp = wait == BacktestQueueWait.gaveUp;
+    final message = gaveUp ? l10n.labQueueGaveUp : l10n.labQueueLong;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            container: true,
+            liveRegion: true,
+            label: [status, message, if (gaveUp) l10n.labQueueGaveUpHint].join('. '),
+            excludeSemantics: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(gaveUp ? Icons.hourglass_disabled_rounded : Icons.hourglass_top_rounded, size: AppSizes.iconMd, color: context.colors.fg2),
+                    const SizedBox(width: AppSpacing.xs),
+                    Expanded(child: Text(status, style: context.textTheme.titleSmall)),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(message, style: context.textTheme.bodyMedium),
+                if (gaveUp) Text(l10n.labQueueGaveUpHint, style: context.textTheme.bodySmall),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              if (!gaveUp && onKeepWaiting != null) AppButton.secondary(label: l10n.labKeepWaiting, compact: true, onPressed: onKeepWaiting),
+              AppButton.secondary(label: l10n.labCancel, compact: true, loading: cancelling, onPressed: cancelling ? null : onCancel),
+            ],
           ),
         ],
       ),
@@ -428,6 +619,8 @@ List<Widget> backtestResultSlivers(
   required int precision,
   required VoidCallback onCancel,
   bool cancelling = false,
+  BacktestQueueWait wait = BacktestQueueWait.none,
+  VoidCallback? onKeepWaiting,
 }) {
   final l10n = AppLocalizations.of(context)!;
   Widget box(Widget child, {double top = AppSpacing.md}) =>
@@ -435,7 +628,9 @@ List<Widget> backtestResultSlivers(
 
   switch (run.status) {
     case BacktestStatus.queued || BacktestStatus.running:
-      return [box(BacktestProgressCard(run: run, onCancel: onCancel, cancelling: cancelling))];
+      return [
+        box(BacktestProgressCard(run: run, onCancel: onCancel, cancelling: cancelling, wait: wait, onKeepWaiting: onKeepWaiting)),
+      ];
     case BacktestStatus.failed:
       return [
         box(EmptyState(
@@ -449,7 +644,7 @@ List<Widget> backtestResultSlivers(
       return [box(EmptyState(icon: Icons.block_rounded, title: l10n.labCancelled))];
     case BacktestStatus.completed:
       final metrics = run.metrics;
-      final tiles = metrics == null ? const <StatTileData>[] : backtestStatTiles(context, metrics);
+      final tiles = metrics == null ? const <StatTileData>[] : backtestStatTiles(context, metrics, currency: run.moneyCurrency);
       return [
         box(LabSectionTitle(l10n.labResults)),
         if (tiles.isNotEmpty) box(StatTiles(tiles: tiles, perRow: 3), top: 0),

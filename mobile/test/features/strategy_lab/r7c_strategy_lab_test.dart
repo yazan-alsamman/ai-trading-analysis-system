@@ -508,21 +508,29 @@ void main() {
       expect(find.text('Market closed · based on the last closed candle'), findsOneWidget);
     });
 
-    testWidgets('signal error: message + Try again (icon) reloads', (tester) async {
-      final repo = FakeStrategyLabRepository(previewError: const ApiException(ApiErrorKind.server));
+    testWidgets('signal error (R7c2): the card shows only "Open strategy lab"; refresh brings the signal back', (tester) async {
+      final repo = FakeStrategyLabRepository(previewError: const ApiException(ApiErrorKind.server))
+        ..list.add(backtestJson(headline: const {'total_return_pct': 12.3}));
       await _pump(tester, AppRoutes.signals, repo: repo);
-      expect(find.text('Couldn’t load the current signal.'), findsOneWidget);
+      final card = find.byType(StrategyLabSection);
+      expect(find.descendant(of: card, matching: find.text('Open strategy lab')), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text('Rule-based · not AI')), findsNothing);
+      expect(find.descendant(of: card, matching: find.text('Moving average crossover (EMA 9 / 21)')), findsNothing);
+      expect(find.descendant(of: card, matching: find.text('Last backtest')), findsNothing);
+      expect(find.textContaining('Couldn’t load'), findsNothing);
+      expect(find.byTooltip('Try again'), findsNothing);
       repo
         ..previewError = null
         ..previewReply = previewJson(lastBar: _lastBar, signals: [(_lastBar, 'sell', 'ema_cross_down')]);
-      await tester.tap(find.byTooltip('Try again'));
+      ProviderScope.containerOf(tester.element(card)).invalidate(strategySignalProvider);
       await tester.pumpAndSettle();
       expect(find.text('Sell'), findsOneWidget);
     });
 
-    testWidgets('offline signal says so', (tester) async {
+    testWidgets('offline signal (R7c2): no error text, only "Open strategy lab"', (tester) async {
       await _pump(tester, AppRoutes.signals, repo: FakeStrategyLabRepository(previewError: const ApiException(ApiErrorKind.network)));
-      expect(find.text('You’re offline. The signal needs a connection.'), findsOneWidget);
+      expect(find.textContaining('offline'), findsNothing);
+      expect(find.descendant(of: find.byType(StrategyLabSection), matching: find.text('Open strategy lab')), findsOneWidget);
     });
 
     testWidgets('"Open strategy lab" opens the lab', (tester) async {
@@ -632,12 +640,13 @@ void main() {
       expect(find.text('+12.3%'), findsOneWidget);
       expect(find.text('47'), findsOneWidget);
       expect(find.text('38.3%'), findsOneWidget);
-      expect(find.text('+26.1'), findsOneWidget);
+      expect(find.text('+26.1 USD'), findsOneWidget);
+      expect(find.text('Average per trade'), findsOneWidget);
       expect(find.text('−8.1%'), findsOneWidget);
       expect(find.text('Profit factor'), findsNothing, reason: 'not sent = hidden');
       expect(find.byType(EquityCurve), findsOneWidget);
       expect(
-        find.bySemanticsLabel('Equity curve. Equity curve from 10,000 to 11,230. Lowest 9,500, highest 11,230.'),
+        find.bySemanticsLabel(RegExp(r'^Equity curve\. Equity from 10,000 on .+ to 11,230 on .+\. Lowest 9,500 on .+, highest 11,230 on .+\.$')),
         findsOneWidget,
       );
       expect(find.bySemanticsLabel(RegExp(r'^Trade 1, Long, Win \+1\.3%')), findsOneWidget);
