@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/app_navigator.dart';
 import '../../../app/shell/widgets/back_to_home_button.dart';
-import '../../../core/format/formatters.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/motion.dart';
 import '../../../core/widgets/settings_group.dart';
@@ -152,11 +151,7 @@ class _TradingGroup extends ConsumerWidget {
     final profile = state.valueOrNull;
     if (profile == null) return l10n.riskLimitsRowHint;
     if (!profile.isSet) return l10n.riskLimitsNotSet;
-    return l10n.riskLimitsSummary(
-      riskMoney(profile.accountSize, profile.displayCurrency),
-      Formatters.plainPercent(profile.riskPerTradePct),
-      Formatters.plainPercent(profile.dailyLossLimitPct),
-    );
+    return riskLimitsSummary(l10n, profile);
   }
 
   @override

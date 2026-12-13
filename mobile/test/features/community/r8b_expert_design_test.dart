@@ -358,7 +358,8 @@ void main() {
       expect(find.text('${lri}9.99 USD$pdi / شهر'), findsOneWidget);
       expect(find.text('7 أيام مجانًا'), findsOneWidget);
       expect(find.text('ابدأ التجربة المجانية (7 أيام)'), findsOneWidget);
-      expect(find.text('اشترك · ${lri}9.99 USD$pdi / شهر'), findsOneWidget);
+      // R9b: بالنص الجاري (الزر) = "دولار"؛ الخانة الكبيرة بتضل بالرمز
+      expect(find.text('اشترك · ${lri}9.99$pdi دولار / شهر'), findsOneWidget);
       expect(find.textContaining('USD 9.99'), findsNothing);
     });
   });

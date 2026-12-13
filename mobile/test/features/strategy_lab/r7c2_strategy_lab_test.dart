@@ -295,9 +295,11 @@ void main() {
         useLargeText(tester);
         final repo = _repo()..runs['bt-7'] = [backtestJson(id: 'bt-7', metrics: fullMetrics, equity: points)];
         await _pump(tester, AppRoutes.backtestResult('bt-7'), repo: repo, locale: 'ar', theme: theme, height: 6000);
-        expect(find.text('البداية 10,000'), findsOneWidget);
-        expect(find.text('النهاية 9,630'), findsOneWidget);
-        expect(_equityPainter(tester).lowLabel, 'الأدنى 9,080');
+        // R9b: الرقم معزول LRI … PDI جوّا التسمية العربية
+        String iso(String v) => '\u2066$v\u2069';
+        expect(find.text('البداية ${iso('10,000')}'), findsOneWidget);
+        expect(find.text('النهاية ${iso('9,630')}'), findsOneWidget);
+        expect(_equityPainter(tester).lowLabel, 'الأدنى ${iso('9,080')}');
         expect(find.bySemanticsLabel(RegExp(r'^منحنى رأس المال\. رأس المال من 10,000 في ')), findsOneWidget);
         expect(tester.takeException(), isNull);
       });

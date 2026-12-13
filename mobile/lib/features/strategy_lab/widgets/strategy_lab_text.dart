@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/format/formatters.dart';
+import '../../../core/format/unit_text.dart';
 import '../../../core/network/api_error_text.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../l10n/app_localizations.dart';
@@ -135,7 +136,7 @@ String exitReasonText(AppLocalizations l10n, String? reason) => switch (reason) 
 
 String statusText(AppLocalizations l10n, BacktestRun run) => switch (run.status) {
       BacktestStatus.queued => l10n.labQueued,
-      BacktestStatus.running => l10n.labRunning('${run.progress}'),
+      BacktestStatus.running => l10n.labRunning(UnitText(l10n).percentText('${run.progress}%')),
       BacktestStatus.completed => l10n.labStatusCompleted,
       BacktestStatus.failed => l10n.labStatusFailed,
       BacktestStatus.cancelled => l10n.labStatusCancelled,
@@ -148,11 +149,8 @@ String rangeLabel(AppLocalizations l10n, BacktestRange r) => switch (r) {
       BacktestRange.y1 => l10n.labRange1y,
     };
 
-/// نسبة بإشارة: "+12.3%" / "−8.1%"
+/// نسبة بإشارة: "+12.3%" / "−8.1%" (بلا عزل: للقارئ الصوتي؛ للعرض [UnitText.signedPercent])
 String signedPercent(double v) => '${v > 0 ? '+' : v < 0 ? '−' : ''}${v.abs().toStringAsFixed(1)}%';
-
-/// رقم بإشارة وفواصل: "+1,026.10"
-String signedAmount(double v) => '${v > 0 ? '+' : ''}${Formatters.grouped(v, decimals: 2)}';
 
 /// تاريخ + ساعة بتوقيت الجهاز ("Dec 7 14:00")
 String labDateTime(BuildContext context, DateTime time) {

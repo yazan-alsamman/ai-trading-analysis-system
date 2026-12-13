@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/format/unit_text.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
@@ -9,7 +10,6 @@ import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../profile/widgets/profile_identity_card.dart';
-import '../models/expert_plan.dart';
 import '../models/expert_subscriber.dart';
 import '../models/expert_subscription.dart';
 import '../view_models/expert_subscribers_view_model.dart';
@@ -306,18 +306,16 @@ class SubscriberCard extends StatelessWidget {
     final dateLine = subscriberDateLine(l10n, s, date);
     final wontRenew = subscriberWontRenew(s);
     final since = l10n.subsSince(date(s.createdAt));
+    // R9b: السعر + العملة + الفترة من قالب وحد ("29 دولار / شهر")
     final price = switch ((s.price, s.currency)) {
-      (final p?, final cur?) => [
-          amountLabel(context, p, cur),
-          if (s.interval case final i?) i == PlanInterval.month ? l10n.planPerMonth : l10n.planPerYear,
-        ].join(' '),
+      (final p?, final cur?) => priceLine(l10n, p, cur, s.interval),
       _ => null,
     };
     final spoken = [
       name,
       if (plan != null) l10n.subsPlanSpoken(plan),
       status,
-      if (price != null) price,
+      if (price != null) stripBidiIsolates(price),
       if (dateLine != null) dateLine,
       if (wontRenew) l10n.subsWontRenew,
       since,

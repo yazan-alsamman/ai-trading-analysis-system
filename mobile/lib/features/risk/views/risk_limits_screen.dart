@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/formatters.dart';
+import '../../../core/format/unit_text.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
@@ -14,8 +15,16 @@ import '../../strategy_lab/view_models/strategy_lab_providers.dart';
 import '../models/risk_profile.dart';
 import '../view_models/risk_profile_providers.dart';
 
-/// "1,000 USD" (نفس صيغة سطر المدخلات بقسم الحجم)
-String riskMoney(double amount, String currency) => '${Formatters.grouped(amount, decimals: 2)} $currency';
+/// R9b: ملخّص الحدود (صف Profile): "10,000 USD · 1% per trade · 3% a day" /
+/// "10,000 دولار · 1% لكل صفقة · 3% يومياً" (كل عبارة من قالبها، الأرقام معزولة)
+String riskLimitsSummary(AppLocalizations l10n, RiskProfile profile) {
+  final u = UnitText(l10n);
+  return UnitText.join([
+    u.money(profile.accountSize, profile.displayCurrency),
+    u.pctPerTrade(profile.riskPerTradePct),
+    u.pctPerDay(profile.dailyLossLimitPct),
+  ]);
+}
 
 /// R9: حدود المخاطرة من الخادم (Profile → Trading، أو "Edit my limits" / "Set"
 /// من قسم الحجم بتفاصيل الـ AI setup). الحفظ بيرجع للشاشة يلي فتحتها.
@@ -255,18 +264,24 @@ class _RiskLimitsScreenState extends ConsumerState<RiskLimitsScreen> {
     final text = context.textTheme;
     final gutter = AppSpacing.gutter(context);
     final currency = profile.displayCurrency;
+    final u = UnitText(l10n);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     final account = parseUserNumber(_fields[RiskField.accountSize]!.text);
     final validAccount = account != null && account > 0 && account <= RiskBounds.maxAccountSize;
 
-    /// نسبة من الحساب → "1% من الحساب لكل صفقة · 100 USD"
+    /// نسبة من الحساب → "% of account per trade · 100 USD" / "% من الحساب لكل صفقة · 100 دولار"
     String pctHelper(String unit, RiskField field) {
       final pct = parseUserNumber(_fields[field]!.text);
       if (!validAccount || pct == null || pct <= 0 || pct > RiskBounds.maxPct) return unit;
-      return '$unit · ${riskMoney(account * pct / 100, currency)}';
+      return UnitText.join([unit, u.money(account * pct / 100, currency)]);
     }
 
     Widget field(RiskField which, String label, String helper,
-        {String? prefix, String? suffix, TextInputAction action = TextInputAction.next}) {
+        {String? prefix,
+        String? suffix,
+        TextAlign textAlign = TextAlign.start,
+        TextDirection? inputDirection,
+        TextInputAction action = TextInputAction.next}) {
       final error = _errorFor(l10n, which);
       // الحقل بينقرا مع وحدته (الـ helper) أو غلطه: عقدة وحدة
       return Padding(
@@ -278,6 +293,8 @@ class _RiskLimitsScreenState extends ConsumerState<RiskLimitsScreen> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: _numberOnly,
             textInputAction: action,
+            textAlign: textAlign,
+            textDirection: inputDirection,
             style: context.type.num,
             decoration: InputDecoration(
               labelText: label,
@@ -321,14 +338,22 @@ class _RiskLimitsScreenState extends ConsumerState<RiskLimitsScreen> {
         if (!online) line(Icons.cloud_off_outlined, l10n.riskOfflineLine),
         Text(l10n.riskFormIntro, style: text.bodyMedium!.copyWith(color: c.fg2)),
         const SizedBox(height: AppSpacing.lg),
-        field(RiskField.accountSize, l10n.riskAccountLabel, l10n.riskAccountHelper(currency), suffix: currency),
+        // الرمز "USD" بالخانة الصغيرة (معزول)؛ بالجملة = "الدولار"
+        field(RiskField.accountSize, l10n.riskAccountLabel, l10n.riskAccountHelper(u.currencyName(currency)),
+            suffix: u.iso(currency)),
         field(RiskField.riskPerTrade, l10n.riskPerTradeLabel, pctHelper(l10n.riskPerTradeUnit, RiskField.riskPerTrade),
             suffix: '%'),
         field(RiskField.dailyLoss, l10n.riskDailyLabel, pctHelper(l10n.riskDailyUnit, RiskField.dailyLoss), suffix: '%'),
         field(RiskField.maxDrawdown, l10n.riskDrawdownLabel, pctHelper(l10n.riskDrawdownUnit, RiskField.maxDrawdown),
             suffix: '%'),
-        field(RiskField.leverage, l10n.riskLeverageLabel, l10n.riskLeverageUnit,
-            prefix: '1:', action: TextInputAction.done),
+        // R9b: "1:" + الرقم = "1:100" من اليسار لليمين حتى بالعربي: بالـ RTL
+        // "1:" بآخر الحقل (يسار) والرقم LTR لازق فيه (كان بيطلع "100:1")
+        field(RiskField.leverage, l10n.riskLeverageLabel, l10n.riskLeverageUnit(u.leverage(100), u.number(100)),
+            prefix: rtl ? null : '1:',
+            suffix: rtl ? '1:' : null,
+            textAlign: rtl ? TextAlign.left : TextAlign.start,
+            inputDirection: TextDirection.ltr,
+            action: TextInputAction.done),
         if (_banner case final message?)
           line(Icons.info_outline_rounded, message, color: message == l10n.riskOfflineSave ? null : c.danger)
         else if (!online)

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/app_navigator.dart';
+import '../../../core/format/unit_text.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
@@ -600,11 +601,11 @@ class PastBacktestRow extends ConsumerWidget {
     ].join(' · ');
     final ret = run.metrics?.totalReturnPct;
     final status = statusText(l10n, run);
-    final trailing = [status, if (ret != null) '${l10n.labStatReturn} ${signedPercent(ret)}'].join(' · ');
+    final trailing = UnitText.join([status, if (ret != null) '${l10n.labStatReturn} ${UnitText(l10n).signedPercent(ret)}']);
     return Semantics(
       container: true,
       button: true,
-      label: [title, period, trailing].where((s) => s.isNotEmpty).join(', '),
+      label: stripBidiIsolates([title, period, trailing].where((s) => s.isNotEmpty).join(', ')),
       hint: l10n.labOpensResult,
       onTap: () => context.pushBacktestResult(run.id),
       excludeSemantics: true,

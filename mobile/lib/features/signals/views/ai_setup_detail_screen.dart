@@ -5,6 +5,7 @@ import '../../../app/router/app_navigator.dart';
 import '../../../core/data/clock.dart';
 import '../../../core/data/low_data_mode.dart';
 import '../../../core/format/formatters.dart';
+import '../../../core/format/unit_text.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
@@ -21,7 +22,6 @@ import '../../markets/models/market_models.dart';
 import '../../markets/view_models/market_view_model.dart';
 import '../../markets/widgets/price_chart.dart';
 import '../../risk/models/risk_profile.dart';
-import '../../risk/views/risk_limits_screen.dart';
 import '../models/ai_setup.dart';
 import '../view_models/ai_setup_size_view_model.dart';
 import '../view_models/ai_setups_view_model.dart';
@@ -690,12 +690,15 @@ class _SizeEstimate extends StatelessWidget {
     final c = context.colors;
     final l10n = AppLocalizations.of(context)!;
     final s = shown;
-    final lots = Formatters.trimZeros(s.lots.toStringAsFixed(2));
-    final risk = riskMoney(s.riskAmount, s.currency);
+    // R9b: القيم بالسطرين (LTR) = رقم / رمز "USD" معزول؛ سطر المدخلات = جملة
+    // من قالب ("1% من 10,000 دولار، والوقف على بُعد 4.5 دولار")
+    final u = UnitText(l10n);
+    final lots = u.lotsValue(s.lots);
+    final risk = u.moneyCode(s.riskAmount, s.currency);
     final inputs = l10n.sizeInputs(
-      Formatters.plainPercent(s.riskPct),
-      riskMoney(s.balance, s.currency),
-      '${Formatters.trimZeros(s.stopDistance.toStringAsFixed(2))} $kRiskAccountCurrency',
+      u.percent(s.riskPct),
+      u.money(s.balance, s.currency),
+      u.money(s.stopDistance, kRiskAccountCurrency),
     );
     final String? warning = s.dailyLossReached
         ? l10n.sizeDailyReached
@@ -706,11 +709,11 @@ class _SizeEstimate extends StatelessWidget {
                 : !s.feasible
                     ? l10n.aiSizeNotFeasible
                     : null;
-    final spoken = [
-      if (warning == null) l10n.sizeSpoken(lots, risk) else warning,
+    final spoken = stripBidiIsolates([
+      if (warning == null) l10n.sizeSpoken(lots, u.money(s.riskAmount, s.currency)) else warning,
       inputs,
       l10n.sizeEstimateNote,
-    ].join('. ');
+    ].join('. '));
 
     Widget note(IconData icon, String text, {Color? color}) => Padding(
           padding: const EdgeInsets.only(top: AppSpacing.xxs),

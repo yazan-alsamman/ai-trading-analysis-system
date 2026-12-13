@@ -435,7 +435,6 @@ class AppLocalizations {
       'keepEditing': 'Keep editing',
       'changePasswordIntro': 'Enter your current password, then choose a new one.',
       'riskLimits': 'Risk limits',
-      'riskLimitsSummary': '{capital} · {perTrade} per trade · {daily} a day',
       'riskPerTradeLabel': 'Risk per trade',
       'riskDailyLabel': 'Daily loss limit',
       'riskLimitsSaved': 'Risk limits saved',
@@ -1193,7 +1192,7 @@ class AppLocalizations {
       'coachIntermediate': 'Intermediate',
       'coachAdvanced': 'Advanced',
       'coachStart': 'Start',
-      'coachAccountLine': 'Account {balance} · leverage 1:{leverage}',
+      'coachAccountLine': 'Account {balance} · leverage {leverage}',
       'coachStepTitle': 'Replay step',
       'coachStepHint': 'Each “Next” reveals one candle of this size. Smaller is slower but closer to live trading.',
       'coachStatusActive': 'In progress',
@@ -1402,7 +1401,7 @@ class AppLocalizations {
       'labRules': 'Fills at the next candle open; if stop and target are hit in the same candle, the stop counts; gold cost {cost} per unit.',
       'labPastNotPromise': 'Past results, not a promise',
       'labQueued': 'Queued',
-      'labRunning': 'Running · {progress}%',
+      'labRunning': 'Running · {progress}',
       'labRunningHint': 'The server is testing. You can leave this screen; the test keeps running.',
       'labQueueLong': 'Waiting for the server to start this backtest…',
       'labKeepWaiting': 'Keep waiting',
@@ -1645,7 +1644,7 @@ class AppLocalizations {
       'riskDrawdownLabel': 'Maximum drawdown',
       'riskDrawdownUnit': '% of account below its highest point',
       'riskLeverageLabel': 'Leverage',
-      'riskLeverageUnit': 'Used for the margin of AI setups. 1:100 = 100.',
+      'riskLeverageUnit': 'Used for the margin of AI setups. {ratio} = {n}.',
       'riskErrRequired': 'Enter a number',
       'riskErrRange': 'Enter a number above 0, up to {max}',
       'riskErrServer': 'Some values were not accepted. Check them and try again.',
@@ -1665,6 +1664,17 @@ class AppLocalizations {
       'sizeDrawdownReached': 'Your maximum drawdown is reached. No new trade for now.',
       'sizeSpoken': 'Position size estimate: {lots} lots, {risk} at risk',
       'sizeOfflineNoSpec': 'Connect to see the size for this setup.',
+      // R9b: number + unit templates (one per unit; {pct} = "1%" as one piece)
+      'unitUsd': '{amount} USD',
+      'unitMoney': '{amount} {code}',
+      'unitUsdName': 'USD',
+      'unitPctPerTrade': '{pct} per trade',
+      'unitPctPerDay': '{pct} a day',
+      'unitPctBelowPeak': '{pct} below the peak',
+      'unitLeverage': '1:{n}',
+      'unitLots': '{lots} lots',
+      'unitPricePerMonth': '{amount} / month',
+      'unitPricePerYear': '{amount} / year',
     },
     'ar': {
       // Common
@@ -2057,7 +2067,6 @@ class AppLocalizations {
       'keepEditing': 'متابعة التعديل',
       'changePasswordIntro': 'أدخل كلمة المرور الحالية، ثم اختر كلمة جديدة.',
       'riskLimits': 'حدود المخاطرة',
-      'riskLimitsSummary': '{capital} · {perTrade} للصفقة · {daily} يوميًا',
       'riskPerTradeLabel': 'المخاطرة لكل صفقة',
       'riskDailyLabel': 'حد الخسارة اليومي',
       'riskLimitsSaved': 'تم حفظ حدود المخاطرة',
@@ -2815,7 +2824,7 @@ class AppLocalizations {
       'coachIntermediate': 'متوسط',
       'coachAdvanced': 'متقدّم',
       'coachStart': 'ابدأ',
-      'coachAccountLine': 'الحساب {balance} · رافعة 1:{leverage}',
+      'coachAccountLine': 'الحساب {balance} · رافعة {leverage}',
       'coachStepTitle': 'خطوة الإعادة',
       'coachStepHint': 'كل "التالي" بيكشف شمعة وحدة من هالحجم. الأصغر أبطأ بس أقرب للتداول الحقيقي.',
       'coachStatusActive': 'شغّالة',
@@ -3024,7 +3033,7 @@ class AppLocalizations {
       'labRules': 'التنفيذ عند افتتاح الشمعة التالية؛ إذا لُمس الوقف والهدف في الشمعة نفسها يُحتسب الوقف؛ تكلفة الذهب {cost} لكل وحدة.',
       'labPastNotPromise': 'نتائج سابقة، وليست وعدًا',
       'labQueued': 'في الانتظار',
-      'labRunning': 'قيد التشغيل · {progress}%',
+      'labRunning': 'قيد التشغيل · {progress}',
       'labRunningHint': 'الخادم يختبر الآن. يمكنك مغادرة هذه الشاشة؛ الاختبار يستمر.',
       'labQueueLong': 'بانتظار أن يبدأ الخادم هذا الاختبار…',
       'labKeepWaiting': 'تابع الانتظار',
@@ -3267,7 +3276,7 @@ class AppLocalizations {
       'riskDrawdownLabel': 'أقصى تراجع',
       'riskDrawdownUnit': '% من الحساب تحت أعلى نقطة وصلها',
       'riskLeverageLabel': 'الرافعة المالية',
-      'riskLeverageUnit': 'تُستخدم لحساب الهامش في فرص الذكاء الاصطناعي. 1:100 = 100.',
+      'riskLeverageUnit': 'تُستخدم لحساب الهامش في فرص الذكاء الاصطناعي. {ratio} = {n}.',
       'riskErrRequired': 'أدخل رقمًا',
       'riskErrRange': 'أدخل رقمًا أكبر من 0 وحتى {max}',
       'riskErrServer': 'لم تُقبل بعض القيم. راجعها وحاول مجددًا.',
@@ -3287,6 +3296,17 @@ class AppLocalizations {
       'sizeDrawdownReached': 'وصلت إلى أقصى تراجع. لا صفقات جديدة حاليًا.',
       'sizeSpoken': 'تقدير حجم الصفقة: {lots} لوت، والمخاطرة {risk}',
       'sizeOfflineNoSpec': 'اتصل بالإنترنت لترى الحجم لهذه الفرصة.',
+      // R9b: قوالب رقم + وحدة (الرقم معزول LRI … PDI من UnitText)
+      'unitUsd': '{amount} دولار',
+      'unitMoney': '{amount} {code}',
+      'unitUsdName': 'الدولار',
+      'unitPctPerTrade': '{pct} لكل صفقة',
+      'unitPctPerDay': '{pct} يومياً',
+      'unitPctBelowPeak': '{pct} تحت القمة',
+      'unitLeverage': '1:{n}',
+      'unitLots': '{lots} لوت',
+      'unitPricePerMonth': '{amount} / شهر',
+      'unitPricePerYear': '{amount} / سنة',
     },
   };
 
@@ -3680,7 +3700,6 @@ class AppLocalizations {
   String get keepEditing => _v('keepEditing');
   String get changePasswordIntro => _v('changePasswordIntro');
   String get riskLimits => _v('riskLimits');
-  String riskLimitsSummary(String capital, String perTrade, String daily) => _f('riskLimitsSummary', {'capital': capital, 'perTrade': perTrade, 'daily': daily});
   String get riskPerTradeLabel => _v('riskPerTradeLabel');
   String get riskDailyLabel => _v('riskDailyLabel');
   String get riskLimitsSaved => _v('riskLimitsSaved');
@@ -4933,7 +4952,7 @@ class AppLocalizations {
   String get riskDrawdownLabel => _v('riskDrawdownLabel');
   String get riskDrawdownUnit => _v('riskDrawdownUnit');
   String get riskLeverageLabel => _v('riskLeverageLabel');
-  String get riskLeverageUnit => _v('riskLeverageUnit');
+  String riskLeverageUnit(String ratio, String n) => _f('riskLeverageUnit', {'ratio': ratio, 'n': n});
   String get riskErrRequired => _v('riskErrRequired');
   String riskErrRange(String max) => _f('riskErrRange', {'max': max});
   String get riskErrServer => _v('riskErrServer');
@@ -4953,6 +4972,18 @@ class AppLocalizations {
   String get sizeDrawdownReached => _v('sizeDrawdownReached');
   String sizeSpoken(String lots, String risk) => _f('sizeSpoken', {'lots': lots, 'risk': risk});
   String get sizeOfflineNoSpec => _v('sizeOfflineNoSpec');
+
+  // R9b: رقم + وحدة (بتنستعمل من UnitText بس)
+  String unitUsd(String amount) => _f('unitUsd', {'amount': amount});
+  String unitMoney(String amount, String code) => _f('unitMoney', {'amount': amount, 'code': code});
+  String get unitUsdName => _v('unitUsdName');
+  String unitPctPerTrade(String pct) => _f('unitPctPerTrade', {'pct': pct});
+  String unitPctPerDay(String pct) => _f('unitPctPerDay', {'pct': pct});
+  String unitPctBelowPeak(String pct) => _f('unitPctBelowPeak', {'pct': pct});
+  String unitLeverage(String n) => _f('unitLeverage', {'n': n});
+  String unitLots(String lots) => _f('unitLots', {'lots': lots});
+  String unitPricePerMonth(String amount) => _f('unitPricePerMonth', {'amount': amount});
+  String unitPricePerYear(String amount) => _f('unitPricePerYear', {'amount': amount});
 }
 
 class _AppLocalizationsDelegate

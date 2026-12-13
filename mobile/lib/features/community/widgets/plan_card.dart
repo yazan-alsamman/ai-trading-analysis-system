@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/format/unit_text.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
@@ -11,48 +12,48 @@ import '../models/expert_plan.dart';
 // R8b: خطة الاشتراك (بطاقة بالملف، نفس الصيغة بالـ sheet وسطر القائمة)
 // ═══════════════════════════════════════════════════════════
 //
-// السعر دايمًا "9.99 USD" (رقم بعدين العملة، أرقام غربية) و"/ month" أصغر.
-// بالعربي المبلغ معزول LTR (U+2066…U+2069) فما بيتقلب لـ "USD 9.99" جوّا
-// النص العربي. المزايا من `perks` تبع الخادم بس (ما في = ما في قائمة).
+// السعر الكبير بالبطاقة = "9.99 USD" (رمز، معزول LTR بالعربي) و"/ month" أصغر.
+// R9b: السعر بالنص الجاري (الزر، التجربة، "From …"، المشتركين) من قالب
+// UnitText: "9.99 USD / month" / "9.99 دولار / شهر".
+// المزايا من `perks` تبع الخادم بس (ما في = ما في قائمة).
 
 final RegExp _thousands = RegExp(r'\B(?=(\d{3})+(?!\d))');
 
-/// "9.99 USD" / "29 USD" (عدد صحيح بدون .00) / "1,200.50 EUR"
-String planAmount(double price, String currency) {
+/// رقم السعر: "9.99" / "29" (عدد صحيح بدون .00) / "1,200.50"
+String planNumber(double price) {
   final fixed = price.abs().toStringAsFixed(2);
   final parts = fixed.split('.');
   final whole = parts.first.replaceAll(_thousands, ',');
-  final number = parts.last == '00' ? whole : '$whole.${parts.last}';
-  return '$number $currency';
+  return parts.last == '00' ? whole : '$whole.${parts.last}';
 }
 
-/// المبلغ معزول LTR لما الواجهة RTL (ترتيب ثابت جوّا النص العربي)
-/// علامات العزل (LRI / PDI)، من رموزها بدل حرف مخفي بالكود
-final String _lri = String.fromCharCode(0x2066);
-final String _pdi = String.fromCharCode(0x2069);
+/// "9.99 USD" / "29 USD" / "1,200.50 EUR" (الرمز، للخانة الكبيرة)
+String planAmount(double price, String currency) => '${planNumber(price)} $currency';
 
-String _isolated(BuildContext context, String text) =>
-    Directionality.of(context) == TextDirection.rtl ? '$_lri$text$_pdi' : text;
+/// "9.99 USD" بالخانة الكبيرة (معزول كله بالعربي)
+String planAmountLabel(BuildContext context, ExpertPlan plan) =>
+    UnitText(AppLocalizations.of(context)!).iso(planAmount(plan.price, plan.currency));
 
-/// "9.99 USD" (للعرض، معزول بالـ RTL)
-String planAmountLabel(BuildContext context, ExpertPlan plan) => amountLabel(context, plan.price, plan.currency);
-
-/// R6e: أي مبلغ بنفس الصيغة (مشتركين الخبير)، معزول بالـ RTL
-String amountLabel(BuildContext context, double price, String currency) =>
-    _isolated(context, planAmount(price, currency));
+/// R9b: سعر بالنص الجاري: "9.99 USD / month" / "9.99 دولار / شهر"؛ بلا فترة = "9.99 USD"
+String priceLine(AppLocalizations l10n, double price, String currency, PlanInterval? interval) {
+  final u = UnitText(l10n);
+  return interval == null
+      ? u.moneyFormatted(planNumber(price), currency)
+      : u.pricePer(planNumber(price), currency, monthly: interval == PlanInterval.month);
+}
 
 /// "/ month" · "/ year"
 String planIntervalLabel(AppLocalizations l10n, ExpertPlan plan) =>
     plan.interval == PlanInterval.month ? l10n.planPerMonth : l10n.planPerYear;
 
-/// "9.99 USD / month"
+/// "9.99 USD / month" / "9.99 دولار / شهر"
 String planPriceLine(BuildContext context, ExpertPlan plan) =>
-    '${planAmountLabel(context, plan)} ${planIntervalLabel(AppLocalizations.of(context)!, plan)}';
+    priceLine(AppLocalizations.of(context)!, plan.price, plan.currency, plan.interval);
 
-/// للقارئ: "9.99 USD per month"
+/// للقارئ: "9.99 USD per month" / "9.99 دولار شهريًا"
 String planPriceSpoken(BuildContext context, ExpertPlan plan) {
   final l10n = AppLocalizations.of(context)!;
-  final amount = planAmountLabel(context, plan);
+  final amount = stripBidiIsolates(UnitText(l10n).moneyFormatted(planNumber(plan.price), plan.currency));
   return plan.interval == PlanInterval.month ? l10n.planPriceSpokenMonth(amount) : l10n.planPriceSpokenYear(amount);
 }
 

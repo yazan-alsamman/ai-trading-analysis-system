@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/formatters.dart';
+import '../../../core/format/unit_text.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
@@ -167,12 +168,14 @@ class StrategySignalSummary extends ConsumerWidget {
 List<StatTileData> backtestStatTiles(BuildContext context, BacktestMetrics m, {int? max, String? currency}) {
   final l10n = AppLocalizations.of(context)!;
   final c = context.colors;
+  // R9b: القيم معزولة (الإشارة ما بتنقلب)؛ المنطوق بلا عزل
+  final u = UnitText(l10n);
   Color? signColor(double v) => v > 0 ? c.up : (v < 0 ? c.down : null);
   final tiles = [
     if (m.totalReturnPct case final v?)
       StatTileData(
         icon: Icons.trending_up_rounded,
-        value: signedPercent(v),
+        value: u.signedPercent(v),
         label: l10n.labStatReturn,
         spoken: l10n.labStatReturnSpoken(signedPercent(v)),
         valueColor: signColor(v),
@@ -180,7 +183,7 @@ List<StatTileData> backtestStatTiles(BuildContext context, BacktestMetrics m, {i
     if (m.winRatePct case final v?)
       StatTileData(
         icon: Icons.percent_rounded,
-        value: '${v.toStringAsFixed(1)}%',
+        value: u.percentText('${v.toStringAsFixed(1)}%'),
         label: l10n.labStatWinRate,
         spoken: l10n.labStatWinRateSpoken('${v.toStringAsFixed(1)}%'),
       ),
@@ -189,15 +192,15 @@ List<StatTileData> backtestStatTiles(BuildContext context, BacktestMetrics m, {i
     if ((m.averageTrade, currency) case (final v?, final unit?))
       StatTileData(
         icon: Icons.functions_rounded,
-        value: '${signedAmount(v)} $unit',
+        value: u.moneyCode(v, unit, signed: true),
         label: l10n.labStatAvgTrade,
-        spoken: l10n.labStatAvgTradeSpoken('${signedAmount(v)} $unit'),
+        spoken: stripBidiIsolates(l10n.labStatAvgTradeSpoken(u.money(v, unit, signed: true))),
         valueColor: signColor(v),
       ),
     if (m.maxDrawdownPct case final v?)
       StatTileData(
         icon: Icons.south_rounded,
-        value: signedPercent(-v.abs()),
+        value: u.signedPercent(-v.abs()),
         label: l10n.labStatDrawdown,
         spoken: l10n.labStatDrawdownSpoken(signedPercent(-v.abs())),
       ),
@@ -262,6 +265,8 @@ class EquityCurve extends StatelessWidget {
     final band = scaler.scale(markStyle.fontSize ?? 11) * (markStyle.height ?? 1.4) + AppSpacing.xxs * 2;
     // اتجاه النص تبع اللغة (عربي = RTL جوّا التسمية)؛ المحور نفسه LTR
     final dir = Directionality.of(context);
+    // R9b: الرقم معزول جوّا "البداية 10,000" (الإشارة ما بتنقلب)
+    String shown(double v) => UnitText(l10n).iso(value(v));
 
     return Semantics(
       container: true,
@@ -273,8 +278,8 @@ class EquityCurve extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _EdgeRow(
-              start: Text(l10n.labEquityStart(value(points.first.value)), style: strong, textDirection: dir),
-              end: Text(l10n.labEquityEnd(value(points.last.value)), style: strong, textDirection: dir, textAlign: TextAlign.right),
+              start: Text(l10n.labEquityStart(shown(points.first.value)), style: strong, textDirection: dir),
+              end: Text(l10n.labEquityEnd(shown(points.last.value)), style: strong, textDirection: dir, textAlign: TextAlign.right),
             ),
             SizedBox(
               height: height + band * 2,
@@ -286,8 +291,8 @@ class EquityCurve extends StatelessWidget {
                   fill: c.fg.withValues(alpha: 0.08),
                   grid: c.chart.grid,
                   band: band,
-                  highLabel: high.value == low.value ? null : l10n.labEquityHigh(value(high.value)),
-                  lowLabel: high.value == low.value ? null : l10n.labEquityLow(value(low.value)),
+                  highLabel: high.value == low.value ? null : l10n.labEquityHigh(shown(high.value)),
+                  lowLabel: high.value == low.value ? null : l10n.labEquityLow(shown(low.value)),
                   labelStyle: markStyle,
                   textScaler: scaler,
                   textDirection: dir,
@@ -439,7 +444,7 @@ class BacktestRulesCaption extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(l10n.labPastNotPromise, style: style),
-        Text(l10n.labRules(Formatters.trimZeros((costPerUnit ?? goldCostPerUnit).toStringAsFixed(2))), style: style),
+        Text(l10n.labRules(UnitText(l10n).iso(Formatters.trimZeros((costPerUnit ?? goldCostPerUnit).toStringAsFixed(2)))), style: style),
       ],
     );
   }
@@ -476,7 +481,7 @@ class BacktestProgressCard extends StatelessWidget {
           Semantics(
             container: true,
             liveRegion: true,
-            label: status,
+            label: stripBidiIsolates(status),
             excludeSemantics: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -518,7 +523,7 @@ class BacktestProgressCard extends StatelessWidget {
           Semantics(
             container: true,
             liveRegion: true,
-            label: [status, message, if (gaveUp) l10n.labQueueGaveUpHint].join('. '),
+            label: stripBidiIsolates([status, message, if (gaveUp) l10n.labQueueGaveUpHint].join('. ')),
             excludeSemantics: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -568,12 +573,14 @@ class BacktestTradeRow extends StatelessWidget {
     final result = win ? l10n.labTradeWin : (loss ? l10n.labTradeLoss : l10n.labTradeEven);
     final color = win ? c.up : (loss ? c.down : c.fg2);
     final side = t.long ? l10n.directionLong : l10n.directionShort;
-    final pct = t.returnPct == null ? null : signedPercent(t.returnPct!);
-    String price(double v) => Formatters.grouped(v, decimals: precision);
+    // R9b: النسبة والأسعار معزولة بالعرض؛ المنطوق بلا عزل
+    final u = UnitText(l10n);
+    final pct = t.returnPct == null ? null : u.signedPercent(t.returnPct!);
+    String price(double v) => u.number(v, decimals: precision);
     final entry = l10n.labTradeEntryAt(labDateTime(context, t.entryTime), price(t.entryPrice));
     final exitReason = exitReasonText(l10n, t.exitReason);
     final exit = [l10n.labTradeExitAt(labDateTime(context, t.exitTime), price(t.exitPrice)), if (exitReason.isNotEmpty) exitReason].join(' · ');
-    final spoken = [l10n.labTradeNumber('${t.number}'), side, [result, if (pct != null) pct].join(' '), entry, exit].join(', ');
+    final spoken = stripBidiIsolates([l10n.labTradeNumber('${t.number}'), side, [result, if (pct != null) pct].join(' '), entry, exit].join(', '));
 
     return Semantics(
       container: true,
