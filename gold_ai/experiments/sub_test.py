@@ -20,6 +20,7 @@ from .unified_stage0 import DEST
 TEST = ("2025-07-01", "2026-11-05")
 ALL = pd.bdate_range("2021-01-01", TEST[1])
 SEEDS = range(20)
+V2B_DROP = {"T_SWARM:TIMEGRID", "MODEL:rsi_dip_trend", "LEVELS:break_ASIA", "T_SWARM:DAYEXT", "T_TREND:all"}
 
 
 def select(d: pd.DataFrame, col: str, q: float, months) -> pd.DataFrame:
@@ -89,36 +90,48 @@ def main() -> None:
         dt = d[d["t"] >= TEST[0]]
         rows.append({"engine": e, "option": opt, "combo": col, **stats(daily(d, col), len(dt), dt[col].mean())})
     G = pd.DataFrame(rows).sort_values("TEST_sharpe", ascending=False)
-    D = pd.DataFrame({e: daily(d, c) for e, (d, c) in sel.items()})
-    book = eq_risk(D, {c: pd.Timestamp("2021-01-01") for c in D.columns})
+    D = pd.DataFrame({e: daily(d, c) for e, (d, c) in sel.items()}); D.to_parquet(SUB / "test_engine_daily.parquet")
     ref = reference(b)
-    comb = combine2(ref, book.reindex(ref.index), s)
-    # luck: model engines replaced by random-inside picks with the same monthly counts
-    luck_b, luck_c = [], []
-    for sd in SEEDS:
-        Dr = {}
-        for e, (d, c) in sel.items():
-            Dr[e] = daily(random_inside(pools[e], d, c, sd + 100 * engines.index(e)), c) if e in pools else daily(d, c)
-        br = eq_risk(pd.DataFrame(Dr), {c: pd.Timestamp("2021-01-01") for c in D.columns})
-        luck_b.append(stats(br)["TEST_sharpe"]); luck_c.append(stats(combine2(ref, br.reindex(ref.index), s))["TEST_sharpe"])
+    variants = {"v2": (engines, s)}
+    if V2:                                                   # SUBENGINE_PLAN_V2_AMEND2: v2b, s chosen on DEV only
+        verify(PLAN.parent / "SUBENGINE_PLAN_V2_AMEND2.md")
+        eb = [e for e in engines if e not in V2B_DROP]
+        bk = eq_risk(D[eb], {c: pd.Timestamp("2021-01-01") for c in eb})
+        cmp_days = pd.bdate_range("2021-07-01", "2025-06-30")
+        shs = {sv: sharpe(combine2(ref, bk.reindex(ref.index), sv).reindex(cmp_days).fillna(0.0)) for sv in (0.1, 0.2, 0.3, 0.5)}
+        s_b = min(sv for sv, v in shs.items() if v >= max(shs.values()) - 0.05)
+        print("v2b engines", len(eb), "| s chosen on DEV (2021-07..2025-06):", s_b, {k: round(v, 3) for k, v in shs.items()}, flush=True)
+        variants["v2b"] = (eb, s_b)
     pd.set_option("display.width", 240)
     print(G.round(3).to_string(index=False))
-    tot = sum(len(d[d["t"] >= TEST[0]]) for d, _ in sel.values())
-    B = pd.DataFrame([{"book": "REFERENCE", **stats(ref)},
-                      {"book": "SUB-ENGINE BOOK", **stats(book), "trades": tot},
-                      {"book": f"REF + book s={s}", **stats(comb)},
-                      {"book": "luck median: book random-inside", "TEST_sharpe": np.median(luck_b)},
-                      {"book": "luck median: REF + random book", "TEST_sharpe": np.median(luck_c)}])
-    print(B.round(3).to_string(index=False))
-    bt = stats(book)["TEST_sharpe"]; ct = stats(comb)["TEST_sharpe"]
-    print(f"book beats {sum(bt > v for v in luck_b)}/20 random books; REF+book beats {sum(ct > v for v in luck_c)}/20")
-    x = book[(book.index >= TEST[0])]; r = ref[(ref.index >= TEST[0]) & (ref.index <= TEST[1])]
-    print("corr(book, REF) TEST:", round(x.corr(r.reindex(x.index)), 3))
-    for h, (a, z) in {"2025-07..2025-12": ("2025-07-01", "2025-12-31"), "2026-01..2026-11": ("2026-01-01", TEST[1])}.items():
-        print(h, "book", round(sharpe(book[a:z]), 3), "| REF", round(sharpe(ref[a:z]), 3), "| REF+book", round(sharpe(comb[a:z]), 3))
-    G.to_csv(REPORTS / "sub_test_engines.csv", index=False); B.to_csv(REPORTS / "sub_test_book.csv", index=False)
-    log_run("SUB_TEST", "finished", plan=sha[:12], book_sharpe=round(float(bt), 3), comb_sharpe=round(float(ct), 3))
-
+    tabs = []
+    for vname, (eng, sv) in variants.items():
+        book = eq_risk(D[eng], {c: pd.Timestamp("2021-01-01") for c in eng})
+        comb = combine2(ref, book.reindex(ref.index), sv)
+        luck_b, luck_c = [], []
+        for sd in SEEDS:
+            Dr = {e: (daily(random_inside(pools[e], sel[e][0], sel[e][1], sd + 100 * engines.index(e)), sel[e][1]) if e in pools else D[e])
+                  for e in eng}
+            br = eq_risk(pd.DataFrame(Dr), {c: pd.Timestamp("2021-01-01") for c in eng})
+            luck_b.append(stats(br)["TEST_sharpe"]); luck_c.append(stats(combine2(ref, br.reindex(ref.index), sv))["TEST_sharpe"])
+        tot = sum(len(sel[e][0][sel[e][0]["t"] >= TEST[0]]) for e in eng)
+        rr = pd.concat([sel[e][0].loc[sel[e][0]["t"] >= TEST[0], sel[e][1]] for e in eng])
+        B = pd.DataFrame([{"book": "REFERENCE", **stats(ref)},
+                          {"book": f"{vname} BOOK ({len(eng)})", **stats(book), "trades": tot, "per_day": round(tot / len(pd.bdate_range(*TEST)), 1),
+                           "R_per_trade": rr.mean()},
+                          {"book": f"REF + {vname} s={sv}", **stats(comb)},
+                          {"book": "luck median: random book", "TEST_sharpe": np.median(luck_b)},
+                          {"book": "luck median: REF + random book", "TEST_sharpe": np.median(luck_c)}])
+        print("\n==", vname); print(B.round(3).to_string(index=False))
+        bt = stats(book)["TEST_sharpe"]; ct = stats(comb)["TEST_sharpe"]
+        print(f"book beats {sum(bt > v for v in luck_b)}/20 random books; REF+book beats {sum(ct > v for v in luck_c)}/20")
+        x = book[book.index >= TEST[0]]; r = ref.reindex(x.index)
+        print("corr(book, REF) TEST:", round(x.corr(r), 3))
+        for h, (a_, z_) in {"2025-07..2025-12": ("2025-07-01", "2025-12-31"), "2026-01..2026-11": ("2026-01-01", TEST[1])}.items():
+            print(h, "book", round(sharpe(book[a_:z_]), 3), "| REF", round(sharpe(ref[a_:z_]), 3), "| REF+book", round(sharpe(comb[a_:z_]), 3))
+        tabs.append(B.assign(variant=vname))
+    G.to_csv(REPORTS / "sub_test_engines.csv", index=False); pd.concat(tabs).to_csv(REPORTS / "sub_test_book.csv", index=False)
+    log_run("SUB_TEST", "finished", plan=sha[:12], variants=",".join(variants))
 
 if __name__ == "__main__":
     main()
