@@ -3835,11 +3835,33 @@ FOLDERS: list[Folder] = [
                 ],
             ),
             Req(
+                "sim_position_close_part",
+                "Close part of a position",
+                "POST",
+                "/me/sim/sessions/:session_id/positions/:position_id/close",
+                "`{lots}` closes only that part at the last revealed close (taking some profit "
+                "or cutting some risk; scored as trade management): the rest stays open on the "
+                "same levels, and the part goes to `trades` with `partial: true` and the "
+                "`position_id` that stays open. `lots` follows the lot step and the rest must be at "
+                "least the minimum lot (422 `invalid_lots`). Here: 0.04 of the 0.1 lot.",
+                path_vars={
+                    "session_id": ("{{sim_session_id}}", "From Start session"),
+                    "position_id": ("{{sim_position_id}}", "From Place market order"),
+                },
+                body={"lots": 0.04},
+                expect=[200, 404],
+                pre=SKIP_NO_SIM_POSITION,
+                variants=[
+                    Variant("422 Lots not a multiple of the step", 422, body={"lots": 0.045}),
+                ],
+            ),
+            Req(
                 "sim_position_close",
                 "Close position",
                 "POST",
                 "/me/sim/sessions/:session_id/positions/:position_id/close",
-                "Closes at the last revealed close; the trade moves to `trades` with its "
+                "Without a body, closes the whole (remaining) position at the last revealed "
+                "close; the trade moves to `trades` with its "
                 "`pnl`. 404 when a revealed bar already closed it at its stop or target.",
                 path_vars={
                     "session_id": ("{{sim_session_id}}", "From Start session"),
