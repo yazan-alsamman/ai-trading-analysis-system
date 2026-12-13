@@ -35,6 +35,7 @@ import '../../helpers/fake_ai_setups.dart';
 import '../../helpers/fake_api.dart';
 import '../../helpers/fake_notifications.dart';
 import '../../helpers/fake_realtime.dart';
+import '../../helpers/fake_risk_profile.dart';
 import '../../helpers/test_app.dart';
 
 const _liveId = 'xauusd-intraday-buy:1h:low:202610211400:2400.5';
@@ -652,6 +653,7 @@ void main() {
       String id = _liveId,
       String locale = 'en',
       String theme = 'light',
+      FakeRiskProfileServer? risk,
     }) =>
         _pump(
           tester,
@@ -660,6 +662,7 @@ void main() {
           locale: locale,
           theme: theme,
           height: 3200,
+          extra: [if (risk != null) riskServerOverride(risk)],
         );
 
     testWidgets('current setup: header, plan, chart with real levels; no Confidence / grade / reasons / explanation '
@@ -726,9 +729,12 @@ void main() {
       expect(_eyebrow('Explanation'), findsNothing);
     });
 
-    testWidgets('Size from the server: lots, risk, margin, warnings', (tester) async {
+    // R9: رقم الخادم + المدخلات + "تقدير مش نصيحة" + "Edit my limits"؛ الهامش وتحذيرات
+    // الخادم الإنجليزية مش معروضة
+    testWidgets('Size from the server (limits set): lots, risk, inputs, estimate note, Edit my limits', (tester) async {
       await open(
         tester,
+        risk: FakeRiskProfileServer(profile: setRiskProfileJson()),
         server: FakeAiSetupsServer(
           notifications: [_armed()],
           sizeReply: const FakeReply(200, {
@@ -738,27 +744,32 @@ void main() {
             'margin_required': 450.5,
             'feasible': true,
             'warnings': ['Spread is wide right now'],
-            'inputs': {'currency': 'USD'},
+            'inputs': {'currency': 'USD', 'balance': 10000, 'risk_per_trade_pct': 1},
           }),
         ),
       );
       expect(find.text('Lots'), findsOneWidget);
       expect(find.text('0.25'), findsOneWidget);
       expect(find.text('Risk at the stop'), findsOneWidget);
-      expect(find.text('Margin needed'), findsOneWidget);
-      expect(find.text('Spread is wide right now'), findsOneWidget);
+      expect(find.text('100 USD'), findsOneWidget);
+      expect(find.text('1% of 10,000 USD, stop 4.5 USD away'), findsOneWidget);
+      expect(find.text('Estimate from your risk limits, not advice'), findsOneWidget);
+      expect(find.text('Edit my limits'), findsOneWidget);
+      expect(find.text('Margin needed'), findsNothing);
+      expect(find.text('Spread is wide right now'), findsNothing);
     });
 
-    testWidgets('Size: a 4xx shows the server reason + the Settings hint', (tester) async {
+    testWidgets('Size: a 422 (profile cannot be used) shows the call-to-action line', (tester) async {
       await open(
         tester,
+        risk: FakeRiskProfileServer(profile: setRiskProfileJson()),
         server: FakeAiSetupsServer(
           notifications: [_armed()],
           sizeReply: const FakeReply(422, {'detail': 'Set a balance in your risk profile'}),
         ),
       );
-      expect(find.text('Set a balance in your risk profile'), findsOneWidget);
-      expect(find.text('Set your capital in Settings to size this trade.'), findsOneWidget);
+      expect(find.text('Set a balance in your risk profile'), findsNothing);
+      expect(find.textContaining('Set your risk limits to see a position size for this setup'), findsOneWidget);
     });
 
     testWidgets('past setup (history): read-only, outcome + signed R + dates; no Size, no Confidence, no chart',

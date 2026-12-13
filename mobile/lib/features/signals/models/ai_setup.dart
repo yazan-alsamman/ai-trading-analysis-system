@@ -72,7 +72,13 @@ final class AiSetupSize {
     this.marginRequired,
     this.warnings = const [],
     this.source,
+    this.balance,
+    this.riskPerTradePct,
   });
+
+  /// R9: الخادم ما قدر يحسب لأنو وصل حد الخسارة اليومي / التراجع (`warnings`)
+  static const String dailyLossGuard = 'daily_loss_limit_reached';
+  static const String drawdownGuard = 'max_drawdown_reached';
 
   final double lots;
 
@@ -87,6 +93,16 @@ final class AiSetupSize {
 
   /// remote / local (حجم محلي دايمًا معه تحذير من الخادم)
   final String? source;
+
+  /// R9: المدخلات يلي انحسب فيها (`inputs.balance`، `inputs.risk_per_trade_pct`)
+  final double? balance;
+  final double? riskPerTradePct;
+
+  bool get dailyLossReached => warnings.contains(dailyLossGuard);
+  bool get drawdownReached => warnings.contains(drawdownGuard);
+
+  /// أصغر لوت بيخاطر أكتر من المسموح (`round_lots`: "below the minimum of …")
+  bool get belowMinimum => !feasible && warnings.any((w) => w.startsWith('below the minimum'));
 }
 
 /// setup واحد: من إشعار `ai_setup`، أو frame حي، أو `/predictions` (التاريخ).

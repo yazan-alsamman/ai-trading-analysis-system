@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/router/app_navigator.dart';
 import '../../../core/data/clock.dart';
 import '../../../core/data/low_data_mode.dart';
 import '../../../core/format/formatters.dart';
@@ -19,7 +20,10 @@ import '../../markets/data/market_providers.dart';
 import '../../markets/models/market_models.dart';
 import '../../markets/view_models/market_view_model.dart';
 import '../../markets/widgets/price_chart.dart';
+import '../../risk/models/risk_profile.dart';
+import '../../risk/views/risk_limits_screen.dart';
 import '../models/ai_setup.dart';
+import '../view_models/ai_setup_size_view_model.dart';
 import '../view_models/ai_setups_view_model.dart';
 import '../widgets/ai_setup_widgets.dart';
 
@@ -27,6 +31,7 @@ import '../widgets/ai_setup_widgets.dart';
 /// المستخدم 2026-12-11، بدل D0 4): الثقة بس مع `probability`، الدرجة بس مع `grade`،
 /// الأسباب بس مع سبب واحد عالأقل، الشرح بس لما الـ endpoint يرجّع نص.
 /// setup خلص (أو من التاريخ) = قراءة بس: النتيجة + R + التواريخ، بلا "Size this trade".
+/// R9: قسم الحجم للحالي بس، ومخفي بلا دخول أو وقف (بلا فراغ).
 class AiSetupDetailScreen extends ConsumerWidget {
   const AiSetupDetailScreen({super.key, required this.setupId});
 
@@ -149,6 +154,15 @@ class _Body extends ConsumerWidget {
             (setup.outcome != null && setup.outcome != AiSetupOutcome.open));
     final language = Localizations.localeOf(context).languageCode == 'ar' ? 'ar' : 'en';
     final explanation = ref.watch(aiSetupExplanationProvider((setupId: setup.setupId, language: language)));
+    // R9: الحجم بيُحسب بس للحالي؛ مخفي = ما في قسم ولا فراغ
+    final SetupSizeView sizeView = current
+        ? ref.watch(setupSizeViewProvider((
+            setupId: setup.setupId,
+            entry: setup.entry,
+            stop: setup.sl,
+            buy: setup.direction == SignalDirection.long,
+          )))
+        : const SetupSizeHidden();
 
     final sections = <Widget>[
       // R7a2: الرأس (الاتجاه + الحالة) والخطة بتلات أعمدة بكرت واحد
@@ -160,7 +174,7 @@ class _Body extends ConsumerWidget {
       // الشرح: سطر تحميل صغير، وبعدين النص أو ولا شي (غير متاح / خطأ = مخفي)
       if (explanation.isLoading) const _ExplanationLoading(),
       if (explanation.valueOrNull case final text?) _ExplanationCard(text: text),
-      if (current) _SizeCard(setupId: setup.setupId),
+      if (sizeView is! SetupSizeHidden) _SizeCard(setupId: setup.setupId, view: sizeView),
       if (!current && (setup.outcome != null || setup.realizedR != null || setup.resolvedAt != null))
         _OutcomeCard(setup: setup),
       const _MadeByNote(),
@@ -555,84 +569,48 @@ class _ExplanationCard extends StatelessWidget {
   }
 }
 
-/// "Size this trade" من الخادم بس (ولا مرة computeTradeSize المحلي لـ setup حقيقي)
+/// R9: قسم الحجم (USER DECISION 2026-12-13): التقدير + المدخلات + "Edit my limits"،
+/// أو سطر الدعوة لما الحدود مش محددة. المصدر والمنطق: [setupSizeViewProvider].
 class _SizeCard extends ConsumerWidget {
-  const _SizeCard({required this.setupId});
+  const _SizeCard({required this.setupId, required this.view});
 
   final String setupId;
+  final SetupSizeView view;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final l10n = AppLocalizations.of(context)!;
-    final size = ref.watch(aiSetupSizeProvider(setupId));
 
     Widget line(IconData icon, String text, {Color? color}) => Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ExcludeSemantics(child: Icon(icon, size: AppSizes.iconSm, color: color ?? c.fg2)),
             const SizedBox(width: AppSpacing.xs),
-            Expanded(child: Text(text, style: context.textTheme.bodySmall!.copyWith(color: c.fg2))),
+            Expanded(child: Text(text, style: context.textTheme.bodySmall!.copyWith(color: color ?? c.fg2))),
           ],
         );
 
-    final Widget content = size.when(
-      skipLoadingOnRefresh: true,
-      loading: () => line(Icons.calculate_outlined, l10n.aiSizeLoading),
-      error: (error, _) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          line(
-            Icons.error_outline_rounded,
-            error is ApiException && error.isOffline ? l10n.apiErrOffline : l10n.aiSizeError,
-          ),
-          AppButton.ghost(
-            label: l10n.tryAgain,
-            compact: true,
-            onPressed: () => ref.invalidate(aiSetupSizeProvider(setupId)),
-          ),
-        ],
-      ),
-      data: (result) => switch (result) {
-        AiSizeReady(:final size) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AiLevelLine(label: l10n.aiSizeLots, value: Formatters.trimZeros(size.lots.toStringAsFixed(2))),
-              AiLevelLine(
-                label: l10n.aiSizeRisk,
-                value: size.currency == null
-                    ? Formatters.trimZeros(size.riskAmount.toStringAsFixed(2))
-                    : Formatters.money(size.riskAmount, size.currency!),
-              ),
-              if (size.marginRequired case final m?)
-                AiLevelLine(
-                  label: l10n.aiSizeMargin,
-                  value: size.currency == null
-                      ? Formatters.trimZeros(m.toStringAsFixed(2))
-                      : Formatters.money(m, size.currency!),
-                ),
-              if (!size.feasible) ...[
-                const SizedBox(height: AppSpacing.xxs),
-                line(Icons.warning_amber_rounded, l10n.aiSizeNotFeasible, color: c.warning),
-              ],
-              for (final w in size.warnings) ...[
-                const SizedBox(height: AppSpacing.xxs),
-                line(Icons.info_outline_rounded, w),
-              ],
-            ],
-          ),
-        AiSizeUnavailable(:final message, :final needsRiskProfile) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              line(Icons.info_outline_rounded, message ?? l10n.aiSizeUnavailable),
-              if (needsRiskProfile) ...[
-                const SizedBox(height: AppSpacing.xxs),
-                line(Icons.settings_outlined, l10n.aiSizeNeedsProfile),
-              ],
-            ],
-          ),
-      },
-    );
+    final Widget content = switch (view) {
+      SetupSizeHidden() => const SizedBox.shrink(),
+      SetupSizeNeedsLimits() => _SetLimitsLine(onTap: () => context.pushSetupRiskLimits(setupId)),
+      SetupSizeLoading() => line(Icons.calculate_outlined, l10n.aiSizeLoading),
+      SetupSizeFailed(:final offline, :final canRetry) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            line(
+              offline ? Icons.cloud_off_outlined : Icons.error_outline_rounded,
+              offline ? l10n.sizeOfflineNoSpec : l10n.aiSizeError,
+            ),
+            if (canRetry)
+              AppButton.ghost(label: l10n.tryAgain, compact: true, onPressed: () => retrySetupSize(ref, setupId)),
+          ],
+        ),
+      final SetupSizeShown shown => _SizeEstimate(
+          shown: shown,
+          onEdit: () => context.pushSetupRiskLimits(setupId),
+        ),
+    };
 
     return AppCard(
       child: Column(
@@ -643,6 +621,134 @@ class _SizeCard extends ConsumerWidget {
           content,
         ],
       ),
+    );
+  }
+}
+
+/// "Set your risk limits to see a position size for this setup · Set": سطر واحد
+/// هادي = عقدة وحدة بتنكبس (استثناء مقصود لقاعدة "بلا placeholder": دعوة لفعل)
+class _SetLimitsLine extends StatelessWidget {
+  const _SetLimitsLine({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l10n = AppLocalizations.of(context)!;
+    final style = context.textTheme.bodyMedium!.copyWith(color: c.fg2);
+    // عقدة وحدة بتنكبس (container + onTap: الـ InkWell جوّا مستبعد من الشجرة)
+    return Semantics(
+      container: true,
+      button: true,
+      label: '${l10n.sizeSetLimitsLine}. ${l10n.sizeSetAction}',
+      onTap: onTap,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadii.field,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSizes.minTap),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: Row(
+              children: [
+                Icon(Icons.shield_outlined, size: AppSizes.iconSm, color: c.fg2),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      text: '${l10n.sizeSetLimitsLine} · ',
+                      children: [
+                        TextSpan(
+                          text: l10n.sizeSetAction,
+                          style: style.copyWith(color: c.fg, fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                    style: style,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// اللوتات + المخاطرة + المدخلات + "تقدير مش نصيحة" (جملة وحدة للقارئ) + "Edit my limits"
+class _SizeEstimate extends StatelessWidget {
+  const _SizeEstimate({required this.shown, required this.onEdit});
+
+  final SetupSizeShown shown;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l10n = AppLocalizations.of(context)!;
+    final s = shown;
+    final lots = Formatters.trimZeros(s.lots.toStringAsFixed(2));
+    final risk = riskMoney(s.riskAmount, s.currency);
+    final inputs = l10n.sizeInputs(
+      Formatters.plainPercent(s.riskPct),
+      riskMoney(s.balance, s.currency),
+      '${Formatters.trimZeros(s.stopDistance.toStringAsFixed(2))} $kRiskAccountCurrency',
+    );
+    final String? warning = s.dailyLossReached
+        ? l10n.sizeDailyReached
+        : s.drawdownReached
+            ? l10n.sizeDrawdownReached
+            : s.belowMinimum
+                ? l10n.sizeBelowMinimum
+                : !s.feasible
+                    ? l10n.aiSizeNotFeasible
+                    : null;
+    final spoken = [
+      if (warning == null) l10n.sizeSpoken(lots, risk) else warning,
+      inputs,
+      l10n.sizeEstimateNote,
+    ].join('. ');
+
+    Widget note(IconData icon, String text, {Color? color}) => Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.xxs),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, size: AppSizes.iconSm, color: color ?? c.fg2),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(child: Text(text, style: context.textTheme.bodySmall!.copyWith(color: color ?? c.fg2))),
+            ],
+          ),
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          container: true,
+          label: spoken,
+          excludeSemantics: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (warning == null) ...[
+                AiLevelLine(label: l10n.aiSizeLots, value: lots),
+                AiLevelLine(label: l10n.aiSizeRisk, value: risk),
+              ] else
+                note(Icons.warning_amber_rounded, warning, color: c.warning),
+              note(Icons.tune_rounded, inputs),
+              note(Icons.info_outline_rounded, l10n.sizeEstimateNote),
+            ],
+          ),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: AppButton.ghost(label: l10n.sizeEditLimits, compact: true, onPressed: onEdit),
+        ),
+      ],
     );
   }
 }

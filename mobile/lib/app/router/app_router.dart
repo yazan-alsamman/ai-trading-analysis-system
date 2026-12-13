@@ -37,6 +37,7 @@ import '../../features/notifications/widgets/push_registration_scope.dart';
 import '../../features/profile/views/edit_profile_screen.dart';
 import '../../features/profile/views/profile_screen.dart';
 import '../../features/profile/views/security_screen.dart';
+import '../../features/risk/views/risk_limits_screen.dart';
 import '../../features/settings/views/settings_screen.dart';
 import '../../features/signals/views/ai_setup_detail_screen.dart';
 import '../../features/signals/views/signals_screen.dart';
@@ -265,16 +266,13 @@ List<RouteBase> _routes() => [
                   GoRoute(path: 'security', builder: (context, state) => const SecurityScreen()),
                   GoRoute(path: 'plans', builder: (context, state) => const PlansScreen()),
                   _expertDashboardRoute(),
+                  // R9: مجموعة "Trading" بـ Profile (USER DECISION 2026-12-13)
+                  GoRoute(path: 'risk-limits', builder: (context, state) => const RiskLimitsScreen()),
                   GoRoute(
-                    path: 'settings',
-                    builder: (context, state) => const SettingsScreen(),
-                    routes: [
-                      GoRoute(
-                        path: 'notifications',
-                        builder: (context, state) => const NotificationPreferencesScreen(),
-                      ),
-                    ],
+                    path: 'notifications',
+                    builder: (context, state) => const NotificationPreferencesScreen(),
                   ),
+                  GoRoute(path: 'settings', builder: (context, state) => const SettingsScreen()),
                   GoRoute(
                     path: 'help',
                     builder: (context, state) => const HelpAboutScreen(),
@@ -325,6 +323,13 @@ GoRoute _expertDashboardRoute() => GoRoute(
 GoRoute _aiSetupRoute() => GoRoute(
       path: 'ai-setup/:id',
       builder: (context, state) => AiSetupDetailScreen(setupId: state.pathParameters['id']!),
+      routes: [
+        // R9: "Edit my limits" / "Set" من قسم الحجم؛ الحفظ بيرجع لنفس الـ setup
+        GoRoute(
+          path: 'risk-limits',
+          builder: (context, state) => const RiskLimitsScreen(fromSetup: true),
+        ),
+      ],
     );
 
 /// انتقال شاشات الدخول (Welcome / Log in / Create account / Verify email):

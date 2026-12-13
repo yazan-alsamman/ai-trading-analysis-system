@@ -5,6 +5,7 @@ import '../../../core/data/json.dart';
 import '../../../core/data/network_status.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_providers.dart';
+import '../../risk/models/position_size.dart';
 import '../models/instrument_catalog.dart';
 import '../models/market_models.dart';
 import '../models/market_session.dart';
@@ -35,6 +36,7 @@ final class ResolvedInstrument {
     required this.id,
     required this.precision,
     this.sessionCalendar,
+    this.spec,
   });
 
   final String symbol;
@@ -46,6 +48,10 @@ final class ResolvedInstrument {
   /// R7a3: the server's `session_calendar` (null = missing / unusable → the
   /// local rule, `localSessionCalendar`)
   final SessionCalendar? sessionCalendar;
+
+  /// R9: contract specs (lots, tick, cost) for the on-device size estimate;
+  /// null = the server sends none (no estimate on the device)
+  final ContractSpec? spec;
 
   /// Domain instrument for the lists (kind from the catalog).
   Instrument toInstrument() => Instrument(
@@ -61,10 +67,11 @@ final class ResolvedInstrument {
       other.symbol == symbol &&
       other.id == id &&
       other.precision == precision &&
-      other.sessionCalendar == sessionCalendar;
+      other.sessionCalendar == sessionCalendar &&
+      other.spec == spec;
 
   @override
-  int get hashCode => Object.hash(symbol, id, precision, sessionCalendar);
+  int get hashCode => Object.hash(symbol, id, precision, sessionCalendar, spec);
 
   @override
   String toString() => 'ResolvedInstrument($symbol, $id, $precision)';
@@ -98,6 +105,7 @@ List<ResolvedInstrument> resolveCatalog(Iterable<InstrumentDto> serverRows) {
           // the server's precision wins over the catalog default
           precision: (row.pricePrecision ?? entry.precision).clamp(0, 8),
           sessionCalendar: SessionCalendar.tryParse(row.sessionCalendar),
+          spec: row.spec,
         ),
   ];
 }

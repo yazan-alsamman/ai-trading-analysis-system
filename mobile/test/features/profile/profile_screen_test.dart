@@ -1,5 +1,5 @@
-// اختبارات تبويب Profile (Stage B): بطاقة الهوية + أربع وجهات + تسجيل الخروج،
-// بالثيمين وبالعربي وبالخط الكبير، وكل وجهة بتفتح شاشتها.
+// اختبارات تبويب Profile (Stage B): بطاقة الهوية + مجموعة Trading (R9) + أربع
+// وجهات + تسجيل الخروج، بالثيمين وبالعربي وبالخط الكبير، وكل وجهة بتفتح شاشتها.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,12 +29,16 @@ Future<void> pumpProfile(
 }
 
 void main() {
+  // R9: مجموعة "Trading" بعد بطاقة الهوية زحّت Log out لتحت الشاشة على 812 (سكرول قصير)
   for (final mode in ['light', 'dark']) {
-    testWidgets('shows identity, four rows and Log out without scrolling ($mode)', (tester) async {
+    testWidgets('shows identity, the Trading group and the four rows without scrolling; Log out after a scroll ($mode)',
+        (tester) async {
       await pumpProfile(tester, prefs: {themeModeStorageKey: mode});
-      for (final row in ['Plan', 'Password & security', 'Settings', 'Help & about', 'Log out']) {
+      for (final row in ['Risk limits', 'Notification preferences', 'Plan', 'Password & security', 'Settings', 'Help & about']) {
         expect(find.text(row).hitTestable(), findsOneWidget, reason: row);
       }
+      await scrollTo(tester, find.text('Log out'));
+      expect(find.text('Log out').hitTestable(), findsOneWidget);
       expect(find.text('trader@example.com'), findsNothing); // ما في مستخدم بالـ AuthController
       expect(tester.takeException(), isNull);
     });
@@ -89,6 +93,7 @@ void main() {
 
   testWidgets('Log out asks first and Cancel keeps the user in', (tester) async {
     await pumpProfile(tester);
+    await scrollTo(tester, find.text('Log out'));
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
 

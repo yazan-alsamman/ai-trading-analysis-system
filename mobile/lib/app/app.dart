@@ -35,6 +35,8 @@ class TradingApp extends ConsumerWidget {
     ref.watch(userCacheGuardProvider);
     // G1: بقايا الأزواج المحاكاة بتنمسح مرة وحدة
     ref.watch(legacySimCleanupProvider);
+    // R9: حدود المخاطرة المحلية القديمة (صارت عالخادم) بتنمسح مرة وحدة
+    ref.watch(legacyRiskLimitsCleanupProvider);
 
     // لغة التطبيق الحالية - أي تغيير عبر localeProvider.setLocale()
     // (من شاشة Profile) بيعيد بناء كامل الشجرة تلقائيًا بما فيها

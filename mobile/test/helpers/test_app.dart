@@ -54,6 +54,8 @@ import 'fake_api.dart';
 import 'fake_instrument_resolver.dart';
 import 'fake_market.dart';
 import 'fake_auth_api.dart';
+import 'fake_risk_profile.dart';
+import 'package:trading_app/features/risk/data/risk_profile_repository.dart';
 import 'fake_news_repository.dart';
 import 'fake_posts_repository.dart';
 import 'fake_experts.dart';
@@ -240,6 +242,9 @@ Future<ProviderScope> testScope(
       chartImagePickerProvider.overrideWith((ref) => FakeChartImagePicker()),
       // C1: المدرّب حقيقي دايمًا؛ الافتراضي مطفي (كرت Signals مخفي، ولا شبكة)
       coachRepositoryProvider.overrideWith((ref) => FakeCoachServer.off()),
+      // R9: حدود المخاطرة على خادم بالذاكرة (الافتراضي = "مش محدد"، ولا مرة الشبكة)
+      // (اختبار بدو خادم معيّن: `riskServerOverride(server)` بـ overrides)
+      riskProfileRepositoryProvider.overrideWith((ref) => ref.watch(testRiskServerProvider)),
       ...overrides,
     ],
     child: child,

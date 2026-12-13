@@ -434,18 +434,10 @@ class AppLocalizations {
       'discard': 'Discard',
       'keepEditing': 'Keep editing',
       'changePasswordIntro': 'Enter your current password, then choose a new one.',
-      'riskGroup': 'Capital & risk',
-      'riskLimits': 'Capital & risk limits',
-      'riskLimitsIntro': 'You enter these yourself. They size trades and check signals against your limits. The app never sees your broker account.',
+      'riskLimits': 'Risk limits',
       'riskLimitsSummary': '{capital} · {perTrade} per trade · {daily} a day',
-      'riskLimitsSummaryNoCapital': 'Capital not set · {perTrade} per trade · {daily} a day',
-      'riskCapitalLabel': 'Account capital',
-      'riskCapitalHelper': 'Leave it empty if you prefer. Trade sizing will ask for it.',
-      'riskPerTradeLabel': 'Maximum risk per trade',
+      'riskPerTradeLabel': 'Risk per trade',
       'riskDailyLabel': 'Daily loss limit',
-      'riskErrCapital': 'Enter an amount above zero',
-      'riskErrRange': 'Enter a value from {min} to {max}',
-      'riskErrDailyBelow': 'The daily limit must be at least the risk per trade',
       'riskLimitsSaved': 'Risk limits saved',
       'notifChannels': 'Channels',
       'channelPush': 'Push',
@@ -1104,10 +1096,7 @@ class AppLocalizations {
       'aiExplanationLoading': 'Loading the explanation…',
       'aiSizeLots': 'Lots',
       'aiSizeRisk': 'Risk at the stop',
-      'aiSizeMargin': 'Margin needed',
       'aiSizeNotFeasible': 'This size is not possible with your account.',
-      'aiSizeNeedsProfile': 'Set your capital in Settings to size this trade.',
-      'aiSizeUnavailable': 'A size is not available for this setup.',
       'aiSizeLoading': 'Sizing for your account…',
       'aiSizeError': 'The size could not be loaded.',
       'aiSetupPublished': 'Published {time}',
@@ -1642,6 +1631,40 @@ class AppLocalizations {
       'ruleErrOutput': 'Choose a line.',
       'ruleErrLowerUpper': '“From” must not be above “To”.',
       'ruleErrRow': 'Fix this condition.',
+      'tradingGroup': 'Trading',
+      'riskLimitsRowHint': 'Account size and risk per trade',
+      'riskLimitsNotSet': 'Not set yet',
+      'riskIntroTitle': 'Set your risk limits',
+      'riskIntroBody': 'Tell us your account size and how much of it you’re ready to risk. We use them to estimate a position size on AI setups. We never connect to your broker.',
+      'riskSetMine': 'Set my limits',
+      'riskFormIntro': 'Saved to your account and used to estimate a position size on AI setups.',
+      'riskAccountLabel': 'Account size',
+      'riskAccountHelper': 'The balance you trade with, in {currency}. We never connect to your broker.',
+      'riskPerTradeUnit': '% of account per trade',
+      'riskDailyUnit': '% of account per day',
+      'riskDrawdownLabel': 'Maximum drawdown',
+      'riskDrawdownUnit': '% of account below its highest point',
+      'riskLeverageLabel': 'Leverage',
+      'riskLeverageUnit': 'Used for the margin of AI setups. 1:100 = 100.',
+      'riskErrRequired': 'Enter a number',
+      'riskErrRange': 'Enter a number above 0, up to {max}',
+      'riskErrServer': 'Some values were not accepted. Check them and try again.',
+      'riskSaveFailed': 'Your limits couldn’t be saved. Try again.',
+      'riskOfflineLine': 'You’re offline. These are your last loaded limits.',
+      'riskOfflineSave': 'Saving your risk limits needs a connection.',
+      'riskOfflineNoData': 'Your risk limits will load when you’re back online.',
+      'riskLoadError': 'Your risk limits couldn’t be loaded.',
+      'riskFooter': 'Used only to estimate a position size. The app never places trades.',
+      'sizeSetLimitsLine': 'Set your risk limits to see a position size for this setup',
+      'sizeSetAction': 'Set',
+      'sizeInputs': '{pct} of {balance}, stop {distance} away',
+      'sizeEstimateNote': 'Estimate from your risk limits, not advice',
+      'sizeEditLimits': 'Edit my limits',
+      'sizeBelowMinimum': 'Below the minimum lot for this risk',
+      'sizeDailyReached': 'Your daily loss limit is reached. No new trade today.',
+      'sizeDrawdownReached': 'Your maximum drawdown is reached. No new trade for now.',
+      'sizeSpoken': 'Position size estimate: {lots} lots, {risk} at risk',
+      'sizeOfflineNoSpec': 'Connect to see the size for this setup.',
     },
     'ar': {
       // Common
@@ -2033,18 +2056,10 @@ class AppLocalizations {
       'discard': 'تجاهل',
       'keepEditing': 'متابعة التعديل',
       'changePasswordIntro': 'أدخل كلمة المرور الحالية، ثم اختر كلمة جديدة.',
-      'riskGroup': 'رأس المال والمخاطرة',
-      'riskLimits': 'رأس المال وحدود المخاطرة',
-      'riskLimitsIntro': 'تُدخل هذه القيم بنفسك. تُستخدم لحساب حجم الصفقة ومطابقة الإشارات مع حدودك. التطبيق لا يرى حسابك لدى الوسيط.',
+      'riskLimits': 'حدود المخاطرة',
       'riskLimitsSummary': '{capital} · {perTrade} للصفقة · {daily} يوميًا',
-      'riskLimitsSummaryNoCapital': 'رأس المال غير محدد · {perTrade} للصفقة · {daily} يوميًا',
-      'riskCapitalLabel': 'رأس مال الحساب',
-      'riskCapitalHelper': 'يمكنك تركه فارغًا، وسيطلبه حساب حجم الصفقة عند الحاجة.',
-      'riskPerTradeLabel': 'أقصى مخاطرة للصفقة الواحدة',
+      'riskPerTradeLabel': 'المخاطرة لكل صفقة',
       'riskDailyLabel': 'حد الخسارة اليومي',
-      'riskErrCapital': 'أدخل مبلغًا أكبر من صفر',
-      'riskErrRange': 'أدخل قيمة من {min} إلى {max}',
-      'riskErrDailyBelow': 'يجب ألا يقل الحد اليومي عن مخاطرة الصفقة الواحدة',
       'riskLimitsSaved': 'تم حفظ حدود المخاطرة',
       'notifChannels': 'القنوات',
       'channelPush': 'إشعارات الهاتف',
@@ -2703,10 +2718,7 @@ class AppLocalizations {
       'aiExplanationLoading': 'جارٍ تحميل الشرح…',
       'aiSizeLots': 'اللوتات',
       'aiSizeRisk': 'المخاطرة عند الوقف',
-      'aiSizeMargin': 'الهامش المطلوب',
       'aiSizeNotFeasible': 'هذا الحجم غير ممكن مع حسابك.',
-      'aiSizeNeedsProfile': 'حدّد رأس مالك في الإعدادات لحساب حجم هذه الصفقة.',
-      'aiSizeUnavailable': 'الحجم غير متاح لهذه الفرصة.',
       'aiSizeLoading': 'جارٍ الحساب لحسابك…',
       'aiSizeError': 'تعذّر تحميل الحجم.',
       'aiSetupPublished': 'نُشرت {time}',
@@ -3241,6 +3253,40 @@ class AppLocalizations {
       'ruleErrOutput': 'اختر خطًا.',
       'ruleErrLowerUpper': 'يجب ألا تكون «من» أعلى من «إلى».',
       'ruleErrRow': 'صحّح هذا الشرط.',
+      'tradingGroup': 'التداول',
+      'riskLimitsRowHint': 'حجم الحساب والمخاطرة لكل صفقة',
+      'riskLimitsNotSet': 'غير محددة بعد',
+      'riskIntroTitle': 'حدّد حدود المخاطرة',
+      'riskIntroBody': 'أخبرنا بحجم حسابك وبالقدر الذي تقبل أن تخاطر به منه. نستخدمها لتقدير حجم الصفقة في فرص الذكاء الاصطناعي. لا نتصل بحسابك لدى الوسيط أبدًا.',
+      'riskSetMine': 'حدّد حدودي',
+      'riskFormIntro': 'تُحفظ في حسابك وتُستخدم لتقدير حجم الصفقة في فرص الذكاء الاصطناعي.',
+      'riskAccountLabel': 'حجم الحساب',
+      'riskAccountHelper': 'الرصيد الذي تتداول به، بعملة {currency}. لا نتصل بوسيطك أبدًا.',
+      'riskPerTradeUnit': '% من الحساب لكل صفقة',
+      'riskDailyUnit': '% من الحساب في اليوم',
+      'riskDrawdownLabel': 'أقصى تراجع',
+      'riskDrawdownUnit': '% من الحساب تحت أعلى نقطة وصلها',
+      'riskLeverageLabel': 'الرافعة المالية',
+      'riskLeverageUnit': 'تُستخدم لحساب الهامش في فرص الذكاء الاصطناعي. 1:100 = 100.',
+      'riskErrRequired': 'أدخل رقمًا',
+      'riskErrRange': 'أدخل رقمًا أكبر من 0 وحتى {max}',
+      'riskErrServer': 'لم تُقبل بعض القيم. راجعها وحاول مجددًا.',
+      'riskSaveFailed': 'تعذّر حفظ حدودك. حاول مجددًا.',
+      'riskOfflineLine': 'أنت غير متصل. هذه آخر حدود تم تحميلها.',
+      'riskOfflineSave': 'حفظ حدود المخاطرة يحتاج إلى اتصال.',
+      'riskOfflineNoData': 'ستُحمَّل حدود المخاطرة عند عودة الاتصال.',
+      'riskLoadError': 'تعذّر تحميل حدود المخاطرة.',
+      'riskFooter': 'تُستخدم لتقدير حجم الصفقة فقط. التطبيق لا ينفّذ أي صفقة.',
+      'sizeSetLimitsLine': 'حدّد حدود المخاطرة لترى حجم الصفقة لهذه الفرصة',
+      'sizeSetAction': 'تحديد',
+      'sizeInputs': '{pct} من {balance}، والوقف على بُعد {distance}',
+      'sizeEstimateNote': 'تقدير من حدود المخاطرة الخاصة بك، وليس نصيحة',
+      'sizeEditLimits': 'تعديل حدودي',
+      'sizeBelowMinimum': 'أقل من الحد الأدنى للوت لهذه المخاطرة',
+      'sizeDailyReached': 'وصلت إلى حد الخسارة اليومي. لا صفقات جديدة اليوم.',
+      'sizeDrawdownReached': 'وصلت إلى أقصى تراجع. لا صفقات جديدة حاليًا.',
+      'sizeSpoken': 'تقدير حجم الصفقة: {lots} لوت، والمخاطرة {risk}',
+      'sizeOfflineNoSpec': 'اتصل بالإنترنت لترى الحجم لهذه الفرصة.',
     },
   };
 
@@ -3633,18 +3679,10 @@ class AppLocalizations {
   String get discard => _v('discard');
   String get keepEditing => _v('keepEditing');
   String get changePasswordIntro => _v('changePasswordIntro');
-  String get riskGroup => _v('riskGroup');
   String get riskLimits => _v('riskLimits');
-  String get riskLimitsIntro => _v('riskLimitsIntro');
   String riskLimitsSummary(String capital, String perTrade, String daily) => _f('riskLimitsSummary', {'capital': capital, 'perTrade': perTrade, 'daily': daily});
-  String riskLimitsSummaryNoCapital(String perTrade, String daily) => _f('riskLimitsSummaryNoCapital', {'perTrade': perTrade, 'daily': daily});
-  String get riskCapitalLabel => _v('riskCapitalLabel');
-  String get riskCapitalHelper => _v('riskCapitalHelper');
   String get riskPerTradeLabel => _v('riskPerTradeLabel');
   String get riskDailyLabel => _v('riskDailyLabel');
-  String get riskErrCapital => _v('riskErrCapital');
-  String riskErrRange(String min, String max) => _f('riskErrRange', {'min': min, 'max': max});
-  String get riskErrDailyBelow => _v('riskErrDailyBelow');
   String get riskLimitsSaved => _v('riskLimitsSaved');
   String get notifChannels => _v('notifChannels');
   String get channelPush => _v('channelPush');
@@ -4388,10 +4426,7 @@ class AppLocalizations {
   String get aiExplanationLoading => _v('aiExplanationLoading');
   String get aiSizeLots => _v('aiSizeLots');
   String get aiSizeRisk => _v('aiSizeRisk');
-  String get aiSizeMargin => _v('aiSizeMargin');
   String get aiSizeNotFeasible => _v('aiSizeNotFeasible');
-  String get aiSizeNeedsProfile => _v('aiSizeNeedsProfile');
-  String get aiSizeUnavailable => _v('aiSizeUnavailable');
   String get aiSizeLoading => _v('aiSizeLoading');
   String get aiSizeError => _v('aiSizeError');
   String aiSetupPublished(String time) => _f('aiSetupPublished', {'time': time});
@@ -4884,6 +4919,40 @@ class AppLocalizations {
   String get ruleErrOutput => _v('ruleErrOutput');
   String get ruleErrLowerUpper => _v('ruleErrLowerUpper');
   String get ruleErrRow => _v('ruleErrRow');
+  String get tradingGroup => _v('tradingGroup');
+  String get riskLimitsRowHint => _v('riskLimitsRowHint');
+  String get riskLimitsNotSet => _v('riskLimitsNotSet');
+  String get riskIntroTitle => _v('riskIntroTitle');
+  String get riskIntroBody => _v('riskIntroBody');
+  String get riskSetMine => _v('riskSetMine');
+  String get riskFormIntro => _v('riskFormIntro');
+  String get riskAccountLabel => _v('riskAccountLabel');
+  String riskAccountHelper(String currency) => _f('riskAccountHelper', {'currency': currency});
+  String get riskPerTradeUnit => _v('riskPerTradeUnit');
+  String get riskDailyUnit => _v('riskDailyUnit');
+  String get riskDrawdownLabel => _v('riskDrawdownLabel');
+  String get riskDrawdownUnit => _v('riskDrawdownUnit');
+  String get riskLeverageLabel => _v('riskLeverageLabel');
+  String get riskLeverageUnit => _v('riskLeverageUnit');
+  String get riskErrRequired => _v('riskErrRequired');
+  String riskErrRange(String max) => _f('riskErrRange', {'max': max});
+  String get riskErrServer => _v('riskErrServer');
+  String get riskSaveFailed => _v('riskSaveFailed');
+  String get riskOfflineLine => _v('riskOfflineLine');
+  String get riskOfflineSave => _v('riskOfflineSave');
+  String get riskOfflineNoData => _v('riskOfflineNoData');
+  String get riskLoadError => _v('riskLoadError');
+  String get riskFooter => _v('riskFooter');
+  String get sizeSetLimitsLine => _v('sizeSetLimitsLine');
+  String get sizeSetAction => _v('sizeSetAction');
+  String sizeInputs(String pct, String balance, String distance) => _f('sizeInputs', {'pct': pct, 'balance': balance, 'distance': distance});
+  String get sizeEstimateNote => _v('sizeEstimateNote');
+  String get sizeEditLimits => _v('sizeEditLimits');
+  String get sizeBelowMinimum => _v('sizeBelowMinimum');
+  String get sizeDailyReached => _v('sizeDailyReached');
+  String get sizeDrawdownReached => _v('sizeDrawdownReached');
+  String sizeSpoken(String lots, String risk) => _f('sizeSpoken', {'lots': lots, 'risk': risk});
+  String get sizeOfflineNoSpec => _v('sizeOfflineNoSpec');
 }
 
 class _AppLocalizationsDelegate

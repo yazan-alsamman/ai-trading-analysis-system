@@ -9,6 +9,7 @@ import '../../../core/database/user_cache_guard.dart';
 import '../../../core/network/api_exception.dart';
 import '../../markets/data/instrument_resolver.dart';
 import '../../markets/models/instrument_catalog.dart';
+import '../../risk/view_models/risk_profile_providers.dart';
 import '../data/ai_setups_repository.dart';
 import '../models/ai_setup.dart';
 
@@ -333,6 +334,8 @@ final class AiSizeUnavailable extends AiSizeResult {
 }
 
 final aiSetupSizeProvider = FutureProvider.autoDispose.family<AiSizeResult, String>((ref, setupId) async {
+  // R9: حدود جديدة محفوظة = حجم جديد (الخادم بيعيد الحساب لما تتغيّر المدخلات)
+  ref.watch(riskProfileProvider.select((p) => p.valueOrNull?.updatedAt));
   final repo = ref.watch(aiSetupsRepositoryProvider);
   try {
     return AiSizeReady(await repo.size(setupId));

@@ -132,7 +132,13 @@ abstract final class AppRoutes {
   static const String security = '$profile/security';
   static const String plans = '$profile/plans';
   static const String appSettings = '$profile/settings';
-  static const String notificationPreferences = '$appSettings/notifications';
+  /// R9: مجموعة "Trading" بـ Profile (حدود المخاطرة + تفضيلات الإشعارات)
+  static const String notificationPreferences = '$profile/notifications';
+  static const String riskLimits = '$profile/risk-limits';
+
+  /// R9: حدود المخاطرة فوق تفاصيل الـ AI setup (الحفظ بيرجع لنفس الـ setup)
+  static String aiSetupRiskLimits(String setupId, {ShellTab tab = ShellTab.signals}) =>
+      '${aiSetup(setupId, tab: tab)}/risk-limits';
   static const String helpAbout = '$profile/help';
   static String legal(LegalDocument document) => '$helpAbout/legal/${document.name}';
 

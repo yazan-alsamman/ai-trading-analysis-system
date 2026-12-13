@@ -205,6 +205,18 @@ extension AppNavigator on BuildContext {
 
   Future<void> pushNotificationPreferences() => _router.push<void>(AppRoutes.notificationPreferences);
 
+  /// R9: حدود المخاطرة (Profile → Trading)
+  Future<void> pushRiskLimits() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.riskLimits);
+  }
+
+  /// R9: حدود المخاطرة من قسم الحجم بتفاصيل الـ setup (نفس التبويب، الرجوع = الـ setup)
+  Future<void> pushSetupRiskLimits(String setupId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.aiSetupRiskLimits(setupId, tab: _currentTab));
+  }
+
   Future<void> pushSettings() => _router.push<void>(AppRoutes.appSettings);
 
   Future<void> pushHelpAbout() => _router.push<void>(AppRoutes.helpAbout);

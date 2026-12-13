@@ -206,7 +206,8 @@ void main() {
       'signal_profile': '{"symbols":["XAU/USD"]}',
       'price_alerts': '[]',
       'workspaces': '[]',
-      'risk_limits': '{"capital":1000}',
+      // إعداد للجهاز (مش للحساب): بيضل (R9: حدود المخاطرة صارت عالخادم)
+      'app_theme_mode': 'dark',
     });
     final prefs = await SharedPreferences.getInstance();
     final auth = StateProvider<AuthState>((ref) => const SignedOut());
@@ -238,6 +239,6 @@ void main() {
     await pumpEventQueue();
     expect(prefs.containsKey('price_alerts'), isFalse);
     expect(prefs.containsKey(kAccountPrefsOwnerKey), isFalse);
-    expect(prefs.getString('risk_limits'), isNotNull);
+    expect(prefs.getString('app_theme_mode'), 'dark');
   });
 }
