@@ -233,6 +233,8 @@ Map<String, Object?> channelsJson({
   bool telegramOn = true,
   bool linked = false,
   String? username,
+  bool pushOn = false,
+  int devices = 0,
 }) =>
     {
       'in_app': {'enabled_on_server': true},
@@ -243,7 +245,7 @@ Map<String, Object?> channelsJson({
         'mode': 'polling',
       },
       'email': {'enabled_on_server': emailOn, 'address': address},
-      'push': {'enabled_on_server': false, 'devices': 0},
+      'push': {'enabled_on_server': pushOn, 'devices': devices},
     };
 
 /// In-memory preferences + channels "server" (the PUT echoes the stored body)

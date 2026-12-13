@@ -55,3 +55,8 @@ app.*.map.json
 **/windows/flutter/ephemeral/
 
 android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+android/key.properties
+*.keystore
+*.jks
+*adminsdk*.json

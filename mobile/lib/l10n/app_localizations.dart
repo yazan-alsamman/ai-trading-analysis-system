@@ -947,17 +947,26 @@ class AppLocalizations {
       'emailNotAvailable': 'Email is not available',
       'notifPrefsLoadError': 'Your notification settings could not be loaded.',
       'notifPrefsInboxNote': 'Every notification also appears in your inbox in the app.',
-      'pushNotAllowed': 'Not allowed on this phone',
-      'pushSettingsHint': 'To use Push, allow notifications for this app in your phone’s Settings.',
       'pushWhyTitle': 'Why we ask',
-      'pushWhyBody': 'Your phone will ask you to allow notifications. With them on, this phone can show:',
+      'pushWhyBody': 'Get alerts and AI setups even when the app is closed.',
       'pushWhyAlerts': 'Your price alerts when a level is reached',
-      'pushWhyOpportunities': 'New opportunities from your strategy',
+      'pushWhyOpportunities': 'New AI setups for what you follow',
       'pushWhyControl': 'You choose the kinds here and can turn Push off any time.',
       'pushWhyNote': 'Notifications can arrive late or not at all, so check the app for the latest.',
       'pushWhyContinue': 'Continue',
       'pushWhyNotNow': 'Not now',
       'pushTurnedOn': 'Push notifications on',
+      'pushAllowHint': 'Allow notifications to get them on this phone.',
+      'pushAllow': 'Allow',
+      'pushDeniedHint': 'Notifications are off for this app on this phone.',
+      'pushOpenSettings': 'Open settings',
+      'pushOpenSettingsFailed': 'Couldn’t open Settings. Turn on notifications for this app in your phone’s Settings.',
+      'notifSendTestPush': 'Send a test notification to this phone',
+      'notifTestSentPush': 'Test sent. It appears on this phone in a moment.',
+      'pushTestArrived': 'Test notification arrived on this phone.',
+      'pushNoticeOpen': 'Open',
+      'pushChannelName': 'Alerts and AI setups',
+      'pushChannelDescription': 'Price alerts, AI setups, messages and account notices.',
       'aiSetupsTitle': 'AI setups · {symbol} · {timeframe}',
       'aiGoldName': 'gold',
       'aiFollowGold': 'Notify me of new gold setups',
@@ -2508,17 +2517,26 @@ class AppLocalizations {
       'emailNotAvailable': 'البريد الإلكتروني غير متاح',
       'notifPrefsLoadError': 'تعذّر تحميل إعدادات الإشعارات.',
       'notifPrefsInboxNote': 'كل إشعار يظهر أيضًا في صندوق الإشعارات داخل التطبيق.',
-      'pushNotAllowed': 'غير مسموح على هذا الهاتف',
-      'pushSettingsHint': 'لاستخدام الإشعارات الفورية، اسمح بإشعارات هذا التطبيق من إعدادات هاتفك.',
       'pushWhyTitle': 'لماذا نطلب الإذن',
-      'pushWhyBody': 'سيطلب هاتفك السماح بالإشعارات. عند السماح بها يمكن لهذا الهاتف أن يعرض:',
+      'pushWhyBody': 'احصل على التنبيهات وفرص الذكاء الاصطناعي حتى عندما يكون التطبيق مغلقًا.',
       'pushWhyAlerts': 'تنبيهات السعر عند الوصول إلى المستوى',
-      'pushWhyOpportunities': 'الفرص الجديدة من استراتيجيتك',
+      'pushWhyOpportunities': 'فرص الذكاء الاصطناعي الجديدة لما تتابعه',
       'pushWhyControl': 'تختار الأنواع من هنا ويمكنك إيقاف الإشعارات الفورية في أي وقت.',
       'pushWhyNote': 'قد تتأخر الإشعارات أو لا تصل، لذلك راجع التطبيق لمعرفة الأحدث.',
       'pushWhyContinue': 'متابعة',
       'pushWhyNotNow': 'ليس الآن',
       'pushTurnedOn': 'الإشعارات الفورية مفعّلة',
+      'pushAllowHint': 'اسمح بالإشعارات لتصلك على هذا الهاتف.',
+      'pushAllow': 'السماح',
+      'pushDeniedHint': 'الإشعارات متوقفة لهذا التطبيق على هذا الهاتف.',
+      'pushOpenSettings': 'فتح الإعدادات',
+      'pushOpenSettingsFailed': 'تعذّر فتح الإعدادات. فعّل إشعارات هذا التطبيق من إعدادات هاتفك.',
+      'notifSendTestPush': 'إرسال إشعار تجريبي إلى هذا الهاتف',
+      'notifTestSentPush': 'أُرسلت التجربة. ستظهر على هذا الهاتف بعد لحظات.',
+      'pushTestArrived': 'وصل الإشعار التجريبي إلى هذا الهاتف.',
+      'pushNoticeOpen': 'فتح',
+      'pushChannelName': 'التنبيهات وفرص الذكاء الاصطناعي',
+      'pushChannelDescription': 'تنبيهات الأسعار وفرص الذكاء الاصطناعي والرسائل وإشعارات الحساب.',
       'aiSetupsTitle': 'فرص الذكاء الاصطناعي · {symbol} · {timeframe}',
       'aiGoldName': 'الذهب',
       'aiFollowGold': 'أعلمني بفرص الذهب الجديدة',
@@ -4158,8 +4176,6 @@ class AppLocalizations {
   String get emailNotAvailable => _v('emailNotAvailable');
   String get notifPrefsLoadError => _v('notifPrefsLoadError');
   String get notifPrefsInboxNote => _v('notifPrefsInboxNote');
-  String get pushNotAllowed => _v('pushNotAllowed');
-  String get pushSettingsHint => _v('pushSettingsHint');
   String get pushWhyTitle => _v('pushWhyTitle');
   String get pushWhyBody => _v('pushWhyBody');
   String get pushWhyAlerts => _v('pushWhyAlerts');
@@ -4169,6 +4185,17 @@ class AppLocalizations {
   String get pushWhyContinue => _v('pushWhyContinue');
   String get pushWhyNotNow => _v('pushWhyNotNow');
   String get pushTurnedOn => _v('pushTurnedOn');
+  String get pushAllowHint => _v('pushAllowHint');
+  String get pushAllow => _v('pushAllow');
+  String get pushDeniedHint => _v('pushDeniedHint');
+  String get pushOpenSettings => _v('pushOpenSettings');
+  String get pushOpenSettingsFailed => _v('pushOpenSettingsFailed');
+  String get notifSendTestPush => _v('notifSendTestPush');
+  String get notifTestSentPush => _v('notifTestSentPush');
+  String get pushTestArrived => _v('pushTestArrived');
+  String get pushNoticeOpen => _v('pushNoticeOpen');
+  String get pushChannelName => _v('pushChannelName');
+  String get pushChannelDescription => _v('pushChannelDescription');
 
   // ── R7a: AI setups ──
   String aiSetupsTitle(String symbol, String timeframe) => _f('aiSetupsTitle', {'symbol': symbol, 'timeframe': timeframe});

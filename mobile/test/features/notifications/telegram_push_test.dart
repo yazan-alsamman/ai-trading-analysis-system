@@ -12,18 +12,14 @@ import 'package:trading_app/core/links/external_link_launcher.dart';
 import 'package:trading_app/core/storage/preferences_provider.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/core/widgets/settings_group.dart';
-import 'package:trading_app/features/notifications/data/notification_permission_service.dart';
 import 'package:trading_app/features/notifications/data/notifications_repository.dart';
-import 'package:trading_app/features/notifications/data/push_device_repository.dart';
 import 'package:trading_app/features/notifications/data/telegram_link_repository.dart';
 import 'package:trading_app/features/notifications/models/app_notification.dart' as app;
 import 'package:trading_app/features/notifications/models/telegram_link.dart';
 import 'package:trading_app/features/notifications/view_models/notification_preferences_view_model.dart';
 import 'package:trading_app/features/notifications/view_models/notifications_view_model.dart';
-import 'package:trading_app/features/notifications/view_models/push_permission_view_model.dart';
 import 'package:trading_app/features/notifications/view_models/telegram_link_view_model.dart';
 import 'package:trading_app/features/notifications/views/notification_preferences_screen.dart';
-import 'package:trading_app/features/notifications/widgets/push_channel_tile.dart';
 import 'package:trading_app/features/notifications/widgets/telegram_connect_sheet.dart';
 
 import '../../helpers/fake_notifications.dart';
@@ -47,11 +43,6 @@ final class FakeLauncher implements ExternalLinkLauncher {
     opened.add(uri);
     return opens;
   }
-}
-
-class _OptedIn extends PushOptInNotifier {
-  @override
-  bool build() => true;
 }
 
 const _code1 = 'TGK0000000000001';
@@ -213,154 +204,6 @@ void main() {
       repo.unlinkError = Exception('boom');
       await expectLater(again.read(telegramDisconnectProvider.notifier).disconnect(), throwsException);
       expect(again.read(telegramLinkProvider).valueOrNull, isA<TelegramLinked>());
-    });
-  });
-
-  group('Notification permission (Push hidden until R10; the code stays)', () {
-    Future<(ProviderContainer, SimulatedNotificationPermissionService)> permissionContainer({bool allow = true}) async {
-      SharedPreferences.setMockInitialValues({});
-      final p = await SharedPreferences.getInstance();
-      final service = SimulatedNotificationPermissionService(p, allow: allow);
-      final c = ProviderContainer(overrides: [
-        sharedPreferencesProvider.overrideWithValue(p),
-        connectivityOverride(),
-        notificationPermissionServiceProvider.overrideWithValue(service),
-      ]);
-      addTearDown(c.dispose);
-      await c.read(pushPermissionProvider.future);
-      return (c, service);
-    }
-
-    test('first turn-on shows "Why we ask" once; Continue → system asks → granted → Push on', () async {
-      final (c, service) = await permissionContainer();
-      expect(c.read(pushPermissionProvider).requireValue, PushPermission.notAsked);
-      expect(c.read(pushChannelActiveProvider), isFalse);
-      var explained = 0;
-      final result = await c.read(pushPermissionProvider.notifier).enable(explain: () async {
-        explained++;
-        return true;
-      });
-      expect(result, PushPermission.granted);
-      expect(explained, 1);
-      expect(service.requests, 1);
-      expect(c.read(pushChannelActiveProvider), isTrue);
-
-      await c.read(pushPermissionProvider.notifier).disable();
-      expect(c.read(pushChannelActiveProvider), isFalse);
-      await c.read(pushPermissionProvider.notifier).enable(explain: () async => throw StateError('no explain'));
-      expect(service.requests, 1);
-      expect(c.read(pushChannelActiveProvider), isTrue);
-    });
-
-    test('"Not now" asks nothing and keeps Push off', () async {
-      final (c, service) = await permissionContainer();
-      final result = await c.read(pushPermissionProvider.notifier).enable(explain: () async => false);
-      expect(result, PushPermission.notAsked);
-      expect(service.requests, 0);
-      expect(c.read(pushOptInProvider), isFalse);
-    });
-
-    test('denied → asked again (no explanation) → blocked → never asked again', () async {
-      final (c, service) = await permissionContainer(allow: false);
-      final vm = c.read(pushPermissionProvider.notifier);
-      expect(await vm.enable(explain: () async => true), PushPermission.denied);
-      expect(c.read(pushChannelActiveProvider), isFalse);
-      expect(await vm.enable(explain: () async => throw StateError('shown only the first time')), PushPermission.blocked);
-      expect(await vm.enable(explain: () async => true), PushPermission.blocked);
-      expect(service.requests, 2);
-      expect(c.read(pushOptInProvider), isFalse);
-    });
-
-    test('a double tap on the Push toggle asks once', () async {
-      final (c, service) = await permissionContainer();
-      final vm = c.read(pushPermissionProvider.notifier);
-      final results = await Future.wait([vm.enable(explain: () async => true), vm.enable(explain: () async => true)]);
-      expect(results.whereType<PushPermission>(), hasLength(1));
-      expect(service.requests, 1);
-    });
-  });
-
-  group('Device token registration (unused until R10)', () {
-    late SimulatedPushDeviceRepository devices;
-    late SimulatedPushTokenSource tokens;
-    late SharedPreferences prefs;
-
-    Future<ProviderContainer> start({
-      PushPermission permission = PushPermission.granted,
-      Map<String, Object> values = const {},
-      NetworkStatus status = NetworkStatus.online,
-      bool optedIn = true,
-    }) async {
-      SharedPreferences.setMockInitialValues(values);
-      final p = await SharedPreferences.getInstance();
-      devices = SimulatedPushDeviceRepository();
-      tokens = SimulatedPushTokenSource();
-      network = FakeConnectivitySource(status);
-      final c = ProviderContainer(overrides: [
-        sharedPreferencesProvider.overrideWithValue(p),
-        connectivityOverride(network),
-        notificationPermissionServiceProvider.overrideWithValue(SimulatedNotificationPermissionService(p, initial: permission)),
-        pushDeviceRepositoryProvider.overrideWithValue(devices),
-        pushTokenSourceProvider.overrideWithValue(tokens),
-        if (optedIn) pushOptInProvider.overrideWith(_OptedIn.new),
-      ]);
-      addTearDown(c.dispose);
-      prefs = p;
-      c.listen(networkStatusProvider, (_, __) {});
-      c.listen(pushRegistrationProvider, (_, __) {});
-      await c.read(pushPermissionProvider.future);
-      await flush();
-      return c;
-    }
-
-    test('Push on + allowed → registerDeviceToken called once per token', () async {
-      final c = await start();
-      expect(devices.registered, ['simulated-device-token-1']);
-      expect(c.read(pushRegistrationProvider), PushRegistration.registered);
-      await c.read(pushRegistrationProvider.notifier).sync();
-      await c.read(pushRegistrationProvider.notifier).sync();
-      expect(devices.registered, hasLength(1));
-      tokens.value = 'simulated-device-token-2';
-      await c.read(pushRegistrationProvider.notifier).sync();
-      expect(devices.registered, ['simulated-device-token-1', 'simulated-device-token-2']);
-    });
-
-    test('already registered before a restart → not sent again', () async {
-      await start(values: {PushRegistrationController.registeredKey: 'simulated-device-token-1'});
-      expect(devices.registered, isEmpty);
-    });
-
-    test('offline → kept pending (stored), sent once when back online', () async {
-      final c = await start(status: NetworkStatus.offline);
-      expect(devices.registered, isEmpty);
-      expect(c.read(pushRegistrationProvider), PushRegistration.pending);
-      expect(prefs.getString(PushRegistrationController.pendingKey), 'simulated-device-token-1');
-      network.emit(NetworkStatus.online);
-      await flush();
-      expect(devices.registered, ['simulated-device-token-1']);
-      expect(prefs.getString(PushRegistrationController.pendingKey), isNull);
-      network
-        ..emit(NetworkStatus.offline)
-        ..emit(NetworkStatus.online);
-      await flush();
-      expect(devices.registered, hasLength(1));
-    });
-
-    test('Push off (the default today), or not allowed → no registration attempted', () async {
-      await start(optedIn: false);
-      expect(devices.registered, isEmpty);
-      for (final permission in [PushPermission.notAsked, PushPermission.denied, PushPermission.blocked]) {
-        final c = await start(permission: permission);
-        expect(devices.registered, isEmpty, reason: permission.name);
-        expect(c.read(pushRegistrationProvider), PushRegistration.off);
-      }
-    });
-
-    test('turning Push on later registers then (once)', () async {
-      final c = await start(optedIn: false);
-      c.read(pushOptInProvider.notifier).set(true);
-      await flush();
-      expect(devices.registered, hasLength(1));
     });
   });
 
@@ -691,80 +534,5 @@ void main() {
       expect(tester.getTopLeft(find.byType(TelegramConnectSheet)).dy, opened, reason: 'no slide-in');
       expect(tester.hasRunningAnimations, isFalse);
     });
-  });
-
-  // Push is hidden on the screen until R10; its tile stays tested on its own
-  group('Push tile (TODO(R10), not on the screen)', () {
-    Future<void> pumpTile(WidgetTester tester, {required PushPermission permission, String locale = 'en'}) async {
-      usePhoneSize(tester);
-      await tester.pumpWidget(await testScope(
-        const TestApp(home: Scaffold(body: SafeArea(child: SingleChildScrollView(child: PushChannelTile())))),
-        locale: locale,
-        prefs: {SimulatedNotificationPermissionService.storageKey: permission.name},
-      ));
-      await tester.pumpAndSettle();
-    }
-
-    Finder pushSwitch() => find.byType(Switch);
-
-    testWidgets('the preferences screen has no Push row and no Push switch', (tester) async {
-      usePhoneSize(tester, height: 1600);
-      await tester.pumpWidget(await testScope(const TestApp(home: NotificationPreferencesScreen())));
-      await tester.pumpAndSettle();
-      expect(find.byType(PushChannelTile), findsNothing);
-      expect(find.text('Push'), findsNothing);
-    });
-
-    testWidgets('not asked: first turn-on shows "Why we ask"; Continue → on', (tester) async {
-      await pumpTile(tester, permission: PushPermission.notAsked);
-      expect(tester.widget<Switch>(pushSwitch()).value, isFalse);
-      await tester.tap(find.text('Push'));
-      await tester.pumpAndSettle();
-      expect(find.byType(PushExplanationSheet), findsOneWidget);
-      expect(find.textContaining('guarantee'), findsNothing);
-      await tester.tap(find.text('Continue'));
-      await tester.pumpAndSettle();
-      expect(find.byType(PushExplanationSheet), findsNothing);
-      expect(tester.widget<Switch>(pushSwitch()).value, isTrue);
-    });
-
-    testWidgets('"Not now" keeps it off', (tester) async {
-      await pumpTile(tester, permission: PushPermission.notAsked);
-      await tester.tap(find.text('Push'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Not now'));
-      await tester.pumpAndSettle();
-      expect(tester.widget<Switch>(pushSwitch()).value, isFalse);
-    });
-
-    testWidgets('denied: short state + settings hint, toggle usable; blocked: only the hint, disabled', (tester) async {
-      await pumpTile(tester, permission: PushPermission.denied);
-      expect(find.text('Not allowed on this phone'), findsOneWidget);
-      expect(find.text('To use Push, allow notifications for this app in your phone’s Settings.'), findsOneWidget);
-      expect(tester.widget<Switch>(pushSwitch()).onChanged, isNotNull);
-
-      await pumpTile(tester, permission: PushPermission.blocked);
-      expect(find.text('Not allowed on this phone'), findsNothing);
-      expect(find.text('To use Push, allow notifications for this app in your phone’s Settings.'), findsOneWidget);
-      expect(tester.widget<Switch>(pushSwitch()).onChanged, isNull);
-    });
-
-    for (final locale in ['en', 'ar']) {
-      testWidgets('"Why we ask" at text scale 2.0 ($locale): fits, buttons 48 dp', (tester) async {
-        useLargeText(tester);
-        await pumpTile(tester, permission: PushPermission.notAsked, locale: locale);
-        await tester.tap(find.byType(PushChannelTile));
-        await tester.pumpAndSettle();
-        expect(find.byType(PushExplanationSheet), findsOneWidget);
-        expect(tester.takeException(), isNull);
-        await tester.drag(find.byType(SingleChildScrollView).last, const Offset(0, -2000));
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-        for (final button
-            in find.descendant(of: find.byType(PushExplanationSheet), matching: find.byType(ButtonStyleButton)).evaluate()) {
-          expect(tester.getSize(find.byWidget(button.widget)).height, greaterThanOrEqualTo(48));
-        }
-      });
-    }
   });
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../notifications/view_models/push_permission_view_model.dart';
+
 import '../../../models/user_model.dart';
 import '../../../providers/app_providers.dart';
 
@@ -53,6 +55,8 @@ class ProfileViewModel extends AutoDisposeNotifier<ProfileState> {
     _loggingOut = true;
     state = state.copyWith(isLoggingOut: true);
     try {
+      // R10a: الجهاز بينشال من الحساب (`DELETE /me/devices/{id}`) قبل ما تنمسح الـ tokens
+      if (ref.exists(pushRegistrationProvider)) await ref.read(pushRegistrationProvider.notifier).unregister();
       await ref.read(authControllerProvider).logout();
     } finally {
       _loggingOut = false;

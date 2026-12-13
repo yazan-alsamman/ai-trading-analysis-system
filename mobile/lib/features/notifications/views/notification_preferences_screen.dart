@@ -13,6 +13,7 @@ import '../models/app_notification.dart';
 import '../models/notification_preferences.dart';
 import '../view_models/notification_preferences_view_model.dart';
 import '../../auth/auth_state.dart';
+import '../widgets/push_channel_tile.dart';
 import '../widgets/send_test_button.dart';
 import '../widgets/telegram_channel_tile.dart';
 
@@ -22,14 +23,15 @@ import '../widgets/telegram_channel_tile.dart';
 /// - لكل نوع (Price alerts / Opportunities / System، نفس فلاتر الصندوق) مفتاح
 ///   لكل قناة متاحة (Email، Telegram). قناة ما بتنفع = مفاتيحها معطّلة (السبب
 ///   بسطر واحد بـ Channels).
-/// - ما في "داخل التطبيق" (الصندوق بيستلم كل شي دايمًا)، و Push مخفي لحد R10.
+/// - ما في "داخل التطبيق" (الصندوق بيستلم كل شي دايمًا). Push (R10a): نفس القاعدة
+///   (بيطلع لما الخادم بيدعمو)، صفّو بيعرض حالة هالهاتف + "Send test".
 /// - كل مفتاح بينحفظ لحالو (بعد ~600ms)؛ فشل = بيرجع + رسالة وحدة؛ بدون اتصال =
 ///   المفاتيح معطّلة مع سطر الـ offline.
 class NotificationPreferencesScreen extends ConsumerWidget {
   const NotificationPreferencesScreen({super.key});
 
-  /// القنوات يلي بتنعرض (TODO(R10): Push لما يجي FCM)
-  static const shownChannels = [NotificationChannel.email, NotificationChannel.telegram];
+  /// القنوات يلي بتنعرض (كل وحدة بس إذا الخادم بيدعمها)
+  static const shownChannels = [NotificationChannel.push, NotificationChannel.email, NotificationChannel.telegram];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -93,6 +95,7 @@ class NotificationPreferencesScreen extends ConsumerWidget {
           SettingsGroup(
             title: l10n.notifChannels,
             children: [
+              if (info != null && info.push.enabledOnServer) const PushChannelTile(),
               _EmailTile(info: info),
               const TelegramChannelTile(),
             ],

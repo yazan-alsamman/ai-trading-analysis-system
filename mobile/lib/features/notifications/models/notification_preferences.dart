@@ -18,12 +18,12 @@ import 'app_notification.dart';
 //     {enabled_on_server, linked?, username?, mode?, address?, devices?}
 // صندوق التطبيق بيستلم كل شي دايمًا (ما في عمود "داخل التطبيق").
 
-/// قنوات برّا التطبيق (أسماء عمود الـ matrix). Push مخفي لحد R10 (FCM).
+/// قنوات برّا التطبيق (أسماء عمود الـ matrix). Push (FCM) من R10a.
 enum NotificationChannel {
   email('email'),
   telegram('telegram'),
 
-  /// TODO(R10): مخفي (ولا عمود ولا صف) لحد ما يجي FCM
+  /// R10a: بيطلع لما `push.enabled_on_server` (متل البريد و Telegram)
   push('push');
 
   const NotificationChannel(this.apiName);

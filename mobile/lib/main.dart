@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
 import 'core/storage/preferences_provider.dart';
+import 'features/notifications/data/firebase_push_platform.dart';
+import 'features/notifications/data/push_platform.dart';
 
 // ═══════════════════════════════════════════════════════════
 // Main Entry Point - نقطة الدخول الرئيسية
@@ -47,15 +50,33 @@ Future<void> main() async {
   // التطبيق بالثيم الغلط للحظة (راجع core/theme/theme_mode_provider.dart).
   final prefs = await SharedPreferences.getInstance();
 
+  // R10a: Firebase (FCM). بيقرا إعدادات android/app/google-services.json (محلي
+  // بس). فشل (بناء بلا Firebase) = Push مش شغّال، والتطبيق بيكمل عادي.
+  final push = await _startPush();
+
 
   // ProviderScope هو جذر أي تطبيق Riverpod - بيحمل كل الـ Providers
   // (معادل [MultiProvider] بمرحلة Provider، بس بدون داعي نعدد فيه كل
   // Provider يدويًا: كل Provider معرّف بملف lib/providers/app_providers.dart
   // وبيتفعّل تلقائيًا أول ما شاشة تستخدمه عبر ref.watch/ref.read).
   runApp(ProviderScope(
-    overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+      pushPlatformProvider.overrideWithValue(push),
+    ],
     child: const TradingApp(),
   ));
+}
+
+/// R10a: Firebase جاهز → FCM الحقيقي؛ غير هيك ولا شي (الخطأ بنوعو بس)
+Future<PushPlatform> _startPush() async {
+  try {
+    await Firebase.initializeApp();
+    return FirebasePushPlatform();
+  } catch (e) {
+    debugPrint('Push: Firebase not available (${e.runtimeType})');
+    return const DisabledPushPlatform();
+  }
 }
 
 /// الخطوط مضمّنة بالتطبيق برخصة OFL - لازم رخصها تبيّن بصفحة التراخيص

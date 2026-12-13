@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../features/notifications/view_models/push_messages.dart';
+
 import '../core/database/user_cache_guard.dart';
 import '../core/theme/app_motion.dart';
 import '../core/theme/app_theme.dart';
@@ -33,6 +35,9 @@ class TradingApp extends ConsumerWidget {
 
     // H5b: تسجيل الخروج / تبديل الحساب بيمسح الصفوف الخاصة بالمستخدم من الكاش
     ref.watch(userCacheGuardProvider);
+    // R10a: ضغطات إشعارات الهاتف من أول الإقلاع (قبل الـ shell)، وأي طلعة بتبطّل token الـ Push
+    ref.watch(pushTapProvider);
+    ref.watch(pushSignOutGuardProvider);
     // G1: بقايا الأزواج المحاكاة بتنمسح مرة وحدة
     ref.watch(legacySimCleanupProvider);
     // R9: حدود المخاطرة المحلية القديمة (صارت عالخادم) بتنمسح مرة وحدة

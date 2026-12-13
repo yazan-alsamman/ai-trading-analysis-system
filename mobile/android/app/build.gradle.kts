@@ -3,6 +3,8 @@ plugins {
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    // R10a: FCM. لازم app/google-services.json (كل مطوّر بيحط نسختو، ما بينرفع عالـ git)
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -13,6 +15,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // R10a: flutter_local_notifications بدها desugaring
+        isCoreLibraryDesugaringEnabled = true
     }
 
     kotlinOptions {
@@ -42,4 +46,9 @@ android {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // R10a: flutter_local_notifications (قناة الإشعارات `signals`)
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

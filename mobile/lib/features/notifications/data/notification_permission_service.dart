@@ -2,80 +2,55 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/storage/preferences_provider.dart';
+import 'push_platform.dart';
 
-/// إذن الإشعارات بالنظام (H4b):
-/// - [notAsked]: ما انسأل لسّا (أول تشغيل لـ Push بيعرض "Why we ask" أول)
-/// - [granted]: مسموح
-/// - [denied]: انرفض مرة، فينا نسأل كمان مرة
-/// - [blocked]: انرفض نهائيًا، بس من إعدادات الهاتف
-enum PushPermission { notAsked, granted, denied, blocked }
+/// إذن الإشعارات بالهاتف (R10a):
+/// - [notAsked]: مش مسموح ولسّا ما سألنا (Android 13+ قبل أول سؤال)
+/// - [granted]: مسموح (Android 9 مثلًا: مسموح من الأول، ما في سؤال)
+/// - [denied]: مش مسموح بعد ما سألنا، أو مطفي من إعدادات الهاتف: ما منلحّ،
+///   سطر واحد + "Open settings" بتفضيلات الإشعارات
+/// - [unavailable]: Push مش شغّال على هالبناء (ما في Firebase)
+enum PushPermission { notAsked, granted, denied, unavailable }
 
-/// إذن الإشعارات من النظام - واجهة حتى الاختبارات والمحاكاة ما يلمسوا المنصة.
-/// TODO(FCM): التنفيذ الحقيقي (Android 13+ `POST_NOTIFICATIONS`، iOS
-/// `requestPermission`) مع firebase_messaging بخطوة الـ FCM، مش هون.
+/// الإذن من النظام - واجهة حتى الاختبارات ما تلمس المنصة
 abstract interface class NotificationPermissionService {
   Future<PushPermission> status();
 
-  /// بيسأل النظام (إذا لسّا مسموح يسأل) وبيرجّع الحالة الجديدة
+  /// سؤال النظام (مرة)؛ بيرجّع الحالة الجديدة
   Future<PushPermission> request();
+
+  /// إعدادات إشعارات التطبيق بالهاتف
+  Future<bool> openSettings();
 }
 
-/// محاكاة: الحالة محفوظة على الجهاز متل ما النظام بيحفظها. [allow] = جواب
-/// المستخدم على سؤال النظام؛ رفض تاني بعد رفض = [PushPermission.blocked].
-class SimulatedNotificationPermissionService implements NotificationPermissionService {
-  SimulatedNotificationPermissionService(this.prefs, {this.allow = true, PushPermission? initial}) {
-    if (initial != null) prefs.setString(storageKey, initial.name);
-  }
+/// فوق [PushPlatform]. النظام ما بيفرّق "ما انسأل" عن "انرفض"، فمنحفظ إنّا
+/// سألنا ([askedKey]).
+final class PlatformNotificationPermissionService implements NotificationPermissionService {
+  const PlatformNotificationPermissionService(this._platform, this._prefs);
 
-  static const storageKey = 'push_permission_simulated';
+  static const askedKey = 'push_permission_asked';
 
-  final SharedPreferences prefs;
-
-  /// جواب المستخدم على سؤال النظام
-  bool allow;
-
-  /// كم مرة انسأل النظام فعليًا (للاختبارات)
-  var requests = 0;
+  final PushPlatform _platform;
+  final SharedPreferences _prefs;
 
   @override
-  Future<PushPermission> status() async => _read();
-
-  PushPermission _read() {
-    final raw = prefs.getString(storageKey);
-    return PushPermission.values.firstWhere((p) => p.name == raw, orElse: () => PushPermission.notAsked);
+  Future<PushPermission> status() async {
+    if (!_platform.available) return PushPermission.unavailable;
+    if (await _platform.notificationsAllowed()) return PushPermission.granted;
+    return _prefs.getBool(askedKey) == true ? PushPermission.denied : PushPermission.notAsked;
   }
 
   @override
   Future<PushPermission> request() async {
-    final current = _read();
-    if (current == PushPermission.granted || current == PushPermission.blocked) return current;
-    requests++;
-    final next = allow
-        ? PushPermission.granted
-        : (current == PushPermission.denied ? PushPermission.blocked : PushPermission.denied);
-    await prefs.setString(storageKey, next.name);
-    return next;
+    if (!_platform.available) return PushPermission.unavailable;
+    await _prefs.setBool(askedKey, true);
+    return await _platform.requestPermission() ? PushPermission.granted : PushPermission.denied;
   }
-}
-
-/// token الجهاز للإشعارات.
-/// TODO(FCM): `FirebaseMessaging.instance.getToken()` + `onTokenRefresh` بخطوة الـ FCM.
-abstract interface class PushTokenSource {
-  Future<String> token();
-}
-
-/// token ثابت (محاكاة) - ما في Firebase بهالخطوة
-class SimulatedPushTokenSource implements PushTokenSource {
-  SimulatedPushTokenSource([this.value = 'simulated-device-token-1']);
-
-  String value;
 
   @override
-  Future<String> token() async => value;
+  Future<bool> openSettings() => _platform.openNotificationSettings();
 }
 
 final notificationPermissionServiceProvider = Provider<NotificationPermissionService>(
-  (ref) => SimulatedNotificationPermissionService(ref.watch(sharedPreferencesProvider)),
+  (ref) => PlatformNotificationPermissionService(ref.watch(pushPlatformProvider), ref.watch(sharedPreferencesProvider)),
 );
-
-final pushTokenSourceProvider = Provider<PushTokenSource>((ref) => SimulatedPushTokenSource());

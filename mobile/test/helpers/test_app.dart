@@ -36,10 +36,10 @@ import 'package:trading_app/features/markets/data/market_providers.dart';
 import 'package:trading_app/features/markets/data/market_status.dart';
 import 'package:trading_app/features/news/data/news_repository.dart';
 import 'package:trading_app/features/news/models/news_models.dart';
-import 'package:trading_app/features/notifications/data/notification_permission_service.dart';
 import 'package:trading_app/features/notifications/data/notification_preferences_repository.dart';
 import 'package:trading_app/features/notifications/data/notifications_repository.dart';
 import 'package:trading_app/features/notifications/data/push_device_repository.dart';
+import 'package:trading_app/features/notifications/data/push_platform.dart';
 import 'package:trading_app/features/notifications/data/notification_test_repository.dart';
 import 'package:trading_app/features/notifications/data/telegram_link_repository.dart';
 import 'package:trading_app/l10n/app_localizations.dart';
@@ -67,6 +67,7 @@ import 'fake_chat.dart';
 import 'fake_expert_studio.dart';
 import 'fake_expert_subscribers.dart';
 import 'fake_notifications.dart';
+import 'fake_push.dart';
 import 'fake_assistant.dart';
 import 'fake_coach.dart';
 import 'package:trading_app/features/assistant/data/assistant_repository.dart';
@@ -219,13 +220,9 @@ Future<ProviderScope> testScope(
         (ref) => FakeNotificationTestRepository(ref.watch(_fakeNotificationServerProvider)),
       ),
       expertSubscribersRepositoryProvider.overrideWith((ref) => FakeExpertSubscribersRepository()),
-      notificationPermissionServiceProvider.overrideWith(
-        (ref) => SimulatedNotificationPermissionService(
-          ref.watch(sharedPreferencesProvider),
-          initial: prefs.containsKey(SimulatedNotificationPermissionService.storageKey) ? null : PushPermission.granted,
-        ),
-      ),
-      pushDeviceRepositoryProvider.overrideWith((ref) => SimulatedPushDeviceRepository()),
+      // R10a: FCM وهمي (الهاتف بيسمح بالإشعارات) + تسجيل الجهاز بالذاكرة
+      pushPlatformProvider.overrideWith((ref) => FakePushPlatform()),
+      pushDeviceRepositoryProvider.overrideWith((ref) => FakePushDeviceRepository()),
       // R8: خبراء واشتراكات وهمية (test/helpers)، بلا اشتراكات افتراضيًا
       expertsRepositoryProvider.overrideWith((ref) => FakeExpertsRepository()),
       expertSubscriptionsRepositoryProvider.overrideWith((ref) => FakeExpertSubscriptionsRepository()),

@@ -195,6 +195,9 @@ extension AppNavigator on BuildContext {
 
   Future<void> pushNotifications() => _router.push<void>(AppRoutes.notifications);
 
+  /// R10a: ضغطة إشعار هاتف بلا شاشة إلها → صندوق الإشعارات (تبويب Home، فوق جذره)
+  void goToNotifications() => _router.go(AppRoutes.notifications);
+
   Future<void> pushEditProfile() => _router.push<void>(AppRoutes.editProfile);
 
   Future<void> pushSecurity() => _router.push<void>(AppRoutes.security);
