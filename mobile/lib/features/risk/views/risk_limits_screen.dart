@@ -249,7 +249,7 @@ class _RiskLimitsScreenState extends ConsumerState<RiskLimitsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              PageHeader(title: l10n.riskLimits, back: const PageBackButton(), maxLines: 2),
+              PageHeader(title: l10n.riskLimits, back: const PageBackButton()),
               Expanded(child: body),
             ],
           ),

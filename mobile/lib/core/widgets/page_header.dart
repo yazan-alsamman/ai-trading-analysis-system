@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../theme/theme_context.dart';
+import 'whole_word_title.dart';
 
 /// رأس الصفحة: سهم الرجوع + العنوان (serif) بنفس الصف، بالنص عموديًا
 ///
-/// بالعربي بينعكس تلقائيًا (السهم يمين والعنوان جنبه). العنوان بيلتف لسطر
-/// تاني بالخط الكبير بدل ما يطلع برا الشاشة. [back] هو زر الرجوع:
+/// بالعربي بينعكس تلقائيًا (السهم يمين والعنوان جنبه). العنوان بياخد العرض
+/// الباقي بعد السهم والأيقونة والأزرار (48 كل وحدة، ما بينزاحوا برا الشاشة)،
+/// وبيلتف بين الكلمات بس (L1: [WholeWordTitle]، سطرين حد أقصى، وإذا كلمة وحدة
+/// أعرض من المكان بيصغر الخط بدل ما تنكسر). [back] هو زر الرجوع:
 /// `BackToHomeButton` بالتبويبات، و[PageBackButton] بصفحات التفاصيل.
 class PageHeader extends StatelessWidget {
-  const PageHeader({super.key, required this.title, required this.back, this.actions = const [], this.icon, this.maxLines});
+  const PageHeader({super.key, required this.title, required this.back, this.actions = const [], this.icon, this.maxLines = 2});
 
   final String title;
   final Widget back;
@@ -19,8 +22,9 @@ class PageHeader extends StatelessWidget {
   /// أزرار أيقونة بآخر الصف (48×48 كل وحدة)
   final List<Widget> actions;
 
-  /// حد الأسطر (null = بلا حد، الافتراضي). C1: عنوان طويل بخط كبير ما بياكل الشاشة
-  final int? maxLines;
+  /// حد الأسطر (L1: سطرين افتراضيًا). عنوان طويل بخط كبير ما بياكل الشاشة،
+  /// وبيصغر الخط ليوسع بدل كسر كلمة أو "…"
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +49,7 @@ class PageHeader extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(title, style: context.textTheme.displaySmall, maxLines: maxLines, overflow: maxLines == null ? null : TextOverflow.ellipsis),
+              child: WholeWordTitle(title, style: context.textTheme.displaySmall, maxLines: maxLines),
             ),
           ),
           ...actions,

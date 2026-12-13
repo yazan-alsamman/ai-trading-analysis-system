@@ -7,6 +7,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/brand_mark.dart';
 import '../../../core/widgets/headings.dart';
 import '../../../core/widgets/motion.dart';
+import '../../../core/widgets/whole_word_title.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/locale_provider.dart';
 import '../widgets/auth_backdrop.dart';
@@ -85,7 +86,7 @@ class WelcomeScreen extends ConsumerWidget {
                             const SizedBox(height: AppSpacing.sm),
                             Semantics(
                               header: true,
-                              child: Text(
+                              child: WholeWordTitle(
                                 l10n.welcomeTitle,
                                 style: context.textTheme.displayLarge!.copyWith(color: c.fg),
                               ),

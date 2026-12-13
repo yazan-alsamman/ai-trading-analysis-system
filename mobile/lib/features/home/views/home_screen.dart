@@ -11,6 +11,7 @@ import '../../../core/widgets/atmosphere.dart';
 import '../../../core/widgets/brand_mark.dart';
 import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/low_data_suggestion.dart';
+import '../../../core/widgets/whole_word_title.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../alerts/view_models/alerts_view_model.dart';
 import '../../alerts/widgets/set_alert_sheet.dart';
@@ -254,7 +255,7 @@ class _HomeHeader extends ConsumerWidget {
               Expanded(
                 child: Semantics(
                   header: true,
-                  child: Text(l10n.navHome, style: context.textTheme.displaySmall),
+                  child: WholeWordTitle(l10n.navHome, style: context.textTheme.displaySmall, maxLines: 2),
                 ),
               ),
               IconButton(

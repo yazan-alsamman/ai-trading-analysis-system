@@ -53,3 +53,5 @@ app.*.map.json
 # Linux / Windows
 **/linux/flutter/ephemeral/
 **/windows/flutter/ephemeral/
+
+android/app/google-services.json
