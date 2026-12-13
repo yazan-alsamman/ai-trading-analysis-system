@@ -19,6 +19,17 @@ Map<String, Object?> _fixture() => jsonDecode(File('test/features/coach/coach_se
 
 CoachSession sessionFor(String status) => _session(status: status);
 
+CoachSession _withPosition() {
+  final json = _fixture()
+    ..['status'] = 'active'
+    ..['score'] = null
+    ..['report'] = null
+    ..['positions'] = [
+      {'id': 7, 'side': 'buy', 'lots': 0.1, 'entry_price': 1700.0, 'entry_time': '2022-09-13T12:00:00Z', 'open_pnl': 12.5},
+    ];
+  return CoachSession.fromJson(json)!;
+}
+
 CoachSession _session({String status = 'finished'}) {
   final json = _fixture()..['status'] = status;
   if (status == 'active') {
@@ -38,8 +49,7 @@ final class FakeCoachRepository implements CoachRepository {
   @override
   Future<List<CoachScenario>> scenarios() async => [
         current.scenario,
-        CoachScenario.fromJson(
-            Json({..._fixture()['scenario']! as Map<String, Object?>, 'key': 'gold-covid-2020-03', 'title_en': 'COVID crash', 'available': false}))!,
+        CoachScenario.fromJson(Json({..._fixture()['scenario']! as Map<String, Object?>, 'key': 'gold-covid-2020-03', 'title_en': 'COVID crash', 'available': false}))!,
       ];
 
   @override
@@ -53,14 +63,7 @@ final class FakeCoachRepository implements CoachRepository {
 
   @override
   Future<List<Candle>> bars(String id, Timeframe timeframe) async => [
-        for (var i = 0; i < 30; i++)
-          Candle(
-              time: DateTime.utc(2022, 9, 12).add(Duration(minutes: 15 * i)),
-              open: 1700.0 + i,
-              high: 1702.0 + i,
-              low: 1699.0 + i,
-              close: 1701.0 + i,
-              volume: 0),
+        for (var i = 0; i < 30; i++) Candle(time: DateTime.utc(2022, 9, 12).add(Duration(minutes: 15 * i)), open: 1700.0 + i, high: 1702.0 + i, low: 1699.0 + i, close: 1701.0 + i, volume: 0),
       ];
 
   @override
@@ -82,7 +85,12 @@ final class FakeCoachRepository implements CoachRepository {
   Future<CoachSession> updateLevels(String id, int positionId, {double? stopLoss, double? takeProfit}) async => current;
 
   @override
-  Future<CoachSession> closePosition(String id, int positionId) async => current;
+  Future<CoachSession> closePosition(String id, int positionId, {double? lots}) async {
+    closedLots = lots;
+    return current;
+  }
+
+  double? closedLots;
 
   @override
   Future<CoachSession> finish(String id) async => current;
@@ -104,6 +112,12 @@ void main() {
     expect(s.trades, hasLength(2));
     expect(s.report!.fromModel, isFalse);
     expect(s.report!.summary, isNotEmpty);
+  });
+
+  test('half lots stay on the step and above the minimum', () {
+    expect(coachHalfLots(0.1, 0.01, 0.01), 0.05);
+    expect(coachHalfLots(0.03, 0.01, 0.01), 0.02);
+    expect(coachHalfLots(0.01, 0.01, 0.01), isNull);
   });
 
   test('order input sends no price for a market order', () {
@@ -148,6 +162,24 @@ void main() {
       await tester.tap(find.text('\u2066×10\u2069'));
       await tester.pumpAndSettle();
       expect(repo.advances, 11);
+    });
+
+    testWidgets('partial close sends half the lots ($locale)', (tester) async {
+      usePhoneSize(tester, height: 2400);
+      final repo = FakeCoachRepository(current: _withPosition());
+      await tester.pumpWidget(await testScope(
+        TestApp(home: CoachSessionScreen(sessionId: repo.current.id)),
+        locale: locale,
+        overrides: [coachRepositoryProvider.overrideWithValue(repo)],
+      ));
+      await tester.pumpAndSettle();
+      final label = locale == 'en' ? 'Close part' : 'سكّر جزء';
+      await tester.tap(find.widgetWithText(TextButton, label));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+      expect(repo.closedLots, 0.05);
     });
 
     testWidgets('finished session shows the score and report ($locale)', (tester) async {

@@ -107,7 +107,7 @@ final class FakeCoachServer implements CoachRepository {
   Future<CoachSession> updateLevels(String id, int positionId, {double? stopLoss, double? takeProfit}) => _act();
 
   @override
-  Future<CoachSession> closePosition(String id, int positionId) => _act();
+  Future<CoachSession> closePosition(String id, int positionId, {double? lots}) => _act();
 
   @override
   Future<CoachSession> finish(String id) => _act();

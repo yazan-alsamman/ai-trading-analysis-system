@@ -237,9 +237,8 @@ class _LevelsSheetState extends ConsumerState<_LevelsSheet> {
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context)!;
     setState(() => _sending = true);
-    final error = await ref
-        .read(coachSessionControllerProvider(widget.session.id).notifier)
-        .run((r, id) => r.updateLevels(id, widget.position.id, stopLoss: _parse(_stop), takeProfit: _parse(_target)));
+    final error =
+        await ref.read(coachSessionControllerProvider(widget.session.id).notifier).run((r, id) => r.updateLevels(id, widget.position.id, stopLoss: _parse(_stop), takeProfit: _parse(_target)));
     if (!mounted) return;
     if (error == null) {
       Navigator.of(context).pop();
@@ -293,6 +292,94 @@ class _LevelsSheetState extends ConsumerState<_LevelsSheet> {
               ],
               const SizedBox(height: AppSpacing.md),
               AppButton(label: l10n.coachSave, loading: _sending, onPressed: _save, expand: true),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// إغلاق جزء من صفقة (التأمين): الباقي بيكمّل على نفس الوقف والهدف
+Future<void> showCoachPartialSheet(BuildContext context, WidgetRef ref, CoachSession session, CoachPosition position) => showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) => _PartialSheet(session: session, position: position),
+    );
+
+class _PartialSheet extends ConsumerStatefulWidget {
+  const _PartialSheet({required this.session, required this.position});
+
+  final CoachSession session;
+  final CoachPosition position;
+
+  @override
+  ConsumerState<_PartialSheet> createState() => _PartialSheetState();
+}
+
+class _PartialSheetState extends ConsumerState<_PartialSheet> {
+  late final _lots = TextEditingController(
+    text: coachLots(coachHalfLots(widget.position.lots, widget.session.scenario.lotStep, widget.session.scenario.minLot) ?? widget.session.scenario.minLot),
+  );
+  bool _sending = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _lots.dispose();
+    super.dispose();
+  }
+
+  Future<void> _close() async {
+    final l10n = AppLocalizations.of(context)!;
+    final lots = _parse(_lots);
+    final sc = widget.session.scenario;
+    if (lots == null || lots < sc.minLot - 1e-9 || widget.position.lots - lots < sc.minLot - 1e-9) {
+      setState(() => _error = coachErrorText(l10n, 'invalid_lots'));
+      return;
+    }
+    setState(() => _sending = true);
+    final error = await ref.read(coachSessionControllerProvider(widget.session.id).notifier).run((r, id) => r.closePosition(id, widget.position.id, lots: lots));
+    if (!mounted) return;
+    if (error == null) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() {
+        _sending = false;
+        _error = coachErrorText(l10n, error);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final p = widget.position;
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('#${p.id} ${coachSide(l10n, p.side)} ${coachLots(p.lots)}', style: context.textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.xs),
+              Text(l10n.coachClosePartHint, style: context.textTheme.bodySmall),
+              const SizedBox(height: AppSpacing.md),
+              AppTextField(
+                label: l10n.coachLotsToClose(coachLots(p.lots)),
+                controller: _lots,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(_error!, style: context.textTheme.bodySmall!.copyWith(color: context.colors.danger)),
+              ],
+              const SizedBox(height: AppSpacing.md),
+              AppButton(label: l10n.coachClosePart, loading: _sending, onPressed: _close, expand: true),
             ],
           ),
         ),

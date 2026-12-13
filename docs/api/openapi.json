@@ -21311,6 +21311,7 @@
           "coach-simulator"
         ],
         "summary": "Close Position",
+        "description": "Close the position, or only ``lots`` of it (a partial close, scored as management).",
         "operationId": "coach_simulator_close_position",
         "parameters": [
           {
@@ -21333,6 +21334,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SimClose"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -37225,6 +37243,24 @@
           "close"
         ],
         "title": "SimBar"
+      },
+      "SimClose": {
+        "properties": {
+          "lots": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lots"
+          }
+        },
+        "type": "object",
+        "title": "SimClose"
       },
       "SimLevelsUpdate": {
         "properties": {

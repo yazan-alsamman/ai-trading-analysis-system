@@ -205,3 +205,41 @@ def test_cost_uses_the_spread_and_a_news_margin():
     assert s.positions[2].cost == 80 * engine.NEWS_COST_FACTOR
     engine.finish(s)
     assert [t.cost for t in s.trades] == [floor, 80, 160]
+
+
+def test_partial_close_books_part_and_keeps_the_rest():
+    state = fresh(1700)
+    engine.place_order(state, side="buy", type_="market", lots=0.1, stop_loss=1690)
+    (p,) = state.positions
+    engine.step(state, bar(0, 1700, 1711, 1699, 1710))
+    part = engine.close_position(state, p.id, lots=0.04)
+    assert part.partial and part.position_id == p.id and part.id != p.id
+    # 10 USD x 0.04 lot x 100 oz, 40% of the 3 USD cost
+    assert part.pnl == pytest.approx(40.0 - 1.2)
+    (rest,) = state.positions
+    assert rest.lots == pytest.approx(0.06) and rest.cost == pytest.approx(1.8)
+    assert rest.risk_usd == pytest.approx(103.0 * 0.6)
+    assert rest.margin == pytest.approx(1700 * 0.1 * 100 / 100 * 0.6)
+    closed = [e for e in state.events if e.kind == "position_closed"]
+    assert closed[-1].data["partial"] and closed[-1].data["remaining_lots"] == pytest.approx(0.06)
+    final = engine.close_position(state, p.id)
+    assert not final.partial and final.lots == pytest.approx(0.06)
+    assert state.balance == pytest.approx(10_000 + 100.0 - 3.0)
+
+
+@pytest.mark.parametrize("lots", [0.1, 0.2])
+def test_closing_all_lots_or_more_closes_the_position(lots):
+    state = fresh(1700)
+    engine.place_order(state, side="buy", type_="market", lots=0.1)
+    (p,) = state.positions
+    trade = engine.close_position(state, p.id, lots=lots)
+    assert not trade.partial and state.positions == []
+
+
+def test_partial_close_rejects_bad_lots():
+    state = fresh(1700)
+    engine.place_order(state, side="buy", type_="market", lots=0.1)
+    (p,) = state.positions
+    with pytest.raises(SimError) as e:
+        engine.close_position(state, p.id, lots=0.015)
+    assert e.value.code == "invalid_lots"

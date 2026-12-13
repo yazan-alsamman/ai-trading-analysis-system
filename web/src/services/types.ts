@@ -431,7 +431,8 @@ export interface CoachService {
   placeOrder(id: string, input: CoachOrderInput): Promise<CoachSession>;
   cancelOrder(id: string, orderId: number): Promise<CoachSession>;
   updateLevels(id: string, positionId: number, levels: { stopLoss: number | null; takeProfit: number | null }): Promise<CoachSession>;
-  closePosition(id: string, positionId: number): Promise<CoachSession>;
+  /** ``lots`` closes only part of the position (a partial close); without it, all of it */
+  closePosition(id: string, positionId: number, lots?: number): Promise<CoachSession>;
   finish(id: string): Promise<CoachSession>;
   abandon(id: string): Promise<CoachSession>;
   regenerateReport(id: string): Promise<CoachSession>;

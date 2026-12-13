@@ -64,6 +64,10 @@ the window. An event's `actual` is hidden until the cursor passes its release ti
   `steps` bars of the step timeframe (weekends and gaps skipped, at most 500);
   `{to: "next_event"}` jumps to 15 minutes before the next high-impact USD release.
 - Orders: market / limit / stop with stop loss and take profit, edit levels, close, cancel.
+  **Partial close**: `POST .../positions/{id}/close {lots}` closes only `lots` of the
+  position (both parts at least the minimum lot); the rest keeps its levels, and its cost,
+  margin and risk shrink in proportion. The closed part is a trade with `partial: true` and
+  `position_id`; the score folds it back into its position, so it is never an extra trade.
   Fills follow the paper trading engine ([paper-trading.md](paper-trading.md)): pending
   orders and SL/TP run on every revealed 1m bar, gaps fill at the open, the stop wins a bar
   that reaches both. A gap fill drops a level that is already past. Margin = price × lots ×
@@ -87,9 +91,10 @@ result: the outcome is 10 points.
 | risk | risk per trade, trades with a stop (loss at the first stop + cost, % of equity): ≤1% full, ≤2% 75%, ≤3% 40%, ≤5% 15%, more 0 | 10 × average |
 | risk | max drawdown: ≤3% 10, ≤6% 7, ≤10% 4, ≤20% 1, more or a stop out 0 | 10 |
 | risk | planned reward:risk, trades with a stop: ≥2 full, ≥1.5 80%, ≥1 40%; no target 20% | 5 × average |
-| execution | exit efficiency of the winners (captured move / best move available) | 10 |
-| execution | average win / average loss: ≥1.5 10, ≥1 7, ≥0.7 4, else 1 | 10 |
-| execution | entry timing: trades that never went more than one 15m ATR against you | 5 × share |
+| execution | exit efficiency of the winners (captured move / best move available) | 8 |
+| execution | average win / average loss: ≥1.5 8, ≥1 5.5, ≥0.7 3, else 1 | 8 |
+| execution | entry timing: trades that never went more than one 15m ATR against you | 4 × share |
+| execution | management, trades that went 1R in your favour (1R = the first stop, or the 15m ATR): stop moved to the entry or beyond, a part closed at ≥1R, or ≥1R kept to the exit full; a part closed in profit below 1R half; none 0. No such trade: full | 5 × average |
 | discipline | widened or removed stops: −4 each | 8 |
 | discipline | revenge trades (opened ≤15 min after a loss, same size or bigger): −3.5 each | 7 |
 | discipline | trades per trading day: ≤6 5, ≤10 3, ≤15 1 | 5 |
@@ -100,6 +105,12 @@ Fadi's review (2026-12-12): a fault counts once (a stopless trade loses the stop
 only); **cap**: one trade without a stop or risking more than 2% caps the total at 55; not
 trading is a valid decision (no score, no penalty; staying out of a release keeps the news
 points); the outcome is in R so 2020 and SVB compare.
+
+Elias's review (2026-12-13): management was added (5 points, taken from execution: exit
+efficiency 10→8, win/loss 10→8, entry timing 5→4). A trade that went 1R for you and then
+closed at a loss without being managed is listed as a `gave_back` mistake. Every stop and
+target move is listed in the management detail. The play button no longer blocks orders on
+the web: an action waits for the bar in flight and holds the next one.
 
 Grades: A ≥ 85, B ≥ 70, C ≥ 55, D ≥ 40, F below. A session without a trade has no score.
 Every point lost is listed with its trade number and time (`mistakes`).

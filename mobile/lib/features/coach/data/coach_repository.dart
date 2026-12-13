@@ -29,7 +29,9 @@ abstract interface class CoachRepository {
   Future<CoachSession> placeOrder(String id, CoachOrderInput order);
   Future<CoachSession> cancelOrder(String id, int orderId);
   Future<CoachSession> updateLevels(String id, int positionId, {double? stopLoss, double? takeProfit});
-  Future<CoachSession> closePosition(String id, int positionId);
+
+  /// [lots] بيسكّر جزء من الصفقة بس (تأمين)، وبدونه بتتسكّر كلها
+  Future<CoachSession> closePosition(String id, int positionId, {double? lots});
   Future<CoachSession> finish(String id);
   Future<CoachSession> abandon(String id);
 }
@@ -62,8 +64,7 @@ final class ApiCoachRepository implements CoachRepository {
       );
 
   @override
-  Future<CoachSession> start(String scenarioKey, String step) =>
-      _client.post('/me/sim/sessions', body: {'scenario_key': scenarioKey, 'step': step}, decode: _session);
+  Future<CoachSession> start(String scenarioKey, String step) => _client.post('/me/sim/sessions', body: {'scenario_key': scenarioKey, 'step': step}, decode: _session);
 
   @override
   Future<CoachSession> get(String id) => _client.get(_path(id), decode: _session);
@@ -100,7 +101,8 @@ final class ApiCoachRepository implements CoachRepository {
       );
 
   @override
-  Future<CoachSession> closePosition(String id, int positionId) => _client.post('${_path(id)}/positions/$positionId/close', decode: _session);
+  Future<CoachSession> closePosition(String id, int positionId, {double? lots}) =>
+      _client.post('${_path(id)}/positions/$positionId/close', body: lots == null ? null : {'lots': lots}, decode: _session);
 
   @override
   Future<CoachSession> finish(String id) => _client.post('${_path(id)}/finish', options: _long, decode: _session);

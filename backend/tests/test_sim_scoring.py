@@ -104,8 +104,8 @@ def test_entry_timing_uses_atr():
     ids = [t.id for t in s.trades]
     good = scoring.score(s, scoring.Context(atr_at_entry=dict.fromkeys(ids, 50.0)))
     bad = scoring.score(s, scoring.Context(atr_at_entry=dict.fromkeys(ids, 0.1)))
-    assert finding(good, "entry_timing")["points"] == 5
-    assert finding(bad, "entry_timing")["points"] < 5  # the stopped trade went 10 against
+    assert finding(good, "entry_timing")["points"] == 4
+    assert finding(bad, "entry_timing")["points"] < 4  # the stopped trade went 10 against
 
 
 def test_report_number_check():
@@ -220,3 +220,50 @@ def test_waiting_out_a_release_keeps_the_news_points():
     far = T0 + timedelta(hours=5)
     result = scoring.score(s, scoring.Context(events=[(far, "NFP")]))
     assert finding(result, "news")["points"] == 5
+
+
+def winner_then_back(manage: str | None) -> engine.SimState:
+    """A 1R stop, the price runs 2R for it, then comes back to the stop (or to the entry)."""
+    s = fresh()
+    engine.place_order(s, side="buy", type_="market", lots=0.05, stop_loss=1690, take_profit=1740)
+    (p,) = s.positions
+    engine.step(s, bar(0, 1700, 1721, 1699, 1720))  # +2R
+    if manage == "breakeven":
+        engine.update_levels(s, p.id, stop_loss=1700, take_profit=1740)
+    elif manage == "partial":
+        engine.close_position(s, p.id, lots=0.03)
+    elif manage == "early_partial":
+        engine.step(s, flat(1, 1705))
+        engine.close_position(s, p.id, lots=0.03)
+    engine.step(s, bar(2, 1705, 1706, 1680, 1685))  # back through the entry
+    engine.finish(s)
+    return s
+
+
+@pytest.mark.parametrize(
+    ("manage", "points"),
+    [(None, 0.0), ("breakeven", 5.0), ("partial", 5.0), ("early_partial", 2.5)],
+)
+def test_management_rewards_securing_a_winner(manage, points):
+    result = scoring.score(winner_then_back(manage), scoring.Context(trading_days=1))
+    f = finding(result, "management")
+    assert f["points"] == points and f["max"] == 5
+    gave_back = [m for m in result["mistakes"] if m["kind"] == "gave_back"]
+    assert bool(gave_back) == (manage is None)
+
+
+def test_a_partial_close_is_scored_with_its_position():
+    result = scoring.score(winner_then_back("partial"), scoring.Context(trading_days=1))
+    assert result["trades"] == 1
+    assert "التحريكات" not in finding(result, "management")["detail_ar"]
+
+
+def test_level_moves_are_listed():
+    result = scoring.score(winner_then_back("breakeven"), scoring.Context(trading_days=1))
+    assert "الوقف 1690" in finding(result, "management")["detail_ar"]
+
+
+def test_management_full_when_the_1r_is_kept_or_never_reached():
+    result = scoring.score(disciplined(), scoring.Context(trading_days=1))
+    assert finding(result, "management")["points"] == 5
+    assert sum(a["max"] for a in result["axes"].values()) == 100

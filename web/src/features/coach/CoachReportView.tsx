@@ -66,6 +66,16 @@ export function CoachReportView({ session, onRegenerate, busy }: { session: Coac
                 );
               })}
             </ul>
+            {score.cappedAt !== null && (
+              <div role="note" dir="rtl" lang="ar" className="rounded-md border border-warning/40 bg-warning/10 p-2 text-xs leading-relaxed">
+                <span className="font-semibold">الدرجة محدودة عند {score.cappedAt}: </span>
+                في صفقة انفتحت بلا وقف خسارة أو بمخاطرة فوق 2% من الحساب. مهما كانت باقي القواعد منيحة، الجلسة ما بتتجاوز {score.cappedAt} لحتى تحط وقف لكل صفقة.
+                {(() => {
+                  const sum = Math.round(score.findings.reduce((acc, f) => acc + f.points, 0) * 10) / 10;
+                  return sum > (score.cappedAt ?? 0) ? ` (بدون الحد كانت ${sum}.)` : '';
+                })()}
+              </div>
+            )}
           </div>
         )}
         <div className="mt-4 grid grid-cols-2 gap-3">
@@ -73,6 +83,7 @@ export function CoachReportView({ session, onRegenerate, busy }: { session: Coac
           <Stat label="Buy & hold" value={formatPct(score.buyHoldPct)} hint="the same period" />
           <Stat label="Max drawdown" value={formatPct(score.maxDrawdownPct)} />
           <Stat label="Win rate" value={formatPct(score.winRatePct, 0)} hint={`${score.trades} trades`} />
+          {score.totalR !== null && <Stat label="Result in R" value={`${score.totalR > 0 ? '+' : ''}${score.totalR.toFixed(1)}R`} hint="net P/L over the risk taken" />}
         </div>
       </Panel>
 
@@ -178,7 +189,15 @@ export function CoachReportView({ session, onRegenerate, busy }: { session: Coac
             <tbody>
               {session.trades.map((t) => (
                 <tr key={t.id} className="border-t border-line">
-                  <Td>{t.id}</Td>
+                  <Td>
+                    {t.partial && t.positionId !== null ? (
+                      <span title={`part of position #${t.positionId}`}>
+                        #{t.positionId} <span className="text-xs text-fg-3">part</span>
+                      </span>
+                    ) : (
+                      t.id
+                    )}
+                  </Td>
                   <Td>{t.side}</Td>
                   <Td numeric>{t.lots}</Td>
                   <Td>

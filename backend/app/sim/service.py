@@ -438,9 +438,12 @@ async def score_context(
     m15 = engine.aggregate(bars, timedelta(minutes=15))
     atr_at: dict[int, float] = {}
     for t in state.trades:
+        key = t.position_id or t.id  # a partial close is scored with its position
+        if key in atr_at:
+            continue
         closed = [b for b in m15 if b.ts + timedelta(minutes=15) <= t.entry_time]
         if value := engine.atr(closed[-15:]):
-            atr_at[t.id] = value
+            atr_at[key] = value
     first = next((b for b in bars if b.ts >= scenario.start), None)
     warm = [b for b in bars if b.ts < scenario.start]
     ref = warm[-1].close if warm else (first.open if first else None)
