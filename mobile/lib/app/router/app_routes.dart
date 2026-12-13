@@ -90,6 +90,10 @@ abstract final class AppRoutes {
   static const String coach = '$signals/coach';
   static String coachSession(String sessionId) => '$coach/${_segment(sessionId)}';
 
+  /// R7c: مختبر الاستراتيجيات (استراتيجيات الخادم الجاهزة) ونتيجة اختبار منه
+  static const String strategyLab = '$signals/strategy-lab';
+  static String backtestResult(String backtestId) => '$strategyLab/backtests/${_segment(backtestId)}';
+
   static const String notifications = '$home/notifications';
 
   static String newsDetail(String articleId) => '$community/news/${_segment(articleId)}';

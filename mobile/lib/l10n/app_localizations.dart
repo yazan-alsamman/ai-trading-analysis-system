@@ -1377,6 +1377,140 @@ class AppLocalizations {
       'notifTestUnavailable': 'This channel can’t send right now. Try again later.',
       'notifTestFailed': 'Couldn’t send the test. Try again in a moment.',
       'notifTestWait': 'Available again in 30 seconds',
+      'labTitle': 'Strategy lab',
+      'labRuleBased': 'Rule-based · not AI',
+      'labOpen': 'Open strategy lab',
+      'labIntro': 'Test the server’s built-in rules on past gold candles. The server finds every signal and runs every test.',
+      'labStrategy': 'Strategy',
+      'labChooseStrategy': 'Choose a strategy',
+      'labChangeStrategy': 'Change strategy',
+      'labParameters': 'Parameters',
+      'labResetDefaults': 'Reset to defaults',
+      'labParamRange': 'Between {min} and {max}',
+      'labParamErrNumber': 'Enter a number',
+      'labParamErrInteger': 'Enter a whole number',
+      'labParamErrRange': 'Must be between {min} and {max}',
+      'labParamErrFastSlow': 'Fast must be smaller than slow',
+      'labParamErrOversold': 'Oversold must be below overbought',
+      'labFixParams': 'Fix the parameters to see the signal and run a test.',
+      'labCurrentSignal': 'Current signal',
+      'labSignalBuy': 'Buy',
+      'labSignalSell': 'Sell',
+      'labSignalNone': 'No signal',
+      'labSignalOnCandle': 'On the {time} candle',
+      'labSignalNoneDetail': 'Nothing on the last closed candle',
+      'labLastSignal': 'Last signal: {side} · {time}',
+      'labMarketClosedBasis': 'Market closed · based on the last closed candle',
+      'labSignalError': 'Couldn’t load the current signal.',
+      'labSignalOffline': 'You’re offline. The signal needs a connection.',
+      'labMarkersSpoken': '{count} signals marked on the chart',
+      'labBacktest': 'Backtest',
+      'labRange': 'Period',
+      'labRange1m': '1 month',
+      'labRange3m': '3 months',
+      'labRange6m': '6 months',
+      'labRange1y': '1 year',
+      'labRun': 'Run backtest',
+      'labQuota': '{left} of {limit} backtests left today',
+      'labRules': 'Fills at the next candle open; if stop and target are hit in the same candle, the stop counts; gold cost {cost} per unit.',
+      'labPastNotPromise': 'Past results, not a promise',
+      'labQueued': 'Queued',
+      'labRunning': 'Running · {progress}%',
+      'labRunningHint': 'The server is testing. You can leave this screen; the test keeps running.',
+      'labCancel': 'Cancel backtest',
+      'labCancelled': 'Backtest cancelled',
+      'labFailed': 'The backtest failed.',
+      'labLimitRunning': 'You already have {count} backtests running. Wait for one to finish or cancel it.',
+      'labLimitDaily': 'Daily limit reached ({limit} backtests). Try again after {time}.',
+      'labLimitDailyShort': 'Daily backtest limit reached. Try again after {time}.',
+      'labOffline': 'You’re offline. Backtests need a connection.',
+      'labResults': 'Results',
+      'labStatTrades': 'Trades',
+      'labStatWinRate': 'Win rate',
+      'labStatReturn': 'Total return',
+      'labStatAvgTrade': 'Average trade',
+      'labStatDrawdown': 'Max drawdown',
+      'labStatProfitFactor': 'Profit factor',
+      'labStatTradesSpoken': '{value} trades',
+      'labStatWinRateSpoken': 'Win rate {value}',
+      'labStatReturnSpoken': 'Total return {value}',
+      'labStatAvgTradeSpoken': 'Average trade {value}',
+      'labStatDrawdownSpoken': 'Maximum drawdown {value}',
+      'labStatProfitFactorSpoken': 'Profit factor {value}',
+      'labEquity': 'Equity curve',
+      'labEquitySpoken': 'Equity curve from {start} to {end}. Lowest {low}, highest {high}.',
+      'labTrades': 'Trades',
+      'labTradesEmpty': 'No trades in this period.',
+      'labShowMoreTrades': 'Show more trades',
+      'labTradesError': 'Couldn’t load the trades.',
+      'labTradeWin': 'Win',
+      'labTradeLoss': 'Loss',
+      'labTradeEven': 'Even',
+      'labTradeNumber': 'Trade {number}',
+      'labTradeEntryAt': 'Entry {time} at {price}',
+      'labTradeExitAt': 'Exit {time} at {price}',
+      'labExitStop': 'Stop',
+      'labExitTarget': 'Target',
+      'labExitPartial': 'Partial target',
+      'labExitTrailing': 'Trailing stop',
+      'labExitBreakeven': 'Breakeven stop',
+      'labExitOpposite': 'Opposite signal',
+      'labExitTime': 'Time exit',
+      'labExitEnd': 'End of data',
+      'labPastBacktests': 'Past backtests',
+      'labPastEmpty': 'No backtests yet.',
+      'labPastError': 'Couldn’t load your past backtests.',
+      'labStatusCompleted': 'Completed',
+      'labStatusFailed': 'Failed',
+      'labStatusCancelled': 'Cancelled',
+      'labResultTitle': 'Backtest result',
+      'labLastBacktest': 'Last backtest',
+      'labLoadError': 'Couldn’t load the strategies.',
+      'labOpensResult': 'Opens the result',
+      'stratMaCrossover': 'Moving average crossover (EMA {fast} / {slow})',
+      'stratRsiReversal': 'RSI reversal (RSI {length}, {oversold} / {overbought})',
+      'stratMacdCross': 'MACD signal cross ({fast} / {slow} / {signal})',
+      'stratBollinger': 'Bollinger band reversion ({length}, {std}σ)',
+      'stratSupertrend': 'Supertrend flip (ATR {length} × {multiplier})',
+      'stratDonchian': 'Donchian channel breakout ({length})',
+      'stratMaCrossoverName': 'Moving average crossover',
+      'stratRsiReversalName': 'RSI reversal',
+      'stratMacdCrossName': 'MACD signal cross',
+      'stratBollingerName': 'Bollinger band reversion',
+      'stratSupertrendName': 'Supertrend flip',
+      'stratDonchianName': 'Donchian channel breakout',
+      'stratMaCrossoverDesc': 'Buy when the fast EMA crosses above the slow one; sell when it crosses below.',
+      'stratRsiReversalDesc': 'Buy when RSI climbs back above oversold; sell when it falls back below overbought.',
+      'stratMacdCrossDesc': 'Buy when the MACD line crosses above its signal line; sell when it crosses below.',
+      'stratBollingerDesc': 'Buy when a close comes back inside the lower band; sell when it comes back inside the upper band.',
+      'stratSupertrendDesc': 'Buy when Supertrend flips up; sell when it flips down.',
+      'stratDonchianDesc': 'Buy on the first close above the channel high; sell on the first close below its low.',
+      'paramFast': 'Fast EMA',
+      'paramSlow': 'Slow EMA',
+      'paramAdxMin': 'Minimum ADX (0 = off)',
+      'paramRsiLength': 'RSI length',
+      'paramOversold': 'Oversold level',
+      'paramOverbought': 'Overbought level',
+      'paramSignal': 'Signal EMA',
+      'paramZeroFilter': 'Zero-line filter',
+      'paramLength': 'Length',
+      'paramStd': 'Standard deviations',
+      'paramAtrLength': 'ATR length',
+      'paramMultiplier': 'ATR multiplier',
+      'paramChannelLength': 'Channel length',
+      'paramVolumeFactor': 'Volume factor (0 = off)',
+      'reasonEmaCrossUp': 'Fast EMA crossed above the slow EMA',
+      'reasonEmaCrossDown': 'Fast EMA crossed below the slow EMA',
+      'reasonRsiUp': 'RSI came back above oversold',
+      'reasonRsiDown': 'RSI came back below overbought',
+      'reasonMacdUp': 'MACD crossed above its signal line',
+      'reasonMacdDown': 'MACD crossed below its signal line',
+      'reasonBbUp': 'Close came back above the lower band',
+      'reasonBbDown': 'Close came back below the upper band',
+      'reasonStUp': 'Supertrend flipped up',
+      'reasonStDown': 'Supertrend flipped down',
+      'reasonDcUp': 'Close broke above the channel high',
+      'reasonDcDown': 'Close broke below the channel low',
     },
     'ar': {
       // Common
@@ -2711,6 +2845,140 @@ class AppLocalizations {
       'notifTestUnavailable': 'لا يمكن الإرسال عبر هذه القناة الآن. حاول لاحقًا.',
       'notifTestFailed': 'تعذّر إرسال التجربة. حاول بعد قليل.',
       'notifTestWait': 'متاح مجددًا بعد 30 ثانية',
+      'labTitle': 'مختبر الاستراتيجيات',
+      'labRuleBased': 'قواعد ثابتة · ليس ذكاءً اصطناعيًا',
+      'labOpen': 'افتح مختبر الاستراتيجيات',
+      'labIntro': 'جرّب قواعد الخادم الجاهزة على شموع الذهب السابقة. الخادم يحدّد كل إشارة ويشغّل كل اختبار.',
+      'labStrategy': 'الاستراتيجية',
+      'labChooseStrategy': 'اختر استراتيجية',
+      'labChangeStrategy': 'غيّر الاستراتيجية',
+      'labParameters': 'الإعدادات',
+      'labResetDefaults': 'الرجوع إلى الافتراضي',
+      'labParamRange': 'بين {min} و{max}',
+      'labParamErrNumber': 'أدخل رقمًا',
+      'labParamErrInteger': 'أدخل رقمًا صحيحًا',
+      'labParamErrRange': 'يجب أن يكون بين {min} و{max}',
+      'labParamErrFastSlow': 'يجب أن يكون السريع أصغر من البطيء',
+      'labParamErrOversold': 'يجب أن يكون مستوى التشبّع البيعي أقل من الشرائي',
+      'labFixParams': 'صحّح الإعدادات لرؤية الإشارة وتشغيل اختبار.',
+      'labCurrentSignal': 'الإشارة الحالية',
+      'labSignalBuy': 'شراء',
+      'labSignalSell': 'بيع',
+      'labSignalNone': 'لا إشارة',
+      'labSignalOnCandle': 'على شمعة {time}',
+      'labSignalNoneDetail': 'لا شيء على آخر شمعة مغلقة',
+      'labLastSignal': 'آخر إشارة: {side} · {time}',
+      'labMarketClosedBasis': 'السوق مغلق · بناءً على آخر شمعة مغلقة',
+      'labSignalError': 'تعذّر تحميل الإشارة الحالية.',
+      'labSignalOffline': 'أنت غير متصل. الإشارة تحتاج إلى اتصال.',
+      'labMarkersSpoken': '{count} إشارات معلّمة على الرسم',
+      'labBacktest': 'اختبار على البيانات السابقة',
+      'labRange': 'الفترة',
+      'labRange1m': 'شهر',
+      'labRange3m': '3 أشهر',
+      'labRange6m': '6 أشهر',
+      'labRange1y': 'سنة',
+      'labRun': 'شغّل الاختبار',
+      'labQuota': 'تبقّى {left} من {limit} اختبارًا اليوم',
+      'labRules': 'التنفيذ عند افتتاح الشمعة التالية؛ إذا لُمس الوقف والهدف في الشمعة نفسها يُحتسب الوقف؛ تكلفة الذهب {cost} لكل وحدة.',
+      'labPastNotPromise': 'نتائج سابقة، وليست وعدًا',
+      'labQueued': 'في الانتظار',
+      'labRunning': 'قيد التشغيل · {progress}%',
+      'labRunningHint': 'الخادم يختبر الآن. يمكنك مغادرة هذه الشاشة؛ الاختبار يستمر.',
+      'labCancel': 'إلغاء الاختبار',
+      'labCancelled': 'أُلغي الاختبار',
+      'labFailed': 'فشل الاختبار.',
+      'labLimitRunning': 'لديك {count} اختبارات قيد التشغيل. انتظر انتهاء أحدها أو ألغِه.',
+      'labLimitDaily': 'بلغت الحد اليومي ({limit} اختبارًا). حاول مجددًا بعد {time}.',
+      'labLimitDailyShort': 'بلغت الحد اليومي للاختبارات. حاول مجددًا بعد {time}.',
+      'labOffline': 'أنت غير متصل. الاختبارات تحتاج إلى اتصال.',
+      'labResults': 'النتائج',
+      'labStatTrades': 'الصفقات',
+      'labStatWinRate': 'نسبة الربح',
+      'labStatReturn': 'العائد الكلي',
+      'labStatAvgTrade': 'متوسط الصفقة',
+      'labStatDrawdown': 'أكبر تراجع',
+      'labStatProfitFactor': 'معامل الربح',
+      'labStatTradesSpoken': '{value} صفقات',
+      'labStatWinRateSpoken': 'نسبة الربح {value}',
+      'labStatReturnSpoken': 'العائد الكلي {value}',
+      'labStatAvgTradeSpoken': 'متوسط الصفقة {value}',
+      'labStatDrawdownSpoken': 'أكبر تراجع {value}',
+      'labStatProfitFactorSpoken': 'معامل الربح {value}',
+      'labEquity': 'منحنى رأس المال',
+      'labEquitySpoken': 'منحنى رأس المال من {start} إلى {end}. الأدنى {low}، الأعلى {high}.',
+      'labTrades': 'الصفقات',
+      'labTradesEmpty': 'لا صفقات في هذه الفترة.',
+      'labShowMoreTrades': 'عرض المزيد من الصفقات',
+      'labTradesError': 'تعذّر تحميل الصفقات.',
+      'labTradeWin': 'رابحة',
+      'labTradeLoss': 'خاسرة',
+      'labTradeEven': 'تعادل',
+      'labTradeNumber': 'الصفقة {number}',
+      'labTradeEntryAt': 'الدخول {time} عند {price}',
+      'labTradeExitAt': 'الخروج {time} عند {price}',
+      'labExitStop': 'وقف الخسارة',
+      'labExitTarget': 'الهدف',
+      'labExitPartial': 'هدف جزئي',
+      'labExitTrailing': 'وقف متحرّك',
+      'labExitBreakeven': 'وقف عند التعادل',
+      'labExitOpposite': 'إشارة معاكسة',
+      'labExitTime': 'خروج بالوقت',
+      'labExitEnd': 'نهاية البيانات',
+      'labPastBacktests': 'الاختبارات السابقة',
+      'labPastEmpty': 'لا اختبارات بعد.',
+      'labPastError': 'تعذّر تحميل اختباراتك السابقة.',
+      'labStatusCompleted': 'مكتمل',
+      'labStatusFailed': 'فشل',
+      'labStatusCancelled': 'ملغى',
+      'labResultTitle': 'نتيجة الاختبار',
+      'labLastBacktest': 'آخر اختبار',
+      'labLoadError': 'تعذّر تحميل الاستراتيجيات.',
+      'labOpensResult': 'يفتح النتيجة',
+      'stratMaCrossover': 'تقاطع المتوسطات المتحركة (EMA {fast} / {slow})',
+      'stratRsiReversal': 'ارتداد RSI (RSI {length}، {oversold} / {overbought})',
+      'stratMacdCross': 'تقاطع إشارة MACD ({fast} / {slow} / {signal})',
+      'stratBollinger': 'الارتداد عن نطاقات بولينجر ({length}، {std}σ)',
+      'stratSupertrend': 'انقلاب Supertrend (ATR {length} × {multiplier})',
+      'stratDonchian': 'اختراق قناة دونشيان ({length})',
+      'stratMaCrossoverName': 'تقاطع المتوسطات المتحركة',
+      'stratRsiReversalName': 'ارتداد RSI',
+      'stratMacdCrossName': 'تقاطع إشارة MACD',
+      'stratBollingerName': 'الارتداد عن نطاقات بولينجر',
+      'stratSupertrendName': 'انقلاب Supertrend',
+      'stratDonchianName': 'اختراق قناة دونشيان',
+      'stratMaCrossoverDesc': 'شراء عندما يقطع المتوسط الأسي السريع البطيءَ صعودًا، وبيع عندما يقطعه هبوطًا.',
+      'stratRsiReversalDesc': 'شراء عندما يعود RSI فوق مستوى التشبّع البيعي، وبيع عندما يعود تحت مستوى التشبّع الشرائي.',
+      'stratMacdCrossDesc': 'شراء عندما يقطع خط MACD خطَّ الإشارة صعودًا، وبيع عندما يقطعه هبوطًا.',
+      'stratBollingerDesc': 'شراء عندما يعود الإغلاق إلى داخل النطاق السفلي، وبيع عندما يعود إلى داخل النطاق العلوي.',
+      'stratSupertrendDesc': 'شراء عندما ينقلب Supertrend للأعلى، وبيع عندما ينقلب للأسفل.',
+      'stratDonchianDesc': 'شراء عند أول إغلاق فوق أعلى القناة، وبيع عند أول إغلاق تحت أدناها.',
+      'paramFast': 'المتوسط السريع',
+      'paramSlow': 'المتوسط البطيء',
+      'paramAdxMin': 'أدنى ADX (0 = متوقف)',
+      'paramRsiLength': 'طول RSI',
+      'paramOversold': 'مستوى التشبّع البيعي',
+      'paramOverbought': 'مستوى التشبّع الشرائي',
+      'paramSignal': 'متوسط الإشارة',
+      'paramZeroFilter': 'فلتر خط الصفر',
+      'paramLength': 'الطول',
+      'paramStd': 'الانحرافات المعيارية',
+      'paramAtrLength': 'طول ATR',
+      'paramMultiplier': 'مضاعف ATR',
+      'paramChannelLength': 'طول القناة',
+      'paramVolumeFactor': 'معامل الحجم (0 = متوقف)',
+      'reasonEmaCrossUp': 'المتوسط السريع قطع البطيء صعودًا',
+      'reasonEmaCrossDown': 'المتوسط السريع قطع البطيء هبوطًا',
+      'reasonRsiUp': 'عاد RSI فوق مستوى التشبّع البيعي',
+      'reasonRsiDown': 'عاد RSI تحت مستوى التشبّع الشرائي',
+      'reasonMacdUp': 'MACD قطع خط الإشارة صعودًا',
+      'reasonMacdDown': 'MACD قطع خط الإشارة هبوطًا',
+      'reasonBbUp': 'عاد الإغلاق فوق النطاق السفلي',
+      'reasonBbDown': 'عاد الإغلاق تحت النطاق العلوي',
+      'reasonStUp': 'انقلب Supertrend للأعلى',
+      'reasonStDown': 'انقلب Supertrend للأسفل',
+      'reasonDcUp': 'اخترق الإغلاق أعلى القناة',
+      'reasonDcDown': 'كسر الإغلاق أدنى القناة',
     },
   };
 
@@ -4084,6 +4352,142 @@ class AppLocalizations {
   String get notifTestUnavailable => _v('notifTestUnavailable');
   String get notifTestFailed => _v('notifTestFailed');
   String get notifTestWait => _v('notifTestWait');
+
+  // ── R7c: Strategy lab ──
+  String get labTitle => _v('labTitle');
+  String get labRuleBased => _v('labRuleBased');
+  String get labOpen => _v('labOpen');
+  String get labIntro => _v('labIntro');
+  String get labStrategy => _v('labStrategy');
+  String get labChooseStrategy => _v('labChooseStrategy');
+  String get labChangeStrategy => _v('labChangeStrategy');
+  String get labParameters => _v('labParameters');
+  String get labResetDefaults => _v('labResetDefaults');
+  String labParamRange(String min, String max) => _f('labParamRange', {'min': min, 'max': max});
+  String get labParamErrNumber => _v('labParamErrNumber');
+  String get labParamErrInteger => _v('labParamErrInteger');
+  String labParamErrRange(String min, String max) => _f('labParamErrRange', {'min': min, 'max': max});
+  String get labParamErrFastSlow => _v('labParamErrFastSlow');
+  String get labParamErrOversold => _v('labParamErrOversold');
+  String get labFixParams => _v('labFixParams');
+  String get labCurrentSignal => _v('labCurrentSignal');
+  String get labSignalBuy => _v('labSignalBuy');
+  String get labSignalSell => _v('labSignalSell');
+  String get labSignalNone => _v('labSignalNone');
+  String labSignalOnCandle(String time) => _f('labSignalOnCandle', {'time': time});
+  String get labSignalNoneDetail => _v('labSignalNoneDetail');
+  String labLastSignal(String side, String time) => _f('labLastSignal', {'side': side, 'time': time});
+  String get labMarketClosedBasis => _v('labMarketClosedBasis');
+  String get labSignalError => _v('labSignalError');
+  String get labSignalOffline => _v('labSignalOffline');
+  String labMarkersSpoken(String count) => _f('labMarkersSpoken', {'count': count});
+  String get labBacktest => _v('labBacktest');
+  String get labRange => _v('labRange');
+  String get labRange1m => _v('labRange1m');
+  String get labRange3m => _v('labRange3m');
+  String get labRange6m => _v('labRange6m');
+  String get labRange1y => _v('labRange1y');
+  String get labRun => _v('labRun');
+  String labQuota(String left, String limit) => _f('labQuota', {'left': left, 'limit': limit});
+  String labRules(String cost) => _f('labRules', {'cost': cost});
+  String get labPastNotPromise => _v('labPastNotPromise');
+  String get labQueued => _v('labQueued');
+  String labRunning(String progress) => _f('labRunning', {'progress': progress});
+  String get labRunningHint => _v('labRunningHint');
+  String get labCancel => _v('labCancel');
+  String get labCancelled => _v('labCancelled');
+  String get labFailed => _v('labFailed');
+  String labLimitRunning(String count) => _f('labLimitRunning', {'count': count});
+  String labLimitDaily(String limit, String time) => _f('labLimitDaily', {'limit': limit, 'time': time});
+  String labLimitDailyShort(String time) => _f('labLimitDailyShort', {'time': time});
+  String get labOffline => _v('labOffline');
+  String get labResults => _v('labResults');
+  String get labStatTrades => _v('labStatTrades');
+  String get labStatWinRate => _v('labStatWinRate');
+  String get labStatReturn => _v('labStatReturn');
+  String get labStatAvgTrade => _v('labStatAvgTrade');
+  String get labStatDrawdown => _v('labStatDrawdown');
+  String get labStatProfitFactor => _v('labStatProfitFactor');
+  String labStatTradesSpoken(String value) => _f('labStatTradesSpoken', {'value': value});
+  String labStatWinRateSpoken(String value) => _f('labStatWinRateSpoken', {'value': value});
+  String labStatReturnSpoken(String value) => _f('labStatReturnSpoken', {'value': value});
+  String labStatAvgTradeSpoken(String value) => _f('labStatAvgTradeSpoken', {'value': value});
+  String labStatDrawdownSpoken(String value) => _f('labStatDrawdownSpoken', {'value': value});
+  String labStatProfitFactorSpoken(String value) => _f('labStatProfitFactorSpoken', {'value': value});
+  String get labEquity => _v('labEquity');
+  String labEquitySpoken(String start, String end, String low, String high) => _f('labEquitySpoken', {'start': start, 'end': end, 'low': low, 'high': high});
+  String get labTrades => _v('labTrades');
+  String get labTradesEmpty => _v('labTradesEmpty');
+  String get labShowMoreTrades => _v('labShowMoreTrades');
+  String get labTradesError => _v('labTradesError');
+  String get labTradeWin => _v('labTradeWin');
+  String get labTradeLoss => _v('labTradeLoss');
+  String get labTradeEven => _v('labTradeEven');
+  String labTradeNumber(String number) => _f('labTradeNumber', {'number': number});
+  String labTradeEntryAt(String time, String price) => _f('labTradeEntryAt', {'time': time, 'price': price});
+  String labTradeExitAt(String time, String price) => _f('labTradeExitAt', {'time': time, 'price': price});
+  String get labExitStop => _v('labExitStop');
+  String get labExitTarget => _v('labExitTarget');
+  String get labExitPartial => _v('labExitPartial');
+  String get labExitTrailing => _v('labExitTrailing');
+  String get labExitBreakeven => _v('labExitBreakeven');
+  String get labExitOpposite => _v('labExitOpposite');
+  String get labExitTime => _v('labExitTime');
+  String get labExitEnd => _v('labExitEnd');
+  String get labPastBacktests => _v('labPastBacktests');
+  String get labPastEmpty => _v('labPastEmpty');
+  String get labPastError => _v('labPastError');
+  String get labStatusCompleted => _v('labStatusCompleted');
+  String get labStatusFailed => _v('labStatusFailed');
+  String get labStatusCancelled => _v('labStatusCancelled');
+  String get labResultTitle => _v('labResultTitle');
+  String get labLastBacktest => _v('labLastBacktest');
+  String get labLoadError => _v('labLoadError');
+  String get labOpensResult => _v('labOpensResult');
+  String stratMaCrossover(String fast, String slow) => _f('stratMaCrossover', {'fast': fast, 'slow': slow});
+  String stratRsiReversal(String length, String oversold, String overbought) => _f('stratRsiReversal', {'length': length, 'oversold': oversold, 'overbought': overbought});
+  String stratMacdCross(String fast, String slow, String signal) => _f('stratMacdCross', {'fast': fast, 'slow': slow, 'signal': signal});
+  String stratBollinger(String length, String std) => _f('stratBollinger', {'length': length, 'std': std});
+  String stratSupertrend(String length, String multiplier) => _f('stratSupertrend', {'length': length, 'multiplier': multiplier});
+  String stratDonchian(String length) => _f('stratDonchian', {'length': length});
+  String get stratMaCrossoverName => _v('stratMaCrossoverName');
+  String get stratRsiReversalName => _v('stratRsiReversalName');
+  String get stratMacdCrossName => _v('stratMacdCrossName');
+  String get stratBollingerName => _v('stratBollingerName');
+  String get stratSupertrendName => _v('stratSupertrendName');
+  String get stratDonchianName => _v('stratDonchianName');
+  String get stratMaCrossoverDesc => _v('stratMaCrossoverDesc');
+  String get stratRsiReversalDesc => _v('stratRsiReversalDesc');
+  String get stratMacdCrossDesc => _v('stratMacdCrossDesc');
+  String get stratBollingerDesc => _v('stratBollingerDesc');
+  String get stratSupertrendDesc => _v('stratSupertrendDesc');
+  String get stratDonchianDesc => _v('stratDonchianDesc');
+  String get paramFast => _v('paramFast');
+  String get paramSlow => _v('paramSlow');
+  String get paramAdxMin => _v('paramAdxMin');
+  String get paramRsiLength => _v('paramRsiLength');
+  String get paramOversold => _v('paramOversold');
+  String get paramOverbought => _v('paramOverbought');
+  String get paramSignal => _v('paramSignal');
+  String get paramZeroFilter => _v('paramZeroFilter');
+  String get paramLength => _v('paramLength');
+  String get paramStd => _v('paramStd');
+  String get paramAtrLength => _v('paramAtrLength');
+  String get paramMultiplier => _v('paramMultiplier');
+  String get paramChannelLength => _v('paramChannelLength');
+  String get paramVolumeFactor => _v('paramVolumeFactor');
+  String get reasonEmaCrossUp => _v('reasonEmaCrossUp');
+  String get reasonEmaCrossDown => _v('reasonEmaCrossDown');
+  String get reasonRsiUp => _v('reasonRsiUp');
+  String get reasonRsiDown => _v('reasonRsiDown');
+  String get reasonMacdUp => _v('reasonMacdUp');
+  String get reasonMacdDown => _v('reasonMacdDown');
+  String get reasonBbUp => _v('reasonBbUp');
+  String get reasonBbDown => _v('reasonBbDown');
+  String get reasonStUp => _v('reasonStUp');
+  String get reasonStDown => _v('reasonStDown');
+  String get reasonDcUp => _v('reasonDcUp');
+  String get reasonDcDown => _v('reasonDcDown');
 }
 
 class _AppLocalizationsDelegate

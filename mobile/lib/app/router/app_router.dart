@@ -24,6 +24,8 @@ import '../../features/help/views/legal_screen.dart';
 import '../../features/home/views/home_screen.dart';
 import '../../features/coach/views/coach_screen.dart';
 import '../../features/coach/views/coach_session_screen.dart';
+import '../../features/strategy_lab/views/backtest_result_screen.dart';
+import '../../features/strategy_lab/views/strategy_lab_screen.dart';
 import '../../features/membership/views/plans_screen.dart';
 import '../../features/news/views/article_reader_screen.dart';
 import '../../features/news/views/news_detail_screen.dart';
@@ -171,6 +173,16 @@ List<RouteBase> _routes() => [
                       GoRoute(
                         path: ':sessionId',
                         builder: (context, state) => CoachSessionScreen(sessionId: state.pathParameters['sessionId']!),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'strategy-lab',
+                    builder: (context, state) => const StrategyLabScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'backtests/:backtestId',
+                        builder: (context, state) => BacktestResultScreen(backtestId: state.pathParameters['backtestId']!),
                       ),
                     ],
                   ),

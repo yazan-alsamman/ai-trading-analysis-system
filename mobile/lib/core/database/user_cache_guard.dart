@@ -56,7 +56,12 @@ const List<String> kAccountPrefsKeys = [
   // R6d: الصندوق المحاكى وربط Telegram المحاكى والتفضيلات المحلية (انحذفوا؛
   // المفاتيح القديمة بتنمسح بس)
   ...kLegacyNotificationKeys,
+  // R7c: آخر استراتيجية / إعدادات / إطار / فترة بمختبر الاستراتيجيات
+  kStrategyLabPrefsKey,
 ];
+
+/// R7c: إعدادات مختبر الاستراتيجيات المحفوظة (JSON)
+const String kStrategyLabPrefsKey = 'strategy_lab';
 
 /// R6d: مفاتيح قديمة (قبل R6d) ما عاد تنكتب: إشعارات التنبيهات المحاكاة، ربط
 /// Telegram المحاكى، تفضيلات الإشعارات المحلية

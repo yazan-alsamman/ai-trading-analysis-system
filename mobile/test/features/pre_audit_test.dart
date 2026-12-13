@@ -69,6 +69,8 @@ void main() {
 
     testWidgets('Signals list', (tester) async {
       await _pump(tester, const SignalsScreen(), height: 812);
+      // R7c: قسم "Strategy lab" بيطوّل الصفحة، فالتنبيه (آخر شي) تحت الشاشة
+      await scrollTo(tester, find.byType(NotAdviceNotice));
       expect(find.byType(NotAdviceNotice), findsOneWidget);
       expect(find.text(_noticeEn), findsOneWidget);
     });

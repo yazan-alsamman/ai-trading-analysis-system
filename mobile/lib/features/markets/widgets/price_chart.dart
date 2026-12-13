@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 
@@ -5,6 +6,7 @@ import '../../../core/format/formatters.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/direction_text.dart';
 import '../../../l10n/app_localizations.dart';
+import '../models/indicator_math.dart';
 import '../models/market_models.dart';
 import '../view_models/market_view_model.dart';
 
@@ -14,6 +16,8 @@ import '../view_models/market_view_model.dart';
 /// - الحركة بتصير بس لما يتغيّر الإطار أو النوع (350ms)؛ النبضات الحيّة
 ///   بتحدّث آخر شمعة بدون حركة.
 /// - RSI و MACD بلوحات تحت الرسم ومحاذاة محورها مع الرسم الرئيسي.
+/// - R7c: كل المؤشرات من [ChartIndicatorSeries] (`indicator_math.dart`، نفس قواعد
+///   الخادم) مرسومة كسلاسل عادية؛ ولا مؤشر جاهز من Syncfusion.
 /// R7a: مستويات AI setup حقيقي (من الخادم بس): خط لكل واحد موجود، مع تسميته
 @immutable
 final class ChartLevels {
@@ -33,6 +37,21 @@ final class ChartLevels {
   int get hashCode => Object.hash(entry, stop, target);
 }
 
+/// R7c: علامة إشارة على شمعة (شراء = مثلث تحت الشمعة، بيع = مثلث فوقها) - من الخادم بس
+@immutable
+final class ChartMarker {
+  const ChartMarker({required this.time, required this.buy});
+
+  final DateTime time;
+  final bool buy;
+
+  @override
+  bool operator ==(Object other) => other is ChartMarker && other.time == time && other.buy == buy;
+
+  @override
+  int get hashCode => Object.hash(time, buy);
+}
+
 class PriceChart extends StatefulWidget {
   const PriceChart({
     super.key,
@@ -42,6 +61,7 @@ class PriceChart extends StatefulWidget {
     required this.chartType,
     required this.indicators,
     this.levels,
+    this.markers = const [],
     this.height = mainHeight,
     this.animated = true,
   });
@@ -55,6 +75,9 @@ class PriceChart extends StatefulWidget {
   /// R7a: مستويات setup حقيقي (خطوط) - null = بدون
   final ChartLevels? levels;
 
+  /// R7c: علامات إشارات الاستراتيجية (من `preview` الخادم) - فاضي = بدون
+  final List<ChartMarker> markers;
+
   /// ارتفاع الرسم الرئيسي ([compactHeight] بتفاصيل الإشارة)
   final double height;
 
@@ -67,6 +90,20 @@ class PriceChart extends StatefulWidget {
 
   /// كم شمعة بتبيّن بأول فتحة (الباقي بالسحب)
   static const int visibleCandles = 80;
+
+  /// R7c: أسماء سلاسل المؤشرات (للاختبارات)
+  static const String smaName = 'SMA 20';
+  static const String emaName = 'EMA 50';
+  static const String bollingerBandName = 'BB band';
+  static const String bollingerUpperName = 'BB upper';
+  static const String bollingerMiddleName = 'BB middle';
+  static const String bollingerLowerName = 'BB lower';
+  static const String rsiName = 'RSI 14';
+  static const String macdLineName = 'MACD';
+  static const String macdSignalName = 'MACD signal';
+  static const String macdHistogramName = 'MACD histogram';
+  static const String buyMarkersName = 'Buy signals';
+  static const String sellMarkersName = 'Sell signals';
 
   @override
   State<PriceChart> createState() => _PriceChartState();
@@ -86,6 +123,11 @@ class _PriceChartState extends State<PriceChart> {
   Map<int, Candle>? _byTimeCache;
   Map<int, Candle> get _byTime =>
       _byTimeCache ??= {for (final c in widget.candles) c.time.millisecondsSinceEpoch: c};
+
+  /// R7c: قيم المؤشرات - بتنحسب من جديد بس لما تتغيّر الشموع أو المؤشرات المطلوبة
+  ChartIndicatorSeries? _indicatorCache;
+  ChartIndicatorSeries get _ind => _indicatorCache ??=
+      ChartIndicatorSeries.compute(widget.candles, wanted: widget.indicators);
 
   /// نقاط التوقّع من آخر شمعة: بتنحسب من جديد بس لما يتغيّر التوقّع أو آخر شمعة
   /// (≤ 11 نقطة)، وفهرسها بالوقت للقراءة بالضغط المطوّل
@@ -107,6 +149,9 @@ class _PriceChartState extends State<PriceChart> {
       _oscillatorAxes.clear();
     }
     if (!identical(old.candles, widget.candles)) _byTimeCache = null;
+    if (!identical(old.candles, widget.candles) || !setEquals(old.indicators, widget.indicators)) {
+      _indicatorCache = null;
+    }
   }
 
   int get _animationMs => !_animate || !widget.animated || context.reduceMotion ? 0 : 350;
@@ -223,8 +268,9 @@ class _PriceChartState extends State<PriceChart> {
                 ),
                 series: <CartesianSeries<dynamic, DateTime>>[
                   _series(context, animationMs),
+                  ..._overlaySeries(context, animationMs),
+                  ..._markerSeries(context),
                 ],
-                indicators: _overlayIndicators(context, animationMs),
               ),
             ),
             for (final indicator in oscillators)
@@ -283,51 +329,86 @@ class _PriceChartState extends State<PriceChart> {
     };
   }
 
-  /// التوقّع: نطاق ناعم + خط متقطّع (الشكل مش اللون بس). بدون حركة رسم أبدًا
-  /// (ما بيعيد يرسم نفسه مع النبضات، ومع تقليل الحركة كمان).
-  List<TechnicalIndicator<Candle, DateTime>> _overlayIndicators(BuildContext context, int animationMs) {
+  /// R7c: SMA 20 · EMA 50 · Bollinger 20 / 2 من [ChartIndicatorSeries] (نفس الشكل
+  /// يلي كان: نفس الألوان والسماكات، والنطاق بتعبئة خفيفة)
+  List<CartesianSeries<dynamic, DateTime>> _overlaySeries(BuildContext context, int animationMs) {
     final chart = context.colors.chart;
-    final data = widget.candles;
     final on = widget.indicators;
-    DateTime x(Candle k, int _) => k.time;
-    num close(Candle k, int _) => k.close;
+    final ind = _ind;
+    LineSeries<IndicatorPoint, DateTime> line(String name, List<IndicatorPoint> data, Color color, double width) =>
+        LineSeries<IndicatorPoint, DateTime>(
+          name: name,
+          dataSource: data,
+          xValueMapper: (p, _) => p.time,
+          yValueMapper: (p, _) => p.value,
+          color: color,
+          width: width,
+          enableTooltip: false,
+          enableTrackball: false,
+          animationDuration: animationMs.toDouble(),
+        );
+    LineSeries<BandPoint, DateTime> bandLine(String name, double Function(BandPoint) y) => LineSeries<BandPoint, DateTime>(
+          name: name,
+          dataSource: ind.bollinger,
+          xValueMapper: (p, _) => p.time,
+          yValueMapper: (p, _) => y(p),
+          color: chart.indicator3,
+          width: 1,
+          enableTooltip: false,
+          enableTrackball: false,
+          animationDuration: animationMs.toDouble(),
+        );
     return [
-      if (on.contains(ChartIndicator.sma))
-        SmaIndicator<Candle, DateTime>(
-          dataSource: data,
-          xValueMapper: x,
-          closeValueMapper: close,
-          period: 20,
-          signalLineColor: chart.indicator1,
-          signalLineWidth: 1.5,
+      if (on.contains(ChartIndicator.bollinger)) ...[
+        RangeAreaSeries<BandPoint, DateTime>(
+          name: PriceChart.bollingerBandName,
+          dataSource: ind.bollinger,
+          xValueMapper: (p, _) => p.time,
+          highValueMapper: (p, _) => p.upper,
+          lowValueMapper: (p, _) => p.lower,
+          color: chart.indicator3.withValues(alpha: 0.08),
+          borderWidth: 0,
+          enableTooltip: false,
+          enableTrackball: false,
           animationDuration: animationMs.toDouble(),
         ),
-      if (on.contains(ChartIndicator.ema))
-        EmaIndicator<Candle, DateTime>(
+        bandLine(PriceChart.bollingerUpperName, (p) => p.upper),
+        bandLine(PriceChart.bollingerMiddleName, (p) => p.middle),
+        bandLine(PriceChart.bollingerLowerName, (p) => p.lower),
+      ],
+      if (on.contains(ChartIndicator.sma)) line(PriceChart.smaName, ind.sma, chart.indicator1, 1.5),
+      if (on.contains(ChartIndicator.ema)) line(PriceChart.emaName, ind.ema, chart.indicator2, 1.5),
+    ];
+  }
+
+  /// R7c: مثلث تحت الشمعة للشراء وفوقها للبيع (الشكل مش اللون بس). علامة
+  /// وقتها مش بين الشموع المرسومة ما بتنرسم.
+  List<CartesianSeries<dynamic, DateTime>> _markerSeries(BuildContext context) {
+    if (widget.markers.isEmpty) return const [];
+    final c = context.colors;
+    final byTime = _byTime;
+    final buys = <(DateTime, double)>[], sells = <(DateTime, double)>[];
+    for (final m in widget.markers) {
+      final candle = byTime[m.time.millisecondsSinceEpoch];
+      if (candle == null) continue;
+      final pad = (candle.high - candle.low).abs() * 0.3;
+      (m.buy ? buys : sells).add((candle.time, m.buy ? candle.low - pad : candle.high + pad));
+    }
+    ScatterSeries<(DateTime, double), DateTime> scatter(String name, List<(DateTime, double)> data, Color color, DataMarkerType shape) =>
+        ScatterSeries<(DateTime, double), DateTime>(
+          name: name,
           dataSource: data,
-          xValueMapper: x,
-          closeValueMapper: close,
-          period: 50,
-          signalLineColor: chart.indicator2,
-          signalLineWidth: 1.5,
-          animationDuration: animationMs.toDouble(),
-        ),
-      if (on.contains(ChartIndicator.bollinger))
-        BollingerBandIndicator<Candle, DateTime>(
-          dataSource: data,
-          xValueMapper: x,
-          closeValueMapper: close,
-          period: 20,
-          standardDeviation: 2,
-          signalLineColor: chart.indicator3,
-          signalLineWidth: 1,
-          upperLineColor: chart.indicator3,
-          upperLineWidth: 1,
-          lowerLineColor: chart.indicator3,
-          lowerLineWidth: 1,
-          bandColor: chart.indicator3.withValues(alpha: 0.08),
-          animationDuration: animationMs.toDouble(),
-        ),
+          xValueMapper: (p, _) => p.$1,
+          yValueMapper: (p, _) => p.$2,
+          color: color,
+          markerSettings: MarkerSettings(isVisible: true, shape: shape, width: 9, height: 9, color: color, borderWidth: 0),
+          enableTooltip: false,
+          enableTrackball: false,
+          animationDuration: 0,
+        );
+    return [
+      if (buys.isNotEmpty) scatter(PriceChart.buyMarkersName, buys, c.up, DataMarkerType.triangle),
+      if (sells.isNotEmpty) scatter(PriceChart.sellMarkersName, sells, c.down, DataMarkerType.invertedTriangle),
     ];
   }
 
@@ -335,40 +416,56 @@ class _PriceChartState extends State<PriceChart> {
     final c = context.colors;
     final data = widget.candles;
     DateTime x(Candle k, int _) => k.time;
-    num close(Candle k, int _) => k.close;
-    final technical = switch (indicator) {
-      ChartIndicator.rsi => RsiIndicator<Candle, DateTime>(
-          dataSource: data,
-          xValueMapper: x,
-          closeValueMapper: close,
-          highValueMapper: (k, _) => k.high,
-          lowValueMapper: (k, _) => k.low,
-          period: 14,
-          overbought: 70,
-          oversold: 30,
-          signalLineColor: c.chart.indicator1,
-          signalLineWidth: 1.5,
-          upperLineColor: c.chart.crosshair,
-          upperLineWidth: 1,
-          lowerLineColor: c.chart.crosshair,
-          lowerLineWidth: 1,
-          animationDuration: 0,
-        ) as TechnicalIndicator<Candle, DateTime>,
-      _ => MacdIndicator<Candle, DateTime>(
-          dataSource: data,
-          xValueMapper: x,
-          closeValueMapper: close,
-          shortPeriod: 12,
-          longPeriod: 26,
-          period: 9,
-          macdLineColor: c.chart.indicator1,
-          macdLineWidth: 1.5,
-          signalLineColor: c.chart.indicator2,
-          signalLineWidth: 1.5,
-          histogramPositiveColor: c.up.withValues(alpha: 0.5),
-          histogramNegativeColor: c.down.withValues(alpha: 0.5),
-          animationDuration: 0,
-        ),
+    final ind = _ind;
+    // R7c: سلاسل عادية من [ChartIndicatorSeries] بدل RsiIndicator / MacdIndicator
+    final List<CartesianSeries<dynamic, DateTime>> technical = switch (indicator) {
+      ChartIndicator.rsi => [
+          LineSeries<IndicatorPoint, DateTime>(
+            name: PriceChart.rsiName,
+            dataSource: ind.rsi,
+            xValueMapper: (p, _) => p.time,
+            yValueMapper: (p, _) => p.value,
+            color: c.chart.indicator1,
+            width: 1.5,
+            enableTooltip: false,
+            enableTrackball: false,
+            animationDuration: 0,
+          ),
+        ],
+      _ => [
+          ColumnSeries<MacdPoint, DateTime>(
+            name: PriceChart.macdHistogramName,
+            dataSource: [for (final p in ind.macd) if (p.histogram != null) p],
+            xValueMapper: (p, _) => p.time,
+            yValueMapper: (p, _) => p.histogram,
+            pointColorMapper: (p, _) => p.histogram! >= 0 ? c.up.withValues(alpha: 0.5) : c.down.withValues(alpha: 0.5),
+            enableTooltip: false,
+            enableTrackball: false,
+            animationDuration: 0,
+          ),
+          LineSeries<MacdPoint, DateTime>(
+            name: PriceChart.macdLineName,
+            dataSource: ind.macd,
+            xValueMapper: (p, _) => p.time,
+            yValueMapper: (p, _) => p.macd,
+            color: c.chart.indicator1,
+            width: 1.5,
+            enableTooltip: false,
+            enableTrackball: false,
+            animationDuration: 0,
+          ),
+          LineSeries<MacdPoint, DateTime>(
+            name: PriceChart.macdSignalName,
+            dataSource: [for (final p in ind.macd) if (p.signal != null) p],
+            xValueMapper: (p, _) => p.time,
+            yValueMapper: (p, _) => p.signal,
+            color: c.chart.indicator2,
+            width: 1.5,
+            enableTooltip: false,
+            enableTrackball: false,
+            animationDuration: 0,
+          ),
+        ],
     };
     return Stack(
       children: [
@@ -392,6 +489,13 @@ class _PriceChartState extends State<PriceChart> {
             axisLabelFormatter: indicator == ChartIndicator.macd
                 ? (d) => ChartAxisLabel(d.value.toStringAsFixed(widget.instrument.precision), context.type.numSmall)
                 : null,
+            // خطّي 70 / 30 (كانوا جوّا مؤشر Syncfusion)
+            plotBands: indicator == ChartIndicator.rsi
+                ? [
+                    for (final level in const [ChartIndicatorSettings.rsiOverbought, ChartIndicatorSettings.rsiOversold])
+                      PlotBand(start: level, end: level, borderColor: c.chart.crosshair, borderWidth: 1),
+                  ]
+                : const [],
           ),
           // سلسلة مخفية على محور مخفي: بتعطي المحور الأفقي مداه بدون ما تأثر بالرأسي
           axes: const [NumericAxis(name: 'hidden', isVisible: false)],
@@ -407,8 +511,8 @@ class _PriceChartState extends State<PriceChart> {
               enableTrackball: false,
               animationDuration: 0,
             ),
+            ...technical,
           ],
-          indicators: [technical],
         ),
         PositionedDirectional(
           start: AppSpacing.xs,
