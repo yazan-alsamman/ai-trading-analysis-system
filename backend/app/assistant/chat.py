@@ -42,7 +42,7 @@ from app.services import triad_why
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "assistant_v1"
+PROMPT_VERSION = "assistant_v2"
 PROMPTS = Path(__file__).parent / "prompts"
 QUOTA_PREFIX = "aichat:quota:"
 RETRIES = 1
@@ -226,17 +226,16 @@ async def _price_lines(session: AsyncSession, instrument: Instrument) -> list[st
         f"(1m candle of {latest.ts:%Y-%m-%d %H:%M} UTC)"
     )
     try:
-        hourly = await market_service.get_candles(session, instrument.id, Timeframe.h1, limit=25)
+        # the same numbers as GET /market/instruments/{id}/quote, so the app and the AI agree
+        quote = await market_service.get_quote(session, instrument.id)
     except Exception:  # noqa: BLE001 - the 24 h figures are optional
-        logger.warning("ai chat: no hourly candles for the context", exc_info=True)
-        hourly = []
-    if len(hourly) >= 2 and hourly[0].close:
-        change = (latest.close - hourly[0].close) / hourly[0].close * 100
-        high = max(c.high for c in hourly)
-        low = min(c.low for c in hourly)
+        logger.warning("ai chat: no 24 h quote for the context", exc_info=True)
+        quote = None
+    if quote is not None and quote.change_24h is not None:
         line += (
-            f"; about 24 h change {change:+.2f}%; 24 h range {_fmt(low, digits)} - "
-            f"{_fmt(high, digits)}"
+            f"; 24 h change {quote.change_24h:+.2f}% (against {_fmt(quote.ref_price, digits)} "
+            f"at {quote.ref_ts:%Y-%m-%d %H:%M} UTC; quote this exact figure); 24 h range "
+            f"{_fmt(quote.low_24h, digits)} - {_fmt(quote.high_24h, digits)}"
         )
     age = utcnow() - latest.ts
     if age > timedelta(minutes=30):
@@ -278,10 +277,10 @@ async def _calendar_lines(session: AsyncSession) -> list[str]:
 
     now = utcnow()
     events = await calendar.latest_as_of(
-        session, now, now + timedelta(hours=48), currencies=["USD"], min_impact="high"
+        session, now, now + timedelta(days=7), currencies=["USD"], min_impact="high"
     )
     lines = []
-    for event in events[:6]:
+    for event in events[:8]:
         when = f"{event.scheduled_at:%Y-%m-%d %H:%M} UTC" if event.scheduled_at else "time n/a"
         extra = []
         if event.forecast:
@@ -293,7 +292,10 @@ async def _calendar_lines(session: AsyncSession) -> list[str]:
             + (", " + ", ".join(extra) if extra else "")
             + ")"
         )
-    return (["Upcoming high-impact USD events (next 48 h):", *lines]) if lines else []
+    if not lines:
+        # said outright, so the model neither invents events nor sends the user to a calendar
+        return ["Upcoming high-impact USD events (next 7 days): none in the platform data."]
+    return ["Upcoming high-impact USD events (next 7 days):", *lines]
 
 
 async def build_context(
@@ -326,6 +328,11 @@ async def build_context(
                 parts.extend(await build())
         except Exception:  # noqa: BLE001 - context is best effort, never fails the question
             logger.warning("ai chat: the %s context could not be built", name, exc_info=True)
+    if language == "ar":
+        parts.append(
+            "Reminder: write the whole answer in Arabic, with no English words (symbols such "
+            "as XAU/USD and indicator abbreviations such as RSI are fine)."
+        )
     return "\n".join(parts)
 
 

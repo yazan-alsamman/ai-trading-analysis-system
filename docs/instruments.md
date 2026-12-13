@@ -123,6 +123,12 @@ generators write `source = "seed"`.
 The 1m read endpoint and the WebSocket candle payloads include `spread` only when the candle
 has one. Higher timeframes never have it.
 
+`GET /api/v1/market/instruments/{id}/quote` (and `GET /api/v1/market/quotes?instrument_id=…`,
+repeated, up to 20) gives the latest price with `change_24h` (percent), `change_24h_abs`,
+`ref_price`/`ref_ts`, `high_24h`, `low_24h` and `market_closed`: the newest 1m close against the
+1m close at or before exactly 24 h earlier. The window ends at the newest candle, so a closed
+market shows its last trading day. The AI chat quotes the same figures (docs/ai-chat.md).
+
 `GET /api/v1/market/instruments/{id}/candles` takes `closed_only=true` to leave out the bar that
 is still forming (the newest bucket of every aggregate, and the running 1m bar). The answer
 then also carries `last_closed_bar` (unix seconds). The default (`false`) is unchanged, because

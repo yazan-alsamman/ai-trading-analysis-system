@@ -43,7 +43,11 @@ It runs in the backend only; ai-service is not involved.
    so 2 for the backend. A request waits up to 10 s for a slot, then gets 503 `busy` with
    `Retry-After: 10`, and no quota is taken.
 6. **Quota.** One unit of the daily quota is taken (Redis, per user per UTC day). When it is
-   used up: 429 with `Retry-After` = seconds to 00:00 UTC.
+   used up: 429 with `Retry-After` = seconds to 00:00 UTC. If the request is cancelled before a
+   result is stored (the client or a proxy hung up) the unit is given back. If the client gave
+   up but the server finished, the result is stored and counted: sending the same image again
+   (step 4) or `GET /analysis/chart-image` (history) returns it without a new unit. Both nginx
+   layers wait 150 s for this route, so a client should wait about 150 s too.
 7. **Gemini.** The official `google-genai` SDK, async (`client.aio.models.generate_content`),
    with one client per process.
    - The image goes first (`Part.from_bytes`), then the request text (language and hints).

@@ -18,6 +18,7 @@ from app.models.chart_analysis import ChartAnalysisRecord
 from app.models.user import UserRole
 from app.notifications import preferences as prefs_mod
 from app.vision import gemini, service
+from app.vision.images import prepare
 from app.vision.schemas import DISCLAIMERS
 from tests.test_chart_vision import FAKE_KEY, FakeClient, answer, png, response
 from tests.utils import bearer
@@ -294,3 +295,20 @@ async def test_busy_when_no_slot_is_free(
     assert (await client.get(f"{URL}/quota", headers=ah)).json()["used"] == 1
     fake.delay = 0.0
     assert (await post(client, ah, first if busy is a else second)).status_code == 200
+
+
+async def test_cancelled_request_gives_the_unit_back(
+    session: AsyncSession, people, fake, redis_client, monkeypatch
+) -> None:
+    """The client (or a proxy) hung up while the model was still working: the request is
+    cancelled before a result is stored, so the unit is given back."""
+    (alice, _), _ = people
+
+    async def hang(*_a, **_k):
+        raise asyncio.CancelledError
+
+    monkeypatch.setattr(gemini, "analyse", hang)
+    image = prepare(png(), get_settings().chart_image_max_bytes)
+    with pytest.raises(asyncio.CancelledError):
+        await service._analyse_new(session, redis_client, alice, image, "en", None, None, fake, b"")
+    assert (await service.quota(redis_client, alice))["used"] == 0
