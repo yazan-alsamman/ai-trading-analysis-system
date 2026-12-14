@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../models/push_message.dart';
+import 'local_push_notifications.dart';
 import 'push_platform.dart';
 
 /// R10a: التنفيذ الحقيقي (firebase_messaging + flutter_local_notifications للقناة
@@ -24,12 +27,16 @@ final class FirebasePushPlatform implements PushPlatform {
   AndroidFlutterLocalNotificationsPlugin? get _android =>
       _local.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
 
-  static PushMessage _message(RemoteMessage m) => PushMessage.fromRemote(
+  /// N2: رسالة data-only ما فيها `notification`، فالعنوان والنص من `data`
+  @visibleForTesting
+  static PushMessage messageOf(RemoteMessage m) => PushMessage.fromRemote(
         messageId: m.messageId,
-        title: m.notification?.title,
-        body: m.notification?.body,
+        title: m.notification?.title ?? _text(m.data['title']),
+        body: m.notification?.body ?? _text(m.data['body']),
         data: m.data,
       );
+
+  static String? _text(Object? value) => value is String && value.trim().isNotEmpty ? value.trim() : null;
 
   static void _log(String what, Object error) => debugPrint('Push: $what failed (${error.runtimeType})');
 
@@ -52,20 +59,54 @@ final class FirebasePushPlatform implements PushPlatform {
   Stream<String> get onTokenRefresh => _messaging.onTokenRefresh;
 
   @override
-  Stream<PushMessage> get onForegroundMessage => FirebaseMessaging.onMessage.map(_message);
+  Stream<PushMessage> get onForegroundMessage => FirebaseMessaging.onMessage.map(messageOf);
 
+  /// N2: ضغطة إشعار FCM (Android عرضو) أو إشعار بناه التطبيق (data-only)
   @override
-  Stream<PushMessage> get onMessageOpenedApp => FirebaseMessaging.onMessageOpenedApp.map(_message);
+  Stream<PushMessage> get onMessageOpenedApp {
+    unawaited(_ensureLocal());
+    return Stream.multi((controller) {
+      final fcm = FirebaseMessaging.onMessageOpenedApp.map(messageOf).listen(controller.add, onError: controller.addError);
+      final local = _localTaps.stream.listen(controller.add);
+      controller.onCancel = () {
+        unawaited(fcm.cancel());
+        unawaited(local.cancel());
+      };
+    });
+  }
 
   @override
   Future<PushMessage?> initialMessage() async {
     try {
       final m = await _messaging.getInitialMessage();
-      return m == null ? null : _message(m);
+      if (m != null) return messageOf(m);
     } catch (e) {
       _log('initial message', e);
+    }
+    return _localLaunchMessage();
+  }
+
+  /// N2: التطبيق انفتح من إشعار محلي (data-only) وهو مسكّر. مرة وحدة بس متل
+  /// `getInitialMessage` (تفاصيل الإطلاق بتضل طول عمر العملية).
+  Future<PushMessage?> _localLaunchMessage() async {
+    if (_launchRead) return null;
+    _launchRead = true;
+    try {
+      await _ensureLocal();
+      final details = await _local.getNotificationAppLaunchDetails();
+      if (details == null || !details.didNotificationLaunchApp) return null;
+      return decodePushPayload(details.notificationResponse?.payload);
+    } catch (e) {
+      _log('local launch details', e);
       return null;
     }
+  }
+
+  bool _launchRead = false;
+  final _localTaps = StreamController<PushMessage>.broadcast();
+
+  void _onLocalTap(NotificationResponse response) {
+    if (decodePushPayload(response.payload) case final message?) _localTaps.add(message);
   }
 
   @override
@@ -112,22 +153,25 @@ final class FirebasePushPlatform implements PushPlatform {
     }
   }
 
-  bool _initialized = false;
+  Future<void>? _initialized;
+
+  /// R10b: أيقونة الإشعار الصغيرة نفسها لأي إشعار من flutter_local_notifications
+  /// (FCM بياخدها من الـ manifest: default_notification_icon). N2: + ضغطة الإشعار
+  /// المحلي. مرة وحدة؛ فشلها ما بيوقّف شي.
+  Future<void> _ensureLocal() => _initialized ??= () async {
+        try {
+          await _local.initialize(
+            settings: pushInitializationSettings,
+            onDidReceiveNotificationResponse: _onLocalTap,
+          );
+        } catch (e) {
+          _log('local notifications init', e);
+        }
+      }();
 
   @override
   Future<void> ensureChannel({required String name, required String description}) async {
-    // R10b: أيقونة الإشعار الصغيرة نفسها لأي إشعار من flutter_local_notifications
-    // (FCM بياخدها من الـ manifest: default_notification_icon). فشلها ما بيوقّف القناة.
-    if (!_initialized) {
-      _initialized = true;
-      try {
-        await _local.initialize(
-          settings: const InitializationSettings(android: AndroidInitializationSettings(kPushSmallIcon)),
-        );
-      } catch (e) {
-        _log('local notifications init', e);
-      }
-    }
+    await _ensureLocal();
     try {
       await _android?.createNotificationChannel(AndroidNotificationChannel(
         kPushChannelId,

@@ -12,6 +12,14 @@ const Color kIconBackground = Color(0xFF13131A);
 const Color kIconGold = Color(0xFFE2BD72);
 const Color kIconViolet = Color(0xFFB9A0FF);
 
+/// N2: لون الإشعار الوحيد (= kPushAccentColor + @color/notification_accent)
+const Color kNotifyAccent = kIconGold;
+
+/// N2: الأيقونة الكبيرة للإشعار: res/drawable-nodpi/ic_notify_large.png
+/// (Android بيعرضها 64dp = 192 px على xxhdpi)
+const String kNotifyLargeName = 'ic_notify_large';
+const int kNotifyLargePx = 192;
+
 /// الهالة الذهبية الناعمة متل Welcome (BrandGlow بالغامق: 0.22 → 0.099 → 0)
 const List<double> kGlowAlphas = [0.22, 0.22 * 0.45, 0];
 

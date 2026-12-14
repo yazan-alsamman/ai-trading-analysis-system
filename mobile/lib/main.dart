@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,6 +10,7 @@ import 'app/app.dart';
 import 'core/debug_tools.dart';
 import 'core/storage/preferences_provider.dart';
 import 'features/notifications/data/firebase_push_platform.dart';
+import 'features/notifications/data/local_push_notifications.dart';
 import 'features/notifications/data/push_platform.dart';
 
 // ═══════════════════════════════════════════════════════════
@@ -75,6 +77,9 @@ Future<void> main() async {
 Future<PushPlatform> _startPush() async {
   try {
     await Firebase.initializeApp();
+    // N2: رسائل الخلفية: فيها `notification` = Android بيعرضها (ما تغيّر)؛
+    // data-only = التطبيق بيبني الإشعار (أيقونة كبيرة + لون + قناة + ضغطة)
+    FirebaseMessaging.onBackgroundMessage(firebaseBackgroundMessageHandler);
     return FirebasePushPlatform();
   } catch (e) {
     debugPrint('Push: Firebase not available (${e.runtimeType})');

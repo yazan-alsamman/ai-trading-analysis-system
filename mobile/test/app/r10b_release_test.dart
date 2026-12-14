@@ -213,14 +213,17 @@ void main() {
       expect(File('$_res/drawable/ic_stat_notification.xml').existsSync(), isFalse, reason: 'old bell removed');
       expect(manifest, contains('android:resource="@drawable/ic_stat_notify"'));
       expect(kPushSmallIcon, 'ic_stat_notify');
-      expect(File('lib/features/notifications/data/firebase_push_platform.dart').readAsStringSync(),
+      // N2: الإعدادات بملف واحد، والتنفيذ الحقيقي بيستعملها
+      expect(File('lib/features/notifications/data/local_push_notifications.dart').readAsStringSync(),
           contains('AndroidInitializationSettings(kPushSmallIcon)'));
+      expect(File('lib/features/notifications/data/firebase_push_platform.dart').readAsStringSync(),
+          contains('settings: pushInitializationSettings'));
     });
 
-    test('notification colour = brand gold (light shade / dark shade)', () {
+    test('notification colour = brand gold #E2BD72 everywhere (N2: no light / dark split)', () {
       expect(manifest, contains('android:resource="@color/notification_accent"'));
-      expect(_read('$_res/values/colors.xml'), contains('<color name="notification_accent">#7C540D</color>'));
-      expect(_read('$_res/values-night/colors.xml'), contains('<color name="notification_accent">#E2BD72</color>'));
+      expect(_read('$_res/values/colors.xml'), contains('<color name="notification_accent">#E2BD72</color>'));
+      expect(File('$_res/values-night/colors.xml').existsSync(), isFalse);
     });
   });
 

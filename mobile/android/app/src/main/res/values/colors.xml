@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- R10a / R10b: notification accent = brand gold (light theme AppPalette.accent,
-         readable on a light notification shade); values-night = the dark-theme gold. -->
-    <color name="notification_accent">#7C540D</color>
+    <!-- N2 (2026-12-14): one notification colour everywhere = the dark-theme brand gold
+         (DarkPalette.accent). FCM uses it from the manifest (default_notification_color);
+         flutter_local_notifications uses the same value (kPushAccentColor). No light / dark split. -->
+    <color name="notification_accent">#E2BD72</color>
 </resources>

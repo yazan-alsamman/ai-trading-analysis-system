@@ -2,7 +2,8 @@
 // التشغيل (من mobile/):  flutter test tool/launcher_icon/generate_icons_test.dart
 // بيكتب: res/drawable (foreground / background / monochrome / ic_stat_notify)،
 // res/mipmap-anydpi-v26 (ic_launcher + ic_launcher_round)، الـ PNG القديمة
-// mipmap-mdpi … xxxhdpi، ومعاينات بـ build/icon_preview/ (git-ignored).
+// mipmap-mdpi … xxxhdpi، N2: الأيقونة الكبيرة للإشعار drawable-nodpi/ic_notify_large.png
+// (192 px)، ومعاينات بـ build/icon_preview/ (git-ignored).
 // مش جزء من `flutter test` العادي (برّا test/).
 
 import 'dart:io';
@@ -130,6 +131,10 @@ void main() {
       await _legacy('$_res/mipmap-$name/ic_launcher_round.png', d, _Mask.circle);
     }
 
+    // ── N2: الأيقونة الكبيرة للإشعار (أيقونة التطبيق كاملة: بلاطة غامقة + توهّج) ──
+    await _png('$_res/drawable-nodpi/$kNotifyLargeName.png', kNotifyLargePx, kNotifyLargePx,
+        (c) => _masked(c, _Mask.roundedSquare, Offset.zero, kNotifyLargePx.toDouble()));
+
     // ── previews (build/, git-ignored) ──
     await _png('$_preview/launcher_round.png', 384, 384, (c) => _masked(c, _Mask.circle, Offset.zero, 384));
     await _png('$_preview/launcher_square.png', 384, 384, (c) => _masked(c, _Mask.roundedSquare, Offset.zero, 384));
@@ -162,13 +167,15 @@ void main() {
       }
     });
 
-    // أيقونة الإشعار: أبيض على شريط حالة غامق، وملوّنة ذهبي على إشعار فاتح
-    await _png('$_preview/notification_icon.png', 760, 320, (c) {
+    // أيقونة الإشعار: أبيض على شريط حالة غامق، وملوّنة ذهبي (N2: #E2BD72 بس)
+    // على إشعار غامق وفاتح
+    await _png('$_preview/notification_icon.png', 760, 480, (c) {
       c.drawRect(const Rect.fromLTWH(0, 0, 760, 160), Paint()..color = const Color(0xFF202124));
-      c.drawRect(const Rect.fromLTWH(0, 160, 760, 160), Paint()..color = const Color(0xFFFFFFFF));
+      c.drawRect(const Rect.fromLTWH(0, 160, 760, 160), Paint()..color = const Color(0xFF2D2E31));
+      c.drawRect(const Rect.fromLTWH(0, 320, 760, 160), Paint()..color = const Color(0xFFFFFFFF));
       var x = 20.0;
       for (final px in [24.0, 36.0, 48.0, 72.0, 96.0]) {
-        for (final (y, color) in [(20.0, const Color(0xFFFFFFFF)), (180.0, const Color(0xFF7C540D))]) {
+        for (final (y, color) in [(20.0, const Color(0xFFFFFFFF)), (180.0, kNotifyAccent), (340.0, kNotifyAccent)]) {
           c
             ..save()
             ..translate(x, y)
@@ -177,6 +184,32 @@ void main() {
           c.restore();
         }
         x += px + 40;
+      }
+    });
+
+    // N2: الأيقونة الصغيرة بالذهبي لحالها (حجم كبير للمعاينة)
+    await _png('$_preview/notification_small_gold.png', 192, 192, (c) {
+      c
+        ..drawRect(const Rect.fromLTWH(0, 0, 192, 192), Paint()..color = const Color(0xFF2D2E31))
+        ..scale(192 / kNotifySize);
+      _glyph(c, kNotifyPlacement, gold: kNotifyAccent, violet: kNotifyAccent);
+    });
+
+    // N2: الأيقونة الكبيرة بحجمها (192 px) + على إشعار فاتح وغامق (64dp)
+    await _png('$_preview/notification_large_icon.png', kNotifyLargePx, kNotifyLargePx,
+        (c) => _masked(c, _Mask.roundedSquare, Offset.zero, kNotifyLargePx.toDouble()));
+    await _png('$_preview/notification_n2.png', 900, 400, (c) {
+      for (final (row, shade) in [(0, const Color(0xFF2D2E31)), (1, const Color(0xFFF1F1F1))]) {
+        final top = row * 200.0;
+        c.drawRect(Rect.fromLTWH(0, top, 900, 200), Paint()..color = shade);
+        // الصغيرة (ذهبي) فوق يسار، الكبيرة يمين متل Android 9
+        c
+          ..save()
+          ..translate(24, top + 24)
+          ..scale(48 / kNotifySize);
+        _glyph(c, kNotifyPlacement, gold: kNotifyAccent, violet: kNotifyAccent);
+        c.restore();
+        _masked(c, _Mask.roundedSquare, Offset(900 - 24 - 144, top + 28), 144);
       }
     });
   });
