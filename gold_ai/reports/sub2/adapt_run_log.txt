@@ -1,0 +1,88 @@
+$50:r50_retouch 4 options
+COMP:composite_macd 4 options
+LEVELS:break_ASIA 4 options
+LEVELS:break_H4 10 options
+LEVELS:break_PD 4 options
+LEVELS:break_PW 4 options
+LEVELS:break_ROUND 4 options
+MODEL:asia_break 4 options
+MODEL:autocorr_switch 10 options
+MODEL:composite_macd 4 options
+MODEL:down_streak_trend 10 options
+MODEL:drop_from_high_trend 10 options
+MODEL:failed_break_trend 10 options
+MODEL:fix_am_follow 4 options
+MODEL:fix_pm_follow 4 options
+MODEL:jpy_haven 4 options
+MODEL:lvl_asia 4 options
+MODEL:lvl_pd 4 options
+MODEL:lvl_pivot 4 options
+MODEL:lvl_pw 4 options
+MODEL:lvl_r50 4 options
+MODEL:m15_impulse_fade 10 options
+MODEL:m15_impulse_follow 10 options
+MODEL:orb_london 4 options
+MODEL:orb_ny 4 options
+MODEL:pd_sweep 4 options
+MODEL:r50_retouch 4 options
+MODEL:rsi2_m15_trend 10 options
+MODEL:rsi_dip_trend 4 options
+MODEL:rsi_m5_30_h4 4 options
+MODEL:silver_gap 10 options
+MODEL:spx_haven 10 options
+MODEL:tsmom 4 options
+MODEL:vwap_dip_trend 10 options
+MODEL:vwap_pullback 4 options
+MODEL:zscore_dip_trend 10 options
+T_SWARM:COMPRESS 10 options
+T_SWARM:DAYEXT 10 options
+T_SWARM:IMPULSE 10 options
+T_SWARM:LEVEL 10 options
+T_SWARM:NEAR-INV 10 options
+T_SWARM:PULLBACK 10 options
+T_SWARM:SESSION 10 options
+T_SWARM:TIMEGRID 10 options
+T_TREND:all 10 options
+ZONES:zone_bounce 10 options
+ZONES:zone_break 10 options
+  ntr = cnt.sum(1)
+                    book                period  sharpe  sharpe_ex_top10  top10%  win_months%  maxDD/vol  trades/day
+          v2b FIXED (26)      2021-07..2025-06   1.602            0.762  52.857       58.333     -0.869         NaN
+ADAPTIVE (47, quarterly)      2021-07..2025-06   0.328           -0.590 277.809       45.833     -1.994      28.182
+          v2b FIXED (26) TEST 2025-07..2026-11   2.018            0.173  91.688       70.588     -0.562         NaN
+ADAPTIVE (47, quarterly) TEST 2025-07..2026-11   2.447            0.620  75.396       76.471     -0.416      64.708
+          v2b FIXED (26)  ALL 2021-07..2026-11   1.715            1.032  40.217       61.538     -0.783         NaN
+ADAPTIVE (47, quarterly)  ALL 2021-07..2026-11   1.097            0.345  68.779       53.846     -1.549      37.418
+
+engines on per quarter: mean 34.0 min 22 max 43
+quarter
+2021-07-01    35
+2021-10-01    34
+2022-01-01    26
+2022-04-01    22
+2022-07-01    26
+2022-10-01    25
+2023-01-01    29
+2023-04-01    29
+2023-07-01    29
+2023-10-01    31
+2024-01-01    38
+2024-04-01    29
+2024-07-01    33
+2024-10-01    39
+2025-01-01    41
+2025-04-01    43
+2025-07-01    38
+2025-10-01    38
+2026-01-01    38
+2026-04-01    41
+2026-07-01    43
+2026-10-01    42
+
+option changes per engine (median): 10.0 | engines never on: []
+2021 adaptive Sharpe -1.67
+2022 adaptive Sharpe -1.44
+2023 adaptive Sharpe 0.86
+2024 adaptive Sharpe 0.77
+2025 adaptive Sharpe 2.45
+2026 adaptive Sharpe 2.03

@@ -230,3 +230,5 @@
 {"utc": "2026-12-13T14:39:21+00:00", "experiment": "V2B_EXIT", "status": "finished", "commit": "2e5a4c21f17d48a5b00e5c84bf03b3dde7bbf5fd+dirty", "plan": "6bc1d7ef3483", "chosen": "E0"}
 {"utc": "2026-12-14T17:36:51+00:00", "experiment": "DD_BRAKE", "status": "started", "commit": "b363f1102acc6d3bcd4e9f118d59d8fd2440974b+dirty", "plan": "dc6e3c7b984a"}
 {"utc": "2026-12-14T17:37:25+00:00", "experiment": "DD_BRAKE", "status": "finished", "commit": "b363f1102acc6d3bcd4e9f118d59d8fd2440974b+dirty", "plan": "dc6e3c7b984a", "chosen": "X 2.0 | P L20 f0.5"}
+{"utc": "2026-12-14T23:36:33+00:00", "experiment": "ADAPT_RUN", "status": "started", "commit": "6150c116c38ee54eaba94d378c8a458f963f362a+dirty", "plan": "f2ca102e0c45"}
+{"utc": "2026-12-14T23:38:25+00:00", "experiment": "ADAPT_RUN", "status": "finished", "commit": "6150c116c38ee54eaba94d378c8a458f963f362a+dirty", "plan": "f2ca102e0c45"}
