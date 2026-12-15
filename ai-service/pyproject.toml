@@ -27,7 +27,12 @@ dependencies = [
 # trading-indicators is the repo's libs/indicators (app/strategies, app/management): not on PyPI,
 # so install it first (`pip install -e ../libs/indicators`; uv reads tool.uv.sources). It stays
 # out of the base dependencies until the production image can see libs/ (stage F).
-research = ["matplotlib>=3.8", "scikit-learn>=1.8", "lightgbm>=4.5", "trading-indicators"]
+research = [
+  "matplotlib>=3.8", "scikit-learn>=1.8", "lightgbm>=4.5", "trading-indicators",
+  # gold-news sentiment data (docs/sentiment/PREREG_SENTIMENT.md): FinancialPhraseBank from the
+  # Hugging Face hub, the gold headlines from Kaggle, the notebook; Yahoo GC=F for gate G2
+  "pyarrow>=15", "datasets>=3.0", "kaggle>=1.7", "jupyter>=1.1", "yfinance>=1.0",
+]
 dev = [
   "pytest>=8", "httpx>=0.27", "ruff>=0.6", "pandas>=2.2", "pyarrow>=15", "matplotlib>=3.8",
   "scikit-learn>=1.8", "lightgbm>=4.5", "trading-indicators",
@@ -49,9 +54,19 @@ include = ["app*"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# Archived research notebooks: kept as run (their looks are disclosed in TRIALS.md); not linted.
+extend-exclude = ["notebooks"]
+
+[tool.ruff.format]
+# Frozen research code: reformatting would change ai-service/app/research after the news
+# freeze (news_final.code_identity refuses the read then).
+exclude = ["app/research/sentiment/qwen.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"tools/research/finbert_validation_fit.py" = ["E402", "E501"]  # a one-off research script
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
