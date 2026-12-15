@@ -7,6 +7,7 @@ import '../../core/theme/theme_context.dart';
 import '../../core/widgets/offline_banner.dart';
 import '../../l10n/app_localizations.dart';
 import 'nav_label_scale.dart';
+import 'secure_connection_banner.dart';
 import 'shell_tab.dart';
 
 /// الهيكل الرئيسي بعد تسجيل الدخول: 5 تبويبات + شريط "غير متصل"
@@ -99,6 +100,7 @@ class _AppShellState extends ConsumerState<AppShell> with SingleTickerProviderSt
         bottomNavigationBar: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            const SecureConnectionBanner(),
             const OfflineBanner(),
             // R7c3: الأسماء سطر واحد بأي حجم خط (بتصغر لتساع، ولا كسر كلمة)
             NavLabelFit(

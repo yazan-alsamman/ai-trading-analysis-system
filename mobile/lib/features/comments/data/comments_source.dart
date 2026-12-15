@@ -18,11 +18,27 @@ abstract interface class CommentsSource {
 /// صفحة تعليقات (`Page[NewsCommentRead]`)؛ [nextOffset] بيحسب يلي انرمى كمان
 @immutable
 final class CommentsPage {
-  const CommentsPage({required this.items, required this.hasMore, required this.nextOffset});
+  const CommentsPage({
+    required this.items,
+    required this.hasMore,
+    required this.nextOffset,
+    this.moreReplies = const {},
+  });
 
   final List<Comment> items;
   final bool hasMore;
   final int nextOffset;
+
+  /// AUD1a: تعليق رئيسي إله ردود أكتر من يلي وصلوا (`more_replies`) → الـ
+  /// offset تبع صفحة ردوده الجاية (= عدد الردود يلي إجوا معه)
+  final Map<String, int> moreReplies;
+}
+
+/// AUD1a: ردود تعليق رئيسي واحد بصفحات (`GET /posts/{id}/comments?parent_id=
+/// &limit=&offset=` → `Page[CommentRead]`، الأقدم أول). المنشورات بس: الأخبار
+/// بتجيب كل الردود بالقائمة المسطّحة.
+abstract interface class RepliesPagingSource {
+  Future<CommentsPage> repliesPage(String threadId, String parentId, {required int offset});
 }
 
 /// R6a-news: تعليقات الأخبار (docs/news-comments.md): صفحات، رد (مستويين)،

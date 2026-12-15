@@ -339,7 +339,16 @@ class AppLocalizations {
       'passwordAndSecurity': 'Password & security',
       'passwordAndSecuritySubtitle': 'Change your password',
       'settings': 'Settings',
-      'settingsSubtitle': 'Appearance, language, notifications, risk limits',
+      'settingsSubtitle': 'Appearance, language, low data mode',
+      // AUD1a: ساعة الجهاز + WebView قديم + ردود أكتر
+      'secureConnectionFailedTitle': 'Couldn’t connect securely',
+      'checkDeviceDateTimeHint': 'Check your phone’s date and time, then try again.',
+      'apiErrCertificate': 'Couldn’t connect securely. Check your phone’s date and time, then try again.',
+      'webViewOldHint': 'Pages may not show correctly. Update Android System WebView from Google Play.',
+      'webViewUpdate': 'Update',
+      'webViewHintDismiss': 'Dismiss',
+      'webViewUpdateFailed': 'Couldn’t open Google Play.',
+      'commentsShowMoreReplies': 'Show more replies',
       'helpAndAbout': 'Help & about',
       'helpAndAboutSubtitle': 'Questions, legal and app version',
       'save': 'Save',
@@ -1907,7 +1916,16 @@ class AppLocalizations {
       'passwordAndSecurity': 'كلمة المرور والأمان',
       'passwordAndSecuritySubtitle': 'غيّر كلمة المرور',
       'settings': 'الإعدادات',
-      'settingsSubtitle': 'المظهر، اللغة، الإشعارات، حدود المخاطرة',
+      'settingsSubtitle': 'المظهر، اللغة، وضع البيانات المنخفضة',
+      // AUD1a
+      'secureConnectionFailedTitle': 'تعذّر الاتصال الآمن',
+      'checkDeviceDateTimeHint': 'تحقّق من تاريخ ووقت هاتفك، ثم حاول مرة أخرى.',
+      'apiErrCertificate': 'تعذّر الاتصال الآمن. تحقّق من تاريخ ووقت هاتفك، ثم حاول مرة أخرى.',
+      'webViewOldHint': 'قد لا تظهر الصفحات بشكل صحيح. حدّث Android System WebView من Google Play.',
+      'webViewUpdate': 'تحديث',
+      'webViewHintDismiss': 'إغلاق',
+      'webViewUpdateFailed': 'تعذّر فتح Google Play.',
+      'commentsShowMoreReplies': 'عرض المزيد من الردود',
       'helpAndAbout': 'المساعدة وحول التطبيق',
       'helpAndAboutSubtitle': 'أسئلة، معلومات قانونية، نسخة التطبيق',
       'save': 'حفظ',
@@ -3477,6 +3495,14 @@ class AppLocalizations {
   String get passwordAndSecuritySubtitle => _v('passwordAndSecuritySubtitle');
   String get settings => _v('settings');
   String get settingsSubtitle => _v('settingsSubtitle');
+  String get secureConnectionFailedTitle => _v('secureConnectionFailedTitle');
+  String get checkDeviceDateTimeHint => _v('checkDeviceDateTimeHint');
+  String get apiErrCertificate => _v('apiErrCertificate');
+  String get webViewOldHint => _v('webViewOldHint');
+  String get webViewUpdate => _v('webViewUpdate');
+  String get webViewHintDismiss => _v('webViewHintDismiss');
+  String get webViewUpdateFailed => _v('webViewUpdateFailed');
+  String get commentsShowMoreReplies => _v('commentsShowMoreReplies');
   String get helpAndAbout => _v('helpAndAbout');
   String get helpAndAboutSubtitle => _v('helpAndAboutSubtitle');
   String get save => _v('save');

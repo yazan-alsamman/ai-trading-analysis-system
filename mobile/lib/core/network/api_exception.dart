@@ -1,3 +1,5 @@
+import 'dart:io' show TlsException;
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
@@ -42,7 +44,11 @@ enum ApiErrorKind {
   /// 5xx، أو استجابة ما بتنفهم
   server,
 
-  /// أي شي تاني (طلب انلغى، شهادة مرفوضة، رمز غير متوقّع)
+  /// AUD1a: شهادة مرفوضة / مصافحة TLS فشلت (غالبًا تاريخ الجهاز غلط).
+  /// مش "غير متصل": الشاشة بتعرض "Check your phone's date and time" + Try again
+  certificate,
+
+  /// أي شي تاني (طلب انلغى، رمز غير متوقّع)
   unknown,
 }
 
@@ -93,6 +99,10 @@ final class ApiException implements Exception {
   factory ApiException.fromDio(DioException error, {DateTime Function() now = DateTime.now}) {
     final inner = error.error;
     if (inner is ApiException) return inner;
+    // الشهادة ما بتنقبل أبدًا: منسمّي الخطأ بس (بدون نص: ممكن فيه العنوان)
+    if (isCertificateFailure(inner)) {
+      return const ApiException(ApiErrorKind.certificate);
+    }
     switch (error.type) {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
@@ -101,8 +111,9 @@ final class ApiException implements Exception {
         return const ApiException(ApiErrorKind.timeout);
       case DioExceptionType.connectionError:
         return const ApiException(ApiErrorKind.network);
-      case DioExceptionType.cancel:
       case DioExceptionType.badCertificate:
+        return const ApiException(ApiErrorKind.certificate);
+      case DioExceptionType.cancel:
         return ApiException(ApiErrorKind.unknown, message: error.message);
       case DioExceptionType.badResponse:
         final response = error.response;
@@ -117,6 +128,15 @@ final class ApiException implements Exception {
         // SocketException / HandshakeException وصلوا هون بدون نوع: ما في وصول
         return ApiException(ApiErrorKind.network, message: inner?.toString());
     }
+  }
+
+  /// AUD1a: فشل TLS (HandshakeException / TlsException، أو نص BoringSSL
+  /// `CERTIFICATE_VERIFY_FAILED` لما الخطأ واصل ملفوف)
+  static bool isCertificateFailure(Object? error) {
+    if (error == null) return false;
+    if (error is TlsException) return true;
+    final text = error.toString();
+    return text.contains('CERTIFICATE_VERIFY_FAILED') || text.contains('HandshakeException');
   }
 
   /// من رمز الحالة + جسم الخطأ + الـ headers

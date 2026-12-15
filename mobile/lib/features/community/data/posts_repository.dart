@@ -96,15 +96,43 @@ CommentsPage parsePostThreadsPage(Object? raw, {required int requestedOffset, St
   final rawItems = json?.raw['items'];
   if (json == null || rawItems is! List) throw const FormatException('Not a page');
   final items = <Comment>[];
+  final moreReplies = <String, int>{};
   for (final item in rawItems) {
     final thread = Json.from(item);
     if (thread == null) continue;
     final top = _postComment(thread, meId);
     if (top != null) items.add(top);
-    for (final reply in thread.objects('replies')) {
+    final replies = thread.objects('replies');
+    for (final reply in replies) {
       final c = _postComment(reply, meId);
       if (c != null) items.add(top == null ? c.asTopLevel() : c);
     }
+    // AUD1a: أكتر من 20 رد → "Show more replies" (offset = يلي وصلوا inline)
+    if (top != null && thread.boolean('more_replies') == true) moreReplies[top.id] = replies.length;
+  }
+  final offset = json.integer('offset') ?? requestedOffset;
+  final next = offset + rawItems.length;
+  final total = json.integer('total');
+  return CommentsPage(
+    items: items,
+    hasMore: rawItems.isNotEmpty && total != null && next < total,
+    nextOffset: next,
+    moreReplies: moreReplies,
+  );
+}
+
+/// AUD1a: `Page[CommentRead]` لردود تعليق واحد ([parentId]) → صفحة؛ الـ offset
+/// بيعدّ ردود هالتعليق بس (متل الخادم)
+CommentsPage parsePostRepliesPage(Object? raw, {required String parentId, required int requestedOffset, String? meId}) {
+  final json = Json.from(raw);
+  final rawItems = json?.raw['items'];
+  if (json == null || rawItems is! List) throw const FormatException('Not a page');
+  final items = <Comment>[];
+  for (final item in rawItems) {
+    final reply = Json.from(item);
+    if (reply == null) continue;
+    final c = _postComment(Json({...reply.raw, 'parent_id': parentId}), meId);
+    if (c != null) items.add(c);
   }
   final offset = json.integer('offset') ?? requestedOffset;
   final next = offset + rawItems.length;
@@ -152,7 +180,7 @@ abstract interface class PostsRepository implements ThreadedCommentsSource {
 //   POST   /reports {target_type: post, target_id, reason 3–500}   → 201 / 200 (بلّغت قبل)
 // `direction` ما بينبعت (الـ composer ما فيه هالخيار). ما في polling.
 
-class ApiPostsRepository implements PostsRepository {
+class ApiPostsRepository implements PostsRepository, RepliesPagingSource {
   ApiPostsRepository(this._client, {this.currentUserId, this.pageSize = 20, this.commentsPageSize = 50});
 
   final ApiClient _client;
@@ -256,6 +284,17 @@ class ApiPostsRepository implements PostsRepository {
       '/posts/${_id(postId)}/comments',
       query: {'limit': commentsPageSize, 'offset': from},
       decode: (raw) => parsePostThreadsPage(raw, requestedOffset: from, meId: currentUserId),
+    );
+  }
+
+  /// AUD1a: باقي ردود تعليق (بعد الـ 20 inline)
+  @override
+  Future<CommentsPage> repliesPage(String postId, String parentId, {required int offset}) {
+    final from = offset < 0 ? 0 : offset;
+    return _client.get<CommentsPage>(
+      '/posts/${_id(postId)}/comments',
+      query: {'parent_id': parentId, 'limit': commentsPageSize, 'offset': from},
+      decode: (raw) => parsePostRepliesPage(raw, parentId: parentId, requestedOffset: from, meId: currentUserId),
     );
   }
 

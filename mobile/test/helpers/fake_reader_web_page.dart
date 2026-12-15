@@ -3,6 +3,7 @@
 
 import 'package:flutter/widgets.dart';
 
+import 'package:trading_app/core/web/web_view_health.dart';
 import 'package:trading_app/features/news/widgets/reader_web_page.dart';
 
 /// كل الصفحات يلي انعملت بالاختبار (عادةً وحدة لكل قارئ)
@@ -69,5 +70,6 @@ final class FakeReaderWebPage implements ReaderWebPage {
 
   void finish() => events.onPageFinished(history.isEmpty ? '' : history.last);
 
-  void failMainFrame() => events.onMainFrameError();
+  /// AUD1a: [kind] = شهادة / TLS (تلميح تاريخ ووقت الجهاز)
+  void failMainFrame({WebLoadError kind = WebLoadError.general}) => events.onMainFrameError(kind: kind);
 }

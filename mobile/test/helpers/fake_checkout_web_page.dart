@@ -3,6 +3,7 @@
 
 import 'package:flutter/widgets.dart';
 
+import 'package:trading_app/core/web/web_view_health.dart';
 import 'package:trading_app/features/community/widgets/checkout_web_page.dart';
 
 final class FakeCheckoutPages {
@@ -68,5 +69,6 @@ final class FakeCheckoutWebPage implements CheckoutWebPage {
   /// "خلصت" بس ما في شي (صفحة بيضا: `about:blank`)
   void finishBlank() => events.onPageFinished('about:blank');
 
-  void failMainFrame() => events.onMainFrameError();
+  /// AUD1a: [kind] = شهادة / TLS (تلميح تاريخ ووقت الجهاز)
+  void failMainFrame({WebLoadError kind = WebLoadError.general}) => events.onMainFrameError(kind: kind);
 }

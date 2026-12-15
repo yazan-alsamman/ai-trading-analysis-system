@@ -220,7 +220,7 @@ void main() {
     test('R8c: the real WebView sends an SSL error to the error state (certificate never accepted)', () {
       final source = File('lib/features/community/widgets/checkout_web_page.dart').readAsStringSync();
       final ssl = source.substring(source.indexOf('onSslAuthError:'));
-      expect(ssl.substring(0, ssl.indexOf('},')), allOf(contains('error.cancel()'), contains('onMainFrameError()')));
+      expect(ssl.substring(0, ssl.indexOf('},')), allOf(contains('error.cancel()'), contains('onMainFrameError(kind: WebLoadError.certificate)')));
       expect(source, isNot(contains('error.proceed()')));
     });
 

@@ -15,6 +15,7 @@ String checkoutErrorText(AppLocalizations l10n, Object error, {required String e
     ApiErrorKind.validation when error.statusCode == 400 => l10n.checkoutOwnPlan,
     ApiErrorKind.conflict => l10n.checkoutAlreadySubscribed(expertName),
     ApiErrorKind.unauthorized => l10n.checkoutSignedOut,
+    ApiErrorKind.certificate => apiErrorText(l10n, error),
     ApiErrorKind.rateLimited => switch (error.retryAfter) {
         final wait? when wait > Duration.zero => l10n.checkoutRateLimitedIn(waitText(l10n, wait)),
         _ => l10n.checkoutRateLimited,
@@ -31,7 +32,7 @@ String subscriptionActionErrorText(AppLocalizations l10n, Object error) {
   return switch (error.kind) {
     // انتهى أو تغيّر عالخادم: الحالة انقرت من جديد
     ApiErrorKind.conflict || ApiErrorKind.notFound => l10n.subscriptionChangedOnServer,
-    ApiErrorKind.rateLimited || ApiErrorKind.unauthorized => apiErrorText(l10n, error),
+    ApiErrorKind.rateLimited || ApiErrorKind.unauthorized || ApiErrorKind.certificate => apiErrorText(l10n, error),
     _ => l10n.expertActionFailed,
   };
 }

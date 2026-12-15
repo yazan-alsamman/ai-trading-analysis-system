@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../../../core/web/web_view_health.dart';
+
 // ═══════════════════════════════════════════════════════════
 // صفحة الدفع (R8) - webview_flutter ورا interface صغير
 // ═══════════════════════════════════════════════════════════
@@ -128,7 +130,8 @@ final class CheckoutPageEvents {
   final void Function(int progress) onProgress;
   /// المستند خلص ([url] = رابطه إذا معروف)
   final void Function(String? url) onPageFinished;
-  final void Function() onMainFrameError;
+  /// AUD1a: [WebLoadError.certificate] = شهادة / TLS (تلميح تاريخ ووقت الجهاز)
+  final void Function({WebLoadError kind}) onMainFrameError;
 
   /// تنقّل رئيسي انمنع (host تاني). قبل ما تخلص الصفحة = ما في صفحة → خطأ.
   final void Function() onNavigationBlocked;
@@ -183,7 +186,11 @@ class WebViewCheckoutPage implements CheckoutWebPage {
           _events.onPageFinished(url);
         },
         onWebResourceError: (error) {
-          if (error.isForMainFrame ?? !_finishedLoading) _events.onMainFrameError();
+          if (error.isForMainFrame ?? !_finishedLoading) {
+            _events.onMainFrameError(
+              kind: isCertificateWebError(error) ? WebLoadError.certificate : WebLoadError.general,
+            );
+          }
         },
         onHttpError: (error) {
           // صفحة الفورم بترجع 422 مع الفورم نفسه (بطاقة غلط): مش خطأ تحميل
@@ -196,7 +203,7 @@ class WebViewCheckoutPage implements CheckoutWebPage {
         },
         onSslAuthError: (error) {
           error.cancel();
-          _events.onMainFrameError();
+          _events.onMainFrameError(kind: WebLoadError.certificate);
         },
       ));
   }

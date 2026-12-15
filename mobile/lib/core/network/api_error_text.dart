@@ -52,6 +52,8 @@ String apiErrorText(AppLocalizations l10n, Object error) {
     final known = apiErrorCodeText(l10n, code);
     if (known != null) return known;
   }
+  // AUD1a: شهادة / TLS → تلميح تاريخ ووقت الجهاز
+  if (error.kind == ApiErrorKind.certificate) return l10n.apiErrCertificate;
   if (error.kind == ApiErrorKind.network) return l10n.apiErrOffline;
   if (error.kind == ApiErrorKind.timeout) return l10n.apiErrTimeout;
   if (error.kind == ApiErrorKind.rateLimited && code == null) {
