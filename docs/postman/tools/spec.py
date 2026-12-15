@@ -2081,7 +2081,8 @@ FOLDERS: list[Folder] = [
                 "GET",
                 "/ai/volatility",
                 "The stored days of an instrument (New York trading days), newest first, each "
-                "as in Today's expected move (with `level_label` and `cost_regime`), paged. 404 unknown instrument.",
+                "as in Today's expected move (with `level_label` and `cost_regime`), paged. "
+                "404 unknown instrument.",
                 query=[
                     ("instrument_id", "{{ai_instrument_id}}", "XAU/USD: the AI instrument"),
                     ("limit", "30", "1–200"),
@@ -2099,6 +2100,25 @@ FOLDERS: list[Folder] = [
                         query={"limit": "500"},
                     ),
                 ],
+            ),
+            Req(
+                "ai_news_pre_release",
+                "Expected range before USD releases",
+                "GET",
+                "/ai/news/pre-release",
+                "Gold's expected 60-minute range after each USD high-impact release of the next "
+                "`AI_NEWS_PRE_RELEASE_HOURS` (default 24): a **size estimate with no direction** "
+                "(baseline B2, PREREG_NEWS_REVISED Addendum 2), from ai-service "
+                "`POST /v1/news/pre-release`. The answer has `status` (`ok`, `disabled`, "
+                "`not_ready`), `version`, `label` (the size-estimate wording to show) and "
+                "`clusters`: one per release time, with `scheduled_at`, `events` (titles), "
+                "`lead`, `status` (`ok`, `provisional` before t0 − 1 min, `hidden_coverage` when "
+                "the lead's 2026 coverage is outside 45–65%, `no_lead`, `no_bars`), "
+                "`range_usd_q20` / `q50` / `q80`, `coverage_2026` and `reference_price`.\n\n"
+                "Off by default: `status: disabled` with no clusters unless "
+                "`AI_NEWS_PRE_RELEASE_ENABLED=true`; `not_ready` until ai-service holds the 2026 "
+                "coverage. Any logged-in user. 503 when ai-service is unavailable or answers "
+                "outside the contract; 404 when the XAU/USD instrument is missing.",
             ),
             Req(
                 "ai_setup_untake",
