@@ -2050,7 +2050,13 @@ FOLDERS: list[Folder] = [
                 "answer of ai-service for today's New York trading day (window 02:00 to 16:45 "
                 "America/New_York), fixed for the whole day. `status: ok` with `day`, `model`, "
                 "`expected_move_pct`, `range_pct` and `range_usd` (`p20`, `p50`, `p80`), "
-                "`level` with `level_label` (`ar`, `en`) and the day's high-impact `news`.\n\n"
+                "`level` with `level_label` (`ar`, `en`), the optional `cost_regime` (Y41: "
+                "20-day `(median 15m spread + commission) / ATR(1h)`: `status` (`ok`, "
+                "`insufficient_history`, `missing_spread`, `not_supported`), `version`, "
+                "`cost_atr`, `threshold` (0.03), `state` `low_cost` / `high_cost` with "
+                "`state_label` (`ar`, `en`), `atr_1h_usd`, `cost_usd`, `days`; null when "
+                "ai-service did not send it; information only) and the day's high-impact "
+                "`news`.\n\n"
                 "Before it is known: `status: pending` with `reason` `before_window` (before "
                 "02:00 New York), `weekend` or `not_received` (no answer yet). Any logged-in "
                 "user. 404 unknown instrument.",
@@ -2075,7 +2081,7 @@ FOLDERS: list[Folder] = [
                 "GET",
                 "/ai/volatility",
                 "The stored days of an instrument (New York trading days), newest first, each "
-                "as in Today's expected move (with `level_label`), paged. 404 unknown instrument.",
+                "as in Today's expected move (with `level_label` and `cost_regime`), paged. 404 unknown instrument.",
                 query=[
                     ("instrument_id", "{{ai_instrument_id}}", "XAU/USD: the AI instrument"),
                     ("limit", "30", "1–200"),
