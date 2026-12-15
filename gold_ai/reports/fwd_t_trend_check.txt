@@ -1,0 +1,5 @@
+[1a] monthly models 2026-06..11 vs stored scores: max |diff| 0.0e+00
+[1b] rows+scores -> selection -> TP2 vs stored book (all): 15560 vs 15560 | both 15560 only-1st 0 only-2nd 0 | max |dr| 0.0e+00 | sum +34.77 vs +34.77  (8s)
+[2] pseudo-forward 2026-10-06..11-05, stored vs runner: 156 vs 158 | both 156 only-1st 0 only-2nd 2 | max |dr| 0.0e+00 | sum -16.15 vs -15.17  (17s)
+[3] bars cut 2026-10-20, trades before 10-19, full vs cut: 50 vs 50 | both 50 only-1st 0 only-2nd 0 | max |dr| 0.0e+00 | sum -4.78 vs -4.78  (25s)
+[4] 2026-11-06..11-25 on trading_senior's bars, stored vs runner: 156 vs 156 | both 156 only-1st 0 only-2nd 0 | max |dr| 0.0e+00 | sum +31.90 vs +31.90  (33s)
