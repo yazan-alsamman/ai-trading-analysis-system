@@ -123,6 +123,12 @@ async def main():
         req = c.EvaluateRequest.model_validate(load("evaluate-request-gold-levels"))
         resp = load("evaluate-response-gold-levels")
         resp["volatility"]["day"] = volatility.trading_day(datetime.now(UTC)).isoformat()
+        # Y41: the optional 20-day cost / ATR(1h) regime (values of backend/tests)
+        resp["volatility"]["cost_regime"] = {
+            "status": "ok", "version": "cost-regime-v1", "cost_atr": 0.0125,
+            "threshold": 0.03, "state": "low_cost", "atr_1h_usd": 18.59,
+            "cost_usd": 0.22, "days": 20,
+        }
         parsed = c.EvaluateResponse.model_validate(resp)
         gold_levels = await store.apply_evaluation(session, gold, req, parsed)
         await store.store_volatility(session, gold, req.request_id, parsed.volatility)
