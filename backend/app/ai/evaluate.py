@@ -704,6 +704,7 @@ async def _volatility(
         "status": vol.status,
         "day": out["day"],
         "level": vol.level,
+        "cost_regime": vol.cost_regime.model_dump(mode="json") if vol.cost_regime else None,
         "stored": out.get("stored", False),
     }
     try:

@@ -684,6 +684,7 @@ erDiagram
         jsonb range_pct
         jsonb range_usd
         varchar level
+        jsonb cost_regime
         jsonb news
         varchar request_id
         timestamptz created_at

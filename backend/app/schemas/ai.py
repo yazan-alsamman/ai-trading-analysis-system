@@ -264,6 +264,33 @@ class Quantiles(BaseModel):
     p80: float | None = None
 
 
+class CostRegimeRead(BaseModel):
+    """20-day trading cost / ATR(1h) regime (docs/vol/COST_REGIME.md). Information only."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    status: str = Field(description="ok | insufficient_history | missing_spread | not_supported")
+    version: str | None = None
+    cost_atr: float | None = Field(
+        default=None, description="20-day mean of (median 15m spread + commission) / ATR(1h)"
+    )
+    threshold: float | None = Field(default=None, description="low_cost cutoff (0.03)")
+    state: str | None = Field(default=None, description="low_cost | high_cost (as received)")
+    atr_1h_usd: float | None = Field(
+        default=None, description="20-day mean ATR(1h) at 16:00 New York, USD"
+    )
+    cost_usd: float | None = Field(
+        default=None, description="20-day mean of median spread + commission, USD"
+    )
+    days: int | None = Field(default=None, description="days used (20 when ok)")
+
+    @computed_field(description="Arabic and English label of state; null when unknown")
+    @property
+    def state_label(self) -> LevelLabel | None:
+        label = labels.cost_regime_label(self.state)
+        return LevelLabel(**label) if label else None
+
+
 class VolatilityRead(BaseModel):
     """The expected move of one New York trading day (02:00 to 16:45 America/New_York): the
     first ``ok`` answer of ai-service that day, fixed for the whole day."""
@@ -279,6 +306,9 @@ class VolatilityRead(BaseModel):
     range_pct: Quantiles | None = Field(description="p20 / p50 / p80 of the day's range, %")
     range_usd: Quantiles | None = Field(description="p20 / p50 / p80 of the day's range, USD")
     level: str | None = Field(description="quiet, normal, lively, very_lively (as received)")
+    cost_regime: CostRegimeRead | None = Field(
+        default=None, description="20-day cost / ATR(1h) regime with Arabic and English label"
+    )
     news: list[dict[str, Any]] = Field(description="[{ts, title, top3}] as received")
     request_id: str
     created_at: datetime
@@ -308,6 +338,7 @@ class VolatilityToday(BaseModel):
     range_usd: Quantiles | None = None
     level: str | None = None
     level_label: LevelLabel | None = None
+    cost_regime: CostRegimeRead | None = None
     news: list[dict[str, Any]] = Field(default_factory=list)
     request_id: str | None = None
     created_at: datetime | None = None

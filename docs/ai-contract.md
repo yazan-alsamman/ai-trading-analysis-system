@@ -629,11 +629,12 @@ Outside the window (or `insufficient_history`, `not_supported`) every number is 
 - `GET /api/v1/ai/volatility?instrument_id=&from=&to=&limit=&offset=`: the history, newest
   first.
 
-**Bar counts for the volatility model.** Fadi asks for `AI_BARS_15M=2500` (22 complete days
-before 02:00). The code default stays 2000 and the server keeps its value in this release. With
-2500, the oldest bars predate the stored spreads, so until enough live bars exist (or Fadi
-relaxes his spread check) ai-service may answer `missing_spread`; the backend itself only
-requires the spread of the decision bar. The switch is one `.env` line, done later.
+**Bar counts & `cost_regime` (Y41).** `AI_BARS_15M` defaults to `2500` (covering 20+ complete New
+York weekdays plus ATR warm-up for both the daily volatility model and `cost_regime`). The
+optional `volatility.cost_regime` block (20-day `(median 15m spread + commission) / ATR(1h)`,
+`ai-service/docs/vol/COST_REGIME.md`) is persisted in `ai_volatility_daily.cost_regime` (JSONB),
+included in Redis `ai:volatility:last`, and exposed on `GET /api/v1/ai/volatility/today` and
+`GET /api/v1/ai/volatility` with `state_label` `{ar, en}`.
 
 ### Calendar (every profile)
 

@@ -591,10 +591,10 @@ async def test_gzip_request_bodies(
 
 
 def test_request_size_with_the_default_counts() -> None:
-    """2,000 x 15m + 500 x 1h + 300 x 4h + 260 x 1d (the defaults), 10 open setups and 20
+    """2,500 x 15m + 500 x 1h + 300 x 4h + 260 x 1d (the defaults), 10 open setups and 20
     calendar events: the body ai-service gets, plain and gzip (docs/ai-contract.md)."""
     s = get_settings()
-    assert (s.ai_bars_15m, s.ai_bars_1h, s.ai_bars_4h, s.ai_bars_1d) == (2000, 500, 300, 260)
+    assert (s.ai_bars_15m, s.ai_bars_1h, s.ai_bars_4h, s.ai_bars_1d) == (2500, 500, 300, 260)
     base = c.EvaluateRequest.model_validate(json.loads(
         (ROOT / "docs/api/ai-service-examples/evaluate-request.json").read_text("utf-8")
     ))  # fmt: skip
@@ -621,7 +621,7 @@ def test_request_size_with_the_default_counts() -> None:
         {
             **base.model_dump(mode="json"),
             "bars": {
-                "15m": bars("15m", 2000, close - M15),
+                "15m": bars("15m", 2500, close - M15),
                 "1h": bars("1h", 500, datetime(2026, 10, 19, 13, tzinfo=UTC)),
                 "4h": bars("4h", 300, datetime(2026, 10, 19, 8, tzinfo=UTC)),
                 "1d": bars("1d", 260, datetime(2026, 10, 15, 21, tzinfo=UTC)),
@@ -635,7 +635,7 @@ def test_request_size_with_the_default_counts() -> None:
     body = AIServiceClient.encode(req)
     packed = gzip.compress(body, mtime=0)
     print(f"evaluate request: {len(body)} bytes, gzip {len(packed)} bytes")  # noqa: T201
-    assert 250_000 < len(body) < 450_000  # ~3,060 bars at ~100 bytes
+    assert 300_000 < len(body) < 550_000  # ~3,560 bars at ~100 bytes
     assert len(packed) < len(body) / 3
 
 

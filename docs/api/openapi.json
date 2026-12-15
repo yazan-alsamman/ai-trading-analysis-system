@@ -27351,6 +27351,117 @@
         ],
         "title": "ConversationStatus"
       },
+      "CostRegimeRead": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "ok | insufficient_history | missing_spread | not_supported"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "cost_atr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Atr",
+            "description": "20-day mean of (median 15m spread + commission) / ATR(1h)"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold",
+            "description": "low_cost cutoff (0.03)"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State",
+            "description": "low_cost | high_cost (as received)"
+          },
+          "atr_1h_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atr 1H Usd",
+            "description": "20-day mean ATR(1h) at 16:00 New York, USD"
+          },
+          "cost_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Usd",
+            "description": "20-day mean of median spread + commission, USD"
+          },
+          "days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days",
+            "description": "days used (20 when ok)"
+          },
+          "state_label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LevelLabel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Arabic and English label of state; null when unknown",
+            "readOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "state_label"
+        ],
+        "title": "CostRegimeRead",
+        "description": "20-day trading cost / ATR(1h) regime (docs/vol/COST_REGIME.md). Information only."
+      },
       "CustomStrategyCreate": {
         "properties": {
           "name": {
@@ -41090,6 +41201,17 @@
             "title": "Level",
             "description": "quiet, normal, lively, very_lively (as received)"
           },
+          "cost_regime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CostRegimeRead"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "20-day cost / ATR(1h) regime with Arabic and English label"
+          },
           "news": {
             "items": {
               "additionalProperties": true,
@@ -41236,6 +41358,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/LevelLabel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cost_regime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CostRegimeRead"
               },
               {
                 "type": "null"

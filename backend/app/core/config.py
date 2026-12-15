@@ -27,10 +27,10 @@ class Settings(BaseSettings):
     ai_size_timeout_seconds: float = 5.0
     ai_explain_timeout_seconds: float = 30.0
     ai_max_retries: int = 2
-    # bars per timeframe of an evaluate request (Fadi, point 5: ~20 trading days of 15m and a
-    # year of New York trading days; final counts come with his P6). Shorter history: sent as
-    # it is, and the coverage is reported
-    ai_bars_15m: int = 2000
+    # bars per timeframe of an evaluate request (Fadi, point 5 & Y41: 2,500 x 15m covers 20 New
+    # York trading days plus ATR warm-up for volatility and cost_regime; 1d covers ~1 year).
+    # Shorter history: sent as it is, and the coverage is reported
+    ai_bars_15m: int = 2500
     ai_bars_1h: int = 500
     ai_bars_4h: int = 300
     ai_bars_1d: int = 260
