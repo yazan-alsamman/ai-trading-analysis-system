@@ -41,6 +41,7 @@ import type {
 import { composeReply, DEMO_ASSISTANT } from './assistant';
 import { DemoMarket } from './demoMarket';
 import { demoList, simulateRequest } from './scenario';
+import { demoSignalDetector } from './signalDetector';
 
 const ALERTS_KEY = 'ata.demo.alerts.v1';
 const OPP_PREFS_KEY = 'ata.demo.opportunityAlerts.v1';
@@ -445,5 +446,6 @@ export function createDemoServices(getSession: () => Session | null): Services {
     calendar: demoCalendar(),
     marketContext: demoMarketContext(),
     admin: demoAdmin(),
+    signalDetector: demoSignalDetector(),
   };
 }

@@ -13,6 +13,7 @@ import {
   Newspaper,
   Radar,
   Scale,
+  ScanSearch,
   Settings,
   ShieldCheck,
   Sparkles,
@@ -87,12 +88,19 @@ const NEWS_SENTIMENT: NavItem = {
   shortcut: 'g h',
   backendOnly: true,
 };
+const SIGNAL_DETECTOR: NavItem = {
+  to: '/signal-detector',
+  label: 'Signal detector',
+  icon: ScanSearch,
+  description: 'Paste a channel signal and check its stop loss, reward to risk, entry and hype wording',
+  shortcut: 'g v',
+};
 const CALENDAR: NavItem = { to: '/calendar', label: 'Economic calendar', icon: CalendarDays, description: 'Scheduled macro events by currency and impact', shortcut: 'g n', backendOnly: true };
 const BACKTESTS: NavItem = { to: '/backtests', label: 'Backtests', icon: FlaskConical, description: 'Replay a strategy on historical candles', shortcut: 'g b', backendOnly: true };
 
 /** Primary navigation, grouped by the research workflow. */
 export const NAV_GROUPS: readonly NavGroup[] = [
-  { label: 'Research', items: [WORKSPACE, SIGNALS, AI_SETUPS, AI_INSIGHTS, NEWS_SENTIMENT, STRATEGIES, ASSISTANT] },
+  { label: 'Research', items: [WORKSPACE, SIGNALS, AI_SETUPS, AI_INSIGHTS, NEWS_SENTIMENT, SIGNAL_DETECTOR, STRATEGIES, ASSISTANT] },
   { label: 'Risk & monitoring', items: [RISK, ALERTS] },
   { label: 'Review', items: [BACKTESTS, INSIGHTS] },
   { label: 'Market intelligence', items: [CALENDAR, COMMUNITY] },

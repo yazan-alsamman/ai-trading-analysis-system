@@ -39,6 +39,7 @@ const ExpertStudioPage = lazy(() => import('@/features/expertStudio/ExpertStudio
 const AISetupsPage = lazy(() => import('@/features/aiSetups/AISetupsPage').then((m) => ({ default: m.AISetupsPage })));
 const AIInsightsPage = lazy(() => import('@/features/aiInsights/AIInsightsPage').then((m) => ({ default: m.AIInsightsPage })));
 const NewsSentimentPage = lazy(() => import('@/features/newsSentiment/NewsSentimentPage').then((m) => ({ default: m.NewsSentimentPage })));
+const SignalDetectorPage = lazy(() => import('@/features/signalDetector/SignalDetectorPage').then((m) => ({ default: m.SignalDetectorPage })));
 const CalendarPage = lazy(() => import('@/features/calendar/CalendarPage').then((m) => ({ default: m.CalendarPage })));
 const AdminLayout = lazy(() => import('@/features/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })));
 const AdminOverviewPage = lazy(() => import('@/features/admin/AdminOverviewPage').then((m) => ({ default: m.AdminOverviewPage })));
@@ -97,6 +98,7 @@ export const router = createBrowserRouter([
       { path: '/ai-setups', element: page(<AISetupsPage />) },
       { path: '/ai-insights', element: page(<AIInsightsPage />) },
       { path: '/news-sentiment', element: page(<NewsSentimentPage />) },
+      { path: '/signal-detector', element: page(<SignalDetectorPage />) },
       { path: '/calendar', element: page(<CalendarPage />) },
       { path: '/strategies', element: page(<StrategiesPage />) },
       { path: '/backtests', element: page(<BacktestsPage />) },
