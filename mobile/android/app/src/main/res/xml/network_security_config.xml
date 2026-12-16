@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- S2 (2026-12-11): release + profile builds are HTTPS-only (no cleartext at
+     all). The backend is https://triad.blog (docs/https.md). Debug builds use
+     src/debug/res/xml/network_security_config.xml instead (adds cleartext for
+     the emulator host 10.0.2.2 and the server IP as a debug fallback). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

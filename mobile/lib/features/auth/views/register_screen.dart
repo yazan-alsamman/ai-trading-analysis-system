@@ -7,16 +7,17 @@ import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../providers/app_providers.dart';
 import '../../../utils/validators.dart';
+import '../auth_error_text.dart';
 import '../view_models/auth_view_models.dart';
 import '../widgets/auth_scaffold.dart';
 import '../widgets/password_checks.dart';
 
-/// Create account: الحقول المطلوبة بس (الاسم، البريد، كلمة المرور + تأكيدها)
-/// بلوح فوق خلفية الـ mesh، ومربّع "مش نصيحة مالية" إلزامي (هو نفسه التنبيه،
-/// فما في سطر تنبيه تاني تحت). شروط كلمة المرور بتبيّن وأنت عم تكتب
-/// (نفس قاعدة الـ backend)، والأخطاء تحت كل حقل بعد أول محاولة.
+/// Create account: الاسم، البريد، رقم واتساب (اختياري، D0 7)، كلمة المرور +
+/// تأكيدها بلوح فوق خلفية الـ mesh، ومربّع "مش نصيحة مالية" إلزامي. شروط كلمة
+/// المرور بتبيّن وأنت عم تكتب (نفس قاعدة الـ backend)، والأخطاء تحت كل حقل بعد
+/// أول محاولة. R3: `/auth/register` ثم دخول = داخل والجلسة محفوظة؛ مع رقم →
+/// شاشة التحقق بواتساب (فيها "Skip for now")، بدونه → الرئيسية.
 class RegistrationScreen extends ConsumerStatefulWidget {
   const RegistrationScreen({super.key});
 
@@ -28,6 +29,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _email = TextEditingController();
+  final _phone = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   bool _acknowledged = false;
@@ -37,6 +39,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
   void dispose() {
     _name.dispose();
     _email.dispose();
+    _phone.dispose();
     _password.dispose();
     _confirm.dispose();
     super.dispose();
@@ -49,17 +52,17 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
     final valid = _formKey.currentState?.validate() ?? false;
     if (!valid || !_acknowledged) return;
     FocusScope.of(context).unfocus();
-    final email = _email.text.trim();
+    final phone = Validators.normalizePhone(_phone.text);
     final ok = await ref.read(authFormViewModelProvider.notifier).register(
           fullName: _name.text.trim(),
-          email: email,
+          email: _email.text.trim(),
           password: _password.text,
         );
     if (ok && mounted) {
       TextInput.finishAutofillContext();
-      // بالـ API الحقيقي ما في تأكيد بريد: الحساب انفتح والجلسة انحفظت
-      if (ref.read(authControllerProvider).needsEmailVerification) {
-        context.pushOtpVerification(email: email);
+      // الحساب انفتح والجلسة انحفظت؛ الرقم اختياري ويتحقق منه بعدين
+      if (phone != null) {
+        context.pushOtpVerification(phone: phone);
       } else {
         context.pushHomeAndClearStack();
       }
@@ -111,6 +114,19 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       AppTextField(
+                        label: l10n.phoneLabel,
+                        controller: _phone,
+                        enabled: !form.submitting,
+                        prefixIcon: Icons.chat_outlined,
+                        helper: l10n.phoneHelper,
+                        keyboardType: TextInputType.phone,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.telephoneNumber],
+                        validator: (v) => Validators.optionalPhone(v, l10n),
+                        onChanged: _edited,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      AppTextField(
                         label: l10n.password,
                         controller: _password,
                         enabled: !form.submitting,
@@ -151,7 +167,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
               ),
               if (form.failed) ...[
                 const SizedBox(height: AppSpacing.md),
-                AuthErrorBanner(form.offline ? l10n.authOffline : l10n.registerFailed),
+                AuthErrorBanner(form.offline ? l10n.authOffline : authErrorText(l10n, form.error, AuthAction.register)),
               ],
               const SizedBox(height: AppSpacing.xl),
               AppButton(

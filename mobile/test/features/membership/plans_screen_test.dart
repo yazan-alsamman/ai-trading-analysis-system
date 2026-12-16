@@ -89,7 +89,7 @@ void main() {
     await openCompare(tester);
     final segmented = find.byType(SegmentedButton<PlanId>);
     expect(tester.widget<SegmentedButton<PlanId>>(segmented).selected, {PlanId.professional});
-    expect(find.text('Gold + 7 FX majors'), findsWidgets);
+    expect(find.text('All available instruments'), findsWidgets);
     expect(find.text('Not included'), findsNWidgets(2)); // assistant + research history
 
     await tester.tap(find.descendant(of: segmented, matching: find.text('Elite')));
@@ -99,7 +99,8 @@ void main() {
     await tester.tap(find.descendant(of: segmented, matching: find.text('Essential')));
     await tester.pumpAndSettle();
     expect(find.text('Gold (XAU/USD)'), findsWidgets);
-    expect(find.text('One workspace'), findsOneWidget);
+    // G1: the saved-workspaces row is gone with Workspaces
+    expect(find.text('One workspace'), findsNothing);
   });
 
   testWidgets('Compare starts on the current plan when there is one', (tester) async {

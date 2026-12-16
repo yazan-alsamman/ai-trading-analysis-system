@@ -1,7 +1,15 @@
-/// دور المستخدم بالمنصة. الحساب الجديد دايمًا متداول، والخبير والمدير بيعطيهن
-/// المدير (المدير بيشتغل من لوحة الويب بس). ما في دور "محلل" بالتطبيق: أي دور
-/// مش معروف (متل `analyst` من الخادم) بيعتبر متداول.
-enum UserRole { trader, expert, admin }
+/// دور المستخدم بالمنصة (`UserRole` بالـ openapi). الحساب الجديد دايمًا متداول،
+/// والمحلل والخبير والمدير بيعطيهن المدير من لوحة الويب. R6b (D6 1): المحلل دور
+/// حقيقي بالتطبيق؛ دور مش معروف أو ناقص = متداول.
+enum UserRole { trader, analyst, expert, admin }
+
+/// `role` من الخادم (أو الجلسة المحفوظة) → [UserRole]. مش معروف / ناقص = متداول.
+UserRole userRoleFromApi(Object? value) => switch (value) {
+      'analyst' => UserRole.analyst,
+      'expert' => UserRole.expert,
+      'admin' => UserRole.admin,
+      _ => UserRole.trader,
+    };
 
 /// نموذج بيانات المستخدم المعتمد
 /// 
@@ -19,6 +27,8 @@ final class UserModel {
     this.avatarUrl,
     this.createdAt,
     this.role = UserRole.trader,
+    this.phoneE164,
+    this.phoneVerifiedAt,
   });
   
   // ═══════════════════════════════════════════════════════════
@@ -40,8 +50,17 @@ final class UserModel {
   /// تاريخ إنشاء الحساب (اختياري)
   final DateTime? createdAt;
 
-  /// الدور (متداول / خبير / مدير)
+  /// الدور (متداول / محلل / خبير / مدير)
   final UserRole role;
+
+  /// رقم واتساب (E.164، `phone_e164`) - بيتعبّى بس بعد التحقق بالرمز (R3)
+  final String? phoneE164;
+
+  /// وقت التحقق من الرقم (`phone_verified_at`)
+  final DateTime? phoneVerifiedAt;
+
+  /// الرقم متحقَّق منه؟
+  bool get hasVerifiedPhone => phoneE164 != null && phoneVerifiedAt != null;
   
   // ═══════════════════════════════════════════════════════════
   // JSON Serialization - التحويل من وإلى JSON
@@ -56,10 +75,9 @@ final class UserModel {
         createdAt: json['createdAt'] != null
             ? DateTime.parse(json['createdAt'] as String)
             : null,
-        role: UserRole.values.firstWhere(
-          (r) => r.name == json['role'],
-          orElse: () => UserRole.trader,
-        ),
+        role: userRoleFromApi(json['role']),
+        phoneE164: json['phoneE164'] as String?,
+        phoneVerifiedAt: json['phoneVerifiedAt'] != null ? DateTime.tryParse(json['phoneVerifiedAt'] as String) : null,
       );
   
   /// تحويل UserModel إلى JSON
@@ -70,6 +88,8 @@ final class UserModel {
         if (avatarUrl != null) 'avatarUrl': avatarUrl,
         if (createdAt != null) 'createdAt': createdAt!.toIso8601String(),
         'role': role.name,
+        if (phoneE164 != null) 'phoneE164': phoneE164,
+        if (phoneVerifiedAt != null) 'phoneVerifiedAt': phoneVerifiedAt!.toUtc().toIso8601String(),
       };
   
   // ═══════════════════════════════════════════════════════════
@@ -84,6 +104,9 @@ final class UserModel {
     String? avatarUrl,
     DateTime? createdAt,
     UserRole? role,
+    String? phoneE164,
+    DateTime? phoneVerifiedAt,
+    bool clearPhone = false,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -92,6 +115,8 @@ final class UserModel {
       avatarUrl: avatarUrl ?? this.avatarUrl,
       createdAt: createdAt ?? this.createdAt,
       role: role ?? this.role,
+      phoneE164: clearPhone ? null : phoneE164 ?? this.phoneE164,
+      phoneVerifiedAt: clearPhone ? null : phoneVerifiedAt ?? this.phoneVerifiedAt,
     );
   }
   

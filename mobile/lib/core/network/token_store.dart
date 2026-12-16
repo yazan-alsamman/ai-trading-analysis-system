@@ -56,20 +56,14 @@ final class TokenStore {
 
   final SecureStorageService _secure;
 
-  Future<String?> accessToken() => _secure.readToken();
+  Future<String?> accessToken() => _secure.readAccessToken();
 
   Future<String?> refreshToken() => _secure.readRefreshToken();
 
-  /// الـ refresh أول: إذا انقطع الحفظ بالنص، الـ refresh الجديد بيضل موجود
-  Future<void> save(TokenPair tokens) async {
-    await _secure.saveRefreshToken(tokens.refreshToken);
-    await _secure.saveToken(tokens.accessToken);
-  }
+  /// الزوج كامل (الـ refresh أول، راجع [SecureStorageService.saveTokens])
+  Future<void> save(TokenPair tokens) => _secure.saveTokens(tokens.accessToken, tokens.refreshToken);
 
-  Future<void> clear() async {
-    await _secure.deleteToken();
-    await _secure.deleteRefreshToken();
-  }
+  Future<void> clear() => _secure.clearTokens();
 
   /// جلسة صالحة = refresh token موجود ومش منتهي (حسب `exp` إذا موجود)
   Future<bool> hasValidSession({DateTime? now}) async {

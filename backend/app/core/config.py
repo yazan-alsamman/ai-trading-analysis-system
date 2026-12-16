@@ -27,10 +27,10 @@ class Settings(BaseSettings):
     ai_size_timeout_seconds: float = 5.0
     ai_explain_timeout_seconds: float = 30.0
     ai_max_retries: int = 2
-    # bars per timeframe of an evaluate request (Fadi, point 5: ~20 trading days of 15m and a
-    # year of New York trading days; final counts come with his P6). Shorter history: sent as
-    # it is, and the coverage is reported
-    ai_bars_15m: int = 2000
+    # bars per timeframe of an evaluate request (Fadi, point 5 & Y41: 2,500 x 15m covers 20 New
+    # York trading days plus ATR warm-up for volatility and cost_regime; 1d covers ~1 year).
+    # Shorter history: sent as it is, and the coverage is reported
+    ai_bars_15m: int = 2500
     ai_bars_1h: int = 500
     ai_bars_4h: int = 300
     ai_bars_1d: int = 260
@@ -71,6 +71,11 @@ class Settings(BaseSettings):
     # has no model and every grade is null, so it is off: every follower gets the alert. Turn
     # it on only when ai-service returns grades
     ai_grades_enabled: bool = False
+    # B2 before USD releases (ai-service /v1/news/pre-release; PREREG_NEWS_REVISED Addendum 2):
+    # off until Fadi's decision after the single read of the 2026 cTrader test
+    ai_news_pre_release_enabled: bool = False
+    ai_news_pre_release_hours: int = 24
+    ai_news_pre_release_timeout_seconds: float = 5.0
     # Prediction tracking (Y16, docs/predictions.md): each buy/sell signal is resolved after
     # PREDICTION_HORIZON_BARS closed bars of its timeframe (the value is stored on each row); the
     # predictions.resolve_signals task runs every PREDICTION_RESOLVE_INTERVAL_SECONDS and
@@ -175,7 +180,7 @@ class Settings(BaseSettings):
     # never deletes stored labels.
     news_nlp_scope: Literal["gold_strict", "gold", "all"] = "gold_strict"
     # Posts and comments (Y18)
-    post_roles: str = "analyst,expert,admin"  # who may publish posts (everyone may comment)
+    post_roles: str = "trader,analyst,expert,admin"  # who may publish posts (everyone may comment)
     post_edit_window_hours: int = 24  # authors edit their posts within this time; admins always
     posts_per_day: int = 10  # per user, rolling 24 h
     comments_per_hour: int = 60  # per user, rolling hour
@@ -292,6 +297,12 @@ class Settings(BaseSettings):
     chart_analysis_max_concurrent: int = 1
     # development and load tests only: a fake Gemini server; empty: Google's official host
     chart_vision_base_url: str = ""
+    # The chart reader (chart-reader container, CV-5): when the platform has no candles for the
+    # chart, support and resistance come from the image's pixels instead of the vision model.
+    # Off by default; turn on only after the v4 model is in /opt/trading/models/chart-reader-v4
+    chart_reader_enabled: bool = False
+    chart_reader_url: str = "http://chart-reader:8004"
+    chart_reader_timeout_seconds: float = 10.0
     # WhatsApp OTP codes via LightOTP (docs/otp.md, https://lightotp.com/en/docs/otp-messages).
     # LIGHTOTP_TOKEN is the API key from the LightOTP dashboard, sent as X-Api-Key (server .env
     # or the GitHub secret of the same name, never in git); empty: phone verification and
@@ -352,6 +363,12 @@ class Settings(BaseSettings):
     paper_max_price_age_minutes: int = 15
     paper_max_open_positions: int = 50
     paper_max_pending_orders: int = 50
+    # Trading coach simulator (docs/coach-simulator.md): historical gold scenarios replayed bar by
+    # bar on a virtual account, scored by rules, with an AI report. Off until the scenario bars
+    # are imported on the server (python -m app.cli sim-import).
+    sim_coach_enabled: bool = False
+    sim_max_active_sessions: int = 3  # per user; the oldest active one must be finished first
+    sim_report_timeout_seconds: float = 40  # hosted model, then Gemini, then the template
 
     @field_validator("api_docs_enabled", "ctrader_account_id", mode="before")
     @classmethod

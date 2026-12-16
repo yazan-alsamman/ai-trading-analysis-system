@@ -379,3 +379,38 @@ async def test_earnings_math(
     assert "example.com" not in text and str(people[0][0].id) not in text
     _, th = people[0]
     assert (await client.get("/api/v1/me/earnings", headers=th)).status_code == 403
+
+
+async def test_my_subscribers_list(
+    client: AsyncClient, make_user, session: AsyncSession, expert, admin_headers
+) -> None:
+    e, eh = expert
+    monthly = await make_plan(client, eh, name="Monthly", price="30.00")
+    trial = await make_plan(client, eh, name="Trial", price="30.00", trial_days=7)
+    people = [await make_person(make_user, session, n, full_name=f"Sub {n}") for n in "abc"]
+    await subscribe(client, people[0][1], monthly["id"])
+    await subscribe(client, people[1][1], trial["id"])
+    c = await subscribe(client, people[2][1], monthly["id"])
+    await client.post(f"/api/v1/me/subscriptions/{c['id']}/cancel", headers=people[2][1])
+    await _ff(client, admin_headers, c["id"])  # canceled at period end -> ended
+
+    r = await client.get("/api/v1/me/subscribers", headers=eh)
+    assert r.status_code == 200, r.text
+    page = r.json()
+    assert page["total"] == 3
+    rows = {i["subscriber"]["display_name"]: i for i in page["items"]}
+    assert set(rows) == {"Sub a", "Sub b", "Sub c"}
+    assert rows["Sub a"]["plan"]["name"] == "Monthly" and rows["Sub a"]["status"] == "active"
+    assert rows["Sub b"]["plan"]["name"] == "Trial" and rows["Sub b"]["status"] == "trialing"
+    assert rows["Sub c"]["status"] == "canceled" and rows["Sub c"]["ended_at"] is not None
+    assert "example.com" not in json.dumps(page)  # never the subscriber's email
+
+    active = (await client.get("/api/v1/me/subscribers?status=active", headers=eh)).json()
+    assert [i["subscriber"]["display_name"] for i in active["items"]] == ["Sub a"]
+    one = (await client.get("/api/v1/me/subscribers?limit=1", headers=eh)).json()
+    assert (one["total"], len(one["items"])) == (3, 1)
+
+    _, th = people[0]
+    assert (await client.get("/api/v1/me/subscribers", headers=th)).status_code == 403
+    _, oh = await make_expert(client, make_user, session, "other")
+    assert (await client.get("/api/v1/me/subscribers", headers=oh)).json()["total"] == 0

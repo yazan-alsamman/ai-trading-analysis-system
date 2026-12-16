@@ -16,8 +16,8 @@ export '../shell/shell_tab.dart';
 //
 // امتداد (Extension) على [BuildContext] بيوفر دالة تنقّل واحدة لكل شاشة،
 // فالشاشات ما بتعرف شو المسار ولا شلون بينبنى - بس "بدي روح عالـ Market".
-// - Type-safe: `context.pushOtpVerification(email: ...)` ما بيسمح تنسى
-//   تمرر `email` أو تمرره بنوع غلط.
+// - Type-safe: `context.pushOtpVerification(phone: ...)` ما بيسمح تنسى
+//   تمرر `phone` أو تمرره بنوع غلط.
 // - كل المسارات مركزية (app_routes.dart + جدولها بـ app_router.dart).
 // - push = فوق الشاشة الحالية (جوّا فرع التبويب أو على الجذر حسب جدول
 //   الـ routes)، go = يبدّل الشجرة كلها (دخول، تبويب).
@@ -76,7 +76,8 @@ extension AppNavigator on BuildContext {
       replace ? _router.pushReplacement<void>(AppRoutes.registration) : _router.push<void>(AppRoutes.registration);
 
   /// من Create account للتحقق من البريد
-  Future<void> pushOtpVerification({required String email}) => _router.push<void>(AppRoutes.otp(email));
+  Future<void> pushOtpVerification({required String phone, bool fromSettings = false}) =>
+      _router.push<void>(AppRoutes.otp(phone, fromSettings: fromSettings));
 
   /// دخول ناجح (Login أو OTP) - بيبدّل الشجرة كلها بالهوم، حتى زر الرجوع ما
   /// يرجّع المستخدم لشاشات الدخول بعد ما دخل
@@ -84,41 +85,40 @@ extension AppNavigator on BuildContext {
 
   // ── Markets ───────────────────────────────────────────────
 
-  /// شاشة الأداة، جوّا التبويب الحالي. ضغطة مزدوجة ما بتفتح شاشتين.
-  Future<void> pushMarket(String symbol) async {
-    if (!_claimPush()) return;
-    await _router.push<void>(AppRoutes.market(symbol, tab: _currentTab));
-  }
+  /// G2: الـ Home = شاشة الذهب (شاشة الأداة انحذفت). كل مدخل كان يفتحها
+  /// (سعر رأس Signals، إشعار تنبيه سعر، صف تنبيه، وسم أداة بخبر / منشور) بيروح
+  /// لتبويب Home على جذره. من أي تبويب أو من شاشة فوق الـ shell.
+  void goToGold() => _router.go(AppRoutes.home);
 
   // ── Signals ───────────────────────────────────────────────
 
-  /// تفاصيل إشارة (قائمة Signals، أو نتيجة "Request analysis") - جوّا التبويب
-  /// الحالي، نفس حماية الضغطة المزدوجة تبع [pushMarket].
-  /// [symbol] معروف من الصف، فالعنوان (Hero) بيطلع من أول إطار حتى أثناء التحميل.
-  Future<void> pushSignalDetail(String signalId, {required String symbol}) async {
+  /// R7a: تفاصيل AI setup (قسم Signals، شاشة الأداة، إشعار `ai_setup`) - جوّا
+  /// التبويب الحالي، نفس حماية الضغطة المزدوجة.
+  Future<void> pushAiSetup(String setupId) async {
     if (!_claimPush()) return;
-    final tab = AppRoutes.tabOf(_router.routerDelegate.currentConfiguration.uri.path) ?? ShellTab.signals;
-    await _router.push<void>(AppRoutes.signalDetail(signalId, symbol: symbol, tab: tab));
+    await _router.push<void>(AppRoutes.aiSetup(setupId, tab: _currentTab));
   }
 
-  /// Insights من سطر الدقة - نفس حماية الضغطة المزدوجة تبع [pushMarket]
-  Future<void> pushInsights() async {
+  /// R7b: نتيجة تحليل صورة الشارت (من كرتها بالمحادثة) - نفس حماية الضغطة المزدوجة
+  Future<void> pushChartAnalysis(String analysisId) async {
     if (!_claimPush()) return;
-    await _router.push<void>(AppRoutes.insights);
+    await _router.push<void>(AppRoutes.chartAnalysis(analysisId));
   }
 
-  /// AI insights (النطاق المعتاد، الـ rule-based setups، TRIAD) من تبويب Signals
-  Future<void> pushAiInsights() async {
+  /// المدرّب التدريبي من تبويب Signals
+  Future<void> pushCoach() async {
     if (!_claimPush()) return;
-    await _router.push<void>(AppRoutes.aiInsights);
+    await _router.push<void>(AppRoutes.coach);
   }
 
-  /// Backtest من "Test on past data" بـ Strategy (بيقرأ الاستراتيجية المحفوظة)
-  /// - على الجذر فوق الـ sheet، والرجوع بيرجّع لها. نفس حماية الضغطة المزدوجة.
-  Future<void> pushBacktest() async {
+  /// جلسة مدرّب (بعد "ابدأ"، أو من قائمة جلساتك)
+  Future<void> pushCoachSession(String sessionId) async {
     if (!_claimPush()) return;
-    await _router.push<void>(AppRoutes.backtest);
+    await _router.push<void>(AppRoutes.coachSession(sessionId));
   }
+
+  /// "جرّب مرة تانية": الجلسة الجديدة محل المنتهية
+  void replaceCoachSession(String sessionId) => _router.pushReplacement(AppRoutes.coachSession(sessionId));
 
   // ── Membership ────────────────────────────────────────────
 
@@ -126,15 +126,56 @@ extension AppNavigator on BuildContext {
 
   // ── Community ─────────────────────────────────────────────
 
-  /// محادثة خبير (زر Chat ببطاقته) - نفس حماية الضغطة المزدوجة تبع [pushMarket]
+  /// R8: ملف خبير (من بطاقته أو من منشور مقفول) - نفس حماية الضغطة المزدوجة
+  Future<void> pushExpertDetail(String expertId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.expertDetail(expertId));
+  }
+
+  /// R6c: محادثتك مع خبير (زر "Chat" بملفه / ببطاقة الاشتراك)
   Future<void> pushExpertChat(String expertId) async {
     if (!_claimPush()) return;
     await _router.push<void>(AppRoutes.expertChat(expertId));
   }
 
+  /// R6c: محادثة بمعرّفها (لوحة الخبير، إشعار `chat_message`)
+  Future<void> pushConversation(String conversationId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.conversation(conversationId));
+  }
+
+  /// R6c: لوحة الخبير، بنفس التبويب (Profile أو Community)
+  Future<void> pushExpertDashboard() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.expertDashboard(tab: _currentTab));
+  }
+
+  Future<void> pushExpertDashboardMessages() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.expertDashboardMessages(tab: _currentTab));
+  }
+
+  /// R6e: قائمة مشتركين الخبير
+  Future<void> pushExpertDashboardSubscribers() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.expertDashboardSubscribers(tab: _currentTab));
+  }
+
+  Future<void> pushOwnExpertPreview() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.expertDashboardPreview(tab: _currentTab));
+  }
+
   // ── News ──────────────────────────────────────────────────
 
   Future<void> pushNewsDetail(String articleId) => _router.push<void>(AppRoutes.newsDetail(articleId));
+
+  /// N1: قارئ المقال الأصلي (شاشة كاملة بدون شريط سفلي) - نفس حماية الضغطة
+  /// المزدوجة تبع [pushAiSetup]
+  Future<void> pushNewsReader(String articleId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.newsReader(articleId));
+  }
 
   // ── Notifications / Profile ──────────────────────────────
 

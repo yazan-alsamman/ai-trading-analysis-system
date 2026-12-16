@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../core/data/json.dart';
+import '../models/instrument_catalog.dart';
 import '../models/market_models.dart';
 import 'market_cache.dart';
 import 'market_data_repository.dart';
@@ -27,6 +28,8 @@ final class MarketOfflineException implements Exception {
 ///   [tickWriteInterval] على الأكتر (مش كتابة لكل نبضة)، والباقي بينكتب لما
 ///   الاشتراك يتسكّر.
 /// - [servingCache]: آخر قراءة أسعار إجت من الكاش؟ (الشارة ما بتقول Live)
+/// - كل صف محفوظ مفتاحه `real:<SYMBOL>` ([MarketCache.key]). G1: ما عاد في
+///   صفوف `sim:` (بتنمسح مرة وحدة عند الإقلاع، `legacySimCleanupProvider`).
 class CachingMarketDataRepository implements MarketDataRepository {
   CachingMarketDataRepository({
     required this.source,
@@ -39,6 +42,7 @@ class CachingMarketDataRepository implements MarketDataRepository {
   final MarketDataRepository source;
   final MarketCache cache;
   final bool Function() isOffline;
+
   final DateTime Function() _clock;
   final Duration tickWriteInterval;
 
@@ -53,9 +57,6 @@ class CachingMarketDataRepository implements MarketDataRepository {
   /// كم مرة انكتبت دفعة نبضات (الاختبارات)
   @visibleForTesting
   int tickWrites = 0;
-
-  @override
-  bool get isSimulated => source.isSimulated;
 
   @override
   Future<List<Instrument>> instruments() async {
@@ -75,7 +76,8 @@ class CachingMarketDataRepository implements MarketDataRepository {
       try {
         final quotes = await source.quotes();
         servingCache.value = false;
-        _write(() => cache.saveQuotes(quotes, _clock()));
+        final at = _clock();
+        _write(() async => cache.saveQuotes(_keyedQuotes(quotes), at));
         return quotes;
       } catch (error) {
         return _quotesFromCache(error);
@@ -89,7 +91,8 @@ class CachingMarketDataRepository implements MarketDataRepository {
     if (!isOffline()) {
       try {
         final candles = await source.candles(symbol, timeframe, limit: limit);
-        _write(() => cache.saveCandles(symbol, timeframe, candles, _clock()));
+        final at = _clock();
+        _write(() async => cache.saveCandles(MarketCache.key(symbol), timeframe, candles, at));
         return candles;
       } catch (error) {
         return _candlesFromCache(symbol, timeframe, limit, error);
@@ -126,6 +129,10 @@ class CachingMarketDataRepository implements MarketDataRepository {
     return controller.stream;
   }
 
+  /// R5: الشموع الحيّة مباشرة من المصدر (الكاش بينكتب لما الشموع تنحمّل)
+  @override
+  Stream<Candle> liveCandles(String symbol, Timeframe timeframe) => source.liveCandles(symbol, timeframe);
+
   /// بيستنّى كل الكتابات الحالية (الاختبارات + قبل مسح الكاش)
   Future<void> flushWrites() async {
     _flushTicks();
@@ -152,8 +159,13 @@ class CachingMarketDataRepository implements MarketDataRepository {
     final now = at ?? _clock();
     _lastTickWrite = now;
     tickWrites++;
-    _write(() => cache.saveQuotes(batch, now));
+    _write(() async => cache.saveQuotes(_keyedQuotes(batch), now));
   }
+
+  static List<Quote> _keyedQuotes(Iterable<Quote> quotes) => [
+        for (final q in quotes)
+          Quote(symbol: MarketCache.key(q.symbol), price: q.price, reference: q.reference, time: q.time),
+      ];
 
   void _write(Future<void> Function() write) {
     late final Future<void> future;
@@ -172,15 +184,27 @@ class CachingMarketDataRepository implements MarketDataRepository {
     }
   }
 
-  Future<List<Quote>> _quotesFromCache(Object error) async {
+  /// الأسعار المحفوظة من نفس مصدر كل أداة بس (null = ولا وحدة)
+  Future<List<Quote>?> _readOwnQuotes() async {
     final cached = await _read(cache.readQuotes);
-    if (cached == null) throw error;
+    if (cached == null) return null;
+    final own = [
+      for (final q in cached.value)
+        if (MarketCache.parseKey(q.symbol) case final symbol?)
+          Quote(symbol: symbol, price: q.price, reference: q.reference, time: q.time),
+    ];
+    return own.isEmpty ? null : own;
+  }
+
+  Future<List<Quote>> _quotesFromCache(Object error) async {
+    final own = await _readOwnQuotes();
+    if (own == null) throw error;
     servingCache.value = true;
-    return cached.value;
+    return own;
   }
 
   Future<List<Candle>> _candlesFromCache(String symbol, Timeframe timeframe, int limit, Object error) async {
-    final cached = await _read(() => cache.readCandles(symbol, timeframe, limit: limit));
+    final cached = await _read(() => cache.readCandles(MarketCache.key(symbol), timeframe, limit: limit));
     if (cached == null) throw error;
     return cached.value;
   }
@@ -188,9 +212,9 @@ class CachingMarketDataRepository implements MarketDataRepository {
   /// الأدوات مش محفوظة بجدول: بدون مصدر منبنيها من أسعار الكاش (نفس
   /// الدقة الافتراضية تبع الـ DTO)، بترتيب المنتج
   Future<List<Instrument>> _instrumentsFromCache(Object error) async {
-    final cached = await _read(cache.readQuotes);
-    if (cached == null) throw error;
-    final symbols = {for (final q in cached.value) q.symbol};
+    final own = await _readOwnQuotes();
+    if (own == null) throw error;
+    final symbols = {for (final q in own) q.symbol};
     final ordered = [
       ...kProductSymbols.where(symbols.contains),
       ...symbols.where((s) => !kProductSymbols.contains(s)),
@@ -198,7 +222,7 @@ class CachingMarketDataRepository implements MarketDataRepository {
     return mapValid(
       [
         for (final s in ordered)
-          {'symbol': s, 'market': s.startsWith('XAU') ? 'commodity' : 'forex', 'is_active': true},
+          {'symbol': s, 'market': catalogInstrument(s)?.kind == MarketKind.forex ? 'forex' : 'commodity', 'is_active': true},
       ],
       (m) => InstrumentDto.fromJson(Json(m)).toDomain(),
     );

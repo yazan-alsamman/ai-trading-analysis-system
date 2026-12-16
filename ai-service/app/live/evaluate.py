@@ -50,6 +50,7 @@ from app.contract import (
 )
 from app.live.frames import DataQualityError, build_frames
 from app.live.scanner import LiveSetup, Step, scan
+from app.scoring import cost_regime as cr
 from app.scoring import volatility as vol
 
 SERVICE_VERSION = "0.1.0"
@@ -183,15 +184,26 @@ def _transition(sid: str, before: SetupState, step: Step) -> Transition:
 def volatility(req: EvaluateRequest) -> vol.VolatilityOutlook:
     """Today's volatility outlook for gold (``docs/vol/SERVING.md``); it touches nothing else in
     the answer."""
-    if req.instrument != "XAUUSD" or "15m" not in req.bars:
+    return volatility_from_bars(req.instrument, req.bars, req.calendar, req.bar_close_ts)
+
+
+def volatility_from_bars(instrument: str, bars: dict, calendar: list,
+                         as_of: Any) -> vol.VolatilityOutlook:  # fmt: skip
+    """The outlook from a request's 15m bars and calendar at ``as_of`` (also read by
+    ``/v1/trade/check``, so both answers give the same range)."""
+    if instrument != "XAUUSD" or not bars.get("15m"):
         return vol.VolatilityOutlook(status="not_supported")
-    bars = req.bars["15m"]
-    ts = pd.to_datetime([b.ts for b in bars], utc=True)
+    b15 = bars["15m"]
+    ts = pd.to_datetime([b.ts for b in b15], utc=True)
     m = pd.DataFrame({"ts_utc": ts, "close_utc": ts + pd.Timedelta(minutes=15),
-                      "open": [b.o for b in bars], "high": [b.h for b in bars],
-                      "low": [b.l for b in bars], "close": [b.c for b in bars]})  # fmt: skip
-    as_of = pd.Timestamp(req.bar_close_ts).tz_convert("UTC")
-    return vol.outlook(m, vol.calendar_frame(req.calendar), as_of)
+                      "open": [b.o for b in b15], "high": [b.h for b in b15],
+                      "low": [b.l for b in b15], "close": [b.c for b in b15],
+                      "spread": [float("nan") if b.spread is None else b.spread
+                                 for b in b15]})  # fmt: skip
+    at = pd.Timestamp(as_of).tz_convert("UTC")
+    vo = vol.outlook(m, vol.calendar_frame(calendar), at)
+    vo.cost_regime = cr.regime(m, at, instruments()[instrument].commission)
+    return vo
 
 
 def with_vol(setup: dict[str, Any], vo: vol.VolatilityOutlook) -> dict[str, Any]:

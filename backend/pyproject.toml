@@ -58,4 +58,5 @@ include = ["app*"]
 
 [tool.setuptools.package-data]
 "app.vision" = ["prompts/*.md"]  # the versioned Gemini prompts (Y14)
+"app.sim" = ["prompts/*.md"]  # the coach report prompt (docs/coach-simulator.md)
 "app.assistant" = ["prompts/*.md"]  # the AI chat system prompt

@@ -37,6 +37,28 @@ abstract final class Validators {
   }
   
   // ═══════════════════════════════════════════════════════════
+  // WhatsApp Phone - رقم واتساب (R3، اختياري)
+  // ═══════════════════════════════════════════════════════════
+
+  /// E.164 بعد التنظيف (BACKEND_GUIDE §4.2): `+` ورقم من 1-9 وبعدو 6 لـ 14 رقم
+  static final RegExp _e164 = RegExp(r'^\+[1-9]\d{6,14}$');
+
+  /// "+963 944-123 456" / "00963944123456" → "+963944123456"؛ null = مش رقم دولي
+  /// صالح (لازم مع رمز الدولة: ما منخمّن الدولة من رقم محلي متل 0944…)
+  static String? normalizePhone(String? value) {
+    if (value == null) return null;
+    var digits = value.trim().replaceAll(RegExp(r'[\s\-().]'), '');
+    if (digits.startsWith('00')) digits = '+${digits.substring(2)}';
+    return _e164.hasMatch(digits) ? digits : null;
+  }
+
+  /// حقل اختياري: فاضي = تمام؛ غير هيك لازم رقم دولي صالح
+  static String? optionalPhone(String? value, AppLocalizations l10n) {
+    if (value == null || value.trim().isEmpty) return null;
+    return normalizePhone(value) == null ? l10n.phoneInvalid : null;
+  }
+
+  // ═══════════════════════════════════════════════════════════
   // Password Validation - التحقق من كلمة المرور
   // ═══════════════════════════════════════════════════════════
   

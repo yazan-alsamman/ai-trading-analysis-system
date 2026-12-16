@@ -1,15 +1,10 @@
-// H4a: حالات تنبيه السعر Active → Triggered → Expired (State pattern)، الفحص
-// على النبضات ومرة وحدة بس، الفحص عند الرجوع من الخلفية، الانتهاء (حتى
-// والتطبيق مسكّر)، "Set again"، إشعار واحد بالضبط، Undo بيرجّع الحالة
-// السابقة، التخزين بعد إعادة التشغيل، وأقسام Active / History بالواجهة.
-
-import 'dart:async';
-import 'dart:convert';
+// H4a: حالات تنبيه السعر Active → Triggered → Expired (State pattern)، "Set
+// again"، Undo بيرجّع الحالة السابقة، وأقسام Active / History بالواجهة. G1: الفحص
+// على النبضات والانتهاء بالتطبيق انحذفوا (التنبيهات على الخادم بس، وهو بيفحص).
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -19,25 +14,20 @@ import 'package:trading_app/core/storage/preferences_provider.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/features/alerts/data/alerts_repository.dart';
 import 'package:trading_app/features/alerts/models/price_alert.dart';
-import 'package:trading_app/features/alerts/view_models/alert_trigger.dart';
 import 'package:trading_app/features/alerts/view_models/alerts_view_model.dart';
 import 'package:trading_app/features/alerts/widgets/alerts_section.dart';
-import 'package:trading_app/features/markets/data/market_data_repository.dart';
-import 'package:trading_app/features/markets/data/market_providers.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
-import 'package:trading_app/features/markets/views/market_screen.dart';
-import 'package:trading_app/features/notifications/data/notifications_repository.dart';
-import 'package:trading_app/features/notifications/models/app_notification.dart';
-import 'package:trading_app/features/notifications/view_models/notifications_view_model.dart';
+import 'package:trading_app/features/home/views/home_screen.dart';
 import 'package:trading_app/features/notifications/views/notifications_screen.dart';
 
+import '../../helpers/fake_alerts.dart';
 import '../../helpers/test_app.dart';
 
 PriceAlert alertOf(
   String id, {
-  String symbol = 'EUR/USD',
+  String symbol = 'XAU/USD',
   AlertCondition condition = AlertCondition.crossesAbove,
-  double value = 1.1,
+  double value = 2400,
   AlertStatus status = AlertStatus.active,
   Duration age = const Duration(hours: 1),
   DateTime? expiresAt,
@@ -60,68 +50,15 @@ PriceAlert alertOf(
       note: note,
     );
 
-Map<String, Object> storedAlerts(List<PriceAlert> list) =>
-    {LocalAlertsRepository.storageKey: jsonEncode([for (final a in list) PriceAlertDto.toJson(a)])};
-
 Quote q(String symbol, double price, [DateTime? at]) =>
     Quote(symbol: symbol, price: price, reference: price, time: at ?? kTestNow);
 
-Future<SharedPreferences> prefsWith([Map<String, Object> values = const {}]) async {
-  SharedPreferences.setMockInitialValues(values);
-  return SharedPreferences.getInstance();
-}
-
-/// يخلّص كل الـ microtasks (طابور الـ ViewModel + التخزين الوهمي)
-Future<void> flush() async {
-  for (var i = 0; i < 20; i++) {
-    await Future<void>.delayed(Duration.zero);
-  }
-}
-
-/// سوق بنبضات يدوية
-final class ManualMarket implements MarketDataRepository {
-  final controller = StreamController<List<Quote>>.broadcast();
-  List<Quote> snapshot = [q('EUR/USD', 1.08)];
-  int quoteCalls = 0;
-
-  @override
-  bool get isSimulated => true;
-  @override
-  Future<List<Instrument>> instruments() async =>
-      const [Instrument(symbol: 'EUR/USD', kind: MarketKind.forex, precision: 5)];
-  @override
-  Future<List<Candle>> candles(String symbol, Timeframe timeframe, {int limit = 300}) async => const [];
-  @override
-  Future<List<Quote>> quotes() async {
-    quoteCalls++;
-    return snapshot;
-  }
-
-  @override
-  Stream<List<Quote>> ticks() => controller.stream;
-}
-
-/// repository محلي بتعديل/فحص بنتحكّم متى بيخلص
-final class GatedRepo extends LocalAlertsRepository {
-  GatedRepo(super.prefs, {super.clock});
-
-  Completer<void>? setActiveGate;
-  Completer<void>? applyGate;
-  int applyCalls = 0;
-
-  @override
-  Future<PriceAlert> setActive(String id, {required bool active}) async {
-    await setActiveGate?.future;
-    return super.setActive(id, active: active);
-  }
-
-  @override
-  Future<PriceAlert?> applyPrice(String id, {required double price, required DateTime at}) async {
-    applyCalls++;
-    await applyGate?.future;
-    return super.applyPrice(id, price: price, at: at);
-  }
-}
+/// G1: التنبيهات المحفوظة = خادم بالذاكرة (test/helpers/fake_alerts.dart)
+List<Override> storedAlerts(List<PriceAlert> list, {DateTime Function()? clock}) => [
+      alertsRepositoryProvider.overrideWith(
+        (ref) => FakeAlertsRepository(clock: clock ?? () => kTestNow, rows: [for (final a in list) PriceAlertDto.toJson(a)]),
+      ),
+    ];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -222,99 +159,17 @@ void main() {
     });
   });
 
-  group('LocalAlertsRepository', () {
-    test('applyPrice triggers once on the saved version and stores when + at what price', () async {
-      final repo = LocalAlertsRepository(await prefsWith(), clock: () => kTestNow);
-      final a = await repo.create(const AlertDraft(symbol: 'EUR/USD', condition: AlertCondition.crossesAbove, value: 1.1));
-      expect(await repo.applyPrice(a.id, price: 1.0999, at: kTestNow), isNull);
-      final fired = await repo.applyPrice(a.id, price: 1.10004, at: kTestNow);
-      expect(fired!.status, AlertStatus.triggered);
-      expect(fired.triggeredPrice, 1.10004);
-      expect(await repo.applyPrice(a.id, price: 1.2, at: kTestNow), isNull, reason: 'never twice');
-      expect(await repo.applyPrice(a.id, price: 1.0, at: kTestNow), isNull);
-      expect((await repo.setActive(a.id, active: false)).status, AlertStatus.triggered, reason: 'no pause after fire');
-    });
-
-    test('an alert past its expiry never triggers, even if the price crosses', () async {
-      final repo = LocalAlertsRepository(await prefsWith(), clock: () => kTestNow);
-      final a = await repo.create(AlertDraft(
-          symbol: 'EUR/USD', condition: AlertCondition.crossesAbove, value: 1.1, expiresAt: kTestNow.add(const Duration(days: 1))));
-      final late = kTestNow.add(const Duration(days: 1));
-      final result = await repo.applyPrice(a.id, price: 1.5, at: late);
-      expect(result!.status, AlertStatus.expired);
-      expect(await repo.applyPrice(a.id, price: 1.5, at: late), isNull);
-    });
-
-    test('expireDue: Active and Paused past expiry → Expired; Triggered stays', () async {
-      final repo = LocalAlertsRepository(
-          await prefsWith(storedAlerts([
-            alertOf('a', expiresAt: kTestNow),
-            alertOf('p', status: AlertStatus.paused, expiresAt: kTestNow.subtract(const Duration(minutes: 1))),
-            alertOf('t', status: AlertStatus.triggered, triggeredAt: kTestNow, expiresAt: kTestNow),
-            alertOf('later', expiresAt: kTestNow.add(const Duration(minutes: 1))),
-          ])),
-          clock: () => kTestNow);
-      final changed = await repo.expireDue(kTestNow);
-      expect(changed.map((a) => a.id).toSet(), {'a', 'p'});
-      final byId = {for (final a in await repo.list()) a.id: a.status};
-      expect(byId, {'a': AlertStatus.expired, 'p': AlertStatus.expired, 't': AlertStatus.triggered, 'later': AlertStatus.active});
-    });
-
-    test('unarmed (Set again past the level) arms on the start side, then fires on the next cross', () async {
-      final repo = LocalAlertsRepository(await prefsWith(), clock: () => kTestNow);
-      final a = await repo.create(
-          const AlertDraft(symbol: 'EUR/USD', condition: AlertCondition.crossesAbove, value: 1.1, armed: false));
-      expect(await repo.applyPrice(a.id, price: 1.1005, at: kTestNow), isNull);
-      expect((await repo.applyPrice(a.id, price: 1.0995, at: kTestNow))!.armed, isTrue);
-      expect((await repo.applyPrice(a.id, price: 1.1001, at: kTestNow))!.status, AlertStatus.triggered);
-    });
-
-    test('states survive a restart (same storage, new repository); corrupted storage = no alerts', () async {
-      final prefs = await prefsWith();
-      final first = LocalAlertsRepository(prefs, clock: () => kTestNow);
-      final a = await first.create(const AlertDraft(symbol: 'EUR/USD', condition: AlertCondition.crossesAbove, value: 1.1));
-      final b = await first.create(const AlertDraft(symbol: 'XAU/USD', condition: AlertCondition.crossesBelow, value: 2000));
-      await first.applyPrice(a.id, price: 1.11, at: kTestNow);
-      await first.setActive(b.id, active: false);
-
-      final reopened = LocalAlertsRepository(prefs, clock: () => kTestNow);
-      final byId = {for (final x in await reopened.list()) x.id: x};
-      expect(byId[a.id]!.status, AlertStatus.triggered);
-      expect(byId[a.id]!.triggeredPrice, 1.11);
-      expect(byId[b.id]!.status, AlertStatus.paused);
-
-      await prefs.setString(LocalAlertsRepository.storageKey, '{not json');
-      expect(await LocalAlertsRepository(prefs).list(), isEmpty);
-      await prefs.setString(LocalAlertsRepository.storageKey, jsonEncode([1, {'id': 'x'}]));
-      expect(await LocalAlertsRepository(prefs).list(), isEmpty);
-    });
-
-    test('delete returns the saved version; restore puts it back with that state', () async {
-      final repo = LocalAlertsRepository(await prefsWith(), clock: () => kTestNow);
-      final a = await repo.create(const AlertDraft(symbol: 'EUR/USD', condition: AlertCondition.crossesAbove, value: 1.1));
-      await repo.applyPrice(a.id, price: 1.2, at: kTestNow);
-      final deleted = await repo.delete(a.id);
-      expect(deleted!.status, AlertStatus.triggered);
-      expect(await repo.delete(a.id), isNull);
-      await repo.restore(deleted);
-      expect((await repo.list()).single.status, AlertStatus.triggered);
-    });
-  });
-
   group('AlertsViewModel', () {
-    late SharedPreferences prefs;
-    late GatedRepo repo;
     late ProviderContainer c;
-    late DateTime now;
 
-    Future<void> setUpWith([Map<String, Object> values = const {}]) async {
-      prefs = await prefsWith(values);
-      now = kTestNow;
-      repo = GatedRepo(prefs, clock: () => now);
+    Future<void> setUpWith(List<PriceAlert> alerts) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
       c = ProviderContainer(overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
-        alertsRepositoryProvider.overrideWithValue(repo),
-        alertsClockProvider.overrideWithValue(() => now),
+        connectivityOverride(),
+        alertsClockProvider.overrideWithValue(() => kTestNow),
+        ...storedAlerts(alerts),
       ]);
       addTearDown(c.dispose);
       c.listen(alertsViewModelProvider, (_, __) {});
@@ -324,61 +179,11 @@ void main() {
     AlertsViewModel vm() => c.read(alertsViewModelProvider.notifier);
     PriceAlert byId(String id) => c.read(alertsViewModelProvider).requireValue.firstWhere((a) => a.id == id);
 
-    test('expiry passed while the app was closed → Expired on the next start (at its expiry time)', () async {
-      final expiry = kTestNow.subtract(const Duration(hours: 2));
-      await setUpWith(storedAlerts([alertOf('a', expiresAt: expiry), alertOf('b')]));
-      expect(byId('a').status, AlertStatus.expired);
-      expect((byId('a').state as AlertExpired).at, expiry);
-      expect(byId('b').status, AlertStatus.active);
-      final reopened = LocalAlertsRepository(prefs);
-      expect((await reopened.list()).firstWhere((a) => a.id == 'a').status, AlertStatus.expired, reason: 'saved');
-    });
-
-    test('rapid ticks around the level: triggers exactly once', () async {
-      await setUpWith(storedAlerts([alertOf('a', value: 1.1)]));
-      final results = await Future.wait([
-        for (final p in [1.1001, 1.0999, 1.1002, 1.0998, 1.1003]) vm().checkQuotes({'EUR/USD': q('EUR/USD', p)}),
-      ]);
-      expect(results.expand((r) => r).map((a) => a.id), ['a']);
-      expect(byId('a').status, AlertStatus.triggered);
-      expect(byId('a').triggeredPrice, 1.1001);
-      expect(await vm().checkQuotes({'EUR/USD': q('EUR/USD', 1.2)}), isEmpty);
-    });
-
-    test('a tick while the alert is being edited: the edit wins, the check uses the saved version', () async {
-      await setUpWith(storedAlerts([alertOf('a', value: 1.1)]));
-      repo.setActiveGate = Completer();
-      final pausing = vm().setActive('a', active: false);
-      expect(byId('a').status, AlertStatus.paused, reason: 'optimistic');
-      final check = vm().checkQuotes({'EUR/USD': q('EUR/USD', 1.2)});
-      repo.setActiveGate!.complete();
-      await pausing;
-      expect(await check, isEmpty);
-      expect(byId('a').status, AlertStatus.paused);
-      expect((await repo.list()).single.status, AlertStatus.paused);
-    });
-
-    test('deleting while it triggers: no resurrection; Undo restores Triggered (its real state)', () async {
-      await setUpWith(storedAlerts([alertOf('a', value: 1.1)]));
-      repo.applyGate = Completer();
-      final check = vm().checkQuotes({'EUR/USD': q('EUR/USD', 1.2)});
-      await flush();
-      final removing = vm().remove('a');
-      expect(c.read(alertsViewModelProvider).requireValue, isEmpty);
-      repo.applyGate!.complete();
-      expect((await check).single.id, 'a', reason: 'it fired before the delete was saved');
-      final removed = (await removing)!;
-      expect(c.read(alertsViewModelProvider).requireValue, isEmpty, reason: 'a late check does not bring it back');
-      expect(removed.status, AlertStatus.triggered);
-      await vm().undoRemove(removed);
-      expect(byId('a').status, AlertStatus.triggered);
-    });
-
     test('Undo of a delete restores the previous state (paused / expired), not a fresh Active', () async {
-      await setUpWith(storedAlerts([
+      await setUpWith([
         alertOf('p', status: AlertStatus.paused),
         alertOf('e', status: AlertStatus.expired, expiresAt: kTestNow.subtract(const Duration(days: 1))),
-      ]));
+      ]);
       for (final id in ['p', 'e']) {
         final before = byId(id);
         final removed = await vm().remove(id);
@@ -387,199 +192,43 @@ void main() {
       }
     });
 
-    test('expiry while running: the next check expires it and it never fires', () async {
-      await setUpWith(storedAlerts([alertOf('a', value: 1.1, expiresAt: kTestNow.add(const Duration(days: 1)))]));
-      now = kTestNow.add(const Duration(days: 1, seconds: 1));
-      expect(await vm().checkQuotes({'EUR/USD': q('EUR/USD', 1.5, now)}), isEmpty);
-      expect(byId('a').status, AlertStatus.expired);
-    });
-
-    test('Set again: a new Active alert, the triggered one stays in History; no instant re-fire', () async {
-      await setUpWith(storedAlerts([alertOf('a', value: 1.1)]));
-      await vm().checkQuotes({'EUR/USD': q('EUR/USD', 1.1002)});
-      final again = (await vm().setAgain(byId('a'), current: q('EUR/USD', 1.1002)))!;
+    test('Set again: a new Active alert, the triggered one stays in History', () async {
+      await setUpWith([
+        alertOf('a',
+            value: 2400,
+            status: AlertStatus.triggered,
+            triggeredAt: kTestNow.subtract(const Duration(minutes: 5)),
+            triggeredPrice: 2400.2),
+      ]);
+      final again = (await vm().setAgain(byId('a'), current: q('XAU/USD', 2400.2)))!;
       expect(again.id, isNot('a'));
       expect(again.status, AlertStatus.active);
-      expect(again.value, 1.1);
+      expect(again.value, 2400);
       expect(again.condition, AlertCondition.crossesAbove);
+      expect(again.armed, isFalse, reason: 'the price is past the level: waits for a new cross (server side)');
       expect(byId('a').status, AlertStatus.triggered);
-      expect(await vm().checkQuotes({'EUR/USD': q('EUR/USD', 1.1002)}), isEmpty, reason: 'waits for a new cross');
-      await vm().checkQuotes({'EUR/USD': q('EUR/USD', 1.0990)});
-      final fired = await vm().checkQuotes({'EUR/USD': q('EUR/USD', 1.1001)});
-      expect(fired.single.id, again.id);
       expect(await vm().setAgain(byId('a').moveTo(AlertStatus.expired) ?? alertOf('x', status: AlertStatus.expired)),
           isNull, reason: 'only a triggered alert can be set again');
-    });
-
-    test('no work on ticks that change nothing (no repository call)', () async {
-      await setUpWith(storedAlerts([alertOf('a', value: 1.1)]));
-      await vm().checkQuotes({'EUR/USD': q('EUR/USD', 1.05)});
-      await vm().checkQuotes({'XAU/USD': q('XAU/USD', 3000)});
-      expect(repo.applyCalls, 0);
-    });
-  });
-
-  group('trigger from the quote stream + notification', () {
-    late ManualMarket market;
-    late SharedPreferences prefs;
-    late SimulatedNotificationsRepository notifications;
-    late ProviderContainer c;
-    final binding = TestWidgetsFlutterBinding.instance;
-    void lifecycle(List<AppLifecycleState> states) => states.forEach(binding.handleAppLifecycleStateChanged);
-
-    Future<void> start([Map<String, Object> values = const {}]) async {
-      market = ManualMarket();
-      prefs = await prefsWith(values);
-      // اللغة (localeProvider) بتنقرأ من التخزين الآمن
-      FlutterSecureStorage.setMockInitialValues({'app_locale': 'en'});
-      notifications = SimulatedNotificationsRepository(clock: () => kTestNow, prefs: prefs);
-      c = ProviderContainer(overrides: [
-        sharedPreferencesProvider.overrideWithValue(prefs),
-        connectivityOverride(),
-        marketDataRepositoryProvider.overrideWithValue(market),
-        notificationsRepositoryProvider.overrideWithValue(notifications),
-        alertsClockProvider.overrideWithValue(() => kTestNow),
-      ]);
-      addTearDown(() {
-        lifecycle(const [AppLifecycleState.resumed]);
-        c.dispose();
-      });
-      await c.read(instrumentsProvider.future);
-      c.listen(notificationsViewModelProvider, (_, __) {});
-      await c.read(notificationsViewModelProvider.future);
-      c.listen(alertTriggerProvider, (_, __) {});
-      await c.read(alertsViewModelProvider.future);
-      await c.read(liveQuotesProvider.future);
-      await flush();
-    }
-
-    List<AppNotification> alertNotifications() => [
-          for (final n in c.read(notificationsViewModelProvider).requireValue)
-            if (n.id.startsWith('alert-')) n,
-        ];
-
-    test('a tick across the level → Triggered + exactly one price-alert notification that opens the instrument',
-        () async {
-      await start(storedAlerts([alertOf('a', value: 1.085)]));
-      market.controller.add([q('EUR/USD', 1.0849, kTestNow.add(const Duration(seconds: 2)))]);
-      await flush();
-      expect(alertNotifications(), isEmpty);
-
-      for (final p in [1.08512, 1.0849, 1.0853, 1.0851]) {
-        market.controller.add([q('EUR/USD', p, kTestNow.add(const Duration(seconds: 5)))]);
-      }
-      await flush();
-      final alert = c.read(alertsViewModelProvider).requireValue.single;
-      expect(alert.status, AlertStatus.triggered);
-      expect(alert.triggeredPrice, 1.08512);
-      final list = alertNotifications();
-      expect(list, hasLength(1));
-      expect(list.single.kind, NotificationKind.priceAlert);
-      expect(list.single.symbol, 'EUR/USD');
-      expect(list.single.title, 'EUR/USD reached 1.08500');
-      expect(list.single.body, contains('1.08512'));
-      expect(c.read(unreadNotificationsProvider), 4, reason: '3 seeded + the new one');
-
-      // إعادة تشغيل: ما في إشعار تاني (التنبيه محفوظ Triggered والإشعار محفوظ)
-      expect(await SimulatedNotificationsRepository(prefs: prefs).addPriceAlert(PriceAlertNotice(
-              alertId: 'a', symbol: 'EUR/USD', level: '1.08500', price: '1.08512', at: kTestNow)),
-          isFalse);
-    });
-
-    test('H4b: in-app channel or price-alert kind off → Triggered, but no in-app notification', () async {
-      for (final stored in [
-        {'channels': ['push', 'email'], 'kinds': ['priceAlert', 'opportunity', 'system']},
-        {'channels': ['inApp'], 'kinds': ['opportunity', 'system']},
-      ]) {
-        await start({
-          ...storedAlerts([alertOf('a', value: 1.085)]),
-          'notification_preferences': jsonEncode(stored),
-        });
-        market.controller.add([q('EUR/USD', 1.0853, kTestNow.add(const Duration(seconds: 5)))]);
-        await flush();
-        expect(c.read(alertsViewModelProvider).requireValue.single.status, AlertStatus.triggered);
-        expect(alertNotifications(), isEmpty, reason: '$stored');
-        expect(await notifications.list(languageCode: 'en'), isNot(contains(predicate<AppNotification>((n) => n.id == 'alert-a'))));
-      }
-    });
-
-    test('crossed while in the background → triggers once on resume (fresh price, no tick needed)', () async {
-      await start(storedAlerts([alertOf('a', value: 1.085)]));
-      lifecycle(const [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]);
-      await flush();
-      expect(market.controller.hasListener, isFalse, reason: 'ticks stop in the background');
-      market.snapshot = [q('EUR/USD', 1.0861, kTestNow.add(const Duration(hours: 9)))];
-      expect(c.read(alertsViewModelProvider).requireValue.single.status, AlertStatus.active);
-
-      lifecycle(const [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]);
-      await flush();
-      final alert = c.read(alertsViewModelProvider).requireValue.single;
-      expect(alert.status, AlertStatus.triggered);
-      expect(alert.triggeredPrice, 1.0861);
-      expect(alertNotifications(), hasLength(1));
-
-      // رجوع تاني + نبضات: لسّا إشعار واحد
-      lifecycle(const [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]);
-      lifecycle(const [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]);
-      market.controller.add([q('EUR/USD', 1.09, kTestNow.add(const Duration(hours: 10)))]);
-      await flush();
-      expect(alertNotifications(), hasLength(1));
-    });
-
-    test('resumed after a long background with the expiry passed → Expired, no notification', () async {
-      await start(storedAlerts([alertOf('a', value: 1.085, expiresAt: kTestNow.subtract(const Duration(seconds: 1)))]));
-      expect(c.read(alertsViewModelProvider).requireValue.single.status, AlertStatus.expired);
-      market.controller.add([q('EUR/USD', 1.2, kTestNow.add(const Duration(seconds: 3)))]);
-      await flush();
-      expect(alertNotifications(), isEmpty);
-    });
-  });
-
-  group('SimulatedNotificationsRepository.addPriceAlert', () {
-    final notice = PriceAlertNotice(alertId: 'a1', symbol: 'XAU/USD', level: '2400.00', price: '2400.55', at: kTestNow);
-
-    test('one notification per alert, stored across restarts with read/deleted; text in the request language',
-        () async {
-      final prefs = await prefsWith();
-      final repo = SimulatedNotificationsRepository(clock: () => kTestNow, prefs: prefs);
-      expect(await repo.addPriceAlert(notice), isTrue);
-      expect(await repo.addPriceAlert(notice), isFalse);
-      final en = (await repo.list(languageCode: 'en')).first;
-      expect(en.id, 'alert-a1');
-      expect(en.title, 'XAU/USD reached 2400.00');
-      final ar = (await repo.list(languageCode: 'ar')).first;
-      expect(ar.title, 'XAU/USD بلغ 2400.00');
-      await repo.setRead('alert-a1', read: true);
-
-      final reopened = SimulatedNotificationsRepository(clock: () => kTestNow, prefs: prefs);
-      final again = (await reopened.list(languageCode: 'en')).where((n) => n.id == 'alert-a1').single;
-      expect(again.isRead, isTrue);
-      await reopened.delete('alert-a1');
-      final third = SimulatedNotificationsRepository(clock: () => kTestNow, prefs: prefs);
-      expect((await third.list(languageCode: 'en')).where((n) => n.id == 'alert-a1'), isEmpty);
-      expect(await third.addPriceAlert(notice), isFalse, reason: 'a deleted one is not created again');
     });
   });
 
   group('screens', () {
+    // G1: gold only (five alerts, one per state / level)
     final history = [
-      alertOf('active', symbol: 'EUR/USD', value: 1.2, expiresAt: kTestNow.add(const Duration(days: 1))),
-      alertOf('paused', symbol: 'GBP/USD', condition: AlertCondition.crossesBelow, value: 1.1, status: AlertStatus.paused),
+      alertOf('active', value: 2450, expiresAt: kTestNow.add(const Duration(days: 1))),
+      alertOf('paused', condition: AlertCondition.crossesBelow, value: 2300, status: AlertStatus.paused),
       alertOf('t-new',
-          symbol: 'XAU/USD',
           value: 2400,
           status: AlertStatus.triggered,
           triggeredAt: kTestNow.subtract(const Duration(minutes: 30)),
           triggeredPrice: 2400.55),
-      alertOf('expired',
-          symbol: 'AUD/USD', value: 0.7, status: AlertStatus.expired, expiresAt: kTestNow.subtract(const Duration(hours: 1))),
+      alertOf('expired', value: 2700, status: AlertStatus.expired, expiresAt: kTestNow.subtract(const Duration(hours: 1))),
       alertOf('t-old',
-          symbol: 'USD/JPY',
           condition: AlertCondition.crossesBelow,
-          value: 149,
+          value: 2350,
           status: AlertStatus.triggered,
           triggeredAt: kTestNow.subtract(const Duration(hours: 3)),
-          triggeredPrice: 148.987),
+          triggeredPrice: 2349.87),
     ];
 
     Future<void> pumpAlerts(
@@ -593,8 +242,8 @@ void main() {
       await tester.pumpWidget(await testScope(
         const TestApp(home: NotificationsScreen()),
         locale: locale,
-        prefs: {themeModeStorageKey: theme, ...storedAlerts(history)},
-        overrides: overrides,
+        prefs: {themeModeStorageKey: theme},
+        overrides: [...storedAlerts(history), ...overrides],
       ));
       await tester.pumpAndSettle();
       await tester.tap(find.text(locale == 'en' ? 'Alerts · 2' : 'التنبيهات · 2'));
@@ -605,17 +254,17 @@ void main() {
         (tester) async {
       await pumpAlerts(tester);
       expect(top(tester, find.text('Active alerts')), lessThan(top(tester, find.text('Alert history'))));
-      expect(top(tester, find.textContaining('EUR/USD · Rises')), lessThan(top(tester, find.text('Alert history'))));
-      expect(top(tester, find.textContaining('GBP/USD · Falls')), lessThan(top(tester, find.text('Alert history'))));
-      final xau = top(tester, find.textContaining('XAU/USD · Rises'));
-      final aud = top(tester, find.textContaining('AUD/USD · Rises'));
-      final jpy = top(tester, find.textContaining('USD/JPY · Falls'));
-      expect(top(tester, find.text('Alert history')), lessThan(xau));
-      expect(xau, lessThan(aud));
-      expect(aud, lessThan(jpy));
+      expect(top(tester, find.textContaining('XAU/USD · Rises to 2450.00')), lessThan(top(tester, find.text('Alert history'))));
+      expect(top(tester, find.textContaining('XAU/USD · Falls to 2300.00')), lessThan(top(tester, find.text('Alert history'))));
+      final newest = top(tester, find.textContaining('XAU/USD · Rises to 2400.00'));
+      final expired = top(tester, find.textContaining('XAU/USD · Rises to 2700.00'));
+      final oldest = top(tester, find.textContaining('XAU/USD · Falls to 2350.00'));
+      expect(top(tester, find.text('Alert history')), lessThan(newest));
+      expect(newest, lessThan(expired));
+      expect(expired, lessThan(oldest));
 
       expect(find.textContaining('Triggered at 2400.55'), findsOneWidget);
-      expect(find.textContaining('Triggered at 148.987'), findsOneWidget);
+      expect(find.textContaining('Triggered at 2349.87'), findsOneWidget);
       expect(find.textContaining('Expired ·'), findsOneWidget);
       expect(find.textContaining('Active · Until '), findsOneWidget);
       expect(find.text('Set again'), findsNWidgets(2));
@@ -626,10 +275,10 @@ void main() {
     testWidgets('semantics: the state is part of each row ("Active", "Triggered at …", "Expired")', (tester) async {
       final handle = tester.ensureSemantics();
       await pumpAlerts(tester);
-      expect(find.bySemanticsLabel(RegExp(r'^EUR/USD · Rises to 1\.20000, Active\. Until ')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^XAU/USD · Rises to 2450\.00, Active\. Until ')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^XAU/USD · Rises to 2400\.00, Triggered at 2400\.55\. ')), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp(r'^AUD/USD · Rises to 0\.70000, Expired\. ')), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp(r'^GBP/USD · Falls to 1\.10000, Paused')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^XAU/USD · Rises to 2700\.00, Expired\. ')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^XAU/USD · Falls to 2300\.00, Paused')), findsOneWidget);
       handle.dispose();
     });
 
@@ -639,15 +288,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Alert set: XAU/USD at 2400.00'), findsOneWidget);
       expect(find.text('Alerts · 3'), findsOneWidget);
-      expect(find.textContaining('XAU/USD · Rises'), findsNWidgets(2));
+      expect(find.textContaining('XAU/USD · Rises to 2400.00'), findsNWidgets(2));
       expect(find.textContaining('Triggered at 2400.55'), findsOneWidget);
     });
 
     testWidgets('delete from History + Undo brings it back Triggered (not a fresh Active)', (tester) async {
       await pumpAlerts(tester);
-      await tester.drag(find.textContaining('XAU/USD · Rises'), const Offset(-600, 0));
+      await tester.drag(find.textContaining('XAU/USD · Rises to 2400.00'), const Offset(-600, 0));
       await tester.pumpAndSettle();
-      expect(find.textContaining('XAU/USD · Rises'), findsNothing);
+      expect(find.textContaining('XAU/USD · Rises to 2400.00'), findsNothing);
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Triggered at 2400.55'), findsOneWidget);
@@ -658,7 +307,7 @@ void main() {
       usePhoneSize(tester, height: 1400);
       await tester.pumpWidget(await testScope(
         const TestApp(home: NotificationsScreen()),
-        prefs: storedAlerts([history[2]]),
+        overrides: storedAlerts([history[2]]),
       ));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Alerts'));
@@ -696,16 +345,16 @@ void main() {
       });
     }
 
-    testWidgets('Market screen: Active then History for this instrument; Set alert with a 1 week expiry',
-        (tester) async {
+    // G2: "Set alert" is on Home (the gold screen); the alert list lives in
+    // Notifications → Alerts only (the Market screen's own section is gone)
+    testWidgets('Home: Set alert with a 1 week expiry → Active in Notifications → Alerts', (tester) async {
       usePhoneSize(tester, height: 2600);
       await tester.pumpWidget(await testScope(
-        const TestApp(home: MarketScreen(symbol: 'XAU/USD')),
-        prefs: storedAlerts(history),
+        const TestApp(home: HomeScreen()),
+        overrides: storedAlerts([history[2], history[3], history[4]]),
       ));
       await tester.pumpAndSettle();
-      expect(find.text('Alert history'), findsOneWidget);
-      expect(find.text('Active alerts'), findsNothing, reason: 'no active alert for XAU/USD yet');
+      expect(find.text('Alert history'), findsNothing, reason: 'Home shows no alert list');
 
       await tester.tap(find.text('Set alert'));
       await tester.pumpAndSettle();
@@ -716,12 +365,17 @@ void main() {
       await tester.tap(find.text('Create alert'));
       await tester.pumpAndSettle();
 
-      final container = ProviderScope.containerOf(tester.element(find.byType(MarketScreen)));
+      final container = ProviderScope.containerOf(tester.element(find.byType(HomeScreen)));
       final created = container
           .read(alertsViewModelProvider)
           .requireValue
           .firstWhere((a) => a.symbol == 'XAU/USD' && a.status == AlertStatus.active);
       expect(created.expiresAt, kTestNow.add(const Duration(days: 7)));
+
+      await tester.tap(find.byIcon(Icons.notifications_none_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining(RegExp(r'^Alerts')).first);
+      await tester.pumpAndSettle();
       expect(find.text('Active alerts'), findsOneWidget);
       expect(top(tester, find.text('Active alerts')), lessThan(top(tester, find.text('Alert history'))));
       expect(find.textContaining('Active · Until '), findsOneWidget);

@@ -1,7 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/network/api_config.dart';
-import '../../../core/network/api_providers.dart';
 
 /// تسجيل الجهاز لإشعارات Push (H4b). التطبيق بيبعت token الجهاز مرة وحدة لكل
 /// token؛ بدون اتصال بيضل "pending" وبينبعت لما يرجع الاتصال.
@@ -29,9 +27,6 @@ class SimulatedPushDeviceRepository implements PushDeviceRepository {
 }
 
 final pushDeviceRepositoryProvider = Provider<PushDeviceRepository>(
-  (ref) => apiSource(
-    ref,
-    ApiFeature.pushDevices,
-    simulated: () => SimulatedPushDeviceRepository(latency: const Duration(milliseconds: 300)),
-  ),
+  // TODO(R10): `POST /me/devices` لما يجهز Firebase (لهلق token محاكى)
+  (ref) => SimulatedPushDeviceRepository(latency: const Duration(milliseconds: 300)),
 );

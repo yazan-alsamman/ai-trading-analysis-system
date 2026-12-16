@@ -13,19 +13,28 @@ import 'notifications_repository.dart';
 /// إشعار → شكل `NotificationRead` (حتى يرجع من [NotificationDto] نفسه)
 Map<String, Object?> notificationToJson(AppNotification n) => {
       'id': n.id,
-      'type': switch (n.kind) {
-        NotificationKind.priceAlert => 'price_alert',
-        NotificationKind.opportunity => 'signal',
-        NotificationKind.system => 'system',
-      },
+      // R6a: نوع الخادم كما هو (نوع ما منعرفه بيرجع System من الكاش كمان)
+      'type': n.type ??
+          switch (n.kind) {
+            NotificationKind.priceAlert => 'price_alert',
+            NotificationKind.opportunity => 'signal',
+            NotificationKind.system => 'system',
+          },
       'title': n.title,
       'body': n.body,
-      'data': {if (n.symbol != null) 'symbol': n.symbol},
+      'data': {
+        if (n.symbol != null) 'symbol': n.symbol,
+        if (n.conversationId != null) 'conversation_id': n.conversationId,
+        if (n.setupId != null) 'setup_id': n.setupId,
+      },
       'created_at': n.createdAt.toUtc().toIso8601String(),
       'read_at': n.readAt?.toUtc().toIso8601String(),
     };
 
 /// H5b: آخر صندوق إشعارات لكل (مستخدم، لغة) - جدول `cached_notifications`.
+/// R6a: عمود `language` بيحمل المصدر كمان (`real:en` / `sim:en`، بدون migration)،
+/// فصفوف المحاكاة ما بتنقرا والخادم شغّال ولا العكس؛ الصفوف القديمة (`en`
+/// بدون بادئة) ما بتنقرا أبدًا.
 /// خاص بالمستخدم دايمًا: بينقرأ بمعرّفه بس وبينمسح مع تسجيل الخروج. القائمة
 /// بتنكتب كلها بـ transaction وحدة (بتحلّ محل القديمة، أول [maxItems] بس).
 class NotificationsCache {
@@ -104,11 +113,22 @@ class CachingNotificationsRepository with BackgroundCacheWrites implements Notif
     required this.cache,
     required this.isOffline,
     required this.owner,
+    this.sourceKey = realSourceKey,
     this.ownerStillCurrent,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
+  /// R6a: بادئة المصدر بمفتاح الكاش. R6d: الصندوق حقيقي دايمًا ([realSourceKey])؛
+  /// صفوف `sim:` القديمة (قبل R6d) ما بتنقرا أبدًا وبتنمسح مرة وحدة عند الإقلاع (G1).
+  static const realSourceKey = 'real';
+
   final NotificationsRepository source;
+
+  /// [realSourceKey] (G1: ما في غيره)
+  final String sourceKey;
+
+  /// مفتاح الكاش (عمود `language`): `<source>:<lang>`
+  String cacheLanguage(String languageCode) => '$sourceKey:$languageCode';
   final NotificationsCache cache;
   final bool Function() isOffline;
   final String owner;
@@ -126,26 +146,36 @@ class CachingNotificationsRepository with BackgroundCacheWrites implements Notif
   String get cacheLabel => 'NotificationsCache';
 
   @override
-  Future<List<AppNotification>> list({required String languageCode}) async {
+  Future<int?> unreadCount() => source.unreadCount();
+
+  @override
+  Future<List<AppNotification>> list({required String languageCode}) async =>
+      (await page(languageCode: languageCode, offset: 0)).items;
+
+  /// أول صفحة بتنحفظ وبترجع من الكاش بدون اتصال؛ الصفحات بعدها من المصدر بس
+  @override
+  Future<NotificationsPage> page({required String languageCode, required int offset}) async {
+    if (offset > 0) return source.page(languageCode: languageCode, offset: offset);
     final key = inboxKey(languageCode);
-    Future<List<AppNotification>> fromCache(Object error) async {
+    final cacheKey = cacheLanguage(languageCode);
+    Future<NotificationsPage> fromCache(Object error) async {
       if (owner.isEmpty) throw error;
-      final cached = await readSafely(() => cache.read(owner, languageCode));
+      final cached = await readSafely(() => cache.read(owner, cacheKey));
       if (cached == null) throw error;
       savedAt.served([key], cached.updatedAt);
-      return cached.value;
+      return NotificationsPage(items: cached.value, hasMore: false, nextOffset: cached.value.length);
     }
 
     if (isOffline()) return fromCache(const NoSavedDataException());
     try {
-      final list = await source.list(languageCode: languageCode);
+      final first = await source.page(languageCode: languageCode, offset: 0);
       savedAt.live([key]);
       writeInBackground(() async {
         if (owner.isNotEmpty && (ownerStillCurrent?.call() ?? true)) {
-          await cache.save(owner, languageCode, list, _clock());
+          await cache.save(owner, cacheKey, first.items, _clock());
         }
       });
-      return list;
+      return first;
     } catch (error) {
       return fromCache(error);
     }
@@ -159,10 +189,4 @@ class CachingNotificationsRepository with BackgroundCacheWrites implements Notif
 
   @override
   Future<void> delete(String id) => source.delete(id);
-
-  @override
-  Future<void> restore(String id) => source.restore(id);
-
-  @override
-  Future<bool> addPriceAlert(PriceAlertNotice notice) => source.addPriceAlert(notice);
 }

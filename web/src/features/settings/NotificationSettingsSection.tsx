@@ -171,7 +171,8 @@ function ChannelsPanel({ channels, onChanged }: { channels: ChannelStatus; onCha
     try {
       const deliveries = await services.notificationSettings.sendTest(channel);
       setResults((r) => ({ ...r, [channel]: deliveries }));
-      if (deliveries.length === 0) notify(`No ${CHANNEL_LABELS[channel]} target to send to.`, 'warning');
+      // in-app has no delivery row: the notification itself (and its toast) is the result
+      if (deliveries.length === 0 && channel !== 'in_app') notify(`No ${CHANNEL_LABELS[channel]} target to send to.`, 'warning');
     } catch (e) {
       notify(userMessage(e), 'danger');
     } finally {

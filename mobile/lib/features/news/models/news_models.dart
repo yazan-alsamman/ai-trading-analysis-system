@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/links/external_link_launcher.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// تقييم النموذج لنبرة الخبر - نفس `SentimentLabel` بالـ backend.
@@ -37,11 +38,12 @@ final class NewsArticle {
     required this.source,
     required this.title,
     required this.summary,
-    required this.body,
     required this.publishedAt,
     required this.symbols,
     required this.commentsCount,
     this.sentiment,
+    this.analysed = true,
+    this.url,
   });
 
   final String id;
@@ -49,29 +51,39 @@ final class NewsArticle {
   /// اسم المصدر للعرض (`source.name`)
   final String source;
   final String title;
-  final String summary;
 
-  /// النص الكامل (فقرات مفصولة بسطر فاضي)
-  final String body;
+  /// الملخص كما رجع (صفحة الخبر بتعرضه بس: ما في نص كامل، والتطبيق ما بيألّف نص)
+  final String summary;
   final DateTime publishedAt;
 
   /// الأدوات المرتبطة (`instruments[].symbol`) - من أدوات المنتج بس
   final List<String> symbols;
   final int commentsCount;
 
-  /// null = لسّا ما انحلّل
+  /// النبرة كما رجعت. null مع [analysed] = false → "Not analysed yet"؛
+  /// null مع [analysed] = true → قيمة ما منعرفها (ما منخمّن: ما في شارة)
   final Sentiment? sentiment;
+
+  /// الخادم حلّل الخبر (`sentiment` مش null)
+  final bool analysed;
+
+  /// رابط المقال الأصلي كما رجع من الخادم (`url`)
+  final String? url;
+
+  /// "Open original" (القارئ): رابط http/https صالح بس، غير هيك null
+  Uri? get originalUri => safeHttpUrl(url);
 
   NewsArticle withCommentsCount(int count) => NewsArticle(
         id: id,
         source: source,
         title: title,
         summary: summary,
-        body: body,
         publishedAt: publishedAt,
         symbols: symbols,
-        commentsCount: count,
+        commentsCount: count < 0 ? 0 : count,
         sentiment: sentiment,
+        analysed: analysed,
+        url: url,
       );
 }
 
@@ -104,11 +116,40 @@ final class MarketMood {
   }
 }
 
-/// كل يلي بيحتاجه قسم News
+/// صفحة أخبار (`Page[ArticleRead]`): [nextOffset] بيحسب العناصر يلي انرمت كمان
+@immutable
+final class NewsPage {
+  const NewsPage({required this.items, required this.hasMore, required this.nextOffset});
+
+  final List<NewsArticle> items;
+  final bool hasMore;
+  final int nextOffset;
+}
+
+/// قائمة قسم News (المزاج لحاله: `newsMoodProvider` - القائمة ما بتستنّاه)
 @immutable
 final class NewsFeed {
-  const NewsFeed({required this.articles, required this.mood});
+  const NewsFeed({
+    required this.articles,
+    this.hasMore = false,
+    this.nextOffset = 0,
+    this.language = 'en',
+  });
 
   final List<NewsArticle> articles;
-  final MarketMood mood;
+
+  /// في صفحة كمان ("Show more")
+  final bool hasMore;
+  final int nextOffset;
+
+  /// N1: اللغة يلي رجّعها الخادم فعلًا (لغة الواجهة، أو `en` لما صفحتها الأولى
+  /// فاضية) - الصفحات الجاية والكاش بنفس اللغة
+  final String language;
+
+  NewsFeed copyWith({List<NewsArticle>? articles, bool? hasMore, int? nextOffset}) => NewsFeed(
+        articles: articles ?? this.articles,
+        hasMore: hasMore ?? this.hasMore,
+        nextOffset: nextOffset ?? this.nextOffset,
+        language: language,
+      );
 }

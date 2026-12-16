@@ -512,6 +512,18 @@ class VolatilityLevel(StrEnum):
     very_lively = "very_lively"
 
 
+class CostRegimeStatus(StrEnum):
+    ok = "ok"
+    insufficient_history = "insufficient_history"
+    missing_spread = "missing_spread"
+    not_supported = "not_supported"
+
+
+class CostRegimeState(StrEnum):
+    low_cost = "low_cost"
+    high_cost = "high_cost"
+
+
 VOLATILITY_WINDOW = "02:00-16:45 America/New_York"
 OptionalFinite = Annotated[float, Field(allow_inf_nan=False)] | None
 
@@ -522,6 +534,30 @@ class Quantiles(_Response):
     p20: OptionalFinite = None
     p50: OptionalFinite = None
     p80: OptionalFinite = None
+
+
+class CostRegime(_Response):
+    """20-day trading cost / ATR(1h) regime inside ``Volatility`` (docs/vol/COST_REGIME.md).
+    Optional and lenient: unknown status or state is stored as received with a warning."""
+
+    status: str = Field(
+        max_length=32,
+        description="ok | insufficient_history | missing_spread | not_supported (another value "
+        "is stored as received, with a warning)",
+        examples=["ok"],
+    )
+    version: str | None = Field(default=None, max_length=64, examples=["cost-regime-v1"])
+    cost_atr: OptionalFinite = None
+    threshold: OptionalFinite = None
+    state: str | None = Field(
+        default=None,
+        max_length=32,
+        description="low_cost | high_cost (another value is stored as received, with a warning)",
+        examples=["low_cost"],
+    )
+    atr_1h_usd: OptionalFinite = None
+    cost_usd: OptionalFinite = None
+    days: int | None = Field(default=None, ge=0)
 
 
 class VolatilityNews(_Response):
@@ -561,6 +597,7 @@ class Volatility(_Response):
         "received, with a warning)",
         examples=["normal"],
     )
+    cost_regime: CostRegime | None = None
     news: list[VolatilityNews] = Field(default_factory=list, max_length=100)
 
     def warnings(self) -> list[str]:
@@ -572,6 +609,14 @@ class Volatility(_Response):
             out.append(f"unknown volatility level {self.level!r}")
         if self.status == VolatilityStatus.ok and self.day is None:
             out.append("volatility ok without a day")
+        if self.cost_regime is not None:
+            if self.cost_regime.status not in CostRegimeStatus.__members__:
+                out.append(f"unknown cost_regime status {self.cost_regime.status!r}")
+            if (
+                self.cost_regime.state is not None
+                and self.cost_regime.state not in CostRegimeState.__members__
+            ):
+                out.append(f"unknown cost_regime state {self.cost_regime.state!r}")
         return out
 
 

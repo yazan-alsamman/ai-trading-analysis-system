@@ -32,7 +32,7 @@ The rules are those of the exam (`gold_combo.py`, `gold_exam.py`). All times are
   - at 16:45 New York the same day;
   - or after the horizon, whichever comes first.
 - **No AI filter.**
-- **Size: 0.5% to 1% of the account a trade (fixed fractional).** 0.5% to start.
+- **Size: 0.5% to 1% of the account a trade (fixed fractional).** 0.5% to start. Changed on 2026-11-26 to ERC sizing (below, "Sizing, 2026-11-26").
 
 ## The live EA: `tools/mt5/GoldLive.mq5`
 
@@ -275,3 +275,78 @@ its money risk at entry (the distance D × lots × 100).
 **A stop rule is a trade-off.** It can stop a strategy at the bottom of a drawdown that would
 have recovered. On Python's FxPro trades from 2026-09-01, the five together had a mean of about
 −0.14 R after 165 trades, so rule 2 would have stopped them by the end of October.
+
+## Sizing, 2026-11-26 (Fadi: "yes i want")
+
+**The change.** `GoldLive.mq5` gets `Sizing` (default **ERC**) and `RiskScale` (default 1.0).
+Under ERC, each of the seven risks its own share of equity a trade, times `RiskScale`.
+`Sizing = BASE` keeps the old sizing: `RiskPct` 0.5 for v1, `ShadowRiskPct` 0.25 for the shadows.
+
+| % a trade | LVL4H | PIVOT | PIVW | ASIA | PWHL | ROUND | PWREJ | Sum |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| BASE (until now) | 0.50 | 0.50 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 2.25 |
+| ERC | 0.250 | 0.155 | 0.284 | 0.233 | 0.627 | 0.392 | 0.309 | 2.25 |
+
+**Where the weights come from.** They are the equal risk contribution of the seven's daily net R
+(with slip) on INZO `XAUUSD` 2012-2021. The test was in Fadi's personal lab (PORTSIZE, frozen
+before its one run; not committed). Its daily sums of risk% × net R:
+
+| Period | BASE: Sharpe / max DD / return ÷ DD | ERC: Sharpe / max DD / return ÷ DD |
+| --- | --- | --- |
+| INZO 2012-2021 (the weights' own years) | 0.37 / 32% / 2.06 | 0.46 / 15% / 3.88 |
+| INZO 2022 to 2026-01-09 | 1.28 / 21% / 6.51 | 1.40 / 19% / 6.39 |
+| FxPro GOLD 2016-02 to 2026-11-09 | 0.38 / 67% / 1.17 | 0.60 / 32% / 3.10 |
+| FxPro GOLD 2026-01-12 on | 1.00 / 21% / 0.93 | 1.20 / 15% / 1.42 |
+
+- **The lab's frozen rule was not met.** ERC needed a higher Sharpe *and* a higher return ÷ DD
+  than BASE in all three decision periods. On INZO 2022 to 2026-01-09, its return ÷ DD was 6.39
+  against 6.51. Fadi chose ERC anyway, so this is a choice, not a passed test.
+- **The FxPro numbers are not clean out-of-sample.** FxPro 2016-2021 covers the same years the
+  weights were fitted on, on another feed.
+- **Capping concurrent trades made results worse in the same test.** It cut the trend days that
+  carry the profit, so it is not used.
+
+**What does not change:**
+- the strategies' rules, Python twins and the demo check, which matches trades, not lots;
+- the stop rules, which judge each strategy on its own net R a trade;
+- `MaxOpenRiskPct`, the account guards and PWREJ's minimum-lot rule.
+
+**The overall level.** At the demo's risks, the seven's largest drawdown on FxPro 2016 on was 67%
+under BASE and 32% under ERC (added, not compounded, % of starting equity). Drawdowns scale with
+`RiskScale`.
+
+
+## Lot rounding, 2026-11-30 (Fadi: "ACC + regime alarm")
+
+At $10,000 and today's gold the 0.01 minimum lot, not ERC, decides most sizes
+(`lab/results/account10k.md`: 368 of 999 trades of 2026 skipped at RiskScale 1). The idea comes
+from TRIAD P3 (Fadi's other research project, `D:\trading_senior\docs\TRIAD_SIZING.md`).
+
+**`Rounding = ACC` (new input, the default; `FLOOR` is the old rule):**
+- Each strategy keeps the wanted lots it has not traded (terminal global variable
+  `GL.acc.<strategy>`, so a restart keeps it).
+- A trade opens floor(acc + wanted) lots.
+- A touch skipped for size adds its wanted lots. A fill adds wanted − opened. Skips for the open
+  risk cap, cost cap or a busy strategy add nothing.
+- PWREJ under ACC: no 0.01-lot rule; below the minimum it adds its wanted lots. A trade that
+  risks more than `PwrejMaxRiskPct` is still skipped (without adding).
+- The START line of the log says `rounding ACC` or `FLOOR`. TOUCH and SKIP notes show `acc`.
+- Compiled 0 errors, 0 warnings (2026-11-30). **Not on the VPS and not run in the tester yet.**
+
+**Check on the seven (`lab/results/acc10k.md`, rule written before the run, as TRIAD's):** for
+each deposit, the method closest to IDEAL by daily correlation among those with max DD ≤ 1.25 ×
+IDEAL's. ACC wins 4 of 4 deposits ($3k-25k) on 2016-2026 and 3 of 4 on 2026 (FLOOR at $3k).
+
+| 2026, $10,000, ERC × 1 | Return | Max DD | Trades | Risk opened ÷ wanted (min-max of the seven) |
+| --- | --- | --- | --- | --- |
+| IDEAL (exact lots) | +22.3% | 14.6% | 999 | 1.00 |
+| FLOOR (old EA) | +12.0% | 11.7% | 631 | 0.38-1.72 |
+| ACC | +23.3% | 15.6% | 874 | 0.97-1.00 |
+
+- **ACC keeps the chosen ERC weights.** FLOOR silently under-risks some strategies, and PWREJ's
+  0.01 rule over-risks PWREJ (1.72 ×).
+- **ACC trades the intended risk, so the drawdown is the intended one too** (15.6% vs 11.7%).
+- **Small accounts are luck-heavy:** at $3,000-5,000 in 2026 ACC opens a third to half of the
+  trades, and its result (+1.5% to +3.5%) is far from IDEAL's (+22.3%) though the risk matches.
+- **The demo check is not affected.** It matches trades, not lots. More trades open, so fewer
+  "Python-only" trades are expected.

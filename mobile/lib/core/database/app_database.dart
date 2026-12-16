@@ -58,7 +58,7 @@ class CachedCandles extends Table {
   RealColumn get volume => real()();
 }
 
-/// متى انكتب كل جزء من الكاش آخر مرة (`quotes`، `candles:EUR/USD:1h`)
+/// متى انكتب كل جزء من الكاش آخر مرة (`quotes`، `candles:real:XAU/USD:1h`)
 @DataClassName('CacheMetaRow')
 class CacheMeta extends Table {
   TextColumn get key => text()();
@@ -174,6 +174,19 @@ class AppDatabase extends _$AppDatabase {
         for (final table in allTables) {
           await delete(table).go();
         }
+      });
+
+  /// G1 (مرة وحدة بعد التحديث، `legacySimCleanupProvider`): بيمسح بقايا
+  /// المحاكاة: أسعار وشموع بمفتاح `sim:` وأوقاتهن، أخبار وإشعارات بمصدر `sim:`
+  /// (عمود `language`)، والإشارات المحاكاة المحفوظة (جدول الإشارات ما عاد حدا
+  /// بيكتب فيه). ما في تغيير بالجداول.
+  Future<void> clearLegacySimRows() => transaction(() async {
+        await (delete(cachedQuotes)..where((q) => q.symbol.like('sim:%'))).go();
+        await (delete(cachedCandles)..where((c) => c.symbol.like('sim:%'))).go();
+        await (delete(cacheMeta)..where((m) => m.key.like('%sim:%'))).go();
+        await (delete(cachedNews)..where((n) => n.language.like('sim:%'))).go();
+        await (delete(cachedNotifications)..where((n) => n.language.like('sim:%'))).go();
+        await delete(cachedSignals).go();
       });
 
   /// H5b: تسجيل الخروج - بيمسح كل شي خاص بمستخدم (قائمة Signals والإشارات

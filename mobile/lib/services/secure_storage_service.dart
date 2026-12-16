@@ -5,10 +5,14 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 // ═══════════════════════════════════════════════════════════
 
 /// خدمة رفيعة (thin wrapper) فوق [FlutterSecureStorage]، مسؤوليتها
-/// الوحيدة: تخزين/قراءة/حذف auth token بشكل مشفّر على الجهاز
-/// (Keystore بأندرويد / Keychain بـ iOS)، بدل ما ينحفظ كنص عادي.
+/// الوحيدة: تخزين/قراءة/حذف الـ tokens (access + refresh) بشكل مشفّر على
+/// الجهاز (Keystore بأندرويد / Keychain بـ iOS)، بدل ما ينحفظوا كنص عادي.
 ///
-/// ⚠️ IMPORTANT: هاي الخدمة لتخزين بيانات حساسة بس (token، إلخ).
+/// R2: الزوج بينحفظ سوا ([saveTokens]) وبينمسح سوا ([clearTokens]). بعد كل
+/// `/auth/refresh` الزوج الجديد بيتخزّن فوق القديم (الـ refresh القديم صار
+/// ملغى بالسيرفر، واستعماله مرة تانية بيلغي كل الجلسة).
+///
+/// ⚠️ IMPORTANT: هاي الخدمة لتخزين بيانات حساسة بس (tokens، إلخ).
 /// لتخزين إعدادات/تفضيلات عادية (مش حساسة) استخدم shared_preferences
 /// بدلها - أخف وأسرع، ومافي داعي للتشفير فيها.
 final class SecureStorageService {
@@ -17,28 +21,33 @@ final class SecureStorageService {
 
   final FlutterSecureStorage _storage;
 
-  /// المفتاح الثابت يلي بينحفظ تحته الـ auth token
-  static const _authTokenKey = 'auth_token';
+  /// مفتاح الـ access token (نفس مفتاح G3، فالجلسات المحفوظة من قبل بتضل)
+  static const accessTokenKey = 'auth_token';
 
-  /// مفتاح الـ refresh token (E1: الـ API الحقيقي بس - المحاكاة ما بتستخدمه)
-  static const _refreshTokenKey = 'auth_refresh_token';
+  /// مفتاح الـ refresh token
+  static const refreshTokenKey = 'auth_refresh_token';
 
-  /// حفظ الـ auth token - بينادى عليها بعد نجاح تسجيل الدخول/التسجيل
-  Future<void> saveToken(String token) => _storage.write(
-        key: _authTokenKey,
-        value: token,
-      );
+  /// يحفظ الزوج. الـ refresh أول: إذا انقطع الحفظ بالنص، الـ refresh الجديد
+  /// (الوحيد الصالح بالسيرفر) بيضل محفوظ. [refreshToken] null = جلسة المحاكاة
+  /// (ما إلها refresh): المفتاح بينمسح حتى ما يضل refresh قديم.
+  Future<void> saveTokens(String accessToken, String? refreshToken) async {
+    if (refreshToken == null) {
+      await _storage.delete(key: refreshTokenKey);
+    } else {
+      await _storage.write(key: refreshTokenKey, value: refreshToken);
+    }
+    await _storage.write(key: accessTokenKey, value: accessToken);
+  }
 
-  /// قراءة الـ token المحفوظ (بترجع null إذا ما في جلسة محفوظة أصلاً)
-  Future<String?> readToken() => _storage.read(key: _authTokenKey);
+  /// الـ access token المحفوظ (null إذا ما في جلسة محفوظة)
+  Future<String?> readAccessToken() => _storage.read(key: accessTokenKey);
 
-  /// حذف الـ token - بينادى عليها عند تسجيل الخروج
-  Future<void> deleteToken() => _storage.delete(key: _authTokenKey);
+  /// الـ refresh token المحفوظ (null بالمحاكاة أو بدون جلسة)
+  Future<String?> readRefreshToken() => _storage.read(key: refreshTokenKey);
 
-  /// الـ refresh token (من `/auth/login` و`/auth/refresh`) - بيتبدّل مع كل refresh
-  Future<void> saveRefreshToken(String token) => _storage.write(key: _refreshTokenKey, value: token);
-
-  Future<String?> readRefreshToken() => _storage.read(key: _refreshTokenKey);
-
-  Future<void> deleteRefreshToken() => _storage.delete(key: _refreshTokenKey);
+  /// يمسح الاتنين (تسجيل خروج / نهاية الجلسة / refresh مرفوض)
+  Future<void> clearTokens() async {
+    await _storage.delete(key: accessTokenKey);
+    await _storage.delete(key: refreshTokenKey);
+  }
 }

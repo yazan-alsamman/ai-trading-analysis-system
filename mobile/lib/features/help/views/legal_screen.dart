@@ -33,7 +33,6 @@ class LegalScreen extends StatelessWidget {
             (l10n.legalRisk1Title, l10n.legalRisk1Body),
             (l10n.legalRisk2Title, l10n.legalRisk2Body),
             (l10n.legalRisk3Title, l10n.legalRisk3Body),
-            (l10n.legalRisk4Title, l10n.legalRisk4Body),
             (l10n.legalRisk5Title, l10n.legalRisk5Body),
             (l10n.legalRisk6Title, l10n.legalRisk6Body),
           ],

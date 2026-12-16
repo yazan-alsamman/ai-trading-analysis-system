@@ -13,7 +13,8 @@ import '../auth_state.dart';
 /// (`sessionRestoredProvider`)، والـ redirect تبع الـ router بيقرّر: جلسة →
 /// الرئيسية، بدونها → Welcome. مع "تقليل الحركة" الشعار بيطلع كامل فورًا.
 ///
-/// TODO(B02): مع الـ API، الاستعادة بتجيب البروفايل بالـ token المحفوظ.
+/// R3: الاستعادة ما بتستنّى الشبكة (الجلسة المحفوظة بتكفي)، والبروفايل بيتحدّث
+/// من `GET /users/me` بالخلفية.
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 

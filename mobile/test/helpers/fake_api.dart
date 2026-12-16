@@ -64,10 +64,11 @@ ApiClient fakeApiClient(
 }) {
   final client = ApiClient(config: const ApiConfig(baseUrl: kTestApiBaseUrl), adapter: adapter, now: now);
   if (tokens != null) {
-    client.dio.interceptors.add(AuthInterceptor(
+    client.useAuth(AuthInterceptor(
       dio: client.dio,
       tokens: tokens,
       onSessionExpired: onSessionExpired ?? () async {},
+      now: now,
     ));
   }
   return client;

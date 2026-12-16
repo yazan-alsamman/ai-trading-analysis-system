@@ -7,19 +7,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/router/app_navigator.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/app_illustration.dart';
-import '../../../core/widgets/source_tag.dart';
 import '../../../l10n/app_localizations.dart';
+import '../auth_error_text.dart';
 import '../view_models/auth_view_models.dart';
 import '../widgets/auth_scaffold.dart';
 
-/// التحقق من البريد بعد إنشاء الحساب: رمز من 5 أرقام بحقل واحد (بيقبل
-/// اللصق والتعبئة التلقائية من الرسائل)، عدّاد "إعادة الإرسال"، وبعد النجاح
-/// خطوة تأكيد واضحة (علامة صح بتنرسم + "البريد متحقَّق منه") قبل الدخول.
+/// التحقق من رقم واتساب (D0 7، R3): بتطلب الرمز أول ما تنفتح، رمز من 5 أرقام
+/// بحقل واحد (بيقبل اللصق والتعبئة التلقائية)، عدّاد "إعادة الإرسال" من
+/// `resend_in` / Retry-After، وبعد النجاح خطوة تأكيد واضحة. ما بتسكّر على
+/// المستخدم أبدًا: الأخطاء بتطلع كرسالة و"Skip for now" دايمًا موجود.
+/// من Create account → الرئيسية؛ من Password & security ([fromSettings]) → رجوع.
 class OtpVerificationScreen extends ConsumerStatefulWidget {
-  const OtpVerificationScreen({super.key, required this.email});
+  const OtpVerificationScreen({super.key, required this.phone, this.fromSettings = false});
 
-  final String email;
+  /// E.164 (منظّف بـ Validators.normalizePhone)
+  final String phone;
+  final bool fromSettings;
 
   @override
   ConsumerState<OtpVerificationScreen> createState() => _OtpVerificationScreenState();
@@ -31,10 +36,24 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
   Timer? _timer;
   bool _showIncomplete = false;
 
+  OtpViewModel get _vm => ref.read(otpViewModelProvider(widget.phone).notifier);
+
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => ref.read(otpViewModelProvider.notifier).tick());
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _vm.tick());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _vm.send();
+    });
+  }
+
+  /// بعد النجاح أو "Skip for now": من الإعدادات رجوع، من التسجيل الرئيسية
+  void _leave() {
+    if (widget.fromSettings && Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    } else {
+      context.pushHomeAndClearStack();
+    }
   }
 
   @override
@@ -52,15 +71,20 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
       return;
     }
     FocusScope.of(context).unfocus();
-    await ref.read(otpViewModelProvider.notifier).verify(_code.text);
+    final ok = await _vm.verify(_code.text);
+    if (!ok && mounted) {
+      // رمز غلط أو منتهي: منفضّي المربعات (إعادة الإرسال بتضل متاحة)
+      _code.clear();
+      setState(() {});
+    }
   }
 
   Future<void> _resend() async {
     final l10n = AppLocalizations.of(context)!;
-    await ref.read(otpViewModelProvider.notifier).resend();
     _code.clear();
-    if (!mounted) return;
     setState(() => _showIncomplete = false);
+    final sent = await _vm.send();
+    if (!mounted || !sent) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(l10n.otpResent)));
@@ -68,7 +92,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final otp = ref.watch(otpViewModelProvider);
+    final otp = ref.watch(otpViewModelProvider(widget.phone));
     final verified = otp.step == OtpStep.verified;
 
     return PopScope(
@@ -81,7 +105,9 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
             duration: context.motion(AppMotion.medium),
             switchInCurve: AppMotion.out,
             switchOutCurve: AppMotion.exit,
-            child: verified ? _Verified(key: const ValueKey('verified'), email: widget.email) : _entry(context, otp),
+            child: verified
+                ? _Verified(key: const ValueKey('verified'), phone: widget.phone, onContinue: _leave)
+                : _entry(context, otp),
           ),
         ],
       ),
@@ -92,18 +118,20 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
     final l10n = AppLocalizations.of(context)!;
     final c = context.colors;
     final verifying = otp.step == OtpStep.verifying;
+    final sending = otp.step == OtpStep.sending;
     final seconds = otp.resendIn;
-    final time = '0:${seconds.toString().padLeft(2, '0')}';
+    final time = '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+    final error = otp.error;
 
     return Column(
       key: const ValueKey('entry'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AuthHeader(
-          icon: Icons.mark_email_unread_outlined,
+          icon: Icons.chat_outlined,
           title: l10n.otpTitle,
           subtitle: l10n.otpBody,
-          emphasis: widget.email,
+          emphasis: widget.phone,
         ),
         const SizedBox(height: AppSpacing.xl),
         AuthPanel(
@@ -113,7 +141,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
               _CodeField(
                 controller: _code,
                 focusNode: _focus,
-                enabled: !verifying,
+                enabled: !verifying && !sending,
                 error: _showIncomplete && !OtpViewModel.isComplete(_code.text),
                 onChanged: (value) {
                   setState(() {});
@@ -127,17 +155,24 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                   child: Text(l10n.otpIncomplete, style: context.textTheme.bodySmall!.copyWith(color: c.danger)),
                 ),
               ],
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SourceTag(SourceKind.demo),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(child: Text(l10n.otpSimulated, style: context.textTheme.bodySmall)),
-                ],
-              ),
+              if (sending) ...[
+                const SizedBox(height: AppSpacing.md),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(l10n.otpSending, style: context.textTheme.bodySmall),
+                ),
+              ],
+              if (error != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                AuthErrorBanner(_errorText(l10n, otp)),
+              ],
               const SizedBox(height: AppSpacing.xl),
-              AppButton(label: l10n.otpVerify, expand: true, loading: verifying, onPressed: _verify),
+              AppButton(
+                label: l10n.otpVerify,
+                expand: true,
+                loading: verifying,
+                onPressed: sending ? null : _verify,
+              ),
             ],
           ),
         ),
@@ -152,13 +187,30 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                   ),
                 )
               : TextButton(
-                  onPressed: verifying ? null : _resend,
+                  onPressed: verifying || sending ? null : _resend,
                   style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTap, AppSizes.minTap)),
                   child: Text(l10n.otpResend),
                 ),
         ),
+        // ولا مرة بيسكّر على المستخدم: التخطي دايمًا متاح
+        Center(
+          child: TextButton(
+            onPressed: verifying ? null : _leave,
+            style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTap, AppSizes.minTap)),
+            child: Text(l10n.otpSkip),
+          ),
+        ),
+        Text(l10n.otpSkipNote, style: context.textTheme.bodySmall, textAlign: TextAlign.center),
       ],
     );
+  }
+
+  /// الرسالة: "الرمز ما انبعت" + السبب إذا الطلب نفسه فشل
+  String _errorText(AppLocalizations l10n, OtpState otp) {
+    final reason = authErrorText(l10n, otp.error, AuthAction.phone);
+    final error = otp.error;
+    final codeRequestFailed = !otp.codeSent && !(error is ApiException && error.code == 'invalid_code');
+    return codeRequestFailed ? '${l10n.otpNotSent} $reason' : reason;
   }
 }
 
@@ -274,12 +326,13 @@ class _Box extends StatelessWidget {
   }
 }
 
-/// بعد التحقق: خطوة نجاح واضحة - علامة صح بتنرسم، العنوان، سطر "البريد
-/// متحقَّق منه" بالبريد نفسه، و"Continue" للرئيسية
+/// بعد التحقق: خطوة نجاح واضحة - علامة صح بتنرسم، العنوان، سطر "الرقم
+/// متحقَّق منه" بالرقم نفسه، و"Continue" (الرئيسية، أو رجوع للإعدادات)
 class _Verified extends StatelessWidget {
-  const _Verified({super.key, required this.email});
+  const _Verified({super.key, required this.phone, required this.onContinue});
 
-  final String email;
+  final String phone;
+  final VoidCallback onContinue;
 
   @override
   Widget build(BuildContext context) {
@@ -321,7 +374,7 @@ class _Verified extends StatelessWidget {
                     children: [
                       Text(l10n.otpVerifiedRow, style: text.titleSmall),
                       Text(
-                        email,
+                        phone,
                         style: text.bodyMedium!.copyWith(color: c.fg2),
                         textDirection: TextDirection.ltr,
                       ),
@@ -336,7 +389,7 @@ class _Verified extends StatelessWidget {
             label: l10n.otpContinue,
             trailingIcon: Icons.arrow_forward_rounded,
             expand: true,
-            onPressed: context.pushHomeAndClearStack,
+            onPressed: onContinue,
           ),
         ],
       ),

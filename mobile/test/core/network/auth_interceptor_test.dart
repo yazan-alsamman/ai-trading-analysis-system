@@ -156,7 +156,8 @@ void main() {
     expect(await tokens.refreshToken(), 'r1');
   });
 
-  test('refresh 5xx or 429 keeps the session too', () async {
+  // R3: بس 400 / 401 من الـ refresh نفسه بيطلّعوا المستخدم؛ 5xx و 429 بيخلّوا الجلسة
+  test('refresh 5xx or 429 keeps the tokens and the session', () async {
     for (final reply in [const FakeReply(503, {'detail': 'Server busy'}), const FakeReply(429, {'detail': 'Rate limit exceeded'}, {'Retry-After': '5'})]) {
       await setUpWith();
       server.refreshReply = reply;

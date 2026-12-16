@@ -1,7 +1,7 @@
 // H5d: تبديل الحساب عبر المسار الحقيقي بالظبط: TradingApp (يلي بيشغّل الـ
 // guard)، الـ splash، Welcome → Log in (AuthController الوهمي الحقيقي)، الـ
 // providers الحقيقية تبع الكاش والمصادر المحاكاة (بس القاعدة بالذاكرة)، و
-// Profile → Log out. a@x.com بيحمّل Signals و News والصندوق والعدّاد وبيغيّر
+// Profile → Log out. a@x.com بيفتح Signals و News والصندوق والعدّاد وبيغيّر
 // شي خاص فيه، بعدين بيطلع وبيدخل b@x.com: ولا شي خاص بـ a لازم يبيّن.
 
 import 'dart:async';
@@ -11,9 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trading_app/models/user_model.dart';
-import 'package:trading_app/features/workspaces/data/workspaces_repository.dart';
 import 'package:trading_app/features/auth/auth_state.dart';
-import 'package:trading_app/features/alerts/data/alerts_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:trading_app/app/app.dart';
@@ -27,6 +25,7 @@ import 'package:trading_app/features/alerts/models/price_alert.dart';
 import 'package:trading_app/features/alerts/view_models/alerts_view_model.dart';
 import 'package:trading_app/features/assistant/data/chart_analysis_repository.dart';
 import 'package:trading_app/features/assistant/view_models/assistant_view_model.dart';
+import '../../helpers/fake_assistant.dart' show chartResult;
 import 'package:trading_app/features/auth/views/welcome_screen.dart';
 import 'package:trading_app/features/markets/data/caching_market_data_repository.dart';
 import 'package:trading_app/features/markets/data/market_cache.dart';
@@ -36,15 +35,11 @@ import 'package:trading_app/features/news/view_models/news_view_models.dart';
 import 'package:trading_app/features/notifications/data/caching_notifications_repository.dart';
 import 'package:trading_app/features/notifications/data/notifications_repository.dart';
 import 'package:trading_app/features/notifications/view_models/notifications_view_model.dart';
-import 'package:trading_app/features/signals/data/caching_signals_repository.dart';
-import 'package:trading_app/features/signals/data/signal_profile_repository.dart';
-import 'package:trading_app/features/signals/models/analysis_request.dart';
-import 'package:trading_app/features/signals/models/signal_profile.dart';
-import 'package:trading_app/features/signals/view_models/signals_feed_view_model.dart';
-import 'package:trading_app/features/markets/models/market_models.dart';
-import 'package:trading_app/features/workspaces/view_models/workspaces_view_model.dart';
 import 'package:trading_app/providers/app_providers.dart';
 
+import '../../helpers/fake_market.dart';
+import '../../helpers/fake_news_repository.dart';
+import '../../helpers/fake_notifications.dart';
 import '../../helpers/test_app.dart';
 
 ProviderContainer _container(WidgetTester tester) =>
@@ -125,13 +120,16 @@ void main() {
         appDatabaseProvider.overrideWithValue(db),
         // السوق المحاكى بالاختبار على kTestNow: ساعة الكاش نفسها (متل التطبيق: الاتنين DateTime.now)
         marketCacheClockProvider.overrideWithValue(() => kTestNow),
+        // G1: the source is the API repository in the app; here the fake market under the real cache
+        marketSourceRepositoryProvider.overrideWith((ref) => FakeMarketDataRepository(source: ref.watch(fakeMarketSourceProvider))),
         marketDataRepositoryProvider.overrideWith(createMarketDataRepository),
-        signalsRepositoryProvider.overrideWith(createSignalsRepository),
+        // N1: الأخبار حقيقية دايمًا بالتطبيق؛ بالاختبار المصدر الوهمي تحت الكاش الحقيقي
+        newsSourceRepositoryProvider.overrideWithValue(FakeNewsRepository(clock: () => kTestNow)),
         newsRepositoryProvider.overrideWith(createNewsRepository),
         notificationsRepositoryProvider.overrideWith(createNotificationsRepository),
         notificationsSourceRepositoryProvider.overrideWith((ref) {
           ref.watch(cacheOwnerProvider);
-          return SimulatedNotificationsRepository(clock: () => kTestNow, prefs: ref.watch(sharedPreferencesProvider));
+          return FakeNotificationsRepository(clock: () => kTestNow);
         }),
       ],
     ));
@@ -147,57 +145,39 @@ void main() {
     final idA = c.read(authControllerProvider).currentUser!.id;
     expect(idA, 'uid_a@x.com');
 
-    // Home: العدّاد، Signals: القائمة، Community: الأخبار، الجرس: الصندوق
+    // Home: العدّاد، Signals (فرص الذهب)، Community: الأخبار، الجرس: الصندوق
     final seededUnread = c.read(unreadNotificationsProvider);
     expect(seededUnread, greaterThan(0));
     await _openTab(tester, ShellTab.signals);
-    final feedA = await _wait(tester, c.read(signalsFeedViewModelProvider.future));
-    expect(feedA, isNotEmpty);
     await _openTab(tester, ShellTab.community);
     expect((await _wait(tester, c.read(newsViewModelProvider.future))).articles, isNotEmpty);
 
-    // أشياء خاصة بـ a: طلب تحليل، حذف إشعار + الكل مقروء، استراتيجية، تنبيه
-    final requested = await _wait(
-      tester,
-      c
-          .read(signalsRepositoryProvider)
-          .requestAnalysis(const AnalysisRequest(symbol: 'EUR/USD', timeframe: Timeframe.h1)),
-    );
-    await _wait(tester, c.read(signalsFeedViewModelProvider.notifier).refresh());
+    // أشياء خاصة بـ a: حذف إشعار + الكل مقروء، تنبيه على الذهب، محادثة
     final deleted = c.read(notificationsViewModelProvider).value!.first;
     await _wait(tester, c.read(notificationsViewModelProvider.notifier).remove(deleted.id));
     await _wait(tester, c.read(notificationsViewModelProvider.notifier).markAllRead());
     expect(c.read(unreadNotificationsProvider), 0);
-    await _wait(tester,
-        c.read(signalProfileProvider.notifier).save(SignalProfile.defaults.copyWith(symbols: const {'XAU/USD'})));
     await _wait(
       tester,
       c.read(alertsViewModelProvider.notifier).create(const AlertDraft(
-            symbol: 'EUR/USD',
+            symbol: 'XAU/USD',
             condition: AlertCondition.above,
-            value: 9,
+            value: 2500,
           )),
     );
-    await _wait(
-        tester, c.read(workspacesViewModelProvider.notifier).create(name: 'Gold desk', symbols: const ['XAU/USD']));
-    expect(c.read(workspacesViewModelProvider).value!.custom, hasLength(1));
     c.read(assistantViewModelProvider.notifier).send('What is the trend on gold?').ignore();
+    c.read(chartResultsProvider.notifier).put(chartResult());
     await tester.pump(const Duration(seconds: 3));
     expect(c.read(assistantViewModelProvider).messages, isNotEmpty);
     expect(c.read(alertsViewModelProvider).value, hasLength(1));
-    await _wait(tester, (c.read(signalsRepositoryProvider) as CachingSignalsRepository).flushWrites());
     await _wait(tester, (c.read(notificationsRepositoryProvider) as CachingNotificationsRepository).flushWrites());
     await _wait(tester, (c.read(marketDataRepositoryProvider) as CachingMarketDataRepository).flushWrites());
-    expect(requested.isDetected, isTrue);
-    expect(await _wait(tester, SignalsCache(db).count(owner: idA)), greaterThan(0),
-        reason: 'feed + requested saved for a');
     expect(await _wait(tester, NotificationsCache(db).count(owner: idA)), greaterThan(0));
 
     // ── Log out ──
     await _logOut(tester);
     await tester.pump(const Duration(milliseconds: 200));
-    expect(await _wait(tester, SignalsCache(db).count(owner: idA)), 0, reason: 'Drift rows of a deleted');
-    expect(await _wait(tester, NotificationsCache(db).count()), 0);
+    expect(await _wait(tester, NotificationsCache(db).count()), 0, reason: 'Drift rows of a deleted');
     expect((await _wait(tester, MarketCache(db).readQuotes())), isNotNull, reason: 'market data stays');
 
     // ── b@x.com ──
@@ -209,28 +189,23 @@ void main() {
     await _wait(tester, c.read(notificationsViewModelProvider.future));
     expect(c.read(unreadNotificationsProvider), seededUnread);
     expect([for (final n in c.read(notificationsViewModelProvider).value!) n.id], contains(deleted.id));
-    // القائمة: ما في طلب a، والاستراتيجية مش تبعه
     await _openTab(tester, ShellTab.signals);
-    final feedB = await _wait(tester, c.read(signalsFeedViewModelProvider.future));
-    expect(feedB.where((o) => o.requestedByYou), isEmpty, reason: 'no requested signal of a@x.com');
-    expect(c.read(signalProfileProvider).symbols, SignalProfile.defaults.symbols, reason: 'strategy is per account');
     // التنبيهات والحدّ اليومي للمساعد إلو هو
     expect(await _wait(tester, c.read(alertsViewModelProvider.future)), isEmpty, reason: 'alerts are per account');
-    expect(c.read(workspacesViewModelProvider).value!.custom, isEmpty, reason: 'workspaces are per account');
     expect(c.read(assistantViewModelProvider).messages, isEmpty, reason: 'the assistant chat is per account');
-    expect(c.read(chartAnalysisRepositoryProvider), isA<SimulatedChartAnalysisRepository>());
-    expect((c.read(chartAnalysisRepositoryProvider) as SimulatedChartAnalysisRepository).userId, idB,
-        reason: 'the daily limit counter is per account');
-    expect(await _wait(tester, SignalsCache(db).count(owner: idA)), 0);
+    // R7b: نتائج تحليل الصور (للجلسة بس) والحصص من الخادم لكل حساب
+    expect(c.read(chartResultsProvider), isEmpty, reason: 'chart results are per account');
+    expect(await _wait(tester, NotificationsCache(db).count(owner: idA)), 0);
     expect((await _wait(tester, MarketCache(db).readQuotes())), isNotNull, reason: 'market data still there');
   });
 
   test('per-account data on this device: claimed by the first account, cleared on switch / sign-out, settings stay',
       () async {
     SharedPreferences.setMockInitialValues({
-      LocalSignalProfileRepository.storageKey: '{"symbols":["XAU/USD"]}',
-      LocalAlertsRepository.storageKey: '[]',
-      LocalWorkspacesRepository.storageKey: '[]',
+      // G1: the deleted features' keys (still cleared per account if an old install has them)
+      'signal_profile': '{"symbols":["XAU/USD"]}',
+      'price_alerts': '[]',
+      'workspaces': '[]',
       'risk_limits': '{"capital":1000}',
     });
     final prefs = await SharedPreferences.getInstance();
@@ -246,7 +221,7 @@ void main() {
     // قبل H5d ما في صاحب: أول حساب بيدخل بياخدها
     c.read(auth.notifier).state = const SignedIn(UserModel(id: 'uid_a', email: 'a@x.com'));
     await pumpEventQueue();
-    expect(prefs.getString(LocalSignalProfileRepository.storageKey), isNotNull);
+    expect(prefs.getString('signal_profile'), isNotNull);
     expect(prefs.getString(kAccountPrefsOwnerKey), 'uid_a');
 
     // حساب تاني بدون خروج: بتنمسح
@@ -258,10 +233,10 @@ void main() {
     expect(prefs.getString(kAccountPrefsOwnerKey), 'uid_b');
 
     // خروج: بتنمسح كمان؛ إعدادات الجهاز بتضل
-    await prefs.setString(LocalAlertsRepository.storageKey, '[]');
+    await prefs.setString('price_alerts', '[]');
     c.read(auth.notifier).state = const SignedOut();
     await pumpEventQueue();
-    expect(prefs.containsKey(LocalAlertsRepository.storageKey), isFalse);
+    expect(prefs.containsKey('price_alerts'), isFalse);
     expect(prefs.containsKey(kAccountPrefsOwnerKey), isFalse);
     expect(prefs.getString('risk_limits'), isNotNull);
   });

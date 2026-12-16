@@ -1,8 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../controllers/auth_controller.dart';
-import '../core/network/api_config.dart';
-import '../core/network/api_providers.dart';
 import '../features/auth/data/auth_api.dart';
 import '../features/auth/data/session_store.dart';
 import '../services/secure_storage_service.dart';
@@ -31,8 +29,8 @@ final secureStorageServiceProvider = Provider<SecureStorageService>(
 final ChangeNotifierProvider<AuthController> authControllerProvider = ChangeNotifierProvider<AuthController>(
   (ref) => AuthController(
     sessionStore: ref.read(sessionStoreProvider),
-    // E1: USE_REAL_API فيها auth → /auth/login. بيتقرا وقت الدخول (apiClientProvider
-    // بيقرا هالـ provider لما الـ refresh ينرفض، فما في حلقة وقت البناء)
-    authApi: ref.read(useRealApiProvider(ApiFeature.auth)) ? () => AuthApi(ref.read(apiClientProvider), tokens: ref.read(tokenStoreProvider)) : null,
+    // R3: الدخول دايمًا حقيقي (ما في محاكاة ولا flag). بيتقرا وقت الطلب
+    // (apiClientProvider بيقرا هالـ provider لما الـ refresh ينرفض، فما في حلقة)
+    authApi: () => ref.read(authApiProvider),
   ),
 );

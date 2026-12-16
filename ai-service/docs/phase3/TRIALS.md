@@ -156,6 +156,50 @@ server clock: the five −0.030 R with slip (was −0.040), RECLAIM −0.032 (wa
 confluence D +0.0068 (was +0.0050). No decision changes; the rows above keep the figures as read
 then.
 
+## Looks before registration approval: news-impact and sentiment tracks (not trading trials)
+
+Recorded 2026-12-01 for disclosure. These are forecast and classifier looks by Yazan's two research
+tracks while both registrations were unsigned (`docs/news/PREREG_NEWS_REVISED.md`,
+`docs/sentiment/PREREG_SENTIMENT.md`). They simulate no trade and add nothing to N for any
+strategy's Deflated Sharpe. Both registrations require approval before any outcome is computed;
+the looks below came first and are listed so that no later result is presented as unseen. Each
+registration carries a matching disclosure paragraph.
+
+**News impact (stage A only; INZO MT5 XAUUSD M1; NFP and CPI only; no M3).** None of these models
+is a registered model (B1-B3, QL, QG, CQR). Notebooks under `notebooks/news/`.
+
+| Date (commit) | Look | Notebook | Result |
+| --- | --- | --- | --- |
+| 2026-11-30 (`50c65fd`) | Development 2012-2017: same-event historical quantiles vs linear quantile regression (4 price features + event flag, L1 0.01); then 60-minute interval calibration variants (symmetric expanding, symmetric last-16, separate tails, p20 only; lookback 12/16/24 as sensitivity) chosen on development | `02_stage_a_temporal_evaluation.ipynb` | Frozen: 15 min = quantile regression (no calibration yet); 60 min = historical quantiles + p20 calibration (last 16 errors) |
+| 2026-11-30 (`50c65fd`) | **2018 used for a choice:** after 2018 showed 6/24 coverage at 15 min, an exploratory p20-only calibration of the 15-minute model was added, then kept "fixed from 2018" for 2019 onward (correction of 2026-12-01 after Fadi's review: the first version of this log said all calibration was chosen on development) | `03_stage_a_2018_validation.ipynb`, `04_stage_a_2019_15m_validation.ipynb` | 15 min = quantile regression + p20 calibration (last 16 errors), from 2019 |
+| 2026-11-30 (`50c65fd`) | **Walk-forward years 2018, 2019, 2020, 2021, 2022, 2023** scored one year at a time with the frozen candidates (each run replays earlier years) | `03`-`08_stage_a_*_validation.ipynb` | 2022: coverage 9/24 (15 min) and 8/24 (60 min). 2023: 12/23 and 13/23 vs historical 12/23 and 15/23; nominal 60%. Other years in the notebooks |
+| 2026-12-01 (`3dd0708`) | **Registered stage A models (B1-B3, QL, QG with CQR; no M3) on development 2012-2023**, six-month walk-forward 2015-2023, for the E1 power statement; under Option 1 it is also E1's development comparison. For E2 it is a look at stage A on its test years 2018-2023 (disclosed; E2's family is chosen on 2012-2017 only) | `news-impact power` on Yazan's PC | Mean pinball (y_60): B1 0.1596, B2 0.1453, B3 0.1676, QL 0.1425, QG 0.1490; QL minus B2 -0.0028 (-2.0%); MDE 0.0052 (3.6% of B2) |
+| 2026-12-02 (`997772a`) | **Registered run, once** (E1 Option 1, E2, Addendum 1 E7; approved at `a9df605` and 2026-12-02), on Yazan's PC | `docs/news/result.md`, `docs/news/run_result.json` | **E1 does not pass**: QL 0.1371 vs B2 0.1349 (Holm p 0.79; inconclusive under the MDE). **E2 does not pass**: +0.0004, p 0.91, permutations 77.2%, 1/6 years. **E7 supported**: −0.0018 (95% −0.0033 to −0.0005), p 0.003, both periods. E4 reported C − B −0.0085 |
+| 2026-12-11 (`6cc2ec7`) | **2026 cTrader final read, failed attempts, no result** (PREREG_E7_FINAL, signed at `6a04122`), clean clone on DESKTOP-30FR4CP. Bars exported read-only from prod: `ctrader_xauusd_2026.csv`, 297,019 rows, SHA-256 `fa53826b867494233fd3b297343a6ef4e341a052b39b3c135224da7c54d3e4ad`. Attempt 1 crashed in `m3_days` (the clone had no gitignored `data/processed`) before the bars were loaded; the same research store was copied in. Attempt 2 loaded the CSV into memory (`main()` parses `--bars` before `read()`), then preflight refused: "final_freeze.json must be committed, unchanged" — a bug in `committed()` (repo-root path, git run in `ai-service/`) | none | No model refitted, no test statistic computed, nothing printed or written from the bars. Fix `fc8b2d0` (`:(top)`), plus the bars' file, rows and SHA-256 recorded in `final_result.json`; approved by Fadi 2026-12-11 with a rewritten freeze. The read must use the same CSV, unchanged and unopened |
+
+Consequence: walk-forward 2018-01 to 2023-12 has been read for stage A. 2024-01 to 2024-06 has not
+been read at any level; the secondary holdout was read at the daily level by `docs/vol/VOL_FORECAST.md`
+(not the minutes after a release). Only the 2026 cTrader final test is fully unread. Decision
+2026-12-01 (PREREG_NEWS_REVISED, end of §13): E1 takes Option 1 (judged on 2024-01-01 to
+2026-01-09); E2 stays on the registered walk-forward with a disclosure line.
+On 2026-12-02 the registered run read 2024-01-01 to 2026-01-09 once (row above); only the
+lockbox (2026-01-10 on) and the 2026 cTrader final test remain unread.
+
+**Sentiment (validation split 2013-2015, 1,813 headlines; test split 2016+ never opened).**
+Notebooks under `notebooks/sentiment/`.
+
+| Date (commit) | Look | Notebook | Result |
+| --- | --- | --- | --- |
+| 2026-11-19 to 30 (`50c65fd`) | Baselines C0-C3 on validation (C1 and C2 tuned on it) | `03_baselines.ipynb` | C2 macro-F1 0.8644 |
+| 2026-11-19 to 30 (`50c65fd`) | Qwen3.5-4B (C4-L): frozen Appendix C prompt, then about twelve successive prompt, few-shot and review-rule versions, each designed from validation errors (row-level inspection), most aimed by name at the headlines C2 got right and Qwen did not | `04_qwen_validation.ipynb` | 0.6955 (frozen prompt) to 0.8762 (last revision). **Development-biased**; not evidence against C2 |
+| 2026-11-30 (`50c65fd`) | FinBERT as released vs the selected Qwen pipeline and C2 | `10_finbert_validation.ipynb` | FinBERT 0.7274, Qwen 0.8649, C2 0.8644 |
+| 2026-11 (`50c65fd`) | Five Finnhub batches of 70 live headlines; reference = AI (Codex) labels, not human; rules revised between batches | `05`-`09_finnhub_*.ipynb` | Last batch: Qwen 57/70 (macro-F1 0.7383), C2 43/70 (0.4598). Agreement with an AI annotator only; the human benchmark (`09_finnhub_treasury_human.ipynb`) has not been run |
+| 2026-12-01 (runs at `b92e767`) | Fine-tuning F1, F2, D1 on train, chosen on validation (PREREG §4.2, §12.4), Colab GPU | `notebooks/sentiment/11_finetune_colab.ipynb`, results in Yazan's Drive | F1 mean macro-F1 0.8853 (SD 0.0053, lr 3e-5); F2 0.8903 (SD 0.0019, lr 5e-5); D1 0.8895 (SD 0.0068, lr 5e-5) after three failed attempts with no score (bf16 collapse, then non-finite loss at step 1; cause: transformers 5 loaded the fp16-stored DeBERTa weights as fp16; fixed by loading fp32). **Chosen: F2** (PREREG_SENTIMENT §12.5). D1 settings frozen. Still validation only |
+| 2026-12-01 (`780396d`) | **S1 / S3 test read, once** (PREREG_SENTIMENT §4.3, §8; approved at `a9df605`). Guards passed first: 42 trial-file hashes, 15 models reproduce validation (one row changed for one D1 seed), C2 validation 0.8644 | `notebooks/sentiment/12_s1_test_colab.ipynb`; `docs/sentiment/classifier_result.md` | Test macro-F1: F2 0.8911, F1 0.8883, D1 0.8966, C2 0.8626, C3 0.7282, C0 0.1864 (C1 not run). **S1 passes**: F2 − C2 +0.0285 (95% +0.0191 to +0.0379). S3: F2 − F1 +0.0028 (−0.0007 to +0.0064), no clear gain |
+
+Not yet run: the daily index study (S2), the live human-labelled set (S6), C4-L / C4-LT on test.
+The sentiment test split has been read once, for S1 / S3; every lockbox file is untouched.
+
 ## Outcome mix of E1 by horizon
 
 | Horizon | TP | SL | Horizon reached | Mean net R |
@@ -185,3 +229,21 @@ version and a new trial.
 | 2026-11-13 | Live monitor reference (`docs/strategies/GOLD_MONITOR.md`, registered before it read the demo; not a trial) | `data/processed/gold_monitor_reference.json` | FxPro 2016-02 to 2026-11-05, 7,236 trades, as registered; CUSUM h = 3.75 (false alarm every 2,030 trades, a 0.10 R worse edge found in about 579) |
 | 2026-11-12 | Volatility outlook, 15m serving form (`docs/vol/SERVING.md`, registered before the check; a measurement of the served form, no trade) | `docs/vol/serving_check.md` | M3 passes part 1's three conditions on 15m bars: QLIKE 0.148 vs ATR 0.170, Holm p 0.002, 6 of 8 years; frozen as `vol-m3-15m-v1` |
 | 2026-11-11 | Tool check with planted edges (`docs/discovery/INJECT.md`, registered before the run; planted data, not a trial) | `docs/discovery/inject_result.md` | Simulator exact (planted 0.03-0.20 R recovered within 0.2 SE; cost exact). Map: every planted lift measured exactly, never flags 1x cost, flags 2-3x cost at 15-30 minutes; **fails its registered power at 60 minutes and beyond** (noise about 3.5x the `PREREG_2` §11 statement); COMEX E0 thin; the "false alarms" are cells sharing the planted events |
+
+## Macro headlines for gold: collection and labelling runs (Addendum 2 to PREREG_SENTIMENT)
+
+Data collection only: no label, no model and no price. `docs/sentiment/ADDENDUM_MACRO_HEADLINES.md`.
+Before this work the served F2 had scored the platform's investingLive headlines live, and the idea
+came from its errors there (disclosed in the addendum, §1); those rows are validation V2, not test.
+
+| Date (collector commit) | Run | Result |
+| --- | --- | --- |
+| 2026-12-02 (`a07535e`) | Collector on the server; GDELT DOC API, every request HTTP 429 | 30,247 rows; Reuters dates unparsed (bug); GDELT 0 rows |
+| 2026-12-02 (`646c379`) | Rerun with Reuters New York time to UTC and tag fixes, `--skip-gdelt` | 30,267 rows (Reuters 25,287, twitter 2,666, Zenodo 1,953, investingLive 361); `pool.csv` SHA-256 `4e71013484c7f1c8bd0a02bf79ab132545fdb6627aef363fc0b683c8d7e27a3f` |
+| 2026-12-02 (`multisource.py --inspect`) | Schema of the gated multisource dataset (131 files, 21.4 GB, columns date / text / extra_fields) | Full read would be 18.4 GB; narrowed to four headline subsets |
+| 2026-12-02 (`0530c23`) | Multisource extraction (`headlines_10sites_2007_2022`, `nyt_headlines_1990_2020`, `cnbc_headlines`, first line, 3,000 a year max), 16 files, 0.55 GB read; then the collector with it | `ms.csv` 27,075 rows (2014-2022 3,000 a year; 2023 70; 2024 5). Pool 56,052 rows (multisource 25,989 after dedup); `pool.csv` SHA-256 `7f13607dbf83c82119b37da01da87afdb35856e40d4c13fe2037f17b5fd7c132`. `nyt_headlines_2010_2021` left out (first line is the abstract) |
+| 2026-12-02 | Forward RSS collector `rss_forward.py` set up on the server (cron every 30 minutes, feeds frozen in the script) for the forward-only test (Addendum 2 §4); decided by Yazan | Collects headlines only; nothing is labelled or scored; rows before the approval commit's time are never test rows |
+| 2026-12-02 (`9cc341e`, then this commit) | Feed list fixed before approval: FXStreet and both CNBC feeds answer HTTP 403 to the server, Yahoo Finance 404, Federal Reserve press feed dropped (regulatory notices) | 7 feeds kept; `forward/rss.csv` 72 rows after two runs, all before approval (none can be test rows) |
+| 2026-12-02 (`cf129f6`) | Split dates changed before any label: train end 2022-12-31 → 2019-12-31, validation V1 2020-2025 (was 2023-2025), after the multisource years were added; no label, model or price touched | Recorded at Fadi's request |
+| 2026-12-02 (this commit) | Fadi's second review of `075e8bf`: gold-dataset overlap rule (exact or Jaccard >= 0.8, all splits, before sampling, count to be reported here), served-seed comparison and bootstrap seed 20261203, test rows need both `published_at` and `fetched_at` after the approval time | Text only; nothing run |
+| 2026-12-02 (`edaed21`) | Gold-dataset overlap filter and samples (`prepare.py`, seed 20261202, no network), after approval at `c6e2b79`; gold dataset = HF `gold_news_kaggle` subset, 10,404 titles (2000-2019) | Removed as overlap: 11 (train: Reuters 2, multisource 9; none in V1 / V2); cross-split duplicates 0. Available train 45,019, V1 10,661, V2 361. Sampled train 4,000 (Reuters 2,252, multisource 1,518, twitter 230; gold-mention 72), V1 800 (multisource 645, Zenodo 155; gold-mention 10), V2 361 (gold-mention 10). SHA-256 train `38aa006595bfe5d9b08dfd63b2f1bcd83109b8b465e5401d3ec1bab980dc29c6`, V1 `30785228ee69eab0ce2db91cbdd4b054081adcebced0efd6b08666ae232b8307`, V2 `3000e50b3c5217c7986c67b5e3f99576bf6d37bedb1ca62648c7a83d4a32c10e`. Found: the twitter topic rows are undated and some are after 2019 (e.g. a 2022 NY Fed reading), so they can leak later text into train. Decided by Yazan 2026-12-02: kept in train as registered (§4) and disclosed; this can flatter V1 selection, not the forward test. Nothing labelled |

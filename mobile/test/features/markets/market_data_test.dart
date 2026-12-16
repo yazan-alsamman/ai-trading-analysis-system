@@ -4,9 +4,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:trading_app/core/data/json.dart';
-import 'package:trading_app/features/markets/data/market_data_repository.dart';
 import 'package:trading_app/features/markets/data/market_dtos.dart';
-import 'package:trading_app/features/markets/data/simulated_market_source.dart';
+import '../../helpers/fake_market.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
 
 final _now = DateTime.utc(2026, 10, 21, 14, 5, 30);
@@ -94,19 +93,19 @@ void main() {
     });
   });
 
-  group('SimulatedMarketSource', () {
-    final source = SimulatedMarketSource(clock: () => _now);
+  group('FakeMarketSource', () {
+    final source = FakeMarketSource(clock: () => _now);
 
     test('deterministic: the same moment always gives the same price', () {
-      final other = SimulatedMarketSource(clock: () => _now);
-      for (final s in SimulatedMarketSource.specs) {
+      final other = FakeMarketSource(clock: () => _now);
+      for (final s in FakeMarketSource.specs) {
         expect(source.priceAt(s.symbol, _now), other.priceAt(s.symbol, _now));
       }
-      expect(source.candlesJson('EUR/USD', Timeframe.h1), other.candlesJson('EUR/USD', Timeframe.h1));
+      expect(source.candlesJson('XAU/USD', Timeframe.h1), other.candlesJson('XAU/USD', Timeframe.h1));
     });
 
     test('realistic scale per instrument (within ±25% of the base price)', () {
-      for (final s in SimulatedMarketSource.specs) {
+      for (final s in FakeMarketSource.specs) {
         for (final days in [0, 30, 365]) {
           final p = source.priceAt(s.symbol, _now.subtract(Duration(days: days)));
           expect(p, inInclusiveRange(s.base * 0.75, s.base * 1.25), reason: '${s.symbol} -$days d');
@@ -131,8 +130,8 @@ void main() {
     });
 
     test('timeframes agree: a closed 1h candle closes where the 15m candle at that time closes', () {
-      final h1 = candlesFromJson(Json(source.candlesJson('EUR/USD', Timeframe.h1, limit: 5)));
-      final m15 = candlesFromJson(Json(source.candlesJson('EUR/USD', Timeframe.m15, limit: 20)));
+      final h1 = candlesFromJson(Json(source.candlesJson('XAU/USD', Timeframe.h1, limit: 5)));
+      final m15 = candlesFromJson(Json(source.candlesJson('XAU/USD', Timeframe.m15, limit: 20)));
       final closedHour = h1[h1.length - 2];
       final lastQuarterOfThatHour = m15.firstWhere(
         (c) => c.time == closedHour.time.add(const Duration(minutes: 45)),
@@ -141,9 +140,9 @@ void main() {
     });
 
     test('prices are rounded to the instrument precision', () {
-      final candle = (source.candlesJson('USD/JPY', Timeframe.m1, limit: 1)['candles']! as List).first as Map;
+      final candle = (source.candlesJson('XAU/USD', Timeframe.m1, limit: 1)['candles']! as List).first as Map;
       final close = candle['close']! as double;
-      expect(close, double.parse(close.toStringAsFixed(3)));
+      expect(close, double.parse(close.toStringAsFixed(2)));
     });
 
     test('unknown symbol gives no candles and NaN price', () {
@@ -152,37 +151,36 @@ void main() {
     });
 
     test('limit is clamped to a sane range', () {
-      expect((source.candlesJson('EUR/USD', Timeframe.m1, limit: 0)['candles']! as List), hasLength(1));
+      expect((source.candlesJson('XAU/USD', Timeframe.m1, limit: 0)['candles']! as List), hasLength(1));
       expect(
-        (source.candlesJson('EUR/USD', Timeframe.m1, limit: 99999)['candles']! as List),
-        hasLength(SimulatedMarketSource.maxCandles),
+        (source.candlesJson('XAU/USD', Timeframe.m1, limit: 99999)['candles']! as List),
+        hasLength(FakeMarketSource.maxCandles),
       );
     });
   });
 
-  group('SimulatedMarketDataRepository', () {
-    test('maps through the DTO layer: 8 instruments, gold and FX precision', () async {
-      final repo = SimulatedMarketDataRepository(source: SimulatedMarketSource(clock: () => _now));
+  group('FakeMarketDataRepository', () {
+    test('maps through the DTO layer: gold only, its precision', () async {
+      final repo = FakeMarketDataRepository(source: FakeMarketSource(clock: () => _now));
       final instruments = await repo.instruments();
       expect(instruments.map((i) => i.symbol), contains('XAU/USD'));
-      expect(instruments, hasLength(8));
+      expect(instruments, hasLength(1));
       expect(instruments.firstWhere((i) => i.symbol == 'XAU/USD').kind, MarketKind.commodity);
-      expect(repo.isSimulated, isTrue);
       final quotes = await repo.quotes();
-      expect(quotes, hasLength(8));
+      expect(quotes, hasLength(1));
     });
 
     test('quotes match the last candle close (one source for every screen)', () async {
-      final repo = SimulatedMarketDataRepository(source: SimulatedMarketSource(clock: () => _now));
-      final quote = (await repo.quotes()).firstWhere((q) => q.symbol == 'GBP/USD');
-      final candles = await repo.candles('GBP/USD', Timeframe.m15);
+      final repo = FakeMarketDataRepository(source: FakeMarketSource(clock: () => _now));
+      final quote = (await repo.quotes()).firstWhere((q) => q.symbol == 'XAU/USD');
+      final candles = await repo.candles('XAU/USD', Timeframe.m15);
       expect(candles.last.close, quote.price);
     });
 
     test('ticks emit fresh prices as time moves', () async {
       var t = _now;
-      final repo = SimulatedMarketDataRepository(
-        source: SimulatedMarketSource(clock: () => t),
+      final repo = FakeMarketDataRepository(
+        source: FakeMarketSource(clock: () => t),
         tickInterval: const Duration(milliseconds: 10),
       );
       final first = (await repo.quotes()).first;

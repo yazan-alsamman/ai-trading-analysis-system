@@ -1,56 +1,114 @@
 import 'dart:io';
 
-import '../../../core/data/low_data_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/app_navigator.dart';
+import '../../../core/data/low_data_mode.dart';
 import '../../../core/format/formatters.dart';
+import '../../../core/format/simple_markdown.dart';
+import '../../../core/format/text_direction.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/direction_badge.dart';
+import '../../../core/widgets/markdown_text.dart';
 import '../../../core/widgets/not_advice_notice.dart';
-import '../../../core/widgets/source_tag.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/assistant_models.dart';
-import '../models/chart_analysis.dart';
-import '../view_models/assistant_view_model.dart' show chartPatternLabel, pictureTrendLabel;
+import 'chart_result_parts.dart';
+import 'quota_line.dart';
 
-/// رسالة المستخدم: فقاعة بآخر السطر
+// ═══════════════════════════════════════════════════════════
+// R7b: رسائل المحادثة. كل رسالة عقدة صوتية وحدة فيها المرسل والوقت (توقيت
+// الجهاز). نص المساعد قابل للتحديد والنسخ. بنفسجي = ناتج نموذج.
+// ═══════════════════════════════════════════════════════════
+
+/// "14:05" بتوقيت الجهاز
+String messageTime(DateTime time) => Formatters.clock(time.toLocal());
+
+/// سؤال المستخدم: فقاعة بآخر السطر + الوقت؛ عم ينبعت / ما انبعت + السبب + Try again
 class UserBubble extends StatelessWidget {
-  const UserBubble({super.key, required this.message});
+  const UserBubble({super.key, required this.message, required this.now, this.onRetry});
 
   final UserText message;
+  final DateTime now;
+
+  /// null = ما في Try again (عم يستنّى سؤال تاني)
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = AppLocalizations.of(context)!;
+    final text = context.textTheme;
+    final time = messageTime(message.createdAt);
+    final failed = message.status == ChatSendStatus.failed;
+    final failure = message.failure;
+    final status = switch (message.status) {
+      ChatSendStatus.sending => l10n.asstSending,
+      ChatSendStatus.failed => l10n.asstNotSent,
+      ChatSendStatus.sent => null,
+    };
+
     return _EndAligned(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: c.selected,
-          borderRadius: const BorderRadiusDirectional.only(
-            topStart: Radius.circular(AppRadii.lg),
-            topEnd: Radius.circular(AppRadii.lg),
-            bottomStart: Radius.circular(AppRadii.lg),
-            bottomEnd: Radius.circular(AppRadii.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Semantics(
+            container: true,
+            label: [
+              l10n.asstMessageSpoken(l10n.commentAuthorYou, time, message.text),
+              if (status != null) status,
+            ].join('. '),
+            excludeSemantics: true,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: c.selected,
+                borderRadius: const BorderRadiusDirectional.only(
+                  topStart: Radius.circular(AppRadii.lg),
+                  topEnd: Radius.circular(AppRadii.lg),
+                  bottomStart: Radius.circular(AppRadii.lg),
+                  bottomEnd: Radius.circular(AppRadii.xs),
+                ),
+                border: Border.all(color: failed ? c.danger : c.hairline),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // R7b2: اتجاه الرسالة من أول حرف قوي فيها، مش من لغة التطبيق
+                    Builder(builder: (context) {
+                      final direction = textDirectionFor(message.text, Directionality.of(context));
+                      return Text(
+                        isolateNumbersForRtl(message.text, direction),
+                        style: text.bodyLarge,
+                        textDirection: direction,
+                        textAlign: TextAlign.start,
+                      );
+                    }),
+                    const SizedBox(height: AppSpacing.xxs),
+                    Text(
+                      [time, if (status != null) status].join(' · '),
+                      style: text.labelSmall!.copyWith(color: failed ? c.danger : c.fg3),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-          border: Border.all(color: c.hairline),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-          child: Text(
-            message.text,
-            style: context.textTheme.bodyLarge,
-            semanticsLabel: '${AppLocalizations.of(context)!.commentAuthorYou}: ${message.text}',
-          ),
-        ),
+          if (failed && failure != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            AssistantErrorLine(text: chatFailureText(l10n, failure, now: now)),
+            if (onRetry != null)
+              AppButton.ghost(label: l10n.tryAgain, icon: Icons.refresh_rounded, compact: true, onPressed: onRetry),
+          ],
+        ],
       ),
     );
   }
 }
 
-/// صورة شارت بعتها المستخدم
+/// صورة شارت بعتها المستخدم (ملف الـ picker، مش نسخة)
 class UserImageBubble extends StatelessWidget {
   const UserImageBubble({super.key, required this.message});
 
@@ -71,20 +129,15 @@ class UserImageBubble extends StatelessWidget {
     return _EndAligned(
       child: Semantics(
         image: true,
-        label: l10n.asstChartImage,
+        label: '${l10n.asstChartImage}, ${messageTime(message.createdAt)}',
         child: ClipRRect(
           borderRadius: AppRadii.heroCard,
           child: Consumer(
             builder: (context, ref, _) => Image.file(
               File(message.path),
               height: height,
-              // فكّ الصورة على حجم العرض بس (صورة كاميرا 12MP كانت تنفكّ كاملة بالذاكرة)؛
-              // H5b: أصغر كمان بالـ Low data mode
-              cacheHeight: imageDecodeSize(
-                height,
-                MediaQuery.devicePixelRatioOf(context),
-                ref.watch(lowDataImageScaleProvider),
-              ),
+              // فكّ الصورة على حجم العرض بس؛ H5b: أصغر كمان بالـ Low data mode
+              cacheHeight: imageDecodeSize(height, MediaQuery.devicePixelRatioOf(context), ref.watch(lowDataImageScaleProvider)),
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => placeholder,
             ),
@@ -105,15 +158,14 @@ class _EndAligned extends StatelessWidget {
     return Align(
       alignment: AlignmentDirectional.centerEnd,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.8),
+        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.85),
         child: child,
       ),
     );
   }
 }
 
-/// صورة المساعد بالمحادثة: راس روبوت بدائرة بنفسجية خفيفة (ناتج نموذج).
-/// زخرفة - اسم الجواب أو "عم يكتب" بيقرأه القارئ الصوتي.
+/// صورة المساعد بالمحادثة: راس روبوت بدائرة بنفسجية خفيفة (ناتج نموذج). زخرفة.
 class AssistantAvatar extends StatelessWidget {
   const AssistantAvatar({super.key});
 
@@ -133,19 +185,11 @@ class AssistantAvatar extends StatelessWidget {
   }
 }
 
-/// اسم نوع الجواب ("Explanation"...) - للبطاقة ولإعلان القارئ الصوتي
-String replyKindLabel(AppLocalizations l10n, ReplyKind kind) => switch (kind) {
-      ReplyKind.explain => l10n.asstKindExplain,
-      ReplyKind.invalidate => l10n.asstKindInvalidate,
-      ReplyKind.risk => l10n.asstKindRisk,
-      ReplyKind.chart => l10n.asstKindChart,
-      ReplyKind.unknown => l10n.asstKindUnknown,
-    };
-
-/// جواب المساعد كبطاقة بحث: صورة المساعد + نوع الجواب (بنفسجي = ناتج نموذج)، النص،
-/// قراءة الشارت إذا في، وتحت شارة "Simulated" + الوقت
-class ReplyCard extends StatelessWidget {
-  const ReplyCard({super.key, required this.reply});
+/// جواب المساعد: كرت بأول السطر (صورة المساعد + الاسم + الوقت)، النص قابل
+/// للتحديد، وتحت نص "مش نصيحة" تبع الخادم (أو NotAdviceNotice إذا ما بعته).
+/// R7b2: النص Markdown بسيط ([MarkdownText])، وكل فقرة باتجاهها هي.
+class AssistantBubble extends StatelessWidget {
+  const AssistantBubble({super.key, required this.reply});
 
   final AssistantReply reply;
 
@@ -154,183 +198,165 @@ class ReplyCard extends StatelessWidget {
     final c = context.colors;
     final text = context.textTheme;
     final l10n = AppLocalizations.of(context)!;
-    final answer = reply.answer;
-    final kind = replyKindLabel(l10n, answer.kind);
-    final chart = answer.chart;
-    final heading = [
-      kind,
-      if (reply.symbol != null) reply.symbol!,
-      if (chart?.instrument != null && chart?.timeframe != null) chart!.timeframe!.label,
-    ].join(' · ');
+    final time = messageTime(reply.createdAt);
+    final heading = [l10n.asstAiName, if (reply.symbol != null) reply.symbol!].join(' · ');
+    final disclaimer = reply.disclaimer;
 
-    return Semantics(
-      container: true,
-      label: l10n.asstAnswerLabel(heading),
-      child: Material(
-        color: c.card,
-        shape: RoundedRectangleBorder(borderRadius: AppRadii.heroCard, side: BorderSide(color: c.hairline)),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
-              child: Row(
-                children: [
-                  const AssistantAvatar(),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(child: Text(heading, style: text.labelLarge!.copyWith(color: c.fg2))),
-                ],
-              ),
-            ),
-            Divider(height: 1, thickness: 1, color: c.hairline),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (chart != null) ...[
-                    ChartResultRows(chart: chart),
-                    const SizedBox(height: AppSpacing.md),
-                  ],
-                  Text(answer.text, style: text.bodyLarge!.copyWith(height: 1.5)),
-                  if (chart?.instrument case final instrument?) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    AppButton.secondary(
-                      label: l10n.openMarket,
-                      icon: Icons.candlestick_chart_outlined,
-                      expand: true,
-                      onPressed: () => context.pushMarket(instrument.symbol),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            ColoredBox(
-              color: c.inset,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Semantics(
+        container: true,
+        label: [
+          l10n.asstMessageSpoken(heading, time, plainMarkdown(reply.text)),
+          disclaimer ?? l10n.notAdviceNotice,
+        ].join('. '),
+        excludeSemantics: true,
+        child: Material(
+          color: c.card,
+          shape: RoundedRectangleBorder(borderRadius: AppRadii.heroCard, side: BorderSide(color: c.hairline)),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0),
+                child: Row(
                   children: [
-                    Wrap(
-                      spacing: AppSpacing.xs,
-                      runSpacing: AppSpacing.xxs,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (answer.simulated) const SourceTag(SourceKind.demo),
-                        Text(
-                          [
-                            Formatters.clock(reply.createdAt),
-                            if (answer.simulated && chart == null) l10n.asstRuleBased,
-                            if (chart?.fromCache ?? false) l10n.chartStored,
-                          ].join(' · '),
-                          style: text.bodySmall,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    const NotAdviceNotice(),
+                    const AssistantAvatar(),
+                    const SizedBox(width: AppSpacing.xs),
+                    Expanded(child: Text(heading, style: text.labelLarge!.copyWith(color: c.forecast))),
+                    Text(time, style: text.labelSmall!.copyWith(color: c.fg3)),
                   ],
                 ),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: MarkdownText(reply.text, style: text.bodyLarge!.copyWith(height: 1.5), semantics: false),
+              ),
+              ColoredBox(
+                color: c.inset,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+                  child: disclaimer != null
+                      ? Text(
+                          disclaimer,
+                          style: text.bodySmall!.copyWith(color: c.fg3),
+                          textDirection: textDirectionFor(disclaimer, Directionality.of(context)),
+                        )
+                      : const NotAdviceNotice(),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// أرقام تحليل الصورة: الاتجاه (من الاستراتيجية المحفوظة على نفس الأداة
-/// والإطار، أو حركة الصورة بس لما ما انقرأت الأداة)، المستويات (نفس شاشة
-/// تفاصيل الإشارة)، والشكل الفني. تسمية فوق قيمة حتى الخط الكبير ما يقصّ.
-class ChartResultRows extends StatelessWidget {
-  const ChartResultRows({super.key, required this.chart});
+/// نتيجة تحليل صورة بالمحادثة: مختصرة (الفكرة + الاتجاه + أول سطور الملخص)
+/// + "View analysis" للشاشة الكاملة. ما بتنبعت للشات.
+class ChartResultCard extends StatelessWidget {
+  const ChartResultCard({super.key, required this.message});
 
-  final ChartAnalysisReply chart;
+  final ChartResultMessage message;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final l10n = AppLocalizations.of(context)!;
     final text = context.textTheme;
-    final instrument = chart.instrument;
-    final signal = chart.signal;
-    final plan = chart.plan;
-    final numStyle = context.type.numSmall.copyWith(color: c.fg);
+    final l10n = AppLocalizations.of(context)!;
+    final result = message.result;
+    final time = messageTime(message.createdAt);
+    final instrument = chartInstrumentLine(result);
+    final heading = [l10n.chartResultTitle, if (instrument != null) instrument].join(' · ');
+    final idea = result.idea;
+    final trend = result.trend;
+    final summary = result.summary;
+    final spoken = [
+      l10n.asstMessageSpoken(l10n.asstAiName, time, heading),
+      if (idea != null) chartActionLabel(l10n, idea.action),
+      if (trend != null) chartTrendText(l10n, trend, result.trendStrength),
+      if (summary != null) plainMarkdown(summary),
+      if (result.cached) l10n.chartStored,
+    ].join('. ');
 
-    final Widget trend;
-    if (instrument == null || chart.timeframe == null) {
-      trend = Text(l10n.chartPictureOnly(pictureTrendLabel(l10n, chart.analysis.trend)), style: text.bodyMedium);
-    } else if (signal == null) {
-      trend = Wrap(
-        spacing: AppSpacing.xs,
-        runSpacing: AppSpacing.xxs,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          const DirectionBadge(SignalDirection.neutral),
-          Text(l10n.chartNoSetup(chart.timeframe!.label), style: text.bodyMedium),
-        ],
-      );
-    } else {
-      trend = Wrap(
-        spacing: AppSpacing.xs,
-        runSpacing: AppSpacing.xxs,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          DirectionBadge(signal.direction),
-          Text(Formatters.percent(signal.probability), style: context.type.numSmall.copyWith(color: c.forecast)),
-          if (chart.isHighProbability) Text(l10n.chartHighProbability, style: text.bodyMedium),
-        ],
-      );
-    }
-
-    final Widget levels;
-    if (instrument != null && plan != null) {
-      Widget level(String label, String value) => Wrap(
-            spacing: AppSpacing.xs,
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Material(
+        color: c.card,
+        shape: RoundedRectangleBorder(borderRadius: AppRadii.heroCard, side: BorderSide(color: c.hairline)),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(label, style: text.bodyMedium!.copyWith(color: c.fg2)),
-              Text(value, style: numStyle, textDirection: TextDirection.ltr),
+              Semantics(
+                container: true,
+                label: spoken,
+                excludeSemantics: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const AssistantAvatar(),
+                        const SizedBox(width: AppSpacing.xs),
+                        Expanded(child: Text(heading, style: text.labelLarge!.copyWith(color: c.forecast))),
+                        Text(time, style: text.labelSmall!.copyWith(color: c.fg3)),
+                      ],
+                    ),
+                    if (idea != null || trend != null) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.xs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (idea != null) ChartBiasBadge(idea.action),
+                          if (trend != null) ChartTrendText(trend: trend, strength: result.trendStrength),
+                        ],
+                      ),
+                    ],
+                    if (summary != null) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Builder(builder: (context) {
+                        final plain = plainMarkdown(summary);
+                        final direction = textDirectionFor(plain, Directionality.of(context));
+                        return Text(
+                          isolateNumbersForRtl(plain, direction),
+                          style: text.bodyMedium,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          textDirection: direction,
+                        );
+                      }),
+                    ],
+                    if (result.cached) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(l10n.chartStored, style: text.labelSmall!.copyWith(color: c.fg3)),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppButton.secondary(
+                label: l10n.chartViewAnalysis,
+                icon: Icons.query_stats_rounded,
+                expand: true,
+                onPressed: () => context.pushChartAnalysis(result.id),
+              ),
             ],
-          );
-      levels = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          level(l10n.zoneEntry, '${instrument.format(plan.entry.low)} – ${instrument.format(plan.entry.high)}'),
-          level(l10n.zoneTarget, instrument.format(plan.target)),
-          level(l10n.zoneStop, instrument.format(plan.stop)),
-        ],
-      );
-    } else {
-      levels = Text(l10n.chartNoLevels, style: text.bodyMedium);
-    }
-
-    Widget row(String label, Widget value) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: text.labelMedium!.copyWith(color: c.fg2)),
-            const SizedBox(height: AppSpacing.xxs),
-            value,
-          ],
-        );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        row(l10n.chartTrend, trend),
-        const SizedBox(height: AppSpacing.sm),
-        row(l10n.chartKeyLevels, levels),
-        const SizedBox(height: AppSpacing.sm),
-        row(l10n.chartPattern, Text(chartPatternLabel(l10n, chart.analysis.pattern), style: text.bodyMedium)),
-      ],
+          ),
+        ),
+      ),
     );
   }
 }
 
 /// "المساعد عم يكتب": 3 نقاط (الحلقة الوحيدة المسموحة بالتطبيق). مع تقليل
-/// الحركة: نص ثابت.
+/// الحركة: نص ثابت. الجواب مش streaming، فهاد هو مؤشّر الانتظار.
 class TypingIndicator extends StatefulWidget {
   const TypingIndicator({super.key});
 
@@ -339,10 +365,7 @@ class TypingIndicator extends StatefulWidget {
 }
 
 class _TypingIndicatorState extends State<TypingIndicator> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: AppMotion.typingLoop,
-  );
+  late final AnimationController _controller = AnimationController(vsync: this, duration: AppMotion.typingLoop);
 
   @override
   void didChangeDependencies() {

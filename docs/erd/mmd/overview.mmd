@@ -31,6 +31,11 @@ flowchart LR
         paper_orders[paper_orders]
         paper_positions[paper_positions]
     end
+    subgraph domain_sim["Coach simulator (historical replay)"]
+        direction TB
+        sim_candles[sim_candles]
+        sim_sessions[sim_sessions]
+    end
     subgraph domain_ai["AI engine (ai-service setups and models)"]
         direction TB
         ai_setups[ai_setups]
@@ -148,6 +153,7 @@ flowchart LR
     signal_plans --> user_strategies
     signal_plans -.-> users
     signals --> instruments
+    sim_sessions -.-> users
     subscription_plans -.-> users
     subscriptions --> subscription_plans
     subscriptions -.-> users

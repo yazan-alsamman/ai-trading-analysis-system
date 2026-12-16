@@ -10,10 +10,13 @@ import '../../../core/widgets/not_advice_notice.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../core/widgets/segment_label.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../community/data/expert_chat_repository.dart';
+import '../../community/models/chat_message.dart';
 import '../../alerts/models/price_alert.dart';
 import '../../alerts/view_models/alerts_view_model.dart';
 import '../../alerts/widgets/alerts_section.dart';
 import '../../markets/data/market_providers.dart';
+import '../../markets/models/instrument_catalog.dart';
 import '../models/app_notification.dart';
 import '../view_models/notifications_view_model.dart';
 import '../../../core/database/cache_support.dart';
@@ -41,6 +44,32 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   /// null = الكل
   NotificationKind? _filter;
+
+  /// R6a: للـ dispose (الـ ref ما بينقرا بعدها)
+  late final NotificationsViewModel _inbox;
+  late final AlertsViewModel _alerts;
+
+  @override
+  void initState() {
+    super.initState();
+    _inbox = ref.read(notificationsViewModelProvider.notifier);
+    _alerts = ref.read(alertsViewModelProvider.notifier);
+    // R6a: فتح الشاشة = تحديث من الخادم (القائمة + العدّاد)، ما في polling.
+    // أول تحميل لسّا ماشي (الجرس ما انفتح قبل) = ما في طلب تاني.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final current = ref.read(notificationsViewModelProvider);
+      if (current.hasValue && !current.isLoading) _inbox.refresh().ignore();
+    });
+  }
+
+  @override
+  void dispose() {
+    // R6a: الشاشة انسكّرت = كل حذف مأجّل بينبعت هلق (الـ Undo راح معها)
+    _inbox.commitPendingRemovals();
+    _alerts.commitPendingRemovals();
+    super.dispose();
+  }
 
   Future<void> _markAllRead() async {
     AppHaptics.selection();
@@ -142,12 +171,22 @@ class _Inbox extends ConsumerWidget {
     try {
       final removed = await vm.remove(notification.id);
       if (removed == null) return;
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-          content: Text(l10n.notifDeleted),
-          action: SnackBarAction(label: l10n.undo, onPressed: () => vm.undoRemove(removed)),
-        ));
+      messenger.hideCurrentSnackBar();
+      final snack = messenger.showSnackBar(SnackBar(
+        content: Text(l10n.notifDeleted),
+        action: SnackBarAction(label: l10n.undo, onPressed: () => vm.undoRemove(removed)),
+      ));
+      // R6a: بدون Undo → الـ DELETE هلق (الخادم ما عندو استرجاع). المحاكاة: ما في شي مأجّل
+      snack.closed.then((reason) async {
+        if (reason == SnackBarClosedReason.action) return;
+        try {
+          await vm.commitRemove(removed.id);
+        } catch (_) {
+          messenger
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(l10n.notifActionFailed)));
+        }
+      });
     } catch (_) {
       onFailed();
     }
@@ -162,9 +201,36 @@ class _Inbox extends ConsumerWidget {
     }
   }
 
+  /// R6a: بيفتح الأداة بس إذا بالكتالوج (غير هيك ما في شي ظاهر، بس مقروء).
+  /// G2: "الأداة" = تبويب Home.
+  /// R6c: `chat_message` بيفتح المحادثة إذا لسّا إلك (`GET /conversations/{id}`)،
+  /// غير هيك بس مقروء.
   void _open(BuildContext context, WidgetRef ref, AppNotification notification) {
     ref.read(notificationsViewModelProvider.notifier).setRead(notification.id, read: true).ignore();
-    if (notification.symbol case final symbol?) context.pushMarket(symbol);
+    if (notification.type == 'chat_message') {
+      if (notification.conversationId case final id?) _openChat(context, ref, id);
+      return;
+    }
+    // R7a: `ai_setup` بيفتح تفاصيل الـ setup (`data.setup_id`)
+    if (notification.type == 'ai_setup' && notification.setupId != null) {
+      context.pushAiSetup(notification.setupId!);
+      return;
+    }
+    // G2: تنبيه سعر (أو أي إشعار لأداة من الكتالوج) → تبويب Home (شاشة الذهب)
+    if (notification.symbol case final symbol? when catalogInstrument(symbol) != null) {
+      context.goToGold();
+    }
+  }
+
+  Future<void> _openChat(BuildContext context, WidgetRef ref, String conversationId) async {
+    ChatConversation? conversation;
+    try {
+      conversation = await ref.read(expertChatRepositoryProvider).conversation(conversationId);
+    } catch (_) {
+      conversation = null; // 403 / مش موجودة / ما في اتصال: بس مقروء
+    }
+    if (conversation == null || !context.mounted) return;
+    await context.pushConversation(conversation.id);
   }
 
   @override
@@ -172,6 +238,7 @@ class _Inbox extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final gutter = AppSpacing.gutter(context);
     final notifications = ref.watch(notificationsViewModelProvider);
+    final vm = ref.read(notificationsViewModelProvider.notifier);
 
     Widget scroll(List<Widget> children) => RefreshIndicator(
           color: context.colors.accent,
@@ -260,11 +327,34 @@ class _Inbox extends ConsumerWidget {
                   child: NotificationRow(
                     notification: n,
                     onTap: () => _open(context, ref, n),
-                    onToggleRead: () => _toggleRead(ref, n),
+                    // R6a: الخادم ما عندو "غير مقروء" (hide list (g))
+                    onToggleRead: n.isRead ? null : () => _toggleRead(ref, n),
                     onDelete: () => _remove(context, ref, n),
                   ),
                 ),
             ]),
+          // R6a: الصفحة الجاية من الخادم (زر، مش سكرول لا نهائي)
+          if (vm.hasMore) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Center(
+              child: TextButton.icon(
+                style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTap, AppSizes.minTap)),
+                icon: vm.loadingMore
+                    ? const SizedBox.square(dimension: AppSizes.iconSm, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.expand_more_rounded),
+                label: Text(l10n.notifShowMore),
+                onPressed: vm.loadingMore
+                    ? null
+                    : () async {
+                        try {
+                          await vm.loadMore();
+                        } catch (_) {
+                          onFailed();
+                        }
+                      },
+              ),
+            ),
+          ],
           // فرصة (قراءة نموذج) ظاهرة = سطر "مش نصيحة استثمارية" تحت القائمة
           if (shown.any((n) => n.kind == NotificationKind.opportunity)) ...[
             const SizedBox(height: AppSpacing.sm),
@@ -384,7 +474,7 @@ class _AlertListRow extends ConsumerWidget {
       alert: alert,
       instrument: instrument,
       showSymbol: true,
-      onTap: () => context.pushMarket(alert.symbol),
+      onTap: context.goToGold,
     );
   }
 }

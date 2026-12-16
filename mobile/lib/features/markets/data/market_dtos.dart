@@ -1,4 +1,5 @@
 import '../../../core/data/json.dart';
+import '../models/instrument_catalog.dart';
 import '../models/market_models.dart';
 
 // أشكال الـ API الخام (DTO) + تحويلها لـ domain. الواجهة ما بتشوف غير الـ domain.
@@ -6,7 +7,7 @@ import '../models/market_models.dart';
 // وعقد الأسعار بـ web/src/services/schemas.ts (QuoteSchema).
 
 /// `InstrumentRead`: id, symbol, source, market, base_asset, quote_asset,
-/// price_precision, is_active
+/// price_precision, is_active, session_calendar (R7a3)
 final class InstrumentDto {
   const InstrumentDto({
     required this.id,
@@ -14,28 +15,40 @@ final class InstrumentDto {
     required this.market,
     required this.pricePrecision,
     required this.isActive,
+    this.source,
+    this.sessionCalendar,
   });
 
   final String? id;
   final String? symbol;
+
+  /// مزوّد البيانات بالخادم (`fxpro`، ...) - الـ resolver بيفضّل fxpro (I1)
+  final String? source;
   final String? market;
   final int? pricePrecision;
   final bool? isActive;
 
+  /// R7a3: `session_calendar` as sent (parsed by `SessionCalendar.tryParse`)
+  final Object? sessionCalendar;
+
   factory InstrumentDto.fromJson(Json json) => InstrumentDto(
         id: json.string('id'),
         symbol: json.string('symbol'),
+        source: json.string('source'),
         market: json.string('market'),
         pricePrecision: json.integer('price_precision'),
         isActive: json.boolean('is_active'),
+        sessionCalendar: json.raw['session_calendar'],
       );
 
   Map<String, Object?> toJson() => {
         'id': id,
         'symbol': symbol,
+        'source': source,
         'market': market,
         'price_precision': pricePrecision,
         'is_active': isActive,
+        if (sessionCalendar != null) 'session_calendar': sessionCalendar,
       };
 
   /// null = مش صالحة للعرض (رمز ناقص، سوق غير مدعوم، أو موقوفة)
@@ -57,11 +70,9 @@ final class InstrumentDto {
     );
   }
 
-  static int _defaultPrecision(String symbol) => switch (symbol) {
-        'XAU/USD' => 2,
-        _ when symbol.endsWith('/JPY') => 3,
-        _ => 5,
-      };
+  /// الدقة الافتراضية (دقة الخادم بتغلب): الكتالوج، وغير هيك 5 (3 للين)
+  static int _defaultPrecision(String symbol) =>
+      catalogInstrument(symbol)?.precision ?? (symbol.endsWith('/JPY') ? 3 : 5);
 }
 
 /// `CandleOut`: time (unix seconds UTC), open, high, low, close, volume

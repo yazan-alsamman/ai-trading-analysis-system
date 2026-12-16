@@ -8,6 +8,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../utils/validators.dart';
+import '../auth_error_text.dart';
 import '../view_models/auth_view_models.dart';
 import '../widgets/auth_scaffold.dart';
 
@@ -103,7 +104,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
               if (form.failed) ...[
                 const SizedBox(height: AppSpacing.md),
-                AuthErrorBanner(form.offline ? l10n.authOffline : l10n.loginFailed),
+                AuthErrorBanner(form.offline ? l10n.authOffline : authErrorText(l10n, form.error, AuthAction.login)),
               ],
               const SizedBox(height: AppSpacing.xl),
               AppButton(

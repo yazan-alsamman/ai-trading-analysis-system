@@ -1,69 +1,47 @@
-import 'dart:convert';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../core/data/json.dart';
-import '../../../core/storage/preferences_provider.dart';
-import '../models/notification_preferences.dart';
-import '../../../core/network/api_config.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/network/api_providers.dart';
+import '../models/notification_preferences.dart';
 
-/// مصدر تفضيلات الإشعارات - بيتبدّل بـ API (NotificationHub) بعدين
+// ═══════════════════════════════════════════════════════════
+// R6d: تفضيلات الإشعارات والقنوات - الخادم بس (ما في تخزين محلي)
+// ═══════════════════════════════════════════════════════════
+//
+//   GET /me/notification-preferences   (بينعمل بالافتراضي أول قراءة)
+//   PUT /me/notification-preferences   المستند كلو (حقل ناقص = الافتراضي)
+//   GET /me/notifications/channels     شو بتقدر كل قناة (مضبوطة، مربوطة، العنوان)
+// متل الأخبار والمنشورات والخبراء: حقيقي دايمًا (`notificationPreferences`
+// بـ USE_REAL_API ما عاد بينقرا).
+
 abstract interface class NotificationPreferencesRepository {
-  NotificationPreferences read();
+  Future<NotificationPreferences> read();
 
-  Future<void> save(NotificationPreferences preferences);
+  /// بيرجّع المستند كما حفظه الخادم
+  Future<NotificationPreferences> write(NotificationPreferences preferences);
+
+  Future<NotificationChannels> channels();
 }
 
-final class LocalNotificationPreferencesRepository implements NotificationPreferencesRepository {
-  const LocalNotificationPreferencesRepository(this.prefs);
+class ApiNotificationPreferencesRepository implements NotificationPreferencesRepository {
+  const ApiNotificationPreferencesRepository(this._client);
 
-  static const storageKey = 'notification_preferences';
+  static const path = '/me/notification-preferences';
+  static const channelsPath = '/me/notifications/channels';
 
-  final SharedPreferences prefs;
-
-  @override
-  NotificationPreferences read() {
-    final raw = prefs.getString(storageKey);
-    if (raw == null) return NotificationPreferences.defaults;
-    try {
-      final json = Json.from(jsonDecode(raw));
-      return json == null ? NotificationPreferences.defaults : NotificationPreferences.fromJson(json);
-    } on FormatException {
-      return NotificationPreferences.defaults;
-    }
-  }
+  final ApiClient _client;
 
   @override
-  Future<void> save(NotificationPreferences preferences) =>
-      prefs.setString(storageKey, jsonEncode(preferences.toJson()));
+  Future<NotificationPreferences> read() => _client.get(path, decode: NotificationPreferences.fromJson);
+
+  @override
+  Future<NotificationPreferences> write(NotificationPreferences preferences) =>
+      _client.put(path, body: preferences.toPutBody(), decode: NotificationPreferences.fromJson);
+
+  @override
+  Future<NotificationChannels> channels() => _client.get(channelsPath, decode: NotificationChannels.fromJson);
 }
 
 final notificationPreferencesRepositoryProvider = Provider<NotificationPreferencesRepository>(
-  (ref) => apiSource(
-    ref,
-    ApiFeature.notificationPreferences,
-    simulated: () => LocalNotificationPreferencesRepository(ref.watch(sharedPreferencesProvider)),
-  ),
-);
-
-/// كل مفتاح بيتطبّق وبينحفظ فورًا (ما في زر حفظ)
-class NotificationPreferencesNotifier extends Notifier<NotificationPreferences> {
-  @override
-  NotificationPreferences build() => ref.watch(notificationPreferencesRepositoryProvider).read();
-
-  Future<void> setChannel(NotificationChannel channel, bool on) => _save(state.toggleChannel(channel, on));
-
-  Future<void> setKind(NotificationKind kind, bool on) => _save(state.toggleKind(kind, on));
-
-  Future<void> _save(NotificationPreferences next) async {
-    state = next;
-    await ref.read(notificationPreferencesRepositoryProvider).save(next);
-  }
-}
-
-final notificationPreferencesProvider =
-    NotifierProvider<NotificationPreferencesNotifier, NotificationPreferences>(
-  NotificationPreferencesNotifier.new,
+  (ref) => ApiNotificationPreferencesRepository(ref.watch(apiClientProvider)),
 );

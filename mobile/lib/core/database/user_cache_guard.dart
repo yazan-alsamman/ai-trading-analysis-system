@@ -4,13 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../features/alerts/data/alerts_repository.dart';
 import '../../features/auth/auth_state.dart';
-import '../../features/community/data/expert_subscriptions_repository.dart';
-import '../../features/notifications/data/notifications_repository.dart';
-import '../../features/notifications/data/telegram_link_repository.dart';
-import '../../features/signals/data/signal_profile_repository.dart';
-import '../../features/workspaces/data/workspaces_repository.dart';
 import '../storage/preferences_provider.dart';
 import 'database_providers.dart';
 
@@ -51,19 +45,56 @@ final userCacheGuardProvider = Provider<void>((ref) {
   );
 });
 
-/// H5d: بيانات محلية لكل حساب (الجهاز بيحتفظ بنسخة الحساب الداخل بس؛ مع
-/// الـ API بترجع من الخادم): الاستراتيجية، مساحات العمل، التنبيهات وإشعاراتها،
-/// اشتراكات الخبراء، ربط Telegram. حدّ المساعد اليومي أصلًا بمفتاح المستخدم.
-/// الإعدادات (الثيم، اللغة، حدود المخاطرة، تفضيلات الإشعارات، Low data) للجهاز.
+/// H5d: بيانات محلية لكل حساب (الجهاز بيحتفظ بنسخة الحساب الداخل بس). G1: كلها
+/// مفاتيح قديمة ما عاد تنكتب (بتنمسح بس). الإعدادات (الثيم، اللغة، حدود
+/// المخاطرة، Low data) للجهاز.
 const List<String> kAccountPrefsKeys = [
-  LocalSignalProfileRepository.storageKey,
-  LocalWorkspacesRepository.storageKey,
-  LocalWorkspacesRepository.activeKey,
-  LocalAlertsRepository.storageKey,
-  SimulatedNotificationsRepository.alertsStorageKey,
-  LocalExpertSubscriptionsRepository.storageKey,
-  SimulatedTelegramLinkRepository.storageKey,
+  // G1: الاستراتيجية المحفوظة، مساحات العمل، التنبيهات المحلية (انحذفوا)
+  ...kLegacyG1Keys,
+  // R8: اشتراكات الخبراء المحاكاة القديمة (انحذفت؛ المفتاح بينمسح بس)
+  kLegacyExpertSubscriptionsKey,
+  // R6d: الصندوق المحاكى وربط Telegram المحاكى والتفضيلات المحلية (انحذفوا؛
+  // المفاتيح القديمة بتنمسح بس)
+  ...kLegacyNotificationKeys,
 ];
+
+/// R6d: مفاتيح قديمة (قبل R6d) ما عاد تنكتب: إشعارات التنبيهات المحاكاة، ربط
+/// Telegram المحاكى، تفضيلات الإشعارات المحلية
+const List<String> kLegacyNotificationKeys = ['alert_notifications', 'telegram_link', 'notification_preferences'];
+
+/// G1: مفاتيح الميزات المحذوفة (الاستراتيجية المحفوظة، مساحات العمل، التنبيهات
+/// المحلية على الأزواج المحاكاة) - ما عاد تنكتب
+const List<String> kLegacyG1Keys = ['signal_profile', 'workspaces', 'workspaces_active', 'price_alerts'];
+
+/// G1: علامة إنو تنظيف بقايا المحاكاة صار (مرة وحدة لكل تثبيت)
+const String kG1CleanupDoneKey = 'g1_sim_cleanup_done';
+
+/// G1 (2026-12-13): مرة وحدة بعد التحديث بيمسح شو تركت الأزواج المحاكاة عالجهاز:
+/// صفوف Drift بمفتاح `sim:` (أسعار، شموع، أوقاتهن) والإشارات المحاكاة المحفوظة،
+/// ومفاتيح الميزات المحذوفة ([kLegacyG1Keys]). بلا تغيير بالجداول. `TradingApp`
+/// بيشغّله؛ فشل = بيرجع يجرّب بالإقلاع الجاي (العلامة ما بتنكتب).
+final legacySimCleanupProvider = FutureProvider<void>((ref) async {
+  final SharedPreferences prefs;
+  try {
+    prefs = ref.read(sharedPreferencesProvider);
+  } on Object {
+    return;
+  }
+  if (prefs.getBool(kG1CleanupDoneKey) ?? false) return;
+  try {
+    await ref.read(appDatabaseProvider).run((db) => db.clearLegacySimRows());
+  } catch (error) {
+    debugPrint('LegacySimCleanup: failed, retried on the next start: $error');
+    return;
+  }
+  for (final key in kLegacyG1Keys) {
+    await prefs.remove(key);
+  }
+  await prefs.setBool(kG1CleanupDoneKey, true);
+});
+
+/// R8: مفتاح الاشتراكات المحاكاة (قبل R8) - ما عاد ينكتب، بينمسح مع حساب تاني
+const String kLegacyExpertSubscriptionsKey = 'expert_subscriptions';
 
 /// لمين البيانات المحلية بـ [kAccountPrefsKeys]
 const String kAccountPrefsOwnerKey = 'account_prefs_owner';

@@ -12,6 +12,8 @@ import '../models/app_notification.dart';
 ///
 /// السحب: من البداية = مقروء / غير مقروء (الصف بيضل مكانه)، من النهاية =
 /// حذف. نفس الإجراءين متاحين للقارئ الصوتي كـ custom actions.
+/// R6a: [onToggleRead] null (إشعار مقروء من الخادم: ما في "غير مقروء") = السحب
+/// من النهاية بس.
 class NotificationRow extends ConsumerWidget {
   const NotificationRow({
     super.key,
@@ -23,7 +25,7 @@ class NotificationRow extends ConsumerWidget {
 
   final AppNotification notification;
   final VoidCallback onTap;
-  final VoidCallback onToggleRead;
+  final VoidCallback? onToggleRead;
   final VoidCallback onDelete;
 
   static const double _iconBox = 36;
@@ -65,13 +67,15 @@ class NotificationRow extends ConsumerWidget {
           ),
         );
 
+    final toggleRead = onToggleRead;
     return Dismissible(
       key: ValueKey('dismiss-${n.id}'),
-      background: swipeBackground(delete: false),
-      secondaryBackground: swipeBackground(delete: true),
+      direction: toggleRead == null ? DismissDirection.endToStart : DismissDirection.horizontal,
+      background: toggleRead == null ? swipeBackground(delete: true) : swipeBackground(delete: false),
+      secondaryBackground: toggleRead == null ? null : swipeBackground(delete: true),
       confirmDismiss: (direction) async {
         if (direction == DismissDirection.startToEnd) {
-          onToggleRead();
+          toggleRead?.call();
           return false;
         }
         return true;
@@ -88,7 +92,7 @@ class NotificationRow extends ConsumerWidget {
           time,
         ].join(', '),
         customSemanticsActions: {
-          CustomSemanticsAction(label: readLabel): onToggleRead,
+          if (toggleRead != null) CustomSemanticsAction(label: readLabel): toggleRead,
           CustomSemanticsAction(label: l10n.notifDelete): onDelete,
         },
         excludeSemantics: true,

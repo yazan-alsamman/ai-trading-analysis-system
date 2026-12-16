@@ -6,21 +6,14 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:trading_app/app/router/app_routes.dart';
 import 'package:trading_app/core/data/network_status.dart';
-import 'package:trading_app/core/network/api_exception.dart';
+import 'package:dio/dio.dart';
 import 'package:trading_app/core/network/connectivity_source.dart';
 import 'package:trading_app/core/widgets/offline_banner.dart';
-import 'package:trading_app/features/markets/data/market_providers.dart';
-import 'package:trading_app/features/markets/data/simulated_market_source.dart';
-import 'package:trading_app/features/signals/data/signals_repository.dart';
-import 'package:trading_app/features/signals/models/analysis_method.dart';
-import 'package:trading_app/features/signals/models/analysis_request.dart';
-import 'package:trading_app/features/signals/models/model_accuracy.dart';
-import 'package:trading_app/features/signals/models/opportunity.dart';
-import 'package:trading_app/features/signals/models/signal_profile.dart';
-import 'package:trading_app/features/signals/view_models/signals_feed_view_model.dart';
+import 'package:trading_app/app/router/app_routes.dart';
 
+import '../../helpers/fake_ai_setups.dart';
+import '../../helpers/fake_api.dart';
 import '../../helpers/test_app.dart';
 
 final class _FailingSource implements ConnectivitySource {
@@ -29,41 +22,6 @@ final class _FailingSource implements ConnectivitySource {
 
   @override
   Stream<NetworkStatus> changes() => Stream.error(StateError('no plugin'));
-}
-
-/// Signals عـ "API" ما بيوصل: القائمة بتفشل network → SignalsOfflineException
-final class _UnreachableSignals implements SignalsRepository {
-  _UnreachableSignals() : _sim = SimulatedSignalsRepository(source: SimulatedMarketSource(clock: () => kTestNow));
-
-  final SignalsRepository _sim;
-  int feedCalls = 0;
-
-  @override
-  bool get isSimulated => false;
-
-  @override
-  Future<List<Opportunity>> feed(SignalProfile profile) {
-    feedCalls++;
-    return Future<List<Opportunity>>.error(const ApiException(ApiErrorKind.network))
-        .offlineAs(() => const SignalsOfflineException());
-  }
-
-  @override
-  Future<Opportunity?> opportunity(String id) => _sim.opportunity(id);
-
-  @override
-  Future<Opportunity> requestAnalysis(
-    AnalysisRequest request, {
-    AnalysisCancelToken? cancel,
-    void Function(AnalysisStage stage)? onStage,
-  }) =>
-      throw UnimplementedError();
-
-  @override
-  Future<List<Opportunity>> opportunities(String symbol, {String methodId = AnalysisMethod.defaultId}) => _sim.opportunities(symbol, methodId: methodId);
-
-  @override
-  Future<ModelAccuracy> accuracy() => _sim.accuracy();
 }
 
 void main() {
@@ -152,16 +110,20 @@ void main() {
     });
 
     testWidgets('an API network error shows the screen’s existing offline state', (tester) async {
-      final repo = _UnreachableSignals();
-      usePhoneSize(tester);
+      // G1: the Signals tab (real AI setups); the past setups request fails with a network error
+      final server = FakeAiSetupsServer()
+        ..fail = (o) => o.uri.path.endsWith('/predictions')
+            ? FakeReply.fail((o) => DioException.connectionError(requestOptions: o, reason: 'down'))
+            : null;
+      usePhoneSize(tester, height: 2400);
       await tester.pumpWidget(await testScope(
         const TestApp(initialRoute: AppRoutes.signals),
-        overrides: [signalsRepositoryProvider.overrideWithValue(repo)],
+        overrides: aiSetupsOverrides(server),
       ));
       await settleMocks(tester);
-      expect(repo.feedCalls, greaterThan(0));
-      expect(find.text('Signals will load when you’re back online.'), findsOneWidget);
-      expect(find.text('Signals could not be loaded.'), findsNothing);
+      expect(server.sent('GET', '/predictions'), isNotEmpty);
+      expect(find.text('You’re offline. Check your connection and try again.'), findsOneWidget);
+      expect(find.text('Past setups could not be loaded.'), findsNothing);
     });
   });
 }

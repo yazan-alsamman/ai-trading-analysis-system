@@ -32,6 +32,20 @@ class MarketCache {
 
   static const String quotesKey = 'quotes';
 
+  /// R4: الرمز المحفوظ فيه المصدر (`real:XAU/USD`). G1: كل الأسعار حقيقية، فما
+  /// عاد في `sim:` (الصفوف القديمة بتنمسح مرة وحدة عند الإقلاع). صفوف بدون
+  /// مصدر (قبل R4) ما بتنقرا.
+  static String key(String symbol) => '$kRealKeyPrefix$symbol';
+
+  static const String kRealKeyPrefix = 'real:';
+
+  /// المفتاح القديم للمحاكاة (قبل G1) - للتنظيف بس
+  static const String kLegacySimKeyPrefix = 'sim:';
+
+  /// عكس [key]: الرمز، أو null لصف مش حقيقي (`sim:` قديم أو بدون مصدر)
+  static String? parseKey(String key) =>
+      key.startsWith(kRealKeyPrefix) ? key.substring(kRealKeyPrefix.length) : null;
+
   static String candlesKey(String symbol, Timeframe timeframe) => 'candles:$symbol:${timeframe.apiValue}';
 
   // ── أسعار ──────────────────────────────────────────────────

@@ -4,38 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/formatters.dart';
 import '../../../core/theme/theme_context.dart';
-import '../../../core/widgets/headings.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../markets/data/market_providers.dart';
 import '../../markets/models/market_models.dart';
 import '../models/price_alert.dart';
 import '../view_models/alerts_view_model.dart';
 
-/// تنبيهات هالأداة بشاشة السوق (بتطلع بس إذا في تنبيهات): قسم "Active" وبعده
-/// "History"، سحب للحذف مع Undo، وزر حسب حالة التنبيه.
-class AlertsSection extends ConsumerWidget {
-  const AlertsSection({super.key, required this.instrument});
-
-  final Instrument instrument;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final alerts = ref.watch(alertsForSymbolProvider(instrument.symbol)).valueOrNull ?? const [];
-    if (alerts.isEmpty) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context)!;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.only(start: AppSpacing.xxs, bottom: AppSpacing.xs),
-          child: Semantics(header: true, child: Eyebrow(l10n.yourAlerts)),
-        ),
-        AlertSections(alerts: alerts, rowBuilder: (alert) => AlertRow(alert: alert, instrument: instrument)),
-      ],
-    );
-  }
-}
+// G2: قسم "Your alerts" تبع شاشة الأداة (`AlertsSection`) انحذف معها؛ القائمة
+// الكاملة بالإشعارات → Alerts (نفس [AlertSections] / [AlertRow]).
 
 /// القسمين: "Active" (نشطة + موقوفة) وبعده "History" (اشتغلت + انتهت، الأحدث
 /// أول). قسم فاضي ما بيطلع، إلا "Active" لما [showEmptyActive] (قائمة الإشعارات).
@@ -127,9 +103,17 @@ class AlertRowsCard extends StatelessWidget {
   }
 }
 
-/// "Rises to 1.09000" / "Falls to 1.08000"
-String alertRuleText(AppLocalizations l10n, PriceAlert alert, String Function(double) format) =>
-    alert.condition.isRising ? l10n.alertRowRises(format(alert.value)) : l10n.alertRowFalls(format(alert.value));
+/// "Rises to 1.09000" / "Falls to 1.08000". R6a: `change_pct` (تنبيه خادم من
+/// الويب) = "Moves ±2.5% within 15 min" (القيمة نسبة، مش سعر)
+String alertRuleText(AppLocalizations l10n, PriceAlert alert, String Function(double) format) {
+  if (alert.condition == AlertCondition.changePct) {
+    final pct = alert.value % 1 == 0 ? alert.value.toStringAsFixed(0) : '${alert.value}';
+    return alert.windowMinutes == null
+        ? l10n.alertRowMoves(pct)
+        : l10n.alertRowMovesWithin(pct, '${alert.windowMinutes}');
+  }
+  return alert.condition.isRising ? l10n.alertRowRises(format(alert.value)) : l10n.alertRowFalls(format(alert.value));
+}
 
 /// وقت بالتنبيه: "Oct 21 14:05" (توقيت الجهاز)
 String alertTime(BuildContext context, DateTime time) {
@@ -158,7 +142,7 @@ class AlertRow extends ConsumerWidget {
     if (!context.mounted) return;
     final l10n = AppLocalizations.of(context)!;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(error is AlertsOfflineException ? l10n.alertsOfflineAction : l10n.alertActionFailed)),
+      SnackBar(content: Text(alertErrorText(l10n, error ?? const Object(), fallback: l10n.alertActionFailed))),
     );
   }
 
@@ -169,13 +153,23 @@ class AlertRow extends ConsumerWidget {
     try {
       final removed = await vm.remove(alert.id);
       if (removed == null) return;
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-          content: Text(l10n.alertDeleted),
-          // بيرجع بحالته المحفوظة (اشتغل / انتهى / موقوف...)، مش Active جديد
-          action: SnackBarAction(label: l10n.undo, onPressed: () => vm.undoRemove(removed)),
-        ));
+      messenger.hideCurrentSnackBar();
+      final snack = messenger.showSnackBar(SnackBar(
+        content: Text(l10n.alertDeleted),
+        // بيرجع بحالته المحفوظة (اشتغل / انتهى / موقوف...)، مش Active جديد
+        action: SnackBarAction(label: l10n.undo, onPressed: () => vm.undoRemove(removed)),
+      ));
+      // R6a: تنبيه خادم: بدون Undo → الـ DELETE هلق (المحلي: ما في شي مأجّل)
+      snack.closed.then((reason) async {
+        if (reason == SnackBarClosedReason.action) return;
+        try {
+          await vm.commitRemove(removed.id);
+        } catch (error) {
+          messenger
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(alertErrorText(l10n, error, fallback: l10n.alertActionFailed))));
+        }
+      });
     } catch (error) {
       if (context.mounted) _failed(context, error);
     }
@@ -210,6 +204,7 @@ class AlertRow extends ConsumerWidget {
     final canResume = state.actions.contains(AlertAction.resume);
     final canSetAgain = state.actions.contains(AlertAction.setAgain);
     final time = state.time(alert);
+    // U3 / G1: كل التنبيهات من الخادم، بلا شارة مصدر
     final details = [
       state.label(l10n, instrument.format),
       if (time != null) alert.status.isHistory ? alertTime(context, time) : l10n.alertUntil(alertTime(context, time)),

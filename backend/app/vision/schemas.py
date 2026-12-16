@@ -192,6 +192,19 @@ class ModelReading(BaseModel):
     summary: str = ""
 
 
+ReaderSkip = Literal["unavailable", "error", "no_plot_area", "no_axis", "no_levels"]
+
+
+class ReaderInfo(BaseModel):
+    """The chart reader that gave the levels (chart-reader, CV-5): read from the image's pixels
+    without an LLM, when the platform has no candles for the chart."""
+
+    version: str
+    candles: int = Field(description="candles read from the image")
+    last_close: float | None = Field(default=None, description="the last close as read")
+    atr: float | None = None
+
+
 class ChartAnalysis(BaseModel):
     is_chart: bool
     symbol_guess: str | None = None
@@ -213,9 +226,10 @@ class ChartAnalysis(BaseModel):
         default_factory=list,
         description="read axis labels with their height in the image (empty when unusable)",
     )
-    levels_source: Literal["engine", "model"] = Field(
+    levels_source: Literal["engine", "reader", "model"] = Field(
         default="model",
         description="engine: trend, levels and idea computed from the platform's real candles; "
+        "reader: levels read from the image's pixels by the chart reader (no LLM); "
         "model: read from the image by the vision model",
     )
     last_candle: Candle | None = Field(
@@ -230,7 +244,14 @@ class ChartAnalysis(BaseModel):
         )
     )
     model_reading: ModelReading | None = Field(
-        default=None, description="the vision model's own reading when the engine's replaced it"
+        default=None,
+        description="the vision model's own reading when the engine's or the reader's replaced it",
+    )
+    reader: ReaderInfo | None = None
+    reader_skipped: ReaderSkip | None = Field(
+        default=None,
+        description="why the chart reader did not replace the model's levels (only when it is "
+        "on and the engine was skipped)",
     )
     triad: TriadExplainView | None = Field(
         default=None,

@@ -1,8 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/membership_models.dart';
-import '../../../core/network/api_config.dart';
-import '../../../core/network/api_providers.dart';
 
 /// مصدر بيانات العضوية - الطبقة الوحيدة يلي بتتغيّر لما ينربط الـ backend
 ///
@@ -27,11 +25,12 @@ final class MockMembershipRepository implements MembershipRepository {
 }
 
 final membershipRepositoryProvider = Provider<MembershipRepository>(
-  (ref) => apiSource(ref, ApiFeature.membership, simulated: () => const MockMembershipRepository()),
+  // ما في كتالوج خطط بالخادم لسّا (R9 / Plans)
+  (ref) => const MockMembershipRepository(),
 );
 
 // ═══════════════════════════════════════════════════════════
-// الكتالوج - نسخة طبق الأصل من PLANS و FEATURES بالويب
+// الكتالوج - من PLANS و FEATURES بالويب (G1: بلا مساحات العمل المحفوظة)
 // ═══════════════════════════════════════════════════════════
 
 const _yes = Included();
@@ -53,7 +52,6 @@ const kMembershipCatalog = MembershipCatalog(
     PlanFeature(FeatureId.alertDelivery, FeatureGroup.riskReview, FeatureStatus.backend),
     PlanFeature(FeatureId.assistant, FeatureGroup.assistantWorkflow, FeatureStatus.demo),
     PlanFeature(FeatureId.researchHistory, FeatureGroup.assistantWorkflow, FeatureStatus.planned),
-    PlanFeature(FeatureId.savedWorkspaces, FeatureGroup.assistantWorkflow, FeatureStatus.available),
   ],
   plans: [
     Plan(id: PlanId.essential, access: {
@@ -71,7 +69,6 @@ const kMembershipCatalog = MembershipCatalog(
       FeatureId.alertDelivery: _no,
       FeatureId.assistant: _no,
       FeatureId.researchHistory: _no,
-      FeatureId.savedWorkspaces: Scoped(AccessScope.oneWorkspace),
     }),
     Plan(id: PlanId.professional, access: {
       FeatureId.workspace: _yes,
@@ -88,7 +85,6 @@ const kMembershipCatalog = MembershipCatalog(
       FeatureId.alertDelivery: _yes,
       FeatureId.assistant: _no,
       FeatureId.researchHistory: _no,
-      FeatureId.savedWorkspaces: Scoped(AccessScope.multipleWorkspaces),
     }),
     Plan(id: PlanId.elite, access: {
       FeatureId.workspace: _yes,
@@ -105,7 +101,6 @@ const kMembershipCatalog = MembershipCatalog(
       FeatureId.alertDelivery: _yes,
       FeatureId.assistant: _yes,
       FeatureId.researchHistory: _yes,
-      FeatureId.savedWorkspaces: Scoped(AccessScope.multipleWorkspaces),
     }),
   ],
 );

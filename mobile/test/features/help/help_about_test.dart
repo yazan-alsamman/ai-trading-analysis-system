@@ -26,7 +26,8 @@ void main() {
     testWidgets('about, never trades, FAQ, legal and version ($locale, $theme)', (tester) async {
       await pumpHelp(tester, locale: locale, theme: theme);
       expect(find.text(locale == 'en' ? 'It never trades.' : 'لا ينفّذ أي صفقة.'), findsOneWidget);
-      expect(find.byType(ExpansionTile), findsNWidgets(4));
+      // G1: the "Simulated" and Strategy FAQs are gone
+      expect(find.byType(ExpansionTile), findsNWidgets(2));
       expect(find.textContaining(AppInfo.version), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

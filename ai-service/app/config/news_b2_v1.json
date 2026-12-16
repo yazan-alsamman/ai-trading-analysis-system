@@ -1,0 +1,168 @@
+{
+  "version": "news-b2-v1",
+  "registration": "docs/news/PREREG_NEWS_REVISED.md Addendum 2; PREREG_E7_FINAL.md P2.7",
+  "label": "descriptive baseline and size estimate (no direction); not a model that passed",
+  "target": "y_60 = log(range of [t0, t0+60m) / P), P = close of the bar at t0-1m",
+  "freeze_fingerprint_sha256": "1d18ab52a2d370b4cd579eeac94788b87bb8df46c0450275af795057a4fb5205",
+  "training_rows": 3939,
+  "b2": {
+    "intercept": 2.118395251045777,
+    "coef_lead_median": 0.8846892531800337,
+    "coef_log_rv_hour": 0.2242743443012943,
+    "resid_q20": -0.37813408392140707,
+    "resid_q80": 0.3616581447652525,
+    "log_rv_hour_fill": -12.230289761850422,
+    "pooled_median": -5.492834100235709,
+    "lead_median": {
+      "10-Year Note Auction": -6.049590823113155,
+      "30-Year Bond Auction": -6.074079036234178,
+      "ADP Nonfarm Employment Change": -5.453784793507569,
+      "CB Consumer Confidence Index": -5.535413456658974,
+      "Core CPI m/m": -5.179439982310616,
+      "Core PCE Price Index m/m": -5.485439399634913,
+      "Durable Goods Orders m/m": -5.602450069633402,
+      "EIA Crude Oil Stocks Change": -5.753230681173452,
+      "Existing Home Sales": -5.443895789288824,
+      "FOMC Press Conference": -4.824187762861723,
+      "Fed Chair Powell Speech": -5.382856572032299,
+      "Fed Chair Powell Testimony": -5.230093347438983,
+      "Fed Chair Yellen Speech": -5.652389162765496,
+      "Fed Interest Rate Decision": -4.663415048039793,
+      "GDP q/q": -5.282798176051168,
+      "ISM Manufacturing PMI": -5.324748079883662,
+      "ISM Non-Manufacturing PMI": -5.355118232702969,
+      "Initial Jobless Claims": -5.472587576586365,
+      "JOLTS Job Openings": -5.488110273217432,
+      "MNI Chicago Business Barometer": -5.500363195070005,
+      "New Home Sales": -5.7147629833973586,
+      "Nonfarm Payrolls": -4.642824978468552,
+      "PPI m/m": -5.500734310296983,
+      "Philadelphia Fed Manufacturing Index": -5.30524287106911,
+      "Retail Sales m/m": -5.306215505733934,
+      "S&P Global Manufacturing PMI": -5.501760136026455,
+      "S&P Global Services PMI": -5.393672624224401
+    },
+    "min_history": 8
+  },
+  "coverage_band": [
+    0.45,
+    0.65
+  ],
+  "coverage": {
+    "source": "cTrader XAU/USD 2026-01-12 to D (single read)",
+    "result_commit": "38875935aba1ca83c2faaf187c37be12d16af1bb",
+    "overall": 0.6071428571428571,
+    "by_lead": {
+      "10-Year Note Auction": {
+        "coverage": 0.3636,
+        "clusters": 11,
+        "inside_45_65": false
+      },
+      "30-Year Bond Auction": {
+        "coverage": 0.3,
+        "clusters": 10,
+        "inside_45_65": false
+      },
+      "ADP Nonfarm Employment Change": {
+        "coverage": 0.875,
+        "clusters": 8,
+        "inside_45_65": false
+      },
+      "CB Consumer Confidence Index": {
+        "coverage": 0.8,
+        "clusters": 10,
+        "inside_45_65": false
+      },
+      "Core CPI m/m": {
+        "coverage": 0.5455,
+        "clusters": 11,
+        "inside_45_65": true
+      },
+      "Core PCE Price Index m/m": {
+        "coverage": 0.5455,
+        "clusters": 11,
+        "inside_45_65": true
+      },
+      "Durable Goods Orders m/m": {
+        "coverage": 0.8571,
+        "clusters": 7,
+        "inside_45_65": false
+      },
+      "EIA Crude Oil Stocks Change": {
+        "coverage": 0.4884,
+        "clusters": 43,
+        "inside_45_65": true
+      },
+      "Existing Home Sales": {
+        "coverage": 0.6667,
+        "clusters": 9,
+        "inside_45_65": false
+      },
+      "FOMC Press Conference": {
+        "coverage": 0.8571,
+        "clusters": 7,
+        "inside_45_65": false
+      },
+      "Fed Chair Powell Speech": {
+        "coverage": 1.0,
+        "clusters": 2,
+        "inside_45_65": false
+      },
+      "Fed Interest Rate Decision": {
+        "coverage": 0.4286,
+        "clusters": 7,
+        "inside_45_65": false
+      },
+      "GDP q/q": {
+        "coverage": 1.0,
+        "clusters": 1,
+        "inside_45_65": false
+      },
+      "ISM Manufacturing PMI": {
+        "coverage": 0.5,
+        "clusters": 8,
+        "inside_45_65": true
+      },
+      "ISM Non-Manufacturing PMI": {
+        "coverage": 1.0,
+        "clusters": 4,
+        "inside_45_65": false
+      },
+      "Initial Jobless Claims": {
+        "coverage": 0.6875,
+        "clusters": 32,
+        "inside_45_65": false
+      },
+      "JOLTS Job Openings": {
+        "coverage": 0.6,
+        "clusters": 5,
+        "inside_45_65": true
+      },
+      "MNI Chicago Business Barometer": {
+        "coverage": 0.7143,
+        "clusters": 7,
+        "inside_45_65": false
+      },
+      "New Home Sales": {
+        "coverage": 0.5,
+        "clusters": 6,
+        "inside_45_65": true
+      },
+      "Nonfarm Payrolls": {
+        "coverage": 0.6667,
+        "clusters": 9,
+        "inside_45_65": false
+      },
+      "PPI m/m": {
+        "coverage": 0.5,
+        "clusters": 6,
+        "inside_45_65": true
+      },
+      "Retail Sales m/m": {
+        "coverage": 0.7,
+        "clusters": 10,
+        "inside_45_65": false
+      }
+    }
+  }
+}

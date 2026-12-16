@@ -15,6 +15,9 @@ Flow of one ``POST``:
 6. Gemini answers: ``ok`` (200), ``not_chart`` (422, counted), ``refused`` (422, counted).
    Unavailable or timed out: the unit is given back, the row is stored as ``error``, 503 +
    Retry-After.
+7. Cancelled (the client or a proxy hung up before the answer) or any unexpected failure before
+   a result is stored: the unit is given back. A result that was stored stays counted, and
+   sending the same image again within 24 h returns it from step 3 without a new unit.
 """
 
 from __future__ import annotations
@@ -38,7 +41,7 @@ from app.models.chart_analysis import ChartAnalysisRecord
 from app.models.notification import NotificationPreference
 from app.models.user import User
 from app.services import market_service, triad_explain
-from app.vision import engine, gemini
+from app.vision import engine, gemini, reader
 from app.vision.images import ImageRejected, prepare
 from app.vision.schemas import finalize
 
@@ -197,7 +200,7 @@ async def analyse(
         return same, True
     async with _slot():
         return await _analyse_new(
-            session, redis, user, image, language, symbol, timeframe, client
+            session, redis, user, image, language, symbol, timeframe, client, data
         ), False
 
 
@@ -321,8 +324,34 @@ async def _analyse_new(
     symbol: str | None,
     timeframe: str | None,
     client: Any,
+    data: bytes = b"",
 ) -> ChartAnalysisRecord:
     key = await _take_quota(redis, user)
+    try:
+        return await _run_analysis(
+            session, redis, user, image, language, symbol, timeframe, client, data, key
+        )
+    except HTTPException:
+        raise  # counted or given back below, per status
+    except BaseException:
+        # the request was cancelled (the client or a proxy hung up) or failed unexpectedly
+        # before a result was stored: nothing was delivered, so the unit is given back
+        await asyncio.shield(_give_back(redis, key))
+        raise
+
+
+async def _run_analysis(
+    session: AsyncSession,
+    redis: Redis,
+    user: User,
+    image: Any,
+    language: str,
+    symbol: str | None,
+    timeframe: str | None,
+    client: Any,
+    data: bytes,
+    key: str,
+) -> ChartAnalysisRecord:
     row = ChartAnalysisRecord(
         user_id=user.id,
         image_sha256=image.sha256,
@@ -356,6 +385,8 @@ async def _analyse_new(
         analysis = await _with_engine(
             session, user, analysis, language, symbol, timeframe, analysis_id=row.id, redis=redis
         )
+        if analysis.levels_source != "engine" and data:
+            analysis = await reader.with_reader(analysis, data)  # CHART_READER_ENABLED, CV-5
     row.status = "ok" if analysis.is_chart else "not_chart"
     row.result = json.loads(analysis.model_dump_json())
     row.model = result.model

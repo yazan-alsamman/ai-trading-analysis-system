@@ -3,11 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/theme_context.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../markets/data/instrument_resolver.dart';
 import '../../markets/models/market_models.dart';
+import '../../markets/models/instrument_catalog.dart';
 import '../view_models/assistant_view_model.dart';
 
-/// شريحة السياق: "Context · EUR/USD ▾" - المساعد بيعرف بس هالأداة (سعرها،
-/// رأي النموذج عليها) وحدودك. الضغط بيفتح اختيار الأداة.
+/// شريحة السياق: "Context · XAU/USD ▾" - الأداة يلي بيقرأ الخادم سعرها
+/// (`instrument_id`، R7b). الخيارات = أدوات الخادم (G1: الذهب) أو "بلا أداة"،
+/// فضلّ في اختيار حقيقي (مع سياق / بلا سياق). الضغط بيفتحه.
 class ContextChip extends ConsumerWidget {
   const ContextChip({super.key});
 
@@ -57,10 +60,18 @@ class ContextChip extends ConsumerWidget {
       useSafeArea: true,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => _ContextSheet(current: current),
+      // R7b: الأدوات الحقيقية بس (لسّا ما انقرت القائمة = الذهب، افتراض الخادم)
+      builder: (_) => _ContextSheet(current: current, symbols: contextSymbols(ref)),
     );
     if (choice != null) ref.read(assistantViewModelProvider.notifier).setContext(choice.symbol);
   }
+}
+
+/// خيارات السياق: الأدوات الحقيقية بترتيب الكتالوج؛ ولا وحدة معروفة = الذهب
+List<String> contextSymbols(WidgetRef ref) {
+  final real = ref.read(realSymbolsProvider);
+  final symbols = [for (final s in kProductSymbols) if (real.contains(s)) s];
+  return symbols.isEmpty ? const [kGoldSymbol] : symbols;
 }
 
 /// غلاف حتى "بدون أداة" (null) ينفرق عن "سكّر الـ sheet بدون اختيار"
@@ -71,9 +82,12 @@ final class _Choice {
 }
 
 class _ContextSheet extends StatelessWidget {
-  const _ContextSheet({required this.current});
+  const _ContextSheet({required this.current, required this.symbols});
 
   final String? current;
+
+  /// الأدوات الحقيقية بس (R7b)
+  final List<String> symbols;
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +95,7 @@ class _ContextSheet extends StatelessWidget {
     final text = context.textTheme;
     final c = context.colors;
     final gutter = AppSpacing.gutter(context);
-    final options = <String?>[...kProductSymbols, null];
+    final options = <String?>[...symbols, null];
 
     return SingleChildScrollView(
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),

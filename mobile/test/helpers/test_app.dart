@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:trading_app/features/coach/data/coach_repository.dart';
 import 'package:trading_app/app/router/app_router.dart';
 import 'package:trading_app/app/router/app_routes.dart';
 import 'package:trading_app/app/router/navigator_key.dart';
@@ -23,39 +24,69 @@ import 'package:trading_app/core/network/connectivity_source.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/features/alerts/data/alerts_repository.dart';
 import 'package:trading_app/features/auth/auth_state.dart';
+import 'package:trading_app/features/auth/data/auth_api.dart';
 import 'package:trading_app/features/auth/data/session_store.dart';
 import 'package:trading_app/features/community/data/posts_repository.dart';
+import 'package:trading_app/core/network/api_config.dart';
+import 'package:trading_app/core/network/api_providers.dart';
+import 'package:trading_app/features/markets/data/instrument_resolver.dart';
 import 'package:trading_app/features/markets/data/market_data_repository.dart';
+import 'package:trading_app/features/markets/models/instrument_catalog.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
-import 'package:trading_app/features/markets/data/simulated_market_source.dart';
+import 'package:trading_app/features/markets/data/market_status.dart';
 import 'package:trading_app/features/membership/data/membership_repository.dart';
 import 'package:trading_app/features/membership/models/membership_models.dart';
 import 'package:trading_app/features/news/data/news_repository.dart';
-import 'package:trading_app/features/signals/data/signals_repository.dart';
+import 'package:trading_app/features/news/models/news_models.dart';
 import 'package:trading_app/features/notifications/data/notification_permission_service.dart';
+import 'package:trading_app/features/notifications/data/notification_preferences_repository.dart';
 import 'package:trading_app/features/notifications/data/notifications_repository.dart';
 import 'package:trading_app/features/notifications/data/push_device_repository.dart';
+import 'package:trading_app/features/notifications/data/notification_test_repository.dart';
 import 'package:trading_app/features/notifications/data/telegram_link_repository.dart';
 import 'package:trading_app/l10n/app_localizations.dart';
 import 'package:trading_app/models/user_model.dart';
 import 'package:trading_app/providers/locale_provider.dart';
 
+import 'fake_ai_setups.dart';
+import 'fake_alerts.dart';
+import 'fake_api.dart';
+import 'fake_instrument_resolver.dart';
+import 'fake_market.dart';
+import 'fake_auth_api.dart';
+import 'fake_news_repository.dart';
+import 'fake_posts_repository.dart';
+import 'fake_experts.dart';
+import 'package:trading_app/features/community/data/expert_subscriptions_repository.dart';
+import 'package:trading_app/features/community/data/experts_repository.dart';
+import 'package:trading_app/features/community/data/expert_chat_repository.dart';
+import 'package:trading_app/features/community/data/expert_signals_repository.dart';
+import 'package:trading_app/features/community/data/expert_studio_repository.dart';
+import 'package:trading_app/features/community/data/expert_subscribers_repository.dart';
+import 'fake_chat.dart';
+import 'fake_expert_studio.dart';
+import 'fake_expert_subscribers.dart';
+import 'fake_notifications.dart';
+import 'fake_assistant.dart';
+import 'fake_coach.dart';
+import 'package:trading_app/features/assistant/data/assistant_repository.dart';
+import 'package:trading_app/features/assistant/data/chart_analysis_repository.dart';
+import 'package:trading_app/features/assistant/data/chart_image_picker.dart';
+
 /// أربعاء 21 تشرين الأول 2026، 14:05 UTC - وقت ثابت لكل الاختبارات (أسعار حتمية)
 final kTestNow = DateTime.utc(2026, 10, 21, 14, 5);
 
-/// السوق المحاكى على وقت ثابت وبدون تأخير
-List<Override> simulatedMarketOverrides({DateTime Function()? clock}) {
-  final source = SimulatedMarketSource(clock: clock ?? () => kTestNow);
-  return [
-    simulatedMarketSourceProvider.overrideWithValue(source),
-    marketDataRepositoryProvider.overrideWithValue(SimulatedMarketDataRepository(source: source)),
-    // H5b: الإشارات كمان بدون طبقة الكاش (متل السوق هون)؛ اختبارات الكاش
-    // بتستعمل [cachedFeatureOverrides]
-    signalsRepositoryProvider.overrideWith((ref) => ref.watch(signalsSourceRepositoryProvider)),
-  ];
-}
+/// G1: مصدر السوق الوهمي (test/helpers/fake_market.dart، الذهب بس) على
+/// [kTestNow]. اختبار بدو مصدر تاني بيعمل override لهالـ provider.
+final fakeMarketSourceProvider = Provider<FakeMarketSource>((ref) => FakeMarketSource(clock: () => kTestNow));
 
-/// H5a: كاش السوق الحقيقي (Drift **بالذاكرة**) فوق السوق المحاكى بدون تأخير،
+/// السوق الوهمي على وقت ثابت وبدون تأخير وبلا طبقة الكاش
+List<Override> fakeMarketOverrides({DateTime Function()? clock}) => [
+      if (clock != null) fakeMarketSourceProvider.overrideWithValue(FakeMarketSource(clock: clock)),
+      marketDataRepositoryProvider.overrideWith((ref) => FakeMarketDataRepository(source: ref.watch(fakeMarketSourceProvider))),
+    ];
+
+/// H5a: كاش السوق الحقيقي (Drift **بالذاكرة**) فوق السوق الوهمي بدون تأخير،
 /// وساعة كاش وهمية ([clock]: وقت الكتابة + حدّ كتابة النبضات). [db] مشترك =
 /// "نسكّر ونفتح" التطبيق بنفس الكاش. [source] = مصدر بديل (فاشل مثلًا).
 /// [enabled] false = المفتاح مطفي (التطبيق متل قبل H5a).
@@ -66,38 +97,41 @@ List<Override> cachedMarketOverrides({
   MarketDataRepository? source,
   bool enabled = true,
 }) {
-  final simulated = SimulatedMarketSource(clock: marketClock ?? () => kTestNow);
+  final fake = FakeMarketSource(clock: marketClock ?? () => kTestNow);
   final holder = db ?? AppDatabaseHolder.memory();
   return [
-    simulatedMarketSourceProvider.overrideWithValue(simulated),
+    fakeMarketSourceProvider.overrideWithValue(fake),
     appDatabaseProvider.overrideWithValue(holder),
     marketCacheEnabledProvider.overrideWithValue(enabled),
     marketCacheClockProvider.overrideWithValue(clock ?? () => kTestNow),
-    marketSourceRepositoryProvider.overrideWithValue(source ?? SimulatedMarketDataRepository(source: simulated)),
-    // يرجّع المنطق الحقيقي (testScope بيعمل override للمحاكاة مباشرة)
+    marketSourceRepositoryProvider.overrideWithValue(source ?? FakeMarketDataRepository(source: fake)),
+    // يرجّع المنطق الحقيقي (testScope بيعمل override للوهمي مباشرة)
     marketDataRepositoryProvider.overrideWith(createMarketDataRepository),
   ];
 }
 
-/// H5b: طبقة الكاش الحقيقية للإشارات والأخبار والإشعارات فوق مصادر محاكاة
-/// (أو [signals] / [news] / [notifications] بديلة، فاشلة مثلًا). بتنضاف مع
-/// [cachedMarketOverrides] (نفس القاعدة بالذاكرة ونفس الساعة والمفتاح).
+/// R6a-news: أول صفحة أخبار (كانت `articles()` قبل الصفحات)
+extension NewsFirstPage on NewsRepository {
+  Future<List<NewsArticle>> firstPage({required String languageCode}) async =>
+      (await page(languageCode: languageCode, offset: 0)).items;
+}
+
+/// H5b: طبقة الكاش الحقيقية للأخبار والإشعارات فوق مصادر وهمية (أو [news] /
+/// [notifications] بديلة، فاشلة مثلًا). بتنضاف مع [cachedMarketOverrides] (نفس
+/// القاعدة بالذاكرة ونفس الساعة والمفتاح).
 List<Override> cachedFeatureOverrides({
-  SignalsRepository? signals,
   NewsRepository? news,
   NotificationsRepository? notifications,
 }) =>
     [
-      if (signals != null) signalsSourceRepositoryProvider.overrideWithValue(signals),
-      signalsRepositoryProvider.overrideWith(createSignalsRepository),
-      newsSourceRepositoryProvider.overrideWithValue(news ?? SimulatedNewsRepository(clock: () => kTestNow)),
+      newsSourceRepositoryProvider.overrideWithValue(news ?? FakeNewsRepository(clock: () => kTestNow)),
       newsRepositoryProvider.overrideWith(createNewsRepository),
-      // H5c: متل الحقيقي، المحاكاة (المقروء / المحذوف بالذاكرة) نسخة لكل حساب
+      // H5c: متل الحقيقي، الصندوق الوهمي (المقروء / المحذوف بالذاكرة) نسخة لكل حساب
       notifications != null
           ? notificationsSourceRepositoryProvider.overrideWithValue(notifications)
           : notificationsSourceRepositoryProvider.overrideWith((ref) {
               ref.watch(cacheOwnerProvider);
-              return SimulatedNotificationsRepository(clock: () => kTestNow);
+              return FakeNotificationsRepository(clock: () => kTestNow);
             }),
       notificationsRepositoryProvider.overrideWith(createNotificationsRepository),
     ];
@@ -106,10 +140,12 @@ List<Override> cachedFeatureOverrides({
 ///
 /// افتراضيًا: مستخدم داخل (الـ auth guard ما بيحوّل)، الجلسة المحفوظة انقرأت
 /// (الـ router بيفتح المسار مباشرة بدون splash، إلا [TestApp] على الـ splash
-/// نفسه)، سوق محاكى على [kTestNow]، وساعة ثابتة. أي override بـ [overrides]
+/// نفسه)، سوق وهمي (الذهب) على [kTestNow]، وساعة ثابتة. G1: الذهب محلول
+/// ([kTestGoldId])، الـ API على خادم AI setups فاضي بالذاكرة، بلا socket. أي override بـ [overrides]
 /// بيغلب الافتراضي. [secure] = قيم التخزين الآمن (الـ token مثلًا، راجع
 /// [SavedSession]). [signedIn] null = الجلسة الحقيقية (الـ AuthController
-/// الوهمي، بتبلّش بدون جلسة وبتتغيّر لما المستخدم يدخل أو يطلع).
+/// الوهمي، بتبلّش بدون جلسة وبتتغيّر لما المستخدم يدخل أو يطلع). [role] = دور
+/// المستخدم الداخل.
 Future<ProviderScope> testScope(
   Widget child, {
   Map<String, Object> prefs = const {},
@@ -118,6 +154,8 @@ Future<ProviderScope> testScope(
   List<Override> overrides = const [],
   bool? signedIn = true,
   bool? sessionRestored,
+  FakeAuthApi? authApi,
+  UserRole role = UserRole.trader,
 }) async {
   final restored = sessionRestored ?? !(child is TestApp && child.initialRoute == AppRoutes.splash);
   SharedPreferences.setMockInitialValues(prefs);
@@ -127,12 +165,17 @@ Future<ProviderScope> testScope(
   return ProviderScope(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(shared),
+      // R3: الدخول دايمًا حقيقي بالتطبيق؛ بالاختبارات خادم حسابات بالذاكرة
+      authApiProvider.overrideWithValue(authApi ?? FakeAuthApi()),
       if (signedIn != null)
         authStateProvider.overrideWithValue(
-          signedIn ? const SignedIn(UserModel(id: 'test-user', email: 'trader@example.com')) : const SignedOut(),
+          // R6c: [role] = حساب خبير / محلل / أدمن (لوحة الخبير)
+          signedIn ? SignedIn(UserModel(id: 'test-user', email: 'trader@example.com', role: role)) : const SignedOut(),
         ),
       if (restored) sessionRestoredProvider.overrideWith(_RestoredSession.new),
       clockProvider.overrideWith((ref) => Stream.value(kTestNow)),
+      // R7a3: ساعة حالة السوق على نفس الوقت الثابت (أربعاء = السوق مفتوح)
+      marketNowProvider.overrideWithValue(() => kTestNow),
       // ساعة التنبيهات (الإنشاء والانتهاء) على نفس الوقت الثابت
       alertsClockProvider.overrideWithValue(() => kTestNow),
       // اتصال وهمي (online) بدل connectivity_plus (ما في plugin بالاختبارات)
@@ -143,23 +186,39 @@ Future<ProviderScope> testScope(
         ref.onDispose(holder.close);
         return holder;
       }),
-      ...simulatedMarketOverrides(),
-      // إشعارات وأخبار ومنشورات محاكاة على نفس الوقت الثابت (الأوقات النسبية حتمية)
-      notificationsRepositoryProvider.overrideWith((ref) => SimulatedNotificationsRepository(clock: () => kTestNow)),
-      newsRepositoryProvider.overrideWith((ref) => SimulatedNewsRepository(clock: () => kTestNow)),
+      ...fakeMarketOverrides(),
+      // G1: كل شي حقيقي بالتطبيق؛ بالاختبارات الذهب محلول، والطلبات على خادم
+      // بالذاكرة (AI setups فاضية، غير هيك 404) - ولا مرة الشبكة. بلا socket
+      // افتراضيًا (اختبار الـ realtime بيرجّع `createRealtimeClient`).
+      instrumentResolverProvider.overrideWithValue(FakeInstrumentResolver(real: const {kGoldSymbol: kTestGoldId})),
+      apiConfigProvider.overrideWithValue(const ApiConfig(baseUrl: kTestApiBaseUrl)),
+      apiHttpAdapterProvider.overrideWith((ref) => FakeAiSetupsServer().adapter),
+      realtimeClientProvider.overrideWithValue(null),
+      // G1: التنبيهات على الخادم بالتطبيق؛ بالاختبارات بالذاكرة
+      alertsRepositoryProvider.overrideWith((ref) {
+        ref.watch(cacheOwnerProvider);
+        return FakeAlertsRepository(clock: ref.watch(alertsClockProvider));
+      }),
+      // R6d: صندوق وأخبار ومنشورات وهمية (test/helpers) على نفس الوقت الثابت (الأوقات النسبية حتمية)
+      notificationsRepositoryProvider.overrideWith((ref) => FakeNotificationsRepository(clock: () => kTestNow)),
+      newsRepositoryProvider.overrideWith((ref) => FakeNewsRepository(clock: () => kTestNow)),
       postsRepositoryProvider.overrideWith(
-        (ref) => SimulatedPostsRepository(clock: () => kTestNow, author: () => ref.read(postAuthorProvider)),
+        (ref) => FakePostsRepository(clock: () => kTestNow, author: () => ref.read(postAuthorProvider)),
       ),
-      // H4b: ربط Telegram بدون تأخير وبكود حتمي لكل طلب، ساعة ثابتة؛ إذن الإشعارات
+      // R6d: تفضيلات الإشعارات والقنوات وربط Telegram على خادم بالذاكرة (لغته
+      // = لغة الاختبار، فما في PUT لغة بالبداية)، ساعة ثابتة؛ إذن الإشعارات
       // مسموح (متل هاتف وافق قبل) وتسجيل الجهاز بالذاكرة
       telegramClockProvider.overrideWithValue(() => kTestNow),
+      _fakeNotificationServerProvider.overrideWith((ref) => FakeNotificationServer(language: locale)),
+      notificationPreferencesRepositoryProvider.overrideWith((ref) => ref.watch(_fakeNotificationServerProvider)),
       telegramLinkRepositoryProvider.overrideWith(
-        (ref) => SimulatedTelegramLinkRepository(
-          prefs: ref.watch(sharedPreferencesProvider),
-          clock: ref.watch(telegramClockProvider),
-          codeFor: testTelegramCode,
-        ),
+        (ref) => FakeTelegramLinkRepository(ref.watch(_fakeNotificationServerProvider), clock: ref.watch(telegramClockProvider)),
       ),
+      // R6e: "Send test" + مشتركين الخبير بالذاكرة (ولا مرة الشبكة)
+      notificationTestRepositoryProvider.overrideWith(
+        (ref) => FakeNotificationTestRepository(ref.watch(_fakeNotificationServerProvider)),
+      ),
+      expertSubscribersRepositoryProvider.overrideWith((ref) => FakeExpertSubscribersRepository()),
       notificationPermissionServiceProvider.overrideWith(
         (ref) => SimulatedNotificationPermissionService(
           ref.watch(sharedPreferencesProvider),
@@ -167,14 +226,29 @@ Future<ProviderScope> testScope(
         ),
       ),
       pushDeviceRepositoryProvider.overrideWith((ref) => SimulatedPushDeviceRepository()),
+      // R8: خبراء واشتراكات وهمية (test/helpers)، بلا اشتراكات افتراضيًا
+      expertsRepositoryProvider.overrideWith((ref) => FakeExpertsRepository()),
+      expertSubscriptionsRepositoryProvider.overrideWith((ref) => FakeExpertSubscriptionsRepository()),
+      // R6c: محادثات، إشارات الخبير وخططه بالذاكرة (ولا مرة الشبكة)
+      expertChatRepositoryProvider.overrideWith((ref) => FakeChatServer()),
+      expertSignalsRepositoryProvider.overrideWith((ref) => FakeExpertSignalsRepository()),
+      expertStudioRepositoryProvider.overrideWith((ref) => FakeExpertStudioRepository()),
+      // R7b: الشات وتحليل الصور حقيقيين دايمًا؛ بالاختبارات خوادم بالذاكرة
+      // (بلا حصة معروفة = بلا سطر حصة) وpicker وهمي
+      assistantRepositoryProvider.overrideWith((ref) => FakeAssistantRepository()),
+      chartAnalysisRepositoryProvider.overrideWith((ref) => FakeChartAnalysisRepository()),
+      chartImagePickerProvider.overrideWith((ref) => FakeChartImagePicker()),
+      // C1: المدرّب حقيقي دايمًا؛ الافتراضي مطفي (كرت Signals مخفي، ولا شبكة)
+      coachRepositoryProvider.overrideWith((ref) => FakeCoachServer.off()),
       ...overrides,
     ],
     child: child,
   );
 }
 
-/// كود Telegram الحتمي للطلب رقم [request] (1، 2، ...)
-String testTelegramCode(int request) => 'TGK${request.toString().padLeft(3, '0')}';
+/// R6d: خادم التفضيلات الوهمي الافتراضي (testScope)؛ اختبار بدو يشوفه بيمرّر
+/// [notificationServerOverrides] بـ overrides
+final _fakeNotificationServerProvider = Provider<FakeNotificationServer>((ref) => FakeNotificationServer());
 
 /// ساعة وهمية بتتقدّم بس لما الاختبار يقدّمها (العدّ التنازلي والصلاحية)
 final class FakeClock {
@@ -225,7 +299,8 @@ Override connectivityOverride([FakeConnectivitySource? source]) =>
     connectivitySourceProvider.overrideWithValue(source ?? FakeConnectivitySource());
 
 /// جلسة محفوظة على الجهاز (متل ما بتضل بعد ما المستخدم سكّر التطبيق وهو داخل):
-/// [prefs] (بيانات المستخدم) و[secure] (الـ token)، لـ testScope
+/// [prefs] (بيانات المستخدم) و[secure] (الـ tokens: access + refresh صالح 14 يوم)،
+/// لـ testScope
 final class SavedSession {
   SavedSession({this.user = const UserModel(id: 'uid_saved', email: 'saved@example.com', displayName: 'Sara Saved')});
 
@@ -235,12 +310,16 @@ final class SavedSession {
         SessionStore.userKey: jsonEncode({'id': user.id, 'email': user.email, 'displayName': user.displayName, 'role': 'trader'}),
       };
 
-  Map<String, String> get secure => {'auth_token': 'mock_token_${user.id}'};
+  Map<String, String> get secure => {
+        'auth_token': 'access-saved-${user.id}',
+        'auth_refresh_token': fakeJwt(expires: DateTime.now().add(const Duration(days: 14)), sub: user.id),
+      };
 
   /// الجلسة المحفوظة هلق بالتخزين الوهمي (حتى "نسكّر ونفتح" التطبيق بنفس القيم)
-  static Future<({String? user, String? token})> current() async => (
+  static Future<({String? user, String? token, String? refresh})> current() async => (
         user: (await SharedPreferences.getInstance()).getString(SessionStore.userKey),
         token: await const FlutterSecureStorage().read(key: 'auth_token'),
+        refresh: await const FlutterSecureStorage().read(key: 'auth_refresh_token'),
       );
 }
 

@@ -9,11 +9,11 @@ import '../../../core/widgets/page_header.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/app_providers.dart';
 import '../../../utils/validators.dart';
+import '../../auth/auth_error_text.dart';
 import '../widgets/profile_identity_card.dart';
 
-/// تعديل البروفايل (من بطاقة الهوية): الصورة، الاسم المعروض، البريد.
-///
-/// الحفظ بيمر من AuthController (TODO(B02): بيصير AuthRepository مع الـ API).
+/// تعديل البروفايل (من بطاقة الهوية): الصورة (على الجهاز بس)، الاسم المعروض
+/// (`PATCH /users/me`، R3). البريد للقراءة بس: ما في API لتغييره.
 /// لو في تعديلات مش محفوظة، الرجوع بيسأل قبل ما يتجاهلها.
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
@@ -27,7 +27,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   late final TextEditingController _name;
   late final TextEditingController _email;
   late final String _initialName;
-  late final String _initialEmail;
   bool _dirty = false;
 
   @override
@@ -35,9 +34,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     super.initState();
     final user = ref.read(authControllerProvider).currentUser;
     _initialName = user?.displayName ?? '';
-    _initialEmail = user?.email ?? '';
     _name = TextEditingController(text: _initialName)..addListener(_onEdited);
-    _email = TextEditingController(text: _initialEmail)..addListener(_onEdited);
+    _email = TextEditingController(text: user?.email ?? '');
   }
 
   @override
@@ -50,7 +48,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   void _onEdited() {
     // كل تعديل بيعيد الرسم (حرف الصورة بيتبع الاسم المكتوب)
     setState(() {
-      _dirty = _name.text.trim() != _initialName.trim() || _email.text.trim() != _initialEmail.trim();
+      _dirty = _name.text.trim() != _initialName.trim();
     });
   }
 
@@ -60,7 +58,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final controller = ref.read(authControllerProvider);
-    final ok = await controller.updateProfile(displayName: _name.text.trim(), email: _email.text.trim());
+    final ok = await controller.updateProfile(displayName: _name.text.trim());
     if (!mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
@@ -70,7 +68,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       // pop مش maybePop: الـ PopScope لسّا ما انعاد بناؤه بعد الحفظ، وكان رح يسأل "تجاهل؟"
       Navigator.of(context).pop();
     } else {
-      messenger.showSnackBar(SnackBar(content: Text(controller.profileError ?? l10n.couldNotSaveChanges)));
+      messenger.showSnackBar(
+        SnackBar(content: Text(authErrorText(l10n, controller.profileFailure, AuthAction.profile))),
+      );
     }
   }
 
@@ -204,22 +204,19 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         controller: _name,
                         enabled: !saving,
                         prefixIcon: Icons.person_outline_rounded,
-                        textInputAction: TextInputAction.next,
+                        textInputAction: TextInputAction.done,
                         autofillHints: const [AutofillHints.name],
                         validator: (v) => Validators.required(v, l10n, fieldName: l10n.name),
+                        onSubmitted: (_) => _save(),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       AppTextField(
                         label: l10n.email,
-                        hint: l10n.enterYourEmail,
                         controller: _email,
-                        enabled: !saving,
+                        // للقراءة بس: ما في API لتغيير البريد
+                        enabled: false,
+                        helper: l10n.emailCannotChange,
                         prefixIcon: Icons.mail_outline_rounded,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.done,
-                        autofillHints: const [AutofillHints.email],
-                        validator: (v) => Validators.email(v, l10n),
-                        onSubmitted: (_) => _save(),
                       ),
                       const SizedBox(height: AppSpacing.xl),
                       AppButton(

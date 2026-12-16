@@ -6,10 +6,13 @@ import 'package:flutter/foundation.dart';
 // ═══════════════════════════════════════════════════════════
 //
 // الـ repositories ما بتشوف DioException أبدًا: ApiClient بيحوّلها لهون حسب
-// نوع الفشل ورمز الحالة وجسم الخطأ تبع الـ backend (FastAPI):
+// نوع الفشل ورمز الحالة وجسم الخطأ تبع الـ backend (FastAPI)، بأشكاله الأربعة
+// (BACKEND_GUIDE §2.4) - محلّل واحد ([ApiException.fromResponse]):
+//   {"detail": {"code": "...", "message": "..."}}    ← مع رمز (OTP، تحليل الصور، الشات...)
 //   {"detail": "نص"}                                 ← أغلب الأخطاء
-//   {"detail": [{"loc": [...], "msg": "..."}]}       ← 422 (حقول)
+//   {"detail": [{"loc": [...], "msg": "..."}]}       ← 422 (حقول، بآخر جزء من loc)
 //   {"detail": "Rate limit exceeded", "retry_after": N} + Retry-After / RateLimit-Reset ← 429
+// النص للمستخدم: apiErrorText (api_error_text.dart) - الرمز المعروف بيترجم.
 
 enum ApiErrorKind {
   /// ما في وصول للسيرفر (ما في نت، DNS، الاتصال انقطع)
@@ -49,6 +52,7 @@ final class ApiException implements Exception {
     this.kind, {
     this.statusCode,
     this.message,
+    this.code,
     this.fieldErrors = const {},
     this.retryAfter,
     this.resetAt,
@@ -58,13 +62,17 @@ final class ApiException implements Exception {
   final ApiErrorKind kind;
   final int? statusCode;
 
-  /// `detail` من الـ backend (للسجلات - الواجهة بتعرض نصها المترجم حسب [kind])
+  /// نص الخادم: `detail` (نص) أو `detail.message` (مع رمز) أو أول خطأ حقل.
+  /// إنجليزي غالبًا: للعرض بس إذا ما في [code] معروف (apiErrorText)
   final String? message;
+
+  /// `detail.code` (مثلًا `invalid_code`، `quota_exceeded`) - null بباقي الأشكال
+  final String? code;
 
   /// 422: اسم الحقل (آخر جزء من `loc`) → الرسالة
   final Map<String, String> fieldErrors;
 
-  /// 429 / 503: بعد قديش منجرّب
+  /// 429 / 503: بعد قديش منجرّب (ما في إعادة تلقائية: المتّصل بيقرّر وبيعرضها)
   final Duration? retryAfter;
 
   /// 429: إيمتى بينفتح الحد من جديد (وقت الجهاز)
@@ -114,9 +122,17 @@ final class ApiException implements Exception {
     DateTime Function() now = DateTime.now,
   }) {
     final detail = body is Map ? body['detail'] : null;
-    final message = detail is String ? detail : null;
+    final coded = detail is Map ? detail : null;
+    final code = coded?['code'] is String && (coded!['code'] as String).isNotEmpty ? coded['code'] as String : null;
+    final codedMessage = coded?['message'];
+    final message = detail is String
+        ? detail
+        : codedMessage is String && codedMessage.isNotEmpty
+            ? codedMessage
+            : null;
     final requestId = headers?.value('x-request-id');
-    final fields = status == 422 ? _fieldErrors(detail) : const <String, String>{};
+    // FastAPI بيرجّع الحقول بـ 422 (وأحيانًا 400 من validators خاصة)
+    final fields = _fieldErrors(detail);
     final retryAfter = (status == 429 || status == 503) ? _retryAfter(body, headers, now()) : null;
 
     final kind = switch (status) {
@@ -133,6 +149,7 @@ final class ApiException implements Exception {
       kind,
       statusCode: status,
       message: message ?? (fields.isNotEmpty ? fields.values.first : null),
+      code: code,
       fieldErrors: fields,
       retryAfter: retryAfter,
       resetAt: kind == ApiErrorKind.rateLimited && retryAfter != null ? now().add(retryAfter) : null,
@@ -185,7 +202,7 @@ final class ApiException implements Exception {
 
   @override
   String toString() =>
-      'ApiException(${kind.name}${statusCode == null ? '' : ', $statusCode'}${message == null ? '' : ', $message'})';
+      'ApiException(${kind.name}${statusCode == null ? '' : ', $statusCode'}${code == null ? '' : ', $code'}${message == null ? '' : ', $message'})';
 }
 
 /// تحويل network / timeout لاستثناء "غير متصل" تبع الميزة، حتى الشاشة تعرض

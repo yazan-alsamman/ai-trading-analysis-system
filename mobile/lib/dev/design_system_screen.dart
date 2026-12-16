@@ -213,7 +213,7 @@ class _DesignSystemScreenState extends ConsumerState<DesignSystemScreen>
                       Expanded(
                           child: Text('Total (tweens on refresh)',
                               style: t.bodyMedium)),
-                      const SourceTag(SourceKind.demo),
+                      const SourceTag(SourceKind.model),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xs),

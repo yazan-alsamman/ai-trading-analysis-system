@@ -3,14 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/shell/widgets/back_to_home_button.dart';
 import '../../../core/theme/theme_context.dart';
-import '../../../core/widgets/feedback_states.dart';
-import '../../../core/widgets/motion.dart';
 import '../../../core/widgets/segment_label.dart';
-import '../../../core/widgets/source_tag.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../news/widgets/news_section.dart';
-import '../data/experts_repository.dart';
-import '../widgets/expert_card.dart';
+import '../view_models/expert_subscriptions_view_model.dart';
+import '../widgets/experts_section.dart';
 import '../widgets/posts_section.dart';
 
 enum CommunitySection { news, posts, experts }
@@ -18,17 +15,21 @@ enum CommunitySection { news, posts, experts }
 /// تبويب Community: شريط News · Posts · Experts تحت الرأس.
 ///
 /// News: مزاج السوق + الأخبار بنبرتها وتعليقاتها. Posts: منشورات كل
-/// الأعضاء (زر "New post" عائم بهالقسم بس). Experts: الخبراء (اشتراك محاكى
-/// + محادثة للمشتركين). كل قسم بيحتفظ بالسكرول تبعو لما تبدّل بينهم.
-class CommunityScreen extends StatefulWidget {
+/// الأعضاء (زر "New post" عائم بهالقسم بس). Experts: الخبراء الحقيقيين
+/// (R8: اشتراك بصفحة دفع الخادم؛ الحالة من `GET /me/subscriptions`، بتنقرا من
+/// جديد كل ما ينفتح القسم). كل قسم بيحتفظ بالسكرول تبعو لما تبدّل بينهم.
+class CommunityScreen extends ConsumerStatefulWidget {
   const CommunityScreen({super.key});
 
   @override
-  State<CommunityScreen> createState() => _CommunityScreenState();
+  ConsumerState<CommunityScreen> createState() => _CommunityScreenState();
 }
 
-class _CommunityScreenState extends State<CommunityScreen> {
+class _CommunityScreenState extends ConsumerState<CommunityScreen> {
   CommunitySection _section = CommunitySection.news;
+
+  /// Experts بينبنى (وبيطلب) بس بعد أول فتح
+  bool _expertsOpened = false;
 
   @override
   Widget build(BuildContext context) {
@@ -75,78 +76,30 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 onSelectionChanged: (selection) {
                   AppHaptics.selection();
                   setState(() => _section = selection.first);
+                  // فتح Experts = الحالة من جديد (ولا polling)
+                  if (_section == CommunitySection.experts) {
+                    _expertsOpened = true;
+                    ref.read(expertSubscriptionsProvider.notifier).refresh();
+                  }
                 },
               ),
             ),
             Expanded(
               child: IndexedStack(
                 index: _section.index,
-                children: const [
-                  NewsSection(),
-                  PostsSection(),
-                  _ExpertsList(),
+                children: [
+                  const NewsSection(),
+                  const PostsSection(),
+                  if (_expertsOpened)
+                    ExpertsSection(active: _section == CommunitySection.experts)
+                  else
+                    const SizedBox.shrink(),
                 ],
               ),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-/// قائمة الخبراء: مقدّمة قصيرة + بطاقات، مع تحميل / فاضي / خطأ وسحب للتحديث
-class _ExpertsList extends ConsumerWidget {
-  const _ExpertsList();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final text = context.textTheme;
-    final gutter = AppSpacing.gutter(context);
-    final experts = ref.watch(expertsProvider);
-
-    Widget scroll(List<Widget> children) => RefreshIndicator(
-          onRefresh: () => ref.refresh(expertsProvider.future),
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xxl),
-            children: children,
-          ),
-        );
-
-    final intro = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(l10n.expertsIntro, style: text.bodyMedium),
-        const SizedBox(height: AppSpacing.xs),
-        const SourceTag(SourceKind.demo),
-      ],
-    );
-
-    return experts.when(
-      loading: () => scroll([
-        intro,
-        const SizedBox(height: AppSpacing.md),
-        LoadingRegion(
-          child: Column(children: [
-            for (var i = 0; i < 2; i++) ...[
-              if (i > 0) const SizedBox(height: AppSpacing.md),
-              const Skeleton(height: AppSpacing.huge * 4, radius: AppRadii.card),
-            ],
-          ]),
-        ),
-      ]),
-      error: (_, __) => scroll([ErrorState(onRetry: () => ref.invalidate(expertsProvider))]),
-      data: (list) => list.isEmpty
-          ? scroll([intro, EmptyState(icon: Icons.support_agent_rounded, title: l10n.expertsEmpty)])
-          : scroll([
-              intro,
-              for (final (i, expert) in list.indexed) ...[
-                const SizedBox(height: AppSpacing.md),
-                FadeRise(index: i, child: ExpertCard(expert: expert)),
-              ],
-            ]),
     );
   }
 }

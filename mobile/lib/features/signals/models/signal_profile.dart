@@ -100,11 +100,12 @@ final class SignalProfile {
     final rawMethod = json.raw['method_id'];
     if (rawMethod != null && rawMethod is! String) return defaults;
     List<Object?> list(String key) => switch (json.raw[key]) { final List<Object?> l => l, _ => const [] };
+    // I1 (§6e (a)): رمز برا الكاتالوج (من الأدوات الـ 8 القديمة) بينشال بدل ما
+    // يرجّع كل الاستراتيجية للافتراضي؛ ما ضل ولا رمز → الأدوات الافتراضية
+    final storedSymbols = [for (final s in list('symbols')) if (s is String) s];
+    final knownSymbols = {for (final s in storedSymbols) if (kProductSymbols.contains(s)) s};
     final parsed = SignalProfile(
-      symbols: {
-        for (final s in list('symbols'))
-          if (s is String) s
-      },
+      symbols: knownSymbols.isEmpty && storedSymbols.isNotEmpty ? defaults.symbols : knownSymbols,
       timeframes: {
         for (final t in list('timeframes'))
           if (Timeframe.fromApi('$t') case final tf?) tf

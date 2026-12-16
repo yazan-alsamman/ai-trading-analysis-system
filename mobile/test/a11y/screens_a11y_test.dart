@@ -14,11 +14,8 @@ import 'package:trading_app/app/router/app_routes.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/features/assistant/views/assistant_screen.dart';
 import 'package:trading_app/features/auth/views/otp_screen.dart';
-import 'package:trading_app/features/backtest/views/backtest_screen.dart';
 import 'package:trading_app/features/community/views/community_screen.dart';
 import 'package:trading_app/features/home/views/home_screen.dart';
-import 'package:trading_app/features/insights/views/insights_screen.dart';
-import 'package:trading_app/features/markets/views/market_screen.dart';
 import 'package:trading_app/features/markets/widgets/price_chart.dart';
 import 'package:trading_app/features/membership/views/plans_screen.dart';
 import 'package:trading_app/features/news/widgets/news_card.dart';
@@ -40,10 +37,7 @@ class _Screen {
 
 const _screens = [
   _Screen('Home', home: HomeScreen()),
-  _Screen('Market', home: MarketScreen(symbol: 'XAU/USD')),
   _Screen('Signals', home: SignalsScreen()),
-  _Screen('Insights', home: InsightsScreen()),
-  _Screen('Backtest', home: BacktestScreen()),
   _Screen('Assistant', home: AssistantScreen()),
   _Screen('Community', home: CommunityScreen()),
   _Screen('Notifications', home: NotificationsScreen()),
@@ -170,6 +164,8 @@ void main() {
       for (final hero in tester.widgetList<HeroMode>(find.byType(HeroMode))) {
         expect(hero.enabled, isFalse, reason: 'Hero flights are off');
       }
+      // G1: real AI setups load on Home too; without animations nothing else pumps, so let the request finish
+      await tester.pump(const Duration(milliseconds: 10));
       expect(tester.takeException(), isNull);
     });
   }
@@ -178,9 +174,9 @@ void main() {
     testWidgets('the price chart has a text summary: last price, change with its direction word, high and low',
         (tester) async {
       final semantics = tester.ensureSemantics();
-      await _pump(tester, const _Screen('Market', home: MarketScreen(symbol: 'EUR/USD')));
+      await _pump(tester, const _Screen('Home', home: HomeScreen()));
       final label = tester.getSemantics(find.byType(PriceChart)).label;
-      expect(label, contains('EUR/USD'));
+      expect(label, contains('XAU/USD'));
       expect(label, matches(RegExp(r'(Up|Down|Unchanged|Flat)')));
       expect(label, contains('High'));
       expect(label, contains('low'));
@@ -200,7 +196,7 @@ void main() {
 
     testWidgets('the hidden verification-code field is still reachable by a screen reader', (tester) async {
       final semantics = tester.ensureSemantics();
-      await _pump(tester, const _Screen('Verify email', home: OtpVerificationScreen(email: 'trader@example.com')));
+      await _pump(tester, const _Screen('Verify WhatsApp', home: OtpVerificationScreen(phone: '+963944123456')));
       expect(find.bySemanticsLabel(RegExp('Verification code')), findsOneWidget);
       semantics.dispose();
     });

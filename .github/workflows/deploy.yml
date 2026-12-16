@@ -22,6 +22,7 @@ env:
   AI_IMAGE: ghcr.io/yazan-alsamman/ai-trading-ai-service
   WEB_IMAGE: ghcr.io/yazan-alsamman/ai-trading-web
   NEWS_NLP_IMAGE: ghcr.io/yazan-alsamman/ai-trading-news-nlp
+  CHART_READER_IMAGE: ghcr.io/yazan-alsamman/ai-trading-chart-reader
 
 jobs:
   build:
@@ -78,6 +79,15 @@ jobs:
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha,scope=news-nlp
           cache-to: type=gha,scope=news-nlp,mode=max
+      - name: Build and push chart-reader (CV-5 chart reader; no weights in the image)
+        uses: docker/build-push-action@v6
+        with:
+          context: chart-reader
+          push: true
+          tags: ${{ env.CHART_READER_IMAGE }}:${{ steps.meta.outputs.tag }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=chart-reader
+          cache-to: type=gha,scope=chart-reader,mode=max
       - name: Build and push web (Nginx with the web client)
         uses: docker/build-push-action@v6
         with:
@@ -89,7 +99,7 @@ jobs:
           build-args: |
             VITE_DATA_SOURCE=api
             VITE_API_BASE_URL=/api/v1
-            VITE_SITE_URL=http://187.127.76.76:8080
+            VITE_SITE_URL=https://triad.blog
           tags: ${{ env.WEB_IMAGE }}:${{ steps.meta.outputs.tag }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha,scope=web

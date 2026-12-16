@@ -123,6 +123,12 @@ async def main():
         req = c.EvaluateRequest.model_validate(load("evaluate-request-gold-levels"))
         resp = load("evaluate-response-gold-levels")
         resp["volatility"]["day"] = volatility.trading_day(datetime.now(UTC)).isoformat()
+        # Y41: the optional 20-day cost / ATR(1h) regime (values of backend/tests)
+        resp["volatility"]["cost_regime"] = {
+            "status": "ok", "version": "cost-regime-v1", "cost_atr": 0.0125,
+            "threshold": 0.03, "state": "low_cost", "atr_1h_usd": 18.59,
+            "cost_usd": 0.22, "days": 20,
+        }
         parsed = c.EvaluateResponse.model_validate(resp)
         gold_levels = await store.apply_evaluation(session, gold, req, parsed)
         await store.store_volatility(session, gold, req.request_id, parsed.volatility)
@@ -375,6 +381,17 @@ class Runner:
                     ("paper_bad_price", 1.1),
                 ):
                     self.vars[name] = f"{fill * factor:.8g}"
+        if req.id in ("sim_order_market", "sim_order_limit", "sim_position_update"):
+            last = float(self.vars.get("sim_last_price") or 0)
+            if last:  # as SIM_PRICES in Postman
+                for name, delta in (
+                    ("sim_stop_loss", -8),
+                    ("sim_take_profit", 15),
+                    ("sim_new_stop_loss", -6),
+                    ("sim_limit_price", -20),
+                    ("sim_bad_price", 20),
+                ):
+                    self.vars[name] = f"{last + delta:.2f}"
         if req.id == "ws_reorder":
             ids = json.loads(self.vars.get("workspace_ids", "[]"))
             self.vars["workspace_ids_reversed"] = json.dumps(list(reversed(ids)))

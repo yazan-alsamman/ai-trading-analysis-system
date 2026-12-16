@@ -120,4 +120,4 @@ Every backend capability now has a screen (FINAL_RELEASE_READINESS_REPORT.md). T
 | # | Item | Notes |
 | --- | --- | --- |
 | 5 | ~~Role permissions unknown~~ | **Resolved:** the UI follows the backend's role rules (`domain/user.ts`): subscribers-only posts for experts, strategy publishing for analysts, experts and admins, the expert studio for experts, and the admin console for admins. The server still enforces every one. |
-| 61 | Traders still see the post composer | Who may post is a server setting (`POST_ROLES`, default analyst, expert, admin) that the API does not expose, so the composer stays and the server's refusal ("Your role cannot publish posts") is shown. Hiding it needs that setting from the backend. Not part of the role review. |
+| 61 | Traders see the post composer | Who may post is a server setting (`POST_ROLES`) that the API does not expose, so the composer always shows. Production allows traders since 2026-12-11; elsewhere the server refusal ("Your role cannot publish posts") is shown. |

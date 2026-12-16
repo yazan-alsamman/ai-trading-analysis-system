@@ -634,6 +634,7 @@ async def store_volatility(
             range_pct=vol.range_pct.model_dump(mode="json") if vol.range_pct else None,
             range_usd=vol.range_usd.model_dump(mode="json") if vol.range_usd else None,
             level=vol.level,
+            cost_regime=vol.cost_regime.model_dump(mode="json") if vol.cost_regime else None,
             news=[n.model_dump(mode="json") for n in vol.news],
             request_id=request_id,
         )

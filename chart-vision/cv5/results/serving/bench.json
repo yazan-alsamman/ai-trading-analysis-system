@@ -1,0 +1,12 @@
+{
+ "n_timed": 99,
+ "p50_s": 1.2643397124484181,
+ "p95_s": 1.5075178863480687,
+ "max_s": 2.4199292734265327,
+ "mean_s": 1.3002984448985169,
+ "requirement_p95_le_1_5s": false,
+ "levels_equal_committed_reader": "101/102",
+ "tesseract": "tesseract 5.5.0",
+ "threads": {"torch": 1, "OMP": "1"},
+ "cpu": "\t: AMD EPYC 9354P 32-Core Processor"
+}
