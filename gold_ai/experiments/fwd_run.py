@@ -57,7 +57,8 @@ MODES = {"pseudo": ("2026-10-05", "2026-11-05"), "forward": ("2026-11-05", "2026
 START_UTC = {"pseudo": pd.Timestamp("2026-10-05 21:00", tz="UTC"), "forward": pd.Timestamp("2026-11-05 22:00", tz="UTC")}
 S_AMEND7 = 0.2
 FAM = {"T_LEVELS": "LEVELS"}
-PLANS = ["FORWARD_SEAL.md", "UNIFIED_ENGINE_PLAN_AMEND7.md", "SETTING_BOOK_PLAN_AMEND1.md", "SETTING_BOOK_PLAN.md", "ADAPT_PLAN.md",
+JUDGE_RED = {"REF (BOOK5+TRIAD)": -4.98, "AMEND7: REF + 3 engines (s=0.2)": -4.36, "ADAPT": -5.77, "K3": -3.90}   # FORWARD_JUDGE.md
+PLANS = ["FORWARD_JUDGE.md", "FORWARD_SEAL.md", "UNIFIED_ENGINE_PLAN_AMEND7.md", "SETTING_BOOK_PLAN_AMEND1.md", "SETTING_BOOK_PLAN.md", "ADAPT_PLAN.md",
          "TREND_FILTER_PLAN.md", "UNIFIED_ENGINE_PLAN_AMEND4.md", "UNIFIED_ENGINE_PLAN_AMEND6.md"]
 AMEND1_FP = {"setting_book.py": "c532273442ba4134", "adapt_run.py": "a69d2e49855f191b", "adapt_scores.py": "188a171f04796789",
              "adapt_diag.py": "84a44a49b66e210d", "dd_brake.py": "6c3fe0f973156193", "trend_filter.py": "754c5dca1a843209",
@@ -333,6 +334,15 @@ def scorecard(B: dict, mode: str) -> pd.DataFrame:
     rows.append({"book": f"AMEND7 luck: REF + 3 random-inside median (beats REF+3 {int(np.sum(np.array(rb3) >= rows[1]['sharpe']))}/20)",
                  "sharpe": float(np.median(rb3))})
     S = pd.DataFrame(rows)
+    def light(r):                                                    # FORWARD_JUDGE.md (frozen before the opening)
+        if r["book"] not in JUDGE_RED:
+            return ""
+        if not np.isfinite(r["sharpe"]) or (r.get("trades/day", 1) == 0):
+            return "RED (no trades)"
+        if r["sharpe"] < JUDGE_RED[r["book"]]:
+            return f"RED (< {JUDGE_RED[r['book']]})"
+        return "GREEN" if r["total"] > 0 else f"YELLOW (>= {JUDGE_RED[r['book']]})"
+    S["light"] = S.apply(light, axis=1)
     S.to_csv(REPORTS / f"fwd_scorecard_{mode}.csv", index=False)
     return S
 
@@ -418,6 +428,13 @@ def main() -> None:
     pd.set_option("display.width", 240)
     L = [f"FORWARD scorecard ({mode}): new days {pd.Timestamp(B['hist']) + pd.Timedelta(days=1):%Y-%m-%d} .. {B['last']}",
          "fingerprints: " + ("all match" if not bad else "; ".join(bad)), "", S.round(3).to_string(index=False)]
+    both = combine(B["ref"], B["A7"]["three"], S_AMEND7)
+    mon = {"REF": B["ref"], "AMEND7": both, "ADAPT": B["A"].groupby("t")["wr"].sum().reindex(B["days"], fill_value=0.0),
+           "K3": B["E"].groupby("t")["r"].sum().reindex(B["days"], fill_value=0.0)}
+    L += ["", "calendar months (FORWARD_JUDGE month rule; the last month is partial):"]
+    for n, x in mon.items():
+        x = x[x.index >= pd.Timestamp(B["hist"]) - pd.offsets.MonthBegin(1)]
+        L.append(f"  {n:7s} " + "  ".join(f"{p}: {v:+.2f}" for p, v in x.groupby(x.index.to_period("M")).sum().items()))
     if mode == "pseudo":
         L += ["", "pseudo-forward vs the saved research books:"] + pseudo_check(B)
     txt = "\n".join(L); print(txt)
