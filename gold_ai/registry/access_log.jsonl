@@ -281,3 +281,78 @@
 {"utc": "2026-12-14T23:59:45+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "CAND LAB: raw candidates + exits, through 2026-11-05 (owner approved 2026-12-11)", "commit": "6db9d80dd4c9fab6196d95237606a4c6c379ce47+dirty"}
 {"utc": "2026-12-15T00:07:37+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "CAND LAB: raw candidates + exits, through 2026-11-05 (owner approved 2026-12-11)", "commit": "462a5d5816c55bfdd800547a79d816b415f7fc1c+dirty"}
 {"utc": "2026-12-15T00:08:25+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "CAND LAB: raw candidates + exits, through 2026-11-05 (owner approved 2026-12-11)", "commit": "462a5d5816c55bfdd800547a79d816b415f7fc1c+dirty"}
+{"utc": "2026-12-15T00:30:41+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "CAND LAB: raw candidates + exits, through 2026-11-05 (owner approved 2026-12-11)", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:30:47+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:30:53+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:32:15+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "CAND LAB: raw candidates + exits, through 2026-11-05 (owner approved 2026-12-11)", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:32:49+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:32:54+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:35:23+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:35:29+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:35:38+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [SILVER]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:35:42+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [SILVER]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:35:51+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:35:57+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:36:49+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [SILVER]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:36:53+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [SILVER]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:36:57+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USSPX500]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:37:00+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USSPX500]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:37:03+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USDJPY]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:37:06+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USDJPY]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:38:14+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:38:43+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [SILVER]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:38:46+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USSPX500]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:38:50+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USDJPY]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:39:12+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:39:41+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [SILVER]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:39:45+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USSPX500]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:39:48+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USDJPY]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:40:31+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:41:00+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [SILVER]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:41:04+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USSPX500]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:41:07+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USDJPY]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:41:29+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:41:57+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [SILVER]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:42:01+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USSPX500]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:42:04+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USDJPY]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:42:44+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:43:13+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [SILVER]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:43:17+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USSPX500]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:43:20+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USDJPY]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:43:40+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:44:08+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [SILVER]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:44:12+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USSPX500]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:44:15+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USDJPY]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:46:02+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:46:33+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [SILVER]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:46:36+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USSPX500]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:46:39+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USDJPY]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:47:32+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [SILVER]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:47:37+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USSPX500]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:47:41+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USDJPY]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:48:04+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:48:43+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [SILVER]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:48:48+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USSPX500]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T00:48:53+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USDJPY]", "commit": "1596c91703226f76d4d0fecc966f95500890e23c+dirty"}
+{"utc": "2026-12-15T01:36:14+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "3500f581b1d6124bab074fa87b7229da93bef015+dirty"}
+{"utc": "2026-12-15T01:36:43+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [SILVER]", "commit": "3500f581b1d6124bab074fa87b7229da93bef015+dirty"}
+{"utc": "2026-12-15T01:36:47+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USSPX500]", "commit": "3500f581b1d6124bab074fa87b7229da93bef015+dirty"}
+{"utc": "2026-12-15T01:36:50+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USDJPY]", "commit": "3500f581b1d6124bab074fa87b7229da93bef015+dirty"}
+{"utc": "2026-12-16T00:10:12+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "2214d914c7ba9601ad991cfd80c5ae9701648b3b+dirty"}
+{"utc": "2026-12-16T00:13:41+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "2214d914c7ba9601ad991cfd80c5ae9701648b3b+dirty"}
+{"utc": "2026-12-16T00:14:34+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [SILVER]", "commit": "2214d914c7ba9601ad991cfd80c5ae9701648b3b+dirty"}
+{"utc": "2026-12-16T00:14:41+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USSPX500]", "commit": "2214d914c7ba9601ad991cfd80c5ae9701648b3b+dirty"}
+{"utc": "2026-12-16T00:14:48+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners: driver [USDJPY]", "commit": "2214d914c7ba9601ad991cfd80c5ae9701648b3b+dirty"}
+{"utc": "2026-12-16T00:32:42+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "2214d914c7ba9601ad991cfd80c5ae9701648b3b+dirty"}
+{"utc": "2026-12-16T01:04:42+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "4942d25abb09de5b5118a996ec3823e046ef0b4a+dirty"}
+{"utc": "2026-12-16T01:07:22+00:00", "period": "SEMI_HOLDOUT", "key": "OPEN-SEMI-HOLDOUT", "purpose": "FORWARD runners", "commit": "4942d25abb09de5b5118a996ec3823e046ef0b4a+dirty"}
+{"utc": "2026-12-16T01:17:39+00:00", "period": "FORWARD", "key": "OPEN-FORWARD", "purpose": "FORWARD runners: convert the sealed CSV to M1 parquet", "commit": "22813ad3e1d97a6f756d5e6ee52b06c932d518ba+dirty"}
+{"utc": "2026-12-16T01:17:41+00:00", "period": "FORWARD", "key": "OPEN-FORWARD", "purpose": "FORWARD runners", "commit": "22813ad3e1d97a6f756d5e6ee52b06c932d518ba+dirty"}
+{"utc": "2026-12-16T01:18:27+00:00", "period": "FORWARD", "key": "OPEN-FORWARD", "purpose": "FORWARD runners: driver [SILVER]", "commit": "22813ad3e1d97a6f756d5e6ee52b06c932d518ba+dirty"}
+{"utc": "2026-12-16T01:18:33+00:00", "period": "FORWARD", "key": "OPEN-FORWARD", "purpose": "FORWARD runners: driver [USSPX500]", "commit": "22813ad3e1d97a6f756d5e6ee52b06c932d518ba+dirty"}
+{"utc": "2026-12-16T01:18:38+00:00", "period": "FORWARD", "key": "OPEN-FORWARD", "purpose": "FORWARD runners: driver [USDJPY]", "commit": "22813ad3e1d97a6f756d5e6ee52b06c932d518ba+dirty"}
+{"utc": "2026-12-16T01:30:01+00:00", "period": "FORWARD", "key": "OPEN-FORWARD", "purpose": "FORWARD runners", "commit": "22813ad3e1d97a6f756d5e6ee52b06c932d518ba+dirty"}
+{"utc": "2026-12-16T01:30:22+00:00", "period": "FORWARD", "key": "OPEN-FORWARD", "purpose": "FORWARD runners", "commit": "22813ad3e1d97a6f756d5e6ee52b06c932d518ba+dirty"}
+{"utc": "2026-12-16T01:30:52+00:00", "period": "FORWARD", "key": "OPEN-FORWARD", "purpose": "FORWARD runners: driver [SILVER]", "commit": "22813ad3e1d97a6f756d5e6ee52b06c932d518ba+dirty"}
+{"utc": "2026-12-16T01:30:56+00:00", "period": "FORWARD", "key": "OPEN-FORWARD", "purpose": "FORWARD runners: driver [USSPX500]", "commit": "22813ad3e1d97a6f756d5e6ee52b06c932d518ba+dirty"}
+{"utc": "2026-12-16T01:31:00+00:00", "period": "FORWARD", "key": "OPEN-FORWARD", "purpose": "FORWARD runners: driver [USDJPY]", "commit": "22813ad3e1d97a6f756d5e6ee52b06c932d518ba+dirty"}
