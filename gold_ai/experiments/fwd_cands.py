@@ -28,14 +28,29 @@ from .cand_pool import DIP8, LAB, POOL16, POOL_EXIT, X6
 from .fwd_data import KEY_SEMI, load_bars
 
 _MODE = {"through": "SEMI_HOLDOUT", "key": KEY_SEMI}
+FWD_DRIVER_DIR = DRIVERS_ROOT.parent.parent / "trading2" / "data"     # owner's MT5 exports for the FORWARD weeks
+
+
+def driver_rows(sym: str) -> pd.DataFrame:
+    """trading_senior driver M1 (processed + lockbox); in FORWARD mode plus the owner's MT5 export
+    (data/<sym>_M1_*.csv or data/#<sym>_M1_*.csv, server time -> UTC, same as the gold CSV), rows after the stored end only."""
+    parts = [pd.read_parquet(DRIVERS_ROOT / sub / f"{sym}_M1.parquet") for sub in ("processed/drivers", "lockbox/drivers")]
+    d = pd.concat(parts)
+    d = d[~d.index.duplicated(keep="last")].sort_index()
+    if _MODE["through"] == "FORWARD":
+        from ..data.bars import server_to_utc
+        from .fwd_data import csv_to_m1
+        for f in sorted(FWD_DRIVER_DIR.glob(f"{sym}_M1_*.csv")) + sorted(FWD_DRIVER_DIR.glob(f"#{sym}_M1_*.csv")):
+            c = csv_to_m1(f); c.index = server_to_utc(c.index)
+            c.index = c.index.tz_localize("UTC") if c.index.tz is None else c.index.tz_convert("UTC")
+            c = c.rename(columns={"tickvol": "tick_volume"})
+            d = pd.concat([d, c[c.index > d.index.max()][[k for k in d.columns if k in c.columns]]])
+    return d
 
 
 def _driver_close(b: pd.DataFrame, sym: str, key: str) -> np.ndarray:
     """cand_families4.driver_close with the period taken from the runner mode (same cleaning rule)."""
-    parts = [pd.read_parquet(DRIVERS_ROOT / sub / f"{sym}_M1.parquet", columns=["close"])
-             for sub in ("processed/drivers", "lockbox/drivers")]
-    d = pd.concat(parts)
-    d = d[~d.index.duplicated(keep="last")].sort_index()
+    d = driver_rows(sym)[["close"]]
     d.index = d.index.as_unit("ns")
     d = guard(d, through=_MODE["through"], key=_MODE["key"], purpose=f"FORWARD runners: driver [{sym}]")["close"]
     r = np.log(d).diff()

@@ -86,6 +86,23 @@ def fingerprints() -> list[str]:
     return bad
 
 
+def driver_gaps(key: str | None = None) -> dict:
+    """Driver markets (X6 families) must reach the FORWARD end; returns {symbol: last bar} for the short ones.
+    Reads the owner's exports only in FORWARD mode (so the check runs with the key)."""
+    from . import fwd_cands
+    old = dict(fwd_cands._MODE)
+    try:
+        fwd_cands._MODE.update(through="FORWARD", key=key)
+        out = {}
+        for sym in ("SILVER", "USSPX500", "USDJPY"):
+            e = fwd_cands.driver_rows(sym).index.max()
+            if e < pd.Timestamp("2026-12-11 20:00", tz="UTC"):
+                out[sym] = str(e)
+        return out
+    finally:
+        fwd_cands._MODE.clear(); fwd_cands._MODE.update(old)
+
+
 # ---------------------------------------------------------------- REF
 def ref_daily(T: dict, days: pd.DatetimeIndex) -> pd.Series:
     """unified_scorecard.reference with the day range as a parameter (B rules from 2024, A rules before)."""
@@ -388,13 +405,7 @@ def main() -> None:
         if bad:
             raise SystemExit("a frozen file changed: not running FORWARD")
         from . import fwd_cands
-        from .cand_families4 import DRIVERS_ROOT
-        short = {}
-        for sym in ("SILVER", "USSPX500", "USDJPY"):
-            ends = [pd.read_parquet(DRIVERS_ROOT / sub / f"{sym}_M1.parquet", columns=["close"]).index.max()
-                    for sub in ("processed/drivers", "lockbox/drivers")]
-            if max(ends) < pd.Timestamp("2026-12-11 20:00", tz=max(ends).tz):
-                short[sym] = str(max(ends))
+        short = driver_gaps(key)
         if short:
             raise SystemExit(f"driver M1 data ends before the FORWARD end (X6 families need it): {short}")
         from .fwd_data import FWD_PARQ, build_forward_parquet
