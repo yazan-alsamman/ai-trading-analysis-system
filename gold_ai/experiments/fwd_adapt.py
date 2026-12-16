@@ -209,14 +209,16 @@ def book(b, C: pd.DataFrame, X: pd.DataFrame, nh: int, months, days: pd.Datetime
             d = TR[(e, opt)]; d = d[(d["t"] >= M.start_time) & (d["t"] <= M.end_time)]
             parts.append(d.assign(w=len(w) * v / s, n_on=len(w)))
     Xb = pd.concat(parts, ignore_index=True).sort_values(["side", "pos"], kind="stable").reset_index(drop=True)
-    Xb["wr"] = Xb["w"] * Xb["r"]
+    Xb["wr"] = Xb["w"] * Xb["r"]; Xb["fam"] = Xb["eng"].str.split(":").str[0]
     return Xb, chk
 
 
-def run(b: pd.DataFrame, hist_end: str, src: Path, tag: str, days: pd.DatetimeIndex) -> dict:
+def run(b: pd.DataFrame, hist_end: str, src: Path, tag: str, days: pd.DatetimeIndex, fm: dict | None = None) -> dict:
+    """fm: fwd_model.run output for the same bars and hist_end (built here, without monthly models, if not given)."""
     out = RUNS / tag; out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
-    fm = FM.run(b, [], hist_end); print(f"MODEL sources ({time.time() - t0:.0f}s)", flush=True)
+    if fm is None:
+        fm = FM.run(b, [], hist_end); print(f"MODEL sources ({time.time() - t0:.0f}s)", flush=True)
     S = sources_new(b, hist_end, src, fm); S.to_parquet(out / "adapt_sources_new.parquet")
     print(f"sources {len(S)} ({time.time() - t0:.0f}s)", flush=True)
     T, X, C, nh = universe(b, hist_end, S, src); print(f"universe: trades {len(T)}, candidates {len(C)} (new {len(C) - nh}) ({time.time() - t0:.0f}s)", flush=True)
