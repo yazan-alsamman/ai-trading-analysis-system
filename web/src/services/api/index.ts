@@ -39,6 +39,7 @@ import { apiAIInsightsService, apiAssistantService, apiPredictionService } from 
 import { apiCoachService } from './coachApi';
 import { apiMarketContextService } from './extrasApi';
 import { apiSocialService } from './socialApi';
+import { apiSignalDetectorService } from './signalDetectorApi';
 
 /**
  * Backend implementation of the service interfaces (VITE_DATA_SOURCE=api),
@@ -433,6 +434,7 @@ export function createApiServices(cfg: AppConfig, store: SessionStore, onUnautho
     coach: apiCoachService(http),
     marketContext: apiMarketContextService(http),
     admin: apiAdminService(http),
+    signalDetector: apiSignalDetectorService(http),
     workspacesSync: apiWorkspaceSync(http, socket),
     notificationSettings: apiNotificationSettings(http),
     social: apiSocialService(http),
