@@ -99,6 +99,46 @@ offset_min_match_rate = 0.50
 offset_margin = 0.15          # the winner's lead over the runner-up, as a share of the fills
 quote_max_age_minutes = 10    # an older last bar is no price
 
+# --- context rules C01-C05 and hindsight notes A01-A02 (component 2b). PROVISIONAL. ---
+# Bars are built from M1 on the candle export's SERVER clock ([market] reference_timezone, verified
+# for this export), like MT5: D1 is a trading day, W1 starts on the server Monday.
+
+[context]
+# display timeframe from the holding time (inferred): shorter than this, in minutes
+display_m1_below = 5
+display_m5_below = 30
+display_m15_below = 120
+display_h1_up_to_hours = 24    # up to this: H1, longer: H4
+# trend on a timeframe
+ema_period = 50
+atr_period = 14
+slope_bars = 10
+slope_min = 0.2                # in ATRs, either way
+warmup_bars = 200              # closed bars read per timeframe (indicator warm-up included)
+# C02, C03: the stop distance in ATRs of the display timeframe
+c02_below_atr = 0.5
+c03_above_atr = 3.0
+# C04
+c04_sma_bars = 20
+c04_distance_atr = 2.0
+c04_run_candles = 5
+# C05: the entry minute's spread against its own percentile for that hour (UTC) of the day
+c05_percentile = 95
+c05_trading_days = 60
+c05_min_days = 20
+# data completeness (context grade B or C)
+min_bar_share = 0.5            # a bar built from fewer M1 bars than this share of full is thin
+session_share = 0.95           # share of a full bar's minutes gold trades in a day
+max_thin_share = 0.05          # thin bars allowed among those read
+max_missing_share = 0.05       # bars missing inside a session (gaps shorter than a break)
+break_minutes = 55             # a gap this long is a break or closure, not missing data
+history_lookback_days = 90     # how far back to look for the previous bar before giving up
+# hindsight notes
+a01_window_factor = 2.0        # look for the target for this many holding times ...
+a01_window_min_minutes = 15    # ... but at least this long
+a01_no_target_r = 1.0          # without a target: exit price plus this many R
+a02_min_mfe_r = 1.0
+
 # --- rules M01-M14 (component 1a). Every threshold is a PROVISIONAL default. ---
 
 [rules]
@@ -137,6 +177,11 @@ M05 = "Info"
 M06 = "Medium"
 M07 = "Medium"
 M08 = "Medium"
+C01 = "Low"
+C02 = "Low"
+C03 = "Low"
+C04 = "Low"
+C05 = "Low"
 M09 = "Medium"
 M10 = "High"
 M11 = "Medium"
@@ -159,6 +204,13 @@ M05 = "This trade had no take profit at any time."
 M06 = "{measured:g} entries on {day}, more than {multiple:g} times your usual {median:g} a day."
 M07 = "{measured:g} entries within a short burst ({threshold:g} or more in {minutes:g} minutes)."
 M08 = "The entry came {measured:+.1f} minutes from {event_name} (high-impact US news), within {threshold:g}."
+C01 = "Entry {direction} the trend on {tf1} and {tf2} (the timeframes above {display})."
+C02 = "The stop was {measured:.2f} times the usual range ({display}), tighter than {threshold:g}."
+C03 = "The stop was {measured:.2f} times the usual range ({display}), wider than {threshold:g}."
+C04 = "Entry {direction} a move that had already run far ({reason})."
+C05 = "The spread at entry was {measured:.2f}, above its usual top level of {threshold:.2f} for this hour."
+A01 = "After you closed with a profit, price reached the original target within {minutes:g} minutes."
+A02 = "The trade was up {measured:.1f} times the risk at its best, then closed at a loss."
 M09 = "After a losing trade, the next entry was {measured:.1f} times its size."
 M10 = "Size went up again after a loss, {measured:g} increases in a row."
 M11 = "After {measured:g} losses in a row, the next entry came unusually fast or with a bigger size."

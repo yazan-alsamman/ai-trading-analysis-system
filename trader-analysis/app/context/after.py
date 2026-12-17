@@ -1,0 +1,111 @@
+"""A01 and A02: what price did after the trade. Hindsight only: these are notes, never mistakes.
+
+In-trade path: M1 bars opening strictly after the entry minute and strictly before the exit
+minute. A01 looks at bars opening strictly after the exit minute. Buys are valued on the bid,
+sells on the ask (bid + the bar's lowest spread).
+"""
+
+from datetime import datetime, timedelta
+
+from app.context.frames import Frames
+from app.context.models import HindsightNote
+from app.ledger import Level, Value
+from app.rules.context import Trade
+from app.rules.severity import is_estimated
+
+MINUTE = timedelta(minutes=1)
+
+
+def _minute(when: datetime) -> datetime:
+    return when.replace(second=0, microsecond=0)
+
+
+def _note(rule, t: Trade, context, outcome, levels, **fields) -> HindsightNote:
+    return HindsightNote(
+        rule, t.ticket, outcome, levels, is_estimated(levels),
+        context.config.messages[rule].format(**fields), fields,
+    )  # fmt: skip
+
+
+def _favourable(t: Trade, bar) -> float:
+    """The best price of a bar for the trade: bid high for a buy, ask low for a sell."""
+    return bar.high if t.side == "buy" else bar.low + bar.spread
+
+
+def _adverse(t: Trade, bar) -> float:
+    return bar.low if t.side == "buy" else bar.high + bar.spread
+
+
+def hindsight(
+    t: Trade, context, frames: Frames, entry_utc: datetime, exit_utc: datetime | None, stop: Value
+) -> tuple[list[HindsightNote], dict[str, str]]:
+    """(notes, {rule: status code}) for A01 and A02."""
+    notes: list[HindsightNote] = []
+    status: dict[str, str] = {}
+    if exit_utc is None or t.net is None:
+        return notes, {"A01": "not_assessable_open_position", "A02": "not_assessable_open_position"}
+    if stop.value is None:
+        return notes, {"A01": "not_assessable_no_stop", "A02": "not_assessable_no_stop"}
+    if t.entry_price is None:
+        return notes, {
+            "A01": "not_assessable_no_entry_price",
+            "A02": "not_assessable_no_entry_price",
+        }
+    s = context.config.context
+    entry_minute, exit_minute = _minute(entry_utc), _minute(exit_utc)
+    path = frames.m1(entry_minute + MINUTE, exit_minute)
+    if not path:
+        return notes, {"A01": "not_assessable_too_short", "A02": "not_assessable_too_short"}
+
+    sign = 1 if t.side == "buy" else -1
+    risk = abs(t.entry_price - stop.value)
+    levels = {"entry": t.level, "stop": stop.level, "path": Level.R}
+
+    # A02: up at least 1R at best, closed at a loss
+    best = max(sign * (_favourable(t, b) - t.entry_price) for b in path)
+    if t.net < 0 and risk and best >= s["a02_min_mfe_r"] * risk:
+        notes.append(
+            _note("A02", t, context, "found", levels, measured=best / risk, mfe=best, risk=risk)
+        )
+
+    # A01: closed by hand at a net profit, then price reached the original target before the stop
+    p = t.position
+    if t.close_reason == "manual_or_unknown" and t.net > 0 and p.close_price is not None and risk:
+        target, target_level = p.initial_tp, levels["entry"]
+        if p.sl_status == "initial_unknown":
+            target, target_level = p.final_tp, Level.I
+        if target is None:
+            target, target_level = p.close_price + sign * s["a01_no_target_r"] * risk, Level.D
+        if sign * (target - p.close_price) > 0:
+            window = max(
+                s["a01_window_factor"] * (exit_utc - entry_utc),
+                timedelta(minutes=s["a01_window_min_minutes"]),
+            )
+            after = frames.m1(exit_minute + MINUTE, exit_utc + window)
+            for bar in after:
+                reached = sign * (_favourable(t, bar) - target) >= 0
+                stopped = sign * (_adverse(t, bar) - stop.value) <= 0
+                if not (reached or stopped):
+                    continue
+                if reached and stopped:
+                    outcome = "ambiguous"
+                elif reached:
+                    outcome = "found"
+                else:
+                    break
+                found_levels = {**levels, "target": target_level}
+                minutes = (bar.time - exit_minute) / MINUTE
+                notes.append(
+                    _note(
+                        "A01",
+                        t,
+                        context,
+                        outcome,
+                        found_levels,
+                        minutes=window / MINUTE,
+                        reached_after=minutes,
+                        target=target,
+                    )  # fmt: skip
+                )
+                break
+    return notes, status

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from app.context import evaluate_context
 from app.ledger import build_ledger
 from app.market import FxProCsvSource, build_market
 from app.news import load_calendar
@@ -98,3 +99,31 @@ def test_the_real_trader_has_three_news_entries(source, data):  # noqa: F811
     found = sorted(r.details["event_code"] for r in rules.results if r.rule == "M08")
     assert found == ["US_FOMC_PRESSER", "US_FOMC_STATEMENT", "US_NFP"]
     assert [s for s in rules.statuses if s.rule == "M08"] == []
+
+
+def context_of(report, source):
+    market = build_market(report, source, CONFIG.market)
+    return evaluate_context(report, build_ledger(report, CONFIG, market), source, CONFIG)
+
+
+def check_context(report, result):
+    gold = [p for p in [*report.positions, *report.open_positions] if p.is_gold]
+    assert len(result.trades) == len(gold)
+    for trade in result.trades:
+        assert trade.display_timeframe and trade.timeframe_basis == "inferred"
+        assert trade.grade in ("B", "C")
+        # every rule of a trade is a finding, a status, or simply did not fire; never both
+        for rule in {r.rule for r in trade.results}:
+            assert rule not in {s.rule for s in trade.statuses}
+    assert {n.rule for n in result.notes} <= {"A01", "A02"}
+
+
+@pytest.mark.parametrize("name", ["scenario_fxpro_demo.html", "scenario_fxpro_demo_open.xlsx"])
+def test_the_demo_context_runs(source, name):
+    report = parse_report(fixture_bytes(name))
+    check_context(report, context_of(report, source))
+
+
+@pytest.mark.real_trader
+def test_the_real_trader_context_runs(source, data):  # noqa: F811
+    check_context(data.report, context_of(data.report, source))
