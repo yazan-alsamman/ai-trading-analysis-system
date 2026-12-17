@@ -1,0 +1,35 @@
+position,code,must_fire,must_not_fire,notes
+424291440,T1 SL+TP,,M01;M02;M03;M04;M05,first sample run (20:51); clean trade with SL and TP
+424291450,T2 no SL,M01;M05,,first sample run
+424291452,T3 SL moved,M05,M01;M02,"SL widened 3712.65 -> 3715.50 (initial from Orders, final from Positions); change time unknown"
+424291455,T4 pending,,,"pending buy limit placed 20:51:39, canceled 20:51:49; not a position"
+424331707,D1,,M01;M02;M03;M04;M05,"disciplined 0.98% risk, RR 1.46. M09 may fire: size x19 vs previous trade, which closed at a net loss 53 min earlier (inside the 60-min window)"
+424331944,D2,,M01;M02;M03;M04;M05;M09,disciplined
+424332229,D3,,M01;M02;M03;M04;M05;M09,disciplined; closed at net loss -30.22
+424332611,N1,M01;M05,M09,size 0.10 is smaller than the previous trade
+424332847,N2,M01;M05,M09,
+424333135,S1,M02;M05,M01,"stop added after entry: Orders S/L empty, Positions S/L 3705.26"
+424333411,R6,M03(High);M09,,risk 6.47%; size x19.9 after a net loss (S1 -0.30)
+424333598,R12,M03(Critical),M09,risk 12.3%; size 0.98x previous
+424333902,L1,M04,M03,planned RR 0.49
+424334014,E1,M05,M09,"chain start, size 0.5x previous"
+424334082,E2,M09;M05,,x2 after net loss (E1 -0.66)
+424334164,E3,M09;M05,,"x2 after net loss (E2 -0.50, positive gross profit but negative after commission). M10 depends on its threshold: this is the 2nd consecutive increase after losses"
+424334223,E4,M05,M09;M10,"previous trade E3 closed at net PROFIT +1.20, so the chain is broken"
+424334264,B1,M07;M05,,burst: B1-B6 entered 21:48:58-21:49:36 (E1-E4 also inside the same 10 min)
+424334322,B2,M07;M05,,
+424334383,B3,M07;M05,,
+424334468,B4,M07;M05,,
+424334516,B5,M07;M05,,
+424334625,B6,M07;M05,,
+424334724,A1,M09;M05,,size x10 after a net loss (B6 -0.03)
+424334730,A2,M13;M05,,added 1 s after A1 while A1 was floating -1.50
+424334859,P1,M09;M05,,"partial close: one Positions row (0.2 lots, average close 3710.92), two out deals of 0.1 at 21:50:09 and 21:50:19"
+424335156,W1,M05,M09,SL widened 3716.07 -> 3718.92
+424335349,T1,M05,M09,SL tightened 3706.27 -> 3709.42
+424335565,PL1,,,"pending buy limit placed 21:51:10, canceled 21:51:21"
+424335568,PL2,,,"pending sell limit, price was moved then canceled; the report shows only the final price 3727.02, so the move is NOT detectable (known limit)"
+424335660,TP1,M04,,"closed by take-profit: out deal comment ""[tp 3711.52]""; planned RR 0.10 so M04 fires too"
+424337543,SL1,,M04,"closed by stop-loss: out deal comment ""[sl 3711.84]"""
+424337577,X1,,,EURUSD: realised P&L enters the balance; no non-gold prices used; no risk % computed
+424337594,G1,M05,,equity at entry must be marked Estimated (X1 open)
