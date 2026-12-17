@@ -1,0 +1,43 @@
+# Provisional values and patterns. A change in meaning needs a new version and a new file.
+version = "rules_v1"
+
+[tolerances]
+balance = 0.01          # rebuilt balance against the report's Balance
+profit = 0.01           # recomputed position profit against the reported one
+contract_size = 0.01    # positions of one symbol may disagree by this share
+contract_size_digits = 2  # the median is rounded to this many significant digits
+
+[cash_flows]
+reversal_window_days = 30
+
+# Regular expressions on the balance row's comment, case-insensitive. FIRST MATCH WINS, so the
+# order of these tables matters: the most specific come first.
+# The parser replaces the account number in comments with "[redacted]", so a wallet number can
+# appear that way.
+
+[[cash_flows.category]]
+name = "wallet_transfer_in"
+patterns = ['From (\d+|\[redacted\]) USD Wallet', 'Deposit from #(\d+|\[redacted\])']
+
+[[cash_flows.category]]
+name = "withdrawal_reversal"
+patterns = ['Declined withdrawal\(money back\)']
+
+[[cash_flows.category]]
+name = "wallet_transfer_out"
+patterns = ['To (\d+|\[redacted\]) USD Wallet']
+
+# also matched by deal type "credit" or "bonus", whatever the comment says
+[[cash_flows.category]]
+name = "credit_or_bonus"
+deal_types = ["credit", "bonus"]
+patterns = ['\b(credit|bonus)\b']
+
+[[cash_flows.category]]
+name = "external_deposit"
+# PROVISIONAL: "User with ID" is how FxPro funds a demo account
+patterns = ['Deposit', 'User with ID']
+
+[[cash_flows.category]]
+name = "external_withdrawal"
+patterns = ['Withdrawal']

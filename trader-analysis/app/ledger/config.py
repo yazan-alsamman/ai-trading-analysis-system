@@ -1,0 +1,48 @@
+"""The versioned provisional values (``config/rules_v1.toml``)."""
+
+import re
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+
+DEFAULT_PATH = Path(__file__).resolve().parents[2] / "config" / "rules_v1.toml"
+
+
+@dataclass(frozen=True)
+class CategoryRule:
+    name: str
+    patterns: tuple[re.Pattern[str], ...]
+    deal_types: frozenset[str]
+
+
+@dataclass(frozen=True)
+class RulesConfig:
+    version: str
+    balance_tolerance: float
+    profit_tolerance: float
+    contract_size_tolerance: float
+    contract_size_digits: int
+    reversal_window_days: int
+    categories: tuple[CategoryRule, ...]  # in matching order
+
+
+def load_config(path: Path = DEFAULT_PATH) -> RulesConfig:
+    with path.open("rb") as file:
+        data = tomllib.load(file)
+    tolerances, cash_flows = data["tolerances"], data["cash_flows"]
+    return RulesConfig(
+        version=data["version"],
+        balance_tolerance=tolerances["balance"],
+        profit_tolerance=tolerances["profit"],
+        contract_size_tolerance=tolerances["contract_size"],
+        contract_size_digits=tolerances["contract_size_digits"],
+        reversal_window_days=cash_flows["reversal_window_days"],
+        categories=tuple(
+            CategoryRule(
+                name=entry["name"],
+                patterns=tuple(re.compile(p, re.IGNORECASE) for p in entry["patterns"]),
+                deal_types=frozenset(entry.get("deal_types", ())),
+            )
+            for entry in cash_flows["category"]
+        ),
+    )

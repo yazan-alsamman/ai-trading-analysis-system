@@ -1,0 +1,27 @@
+"""The normalisation layer the rules read. Pure: a parsed report and a config in, a ledger out."""
+
+from app.ledger.balance import balance_chain
+from app.ledger.cashflows import cash_flows
+from app.ledger.config import RulesConfig
+from app.ledger.contracts import contract_sizes
+from app.ledger.models import Ledger
+from app.ledger.risk import position_risks
+from app.report.models import Issue, ParsedReport
+
+
+def build_ledger(report: ParsedReport, config: RulesConfig) -> Ledger:
+    chain, issues = balance_chain(report.deals, report.summary.balance, config)
+    flows, flow_issues = cash_flows(report.deals, chain, config)
+    issues += flow_issues
+
+    # In another account currency, profit / price move is not the contract size.
+    sizes, reconciled = {}, set()
+    if report.header.currency == "USD":
+        sizes, reconciled, size_issues = contract_sizes(report.positions, report.deals, config)
+        issues += size_issues
+    else:
+        message = "Not a USD account: risk and equity values are not assessed."
+        issues.append(Issue("not_assessable_non_usd", "info", None, None, message))
+
+    risks = position_risks(report, chain, sizes, reconciled, config)
+    return Ledger(config.version, flows, sizes, chain, risks, issues)
