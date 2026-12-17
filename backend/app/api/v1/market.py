@@ -1,5 +1,5 @@
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
@@ -8,7 +8,7 @@ from app.api.deps import MarketReader, SessionDep
 from app.models.candle import Timeframe
 from app.models.instrument import MarketType
 from app.schemas.common import Page
-from app.schemas.market import CandleOut, CandleSeries, InstrumentRead
+from app.schemas.market import CandleOut, CandleSeries, InstrumentRead, QuoteOut
 from app.services import market_service
 
 router = APIRouter(prefix="/market", tags=["market"])
@@ -104,3 +104,55 @@ async def get_candles(
         timeframe=timeframe,
         candles=[CandleOut.from_candle(r) for r in rows],
     )
+
+
+MARKET_CLOSED_AFTER = timedelta(minutes=30)
+MAX_QUOTES = 20
+
+
+async def _quote(session, instrument) -> QuoteOut:
+    quote = await market_service.get_quote(session, instrument.id)
+    if quote is None:
+        raise HTTPException(404, f"no price data for {instrument.symbol}")
+    return QuoteOut(
+        instrument_id=instrument.id,
+        symbol=instrument.symbol,
+        price=quote.price,
+        ts=quote.ts,
+        ref_price=quote.ref_price,
+        ref_ts=quote.ref_ts,
+        change_24h=quote.change_24h,
+        change_24h_abs=quote.change_24h_abs,
+        high_24h=quote.high_24h,
+        low_24h=quote.low_24h,
+        market_closed=datetime.now(UTC) - quote.ts > MARKET_CLOSED_AFTER,
+    )
+
+
+@router.get("/instruments/{instrument_id}/quote", response_model=QuoteOut)
+async def get_quote(instrument_id: uuid.UUID, _: MarketReader, session: SessionDep):
+    """Latest price with ``change_24h``: the newest 1m close against the 1m close at or before
+    exactly 24 h earlier (the window ends at the newest candle, so a closed market shows its
+    last trading day). The AI chat uses the same numbers. 404 without any 1m candle."""
+    instrument = await market_service.get_instrument_or_404(session, instrument_id)
+    return await _quote(session, instrument)
+
+
+@router.get("/quotes", response_model=list[QuoteOut])
+async def list_quotes(
+    _: MarketReader,
+    session: SessionDep,
+    instrument_id: Annotated[
+        list[uuid.UUID], Query(min_length=1, max_length=MAX_QUOTES, description="repeat it")
+    ],
+):
+    """Quotes for several instruments in one call (as ``.../quote``); instruments without
+    price data are left out."""
+    out = []
+    for iid in dict.fromkeys(instrument_id):
+        instrument = await market_service.get_instrument_or_404(session, iid)
+        try:
+            out.append(await _quote(session, instrument))
+        except HTTPException:
+            continue
+    return out

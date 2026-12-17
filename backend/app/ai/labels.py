@@ -22,6 +22,17 @@ LEVEL_LABELS: dict[str, dict[str, str]] = {
     "very_lively": {"ar": "نشِط جداً", "en": "Very lively"},
 }
 
+COST_REGIME_LABELS: dict[str, dict[str, str]] = {
+    "low_cost": {
+        "ar": "الكلفة صغيرة مقارنة بحركة السوق",
+        "en": "cost is small next to the market's moves",
+    },
+    "high_cost": {
+        "ar": "الكلفة كبيرة مقارنة بحركة السوق",
+        "en": "cost is large next to the market's moves",
+    },
+}
+
 
 def exit_label(exit_type: str | None) -> dict[str, str] | None:
     """``{"ar": ..., "en": ...}`` for a setup without a target (``trailing`` or ``time``);
@@ -33,4 +44,10 @@ def exit_label(exit_type: str | None) -> dict[str, str] | None:
 def level_label(level: str | None) -> dict[str, str] | None:
     """``{"ar": ..., "en": ...}`` of a volatility level; None when unknown or missing."""
     label = LEVEL_LABELS.get(level or "")
+    return dict(label) if label else None
+
+
+def cost_regime_label(state: str | None) -> dict[str, str] | None:
+    """``{"ar": ..., "en": ...}`` of a cost_regime state; None when unknown or missing."""
+    label = COST_REGIME_LABELS.get(state or "")
     return dict(label) if label else None

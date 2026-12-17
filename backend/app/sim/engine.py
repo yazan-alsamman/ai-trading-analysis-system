@@ -111,6 +111,8 @@ class Trade(BaseModel):
     gross: float
     cost: float
     pnl: float  # net
+    position_id: int | None = None  # set on a partial close: the position that stays open
+    partial: bool = False
 
 
 class Event(BaseModel):
@@ -367,9 +369,20 @@ def update_levels(
     return position
 
 
-def close_position(state: SimState, position_id: int, reason: str = "manual") -> Trade:
+def close_position(
+    state: SimState, position_id: int, reason: str = "manual", lots: float | None = None
+) -> Trade:
+    """Close the position, or only ``lots`` of it (a partial close: taking some profit or
+    cutting some risk while the rest runs on the same levels)."""
     price, now = _need_price(state)
-    return _close(state, _position(state, position_id), price, now, reason)
+    position = _position(state, position_id)
+    if lots is None or lots >= position.lots - EPS:
+        return _close(state, position, price, now, reason)
+    lots = _check_lots(state, lots)
+    rest = round(position.lots - lots, 8)
+    if rest < state.min_lot - EPS:
+        raise SimError("invalid_lots", f"the rest must be at least {state.min_lot} lots")
+    return _close_part(state, position, lots, price, now, reason)
 
 
 def finish(state: SimState) -> None:
@@ -453,6 +466,43 @@ def _close(state: SimState, position: Position, price: float, at: datetime, reas
     state._log(
         "position_closed", at, price=price, position_id=position.id,
         data={"reason": reason, "pnl": trade.pnl, "side": position.side, "lots": position.lots},
+    )  # fmt: skip
+    return trade
+
+
+def _close_part(
+    state: SimState, position: Position, lots: float, price: float, at: datetime, reason: str
+) -> Trade:
+    share = lots / position.lots
+    gross = state.gross(position.side, position.entry_price, price, lots)
+    full_cost = position.cost if position.cost is not None else position.lots * state.cost_per_lot
+    cost = full_cost * share
+    pnl = gross - cost
+    state.balance += pnl
+    trade = Trade(
+        id=state._id(), side=position.side, lots=lots,
+        entry_price=position.entry_price, entry_time=position.entry_time,
+        exit_price=price, exit_time=at, reason=reason,
+        stop_loss=position.stop_loss, take_profit=position.take_profit,
+        initial_stop_loss=position.initial_stop_loss,
+        initial_take_profit=position.initial_take_profit,
+        equity_at_open=position.equity_at_open,
+        risk_usd=round(position.risk_usd * share, 2) if position.risk_usd is not None else None,
+        mae=round(position.mae, 5), mfe=round(position.mfe, 5),
+        gross=round(gross, 2), cost=round(cost, 2), pnl=round(pnl, 2),
+        position_id=position.id, partial=True,
+    )  # fmt: skip
+    keep = 1 - share
+    position.lots = round(position.lots - lots, 8)
+    position.margin = round(position.margin * keep, 2)
+    position.cost = round(full_cost * keep, 2)
+    if position.risk_usd is not None:
+        position.risk_usd = round(position.risk_usd * keep, 2)
+    state.trades.append(trade)
+    state._log(
+        "position_closed", at, price=price, position_id=position.id,
+        data={"reason": reason, "pnl": trade.pnl, "side": position.side, "lots": lots,
+              "partial": True, "remaining_lots": position.lots, "trade_id": trade.id},
     )  # fmt: skip
     return trade
 

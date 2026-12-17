@@ -361,6 +361,7 @@ class AIVolatilityDaily(Base):
     range_pct: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     range_usd: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     level: Mapped[str | None] = mapped_column(String(32))
+    cost_regime: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     news: Mapped[list[Any]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
     request_id: Mapped[str] = mapped_column(String(160))
     created_at: Mapped[datetime] = mapped_column(

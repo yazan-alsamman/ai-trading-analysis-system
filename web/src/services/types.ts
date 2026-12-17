@@ -1,4 +1,5 @@
 import type { OpportunityAlertPreferences, PriceAlert, PriceAlertDraft } from '@/domain/alerts';
+import type { SignalExtraction } from '@/domain/signalDetector';
 import type { AssistantContext, AssistantDescription, AssistantMessage, AssistantReply } from '@/domain/assistant';
 import type { ChatMessage, Comment, Expert, NewsItem, Post } from '@/domain/community';
 import type { InstrumentSymbol } from '@/domain/instruments';
@@ -431,7 +432,8 @@ export interface CoachService {
   placeOrder(id: string, input: CoachOrderInput): Promise<CoachSession>;
   cancelOrder(id: string, orderId: number): Promise<CoachSession>;
   updateLevels(id: string, positionId: number, levels: { stopLoss: number | null; takeProfit: number | null }): Promise<CoachSession>;
-  closePosition(id: string, positionId: number): Promise<CoachSession>;
+  /** ``lots`` closes only part of the position (a partial close); without it, all of it */
+  closePosition(id: string, positionId: number, lots?: number): Promise<CoachSession>;
   finish(id: string): Promise<CoachSession>;
   abandon(id: string): Promise<CoachSession>;
   regenerateReport(id: string): Promise<CoachSession>;
@@ -502,6 +504,23 @@ export interface AdminService {
   activateModel(modelId: string): Promise<AIModel>;
 }
 
+/** How a pasted trade signal was read: by the AI model (checked against the message) or by the built-in rules. */
+export interface SignalExtractionResult {
+  extraction: SignalExtraction;
+  method: 'model' | 'rules';
+  /** The model that answered, when one was asked. */
+  model: string | null;
+  /** Why the rules were used instead of the model's answer, when that happened. */
+  note: string | null;
+}
+
+/** Signal BS detector: turns a pasted channel message into structured fields (the audit itself is pure, in the domain). */
+export interface SignalDetectorService {
+  /** `model`: the AI model reads the message (one unit of the AI chat quota); `rules`: the built-in parser only. */
+  readonly reader: 'model' | 'rules';
+  extract(text: string, options?: CallOptions): Promise<SignalExtractionResult>;
+}
+
 export interface Services {
   source: DataSource;
   market: MarketDataService;
@@ -529,4 +548,5 @@ export interface Services {
   coach: CoachService;
   marketContext: MarketContextService;
   admin: AdminService;
+  signalDetector: SignalDetectorService;
 }

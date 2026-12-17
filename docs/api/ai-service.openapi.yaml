@@ -937,6 +937,73 @@ components:
       - title
       title: CalendarEvent
       type: object
+    CostRegime:
+      description: '20-day trading cost / ATR(1h) regime inside ``Volatility`` (docs/vol/COST_REGIME.md).
+
+        Optional and lenient: unknown status or state is stored as received with a warning.'
+      properties:
+        status:
+          description: ok | insufficient_history | missing_spread | not_supported (another value is stored
+            as received, with a warning)
+          examples:
+          - ok
+          maxLength: 32
+          title: Status
+          type: string
+        version:
+          anyOf:
+          - maxLength: 64
+            type: string
+          - type: 'null'
+          default: null
+          examples:
+          - cost-regime-v1
+          title: Version
+        cost_atr:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+          title: Cost Atr
+        threshold:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+          title: Threshold
+        state:
+          anyOf:
+          - maxLength: 32
+            type: string
+          - type: 'null'
+          default: null
+          description: low_cost | high_cost (another value is stored as received, with a warning)
+          examples:
+          - low_cost
+          title: State
+        atr_1h_usd:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+          title: Atr 1H Usd
+        cost_usd:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+          title: Cost Usd
+        days:
+          anyOf:
+          - minimum: 0
+            type: integer
+          - type: 'null'
+          default: null
+          title: Days
+      required:
+      - status
+      title: CostRegime
+      type: object
     Direction:
       enum:
       - buy
@@ -1675,6 +1742,11 @@ components:
           examples:
           - normal
           title: Level
+        cost_regime:
+          anyOf:
+          - $ref: '#/components/schemas/CostRegime'
+          - type: 'null'
+          default: null
         news:
           items:
             $ref: '#/components/schemas/VolatilityNews'

@@ -309,6 +309,64 @@ async def get_latest_candle(
     return rows[0] if rows else None
 
 
+@dataclass(frozen=True, slots=True)
+class Quote:
+    """The latest price and its 24 h change, computed one way for the apps and the AI chat."""
+
+    price: float
+    ts: datetime
+    ref_price: float | None
+    ref_ts: datetime | None
+    change_24h: float | None  # percent
+    change_24h_abs: float | None
+    high_24h: float | None
+    low_24h: float | None
+
+
+async def get_quote(session: AsyncSession, instrument_id: uuid.UUID) -> Quote | None:
+    """Latest 1m close against the 1m close at or before exactly 24 h earlier.
+
+    The 24 h window ends at the newest 1m candle (not at "now"), so on a closed market the
+    change is that of the last trading day, as on a chart. ``None`` without any 1m candle; the
+    change fields are ``None`` when there is no candle 24 h back.
+    """
+    latest = await get_latest_candle(session, instrument_id, Timeframe.m1)
+    if latest is None:
+        return None
+    rel = _RELATIONS[Timeframe.m1]
+    cutoff = latest.ts - timedelta(hours=24)
+    ref = (
+        await session.execute(
+            select(rel.c.ts, rel.c.close)
+            .where(rel.c.instrument_id == instrument_id, rel.c.ts <= cutoff)
+            .order_by(rel.c.ts.desc())
+            .limit(1)
+        )
+    ).first()
+    high, low = (
+        await session.execute(
+            select(func.max(rel.c.high), func.min(rel.c.low)).where(
+                rel.c.instrument_id == instrument_id, rel.c.ts > cutoff, rel.c.ts <= latest.ts
+            )
+        )
+    ).one()
+    ref_ts, ref_close = (ref.ts, ref.close) if ref is not None else (None, None)
+    change = abs_change = None
+    if ref_close:
+        abs_change = latest.close - ref_close
+        change = abs_change / ref_close * 100
+    return Quote(
+        price=latest.close,
+        ts=latest.ts,
+        ref_price=ref_close,
+        ref_ts=ref_ts,
+        change_24h=change,
+        change_24h_abs=abs_change,
+        high_24h=high,
+        low_24h=low,
+    )
+
+
 # --- closed bars ----------------------------------------------------------------------------
 
 MINUTE = timedelta(minutes=1)

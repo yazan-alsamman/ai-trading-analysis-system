@@ -702,6 +702,18 @@ async def test_today_and_history_endpoints(
     assert [i["level"] for i in ranged["items"]] == ["very_lively", "quiet"]
 
 
+COST_REGIME_OK = {
+    "status": "ok",
+    "version": "cost-regime-v1",
+    "cost_atr": 0.0125,
+    "threshold": 0.03,
+    "state": "low_cost",
+    "atr_1h_usd": 18.59,
+    "cost_usd": 0.22,
+    "days": 20,
+}
+
+
 def test_level_and_exit_labels() -> None:
     assert labels.level_label("quiet") == {"ar": "هادئ", "en": "Quiet"}
     assert labels.level_label("lively") == {"ar": "نشِط", "en": "Lively"}
@@ -711,6 +723,84 @@ def test_level_and_exit_labels() -> None:
         "en": "Exit: trailing stop, or 16:45 New York",
     }
     assert labels.exit_label("target") is None and labels.exit_label(None) is None
+    assert labels.cost_regime_label("low_cost") == {
+        "ar": "الكلفة صغيرة مقارنة بحركة السوق",
+        "en": "cost is small next to the market's moves",
+    }
+    assert labels.cost_regime_label("high_cost") == {
+        "ar": "الكلفة كبيرة مقارنة بحركة السوق",
+        "en": "cost is large next to the market's moves",
+    }
+    assert labels.cost_regime_label("unknown") is None and labels.cost_regime_label(None) is None
+
+
+async def test_cost_regime_contract_store_and_endpoints(
+    session, client, gold, trader_headers
+) -> None:
+    base = load("evaluate-response-ok")
+    parsed = c.EvaluateResponse.model_validate(
+        {**base, "volatility": {**VOL_OK, "cost_regime": COST_REGIME_OK}}
+    ).volatility
+    assert parsed is not None and parsed.cost_regime is not None
+    assert parsed.cost_regime.state == "low_cost" and parsed.warnings() == []
+
+    odd = c.EvaluateResponse.model_validate(
+        {
+            **base,
+            "volatility": {
+                **VOL_OK,
+                "cost_regime": {**COST_REGIME_OK, "status": "custom", "state": "mid_cost"},
+            },
+        }
+    ).volatility
+    assert odd is not None and odd.warnings() == [
+        "unknown cost_regime status 'custom'",
+        "unknown cost_regime state 'mid_cost'",
+    ]
+
+    today = volatility.trading_day(datetime.now(UTC))
+    yesterday = today - timedelta(days=1)
+    vol_today = c.Volatility.model_validate(
+        {**VOL_OK, "day": today.isoformat(), "cost_regime": COST_REGIME_OK}
+    )
+    vol_prev = c.Volatility.model_validate(
+        {
+            **VOL_OK,
+            "day": yesterday.isoformat(),
+            "cost_regime": {**COST_REGIME_OK, "state": "high_cost", "cost_atr": 0.045},
+        }
+    )
+    assert await store.store_volatility(session, gold, "req-cr-prev", vol_prev)
+    assert await store.store_volatility(session, gold, "req-cr-today", vol_today)
+
+    card = (
+        await client.get(
+            "/api/v1/ai/volatility/today",
+            params={"instrument_id": str(gold.id)},
+            headers=trader_headers,
+        )
+    ).json()
+    assert card["cost_regime"] == {
+        **COST_REGIME_OK,
+        "state_label": {
+            "ar": "الكلفة صغيرة مقارنة بحركة السوق",
+            "en": "cost is small next to the market's moves",
+        },
+    }
+
+    history = (
+        await client.get(
+            "/api/v1/ai/volatility",
+            params={"instrument_id": str(gold.id), "limit": 2},
+            headers=trader_headers,
+        )
+    ).json()
+    assert history["items"][0]["cost_regime"]["state"] == "low_cost"
+    assert history["items"][1]["cost_regime"]["state"] == "high_cost"
+    assert history["items"][1]["cost_regime"]["state_label"] == {
+        "ar": "الكلفة كبيرة مقارنة بحركة السوق",
+        "en": "cost is large next to the market's moves",
+    }
 
 
 # --- alerts --------------------------------------------------------------------------------------

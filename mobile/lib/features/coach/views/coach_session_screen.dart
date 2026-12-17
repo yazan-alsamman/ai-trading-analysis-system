@@ -184,8 +184,7 @@ class _Replay extends ConsumerWidget {
               semanticsLabel: l10n.coachProgress,
             ),
             const SizedBox(height: AppSpacing.sm),
-            if (next != null)
-              _EventCard(event: next, busy: view.busy, onJump: () => coachAct(context, ref, id, (ctl) => ctl.run((r, i) => r.advance(i, toNextEvent: true)))),
+            if (next != null) _EventCard(event: next, busy: view.busy, onJump: () => coachAct(context, ref, id, (ctl) => ctl.run((r, i) => r.advance(i, toNextEvent: true)))),
             const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
@@ -425,6 +424,11 @@ class _Positions extends ConsumerWidget {
                         onPressed: view.busy ? null : () => showCoachLevelsSheet(context, ref, s, pos),
                         child: Text(l10n.coachEditLevels),
                       ),
+                      if (coachHalfLots(pos.lots, s.scenario.lotStep, s.scenario.minLot) != null)
+                        TextButton(
+                          onPressed: view.busy ? null : () => showCoachPartialSheet(context, ref, s, pos),
+                          child: Text(l10n.coachClosePart),
+                        ),
                       TextButton(
                         onPressed: view.busy ? null : () => coachAct(context, ref, s.id, (ctl) => ctl.run((r, i) => r.closePosition(i, pos.id))),
                         child: Text(l10n.coachClose),
@@ -512,7 +516,7 @@ class _ClosedTrades extends StatelessWidget {
               child: ListTile(
                 contentPadding: EdgeInsets.zero,
                 dense: true,
-                title: Text('#${t.id} ${coachSide(l10n, t.side)} ${coachLots(t.lots)} · ${ltr('${t.entryPrice.toStringAsFixed(p)} → ${t.exitPrice.toStringAsFixed(p)}')}'),
+                title: Text('${t.partial && t.positionId != null ? l10n.coachPartOf('${t.positionId}') : '#${t.id}'} ${coachSide(l10n, t.side)} ${coachLots(t.lots)} · ${ltr('${t.entryPrice.toStringAsFixed(p)} → ${t.exitPrice.toStringAsFixed(p)}')}'),
                 subtitle: Text('${coachExitReason(l10n, t.reason)} · ${coachScenarioTime(context, t.exitTime)}'),
                 trailing: Text(coachSignedMoney(t.pnl), style: context.textTheme.titleSmall!.copyWith(color: coachPnlColor(c, t.pnl))),
               ),

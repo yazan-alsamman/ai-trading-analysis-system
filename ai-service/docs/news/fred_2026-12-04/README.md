@@ -1,0 +1,1 @@
+FRED GVZCLS and DGS2 (public domain), downloaded by Yazan in a browser on 2026-12-04 ~13:35 UTC, after D = 2026-11-10, for the final test freeze (PREREG_E7_FINAL.md §2, §5). Kept byte-for-byte; their SHA-256 are in final_freeze.json.

@@ -158,6 +158,21 @@ async def test_full_session(client: AsyncClient, alice, bob, bars):
     nfp = next(e for e in r.json()["session"]["events"] if e["title"].startswith("Non-Farm"))
     assert nfp["released"] and nfp["actual"] == "114K"
 
+    # a partial close keeps the rest open; no body closes the whole position
+    r = await client.post(
+        f"{BASE}/sessions/{sid}/orders", json={"side": "buy", "lots": 0.1}, headers=alice
+    )
+    (pos,) = r.json()["positions"]
+    r = await client.post(
+        f"{BASE}/sessions/{sid}/positions/{pos['id']}/close", json={"lots": 0.04}, headers=alice
+    )
+    assert r.status_code == 200, r.text
+    (rest,) = r.json()["positions"]
+    assert rest["lots"] == pytest.approx(0.06)
+    assert r.json()["trades"][-1]["partial"] and r.json()["trades"][-1]["position_id"] == pos["id"]
+    r = await client.post(f"{BASE}/sessions/{sid}/positions/{pos['id']}/close", headers=alice)
+    assert r.status_code == 200 and r.json()["positions"] == []
+
     r = await client.post(f"{BASE}/sessions/{sid}/finish", headers=alice)
     assert r.status_code == 200, r.text
     done = r.json()

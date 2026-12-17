@@ -1165,6 +1165,10 @@ class AppLocalizations {
       'coachRiskValue': 'risk {value}',
       'coachEditLevels': 'Edit SL/TP',
       'coachClose': 'Close',
+      'coachClosePart': 'Close part',
+      'coachClosePartHint': 'Securing part of a winner at 1R or more, or moving the stop to your entry, scores under trade management.',
+      'coachLotsToClose': 'Lots to close (of {total})',
+      'coachPartOf': 'part of #{id}',
       'coachPendingOrders': 'Pending orders',
       'coachClosedTrades': 'Closed trades ({count})',
       'coachExitStop': 'Stop loss',
@@ -2742,6 +2746,10 @@ class AppLocalizations {
       'coachRiskValue': 'المخاطرة {value}',
       'coachEditLevels': 'عدّل الوقف والهدف',
       'coachClose': 'سكّر',
+      'coachClosePart': 'سكّر جزء',
+      'coachClosePartHint': 'تأمين جزء من صفقة رابحة عند 1R أو أكتر، أو نقل الوقف لسعر الدخول، بينحسب لك بتقييم إدارة الصفقة.',
+      'coachLotsToClose': 'كم لوت بدك تسكّر (من {total})',
+      'coachPartOf': 'جزء من #{id}',
       'coachPendingOrders': 'الأوامر المعلّقة',
       'coachClosedTrades': 'الصفقات المسكّرة ({count})',
       'coachExitStop': 'ضرب الوقف',
@@ -4359,6 +4367,10 @@ class AppLocalizations {
   String coachRiskValue(String value) => _f('coachRiskValue', {'value': value});
   String get coachEditLevels => _v('coachEditLevels');
   String get coachClose => _v('coachClose');
+  String get coachClosePart => _v('coachClosePart');
+  String get coachClosePartHint => _v('coachClosePartHint');
+  String coachLotsToClose(String total) => _f('coachLotsToClose', {'total': total});
+  String coachPartOf(String id) => _f('coachPartOf', {'id': id});
   String get coachPendingOrders => _v('coachPendingOrders');
   String coachClosedTrades(String count) => _f('coachClosedTrades', {'count': count});
   String get coachExitStop => _v('coachExitStop');

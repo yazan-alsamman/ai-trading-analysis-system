@@ -900,6 +900,7 @@ The expected move of one New York trading day (contract 0.3.0 ``volatility``): t
 | `range_pct` | jsonb | yes |  |  |
 | `range_usd` | jsonb | yes |  |  |
 | `level` | varchar(32) | yes |  |  |
+| `cost_regime` | jsonb | yes |  |  |
 | `news` | jsonb | no | `'[]'::jsonb` |  |
 | `request_id` | varchar(160) | no |  |  |
 | `created_at` | timestamp with time zone | no | `clock_timestamp()` |  |

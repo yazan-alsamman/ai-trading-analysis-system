@@ -122,6 +122,8 @@ const Trade = z.object({
   exit_time: z.string(),
   reason: z.string(),
   pnl: z.number(),
+  position_id: num.optional(),
+  partial: z.boolean().optional(),
 });
 const LogEntry = z.object({
   seq: z.number().int(),
@@ -152,6 +154,9 @@ const Score = z.object({
   buy_hold_pct: num,
   win_rate_pct: num,
   net_pnl: num,
+  total_r: num.optional(),
+  capped: z.boolean().optional(),
+  cap: num.optional(),
   findings: z.array(
     z.object({
       key: z.string(),
@@ -268,6 +273,8 @@ export function toSession(s: z.infer<typeof Session>): CoachSession {
       exitTime: ms(t.exit_time),
       reason: t.reason,
       pnl: t.pnl,
+      positionId: t.position_id ?? null,
+      partial: t.partial ?? false,
     })),
     log: s.log.map((e) => ({
       seq: e.seq,
@@ -296,6 +303,8 @@ export function toSession(s: z.infer<typeof Session>): CoachSession {
           buyHoldPct: sc.buy_hold_pct,
           winRatePct: sc.win_rate_pct,
           netPnl: sc.net_pnl,
+          totalR: sc.total_r ?? null,
+          cappedAt: sc.capped ? (sc.cap ?? null) : null,
           findings: sc.findings.map((f) => ({
             key: f.key,
             axis: f.axis,
@@ -415,7 +424,7 @@ export function apiCoachService(http: HttpClient): CoachService {
         stop_loss: levels.stopLoss,
         take_profit: levels.takeProfit,
       }),
-    closePosition: (id, positionId) => one('POST', endpoints.coach.close(id, positionId)),
+    closePosition: (id, positionId, lots) => one('POST', endpoints.coach.close(id, positionId), lots === undefined ? undefined : { lots }),
     finish: (id) =>
       one('POST', endpoints.coach.finish(id), undefined, {
         timeoutMs: COACH_FINISH_TIMEOUT_MS,
