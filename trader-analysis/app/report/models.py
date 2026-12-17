@@ -146,6 +146,17 @@ class OpenPosition(_Row, _Symbol):
     swap: float | None
     profit: float | None  # floating
     comment: str | None
+    # Filled from the Orders and Deals sections.
+    initial_sl: float | None = None
+    initial_tp: float | None = None
+    sl_status: SlStatus | None = None
+    sl_locks_profit: bool | None = None
+    entry_deals: tuple[int, ...] = ()
+
+    @property
+    def final_sl(self) -> float | None:
+        """The stop now in force, under the name a closed position uses."""
+        return self.sl
 
 
 @dataclass

@@ -91,7 +91,6 @@ MT5_EN = FormatProfile(
             ),
             {},
         ),
-        # The two sections below are not confirmed against a real report.
         "Open Positions": SectionFormat(
             "Open Positions",
             _columns(
@@ -154,6 +153,7 @@ MT5_EN = FormatProfile(
         "in": "in",
         "out": "out",
         "filled": "filled",
+        "placed": "placed",
         "canceled": "canceled",
         "market": "market",
         "demo": "demo",

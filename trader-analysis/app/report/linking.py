@@ -7,7 +7,7 @@ volume and volume-weighted price; profit and commission break ties.
 from collections import defaultdict
 from collections.abc import Iterator
 
-from app.report.models import Deal, Issue, Order, Position, SlStatus
+from app.report.models import Deal, Issue, OpenPosition, Order, Position, SlStatus
 from app.report.profiles import FormatProfile
 
 MONEY_TOLERANCE = 0.01 + 1e-9
@@ -165,14 +165,42 @@ def _sl_locks_profit(position: Position) -> bool | None:
     return direction * (position.final_sl - position.open_price) >= 0
 
 
+def _link_opening(
+    position: Position | OpenPosition,
+    by_order: dict[int, Order],
+    entry: list[Deal],
+    points: dict[str, float],
+    section: str,
+    row: int,
+) -> list[Issue]:
+    """What closed and open positions share: initial stops, stop status and entry deals."""
+    issues = []
+    position.sl_locks_profit = _sl_locks_profit(position)
+    opening = by_order.get(position.ticket)
+    if opening is None:
+        message = "Opening order not found; initial stops unknown."
+        issues.append(Issue("opening_order_missing", "warning", section, row, message))
+    else:
+        position.initial_sl, position.initial_tp = opening.sl, opening.tp
+        known = "sl" not in position.missing_fields + opening.missing_fields
+        if known and None not in (position.side, position.open_price):
+            position.sl_status = _sl_status(position, points.get(position.symbol, 0.0))
+    position.entry_deals = tuple(d.ticket for d in entry)
+    if not entry:
+        message = "Entry deal not found."
+        issues.append(Issue("entry_deal_missing", "warning", section, row, message))
+    return issues
+
+
 def link(
     positions: list[Position],
+    open_positions: list[OpenPosition],
     orders: list[Order],
     deals: list[Deal],
     points: dict[str, float],
     profile: FormatProfile,
 ) -> list[Issue]:
-    """Fills the derived fields of ``positions`` and returns the issues."""
+    """Fills the derived fields of the positions and returns the issues."""
     issues: list[Issue] = []
     by_order = {o.ticket: o for o in orders if o.ticket is not None}
     ins: dict[int, list[Deal]] = defaultdict(list)
@@ -187,22 +215,10 @@ def link(
         def report(code: str, message: str, row: int = row) -> None:
             issues.append(Issue(code, "warning", "Positions", row, message))
 
-        p.sl_locks_profit = _sl_locks_profit(p)
-        opening = by_order.get(p.ticket)
-        if opening is None:
-            report("opening_order_missing", "Opening order not found; initial stops unknown.")
-        else:
-            p.initial_sl, p.initial_tp = opening.sl, opening.tp
-            known = "sl" not in p.missing_fields + opening.missing_fields
-            if known and None not in (p.side, p.open_price):
-                p.sl_status = _sl_status(p, points.get(p.symbol, 0.0))
-
         entry, out = entries[p.ticket], exits.get(p.ticket, [])
-        p.entry_deals = tuple(d.ticket for d in entry)
+        issues.extend(_link_opening(p, by_order, entry, points, "Positions", row))
         p.exit_deals = tuple(d.ticket for d in out)
         p.fee = round(sum(d.fee or 0.0 for d in entry + out), 2)
-        if not entry:
-            report("entry_deal_missing", "Entry deal not found.")
         if not out:
             report("exit_deals_missing", "Exit deals not found.")
             continue
@@ -214,4 +230,9 @@ def link(
                 report("profit_mismatch", "Deal profits do not add up to the position's.")
             if not commission_ok:
                 report("commission_mismatch", "Deal commissions do not add up to the position's.")
+
+    for row, p in enumerate(open_positions, 1):
+        issues.extend(
+            _link_opening(p, by_order, ins.get(p.ticket, []), points, "Open Positions", row)
+        )
     return issues

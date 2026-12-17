@@ -313,6 +313,10 @@ def _summary(rows: list[Row], profile: FormatProfile) -> ReportSummary:
         for key, label in profile.summary_labels.items()
         if label in values
     }
+    # HTML writes a percentage ("26 266.84%"), XLSX the ratio it formats as one (262.6684)
+    level = values.get(profile.summary_labels["margin_level_pct"])
+    if level is not None and "%" not in level:
+        found["margin_level_pct"] = round(found["margin_level_pct"] * 100, 4)
     if "balance" not in found or "equity" not in found:
         raise ReportParseError("The report has no account summary (the file may be cut off).")
     return ReportSummary(**found)
@@ -376,7 +380,7 @@ def parse_report(data: bytes) -> ParsedReport:
         # "from None": the original message could quote the report's contents
         raise ReportParseError("The report has a value that cannot be read.") from None
 
-    # These two have not been checked on a real report: a problem in them is not fatal.
+    # A report without these still parses, and a problem in them is not fatal.
     optional: dict[str, list] = {}
     builders = {"Open Positions": _open_position, "Working Orders": _working_order}
     for name, build in builders.items():
@@ -391,10 +395,8 @@ def parse_report(data: bytes) -> ParsedReport:
             issues.append(Issue("section_unreadable", "error", name, None, message))
             continue
         issues += _missing_cells(name, records)
-        message = f"The {name} section was parsed but is untested on a real report."
-        issues.append(Issue("section_untested", "info", name, None, message))
 
-    issues += link(positions, orders, deals, points, profile)
+    issues += link(positions, optional["Open Positions"], orders, deals, points, profile)
     if header.margin_mode != "Hedge":
         message = "Not a hedge account: linking of positions to deals is unverified."
         issues.append(Issue("netting_account", "warning", None, None, message))

@@ -118,9 +118,10 @@ def test_open_positions_and_working_orders(html):
     (order,) = report.working_orders
     assert (order.type, order.volume_requested, order.price) == ("sell limit", 0.02, 3727.0)
 
+    # the made-up open position has no opening order or deal in this report
     assert [(i.code, i.severity, i.section) for i in report.issues] == [
-        ("section_untested", "info", "Open Positions"),
-        ("section_untested", "info", "Working Orders"),
+        ("opening_order_missing", "warning", "Open Positions"),
+        ("entry_deal_missing", "warning", "Open Positions"),
     ]
     assert report.positions == html.positions
     assert report.deals == html.deals
