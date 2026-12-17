@@ -8,6 +8,7 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/not_advice_notice.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../coach/data/coach_repository.dart';
+import '../../strategy_lab/widgets/strategy_lab_card.dart';
 import '../widgets/ai_setups_section.dart';
 
 /// تبويب "Signals" = بيانات حقيقية بس (R7a2؛ G1: التطبيق ذهب بس): الـ AI setups
@@ -30,6 +31,7 @@ class SignalsScreen extends ConsumerWidget {
           // فشل قسم بيضل بقسمه (رسالته + Try again)، فما في snackbar هون
           onRefresh: () {
             ref.invalidate(coachScenariosProvider);
+            StrategyLabSection.refresh(ref);
             return AiSetupsSection.refresh(ref);
           },
           color: context.colors.accent,

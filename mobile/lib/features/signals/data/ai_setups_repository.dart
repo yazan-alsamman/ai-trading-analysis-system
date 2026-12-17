@@ -329,6 +329,8 @@ AiSetupSize? aiSetupSizeFromJson(Json? json) {
     feasible: json.boolean('feasible') ?? true,
     warnings: aiReasons(json.raw['warnings']),
     source: json.string('source'),
+    balance: json.object('inputs')?.number('balance'),
+    riskPerTradePct: json.object('inputs')?.number('risk_per_trade_pct'),
   );
 }
 

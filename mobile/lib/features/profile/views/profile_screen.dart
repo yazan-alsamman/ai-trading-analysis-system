@@ -11,12 +11,16 @@ import '../../../models/user_model.dart';
 import '../../auth/auth_state.dart';
 import '../../community/view_models/expert_conversations_view_model.dart';
 import '../../community/widgets/unread_badge.dart';
+import '../../risk/models/risk_profile.dart';
+import '../../risk/view_models/risk_profile_providers.dart';
+import '../../risk/views/risk_limits_screen.dart';
 import '../view_models/profile_view_model.dart';
 import '../widgets/profile_identity_card.dart';
 
-/// تبويب Profile: بطاقة الهوية + أربع وجهات (الخطة، كلمة المرور والأمان،
-/// الإعدادات، المساعدة وحول) + تسجيل الخروج. كل التفاصيل بشاشاتها الفرعية،
-/// فالتبويب بينقرا بنظرة وحدة بدون سكرول.
+/// تبويب Profile: بطاقة الهوية + مجموعة "Trading" (حدود المخاطرة وتفضيلات
+/// الإشعارات، R9 USER DECISION 2026-12-13) + تلات وجهات (كلمة المرور والأمان،
+/// الإعدادات، المساعدة وحول) + تسجيل الخروج. كل التفاصيل بشاشاتها الفرعية.
+/// (Y2: صف "Plan" انحذف مع شاشته: ما في خطط للتطبيق، بس خطط الخبراء.)
 ///
 /// الدور المعماري: **View** - بترسم [ProfileState] بس، وكل فعل بيروح
 /// لـ [ProfileViewModel] أو لشاشة فرعية.
@@ -70,14 +74,9 @@ class ProfileScreen extends ConsumerWidget {
       // (نفس مصدر حارس المسار: authStateProvider)
       if (ref.watch(authStateProvider) case SignedIn(:final user) when user.role == UserRole.expert)
         const _ExpertDashboardGroup(),
+      const _TradingGroup(),
       SettingsGroup(
         children: [
-          SettingsTile(
-            icon: Icons.workspace_premium_outlined,
-            title: l10n.profilePlan,
-            subtitle: l10n.toolPlansSubtitle,
-            onTap: context.pushPlans,
-          ),
           SettingsTile(
             icon: Icons.lock_outline_rounded,
             title: l10n.passwordAndSecurity,
@@ -135,6 +134,40 @@ class ProfileScreen extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// R9: "Trading" = حدود المخاطرة (ملخّص من الخادم) + تفضيلات الإشعارات
+class _TradingGroup extends ConsumerWidget {
+  const _TradingGroup();
+
+  static String _riskSubtitle(AppLocalizations l10n, AsyncValue<RiskProfile> state) {
+    final profile = state.valueOrNull;
+    if (profile == null) return l10n.riskLimitsRowHint;
+    if (!profile.isSet) return l10n.riskLimitsNotSet;
+    return riskLimitsSummary(l10n, profile);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    return SettingsGroup(
+      title: l10n.tradingGroup,
+      children: [
+        SettingsTile(
+          icon: Icons.shield_outlined,
+          title: l10n.riskLimits,
+          subtitle: _riskSubtitle(l10n, ref.watch(riskProfileProvider)),
+          onTap: context.pushRiskLimits,
+        ),
+        SettingsTile(
+          icon: Icons.notifications_none_rounded,
+          title: l10n.notificationPreferences,
+          subtitle: l10n.chooseAlerts,
+          onTap: context.pushNotificationPreferences,
+        ),
+      ],
     );
   }
 }

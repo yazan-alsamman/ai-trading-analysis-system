@@ -126,12 +126,18 @@ final class Quote {
     required this.reference,
     required this.time,
     this.closed = false,
+    this.serverChangePercent,
+    this.serverChangeAbs,
+    this.high24h,
+    this.low24h,
+    this.marketClosed,
   });
 
   final String symbol;
   final double price;
 
-  /// السعر قبل 24 ساعة
+  /// السعر قبل 24 ساعة. Y2: من الخادم (`ref_price` = إغلاق شمعة الدقيقة قبل
+  /// آخر شمعة بـ 24 ساعة بالظبط) لما `GET …/quote` موجود، وإلا من شموع الساعة.
   final double reference;
   final DateTime time;
 
@@ -139,8 +145,33 @@ final class Quote {
   /// آخر سعر قبل الإغلاق و[time] وقته. المحاكاة ما بتسكّر أبدًا.
   final bool closed;
 
-  /// نسبة التغيّر خلال 24 ساعة (+0.45 = +0.45%)
-  double get changePercent => reference == 0 ? 0 : (price - reference) / reference * 100;
+  /// Y2: `change_24h` / `change_24h_abs` من الخادم - صالحين لـ [price] تبع
+  /// القراءة بس (نبضة حيّة = سعر جديد بلاهن، التغيّر من [reference])
+  final double? serverChangePercent;
+  final double? serverChangeAbs;
+
+  /// Y2: `high_24h` / `low_24h` من الخادم (null = ما انبعتوا: ما في سطر نطاق)
+  final double? high24h;
+  final double? low24h;
+
+  /// Y2: `market_closed` من الخادم: true = السوق مسكّر حتى لو تقويم الجلسة
+  /// بيقول مفتوح. null = ما بنعرف (خادم قديم، كاش، نبضة حيّة).
+  final bool? marketClosed;
+
+  /// نسبة التغيّر خلال 24 ساعة (+0.45 = +0.45%): رقم الخادم للسعر يلي إجا
+  /// معه، وبين القراءات (live − ref) / ref (نفس المرجع، فبيضل متطابق)
+  double get changePercent =>
+      serverChangePercent ?? (reference == 0 ? 0 : (price - reference) / reference * 100);
+
+  /// التغيّر بالسعر (رقم الخادم، وإلا price − reference)
+  double get changeAbs => serverChangeAbs ?? price - reference;
+
+  /// نطاق 24 ساعة معروف من الخادم؟
+  bool get hasRange {
+    final h = high24h;
+    final l = low24h;
+    return h != null && l != null && h > 0 && l > 0 && l <= h;
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -149,10 +180,26 @@ final class Quote {
       other.price == price &&
       other.reference == reference &&
       other.time == time &&
-      other.closed == closed;
+      other.closed == closed &&
+      other.serverChangePercent == serverChangePercent &&
+      other.serverChangeAbs == serverChangeAbs &&
+      other.high24h == high24h &&
+      other.low24h == low24h &&
+      other.marketClosed == marketClosed;
 
   @override
-  int get hashCode => Object.hash(symbol, price, reference, time, closed);
+  int get hashCode => Object.hash(
+        symbol,
+        price,
+        reference,
+        time,
+        closed,
+        serverChangePercent,
+        serverChangeAbs,
+        high24h,
+        low24h,
+        marketClosed,
+      );
 }
 
 /// حالة تدفّق الأسعار (نفس حالات الويب)

@@ -9,6 +9,7 @@ import '../../../core/network/api_exception.dart';
 import '../data/notification_test_repository.dart';
 import '../models/notification_preferences.dart';
 import 'notification_preferences_view_model.dart';
+import 'push_messages.dart';
 
 /// بعد أي إرسال: كل أزرار "Send test" معطّلة هالمدة (الطلب كلفته 5 من الحدّ)
 const kNotificationTestCooldown = Duration(seconds: 30);
@@ -102,6 +103,10 @@ class NotificationTestController extends Notifier<NotificationTestState> {
       outcome = NotificationTestFailed(e);
     }
     _startCooldown(reachedServer);
+    // R10a: الـ Push التجريبي وصل والشاشة مفتوحة = تأكيد بالتطبيق (الواجهة ما بتعرض إشعار نظام)
+    if (outcome is NotificationTestSent && channel == NotificationChannel.push && ref.exists(pushForegroundProvider)) {
+      ref.read(pushForegroundProvider.notifier).expectTestPush();
+    }
     return outcome;
   }
 

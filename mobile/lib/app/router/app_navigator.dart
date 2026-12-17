@@ -105,6 +105,24 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.chartAnalysis(analysisId));
   }
 
+  /// R7c: مختبر الاستراتيجيات من تبويب Signals
+  Future<void> pushStrategyLab() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.strategyLab);
+  }
+
+  /// R7c: نتيجة اختبار سابق (من المختبر)
+  Future<void> pushBacktestResult(String backtestId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.backtestResult(backtestId));
+  }
+
+  /// R7d: إنشاء استراتيجية ([strategyId] null) أو تعديل قواعدها - نفس حماية الضغطة المزدوجة
+  Future<void> pushCustomStrategyEditor({String? strategyId}) async {
+    if (!_claimPush()) return;
+    await _router.push<Object?>(strategyId == null ? AppRoutes.customStrategyNew : AppRoutes.customStrategyEdit(strategyId));
+  }
+
   /// المدرّب التدريبي من تبويب Signals
   Future<void> pushCoach() async {
     if (!_claimPush()) return;
@@ -119,10 +137,6 @@ extension AppNavigator on BuildContext {
 
   /// "جرّب مرة تانية": الجلسة الجديدة محل المنتهية
   void replaceCoachSession(String sessionId) => _router.pushReplacement(AppRoutes.coachSession(sessionId));
-
-  // ── Membership ────────────────────────────────────────────
-
-  Future<void> pushPlans() => _router.push<void>(AppRoutes.plans);
 
   // ── Community ─────────────────────────────────────────────
 
@@ -181,11 +195,26 @@ extension AppNavigator on BuildContext {
 
   Future<void> pushNotifications() => _router.push<void>(AppRoutes.notifications);
 
+  /// R10a: ضغطة إشعار هاتف بلا شاشة إلها → صندوق الإشعارات (تبويب Home، فوق جذره)
+  void goToNotifications() => _router.go(AppRoutes.notifications);
+
   Future<void> pushEditProfile() => _router.push<void>(AppRoutes.editProfile);
 
   Future<void> pushSecurity() => _router.push<void>(AppRoutes.security);
 
   Future<void> pushNotificationPreferences() => _router.push<void>(AppRoutes.notificationPreferences);
+
+  /// R9: حدود المخاطرة (Profile → Trading)
+  Future<void> pushRiskLimits() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.riskLimits);
+  }
+
+  /// R9: حدود المخاطرة من قسم الحجم بتفاصيل الـ setup (نفس التبويب، الرجوع = الـ setup)
+  Future<void> pushSetupRiskLimits(String setupId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.aiSetupRiskLimits(setupId, tab: _currentTab));
+  }
 
   Future<void> pushSettings() => _router.push<void>(AppRoutes.appSettings);
 

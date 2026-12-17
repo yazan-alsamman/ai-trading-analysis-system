@@ -449,7 +449,16 @@ void main() {
 
       calls.clear();
       works = false;
-      expect(await launcher.openExternal(uri), isFalse);
+      // capture the launcher's expected failure log (checked, not printed)
+      final logs = <String?>[];
+      final print = debugPrint;
+      debugPrint = (message, {wrapWidth}) => logs.add(message);
+      try {
+        expect(await launcher.openExternal(uri), isFalse);
+      } finally {
+        debugPrint = print;
+      }
+      expect(logs.single, startsWith('ExternalLinkLauncher:'));
       expect([for (final c in calls) c.$2], [LaunchMode.externalApplication], reason: 'no in-app attempt');
 
       calls.clear();

@@ -4,6 +4,7 @@ import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/brand_mark.dart';
 import '../../../core/widgets/offline_banner.dart';
 import '../../../core/widgets/page_header.dart';
+import '../../../core/widgets/whole_word_title.dart';
 import '../../../l10n/app_localizations.dart';
 import 'auth_backdrop.dart';
 
@@ -126,7 +127,7 @@ class AuthHeader extends StatelessWidget {
         const SizedBox(height: AppSpacing.xl),
         Semantics(
           header: true,
-          child: Text(title, style: text.displayMedium!.copyWith(color: c.fg)),
+          child: WholeWordTitle(title, style: text.displayMedium!.copyWith(color: c.fg)),
         ),
         if (subtitle != null) ...[
           const SizedBox(height: AppSpacing.xs),

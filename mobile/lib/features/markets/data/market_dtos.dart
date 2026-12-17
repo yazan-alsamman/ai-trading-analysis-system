@@ -1,4 +1,5 @@
 import '../../../core/data/json.dart';
+import '../../risk/models/position_size.dart';
 import '../models/instrument_catalog.dart';
 import '../models/market_models.dart';
 
@@ -7,7 +8,7 @@ import '../models/market_models.dart';
 // وعقد الأسعار بـ web/src/services/schemas.ts (QuoteSchema).
 
 /// `InstrumentRead`: id, symbol, source, market, base_asset, quote_asset,
-/// price_precision, is_active, session_calendar (R7a3)
+/// price_precision, is_active, session_calendar (R7a3), contract specs (R9)
 final class InstrumentDto {
   const InstrumentDto({
     required this.id,
@@ -17,6 +18,7 @@ final class InstrumentDto {
     required this.isActive,
     this.source,
     this.sessionCalendar,
+    this.spec,
   });
 
   final String? id;
@@ -31,6 +33,9 @@ final class InstrumentDto {
   /// R7a3: `session_calendar` as sent (parsed by `SessionCalendar.tryParse`)
   final Object? sessionCalendar;
 
+  /// R9: مواصفات العقد (`contract_size`، `lot_step`، ...) لتقدير الحجم؛ null = ناقصة
+  final ContractSpec? spec;
+
   factory InstrumentDto.fromJson(Json json) => InstrumentDto(
         id: json.string('id'),
         symbol: json.string('symbol'),
@@ -39,6 +44,7 @@ final class InstrumentDto {
         pricePrecision: json.integer('price_precision'),
         isActive: json.boolean('is_active'),
         sessionCalendar: json.raw['session_calendar'],
+        spec: ContractSpec.fromJson(json),
       );
 
   Map<String, Object?> toJson() => {
@@ -49,6 +55,7 @@ final class InstrumentDto {
         'price_precision': pricePrecision,
         'is_active': isActive,
         if (sessionCalendar != null) 'session_calendar': sessionCalendar,
+        ...?spec?.toJson(),
       };
 
   /// null = مش صالحة للعرض (رمز ناقص، سوق غير مدعوم، أو موقوفة)

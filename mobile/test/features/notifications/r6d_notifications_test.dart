@@ -629,10 +629,10 @@ void main() {
       await flushRealtime();
       expect(connector.channels, hasLength(2));
 
-      c.read(simulatedOfflineProvider.notifier).state = true;
+      c.read(networkStatusProvider.notifier).set(NetworkStatus.offline);
       await flushRealtime();
       expect(connector.last.closedByClient, isTrue);
-      c.read(simulatedOfflineProvider.notifier).state = false;
+      c.read(networkStatusProvider.notifier).set(NetworkStatus.online);
       await flushRealtime();
       await flushRealtime();
       expect(connector.channels, hasLength(3));

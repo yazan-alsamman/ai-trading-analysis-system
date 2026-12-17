@@ -14,7 +14,7 @@ import 'auth_interceptor.dart';
 // - أي فشل بيطلع [ApiException] بس (ولا مرة DioException).
 // - الـ token والـ refresh: [AuthInterceptor] ([useAuth]، بيضيفه apiClientProvider).
 // - ملفات (multipart): [multipart] - نفس الـ token والـ refresh والأخطاء، ومهلة
-//   اختيارية (60 ث لتحليل صورة الشارت).
+//   اختيارية (Y2: 150 ث إرسال واستلام لتحليل صورة الشارت) و[CancelToken] اختياري.
 // - 429 ما بينعاد أبدًا: ApiException(rateLimited) فيها retryAfter للمتّصل.
 // - الـ repositories بتاخد [ApiClient] وبتحوّل الـ JSON لـ models (متل الـ DTOs
 //   الموجودة). [decode] بيرمي → ApiException(server): استجابة ما بتنفهم.
@@ -98,6 +98,7 @@ final class ApiClient {
     Duration? timeout,
     required JsonDecoder<T> decode,
     Options? options,
+    CancelToken? cancelToken,
   }) {
     final form = FormData();
     for (final entry in fields.entries) {
@@ -119,7 +120,7 @@ final class ApiClient {
       sendTimeout: timeout ?? base.sendTimeout,
       receiveTimeout: timeout ?? base.receiveTimeout,
     );
-    return _send(() => dio.request<Object?>(path, data: form, options: opts), decode);
+    return _send(() => dio.request<Object?>(path, data: form, options: opts, cancelToken: cancelToken), decode);
   }
 
   Future<T> _send<T>(Future<Response<Object?>> Function() request, JsonDecoder<T> decode) async {

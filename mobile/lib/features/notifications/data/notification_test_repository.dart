@@ -14,7 +14,7 @@ import '../models/notification_preferences.dart';
 // `{notification_id, deliveries [{channel, target, status}]}`، status =
 // pending | sent | failed | skipped (القناة مطفية عالخادم = `skipped`، مش خطأ).
 // telegram بلا ربط → 409؛ ما انعمل الاختبار → 503؛ كلفته 5 من حدّ الطلبات.
-// التطبيق بيبعت `telegram` و `email` بس (Push مخفي لحد R10).
+// التطبيق بيبعت `telegram` و `email` و `push` (R10a).
 
 /// telegram مش مربوط (409)
 final class NotificationTestNotLinkedException implements Exception {

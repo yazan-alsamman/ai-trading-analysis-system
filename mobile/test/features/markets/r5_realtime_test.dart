@@ -437,12 +437,12 @@ void main() {
       expect(connector.channels, hasLength(2));
       expect(connector.last.opsOf('subscribe'), ['candles:srv-gold:1m']);
 
-      c.read(simulatedOfflineProvider.notifier).state = true;
+      c.read(networkStatusProvider.notifier).set(NetworkStatus.offline);
       await flushRealtime();
       expect(connector.last.closedByClient, isTrue);
       await timers.elapse(const Duration(minutes: 2));
       expect(connector.channels, hasLength(2));
-      c.read(simulatedOfflineProvider.notifier).state = false;
+      c.read(networkStatusProvider.notifier).set(NetworkStatus.online);
       await flushRealtime();
       await flushRealtime();
       expect(connector.channels, hasLength(3));
@@ -481,7 +481,7 @@ void main() {
 
     test('offline wins over the socket state', () {
       container.read(_fakeRealtimeState.notifier).state = RealtimeState.reconnecting;
-      container.read(simulatedOfflineProvider.notifier).state = true;
+      container.read(networkStatusProvider.notifier).set(NetworkStatus.offline);
       expect(gold(), FeedStatus.offline);
     });
   });

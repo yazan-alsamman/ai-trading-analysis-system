@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/app_navigator.dart';
+import '../../../core/format/unit_text.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
@@ -225,7 +226,7 @@ class _StepSheetState extends State<_StepSheet> {
             CoachServerText(s.title(l10n.isArabic), style: context.textTheme.titleMedium),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              l10n.coachAccountLine(coachMoney(s.initialBalance), '${s.leverage}'),
+              l10n.coachAccountLine(coachMoney(s.initialBalance), UnitText(l10n).leverage(s.leverage.toDouble())),
               style: context.textTheme.bodySmall,
             ),
             const SizedBox(height: AppSpacing.md),

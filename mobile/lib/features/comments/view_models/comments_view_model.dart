@@ -41,6 +41,10 @@ class CommentsViewModel extends AutoDisposeFamilyAsyncNotifier<List<Comment>, Co
   bool _loadingMore = false;
   bool _disposed = false;
 
+  /// AUD1a: تعليق رئيسي → offset صفحة ردوده الجاية (بس يلي إلهن ردود كمان)
+  final Map<String, int> _moreReplies = {};
+  final Set<String> _loadingReplies = {};
+
   @override
   Future<List<Comment>> build(CommentThread thread) async {
     _disposed = false;
@@ -64,6 +68,9 @@ class CommentsViewModel extends AutoDisposeFamilyAsyncNotifier<List<Comment>, Co
     final page = await _source.commentsPage(thread.id, languageCode: language, offset: 0);
     _hasMore = page.hasMore;
     _nextOffset = page.nextOffset;
+    _moreReplies
+      ..clear()
+      ..addAll(page.moreReplies);
     return _ordered([for (final c in page.items) if (!_pendingDeletes.isPending(c.id)) c]);
   }
 
@@ -108,6 +115,7 @@ class CommentsViewModel extends AutoDisposeFamilyAsyncNotifier<List<Comment>, Co
       if (_disposed) return;
       _hasMore = page.hasMore;
       _nextOffset = page.nextOffset;
+      _moreReplies.addAll(page.moreReplies);
       final list = state.valueOrNull ?? current;
       final ids = {for (final c in list) c.id};
       state = AsyncData(_ordered([
@@ -117,6 +125,46 @@ class CommentsViewModel extends AutoDisposeFamilyAsyncNotifier<List<Comment>, Co
       ]));
     } finally {
       _loadingMore = false;
+    }
+  }
+
+  /// AUD1a: هالتعليق إله ردود ما وصلت بعد ("Show more replies")
+  bool hasMoreReplies(String commentId) => _moreReplies.containsKey(commentId) && _source is RepliesPagingSource;
+
+  /// في تعليق ردوده مش كلها محمّلة (العدد بالعنوان بيتخبّى متل الصفحات)
+  bool get hasAnyMoreReplies => _moreReplies.isNotEmpty && _source is RepliesPagingSource;
+
+  bool isLoadingReplies(String commentId) => _loadingReplies.contains(commentId);
+
+  /// AUD1a: صفحة الردود الجاية لتعليق رئيسي (المكرّر بينشال). الخطأ بيوصل للمنادي.
+  Future<void> loadMoreReplies(String parentId) async {
+    if (_source case final RepliesPagingSource source) {
+      await _loadReplies(source, parentId);
+    }
+  }
+
+  Future<void> _loadReplies(RepliesPagingSource source, String parentId) async {
+    final offset = _moreReplies[parentId];
+    if (offset == null || state.valueOrNull == null) return;
+    if (!_loadingReplies.add(parentId)) return;
+    try {
+      _requireOnline();
+      final page = await source.repliesPage(arg.id, parentId, offset: offset);
+      if (_disposed) return;
+      if (page.hasMore) {
+        _moreReplies[parentId] = page.nextOffset;
+      } else {
+        _moreReplies.remove(parentId);
+      }
+      final list = state.valueOrNull ?? const <Comment>[];
+      final ids = {for (final c in list) c.id};
+      state = AsyncData(_ordered([
+        ...list,
+        for (final c in page.items)
+          if (ids.add(c.id) && !_pendingDeletes.isPending(c.id)) c,
+      ]));
+    } finally {
+      _loadingReplies.remove(parentId);
     }
   }
 

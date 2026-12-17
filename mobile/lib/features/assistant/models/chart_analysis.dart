@@ -215,10 +215,19 @@ final class ChartAnalysisResult {
     this.reader,
     this.readerSkipped,
     this.triad,
+    this.imageSha256,
+    this.language,
   });
 
   final String id;
   final DateTime createdAt;
+
+  /// Y2: `image.sha256` (بصمة الصورة المرفوعة، الصورة نفسها ما بتنحفظ): "Check
+  /// result" بيلاقي فيها نتيجة محاولة انقطعت من `GET /analysis/chart-image`
+  final String? imageSha256;
+
+  /// `language` (`ar` / `en`): لغة الطلب
+  final String? language;
 
   /// `ok` / `not_chart` / `refused` / `error` (السجل) - الـ POST الناجح دايمًا `ok`
   final String status;
@@ -297,6 +306,11 @@ enum ChartFailureKind {
 
   /// الطلب طوّل على الجهاز
   timeout,
+
+  /// Y2: انقطع الطلب بعد ما انبعت (مهلة 150 ث أو الاتصال وقع): الخادم ممكن
+  /// يكون خلّص وحفظ النتيجة → "This is taking longer than expected" + "Check
+  /// result" (نفس البايتات، بلا حساب إذا خلّص)
+  takingLong,
 
   /// ما في اتصال: ما انبعت شي
   offline,

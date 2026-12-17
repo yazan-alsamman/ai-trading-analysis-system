@@ -107,6 +107,24 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
     }
   }
 
+  /// AUD1a: التعليقات يلي عم تتحمّل ردودها (الزر بيبيّن التحميل)
+  final Set<String> _loadingReplies = {};
+
+  Future<void> _loadMoreReplies(BuildContext context, String parentId) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _loadingReplies.add(parentId));
+    try {
+      await ref.read(commentsViewModelProvider(thread).notifier).loadMoreReplies(parentId);
+    } catch (error) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(commentErrorTextFor(l10n, error, thread.target))));
+    } finally {
+      if (mounted) setState(() => _loadingReplies.remove(parentId));
+    }
+  }
+
   Future<void> _loadMore(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context)!;
@@ -129,7 +147,7 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
     final threads = vm.supportsThreads;
     final hasMore = threads && vm.hasMore;
     // العدد (متل `comments_count`): المخفي ما بينحسب؛ صفحات كمان → بدون رقم
-    final count = list == null || hasMore ? null : list.where((c) => !c.hidden).length;
+    final count = list == null || hasMore || vm.hasAnyMoreReplies ? null : list.where((c) => !c.hidden).length;
 
     // عناصر القائمة تحت العنوان (كل وحدة بتنبنى بس لما توصل للشاشة)
     final List<WidgetBuilder> body = comments.when(
@@ -161,8 +179,10 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
           ];
         }
         final rows = threadComments(list, complete: !hasMore);
+        // AUD1a: آخر صف بكل مجموعة (رئيسي + ردوده) → "Show more replies" إذا في ردود كمان
+        String groupOf(CommentRow row) => row.depth == 0 ? row.comment.id : row.comment.parentId ?? row.comment.id;
         return [
-          for (final row in rows)
+          for (final (i, row) in rows.indexed) ...[
             (context) => _CommentTile(
                   key: ValueKey(row.comment.id),
                   comment: row.comment,
@@ -171,6 +191,23 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
                   onReply: threads && !row.comment.hidden ? () => _setMode(_ReplyTo(row.comment)) : null,
                   onEdit: threads && row.comment.canEdit ? () => _setMode(_Editing(row.comment)) : null,
                 ),
+            if ((i == rows.length - 1 || groupOf(rows[i + 1]) != groupOf(row)) && vm.hasMoreReplies(groupOf(row)))
+              (context) => Padding(
+                    key: ValueKey('more-replies-${groupOf(row)}'),
+                    // نفس إزاحة الردود
+                    padding: const EdgeInsetsDirectional.only(start: AppSpacing.xxl, bottom: AppSpacing.md),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: AppButton.ghost(
+                        label: l10n.commentsShowMoreReplies,
+                        icon: Icons.expand_more_rounded,
+                        compact: true,
+                        loading: _loadingReplies.contains(groupOf(row)),
+                        onPressed: () => _loadMoreReplies(context, groupOf(row)),
+                      ),
+                    ),
+                  ),
+          ],
           if (hasMore)
             (context) => Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.xs),

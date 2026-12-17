@@ -138,6 +138,11 @@ final marketStatusProvider = Provider.family<MarketStatus?, String>((ref, symbol
   final session = ref.watch(marketSessionProvider(symbol));
   if (session == null) return null;
   if (!session.open) return MarketStatus.closed(opensAt: session.nextOpen);
+  // Y2: `market_closed: true` من `GET …/quote` = مسكّر حتى لو التقويم بيقول
+  // مفتوح (عطلة ما بالتقويم، توقّف التدفّق). وقت الفتح مش معروف = بلا "Opens …".
+  if (ref.watch(quoteProvider(symbol).select((q) => q?.marketClosed)) ?? false) {
+    return const MarketStatus.closed();
+  }
   ref.watch(appActiveProvider);
   final connected = ref.watch(realtimeStateProvider) == RealtimeState.connected;
   final last = ref.watch(quoteProvider(symbol).select((q) => q?.time));

@@ -34,14 +34,12 @@ import 'package:trading_app/features/markets/data/market_data_repository.dart';
 import 'package:trading_app/features/markets/models/instrument_catalog.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
 import 'package:trading_app/features/markets/data/market_status.dart';
-import 'package:trading_app/features/membership/data/membership_repository.dart';
-import 'package:trading_app/features/membership/models/membership_models.dart';
 import 'package:trading_app/features/news/data/news_repository.dart';
 import 'package:trading_app/features/news/models/news_models.dart';
-import 'package:trading_app/features/notifications/data/notification_permission_service.dart';
 import 'package:trading_app/features/notifications/data/notification_preferences_repository.dart';
 import 'package:trading_app/features/notifications/data/notifications_repository.dart';
 import 'package:trading_app/features/notifications/data/push_device_repository.dart';
+import 'package:trading_app/features/notifications/data/push_platform.dart';
 import 'package:trading_app/features/notifications/data/notification_test_repository.dart';
 import 'package:trading_app/features/notifications/data/telegram_link_repository.dart';
 import 'package:trading_app/l10n/app_localizations.dart';
@@ -54,6 +52,8 @@ import 'fake_api.dart';
 import 'fake_instrument_resolver.dart';
 import 'fake_market.dart';
 import 'fake_auth_api.dart';
+import 'fake_risk_profile.dart';
+import 'package:trading_app/features/risk/data/risk_profile_repository.dart';
 import 'fake_news_repository.dart';
 import 'fake_posts_repository.dart';
 import 'fake_experts.dart';
@@ -67,6 +67,8 @@ import 'fake_chat.dart';
 import 'fake_expert_studio.dart';
 import 'fake_expert_subscribers.dart';
 import 'fake_notifications.dart';
+import 'fake_push.dart';
+import 'package:trading_app/core/web/web_view_health.dart';
 import 'fake_assistant.dart';
 import 'fake_coach.dart';
 import 'package:trading_app/features/assistant/data/assistant_repository.dart';
@@ -194,6 +196,8 @@ Future<ProviderScope> testScope(
       apiConfigProvider.overrideWithValue(const ApiConfig(baseUrl: kTestApiBaseUrl)),
       apiHttpAdapterProvider.overrideWith((ref) => FakeAiSetupsServer().adapter),
       realtimeClientProvider.overrideWithValue(null),
+      // AUD1a: نسخة الـ WebView مش معروفة بالاختبارات (ولا مرة WebView حقيقي) → ما في تلميح
+      webViewUserAgentProvider.overrideWith((ref) async => null),
       // G1: التنبيهات على الخادم بالتطبيق؛ بالاختبارات بالذاكرة
       alertsRepositoryProvider.overrideWith((ref) {
         ref.watch(cacheOwnerProvider);
@@ -219,13 +223,9 @@ Future<ProviderScope> testScope(
         (ref) => FakeNotificationTestRepository(ref.watch(_fakeNotificationServerProvider)),
       ),
       expertSubscribersRepositoryProvider.overrideWith((ref) => FakeExpertSubscribersRepository()),
-      notificationPermissionServiceProvider.overrideWith(
-        (ref) => SimulatedNotificationPermissionService(
-          ref.watch(sharedPreferencesProvider),
-          initial: prefs.containsKey(SimulatedNotificationPermissionService.storageKey) ? null : PushPermission.granted,
-        ),
-      ),
-      pushDeviceRepositoryProvider.overrideWith((ref) => SimulatedPushDeviceRepository()),
+      // R10a: FCM وهمي (الهاتف بيسمح بالإشعارات) + تسجيل الجهاز بالذاكرة
+      pushPlatformProvider.overrideWith((ref) => FakePushPlatform()),
+      pushDeviceRepositoryProvider.overrideWith((ref) => FakePushDeviceRepository()),
       // R8: خبراء واشتراكات وهمية (test/helpers)، بلا اشتراكات افتراضيًا
       expertsRepositoryProvider.overrideWith((ref) => FakeExpertsRepository()),
       expertSubscriptionsRepositoryProvider.overrideWith((ref) => FakeExpertSubscriptionsRepository()),
@@ -240,6 +240,9 @@ Future<ProviderScope> testScope(
       chartImagePickerProvider.overrideWith((ref) => FakeChartImagePicker()),
       // C1: المدرّب حقيقي دايمًا؛ الافتراضي مطفي (كرت Signals مخفي، ولا شبكة)
       coachRepositoryProvider.overrideWith((ref) => FakeCoachServer.off()),
+      // R9: حدود المخاطرة على خادم بالذاكرة (الافتراضي = "مش محدد"، ولا مرة الشبكة)
+      // (اختبار بدو خادم معيّن: `riskServerOverride(server)` بـ overrides)
+      riskProfileRepositoryProvider.overrideWith((ref) => ref.watch(testRiskServerProvider)),
       ...overrides,
     ],
     child: child,
@@ -297,6 +300,14 @@ final class FakeConnectivitySource implements ConnectivitySource, ConnectionType
 /// override الاتصال الوهمي (لـ ProviderContainer مباشر كمان)
 Override connectivityOverride([FakeConnectivitySource? source]) =>
     connectivitySourceProvider.overrideWithValue(source ?? FakeConnectivitySource());
+
+/// R10b (بدل "Simulate offline" المحذوف): الجهاز offline من أول فريم (قبل أول
+/// قراءة كمان). رجوع الاتصال: `networkStatusProvider.notifier).set(online)` أو
+/// [FakeConnectivitySource.emit].
+List<Override> offlineFromStart([FakeConnectivitySource? device]) => [
+      connectivityOverride(device ?? FakeConnectivitySource(NetworkStatus.offline)),
+      networkStatusProvider.overrideWith(() => NetworkStatusViewModel(initial: NetworkStatus.offline)),
+    ];
 
 /// جلسة محفوظة على الجهاز (متل ما بتضل بعد ما المستخدم سكّر التطبيق وهو داخل):
 /// [prefs] (بيانات المستخدم) و[secure] (الـ tokens: access + refresh صالح 14 يوم)،
@@ -485,19 +496,3 @@ void expectArrowBesideTitle(
   expect(a.width, greaterThanOrEqualTo(48));
   expect(a.height, greaterThanOrEqualTo(48));
 }
-
-/// مستودع عضوية وهمي بخطة حالية محددة (متل ما رح يرجّع الـ backend)
-final class FakeMembershipRepository implements MembershipRepository {
-  const FakeMembershipRepository(this.plan);
-
-  final PlanId? plan;
-
-  @override
-  Future<MembershipCatalog> fetchCatalog() async => kMembershipCatalog;
-
-  @override
-  Future<PlanId?> fetchCurrentPlan() async => plan;
-}
-
-Override currentPlanIs(PlanId? plan) =>
-    membershipRepositoryProvider.overrideWithValue(FakeMembershipRepository(plan));

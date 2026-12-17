@@ -17,7 +17,6 @@ import 'package:trading_app/features/auth/views/otp_screen.dart';
 import 'package:trading_app/features/community/views/community_screen.dart';
 import 'package:trading_app/features/home/views/home_screen.dart';
 import 'package:trading_app/features/markets/widgets/price_chart.dart';
-import 'package:trading_app/features/membership/views/plans_screen.dart';
 import 'package:trading_app/features/news/widgets/news_card.dart';
 import 'package:trading_app/features/notifications/views/notifications_screen.dart';
 import 'package:trading_app/features/profile/views/profile_screen.dart';
@@ -43,7 +42,6 @@ const _screens = [
   _Screen('Notifications', home: NotificationsScreen()),
   _Screen('Profile', home: ProfileScreen()),
   _Screen('Settings', home: SettingsScreen()),
-  _Screen('Plans', home: PlansScreen()),
   _Screen('Welcome', route: AppRoutes.welcome),
   _Screen('Log in', route: AppRoutes.login),
   _Screen('Create account', route: AppRoutes.registration),

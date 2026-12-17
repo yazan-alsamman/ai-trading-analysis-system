@@ -10,6 +10,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/headings.dart';
 import '../../../core/widgets/page_header.dart';
+import '../../../core/widgets/whole_word_title.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../comments/models/comment.dart';
 import '../../comments/widgets/comments_sheet.dart';
@@ -102,7 +103,7 @@ class NewsDetailScreen extends ConsumerWidget {
                 children: [
                   Eyebrow(newsByline(l10n, article, now)),
                   const SizedBox(height: AppSpacing.xs),
-                  Semantics(header: true, child: Text(article.title, style: text.displaySmall)),
+                  Semantics(header: true, child: WholeWordTitle(article.title, style: text.displaySmall)),
                   const SizedBox(height: AppSpacing.md),
                   Wrap(
                     spacing: AppSpacing.xs,

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/network_status.dart';
 import '../../../core/theme/theme_context.dart';
+import '../../../core/web/web_view_health.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/feedback_states.dart';
 import '../../../l10n/app_localizations.dart';
@@ -60,6 +61,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   bool _offline = false;
   bool _loading = false;
   bool _error = false;
+
+  /// AUD1a: الخطأ سببه الشهادة / TLS (تلميح تاريخ ووقت الجهاز)
+  bool _certificateError = false;
   double _progress = 0;
   bool _closed = false;
   Timer? _timeout;
@@ -114,6 +118,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   void _load() {
     _error = false;
+    _certificateError = false;
     _loading = true;
     _progress = 0;
     _armTimeout();
@@ -164,9 +169,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     _changed();
   }
 
-  void _onMainFrameError() {
+  void _onMainFrameError({WebLoadError kind = WebLoadError.general}) {
     if (!mounted || _closed) return;
     _timeout?.cancel();
+    // خطأ الشهادة بيضل هو السبب حتى لو إجا بعده "خطأ" عادي لنفس التحميل
+    if (kind == WebLoadError.certificate) _certificateError = true;
     _error = true;
     _loading = false;
     _changed();
@@ -214,7 +221,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           if (_error)
             ColoredBox(
               color: c.canvas,
-              child: _CheckoutErrorState(onRetry: _load, onClose: () => _close(CheckoutOutcome.closed)),
+              child: _CheckoutErrorState(
+                certificate: _certificateError,
+                onRetry: _load,
+                onClose: () => _close(CheckoutOutcome.closed),
+              ),
             ),
         ],
       );
@@ -249,6 +260,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     : null,
               ),
               Divider(height: 1, thickness: 1, color: c.hairline),
+              if (!_offline) const WebViewUpdateHint(),
               Expanded(child: content),
             ],
           ),
@@ -307,8 +319,10 @@ class _CheckoutHeader extends StatelessWidget {
 
 /// الصفحة ما انحمّلت: ليش + "Try again" + "Close" (ما انسحب شي)
 class _CheckoutErrorState extends StatelessWidget {
-  const _CheckoutErrorState({required this.onRetry, required this.onClose});
+  const _CheckoutErrorState({required this.certificate, required this.onRetry, required this.onClose});
 
+  /// AUD1a: خطأ شهادة → عنوان + "Check your phone's date and time"
+  final bool certificate;
   final VoidCallback onRetry;
   final VoidCallback onClose;
 
@@ -333,10 +347,18 @@ class _CheckoutErrorState extends StatelessWidget {
                 const SizedBox(height: AppSpacing.md),
                 Semantics(
                   header: true,
-                  child: Text(l10n.checkoutErrorTitle, style: text.titleMedium, textAlign: TextAlign.center),
+                  child: Text(
+                    certificate ? l10n.secureConnectionFailedTitle : l10n.checkoutErrorTitle,
+                    style: text.titleMedium,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                Text(l10n.checkoutErrorBody, style: text.bodyMedium, textAlign: TextAlign.center),
+                Text(
+                  certificate ? l10n.checkDeviceDateTimeHint : l10n.checkoutErrorBody,
+                  style: text.bodyMedium,
+                  textAlign: TextAlign.center,
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 AppButton.secondary(
                   label: l10n.tryAgain,

@@ -152,86 +152,6 @@ class AppLocalizations {
       'pushNotifications': 'Push Notifications',
       'other': 'Other',
 
-      // Membership (redesign 2026-10)
-      'memPricingTba': 'Pricing to be announced',
-      'memNoPayment': 'No commercial terms have been set. No payment is taken.',
-      'memCtaHint': 'Not available yet',
-      'memEssentialName': 'Essential',
-      'memEssentialTagline': 'Gold research, done properly.',
-      'memEssentialAudience': 'Traders focused on gold who want structured analysis and disciplined position sizing.',
-      'memEssentialH1': 'Gold workspace with the model’s levels',
-      'memEssentialH2': 'Evidence, invalidation and missing data',
-      'memEssentialH3': 'Capital & risk tools',
-      'memEssentialH4': 'Model analytics for full transparency',
-      'memEssentialCta': 'Choose Essential',
-      'memProfessionalName': 'Professional',
-      'memProfessionalTagline': 'Personalised research across gold and FX.',
-      'memProfessionalAudience': 'Active traders who follow several instruments and want setups filtered by their own rules.',
-      'memProfessionalH1': 'Gold and the seven FX majors',
-      'memProfessionalH2': 'Personalised signals with every check shown',
-      'memProfessionalH3': 'Multi-timeframe alignment',
-      'memProfessionalH4': 'Alert delivery by email & Telegram',
-      'memProfessionalCta': 'Choose Professional',
-      'memEliteName': 'Elite',
-      'memEliteTagline': 'The complete research desk.',
-      'memEliteAudience': 'Traders who want every module, including the assistant to question the evidence.',
-      'memEliteH1': 'Everything in Professional',
-      'memEliteH2': 'AI assistant in every module',
-      'memEliteH3': 'Research history (planned)',
-      'memEliteH4': 'Every future research view',
-      'memEliteCta': 'Choose Elite',
-      'memFWorkspace': 'Market workspace',
-      'memFInstruments': 'Instruments',
-      'memFTimeframes': 'Chart timeframes',
-      'memFAiAnalysis': 'AI analysis',
-      'memFExplanations': 'Research explanations',
-      'memFTfAlignment': 'Multi-timeframe alignment',
-      'memFSignalFilters': 'Personalised signal filters',
-      'memFWatchlist': 'Watchlist',
-      'memFRiskTools': 'Capital & risk tools',
-      'memFAnalytics': 'Model analytics',
-      'memFAlerts': 'Price alerts',
-      'memFAlertDelivery': 'Email & Telegram delivery',
-      'memFAssistant': 'AI assistant',
-      'memFResearchHistory': 'Research history',
-      'memScopeGold': 'Gold (XAU/USD)',
-      'memScopeAllInstruments': 'All available instruments',
-      'memScopeTimeframes': '15m · 1h · 4h',
-      'memIncluded': 'Included',
-      'memNotIncluded': 'Not included',
-      'memGroupResearch': 'Research',
-      'memGroupPersonalisation': 'Personalisation',
-      'memGroupRiskReview': 'Risk & review',
-      'memGroupAssistantWorkflow': 'Assistant & workflow',
-      'memStatusLegend': 'What each status means',
-      'memStatusAvailable': 'Works now',
-      'memStatusAvailableDesc': 'Fully functional in the app with your own inputs.',
-      'memStatusDemo': 'Demo data',
-      'memStatusDemoDesc': 'The interface works; it runs on simulated market data and model output.',
-      'memStatusBackend': 'Needs backend',
-      'memStatusBackendDesc': 'The interface exists; delivery or storage needs a backend service that is not connected.',
-      'memStatusPlanned': 'Planned',
-      'memStatusPlannedDesc': 'Not built yet. Shown so the package is complete.',
-      'memCompareEyebrow': 'Compare plans',
-      'memComparePlan': 'Plan to compare',
-      'memFaqEyebrow': 'Membership FAQ',
-      'memFaqCostQ': 'What does each plan cost?',
-      'memFaqCostA': 'Pricing has not been set by the project owner, so every plan shows “Pricing to be announced”. No price in this app is an offer.',
-      'memFaqSubscribeQ': 'Can I subscribe today?',
-      'memFaqSubscribeA': 'Not yet: no billing service is connected. You can compare the plans and see what each one includes. Nothing is charged.',
-      'memFaqDemoQ': 'What does “Demo data” mean in the comparison?',
-      'memFaqDemoA': 'The feature works in the interface but runs on simulated market data and model output until the backend is connected.',
-      'memFaqLimitQ': 'Will my plan limit what I can see?',
-      'memFaqLimitA': 'Not today. Real access control will happen on the server once membership is connected; until then no module is restricted.',
-      'memFaqRiskQ': 'Why are risk tools and analytics in every plan?',
-      'memFaqRiskA': 'Because sizing risk correctly and seeing how the model has performed should never be a premium feature.',
-      'memSheetTitle': 'Your selection',
-      'memSheetSelectedPlan': 'Selected plan',
-      'memActivationTitle': 'Paid activation is not available yet.',
-      'memActivationBody': 'No billing service is connected, so nothing is charged and no subscription is created.',
-      'memClose': 'Close',
-      'memCurrentPlan': 'Current plan',
-
       // Markets (redesign 2026-10)
       'selected': 'Selected',
       'instrumentXAUUSD': 'Gold / US Dollar',
@@ -249,16 +169,12 @@ class AppLocalizations {
       'roleExpert': 'Expert',
       'roleAdmin': 'Admin',
       'toolExperts': 'Experts',
-      'toolPlans': 'Plans',
-      'toolPlansSubtitle': 'Compare membership plans',
       'appearanceSubtitle': 'Light, dark, or follow your device',
       'editProfileHint': 'Edit profile',
       'loggingOut': 'Logging out…',
       'offlineBannerTitle': 'You’re offline',
       'offlineBannerBody': 'Showing the last received data.',
       'developer': 'Developer',
-      'simulateOffline': 'Simulate offline',
-      'simulateOfflineSubtitle': 'Debug builds only',
 
       // FX sessions (redesign 2026-10)
       'directionLong': 'Long',
@@ -420,11 +336,19 @@ class AppLocalizations {
       'showPassword': 'Show password',
       'hidePassword': 'Hide password',
       // Profile + Settings (redesign 2026-10, stage B)
-      'profilePlan': 'Plan',
       'passwordAndSecurity': 'Password & security',
       'passwordAndSecuritySubtitle': 'Change your password',
       'settings': 'Settings',
-      'settingsSubtitle': 'Appearance, language, notifications, risk limits',
+      'settingsSubtitle': 'Appearance, language, low data mode',
+      // AUD1a: ساعة الجهاز + WebView قديم + ردود أكتر
+      'secureConnectionFailedTitle': 'Couldn’t connect securely',
+      'checkDeviceDateTimeHint': 'Check your phone’s date and time, then try again.',
+      'apiErrCertificate': 'Couldn’t connect securely. Check your phone’s date and time, then try again.',
+      'webViewOldHint': 'Pages may not show correctly. Update Android System WebView from Google Play.',
+      'webViewUpdate': 'Update',
+      'webViewHintDismiss': 'Dismiss',
+      'webViewUpdateFailed': 'Couldn’t open Google Play.',
+      'commentsShowMoreReplies': 'Show more replies',
       'helpAndAbout': 'Help & about',
       'helpAndAboutSubtitle': 'Questions, legal and app version',
       'save': 'Save',
@@ -434,18 +358,9 @@ class AppLocalizations {
       'discard': 'Discard',
       'keepEditing': 'Keep editing',
       'changePasswordIntro': 'Enter your current password, then choose a new one.',
-      'riskGroup': 'Capital & risk',
-      'riskLimits': 'Capital & risk limits',
-      'riskLimitsIntro': 'You enter these yourself. They size trades and check signals against your limits. The app never sees your broker account.',
-      'riskLimitsSummary': '{capital} · {perTrade} per trade · {daily} a day',
-      'riskLimitsSummaryNoCapital': 'Capital not set · {perTrade} per trade · {daily} a day',
-      'riskCapitalLabel': 'Account capital',
-      'riskCapitalHelper': 'Leave it empty if you prefer. Trade sizing will ask for it.',
-      'riskPerTradeLabel': 'Maximum risk per trade',
+      'riskLimits': 'Risk limits',
+      'riskPerTradeLabel': 'Risk per trade',
       'riskDailyLabel': 'Daily loss limit',
-      'riskErrCapital': 'Enter an amount above zero',
-      'riskErrRange': 'Enter a value from {min} to {max}',
-      'riskErrDailyBelow': 'The daily limit must be at least the risk per trade',
       'riskLimitsSaved': 'Risk limits saved',
       'notifChannels': 'Channels',
       'channelPush': 'Push',
@@ -552,6 +467,9 @@ class AppLocalizations {
       'moodMixed': 'Mixed',
       'moodNone': 'Not enough news yet',
       'moodCounts': '{positive} positive, {neutral} neutral, {negative} negative',
+      'moodTitleWindow': 'Market mood · {period}',
+      'moodLastPeriod': 'Last {period}',
+      'moodNoGoldNews': 'No gold news right now',
       'sentimentPositive': 'Positive',
       'sentimentNegative': 'Negative',
       'sentimentLabel': 'News tone: {label}',
@@ -666,6 +584,9 @@ class AppLocalizations {
       'chartErrBusyIn': 'The analysis service is busy. Try again in {seconds} s.',
       'chartErrUnavailable': 'Chart analysis isn’t available right now. Try again later.',
       'chartErrTimeout': 'The analysis took too long. Try again.',
+      'chartStillAnalysing': 'Still analysing, this can take up to {duration}',
+      'chartTakingLong': 'This is taking longer than expected',
+      'chartCheckResult': 'Check result',
       'chartStored': 'Same image within 24 hours: saved result, not counted',
       'chartResultTitle': 'Chart analysis',
       'chartViewAnalysis': 'View analysis',
@@ -1033,17 +954,26 @@ class AppLocalizations {
       'emailNotAvailable': 'Email is not available',
       'notifPrefsLoadError': 'Your notification settings could not be loaded.',
       'notifPrefsInboxNote': 'Every notification also appears in your inbox in the app.',
-      'pushNotAllowed': 'Not allowed on this phone',
-      'pushSettingsHint': 'To use Push, allow notifications for this app in your phone’s Settings.',
       'pushWhyTitle': 'Why we ask',
-      'pushWhyBody': 'Your phone will ask you to allow notifications. With them on, this phone can show:',
+      'pushWhyBody': 'Get alerts and AI setups even when the app is closed.',
       'pushWhyAlerts': 'Your price alerts when a level is reached',
-      'pushWhyOpportunities': 'New opportunities from your strategy',
+      'pushWhyOpportunities': 'New AI setups for what you follow',
       'pushWhyControl': 'You choose the kinds here and can turn Push off any time.',
       'pushWhyNote': 'Notifications can arrive late or not at all, so check the app for the latest.',
       'pushWhyContinue': 'Continue',
       'pushWhyNotNow': 'Not now',
       'pushTurnedOn': 'Push notifications on',
+      'pushAllowHint': 'Allow notifications to get them on this phone.',
+      'pushAllow': 'Allow',
+      'pushDeniedHint': 'Notifications are off for this app on this phone.',
+      'pushOpenSettings': 'Open settings',
+      'pushOpenSettingsFailed': 'Couldn’t open Settings. Turn on notifications for this app in your phone’s Settings.',
+      'notifSendTestPush': 'Send a test notification to this phone',
+      'notifTestSentPush': 'Test sent. It appears on this phone in a moment.',
+      'pushTestArrived': 'Test notification arrived on this phone.',
+      'pushNoticeOpen': 'Open',
+      'pushChannelName': 'Alerts and AI setups',
+      'pushChannelDescription': 'Price alerts, AI setups, messages and account notices.',
       'aiSetupsTitle': 'AI setups · {symbol} · {timeframe}',
       'aiGoldName': 'gold',
       'aiFollowGold': 'Notify me of new gold setups',
@@ -1090,6 +1020,7 @@ class AppLocalizations {
       'goldPriceSpoken': '{price} US dollars',
       'change24hSpokenUp': 'up {value} percent in 24 hours',
       'change24hSpokenDown': 'down {value} percent in 24 hours',
+      'goldRange24h': '24h range {low} – {high}',
       'change24hSpokenFlat': 'unchanged in 24 hours',
       'aiSetupOpenHint': 'Opens the setup details',
       'aiConfidenceTitle': 'Confidence',
@@ -1104,10 +1035,7 @@ class AppLocalizations {
       'aiExplanationLoading': 'Loading the explanation…',
       'aiSizeLots': 'Lots',
       'aiSizeRisk': 'Risk at the stop',
-      'aiSizeMargin': 'Margin needed',
       'aiSizeNotFeasible': 'This size is not possible with your account.',
-      'aiSizeNeedsProfile': 'Set your capital in Settings to size this trade.',
-      'aiSizeUnavailable': 'A size is not available for this setup.',
       'aiSizeLoading': 'Sizing for your account…',
       'aiSizeError': 'The size could not be loaded.',
       'aiSetupPublished': 'Published {time}',
@@ -1204,7 +1132,7 @@ class AppLocalizations {
       'coachIntermediate': 'Intermediate',
       'coachAdvanced': 'Advanced',
       'coachStart': 'Start',
-      'coachAccountLine': 'Account {balance} · leverage 1:{leverage}',
+      'coachAccountLine': 'Account {balance} · leverage {leverage}',
       'coachStepTitle': 'Replay step',
       'coachStepHint': 'Each “Next” reveals one candle of this size. Smaller is slower but closer to live trading.',
       'coachStatusActive': 'In progress',
@@ -1381,6 +1309,321 @@ class AppLocalizations {
       'notifTestUnavailable': 'This channel can’t send right now. Try again later.',
       'notifTestFailed': 'Couldn’t send the test. Try again in a moment.',
       'notifTestWait': 'Available again in 30 seconds',
+      'labTitle': 'Strategy lab',
+      'labRuleBased': 'Rule-based · not AI',
+      'labOpen': 'Open strategy lab',
+      'labIntro': 'Test the server’s built-in rules on past gold candles. The server finds every signal and runs every test.',
+      'labStrategy': 'Strategy',
+      'labChooseStrategy': 'Choose a strategy',
+      'labChangeStrategy': 'Change strategy',
+      'labParameters': 'Parameters',
+      'labResetDefaults': 'Reset to defaults',
+      'labParamRange': 'Between {min} and {max}',
+      'labParamErrNumber': 'Enter a number',
+      'labParamErrInteger': 'Enter a whole number',
+      'labParamErrRange': 'Must be between {min} and {max}',
+      'labParamErrFastSlow': 'Fast must be smaller than slow',
+      'labParamErrOversold': 'Oversold must be below overbought',
+      'labFixParams': 'Fix the parameters to see the signal and run a test.',
+      'labCurrentSignal': 'Current signal',
+      'labSignalBuy': 'Buy',
+      'labSignalSell': 'Sell',
+      'labSignalNone': 'No signal',
+      'labSignalOnCandle': 'On the {time} candle',
+      'labSignalNoneDetail': 'Nothing on the last closed candle',
+      'labLastSignal': 'Last signal: {side} · {time}',
+      'labMarketClosedBasis': 'Market closed · based on the last closed candle',
+      'labMarkersSpoken': '{count} signals marked on the chart',
+      'labBacktest': 'Backtest',
+      'labRange': 'Period',
+      'labRange1m': '1 month',
+      'labRange3m': '3 months',
+      'labRange6m': '6 months',
+      'labRange1y': '1 year',
+      'labRangeNotOn1m': '{range}: Not available on 1-minute candles',
+      'labRangeSwitched': '{from} isn\'t available on 1-minute candles, so the period is now {to}.',
+      'labGoldDataStarts': 'Gold data starts on {date}',
+      'labRun': 'Run backtest',
+      'labQuota': '{left} of {limit} backtests left today',
+      'labRules': 'Fills at the next candle open; if stop and target are hit in the same candle, the stop counts; gold cost {cost} per unit.',
+      'labPastNotPromise': 'Past results, not a promise',
+      'labQueued': 'Queued',
+      'labRunning': 'Running · {progress}',
+      'labRunningHint': 'The server is testing. You can leave this screen; the test keeps running.',
+      'labQueueLong': 'Waiting for the server to start this backtest…',
+      'labKeepWaiting': 'Keep waiting',
+      'labQueueGaveUp': 'The server hasn’t started it yet. Try again later.',
+      'labQueueGaveUpHint': 'It stays in Past backtests.',
+      'labCancel': 'Cancel backtest',
+      'labCancelled': 'Backtest cancelled',
+      'labFailed': 'The backtest failed.',
+      'labLimitRunning': 'You already have {count} backtests running. Wait for one to finish or cancel it.',
+      'labLimitDaily': 'Daily limit reached ({limit} backtests). Try again after {time}.',
+      'labLimitDailyShort': 'Daily backtest limit reached. Try again after {time}.',
+      'labOffline': 'You’re offline. Backtests need a connection.',
+      'labResults': 'Results',
+      'labStatTrades': 'Trades',
+      'labStatWinRate': 'Win rate',
+      'labStatReturn': 'Total return',
+      'labStatAvgTrade': 'Average per trade',
+      'labStatDrawdown': 'Max drawdown',
+      'labStatProfitFactor': 'Profit factor',
+      'labStatTradesSpoken': '{value} trades',
+      'labStatWinRateSpoken': 'Win rate {value}',
+      'labStatReturnSpoken': 'Total return {value}',
+      'labStatAvgTradeSpoken': 'Average per trade {value}',
+      'labStatDrawdownSpoken': 'Maximum drawdown {value}',
+      'labStatProfitFactorSpoken': 'Profit factor {value}',
+      'labEquity': 'Equity curve',
+      'labEquitySpoken': 'Equity from {start} on {startDate} to {end} on {endDate}. Lowest {low} on {lowDate}, highest {high} on {highDate}.',
+      'labEquityStart': 'Start {value}',
+      'labEquityEnd': 'End {value}',
+      'labEquityHigh': 'High {value}',
+      'labEquityLow': 'Low {value}',
+      'labTrades': 'Trades',
+      'labTradesEmpty': 'No trades in this period.',
+      'labShowMoreTrades': 'Show more trades',
+      'labTradesError': 'Couldn’t load the trades.',
+      'labTradeWin': 'Win',
+      'labTradeLoss': 'Loss',
+      'labTradeEven': 'Even',
+      'labTradeNumber': 'Trade {number}',
+      'labTradeEntryAt': 'Entry {time} at {price}',
+      'labTradeExitAt': 'Exit {time} at {price}',
+      'labExitStop': 'Stop',
+      'labExitTarget': 'Target',
+      'labExitPartial': 'Partial target',
+      'labExitTrailing': 'Trailing stop',
+      'labExitBreakeven': 'Breakeven stop',
+      'labExitOpposite': 'Opposite signal',
+      'labExitTime': 'Time exit',
+      'labExitEnd': 'End of data',
+      'labPastBacktests': 'Past backtests',
+      'labPastEmpty': 'No backtests yet.',
+      'labPastError': 'Couldn’t load your past backtests.',
+      'labPastOffline': 'You’re offline. Past backtests will load when you’re back online.',
+      'labStatusCompleted': 'Completed',
+      'labStatusFailed': 'Failed',
+      'labStatusCancelled': 'Cancelled',
+      'labResultTitle': 'Backtest result',
+      'labLastBacktest': 'Last backtest',
+      'labLoadError': 'Couldn’t load the strategies.',
+      'labOpensResult': 'Opens the result',
+      'stratMaCrossover': 'Moving average crossover (EMA {fast} / {slow})',
+      'stratRsiReversal': 'RSI reversal (RSI {length}, {oversold} / {overbought})',
+      'stratMacdCross': 'MACD signal cross ({fast} / {slow} / {signal})',
+      'stratBollinger': 'Bollinger band reversion ({length}, {std}σ)',
+      'stratSupertrend': 'Supertrend flip (ATR {length} × {multiplier})',
+      'stratDonchian': 'Donchian channel breakout ({length})',
+      'stratMaCrossoverName': 'Moving average crossover',
+      'stratRsiReversalName': 'RSI reversal',
+      'stratMacdCrossName': 'MACD signal cross',
+      'stratBollingerName': 'Bollinger band reversion',
+      'stratSupertrendName': 'Supertrend flip',
+      'stratDonchianName': 'Donchian channel breakout',
+      'stratMaCrossoverDesc': 'Buy when the fast EMA crosses above the slow one; sell when it crosses below.',
+      'stratRsiReversalDesc': 'Buy when RSI climbs back above oversold; sell when it falls back below overbought.',
+      'stratMacdCrossDesc': 'Buy when the MACD line crosses above its signal line; sell when it crosses below.',
+      'stratBollingerDesc': 'Buy when a close comes back inside the lower band; sell when it comes back inside the upper band.',
+      'stratSupertrendDesc': 'Buy when Supertrend flips up; sell when it flips down.',
+      'stratDonchianDesc': 'Buy on the first close above the channel high; sell on the first close below its low.',
+      'paramFast': 'Fast EMA',
+      'paramSlow': 'Slow EMA',
+      'paramAdxMin': 'Minimum ADX',
+      'paramRsiLength': 'RSI length',
+      'paramOversold': 'Oversold level',
+      'paramOverbought': 'Overbought level',
+      'paramSignal': 'Signal EMA',
+      'paramZeroFilter': 'Zero-line filter',
+      'paramLength': 'Length',
+      'paramStd': 'Standard deviations',
+      'paramAtrLength': 'ATR length',
+      'paramMultiplier': 'ATR multiplier',
+      'paramChannelLength': 'Channel length',
+      'paramVolumeFactor': 'Volume factor',
+      'paramZeroFilterHelp': 'Only keep buys below the zero line and sells above it, turns after a real move',
+      'labParamZeroOff': '0 turns this filter off',
+      'labParamOff': 'Off',
+      'stratCatTrend': 'Trend following',
+      'stratCatMeanReversion': 'Mean reversion',
+      'stratCatMomentum': 'Momentum',
+      'stratCatBreakout': 'Breakout',
+      'stratOutcomeRight': 'Right after {bars} candles',
+      'stratOutcomeWrong': 'Wrong after {bars} candles',
+      'reasonEmaCrossUp': 'Fast EMA crossed above the slow EMA',
+      'reasonEmaCrossDown': 'Fast EMA crossed below the slow EMA',
+      'reasonRsiUp': 'RSI came back above oversold',
+      'reasonRsiDown': 'RSI came back below overbought',
+      'reasonMacdUp': 'MACD crossed above its signal line',
+      'reasonMacdDown': 'MACD crossed below its signal line',
+      'reasonBbUp': 'Close came back above the lower band',
+      'reasonBbDown': 'Close came back below the upper band',
+      'reasonStUp': 'Supertrend flipped up',
+      'reasonStDown': 'Supertrend flipped down',
+      'reasonDcUp': 'Close broke above the channel high',
+      'reasonDcDown': 'Close broke below the channel low',
+      'myStrategies': 'My strategies',
+      'myStrategiesCount': '{used} of {limit} strategies',
+      'myStrategiesEmptyTitle': 'No strategies of your own yet',
+      'myStrategiesEmptyBody': 'Build your own rules from indicators, for example “RSI 14 is below 30”, then test them on past gold prices.',
+      'myStrategiesCreate': 'Create strategy',
+      'myStrategiesLimitReached': 'You’ve reached the limit of {limit} strategies. Delete one to create another.',
+      'myStrategiesError': 'Couldn’t load your strategies.',
+      'myStrategiesOffline': 'You’re offline. Your strategies will load when you’re back online.',
+      'myStrategiesNeedConnection': 'You’re offline. Creating, editing and deleting strategies needs a connection.',
+      'myStrategyEdited': 'Edited {time}',
+      'myStrategyInUse': 'In use',
+      'myStrategyUse': 'Use in lab',
+      'myStrategyEdit': 'Edit rules',
+      'myStrategyRename': 'Rename',
+      'myStrategyDuplicate': 'Duplicate',
+      'myStrategyDelete': 'Delete',
+      'myStrategyMore': 'More actions',
+      'myStrategyDeleted': 'Strategy deleted',
+      'myStrategyDuplicated': 'Copy created: {name}',
+      'myStrategyRenamed': 'Name saved',
+      'myStrategySaved': 'Strategy saved',
+      'myStrategyActionFailed': 'Couldn’t do that. Try again.',
+      'myStrategyUsedByComposite': 'This strategy is part of one of your combined strategies, so it can’t be deleted.',
+      'myStrategyNotEditable': 'This strategy uses nested groups or combines strategies, so it can only be edited on the web. You can still test it here.',
+      'myStrategyCantRun': 'This strategy can’t run right now.',
+      'myStrategyRulesOffline': 'The rules will show when you’re back online.',
+      'myStrategyRulesError': 'Couldn’t load the rules.',
+      'myStrategyLabel': 'My strategy',
+      'myStrategyRenameTitle': 'Rename strategy',
+      'myStrategyOpensInLab': 'Uses it in the lab',
+      'customStrategyFallbackName': 'Custom strategy',
+      'labStrategyRules': 'Rules',
+      'ruleEditorNewTitle': 'New strategy',
+      'ruleEditorEditTitle': 'Edit strategy',
+      'ruleIntro': 'Rules run on closed candles. A signal appears on the candle where the rule becomes true.',
+      'ruleName': 'Name',
+      'ruleNameHelp': 'Up to 60 characters',
+      'ruleType': 'Type',
+      'ruleSignals': 'Signals',
+      'ruleSidesBoth': 'Both',
+      'ruleBuyWhen': 'Buy when',
+      'ruleSellWhen': 'Sell when',
+      'ruleJoinAll': 'All are true (AND)',
+      'ruleJoinAny': 'Any is true (OR)',
+      'ruleAddCondition': 'Add condition',
+      'ruleNoConditions': 'Add at least one condition.',
+      'ruleSummaryTitle': 'Summary',
+      'ruleSummaryEmpty': 'Add conditions to see the whole rule here.',
+      'ruleSave': 'Save strategy',
+      'ruleMoveUp': 'Move up',
+      'ruleMoveDown': 'Move down',
+      'ruleRemove': 'Remove',
+      'ruleEditCondition': 'Edit condition',
+      'ruleNewCondition': 'New condition',
+      'ruleConditionN': 'Condition {n}',
+      'ruleSaveFailed': 'Couldn’t save the strategy.',
+      'ruleFixErrors': 'Check the highlighted fields.',
+      'ruleVersionConflict': 'This strategy was changed on another device. Reload it, then apply your change again.',
+      'ruleReload': 'Reload',
+      'ruleSchemaError': 'Couldn’t load the strategy builder.',
+      'ruleEditorOffline': 'You’re offline. Saving needs a connection; your changes stay here.',
+      'ruleEditorOfflineNoData': 'You’re offline. The strategy builder needs a connection.',
+      'ruleDiscardBody': 'Your changes to this strategy will be lost.',
+      'ruleOperator': 'Condition',
+      'ruleLeft': 'Value',
+      'ruleRight': 'Compared with',
+      'ruleLower': 'From',
+      'ruleUpper': 'To',
+      'ruleBars': 'Candles in a row',
+      'ruleOperandIndicator': 'Indicator',
+      'ruleOperandPrice': 'Price',
+      'ruleOperandNumber': 'Number',
+      'ruleOutput': 'Line',
+      'ruleShift': 'Candles ago',
+      'ruleShiftHelp': '0 = the current candle',
+      'ruleMultiplier': 'Multiplier',
+      'ruleMultiplierHelp': '1 = the value as it is',
+      'ruleDone': 'Done',
+      'ruleOpGt': 'is above',
+      'ruleOpLt': 'is below',
+      'ruleOpGte': 'is at or above',
+      'ruleOpLte': 'is at or below',
+      'ruleOpCrossAbove': 'crosses above',
+      'ruleOpCrossBelow': 'crosses below',
+      'ruleOpBetween': 'is between',
+      'ruleOpRising': 'is rising',
+      'ruleOpFalling': 'is falling',
+      'ruleSentGt': '{a} is above {b}',
+      'ruleSentLt': '{a} is below {b}',
+      'ruleSentGte': '{a} is at or above {b}',
+      'ruleSentLte': '{a} is at or below {b}',
+      'ruleSentCrossAbove': '{a} crosses above {b}',
+      'ruleSentCrossBelow': '{a} crosses below {b}',
+      'ruleSentBetween': '{a} is between {lower} and {upper}',
+      'ruleSentRising': '{a} is rising over {bars}',
+      'ruleSentFalling': '{a} is falling over {bars}',
+      'ruleSentBuy': 'Buy when {rules}',
+      'ruleSentSell': 'Sell when {rules}',
+      'ruleAnd': 'and',
+      'ruleOr': 'or',
+      'ruleCandles1': '1 candle',
+      'ruleCandles2': '2 candles',
+      'ruleCandlesFew': '{n} candles',
+      'ruleCandlesMany': '{n} candles',
+      'ruleTimes': '{m} × {x}',
+      'ruleAgo': '{x}, {n} ago',
+      'ruleErrRequired': 'Required',
+      'ruleErrChooseType': 'Choose a type.',
+      'ruleErrNameTaken': 'You already have a strategy with this name.',
+      'ruleErrTooLong': 'At most {max} characters',
+      'ruleErrTooMany': 'At most {max} conditions in one strategy.',
+      'ruleErrUnknownIndicator': 'This indicator isn’t available.',
+      'ruleErrOutput': 'Choose a line.',
+      'ruleErrLowerUpper': '“From” must not be above “To”.',
+      'ruleErrRow': 'Fix this condition.',
+      'tradingGroup': 'Trading',
+      'riskLimitsRowHint': 'Account size and risk per trade',
+      'riskLimitsNotSet': 'Not set yet',
+      'riskIntroTitle': 'Set your risk limits',
+      'riskIntroBody': 'Tell us your account size and how much of it you’re ready to risk. We use them to estimate a position size on AI setups. We never connect to your broker.',
+      'riskSetMine': 'Set my limits',
+      'riskFormIntro': 'Saved to your account and used to estimate a position size on AI setups.',
+      'riskAccountLabel': 'Account size',
+      'riskAccountHelper': 'The balance you trade with, in {currency}. We never connect to your broker.',
+      'riskPerTradeUnit': '% of account per trade',
+      'riskDailyUnit': '% of account per day',
+      'riskDrawdownLabel': 'Maximum drawdown',
+      'riskDrawdownUnit': '% of account below its highest point',
+      'riskLeverageLabel': 'Leverage',
+      'riskLeverageUnit': 'Used for the margin of AI setups. {ratio} = {n}.',
+      'riskErrRequired': 'Enter a number',
+      'riskErrRange': 'Enter a number above 0, up to {max}',
+      'riskErrServer': 'Some values were not accepted. Check them and try again.',
+      'riskSaveFailed': 'Your limits couldn’t be saved. Try again.',
+      'riskOfflineLine': 'You’re offline. These are your last loaded limits.',
+      'riskOfflineSave': 'Saving your risk limits needs a connection.',
+      'riskOfflineNoData': 'Your risk limits will load when you’re back online.',
+      'riskLoadError': 'Your risk limits couldn’t be loaded.',
+      'riskFooter': 'Used only to estimate a position size. The app never places trades.',
+      'sizeSetLimitsLine': 'Set your risk limits to see a position size for this setup',
+      'sizeSetAction': 'Set',
+      'sizeInputs': '{pct} of {balance}, stop {distance} away',
+      'sizeEstimateNote': 'Estimate from your risk limits, not advice',
+      'sizeEditLimits': 'Edit my limits',
+      'sizeBelowMinimum': 'Below the minimum lot for this risk',
+      'sizeDailyReached': 'Your daily loss limit is reached. No new trade today.',
+      'sizeDrawdownReached': 'Your maximum drawdown is reached. No new trade for now.',
+      'sizeSpoken': 'Position size estimate: {lots} lots, {risk} at risk',
+      'sizeOfflineNoSpec': 'Connect to see the size for this setup.',
+      // R9b: number + unit templates (one per unit; {pct} = "1%" as one piece)
+      'unitUsd': '{amount} USD',
+      'unitMoney': '{amount} {code}',
+      'unitUsdName': 'USD',
+      'unitPctPerTrade': '{pct} per trade',
+      'unitPctPerDay': '{pct} a day',
+      'unitPctBelowPeak': '{pct} below the peak',
+      'unitLeverage': '1:{n}',
+      'unitLots': '{lots} lots',
+      'unitMinutes': '{n} minutes',
+      'unitDays': '{n} days',
+      'unitPricePerMonth': '{amount} / month',
+      'unitPricePerYear': '{amount} / year',
     },
     'ar': {
       // Common
@@ -1490,86 +1733,6 @@ class AppLocalizations {
       'pushNotifications': 'الإشعارات الفورية',
       'other': 'أخرى',
 
-      // Membership (redesign 2026-10)
-      'memPricingTba': 'سيُعلَن عن الأسعار لاحقًا',
-      'memNoPayment': 'لم تُحدَّد أي شروط تجارية. لا يُؤخذ أي مبلغ.',
-      'memCtaHint': 'غير متاح بعد',
-      'memEssentialName': 'Essential',
-      'memEssentialTagline': 'أبحاث الذهب، كما يجب.',
-      'memEssentialAudience': 'للمتداولين المركّزين على الذهب الذين يريدون تحليلًا منظمًا وتحديدًا منضبطًا لحجم الصفقة.',
-      'memEssentialH1': 'مساحة عمل للذهب مع مستويات النموذج',
-      'memEssentialH2': 'الأدلة وشروط الإبطال والبيانات الناقصة',
-      'memEssentialH3': 'أدوات رأس المال والمخاطر',
-      'memEssentialH4': 'تحليلات النموذج لشفافية كاملة',
-      'memEssentialCta': 'اختر Essential',
-      'memProfessionalName': 'Professional',
-      'memProfessionalTagline': 'أبحاث مخصّصة للذهب والعملات.',
-      'memProfessionalAudience': 'للمتداولين النشطين الذين يتابعون عدة أدوات ويريدون فرصًا مفلترة حسب قواعدهم.',
-      'memProfessionalH1': 'الذهب وأزواج العملات الرئيسية السبعة',
-      'memProfessionalH2': 'إشارات مخصّصة مع عرض كل فحص',
-      'memProfessionalH3': 'توافق الأطر الزمنية',
-      'memProfessionalH4': 'إرسال التنبيهات عبر البريد وتلغرام',
-      'memProfessionalCta': 'اختر Professional',
-      'memEliteName': 'Elite',
-      'memEliteTagline': 'مكتب الأبحاث الكامل.',
-      'memEliteAudience': 'للمتداولين الذين يريدون كل الوحدات، بما فيها المساعد لمناقشة الأدلة.',
-      'memEliteH1': 'كل ما في Professional',
-      'memEliteH2': 'مساعد الذكاء الاصطناعي في كل وحدة',
-      'memEliteH3': 'سجل الأبحاث (مخطط له)',
-      'memEliteH4': 'كل واجهات البحث المستقبلية',
-      'memEliteCta': 'اختر Elite',
-      'memFWorkspace': 'مساحة عمل السوق',
-      'memFInstruments': 'الأدوات',
-      'memFTimeframes': 'الأطر الزمنية للرسم',
-      'memFAiAnalysis': 'تحليل الذكاء الاصطناعي',
-      'memFExplanations': 'شروحات البحث',
-      'memFTfAlignment': 'توافق الأطر الزمنية',
-      'memFSignalFilters': 'فلاتر إشارات مخصّصة',
-      'memFWatchlist': 'قائمة المتابعة',
-      'memFRiskTools': 'أدوات رأس المال والمخاطر',
-      'memFAnalytics': 'تحليلات النموذج',
-      'memFAlerts': 'تنبيهات السعر',
-      'memFAlertDelivery': 'الإرسال عبر البريد وتلغرام',
-      'memFAssistant': 'مساعد الذكاء الاصطناعي',
-      'memFResearchHistory': 'سجل الأبحاث',
-      'memScopeGold': 'الذهب (XAU/USD)',
-      'memScopeAllInstruments': 'كل الأدوات المتاحة',
-      'memScopeTimeframes': '15m · 1h · 4h',
-      'memIncluded': 'مشمولة',
-      'memNotIncluded': 'غير مشمولة',
-      'memGroupResearch': 'البحث',
-      'memGroupPersonalisation': 'التخصيص',
-      'memGroupRiskReview': 'المخاطر والمراجعة',
-      'memGroupAssistantWorkflow': 'المساعد وسير العمل',
-      'memStatusLegend': 'معنى كل حالة',
-      'memStatusAvailable': 'يعمل الآن',
-      'memStatusAvailableDesc': 'يعمل بالكامل في التطبيق بمدخلاتك.',
-      'memStatusDemo': 'بيانات تجريبية',
-      'memStatusDemoDesc': 'الواجهة تعمل؛ وتعتمد على بيانات سوق ومخرجات نموذج محاكاة.',
-      'memStatusBackend': 'يحتاج الخادم',
-      'memStatusBackendDesc': 'الواجهة موجودة؛ الإرسال أو التخزين يحتاج خدمة خادم غير متصلة.',
-      'memStatusPlanned': 'مخطط له',
-      'memStatusPlannedDesc': 'لم تُبنَ بعد. تظهر لتكتمل الخطة.',
-      'memCompareEyebrow': 'قارن الخطط',
-      'memComparePlan': 'الخطة للمقارنة',
-      'memFaqEyebrow': 'أسئلة العضوية',
-      'memFaqCostQ': 'كم تكلّف كل خطة؟',
-      'memFaqCostA': 'لم يحدد مالك المشروع الأسعار بعد، لذلك تظهر كل خطة بعبارة «سيُعلَن عن الأسعار لاحقًا». لا يُعد أي سعر في هذا التطبيق عرضًا.',
-      'memFaqSubscribeQ': 'هل يمكنني الاشتراك اليوم؟',
-      'memFaqSubscribeA': 'ليس بعد: لا توجد خدمة دفع متصلة. يمكنك مقارنة الخطط ومعرفة ما تتضمنه كل منها. لا يُحتسب أي مبلغ.',
-      'memFaqDemoQ': 'ماذا تعني «بيانات تجريبية» في المقارنة؟',
-      'memFaqDemoA': 'الميزة تعمل في الواجهة لكنها تعتمد على بيانات سوق ومخرجات نموذج محاكاة حتى يُربط الخادم.',
-      'memFaqLimitQ': 'هل ستحدّ خطتي مما أراه؟',
-      'memFaqLimitA': 'ليس اليوم. التحكم الفعلي بالوصول سيتم على الخادم عند ربط العضوية؛ وحتى ذلك الحين لا توجد أي وحدة مقيّدة.',
-      'memFaqRiskQ': 'لماذا أدوات المخاطر والتحليلات في كل خطة؟',
-      'memFaqRiskA': 'لأن تقدير المخاطر بشكل صحيح ومعرفة أداء النموذج يجب ألا تكون ميزة مدفوعة أبدًا.',
-      'memSheetTitle': 'اختيارك',
-      'memSheetSelectedPlan': 'الخطة المختارة',
-      'memActivationTitle': 'التفعيل المدفوع غير متاح بعد.',
-      'memActivationBody': 'لا توجد خدمة دفع متصلة، لذلك لا يُحتسب أي مبلغ ولا يُنشأ أي اشتراك.',
-      'memClose': 'إغلاق',
-      'memCurrentPlan': 'الخطة الحالية',
-
       // Markets (redesign 2026-10)
       'selected': 'محدد',
       'instrumentXAUUSD': 'الذهب / الدولار الأمريكي',
@@ -1587,16 +1750,12 @@ class AppLocalizations {
       'roleExpert': 'خبير',
       'roleAdmin': 'مسؤول',
       'toolExperts': 'الخبراء',
-      'toolPlans': 'الخطط',
-      'toolPlansSubtitle': 'قارن خطط الاشتراك',
       'appearanceSubtitle': 'فاتح أو داكن أو حسب جهازك',
       'editProfileHint': 'تعديل الملف الشخصي',
       'loggingOut': 'جارٍ تسجيل الخروج…',
       'offlineBannerTitle': 'أنت غير متصل',
       'offlineBannerBody': 'نعرض آخر بيانات وصلت.',
       'developer': 'المطوّر',
-      'simulateOffline': 'محاكاة عدم الاتصال',
-      'simulateOfflineSubtitle': 'في نسخ التطوير فقط',
 
       // FX sessions (redesign 2026-10)
       'directionLong': 'صعود',
@@ -1758,11 +1917,19 @@ class AppLocalizations {
       'showPassword': 'إظهار كلمة المرور',
       'hidePassword': 'إخفاء كلمة المرور',
       // Profile + Settings (redesign 2026-10, stage B)
-      'profilePlan': 'الخطة',
       'passwordAndSecurity': 'كلمة المرور والأمان',
       'passwordAndSecuritySubtitle': 'غيّر كلمة المرور',
       'settings': 'الإعدادات',
-      'settingsSubtitle': 'المظهر، اللغة، الإشعارات، حدود المخاطرة',
+      'settingsSubtitle': 'المظهر، اللغة، وضع البيانات المنخفضة',
+      // AUD1a
+      'secureConnectionFailedTitle': 'تعذّر الاتصال الآمن',
+      'checkDeviceDateTimeHint': 'تحقّق من تاريخ ووقت هاتفك، ثم حاول مرة أخرى.',
+      'apiErrCertificate': 'تعذّر الاتصال الآمن. تحقّق من تاريخ ووقت هاتفك، ثم حاول مرة أخرى.',
+      'webViewOldHint': 'قد لا تظهر الصفحات بشكل صحيح. حدّث Android System WebView من Google Play.',
+      'webViewUpdate': 'تحديث',
+      'webViewHintDismiss': 'إغلاق',
+      'webViewUpdateFailed': 'تعذّر فتح Google Play.',
+      'commentsShowMoreReplies': 'عرض المزيد من الردود',
       'helpAndAbout': 'المساعدة وحول التطبيق',
       'helpAndAboutSubtitle': 'أسئلة، معلومات قانونية، نسخة التطبيق',
       'save': 'حفظ',
@@ -1772,18 +1939,9 @@ class AppLocalizations {
       'discard': 'تجاهل',
       'keepEditing': 'متابعة التعديل',
       'changePasswordIntro': 'أدخل كلمة المرور الحالية، ثم اختر كلمة جديدة.',
-      'riskGroup': 'رأس المال والمخاطرة',
-      'riskLimits': 'رأس المال وحدود المخاطرة',
-      'riskLimitsIntro': 'تُدخل هذه القيم بنفسك. تُستخدم لحساب حجم الصفقة ومطابقة الإشارات مع حدودك. التطبيق لا يرى حسابك لدى الوسيط.',
-      'riskLimitsSummary': '{capital} · {perTrade} للصفقة · {daily} يوميًا',
-      'riskLimitsSummaryNoCapital': 'رأس المال غير محدد · {perTrade} للصفقة · {daily} يوميًا',
-      'riskCapitalLabel': 'رأس مال الحساب',
-      'riskCapitalHelper': 'يمكنك تركه فارغًا، وسيطلبه حساب حجم الصفقة عند الحاجة.',
-      'riskPerTradeLabel': 'أقصى مخاطرة للصفقة الواحدة',
+      'riskLimits': 'حدود المخاطرة',
+      'riskPerTradeLabel': 'المخاطرة لكل صفقة',
       'riskDailyLabel': 'حد الخسارة اليومي',
-      'riskErrCapital': 'أدخل مبلغًا أكبر من صفر',
-      'riskErrRange': 'أدخل قيمة من {min} إلى {max}',
-      'riskErrDailyBelow': 'يجب ألا يقل الحد اليومي عن مخاطرة الصفقة الواحدة',
       'riskLimitsSaved': 'تم حفظ حدود المخاطرة',
       'notifChannels': 'القنوات',
       'channelPush': 'إشعارات الهاتف',
@@ -1890,6 +2048,9 @@ class AppLocalizations {
       'moodMixed': 'متباين',
       'moodNone': 'لا توجد أخبار كافية بعد',
       'moodCounts': '{positive} إيجابي، {neutral} محايد، {negative} سلبي',
+      'moodTitleWindow': 'مزاج السوق · {period}',
+      'moodLastPeriod': 'آخر {period}',
+      'moodNoGoldNews': 'لا توجد أخبار عن الذهب حاليًا',
       'sentimentPositive': 'إيجابي',
       'sentimentNegative': 'سلبي',
       'sentimentLabel': 'نبرة الخبر: {label}',
@@ -2004,6 +2165,9 @@ class AppLocalizations {
       'chartErrBusyIn': 'خدمة التحليل مشغولة الآن. حاول بعد {seconds} ث.',
       'chartErrUnavailable': 'تحليل الرسوم غير متاح الآن. حاول لاحقًا.',
       'chartErrTimeout': 'استغرق التحليل وقتًا طويلًا. حاول مرة أخرى.',
+      'chartStillAnalysing': 'ما زال التحليل جاريًا، قد يستغرق حتى {duration}',
+      'chartTakingLong': 'يستغرق هذا وقتًا أطول من المتوقع',
+      'chartCheckResult': 'تحقّق من النتيجة',
       'chartStored': 'الصورة نفسها خلال 24 ساعة: نتيجة محفوظة لم تُحتسب',
       'chartResultTitle': 'تحليل الرسم',
       'chartViewAnalysis': 'عرض التحليل',
@@ -2371,17 +2535,26 @@ class AppLocalizations {
       'emailNotAvailable': 'البريد الإلكتروني غير متاح',
       'notifPrefsLoadError': 'تعذّر تحميل إعدادات الإشعارات.',
       'notifPrefsInboxNote': 'كل إشعار يظهر أيضًا في صندوق الإشعارات داخل التطبيق.',
-      'pushNotAllowed': 'غير مسموح على هذا الهاتف',
-      'pushSettingsHint': 'لاستخدام الإشعارات الفورية، اسمح بإشعارات هذا التطبيق من إعدادات هاتفك.',
       'pushWhyTitle': 'لماذا نطلب الإذن',
-      'pushWhyBody': 'سيطلب هاتفك السماح بالإشعارات. عند السماح بها يمكن لهذا الهاتف أن يعرض:',
+      'pushWhyBody': 'احصل على التنبيهات وفرص الذكاء الاصطناعي حتى عندما يكون التطبيق مغلقًا.',
       'pushWhyAlerts': 'تنبيهات السعر عند الوصول إلى المستوى',
-      'pushWhyOpportunities': 'الفرص الجديدة من استراتيجيتك',
+      'pushWhyOpportunities': 'فرص الذكاء الاصطناعي الجديدة لما تتابعه',
       'pushWhyControl': 'تختار الأنواع من هنا ويمكنك إيقاف الإشعارات الفورية في أي وقت.',
       'pushWhyNote': 'قد تتأخر الإشعارات أو لا تصل، لذلك راجع التطبيق لمعرفة الأحدث.',
       'pushWhyContinue': 'متابعة',
       'pushWhyNotNow': 'ليس الآن',
       'pushTurnedOn': 'الإشعارات الفورية مفعّلة',
+      'pushAllowHint': 'اسمح بالإشعارات لتصلك على هذا الهاتف.',
+      'pushAllow': 'السماح',
+      'pushDeniedHint': 'الإشعارات متوقفة لهذا التطبيق على هذا الهاتف.',
+      'pushOpenSettings': 'فتح الإعدادات',
+      'pushOpenSettingsFailed': 'تعذّر فتح الإعدادات. فعّل إشعارات هذا التطبيق من إعدادات هاتفك.',
+      'notifSendTestPush': 'إرسال إشعار تجريبي إلى هذا الهاتف',
+      'notifTestSentPush': 'أُرسلت التجربة. ستظهر على هذا الهاتف بعد لحظات.',
+      'pushTestArrived': 'وصل الإشعار التجريبي إلى هذا الهاتف.',
+      'pushNoticeOpen': 'فتح',
+      'pushChannelName': 'التنبيهات وفرص الذكاء الاصطناعي',
+      'pushChannelDescription': 'تنبيهات الأسعار وفرص الذكاء الاصطناعي والرسائل وإشعارات الحساب.',
       'aiSetupsTitle': 'فرص الذكاء الاصطناعي · {symbol} · {timeframe}',
       'aiGoldName': 'الذهب',
       'aiFollowGold': 'أعلمني بفرص الذهب الجديدة',
@@ -2428,6 +2601,7 @@ class AppLocalizations {
       'goldPriceSpoken': '{price} دولار أمريكي',
       'change24hSpokenUp': 'صعود {value} بالمئة خلال 24 ساعة',
       'change24hSpokenDown': 'هبوط {value} بالمئة خلال 24 ساعة',
+      'goldRange24h': 'نطاق 24 ساعة {low} – {high}',
       'change24hSpokenFlat': 'دون تغيير خلال 24 ساعة',
       'aiSetupOpenHint': 'يفتح تفاصيل الفرصة',
       'aiConfidenceTitle': 'الثقة',
@@ -2442,10 +2616,7 @@ class AppLocalizations {
       'aiExplanationLoading': 'جارٍ تحميل الشرح…',
       'aiSizeLots': 'اللوتات',
       'aiSizeRisk': 'المخاطرة عند الوقف',
-      'aiSizeMargin': 'الهامش المطلوب',
       'aiSizeNotFeasible': 'هذا الحجم غير ممكن مع حسابك.',
-      'aiSizeNeedsProfile': 'حدّد رأس مالك في الإعدادات لحساب حجم هذه الصفقة.',
-      'aiSizeUnavailable': 'الحجم غير متاح لهذه الفرصة.',
       'aiSizeLoading': 'جارٍ الحساب لحسابك…',
       'aiSizeError': 'تعذّر تحميل الحجم.',
       'aiSetupPublished': 'نُشرت {time}',
@@ -2542,7 +2713,7 @@ class AppLocalizations {
       'coachIntermediate': 'متوسط',
       'coachAdvanced': 'متقدّم',
       'coachStart': 'ابدأ',
-      'coachAccountLine': 'الحساب {balance} · رافعة 1:{leverage}',
+      'coachAccountLine': 'الحساب {balance} · رافعة {leverage}',
       'coachStepTitle': 'خطوة الإعادة',
       'coachStepHint': 'كل "التالي" بيكشف شمعة وحدة من هالحجم. الأصغر أبطأ بس أقرب للتداول الحقيقي.',
       'coachStatusActive': 'شغّالة',
@@ -2719,6 +2890,321 @@ class AppLocalizations {
       'notifTestUnavailable': 'لا يمكن الإرسال عبر هذه القناة الآن. حاول لاحقًا.',
       'notifTestFailed': 'تعذّر إرسال التجربة. حاول بعد قليل.',
       'notifTestWait': 'متاح مجددًا بعد 30 ثانية',
+      'labTitle': 'مختبر الاستراتيجيات',
+      'labRuleBased': 'قواعد ثابتة · ليس ذكاءً اصطناعيًا',
+      'labOpen': 'افتح مختبر الاستراتيجيات',
+      'labIntro': 'جرّب قواعد الخادم الجاهزة على شموع الذهب السابقة. الخادم يحدّد كل إشارة ويشغّل كل اختبار.',
+      'labStrategy': 'الاستراتيجية',
+      'labChooseStrategy': 'اختر استراتيجية',
+      'labChangeStrategy': 'غيّر الاستراتيجية',
+      'labParameters': 'الإعدادات',
+      'labResetDefaults': 'الرجوع إلى الافتراضي',
+      'labParamRange': 'بين {min} و{max}',
+      'labParamErrNumber': 'أدخل رقمًا',
+      'labParamErrInteger': 'أدخل رقمًا صحيحًا',
+      'labParamErrRange': 'يجب أن يكون بين {min} و{max}',
+      'labParamErrFastSlow': 'يجب أن يكون السريع أصغر من البطيء',
+      'labParamErrOversold': 'يجب أن يكون مستوى التشبّع البيعي أقل من الشرائي',
+      'labFixParams': 'صحّح الإعدادات لرؤية الإشارة وتشغيل اختبار.',
+      'labCurrentSignal': 'الإشارة الحالية',
+      'labSignalBuy': 'شراء',
+      'labSignalSell': 'بيع',
+      'labSignalNone': 'لا إشارة',
+      'labSignalOnCandle': 'على شمعة {time}',
+      'labSignalNoneDetail': 'لا شيء على آخر شمعة مغلقة',
+      'labLastSignal': 'آخر إشارة: {side} · {time}',
+      'labMarketClosedBasis': 'السوق مغلق · بناءً على آخر شمعة مغلقة',
+      'labMarkersSpoken': '{count} إشارات معلّمة على الرسم',
+      'labBacktest': 'اختبار على البيانات السابقة',
+      'labRange': 'الفترة',
+      'labRange1m': 'شهر',
+      'labRange3m': '3 أشهر',
+      'labRange6m': '6 أشهر',
+      'labRange1y': 'سنة',
+      'labRangeNotOn1m': '{range}: غير متاحة على شموع الدقيقة الواحدة',
+      'labRangeSwitched': 'مدة {from} غير متاحة على شموع الدقيقة الواحدة، لذلك أصبحت المدة {to}.',
+      'labGoldDataStarts': 'تبدأ بيانات الذهب في {date}',
+      'labRun': 'شغّل الاختبار',
+      'labQuota': 'تبقّى {left} من {limit} اختبارًا اليوم',
+      'labRules': 'التنفيذ عند افتتاح الشمعة التالية؛ إذا لُمس الوقف والهدف في الشمعة نفسها يُحتسب الوقف؛ تكلفة الذهب {cost} لكل وحدة.',
+      'labPastNotPromise': 'نتائج سابقة، وليست وعدًا',
+      'labQueued': 'في الانتظار',
+      'labRunning': 'قيد التشغيل · {progress}',
+      'labRunningHint': 'الخادم يختبر الآن. يمكنك مغادرة هذه الشاشة؛ الاختبار يستمر.',
+      'labQueueLong': 'بانتظار أن يبدأ الخادم هذا الاختبار…',
+      'labKeepWaiting': 'تابع الانتظار',
+      'labQueueGaveUp': 'لم يبدأ الخادم هذا الاختبار بعد. حاول لاحقًا.',
+      'labQueueGaveUpHint': 'يبقى في الاختبارات السابقة.',
+      'labCancel': 'إلغاء الاختبار',
+      'labCancelled': 'أُلغي الاختبار',
+      'labFailed': 'فشل الاختبار.',
+      'labLimitRunning': 'لديك {count} اختبارات قيد التشغيل. انتظر انتهاء أحدها أو ألغِه.',
+      'labLimitDaily': 'بلغت الحد اليومي ({limit} اختبارًا). حاول مجددًا بعد {time}.',
+      'labLimitDailyShort': 'بلغت الحد اليومي للاختبارات. حاول مجددًا بعد {time}.',
+      'labOffline': 'أنت غير متصل. الاختبارات تحتاج إلى اتصال.',
+      'labResults': 'النتائج',
+      'labStatTrades': 'الصفقات',
+      'labStatWinRate': 'نسبة الربح',
+      'labStatReturn': 'العائد الكلي',
+      'labStatAvgTrade': 'المتوسط لكل صفقة',
+      'labStatDrawdown': 'أكبر تراجع',
+      'labStatProfitFactor': 'معامل الربح',
+      'labStatTradesSpoken': '{value} صفقات',
+      'labStatWinRateSpoken': 'نسبة الربح {value}',
+      'labStatReturnSpoken': 'العائد الكلي {value}',
+      'labStatAvgTradeSpoken': 'المتوسط لكل صفقة {value}',
+      'labStatDrawdownSpoken': 'أكبر تراجع {value}',
+      'labStatProfitFactorSpoken': 'معامل الربح {value}',
+      'labEquity': 'منحنى رأس المال',
+      'labEquitySpoken': 'رأس المال من {start} في {startDate} إلى {end} في {endDate}. الأدنى {low} في {lowDate}، الأعلى {high} في {highDate}.',
+      'labEquityStart': 'البداية {value}',
+      'labEquityEnd': 'النهاية {value}',
+      'labEquityHigh': 'الأعلى {value}',
+      'labEquityLow': 'الأدنى {value}',
+      'labTrades': 'الصفقات',
+      'labTradesEmpty': 'لا صفقات في هذه الفترة.',
+      'labShowMoreTrades': 'عرض المزيد من الصفقات',
+      'labTradesError': 'تعذّر تحميل الصفقات.',
+      'labTradeWin': 'رابحة',
+      'labTradeLoss': 'خاسرة',
+      'labTradeEven': 'تعادل',
+      'labTradeNumber': 'الصفقة {number}',
+      'labTradeEntryAt': 'الدخول {time} عند {price}',
+      'labTradeExitAt': 'الخروج {time} عند {price}',
+      'labExitStop': 'وقف الخسارة',
+      'labExitTarget': 'الهدف',
+      'labExitPartial': 'هدف جزئي',
+      'labExitTrailing': 'وقف متحرّك',
+      'labExitBreakeven': 'وقف عند التعادل',
+      'labExitOpposite': 'إشارة معاكسة',
+      'labExitTime': 'خروج بالوقت',
+      'labExitEnd': 'نهاية البيانات',
+      'labPastBacktests': 'الاختبارات السابقة',
+      'labPastEmpty': 'لا اختبارات بعد.',
+      'labPastError': 'تعذّر تحميل اختباراتك السابقة.',
+      'labPastOffline': 'أنت غير متصل. ستظهر اختباراتك السابقة عند عودة الاتصال.',
+      'labStatusCompleted': 'مكتمل',
+      'labStatusFailed': 'فشل',
+      'labStatusCancelled': 'ملغى',
+      'labResultTitle': 'نتيجة الاختبار',
+      'labLastBacktest': 'آخر اختبار',
+      'labLoadError': 'تعذّر تحميل الاستراتيجيات.',
+      'labOpensResult': 'يفتح النتيجة',
+      'stratMaCrossover': 'تقاطع المتوسطات المتحركة (EMA {fast} / {slow})',
+      'stratRsiReversal': 'ارتداد RSI (RSI {length}، {oversold} / {overbought})',
+      'stratMacdCross': 'تقاطع إشارة MACD ({fast} / {slow} / {signal})',
+      'stratBollinger': 'الارتداد عن نطاقات بولينجر ({length}، {std}σ)',
+      'stratSupertrend': 'انقلاب Supertrend (ATR {length} × {multiplier})',
+      'stratDonchian': 'اختراق قناة دونشيان ({length})',
+      'stratMaCrossoverName': 'تقاطع المتوسطات المتحركة',
+      'stratRsiReversalName': 'ارتداد RSI',
+      'stratMacdCrossName': 'تقاطع إشارة MACD',
+      'stratBollingerName': 'الارتداد عن نطاقات بولينجر',
+      'stratSupertrendName': 'انقلاب Supertrend',
+      'stratDonchianName': 'اختراق قناة دونشيان',
+      'stratMaCrossoverDesc': 'شراء عندما يقطع المتوسط الأسي السريع البطيءَ صعودًا، وبيع عندما يقطعه هبوطًا.',
+      'stratRsiReversalDesc': 'شراء عندما يعود RSI فوق مستوى التشبّع البيعي، وبيع عندما يعود تحت مستوى التشبّع الشرائي.',
+      'stratMacdCrossDesc': 'شراء عندما يقطع خط MACD خطَّ الإشارة صعودًا، وبيع عندما يقطعه هبوطًا.',
+      'stratBollingerDesc': 'شراء عندما يعود الإغلاق إلى داخل النطاق السفلي، وبيع عندما يعود إلى داخل النطاق العلوي.',
+      'stratSupertrendDesc': 'شراء عندما ينقلب Supertrend للأعلى، وبيع عندما ينقلب للأسفل.',
+      'stratDonchianDesc': 'شراء عند أول إغلاق فوق أعلى القناة، وبيع عند أول إغلاق تحت أدناها.',
+      'paramFast': 'المتوسط السريع',
+      'paramSlow': 'المتوسط البطيء',
+      'paramAdxMin': 'أدنى ADX',
+      'paramRsiLength': 'طول RSI',
+      'paramOversold': 'مستوى التشبّع البيعي',
+      'paramOverbought': 'مستوى التشبّع الشرائي',
+      'paramSignal': 'متوسط الإشارة',
+      'paramZeroFilter': 'فلتر خط الصفر',
+      'paramLength': 'الطول',
+      'paramStd': 'الانحرافات المعيارية',
+      'paramAtrLength': 'طول ATR',
+      'paramMultiplier': 'مضاعف ATR',
+      'paramChannelLength': 'طول القناة',
+      'paramVolumeFactor': 'معامل الحجم',
+      'paramZeroFilterHelp': 'يُبقي فقط الشراء تحت خط الصفر والبيع فوقه، أي الانعطافات بعد حركة حقيقية',
+      'labParamZeroOff': 'القيمة 0 توقف هذا الفلتر',
+      'labParamOff': 'متوقف',
+      'stratCatTrend': 'تتبّع الاتجاه',
+      'stratCatMeanReversion': 'العودة إلى المتوسط',
+      'stratCatMomentum': 'الزخم',
+      'stratCatBreakout': 'الاختراق',
+      'stratOutcomeRight': 'صحيحة بعد {bars} شموع',
+      'stratOutcomeWrong': 'خاطئة بعد {bars} شموع',
+      'reasonEmaCrossUp': 'المتوسط السريع قطع البطيء صعودًا',
+      'reasonEmaCrossDown': 'المتوسط السريع قطع البطيء هبوطًا',
+      'reasonRsiUp': 'عاد RSI فوق مستوى التشبّع البيعي',
+      'reasonRsiDown': 'عاد RSI تحت مستوى التشبّع الشرائي',
+      'reasonMacdUp': 'MACD قطع خط الإشارة صعودًا',
+      'reasonMacdDown': 'MACD قطع خط الإشارة هبوطًا',
+      'reasonBbUp': 'عاد الإغلاق فوق النطاق السفلي',
+      'reasonBbDown': 'عاد الإغلاق تحت النطاق العلوي',
+      'reasonStUp': 'انقلب Supertrend للأعلى',
+      'reasonStDown': 'انقلب Supertrend للأسفل',
+      'reasonDcUp': 'اخترق الإغلاق أعلى القناة',
+      'reasonDcDown': 'كسر الإغلاق أدنى القناة',
+      'myStrategies': 'استراتيجياتي',
+      'myStrategiesCount': '{used} من {limit} استراتيجيات',
+      'myStrategiesEmptyTitle': 'لا استراتيجيات خاصة بك بعد',
+      'myStrategiesEmptyBody': 'ابنِ قواعدك من المؤشرات، مثل «RSI 14 أدنى من 30»، ثم اختبرها على أسعار الذهب السابقة.',
+      'myStrategiesCreate': 'إنشاء استراتيجية',
+      'myStrategiesLimitReached': 'وصلت إلى الحد ({limit} استراتيجيات). احذف واحدة لإنشاء أخرى.',
+      'myStrategiesError': 'تعذّر تحميل استراتيجياتك.',
+      'myStrategiesOffline': 'أنت غير متصل. ستظهر استراتيجياتك عند عودة الاتصال.',
+      'myStrategiesNeedConnection': 'أنت غير متصل. إنشاء الاستراتيجيات وتعديلها وحذفها يحتاج إلى اتصال.',
+      'myStrategyEdited': 'آخر تعديل {time}',
+      'myStrategyInUse': 'مستخدمة',
+      'myStrategyUse': 'استخدامها في المختبر',
+      'myStrategyEdit': 'تعديل القواعد',
+      'myStrategyRename': 'إعادة التسمية',
+      'myStrategyDuplicate': 'نسخ',
+      'myStrategyDelete': 'حذف',
+      'myStrategyMore': 'إجراءات أخرى',
+      'myStrategyDeleted': 'تم حذف الاستراتيجية',
+      'myStrategyDuplicated': 'تم إنشاء نسخة: {name}',
+      'myStrategyRenamed': 'تم حفظ الاسم',
+      'myStrategySaved': 'تم حفظ الاستراتيجية',
+      'myStrategyActionFailed': 'تعذّر تنفيذ ذلك. حاول مجددًا.',
+      'myStrategyUsedByComposite': 'هذه الاستراتيجية جزء من استراتيجية مركّبة لديك، لذا لا يمكن حذفها.',
+      'myStrategyNotEditable': 'تستخدم هذه الاستراتيجية مجموعات متداخلة أو تجمع استراتيجيات، لذا تُعدَّل على الويب فقط. ما زال بإمكانك اختبارها هنا.',
+      'myStrategyCantRun': 'لا يمكن تشغيل هذه الاستراتيجية حاليًا.',
+      'myStrategyRulesOffline': 'ستظهر القواعد عند عودة الاتصال.',
+      'myStrategyRulesError': 'تعذّر تحميل القواعد.',
+      'myStrategyLabel': 'استراتيجيتي',
+      'myStrategyRenameTitle': 'إعادة تسمية الاستراتيجية',
+      'myStrategyOpensInLab': 'يستخدمها في المختبر',
+      'customStrategyFallbackName': 'استراتيجية مخصّصة',
+      'labStrategyRules': 'القواعد',
+      'ruleEditorNewTitle': 'استراتيجية جديدة',
+      'ruleEditorEditTitle': 'تعديل الاستراتيجية',
+      'ruleIntro': 'تعمل القواعد على الشموع المغلقة. تظهر الإشارة على الشمعة التي تصبح فيها القاعدة صحيحة.',
+      'ruleName': 'الاسم',
+      'ruleNameHelp': 'حتى 60 حرفًا',
+      'ruleType': 'النوع',
+      'ruleSignals': 'الإشارات',
+      'ruleSidesBoth': 'كلاهما',
+      'ruleBuyWhen': 'شراء عندما',
+      'ruleSellWhen': 'بيع عندما',
+      'ruleJoinAll': 'كلها صحيحة (و)',
+      'ruleJoinAny': 'أيٌّ منها صحيح (أو)',
+      'ruleAddCondition': 'إضافة شرط',
+      'ruleNoConditions': 'أضف شرطًا واحدًا على الأقل.',
+      'ruleSummaryTitle': 'الملخّص',
+      'ruleSummaryEmpty': 'أضف شروطًا لترى القاعدة كاملة هنا.',
+      'ruleSave': 'حفظ الاستراتيجية',
+      'ruleMoveUp': 'نقل للأعلى',
+      'ruleMoveDown': 'نقل للأسفل',
+      'ruleRemove': 'إزالة',
+      'ruleEditCondition': 'تعديل الشرط',
+      'ruleNewCondition': 'شرط جديد',
+      'ruleConditionN': 'الشرط {n}',
+      'ruleSaveFailed': 'تعذّر حفظ الاستراتيجية.',
+      'ruleFixErrors': 'راجع الحقول المحدّدة.',
+      'ruleVersionConflict': 'تم تغيير هذه الاستراتيجية من جهاز آخر. أعد تحميلها ثم طبّق تغييرك مجددًا.',
+      'ruleReload': 'إعادة التحميل',
+      'ruleSchemaError': 'تعذّر تحميل منشئ الاستراتيجيات.',
+      'ruleEditorOffline': 'أنت غير متصل. الحفظ يحتاج إلى اتصال، وتبقى تغييراتك هنا.',
+      'ruleEditorOfflineNoData': 'أنت غير متصل. منشئ الاستراتيجيات يحتاج إلى اتصال.',
+      'ruleDiscardBody': 'ستضيع تغييراتك على هذه الاستراتيجية.',
+      'ruleOperator': 'الشرط',
+      'ruleLeft': 'القيمة',
+      'ruleRight': 'مقارنةً بـ',
+      'ruleLower': 'من',
+      'ruleUpper': 'إلى',
+      'ruleBars': 'عدد الشموع المتتالية',
+      'ruleOperandIndicator': 'مؤشر',
+      'ruleOperandPrice': 'السعر',
+      'ruleOperandNumber': 'رقم',
+      'ruleOutput': 'الخط',
+      'ruleShift': 'قبل كم شمعة',
+      'ruleShiftHelp': '0 = الشمعة الحالية',
+      'ruleMultiplier': 'المضاعف',
+      'ruleMultiplierHelp': '1 = القيمة كما هي',
+      'ruleDone': 'تم',
+      'ruleOpGt': 'أعلى من',
+      'ruleOpLt': 'أدنى من',
+      'ruleOpGte': 'أعلى من أو يساوي',
+      'ruleOpLte': 'أدنى من أو يساوي',
+      'ruleOpCrossAbove': 'يقطع صعودًا',
+      'ruleOpCrossBelow': 'يقطع هبوطًا',
+      'ruleOpBetween': 'بين',
+      'ruleOpRising': 'صاعد',
+      'ruleOpFalling': 'هابط',
+      'ruleSentGt': '{a} أعلى من {b}',
+      'ruleSentLt': '{a} أدنى من {b}',
+      'ruleSentGte': '{a} أعلى من {b} أو يساويه',
+      'ruleSentLte': '{a} أدنى من {b} أو يساويه',
+      'ruleSentCrossAbove': '{a} يقطع {b} صعودًا',
+      'ruleSentCrossBelow': '{a} يقطع {b} هبوطًا',
+      'ruleSentBetween': '{a} بين {lower} و{upper}',
+      'ruleSentRising': '{a} صاعد خلال {bars}',
+      'ruleSentFalling': '{a} هابط خلال {bars}',
+      'ruleSentBuy': 'شراء عندما {rules}',
+      'ruleSentSell': 'بيع عندما {rules}',
+      'ruleAnd': 'و',
+      'ruleOr': 'أو',
+      'ruleCandles1': 'شمعة واحدة',
+      'ruleCandles2': 'شمعتين',
+      'ruleCandlesFew': '{n} شموع',
+      'ruleCandlesMany': '{n} شمعة',
+      'ruleTimes': '{m} × {x}',
+      'ruleAgo': '{x} قبل {n}',
+      'ruleErrRequired': 'مطلوب',
+      'ruleErrChooseType': 'اختر نوعًا.',
+      'ruleErrNameTaken': 'لديك استراتيجية بهذا الاسم.',
+      'ruleErrTooLong': 'بحد أقصى {max} حرفًا',
+      'ruleErrTooMany': 'بحد أقصى {max} شرطًا في الاستراتيجية الواحدة.',
+      'ruleErrUnknownIndicator': 'هذا المؤشر غير متاح.',
+      'ruleErrOutput': 'اختر خطًا.',
+      'ruleErrLowerUpper': 'يجب ألا تكون «من» أعلى من «إلى».',
+      'ruleErrRow': 'صحّح هذا الشرط.',
+      'tradingGroup': 'التداول',
+      'riskLimitsRowHint': 'حجم الحساب والمخاطرة لكل صفقة',
+      'riskLimitsNotSet': 'غير محددة بعد',
+      'riskIntroTitle': 'حدّد حدود المخاطرة',
+      'riskIntroBody': 'أخبرنا بحجم حسابك وبالقدر الذي تقبل أن تخاطر به منه. نستخدمها لتقدير حجم الصفقة في فرص الذكاء الاصطناعي. لا نتصل بحسابك لدى الوسيط أبدًا.',
+      'riskSetMine': 'حدّد حدودي',
+      'riskFormIntro': 'تُحفظ في حسابك وتُستخدم لتقدير حجم الصفقة في فرص الذكاء الاصطناعي.',
+      'riskAccountLabel': 'حجم الحساب',
+      'riskAccountHelper': 'الرصيد الذي تتداول به، بعملة {currency}. لا نتصل بوسيطك أبدًا.',
+      'riskPerTradeUnit': '% من الحساب لكل صفقة',
+      'riskDailyUnit': '% من الحساب في اليوم',
+      'riskDrawdownLabel': 'أقصى تراجع',
+      'riskDrawdownUnit': '% من الحساب تحت أعلى نقطة وصلها',
+      'riskLeverageLabel': 'الرافعة المالية',
+      'riskLeverageUnit': 'تُستخدم لحساب الهامش في فرص الذكاء الاصطناعي. {ratio} = {n}.',
+      'riskErrRequired': 'أدخل رقمًا',
+      'riskErrRange': 'أدخل رقمًا أكبر من 0 وحتى {max}',
+      'riskErrServer': 'لم تُقبل بعض القيم. راجعها وحاول مجددًا.',
+      'riskSaveFailed': 'تعذّر حفظ حدودك. حاول مجددًا.',
+      'riskOfflineLine': 'أنت غير متصل. هذه آخر حدود تم تحميلها.',
+      'riskOfflineSave': 'حفظ حدود المخاطرة يحتاج إلى اتصال.',
+      'riskOfflineNoData': 'ستُحمَّل حدود المخاطرة عند عودة الاتصال.',
+      'riskLoadError': 'تعذّر تحميل حدود المخاطرة.',
+      'riskFooter': 'تُستخدم لتقدير حجم الصفقة فقط. التطبيق لا ينفّذ أي صفقة.',
+      'sizeSetLimitsLine': 'حدّد حدود المخاطرة لترى حجم الصفقة لهذه الفرصة',
+      'sizeSetAction': 'تحديد',
+      'sizeInputs': '{pct} من {balance}، والوقف على بُعد {distance}',
+      'sizeEstimateNote': 'تقدير من حدود المخاطرة الخاصة بك، وليس نصيحة',
+      'sizeEditLimits': 'تعديل حدودي',
+      'sizeBelowMinimum': 'أقل من الحد الأدنى للوت لهذه المخاطرة',
+      'sizeDailyReached': 'وصلت إلى حد الخسارة اليومي. لا صفقات جديدة اليوم.',
+      'sizeDrawdownReached': 'وصلت إلى أقصى تراجع. لا صفقات جديدة حاليًا.',
+      'sizeSpoken': 'تقدير حجم الصفقة: {lots} لوت، والمخاطرة {risk}',
+      'sizeOfflineNoSpec': 'اتصل بالإنترنت لترى الحجم لهذه الفرصة.',
+      // R9b: قوالب رقم + وحدة (الرقم معزول LRI … PDI من UnitText)
+      'unitUsd': '{amount} دولار',
+      'unitMoney': '{amount} {code}',
+      'unitUsdName': 'الدولار',
+      'unitPctPerTrade': '{pct} لكل صفقة',
+      'unitPctPerDay': '{pct} يومياً',
+      'unitPctBelowPeak': '{pct} تحت القمة',
+      'unitLeverage': '1:{n}',
+      'unitLots': '{lots} لوت',
+      'unitMinutes': '{n} دقائق',
+      'unitDays': '{n} أيام',
+      'unitPricePerMonth': '{amount} / شهر',
+      'unitPricePerYear': '{amount} / سنة',
     },
   };
 
@@ -2826,86 +3312,6 @@ class AppLocalizations {
   String get pushNotifications => _v('pushNotifications');
   String get other => _v('other');
 
-  // Membership (redesign 2026-10)
-  String get memPricingTba => _v('memPricingTba');
-  String get memNoPayment => _v('memNoPayment');
-  String get memCtaHint => _v('memCtaHint');
-  String get memEssentialName => _v('memEssentialName');
-  String get memEssentialTagline => _v('memEssentialTagline');
-  String get memEssentialAudience => _v('memEssentialAudience');
-  String get memEssentialH1 => _v('memEssentialH1');
-  String get memEssentialH2 => _v('memEssentialH2');
-  String get memEssentialH3 => _v('memEssentialH3');
-  String get memEssentialH4 => _v('memEssentialH4');
-  String get memEssentialCta => _v('memEssentialCta');
-  String get memProfessionalName => _v('memProfessionalName');
-  String get memProfessionalTagline => _v('memProfessionalTagline');
-  String get memProfessionalAudience => _v('memProfessionalAudience');
-  String get memProfessionalH1 => _v('memProfessionalH1');
-  String get memProfessionalH2 => _v('memProfessionalH2');
-  String get memProfessionalH3 => _v('memProfessionalH3');
-  String get memProfessionalH4 => _v('memProfessionalH4');
-  String get memProfessionalCta => _v('memProfessionalCta');
-  String get memEliteName => _v('memEliteName');
-  String get memEliteTagline => _v('memEliteTagline');
-  String get memEliteAudience => _v('memEliteAudience');
-  String get memEliteH1 => _v('memEliteH1');
-  String get memEliteH2 => _v('memEliteH2');
-  String get memEliteH3 => _v('memEliteH3');
-  String get memEliteH4 => _v('memEliteH4');
-  String get memEliteCta => _v('memEliteCta');
-  String get memFWorkspace => _v('memFWorkspace');
-  String get memFInstruments => _v('memFInstruments');
-  String get memFTimeframes => _v('memFTimeframes');
-  String get memFAiAnalysis => _v('memFAiAnalysis');
-  String get memFExplanations => _v('memFExplanations');
-  String get memFTfAlignment => _v('memFTfAlignment');
-  String get memFSignalFilters => _v('memFSignalFilters');
-  String get memFWatchlist => _v('memFWatchlist');
-  String get memFRiskTools => _v('memFRiskTools');
-  String get memFAnalytics => _v('memFAnalytics');
-  String get memFAlerts => _v('memFAlerts');
-  String get memFAlertDelivery => _v('memFAlertDelivery');
-  String get memFAssistant => _v('memFAssistant');
-  String get memFResearchHistory => _v('memFResearchHistory');
-  String get memScopeGold => _v('memScopeGold');
-  String get memScopeAllInstruments => _v('memScopeAllInstruments');
-  String get memScopeTimeframes => _v('memScopeTimeframes');
-  String get memIncluded => _v('memIncluded');
-  String get memNotIncluded => _v('memNotIncluded');
-  String get memGroupResearch => _v('memGroupResearch');
-  String get memGroupPersonalisation => _v('memGroupPersonalisation');
-  String get memGroupRiskReview => _v('memGroupRiskReview');
-  String get memGroupAssistantWorkflow => _v('memGroupAssistantWorkflow');
-  String get memStatusLegend => _v('memStatusLegend');
-  String get memStatusAvailable => _v('memStatusAvailable');
-  String get memStatusAvailableDesc => _v('memStatusAvailableDesc');
-  String get memStatusDemo => _v('memStatusDemo');
-  String get memStatusDemoDesc => _v('memStatusDemoDesc');
-  String get memStatusBackend => _v('memStatusBackend');
-  String get memStatusBackendDesc => _v('memStatusBackendDesc');
-  String get memStatusPlanned => _v('memStatusPlanned');
-  String get memStatusPlannedDesc => _v('memStatusPlannedDesc');
-  String get memCompareEyebrow => _v('memCompareEyebrow');
-  String get memComparePlan => _v('memComparePlan');
-  String get memFaqEyebrow => _v('memFaqEyebrow');
-  String get memFaqCostQ => _v('memFaqCostQ');
-  String get memFaqCostA => _v('memFaqCostA');
-  String get memFaqSubscribeQ => _v('memFaqSubscribeQ');
-  String get memFaqSubscribeA => _v('memFaqSubscribeA');
-  String get memFaqDemoQ => _v('memFaqDemoQ');
-  String get memFaqDemoA => _v('memFaqDemoA');
-  String get memFaqLimitQ => _v('memFaqLimitQ');
-  String get memFaqLimitA => _v('memFaqLimitA');
-  String get memFaqRiskQ => _v('memFaqRiskQ');
-  String get memFaqRiskA => _v('memFaqRiskA');
-  String get memSheetTitle => _v('memSheetTitle');
-  String get memSheetSelectedPlan => _v('memSheetSelectedPlan');
-  String get memActivationTitle => _v('memActivationTitle');
-  String get memActivationBody => _v('memActivationBody');
-  String get memClose => _v('memClose');
-  String get memCurrentPlan => _v('memCurrentPlan');
-
   // Markets (redesign 2026-10)
   String get selected => _v('selected');
 
@@ -2928,16 +3334,12 @@ class AppLocalizations {
   String get roleExpert => _v('roleExpert');
   String get roleAdmin => _v('roleAdmin');
   String get toolExperts => _v('toolExperts');
-  String get toolPlans => _v('toolPlans');
-  String get toolPlansSubtitle => _v('toolPlansSubtitle');
   String get appearanceSubtitle => _v('appearanceSubtitle');
   String get editProfileHint => _v('editProfileHint');
   String get loggingOut => _v('loggingOut');
   String get offlineBannerTitle => _v('offlineBannerTitle');
   String get offlineBannerBody => _v('offlineBannerBody');
   String get developer => _v('developer');
-  String get simulateOffline => _v('simulateOffline');
-  String get simulateOfflineSubtitle => _v('simulateOfflineSubtitle');
 
   // FX sessions (redesign 2026-10)
   String get directionLong => _v('directionLong');
@@ -3097,11 +3499,18 @@ class AppLocalizations {
   String get hidePassword => _v('hidePassword');
 
   // Profile + Settings (redesign 2026-10, stage B)
-  String get profilePlan => _v('profilePlan');
   String get passwordAndSecurity => _v('passwordAndSecurity');
   String get passwordAndSecuritySubtitle => _v('passwordAndSecuritySubtitle');
   String get settings => _v('settings');
   String get settingsSubtitle => _v('settingsSubtitle');
+  String get secureConnectionFailedTitle => _v('secureConnectionFailedTitle');
+  String get checkDeviceDateTimeHint => _v('checkDeviceDateTimeHint');
+  String get apiErrCertificate => _v('apiErrCertificate');
+  String get webViewOldHint => _v('webViewOldHint');
+  String get webViewUpdate => _v('webViewUpdate');
+  String get webViewHintDismiss => _v('webViewHintDismiss');
+  String get webViewUpdateFailed => _v('webViewUpdateFailed');
+  String get commentsShowMoreReplies => _v('commentsShowMoreReplies');
   String get helpAndAbout => _v('helpAndAbout');
   String get helpAndAboutSubtitle => _v('helpAndAboutSubtitle');
   String get save => _v('save');
@@ -3111,18 +3520,9 @@ class AppLocalizations {
   String get discard => _v('discard');
   String get keepEditing => _v('keepEditing');
   String get changePasswordIntro => _v('changePasswordIntro');
-  String get riskGroup => _v('riskGroup');
   String get riskLimits => _v('riskLimits');
-  String get riskLimitsIntro => _v('riskLimitsIntro');
-  String riskLimitsSummary(String capital, String perTrade, String daily) => _f('riskLimitsSummary', {'capital': capital, 'perTrade': perTrade, 'daily': daily});
-  String riskLimitsSummaryNoCapital(String perTrade, String daily) => _f('riskLimitsSummaryNoCapital', {'perTrade': perTrade, 'daily': daily});
-  String get riskCapitalLabel => _v('riskCapitalLabel');
-  String get riskCapitalHelper => _v('riskCapitalHelper');
   String get riskPerTradeLabel => _v('riskPerTradeLabel');
   String get riskDailyLabel => _v('riskDailyLabel');
-  String get riskErrCapital => _v('riskErrCapital');
-  String riskErrRange(String min, String max) => _f('riskErrRange', {'min': min, 'max': max});
-  String get riskErrDailyBelow => _v('riskErrDailyBelow');
   String get riskLimitsSaved => _v('riskLimitsSaved');
   String get notifChannels => _v('notifChannels');
   String get channelPush => _v('channelPush');
@@ -3230,6 +3630,12 @@ class AppLocalizations {
   String get moodMixed => _v('moodMixed');
   String get moodNone => _v('moodNone');
   String moodCounts(String positive, String neutral, String negative) => _f('moodCounts', {'positive': positive, 'neutral': neutral, 'negative': negative});
+  /// Y2: عنوان المزاج بنافذة غير الـ 24 ساعة
+  String moodTitleWindow(String period) => _f('moodTitleWindow', {'period': period});
+  /// Y2: "Last 7 days" ({period} = UnitText.days(7))
+  String moodLastPeriod(String period) => _f('moodLastPeriod', {'period': period});
+  /// Y2: الـ 24 ساعة والـ 7 أيام صفر (ولا مرة 0 / 0 / 0)
+  String get moodNoGoldNews => _v('moodNoGoldNews');
   String get sentimentPositive => _v('sentimentPositive');
   String get sentimentNegative => _v('sentimentNegative');
   String sentimentLabel(String label) => _f('sentimentLabel', {'label': label});
@@ -3344,6 +3750,12 @@ class AppLocalizations {
   String chartErrBusyIn(String seconds) => _f('chartErrBusyIn', {'seconds': seconds});
   String get chartErrUnavailable => _v('chartErrUnavailable');
   String get chartErrTimeout => _v('chartErrTimeout');
+  /// Y2: بعد 20 ث من الانتظار ({duration} = UnitText.minutes(2))
+  String chartStillAnalysing(String duration) => _f('chartStillAnalysing', {'duration': duration});
+  /// Y2: الطلب انقطع (مهلة أو اتصال) والخادم ممكن يكون خلّص
+  String get chartTakingLong => _v('chartTakingLong');
+  /// Y2: نفس الصورة من جديد (المحفوظ بلا حساب)
+  String get chartCheckResult => _v('chartCheckResult');
   String get chartStored => _v('chartStored');
   String get chartResultTitle => _v('chartResultTitle');
   String get chartViewAnalysis => _v('chartViewAnalysis');
@@ -3792,8 +4204,6 @@ class AppLocalizations {
   String get emailNotAvailable => _v('emailNotAvailable');
   String get notifPrefsLoadError => _v('notifPrefsLoadError');
   String get notifPrefsInboxNote => _v('notifPrefsInboxNote');
-  String get pushNotAllowed => _v('pushNotAllowed');
-  String get pushSettingsHint => _v('pushSettingsHint');
   String get pushWhyTitle => _v('pushWhyTitle');
   String get pushWhyBody => _v('pushWhyBody');
   String get pushWhyAlerts => _v('pushWhyAlerts');
@@ -3803,6 +4213,17 @@ class AppLocalizations {
   String get pushWhyContinue => _v('pushWhyContinue');
   String get pushWhyNotNow => _v('pushWhyNotNow');
   String get pushTurnedOn => _v('pushTurnedOn');
+  String get pushAllowHint => _v('pushAllowHint');
+  String get pushAllow => _v('pushAllow');
+  String get pushDeniedHint => _v('pushDeniedHint');
+  String get pushOpenSettings => _v('pushOpenSettings');
+  String get pushOpenSettingsFailed => _v('pushOpenSettingsFailed');
+  String get notifSendTestPush => _v('notifSendTestPush');
+  String get notifTestSentPush => _v('notifTestSentPush');
+  String get pushTestArrived => _v('pushTestArrived');
+  String get pushNoticeOpen => _v('pushNoticeOpen');
+  String get pushChannelName => _v('pushChannelName');
+  String get pushChannelDescription => _v('pushChannelDescription');
 
   // ── R7a: AI setups ──
   String aiSetupsTitle(String symbol, String timeframe) => _f('aiSetupsTitle', {'symbol': symbol, 'timeframe': timeframe});
@@ -3852,6 +4273,8 @@ class AppLocalizations {
   String goldPriceSpoken(String price) => _f('goldPriceSpoken', {'price': price});
   String change24hSpokenUp(String value) => _f('change24hSpokenUp', {'value': value});
   String change24hSpokenDown(String value) => _f('change24hSpokenDown', {'value': value});
+  /// Y2: سطر النطاق بكرت الذهب (high_24h / low_24h من الخادم)
+  String goldRange24h(String low, String high) => _f('goldRange24h', {'low': low, 'high': high});
   String get change24hSpokenFlat => _v('change24hSpokenFlat');
   String get aiSetupOpenHint => _v('aiSetupOpenHint');
   String get aiConfidenceTitle => _v('aiConfidenceTitle');
@@ -3866,10 +4289,7 @@ class AppLocalizations {
   String get aiExplanationLoading => _v('aiExplanationLoading');
   String get aiSizeLots => _v('aiSizeLots');
   String get aiSizeRisk => _v('aiSizeRisk');
-  String get aiSizeMargin => _v('aiSizeMargin');
   String get aiSizeNotFeasible => _v('aiSizeNotFeasible');
-  String get aiSizeNeedsProfile => _v('aiSizeNeedsProfile');
-  String get aiSizeUnavailable => _v('aiSizeUnavailable');
   String get aiSizeLoading => _v('aiSizeLoading');
   String get aiSizeError => _v('aiSizeError');
   String aiSetupPublished(String time) => _f('aiSetupPublished', {'time': time});
@@ -4096,6 +4516,332 @@ class AppLocalizations {
   String get notifTestUnavailable => _v('notifTestUnavailable');
   String get notifTestFailed => _v('notifTestFailed');
   String get notifTestWait => _v('notifTestWait');
+
+  // ── R7c: Strategy lab ──
+  String get labTitle => _v('labTitle');
+  String get labRuleBased => _v('labRuleBased');
+  String get labOpen => _v('labOpen');
+  String get labIntro => _v('labIntro');
+  String get labStrategy => _v('labStrategy');
+  String get labChooseStrategy => _v('labChooseStrategy');
+  String get labChangeStrategy => _v('labChangeStrategy');
+  String get labParameters => _v('labParameters');
+  String get labResetDefaults => _v('labResetDefaults');
+  String labParamRange(String min, String max) => _f('labParamRange', {'min': min, 'max': max});
+  String get labParamErrNumber => _v('labParamErrNumber');
+  String get labParamErrInteger => _v('labParamErrInteger');
+  String labParamErrRange(String min, String max) => _f('labParamErrRange', {'min': min, 'max': max});
+  String get labParamErrFastSlow => _v('labParamErrFastSlow');
+  String get labParamErrOversold => _v('labParamErrOversold');
+  String get labFixParams => _v('labFixParams');
+  String get labCurrentSignal => _v('labCurrentSignal');
+  String get labSignalBuy => _v('labSignalBuy');
+  String get labSignalSell => _v('labSignalSell');
+  String get labSignalNone => _v('labSignalNone');
+  String labSignalOnCandle(String time) => _f('labSignalOnCandle', {'time': time});
+  String get labSignalNoneDetail => _v('labSignalNoneDetail');
+  String labLastSignal(String side, String time) => _f('labLastSignal', {'side': side, 'time': time});
+  String get labMarketClosedBasis => _v('labMarketClosedBasis');
+  String labMarkersSpoken(String count) => _f('labMarkersSpoken', {'count': count});
+  String get labBacktest => _v('labBacktest');
+  String get labRange => _v('labRange');
+  String get labRange1m => _v('labRange1m');
+  String get labRange3m => _v('labRange3m');
+  String get labRange6m => _v('labRange6m');
+  String get labRange1y => _v('labRange1y');
+  /// Y2: تحت الفترات لما الإطار 1m (ونفسها لـ 422 شموع كتير)
+  String labRangeNotOn1m(String range) => _f('labRangeNotOn1m', {'range': range});
+  /// Y2: سنة + التبديل لـ 1m → 6 شهور (أسماء الفترات من rangeLabel)
+  String labRangeSwitched(String from, String to) => _f('labRangeSwitched', {'from': from, 'to': to});
+  /// Y2: {date} = labDate (تاريخ الجهاز)
+  String labGoldDataStarts(String date) => _f('labGoldDataStarts', {'date': date});
+  String get labRun => _v('labRun');
+  String labQuota(String left, String limit) => _f('labQuota', {'left': left, 'limit': limit});
+  String labRules(String cost) => _f('labRules', {'cost': cost});
+  String get labPastNotPromise => _v('labPastNotPromise');
+  String get labQueued => _v('labQueued');
+  String labRunning(String progress) => _f('labRunning', {'progress': progress});
+  String get labRunningHint => _v('labRunningHint');
+  String get labCancel => _v('labCancel');
+  String get labCancelled => _v('labCancelled');
+  String get labFailed => _v('labFailed');
+  String labLimitRunning(String count) => _f('labLimitRunning', {'count': count});
+  String labLimitDaily(String limit, String time) => _f('labLimitDaily', {'limit': limit, 'time': time});
+  String labLimitDailyShort(String time) => _f('labLimitDailyShort', {'time': time});
+  String get labOffline => _v('labOffline');
+  String get labResults => _v('labResults');
+  String get labStatTrades => _v('labStatTrades');
+  String get labStatWinRate => _v('labStatWinRate');
+  String get labStatReturn => _v('labStatReturn');
+  String get labStatAvgTrade => _v('labStatAvgTrade');
+  String get labStatDrawdown => _v('labStatDrawdown');
+  String get labStatProfitFactor => _v('labStatProfitFactor');
+  String labStatTradesSpoken(String value) => _f('labStatTradesSpoken', {'value': value});
+  String labStatWinRateSpoken(String value) => _f('labStatWinRateSpoken', {'value': value});
+  String labStatReturnSpoken(String value) => _f('labStatReturnSpoken', {'value': value});
+  String labStatAvgTradeSpoken(String value) => _f('labStatAvgTradeSpoken', {'value': value});
+  String labStatDrawdownSpoken(String value) => _f('labStatDrawdownSpoken', {'value': value});
+  String labStatProfitFactorSpoken(String value) => _f('labStatProfitFactorSpoken', {'value': value});
+  String get labEquity => _v('labEquity');
+  String labEquitySpoken({required String start, required String startDate, required String end, required String endDate, required String low, required String lowDate, required String high, required String highDate}) =>
+      _f('labEquitySpoken', {'start': start, 'startDate': startDate, 'end': end, 'endDate': endDate, 'low': low, 'lowDate': lowDate, 'high': high, 'highDate': highDate});
+  String labEquityStart(String value) => _f('labEquityStart', {'value': value});
+  String labEquityEnd(String value) => _f('labEquityEnd', {'value': value});
+  String labEquityHigh(String value) => _f('labEquityHigh', {'value': value});
+  String labEquityLow(String value) => _f('labEquityLow', {'value': value});
+  String get labQueueLong => _v('labQueueLong');
+  String get labKeepWaiting => _v('labKeepWaiting');
+  String get labQueueGaveUp => _v('labQueueGaveUp');
+  String get labQueueGaveUpHint => _v('labQueueGaveUpHint');
+  String get labTrades => _v('labTrades');
+  String get labTradesEmpty => _v('labTradesEmpty');
+  String get labShowMoreTrades => _v('labShowMoreTrades');
+  String get labTradesError => _v('labTradesError');
+  String get labTradeWin => _v('labTradeWin');
+  String get labTradeLoss => _v('labTradeLoss');
+  String get labTradeEven => _v('labTradeEven');
+  String labTradeNumber(String number) => _f('labTradeNumber', {'number': number});
+  String labTradeEntryAt(String time, String price) => _f('labTradeEntryAt', {'time': time, 'price': price});
+  String labTradeExitAt(String time, String price) => _f('labTradeExitAt', {'time': time, 'price': price});
+  String get labExitStop => _v('labExitStop');
+  String get labExitTarget => _v('labExitTarget');
+  String get labExitPartial => _v('labExitPartial');
+  String get labExitTrailing => _v('labExitTrailing');
+  String get labExitBreakeven => _v('labExitBreakeven');
+  String get labExitOpposite => _v('labExitOpposite');
+  String get labExitTime => _v('labExitTime');
+  String get labExitEnd => _v('labExitEnd');
+  String get labPastBacktests => _v('labPastBacktests');
+  String get labPastEmpty => _v('labPastEmpty');
+  String get labPastError => _v('labPastError');
+  String get labPastOffline => _v('labPastOffline');
+  String get labStatusCompleted => _v('labStatusCompleted');
+  String get labStatusFailed => _v('labStatusFailed');
+  String get labStatusCancelled => _v('labStatusCancelled');
+  String get labResultTitle => _v('labResultTitle');
+  String get labLastBacktest => _v('labLastBacktest');
+  String get labLoadError => _v('labLoadError');
+  String get labOpensResult => _v('labOpensResult');
+  String stratMaCrossover(String fast, String slow) => _f('stratMaCrossover', {'fast': fast, 'slow': slow});
+  String stratRsiReversal(String length, String oversold, String overbought) => _f('stratRsiReversal', {'length': length, 'oversold': oversold, 'overbought': overbought});
+  String stratMacdCross(String fast, String slow, String signal) => _f('stratMacdCross', {'fast': fast, 'slow': slow, 'signal': signal});
+  String stratBollinger(String length, String std) => _f('stratBollinger', {'length': length, 'std': std});
+  String stratSupertrend(String length, String multiplier) => _f('stratSupertrend', {'length': length, 'multiplier': multiplier});
+  String stratDonchian(String length) => _f('stratDonchian', {'length': length});
+  String get stratMaCrossoverName => _v('stratMaCrossoverName');
+  String get stratRsiReversalName => _v('stratRsiReversalName');
+  String get stratMacdCrossName => _v('stratMacdCrossName');
+  String get stratBollingerName => _v('stratBollingerName');
+  String get stratSupertrendName => _v('stratSupertrendName');
+  String get stratDonchianName => _v('stratDonchianName');
+  String get stratMaCrossoverDesc => _v('stratMaCrossoverDesc');
+  String get stratRsiReversalDesc => _v('stratRsiReversalDesc');
+  String get stratMacdCrossDesc => _v('stratMacdCrossDesc');
+  String get stratBollingerDesc => _v('stratBollingerDesc');
+  String get stratSupertrendDesc => _v('stratSupertrendDesc');
+  String get stratDonchianDesc => _v('stratDonchianDesc');
+  String get paramFast => _v('paramFast');
+  String get paramSlow => _v('paramSlow');
+  String get paramAdxMin => _v('paramAdxMin');
+  String get paramRsiLength => _v('paramRsiLength');
+  String get paramOversold => _v('paramOversold');
+  String get paramOverbought => _v('paramOverbought');
+  String get paramSignal => _v('paramSignal');
+  String get paramZeroFilter => _v('paramZeroFilter');
+  String get paramLength => _v('paramLength');
+  String get paramStd => _v('paramStd');
+  String get paramAtrLength => _v('paramAtrLength');
+  String get paramMultiplier => _v('paramMultiplier');
+  String get paramChannelLength => _v('paramChannelLength');
+  String get paramVolumeFactor => _v('paramVolumeFactor');
+  String get paramZeroFilterHelp => _v('paramZeroFilterHelp');
+  String get labParamZeroOff => _v('labParamZeroOff');
+  String get labParamOff => _v('labParamOff');
+  String get stratCatTrend => _v('stratCatTrend');
+  String get stratCatMeanReversion => _v('stratCatMeanReversion');
+  String get stratCatMomentum => _v('stratCatMomentum');
+  String get stratCatBreakout => _v('stratCatBreakout');
+  String stratOutcomeRight(String bars) => _f('stratOutcomeRight', {'bars': bars});
+  String stratOutcomeWrong(String bars) => _f('stratOutcomeWrong', {'bars': bars});
+  String get reasonEmaCrossUp => _v('reasonEmaCrossUp');
+  String get reasonEmaCrossDown => _v('reasonEmaCrossDown');
+  String get reasonRsiUp => _v('reasonRsiUp');
+  String get reasonRsiDown => _v('reasonRsiDown');
+  String get reasonMacdUp => _v('reasonMacdUp');
+  String get reasonMacdDown => _v('reasonMacdDown');
+  String get reasonBbUp => _v('reasonBbUp');
+  String get reasonBbDown => _v('reasonBbDown');
+  String get reasonStUp => _v('reasonStUp');
+  String get reasonStDown => _v('reasonStDown');
+  String get reasonDcUp => _v('reasonDcUp');
+  String get reasonDcDown => _v('reasonDcDown');
+
+  // R7d: استراتيجيات المستخدم
+  String get myStrategies => _v('myStrategies');
+  String myStrategiesCount(String used, String limit) => _f('myStrategiesCount', {'used': used, 'limit': limit});
+  String get myStrategiesEmptyTitle => _v('myStrategiesEmptyTitle');
+  String get myStrategiesEmptyBody => _v('myStrategiesEmptyBody');
+  String get myStrategiesCreate => _v('myStrategiesCreate');
+  String myStrategiesLimitReached(String limit) => _f('myStrategiesLimitReached', {'limit': limit});
+  String get myStrategiesError => _v('myStrategiesError');
+  String get myStrategiesOffline => _v('myStrategiesOffline');
+  String get myStrategiesNeedConnection => _v('myStrategiesNeedConnection');
+  String myStrategyEdited(String time) => _f('myStrategyEdited', {'time': time});
+  String get myStrategyInUse => _v('myStrategyInUse');
+  String get myStrategyUse => _v('myStrategyUse');
+  String get myStrategyEdit => _v('myStrategyEdit');
+  String get myStrategyRename => _v('myStrategyRename');
+  String get myStrategyDuplicate => _v('myStrategyDuplicate');
+  String get myStrategyDelete => _v('myStrategyDelete');
+  String get myStrategyMore => _v('myStrategyMore');
+  String get myStrategyDeleted => _v('myStrategyDeleted');
+  String myStrategyDuplicated(String name) => _f('myStrategyDuplicated', {'name': name});
+  String get myStrategyRenamed => _v('myStrategyRenamed');
+  String get myStrategySaved => _v('myStrategySaved');
+  String get myStrategyActionFailed => _v('myStrategyActionFailed');
+  String get myStrategyUsedByComposite => _v('myStrategyUsedByComposite');
+  String get myStrategyNotEditable => _v('myStrategyNotEditable');
+  String get myStrategyCantRun => _v('myStrategyCantRun');
+  String get myStrategyRulesOffline => _v('myStrategyRulesOffline');
+  String get myStrategyRulesError => _v('myStrategyRulesError');
+  String get myStrategyLabel => _v('myStrategyLabel');
+  String get myStrategyRenameTitle => _v('myStrategyRenameTitle');
+  String get myStrategyOpensInLab => _v('myStrategyOpensInLab');
+  String get customStrategyFallbackName => _v('customStrategyFallbackName');
+  String get labStrategyRules => _v('labStrategyRules');
+  String get ruleEditorNewTitle => _v('ruleEditorNewTitle');
+  String get ruleEditorEditTitle => _v('ruleEditorEditTitle');
+  String get ruleIntro => _v('ruleIntro');
+  String get ruleName => _v('ruleName');
+  String get ruleNameHelp => _v('ruleNameHelp');
+  String get ruleType => _v('ruleType');
+  String get ruleSignals => _v('ruleSignals');
+  String get ruleSidesBoth => _v('ruleSidesBoth');
+  String get ruleBuyWhen => _v('ruleBuyWhen');
+  String get ruleSellWhen => _v('ruleSellWhen');
+  String get ruleJoinAll => _v('ruleJoinAll');
+  String get ruleJoinAny => _v('ruleJoinAny');
+  String get ruleAddCondition => _v('ruleAddCondition');
+  String get ruleNoConditions => _v('ruleNoConditions');
+  String get ruleSummaryTitle => _v('ruleSummaryTitle');
+  String get ruleSummaryEmpty => _v('ruleSummaryEmpty');
+  String get ruleSave => _v('ruleSave');
+  String get ruleMoveUp => _v('ruleMoveUp');
+  String get ruleMoveDown => _v('ruleMoveDown');
+  String get ruleRemove => _v('ruleRemove');
+  String get ruleEditCondition => _v('ruleEditCondition');
+  String get ruleNewCondition => _v('ruleNewCondition');
+  String ruleConditionN(String n) => _f('ruleConditionN', {'n': n});
+  String get ruleSaveFailed => _v('ruleSaveFailed');
+  String get ruleFixErrors => _v('ruleFixErrors');
+  String get ruleVersionConflict => _v('ruleVersionConflict');
+  String get ruleReload => _v('ruleReload');
+  String get ruleSchemaError => _v('ruleSchemaError');
+  String get ruleEditorOffline => _v('ruleEditorOffline');
+  String get ruleEditorOfflineNoData => _v('ruleEditorOfflineNoData');
+  String get ruleDiscardBody => _v('ruleDiscardBody');
+  String get ruleOperator => _v('ruleOperator');
+  String get ruleLeft => _v('ruleLeft');
+  String get ruleRight => _v('ruleRight');
+  String get ruleLower => _v('ruleLower');
+  String get ruleUpper => _v('ruleUpper');
+  String get ruleBars => _v('ruleBars');
+  String get ruleOperandIndicator => _v('ruleOperandIndicator');
+  String get ruleOperandPrice => _v('ruleOperandPrice');
+  String get ruleOperandNumber => _v('ruleOperandNumber');
+  String get ruleOutput => _v('ruleOutput');
+  String get ruleShift => _v('ruleShift');
+  String get ruleShiftHelp => _v('ruleShiftHelp');
+  String get ruleMultiplier => _v('ruleMultiplier');
+  String get ruleMultiplierHelp => _v('ruleMultiplierHelp');
+  String get ruleDone => _v('ruleDone');
+  String get ruleOpGt => _v('ruleOpGt');
+  String get ruleOpLt => _v('ruleOpLt');
+  String get ruleOpGte => _v('ruleOpGte');
+  String get ruleOpLte => _v('ruleOpLte');
+  String get ruleOpCrossAbove => _v('ruleOpCrossAbove');
+  String get ruleOpCrossBelow => _v('ruleOpCrossBelow');
+  String get ruleOpBetween => _v('ruleOpBetween');
+  String get ruleOpRising => _v('ruleOpRising');
+  String get ruleOpFalling => _v('ruleOpFalling');
+  String ruleSentGt(String a, String b) => _f('ruleSentGt', {'a': a, 'b': b});
+  String ruleSentLt(String a, String b) => _f('ruleSentLt', {'a': a, 'b': b});
+  String ruleSentGte(String a, String b) => _f('ruleSentGte', {'a': a, 'b': b});
+  String ruleSentLte(String a, String b) => _f('ruleSentLte', {'a': a, 'b': b});
+  String ruleSentCrossAbove(String a, String b) => _f('ruleSentCrossAbove', {'a': a, 'b': b});
+  String ruleSentCrossBelow(String a, String b) => _f('ruleSentCrossBelow', {'a': a, 'b': b});
+  String ruleSentBetween(String a, String lower, String upper) => _f('ruleSentBetween', {'a': a, 'lower': lower, 'upper': upper});
+  String ruleSentRising(String a, String bars) => _f('ruleSentRising', {'a': a, 'bars': bars});
+  String ruleSentFalling(String a, String bars) => _f('ruleSentFalling', {'a': a, 'bars': bars});
+  String ruleSentBuy(String rules) => _f('ruleSentBuy', {'rules': rules});
+  String ruleSentSell(String rules) => _f('ruleSentSell', {'rules': rules});
+  String get ruleAnd => _v('ruleAnd');
+  String get ruleOr => _v('ruleOr');
+  String get ruleCandles1 => _v('ruleCandles1');
+  String get ruleCandles2 => _v('ruleCandles2');
+  String ruleCandlesFew(String n) => _f('ruleCandlesFew', {'n': n});
+  String ruleCandlesMany(String n) => _f('ruleCandlesMany', {'n': n});
+  String ruleTimes(String m, String x) => _f('ruleTimes', {'m': m, 'x': x});
+  String ruleAgo(String x, String n) => _f('ruleAgo', {'x': x, 'n': n});
+  String get ruleErrRequired => _v('ruleErrRequired');
+  String get ruleErrChooseType => _v('ruleErrChooseType');
+  String get ruleErrNameTaken => _v('ruleErrNameTaken');
+  String ruleErrTooLong(String max) => _f('ruleErrTooLong', {'max': max});
+  String ruleErrTooMany(String max) => _f('ruleErrTooMany', {'max': max});
+  String get ruleErrUnknownIndicator => _v('ruleErrUnknownIndicator');
+  String get ruleErrOutput => _v('ruleErrOutput');
+  String get ruleErrLowerUpper => _v('ruleErrLowerUpper');
+  String get ruleErrRow => _v('ruleErrRow');
+  String get tradingGroup => _v('tradingGroup');
+  String get riskLimitsRowHint => _v('riskLimitsRowHint');
+  String get riskLimitsNotSet => _v('riskLimitsNotSet');
+  String get riskIntroTitle => _v('riskIntroTitle');
+  String get riskIntroBody => _v('riskIntroBody');
+  String get riskSetMine => _v('riskSetMine');
+  String get riskFormIntro => _v('riskFormIntro');
+  String get riskAccountLabel => _v('riskAccountLabel');
+  String riskAccountHelper(String currency) => _f('riskAccountHelper', {'currency': currency});
+  String get riskPerTradeUnit => _v('riskPerTradeUnit');
+  String get riskDailyUnit => _v('riskDailyUnit');
+  String get riskDrawdownLabel => _v('riskDrawdownLabel');
+  String get riskDrawdownUnit => _v('riskDrawdownUnit');
+  String get riskLeverageLabel => _v('riskLeverageLabel');
+  String riskLeverageUnit(String ratio, String n) => _f('riskLeverageUnit', {'ratio': ratio, 'n': n});
+  String get riskErrRequired => _v('riskErrRequired');
+  String riskErrRange(String max) => _f('riskErrRange', {'max': max});
+  String get riskErrServer => _v('riskErrServer');
+  String get riskSaveFailed => _v('riskSaveFailed');
+  String get riskOfflineLine => _v('riskOfflineLine');
+  String get riskOfflineSave => _v('riskOfflineSave');
+  String get riskOfflineNoData => _v('riskOfflineNoData');
+  String get riskLoadError => _v('riskLoadError');
+  String get riskFooter => _v('riskFooter');
+  String get sizeSetLimitsLine => _v('sizeSetLimitsLine');
+  String get sizeSetAction => _v('sizeSetAction');
+  String sizeInputs(String pct, String balance, String distance) => _f('sizeInputs', {'pct': pct, 'balance': balance, 'distance': distance});
+  String get sizeEstimateNote => _v('sizeEstimateNote');
+  String get sizeEditLimits => _v('sizeEditLimits');
+  String get sizeBelowMinimum => _v('sizeBelowMinimum');
+  String get sizeDailyReached => _v('sizeDailyReached');
+  String get sizeDrawdownReached => _v('sizeDrawdownReached');
+  String sizeSpoken(String lots, String risk) => _f('sizeSpoken', {'lots': lots, 'risk': risk});
+  String get sizeOfflineNoSpec => _v('sizeOfflineNoSpec');
+
+  // R9b: رقم + وحدة (بتنستعمل من UnitText بس)
+  String unitUsd(String amount) => _f('unitUsd', {'amount': amount});
+  String unitMoney(String amount, String code) => _f('unitMoney', {'amount': amount, 'code': code});
+  String get unitUsdName => _v('unitUsdName');
+  String unitPctPerTrade(String pct) => _f('unitPctPerTrade', {'pct': pct});
+  String unitPctPerDay(String pct) => _f('unitPctPerDay', {'pct': pct});
+  String unitPctBelowPeak(String pct) => _f('unitPctBelowPeak', {'pct': pct});
+  String unitLeverage(String n) => _f('unitLeverage', {'n': n});
+  String unitLots(String lots) => _f('unitLots', {'lots': lots});
+  /// Y2: "2 minutes" / "2 دقائق" (الرقم معزول بالعربي)
+  String unitMinutes(String n) => _f('unitMinutes', {'n': n});
+  /// Y2: "7 days" / "7 أيام"
+  String unitDays(String n) => _f('unitDays', {'n': n});
+  String unitPricePerMonth(String amount) => _f('unitPricePerMonth', {'amount': amount});
+  String unitPricePerYear(String amount) => _f('unitPricePerYear', {'amount': amount});
 }
 
 class _AppLocalizationsDelegate

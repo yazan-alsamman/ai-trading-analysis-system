@@ -128,7 +128,7 @@ Future<ProviderContainer> pumpScreen(
       ...cachedMarketOverrides(db: db),
       ...cachedFeatureOverrides(),
       if (connection != null) connectivityOverride(connection),
-      if (offline) simulatedOfflineProvider.overrideWith((ref) => true),
+      if (offline) ...offlineFromStart(),
       ...overrides,
     ],
   ));

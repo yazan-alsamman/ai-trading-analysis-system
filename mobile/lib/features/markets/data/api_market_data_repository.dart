@@ -10,6 +10,7 @@ import '../models/market_models.dart';
 import 'instrument_resolver.dart';
 import 'market_data_repository.dart';
 import 'market_dtos.dart';
+import 'server_quote.dart';
 
 // ═══════════════════════════════════════════════════════════
 // ApiMarketDataRepository - أسعار وشموع حقيقية (R4، USE_REAL_API فيها markets)
@@ -19,9 +20,10 @@ import 'market_dtos.dart';
 //   الـ hybrid بيبعت لهون الأدوات الحقيقية بس.
 // - `GET /market/instruments/{id}/candles?timeframe=&limit=` → `CandleSeries`
 //   (تصاعدي، `time` = ثواني unix UTC لبداية الشمعة).
-// - السعر: ما في endpoint أسعار → آخر 25 شمعة ساعة ([quoteFromHourlyCandles]):
-//   السعر = آخر إغلاق، والتغيّر = مقابل إغلاق قبل 24 ساعة. نفس الطلب بيغذّي
-//   الـ sparkline (طلب واحد مش اتنين: [CandleRequests]).
+// - السعر: Y2 `GET /market/instruments/{id}/quote` (server_quote.dart)؛ خادم
+//   قديم → آخر 25 شمعة ساعة ([quoteFromHourlyCandles]): السعر = آخر إغلاق،
+//   والتغيّر = مقابل إغلاق قبل 24 ساعة. نفس الطلب بيغذّي الـ sparkline (طلب
+//   واحد مش اتنين: [CandleRequests]).
 // - ما في polling ولا مؤقّتات (R4): طلب لما تنفتح الشاشة أو بالسحب للتحديث بس.
 // - R5: التحديث الحي من الـ WebSocket ([RealtimeClient]، `realtime` بـ USE_REAL_API):
 //   السعر = إغلاق شمعة الـ 1m الحالية (`candles:<id>:1m`) والتغيّر = مقابل نفس
@@ -160,8 +162,12 @@ class ApiMarketDataRepository implements MarketDataRepository {
     CandleRequests? requests,
     DateTime Function()? now,
     this.realtime,
+    this.quoteGate,
   })  : _now = now ?? DateTime.now,
         requests = requests ?? CandleRequests(now: now);
+
+  /// Y2: `GET …/quote` (null = الحساب القديم من الشموع بس)
+  final QuoteEndpointGate? quoteGate;
 
   final ApiClient _client;
 
@@ -205,20 +211,52 @@ class ApiMarketDataRepository implements MarketDataRepository {
     );
   }
 
-  /// سعر كل أداة حقيقية من آخر 25 شمعة ساعة. طلب فاشل = الكل فاشل (الكاش
-  /// فوق بيرجّع آخر نسخة محفوظة، "Stale")
+  /// سعر كل أداة حقيقية. Y2: أولًا `GET /market/instruments/{id}/quote` (السعر
+  /// والمرجع والتغيّر والنطاق و`market_closed` من الخادم)؛ خادم قديم (404 / 405)
+  /// أو شكل غريب = [QuoteEndpointGate.markUnsupported] + آخر 25 شمعة ساعة (متل
+  /// قبل، بلا خطأ)؛ أي فشل تاني بالـ endpoint = الشموع لهالمرة. طلب واحد بنفس
+  /// الوقت (القراءات المتزامنة بتشارك نفس الطلب). الشموع فشلت = الكل فاشل (الكاش
+  /// فوق بيرجّع آخر نسخة محفوظة، "Stale").
   @override
-  Future<List<Quote>> quotes() async {
-    final symbols = (await _real()).keys;
+  Future<List<Quote>> quotes() => _quotesInFlight ??= _loadQuotes().whenComplete(() => _quotesInFlight = null);
+
+  Future<List<Quote>>? _quotesInFlight;
+
+  Future<List<Quote>> _loadQuotes() async {
+    final real = await _real();
     final quotes = await Future.wait([
-      for (final s in symbols)
-        candles(s, Timeframe.h1, limit: kQuoteHourlyCandles).then((c) => quoteFromHourlyCandles(s, c, now: _now())),
+      for (final r in real.values) _quoteOf(r),
     ]);
     final result = [for (final q in quotes) if (q != null) q];
     for (final q in result) {
       _lastQuotes[q.symbol] = q;
     }
     return result;
+  }
+
+  Future<Quote?> _quoteOf(ResolvedInstrument instrument) async {
+    final s = instrument.symbol;
+    final gate = quoteGate;
+    final id = instrument.id;
+    if (gate != null && !gate.unsupported) {
+      try {
+        gate.calls++;
+        return await _client.get<Quote>(
+          '/market/instruments/${Uri.encodeComponent(id)}/quote',
+          decode: (raw) => quoteFromServerJson(s, raw, now: _now()),
+        );
+      } on ApiException catch (e) {
+        final status = e.statusCode ?? 0;
+        // 404 / 405 = خادم قديم؛ 2xx هون = [quoteFromServerJson] رمى (شكل غريب،
+        // ApiClient بيحوّله لـ ApiException(server) برمز الجواب)
+        if (status == 404 || status == 405 || (status >= 200 && status < 300)) {
+          gate.markUnsupported();
+        }
+        // غير هيك (شبكة، 5xx، 429): الشموع لهالمرة، والـ endpoint بيضل
+      }
+    }
+    final hourly = await candles(s, Timeframe.h1, limit: kQuoteHourlyCandles);
+    return quoteFromHourlyCandles(s, hourly, now: _now());
   }
 
   /// R5: سعر حي لكل أداة حقيقية من `candles:<id>:1m` (ولا polling). بلا
@@ -265,8 +303,24 @@ class ApiMarketDataRepository implements MarketDataRepository {
       _loadReference();
       return null;
     }
-    final quote = quoteFromLiveCandle(symbol, candle, reference: previous.reference, now: _now());
-    if (quote != null) _lastQuotes[symbol] = quote;
+    final live = quoteFromLiveCandle(symbol, candle, reference: previous.reference, now: _now());
+    if (live == null) return null;
+    // Y2: التغيّر من نفس `ref_price` تبع الخادم ((live − ref) / ref)؛ نطاق الـ
+    // 24 ساعة بيضل تبع آخر قراءة (وبيتوسّع إذا السعر طلع برّاته)، و
+    // `market_closed` ما بينحمل (نبضة حيّة = في تداول؛ القراءة الجاية بتقول)
+    final high = previous.high24h;
+    final low = previous.low24h;
+    final quote = previous.hasRange
+        ? Quote(
+            symbol: live.symbol,
+            price: live.price,
+            reference: live.reference,
+            time: live.time,
+            high24h: live.price > high! ? live.price : high,
+            low24h: live.price < low! ? live.price : low,
+          )
+        : live;
+    _lastQuotes[symbol] = quote;
     return quote;
   }
 

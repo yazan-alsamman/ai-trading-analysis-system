@@ -123,6 +123,8 @@ ChartAnalysisResult? chartAnalysisFromJson(Json? json) {
     triad: verdict == null
         ? null
         : ChartTriadRead(verdict: verdict, text: text(triadJson, 'text'), label: text(triadJson, 'label')),
+    imageSha256: text(json.object('image'), 'sha256')?.toLowerCase(),
+    language: text(json, 'language'),
   );
 }
 
@@ -150,6 +152,8 @@ ChartAnalysisFailure chartFailureFrom(Object error) {
         415 => ChartFailureKind.wrongType,
         429 => ChartFailureKind.rateLimited,
         503 => ChartFailureKind.busy,
+        // Y2: Nginx قطع الانتظار (150 ث) والخادم ممكن يكمّل ويحفظ → "Check result"
+        504 => ChartFailureKind.takingLong,
         _ => ChartFailureKind.generic,
       },
   };

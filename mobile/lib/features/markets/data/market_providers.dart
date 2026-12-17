@@ -14,6 +14,7 @@ import 'instrument_resolver.dart';
 import 'market_cache.dart';
 import 'api_market_data_repository.dart';
 import 'market_data_repository.dart';
+import 'server_quote.dart';
 import '../../../core/network/api_providers.dart';
 import '../../../core/network/realtime_client.dart';
 
@@ -42,6 +43,8 @@ final marketSourceRepositoryProvider = Provider<MarketDataRepository>(
     requests: ref.watch(realCandleRequestsProvider),
     // R5: null (ما في حساب) = ولا تحديث حي
     realtime: ref.watch(realtimeClientProvider),
+    // Y2: سعر وتغيّر الـ 24 ساعة من الخادم (خادم قديم = الحساب القديم)
+    quoteGate: ref.watch(quoteEndpointGateProvider),
   ),
 );
 
@@ -212,7 +215,53 @@ class LiveQuotesNotifier extends AsyncNotifier<Map<String, Quote>> {
     state = AsyncData(mergeNewerQuotes(current, quotes));
     ref.read(_tickErrorProvider.notifier).state = false;
   }
+
+  /// Y2: أسعار قراها [quoteAutoRefreshProvider] بالخلفية (resume، كل 5 دقايق):
+  /// بتندمج بس (ولا `ref` هون: الـ notifier ممكن يكون ناطر إعادة بناء - الاتصال
+  /// أو الخلفية تغيّروا للتو - وقراءة `ref` وقتها ممنوعة). قبل أول لقطة = ولا شي.
+  void mergeFresh(Iterable<Quote> quotes) {
+    final current = state.valueOrNull;
+    if (current == null) return;
+    final merged = mergeNewerQuotes(current, quotes);
+    if (!identical(merged, current)) state = AsyncData(merged);
+  }
 }
+
+/// Y2: كل قد إيش منقرا سعر الخادم من جديد والسعر ظاهر
+const Duration kQuoteRefreshEvery = Duration(minutes: 5);
+
+/// Y2: تحديث سعر [symbol] (وتغيّر الـ 24 ساعة من الخادم) طول ما شاشة بتعرضه
+/// ظاهرة (كرت الذهب بالـ Home وراس Signals بيراقبوه بس مع TickerMode):
+/// - كل [kQuoteRefreshEvery] (ولا طلب بلا اتصال أو بالخلفية).
+/// - الـ resume: الـ endpoint بيتجرّب من جديد (خادم قديم كان) + قراءة وحدة.
+/// - التحميل الأول ورجوع الاتصال: [LiveQuotesNotifier] نفسه.
+/// طلب واحد بنفس الوقت: الـ repository بيشارك الطلب الشغّال.
+final quoteAutoRefreshProvider = Provider.autoDispose.family<void, String>((ref, symbol) {
+  var disposed = false;
+  // بلا اتصال ولا طلب (R7c3)؛ الفشل ما بيبيّن شي (الأسعار الحالية بتضل)
+  Future<void> pull() async {
+    if (ref.read(networkStatusProvider) == NetworkStatus.offline) return;
+    try {
+      final fresh = await ref.read(marketDataRepositoryProvider).quotes();
+      if (!disposed) ref.read(liveQuotesProvider.notifier).mergeFresh(fresh);
+    } catch (_) {}
+  }
+
+  final timer = Timer.periodic(kQuoteRefreshEvery, (_) {
+    if (!ref.read(appActiveProvider)) return;
+    unawaited(pull());
+  });
+  ref.listen<bool>(appActiveProvider, (previous, next) {
+    if (previous == false && next) {
+      ref.read(quoteEndpointGateProvider).retry();
+      unawaited(pull());
+    }
+  });
+  ref.onDispose(() {
+    disposed = true;
+    timer.cancel();
+  });
+});
 
 /// بيدمج أسعار جديدة: كل سعر بيحلّ محل القديم بس إذا وقته مش أقدم.
 /// بدون أي تغيير → نفس الخريطة (identical) فما في إعادة بناء.

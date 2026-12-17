@@ -11,8 +11,7 @@ import '../../../core/data/json.dart';
 // (`GET /market/instruments`, docs/instruments.md "Session calendar"): wall
 // times in an IANA `tz`, opens inclusive, closes exclusive, optional daily
 // breaks and holidays. Missing / invalid / an unsupported zone → the local
-// rule ([localSessionCalendar]): gold closed Friday 21:55 UTC → Sunday
-// 22:00 UTC (HANDOFF), no daily break.
+// rule ([localSessionCalendar], New York time).
 // ═══════════════════════════════════════════════════════════
 
 /// A weekly point: [day] = `DateTime.monday` … `DateTime.sunday`,
@@ -174,12 +173,13 @@ final class SessionCalendar {
   int get hashCode => Object.hash(tz, weekOpen, weekClose, Object.hashAll(dailyBreaks), Object.hashAll(holidays));
 }
 
-/// The local rule (HANDOFF decisions): gold is closed from Friday 21:55 UTC
-/// to Sunday 22:00 UTC. HANDOFF records no daily break, so none is added.
+/// The local rule, in New York wall time (US DST applies): the gold week opens
+/// Sunday 18:00 and closes Friday 16:55, with a daily break 16:55 → 18:00.
 const SessionCalendar kLocalGoldSession = SessionCalendar(
-  tz: 'UTC',
-  weekOpen: SessionWeekPoint(DateTime.sunday, 22 * 60),
-  weekClose: SessionWeekPoint(DateTime.friday, 21 * 60 + 55),
+  tz: 'America/New_York',
+  weekOpen: SessionWeekPoint(DateTime.sunday, 18 * 60),
+  weekClose: SessionWeekPoint(DateTime.friday, 16 * 60 + 55),
+  dailyBreaks: [SessionBreak(16 * 60 + 55, 18 * 60)],
 );
 
 /// The local fallback for [symbol]; null = no local rule (treated as open).

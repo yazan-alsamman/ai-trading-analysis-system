@@ -1,8 +1,8 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/debug_tools.dart';
 import '../../core/theme/theme_context.dart';
 import '../../dev/design_system_screen.dart';
 import '../../features/assistant/views/assistant_screen.dart';
@@ -24,7 +24,9 @@ import '../../features/help/views/legal_screen.dart';
 import '../../features/home/views/home_screen.dart';
 import '../../features/coach/views/coach_screen.dart';
 import '../../features/coach/views/coach_session_screen.dart';
-import '../../features/membership/views/plans_screen.dart';
+import '../../features/strategy_lab/views/backtest_result_screen.dart';
+import '../../features/strategy_lab/views/custom_strategy_editor_screen.dart';
+import '../../features/strategy_lab/views/strategy_lab_screen.dart';
 import '../../features/news/views/article_reader_screen.dart';
 import '../../features/news/views/news_detail_screen.dart';
 import '../../features/notifications/widgets/notifications_live_scope.dart';
@@ -34,6 +36,7 @@ import '../../features/notifications/widgets/push_registration_scope.dart';
 import '../../features/profile/views/edit_profile_screen.dart';
 import '../../features/profile/views/profile_screen.dart';
 import '../../features/profile/views/security_screen.dart';
+import '../../features/risk/views/risk_limits_screen.dart';
 import '../../features/settings/views/settings_screen.dart';
 import '../../features/signals/views/ai_setup_detail_screen.dart';
 import '../../features/signals/views/signals_screen.dart';
@@ -66,10 +69,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     if ((previous?.isSignedIn ?? false) && !next.isSignedIn) refresh.notify();
   });
   ref.listen<bool>(sessionRestoredProvider, (_, __) => refresh.notify());
+  // R10b: معرض الـ design system بنسخ الـ debug بس (بالـ release المسار مش موجود)
+  final debugTools = ref.read(debugToolsEnabledProvider);
 
   final router = GoRouter(
     navigatorKey: appNavigatorKey,
-    initialLocation: kDebugMode && _openDesignGallery ? AppRoutes.designSystem : AppRoutes.splash,
+    initialLocation: debugTools && _openDesignGallery ? AppRoutes.designSystem : AppRoutes.splash,
     refreshListenable: refresh,
     redirect: (context, state) =>
         authRedirect(
@@ -78,9 +83,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           sessionRestored: ref.read(sessionRestoredProvider),
         ) ??
         // G2: مسارات شاشة الأداة القديمة → الـ Home (شاشة الذهب)
-        AppRoutes.legacyMarketRedirect(state.uri.path),
+        AppRoutes.legacyMarketRedirect(state.uri.path) ??
+        // Y2: شاشة Plans انحذفت → Profile
+        AppRoutes.legacyPlansRedirect(state.uri.path),
     errorBuilder: (context, state) => UnknownRouteScreen(routeName: state.uri.toString()),
-    routes: _routes(),
+    routes: _routes(debugTools: debugTools),
   );
   ref.onDispose(() {
     router.dispose();
@@ -112,7 +119,7 @@ class _RouterRefresh extends ChangeNotifier {
   void notify() => notifyListeners();
 }
 
-List<RouteBase> _routes() => [
+List<RouteBase> _routes({required bool debugTools}) => [
       // ── بدون جلسة: الـ navigator الجذر، بدون شريط سفلي ─────────
       GoRoute(path: AppRoutes.splash, builder: (context, state) => const SplashScreen()),
       GoRoute(path: AppRoutes.welcome, pageBuilder: (context, state) => _authPage(state, const WelcomeScreen())),
@@ -132,7 +139,7 @@ List<RouteBase> _routes() => [
           );
         },
       ),
-      GoRoute(path: AppRoutes.designSystem, builder: (context, state) => const DesignSystemScreen()),
+      if (debugTools) GoRoute(path: AppRoutes.designSystem, builder: (context, state) => const DesignSystemScreen()),
       // R6c: محادثة بمعرّفها (لوحة الخبير، إشعار) - شاشة كاملة فوق الـ shell
       GoRoute(
         path: '/conversations/:id',
@@ -171,6 +178,24 @@ List<RouteBase> _routes() => [
                       GoRoute(
                         path: ':sessionId',
                         builder: (context, state) => CoachSessionScreen(sessionId: state.pathParameters['sessionId']!),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'strategy-lab',
+                    builder: (context, state) => const StrategyLabScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'backtests/:backtestId',
+                        builder: (context, state) => BacktestResultScreen(backtestId: state.pathParameters['backtestId']!),
+                      ),
+                      GoRoute(
+                        path: 'custom/new',
+                        builder: (context, state) => const CustomStrategyEditorScreen(),
+                      ),
+                      GoRoute(
+                        path: 'custom/:strategyId/edit',
+                        builder: (context, state) => CustomStrategyEditorScreen(strategyId: state.pathParameters['strategyId']!),
                       ),
                     ],
                   ),
@@ -242,18 +267,14 @@ List<RouteBase> _routes() => [
                 routes: [
                   GoRoute(path: 'edit', builder: (context, state) => const EditProfileScreen()),
                   GoRoute(path: 'security', builder: (context, state) => const SecurityScreen()),
-                  GoRoute(path: 'plans', builder: (context, state) => const PlansScreen()),
                   _expertDashboardRoute(),
+                  // R9: مجموعة "Trading" بـ Profile (USER DECISION 2026-12-13)
+                  GoRoute(path: 'risk-limits', builder: (context, state) => const RiskLimitsScreen()),
                   GoRoute(
-                    path: 'settings',
-                    builder: (context, state) => const SettingsScreen(),
-                    routes: [
-                      GoRoute(
-                        path: 'notifications',
-                        builder: (context, state) => const NotificationPreferencesScreen(),
-                      ),
-                    ],
+                    path: 'notifications',
+                    builder: (context, state) => const NotificationPreferencesScreen(),
                   ),
+                  GoRoute(path: 'settings', builder: (context, state) => const SettingsScreen()),
                   GoRoute(
                     path: 'help',
                     builder: (context, state) => const HelpAboutScreen(),
@@ -304,6 +325,13 @@ GoRoute _expertDashboardRoute() => GoRoute(
 GoRoute _aiSetupRoute() => GoRoute(
       path: 'ai-setup/:id',
       builder: (context, state) => AiSetupDetailScreen(setupId: state.pathParameters['id']!),
+      routes: [
+        // R9: "Edit my limits" / "Set" من قسم الحجم؛ الحفظ بيرجع لنفس الـ setup
+        GoRoute(
+          path: 'risk-limits',
+          builder: (context, state) => const RiskLimitsScreen(fromSetup: true),
+        ),
+      ],
     );
 
 /// انتقال شاشات الدخول (Welcome / Log in / Create account / Verify email):

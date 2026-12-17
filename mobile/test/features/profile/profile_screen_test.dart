@@ -1,13 +1,11 @@
-// اختبارات تبويب Profile (Stage B): بطاقة الهوية + أربع وجهات + تسجيل الخروج،
-// بالثيمين وبالعربي وبالخط الكبير، وكل وجهة بتفتح شاشتها.
+// اختبارات تبويب Profile (Stage B): بطاقة الهوية + مجموعة Trading (R9) + تلات
+// وجهات (Y2: Plan انحذف) + تسجيل الخروج، بالثيمين وبالعربي وبالخط الكبير، وكل وجهة بتفتح شاشتها.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/features/help/views/help_about_screen.dart';
-import 'package:trading_app/features/membership/models/membership_models.dart';
-import 'package:trading_app/features/membership/views/plans_screen.dart';
 import 'package:trading_app/features/profile/views/edit_profile_screen.dart';
 import 'package:trading_app/features/profile/views/profile_screen.dart';
 import 'package:trading_app/features/profile/views/security_screen.dart';
@@ -29,12 +27,19 @@ Future<void> pumpProfile(
 }
 
 void main() {
+  // R9: مجموعة "Trading" بعد بطاقة الهوية زحّت Log out لتحت الشاشة على 812 (سكرول قصير)
   for (final mode in ['light', 'dark']) {
-    testWidgets('shows identity, four rows and Log out without scrolling ($mode)', (tester) async {
+    testWidgets('shows identity, the Trading group and the four rows without scrolling; Log out after a scroll ($mode)',
+        (tester) async {
       await pumpProfile(tester, prefs: {themeModeStorageKey: mode});
-      for (final row in ['Plan', 'Password & security', 'Settings', 'Help & about', 'Log out']) {
+      for (final row in ['Risk limits', 'Notification preferences', 'Password & security', 'Settings', 'Help & about']) {
         expect(find.text(row).hitTestable(), findsOneWidget, reason: row);
       }
+      // Y2: صف "Plan" (خطط التطبيق) انحذف
+      expect(find.text('Plan'), findsNothing);
+      expect(find.text('Compare membership plans'), findsNothing);
+      await scrollTo(tester, find.text('Log out'));
+      expect(find.text('Log out').hitTestable(), findsOneWidget);
       expect(find.text('trader@example.com'), findsNothing); // ما في مستخدم بالـ AuthController
       expect(tester.takeException(), isNull);
     });
@@ -43,10 +48,7 @@ void main() {
   // القرارات: ما في Tools ولا "Soon" ولا صف حساب مكرر، وصف Current plan ممنوع
   testWidgets('no Tools heading, Soon labels, Account settings or Current plan row', (tester) async {
     usePhoneSize(tester, height: 2000);
-    await tester.pumpWidget(await testScope(
-      const TestApp(home: ProfileScreen()),
-      overrides: [currentPlanIs(PlanId.professional)],
-    ));
+    await tester.pumpWidget(await testScope(const TestApp(home: ProfileScreen())));
     await tester.pumpAndSettle();
     for (final gone in [
       'TOOLS',
@@ -66,7 +68,6 @@ void main() {
   });
 
   for (final (row, screen) in [
-    ('Plan', PlansScreen),
     ('Password & security', SecurityScreen),
     ('Settings', SettingsScreen),
     ('Help & about', HelpAboutScreen),
@@ -89,6 +90,7 @@ void main() {
 
   testWidgets('Log out asks first and Cancel keeps the user in', (tester) async {
     await pumpProfile(tester);
+    await scrollTo(tester, find.text('Log out'));
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
 
@@ -113,8 +115,10 @@ void main() {
   testWidgets('Arabic: RTL with translated rows', (tester) async {
     await pumpProfile(tester, locale: 'ar');
     expect(Directionality.of(tester.element(find.byType(ProfileScreen))), TextDirection.rtl);
-    for (final row in ['الخطة', 'كلمة المرور والأمان', 'الإعدادات', 'المساعدة وحول التطبيق']) {
+    for (final row in ['كلمة المرور والأمان', 'الإعدادات', 'المساعدة وحول التطبيق']) {
       expect(find.text(row), findsOneWidget, reason: row);
     }
+    // Y2: صفحة الخطط انحذفت (ما في خطط على مستوى التطبيق)
+    expect(find.text('الخطة'), findsNothing);
   });
 }

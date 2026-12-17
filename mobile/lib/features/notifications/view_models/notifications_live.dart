@@ -10,6 +10,7 @@ import '../../signals/data/ai_setups_repository.dart';
 import '../../signals/view_models/ai_setups_view_model.dart';
 import '../data/notifications_repository.dart';
 import 'notifications_view_model.dart';
+import 'push_messages.dart';
 
 // ═══════════════════════════════════════════════════════════
 // R6d: الإشعارات الحية (docs/websocket.md، docs/notifications.md § WebSocket)
@@ -42,6 +43,8 @@ void _onUserFrame(Ref ref, Map<String, Object?> frame) {
         }
       }
       final notification = json == null ? null : NotificationDto(json).toDomain();
+      // R10a: Push نفس الإشعار والتطبيق بالواجهة = ولا إشعار تاني
+      if (notification != null) ref.read(liveNotificationIdsProvider).add(notification.id);
       if (notification == null || !ref.exists(notificationsViewModelProvider)) return;
       ref.read(notificationsViewModelProvider.notifier).insertLive(notification);
     case 'price_alert':

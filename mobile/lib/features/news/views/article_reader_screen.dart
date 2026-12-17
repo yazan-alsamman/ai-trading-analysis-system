@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/data/network_status.dart';
 import '../../../core/links/external_link_launcher.dart';
 import '../../../core/theme/theme_context.dart';
+import '../../../core/web/web_view_health.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/feedback_states.dart';
 import '../../../l10n/app_localizations.dart';
@@ -42,6 +43,9 @@ enum _ReaderError {
 
   /// المستند نفسه فشل
   failed,
+
+  /// AUD1a: شهادة / TLS (غالبًا تاريخ الجهاز غلط)
+  certificate,
 }
 
 class _ArticleReaderScreenState extends ConsumerState<ArticleReaderScreen> {
@@ -155,10 +159,10 @@ class _ArticleReaderScreenState extends ConsumerState<ArticleReaderScreen> {
     _changed();
   }
 
-  void _onMainFrameError() {
+  void _onMainFrameError({WebLoadError kind = WebLoadError.general}) {
     if (!mounted) return;
     _timer?.cancel();
-    _error = _ReaderError.failed;
+    _error = kind == WebLoadError.certificate ? _ReaderError.certificate : _ReaderError.failed;
     _loading = false;
     _changed();
   }
@@ -268,7 +272,11 @@ class _ArticleReaderScreenState extends ConsumerState<ArticleReaderScreen> {
             // فوق الصفحة (مش شفافة): ولا مرة أبيض بدون شي
             ColoredBox(
               color: c.canvas,
-              child: _ReaderErrorState(onRetry: _retry, onOpenInBrowser: _openInBrowser),
+              child: _ReaderErrorState(
+                certificate: _error == _ReaderError.certificate,
+                onRetry: _retry,
+                onOpenInBrowser: _openInBrowser,
+              ),
             ),
         ],
       );
@@ -307,6 +315,7 @@ class _ArticleReaderScreenState extends ConsumerState<ArticleReaderScreen> {
                     : null,
               ),
               Divider(height: 1, thickness: 1, color: c.hairline),
+              if (uri != null && !_offline) const WebViewUpdateHint(),
               Expanded(child: content),
             ],
           ),
@@ -371,8 +380,10 @@ class _ReaderHeader extends StatelessWidget {
 
 /// الصفحة ما انحمّلت: ليش + "Try again" + "Open in browser"
 class _ReaderErrorState extends StatelessWidget {
-  const _ReaderErrorState({required this.onRetry, required this.onOpenInBrowser});
+  const _ReaderErrorState({required this.certificate, required this.onRetry, required this.onOpenInBrowser});
 
+  /// AUD1a: خطأ شهادة → عنوان + "Check your phone's date and time"
+  final bool certificate;
   final VoidCallback onRetry;
   final VoidCallback onOpenInBrowser;
 
@@ -397,10 +408,18 @@ class _ReaderErrorState extends StatelessWidget {
                 const SizedBox(height: AppSpacing.md),
                 Semantics(
                   header: true,
-                  child: Text(l10n.readerErrorTitle, style: text.titleMedium, textAlign: TextAlign.center),
+                  child: Text(
+                    certificate ? l10n.secureConnectionFailedTitle : l10n.readerErrorTitle,
+                    style: text.titleMedium,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                Text(l10n.readerErrorBody, style: text.bodyMedium, textAlign: TextAlign.center),
+                Text(
+                  certificate ? l10n.checkDeviceDateTimeHint : l10n.readerErrorBody,
+                  style: text.bodyMedium,
+                  textAlign: TextAlign.center,
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 AppButton.secondary(
                   label: l10n.tryAgain,

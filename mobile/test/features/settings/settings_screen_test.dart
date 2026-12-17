@@ -1,5 +1,5 @@
-// اختبارات Settings (Stage B): المظهر، اللغة، رأس المال والحدود، Developer،
-// وتفضيلات الإشعارات.
+// اختبارات Settings (Stage B): المظهر، اللغة، Developer، وتفضيلات الإشعارات
+// (R9: صارت بمجموعة "Trading" بـ Profile، متل حدود المخاطرة).
 
 import 'dart:convert';
 
@@ -12,8 +12,7 @@ import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/core/widgets/settings_group.dart';
 import 'package:trading_app/features/notifications/models/notification_preferences.dart';
 import 'package:trading_app/features/notifications/views/notification_preferences_screen.dart';
-import 'package:trading_app/features/risk/data/risk_limits_repository.dart';
-import 'package:trading_app/features/risk/models/risk_limits.dart';
+import 'package:trading_app/features/profile/views/profile_screen.dart';
 import 'package:trading_app/features/settings/views/settings_screen.dart';
 import 'package:trading_app/providers/locale_provider.dart';
 
@@ -40,9 +39,15 @@ void main() {
       testWidgets('renders every group ($mode, $locale)', (tester) async {
         await pumpSettings(tester, prefs: {themeModeStorageKey: mode}, locale: locale, height: 1400);
         expect(find.byType(SettingsScreen), findsOneWidget);
-        expect(find.text(locale == 'en' ? 'Capital & risk limits' : 'رأس المال وحدود المخاطرة'), findsOneWidget);
-        // "Simulate offline" باقي لحد B12 (debug بس)
-        expect(find.text(locale == 'en' ? 'Simulate offline' : 'محاكاة عدم الاتصال'), findsOneWidget);
+        // R9: حدود المخاطرة وتفضيلات الإشعارات بـ Profile → Trading بس (ولا نسخة هون)
+        for (final gone in locale == 'en'
+            ? ['Risk limits', 'Capital & risk limits', 'Notification preferences']
+            : ['حدود المخاطرة', 'تفضيلات الإشعارات']) {
+          expect(find.text(gone), findsNothing, reason: gone);
+        }
+        // R10b: "Simulate offline" انحذف؛ Developer (debug) فيه "Clear saved market data" بس
+        expect(find.text(locale == 'en' ? 'Simulate offline' : 'محاكاة عدم الاتصال'), findsNothing);
+        expect(find.text(locale == 'en' ? 'DEVELOPER' : 'المطوّر'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
@@ -80,68 +85,13 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  group('Capital & risk limits', () {
-    testWidgets('summary says the capital is not set by default', (tester) async {
-      await pumpSettings(tester);
-      expect(find.text('Capital not set · 1% per trade · 3% a day'), findsOneWidget);
-    });
-
-    testWidgets('the sheet saves new limits, persists them and confirms', (tester) async {
-      await pumpSettings(tester, height: 1400);
-      await tester.tap(find.text('Capital & risk limits'));
-      await tester.pumpAndSettle();
-
-      final fields = find.byType(TextField);
-      await tester.enterText(fields.at(0), '25000');
-      await tester.enterText(fields.at(1), '0.5');
-      await tester.enterText(fields.at(2), '2');
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Risk limits saved'), findsOneWidget);
-      expect(find.text('USD 25,000.00 · 0.5% per trade · 2% a day'), findsOneWidget);
-      final saved = containerOf(tester).read(riskLimitsProvider);
-      expect(saved, const RiskLimits(capital: 25000, maxRiskPerTradePct: 0.5, dailyLossLimitPct: 2));
-      final prefs = await SharedPreferences.getInstance();
-      expect(jsonDecode(prefs.getString(LocalRiskLimitsRepository.storageKey)!)['capital'], 25000);
-    });
-
-    testWidgets('invalid values show errors and nothing is saved', (tester) async {
-      await pumpSettings(tester, height: 1400);
-      await tester.tap(find.text('Capital & risk limits'));
-      await tester.pumpAndSettle();
-
-      final fields = find.byType(TextField);
-      await tester.enterText(fields.at(1), '25');
-      await tester.enterText(fields.at(2), '0.1');
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Enter a value from 0.1% to 10%'), findsOneWidget);
-      expect(find.text('Enter a value from 0.5% to 20%'), findsOneWidget);
-      expect(containerOf(tester).read(riskLimitsProvider), RiskLimits.defaults);
-
-      // الحد اليومي أصغر من مخاطرة الصفقة
-      await tester.enterText(fields.at(1), '2');
-      await tester.enterText(fields.at(2), '1');
-      await tester.pumpAndSettle();
-      expect(find.text('The daily limit must be at least the risk per trade'), findsOneWidget);
-    });
-
-    testWidgets('saved limits are read back on the next launch', (tester) async {
-      await pumpSettings(tester, prefs: {
-        LocalRiskLimitsRepository.storageKey:
-            jsonEncode(const RiskLimits(capital: 5000, maxRiskPerTradePct: 2, dailyLossLimitPct: 6).toJson()),
-      });
-      expect(find.text('USD 5,000.00 · 2% per trade · 6% a day'), findsOneWidget);
-    });
-  });
-
   // R6d: التفضيلات على الخادم (الوهمي بـ testScope)؛ بلا "In the app" وبلا Push
   group('Notification preferences', () {
-    testWidgets('opens from Settings with the channels and the three kinds (no promotions, no Push, no In the app)',
+    testWidgets('opens from Profile → Trading with the channels and the three kinds (no promotions, no Push, no In the app)',
         (tester) async {
-      await pumpSettings(tester, height: 1600);
+      usePhoneSize(tester, height: 1600);
+      await tester.pumpWidget(await testScope(const TestApp(home: ProfileScreen())));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Notification preferences'));
       await tester.pumpAndSettle();
       expect(find.byType(NotificationPreferencesScreen), findsOneWidget);

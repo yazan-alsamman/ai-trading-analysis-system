@@ -36,8 +36,7 @@ class CoachSessionScreen extends ConsumerWidget {
           children: [
             PageHeader(
               title: session?.scenario.title(l10n.isArabic) ?? l10n.coachTitle,
-              // خط كبير: سطرين بس (العنوان كامل بالـ semantics)، حتى يضل مكان للجلسة
-              maxLines: MediaQuery.textScalerOf(context).scale(10) > 13 ? 2 : null,
+              // سطرين بس (افتراضي PageHeader، L1): العنوان كامل بالـ semantics، حتى يضل مكان للجلسة
               back: const PageBackButton(),
               actions: [if (session != null && session.active) _SessionMenu(sessionId: sessionId)],
             ),

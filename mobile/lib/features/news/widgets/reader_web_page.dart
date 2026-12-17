@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../../../core/web/web_view_health.dart';
+
 // ═══════════════════════════════════════════════════════════
 // صفحة ويب قارئ الأخبار (N1) - webview_flutter ورا interface صغير
 // ═══════════════════════════════════════════════════════════
@@ -38,8 +40,9 @@ final class ReaderPageEvents {
   final void Function(int progress) onProgress;
   final void Function(String url) onPageFinished;
 
-  /// الصفحة الرئيسية فشلت (شبكة، خطأ HTTP على المستند، SSL)
-  final void Function() onMainFrameError;
+  /// الصفحة الرئيسية فشلت (شبكة، خطأ HTTP على المستند، SSL).
+  /// AUD1a: [WebLoadError.certificate] = شهادة / TLS (تلميح تاريخ ووقت الجهاز)
+  final void Function({WebLoadError kind}) onMainFrameError;
 }
 
 /// صفحة ويب وحدة (الحقيقية: [WebViewReaderPage])
@@ -85,7 +88,11 @@ class WebViewReaderPage implements ReaderWebPage {
         onWebResourceError: (error) {
           // مورد فرعي (صورة، إعلان) فشل → الصفحة بتضل؛ المستند نفسه → خطأ.
           // isForMainFrame مش معروف (نسخ قديمة) → خطأ بس قبل ما تخلص الصفحة
-          if (error.isForMainFrame ?? !_finished) _events.onMainFrameError();
+          if (error.isForMainFrame ?? !_finished) {
+            _events.onMainFrameError(
+              kind: isCertificateWebError(error) ? WebLoadError.certificate : WebLoadError.general,
+            );
+          }
         },
         onHttpError: (error) {
           final status = error.response?.statusCode ?? 0;
@@ -95,7 +102,7 @@ class WebViewReaderPage implements ReaderWebPage {
         onSslAuthError: (error) {
           // شهادة غلط: ما منكمّل أبدًا
           error.cancel();
-          if (!_finished) _events.onMainFrameError();
+          if (!_finished) _events.onMainFrameError(kind: WebLoadError.certificate);
         },
       ));
   }

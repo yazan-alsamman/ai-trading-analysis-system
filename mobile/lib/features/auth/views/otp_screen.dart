@@ -9,6 +9,7 @@ import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/app_illustration.dart';
+import '../../../core/widgets/whole_word_title.dart';
 import '../../../l10n/app_localizations.dart';
 import '../auth_error_text.dart';
 import '../view_models/auth_view_models.dart';
@@ -350,7 +351,7 @@ class _Verified extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
           Semantics(
             header: true,
-            child: Text(
+            child: WholeWordTitle(
               l10n.otpDoneTitle,
               style: text.displayMedium!.copyWith(color: c.fg),
               textAlign: TextAlign.center,

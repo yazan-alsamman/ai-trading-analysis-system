@@ -1,21 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../models/indicator_math.dart';
 import '../models/market_models.dart';
 
+export '../models/indicator_math.dart' show ChartIndicator;
+
 enum ChartType { candles, line, area }
-
-/// مؤشرات الرسم (من مؤشرات Syncfusion الجاهزة)
-enum ChartIndicator {
-  sma,
-  ema,
-  bollinger,
-  rsi,
-  macd;
-
-  /// RSI و MACD بلوحة تحت الرسم، الباقي فوق السعر
-  bool get isOscillator => this == rsi || this == macd;
-}
 
 /// حالة شاشة الأداة (إعدادات العرض بس - البيانات بـ providers تانية)
 @immutable

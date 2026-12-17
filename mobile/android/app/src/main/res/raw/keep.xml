@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- N2: release resource shrinking keeps the notification icons that only Dart names
+     (flutter_local_notifications: kPushSmallIcon, kPushLargeIcon). -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_notify,@drawable/ic_notify_large" />

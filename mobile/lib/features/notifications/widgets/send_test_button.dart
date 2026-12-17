@@ -12,6 +12,7 @@ import '../view_models/notification_test_view_model.dart';
 /// رسالة نتيجة "Send test" (EN + AR)
 String notificationTestMessage(AppLocalizations l10n, NotificationTestOutcome outcome) => switch (outcome) {
       NotificationTestSent(channel: NotificationChannel.telegram) => l10n.notifTestSentTelegram,
+      NotificationTestSent(channel: NotificationChannel.push) => l10n.notifTestSentPush,
       NotificationTestSent() => l10n.notifTestSentEmail,
       NotificationTestNotLinked() => l10n.notifTestLinkFirst,
       NotificationTestUnavailable() => l10n.notifTestUnavailable,
@@ -43,7 +44,11 @@ class SendTestButton extends ConsumerWidget {
         ..showSnackBar(SnackBar(content: Text(notificationTestMessage(l10n, outcome))));
     }
 
-    final label = channel == NotificationChannel.telegram ? l10n.notifSendTestTelegram : l10n.notifSendTestEmail;
+    final label = switch (channel) {
+      NotificationChannel.telegram => l10n.notifSendTestTelegram,
+      NotificationChannel.push => l10n.notifSendTestPush,
+      NotificationChannel.email => l10n.notifSendTestEmail,
+    };
     return Semantics(
       label: label,
       hint: state.coolingDown ? l10n.notifTestWait : null,

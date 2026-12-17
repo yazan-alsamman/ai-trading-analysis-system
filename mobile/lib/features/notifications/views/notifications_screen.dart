@@ -10,19 +10,19 @@ import '../../../core/widgets/not_advice_notice.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../core/widgets/segment_label.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../community/data/expert_chat_repository.dart';
-import '../../community/models/chat_message.dart';
 import '../../alerts/models/price_alert.dart';
 import '../../alerts/view_models/alerts_view_model.dart';
 import '../../alerts/widgets/alerts_section.dart';
 import '../../markets/data/market_providers.dart';
 import '../../markets/models/instrument_catalog.dart';
 import '../models/app_notification.dart';
+import '../models/push_message.dart';
 import '../view_models/notifications_view_model.dart';
 import '../../../core/database/cache_support.dart';
 import '../../markets/widgets/saved_data_status.dart';
 import '../data/caching_notifications_repository.dart';
 import '../data/notifications_repository.dart';
+import '../widgets/notification_routing.dart';
 import '../widgets/notification_row.dart';
 
 enum NotificationsSection { inbox, alerts }
@@ -201,36 +201,18 @@ class _Inbox extends ConsumerWidget {
     }
   }
 
-  /// R6a: بيفتح الأداة بس إذا بالكتالوج (غير هيك ما في شي ظاهر، بس مقروء).
-  /// G2: "الأداة" = تبويب Home.
-  /// R6c: `chat_message` بيفتح المحادثة إذا لسّا إلك (`GET /conversations/{id}`)،
-  /// غير هيك بس مقروء.
+  /// R6a / R6c / R7a / G2: نفس قاعدة ضغطة إشعار الهاتف (R10a،
+  /// [openNotificationTarget]): مقروء، بعدين الـ setup / المحادثة (إذا لسّا إلك) /
+  /// Home (تنبيه سعر أو أداة بالكتالوج)؛ غير هيك بس مقروء.
   void _open(BuildContext context, WidgetRef ref, AppNotification notification) {
     ref.read(notificationsViewModelProvider.notifier).setRead(notification.id, read: true).ignore();
-    if (notification.type == 'chat_message') {
-      if (notification.conversationId case final id?) _openChat(context, ref, id);
-      return;
-    }
-    // R7a: `ai_setup` بيفتح تفاصيل الـ setup (`data.setup_id`)
-    if (notification.type == 'ai_setup' && notification.setupId != null) {
-      context.pushAiSetup(notification.setupId!);
-      return;
-    }
-    // G2: تنبيه سعر (أو أي إشعار لأداة من الكتالوج) → تبويب Home (شاشة الذهب)
-    if (notification.symbol case final symbol? when catalogInstrument(symbol) != null) {
-      context.goToGold();
-    }
-  }
-
-  Future<void> _openChat(BuildContext context, WidgetRef ref, String conversationId) async {
-    ChatConversation? conversation;
-    try {
-      conversation = await ref.read(expertChatRepositoryProvider).conversation(conversationId);
-    } catch (_) {
-      conversation = null; // 403 / مش موجودة / ما في اتصال: بس مقروء
-    }
-    if (conversation == null || !context.mounted) return;
-    await context.pushConversation(conversation.id);
+    final target = notificationTarget(
+      type: notification.type,
+      conversationId: notification.conversationId,
+      setupId: notification.setupId,
+      goldSymbol: notification.symbol != null && catalogInstrument(notification.symbol!) != null,
+    );
+    openNotificationTarget(context, ref, target).ignore();
   }
 
   @override

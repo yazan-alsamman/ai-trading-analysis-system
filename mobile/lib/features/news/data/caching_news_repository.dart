@@ -28,6 +28,7 @@ Map<String, Object?> newsArticleToJson(NewsArticle a) => {
 
 /// مزاج السوق → شكل `SentimentAggregate`
 Map<String, Object?> marketMoodToJson(MarketMood m) => {
+      'window': m.window.api,
       'overall': {
         'positive': m.positive,
         'neutral': m.neutral,

@@ -46,8 +46,8 @@ final userCacheGuardProvider = Provider<void>((ref) {
 });
 
 /// H5d: بيانات محلية لكل حساب (الجهاز بيحتفظ بنسخة الحساب الداخل بس). G1: كلها
-/// مفاتيح قديمة ما عاد تنكتب (بتنمسح بس). الإعدادات (الثيم، اللغة، حدود
-/// المخاطرة، Low data) للجهاز.
+/// مفاتيح قديمة ما عاد تنكتب (بتنمسح بس). الإعدادات (الثيم، اللغة، Low data)
+/// للجهاز. R9: حدود المخاطرة عالخادم (المفتاح القديم بينمسح عند الإقلاع).
 const List<String> kAccountPrefsKeys = [
   // G1: الاستراتيجية المحفوظة، مساحات العمل، التنبيهات المحلية (انحذفوا)
   ...kLegacyG1Keys,
@@ -56,7 +56,12 @@ const List<String> kAccountPrefsKeys = [
   // R6d: الصندوق المحاكى وربط Telegram المحاكى والتفضيلات المحلية (انحذفوا؛
   // المفاتيح القديمة بتنمسح بس)
   ...kLegacyNotificationKeys,
+  // R7c: آخر استراتيجية / إعدادات / إطار / فترة بمختبر الاستراتيجيات
+  kStrategyLabPrefsKey,
 ];
+
+/// R7c: إعدادات مختبر الاستراتيجيات المحفوظة (JSON)
+const String kStrategyLabPrefsKey = 'strategy_lab';
 
 /// R6d: مفاتيح قديمة (قبل R6d) ما عاد تنكتب: إشعارات التنبيهات المحاكاة، ربط
 /// Telegram المحاكى، تفضيلات الإشعارات المحلية
@@ -91,6 +96,22 @@ final legacySimCleanupProvider = FutureProvider<void>((ref) async {
     await prefs.remove(key);
   }
   await prefs.setBool(kG1CleanupDoneKey, true);
+});
+
+/// R9: حدود المخاطرة يلي كانت محفوظة عالجهاز (قبل R9؛ صارت `/me/risk-profile`)
+const String kLegacyRiskLimitsKey = 'risk_limits';
+
+/// R9 (2026-12-13): مرة وحدة بيمسح القيم المحلية القديمة لحدود المخاطرة. ما بتنرفع
+/// للخادم (الخادم هو المصدر، والمستخدم بيحدّدها من جديد). بلا علامة: المسح
+/// بلا مفتاح ما بيعمل شي، فالإقلاع الجاي ما بيكلّف شي.
+final legacyRiskLimitsCleanupProvider = FutureProvider<void>((ref) async {
+  final SharedPreferences prefs;
+  try {
+    prefs = ref.read(sharedPreferencesProvider);
+  } on Object {
+    return;
+  }
+  if (prefs.containsKey(kLegacyRiskLimitsKey)) await prefs.remove(kLegacyRiskLimitsKey);
 });
 
 /// R8: مفتاح الاشتراكات المحاكاة (قبل R8) - ما عاد ينكتب، بينمسح مع حساب تاني

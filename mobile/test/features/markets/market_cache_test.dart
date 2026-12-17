@@ -302,9 +302,8 @@ void main() {
   group('providers', () {
     ProviderContainer containerWith({required bool enabled, required bool offlineAtStart}) {
       final container = ProviderContainer(overrides: [
-        connectivityOverride(),
+        if (offlineAtStart) ...offlineFromStart() else connectivityOverride(),
         ...cachedMarketOverrides(db: db, source: source, enabled: enabled),
-        if (offlineAtStart) simulatedOfflineProvider.overrideWith((ref) => true),
       ]);
       addTearDown(container.dispose);
       return container;

@@ -1,3 +1,5 @@
+import 'dart:io' show TlsException;
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
@@ -42,7 +44,11 @@ enum ApiErrorKind {
   /// 5xx، أو استجابة ما بتنفهم
   server,
 
-  /// أي شي تاني (طلب انلغى، شهادة مرفوضة، رمز غير متوقّع)
+  /// AUD1a: شهادة مرفوضة / مصافحة TLS فشلت (غالبًا تاريخ الجهاز غلط).
+  /// مش "غير متصل": الشاشة بتعرض "Check your phone's date and time" + Try again
+  certificate,
+
+  /// أي شي تاني (طلب انلغى، رمز غير متوقّع)
   unknown,
 }
 
@@ -54,6 +60,7 @@ final class ApiException implements Exception {
     this.message,
     this.code,
     this.fieldErrors = const {},
+    this.fieldPaths = const {},
     this.retryAfter,
     this.resetAt,
     this.requestId,
@@ -72,6 +79,10 @@ final class ApiException implements Exception {
   /// 422: اسم الحقل (آخر جزء من `loc`) → الرسالة
   final Map<String, String> fieldErrors;
 
+  /// R7d: 422: المسار الكامل من `loc` بلا `body` (`definition.buy.all[2].right`،
+  /// `name`) → الرسالة (لنربط الخطأ بالحقل الصح بالمحرّرات المتداخلة)
+  final Map<String, String> fieldPaths;
+
   /// 429 / 503: بعد قديش منجرّب (ما في إعادة تلقائية: المتّصل بيقرّر وبيعرضها)
   final Duration? retryAfter;
 
@@ -88,6 +99,10 @@ final class ApiException implements Exception {
   factory ApiException.fromDio(DioException error, {DateTime Function() now = DateTime.now}) {
     final inner = error.error;
     if (inner is ApiException) return inner;
+    // الشهادة ما بتنقبل أبدًا: منسمّي الخطأ بس (بدون نص: ممكن فيه العنوان)
+    if (isCertificateFailure(inner)) {
+      return const ApiException(ApiErrorKind.certificate);
+    }
     switch (error.type) {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
@@ -96,8 +111,9 @@ final class ApiException implements Exception {
         return const ApiException(ApiErrorKind.timeout);
       case DioExceptionType.connectionError:
         return const ApiException(ApiErrorKind.network);
-      case DioExceptionType.cancel:
       case DioExceptionType.badCertificate:
+        return const ApiException(ApiErrorKind.certificate);
+      case DioExceptionType.cancel:
         return ApiException(ApiErrorKind.unknown, message: error.message);
       case DioExceptionType.badResponse:
         final response = error.response;
@@ -112,6 +128,15 @@ final class ApiException implements Exception {
         // SocketException / HandshakeException وصلوا هون بدون نوع: ما في وصول
         return ApiException(ApiErrorKind.network, message: inner?.toString());
     }
+  }
+
+  /// AUD1a: فشل TLS (HandshakeException / TlsException، أو نص BoringSSL
+  /// `CERTIFICATE_VERIFY_FAILED` لما الخطأ واصل ملفوف)
+  static bool isCertificateFailure(Object? error) {
+    if (error == null) return false;
+    if (error is TlsException) return true;
+    final text = error.toString();
+    return text.contains('CERTIFICATE_VERIFY_FAILED') || text.contains('HandshakeException');
   }
 
   /// من رمز الحالة + جسم الخطأ + الـ headers
@@ -151,6 +176,7 @@ final class ApiException implements Exception {
       message: message ?? (fields.isNotEmpty ? fields.values.first : null),
       code: code,
       fieldErrors: fields,
+      fieldPaths: _fieldPaths(detail),
       retryAfter: retryAfter,
       resetAt: kind == ApiErrorKind.rateLimited && retryAfter != null ? now().add(retryAfter) : null,
       requestId: requestId,
@@ -168,6 +194,31 @@ final class ApiException implements Exception {
       if (msg is! String) continue;
       final field = loc is List && loc.isNotEmpty ? '${loc.last}' : '';
       result.putIfAbsent(field, () => msg);
+    }
+    return result;
+  }
+
+  /// R7d: `loc` كامل → مسار (`["body", "definition", "buy", "all", 2]` =
+  /// `definition.buy.all[2]`)
+  static Map<String, String> _fieldPaths(Object? detail) {
+    if (detail is! List) return const {};
+    final result = <String, String>{};
+    for (final item in detail) {
+      if (item is! Map) continue;
+      final loc = item['loc'];
+      final msg = item['msg'];
+      if (msg is! String || loc is! List) continue;
+      final out = StringBuffer();
+      for (final (i, part) in loc.indexed) {
+        if (i == 0 && part == 'body') continue;
+        if (part is int) {
+          out.write('[$part]');
+        } else {
+          if (out.isNotEmpty) out.write('.');
+          out.write('$part');
+        }
+      }
+      result.putIfAbsent(out.toString(), () => msg);
     }
     return result;
   }

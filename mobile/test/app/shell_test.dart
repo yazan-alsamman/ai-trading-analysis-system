@@ -1,13 +1,15 @@
 // اختبارات الـ shell: التبويبات، سهم/زر الرجوع لـ Home، وشريط "غير متصل".
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:trading_app/app/shell/app_shell.dart';
 import 'package:trading_app/app/shell/widgets/back_to_home_button.dart';
-import 'package:trading_app/features/membership/views/plans_screen.dart';
+import 'package:trading_app/core/data/network_status.dart';
 import 'package:trading_app/features/home/views/home_screen.dart';
 import 'package:trading_app/features/profile/views/profile_screen.dart';
+import 'package:trading_app/features/profile/views/security_screen.dart';
 import 'package:trading_app/features/signals/views/signals_screen.dart';
 
 import '../helpers/test_app.dart';
@@ -64,18 +66,15 @@ void main() {
       expect(find.byTooltip('Dismiss'), findsNothing);
     });
 
-    testWidgets('offline strip appears when simulating offline and stays', (tester) async {
+    testWidgets('offline strip appears when the phone goes offline and stays', (tester) async {
       await pumpShell(tester);
       expect(find.textContaining('You’re offline', findRichText: true), findsNothing);
 
-      // Profile → Settings → Developer → Simulate offline، وبعدين رجوع للـ shell
+      // R10b: "Simulate offline" انحذف: الجهاز نفسه بيفصل وهو على تبويب Profile
       await openTab(tester, 4);
-      await tester.tap(find.text('Settings'));
-      await tester.pumpAndSettle();
-      await scrollTo(tester, find.text('Simulate offline'));
-      await tester.tap(find.text('Simulate offline'));
-      await tester.pumpAndSettle();
-      await tester.binding.handlePopRoute();
+      ProviderScope.containerOf(tester.element(find.byType(AppShell)))
+          .read(networkStatusProvider.notifier)
+          .set(NetworkStatus.offline);
       await tester.pumpAndSettle();
       expect(find.textContaining('You’re offline', findRichText: true), findsOneWidget);
       expect(
@@ -148,10 +147,10 @@ void main() {
     testWidgets('a detail screen keeps its own arrow back to its tab', (tester) async {
       await pumpShell(tester);
       await openTab(tester, 4);
-      await scrollTo(tester, find.text('Plan'));
-      await tester.tap(find.text('Plan'));
+      await scrollTo(tester, find.text('Password & security'));
+      await tester.tap(find.text('Password & security'));
       await tester.pumpAndSettle();
-      expect(find.byType(PlansScreen), findsOneWidget);
+      expect(find.byType(SecurityScreen), findsOneWidget);
       expect(find.byType(BackButton), findsOneWidget); // سهم شاشة التفاصيل نفسها
       expect(find.byType(ProfileScreen).hitTestable(), findsNothing);
 

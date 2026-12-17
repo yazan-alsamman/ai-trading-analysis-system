@@ -13,7 +13,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 
-import 'package:trading_app/core/data/network_status.dart';
 import 'package:trading_app/core/theme/app_dimens.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/core/widgets/feedback_states.dart';
@@ -256,7 +255,7 @@ void main() {
     for (final (locale, last) in [('en', 'Last updated'), ('ar', 'آخر تحديث')]) {
       testWidgets('offline ($locale, any market state): "Last updated <time>", no Old data badge', (tester) async {
         await pumpHome(tester, locale: locale, overrides: [
-          simulatedOfflineProvider.overrideWith((ref) => true),
+          ...offlineFromStart(),
           marketStatusProvider.overrideWith((ref, symbol) => const MarketStatus.closed()),
         ]);
         expect(find.descendant(of: find.byType(GoldHeaderCard), matching: find.textContaining(last)), findsOneWidget);
@@ -268,7 +267,7 @@ void main() {
 
     testWidgets('offline, saved price days old: still no Old data badge (only the time)', (tester) async {
       await pumpHome(tester, overrides: [
-        simulatedOfflineProvider.overrideWith((ref) => true),
+        ...offlineFromStart(),
         marketNowProvider.overrideWithValue(() => kTestNow.add(const Duration(days: 3))),
       ]);
       expect(find.textContaining('Last updated'), findsOneWidget);
@@ -305,7 +304,7 @@ void main() {
       });
 
       testWidgets('offline: Last updated shown, no Old data badge', (tester) async {
-        await pumpSignals(tester, [simulatedOfflineProvider.overrideWith((ref) => true)]);
+        await pumpSignals(tester, offlineFromStart());
         expect(inHeader(find.textContaining('Last updated')), findsOneWidget);
         expect(find.text('Old data'), findsNothing);
       });

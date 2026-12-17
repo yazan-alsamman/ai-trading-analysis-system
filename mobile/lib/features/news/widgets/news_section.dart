@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/app_navigator.dart';
 import '../../../core/network/api_error_text.dart';
+import '../../../core/format/unit_text.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
@@ -231,14 +232,24 @@ class MoodLine extends StatelessWidget {
       Sentiment.neutral => l10n.moodMixed,
       null => l10n.moodNone,
     };
+    final u = UnitText(l10n);
     final counts = l10n.moodCounts('${mood.positive}', '${mood.neutral}', '${mood.negative}');
+    // Y2: 24 ساعة صفر → الخادم انطلب بـ 7 أيام ("Last 7 days")؛ والـ 7 أيام صفر
+    // كمان → "No gold news right now" بدل الأعداد (ولا مرة 0 / 0 / 0)
+    final empty = mood.scored == 0;
+    final title = switch (mood.window) {
+      MoodWindow.day => l10n.moodTitle,
+      MoodWindow.week => l10n.moodTitleWindow(l10n.moodLastPeriod(u.days(7))),
+    };
 
     return Semantics(
       container: true,
-      label: [
-        '${l10n.moodTitle}: $leaning.',
-        if (mood.scored > 0) '$counts.',
-      ].join(' '),
+      label: empty
+          ? '${l10n.moodNoGoldNews}.'
+          : stripBidiIsolates([
+              '$title: $leaning.',
+              '$counts.',
+            ].join(' ')),
       excludeSemantics: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -257,13 +268,15 @@ class MoodLine extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Text.rich(
-                  TextSpan(children: [
-                    TextSpan(text: '${l10n.moodTitle}  ', style: text.bodySmall),
-                    TextSpan(text: leaning, style: text.titleSmall),
-                    if (mood.scored > 0) TextSpan(text: ' · $counts', style: text.bodyMedium!.copyWith(color: c.fg2)),
-                  ]),
-                ),
+                child: empty
+                    ? Text(l10n.moodNoGoldNews, style: text.bodyMedium!.copyWith(color: c.fg2))
+                    : Text.rich(
+                        TextSpan(children: [
+                          TextSpan(text: '$title  ', style: text.bodySmall),
+                          TextSpan(text: leaning, style: text.titleSmall),
+                          TextSpan(text: ' · $counts', style: text.bodyMedium!.copyWith(color: c.fg2)),
+                        ]),
+                      ),
               ),
             ],
           ),

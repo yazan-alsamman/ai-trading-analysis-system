@@ -8,68 +8,78 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/settings_group.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/notification_permission_service.dart';
+import '../models/notification_preferences.dart';
 import '../view_models/push_permission_view_model.dart';
+import 'send_test_button.dart';
 
-/// TODO(R10): مش معروض (Push مخفي لحد FCM، R6d)؛ باقي للـ R10.
-/// قناة Push (H4b): أول تشغيل بيعرض "Why we ask" قبل سؤال النظام. مرفوض =
-/// حالة قصيرة + تلميح الإعدادات (فينا نسأل كمان مرة)؛ محظور = التلميح بس
-/// والمفتاح معطّل (من إعدادات الهاتف بس).
+/// R10a: صف Push بقناة التفضيلات (بيطلع لحالو لما `push.enabled_on_server`،
+/// متل البريد و Telegram). حالة هالهاتف:
+/// - مسموح: "On this phone" + "Send test" (`POST /me/notifications/test {"channel": "push"}`)
+/// - لسّا ما انسأل: سطر + "Allow" ("Why we ask" أول، بعدين النظام)
+/// - مرفوض / مطفي من الهاتف: سطر واحد + "Open settings"، ولا سؤال تاني (ما منلحّ)
+/// - Push مش شغّال على هالبناء (ما في Firebase): الصف مخفي
 class PushChannelTile extends ConsumerWidget {
   const PushChannelTile({super.key});
 
-  Future<void> _turnOn(BuildContext context, WidgetRef ref) async {
+  Future<void> _allow(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context)!;
     final view = View.of(context);
     final direction = Directionality.of(context);
-    final result = await ref.read(pushPermissionProvider.notifier).enable(
+    final result = await ref.read(pushPermissionProvider.notifier).allow(
           explain: () async => context.mounted && await showPushExplanationSheet(context),
         );
     if (result == PushPermission.granted) {
       SemanticsService.sendAnnouncement(view, l10n.pushTurnedOn, direction);
-    } else if (result == PushPermission.denied || result == PushPermission.blocked) {
-      SemanticsService.sendAnnouncement(view, l10n.pushNotAllowed, direction);
+    } else if (result == PushPermission.denied) {
+      SemanticsService.sendAnnouncement(view, l10n.pushDeniedHint, direction);
     }
+  }
+
+  Future<void> _openSettings(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    if (await ref.read(pushPermissionProvider.notifier).openSettings()) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.pushOpenSettingsFailed)));
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final c = context.colors;
-    final text = context.textTheme;
     final permission = ref.watch(pushPermissionProvider).valueOrNull;
-    final active = ref.watch(pushChannelActiveProvider);
+    if (permission == null || permission == PushPermission.unavailable) return const SizedBox.shrink();
 
-    final subtitle = switch (permission) {
-      PushPermission.denied => l10n.pushNotAllowed,
-      PushPermission.blocked => l10n.pushSettingsHint,
-      _ => l10n.channelPushHint,
+    final (subtitle, action) = switch (permission) {
+      PushPermission.granted => (l10n.channelPushHint, const SendTestButton(channel: NotificationChannel.push)),
+      PushPermission.notAsked => (
+          l10n.pushAllowHint,
+          AppButton.ghost(
+            label: l10n.pushAllow,
+            icon: Icons.notifications_active_outlined,
+            compact: true,
+            onPressed: () => _allow(context, ref),
+          ),
+        ),
+      _ => (
+          l10n.pushDeniedHint,
+          AppButton.ghost(
+            label: l10n.pushOpenSettings,
+            icon: Icons.settings_outlined,
+            compact: true,
+            onPressed: () => _openSettings(context, ref),
+          ),
+        ),
     };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SettingsSwitchTile(
-          icon: Icons.phone_iphone_rounded,
-          title: l10n.channelPush,
-          subtitle: subtitle,
-          value: active,
-          // لسّا ما انقرأ الإذن، أو محظور: ما في شي نعملو من هون
-          onChanged: permission == null || permission == PushPermission.blocked
-              ? null
-              : (on) => on ? _turnOn(context, ref) : ref.read(pushPermissionProvider.notifier).disable(),
+        SettingsTile(icon: Icons.phone_iphone_rounded, title: l10n.channelPush, subtitle: subtitle),
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(SettingsGroup.textIndent, 0, AppSpacing.md, AppSpacing.sm),
+          child: Align(alignment: AlignmentDirectional.centerStart, child: action),
         ),
-        if (permission == PushPermission.denied)
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(SettingsGroup.textIndent, 0, AppSpacing.md, AppSpacing.sm),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.settings_outlined, size: AppSizes.iconSm, color: c.fg2),
-                const SizedBox(width: AppSpacing.xxs),
-                Expanded(child: Text(l10n.pushSettingsHint, style: text.bodySmall!.copyWith(color: c.fg2))),
-              ],
-            ),
-          ),
       ],
     );
   }

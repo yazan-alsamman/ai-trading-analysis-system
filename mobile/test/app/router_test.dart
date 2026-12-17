@@ -91,7 +91,7 @@ void main() {
       for (final path in AppRoutes.signedOutOnly) {
         expect(authRedirect(path: path, signedIn: true, sessionRestored: true), AppRoutes.home, reason: path);
       }
-      for (final path in [AppRoutes.otpVerification, AppRoutes.home, AppRoutes.coach, AppRoutes.plans]) {
+      for (final path in [AppRoutes.otpVerification, AppRoutes.home, AppRoutes.coach, AppRoutes.security]) {
         expect(authRedirect(path: path, signedIn: true, sessionRestored: true), isNull, reason: path);
       }
     });
@@ -303,6 +303,37 @@ void main() {
       expect(find.byType(HomeScreen), findsOneWidget);
       expect(_location(tester), AppRoutes.home);
     });
+  });
+
+  // Y2: no app-level plans exist (backend owner 2026-12-13): the Plans screen is
+  // gone; its old paths land on Profile; expert plan paths are untouched
+  group('old Plans paths → Profile', () {
+    test('legacyPlansRedirect: app Plans paths only, never expert plans', () {
+      for (final path in ['/profile/plans', '/profile/plans/compare', '/plans', '/plans/elite']) {
+        expect(AppRoutes.legacyPlansRedirect(path), AppRoutes.profile, reason: path);
+      }
+      for (final path in [
+        AppRoutes.profile,
+        AppRoutes.security,
+        AppRoutes.expertDetail('e1'),
+        AppRoutes.expertDashboard(),
+        AppRoutes.expertDashboardSubscribers(),
+        '/community/experts/e1/plans',
+        '/profiles/plans',
+      ]) {
+        expect(AppRoutes.legacyPlansRedirect(path), isNull, reason: path);
+      }
+    });
+
+    for (final path in ['/profile/plans', '/plans']) {
+      testWidgets('deep link $path opens Profile (never Route not found)', (tester) async {
+        await _pump(tester, route: path);
+        expect(find.byType(UnknownRouteScreen), findsNothing);
+        expect(find.textContaining('Route not found'), findsNothing);
+        expect(find.byType(ProfileScreen), findsOneWidget);
+        expect(_location(tester), AppRoutes.profile);
+      });
+    }
   });
 
   group('unknown route', () {

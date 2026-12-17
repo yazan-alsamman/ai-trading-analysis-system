@@ -11,6 +11,7 @@ import 'auth_interceptor.dart';
 import 'latency_interceptor.dart';
 import '../data/low_data_mode.dart';
 import 'realtime_client.dart';
+import 'secure_connection.dart';
 import 'token_store.dart';
 
 // ═══════════════════════════════════════════════════════════
@@ -39,6 +40,8 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   ));
   // H5b: مدة كل طلب → اقتراح الـ Low data mode على اتصال بطيء
   client.dio.interceptors.add(LatencyInterceptor(ref.read(slowConnectionProvider.notifier).record));
+  // AUD1a: خطأ شهادة → شريط "Check your phone's date and time" بالـ shell
+  client.dio.interceptors.add(SecureConnectionInterceptor(ref.read(secureConnectionProblemProvider.notifier).report));
   ref.onDispose(client.close);
   return client;
 });

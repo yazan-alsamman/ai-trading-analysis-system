@@ -1,5 +1,7 @@
 // E1: الإعدادات (API_BASE_URL). G1: ما عاد في USE_REAL_API: كل ميزة حقيقية دايمًا.
 
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,16 +28,24 @@ ProviderContainer _container([List<Override> extra = const []]) {
 }
 
 void main() {
-  test('default config: clearly fake dev URL (no server without API_BASE_URL)', () {
+  test('R10b: without API_BASE_URL the default is the real server (every build mode)', () {
     final config = ApiConfig.fromEnvironment();
-    expect(config.baseUrl, ApiConfig.fakeDevBaseUrl);
-    expect(Uri.parse(config.baseUrl).host, endsWith('.invalid'));
+    expect(config.baseUrl, ApiConfig.serverBaseUrl);
+    expect(config.baseUrl, 'https://triad.blog/api/v1');
     expect(config.connectTimeout, const Duration(seconds: 10));
   });
 
-  test('R2: the default base URL never reaches a real server; the server URL is only a dart-define', () {
-    expect(ApiConfig.fakeDevBaseUrl, endsWith('.invalid/api/v1'));
-    expect(ApiConfig.fromEnvironment().baseUrl, isNot(ApiConfig.serverBaseUrl));
+  test('R10b: tests still never reach a server (flutter_test_config.dart refuses every real connection)', () async {
+    expect(HttpOverrides.current, isNotNull);
+    final client = HttpClient();
+    addTearDown(() => client.close(force: true));
+    try {
+      final response = await (await client.getUrl(Uri.parse('${ApiConfig.serverBaseUrl}/health'))).close();
+      // اختبار هيّأ TestWidgetsFlutterBinding: client Flutter الوهمي (كل طلب = 400)
+      expect(response.statusCode, HttpStatus.badRequest);
+    } on SocketException catch (e) {
+      expect(e.message, contains('Tests never reach a server'));
+    }
   });
 
   test('S2: the server constant is HTTPS on triad.blog; the IP is only a named debug fallback', () {
@@ -43,8 +53,7 @@ void main() {
     expect(Uri.parse(ApiConfig.serverBaseUrl).scheme, 'https');
     expect(ApiConfig.legacyDebugIpBaseUrl, 'http://187.127.76.76:8080/api/v1');
     expect(ApiConfig.fromEnvironment().baseUrl, isNot(ApiConfig.legacyDebugIpBaseUrl));
-    expect(Uri.parse(ApiConfig.fromEnvironment().baseUrl).host, 'api.trading-app.invalid',
-        reason: 'tests stay offline: the default is still the fake .invalid host');
+    expect(Uri.parse(ApiConfig.fromEnvironment().baseUrl).host, 'triad.blog');
   });
 
   test('S2: WebSocket over HTTPS = wss://triad.blog/ws/market (no port, no /api/v1)', () {
@@ -58,7 +67,7 @@ void main() {
     expect(ApiConfig.webSocketUrlFor('https://trading.yazanalsamman.com/api/v1'), 'wss://trading.yazanalsamman.com/ws/market');
     expect(ApiConfig.webSocketUrlFor('http://10.0.2.2:8000/api/v1/'), 'ws://10.0.2.2:8000/ws/market');
     expect(ApiConfig.webSocketUrlFor('http://localhost:8000'), 'ws://localhost:8000/ws/market');
-    expect(ApiConfig.fromEnvironment().webSocketUrl, 'wss://api.trading-app.invalid/ws/market');
+    expect(ApiConfig.fromEnvironment().webSocketUrl, 'wss://triad.blog/ws/market');
   });
 
   test('G1: every feature provider is real (no flag); the offline cache sits on the real market source', () async {

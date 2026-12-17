@@ -100,6 +100,27 @@ String aiOutcomeLabel(AppLocalizations l10n, AiSetupOutcome outcome, [String? ra
       AiSetupOutcome.unknown => aiRawLabel(raw),
     };
 
+/// مصدر التوقّع (`PredictionRead.source`): setup من الـ AI، أو إشارة استراتيجية
+enum PredictionSource {
+  ai,
+  strategy;
+
+  static PredictionSource fromApi(String? raw) => raw?.trim().toLowerCase() == 'strategy' ? strategy : ai;
+}
+
+/// B3: إشارة الاستراتيجية بتنحكم بعد هالعدد من الشموع (`prediction_resolver.py`)
+const int kStrategySignalHorizonBars = 10;
+
+/// R7c2 ((f) 31): نتيجة توقّع حسب مصدره. إشارة استراتيجية: `tp_hit` / `sl_hit`
+/// معناهن "حركة الإغلاق بعد 10 شموع غلبت / ما غلبت التكلفة" (ولا وقف ولا هدف
+/// انلمس)، فبتنكتب "Right / Wrong after 10 candles". setup الـ AI بيضل "Target hit / Stop hit".
+String predictionOutcomeLabel(AppLocalizations l10n, PredictionSource source, AiSetupOutcome outcome, [String? raw]) =>
+    switch ((source, outcome)) {
+      (PredictionSource.strategy, AiSetupOutcome.tpHit) => l10n.stratOutcomeRight('$kStrategySignalHorizonBars'),
+      (PredictionSource.strategy, AiSetupOutcome.slHit) => l10n.stratOutcomeWrong('$kStrategySignalHorizonBars'),
+      _ => aiOutcomeLabel(l10n, outcome, raw),
+    };
+
 /// اسم الأداة بجمل الـ AI ("gold" / "الذهب")؛ رمز مش من الكتالوج = الرمز نفسه
 String aiInstrumentName(AppLocalizations l10n, String symbol) =>
     catalogInstrument(symbol) != null ? l10n.aiGoldName : symbol;

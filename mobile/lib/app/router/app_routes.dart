@@ -76,6 +76,17 @@ abstract final class AppRoutes {
     return null;
   }
 
+  /// Y2: شاشة "Plans" (خطط التطبيق) انحذفت: ما في خطط للتطبيق، بس خطط الخبراء
+  /// (جوّا Community / Experts، ما بتنلمس). `/profile/plans…` و`/plans…` → Profile،
+  /// ولا مرة "Route not found". null = مش مسار قديم.
+  static String? legacyPlansRedirect(String path) {
+    final segments = Uri.parse(path).pathSegments;
+    if (segments.isEmpty) return null;
+    if (segments.first == 'plans') return profile;
+    if (segments.length >= 2 && segments.first == 'profile' && segments[1] == 'plans') return profile;
+    return null;
+  }
+
   /// R7a: تفاصيل AI setup حقيقي - جوّا التبويب الحالي (`/signals/ai-setup/:id`،
   /// `/<tab>/ai-setup/:id`). المعرّف فيه `:` → مرمّز.
   static String aiSetup(String setupId, {ShellTab tab = ShellTab.signals}) => switch (tab) {
@@ -89,6 +100,14 @@ abstract final class AppRoutes {
   /// المدرّب التدريبي (سيناريوهات تاريخية) وجلسة وحدة منه
   static const String coach = '$signals/coach';
   static String coachSession(String sessionId) => '$coach/${_segment(sessionId)}';
+
+  /// R7c: مختبر الاستراتيجيات (استراتيجيات الخادم الجاهزة) ونتيجة اختبار منه
+  static const String strategyLab = '$signals/strategy-lab';
+  static String backtestResult(String backtestId) => '$strategyLab/backtests/${_segment(backtestId)}';
+
+  /// R7d: إنشاء استراتيجية / تعديل قواعد استراتيجية للمستخدم
+  static const String customStrategyNew = '$strategyLab/custom/new';
+  static String customStrategyEdit(String strategyId) => '$strategyLab/custom/${_segment(strategyId)}/edit';
 
   static const String notifications = '$home/notifications';
 
@@ -122,9 +141,14 @@ abstract final class AppRoutes {
 
   static const String editProfile = '$profile/edit';
   static const String security = '$profile/security';
-  static const String plans = '$profile/plans';
   static const String appSettings = '$profile/settings';
-  static const String notificationPreferences = '$appSettings/notifications';
+  /// R9: مجموعة "Trading" بـ Profile (حدود المخاطرة + تفضيلات الإشعارات)
+  static const String notificationPreferences = '$profile/notifications';
+  static const String riskLimits = '$profile/risk-limits';
+
+  /// R9: حدود المخاطرة فوق تفاصيل الـ AI setup (الحفظ بيرجع لنفس الـ setup)
+  static String aiSetupRiskLimits(String setupId, {ShellTab tab = ShellTab.signals}) =>
+      '${aiSetup(setupId, tab: tab)}/risk-limits';
   static const String helpAbout = '$profile/help';
   static String legal(LegalDocument document) => '$helpAbout/legal/${document.name}';
 

@@ -20,6 +20,7 @@ import '../../markets/data/market_providers.dart';
 import '../../markets/data/market_status.dart';
 import '../../markets/widgets/gold_price_status.dart';
 import '../../markets/widgets/market_status_pill.dart';
+import '../../strategy_lab/widgets/strategy_lab_card.dart';
 import '../view_models/ai_setups_view_model.dart';
 import 'ai_setup_widgets.dart';
 
@@ -86,6 +87,8 @@ class AiSetupsSection extends ConsumerWidget {
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
           SliverToBoxAdapter(child: _CurrentSetup(key: ValueKey('ai-current-$symbol'), symbol: symbol)),
           SliverToBoxAdapter(child: _Performance(key: ValueKey('ai-performance-$symbol'), symbol: symbol)),
+          // R7c: "Strategy lab" مباشرة تحت "AI performance" (قواعد ثابتة، مش AI)
+          if (i == 0) const SliverToBoxAdapter(child: StrategyLabSection(key: ValueKey('strategy-lab'))),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
           SliverToBoxAdapter(child: _SectionTitle(l10n.aiPastTitle)),
           _PastSetups(key: ValueKey('ai-past-$symbol'), symbol: symbol),
@@ -189,9 +192,10 @@ class _PriceArea extends ConsumerWidget {
     final c = context.colors;
     final l10n = AppLocalizations.of(context)!;
     // التبويب مخفي (IndexedStack) أو شاشة فوقه: ما في إعادة بناء مع كل نبضة
-    final quote = TickerMode.valuesOf(context).enabled
-        ? ref.watch(quoteProvider(symbol))
-        : ref.read(quoteProvider(symbol));
+    final visible = TickerMode.valuesOf(context).enabled;
+    final quote = visible ? ref.watch(quoteProvider(symbol)) : ref.read(quoteProvider(symbol));
+    // Y2: تغيّر الـ 24 ساعة من الخادم (نفس رقم الـ Home)، قراءة جديدة كل 5 دقايق وبالـ resume
+    if (visible) ref.watch(quoteAutoRefreshProvider(symbol));
     final instrument = ref.watch(instrumentProvider(symbol));
     final price = quote == null
         ? null

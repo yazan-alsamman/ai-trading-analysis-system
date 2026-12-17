@@ -1,13 +1,9 @@
 // اختبارات تبويب Signals (Stage B): سطر دقة النموذج + "Strategy" (الفلتر
 // المحفوظ)، بالثيمين وبالعربي وبالخط الكبير.
 
-import 'dart:convert';
-
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:trading_app/core/data/json.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
-import 'package:trading_app/features/signals/models/signal_profile.dart';
 import 'package:trading_app/features/signals/views/signals_screen.dart';
 
 import '../../helpers/test_app.dart';
@@ -37,25 +33,4 @@ void main() {
       });
     }
   }
-
-  // KEEP-FOR-R7C: the saved-strategy model stays (unreachable) for R7c
-  group('SignalProfile', () {
-    test('json round trip', () {
-      final profile = SignalProfile.defaults.copyWith(
-        symbols: {'XAU/USD'},
-        minProbability: 0.7,
-        minRiskReward: 2,
-        requireRiskFit: false,
-      );
-      expect(SignalProfile.fromJson(Json(jsonDecode(jsonEncode(profile.toJson())) as Map<String, Object?>)), profile);
-    });
-
-    test('invalid or foreign values fall back to the defaults', () {
-      expect(SignalProfile.fromJson(const Json({'symbols': ['BTC/USD']})), SignalProfile.defaults);
-      expect(
-        SignalProfile.fromJson(Json(SignalProfile.defaults.copyWith(minProbability: 0.99).toJson())),
-        SignalProfile.defaults,
-      );
-    });
-  });
 }

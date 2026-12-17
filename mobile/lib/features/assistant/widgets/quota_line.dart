@@ -38,6 +38,7 @@ String chartFailureText(AppLocalizations l10n, ChartAnalysisFailure failure, {re
       ChartFailureKind.unavailable => l10n.chartErrUnavailable,
       ChartFailureKind.rateLimited => _rateLimitedText(l10n, failure.retryAfter),
       ChartFailureKind.timeout => l10n.chartErrTimeout,
+      ChartFailureKind.takingLong => l10n.chartTakingLong,
       ChartFailureKind.offline => l10n.chartOffline,
       ChartFailureKind.generic => l10n.chartFailed,
     };
