@@ -237,11 +237,21 @@ def escalation_after_losses(view: View) -> Label:
         return label("escalation_after_losses", [not_assessable(n, why) for n in names], bool)
 
     inside = {t.ticket for t in view.trades}
+    unresolved = [p for p in view.context.ledger.time_offsets if p.timestamp_grade == "C"]
+
+    def imprecise(*times) -> bool:
+        """A time whose offset period is unresolved (grade C): its gaps cannot be trusted."""
+        return any(p.start <= when.date() < p.end for p in unresolved for when in times)
+
     episodes = []  # (closed trade, the next gold entry)
+    excluded = 0  # episodes left out for a grade C time
     for closed in view.context.closes():
         entry = view.context.first_entry_after(closed.close_time)
         if entry is not None and entry.ticket in inside and closed.net != 0:
-            episodes.append((closed, entry))
+            if imprecise(closed.close_time, entry.entry_time):
+                excluded += 1
+            else:
+                episodes.append((closed, entry))
     losses = [(c, e) for c, e in episodes if c.net < 0]
     wins = [(c, e) for c, e in episodes if c.net > 0]
     n, minimum = min(len(losses), len(wins)), s["min_episodes"]
@@ -270,6 +280,7 @@ def escalation_after_losses(view: View) -> Label:
             minimum,
             s,
             unit="episodes of each kind",
+            excluded=excluded,
             levels=[t.level for pair in episodes for t in pair],
             value=value,
             interval=interval,

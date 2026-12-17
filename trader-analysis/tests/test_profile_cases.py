@@ -1,13 +1,15 @@
 """Every label on made-up traders: shown, not shown, too little evidence, not assessable."""
 
 from dataclasses import replace
+from datetime import timedelta
 
 import pytest
 
 from app.ledger import Level, build_ledger
+from app.market import OffsetPeriod
 from app.profile import build_profile
 from app.rules import evaluate_rules
-from tests.synthetic import CONFIG, T, report
+from tests.synthetic import CONFIG, START, T, report
 
 DAY = 1440
 
@@ -184,6 +186,44 @@ def test_escalation_is_not_assessable_with_coarse_times():
     found = profile_of(report(chasing(20)), grade="C")
     assert found.labels["escalation_after_losses"].status == "not_assessable"
     assert found.labels["disciplined"].status != "shown"
+
+
+def unresolved_from(days: int) -> OffsetPeriod:
+    """A grade C period from the report's day ``days`` on."""
+    first = START.date() + timedelta(days=days)
+    return OffsetPeriod(
+        "test", first, first + timedelta(days=365), "unresolved", None, 12, 3, 0.25, 2, 3,
+        "none", "C", note="no offset clearly beats the others",
+    )  # fmt: skip
+
+
+def escalation_with(period):
+    parsed = report(chasing(20))
+    ledger = build_ledger(parsed, CONFIG)
+    ledger.time_offsets = [period] if period else []
+    rules = evaluate_rules(parsed, ledger, CONFIG)
+    return build_profile(parsed, ledger, rules, CONFIG).labels["escalation_after_losses"]
+
+
+def test_entries_with_an_unresolved_offset_are_left_out_of_escalation():
+    whole = escalation_with(None)
+    some = escalation_with(unresolved_from(15))
+    assert part(whole, "seconds").excluded == 0
+    left_out = part(some, "seconds").excluded
+    assert left_out > 0
+    # every episode is either judged or counted as excluded
+    all_episodes = lambda label: (  # noqa: E731
+        part(label, "seconds").details["loss_episodes"]
+        + part(label, "seconds").details["win_episodes"]
+    )
+    assert all_episodes(some) + left_out == all_episodes(whole)
+
+
+def test_escalation_with_only_unresolved_entries_has_no_evidence():
+    label = escalation_with(unresolved_from(0))
+    gap = part(label, "seconds")
+    assert (gap.n, gap.evidence) == (0, "insufficient") and gap.excluded > 0
+    assert label.status == "insufficient_evidence"
 
 
 # --- stop-out and re-deposit --------------------------------------------------------------------
