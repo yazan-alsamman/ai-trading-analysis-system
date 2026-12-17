@@ -193,11 +193,10 @@ def excessive_risk(view: View) -> Label:
         excluded=len(view.trades) - len(judged),
         levels=levels,
     )
-    parts = [middle, high, no_stop]
     return label(
         "excessive_risk",
-        parts,
-        lambda: any(p.met for p in parts),
+        [middle, high, no_stop],
+        at_least=1,
         value=middle.value,
         interval=middle.interval,
     )
@@ -464,7 +463,7 @@ def unstructured_trading(view: View) -> Label:
         _size_unrelated_to_equity(view),
     ]
     count = sum(bool(p.met) for p in parts)
-    return label("unstructured_trading", parts, lambda: count >= s["unstructured_min"], value=count)
+    return label("unstructured_trading", parts, at_least=s["unstructured_min"], value=count)
 
 
 def disciplined(view: View, others: dict[str, Label]) -> Label:

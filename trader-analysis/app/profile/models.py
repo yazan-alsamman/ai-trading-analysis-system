@@ -38,6 +38,7 @@ class Label:
     value: float | str | None = None  # the headline figure
     interval: tuple[float, float] | None = None
     missing: list[str] = field(default_factory=list)
+    decided_by: list[str] = field(default_factory=list)  # measures behind shown / not_shown
     details: dict = field(default_factory=dict)
 
 

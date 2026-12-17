@@ -94,12 +94,20 @@ def test_excessive_risk_by_any_of_three(trades, met):
     assert len(part(label, "median risk %").details["highest"]) == 3
 
 
-def test_excessive_risk_needs_every_measure_even_when_one_holds():
+def test_a_trader_with_no_stops_at_all_is_excessive_by_the_no_stop_share():
     label = profile(steady(sl=None)).labels["excessive_risk"]
-    assert part(label, "share without any stop").met
-    assert label.status == "insufficient_evidence"
+    assert (label.status, label.evidence) == ("shown", "sufficient")
+    assert label.decided_by == ["share without any stop (M01)"]
     assert "median risk %: needs 20 more trades with defined risk" in label.missing
     assert part(label, "median risk %").excluded == 40
+
+
+def test_excessive_risk_is_not_shown_only_if_every_measure_is_judged():
+    label = profile(steady()).labels["excessive_risk"]
+    assert label.status == "not_shown" and len(label.decided_by) == 3
+    # stops already past the entry: no risk to measure, and the no-stop share is not met
+    label = profile(steady(sl=3710.0)).labels["excessive_risk"]
+    assert (label.status, label.decided_by) == ("insufficient_evidence", [])
 
 
 def test_risk_from_stops_at_closing_is_estimated():
@@ -247,10 +255,21 @@ def test_unstructured_trading():
 def test_unstructured_with_too_little_and_without_stops_at_entry():
     few = profile(steady(5)).labels["unstructured_trading"]
     assert (few.status, few.evidence) == ("insufficient_evidence", "insufficient")
+    # neither of the other two is met, so the unassessable one cannot make two
     label = unknown_at_entry(steady()).labels["unstructured_trading"]
     assert part(label, "share with a stop").evidence == "not_assessable"
-    assert label.status == "insufficient_evidence"
+    assert label.status == "not_shown"
     assert any("not in this source" in missing for missing in label.missing)
+
+
+def test_unstructured_with_one_measure_missing():
+    varied = steady(37) + steady(3, start=37 * DAY, sl=3550.0)  # CV of risk is met
+    one = unknown_at_entry(varied).labels["unstructured_trading"]
+    assert part(one, "CV of risk").met and one.status == "insufficient_evidence"
+    sized = [replace(t, lots=1.5 if i % 10 == 0 else 0.1) for i, t in enumerate(varied)]
+    two = unknown_at_entry(sized).labels["unstructured_trading"]
+    assert (two.status, two.value) == ("shown", 2)
+    assert two.decided_by == ["CV of risk %", "size unrelated to equity (CV of lots)"]
 
 
 # --- disciplined --------------------------------------------------------------------------------

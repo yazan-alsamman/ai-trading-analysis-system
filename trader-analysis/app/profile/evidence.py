@@ -55,21 +55,38 @@ def not_assessable(name: str, why: str, *, unit: str = "trades", excluded: int =
 def label(
     name: str,
     metrics: list[Metric],
-    holds: Callable[[], bool],
+    holds: Callable[[], bool] | None = None,
     *,
+    at_least: int | None = None,
     value: float | str | None = None,
     interval: tuple[float, float] | None = None,
     details: dict | None = None,
 ) -> Label:
-    """A label is decided only when every one of its measures has sufficient evidence."""
-    evidence = max((m.evidence for m in metrics), key=WORST.index)
-    if all(m.evidence == "not_assessable" for m in metrics):
-        status = "not_assessable"
-    elif evidence != "sufficient":
-        status = "insufficient_evidence"
+    """Two ways to decide a label.
+
+    ``holds`` ("all of"): only when every measure has sufficient evidence.
+    ``at_least=k`` ("any of" is 1): shown as soon as k sufficient measures are met, since a missing
+    one cannot cancel them; not shown only if k could not be met even counting every missing one.
+    """
+    sufficient = [m for m in metrics if m.evidence == "sufficient"]
+    status, decided = None, []
+    if at_least is None:
+        if len(sufficient) == len(metrics):
+            status, decided = "shown" if holds() else "not_shown", metrics
     else:
-        status = "shown" if holds() else "not_shown"
-    levels = [m.level for m in metrics if m.evidence == "sufficient"]
+        met = [m for m in sufficient if m.met]
+        if len(met) >= at_least:
+            status, decided = "shown", met
+        elif len(met) + len(metrics) - len(sufficient) < at_least:
+            status, decided = "not_shown", [m for m in sufficient if not m.met]
+
+    if status:
+        evidence = "sufficient"
+    else:
+        evidence = max((m.evidence for m in metrics), key=WORST.index)
+        nothing = all(m.evidence == "not_assessable" for m in metrics)
+        status = "not_assessable" if nothing else "insufficient_evidence"
+    levels = [m.level for m in (decided or sufficient)]
     level = weakest(*levels) if levels else Level.U
     return Label(
         name=name,
@@ -81,5 +98,6 @@ def label(
         value=value,
         interval=interval,
         missing=[f"{m.name}: {m.missing}" for m in metrics if m.missing],
+        decided_by=[m.name for m in decided],
         details=details or {},
     )
