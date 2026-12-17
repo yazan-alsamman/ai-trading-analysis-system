@@ -151,6 +151,8 @@ Future<ProviderContainer> _container(_Server server, {String locale = 'en', int 
     ..._overrides(server, pageSize: pageSize),
   ]);
   addTearDown(c.dispose);
+  // teardowns run last-first: pending cache writes finish before dispose / close
+  addTearDown(() => (c.read(newsRepositoryProvider) as CachingNewsRepository).flushWrites());
   // لغة الواجهة (قبل أول قراءة للأخبار)
   await c.read(localeProvider.notifier).setLocale(Locale(locale));
   expect(c.read(localeProvider).languageCode, locale);

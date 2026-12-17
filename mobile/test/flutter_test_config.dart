@@ -7,8 +7,13 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   HttpOverrides.global = _NoServerHttpOverrides();
+  // Each test opens its own in-memory database (no shared executor), so
+  // drift's "created multiple times" warning is a false alarm. Tests only.
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   await testMain();
 }
 

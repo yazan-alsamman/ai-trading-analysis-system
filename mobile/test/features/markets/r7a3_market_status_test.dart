@@ -164,41 +164,43 @@ Future<void> _openGoldFromHeader(WidgetTester tester) async {
 void main() {
   // ── Local rule (pure) ───────────────────────────────────────
 
-  group('local rule: gold closed Fri 21:55 UTC → Sun 22:00 UTC', () {
+  group('local rule: New York Sun 18:00 → Fri 16:55, daily break 16:55-18:00', () {
     final gold = localSessionCalendar(_gold)!;
+    bool open(DateTime utc) => marketSessionAt(gold, utc).open;
 
-    test('Friday 21:54 open (until 21:54:59), 21:55 closed', () {
-      expect(marketSessionAt(gold, DateTime.utc(2026, 12, 11, 21, 54)).open, isTrue);
-      expect(marketSessionAt(gold, DateTime.utc(2026, 12, 11, 21, 54, 59)).open, isTrue);
-      expect(marketSessionAt(gold, DateTime.utc(2026, 12, 11, 21, 54)).nextChange, DateTime.utc(2026, 12, 11, 21, 55));
-      expect(marketSessionAt(gold, DateTime.utc(2026, 12, 11, 21, 55)).open, isFalse);
+    /// [from] flips to [then] exactly at [at].
+    void flips(DateTime at, {required bool then}) {
+      expect(open(at.subtract(const Duration(seconds: 1))), !then, reason: 'before $at');
+      expect(open(at), then, reason: 'at $at');
+    }
+
+    test('winter week (EST): Sun 23:00, break 21:55-23:00, Fri 21:55 UTC', () {
+      flips(DateTime.utc(2026, 12, 6, 23), then: true);
+      flips(DateTime.utc(2026, 12, 9, 21, 55), then: false);
+      flips(DateTime.utc(2026, 12, 9, 23), then: true);
+      flips(DateTime.utc(2026, 12, 11, 21, 55), then: false);
+      expect(marketSessionAt(gold, DateTime.utc(2026, 12, 12, 12)).nextOpen, DateTime.utc(2026, 12, 13, 23));
+      expect(open(DateTime.utc(2026, 12, 11, 22, 11).toLocal()), isFalse);
     });
 
-    test('the reported bug: Friday 22:11 UTC (Saturday 01:11 Damascus) is closed', () {
-      final s = marketSessionAt(gold, DateTime.utc(2026, 12, 11, 22, 11));
-      expect(s.open, isFalse);
-      expect(s.nextOpen, DateTime.utc(2026, 12, 13, 22));
+    test('summer week (EDT): Sun 22:00, break 20:55-22:00, Fri 20:55 UTC', () {
+      flips(DateTime.utc(2026, 7, 5, 22), then: true);
+      flips(DateTime.utc(2026, 7, 8, 20, 55), then: false);
+      flips(DateTime.utc(2026, 7, 8, 22), then: true);
+      flips(DateTime.utc(2026, 7, 10, 20, 55), then: false);
+      expect(marketSessionAt(gold, DateTime.utc(2026, 7, 11, 12)).nextOpen, DateTime.utc(2026, 7, 12, 22));
     });
 
-    test('Saturday closed all day; next open Sunday 22:00 UTC', () {
-      for (final h in [0, 12, 23]) {
-        final s = marketSessionAt(gold, DateTime.utc(2026, 12, 12, h, 30));
-        expect(s.open, isFalse, reason: '$h:30');
-        expect(s.nextOpen, DateTime.utc(2026, 12, 13, 22));
-      }
+    test('DST starts Sunday 2026-03-08: closed Friday in EST, opens in EDT', () {
+      flips(DateTime.utc(2026, 3, 6, 21, 55), then: false);
+      expect(marketSessionAt(gold, DateTime.utc(2026, 3, 8, 7)).nextOpen, DateTime.utc(2026, 3, 8, 22));
+      flips(DateTime.utc(2026, 3, 8, 22), then: true);
     });
 
-    test('Sunday 21:59 closed, 22:00 open (next change = Friday 21:55)', () {
-      expect(marketSessionAt(gold, DateTime.utc(2026, 12, 13, 21, 59)).open, isFalse);
-      final open = marketSessionAt(gold, DateTime.utc(2026, 12, 13, 22));
-      expect(open.open, isTrue);
-      expect(open.nextOpen, isNull);
-      expect(open.nextChange, DateTime.utc(2026, 12, 18, 21, 55));
-    });
-
-    test('mid-week open with no daily break (HANDOFF records none); a local clock gives the same answer', () {
-      expect(marketSessionAt(gold, DateTime.utc(2026, 12, 9, 22, 30)).open, isTrue, reason: 'no invented break');
-      expect(marketSessionAt(gold, DateTime.utc(2026, 12, 11, 22, 11).toLocal()).open, isFalse);
+    test('DST ends Sunday 2026-11-01: closed Friday in EDT, opens in EST', () {
+      flips(DateTime.utc(2026, 10, 30, 20, 55), then: false);
+      expect(marketSessionAt(gold, DateTime.utc(2026, 11, 1, 6)).nextOpen, DateTime.utc(2026, 11, 1, 23));
+      flips(DateTime.utc(2026, 11, 1, 23), then: true);
     });
 
     test('the local rule exists for gold only', () {
@@ -333,19 +335,17 @@ void main() {
       final c = await _container(now: bug);
       c.read(_socket.notifier).state = RealtimeState.connected;
       c.read(_lastPrice.notifier).state = bug;
-      expect(c.read(marketStatusProvider(_gold)), MarketStatus.closed(opensAt: DateTime.utc(2026, 12, 13, 22)));
+      expect(c.read(marketStatusProvider(_gold)), MarketStatus.closed(opensAt: DateTime.utc(2026, 12, 13, 23)));
     });
 
     test('the server field overrides the local rule; the local rule is used when it is missing', () async {
-      final sunday = DateTime.utc(2026, 12, 13, 22, 30); // local rule: open; FxPro winter: opens 23:00
-      final server = await _container(calendar: _fxpro, now: sunday);
-      expect(server.read(marketStatusProvider(_gold)), MarketStatus.closed(opensAt: DateTime.utc(2026, 12, 13, 23)));
-      final local = await _container(now: sunday);
-      expect(local.read(marketStatusProvider(_gold)), MarketStatus.delayed, reason: 'open by the local rule');
-      // and the other way: Tuesday 22:30 UTC is the server's daily break, the local rule has none
+      // winter Tuesday 22:30 UTC: the local daily break; the server says always open
       final tuesday = DateTime.utc(2026, 12, 8, 22, 30);
-      expect((await _container(calendar: _fxpro, now: tuesday)).read(marketStatusProvider(_gold))!.isClosed, isTrue);
-      expect((await _container(now: tuesday)).read(marketStatusProvider(_gold))!.isClosed, isFalse);
+      final always = SessionCalendar.tryParse({'tz': 'UTC'})!;
+      final server = await _container(calendar: always, now: tuesday);
+      expect(server.read(marketStatusProvider(_gold)), MarketStatus.delayed);
+      final local = await _container(now: tuesday);
+      expect(local.read(marketStatusProvider(_gold))!.isClosed, isTrue);
     });
 
     test('simulated pairs have no MarketStatus (they keep their feed pill)', () async {
@@ -407,14 +407,14 @@ void main() {
       now = DateTime.utc(2026, 12, 11, 21, 55);
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Market closed'), findsOneWidget);
-      expect(find.text('Opens ${_deviceTime(DateTime.utc(2026, 12, 13, 22))}'), findsOneWidget);
+      expect(find.text('Opens ${_deviceTime(DateTime.utc(2026, 12, 13, 23))}'), findsOneWidget);
     });
 
-    testWidgets('Sunday 21:59 closed → 22:00 open', (tester) async {
-      var now = DateTime.utc(2026, 12, 13, 21, 59);
+    testWidgets('Sunday 22:59 closed → 23:00 open', (tester) async {
+      var now = DateTime.utc(2026, 12, 13, 22, 59);
       await _pumpProbe(tester, now: () => now);
       expect(find.text('Market closed'), findsOneWidget);
-      now = DateTime.utc(2026, 12, 13, 22);
+      now = DateTime.utc(2026, 12, 13, 23);
       await tester.pump(const Duration(minutes: 1));
       expect(find.text('Market closed'), findsNothing);
       expect(find.text('Delayed'), findsOneWidget);

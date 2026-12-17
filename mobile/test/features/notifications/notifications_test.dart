@@ -98,12 +98,18 @@ void main() {
     await tester.tap(find.widgetWithText(ChoiceChip, 'Price alerts'));
     await tester.pumpAndSettle();
     expect(find.byType(NotificationRow), findsNWidgets(2));
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Opportunities'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, 'Opportunities'));
     await tester.pumpAndSettle();
     expect(find.byType(NotificationRow), findsNWidgets(2));
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'System'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, 'System'));
     await tester.pumpAndSettle();
     expect(find.byType(NotificationRow), findsNWidgets(2));
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'All'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
     await tester.pumpAndSettle();
     expect(find.byType(NotificationRow), findsNWidgets(6));

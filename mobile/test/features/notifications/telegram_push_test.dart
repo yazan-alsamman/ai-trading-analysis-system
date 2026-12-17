@@ -514,6 +514,8 @@ void main() {
           for (final button in find.byType(ButtonStyleButton).evaluate()) {
             expect(tester.getSize(find.byWidget(button.widget)).height, greaterThanOrEqualTo(48));
           }
+          await tester.ensureVisible(find.byTooltip(locale == 'ar' ? 'إغلاق' : 'Close'));
+          await tester.pumpAndSettle();
           await tester.tap(find.byTooltip(locale == 'ar' ? 'إغلاق' : 'Close'));
           await tester.pumpAndSettle();
           handle.dispose();
