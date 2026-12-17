@@ -43,7 +43,7 @@
     }
   ],
   "row_count": 70,
-  "checksum_sha256": "f0b4ac84ff80be1a8aaf4d07d6244754522cb8081d1a9faaa2b5c09d38b2e20b",
+  "checksum_sha256": "590e2830b2b9eabcaabb36a6fd66e58cf57c109141cd94edd7b4b0835365d7e8",
   "change_log": [
     "2026.12.18-1: first version, High-importance events only (NFP, CPI, FOMC statement and press conference, GDP advance, PCE) for Oct 2025 - Dec 2026, including the 2025 and 2026 lapse reschedules and cancellations"
   ],
@@ -51,5 +51,6 @@
     "Medium-importance events not included yet (PPI, JOLTS, FOMC minutes, GDP second/third, retail sales, jobless claims)",
     "Coverage before 2025-10 not included yet (needed from mid-2021 for the model)",
     "FOMC times: 2025-10-29 statement verified from the press release (2:00 p.m. EDT); other statement/press-conference times are the standard 14:00/14:30 ET, still to be checked against each press release"
-  ]
+  ],
+  "checksum_covers": "SHA-256 of the CSV file bytes exactly as shipped (UTF-8, CRLF line endings, header included)"
 }
