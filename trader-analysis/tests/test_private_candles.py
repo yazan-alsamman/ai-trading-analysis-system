@@ -5,6 +5,7 @@ Only counts are asserted, so a failure prints none of the private history.
 
 import os
 from collections import Counter
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -31,6 +32,27 @@ def source():
 
 def test_the_export_loads(source):
     assert len(source) > 3_000_000
+
+
+def test_the_measured_clock_covers_the_whole_export(source):
+    periods = source.clock.periods
+    assert periods[0].start is None and periods[-1].end is None
+    assert all(a.end == b.start for a, b in zip(periods, periods[1:], strict=False))
+    assert all(p.days_used and p.agreement >= 0.9 for p in periods)
+    assert source.clock.unexplained == []
+    # the first bar is 2016-01-19 01:00 on the server clock, the last 2026-12-17 23:59
+    times = source._columns[0]
+    days = [(date(y, m, d) - date(1970, 1, 1)).days for y, m, d in ((2016, 1, 18), (2026, 12, 17))]
+    assert (times[0] // 1440, times[-1] // 1440) == tuple(days)
+
+
+@pytest.mark.parametrize(
+    "day, hours",
+    [("2025-07-01", 3), ("2025-12-01", 2), ("2026-07-01", 3), ("2026-12-01", 2)],
+)
+def test_the_server_clock_in_2025_and_2026(source, day, hours):
+    minutes = (date.fromisoformat(day) - date(1970, 1, 1)).days * 1440
+    assert source.clock.offset_at(minutes) == hours
 
 
 @pytest.mark.parametrize("name", ["scenario_fxpro_demo.html", "scenario_fxpro_demo_open.xlsx"])

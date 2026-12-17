@@ -52,7 +52,7 @@ class OffsetEstimate:
         return next((p.offset for p in self.periods if p.start <= day < p.end), None)
 
 
-def _sunday(year: int, month: int, nth: int) -> date:
+def sunday(year: int, month: int, nth: int) -> date:
     """The nth Sunday of a month; -1: the last one."""
     if nth < 0:
         last = date(year, month + 1, 1) - timedelta(days=1)
@@ -63,17 +63,17 @@ def _sunday(year: int, month: int, nth: int) -> date:
 
 def _season(day: date) -> tuple[str, date, date]:
     """The EU summer or winter time period around a day."""
-    start, end = _sunday(day.year, 3, -1), _sunday(day.year, 10, -1)
+    start, end = sunday(day.year, 3, -1), sunday(day.year, 10, -1)
     if start <= day < end:
         return f"summer {day.year}", start, end
     if day >= end:
-        return f"winter {day.year}-{day.year + 1}", end, _sunday(day.year + 1, 3, -1)
-    return f"winter {day.year - 1}-{day.year}", _sunday(day.year - 1, 10, -1), start
+        return f"winter {day.year}-{day.year + 1}", end, sunday(day.year + 1, 3, -1)
+    return f"winter {day.year - 1}-{day.year}", sunday(day.year - 1, 10, -1), start
 
 
 def _us_dates(start: date, end: date) -> list[date]:
     dates = [
-        _sunday(year, month, nth)
+        sunday(year, month, nth)
         for year in range(start.year, end.year + 1)
         for month, nth in ((3, 2), (11, 1))
     ]

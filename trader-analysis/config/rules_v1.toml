@@ -78,7 +78,15 @@ examples = 3             # trades or sequences listed with a label
 
 [market]
 file_pattern = "GOLD_M1_FxPro_*.csv"  # in TRADER_ANALYSIS_PRIVATE_DIR, never in the repo
-source_timezone = "Europe/Athens"     # of that export ONLY, not of traders' reports
+# The export's own clock is MEASURED (app/market/clock.py), not assumed. This zone is only what
+# the measurement is compared with, and the fallback for a file with no week that shows its clock.
+reference_timezone = "Europe/Athens"
+clock_reopen_hour_ny = 18       # gold reopens at 18:00 New York after its daily break
+clock_min_break_minutes = 30    # a gap this long ends a break
+clock_tolerance_minutes = 5     # a reopen bar this close to a whole-hour offset is a clean day
+clock_min_days_per_week = 3     # fewer clean days: the week shows nothing
+clock_min_week_agreement = 0.6  # share of a week's clean days that must agree on its offset
+clock_reported_changes = []     # ISO dates of broker clock changes known from the broker
 first_date = "2016-01-19"
 point = 0.01
 summary_tick_volume = 5000    # real volume 0 and more ticks than this: a fake summary bar

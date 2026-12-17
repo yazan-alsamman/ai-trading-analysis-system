@@ -45,7 +45,7 @@ def test_summary_bars_and_earlier_dates_are_left_out():
         line("2017.02.01", "10:01:00", ticks=5000, volume=0),  # not above the limit
         line("2017.02.01", "10:02:00", ticks=9000, volume=1),
     ]
-    columns, removed = parse(lines, SETTINGS)
+    columns, removed, _ = parse(lines, SETTINGS)
     assert len(columns[0]) == 3 and removed == {2016: 1, 2017: 1}
     assert columns[7][0] == pytest.approx(0.2)  # 20 points
 
@@ -54,7 +54,7 @@ def test_summary_bars_and_earlier_dates_are_left_out():
     "day, ahead",
     [("2026.03.27", 2), ("2026.03.30", 3), ("2026.10.23", 3), ("2026.10.26", 2)],
 )
-def test_server_time_is_athens_across_both_clock_changes(day, ahead, tmp_path):
+def test_a_file_that_shows_no_clock_falls_back_to_the_reference_zone(day, ahead, tmp_path):
     path = tmp_path / "GOLD_M1_FxPro_test.csv"
     path.write_text("\n".join([HEADER, line(day, "12:00:00")]), encoding="utf-8")
     source = FxProCsvSource(path, SETTINGS)
@@ -71,6 +71,7 @@ def test_the_cache_is_reused_and_dropped_when_the_file_changes(tmp_path):
     first = FxProCsvSource(path, SETTINGS, tmp_path / "cache")
     again = FxProCsvSource(path, SETTINGS, tmp_path / "cache")
     assert len(first) == len(again) == 1 and again.removed_summary_bars == {2026: 1}
+    assert again.clock == first.clock
     assert [i.code for i in again.issues] == ["summary_bars_removed"]
     path.write_text("\n".join([*rows, line("2026.01.05", "12:02:00")]), encoding="utf-8")
     assert len(FxProCsvSource(path, SETTINGS, tmp_path / "cache")) == 2

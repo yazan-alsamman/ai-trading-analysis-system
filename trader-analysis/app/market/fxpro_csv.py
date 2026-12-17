@@ -1,8 +1,9 @@
 """The FxPro MT5 GOLD M1 export, kept outside the repo.
 
-Tab-separated, times in FxPro server time (Europe/Athens, for THIS export only: it says nothing
-about a trader's report). Parsing millions of rows takes a while, so the columns can be cached,
-in the private folder only.
+Tab-separated, times in FxPro server time. The server's offset from UTC is measured from the
+file itself (``app.market.clock``) and the measured table is kept with the cache. It says
+nothing about a trader's report. Parsing millions of rows takes a while, so the columns can be
+cached, in the private folder only.
 """
 
 import json
@@ -12,8 +13,8 @@ from collections import Counter
 from collections.abc import Iterable
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
+from app.market import clock
 from app.market.candles import Bar, CandleSource, is_summary_bar
 from app.report.models import Issue
 
@@ -21,16 +22,25 @@ HEADER = "<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPR
 EPOCH = datetime(1970, 1, 1)
 # minutes since EPOCH, then the bar
 TYPES = ("q", "d", "d", "d", "d", "q", "q", "d")
-CACHE_MAGIC = b"M1C1"
+CACHE_MAGIC = b"M1C2"
+CLOCK_SETTINGS = (
+    "reference_timezone",
+    "clock_reopen_hour_ny",
+    "clock_min_break_minutes",
+    "clock_tolerance_minutes",
+    "clock_min_days_per_week",
+    "clock_min_week_agreement",
+    "clock_reported_changes",
+)
 
 
 def _minutes(when: datetime) -> float:
     return (when - EPOCH).total_seconds() / 60
 
 
-def parse(lines: Iterable[str], settings: dict) -> tuple[list[array], Counter]:
-    """The columns in time order, and the summary bars removed per year."""
-    zone = ZoneInfo(settings["source_timezone"])
+def parse(lines: Iterable[str], settings: dict) -> tuple[list[array], Counter, clock.ClockTable]:
+    """The columns in time order (UTC), the summary bars removed per year, and the clock table
+    the times were converted with."""
     first = settings["first_date"].replace("-", ".")
     point = settings["point"]
     columns = [array(kind) for kind in TYPES]
@@ -40,28 +50,21 @@ def parse(lines: Iterable[str], settings: dict) -> tuple[list[array], Counter]:
         raise ValueError("Not an MT5 M1 export: unexpected header.")
 
     days: dict[str, int] = {}  # date text -> minutes at its midnight
-    offsets: dict[tuple[str, str], int] = {}  # (date, hour) -> minutes ahead of UTC
     for number, line in enumerate(lines, 2):
         if not line.strip():
             continue
         try:
-            day, clock, o, h, lo, c, ticks, volume, spread = line.split("\t")
+            day, text, o, h, lo, c, ticks, volume, spread = line.split("\t")
             if day < first:
                 continue
             ticks, volume = int(ticks), int(volume)
             if is_summary_bar(ticks, volume, settings):
                 removed[int(day[:4])] += 1
                 continue
-            hour = clock[:2]
             if day not in days:
                 parsed = date(int(day[:4]), int(day[5:7]), int(day[8:10]))
                 days[day] = (parsed - EPOCH.date()).days * 1440
-            if (day, hour) not in offsets:
-                local = datetime(
-                    int(day[:4]), int(day[5:7]), int(day[8:10]), int(hour), tzinfo=zone
-                )
-                offsets[day, hour] = int(local.utcoffset().total_seconds() // 60)
-            minute = days[day] + int(hour) * 60 + int(clock[3:5]) - offsets[day, hour]
+            minute = days[day] + int(text[:2]) * 60 + int(text[3:5])  # still server time
             values = (minute, float(o), float(h), float(lo), float(c), ticks, volume,
                       int(spread) * point)  # fmt: skip
         except ValueError:
@@ -75,11 +78,16 @@ def parse(lines: Iterable[str], settings: dict) -> tuple[list[array], Counter]:
         columns = [
             array(kind, (col[i] for i in order)) for kind, col in zip(TYPES, columns, strict=True)
         ]
-    return columns, removed
+    table = clock.measure(columns[0], settings)
+    clock.to_utc(columns[0], table, settings["reference_timezone"])
+    return columns, removed, table
 
 
-def _save(path: Path, key: dict, columns: list[array], removed: Counter) -> None:
-    head = json.dumps({"key": key, "rows": len(columns[0]), "removed": removed}).encode()
+def _save(
+    path: Path, key: dict, columns: list[array], removed: Counter, table: clock.ClockTable
+) -> None:
+    head = {"key": key, "rows": len(columns[0]), "removed": removed, "clock": table.to_json()}
+    head = json.dumps(head).encode()
     path.parent.mkdir(exist_ok=True)
     partial = path.with_suffix(".partial")
     with partial.open("wb") as file:
@@ -89,7 +97,7 @@ def _save(path: Path, key: dict, columns: list[array], removed: Counter) -> None
     partial.replace(path)
 
 
-def _load(path: Path, key: dict) -> tuple[list[array], Counter] | None:
+def _load(path: Path, key: dict) -> tuple[list[array], Counter, clock.ClockTable] | None:
     """None if there is no cache, or it was made from another file or other settings."""
     try:
         with path.open("rb") as file:
@@ -103,14 +111,15 @@ def _load(path: Path, key: dict) -> tuple[list[array], Counter] | None:
                 column.fromfile(file, head["rows"])
     except (OSError, EOFError, ValueError, KeyError):
         return None
-    return columns, Counter({int(year): n for year, n in head["removed"].items()})
+    removed = Counter({int(year): n for year, n in head["removed"].items()})
+    return columns, removed, clock.ClockTable.from_json(head["clock"])
 
 
 class FxProCsvSource(CandleSource):
     def __init__(self, path: Path, settings: dict, cache_dir: Path | None = None) -> None:
         super().__init__(settings)
         stat = path.stat()
-        wanted = ("source_timezone", "first_date", "point", "summary_tick_volume")
+        wanted = ("first_date", "point", "summary_tick_volume", *CLOCK_SETTINGS)
         key = {
             "file": path.name,
             "size": stat.st_size,
@@ -124,10 +133,13 @@ class FxProCsvSource(CandleSource):
                 found = parse(file, settings)
             if cache:
                 _save(cache, key, *found)
-        self._columns, self.removed_summary_bars = found
+        self._columns, self.removed_summary_bars, self.clock = found
         for year, count in sorted(self.removed_summary_bars.items()):
             message = f"{count} summary bars removed from {year}."
             self.issues.append(Issue("summary_bars_removed", "info", "Candles", None, message))
+        for period in self.clock.unexplained:
+            message = f"The candle clock changes on {period.start}, which is not a DST date."
+            self.issues.append(Issue("candle_clock_change", "warning", "Candles", None, message))
 
     @classmethod
     def find(cls, folder: Path, settings: dict) -> "FxProCsvSource | None":
