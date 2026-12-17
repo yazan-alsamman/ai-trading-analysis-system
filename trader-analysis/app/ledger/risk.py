@@ -72,15 +72,24 @@ def position_risks(
 
         if p.initial_sl is not None:
             result.risk_stop = Value(p.initial_sl, level)
-        elif p.sl_status == "added_after_entry":
+        elif p.sl_status in ("added_after_entry", "initial_unknown") and p.final_sl is not None:
             result.risk_stop = Value(p.final_sl, Level.I)
 
         entry, stop = result.entry_price, result.risk_stop
-        if p.initial_sl is not None and p.initial_tp is not None and entry.value is not None:
-            distance = abs(entry.value - p.initial_sl)
+        planned_stop, planned_target, basis = p.initial_sl, p.initial_tp, level
+        if p.sl_status == "initial_unknown":
+            # only the levels at closing are known; a stop already in profit plans nothing
+            target = p.tp if is_open else p.final_tp
+            planned_stop, planned_target, basis = p.final_sl, target, Level.I
+            if None not in (planned_stop, entry.value) and (
+                (1 if p.side == "buy" else -1) * (planned_stop - entry.value) > 0
+            ):
+                planned_stop = None
+        if None not in (planned_stop, planned_target, entry.value):
+            distance = abs(entry.value - planned_stop)
             if distance:
-                ratio = abs(p.initial_tp - entry.value) / distance
-                result.planned_rr = Value(ratio, derived(entry.level, level))
+                ratio = abs(planned_target - entry.value) / distance
+                result.planned_rr = Value(ratio, derived(entry.level, basis))
 
         if not usd:
             result.status = "not_assessable_non_usd"

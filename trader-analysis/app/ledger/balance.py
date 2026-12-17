@@ -57,4 +57,21 @@ def balance_chain(
         message = "The rebuilt balance does not match the summary Balance."
         issues.append(Issue("balance_summary_mismatch", "warning", None, None, message))
     final = UNKNOWN if running is None else Value(running, level)
-    return BalanceChain(anchor, rows, final, not issues, config.version), issues
+    status = "mismatch" if issues else "matched"
+    return BalanceChain(status, anchor, rows, final, not issues, config.version), issues
+
+
+def computed_chain(deals: list[Deal], config: RulesConfig) -> tuple[BalanceChain, list[Issue]]:
+    """For a source with no balance column: the deals carry a balance computed from 0, which is
+    derived, and there is nothing to check it against."""
+    rows = [
+        BalanceRow(
+            d.ticket, d.time, None, Value(d.balance, Level.D) if d.balance is not None else UNKNOWN
+        )
+        for d in deals
+    ]
+    anchor = Value(0.0, Level.D)
+    final = rows[-1].balance if rows else anchor
+    message = "Balance check not applicable (no reported balance)."
+    issues = [Issue("balance_chain_not_applicable", "info", None, None, message)]
+    return BalanceChain("not_applicable", anchor, rows, final, False, config.version), issues

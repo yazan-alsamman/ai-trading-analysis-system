@@ -1,6 +1,6 @@
 """The normalisation layer the rules read. Pure: a parsed report and a config in, a ledger out."""
 
-from app.ledger.balance import balance_chain
+from app.ledger.balance import balance_chain, computed_chain
 from app.ledger.cashflows import cash_flows
 from app.ledger.config import RulesConfig
 from app.ledger.contracts import contract_sizes
@@ -10,7 +10,10 @@ from app.report.models import Issue, ParsedReport
 
 
 def build_ledger(report: ParsedReport, config: RulesConfig) -> Ledger:
-    chain, issues = balance_chain(report.deals, report.summary.balance, config)
+    if report.balance_reported:
+        chain, issues = balance_chain(report.deals, report.summary.balance, config)
+    else:
+        chain, issues = computed_chain(report.deals, config)
     flows, flow_issues = cash_flows(report.deals, chain, config)
     issues += flow_issues
 

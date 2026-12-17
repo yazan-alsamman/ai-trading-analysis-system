@@ -1,5 +1,6 @@
 """M01-M05: each trade's own stop, target and risk."""
 
+from app.ledger import Level
 from app.rules.context import Context, Outcome, on
 from app.rules.models import Severity
 
@@ -9,6 +10,13 @@ def stops(context: Context) -> list[Outcome]:
     never, added = Outcome("M01"), Outcome("M02")
     for t in context.trades:
         status = t.position.sl_status
+        if status == "initial_unknown":
+            added.status("not_assessable_initial_unknown", (t.ticket,), "the stop at entry")
+            never.qualifying.add(t.ticket)
+            if t.position.final_sl is None and t.close_reason != "sl":
+                never.hit(context, on(t), {"stop": Level.I}, "objective_error")
+                never.hits[-1].message = context.config.messages["M01_initial_unknown"]
+            continue
         # a final stop proves there was one, whatever the opening order says
         if t.position.final_sl is None and (status is None or not t.stop_known):
             for outcome in (never, added):
@@ -76,6 +84,10 @@ def reward_to_risk(context: Context) -> Outcome:
     minimum = context.config.rules["m04_min_rr"]
     for t in context.trades:
         ratio = t.risk.planned_rr
+        unknown_start = t.position.sl_status == "initial_unknown"
+        if ratio.value is None and unknown_start and t.position.final_tp is not None:
+            outcome.status("insufficient_evidence", (t.ticket,), "a stop on the loss side of entry")
+            continue
         if ratio.value is None:
             if t.position.initial_tp is not None:
                 outcome.status("insufficient_evidence", (t.ticket,), "a stop loss at entry")
@@ -98,6 +110,11 @@ def targets(context: Context) -> Outcome:
     outcome = Outcome("M05")
     for t in context.trades:
         has_target = t.position.final_tp if t.close_time else t.position.tp
+        if t.position.sl_status == "initial_unknown":
+            outcome.qualifying.add(t.ticket)
+            if has_target is None and t.close_reason != "tp":
+                outcome.hit(context, on(t), {"target": Level.I}, "info")
+            continue
         if has_target is None and not t.target_known:
             outcome.status("insufficient_evidence", (t.ticket,), "the target at entry and now")
             continue

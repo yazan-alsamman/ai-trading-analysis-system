@@ -15,6 +15,7 @@ StatusCode = Literal[
     "not_assessable_non_usd",
     "insufficient_evidence",
     "excluded_non_gold",
+    "not_assessable_initial_unknown",
 ]
 
 

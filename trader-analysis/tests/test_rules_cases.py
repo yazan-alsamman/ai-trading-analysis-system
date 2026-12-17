@@ -190,6 +190,25 @@ def test_stop_outs_together_are_one_cycle_and_the_third_cycle_is_critical():
     assert {r.kind for r in found} == {"objective_error"}
 
 
+def test_stop_outs_two_seconds_apart_are_one_cycle():
+    trades = [T(0, 5, by="so"), T(1, 5 + 2 / 60, by="so")]
+    (hit,) = hits(run(trades, cash=[(60, 500.0, "Deposit")]), "M12")
+    assert hit.scope.positions == (1, 2) and hit.details["cycle"] == 1
+
+
+@pytest.mark.parametrize("apart, events", [(10, 1), (11, 2)])
+def test_a_stop_out_event_ends_after_ten_quiet_minutes(apart, events):
+    trades = [T(0, 5, by="so"), T(1, 5 + apart, by="so")]
+    found = hits(run(trades, cash=[(60, 500.0, "Deposit")]), "M12")
+    assert [r.details["cycle"] for r in found] == list(range(1, events + 1))
+
+
+def test_the_window_runs_from_the_events_last_close():
+    trades = [T(0, 5, by="so"), T(1, 14, by="so")]
+    cash = [(14 + 72 * HOUR, 500.0, "Deposit")]
+    assert hit_positions(run(trades, cash=cash), "M12") == [1, 2]
+
+
 # --- M13 -------------------------------------------------------------------------------------
 
 

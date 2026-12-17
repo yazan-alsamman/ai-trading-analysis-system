@@ -60,6 +60,7 @@ m10_min_chain = 3
 m11_losing_streak = 3
 m11_gap_percentile = 25
 m12_redeposit_hours = 72
+m12_event_gap_minutes = 10  # stop-out closes this close together are one event
 m12_critical_cycle = 3
 m14_min_wins = 15
 m14_min_losses = 15
@@ -91,6 +92,7 @@ risk_rules = ["M01", "M02", "M03", "M04", "M13"]
 
 [messages]
 M01 = "This trade had no stop loss at any time."
+M01_initial_unknown = "This trade had no stop loss when it closed (only final stops are known)."
 M02 = "The stop loss was added after entry; when it was added is not in the report."
 M03 = "The stop put {measured:.1f}% of equity at risk, above {threshold:g}%."
 M04 = "The target was {measured:.2f} times the risk, below {threshold:g}."

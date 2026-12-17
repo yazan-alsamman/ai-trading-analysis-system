@@ -185,44 +185,52 @@ def after_losing_streak(context: Context) -> Outcome:
     return outcome
 
 
+def _stop_out_events(trades: list[Trade], gap: timedelta) -> list[list[Trade]]:
+    """Stop-out closes, each within ``gap`` of the one before it, are one event."""
+    stopped = sorted(
+        (t for t in trades if t.close_reason == "stop_out" and t.close_time),
+        key=lambda t: (t.close_time, t.ticket),
+    )
+    events: list[list[Trade]] = []
+    for t in stopped:
+        if events and t.close_time - events[-1][-1].close_time <= gap:
+            events[-1].append(t)
+        else:
+            events.append([t])
+    return events
+
+
 def redeposit_after_stop_out(context: Context) -> Outcome:
-    """M12: money added soon after a stop-out. One deposit and its stop-outs are one cycle."""
+    """M12: money added soon after a stop-out event. Every event so followed is one cycle."""
     outcome = Outcome("M12")
     hours = context.config.rules["m12_redeposit_hours"]
     critical = context.config.rules["m12_critical_cycle"]
+    gap = timedelta(minutes=context.config.rules["m12_event_gap_minutes"])
     outcome.qualifying.update(t.ticket for t in context.trades if t.close_time is not None)
-    stopped = sorted(
-        (t for t in context.trades if t.close_reason == "stop_out" and t.close_time),
-        key=lambda t: (t.close_time, t.ticket),
-    )
     deposits = sorted(
         (f for f in context.ledger.cash_flows if f.counts_as_redeposit and f.time),
         key=lambda f: f.time,
     )
-    used: set[int] = set()
     cycle = 0
-    for deposit in deposits:
-        group = [
-            t
-            for t in stopped
-            if t.ticket not in used
-            and timedelta(0) <= deposit.time - t.close_time <= timedelta(hours=hours)
-        ]
-        if not group:
+    for event in _stop_out_events(context.trades, gap):
+        last = event[-1].close_time
+        deposit = next(
+            (f for f in deposits if timedelta(0) <= f.time - last <= timedelta(hours=hours)), None
+        )
+        if deposit is None:
             continue
-        used.update(t.ticket for t in group)
         cycle += 1
         base = Severity[context.config.severity["M12"].upper()]
         outcome.hit(
             context,
-            on(*group),
+            on(*event),
             {
-                **{f"position {t.ticket}": t.level for t in group},
+                **{f"position {t.ticket}": t.level for t in event},
                 "deposit": deposit.amount.level,
                 "deposit category": deposit.category_level,
             },
             "objective_error",
-            measured=(deposit.time - group[-1].close_time).total_seconds() / 3600,
+            measured=(deposit.time - last).total_seconds() / 3600,
             threshold=hours,
             band=Severity.CRITICAL if cycle >= critical else base,
             cycle=cycle,

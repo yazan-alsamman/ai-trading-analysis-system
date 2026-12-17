@@ -64,6 +64,8 @@ class BalanceRow:
 
 @dataclass
 class BalanceChain:
+    # "not_applicable": the source reports no balance, so nothing can be confirmed
+    status: Literal["matched", "mismatch", "not_applicable"]
     anchor: Value  # the balance before the first deal
     rows: list[BalanceRow]  # one per deal, in report order
     final: Value

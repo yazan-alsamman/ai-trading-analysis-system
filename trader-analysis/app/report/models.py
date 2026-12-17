@@ -12,7 +12,10 @@ from typing import Literal
 from app.report.symbols import is_gold_symbol
 
 CloseReason = Literal["sl", "tp", "stop_out", "manual_or_unknown"]
-SlStatus = Literal["none", "added_after_entry", "widened", "tightened", "unchanged", "removed"]
+# "initial_unknown": the source has no stop at entry, only the one at closing
+SlStatus = Literal[
+    "none", "added_after_entry", "widened", "tightened", "unchanged", "removed", "initial_unknown"
+]
 Severity = Literal["info", "warning", "error"]
 
 
@@ -196,5 +199,8 @@ class ParsedReport:
     balance_operations: list[BalanceOperation]
     open_positions: list[OpenPosition]
     working_orders: list[WorkingOrder]
-    summary: ReportSummary
+    summary: ReportSummary | None  # None: the source reports no account figures
     issues: list[Issue] = field(default_factory=list)
+    source: str = "mt5_report"
+    time_basis: str = "report_server_time"  # what the naive times are
+    balance_reported: bool = True  # False: the deals' balances were computed, not read

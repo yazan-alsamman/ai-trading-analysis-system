@@ -48,7 +48,9 @@ def cash_flows(
         if deal.symbol != "":
             continue
         category = classify(deal.type, deal.comment or "", config)
-        amount = UNKNOWN if deal.profit is None else Value(deal.profit, row.balance.level)
+        # as good as the balance check on its row; without one, only as reported
+        level = Level.P if chain.status == "not_applicable" else row.balance.level
+        amount = UNKNOWN if deal.profit is None else Value(deal.profit, level)
         flows.append(
             CashFlow(
                 deal=deal.ticket,
