@@ -3,6 +3,7 @@
 from app.ledger.config import RulesConfig
 from app.ledger.evidence import UNKNOWN, Level, Value, derived, weakest
 from app.ledger.models import BalanceChain, ContractSize, PositionRisk
+from app.market import Market, Quote
 from app.report.models import Deal, OpenPosition, ParsedReport, Position
 
 
@@ -23,12 +24,33 @@ def _open_before(entry: Position | OpenPosition, others: list) -> list:
     return found
 
 
+def _floating(
+    others: list, when, deals: dict, sizes: dict[str, ContractSize], quote: Quote
+) -> float | None:
+    """What the gold positions open at ``when`` were worth then: a buy closes at the bid, a sell
+    at the ask. None if one of them cannot be valued."""
+    total = 0.0
+    for o in others:
+        size = sizes.get(o.symbol)
+        if None in (o.open_price, o.volume, o.side) or not size:
+            return None
+        closed = sum(
+            deal.volume or 0.0
+            for _, deal in (deals[t] for t in getattr(o, "exit_deals", ()) if t in deals)
+            if deal.time is not None and deal.time <= when
+        )
+        move = quote.bid - o.open_price if o.side == "buy" else o.open_price - quote.ask
+        total += move * (o.volume - closed) * size.size.value
+    return round(total, 2)
+
+
 def position_risks(
     report: ParsedReport,
     chain: BalanceChain,
     sizes: dict[str, ContractSize],
     reconciled: set[int],
     config: RulesConfig,
+    market: Market | None = None,
 ) -> list[PositionRisk]:
     deals: dict[int, tuple[int, Deal]] = {
         d.ticket: (index, d) for index, d in enumerate(report.deals) if d.ticket is not None
@@ -116,16 +138,29 @@ def position_risks(
             result.status = "stop_in_profit"
         if first_row is None or p.open_time is None:
             return result
-        if any(o.is_gold for o in others):
+        if market:
+            result.quote = market.quote(p.open_time)
+        gold = [o for o in others if o.is_gold]
+        floating = None
+        if gold and result.quote:
+            floating = _floating(gold, p.open_time, deals, sizes, result.quote)
+        if gold and floating is None:
             if not in_profit:
                 result.status = "awaiting_floating_pnl"  # needs prices; never guessed
             return result
         base = chain.anchor if first_row == 0 else chain.rows[first_row - 1].balance
         if base.value is None:
             return result
-        result.equity = Value(base.value, weakest(Level.E, base.level)) if others else base
+        equity, level = base.value, base.level
+        if floating is not None:
+            result.floating_usd = Value(floating, Level.R)
+            equity, level = equity + floating, weakest(Level.R, level)
+        non_gold = len(others) > len(gold)  # no prices for them: their floating is left out
+        if non_gold:
+            level = weakest(Level.E, level)
+        result.equity = Value(equity, level)
         if not in_profit:
-            result.status = "estimated_non_gold_open" if others else "ok"
+            result.status = "estimated_non_gold_open" if non_gold else "ok"
 
         risk = result.risk_amount_usd
         if risk.value is not None and result.equity.value > 0:

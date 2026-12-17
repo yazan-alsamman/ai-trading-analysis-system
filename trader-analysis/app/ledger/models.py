@@ -5,6 +5,7 @@ from datetime import datetime
 from typing import Literal
 
 from app.ledger.evidence import Level, Value
+from app.market import OffsetPeriod, Quote
 from app.report.models import Issue
 
 RiskStatus = Literal[
@@ -87,6 +88,8 @@ class PositionRisk:
     planned_rr: Value
     open_at_entry: tuple[int, ...]  # tickets of the other positions open at entry
     config_version: str
+    quote: Quote | None = None  # the price known at entry (level R)
+    floating_usd: Value | None = None  # of the other gold positions open at entry
 
 
 @dataclass
@@ -97,3 +100,4 @@ class Ledger:
     balance: BalanceChain
     risks: list[PositionRisk]  # closed positions, then open ones
     issues: list[Issue] = field(default_factory=list)
+    time_offsets: list[OffsetPeriod] = field(default_factory=list)  # data quality

@@ -28,6 +28,7 @@ class RulesConfig:
     severity: dict  # [severity]
     messages: dict  # [messages]: the sentence shown to the trader
     profile: dict  # [profile]: thresholds of the behavioural labels
+    market: dict  # [market]: candles and offset estimation
 
 
 def load_config(path: Path = DEFAULT_PATH) -> RulesConfig:
@@ -40,6 +41,7 @@ def load_config(path: Path = DEFAULT_PATH) -> RulesConfig:
         severity=data["severity"],
         messages=data["messages"],
         profile=data["profile"],
+        market=data["market"],
         balance_tolerance=tolerances["balance"],
         profit_tolerance=tolerances["profit"],
         contract_size_tolerance=tolerances["contract_size"],

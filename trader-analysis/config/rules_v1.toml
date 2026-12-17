@@ -74,6 +74,23 @@ disciplined_risk_cv = 0.5
 disciplined_flagged_days = 0.10
 examples = 3             # trades or sequences listed with a label
 
+# --- market candles and the report's time offset. PROVISIONAL. ---
+
+[market]
+file_pattern = "GOLD_M1_FxPro_*.csv"  # in TRADER_ANALYSIS_PRIVATE_DIR, never in the repo
+source_timezone = "Europe/Athens"     # of that export ONLY, not of traders' reports
+first_date = "2016-01-19"
+point = 0.01
+summary_tick_volume = 5000    # real volume 0 and more ticks than this: a fake summary bar
+max_window_days = 7           # per candle request
+offset_min = -12
+offset_max = 14
+offset_price_tolerance = 0.50 # price units, for another broker's prices
+offset_min_fills = 10
+offset_min_match_rate = 0.50
+offset_margin = 0.15          # the winner's lead over the runner-up, as a share of the fills
+quote_max_age_minutes = 10    # an older last bar is no price
+
 # --- rules M01-M14 (component 1a). Every threshold is a PROVISIONAL default. ---
 
 [rules]

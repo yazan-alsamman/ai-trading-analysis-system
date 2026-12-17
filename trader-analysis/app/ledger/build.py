@@ -6,10 +6,12 @@ from app.ledger.config import RulesConfig
 from app.ledger.contracts import contract_sizes
 from app.ledger.models import Ledger
 from app.ledger.risk import position_risks
+from app.market import Market
 from app.report.models import Issue, ParsedReport
 
 
-def build_ledger(report: ParsedReport, config: RulesConfig) -> Ledger:
+def build_ledger(report: ParsedReport, config: RulesConfig, market: Market | None = None) -> Ledger:
+    """Without ``market`` nothing that needs a price is valued."""
     if report.balance_reported:
         chain, issues = balance_chain(report.deals, report.summary.balance, config)
     else:
@@ -26,5 +28,8 @@ def build_ledger(report: ParsedReport, config: RulesConfig) -> Ledger:
         message = "Not a USD account: risk and equity values are not assessed."
         issues.append(Issue("not_assessable_non_usd", "info", None, None, message))
 
-    risks = position_risks(report, chain, sizes, reconciled, config)
-    return Ledger(config.version, flows, sizes, chain, risks, issues)
+    risks = position_risks(report, chain, sizes, reconciled, config, market)
+    offsets = market.offsets.periods if market else []
+    if market:
+        issues += market.source.issues
+    return Ledger(config.version, flows, sizes, chain, risks, issues, offsets)

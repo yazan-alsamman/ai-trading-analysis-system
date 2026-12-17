@@ -7,7 +7,8 @@ name = "trader-analysis"
 version = "0.1.0"
 # same as ai-service
 requires-python = ">=3.12"
-dependencies = []  # standard library only
+# tzdata: Windows has no time zone database (the FxPro candle export is in Europe/Athens)
+dependencies = ["tzdata>=2024.1; sys_platform == 'win32'"]  # standard library only
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
@@ -25,4 +26,7 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-markers = ["real_trader: needs the private export (TRADER_ANALYSIS_PRIVATE_DIR); else skipped"]
+markers = [
+    "real_trader: needs the private export (TRADER_ANALYSIS_PRIVATE_DIR); else skipped",
+    "candles: needs the FxPro M1 export in TRADER_ANALYSIS_PRIVATE_DIR; else skipped",
+]

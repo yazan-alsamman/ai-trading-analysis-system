@@ -277,18 +277,30 @@ def adding_to_a_loser(context: Context) -> Outcome:
             for o in older
         ]
         losing = [o for o, gain in gains if gain is not None and gain < 0]
+        source, level = "fills", Level.D
+        unclear = [o for o, gain in gains if gain is None or gain > 0]
+        quote = t.risk.quote
+        if not losing and quote:
+            # the fills cannot say; the price known at entry can. As with fills, the price must
+            # have moved against the old trade: the spread alone is no loss
+            price = quote.ask if direction == 1 else quote.bid
+            priced = [o for o in unclear if o.entry_price is not None]
+            losing = [o for o in priced if direction * (price - o.entry_price) < 0]
+            source, level = "market price", Level.R
+            unclear = [o for o in unclear if o.entry_price is None]
         if losing:
             outcome.hit(
                 context,
                 on(t),
                 {
-                    "fills": Level.D,
+                    source: level,
                     "entry": t.level,
                     **{f"position {o.ticket}": o.level for o in losing},
                 },
                 "risk_warning",
                 earlier=tuple(o.ticket for o in losing),
+                decided_by=source,
             )
-        elif any(gain is None or gain > 0 for _, gain in gains):
+        elif unclear:
             outcome.status("pending_prices", (t.ticket,), "the price while both were open")
     return outcome
