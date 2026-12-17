@@ -12,8 +12,8 @@ def _seconds(trades: list[Trade]) -> list[float]:
     return [(t.close_time - t.entry_time).total_seconds() for t in trades]
 
 
-def _lower_bound(losers: list[float], winners: list[float], settings: dict) -> float | None:
-    """The bootstrap lower bound of median(losers) / median(winners); seeded, so repeatable."""
+def ratio_interval(losers: list[float], winners: list[float], settings: dict) -> tuple:
+    """The bootstrap interval of median(losers) / median(winners); seeded, so repeatable."""
     random = Random(settings["m14_bootstrap_seed"])
     ratios = []
     for _ in range(settings["m14_bootstrap_iterations"]):
@@ -21,35 +21,23 @@ def _lower_bound(losers: list[float], winners: list[float], settings: dict) -> f
         bottom = median(random.choices(winners, k=len(winners)))
         ratios.append(top / bottom if bottom else float("inf"))
     ratios.sort()
-    return ratios[int((1 - settings["m14_confidence"]) / 2 * len(ratios))]
+    tail = int((1 - settings["m14_confidence"]) / 2 * len(ratios))
+    return ratios[tail], ratios[-1 - tail]
 
 
-def disposition(context: Context) -> Outcome:
-    outcome = Outcome("M14")
-    settings = context.config.rules
+def manual_closes(context: Context) -> tuple[list[Trade], list[Trade]]:
+    """Manually closed winners and losers."""
     manual = [t for t in context.closes() if t.close_reason == "manual_or_unknown"]
-    wins = [t for t in manual if t.net > 0]
-    losses = [t for t in manual if t.net < 0]
-    short_wins = max(settings["m14_min_wins"] - len(wins), 0)
-    short_losses = max(settings["m14_min_losses"] - len(losses), 0)
-    if short_wins or short_losses:
-        needed = (
-            f"{short_wins} more winning and {short_losses} more losing manual closes "
-            f"(have {len(wins)} and {len(losses)})"
-        )
-        outcome.status("insufficient_evidence", (), needed)
-        return outcome
+    return [t for t in manual if t.net > 0], [t for t in manual if t.net < 0]
 
+
+def measure(wins: list[Trade], losses: list[Trade], settings: dict) -> dict:
+    """Both parts of M14: how long losses are held, and how big wins are, against each other."""
     loss_times, win_times = _seconds(losses), _seconds(wins)
-    ratio, bound = None, None
+    ratio, interval = None, None
     if median(win_times):
         ratio = median(loss_times) / median(win_times)
-        bound = _lower_bound(loss_times, win_times, settings)
-    held_longer = (
-        ratio is not None
-        and ratio >= settings["m14_holding_ratio"]
-        and bound > settings["m14_interval_floor"]
-    )
+        interval = ratio_interval(loss_times, win_times, settings)
 
     # In R (result over initial risk) only if every trade has that risk, else in money.
     in_r = all(
@@ -60,8 +48,35 @@ def disposition(context: Context) -> Outcome:
         return abs(t.net / t.risk.risk_amount_usd.value) if in_r else abs(t.net)
 
     win_to_loss = fmean(map(size, wins)) / fmean(map(size, losses))
-    smaller_wins = win_to_loss < settings["m14_win_to_loss"]
+    return {
+        "holding_ratio": ratio,
+        "interval": interval,
+        "win_to_loss": win_to_loss,
+        "unit": "R" if in_r else "account currency",
+        "held_longer": ratio is not None
+        and ratio >= settings["m14_holding_ratio"]
+        and interval[0] > settings["m14_interval_floor"],
+        "smaller_wins": win_to_loss < settings["m14_win_to_loss"],
+    }
 
+
+def disposition(context: Context) -> Outcome:
+    outcome = Outcome("M14")
+    settings = context.config.rules
+    wins, losses = manual_closes(context)
+    short_wins = max(settings["m14_min_wins"] - len(wins), 0)
+    short_losses = max(settings["m14_min_losses"] - len(losses), 0)
+    if short_wins or short_losses:
+        needed = (
+            f"{short_wins} more winning and {short_losses} more losing manual closes "
+            f"(have {len(wins)} and {len(losses)})"
+        )
+        outcome.status("insufficient_evidence", (), needed)
+        return outcome
+
+    found = measure(wins, losses, settings)
+    ratio, win_to_loss = found["holding_ratio"], found["win_to_loss"]
+    held_longer, smaller_wins = found["held_longer"], found["smaller_wins"]
     if held_longer or smaller_wins:
         outcome.hit(
             context,
@@ -71,9 +86,9 @@ def disposition(context: Context) -> Outcome:
             measured=ratio if held_longer else win_to_loss,
             threshold=settings["m14_holding_ratio" if held_longer else "m14_win_to_loss"],
             holding_ratio=ratio,
-            holding_ratio_lower_bound=bound,
+            holding_ratio_lower_bound=found["interval"] and found["interval"][0],
             win_to_loss=win_to_loss,
-            unit="R" if in_r else "account currency",
+            unit=found["unit"],
             held_longer=held_longer,
             smaller_wins=smaller_wins,
         )

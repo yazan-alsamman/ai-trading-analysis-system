@@ -27,6 +27,7 @@ class RulesConfig:
     rules: dict  # [rules]: thresholds of M01-M14
     severity: dict  # [severity]
     messages: dict  # [messages]: the sentence shown to the trader
+    profile: dict  # [profile]: thresholds of the behavioural labels
 
 
 def load_config(path: Path = DEFAULT_PATH) -> RulesConfig:
@@ -38,6 +39,7 @@ def load_config(path: Path = DEFAULT_PATH) -> RulesConfig:
         rules=data["rules"],
         severity=data["severity"],
         messages=data["messages"],
+        profile=data["profile"],
         balance_tolerance=tolerances["balance"],
         profit_tolerance=tolerances["profit"],
         contract_size_tolerance=tolerances["contract_size"],

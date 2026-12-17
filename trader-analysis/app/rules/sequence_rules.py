@@ -1,6 +1,6 @@
 """M06-M13: how the entries follow each other and the results before them."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 from statistics import median, quantiles
 
 from app.ledger import Level
@@ -10,19 +10,24 @@ from app.rules.models import Scope, Severity
 EPSILON = 1e-9
 
 
-def daily_count(context: Context) -> Outcome:
-    """M06: entries in a day far above the trader's own median."""
-    outcome = Outcome("M06")
-    multiple = context.config.rules["m06_median_multiple"]
-    days: dict = {}
+def complete_days(context: Context) -> dict[date, list[Trade]]:
+    """The entries of each day that was over when the report was made."""
+    days: dict[date, list[Trade]] = {}
     for t in context.trades:
         days.setdefault(t.entry_time.date(), []).append(t)
-
     # The export day may not be over. Without a report date, assume it is that day.
     times = [d.time for d in context.report.deals if d.time is not None]
     exported = context.report.header.report_date_local
     if times and (exported is None or exported.date() == max(times).date()):
         days.pop(max(times).date(), None)
+    return days
+
+
+def daily_count(context: Context) -> Outcome:
+    """M06: entries in a day far above the trader's own median."""
+    outcome = Outcome("M06")
+    multiple = context.config.rules["m06_median_multiple"]
+    days = complete_days(context)
     if not days:
         outcome.status("insufficient_evidence", (), "at least one complete day with entries")
         return outcome

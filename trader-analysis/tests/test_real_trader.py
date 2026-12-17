@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from app.ledger import build_ledger
+from app.profile import build_profile
 from app.rules import Severity, evaluate_rules
 from tests.synthetic import CONFIG
 from tools.portal_export import map_export
@@ -108,3 +109,20 @@ def test_stops_unknown_at_entry(data):
     assert (hits, severities) == (87, {Severity.LOW})
     m02 = Counter(s.status for s in data.rules.statuses if s.rule == "M02")
     assert dict(m02) == {"not_assessable_initial_unknown": 878}
+
+
+def test_profile(data):
+    found = build_profile(data.report, data.ledger, data.rules, CONFIG)
+    labels = found.labels
+    cycle = labels["stop_out_redeposit_cycle"]
+    status, cycles = cycle.status, cycle.value
+    assert (status, cycles) == ("shown", 9)
+    disposition = labels["disposition_pattern"].status
+    assert disposition == "not_shown"
+    stops = [m.evidence for m in labels["unstructured_trading"].metrics if "stop at" in m.name]
+    assert stops == ["not_assessable"]
+    disciplined = labels["disciplined"].status
+    assert disciplined == "suppressed"
+    (no_stop,) = [m for m in labels["excessive_risk"].metrics if "M01" in m.name]
+    alone, share = no_stop.met, round(no_stop.value, 2)
+    assert (alone, share) == (False, 0.10)

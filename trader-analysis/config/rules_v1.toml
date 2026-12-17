@@ -42,6 +42,38 @@ patterns = ['Deposit', 'User with ID']
 name = "external_withdrawal"
 patterns = ['Withdrawal']
 
+# --- behavioural profile (component 1b). Every threshold is a PROVISIONAL default. ---
+
+[profile]
+min_trades = 20
+min_active_days = 20
+min_episodes = 15        # loss episodes, and win episodes
+limited_share = 0.5      # "limited evidence" from this share of a minimum up
+confidence = 0.95        # Wilson and bootstrap intervals
+bootstrap_iterations = 2000
+bootstrap_seed = 20261218
+scalper_minutes = 5      # held for less: scalper
+intraday_hours = 24      # held for less: intraday; else swing
+risk_median_pct = 2.0
+risk_high_pct = 5.0
+risk_high_share = 0.20
+no_stop_share = 0.10
+overtrading_day_share = 0.25
+escalation_min_hits = 2  # M09 or M11
+cycle_min = 2
+unstructured_min = 2     # of the three measures
+unstructured_risk_cv = 1.0
+stop_usage_low = 0.20
+stop_usage_high = 0.80
+unstructured_lots_cv = 0.5
+unstructured_equity_cv = 0.2
+disciplined_stop_share = 0.95
+disciplined_stop_lower = 0.90
+disciplined_median_risk_pct = 2.0
+disciplined_risk_cv = 0.5
+disciplined_flagged_days = 0.10
+examples = 3             # trades or sequences listed with a label
+
 # --- rules M01-M14 (component 1a). Every threshold is a PROVISIONAL default. ---
 
 [rules]
