@@ -84,6 +84,9 @@ M12 = "High"
 M13 = "Medium"
 M14 = "Medium"
 aggravation_share = 0.2
+# the share step needs this many qualifying trades (as the design's risk-per-trade metrics)
+aggravation_min_qualifying = 20
+no_repetition_rules = ["M12"]  # M12 escalates by cycle instead; Info rules never rise
 risk_rules = ["M01", "M02", "M03", "M04", "M13"]
 
 [messages]

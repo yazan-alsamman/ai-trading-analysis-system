@@ -49,10 +49,14 @@ def test_no_doubling_chain(result):
     assert hits(result, "M10") == []
 
 
-def test_adding_at_the_same_price_is_estimated_and_low(result):
-    (hit,) = [r for r in hits(result, "M13") if r.scope.positions == (CODES["A2"],)]
-    assert hit.levels["fills"] == Level.E
-    assert (hit.severity, hit.estimated, hit.kind) == (Severity.LOW, True, "risk_warning")
+def test_adding_at_the_same_price_is_not_adding_to_a_loser(result):
+    same_price = {CODES["A2"], CODES["T2"]}
+    assert same_price.isdisjoint(hit_positions(result, "M13"))
+    assert same_price.isdisjoint(t for s in statuses(result, "M13") for t in s.positions)
+
+
+def test_info_results_are_never_aggravated(result):
+    assert {(r.severity, r.aggravated) for r in hits(result, "M05")} == {(Severity.INFO, False)}
 
 
 def test_disposition_needs_more_wins(result):

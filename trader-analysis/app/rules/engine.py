@@ -47,7 +47,7 @@ def evaluate_rules(report: ParsedReport, ledger: Ledger, config: RulesConfig) ->
         sequence_rules.adding_to_a_loser(context),
         disposition(context),
     ]
-    results = settle(outcomes, config.severity["aggravation_share"], config.severity["risk_rules"])
+    results = settle(outcomes, config.severity)
     statuses = [RuleStatus("*", "excluded_non_gold", (ticket,)) for ticket in context.excluded]
     statuses += [status for outcome in outcomes for status in outcome.statuses]
     return RuleReport(

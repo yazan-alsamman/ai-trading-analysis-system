@@ -19,7 +19,9 @@ def is_estimated(levels: dict[str, Level]) -> bool:
     return cap(levels) == Severity.LOW
 
 
-def settle(outcomes: list[Outcome], share: float, risk_rules: list[str]) -> list[RuleResult]:
+def settle(outcomes: list[Outcome], settings: dict) -> list[RuleResult]:
+    """``settings`` is the config's [severity] table."""
+    risk_rules = settings["risk_rules"]
     hit_by: dict[int, set[str]] = {}  # position -> the risk rules that hit it
     for outcome in outcomes:
         if outcome.rule in risk_rules:
@@ -30,8 +32,12 @@ def settle(outcomes: list[Outcome], share: float, risk_rules: list[str]) -> list
     results = []
     for outcome in outcomes:
         hit_tickets = {t for result in outcome.hits for t in result.scope.positions}
-        common = bool(outcome.qualifying) and (
-            len(hit_tickets & outcome.qualifying) / len(outcome.qualifying) >= share
+        # the repetition step needs enough trades to mean something
+        judged = len(outcome.qualifying)
+        common = (
+            outcome.rule not in settings["no_repetition_rules"]
+            and judged >= settings["aggravation_min_qualifying"]
+            and len(hit_tickets & outcome.qualifying) / judged >= settings["aggravation_share"]
         )
         for result in outcome.hits:
             stacked = outcome.rule in risk_rules and any(
@@ -39,7 +45,7 @@ def settle(outcomes: list[Outcome], share: float, risk_rules: list[str]) -> list
             )
             limit = cap(result.levels)
             severity = min(result.band, limit)
-            if common or stacked:
+            if (common or stacked) and result.kind != "info":
                 raised = Severity(min(severity + 1, Severity.CRITICAL))
                 result.aggravated = min(raised, limit) > severity
                 severity = min(raised, limit)

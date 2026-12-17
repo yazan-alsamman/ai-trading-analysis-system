@@ -232,7 +232,11 @@ def redeposit_after_stop_out(context: Context) -> Outcome:
 
 
 def adding_to_a_loser(context: Context) -> Outcome:
-    """M13: a second trade the same way while the first is losing, as far as fills can show."""
+    """M13: a second trade the same way after price moved against the first one.
+
+    The new fill shows that only when it is strictly worse than the old entry. At the same price
+    the old trade is down by the spread alone, as every trade is just after entry.
+    """
     outcome = Outcome("M13")
     usd = context.report.header.currency == "USD"
     for index, t in enumerate(context.trades):
@@ -249,28 +253,29 @@ def adding_to_a_loser(context: Context) -> Outcome:
             continue
         outcome.qualifying.add(t.ticket)
         direction = 1 if t.side == "buy" else -1
-        losing, flat = [], []
-        for o in older:
-            if t.entry_price is None or o.entry_price is None:
-                continue
-            gain = round(direction * (t.entry_price - o.entry_price), 8)
-            if gain < 0:
-                losing.append(o)
-            elif gain == 0:
-                flat.append(o)  # a loss by the spread alone, assuming there is one
-        if not losing and not flat:
+        # how far the new fill is in each older trade's favour; None: a price is missing
+        gains = [
+            (
+                o,
+                None
+                if t.entry_price is None or o.entry_price is None
+                else round(direction * (t.entry_price - o.entry_price), 8),
+            )
+            for o in older
+        ]
+        losing = [o for o, gain in gains if gain is not None and gain < 0]
+        if losing:
+            outcome.hit(
+                context,
+                on(t),
+                {
+                    "fills": Level.D,
+                    "entry": t.level,
+                    **{f"position {o.ticket}": o.level for o in losing},
+                },
+                "risk_warning",
+                earlier=tuple(o.ticket for o in losing),
+            )
+        elif any(gain is None or gain > 0 for _, gain in gains):
             outcome.status("pending_prices", (t.ticket,), "the price while both were open")
-            continue
-        found = losing or flat
-        outcome.hit(
-            context,
-            on(t),
-            {
-                "fills": Level.D if losing else Level.E,
-                "entry": t.level,
-                **{f"position {o.ticket}": o.level for o in found},
-            },
-            "risk_warning",
-            earlier=tuple(o.ticket for o in found),
-        )
     return outcome

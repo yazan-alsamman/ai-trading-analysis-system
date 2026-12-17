@@ -182,8 +182,7 @@ def test_a_reversed_withdrawal_is_not_a_redeposit():
 
 
 def test_stop_outs_together_are_one_cycle_and_the_third_cycle_is_critical():
-    trades = spaced(20, start=40 * DAY)  # so that stop-outs are a small share
-    trades += [stop_out(0), stop_out(1), stop_out(10 * DAY), stop_out(20 * DAY)]
+    trades = [stop_out(0), stop_out(1), stop_out(10 * DAY), stop_out(20 * DAY)]
     cash = [(day * DAY + 60, 500.0, "Deposit") for day in (0, 10, 20)]
     found = hits(run(trades, cash=cash), "M12")
     assert [(r.details["cycle"], len(r.scope.positions)) for r in found] == [(1, 2), (2, 1), (3, 1)]
@@ -208,6 +207,12 @@ def test_a_better_price_needs_candles(side, step):
     result = run([T(0, 50, side=side), T(1, 40, side=side, entry=3700.0 + step)])
     assert hits(result, "M13") == []
     assert [s.status for s in statuses(result, "M13")] == ["pending_prices"]
+
+
+@pytest.mark.parametrize("side", ["buy", "sell"])
+def test_the_same_price_is_neither_a_hit_nor_a_status(side):
+    result = run([T(0, 50, side=side), T(1, 40, side=side)])
+    assert hits(result, "M13") == [] and statuses(result, "M13") == []
 
 
 def test_the_other_direction_or_a_closed_trade_is_not_adding():
@@ -279,11 +284,11 @@ def test_evidence_cap(levels, limit):
     assert cap({str(i): level for i, level in enumerate(levels)}) == limit
 
 
-def outcome(rule, band, tickets, qualifying, level=Level.C):
+def outcome(rule, band, tickets, qualifying, level=Level.C, kind="objective_error"):
     results = [
         RuleResult(
             rule, "rules_v1", Scope("position", (t,)), None, None, band, band,
-            "objective_error", {"x": level}, "m",
+            kind, {"x": level}, "m",
         )
         for t in tickets
     ]  # fmt: skip
@@ -291,14 +296,33 @@ def outcome(rule, band, tickets, qualifying, level=Level.C):
 
 
 def settled(*outcomes):
-    return settle(list(outcomes), 0.2, ["M01", "M03"])
+    return settle(list(outcomes), CONFIG.severity)
 
 
-def test_aggravation_by_share():
-    (hit,) = settled(outcome("M07", Severity.MEDIUM, [1], range(1, 6)))  # 20%
-    assert (hit.severity, hit.aggravated, hit.band) == (Severity.HIGH, True, Severity.MEDIUM)
-    (hit,) = settled(outcome("M07", Severity.MEDIUM, [1], range(1, 7)))
-    assert (hit.severity, hit.aggravated) == (Severity.MEDIUM, False)
+FOUR = [1, 2, 3, 4]
+
+
+@pytest.mark.parametrize(
+    "rule, hit, qualifying, raised",
+    [
+        ("M07", FOUR, 20, True),  # exactly 20% of exactly 20
+        ("M07", FOUR, 21, False),  # under 20%
+        ("M07", FOUR, 19, False),  # too few qualifying trades, whatever the share
+        ("M12", FOUR, 20, False),  # escalates by cycle instead
+    ],
+)
+def test_aggravation_by_share(rule, hit, qualifying, raised):
+    results = settled(outcome(rule, Severity.MEDIUM, hit, range(1, qualifying + 1)))
+    expected = (Severity.HIGH, True) if raised else (Severity.MEDIUM, False)
+    assert {(r.severity, r.aggravated) for r in results} == {expected}
+    assert {r.band for r in results} == {Severity.MEDIUM}
+
+
+def test_info_rules_are_never_aggravated():
+    (hit,) = settled(outcome("M05", Severity.INFO, [1], [1], kind="info"))
+    (common,) = settled(outcome("M05", Severity.INFO, [1], range(1, 2), kind="info"))
+    many = settled(outcome("M05", Severity.INFO, range(1, 21), range(1, 21), kind="info"))
+    assert {(r.severity, r.aggravated) for r in [hit, common, *many]} == {(Severity.INFO, False)}
 
 
 def test_aggravation_by_two_risk_rules_on_one_trade():
@@ -313,8 +337,9 @@ def test_aggravation_by_two_risk_rules_on_one_trade():
 def test_never_above_critical_and_the_cap_holds_after_aggravation():
     (top,) = settled(outcome("M03", Severity.CRITICAL, [1], [1]))
     assert (top.severity, top.aggravated) == (Severity.CRITICAL, False)
-    (capped,) = settled(outcome("M07", Severity.HIGH, [1], [1], level=Level.E))
+    everything = range(1, 21)
+    capped = settled(outcome("M07", Severity.HIGH, everything, everything, level=Level.E))[0]
     assert (capped.severity, capped.aggravated) == (Severity.LOW, False)
     assert (capped.estimated, capped.kind) == (True, "risk_warning")
-    (read,) = settled(outcome("M07", Severity.HIGH, [1], [1], level=Level.R))
+    read = settled(outcome("M07", Severity.HIGH, everything, everything, level=Level.R))[0]
     assert read.severity == Severity.HIGH

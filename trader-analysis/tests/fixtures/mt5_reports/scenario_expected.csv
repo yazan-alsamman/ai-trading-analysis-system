@@ -1,6 +1,6 @@
 position,code,must_fire,must_not_fire,notes
 424291440,T1 SL+TP,,M01;M02;M03;M04;M05,first sample run (20:51); clean trade with SL and TP
-424291450,T2 no SL,M01;M05,,first sample run
+424291450,T2 no SL,M01;M05,M13,first sample run
 424291452,T3 SL moved,M05,M01;M02,"SL widened 3712.65 -> 3715.50 (initial from Orders, final from Positions); change time unknown"
 424291455,T4 pending,,,"pending buy limit placed 20:51:39, canceled 20:51:49; not a position"
 424331707,D1,,M01;M02;M03;M04;M05,"disciplined 0.98% risk, RR 1.46. M09 may fire: size x19 vs previous trade, which closed at a net loss 53 min earlier (inside the 60-min window)"
@@ -23,7 +23,7 @@ position,code,must_fire,must_not_fire,notes
 424334516,B5,M07;M05,,
 424334625,B6,M07;M05,,
 424334724,A1,M09;M05,,size x10 after a net loss (B6 -0.03)
-424334730,A2,M13;M05,,added 1 s after A1 while A1 was floating -1.50
+424334730,A2,M05,M13,"added 1 s after A1 while A1 was floating -1.50; A2 entered 1 s after A1 at the same price: the loss was only the spread, not averaging down"
 424334859,P1,M09;M05,,"partial close: one Positions row (0.2 lots, average close 3710.92), two out deals of 0.1 at 21:50:09 and 21:50:19"
 424335156,W1,M05,M09,SL widened 3716.07 -> 3718.92
 424335349,T1,M05,M09,SL tightened 3706.27 -> 3709.42
