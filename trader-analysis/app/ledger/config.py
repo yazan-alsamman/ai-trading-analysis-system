@@ -24,6 +24,9 @@ class RulesConfig:
     contract_size_digits: int
     reversal_window_days: int
     categories: tuple[CategoryRule, ...]  # in matching order
+    rules: dict  # [rules]: thresholds of M01-M14
+    severity: dict  # [severity]
+    messages: dict  # [messages]: the sentence shown to the trader
 
 
 def load_config(path: Path = DEFAULT_PATH) -> RulesConfig:
@@ -32,6 +35,9 @@ def load_config(path: Path = DEFAULT_PATH) -> RulesConfig:
     tolerances, cash_flows = data["tolerances"], data["cash_flows"]
     return RulesConfig(
         version=data["version"],
+        rules=data["rules"],
+        severity=data["severity"],
+        messages=data["messages"],
         balance_tolerance=tolerances["balance"],
         profit_tolerance=tolerances["profit"],
         contract_size_tolerance=tolerances["contract_size"],

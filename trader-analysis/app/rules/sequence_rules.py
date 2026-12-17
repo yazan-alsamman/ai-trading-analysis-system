@@ -1,0 +1,276 @@
+"""M06-M13: how the entries follow each other and the results before them."""
+
+from datetime import timedelta
+from statistics import median, quantiles
+
+from app.ledger import Level
+from app.rules.context import Context, Outcome, Trade, on
+from app.rules.models import Scope, Severity
+
+EPSILON = 1e-9
+
+
+def daily_count(context: Context) -> Outcome:
+    """M06: entries in a day far above the trader's own median."""
+    outcome = Outcome("M06")
+    multiple = context.config.rules["m06_median_multiple"]
+    days: dict = {}
+    for t in context.trades:
+        days.setdefault(t.entry_time.date(), []).append(t)
+
+    # The export day may not be over. Without a report date, assume it is that day.
+    times = [d.time for d in context.report.deals if d.time is not None]
+    exported = context.report.header.report_date_local
+    if times and (exported is None or exported.date() == max(times).date()):
+        days.pop(max(times).date(), None)
+    if not days:
+        outcome.status("insufficient_evidence", (), "at least one complete day with entries")
+        return outcome
+
+    usual = median(len(trades) for trades in days.values())
+    for day, trades in sorted(days.items()):
+        outcome.qualifying.update(t.ticket for t in trades)
+        if len(trades) > multiple * usual:
+            outcome.hit(
+                context,
+                Scope("day", tuple(t.ticket for t in trades), day),
+                {f"position {t.ticket}": t.level for t in trades},
+                "behavioural_warning",
+                measured=len(trades),
+                threshold=multiple * usual,
+                provisional=True,
+                multiple=multiple,
+                median=usual,
+            )
+    return outcome
+
+
+def bursts(context: Context) -> Outcome:
+    """M07: many entries in a short window; overlapping windows are one burst."""
+    outcome = Outcome("M07")
+    minimum = context.config.rules["m07_min_entries"]
+    minutes = context.config.rules["m07_window_minutes"]
+    trades, window = context.trades, timedelta(minutes=minutes)
+    outcome.qualifying.update(t.ticket for t in trades)
+
+    spans: list[list[int]] = []  # [first, last] indexes
+    end = 0
+    for start, first in enumerate(trades):
+        while end < len(trades) and trades[end].entry_time - first.entry_time <= window:
+            end += 1
+        if end - start >= minimum:
+            if spans and start <= spans[-1][1]:
+                spans[-1][1] = max(spans[-1][1], end - 1)
+            else:
+                spans.append([start, end - 1])
+    for first, last in spans:
+        burst = trades[first : last + 1]
+        outcome.hit(
+            context,
+            Scope("burst", tuple(t.ticket for t in burst)),
+            {f"position {t.ticket}": t.level for t in burst},
+            "behavioural_warning",
+            measured=len(burst),
+            threshold=minimum,
+            minutes=minutes,
+        )
+    return outcome
+
+
+def news(context: Context) -> Outcome:
+    """M08: needs the economic calendar and the broker's time offset."""
+    outcome = Outcome("M08")
+    for t in context.trades:
+        outcome.status("pending_calendar_and_offset", (t.ticket,))
+    return outcome
+
+
+def bigger_after_loss(context: Context) -> Outcome:
+    """M09: the first entry after a losing close is soon and much bigger."""
+    outcome = Outcome("M09")
+    ratio = context.config.rules["m09_lot_ratio"]
+    window = timedelta(minutes=context.config.rules["m09_window_minutes"])
+    found: dict[int, tuple[float, Trade, Trade]] = {}  # entry ticket -> the largest increase
+    for loser in context.closes():
+        if loser.net >= 0:
+            continue
+        entry = context.first_entry_after(loser.close_time)
+        if entry is None or entry.entry_time - loser.close_time > window:
+            continue
+        outcome.qualifying.add(entry.ticket)
+        times = entry.lots / loser.lots
+        if times >= ratio - EPSILON and times > found.get(entry.ticket, (0,))[0]:
+            found[entry.ticket] = (times, entry, loser)
+    for times, entry, loser in found.values():
+        outcome.hit(
+            context,
+            on(entry),
+            {"entry": entry.level, "losing trade": loser.level},
+            "behavioural_warning",
+            measured=times,
+            threshold=ratio,
+            losing_position=loser.ticket,
+        )
+    return outcome
+
+
+def doubling_chain(context: Context) -> Outcome:
+    """M10: size up, entry after entry, each time after a loss."""
+    outcome = Outcome("M10")
+    minimum = context.config.rules["m10_min_chain"]
+    closes = context.closes()
+    chain: list[Trade] = []
+    previous: Trade | None = None
+    for t in context.trades:
+        outcome.qualifying.add(t.ticket)
+        before = [c for c in closes if c.close_time < t.entry_time]
+        increase = (
+            previous is not None
+            and t.lots > previous.lots + EPSILON
+            and bool(before)
+            and before[-1].net < 0
+        )
+        chain = [*chain, t] if increase else []
+        if len(chain) >= minimum:
+            outcome.hit(
+                context,
+                on(t),
+                {f"position {c.ticket}": c.level for c in chain},
+                "objective_error",
+                measured=len(chain),
+                threshold=minimum,
+                chain=tuple(c.ticket for c in chain),
+            )
+        previous = t
+    return outcome
+
+
+def after_losing_streak(context: Context) -> Outcome:
+    """M11: after several losses in a row, a hurried or bigger next entry."""
+    outcome = Outcome("M11")
+    needed = context.config.rules["m11_losing_streak"]
+    percentile = context.config.rules["m11_gap_percentile"]
+    closes = context.closes()
+    following = [(c, context.first_entry_after(c.close_time)) for c in closes]
+    gaps = [(e.entry_time - c.close_time).total_seconds() for c, e in following if e]
+    if not gaps:
+        return outcome
+    usual_fast = (
+        quantiles(gaps, n=100, method="inclusive")[percentile - 1] if len(gaps) > 1 else gaps[0]
+    )
+
+    streak = 0
+    after: dict[int, tuple[Trade, Trade, int]] = {}  # entry ticket -> the latest loss before it
+    for close, entry in following:
+        streak = streak + 1 if close.net < 0 else 0
+        if streak >= needed and entry:
+            after[entry.ticket] = (entry, close, streak)
+    for entry, loser, length in after.values():
+        outcome.qualifying.add(entry.ticket)
+        gap = (entry.entry_time - loser.close_time).total_seconds()
+        faster, bigger = gap < usual_fast, entry.lots > loser.lots + EPSILON
+        if faster or bigger:
+            outcome.hit(
+                context,
+                on(entry),
+                {"entry": entry.level, "losing trade": loser.level},
+                "behavioural_warning",
+                measured=length,
+                threshold=needed,
+                gap_seconds=gap,
+                fast_gap_seconds=usual_fast,
+                faster=faster,
+                bigger=bigger,
+            )
+    return outcome
+
+
+def redeposit_after_stop_out(context: Context) -> Outcome:
+    """M12: money added soon after a stop-out. One deposit and its stop-outs are one cycle."""
+    outcome = Outcome("M12")
+    hours = context.config.rules["m12_redeposit_hours"]
+    critical = context.config.rules["m12_critical_cycle"]
+    outcome.qualifying.update(t.ticket for t in context.trades if t.close_time is not None)
+    stopped = sorted(
+        (t for t in context.trades if t.close_reason == "stop_out" and t.close_time),
+        key=lambda t: (t.close_time, t.ticket),
+    )
+    deposits = sorted(
+        (f for f in context.ledger.cash_flows if f.counts_as_redeposit and f.time),
+        key=lambda f: f.time,
+    )
+    used: set[int] = set()
+    cycle = 0
+    for deposit in deposits:
+        group = [
+            t
+            for t in stopped
+            if t.ticket not in used
+            and timedelta(0) <= deposit.time - t.close_time <= timedelta(hours=hours)
+        ]
+        if not group:
+            continue
+        used.update(t.ticket for t in group)
+        cycle += 1
+        base = Severity[context.config.severity["M12"].upper()]
+        outcome.hit(
+            context,
+            on(*group),
+            {
+                **{f"position {t.ticket}": t.level for t in group},
+                "deposit": deposit.amount.level,
+                "deposit category": deposit.category_level,
+            },
+            "objective_error",
+            measured=(deposit.time - group[-1].close_time).total_seconds() / 3600,
+            threshold=hours,
+            band=Severity.CRITICAL if cycle >= critical else base,
+            cycle=cycle,
+            deposit_deal=deposit.deal,
+        )
+    return outcome
+
+
+def adding_to_a_loser(context: Context) -> Outcome:
+    """M13: a second trade the same way while the first is losing, as far as fills can show."""
+    outcome = Outcome("M13")
+    usd = context.report.header.currency == "USD"
+    for index, t in enumerate(context.trades):
+        # trades are in entry order, so those before this one were opened before it
+        older = [
+            o
+            for o in context.trades[:index]
+            if o.side == t.side and (o.close_time is None or o.close_time > t.entry_time)
+        ]
+        if not older:
+            continue
+        if not usd:
+            outcome.status("not_assessable_non_usd", (t.ticket,))
+            continue
+        outcome.qualifying.add(t.ticket)
+        direction = 1 if t.side == "buy" else -1
+        losing, flat = [], []
+        for o in older:
+            if t.entry_price is None or o.entry_price is None:
+                continue
+            gain = round(direction * (t.entry_price - o.entry_price), 8)
+            if gain < 0:
+                losing.append(o)
+            elif gain == 0:
+                flat.append(o)  # a loss by the spread alone, assuming there is one
+        if not losing and not flat:
+            outcome.status("pending_prices", (t.ticket,), "the price while both were open")
+            continue
+        found = losing or flat
+        outcome.hit(
+            context,
+            on(t),
+            {
+                "fills": Level.D if losing else Level.E,
+                "entry": t.level,
+                **{f"position {o.ticket}": o.level for o in found},
+            },
+            "risk_warning",
+            earlier=tuple(o.ticket for o in found),
+        )
+    return outcome

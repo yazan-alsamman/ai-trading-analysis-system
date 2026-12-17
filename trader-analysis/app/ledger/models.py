@@ -13,6 +13,7 @@ RiskStatus = Literal[
     "estimated_non_gold_open",
     "not_assessable_non_usd",
     "not_gold",
+    "stop_in_profit",
     "unknown",
 ]
 

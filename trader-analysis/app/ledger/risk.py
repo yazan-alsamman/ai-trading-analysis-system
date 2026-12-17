@@ -86,27 +86,37 @@ def position_risks(
             result.status = "not_assessable_non_usd"
             return result
 
+        # A stop beyond the entry locks a gain: there is no amount at risk to measure.
+        direction = 1 if p.side == "buy" else -1
+        in_profit = None not in (p.side, entry.value, stop.value) and (
+            direction * (stop.value - entry.value) > 0
+        )
         size = sizes.get(p.symbol)
-        if size and p.volume is not None and None not in (entry.value, stop.value):
+        if (
+            not in_profit
+            and size
+            and p.volume is not None
+            and None not in (entry.value, stop.value)
+        ):
             amount = abs(entry.value - stop.value) * p.volume * size.size.value
             result.risk_amount_usd = Value(
                 round(amount, 8), derived(entry.level, stop.level, size.size.level)
             )
 
+        if in_profit:
+            result.status = "stop_in_profit"
         if first_row is None or p.open_time is None:
             return result
         if any(o.is_gold for o in others):
-            result.status = "awaiting_floating_pnl"  # needs prices; never guessed
+            if not in_profit:
+                result.status = "awaiting_floating_pnl"  # needs prices; never guessed
             return result
         base = chain.anchor if first_row == 0 else chain.rows[first_row - 1].balance
         if base.value is None:
             return result
-        if others:
-            result.status = "estimated_non_gold_open"
-            result.equity = Value(base.value, weakest(Level.E, base.level))
-        else:
-            result.status = "ok"
-            result.equity = base
+        result.equity = Value(base.value, weakest(Level.E, base.level)) if others else base
+        if not in_profit:
+            result.status = "estimated_non_gold_open" if others else "ok"
 
         risk = result.risk_amount_usd
         if risk.value is not None and result.equity.value > 0:

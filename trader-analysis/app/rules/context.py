@@ -1,0 +1,138 @@
+"""The gold trades the rules read, and what one rule returns before severity is settled."""
+
+from dataclasses import dataclass, field
+from datetime import datetime
+
+from app.ledger import Ledger, Level, PositionRisk, RulesConfig
+from app.report.models import Issue, OpenPosition, ParsedReport, Position
+from app.rules.models import Kind, RuleResult, RuleStatus, Scope, Severity, StatusCode
+
+
+@dataclass
+class Trade:
+    position: Position | OpenPosition
+    risk: PositionRisk
+    ticket: int
+    side: str
+    lots: float
+    entry_time: datetime
+    entry_price: float | None
+    level: Level  # of the position's own record
+    close_time: datetime | None  # None: still open
+    close_reason: str | None
+    net: float | None  # None: open, or a money cell is missing
+    stop_known: bool  # the opening order and the stop cells are in the report
+    target_known: bool
+
+
+@dataclass
+class Context:
+    report: ParsedReport
+    ledger: Ledger
+    config: RulesConfig
+    trades: list[Trade]  # by entry time, then ticket
+    excluded: list[int]  # non-gold positions
+    issues: list[Issue] = field(default_factory=list)
+
+    def closes(self) -> list[Trade]:
+        """Closed trades with a known result, by close time, then ticket."""
+        done = [t for t in self.trades if t.close_time is not None and t.net is not None]
+        return sorted(done, key=lambda t: (t.close_time, t.ticket))
+
+    def first_entry_after(self, when: datetime) -> Trade | None:
+        return next((t for t in self.trades if t.entry_time > when), None)
+
+
+def build_context(report: ParsedReport, ledger: Ledger, config: RulesConfig) -> Context:
+    risks = {r.ticket: r for r in ledger.risks}
+    orders = {o.ticket: o for o in report.orders}
+    trades, excluded, issues = [], [], []
+    sections = (("Positions", report.positions), ("Open Positions", report.open_positions))
+    for section, positions in sections:
+        for row, p in enumerate(positions, 1):
+            if p.symbol is not None and not p.is_gold:
+                if p.ticket is not None:
+                    excluded.append(p.ticket)
+                continue
+            if None in (p.ticket, p.symbol, p.side, p.volume, p.open_time):
+                message = "A position with missing cells was not evaluated."
+                issues.append(Issue("position_not_evaluated", "warning", section, row, message))
+                continue
+            risk = risks[p.ticket]
+            price, level = risk.entry_price.value, risk.entry_price.level
+            if price is None:
+                price, level = p.open_price, Level.P
+            is_open = isinstance(p, OpenPosition)
+            order = orders.get(p.ticket)
+            missing = p.missing_fields + (order.missing_fields if order else ())
+            trades.append(
+                Trade(
+                    position=p,
+                    risk=risk,
+                    ticket=p.ticket,
+                    side=p.side,
+                    lots=p.volume,
+                    entry_time=p.open_time,
+                    entry_price=price,
+                    level=level,
+                    close_time=None if is_open else p.close_time,
+                    close_reason=None if is_open else p.close_reason,
+                    net=None if is_open else p.net_pnl,
+                    stop_known=order is not None and "sl" not in missing,
+                    target_known=order is not None and "tp" not in missing,
+                )
+            )
+    trades.sort(key=lambda t: (t.entry_time, t.ticket))
+    return Context(report, ledger, config, trades, excluded, issues)
+
+
+@dataclass
+class Outcome:
+    """One rule's hits (severity not yet capped), statuses and the trades it could judge."""
+
+    rule: str
+    hits: list[RuleResult] = field(default_factory=list)
+    statuses: list[RuleStatus] = field(default_factory=list)
+    qualifying: set[int] = field(default_factory=set)
+
+    def status(self, status: StatusCode, positions: tuple[int, ...], needed: str = "") -> None:
+        self.statuses.append(RuleStatus(self.rule, status, positions, needed))
+
+    def hit(
+        self,
+        context: Context,
+        scope: Scope,
+        levels: dict[str, Level],
+        kind: Kind,
+        *,
+        measured: float | None = None,
+        threshold: float | None = None,
+        band: Severity | None = None,
+        provisional: bool = False,
+        **details,
+    ) -> None:
+        if band is None:
+            band = Severity[context.config.severity[self.rule].upper()]
+        message = context.config.messages[self.rule].format(
+            measured=measured, threshold=threshold, day=scope.day, **details
+        )
+        self.hits.append(
+            RuleResult(
+                rule=self.rule,
+                config_version=context.config.version,
+                scope=scope,
+                measured=measured,
+                threshold=threshold,
+                band=band,
+                severity=band,
+                kind=kind,
+                levels=levels,
+                message=message,
+                provisional=provisional,
+                details=details,
+            )
+        )
+
+
+def on(*trades: Trade) -> Scope:
+    return Scope("position", tuple(t.ticket for t in trades))

@@ -41,3 +41,63 @@ patterns = ['Deposit', 'User with ID']
 [[cash_flows.category]]
 name = "external_withdrawal"
 patterns = ['Withdrawal']
+
+# --- rules M01-M14 (component 1a). Every threshold is a PROVISIONAL default. ---
+
+[rules]
+pnl_basis = "net"        # a loss is profit + commission + swap + fee < 0, a win > 0
+timestamp_grade = "B"    # report times are to the second
+m03_medium_pct = 2.0     # risk at entry ABOVE these, in percent of equity
+m03_high_pct = 5.0
+m03_critical_pct = 10.0
+m04_min_rr = 1.0
+m06_median_multiple = 3.0
+m07_min_entries = 5
+m07_window_minutes = 10
+m09_window_minutes = 60
+m09_lot_ratio = 1.5
+m10_min_chain = 3
+m11_losing_streak = 3
+m11_gap_percentile = 25
+m12_redeposit_hours = 72
+m12_critical_cycle = 3
+m14_min_wins = 15
+m14_min_losses = 15
+m14_holding_ratio = 1.5
+m14_interval_floor = 1.0   # the bootstrap lower bound of the holding ratio must be above this
+m14_confidence = 0.95
+m14_bootstrap_iterations = 2000
+m14_bootstrap_seed = 20261218
+m14_win_to_loss = 0.75
+
+[severity]
+M01 = "High"
+M02 = "Medium"
+M04 = "Medium"
+M05 = "Info"
+M06 = "Medium"
+M07 = "Medium"
+M09 = "Medium"
+M10 = "High"
+M11 = "Medium"
+M12 = "High"
+M13 = "Medium"
+M14 = "Medium"
+aggravation_share = 0.2
+risk_rules = ["M01", "M02", "M03", "M04", "M13"]
+
+[messages]
+M01 = "This trade had no stop loss at any time."
+M02 = "The stop loss was added after entry; when it was added is not in the report."
+M03 = "The stop put {measured:.1f}% of equity at risk, above {threshold:g}%."
+M04 = "The target was {measured:.2f} times the risk, below {threshold:g}."
+M05 = "This trade had no take profit at any time."
+M06 = "{measured:g} entries on {day}, more than {multiple:g} times your usual {median:g} a day."
+M07 = "{measured:g} entries within a short burst ({threshold:g} or more in {minutes:g} minutes)."
+M09 = "After a losing trade, the next entry was {measured:.1f} times its size."
+M10 = "Size went up again after a loss, {measured:g} increases in a row."
+M11 = "After {measured:g} losses in a row, the next entry came unusually fast or with a bigger size."
+M12 = "After a stop-out you added funds within {measured:.0f} hours (cycle {cycle:g})."
+M13 = "A trade was added in the same direction while an earlier one was losing."
+M14 = "Among manually closed trades, losses run longer or larger than wins."
+stop_change = "The stop was changed during the trade ({direction}; when is unknown)."
