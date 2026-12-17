@@ -140,6 +140,10 @@ a01_no_target_r = 1.0          # without a target: exit price plus this many R
 a02_min_mfe_r = 1.0
 
 # --- the report JSON (schema v1). PROVISIONAL. ---
+# NOTE: the daily realised loss % in daily_metrics deviates from the design text ("% of equity at
+# the start of the day"): the denominator is start-of-day equity PLUS external inflows during
+# the day (external_deposit, wallet_transfer_in, not cancelled), the capital actually exposed.
+# After a wipe-out and a re-deposit the start-of-day figure alone made the percentage meaningless.
 
 [report]
 chart_pad_before_bars = 60     # bars of the window's own timeframe before the entry

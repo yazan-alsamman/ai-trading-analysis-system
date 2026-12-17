@@ -227,3 +227,37 @@ def test_the_calendar_version_is_recorded():
     assert result["header"]["versions"]["calendar"]["version"] == load_calendar().version
     assert result["rules"]["calendar_version"] == load_calendar().version
     assert json.loads(dumps(result)) == result
+
+
+# --- daily loss and the portal path -------------------------------------------------------------
+
+
+def test_the_daily_loss_is_of_start_equity_plus_the_inflows_of_that_day():
+    parsed = report([T(10, 20, pnl=-10.0)], cash=[(30, 500.0, "Deposit")])  # a 100.00 loss
+    (day,) = analyse_report(parsed, NO_CANDLES, CONFIG, STAMP)["daily_metrics"]["days"]
+    # the account's first deposit (10 000) and a second (500) both came during this day
+    assert day["equity_at_start"]["value"] == 0.0 and day["inflows_during_day"] == 10_500.0
+    assert (day["loss_denominator"], day["loss_status"]) == (10_500.0, "ok")
+    assert day["realised_loss_pct"] == pytest.approx(100 / 10_500 * 100, abs=1e-3)
+
+
+def test_a_denominator_that_is_not_positive_gives_a_status_and_no_number():
+    from app.analysis.sections import daily_metrics
+    from app.ledger import build_ledger
+    from app.rules.context import build_context
+
+    parsed = report([T(10, 20, pnl=-10.0)])
+    ledger = build_ledger(parsed, CONFIG)
+    ledger.cash_flows = []  # no capital known on the day
+    (day,) = daily_metrics(build_context(parsed, ledger, CONFIG), None, ledger)["days"]
+    assert (day["loss_status"], day["realised_loss_pct"]) == ("denominator_not_positive", None)
+    assert validate_report(analyse_report(parsed, NO_CANDLES, CONFIG, STAMP)) == []
+
+
+def test_the_internal_portal_path_is_marked_as_such():
+    parsed = report([T(0, 5)])
+    parsed.source = "broker_portal_export"
+    result = analyse_report(parsed, NO_CANDLES, CONFIG, STAMP, "xlsx")
+    assert result["input_summary"]["report_format"] == "broker_portal_export"
+    assert result["input_summary"]["language_profile"] is None
+    assert validate_report(result) == []

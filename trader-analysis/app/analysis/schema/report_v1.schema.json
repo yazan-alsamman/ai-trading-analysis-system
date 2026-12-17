@@ -74,8 +74,8 @@
                    "currency", "account_type", "margin_mode", "account_masked", "counts"],
       "additionalProperties": false,
       "properties": {
-        "report_format": {"enum": ["html", "xlsx", null]},
-        "language_profile": {"type": "string"},
+        "report_format": {"enum": ["html", "xlsx", "broker_portal_export", null]},
+        "language_profile": {"type": ["string", "null"]},
         "broker_company": {"type": "string"},
         "server": {"type": "string"},
         "period": {
@@ -231,6 +231,7 @@
           "items": {
             "type": "object",
             "required": ["day", "entries", "closed_trades", "realised_net", "equity_at_start",
+                         "inflows_during_day", "loss_denominator", "loss_status",
                          "realised_loss_pct"],
             "properties": {
               "day": {"type": "string"},
@@ -246,6 +247,9 @@
                   "status": {"type": "string"}
                 }
               },
+              "inflows_during_day": {"type": "number"},
+              "loss_denominator": {"$ref": "#/$defs/nullable_number"},
+              "loss_status": {"enum": ["ok", "equity_unavailable", "denominator_not_positive"]},
               "realised_loss_pct": {"$ref": "#/$defs/nullable_number"}
             }
           }

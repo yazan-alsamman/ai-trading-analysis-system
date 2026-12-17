@@ -44,12 +44,16 @@ def calendar_version(calendar: Calendar | None) -> dict | None:
     }
 
 
+PORTAL_SOURCE = "broker_portal_export"
+
+
 def input_summary(report: ParsedReport, source_format: str | None) -> dict:
     h = report.header
+    portal = report.source == PORTAL_SOURCE  # the internal test path, not a product input
     times = sorted(d.time for d in report.deals if d.time is not None)
     return {
-        "report_format": source_format,
-        "language_profile": report.profile,
+        "report_format": PORTAL_SOURCE if portal else source_format,
+        "language_profile": None if portal else report.profile,
         "broker_company": h.company,
         "server": h.server,
         "period": {
@@ -181,8 +185,9 @@ def _equity_at(when: datetime, ctx: Context, market: Market | None, ledger: Ledg
 
 
 def daily_metrics(ctx: Context, market: Market | None, ledger: Ledger) -> dict:
-    """Per report server day: gold entries, realised net result and, for a day with a loss, that
-    loss as a share of the equity at the start of the day."""
+    """Per report server day: gold entries, realised net result and the loss as a share of the
+    capital exposed that day: equity at the start of the day plus external inflows during it (the
+    design text says start equity only; see the config note)."""
     days: dict = {}
     for t in ctx.trades:
         days.setdefault(t.entry_time.date(), {"entries": 0, "net": 0.0, "closed": 0})[
@@ -197,9 +202,23 @@ def daily_metrics(ctx: Context, market: Market | None, ledger: Ledger) -> dict:
         found = days[day]
         equity = _equity_at(datetime(day.year, day.month, day.day), ctx, market, ledger)
         net = round(found["net"], 2)
-        loss = None
-        if equity["equity"] and equity["equity"] > 0:
-            loss = round(max(0.0, -net) / equity["equity"] * 100, 4)
+        inflows = round(
+            sum(
+                f.amount.value or 0.0
+                for f in ledger.cash_flows
+                if f.counts_as_redeposit and f.time is not None and f.time.date() == day
+            ),
+            2,
+        )
+        loss, denominator, loss_status = None, None, "ok"
+        if equity["equity"] is None:
+            loss_status = "equity_unavailable"
+        else:
+            denominator = round(equity["equity"] + inflows, 2)
+            if denominator <= 0:
+                loss_status = "denominator_not_positive"
+            else:
+                loss = round(max(0.0, -net) / denominator * 100, 4)
         rows.append(
             {
                 "day": day.isoformat(),
@@ -211,11 +230,15 @@ def daily_metrics(ctx: Context, market: Market | None, ledger: Ledger) -> dict:
                     "level": equity["level"],
                     "status": equity["status"],
                 },
+                "inflows_during_day": inflows,
+                "loss_denominator": denominator,
+                "loss_status": loss_status,
                 "realised_loss_pct": loss,
             }
         )
     return {
-        "basis": "gold positions; days are report server days",
+        "basis": "gold positions; days are report server days; loss % is of start-of-day equity "
+        "plus external inflows during the day",
         "provisional": True,
         "days": rows,
     }
