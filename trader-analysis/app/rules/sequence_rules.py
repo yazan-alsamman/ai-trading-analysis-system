@@ -83,10 +83,38 @@ def bursts(context: Context) -> Outcome:
 
 
 def news(context: Context) -> Outcome:
-    """M08: needs the economic calendar and the broker's time offset."""
+    """M08: an entry within a few minutes of a scheduled High-impact US release (both ends
+    included). Needs the entry in UTC, so a resolved offset (timestamp grade B), and the
+    calendar's coverage; without either it says so instead of guessing."""
     outcome = Outcome("M08")
+    minutes = context.config.rules["m08_window_minutes"]
+    calendar = context.calendar
     for t in context.trades:
-        outcome.status("pending_calendar_and_offset", (t.ticket,))
+        when = context.entry_utc(t.entry_time)
+        if when is None:
+            outcome.status("unavailable_offset_unresolved", (t.ticket,), "a resolved time offset")
+            continue
+        if calendar is None or not calendar.covers(when):
+            outcome.status(
+                "unavailable_no_calendar_coverage", (t.ticket,), "a calendar for the date"
+            )
+            continue
+        outcome.qualifying.add(t.ticket)
+        for event in calendar.near(when, minutes):
+            gap = (when - event.time_utc).total_seconds() / 60  # negative: before the release
+            outcome.hit(
+                context,
+                on(t),
+                {"entry": t.level, "offset": Level.R, "calendar": Level.P},
+                "context_warning",
+                measured=gap,
+                threshold=minutes,
+                event_code=event.code,
+                event_name=event.name,
+                event_time_utc=event.time_utc,
+                calendar_version=calendar.version,
+                direction="before" if gap < 0 else "after",
+            )
     return outcome
 
 

@@ -11,7 +11,8 @@ from app.report.models import Issue
 Kind = Literal["objective_error", "risk_warning", "behavioural_warning", "context_warning", "info"]
 StatusCode = Literal[
     "pending_prices",
-    "pending_calendar_and_offset",
+    "unavailable_offset_unresolved",
+    "unavailable_no_calendar_coverage",
     "not_assessable_non_usd",
     "insufficient_evidence",
     "excluded_non_gold",
@@ -79,3 +80,4 @@ class RuleReport:
     statuses: list[RuleStatus]
     stop_notes: list[StopNote]
     issues: list[Issue] = field(default_factory=list)
+    calendar_version: str | None = None  # of the economic calendar M08 used

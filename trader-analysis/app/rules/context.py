@@ -1,9 +1,10 @@
 """The gold trades the rules read, and what one rule returns before severity is settled."""
 
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from app.ledger import Ledger, Level, PositionRisk, RulesConfig
+from app.news import Calendar
 from app.report.models import Issue, OpenPosition, ParsedReport, Position
 from app.rules.models import Kind, RuleResult, RuleStatus, Scope, Severity, StatusCode
 
@@ -33,6 +34,14 @@ class Context:
     trades: list[Trade]  # by entry time, then ticket
     excluded: list[int]  # non-gold positions
     issues: list[Issue] = field(default_factory=list)
+    calendar: Calendar | None = None
+
+    def entry_utc(self, entry_time: datetime) -> datetime | None:
+        """A report time as UTC, by the offset estimated for its period; None if unresolved."""
+        for period in self.ledger.time_offsets:
+            if period.offset is not None and period.start <= entry_time.date() < period.end:
+                return entry_time - timedelta(hours=period.offset)
+        return None
 
     def closes(self) -> list[Trade]:
         """Closed trades with a known result, by close time, then ticket."""
@@ -43,7 +52,9 @@ class Context:
         return next((t for t in self.trades if t.entry_time > when), None)
 
 
-def build_context(report: ParsedReport, ledger: Ledger, config: RulesConfig) -> Context:
+def build_context(
+    report: ParsedReport, ledger: Ledger, config: RulesConfig, calendar: Calendar | None = None
+) -> Context:
     risks = {r.ticket: r for r in ledger.risks}
     orders = {o.ticket: o for o in report.orders}
     trades, excluded, issues = [], [], []
@@ -83,7 +94,7 @@ def build_context(report: ParsedReport, ledger: Ledger, config: RulesConfig) -> 
                 )
             )
     trades.sort(key=lambda t: (t.entry_time, t.ticket))
-    return Context(report, ledger, config, trades, excluded, issues)
+    return Context(report, ledger, config, trades, excluded, issues, calendar)
 
 
 @dataclass

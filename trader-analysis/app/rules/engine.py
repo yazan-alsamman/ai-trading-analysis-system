@@ -1,6 +1,7 @@
 """Rules M01-M14 on the gold positions. Pure: report, ledger and config in, results out."""
 
 from app.ledger import Ledger, Level, RulesConfig
+from app.news import Calendar
 from app.report.models import ParsedReport
 from app.rules import position_rules, sequence_rules
 from app.rules.context import Context, build_context
@@ -30,8 +31,11 @@ def _stop_notes(context: Context) -> list[StopNote]:
     ]
 
 
-def evaluate_rules(report: ParsedReport, ledger: Ledger, config: RulesConfig) -> RuleReport:
-    context = build_context(report, ledger, config)
+def evaluate_rules(
+    report: ParsedReport, ledger: Ledger, config: RulesConfig, calendar: Calendar | None = None
+) -> RuleReport:
+    """``calendar``: the economic calendar for M08; without one M08 has no coverage."""
+    context = build_context(report, ledger, config, calendar)
     outcomes = [
         *position_rules.stops(context),
         position_rules.risk_size(context),
@@ -57,4 +61,5 @@ def evaluate_rules(report: ParsedReport, ledger: Ledger, config: RulesConfig) ->
         statuses=statuses,
         stop_notes=_stop_notes(context),
         issues=context.issues,
+        calendar_version=calendar.version if calendar else None,
     )

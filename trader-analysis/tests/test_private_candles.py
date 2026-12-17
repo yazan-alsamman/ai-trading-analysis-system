@@ -12,6 +12,7 @@ import pytest
 
 from app.ledger import build_ledger
 from app.market import FxProCsvSource, build_market
+from app.news import load_calendar
 from app.report import parse_report
 from app.rules import evaluate_rules
 from tests.conftest import fixture_bytes
@@ -74,3 +75,26 @@ def test_the_real_trader_clock_and_pending_cases(source, data):  # noqa: F811
     pending = Counter(s.rule for s in rules.statuses if s.status == "pending_prices")
     assert (awaiting, pending["M03"]) == (0, 0)
     assert pending["M13"] == 0
+
+
+def news_of(report, source):
+    market = build_market(report, source, CONFIG.market)
+    calendar = load_calendar()
+    ledger = build_ledger(report, CONFIG, market)
+    return evaluate_rules(report, ledger, CONFIG, calendar)
+
+
+@pytest.mark.parametrize("name", ["scenario_fxpro_demo.html", "scenario_fxpro_demo_open.xlsx"])
+def test_the_demo_has_no_news_hit_and_nothing_unavailable(source, name):
+    rules = news_of(parse_report(fixture_bytes(name)), source)  # no High event on 17 Dec 2026
+    assert [r for r in rules.results if r.rule == "M08"] == []
+    assert [s for s in rules.statuses if s.rule == "M08"] == []
+    assert rules.calendar_version
+
+
+@pytest.mark.real_trader
+def test_the_real_trader_has_three_news_entries(source, data):  # noqa: F811
+    rules = news_of(data.report, source)
+    found = sorted(r.details["event_code"] for r in rules.results if r.rule == "M08")
+    assert found == ["US_FOMC_PRESSER", "US_FOMC_STATEMENT", "US_NFP"]
+    assert [s for s in rules.statuses if s.rule == "M08"] == []

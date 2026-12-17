@@ -65,9 +65,9 @@ def test_disposition_needs_more_wins(result):
     assert status.needed == ("10 more winning and 0 more losing manual closes (have 5 and 23)")
 
 
-def test_news_waits_for_every_gold_entry(result):
+def test_without_candles_news_has_no_offset_for_any_gold_entry(result):
     waiting = [s.positions[0] for s in statuses(result, "M08")]
-    assert {s.status for s in statuses(result, "M08")} == {"pending_calendar_and_offset"}
+    assert {s.status for s in statuses(result, "M08")} == {"unavailable_offset_unresolved"}
     assert CODES["X1"] not in waiting
     assert len(waiting) in (30, 31)  # 31 with the open position
 
