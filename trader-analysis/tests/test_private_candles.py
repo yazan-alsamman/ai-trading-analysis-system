@@ -50,5 +50,5 @@ def test_the_real_trader_clock_and_pending_cases(source, data):  # noqa: F811
     rules = evaluate_rules(data.report, ledger, CONFIG)
     awaiting = sum(r.status == "awaiting_floating_pnl" for r in ledger.risks)
     pending = Counter(s.rule for s in rules.statuses if s.status == "pending_prices")
-    left = (awaiting, pending["M03"], pending["M13"])
-    assert left == (0, 0, 0)
+    assert (awaiting, pending["M03"]) == (0, 0)
+    assert pending["M13"] == 0

@@ -210,20 +210,10 @@ def test_without_a_price_the_position_stays_pending(offset):
 
 
 @pytest.mark.parametrize(
-    "side, second, bid, losing",
-    [
-        ("buy", 3701.0, 3690.0, True),  # the price known at entry is below the old entry
-        ("buy", 3701.0, 3699.9, False),  # down by the spread alone
-        ("sell", 3699.0, 3710.0, True),
-        ("sell", 3699.0, 3700.0, False),
-    ],
+    "side, second, bid",
+    [("buy", 3701.0, 3690.0), ("sell", 3699.0, 3710.0)],
 )
-def test_a_price_decides_what_the_fills_could_not(side, second, bid, losing):
-    parsed = overlapping(second, side)
-    assert statuses(priced(parsed, bid, offset=None)[1], "M13")[0].status == "pending_prices"
-    _, rules = priced(parsed, bid)
-    assert statuses(rules, "M13") == []
-    found = hits(rules, "M13")
-    assert bool(found) == losing
-    if losing:
-        assert found[0].levels["market price"] == Level.R
+def test_candles_do_not_turn_a_better_fill_into_a_hit(side, second, bid):
+    # the last bar suggests the old trade was losing, but the new fill was better: no hit
+    _, rules = priced(overlapping(second, side), bid)
+    assert hits(rules, "M13") == [] and statuses(rules, "M13") == []

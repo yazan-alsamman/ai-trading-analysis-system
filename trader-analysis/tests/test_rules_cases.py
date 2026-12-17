@@ -222,10 +222,9 @@ def test_adding_to_a_loser(side, step):
 
 
 @pytest.mark.parametrize("side, step", [("buy", 1.0), ("sell", -1.0)])
-def test_a_better_price_needs_candles(side, step):
+def test_a_better_fill_is_never_a_hit_nor_a_status(side, step):
     result = run([T(0, 50, side=side), T(1, 40, side=side, entry=3700.0 + step)])
-    assert hits(result, "M13") == []
-    assert [s.status for s in statuses(result, "M13")] == ["pending_prices"]
+    assert hits(result, "M13") == [] and statuses(result, "M13") == []
 
 
 @pytest.mark.parametrize("side", ["buy", "sell"])

@@ -247,8 +247,10 @@ def redeposit_after_stop_out(context: Context) -> Outcome:
 def adding_to_a_loser(context: Context) -> Outcome:
     """M13: a second trade the same way after price moved against the first one.
 
-    The new fill shows that only when it is strictly worse than the old entry. At the same price
-    the old trade is down by the spread alone, as every trade is just after entry.
+    The fills decide, and only a strictly worse fill is a hit (buy: the new ask below the old
+    entry; sell: the new bid above it). A better or equal fill is never one, whatever the last
+    candle suggests: the gap is within broker and spread differences. At the same price the old
+    trade is down by the spread alone, as every trade is just after entry.
     """
     outcome = Outcome("M13")
     usd = context.report.header.currency == "USD"
@@ -264,7 +266,6 @@ def adding_to_a_loser(context: Context) -> Outcome:
         if not usd:
             outcome.status("not_assessable_non_usd", (t.ticket,))
             continue
-        outcome.qualifying.add(t.ticket)
         direction = 1 if t.side == "buy" else -1
         # how far the new fill is in each older trade's favour; None: a price is missing
         gains = [
@@ -277,30 +278,22 @@ def adding_to_a_loser(context: Context) -> Outcome:
             for o in older
         ]
         losing = [o for o, gain in gains if gain is not None and gain < 0]
-        source, level = "fills", Level.D
-        unclear = [o for o, gain in gains if gain is None or gain > 0]
-        quote = t.risk.quote
-        if not losing and quote:
-            # the fills cannot say; the price known at entry can. As with fills, the price must
-            # have moved against the old trade: the spread alone is no loss
-            price = quote.ask if direction == 1 else quote.bid
-            priced = [o for o in unclear if o.entry_price is not None]
-            losing = [o for o in priced if direction * (price - o.entry_price) < 0]
-            source, level = "market price", Level.R
-            unclear = [o for o in unclear if o.entry_price is None]
         if losing:
+            outcome.qualifying.add(t.ticket)
             outcome.hit(
                 context,
                 on(t),
                 {
-                    source: level,
+                    "fills": Level.D,
                     "entry": t.level,
                     **{f"position {o.ticket}": o.level for o in losing},
                 },
                 "risk_warning",
                 earlier=tuple(o.ticket for o in losing),
-                decided_by=source,
+                decided_by="fills",
             )
-        elif unclear:
-            outcome.status("pending_prices", (t.ticket,), "the price while both were open")
+        elif any(gain is None for _, gain in gains):
+            outcome.status("insufficient_evidence", (t.ticket,), "the entry prices of both trades")
+        else:
+            outcome.qualifying.add(t.ticket)
     return outcome
