@@ -24,7 +24,7 @@ def _open_before(entry: Position | OpenPosition, others: list) -> list:
     return found
 
 
-def _floating(
+def floating_pnl(
     others: list, when, deals: dict, sizes: dict[str, ContractSize], quote: Quote
 ) -> float | None:
     """What the gold positions open at ``when`` were worth then: a buy closes at the bid, a sell
@@ -143,7 +143,7 @@ def position_risks(
         gold = [o for o in others if o.is_gold]
         floating = None
         if gold and result.quote:
-            floating = _floating(gold, p.open_time, deals, sizes, result.quote)
+            floating = floating_pnl(gold, p.open_time, deals, sizes, result.quote)
         if gold and floating is None:
             if not in_profit:
                 result.status = "awaiting_floating_pnl"  # needs prices; never guessed

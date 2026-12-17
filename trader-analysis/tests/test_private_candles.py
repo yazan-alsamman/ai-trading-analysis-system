@@ -5,11 +5,12 @@ Only counts are asserted, so a failure prints none of the private history.
 
 import os
 from collections import Counter
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import pytest
 
+from app.analysis import Sources, analyse, analyse_report, dumps, validate_report
 from app.context import evaluate_context
 from app.ledger import build_ledger
 from app.market import FxProCsvSource, build_market
@@ -127,3 +128,29 @@ def test_the_demo_context_runs(source, name):
 @pytest.mark.real_trader
 def test_the_real_trader_context_runs(source, data):  # noqa: F811
     check_context(data.report, context_of(data.report, source))
+
+
+def sources_of(source):
+    return Sources(source, load_calendar(), "FxPro MT5 GOLD M1 export")
+
+
+@pytest.mark.parametrize("name", ["scenario_fxpro_demo.html", "scenario_fxpro_demo_open.xlsx"])
+def test_the_demo_report_with_the_real_candles_validates(source, name):
+    result = analyse(fixture_bytes(name), sources_of(source), CONFIG, datetime(2026, 12, 18))
+    assert validate_report(result) == []
+    assert all(t["offset"]["status"] == "resolved" for t in result["trades"])
+    assert result["data_quality"]["timestamp_grades"]["C"] == 0
+    assert result["candles"]["windows"] and all(
+        t["candle_windows"]["display"] for t in result["trades"]
+    )
+    assert "Test Trader" not in dumps(result)
+
+
+@pytest.mark.real_trader
+def test_the_real_trader_report_validates(source, data):  # noqa: F811
+    stamp = datetime(2026, 12, 18)
+    result = analyse_report(data.report, sources_of(source), CONFIG, stamp, "xlsx")
+    assert validate_report(result) == []
+    drawn = sum(t["candle_windows"]["display"] is not None for t in result["trades"])
+    assert drawn == len(result["trades"]) and drawn > 800
+    assert result == analyse_report(data.report, sources_of(source), CONFIG, stamp, "xlsx")

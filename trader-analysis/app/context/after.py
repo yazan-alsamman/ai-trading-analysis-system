@@ -36,6 +36,20 @@ def _adverse(t: Trade, bar) -> float:
     return bar.low if t.side == "buy" else bar.high + bar.spread
 
 
+def outcome_path(t: Trade, path: list, stop: Value) -> dict:
+    """The best and worst the trade was while open, over the M1 bars of its path; in R when the
+    stop is known and not at the entry."""
+    sign = 1 if t.side == "buy" else -1
+    best = max(sign * (_favourable(t, b) - t.entry_price) for b in path)
+    worst = max(-sign * (_adverse(t, b) - t.entry_price) for b in path)
+    result = {"bars": len(path), "mfe": round(max(best, 0.0), 5), "mae": round(max(worst, 0.0), 5)}
+    risk = abs(t.entry_price - stop.value) if stop.value is not None else 0.0
+    result["risk"] = round(risk, 5) if risk else None
+    result["mfe_r"] = round(result["mfe"] / risk, 4) if risk else None
+    result["mae_r"] = round(result["mae"] / risk, 4) if risk else None
+    return result
+
+
 def hindsight(
     t: Trade, context, frames: Frames, entry_utc: datetime, exit_utc: datetime | None, stop: Value
 ) -> tuple[list[HindsightNote], dict[str, str]]:

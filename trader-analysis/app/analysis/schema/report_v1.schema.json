@@ -1,0 +1,437 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trader-analysis.local/schema/report_v1.schema.json",
+  "title": "Trader analysis report, schema v1",
+  "type": "object",
+  "required": [
+    "header", "input_summary", "data_quality", "rules", "daily_metrics", "profile",
+    "trades", "other_symbols", "candles", "insufficient_evidence"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "header": {"$ref": "#/$defs/header"},
+    "input_summary": {"$ref": "#/$defs/input_summary"},
+    "data_quality": {"$ref": "#/$defs/data_quality"},
+    "rules": {"$ref": "#/$defs/rules"},
+    "daily_metrics": {"$ref": "#/$defs/daily_metrics"},
+    "profile": {"$ref": "#/$defs/profile"},
+    "trades": {"type": "array", "items": {"$ref": "#/$defs/trade"}},
+    "other_symbols": {"type": "array", "items": {"$ref": "#/$defs/other_symbol"}},
+    "candles": {
+      "type": "object",
+      "required": ["windows"],
+      "properties": {"windows": {"type": "array", "items": {"$ref": "#/$defs/candle_window"}}}
+    },
+    "insufficient_evidence": {"type": "array", "items": {"$ref": "#/$defs/missing_item"}}
+  },
+  "$defs": {
+    "level": {"enum": ["C", "P", "D", "R", "E", "I", "S", "U"]},
+    "levels": {"type": "object", "additionalProperties": {"$ref": "#/$defs/level"}},
+    "nullable_string": {"type": ["string", "null"]},
+    "nullable_number": {"type": ["number", "null"]},
+    "milestone_2": {
+      "type": "object",
+      "required": ["value", "reason"],
+      "properties": {"value": {"type": "null"}, "reason": {"const": "milestone 2"}}
+    },
+    "header": {
+      "type": "object",
+      "required": ["report_schema_version", "generated_at", "versions", "feature_set",
+                   "label_definition", "model"],
+      "properties": {
+        "report_schema_version": {"const": "1"},
+        "generated_at": {"type": "string"},
+        "versions": {
+          "type": "object",
+          "required": ["parser", "rules_config", "calendar", "candle_source"],
+          "properties": {
+            "parser": {"type": "string"},
+            "rules_config": {"type": "string"},
+            "calendar": {
+              "anyOf": [
+                {"type": "null"},
+                {"type": "object", "required": ["version", "coverage_from", "coverage_to"]}
+              ]
+            },
+            "candle_source": {
+              "type": "object",
+              "required": ["name", "offset_table_method"],
+              "properties": {
+                "name": {"type": "string"},
+                "offset_table_method": {"$ref": "#/$defs/nullable_string"}
+              }
+            }
+          }
+        },
+        "feature_set": {"$ref": "#/$defs/milestone_2"},
+        "label_definition": {"$ref": "#/$defs/milestone_2"},
+        "model": {"$ref": "#/$defs/milestone_2"}
+      }
+    },
+    "input_summary": {
+      "type": "object",
+      "required": ["report_format", "language_profile", "broker_company", "server", "period",
+                   "currency", "account_type", "margin_mode", "account_masked", "counts"],
+      "additionalProperties": false,
+      "properties": {
+        "report_format": {"enum": ["html", "xlsx", null]},
+        "language_profile": {"type": "string"},
+        "broker_company": {"type": "string"},
+        "server": {"type": "string"},
+        "period": {
+          "type": "object",
+          "required": ["first_deal", "last_deal", "basis"],
+          "properties": {
+            "first_deal": {"$ref": "#/$defs/nullable_string"},
+            "last_deal": {"$ref": "#/$defs/nullable_string"},
+            "basis": {"type": "string"}
+          }
+        },
+        "currency": {"type": "string"},
+        "account_type": {"type": "string"},
+        "margin_mode": {"type": "string"},
+        "account_masked": {"type": "string"},
+        "counts": {
+          "type": "object",
+          "required": ["positions_closed", "positions_open", "orders", "deals", "balance_rows",
+                       "working_orders"],
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "required": ["code", "severity", "section", "row", "message"],
+      "properties": {
+        "code": {"type": "string"},
+        "severity": {"enum": ["info", "warning", "error"]},
+        "section": {"$ref": "#/$defs/nullable_string"},
+        "row": {"type": ["integer", "null"]},
+        "message": {"type": "string"}
+      }
+    },
+    "offset_period": {
+      "type": "object",
+      "required": ["name", "start", "end", "status", "offset", "fills", "matches", "match_rate",
+                   "confidence", "timestamp_grade", "method", "note"],
+      "properties": {
+        "name": {"type": "string"},
+        "start": {"type": "string"},
+        "end": {"type": "string"},
+        "status": {"enum": ["resolved", "unresolved", "review"]},
+        "offset": {"type": ["integer", "null"]},
+        "fills": {"type": "integer"},
+        "matches": {"type": "integer"},
+        "match_rate": {"type": "number"},
+        "runner_up": {"type": ["integer", "null"]},
+        "runner_up_matches": {"type": "integer"},
+        "confidence": {"enum": ["high", "moderate", "none"]},
+        "timestamp_grade": {"enum": ["B", "C"]},
+        "method": {"type": "string"},
+        "note": {"type": "string"}
+      }
+    },
+    "data_quality": {
+      "type": "object",
+      "required": ["issues", "time_offsets", "timestamp_grades", "context_grades", "price_badges",
+                   "balance_chain", "contract_sizes", "cash_flow_categories", "excluded",
+                   "candle_source"],
+      "properties": {
+        "issues": {"type": "array", "items": {"$ref": "#/$defs/issue"}},
+        "time_offsets": {"type": "array", "items": {"$ref": "#/$defs/offset_period"}},
+        "timestamp_grades": {"type": "object", "required": ["B", "C", "basis"]},
+        "context_grades": {"type": "object", "required": ["B", "C"]},
+        "price_badges": {"type": "object"},
+        "balance_chain": {
+          "type": "object",
+          "required": ["status", "ok", "anchor", "final"],
+          "properties": {
+            "status": {"enum": ["matched", "mismatch", "not_applicable"]},
+            "ok": {"type": "boolean"}
+          }
+        },
+        "contract_sizes": {"type": "array"},
+        "cash_flow_categories": {"type": "object"},
+        "excluded": {
+          "type": "object",
+          "required": ["non_gold_positions", "positions_not_evaluated",
+                       "trades_without_resolved_offset", "reasons"]
+        },
+        "candle_source": {"type": "object"}
+      }
+    },
+    "rule_result": {
+      "type": "object",
+      "required": ["id", "rule", "config_version", "scope", "measured", "threshold", "band",
+                   "severity", "kind", "levels", "message", "threshold_source", "estimated",
+                   "aggravated", "provisional", "details"],
+      "properties": {
+        "id": {"type": "string"},
+        "rule": {"type": "string"},
+        "scope": {
+          "type": "object",
+          "required": ["kind", "positions", "day"],
+          "properties": {
+            "kind": {"enum": ["position", "day", "burst", "trader"]},
+            "positions": {"type": "array", "items": {"type": "integer"}}
+          }
+        },
+        "measured": {"$ref": "#/$defs/nullable_number"},
+        "threshold": {"$ref": "#/$defs/nullable_number"},
+        "band": {"enum": ["INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"]},
+        "severity": {"enum": ["INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"]},
+        "kind": {"enum": ["objective_error", "risk_warning", "behavioural_warning",
+                          "context_warning", "info"]},
+        "levels": {"$ref": "#/$defs/levels"},
+        "message": {"type": "string"},
+        "threshold_source": {"type": "string"},
+        "estimated": {"type": "boolean"},
+        "aggravated": {"type": "boolean"},
+        "provisional": {"type": "boolean"},
+        "details": {"type": "object"}
+      }
+    },
+    "rules": {
+      "type": "object",
+      "required": ["config_version", "timestamp_grade", "calendar_version", "results", "statuses",
+                   "stop_notes"],
+      "properties": {
+        "config_version": {"type": "string"},
+        "results": {"type": "array", "items": {"$ref": "#/$defs/rule_result"}},
+        "statuses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["rule", "status", "positions", "needed"],
+            "properties": {
+              "rule": {"type": "string"},
+              "status": {"type": "string"},
+              "positions": {"type": "array", "items": {"type": "integer"}},
+              "needed": {"type": "string"}
+            }
+          }
+        },
+        "stop_notes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["position", "change", "level", "message"],
+            "properties": {"level": {"$ref": "#/$defs/level"}}
+          }
+        }
+      }
+    },
+    "daily_metrics": {
+      "type": "object",
+      "required": ["basis", "provisional", "days"],
+      "properties": {
+        "provisional": {"const": true},
+        "days": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["day", "entries", "closed_trades", "realised_net", "equity_at_start",
+                         "realised_loss_pct"],
+            "properties": {
+              "day": {"type": "string"},
+              "entries": {"type": "integer", "minimum": 0},
+              "closed_trades": {"type": "integer", "minimum": 0},
+              "realised_net": {"type": "number"},
+              "equity_at_start": {
+                "type": "object",
+                "required": ["value", "level", "status"],
+                "properties": {
+                  "value": {"$ref": "#/$defs/nullable_number"},
+                  "level": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/level"}]},
+                  "status": {"type": "string"}
+                }
+              },
+              "realised_loss_pct": {"$ref": "#/$defs/nullable_number"}
+            }
+          }
+        }
+      }
+    },
+    "metric": {
+      "type": "object",
+      "required": ["name", "unit", "n", "minimum", "excluded", "evidence", "value", "interval",
+                   "level", "met", "missing", "details"],
+      "properties": {
+        "evidence": {"enum": ["sufficient", "limited", "insufficient", "not_assessable"]},
+        "level": {"$ref": "#/$defs/level"}
+      }
+    },
+    "label": {
+      "type": "object",
+      "required": ["name", "status", "evidence", "level", "estimated", "metrics", "value",
+                   "interval", "missing", "decided_by", "details"],
+      "properties": {
+        "status": {"enum": ["shown", "not_shown", "insufficient_evidence", "not_assessable",
+                            "suppressed"]},
+        "evidence": {"enum": ["sufficient", "limited", "insufficient", "not_assessable"]},
+        "level": {"$ref": "#/$defs/level"},
+        "estimated": {"type": "boolean"},
+        "metrics": {"type": "array", "items": {"$ref": "#/$defs/metric"}},
+        "missing": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "profile_window": {
+      "type": "object",
+      "required": ["name", "trades", "style", "labels", "notes"],
+      "properties": {
+        "name": {"type": "string"},
+        "trades": {"type": "integer"},
+        "style": {"$ref": "#/$defs/label"},
+        "labels": {"type": "object", "additionalProperties": {"$ref": "#/$defs/label"}},
+        "notes": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "profile": {
+      "type": "object",
+      "required": ["config_version", "overall", "months", "issues"],
+      "properties": {
+        "config_version": {"type": "string"},
+        "overall": {"$ref": "#/$defs/profile_window"},
+        "months": {"type": "array", "items": {"$ref": "#/$defs/profile_window"}},
+        "issues": {"type": "array", "items": {"$ref": "#/$defs/issue"}}
+      }
+    },
+    "deal_point": {
+      "type": "object",
+      "required": ["deal", "time_utc", "time_report", "price", "volume"],
+      "properties": {
+        "deal": {"type": ["integer", "null"]},
+        "time_utc": {"$ref": "#/$defs/nullable_string"},
+        "time_report": {"$ref": "#/$defs/nullable_string"},
+        "price": {"$ref": "#/$defs/nullable_number"},
+        "volume": {"$ref": "#/$defs/nullable_number"}
+      }
+    },
+    "level_line": {
+      "type": "object",
+      "required": ["initial", "final", "to_open_position"],
+      "properties": {
+        "initial": {
+          "anyOf": [
+            {"type": "null"},
+            {"type": "object", "required": ["price", "from_utc", "to_utc"]}
+          ]
+        },
+        "final": {
+          "anyOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "required": ["price", "from", "to_utc", "dashed", "note"],
+              "properties": {"from": {"const": "unknown"}, "dashed": {"const": true}}
+            }
+          ]
+        },
+        "to_open_position": {"type": "boolean"}
+      }
+    },
+    "trade": {
+      "type": "object",
+      "required": ["position", "side", "symbol", "volume", "close_reason", "is_open", "entries",
+                   "exits", "stop", "target", "timeframes", "candle_windows", "offset",
+                   "price_badge", "rule_references", "at_entry", "after_the_trade"],
+      "additionalProperties": false,
+      "properties": {
+        "position": {"type": "integer"},
+        "side": {"enum": ["buy", "sell"]},
+        "symbol": {"type": "string"},
+        "volume": {"type": "number"},
+        "close_reason": {"enum": ["target", "stop", "stop_out", "manual", null]},
+        "is_open": {"type": "boolean"},
+        "entries": {"type": "array", "items": {"$ref": "#/$defs/deal_point"}},
+        "exits": {"type": "array", "items": {"$ref": "#/$defs/deal_point"}},
+        "stop": {"$ref": "#/$defs/level_line"},
+        "target": {"$ref": "#/$defs/level_line"},
+        "timeframes": {
+          "type": "object",
+          "required": ["display", "higher", "basis"],
+          "properties": {
+            "display": {"enum": ["M1", "M5", "M15", "H1", "H4", "D1", "W1"]},
+            "higher": {"enum": ["M1", "M5", "M15", "H1", "H4", "D1", "W1"]},
+            "basis": {"const": "inferred"}
+          }
+        },
+        "candle_windows": {
+          "type": "object",
+          "required": ["display", "higher"],
+          "properties": {
+            "display": {"$ref": "#/$defs/nullable_string"},
+            "higher": {"$ref": "#/$defs/nullable_string"}
+          }
+        },
+        "offset": {
+          "type": "object",
+          "required": ["status", "offset_hours", "reason"],
+          "properties": {
+            "status": {"enum": ["resolved", "unresolved"]},
+            "offset_hours": {"type": ["integer", "null"]},
+            "reason": {"$ref": "#/$defs/nullable_string"}
+          }
+        },
+        "price_badge": {"enum": ["ok", "fill_outside_fxpro_range", "no_bar", null]},
+        "rule_references": {"type": "array", "items": {"type": "string"}},
+        "at_entry": {
+          "type": "object",
+          "required": ["grade", "grade_notes", "results", "statuses", "entry_quality"],
+          "properties": {
+            "grade": {"enum": ["B", "C"]},
+            "results": {"type": "array", "items": {"type": "object", "required": ["rule", "ticket", "severity", "levels", "message"]}},
+            "entry_quality": {
+              "type": "object",
+              "required": ["value", "status"],
+              "properties": {
+                "value": {"type": "null"},
+                "status": {"const": "model_not_available_milestone_2"}
+              }
+            }
+          }
+        },
+        "after_the_trade": {
+          "type": "object",
+          "required": ["notes", "statuses", "outcome_path"],
+          "properties": {
+            "notes": {"type": "array", "items": {"type": "object", "required": ["rule", "ticket", "outcome", "levels", "message"]}},
+            "outcome_path": {"type": ["object", "null"]}
+          }
+        }
+      }
+    },
+    "other_symbol": {
+      "type": "object",
+      "required": ["position", "symbol", "opened_report", "closed_report", "is_open",
+                   "realised_net", "floating"]
+    },
+    "window_bars": {"type": "array", "items": {"type": "number"}},
+    "candle_window": {
+      "type": "object",
+      "required": ["id", "timeframe", "from_utc", "to_utc", "truncated", "bars", "t", "o", "h",
+                   "l", "c"],
+      "properties": {
+        "id": {"type": "string"},
+        "timeframe": {"enum": ["M1", "M5", "M15", "H1", "H4", "D1", "W1"]},
+        "truncated": {"type": "boolean"},
+        "bars": {"type": "integer", "minimum": 1},
+        "t": {"type": "array", "items": {"type": "integer"}},
+        "o": {"$ref": "#/$defs/window_bars"},
+        "h": {"$ref": "#/$defs/window_bars"},
+        "l": {"$ref": "#/$defs/window_bars"},
+        "c": {"$ref": "#/$defs/window_bars"}
+      }
+    },
+    "missing_item": {
+      "type": "object",
+      "required": ["source", "window", "item", "status", "needed"],
+      "properties": {
+        "source": {"enum": ["profile", "rules", "context"]},
+        "item": {"type": "string"},
+        "status": {"type": "string"},
+        "needed": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

@@ -1,0 +1,229 @@
+"""``analyse``: report bytes to the report JSON v1, end to end."""
+
+import copy
+import json
+import re
+from datetime import datetime, timedelta
+
+import pytest
+
+from app.analysis import Sources, analyse, analyse_report, dumps, validate_report
+from app.market import MemorySource
+from app.news import load_calendar
+from app.report import parse_report
+from tests.conftest import fixture_bytes
+from tests.synthetic import CONFIG, T, report
+from tests.test_context import ENTRY_UTC, MIN, make_bars, up
+from tests.test_report_fixtures import csv_rows
+
+STAMP = datetime(2026, 12, 18, 12, 0)
+FILES = ["scenario_fxpro_demo.html", "scenario_fxpro_demo.xlsx", "scenario_fxpro_demo_open.xlsx",
+         "scenario_fxpro_demo_open.html"]  # fmt: skip
+EXPECTED = csv_rows("scenario_expected.csv")
+CODES = {r["code"].split()[0]: int(r["position"]) for r in EXPECTED}
+NO_CANDLES = Sources(None)
+
+
+def run(name, sources=NO_CANDLES):
+    return analyse(fixture_bytes(name), sources, CONFIG, STAMP)
+
+
+@pytest.fixture(scope="module", params=FILES)
+def produced(request):
+    return request.param, run(request.param)
+
+
+def test_every_demo_report_validates(produced):
+    _, result = produced
+    assert validate_report(result) == []
+    assert result["header"]["report_schema_version"] == "1"
+    assert result["header"]["generated_at"] == "2026-12-18T12:00:00Z"
+    assert result["header"]["model"] == {"value": None, "reason": "milestone 2"}
+
+
+def test_the_output_is_deterministic():
+    first, second = run(FILES[0]), run(FILES[0])
+    assert first == second and dumps(first) == dumps(second)
+    later = analyse(fixture_bytes(FILES[0]), NO_CANDLES, CONFIG, STAMP + timedelta(days=1))
+    assert {k: v for k, v in later.items() if k != "header"} == {
+        k: v for k, v in first.items() if k != "header"
+    }
+
+
+def test_the_input_summary_has_no_identity(produced):
+    name, result = produced
+    summary = result["input_summary"]
+    assert summary["report_format"] == ("xlsx" if name.endswith("xlsx") else "html")
+    assert summary["language_profile"] == "mt5_en" and summary["account_masked"].startswith("****")
+    assert summary["counts"]["positions_closed"] > 0
+
+
+def test_the_rule_hits_match_the_expectations(produced):
+    _, result = produced
+    found: dict[int, set[str]] = {}
+    for hit in result["rules"]["results"]:
+        for ticket in hit["scope"]["positions"]:
+            found.setdefault(ticket, set()).add(hit["rule"])
+    for row in EXPECTED:
+        rules = found.get(int(row["position"]), set())
+        for wanted in filter(None, row["must_fire"].split(";")):
+            rule = wanted.partition("(")[0]
+            if rule != "M08":
+                assert rule in rules, wanted
+        for unwanted in filter(None, row["must_not_fire"].split(";")):
+            assert unwanted == "M08" or unwanted not in rules, unwanted
+    ids = {h["id"] for h in result["rules"]["results"]}
+    assert all(set(t["rule_references"]) <= ids for t in result["trades"])
+
+
+def test_gold_trades_have_chart_blocks_and_others_are_listed_apart(produced):
+    _, result = produced
+    tickets = {t["position"] for t in result["trades"]}
+    assert CODES["X1"] not in tickets
+    assert [o["position"] for o in result["other_symbols"]] == [CODES["X1"]]
+    for trade in result["trades"]:
+        assert trade["at_entry"]["entry_quality"]["status"] == "model_not_available_milestone_2"
+        assert {"notes", "statuses", "outcome_path"} <= set(trade["after_the_trade"])
+        assert trade["timeframes"]["basis"] == "inferred"
+
+
+def test_the_open_position_is_there_without_an_exit():
+    open_file = run("scenario_fxpro_demo_open.xlsx")
+    (still_open,) = [t for t in open_file["trades"] if t["is_open"]]
+    assert still_open["exits"] == [] and still_open["close_reason"] is None
+    assert still_open["stop"]["to_open_position"] is True
+    assert not [t for t in run("scenario_fxpro_demo.xlsx")["trades"] if t["is_open"]]
+
+
+def test_without_candles_every_trade_is_listed_but_has_no_chart_data(produced):
+    _, result = produced
+    assert result["candles"]["windows"] == []
+    for trade in result["trades"]:
+        assert trade["offset"]["status"] == "unresolved" and trade["offset"]["reason"]
+        assert trade["candle_windows"] == {"display": None, "higher": None}
+        assert trade["entries"][0]["time_utc"] is None
+    assert result["data_quality"]["timestamp_grades"]["C"] == len(result["trades"])
+
+
+def test_the_changed_stop_is_drawn_dashed_with_an_unknown_start():
+    result = run("scenario_fxpro_demo.html")
+    widened = next(t for t in result["trades"] if t["position"] == CODES["T3"])
+    assert widened["stop"]["initial"]["price"] and widened["stop"]["final"]["from"] == "unknown"
+    assert widened["stop"]["final"]["dashed"] and "time unknown" in widened["stop"]["final"]["note"]
+    steady = next(t for t in result["trades"] if t["stop"]["final"] is None)
+    assert steady["stop"]["initial"] is not None
+
+
+# --- candles, with a resolved offset ------------------------------------------------------------
+
+
+def with_candles():
+    """Twelve 5-minute trades on one morning at the prices of a rising market (offset +2 is the
+    only one that fits), and one trade in April whose summer has too few fills to resolve."""
+    trades = []
+    for i in range(12):
+        opened = i * 17
+        entry = round(up(ENTRY_UTC + opened * MIN), 2)
+        exit_ = round(up(ENTRY_UTC + (opened + 5) * MIN), 2)
+        trades.append(T(opened, opened + 5, entry=entry, pnl=round(exit_ - entry, 2), sl=entry - 1))
+    trades.append(T(40 * 1440, 40 * 1440 + 5, entry=3000.0, sl=2999.0))
+    parsed = report(trades)
+    sources = Sources(MemorySource(make_bars(up), CONFIG.market), None, "synthetic")
+    return parsed, sources
+
+
+def test_resolved_trades_get_windows_and_unresolved_ones_are_listed_without():
+    parsed, sources = with_candles()
+    result = analyse_report(parsed, sources, CONFIG, STAMP, "html")
+    assert validate_report(result) == []
+    resolved = [t for t in result["trades"] if t["offset"]["status"] == "resolved"]
+    unresolved = [t for t in result["trades"] if t["offset"]["status"] == "unresolved"]
+    assert (len(resolved), len(unresolved)) == (12, 1)
+    assert unresolved[0]["candle_windows"] == {"display": None, "higher": None}
+    assert unresolved[0]["price_badge"] is None and unresolved[0]["at_entry"]["grade"] == "C"
+
+    windows = {w["id"]: w for w in result["candles"]["windows"]}
+    assert sorted(windows) == ["M15-001", "M5-001"]  # overlapping windows are stored once
+    for w in windows.values():
+        assert w["bars"] == len(w["t"]) == len(w["o"]) == len(w["h"]) == len(w["l"]) == len(w["c"])
+        assert w["t"] == sorted(w["t"]) and all(
+            hi >= lo for hi, lo in zip(w["h"], w["l"], strict=True)
+        )
+    for trade in resolved:
+        assert trade["candle_windows"] == {"display": "M5-001", "higher": "M15-001"}
+        opened = datetime.fromisoformat(trade["entries"][0]["time_utc"].rstrip("Z"))
+        first, last = windows["M5-001"]["t"][0], windows["M5-001"]["t"][-1]
+        assert first <= (opened - datetime(1970, 1, 1)).total_seconds() <= last
+        assert trade["price_badge"] == "ok" and trade["offset"]["offset_hours"] == 2
+    assert result["data_quality"]["timestamp_grades"]["B"] == 12
+    # the window is capped
+    assert windows["M5-001"]["bars"] <= CONFIG.report["chart_max_window_bars"]
+
+
+def test_a_long_window_is_cut_and_marked():
+    parsed, sources = with_candles()
+    tight = CONFIG.__class__(
+        **{**CONFIG.__dict__, "report": {**CONFIG.report, "chart_max_window_bars": 40}}
+    )
+    result = analyse_report(parsed, sources, tight, STAMP)
+    cut = [w for w in result["candles"]["windows"] if w["truncated"]]
+    assert cut and all(w["bars"] <= 40 for w in result["candles"]["windows"])
+    assert validate_report(result) == []
+
+
+# --- privacy ------------------------------------------------------------------------------------
+
+
+def numbers_in_comments(parsed) -> set[str]:
+    texts = []
+    for rows in (parsed.positions, parsed.orders, parsed.deals, parsed.balance_operations,
+                 parsed.open_positions, parsed.working_orders):  # fmt: skip
+        texts += [r.comment for r in rows if getattr(r, "comment", None)]
+    return {n for text in texts for n in re.findall(r"\d{6,}", text)}
+
+
+@pytest.mark.parametrize("name", FILES)
+def test_no_name_account_number_comment_or_raw_cell_is_in_the_json(name):
+    text = dumps(run(name))
+    for forbidden in ("Test Trader", "100000001", '"raw_cells"', '"comment"'):
+        assert forbidden not in text, forbidden
+    parsed = parse_report(fixture_bytes(name))
+    tickets = {str(x.ticket) for rows in (parsed.positions, parsed.orders, parsed.deals,
+                                         parsed.open_positions) for x in rows}  # fmt: skip
+    for number in numbers_in_comments(parsed) - tickets:
+        assert number not in text
+
+
+def test_wallet_numbers_in_comments_never_reach_the_json():
+    parsed = report([T(0, 5)], cash=[(10, 500.0, "From 777888999 USD Wallet")])
+    parsed.balance_operations[0].comment = "Deposit from #777888999"
+    text = dumps(analyse_report(parsed, NO_CANDLES, CONFIG, STAMP))
+    assert "777888999" not in text and "Wallet" not in text
+
+
+# --- schema -------------------------------------------------------------------------------------
+
+
+def test_the_schema_rejects_a_broken_report():
+    good = run(FILES[0])
+    assert validate_report(good) == []
+    missing = copy.deepcopy(good)
+    del missing["trades"]
+    assert any("missing trades" in e for e in validate_report(missing))
+    wrong = copy.deepcopy(good)
+    wrong["trades"][0]["side"] = "up"
+    wrong["rules"]["results"][0]["severity"] = "SEVERE"
+    wrong["header"]["report_schema_version"] = "2"
+    problems = validate_report(wrong)
+    assert len(problems) >= 3
+    extra = copy.deepcopy(good)
+    extra["raw_cells"] = []
+    assert any("unexpected raw_cells" in e for e in validate_report(extra))
+
+
+def test_the_calendar_version_is_recorded():
+    sources = Sources(None, load_calendar(), "none")
+    result = run(FILES[0], sources)
+    assert result["header"]["versions"]["calendar"]["version"] == load_calendar().version
+    assert result["rules"]["calendar_version"] == load_calendar().version
+    assert json.loads(dumps(result)) == result

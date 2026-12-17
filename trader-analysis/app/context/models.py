@@ -72,6 +72,8 @@ class TradeContext:
     results: list[ContextResult] = field(default_factory=list)
     notes: list[HindsightNote] = field(default_factory=list)
     statuses: list[ContextStatus] = field(default_factory=list)
+    # hindsight, with the notes: how far price went for and against the trade (None: not known)
+    outcome_path: dict | None = None
 
 
 @dataclass

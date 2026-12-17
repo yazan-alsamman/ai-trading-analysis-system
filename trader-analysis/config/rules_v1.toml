@@ -139,6 +139,14 @@ a01_window_min_minutes = 15    # ... but at least this long
 a01_no_target_r = 1.0          # without a target: exit price plus this many R
 a02_min_mfe_r = 1.0
 
+# --- the report JSON (schema v1). PROVISIONAL. ---
+
+[report]
+chart_pad_before_bars = 60     # bars of the window's own timeframe before the entry
+chart_pad_after_bars = 30      # ... and after the exit
+chart_max_window_bars = 2000   # longest embedded window; a longer one is cut and marked
+price_digits = 3               # candle prices are rounded to this many decimals
+
 # --- rules M01-M14 (component 1a). Every threshold is a PROVISIONAL default. ---
 
 [rules]

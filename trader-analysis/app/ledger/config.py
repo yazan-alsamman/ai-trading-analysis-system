@@ -30,6 +30,7 @@ class RulesConfig:
     profile: dict  # [profile]: thresholds of the behavioural labels
     market: dict  # [market]: candles and offset estimation
     context: dict  # [context]: chart context rules C01-C05 and hindsight notes A01-A02
+    report: dict  # [report]: what goes into the report JSON
 
 
 def load_config(path: Path = DEFAULT_PATH) -> RulesConfig:
@@ -44,6 +45,7 @@ def load_config(path: Path = DEFAULT_PATH) -> RulesConfig:
         profile=data["profile"],
         market=data["market"],
         context=data["context"],
+        report=data["report"],
         balance_tolerance=tolerances["balance"],
         profit_tolerance=tolerances["profit"],
         contract_size_tolerance=tolerances["contract_size"],

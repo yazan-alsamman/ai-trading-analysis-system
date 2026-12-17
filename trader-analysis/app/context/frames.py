@@ -150,6 +150,23 @@ class Frames:
             sum(d.count for d in days),
         )
 
+    def bars_between(self, tf: str, start: datetime, end: datetime) -> list[FrameBar]:
+        """Every bar of ``tf`` that opens in [start, end) (UTC), for drawing a chart. Unlike
+        ``closed_bars`` this may include the bar that was forming at ``start``'s moment."""
+        step = (
+            timedelta(days=7)
+            if tf == "W1"
+            else (timedelta(days=1) if tf == "D1" else timedelta(minutes=MINUTES[tf]))
+        )
+        local_end = self.to_local(end)
+        cursor, found = self.floor(self.to_local(start), tf), []
+        while cursor < local_end:
+            bar = self.bar(tf, cursor)
+            if bar and self.to_utc(cursor) >= start:
+                found.append(bar)
+            cursor += step
+        return found
+
     def closed_bars(self, tf: str, when: datetime, count: int) -> list[FrameBar]:
         """The last ``count`` bars of ``tf`` that had CLOSED by ``when`` (UTC), oldest first.
         Fewer if the history is shorter."""

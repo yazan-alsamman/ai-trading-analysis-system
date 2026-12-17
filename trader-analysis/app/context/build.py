@@ -3,7 +3,7 @@
 from datetime import timedelta
 
 from app.context import at_entry
-from app.context.after import hindsight
+from app.context.after import hindsight, outcome_path
 from app.context.at_entry import ABOVE, SpreadHistory, display_timeframe
 from app.context.frames import Frames
 from app.context.indicators import trend
@@ -44,6 +44,21 @@ def _badge(t: Trade, frames: Frames, entry_utc, tolerance: float):
 
 def status(trade: TradeContext, rules, code, needed="") -> None:
     trade.statuses += [ContextStatus(r, trade.ticket, code, needed) for r in rules]
+
+
+def _outcome_path(t: Trade, frames: Frames, entry_utc, exit_utc) -> dict:
+    """How far price went for and against the trade while it was open (hindsight)."""
+    if exit_utc is None or t.net is None:
+        return {"status": "not_assessable_open_position"}
+    if t.entry_price is None:
+        return {"status": "not_assessable_no_entry_price"}
+    path = frames.m1(
+        entry_utc.replace(second=0, microsecond=0) + MINUTE,
+        exit_utc.replace(second=0, microsecond=0),
+    )
+    if not path:
+        return {"status": "not_assessable_too_short"}
+    return {"status": "ok", **outcome_path(t, path, t.risk.risk_stop)}
 
 
 def evaluate_context(
@@ -129,6 +144,7 @@ def evaluate_context(
                 )
 
         exit_utc = context.entry_utc(t.close_time) if t.close_time else None
+        trade.outcome_path = _outcome_path(t, frames, entry_utc, exit_utc)
         notes, codes = hindsight(t, context, frames, entry_utc, exit_utc, t.risk.risk_stop)
         trade.notes += notes
         for rule, code in codes.items():
