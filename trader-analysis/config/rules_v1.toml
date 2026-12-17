@@ -122,7 +122,7 @@ c03_above_atr = 3.0
 c04_sma_bars = 20
 c04_distance_atr = 2.0
 c04_run_candles = 5
-# C05: the entry minute's spread against its own percentile for that hour (UTC) of the day
+# C05: the entry minute's spread against its own percentile for that New York hour of the day
 c05_percentile = 95
 c05_trading_days = 60
 c05_min_days = 20

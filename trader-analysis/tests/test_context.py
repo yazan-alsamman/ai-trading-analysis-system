@@ -49,9 +49,9 @@ def down(t: datetime) -> float:
     return 4500.0 - 0.05 * ((t - FIRST) / MIN)
 
 
-def make_bars(path, spread=0.2, first=FIRST, edit=None) -> list[Bar]:
+def make_bars(path, spread=0.2, first=FIRST, edit=None, last=LAST) -> list[Bar]:
     bars, t = [], first
-    while t < LAST:
+    while t < last:
         if trading(t):
             close, before = path(t + MIN), path(t)
             high, low = max(before, close) + 0.1, min(before, close) - 0.1
@@ -278,7 +278,7 @@ def test_c05_spread_above_its_95th_percentile_for_the_hour(spread, hit):
         (found,) = [r for r in result.results if r.rule == "C05"]
         assert found.levels["spread"] == Level.R and found.details["days"] >= 20
         assert found.measured == spread and found.threshold == pytest.approx(0.2)
-        assert "spread column" in found.details["note"]
+        assert "lower bound" in found.details["note"]
 
 
 def test_c05_without_a_spread_or_enough_history():
@@ -439,3 +439,32 @@ def test_a_trade_shorter_than_one_full_bar_is_too_short():
     assert result.trades[0].display_timeframe == "M1"
     longer = evaluate([trade(close=2.5)], shared(flat))
     assert not [s for _, s in statuses_of(longer) if s == "not_assessable_too_short"]
+
+
+def test_c05_compares_the_new_york_hour_across_the_us_clock_change():
+    """The US changes its clocks on 8 March 2026. Spreads are high in the New York hour 10:00 on
+    every day; on 10 March that hour is 14:00 UTC, before the change it was 15:00 UTC. A
+    UTC-hour history would mix quiet days into the percentile and flag this entry."""
+    from zoneinfo import ZoneInfo
+
+    new_york, utc = ZoneInfo("America/New_York"), ZoneInfo("UTC")
+
+    def high_in_new_york_ten(bar):
+        local = bar.time.replace(tzinfo=utc).astimezone(new_york)
+        return replace(bar, spread=0.9) if local.hour == 10 else bar
+
+    entry = datetime(2026, 3, 10, 14, 0)  # 10:00 New York (summer time), 16:00 on the report clock
+    minutes = (entry + timedelta(hours=2) - datetime(2026, 3, 2, 9, 0)) / MIN
+    source = custom(flat, edit=high_in_new_york_ten, last=datetime(2026, 3, 11))
+    result = evaluate([trade(open=minutes, close=minutes + 60)], source)
+    assert "C05" not in rules_of(result) and ("C05", "insufficient_evidence") not in statuses_of(
+        result
+    )
+    quiet = custom(flat, edit=lambda b: b, last=datetime(2026, 3, 11))
+    spiked = custom(
+        flat,
+        edit=lambda b: replace(b, spread=0.9) if b.time == entry else b,
+        last=datetime(2026, 3, 11),
+    )
+    assert "C05" not in rules_of(evaluate([trade(open=minutes, close=minutes + 60)], quiet))
+    assert "C05" in rules_of(evaluate([trade(open=minutes, close=minutes + 60)], spiked))

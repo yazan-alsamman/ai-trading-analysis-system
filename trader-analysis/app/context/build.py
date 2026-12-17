@@ -124,7 +124,7 @@ def evaluate_context(
                         measured=entry_bars[0].spread,
                         threshold=top,
                         days=days,
-                        note="from the MT5 export's spread column (the lowest in the minute)",
+                        note=at_entry.SPREAD_NOTE,
                     )  # fmt: skip
                 )
 

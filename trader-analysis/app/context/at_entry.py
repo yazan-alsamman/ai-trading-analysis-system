@@ -5,6 +5,7 @@ minute's own lowest spread."""
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from statistics import quantiles
+from zoneinfo import ZoneInfo
 
 from app.context.frames import MINUTES, SESSION_MINUTES, FrameBar, Frames
 from app.context.indicators import atr
@@ -152,26 +153,48 @@ def extended_move(t, context, bars: list[FrameBar], display: str, badge) -> Cont
     )  # fmt: skip
 
 
+NEW_YORK = ZoneInfo("America/New_York")
+UTC = ZoneInfo("UTC")
+SPREAD_NOTE = (
+    "from the MT5 export's spread column: the lowest spread in the entry minute, a lower bound "
+    "of the spread at the entry moment, so it can only understate a spike"
+)
+
+
 @dataclass
 class SpreadHistory:
-    """The 95th percentile of the lowest spread per M1 bar, for an hour of the day."""
+    """The 95th percentile of the lowest spread per M1 bar for an hour of the day.
+
+    The hour is the America/New_York hour: spread spikes follow the 17:00 New York daily break,
+    which moves with US daylight saving, so the same New York hour is compared on every day.
+
+    NOTE (C05 only): the rule itself reads the entry minute's own bar, the one place where a bar
+    that is still forming at entry is used. The bar's LOWEST spread is a lower bound of the
+    spread at the entry moment, so this can understate a spike but never create a finding that
+    the entry moment did not have. The model's features (milestone 2) stay on closed bars.
+    """
 
     frames: Frames
     s: dict
     cache: dict | None = None
 
     def top(self, when: datetime) -> tuple[float | None, int]:
-        """(percentile, days used) over the previous trading days at the same UTC hour."""
+        """(percentile, days used) over the previous trading days at the same New York hour."""
         if self.cache is None:
             self.cache = {}
-        key = (when.date(), when.hour)
+        local = when.replace(tzinfo=UTC).astimezone(NEW_YORK)
+        key = (local.date(), local.hour)
         if key not in self.cache:
             values: list[float] = []
-            days, day = 0, when.replace(minute=0, second=0, microsecond=0)
-            for _ in range(self.s["history_lookback_days"]):
-                day -= timedelta(days=1)
+            days = 0
+            for back in range(1, self.s["history_lookback_days"] + 1):
+                day = local.date() - timedelta(days=back)
+                start = datetime(day.year, day.month, day.day, local.hour, tzinfo=NEW_YORK)
+                start = start.astimezone(UTC).replace(tzinfo=None)
                 found = [
-                    b.spread for b in self.frames.m1(day, day + timedelta(hours=1)) if b.spread > 0
+                    b.spread
+                    for b in self.frames.m1(start, start + timedelta(hours=1))
+                    if b.spread > 0
                 ]
                 if found:
                     values += found
