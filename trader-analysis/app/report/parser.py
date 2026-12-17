@@ -1,178 +1,267 @@
-"""MT5 Trade History Report (English; .html or .xlsx) to a ``ParsedReport``."""
+"""MT5 Trade History Report (.html or .xlsx) to a ``ParsedReport``.
+
+The words looked for come from a format profile (``profiles.py``).
+"""
 
 import re
-from datetime import UTC, datetime
-from zoneinfo import ZoneInfo
+from dataclasses import dataclass
+from datetime import datetime
 
 from app.report.errors import ReportParseError
 from app.report.linking import link
 from app.report.models import (
     BalanceOperation,
     Deal,
+    Issue,
+    OpenPosition,
     Order,
     ParsedReport,
     Position,
     ReportHeader,
     ReportSummary,
+    WorkingOrder,
 )
+from app.report.profiles import PROFILES, FormatProfile
 from app.report.reader import Row, read_rows
 
-SERVER_TZ = ZoneInfo("Europe/Athens")  # FxPro server time (decision B29)
-TITLE = "Trade History Report"
+UNSUPPORTED = "unsupported report language or format"
 REQUIRED_SECTIONS = ("Positions", "Orders", "Deals")
-OTHER_SECTIONS = ("Open Positions", "Working Orders", "Results")
-COLUMNS = {
-    "Positions": ("Time", "Position", "Symbol", "Type", "Volume", "Price", "S / L", "T / P",
-                  "Time_2", "Price_2", "Commission", "Swap", "Profit"),
-    "Orders": ("Open Time", "Order", "Symbol", "Type", "Volume", "Price", "S / L", "T / P",
-               "Time", "State", "Comment"),
-    "Deals": ("Time", "Deal", "Symbol", "Type", "Direction", "Volume", "Price", "Order",
-              "Commission", "Fee", "Swap", "Profit", "Balance", "Comment"),
-}  # fmt: skip
-SUMMARY_LABELS = {
-    "Balance:": "balance",
-    "Equity:": "equity",
-    "Credit Facility:": "credit",
-    "Floating P/L:": "floating_pl",
-    "Margin:": "margin",
-    "Free Margin:": "free_margin",
-    "Margin Level:": "margin_level_pct",
-}
 _STAMP = re.compile(r"^\d{4}\.\d{2}\.\d{2} \d{2}:\d{2}:\d{2}$")
 
-Record = dict[str, str]
+
+@dataclass
+class _Record:
+    values: dict[str, str | None]  # None: the row was too short to have this cell
+    raw_cells: tuple[str, ...]
+
+    def __getitem__(self, key: str) -> str | None:
+        return self.values.get(key)
+
+    @property
+    def common(self) -> dict:
+        missing = tuple(key for key, value in self.values.items() if value is None)
+        return {"raw_cells": self.raw_cells, "missing_fields": missing}
 
 
-def _title(row: Row) -> str | None:
+def _title(row: Row, profile: FormatProfile) -> str | None:
+    """The parser's section name if the row is a section title ("Results" included)."""
     texts = [text for text, _ in row if text]
-    if len(texts) == 1 and texts[0] in REQUIRED_SECTIONS + OTHER_SECTIONS:
-        return texts[0]
-    return None
+    if len(texts) != 1:
+        return None
+    if texts[0] == profile.results_title:
+        return "Results"
+    return next((name for name, s in profile.sections.items() if s.title == texts[0]), None)
 
 
-def _first(row: Row) -> str:
-    return next((text for text, hidden in row if text and not hidden), "")
+def _find(rows: list[Row], name: str, profile: FormatProfile) -> int | None:
+    return next((i for i, row in enumerate(rows) if _title(row, profile) == name), None)
 
 
-def _section(rows: list[Row], name: str, is_xlsx: bool) -> list[Record]:
-    """The data rows of a section, keyed by header name; hidden cells are skipped, except that
-    the HTML Positions comment (hidden, with no header) is kept as ``Comment``."""
-    start = next((i for i, row in enumerate(rows) if _title(row) == name), None)
-    if start is None or start + 1 >= len(rows):
-        raise ReportParseError(f"The report has no {name} section.")
+class _Redactor:
+    """Removes the owner's name and account number from free text."""
 
+    def __init__(self, name: str, account: str) -> None:
+        patterns = [rf"(?<!\d){account}(?!\d)"]
+        if len(name) > 1:
+            patterns.append(rf"(?<!\w){re.escape(name)}(?!\w)")
+        self._pattern = re.compile("|".join(patterns), re.IGNORECASE)
+
+    def __call__(self, text: str) -> str:
+        return self._pattern.sub("[redacted]", text)
+
+
+def _section(
+    rows: list[Row], name: str, profile: FormatProfile, redact: _Redactor
+) -> list[_Record] | None:
+    """The data rows of a section (``None``: the report has no such section). Hidden cells are
+    skipped, except that a hidden cell without a header (the HTML position comment) is the
+    comment."""
+    start = _find(rows, name, profile)
+    if start is None:
+        return None
+    wanted = profile.sections[name]
     head: list[str] = []
-    for text, hidden in rows[start + 1]:
+    for text, hidden in rows[start + 1] if start + 1 < len(rows) else []:
         if not hidden:
             head.append(f"{text}_2" if text and text in head else text)
-    if not set(COLUMNS[name]) <= set(head):
-        raise ReportParseError(f"The {name} section has unexpected columns (English reports only).")
+    columns = {}
+    for key, aliases in (wanted.required | wanted.optional).items():
+        index = next((head.index(a) for a in aliases if a in head), None)
+        if index is not None:
+            columns[key] = index
+    if not set(wanted.required) <= set(columns):
+        raise ReportParseError(f"{UNSUPPORTED}: unexpected columns in {name}.")
 
     records = []
     for row in rows[start + 2 :]:
-        first = _first(row)
-        if _title(row) or first in SUMMARY_LABELS:
+        first = next((text for text, hidden in row if text and not hidden), "")
+        if _title(row, profile) or first in profile.summary_labels.values():
             break
-        shown = [text for text, hidden in row if not hidden]
-        # spacer and totals rows have no time in the first column
-        if not shown or not shown[0]:
+        shown = [index for index, (_, hidden) in enumerate(row) if not hidden]
+        # spacer and totals rows have nothing in the first column (the time)
+        if not shown or not row[shown[0]][0]:
             continue
-        if not _STAMP.match(shown[0]):
+        if not _STAMP.match(row[shown[0]][0]) or len(shown) > len(head):
             raise ReportParseError(f"The {name} section has a row that cannot be read.")
-        if is_xlsx:
-            shown += [""] * (len(head) - len(shown))
-        if len(shown) != len(head):
-            raise ReportParseError(f"The {name} section has a row that cannot be read.")
-        record = {key: value for key, value in zip(head, shown, strict=True) if key}
-        if name == "Positions" and not is_xlsx:
-            record["Comment"] = " ".join(text for text, hidden in row if hidden and text)
-        records.append(record)
+        cells = [text for text, _ in row]
+        # free text, where a name or account number could appear
+        hidden_cells = [index for index, (_, hidden) in enumerate(row) if hidden]
+        comment_at = columns.get("comment")
+        if comment_at is not None and comment_at < len(shown):
+            cells[shown[comment_at]] = redact(cells[shown[comment_at]])
+        for index in hidden_cells:
+            cells[index] = redact(cells[index])
+        values: dict[str, str | None] = {
+            key: cells[shown[i]] if i < len(shown) else None for key, i in columns.items()
+        }
+        if name == "Positions" and comment_at is None and hidden_cells:
+            values["comment"] = " ".join(cells[i] for i in hidden_cells if cells[i])
+        records.append(_Record(values, tuple(cells)))
     return records
 
 
-def _number(text: str) -> float:
-    return round(float(text.replace(" ", "").replace("%", "")), 8)
+def _number(text: str | None) -> float | None:
+    """Spaces separate thousands. Of "." and ",", the last one present is the decimal mark."""
+    if text is None:
+        return None
+    digits = "".join(text.split()).replace("%", "")
+    if "," in digits:
+        if digits.rfind(",") > digits.rfind("."):
+            digits = digits.replace(".", "").replace(",", ".")
+        else:
+            digits = digits.replace(",", "")
+    return round(float(digits), 8)
 
 
-def _optional(text: str) -> float | None:
+def _optional(text: str | None) -> float | None:
     return _number(text) if text else None
 
 
-def _ticket(text: str) -> int:
-    return int(_number(text))
+def _ticket(text: str | None) -> int | None:
+    return int(_number(text)) if text else None
 
 
-def _time(text: str) -> tuple[datetime, datetime]:
-    """(server time, UTC)."""
-    server = datetime.strptime(text, "%Y.%m.%d %H:%M:%S")
-    return server, server.replace(tzinfo=SERVER_TZ).astimezone(UTC)
+def _time(text: str | None) -> datetime | None:
+    """Naive report (server) time."""
+    return None if text is None else datetime.strptime(text, "%Y.%m.%d %H:%M:%S")
 
 
-def _position(r: Record) -> Position:
-    if r["Type"] not in ("buy", "sell"):
+def _word(text: str | None, profile: FormatProfile) -> str | None:
+    """The canonical value of a report word; unknown words are kept as written."""
+    return None if text is None else profile.words.get(text, text)
+
+
+def _price(text: str | None, profile: FormatProfile) -> float | None:
+    return None if _word(text, profile) == "market" else _optional(text)
+
+
+def _volumes(text: str | None) -> tuple[float | None, float | None]:
+    """An order's "requested / filled"."""
+    if text is None:
+        return None, None
+    requested, _, filled = text.partition("/")
+    return _number(requested), _optional(filled.strip())
+
+
+def _position(r: _Record, profile: FormatProfile) -> Position:
+    side = _word(r["type"], profile)
+    if side not in ("buy", "sell", None):
         raise ValueError("position type")
-    opened, opened_utc = _time(r["Time"])
-    closed, closed_utc = _time(r["Time_2"])
     return Position(
-        ticket=_ticket(r["Position"]),
-        symbol=r["Symbol"],
-        side=r["Type"],
-        volume=_number(r["Volume"]),
-        open_time=opened,
-        open_time_utc=opened_utc,
-        open_price=_number(r["Price"]),
-        close_time=closed,
-        close_time_utc=closed_utc,
-        close_price=_number(r["Price_2"]),
-        final_sl=_optional(r["S / L"]),
-        final_tp=_optional(r["T / P"]),
-        commission=_number(r["Commission"]),
-        swap=_number(r["Swap"]),
-        profit=_number(r["Profit"]),
-        comment=r.get("Comment"),
+        ticket=_ticket(r["ticket"]),
+        symbol=r["symbol"],
+        side=side,
+        volume=_number(r["volume"]),
+        open_time=_time(r["time"]),
+        open_price=_number(r["price"]),
+        close_time=_time(r["close_time"]),
+        close_price=_number(r["close_price"]),
+        final_sl=_optional(r["sl"]),
+        final_tp=_optional(r["tp"]),
+        commission=_number(r["commission"]),
+        swap=_number(r["swap"]),
+        profit=_number(r["profit"]),
+        comment=r["comment"],
+        **r.common,
     )
 
 
-def _order(r: Record) -> Order:
-    opened, opened_utc = _time(r["Open Time"])
-    done, done_utc = _time(r["Time"])
-    requested, filled = r["Volume"].split("/")
+def _order(r: _Record, profile: FormatProfile) -> Order:
+    requested, filled = _volumes(r["volume"])
     return Order(
-        ticket=_ticket(r["Order"]),
-        symbol=r["Symbol"],
-        type=r["Type"],
-        volume_requested=_number(requested),
-        volume_filled=_number(filled),
-        price=None if r["Price"] in ("", "market") else _number(r["Price"]),
-        sl=_optional(r["S / L"]),
-        tp=_optional(r["T / P"]),
-        open_time=opened,
-        open_time_utc=opened_utc,
-        done_time=done,
-        done_time_utc=done_utc,
-        state=r["State"],
-        comment=r["Comment"],
+        ticket=_ticket(r["ticket"]),
+        symbol=r["symbol"],
+        type=_word(r["type"], profile),
+        volume_requested=requested,
+        volume_filled=filled,
+        price=_price(r["price"], profile),
+        sl=_optional(r["sl"]),
+        tp=_optional(r["tp"]),
+        open_time=_time(r["time"]),
+        done_time=_time(r["done_time"]),
+        state=_word(r["state"], profile),
+        comment=r["comment"],
+        **r.common,
     )
 
 
-def _deal(r: Record) -> Deal:
-    time, time_utc = _time(r["Time"])
+def _deal(r: _Record, profile: FormatProfile) -> Deal:
+    def money(key: str) -> float | None:
+        return None if r[key] is None else _number(r[key] or "0")
+
     return Deal(
-        ticket=_ticket(r["Deal"]),
-        time=time,
-        time_utc=time_utc,
-        symbol=r["Symbol"],
-        type=r["Type"],
-        direction=r["Direction"],
-        volume=_optional(r["Volume"]),
-        price=_optional(r["Price"]),
-        order=_ticket(r["Order"]) if r["Order"] else None,
-        commission=_number(r["Commission"] or "0"),
-        fee=_number(r["Fee"] or "0"),
-        swap=_number(r["Swap"] or "0"),
-        profit=_number(r["Profit"] or "0"),
-        balance=_number(r["Balance"]),
-        comment=r["Comment"],
+        ticket=_ticket(r["ticket"]),
+        time=_time(r["time"]),
+        symbol=r["symbol"],
+        type=_word(r["type"], profile),
+        direction=_word(r["direction"], profile),
+        volume=_optional(r["volume"]),
+        price=_optional(r["price"]),
+        order=_ticket(r["order"]),
+        commission=money("commission"),
+        fee=money("fee"),
+        swap=money("swap"),
+        profit=money("profit"),
+        balance=_number(r["balance"]),
+        comment=r["comment"],
+        **r.common,
+    )
+
+
+def _open_position(r: _Record, profile: FormatProfile) -> OpenPosition:
+    return OpenPosition(
+        ticket=_ticket(r["ticket"]),
+        symbol=r["symbol"],
+        side=_word(r["type"], profile),
+        volume=_number(r["volume"]),
+        open_time=_time(r["time"]),
+        open_price=_number(r["price"]),
+        sl=_optional(r["sl"]),
+        tp=_optional(r["tp"]),
+        current_price=_optional(r["current_price"]),
+        swap=_optional(r["swap"]),
+        profit=_optional(r["profit"]),
+        comment=r["comment"],
+        **r.common,
+    )
+
+
+def _working_order(r: _Record, profile: FormatProfile) -> WorkingOrder:
+    requested, filled = _volumes(r["volume"])
+    return WorkingOrder(
+        ticket=_ticket(r["ticket"]),
+        symbol=r["symbol"],
+        type=_word(r["type"], profile),
+        volume_requested=requested,
+        volume_filled=filled,
+        price=_price(r["price"], profile),
+        sl=_optional(r["sl"]),
+        tp=_optional(r["tp"]),
+        open_time=_time(r["time"]),
+        current_price=_optional(r["current_price"]),
+        state=_word(r["state"], profile),
+        comment=r["comment"],
+        **r.common,
     )
 
 
@@ -187,83 +276,151 @@ def _labelled(rows: list[Row]) -> dict[str, str]:
     return out
 
 
-def _header(rows: list[Row]) -> ReportHeader:
-    end = next((i for i, row in enumerate(rows) if _title(row)), len(rows))
+def _header(rows: list[Row], profile: FormatProfile) -> tuple[ReportHeader, _Redactor]:
+    end = next((i for i, row in enumerate(rows) if _title(row, profile)), len(rows))
     values = _labelled(rows[:end])
-    account = re.match(r"^(\d+) ?\((.+)\)$", values.get("Account:", ""))
+    labels = profile.header_labels
+    account = re.match(r"^(\d+) ?\((.+)\)$", values.get(labels["account"], ""))
     parts = [part.strip() for part in account.group(2).split(",")] if account else []
     if len(parts) < 4:
-        raise ReportParseError("The report header has no readable account line.")
+        raise ReportParseError(f"{UNSUPPORTED}: no readable account line.")
     try:
-        date = datetime.strptime(values.get("Date:", ""), "%Y.%m.%d %H:%M")
+        date = datetime.strptime(values.get(labels["date"], ""), "%Y.%m.%d %H:%M")
     except ValueError:
         date = None
-    return ReportHeader(
-        account_number=account.group(1),
+    number = account.group(1)
+    # The name is read only so that it can be removed from other text.
+    redact = _Redactor(values.get(labels["name"], ""), number)
+    header = ReportHeader(
+        account_masked="****" + number[-4:],
         currency=parts[0],
-        server=", ".join(parts[1:-2]),
-        account_type=parts[-2].lower(),
-        margin_mode=parts[-1],
-        company=values.get("Company:", ""),
+        server=redact(", ".join(parts[1:-2])),
+        account_type=_word(parts[-2], profile),
+        margin_mode=_word(parts[-1], profile),
+        company=redact(values.get(labels["company"], "")),
         report_date_local=date,
     )
+    return header, redact
 
 
-def _summary(rows: list[Row]) -> ReportSummary:
+def _summary(rows: list[Row], profile: FormatProfile) -> ReportSummary:
     # after the last data section and before "Results"
-    start = next(i for i, row in enumerate(rows) if _title(row) == "Deals")
-    end = next((i for i, row in enumerate(rows) if _title(row) == "Results"), len(rows))
-    values = _labelled(rows[start:end])
-    found = {name: _number(values[lb]) for lb, name in SUMMARY_LABELS.items() if lb in values}
+    start = _find(rows, "Deals", profile)
+    end = _find(rows, "Results", profile)
+    values = _labelled(rows[start : len(rows) if end is None else end])
+    found = {
+        key: _number(values[label])
+        for key, label in profile.summary_labels.items()
+        if label in values
+    }
     if "balance" not in found or "equity" not in found:
         raise ReportParseError("The report has no account summary (the file may be cut off).")
     return ReportSummary(**found)
 
 
-def _points(rows_by_section: dict[str, list[Record]]) -> dict[str, float]:
+def _points(records: list[_Record], profile: FormatProfile) -> dict[str, float]:
     """Each symbol's price step, from the most decimals the report shows for it."""
     decimals: dict[str, int] = {}
-    keys = ("Price", "Price_2", "S / L", "T / P")
-    for name, records in rows_by_section.items():
-        for r in records:
-            for key in keys:
-                text = r.get(key, "")
-                if name == "Orders" and text == "market":
-                    continue
-                places = len(f"{_number(text):.8f}".rstrip("0").split(".")[1]) if text else 0
-                decimals[r["Symbol"]] = max(decimals.get(r["Symbol"], 0), places)
+    for r in records:
+        symbol = r["symbol"]
+        for key in ("price", "close_price", "sl", "tp"):
+            text = r[key]
+            if not symbol or not text or _word(text, profile) == "market":
+                continue
+            places = len(f"{_number(text):.8f}".rstrip("0").split(".")[1])
+            decimals[symbol] = max(decimals.get(symbol, 0), places)
     return {symbol: 10.0**-places for symbol, places in decimals.items()}
+
+
+def _missing_cells(section: str, records: list[_Record]) -> list[Issue]:
+    issues = []
+    for row, record in enumerate(records, 1):
+        missing = record.common["missing_fields"]
+        if missing:
+            message = (
+                f"Row {row} of {section} is shorter than its header; missing: {', '.join(missing)}."
+            )
+            issues.append(Issue("missing_cells", "warning", section, row, message))
+    return issues
+
+
+def _profile_of(rows: list[Row]) -> FormatProfile:
+    for profile in PROFILES:
+        if any([text for text, _ in row if text] == [profile.report_title] for row in rows):
+            return profile
+    raise ReportParseError(f"{UNSUPPORTED}: not an MT5 Trade History Report in a known language.")
 
 
 def parse_report(data: bytes) -> ParsedReport:
     """Parses the bytes of an exported report. Raises ``ReportParseError``."""
-    rows, is_xlsx = read_rows(data)
-    if not any([text for text, _ in row if text] == [TITLE] for row in rows):
-        raise ReportParseError("Not an MT5 Trade History Report, or not in English.")
+    rows = read_rows(data)
+    profile = _profile_of(rows)
+    issues: list[Issue] = []
     try:
-        header = _header(rows)
-        sections = {name: _section(rows, name, is_xlsx) for name in REQUIRED_SECTIONS}
-        positions = [_position(r) for r in sections["Positions"]]
-        orders = [_order(r) for r in sections["Orders"]]
-        deals = [_deal(r) for r in sections["Deals"]]
-        summary = _summary(rows)
-        points = _points(sections)
+        header, redact = _header(rows, profile)
+        sections: dict[str, list[_Record]] = {}
+        for name in REQUIRED_SECTIONS:
+            records = _section(rows, name, profile, redact)
+            if records is None:
+                raise ReportParseError(f"{UNSUPPORTED}: no {name} section.")
+            sections[name] = records
+            issues += _missing_cells(name, records)
+        positions = [_position(r, profile) for r in sections["Positions"]]
+        orders = [_order(r, profile) for r in sections["Orders"]]
+        deals = [_deal(r, profile) for r in sections["Deals"]]
+        summary = _summary(rows, profile)
+        points = _points([r for records in sections.values() for r in records], profile)
     except ReportParseError:
         raise
     except (ValueError, KeyError, OverflowError):
         # "from None": the original message could quote the report's contents
         raise ReportParseError("The report has a value that cannot be read.") from None
 
-    warnings = link(positions, orders, deals, points)
+    # These two have not been checked on a real report: a problem in them is not fatal.
+    optional: dict[str, list] = {}
+    builders = {"Open Positions": _open_position, "Working Orders": _working_order}
+    for name, build in builders.items():
+        optional[name] = []
+        try:
+            records = _section(rows, name, profile, redact)
+            if records is None:
+                continue
+            optional[name] = [build(r, profile) for r in records]
+        except (ReportParseError, ValueError, OverflowError):
+            message = f"The {name} section could not be read."
+            issues.append(Issue("section_unreadable", "error", name, None, message))
+            continue
+        issues += _missing_cells(name, records)
+        message = f"The {name} section was parsed but is untested on a real report."
+        issues.append(Issue("section_untested", "info", name, None, message))
+
+    issues += link(positions, orders, deals, points, profile)
     if header.margin_mode != "Hedge":
-        warnings.append("not a hedge account: linking of positions to deals is unverified")
-    for name in ("Open Positions", "Working Orders"):
-        if any(_title(row) == name for row in rows):
-            warnings.append(f"the {name} section is not parsed")
+        message = "Not a hedge account: linking of positions to deals is unverified."
+        issues.append(Issue("netting_account", "warning", None, None, message))
 
     balance_operations = [
-        BalanceOperation(d.ticket, d.time, d.time_utc, d.type, d.profit, d.comment)
+        BalanceOperation(
+            d.ticket,
+            d.time,
+            d.type,
+            d.profit,
+            d.comment,
+            raw_cells=d.raw_cells,
+            missing_fields=d.missing_fields,
+        )
         for d in deals
-        if not d.symbol
+        if d.symbol == ""
     ]
-    return ParsedReport(header, positions, orders, deals, balance_operations, summary, warnings)
+    return ParsedReport(
+        profile=profile.name,
+        header=header,
+        positions=positions,
+        orders=orders,
+        deals=deals,
+        balance_operations=balance_operations,
+        open_positions=optional["Open Positions"],
+        working_orders=optional["Working Orders"],
+        summary=summary,
+        issues=issues,
+    )

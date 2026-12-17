@@ -2,8 +2,8 @@
 
 import csv
 import io
-from dataclasses import replace
-from datetime import UTC, datetime
+from dataclasses import asdict, replace
+from datetime import datetime
 
 import pytest
 
@@ -18,10 +18,13 @@ FACTS = csv_rows("scenario_facts.csv")
 
 
 def test_html_and_xlsx_agree(html, xlsx):
-    assert [replace(p, comment=None) for p in html.positions] == xlsx.positions
-    assert html.orders == xlsx.orders
-    assert html.deals == xlsx.deals
-    assert html.balance_operations == xlsx.balance_operations
+    # the cell layouts differ between the formats, and only HTML has position comments
+    assert [replace(p, comment=None, raw_cells=()) for p in html.positions] == [
+        replace(p, raw_cells=()) for p in xlsx.positions
+    ]
+    for name in ("orders", "deals", "balance_operations"):
+        first, second = ([replace(r, raw_cells=()) for r in getattr(x, name)] for x in (html, xlsx))
+        assert first == second
     assert html.summary == xlsx.summary
     # the two files were exported a minute apart
     assert replace(html.header, report_date_local=None) == replace(
@@ -33,9 +36,9 @@ def test_counts_and_header(report):
     assert len(report.positions) == 31
     assert len(report.deals) == 64
     assert [b.amount for b in report.balance_operations] == [10000.0]
-    assert report.warnings == []
+    assert report.issues == []
     header = report.header
-    assert (header.account_number, header.currency) == ("100000001", "USD")
+    assert (header.account_masked, header.currency) == ("****0001", "USD")
     assert (header.account_type, header.margin_mode) == ("demo", "Hedge")
     assert report.summary.balance == report.summary.equity == 9704.30
 
@@ -90,7 +93,23 @@ def test_facts(report, fact):
     assert position.close_reason == fact["close_reason"].replace("/", "_or_")
 
 
-def test_server_time_is_converted_to_utc(report):
+def test_times_are_the_report_times_without_a_zone(report):
     position = {p.ticket: p for p in report.positions}[424331707]
     assert position.open_time == datetime(2026, 12, 17, 21, 45, 20)
-    assert position.open_time_utc == datetime(2026, 12, 17, 19, 45, 20, tzinfo=UTC)
+    assert position.open_time.tzinfo is None
+
+
+def test_identity_is_never_kept(report):
+    for text in (repr(report), str(report), str(asdict(report))):
+        assert "Test Trader" not in text
+        assert "100000001" not in text
+
+
+def test_rows_keep_their_cells(report):
+    rows = report.positions + report.orders + report.deals + report.balance_operations
+    assert all(r.raw_cells and r.missing_fields == () for r in rows)
+    assert "424291440" in report.positions[0].raw_cells
+
+
+def test_stops_that_lock_profit(report):
+    assert [p.ticket for p in report.positions if p.sl_locks_profit] == []

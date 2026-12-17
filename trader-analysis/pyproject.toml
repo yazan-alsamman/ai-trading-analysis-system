@@ -7,10 +7,7 @@ name = "trader-analysis"
 version = "0.1.0"
 # same as ai-service
 requires-python = ">=3.12"
-dependencies = [
-  # zoneinfo("Europe/Athens") has no system time zone database on Windows
-  "tzdata>=2024.1",
-]
+dependencies = []  # standard library only
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]

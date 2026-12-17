@@ -66,7 +66,8 @@ def test_bad_reports_raise_without_leaking_identity(old, new):
     assert caught.value.__suppress_context__ or caught.value.__context__ is None
 
 
-def test_mismatched_deal_profit_is_a_warning_not_an_error():
+def test_mismatched_deal_profit_is_an_issue_not_an_error():
     # P1's position profit, -7.50
     report = parse_report(edited_html(">-7.50<", ">-7.00<"))
-    assert report.warnings == ["position 424334859: deal profits do not add up to the position"]
+    found = [(i.code, i.severity, i.section, i.row) for i in report.issues]
+    assert found == [("profit_mismatch", "warning", "Positions", 25)]

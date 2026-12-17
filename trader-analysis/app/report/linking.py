@@ -7,7 +7,8 @@ volume and volume-weighted price; profit and commission break ties.
 from collections import defaultdict
 from collections.abc import Iterator
 
-from app.report.models import Deal, Order, Position, SlStatus
+from app.report.models import Deal, Issue, Order, Position, SlStatus
+from app.report.profiles import FormatProfile
 
 MONEY_TOLERANCE = 0.01 + 1e-9
 SEARCH_LIMIT = 200_000  # partial-close combinations tried per position
@@ -23,12 +24,17 @@ def _price_ok(deals: list[Deal], position: Position, point: float) -> bool:
     return abs(average - position.close_price) <= point * (1 + 1e-6)
 
 
+def _sums_to(values: list[float | None], expected: float | None) -> bool:
+    if expected is None or None in values:
+        return False
+    return abs(sum(values) - expected) <= MONEY_TOLERANCE
+
+
 def _money_ok(entries: list[Deal], exits: list[Deal], position: Position) -> tuple[bool, bool]:
-    profit = sum(d.profit for d in entries + exits)
-    commission = sum(d.commission for d in entries + exits)
+    deals = entries + exits
     return (
-        abs(profit - position.profit) <= MONEY_TOLERANCE,
-        abs(commission - position.commission) <= MONEY_TOLERANCE,
+        _sums_to([d.profit for d in deals], position.profit),
+        _sums_to([d.commission for d in deals], position.commission),
     )
 
 
@@ -65,6 +71,11 @@ def _combinations(candidates: list[Deal], position: Position) -> Iterator[list[D
     yield from walk(0, target)
 
 
+def _matchable(p: Position) -> bool:
+    needed = (p.ticket, p.symbol, p.side, p.volume, p.open_time, p.close_time, p.close_price)
+    return None not in needed
+
+
 def _match_exits(
     positions: list[Position],
     deals: list[Deal],
@@ -73,7 +84,9 @@ def _match_exits(
 ) -> dict[int, list[Deal]]:
     outs: dict[tuple[str, str], list[Deal]] = defaultdict(list)
     for d in deals:
-        if d.direction.startswith("out") and d.volume and d.price is not None:
+        if None in (d.ticket, d.time, d.symbol, d.type, d.volume, d.price):
+            continue
+        if d.direction == "out" and d.volume:
             outs[(d.symbol, d.type)].append(d)
 
     used: set[int] = set()
@@ -91,7 +104,7 @@ def _match_exits(
         matched[p.ticket] = sorted(exits, key=lambda d: (d.time, d.ticket))
         used.update(d.ticket for d in exits)
 
-    ordered = sorted(positions, key=lambda p: p.ticket)
+    ordered = sorted((p for p in positions if _matchable(p)), key=lambda p: p.ticket)
     # Whole closes first, so a partially closed position cannot take another position's only deal.
     for p in ordered:
         singles = [
@@ -99,7 +112,7 @@ def _match_exits(
             for d in candidates(p)
             if d.time == p.close_time
             and _units(d.volume) == _units(p.volume)
-            and _price_ok([d], p, points[p.symbol])
+            and _price_ok([d], p, points.get(p.symbol, 0.0))
         ]
         if singles:
             singles.sort(key=lambda d: (not all(_money_ok(entries[p.ticket], [d], p)), d.ticket))
@@ -110,7 +123,7 @@ def _match_exits(
             continue
         fallback = None
         for combo in _combinations(candidates(p), p):
-            if not _price_ok(combo, p, points[p.symbol]):
+            if not _price_ok(combo, p, points.get(p.symbol, 0.0)):
                 continue
             if all(_money_ok(entries[p.ticket], combo, p)):
                 fallback = combo
@@ -121,10 +134,11 @@ def _match_exits(
     return matched
 
 
-def _close_reason(comment: str) -> str:
-    words = comment.strip().lower().lstrip("[").split()
-    tag = words[0].rstrip("]:") if words and comment.strip().startswith("[") else ""
-    return {"sl": "sl", "tp": "tp", "so": "stop_out"}.get(tag, "manual_or_unknown")
+def _close_reason(comment: str, profile: FormatProfile) -> str:
+    text = comment.strip()
+    words = text[1:].lower().split() if text.startswith("[") else []
+    tag = words[0].rstrip("]:") if words else ""
+    return profile.close_tags.get(tag, "manual_or_unknown")
 
 
 def _sl_status(position: Position, point: float) -> SlStatus:
@@ -132,7 +146,7 @@ def _sl_status(position: Position, point: float) -> SlStatus:
     if initial is None:
         return "none" if final is None else "added_after_entry"
     if final is None:
-        return "widened"  # removed: the risk is no longer limited
+        return "removed"
     if abs(final - initial) <= point / 2:
         return "unchanged"
     # Distance on the losing side of the entry; a stop moved into profit is negative (tighter).
@@ -142,47 +156,62 @@ def _sl_status(position: Position, point: float) -> SlStatus:
     return "widened" if after > before else "tightened"
 
 
+def _sl_locks_profit(position: Position) -> bool | None:
+    if "sl" in position.missing_fields or None in (position.side, position.open_price):
+        return None
+    if position.final_sl is None:
+        return False
+    direction = 1 if position.side == "buy" else -1
+    return direction * (position.final_sl - position.open_price) >= 0
+
+
 def link(
     positions: list[Position],
     orders: list[Order],
     deals: list[Deal],
     points: dict[str, float],
-) -> list[str]:
-    """Fills the derived fields of ``positions`` and returns the warnings."""
-    warnings: list[str] = []
-    by_order = {o.ticket: o for o in orders}
+    profile: FormatProfile,
+) -> list[Issue]:
+    """Fills the derived fields of ``positions`` and returns the issues."""
+    issues: list[Issue] = []
+    by_order = {o.ticket: o for o in orders if o.ticket is not None}
     ins: dict[int, list[Deal]] = defaultdict(list)
     for d in deals:
-        if d.direction == "in" and d.order is not None:
+        if d.direction == "in" and d.order is not None and d.ticket is not None:
             ins[d.order].append(d)
     entries = {p.ticket: ins.get(p.ticket, []) for p in positions}
     exits = _match_exits(positions, deals, entries, points)
 
-    for p in positions:
+    for row, p in enumerate(positions, 1):
+
+        def report(code: str, message: str, row: int = row) -> None:
+            issues.append(Issue(code, "warning", "Positions", row, message))
+
+        p.sl_locks_profit = _sl_locks_profit(p)
         opening = by_order.get(p.ticket)
         if opening is None:
-            warnings.append(f"position {p.ticket}: opening order not found, initial stops unknown")
+            report("opening_order_missing", "Opening order not found; initial stops unknown.")
         else:
             p.initial_sl, p.initial_tp = opening.sl, opening.tp
-            p.sl_status = _sl_status(p, points[p.symbol])
-            if p.initial_sl is not None and p.final_sl is None:
-                warnings.append(f"position {p.ticket}: stop loss removed after entry")
+            known = "sl" not in p.missing_fields + opening.missing_fields
+            if known and None not in (p.side, p.open_price):
+                p.sl_status = _sl_status(p, points.get(p.symbol, 0.0))
 
         entry, out = entries[p.ticket], exits.get(p.ticket, [])
         p.entry_deals = tuple(d.ticket for d in entry)
         p.exit_deals = tuple(d.ticket for d in out)
-        p.fee = round(sum(d.fee for d in entry + out), 2)
+        p.fee = round(sum(d.fee or 0.0 for d in entry + out), 2)
         if not entry:
-            warnings.append(f"position {p.ticket}: entry deal not found")
+            report("entry_deal_missing", "Entry deal not found.")
         if not out:
-            warnings.append(f"position {p.ticket}: exit deals not found")
+            report("exit_deals_missing", "Exit deals not found.")
             continue
-        p.exit_comment = out[-1].comment
-        p.close_reason = _close_reason(p.exit_comment)
+        p.exit_comment = out[-1].comment or ""
+        p.close_reason = _close_reason(p.exit_comment, profile)
         if entry:
             profit_ok, commission_ok = _money_ok(entry, out, p)
             if not profit_ok:
-                warnings.append(f"position {p.ticket}: deal profits do not add up to the position")
+                report("profit_mismatch", "Deal profits do not add up to the position's.")
             if not commission_ok:
-                warnings.append(f"position {p.ticket}: deal commissions do not add up")
-    return warnings
+                report("commission_mismatch", "Deal commissions do not add up to the position's.")
+    return issues

@@ -1,7 +1,8 @@
 """Typed output of the parser.
 
-``*_time`` fields are naive server time (Europe/Athens), ``*_time_utc`` the same instant as an
-aware UTC datetime. Money is in the account currency. An empty S/L or T/P is ``None``.
+All times are naive report (broker server) times, exactly as written: no time zone is assumed.
+Money is in the account currency. An empty S/L or T/P is ``None``. A field is also ``None`` when
+the row was too short to have its cell; ``missing_fields`` names those.
 """
 
 from dataclasses import dataclass, field
@@ -10,14 +11,25 @@ from typing import Literal
 
 from app.report.symbols import is_gold_symbol
 
-Side = Literal["buy", "sell"]
 CloseReason = Literal["sl", "tp", "stop_out", "manual_or_unknown"]
-SlStatus = Literal["none", "added_after_entry", "widened", "tightened", "unchanged"]
+SlStatus = Literal["none", "added_after_entry", "widened", "tightened", "unchanged", "removed"]
+Severity = Literal["info", "warning", "error"]
+
+
+@dataclass
+class Issue:
+    code: str
+    severity: Severity
+    section: str | None
+    row: int | None  # 1-based data row within the section
+    message: str
 
 
 @dataclass
 class ReportHeader:
-    account_number: str
+    """The owner's name and the full account number are never kept."""
+
+    account_masked: str  # "****" and the last 4 digits
     currency: str
     server: str
     account_type: str  # "demo" or "real"
@@ -27,98 +39,129 @@ class ReportHeader:
     report_date_local: datetime | None
 
 
+@dataclass(kw_only=True)
+class _Row:
+    raw_cells: tuple[str, ...] = ()  # the row's cell texts, identity removed
+    missing_fields: tuple[str, ...] = ()
+
+
+class _Symbol:
+    symbol: str | None
+
+    @property
+    def is_gold(self) -> bool:
+        return self.symbol is not None and is_gold_symbol(self.symbol)
+
+
 @dataclass
-class Position:
-    ticket: int
-    symbol: str
-    side: Side
-    volume: float
-    open_time: datetime
-    open_time_utc: datetime
-    open_price: float
-    close_time: datetime
-    close_time_utc: datetime
-    close_price: float
+class Position(_Row, _Symbol):
+    ticket: int | None
+    symbol: str | None
+    side: str | None  # "buy" or "sell"
+    volume: float | None
+    open_time: datetime | None
+    open_price: float | None
+    close_time: datetime | None
+    close_price: float | None
     final_sl: float | None
     final_tp: float | None
-    commission: float
-    swap: float
-    profit: float
+    commission: float | None
+    swap: float | None
+    profit: float | None
     comment: str | None = None  # HTML reports only
     # Filled from the Orders and Deals sections.
     fee: float = 0.0
     initial_sl: float | None = None
     initial_tp: float | None = None
-    sl_status: SlStatus | None = None  # None: the opening order is not in the report
+    sl_status: SlStatus | None = None  # None: cannot be told from this report
+    sl_locks_profit: bool | None = None  # final stop at or beyond entry in the trade's favour
     entry_deals: tuple[int, ...] = ()
     exit_deals: tuple[int, ...] = ()
     close_reason: CloseReason = "manual_or_unknown"
     exit_comment: str = ""  # raw comment of the last exit deal
 
     @property
-    def is_gold(self) -> bool:
-        return is_gold_symbol(self.symbol)
-
-    @property
-    def net_pnl(self) -> float:
+    def net_pnl(self) -> float | None:
+        if self.profit is None or self.commission is None or self.swap is None:
+            return None
         return round(self.profit + self.commission + self.swap + self.fee, 2)
 
 
 @dataclass
-class Order:
-    ticket: int
-    symbol: str
-    type: str  # "buy", "sell limit", ...
-    volume_requested: float
-    volume_filled: float
+class Order(_Row, _Symbol):
+    ticket: int | None
+    symbol: str | None
+    type: str | None  # "buy", "sell limit", ...
+    volume_requested: float | None
+    volume_filled: float | None
     price: float | None  # None: "market"
     sl: float | None
     tp: float | None
-    open_time: datetime
-    open_time_utc: datetime
-    done_time: datetime
-    done_time_utc: datetime
-    state: str  # "filled", "canceled"
-    comment: str
-
-    @property
-    def is_gold(self) -> bool:
-        return is_gold_symbol(self.symbol)
+    open_time: datetime | None
+    done_time: datetime | None
+    state: str | None  # "filled", "canceled"
+    comment: str | None
 
 
 @dataclass
-class Deal:
-    ticket: int
-    time: datetime
-    time_utc: datetime
-    symbol: str  # empty for balance operations
-    type: str  # "buy", "sell", "balance", ...
-    direction: str  # "in", "out", ...; empty for balance operations
+class Deal(_Row, _Symbol):
+    ticket: int | None
+    time: datetime | None
+    symbol: str | None  # empty for balance operations
+    type: str | None  # "buy", "sell", "balance", ...
+    direction: str | None  # "in", "out", ...; empty for balance operations
     volume: float | None
     price: float | None
     order: int | None
-    commission: float
-    fee: float
-    swap: float
-    profit: float
-    balance: float
-    comment: str
-
-    @property
-    def is_gold(self) -> bool:
-        return is_gold_symbol(self.symbol)
+    commission: float | None
+    fee: float | None
+    swap: float | None
+    profit: float | None
+    balance: float | None
+    comment: str | None
 
 
 @dataclass
-class BalanceOperation:
+class BalanceOperation(_Row):
     """A deal with no symbol: deposit, withdrawal, credit, correction."""
 
-    ticket: int
-    time: datetime
-    time_utc: datetime
-    type: str
-    amount: float
-    comment: str
+    ticket: int | None
+    time: datetime | None
+    type: str | None
+    amount: float | None
+    comment: str | None
+
+
+@dataclass
+class OpenPosition(_Row, _Symbol):
+    ticket: int | None
+    symbol: str | None
+    side: str | None
+    volume: float | None
+    open_time: datetime | None
+    open_price: float | None
+    sl: float | None
+    tp: float | None
+    current_price: float | None
+    swap: float | None
+    profit: float | None  # floating
+    comment: str | None
+
+
+@dataclass
+class WorkingOrder(_Row, _Symbol):
+    ticket: int | None
+    symbol: str | None
+    type: str | None
+    volume_requested: float | None
+    volume_filled: float | None
+    price: float | None
+    sl: float | None
+    tp: float | None
+    open_time: datetime | None
+    current_price: float | None
+    state: str | None
+    comment: str | None
 
 
 @dataclass
@@ -134,10 +177,13 @@ class ReportSummary:
 
 @dataclass
 class ParsedReport:
+    profile: str
     header: ReportHeader
     positions: list[Position]
     orders: list[Order]
     deals: list[Deal]
     balance_operations: list[BalanceOperation]
+    open_positions: list[OpenPosition]
+    working_orders: list[WorkingOrder]
     summary: ReportSummary
-    warnings: list[str] = field(default_factory=list)
+    issues: list[Issue] = field(default_factory=list)

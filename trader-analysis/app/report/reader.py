@@ -102,12 +102,12 @@ def _xlsx_rows(data: bytes) -> list[Row]:
     return rows
 
 
-def read_rows(data: bytes) -> tuple[list[Row], bool]:
-    """``(rows, is_xlsx)``. XLSX cells keep their column index; HTML cells are in order."""
+def read_rows(data: bytes) -> list[Row]:
+    """XLSX cells keep their column index; HTML cells are in order."""
     if data[:2] != b"PK":
-        return _html_rows(data), False
+        return _html_rows(data)
     try:
-        return _xlsx_rows(data), True
+        return _xlsx_rows(data)
     except ReportParseError:
         raise
     except Exception:  # any zip / XML fault means a damaged file
