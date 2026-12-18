@@ -182,6 +182,11 @@ def _link_opening(
         issues.append(Issue("opening_order_missing", "warning", section, row, message))
     else:
         position.initial_sl, position.initial_tp = opening.sl, opening.tp
+        # The order row's Open Time is the PLACEMENT of a pending order; its fill time and price
+        # are the position's own (from the Positions and Deals rows), which stay untouched.
+        market = opening.type in ("buy", "sell")
+        position.opened_by = "market" if market else opening.type
+        position.order_placed_time = None if market else opening.open_time
         known = "sl" not in position.missing_fields + opening.missing_fields
         if known and None not in (position.side, position.open_price):
             position.sl_status = _sl_status(position, points.get(position.symbol, 0.0))

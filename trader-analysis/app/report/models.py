@@ -82,6 +82,10 @@ class Position(_Row, _Symbol):
     exit_deals: tuple[int, ...] = ()
     close_reason: CloseReason = "manual_or_unknown"
     exit_comment: str = ""  # raw comment of the last exit deal
+    # How it was opened: "market", or the pending order's type ("buy limit", "sell stop", ...).
+    # Entry time and price are the fill's (the Positions and Deals rows), never the order row's.
+    opened_by: str | None = None
+    order_placed_time: datetime | None = None  # a pending order's placement time; else None
 
     @property
     def net_pnl(self) -> float | None:
@@ -155,6 +159,8 @@ class OpenPosition(_Row, _Symbol):
     sl_status: SlStatus | None = None
     sl_locks_profit: bool | None = None
     entry_deals: tuple[int, ...] = ()
+    opened_by: str | None = None
+    order_placed_time: datetime | None = None
 
     @property
     def final_sl(self) -> float | None:

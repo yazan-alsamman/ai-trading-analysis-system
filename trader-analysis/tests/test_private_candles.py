@@ -58,7 +58,10 @@ def test_the_server_clock_in_2025_and_2026(source, day, hours):
     assert source.clock.offset_at(minutes) == hours
 
 
-@pytest.mark.parametrize("name", ["scenario_fxpro_demo.html", "scenario_fxpro_demo_open.xlsx"])
+@pytest.mark.parametrize(
+    "name",
+    ["scenario_fxpro_demo.html", "scenario_fxpro_demo_open.xlsx", "scenario_long_fxpro_demo.xlsx"],
+)
 def test_the_demo_is_two_hours_ahead(source, name):
     market = build_market(parse_report(fixture_bytes(name)), source, CONFIG.market)
     assert [(p.status, p.offset) for p in market.offsets.periods] == [("resolved", 2)]
@@ -86,7 +89,10 @@ def news_of(report, source):
     return evaluate_rules(report, ledger, CONFIG, calendar)
 
 
-@pytest.mark.parametrize("name", ["scenario_fxpro_demo.html", "scenario_fxpro_demo_open.xlsx"])
+@pytest.mark.parametrize(
+    "name",
+    ["scenario_fxpro_demo.html", "scenario_fxpro_demo_open.xlsx", "scenario_long_fxpro_demo.xlsx"],
+)
 def test_the_demo_has_no_news_hit_and_nothing_unavailable(source, name):
     rules = news_of(parse_report(fixture_bytes(name)), source)  # no High event on 17 Dec 2026
     assert [r for r in rules.results if r.rule == "M08"] == []
@@ -119,7 +125,10 @@ def check_context(report, result):
     assert {n.rule for n in result.notes} <= {"A01", "A02"}
 
 
-@pytest.mark.parametrize("name", ["scenario_fxpro_demo.html", "scenario_fxpro_demo_open.xlsx"])
+@pytest.mark.parametrize(
+    "name",
+    ["scenario_fxpro_demo.html", "scenario_fxpro_demo_open.xlsx", "scenario_long_fxpro_demo.xlsx"],
+)
 def test_the_demo_context_runs(source, name):
     report = parse_report(fixture_bytes(name))
     check_context(report, context_of(report, source))
@@ -134,7 +143,10 @@ def sources_of(source):
     return Sources(source, load_calendar(), "FxPro MT5 GOLD M1 export")
 
 
-@pytest.mark.parametrize("name", ["scenario_fxpro_demo.html", "scenario_fxpro_demo_open.xlsx"])
+@pytest.mark.parametrize(
+    "name",
+    ["scenario_fxpro_demo.html", "scenario_fxpro_demo_open.xlsx", "scenario_long_fxpro_demo.xlsx"],
+)
 def test_the_demo_report_with_the_real_candles_validates(source, name):
     result = analyse(fixture_bytes(name), sources_of(source), CONFIG, datetime(2026, 12, 18))
     assert validate_report(result) == []
