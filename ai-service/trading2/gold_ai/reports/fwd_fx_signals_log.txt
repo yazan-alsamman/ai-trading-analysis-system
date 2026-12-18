@@ -1,0 +1,80 @@
+fxpro frames 765081 5m bars 34 s
+lab 66379 37 s
+strat 23350 54 s
+levels 1012842 85 s
+six 7236
+total 1107009 2016-02-01 00:05:00+00:00 2026-11-05 22:00:00+00:00 111 s
+family
+LV:IFVG-15:break           203250
+LV:IFVG-15:rejection       125871
+LV:IFVG-1H:break            72563
+LV:PCT-0.25:break           65835
+LV:FIB:break                39442
+LV:RND-10:break             35967
+LV:PCT-0.5:break            33091
+LV:PREV-D:break             29723
+LV:IFVG-1H:rejection        29196
+LV:SWING-15:break           28968
+LV:ANC-D-0.5:break          27179
+LV:PIVOT:break              22989
+LV:FVG-15:break             22096
+LV:PCT-0.25:rejection       21598
+LAB:EMAX                    21486
+LAB:EMAX_R                  21486
+LV:SESS-A:break             20773
+LV:ANC-D-1:break            18914
+S:S5                        17202
+LV:PCT-1:break              16687
+LV:RND-25:break             14986
+LV:SESS-L:break             14432
+LV:FIB:rejection            12615
+LV:PREV-W:break             12182
+LV:RND-10:rejection         11740
+LAB:RSI2                    11667
+LV:PCT-0.5:rejection        10742
+LV:ANC-NY-0.5:break         10633
+LV:SWING-15:rejection        9340
+LV:PREV-D:rejection          8572
+LV:ANC-D-0.5:rejection       8383
+LV:ANC-NY-1:break            8310
+LV:PIVOT:rejection           7171
+LV:FVG-15:rejection          6936
+LV:RND-50:break              6632
+LV:SWING-1H:break            6622
+LV:SESS-A:rejection          6288
+LV:ANC-D-1:rejection         5725
+LV:PCT-1:rejection           5208
+LV:RND-25:rejection          4888
+LV:SESS-L:rejection          4494
+LAB:EXTREME                  3895
+LV:PREV-W:rejection          3634
+LV:ANC-NY-0.5:rejection      3388
+LAB:LVL4H                    3387
+LV:RND-100:break             3274
+LV:ANC-NY-1:rejection        2508
+LAB:PIVOT                    2126
+SIX:PIVOT                    2116
+LV:FVG-1H:break              2080
+LV:RND-50:rejection          2052
+SIX:ASIA                     1695
+LV:SWING-1H:rejection        1574
+S:S6                         1290
+S:S3                         1145
+SIX:LVL4H                    1141
+LV:RND-100:rejection         1014
+S:S1                          998
+SIX:PIVW                      994
+S:S4                          959
+LAB:NYMOM                     912
+S:S2                          795
+SIX:ROUND                     794
+LAB:NEWS830                   658
+LV:FVG-1H:rejection           618
+S:S7                          607
+SIX:PWHL                      496
+S:S8                          349
+LAB:SPREAD                    297
+LAB:GAP                       263
+LV:LIQ:break                   57
+LV:LIQ:rejection               11
+signals on the history CSV vs stored: new 1107009 stored 1107009 | {'both': 1108503, 'left_only': 0, 'right_only': 0}

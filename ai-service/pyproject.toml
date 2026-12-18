@@ -55,7 +55,9 @@ include = ["app*"]
 line-length = 100
 target-version = "py312"
 # Archived research notebooks: kept as run (their looks are disclosed in TRIALS.md); not linted.
-extend-exclude = ["notebooks"]
+# trading2: Fadi's gold engine research, imported with its history; frozen code (plans and
+# runners check fingerprints), Python 3.11, run from its own folder. Not linted here.
+extend-exclude = ["notebooks", "trading2"]
 
 [tool.ruff.format]
 # Frozen research code: reformatting would change ai-service/app/research after the news

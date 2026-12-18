@@ -1,0 +1,39 @@
+[pseudo] bars to 2026-11-05 21:59:00+00:00 (1s)
+[pseudo] LEVELS P1 22 (21s)
+[pseudo] T_LEVELS 19 (32s)
+[pseudo] T_TREND 158 (48s)
+{'TIMEGRID': 62302, 'NEAR-INV': 40556, 'PULLBACK': 28068, 'IMPULSE': 13546, 'LEVEL': 12683, 'DAYEXT': 8335, 'COMPRESS': 5543, 'SESSION': 2206}
+rows (236804, 36) unique minutes 118781
+  e rows (14s)
+{'REFPX': 17674, 'PREVBAR': 13526, 'MA-TURN': 9508, 'SECOND-PUSH': 3160, 'HTFEXT': 2080, 'SESSBRK': 2010, 'POSTNEWS': 1774}
+rows (88384, 36) unique minutes 44340
+  a3e rows (33s)
+  stop labels (35s)
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+Pre-registration: docs/INTRA_FX.md. One run. 37 parity-passing families feed 8 features. 2026 not scored.
+
+| book                |   picks/day |     R |     t |    totR |   skill |   book ret/DD |   portfolio Sharpe |   portfolio ret/DD |   portfolio maxDD |
+|:--------------------|------------:|------:|------:|--------:|--------:|--------------:|-------------------:|-------------------:|------------------:|
+| BASE INTRA-F-6 F15  |       8.527 | 0.279 | 6.779 | 523.967 |    0.26 |         4.732 |              3.516 |              6.807 |           -49.34  |
+| ARM F (+ consensus) |       8.373 | 0.297 | 7.137 | 547.411 |    0.29 |         5.422 |              3.64  |              6.907 |           -49.471 |
+
+**Arm F ADOPTED → one 2026 test**
+  arm F (296s)
+[pseudo] T_SWARM ARM F 1842 (348s)
+  levels 468 (6s)
+  t_trend 2742 (19s)
+{'TIMEGRID': 1955, 'NEAR-INV': 1330, 'PULLBACK': 910, 'IMPULSE': 449, 'LEVEL': 420, 'DAYEXT': 288, 'COMPRESS': 166, 'SESSION': 69}
+rows (7594, 39) unique minutes 3804
+  t_swarm 7594 (32s)
+[pseudo] raw sources (380s)
