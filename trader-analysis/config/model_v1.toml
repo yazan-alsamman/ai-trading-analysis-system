@@ -15,14 +15,17 @@ final_test_start = "2025-07-01"     # SEALED: to the end of the export. See ml/l
 [horizons.H-scalp]
 timeframe = "M1"
 barrier_minutes = 15
+entry_grid_minutes = 1      # entries at every M1 bar close
 
 [horizons.H-short]
 timeframe = "M5"
 barrier_minutes = 120
+entry_grid_minutes = 5      # entries at every M5 bar close
 
 [horizons.H-intraday]
 timeframe = "M15"
 barrier_minutes = 480
+entry_grid_minutes = 5      # entries at every M5 bar close (the ATR is of M15 bars)
 
 # Embargo between periods = longest time barrier + longest feature look-back, and at least
 # one full trading day. The look-back is a PLACEHOLDER until the feature step fixes it.
@@ -44,6 +47,24 @@ min_hours = 24
 # The price range, not tick volume, is the time evidence.
 [features_excluded]
 columns = ["tick_volume", "volume"]
+
+[labels]
+# Candidates and triple-barrier labels (step 3). PROVISIONAL.
+r_atr_multiple = 1.0                # R = this x ATR(14) of the horizon's timeframe (rule C01's ATR)
+loss_barrier_r = 1.0                # loss barrier at 1 R
+profit_barrier_r = 1.0              # X of the main label
+sensitivity_profit_barrier_r = 2.0  # X = 2, stored in the same pass
+spread_scale = 1.0                  # main
+sensitivity_spread_scales = [0.5, 2.0]
+break_margin_minutes = 30           # no entries from 30 min before the daily break to 30 min after
+lookback_pad_days = 14              # bars read before a period starts (past data only)
+# The feed stops a minute early before every closure in 2024-2025 (the last bar before the daily
+# break and the weekend is 16:58, not 16:59 New York; see the time check). A missing minute right
+# before a closure is therefore not a gap. Counted in the report ("edge minute").
+edge_minute_tolerance = 1
+weekend_min_closed_hours = 12       # a closure at least this long is the weekend
+chunk_elements = 6000000            # path cells (candidates x bars) processed at a time
+atr_check_samples = 300             # entries checked against the app's own ATR code at build time
 
 [lockbox]
 log = "ml/lockbox_log.jsonl"        # relative to the trader-analysis folder; committed, no data

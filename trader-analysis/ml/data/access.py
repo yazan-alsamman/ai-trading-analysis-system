@@ -37,7 +37,8 @@ class BarStore:
         """The dataset ``version`` (its id), or the most recently written one; None if absent."""
         folder = dataset_dir(private_dir)
         pattern = f"{PREFIX}{version}.parquet" if version else f"{PREFIX}*.parquet"
-        files = sorted(folder.glob(pattern), key=lambda f: (f.stat().st_mtime_ns, f.name))
+        found = (f for f in folder.glob(pattern) if ".gaps." not in f.name)
+        files = sorted(found, key=lambda f: (f.stat().st_mtime_ns, f.name))
         return cls(files[-1], config) if files else None
 
     @property

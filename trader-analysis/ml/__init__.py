@@ -32,3 +32,28 @@ def code_version() -> str:
     for name in _VERSIONED:
         digest.update((ROOT / name).read_bytes().replace(b"\r\n", b"\n"))
     return f"ml-{ML_VERSION}+{digest.hexdigest()[:12]}"
+
+
+_LABEL_SOURCES = (
+    "ml/config.py",
+    "ml/splits.py",
+    "ml/lockbox.py",
+    "ml/labels/atr.py",
+    "ml/labels/barriers.py",
+    "ml/labels/series.py",
+    "ml/labels/weights.py",
+    "ml/labels/pipeline.py",
+    "ml/labels/build.py",
+    "app/context/indicators.py",
+    "app/context/frames.py",
+    "app/market/schedule.py",
+)
+
+
+@cache
+def labels_code_version() -> str:
+    """The version of the code that makes labels (a change to any of its sources changes it)."""
+    digest = hashlib.sha256()
+    for name in _LABEL_SOURCES:
+        digest.update((ROOT / name).read_bytes().replace(b"\r\n", b"\n"))
+    return f"ml-labels-{ML_VERSION}+{digest.hexdigest()[:12]}"

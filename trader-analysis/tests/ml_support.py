@@ -78,3 +78,50 @@ def raw_arrays(server_minutes, **columns) -> dict[str, np.ndarray]:
 
 def server_minute(year, month, day, hour, minute) -> int:
     return minutes(datetime(year, month, day, hour, minute))
+
+
+# --- synthetic bars with known answers (labels) --------------------------------------------
+def open_minutes(start: datetime, end: datetime) -> np.ndarray:
+    """The UTC minutes in [start, end) that the gold schedule says are open."""
+    from ml.data import integrity as it
+
+    a, b = minutes(start), minutes(end)
+    grid = it.OpenMinutes(a, b, CONFIG.market)
+    every = np.arange(a, b, dtype=np.int64)
+    return every[grid.mask[every - grid.base]]
+
+
+def flat_table(times: np.ndarray, price=1900.0, half=0.5, spread_points=0, edits=None, flags=None):
+    """Bars at ``times`` (UTC minutes), each with range ``2 * half`` around a flat ``price``, so
+    the true range, and the ATR, is exactly ``2 * half``. ``edits``: {minute: {"h": .., "l": ..,
+    "c": .., "o": .., "sp": ..}}; ``flags``: {minute: flag bits}. A summary-flagged bar has no
+    prices, as in the dataset."""
+    from ml.data import bars as bars_mod
+    from ml.data import integrity as it
+
+    n = len(times)
+    o = np.full(n, price)
+    h = np.full(n, price + half)
+    lo = np.full(n, price - half)
+    c = np.full(n, price)
+    sp = np.full(n, spread_points, dtype=np.int64)
+    fl = np.zeros(n, dtype=np.uint8)
+    where = {int(m): i for i, m in enumerate(times)}
+    for minute, e in (edits or {}).items():
+        i = where[int(minute)]
+        o[i] = e.get("o", o[i])
+        h[i] = e.get("h", h[i])
+        lo[i] = e.get("l", lo[i])
+        c[i] = e.get("c", c[i])
+        sp[i] = e.get("sp", sp[i])
+    for minute, bits in (flags or {}).items():
+        fl[where[int(minute)]] |= bits
+    bars = bars_mod.Bars(
+        ts_utc=np.asarray(times, dtype=np.int64),
+        ts_server=np.asarray(times, dtype=np.int64) + 120,
+        open=o, high=h, low=lo, close=c,
+        tick_volume=np.full(n, 10), volume=np.full(n, 2500), spread_points=sp,
+        flags=fl, clock_table=None,
+    )  # fmt: skip
+    del it
+    return bars_mod.to_table(bars, {"dataset": {"id": "ds-synthetic"}})

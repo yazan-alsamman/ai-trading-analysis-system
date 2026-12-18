@@ -256,6 +256,28 @@ sealed one, and report counts only; the lockbox governs every model step.
 .\.venv\Scripts\python -m ml.data.build
 ```
 
+### Candidates and labels (`ml/labels/`, step 3)
+
+`python -m ml.labels.build` writes `private-data/ml/labels/labels_<id>.parquet` and `.report.json`
+for the training and validation periods only (the sealed period is never read; each period is read
+up to its own end through the access layer). Settings: `[labels]` and `[horizons.*]` in
+`config/model_v1.toml`.
+
+| File | Role |
+|---|---|
+| `atr.py` | Bars of M1/M5/M15 and Wilder's ATR on the last 200 closed bars for many entries at once; equal to `app.context.indicators.atr` on `Frames.closed_bars` (rule C01), checked in tests and on a sample at every build. |
+| `series.py` | Dense per-minute view of a period; the exclusions, counted by reason in a fixed order: embargo, purged, market closed, daily-break window (30 min either side), too little history, gap or flagged bar in the ATR look-back, label window crossing the daily break or the weekend, gap or flagged bar in the label window, zero ATR. |
+| `barriers.py` | Triple-barrier outcome on the M1 path: long at the ask on the bid path, short at the bid on the ask path; profit at X R, loss at 1 R; both in one bar is ambiguous. |
+| `weights.py` | Average uniqueness on the M1 grid; ambiguous samples get weight 0 and do not count. |
+| `pipeline.py`, `build.py` | The engine (`label_entries` refuses sealed entries before reading) and the build with its report. |
+
+Assumptions: R is 1 x ATR(14) with rule C01's 200-bar warm-up; the entry is at the close of a bar
+(= the open of the next M1 bar) and uses only bars closed by then; `t_end` is the close of the
+bar that touched, or `t + T`; the spread is the lowest in the bar (optimistic, hence the x0.5 and
+x2 variants); a missing minute right before a closure is not a gap (the feed stops a minute early
+in 2024-25; it is reported as `kept_only_thanks_to_edge_minute_tolerance`); a removed summary bar
+at a closed minute is not a gap, at an open minute it is.
+
 ## Privacy
 
 No trader data is stored by the system. The repository contains only anonymised fixtures. The

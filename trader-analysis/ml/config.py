@@ -18,6 +18,7 @@ class Horizon:
     name: str
     timeframe: str
     barrier: timedelta
+    entry_grid_minutes: int  # entries at every close of a bar of this many minutes
 
 
 @dataclass(frozen=True)
@@ -34,8 +35,10 @@ class ModelConfig:
     embargo: timedelta
     longest_barrier: timedelta
     data: dict
+    labels: dict
     time_check: dict
     market: dict  # [market] of rules_v1.toml
+    context: dict  # [context] of rules_v1.toml: ATR period and warm-up of rule C01
     sha256: str  # of both files: part of every dataset's version id
 
 
@@ -48,10 +51,16 @@ def load_model_config(model_path: Path = MODEL_PATH, rules_path: Path = RULES_PA
     text = model_path.read_bytes()
     raw = tomllib.loads(text.decode("utf-8"))
     with rules_path.open("rb") as file:
-        market = tomllib.load(file)["market"]
+        rules = tomllib.load(file)
+    market, context = rules["market"], rules["context"]
     periods = raw["periods"]
     horizons = {
-        name: Horizon(name, h["timeframe"], timedelta(minutes=h["barrier_minutes"]))
+        name: Horizon(
+            name,
+            h["timeframe"],
+            timedelta(minutes=h["barrier_minutes"]),
+            h["entry_grid_minutes"],
+        )
         for name, h in raw["horizons"].items()
     }
     longest = max(h.barrier for h in horizons.values())
@@ -72,10 +81,12 @@ def load_model_config(model_path: Path = MODEL_PATH, rules_path: Path = RULES_PA
         embargo=embargo,
         longest_barrier=longest,
         data=raw["data"],
+        labels=raw["labels"],
         time_check=raw["time_check"],
         market=market,
+        context=context,
         sha256=hashlib.sha256(
-            text.replace(b"\r\n", b"\n") + json.dumps(market, sort_keys=True).encode()
+            text.replace(b"\r\n", b"\n") + json.dumps([market, context], sort_keys=True).encode()
         ).hexdigest(),
     )
     ordered = [
