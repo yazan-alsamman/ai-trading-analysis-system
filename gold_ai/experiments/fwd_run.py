@@ -57,8 +57,9 @@ MODES = {"pseudo": ("2026-10-05", "2026-11-05"), "forward": ("2026-11-05", "2026
 START_UTC = {"pseudo": pd.Timestamp("2026-10-05 21:00", tz="UTC"), "forward": pd.Timestamp("2026-11-05 22:00", tz="UTC")}
 S_AMEND7 = 0.2
 FAM = {"T_LEVELS": "LEVELS"}
-JUDGE_RED = {"REF (BOOK5+TRIAD)": -4.98, "AMEND7: REF + 3 engines (s=0.2)": -4.36, "ADAPT": -5.77, "K3": -3.90}   # FORWARD_JUDGE.md
-PLANS = ["FORWARD_JUDGE.md", "FORWARD_SEAL.md", "UNIFIED_ENGINE_PLAN_AMEND7.md", "SETTING_BOOK_PLAN_AMEND1.md", "SETTING_BOOK_PLAN.md", "ADAPT_PLAN.md",
+JUDGE_RED = {"REF (BOOK5+TRIAD)": -4.98, "AMEND7: REF + 3 engines (s=0.2)": -4.36, "ADAPT": -5.77, "K3": -3.90,   # FORWARD_JUDGE.md
+             "BOOK5 alone (follow-up only)": -4.16}                                                                # FOLLOWUP_BOOK5.md
+PLANS = ["FOLLOWUP_BOOK5.md", "FORWARD_JUDGE.md", "FORWARD_SEAL.md", "UNIFIED_ENGINE_PLAN_AMEND7.md", "SETTING_BOOK_PLAN_AMEND1.md", "SETTING_BOOK_PLAN.md", "ADAPT_PLAN.md",
          "TREND_FILTER_PLAN.md", "UNIFIED_ENGINE_PLAN_AMEND4.md", "UNIFIED_ENGINE_PLAN_AMEND6.md"]
 AMEND1_FP = {"setting_book.py": "c532273442ba4134", "adapt_run.py": "a69d2e49855f191b", "adapt_scores.py": "188a171f04796789",
              "adapt_diag.py": "84a44a49b66e210d", "dd_brake.py": "6c3fe0f973156193", "trend_filter.py": "754c5dca1a843209",
@@ -118,6 +119,16 @@ def ref_daily(T: dict, days: pd.DatetimeIndex) -> pd.Series:
     rA = equal_risk(pd.DataFrame({"OURS": oA, "TRIAD": D["T_LEVELS"] + 0.5 * D["T_TREND"]}),
                     {"OURS": pd.Timestamp("2019-01-01"), "TRIAD": pd.Timestamp("2019-01-01")}, ["OURS", "TRIAD"], "2019-01")
     return pd.concat([rA[rA.index < "2024-01-01"], rB[rB.index >= "2024-01-01"]])
+
+
+def book5_daily(T: dict, days: pd.DatetimeIndex) -> pd.Series:
+    """FOLLOWUP_BOOK5.md: the BOOK5 part of ref_daily without TRIAD (A rules before 2024, B rules from 2024)."""
+    start = {"MODEL": pd.Timestamp("2018-01-01"), "$50": pd.Timestamp("2018-01-01"), "LEVELS": pd.Timestamp("2019-01-01"),
+             "COMP": pd.Timestamp("2016-01-01"), "ZONES": T["ZONES"]["t"].min()}
+    D = pd.DataFrame({n: d.groupby("t")["r"].sum().reindex(days, fill_value=0.0) for n, d in T.items()})
+    b5 = equal_risk(D, start, OURS, "2024-01")
+    oA = equal_risk(D, start, ["MODEL", "$50", "LEVELS", "COMP"], "2019-01")
+    return pd.concat([oA[oA.index < "2024-01-01"], b5[b5.index >= "2024-01-01"]])
 
 
 def zones_new(b: pd.DataFrame) -> pd.DataFrame:
@@ -312,6 +323,7 @@ def scorecard(B: dict, mode: str) -> pd.DataFrame:
     P = B["A7"]["P"]; P = P[P["t"].isin(nd)]
     three = B["A7"]["three"]; both = combine(B["ref"], three, S_AMEND7)
     rows = [{"book": "REF (BOOK5+TRIAD)", **card(w(B["ref"]), Rall.groupby("t").size().reindex(nd, fill_value=0), Rall["r"])},
+            {"book": "BOOK5 alone (follow-up only)", **card(w(book5_daily(B["R"], B["days"])))},
             {"book": "AMEND7: REF + 3 engines (s=0.2)", **card(w(both))},
             {"book": "AMEND7: 3 engines alone", **card(w(three), P.groupby("t").size().reindex(nd, fill_value=0), P["rr"])},
             {"book": "ADAPT", **card(w(A.groupby("t")["wr"].sum()), A.groupby("t").size().reindex(nd, fill_value=0), A["r"])},
@@ -329,9 +341,9 @@ def scorecard(B: dict, mode: str) -> pd.DataFrame:
         Pr = random_inside(T7, B["A7"]["P"], sd).assign(wr=lambda d: d["w"] * d["rr"])
         Dr = pd.DataFrame({f: Pr[Pr["engine"] == f].groupby("t")["wr"].sum().reindex(B["days"], fill_value=0.0) for f in FAMS})
         t3 = eq_risk(Dr); r3.append(card(w(t3))["sharpe"]); rb3.append(card(w(combine(B["ref"], t3, S_AMEND7)))["sharpe"])
-    rows.append({"book": f"AMEND7 luck: 3 random-inside median (beats 3 engines {int(np.sum(np.array(r3) >= rows[2]['sharpe']))}/20)",
+    rows.append({"book": f"AMEND7 luck: 3 random-inside median (beats 3 engines {int(np.sum(np.array(r3) >= rows[3]['sharpe']))}/20)",
                  "sharpe": float(np.median(r3))})
-    rows.append({"book": f"AMEND7 luck: REF + 3 random-inside median (beats REF+3 {int(np.sum(np.array(rb3) >= rows[1]['sharpe']))}/20)",
+    rows.append({"book": f"AMEND7 luck: REF + 3 random-inside median (beats REF+3 {int(np.sum(np.array(rb3) >= rows[2]['sharpe']))}/20)",
                  "sharpe": float(np.median(rb3))})
     S = pd.DataFrame(rows)
     def light(r):                                                    # FORWARD_JUDGE.md (frozen before the opening)
@@ -429,7 +441,7 @@ def main() -> None:
     L = [f"FORWARD scorecard ({mode}): new days {pd.Timestamp(B['hist']) + pd.Timedelta(days=1):%Y-%m-%d} .. {B['last']}",
          "fingerprints: " + ("all match" if not bad else "; ".join(bad)), "", S.round(3).to_string(index=False)]
     both = combine(B["ref"], B["A7"]["three"], S_AMEND7)
-    mon = {"REF": B["ref"], "AMEND7": both, "ADAPT": B["A"].groupby("t")["wr"].sum().reindex(B["days"], fill_value=0.0),
+    mon = {"REF": B["ref"], "BOOK5": book5_daily(B["R"], B["days"]), "AMEND7": both, "ADAPT": B["A"].groupby("t")["wr"].sum().reindex(B["days"], fill_value=0.0),
            "K3": B["E"].groupby("t")["r"].sum().reindex(B["days"], fill_value=0.0)}
     L += ["", "calendar months (FORWARD_JUDGE month rule; the last month is partial):"]
     for n, x in mon.items():
