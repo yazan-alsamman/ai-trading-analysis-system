@@ -152,9 +152,11 @@ def test_the_demo_report_with_the_real_candles_validates(source, name):
     assert validate_report(result) == []
     assert all(t["offset"]["status"] == "resolved" for t in result["trades"])
     assert result["data_quality"]["timestamp_grades"]["C"] == 0
-    assert result["candles"]["windows"] and all(
-        t["candle_windows"]["display"] for t in result["trades"]
-    )
+    assert result["candles"]["windows"]
+    # a trade has no chart only where the candle export has no bar (badge "no_bar"); the export
+    # ends before part of 2026-12-18
+    for t in result["trades"]:
+        assert t["candle_windows"]["display"] or t["price_badge"] == "no_bar"
     assert "Test Trader" not in dumps(result)
 
 
