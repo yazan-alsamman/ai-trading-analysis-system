@@ -1,0 +1,68 @@
+# Milestone 2: the offline entry-quality model (ml/). Splits, horizons, lockbox and the
+# training-bar loader. PROVISIONAL until validated. All dates are UTC; a period's end date is
+# INCLUSIVE (it ends at the start of the next day).
+version = "model_v1"
+
+[periods]
+data_first_date = "2016-01-19"      # bars before this date are not used
+train_start = "2021-09-01"
+train_end = "2024-08-31"
+validation_start = "2024-09-01"     # validation and walk-forward
+validation_end = "2025-06-30"
+final_test_start = "2025-07-01"     # SEALED: to the end of the export. See ml/lockbox.py
+
+# Time barrier = the longest a candidate's label window can run after its entry.
+[horizons.H-scalp]
+timeframe = "M1"
+barrier_minutes = 15
+
+[horizons.H-short]
+timeframe = "M5"
+barrier_minutes = 120
+
+[horizons.H-intraday]
+timeframe = "M15"
+barrier_minutes = 480
+
+# Embargo between periods = longest time barrier + longest feature look-back, and at least
+# one full trading day. The look-back is a PLACEHOLDER until the feature step fixes it.
+[embargo]
+longest_feature_lookback_hours = 24
+min_hours = 24
+
+[lockbox]
+log = "ml/lockbox_log.jsonl"        # relative to the trader-analysis folder; committed, no data
+frozen_dir = "ml/frozen"            # <model_version>.json must exist before the test opens
+
+[data]
+# Cleaning of the export (summary bars: assumption B30), the clock and the gold schedule come
+# from config/rules_v1.toml [market]; the values below are the loader's own.
+dataset_prefix = "bars_m1"
+row_group_rows = 500000
+parquet_compression = "zstd"
+max_cpu = 8
+# An isolated extreme jump that reverts: one bar whose close moves at least
+# max(jump_floor, jump_multiple x the trailing mean absolute 1-minute move) from the previous
+# close, and the next bar closes back within jump_revert_share of that move.
+jump_floor = 0.003                  # 0.3 % of price in one minute
+jump_multiple = 25.0
+jump_trailing_bars = 120
+jump_revert_share = 0.25
+# Gaps are classified by the open-market minutes missing between two bars.
+gap_buckets = [1, 5, 59]            # 1 / 2-5 / 6-59 / 60 or more
+# B30 verification: removed bars within this many minutes of a High event are listed.
+b30_event_window_minutes = 30
+b30_neighbour_bars = 60
+b30_fake_tick_multiple = 5.0        # a fake bar's ticks vs the busiest neighbouring bar
+
+[time_check]
+# On NFP and CPI releases the bar of the release minute must show a jump against the 30 minutes
+# that end 5 minutes before it.
+event_codes = ["US_NFP", "US_CPI"]
+baseline_minutes = 30
+baseline_gap_minutes = 5
+baseline_min_bars = 10
+tick_multiple = 3.0
+range_multiple = 3.0
+peak_window_minutes = 10
+control_shift_minutes = -90         # the same test at a time with no scheduled release

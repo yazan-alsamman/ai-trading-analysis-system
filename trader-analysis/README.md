@@ -217,6 +217,34 @@ candles. `tests/test_snapshots.py` re-runs each fixture and requires an exact ma
 mismatch prints which rule, label or trade changed. The generation time is fixed, and the candles
 section is stored only as its SHA-256, so no price data is in the repository.
 
+## `ml/` - the offline entry-quality model (milestone 2, in progress)
+
+Separate from `app/`: `ml` may import `app`, never the reverse (a test enforces it). Needs
+`pip install -e ".[ml]"` (pyarrow, numpy). Generated datasets go to
+`TRADER_ANALYSIS_PRIVATE_DIR/ml/`, never into the repo. Settings: `config/model_v1.toml`.
+
+| File | Role |
+|---|---|
+| `ml/data/bars.py` | Training bar loader: the FxPro M1 export to cleaned bars with flags. Server time to UTC with the clock measured by `app/market/clock.py` (compared with Europe/Athens, not assumed). Summary bars (B30) stay as rows without prices, i.e. gaps. Dataset version id = source SHA-256 + code version + config. |
+| `ml/data/integrity.py` | Flags, never deletions: duplicate or out-of-order times, OHLC sanity, extreme one-bar jumps that revert, bars in closed market; missing open minutes (the daily break and weekend are closed, not gaps). |
+| `ml/data/verify.py`, `timecheck.py` | Data-quality report per year, the B30 check, the NFP/CPI release-minute check and the daily-break check. Counts and percentages only. |
+| `ml/data/build.py` | `python -m ml.data.build`: writes the Parquet dataset, `.quality.json` and `.gaps.parquet`. |
+| `ml/data/access.py` | The ONE reader of the dataset for candidates, labels, features, training, validation and evaluation. Calls the lockbox on every request. |
+| `ml/lockbox.py` | The final test (from 2025-07-01) is sealed: `LockboxSealedError` unless `open_final_test(reason, model_version)` ran in this process. Opening needs `ml/frozen/<model_version>.json` and is appended to `ml/lockbox_log.jsonl` (committed; no data). |
+| `ml/splits.py` | Periods, purging (label window crossing a boundary) and the embargo (8 h barrier + 24 h look-back, at least one day) on both sides of validation. A long and a short candidate of one timestamp always share a period. |
+
+Feature rule (enforced in the feature step, later): a feature may read bars before a period
+starts, but never a bar after the candidate's entry time (`BarStore.read_window` ends before it).
+
+`ml/` has its own bar loader and does not import `ai-service/app/data/mt5.py`: trader-analysis
+never imports team code (amendment 2, decision 1). This supersedes the design's loader-reuse line
+(assumption B32). The data checks (`ml/data/build.py`, `verify.py`) read every year, including the
+sealed one, and report counts only; the lockbox governs every model step.
+
+```powershell
+.\.venv\Scripts\python -m ml.data.build
+```
+
 ## Privacy
 
 No trader data is stored by the system. The repository contains only anonymised fixtures. The

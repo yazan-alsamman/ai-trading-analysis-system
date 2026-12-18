@@ -12,9 +12,11 @@ dependencies = ["tzdata>=2024.1; sys_platform == 'win32'"]  # standard library o
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
+# the offline model (ml/): never needed by app/
+ml = ["pyarrow>=17", "numpy>=2"]
 
 [tool.setuptools.packages.find]
-include = ["app*"]
+include = ["app*", "ml*"]
 
 [tool.ruff]
 line-length = 100

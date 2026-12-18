@@ -236,3 +236,14 @@ def test_m08_looks_at_high_events_only(tmp_path):
     assert calendar.near(datetime(2026, 3, 2, 13, 30), 5, importance="High") == []
     result = m08([entry(EVENT_LOCAL)], calendar)
     assert hits(result, "M08") == [] and statuses(result, "M08") == []
+
+
+def test_the_ninth_fomc_minutes_release_of_2025_is_the_december_meeting():
+    """Nine releases fall in 2025: the first is the December 2024 meeting's, the ninth 2025's."""
+    from app.news import load_calendar
+
+    events = load_calendar().events
+    minutes = [e for e in events if e.code == "US_FOMC_MINUTES" and e.time_utc.year == 2025]
+    assert len(minutes) == 9
+    assert minutes[0].reference_period == "2024-12" and minutes[8].reference_period == "2025-12"
+    assert minutes[8].time_utc.isoformat() == "2025-12-30T19:00:00"
