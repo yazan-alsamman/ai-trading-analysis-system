@@ -17,6 +17,8 @@ StatusCode = Literal[
     "insufficient_evidence",
     "excluded_non_gold",
     "not_assessable_initial_unknown",
+    "not_assessable_open_position_without_stop",
+    "not_applicable_netting",
 ]
 
 

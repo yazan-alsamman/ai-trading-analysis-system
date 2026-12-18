@@ -45,13 +45,31 @@ def _n_days(trades: list[Trade]) -> int:
     return len(set(_days(trades)))
 
 
-def _share(view: View, name: str, count: int, n: int, minimum: int, decide, **kwargs) -> Metric:
-    # n_effective (distinct days of the trades) is passed by the caller; the Wilson interval
-    # itself is still over n trades (see the evidence-unit note in the config)
-    """A share with its Wilson interval; ``decide(share, interval)`` is the condition."""
+def _share(
+    view: View,
+    name: str,
+    count: int,
+    n: int,
+    minimum: int,
+    decide,
+    *,
+    flags: list[bool] | None = None,
+    days: list[date] | None = None,
+    **kwargs,
+) -> Metric:
+    """A share; ``decide(share, interval)`` is the condition.
+
+    Over trades (``flags`` with each trade's report ``days``): the interval is a day-block
+    bootstrap, and the Wilson interval stays as a reference in the details. Over days (no flags):
+    Wilson, since the days are the units."""
     value = count / n if n else None
-    interval = stats.wilson(count, n, view.settings["confidence"]) if n else None
-    kwargs.setdefault("details", {})["count"] = count
+    wilson = stats.wilson(count, n, view.settings["confidence"]) if n else None
+    interval, basis = wilson, "wilson over days"
+    if flags is not None and n:
+        interval, clustered = stats.share_interval(flags, days, view.settings)
+        basis = "day-block bootstrap" if clustered else "not day-clustered"
+    details = kwargs.setdefault("details", {})
+    details.update({"count": count, "wilson": wilson, "interval_basis": basis})
     return metric(
         name,
         n,
@@ -173,13 +191,16 @@ def excessive_risk(view: View) -> Label:
     name = "share above the high-risk level"
     if view.usd:
         trades = _defined_risk(view)
+        over = [t.risk.risk_pct.value > s["risk_high_pct"] for t in trades]
         high = _share(
             view,
             name,
-            sum(t.risk.risk_pct.value > s["risk_high_pct"] for t in trades),
+            sum(over),
             len(trades),
             s["min_trades"],
             lambda _, interval: interval[0] >= s["risk_high_share"],
+            flags=over,
+            days=_days(trades),
             unit="trades with defined risk",
             excluded=len(view.trades) - len(trades),
             levels=[t.risk.risk_pct.level for t in trades],
@@ -198,6 +219,7 @@ def excessive_risk(view: View) -> Label:
     levels = _levels(judged) + [lv for h in view.hits["M01"] for lv in h.levels.values()]
     if any(t.position.sl_status == "initial_unknown" for t in judged):
         levels.append(Level.I)  # "no stop" then rests on the stop at closing
+    hit_m01 = {t for h in view.hits["M01"] for t in h.scope.positions}
     no_stop = _share(
         view,
         "share without any stop (M01)",
@@ -205,6 +227,8 @@ def excessive_risk(view: View) -> Label:
         len(judged),
         s["min_trades"],
         lambda _, interval: interval[0] >= s["no_stop_share"],
+        flags=[t.ticket in hit_m01 for t in judged],
+        days=_days(judged),
         excluded=len(view.trades) - len(judged),
         levels=levels,
         n_effective=_n_days(judged),
@@ -460,6 +484,8 @@ def _stop_at_entry(view: View, name: str, decide) -> Metric:
         len(known),
         view.settings["min_trades"],
         decide,
+        flags=[t.position.initial_sl is not None for t in known],
+        days=_days(known),
         excluded=len(view.trades) - len(known),
         levels=_levels(known),
         n_effective=_n_days(known),

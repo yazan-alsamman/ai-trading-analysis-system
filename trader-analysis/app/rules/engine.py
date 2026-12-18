@@ -50,6 +50,8 @@ def evaluate_rules(
         sequence_rules.redeposit_after_stop_out(context),
         sequence_rules.adding_to_a_loser(context),
         disposition(context),
+        sequence_rules.total_open_risk(context),
+        sequence_rules.hedge_lock(context),
     ]
     results = settle(outcomes, config.severity)
     statuses = [RuleStatus("*", "excluded_non_gold", (ticket,)) for ticket in context.excluded]

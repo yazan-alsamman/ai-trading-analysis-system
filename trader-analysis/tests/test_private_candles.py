@@ -170,3 +170,12 @@ def test_the_real_trader_report_validates(source, data):  # noqa: F811
     drawn = sum(t["candle_windows"]["display"] is not None for t in result["trades"])
     assert drawn == len(result["trades"]) and drawn > 800
     assert result == analyse_report(data.report, sources_of(source), CONFIG, stamp, "xlsx")
+
+
+@pytest.mark.parametrize("name", ["scenario_fxpro_demo.html", "scenario_long_fxpro_demo.xlsx"])
+def test_no_demo_position_has_m15_with_the_real_candles(source, name):
+    result = analyse(fixture_bytes(name), sources_of(source), CONFIG, datetime(2026, 12, 18))
+    assert not [h for h in result["rules"]["results"] if h["rule"] == "M15"]
+    # the equity needed is there: nothing waits for prices that the candles could give
+    pending = [s for s in result["rules"]["statuses"] if s["rule"] == "M15"]
+    assert not [s for s in pending if s["status"] == "pending_prices"]

@@ -325,3 +325,135 @@ def adding_to_a_loser(context: Context) -> Outcome:
         else:
             outcome.qualifying.add(t.ticket)
     return outcome
+
+
+CHANGED_STOPS = ("widened", "tightened", "removed")  # the stop moved during the trade's life
+
+
+def total_open_risk(context: Context) -> Outcome:
+    """M15: the risk of every gold position open at an entry, the new one included, over the
+    equity at that entry. The initial stops are used. Opposite positions are summed too (the worst
+    case: each stop can be hit in turn). Only from two open positions up, and never for a trade
+    whose own risk alone is already above the same band (M03 covers that one)."""
+    outcome = Outcome("M15")
+    limits = context.config.rules
+    bands = (
+        (limits["m15_critical_pct"], Severity.CRITICAL, "objective_error"),
+        (limits["m15_high_pct"], Severity.HIGH, "objective_error"),
+        (limits["m15_medium_pct"], Severity.MEDIUM, "risk_warning"),
+    )
+    usd = context.report.header.currency == "USD"
+    for index, t in enumerate(context.trades):
+        older = [
+            o for o in context.trades[:index] if o.close_time is None or o.close_time > t.entry_time
+        ]
+        group = [*older, t]
+        if len(group) < limits["m15_min_open"]:
+            continue  # a single position is M03's job
+        tickets = tuple(o.ticket for o in group)
+        if not usd:
+            outcome.status("not_assessable_non_usd", (t.ticket,))
+            continue
+        no_stop = tuple(o.ticket for o in group if o.risk.risk_stop.value is None)
+        if no_stop:
+            outcome.status(
+                "not_assessable_open_position_without_stop",
+                no_stop,
+                "a stop on every open position",
+            )
+            continue
+        equity = t.risk.equity
+        if equity.value is None or equity.value <= 0:
+            if t.risk.status == "awaiting_floating_pnl":
+                outcome.status("pending_prices", (t.ticket,), "floating profit of open trades")
+            else:
+                outcome.status("insufficient_evidence", (t.ticket,), "equity at entry")
+            continue
+        if any(o.risk.risk_amount_usd.value is None for o in group):
+            outcome.status(
+                "insufficient_evidence",
+                tickets,
+                "a stop on the loss side of entry for each position",
+            )
+            continue
+        outcome.qualifying.add(t.ticket)
+        total = sum(o.risk.risk_amount_usd.value for o in group)
+        percent = total / equity.value * 100
+        reached = next(((x, b, k) for x, b, k in bands if percent > x), None)
+        if reached is None:
+            continue
+        threshold, band, kind = reached
+        own = t.risk.risk_pct.value
+        if own is not None and own > threshold:
+            continue  # this trade alone is past the same band: M03 has it, never twice
+        levels = {"equity": equity.level, "entry": t.level}
+        for o in group:
+            levels[f"risk of {o.ticket}"] = o.risk.risk_amount_usd.level
+            if o is not t and o.position.sl_status in CHANGED_STOPS:
+                levels[f"stop of {o.ticket}"] = Level.I  # moved since entry, when is unknown
+        outcome.hit(
+            context,
+            on(t),
+            levels,
+            kind,
+            measured=percent,
+            threshold=threshold,
+            band=band,
+            count=len(group),
+            total_usd=round(total, 2),
+            equity=round(equity.value, 2),
+            positions=[
+                {
+                    "position": o.ticket,
+                    "side": o.side,
+                    "risk_usd": round(o.risk.risk_amount_usd.value, 2),
+                    "risk_pct": round(o.risk.risk_amount_usd.value / equity.value * 100, 4),
+                }
+                for o in group
+            ],
+            opposite_added=len({o.side for o in group}) > 1,
+        )
+    return outcome
+
+
+def hedge_lock(context: Context) -> Outcome:
+    """M16: an entry in the opposite direction while a gold position the other way is still open.
+    Hedge accounts only. "Open" is opened before this entry (same second: the lower ticket
+    first) and closed after it."""
+    outcome = Outcome("M16")
+    if context.report.header.margin_mode == "Netting":
+        if context.trades:
+            outcome.status("not_applicable_netting", tuple(t.ticket for t in context.trades))
+        return outcome
+    for index, t in enumerate(context.trades):
+        open_now = [
+            o for o in context.trades[:index] if o.close_time is None or o.close_time > t.entry_time
+        ]
+        outcome.qualifying.add(t.ticket)
+        opposite = [o for o in open_now if o.side != t.side]
+        if not opposite:
+            continue
+        sign = {"buy": 1, "sell": -1}
+        net = sum(sign[o.side] * o.lots for o in [*open_now, t])
+        overlaps = {}
+        for o in opposite:
+            ends = [x for x in (o.close_time, t.close_time) if x is not None]
+            overlaps[o.ticket] = (
+                round((min(ends) - t.entry_time).total_seconds() / 60, 2) if ends else None
+            )
+        known = [m for m in overlaps.values() if m is not None]
+        together = f"{max(known):g} minutes" if known else "until the end of the report"
+        outcome.hit(
+            context,
+            on(t),
+            {"entry": t.level, **{f"position {o.ticket}": o.level for o in opposite}},
+            "behavioural_warning",
+            measured=round(net, 8),
+            side=t.side,
+            opposite=", ".join(str(o.ticket) for o in opposite),
+            opposite_positions=[o.ticket for o in opposite],
+            net=round(net, 8),
+            together=together,
+            together_minutes=overlaps,
+        )
+    return outcome

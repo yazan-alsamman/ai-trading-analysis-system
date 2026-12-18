@@ -103,3 +103,11 @@ def test_the_display_timeframes_and_stop_notes(produced):
     be = next(t for t in produced["trades"] if t["position"] == 424795450)
     assert be["close_reason"] == "stop" and be["stop"]["final"]["price"] == 3653.3
     assert not [t for t in produced["trades"] if t["is_open"]]
+
+
+def test_m16_hits_exactly_the_five_hedge_entries(produced):
+    codes = {int(r["position"]): r["code"] for r in [*OLDER, *EXPECTED]}
+    got = sorted(codes[p] for h in produced["rules"]["results"] if h["rule"] == "M16"
+                 for p in h["scope"]["positions"])  # fmt: skip
+    assert got == sorted(["T3 SL moved", "LS", "BE", "PF", "PS"])
+    assert not [h for h in produced["rules"]["results"] if h["rule"] == "M15"]

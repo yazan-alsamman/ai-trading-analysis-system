@@ -41,6 +41,22 @@ def difference_interval(
     return _percentiles(samples, settings["confidence"])
 
 
+def share_interval(
+    flags: list[bool], days: list, settings: dict
+) -> tuple[tuple[float, float], bool]:
+    """(interval, day_clustered) of a share over trades. Whole days are resampled and each draw's
+    share is its hits over its trades, so trades clustered in days do not get the narrow Wilson
+    interval. With fewer than two days nothing can be resampled by day: the interval is then over
+    single trades and the second value is False ("not day-clustered")."""
+    blocks = Blocks([1.0 if f else 0.0 for f in flags], days)
+    random = Random(settings["bootstrap_seed"])
+    samples = []
+    for _ in range(settings["bootstrap_iterations"]):
+        draw = blocks.sample(random)
+        samples.append(sum(draw) / len(draw))
+    return _percentiles(samples, settings["confidence"]), blocks.by_day
+
+
 def variation(values: list[float]) -> float | None:
     """The coefficient of variation; None below two values or around zero."""
     if len(values) < 2 or not fmean(values):
