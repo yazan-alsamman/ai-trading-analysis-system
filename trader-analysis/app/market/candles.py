@@ -44,6 +44,33 @@ class CandleSource(ABC):
     @abstractmethod
     def _read(self, start_utc: datetime, end_utc: datetime) -> list[Bar]: ...
 
+    def bounds(self) -> tuple[datetime, datetime] | None:
+        """(time of the first bar, time of the last bar), UTC; None if the source cannot say.
+
+        Coverage is not the same as "has a bar": the market is closed at night and at the
+        weekend, which is normal. What is missing is time the source does not cover at all,
+        before its first bar or after its last."""
+        return None
+
+    @property
+    def coverage_end(self) -> datetime | None:
+        """Where the data ends: the end of the last bar (its open plus one minute). None = unknown,
+        which is never treated as a limit."""
+        found = self.bounds()
+        return found[1] + timedelta(minutes=1) if found else None
+
+    @property
+    def coverage_start(self) -> datetime | None:
+        found = self.bounds()
+        return found[0] if found else None
+
+    def covers(self, start_utc: datetime, end_utc: datetime) -> bool:
+        """Whether [start, end) lies inside the covered span (gaps for closed hours are inside)."""
+        found = self.bounds()
+        return found is None or (
+            found[0] <= start_utc and end_utc <= found[1] + timedelta(minutes=1)
+        )
+
 
 class MemorySource(CandleSource):
     """Bars already in memory."""
@@ -52,6 +79,9 @@ class MemorySource(CandleSource):
         super().__init__(settings)
         self._bars = sorted(bars, key=lambda b: b.time)
         self._times = [b.time for b in self._bars]
+
+    def bounds(self) -> tuple[datetime, datetime] | None:
+        return (self._times[0], self._times[-1]) if self._times else None
 
     def _read(self, start_utc: datetime, end_utc: datetime) -> list[Bar]:
         return self._bars[bisect_left(self._times, start_utc) : bisect_left(self._times, end_utc)]

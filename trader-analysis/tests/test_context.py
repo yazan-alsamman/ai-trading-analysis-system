@@ -471,7 +471,7 @@ def test_a_candle_file_that_ends_before_the_trade_gives_grade_c_not_stale_contex
     )
     result = evaluate([trade()], early)
     assert result.trades[0].grade == "C"
-    assert any("no candles" in n for n in result.trades[0].grade_notes)
+    assert "candles missing before entry" in result.trades[0].grade_notes
     assert rules_of(result) == []
     assert evaluate([trade()], shared(flat)).trades[0].grade == "B"
 
@@ -503,3 +503,143 @@ def test_c05_compares_the_new_york_hour_across_the_us_clock_change():
     )
     assert "C05" not in rules_of(evaluate([trade(open=minutes, close=minutes + 60)], quiet))
     assert "C05" in rules_of(evaluate([trade(open=minutes, close=minutes + 60)], spiked))
+
+
+# --- coverage and the schedule: closed market is normal, an ended source is missing data --------
+
+
+def minutes_from_entry(when: datetime) -> float:
+    return (when - ENTRY_UTC) / MIN
+
+
+def grade_at(when: datetime, drop=None, last=LAST) -> str:
+    """The context grade of a 60-minute trade entered at ``when`` (UTC). ``drop`` removes bars."""
+    bars = [b for b in make_bars(flat, last=last) if not (drop and drop(b.time))]
+    open_ = minutes_from_entry(when)
+    result = evaluate([trade(open=open_, close=open_ + 60)], MemorySource(bars, CONTEXT.market))
+    return result.trades[0].grade
+
+
+def test_the_daily_reopen_is_a_closure_not_missing_data():
+    assert grade_at(datetime(2026, 3, 2, 23, 0, 30)) == "B"  # last bar 61 minutes earlier
+
+
+def test_the_first_entry_after_the_weekend_is_a_closure_not_missing_data():
+    assert grade_at(datetime(2026, 3, 1, 23, 0, 30), last=datetime(2026, 3, 3)) == "B"
+
+
+def test_a_holiday_gap_with_bars_back_by_the_entry_minute_is_a_closure():
+    def holiday(t):
+        return datetime(2026, 3, 2, 8, 0) <= t < datetime(2026, 3, 3, 3, 0)
+
+    assert grade_at(datetime(2026, 3, 3, 3, 0, 30), drop=holiday) == "B"
+
+
+def test_a_source_that_ends_before_the_entry_gives_grade_c():
+    ends = ENTRY_UTC - timedelta(minutes=20)
+    assert grade_at(ENTRY_UTC, last=ends) == "C"
+    assert grade_at(ENTRY_UTC, last=ENTRY_UTC + timedelta(hours=1)) == "B"
+
+
+def test_a_hole_in_open_hours_counts_only_when_it_is_right_before_the_entry():
+    def hole(start, end):
+        return lambda t: (
+            ENTRY_UTC + timedelta(minutes=start) <= t < ENTRY_UTC + timedelta(minutes=end)
+        )
+
+    # 20 minutes missing, but bars are back well before the entry: fine
+    assert grade_at(ENTRY_UTC, drop=hole(-40, -20)) == "B"
+    # the last closed bar is 20 trading minutes old and the entry minute has no bar: missing
+    assert grade_at(ENTRY_UTC, drop=hole(-20, 1)) == "C"
+    # up to max_bar_age_minutes (5) is fine, one beyond is not
+    assert CONTEXT.context["max_bar_age_minutes"] == 5
+    assert grade_at(ENTRY_UTC, drop=hole(-5, 1)) == "B"
+    assert grade_at(ENTRY_UTC, drop=hole(-7, 1)) == "C"
+
+
+def test_the_trading_schedule_in_new_york_time():
+    from app.market.schedule import trading_minutes
+
+    m = CONTEXT.market
+    assert trading_minutes(datetime(2026, 3, 2, 21, 59), datetime(2026, 3, 2, 23, 1), m) == 2
+    assert trading_minutes(datetime(2026, 2, 27, 21, 59), datetime(2026, 3, 1, 23, 1), m) == 2
+    assert trading_minutes(datetime(2026, 3, 2, 0, 0), datetime(2026, 3, 3, 0, 0), m) == 23 * 60
+    # in summer (US clocks changed on 8 March) the break is 21:00-22:00 UTC
+    assert trading_minutes(datetime(2026, 7, 1, 20, 59), datetime(2026, 7, 1, 22, 1), m) == 2
+    assert trading_minutes(datetime(2026, 7, 3, 20, 59), datetime(2026, 7, 5, 22, 1), m) == 2
+
+
+def covered(last: datetime) -> MemorySource:
+    return MemorySource([b for b in make_bars(flat, last=last)], CONTEXT.market)
+
+
+def test_the_source_exposes_where_its_data_ends():
+    source = covered(datetime(2026, 3, 2, 12, 0))
+    assert source.coverage_end == datetime(2026, 3, 2, 11, 59) + MIN
+    assert source.coverage_start == min(
+        b.time for b in make_bars(flat, last=datetime(2026, 3, 2, 12, 0))
+    )
+    assert source.covers(ENTRY_UTC, ENTRY_UTC + timedelta(hours=1))
+    assert not source.covers(ENTRY_UTC, datetime(2026, 3, 2, 12, 1))
+    assert MemorySource([], CONTEXT.market).coverage_end is None
+
+
+def a01_over(source, **kwargs):
+    values = {"entry": 3000.0, "sl": 2999.0, "tp": 3003.0, "pnl": 1.0, "close": 30}
+    return evaluate([T(open=0, **(values | kwargs))], source)
+
+
+def test_an_a01_window_cut_by_the_end_of_the_data_is_no_candles_not_not_reached():
+    cut = a01_over(covered(ENTRY_UTC + timedelta(minutes=45)))  # window runs to +90
+    assert ("A01", "not_assessable_no_candles") in statuses_of(cut)
+    assert notes_of(cut, "A01") == []
+    full = a01_over(shared(flat))
+    assert not [s for _, s in statuses_of(full) if s == "not_assessable_no_candles"]
+
+
+def test_an_a01_window_crossing_the_weekend_is_a_real_answer_when_monday_is_covered():
+    friday = datetime(2026, 3, 6, 21, 10)  # exit 21:40, window to 22:40: the break and the weekend
+    source = covered(datetime(2026, 3, 9))
+    result = evaluate(
+        [T(open=minutes_from_entry(friday), close=minutes_from_entry(friday) + 30, entry=3000.0,
+           sl=2999.0, tp=3003.0, pnl=1.0)], source)  # fmt: skip
+    assert notes_of(result, "A01") == []
+    assert not [s for _, s in statuses_of(result) if s == "not_assessable_no_candles"]
+    # the same trade over a source that ends at the exit is cut, not a "no"
+    cut = evaluate(
+        [T(open=minutes_from_entry(friday), close=minutes_from_entry(friday) + 30, entry=3000.0,
+           sl=2999.0, tp=3003.0, pnl=1.0)], covered(datetime(2026, 3, 6, 21, 50)))  # fmt: skip
+    assert ("A01", "not_assessable_no_candles") in statuses_of(cut)
+
+
+def test_an_a02_path_cut_by_the_end_of_the_data_is_no_candles_unless_it_already_triggered():
+    losing = {"close": 30, "pnl": -0.5, "entry": 3000.0, "sl": 2999.0, "tp": None}
+    cut = evaluate([T(open=0, **losing)], covered(ENTRY_UTC + timedelta(minutes=20)))
+    assert ("A02", "not_assessable_no_candles") in statuses_of(cut)
+    assert cut.trades[0].outcome_path == {"status": "not_assessable_no_candles"}
+    assert notes_of(cut, "A02") == []
+
+    def peak(t):  # up 1.5 in the first 10 minutes, then back
+        m = rel(t)
+        return 3000.0 + 0.15 * m if m <= 10 else 3001.5 - 0.1 * (m - 10)
+
+    up_first = evaluate([T(open=0, **losing)], custom(peak, last=ENTRY_UTC + timedelta(minutes=20)))
+    assert notes_of(up_first, "A02") and ("A02", "not_assessable_no_candles") not in statuses_of(
+        up_first
+    )
+    whole = evaluate([T(open=0, **losing)], shared(flat))
+    assert not [s for _, s in statuses_of(whole) if s.endswith("no_candles")]
+    assert whole.trades[0].outcome_path["status"] == "ok"
+
+
+def test_the_price_badge_says_no_candles_past_the_end_and_no_bar_inside_the_data():
+    beyond = evaluate([trade()], covered(ENTRY_UTC - timedelta(hours=2)))
+    assert beyond.trades[0].price_badge == "no_candles"
+    assert ("C05", "not_assessable_no_candles") in statuses_of(beyond)
+
+    def gap(t):
+        return ENTRY_UTC <= t < ENTRY_UTC + 10 * MIN
+
+    bars = [b for b in make_bars(flat) if not gap(b.time)]
+    inside = evaluate([trade()], MemorySource(bars, CONTEXT.market))
+    assert inside.trades[0].price_badge == "no_bar"

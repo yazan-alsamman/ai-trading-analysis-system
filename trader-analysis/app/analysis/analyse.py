@@ -92,6 +92,10 @@ def analyse_report(
         )  # fmt: skip
         for t in ctx.trades
     ]
+    for entry, t in zip(trade_list, ctx.trades, strict=True):
+        entry["candle_status"] = charts.candle_status(
+            t, ctx, contexts[t.ticket], frames, refs, config.report
+        )
     return plain(
         {
             "header": sections.header(when, config, sources.calendar, sources),

@@ -247,3 +247,17 @@ def test_candles_do_not_turn_a_better_fill_into_a_hit(side, second, bid):
     # the last bar suggests the old trade was losing, but the new fill was better: no hit
     _, rules = priced(overlapping(second, side), bid)
     assert hits(rules, "M13") == [] and statuses(rules, "M13") == []
+
+
+def test_fills_the_data_may_not_reach_are_not_tested_against_it():
+    """A fill within the offset range (-12h..+14h) of either edge of the data would read as a
+    mismatch at the offsets that put it outside: missing data taken for a mismatch."""
+    from app.market.offset import Fill, _testable
+
+    first, last = datetime(2026, 1, 1), datetime(2026, 1, 31, 23, 59)
+    inside = Fill(datetime(2026, 1, 15, 12, 0), 3000.0, "buy")
+    near_end = Fill(last - timedelta(hours=3), 3000.0, "buy")
+    near_start = Fill(first + timedelta(hours=3), 3000.0, "buy")
+    assert _testable(inside, (first, last), SETTINGS)
+    assert not _testable(near_end, (first, last), SETTINGS)
+    assert not _testable(near_start, (first, last), SETTINGS)

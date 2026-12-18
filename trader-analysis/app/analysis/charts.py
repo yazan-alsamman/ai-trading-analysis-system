@@ -63,6 +63,7 @@ def build_windows(
             if truncated:
                 end = start + longest
             bars = frames.bars_between(tf, start, end)
+            partial = frames.beyond_coverage(end)
             if not bars:
                 continue
             ident = f"{tf}-{sum(w['timeframe'] == tf for w in windows) + 1:03d}"
@@ -74,6 +75,7 @@ def build_windows(
                     "from_utc": utc_text(start),
                     "to_utc": utc_text(end),
                     "truncated": truncated,
+                    "status": "partial_candles" if partial else "ok",
                     "bars": len(bars),
                     "t": [int((frames.to_utc(b.start) - EPOCH).total_seconds()) for b in bars],
                     "o": [round(b.open, digits) for b in bars],
@@ -85,3 +87,16 @@ def build_windows(
             for _, _, ticket, role in members:
                 refs[ticket, role] = ident
     return windows, refs
+
+
+def candle_status(
+    t: Trade, ctx: Context, tc: TradeContext, frames: Frames, refs: dict, s: dict
+) -> str:
+    """ "ok", "partial_candles" (the chart's range runs past the end of the data, so only the
+    covered part is drawn), "no_candles" (nothing of it is covered) or "unresolved_offset"."""
+    span = _range(t, ctx, tc.display_timeframe, s)
+    if span is None:
+        return "unresolved_offset"
+    if refs[t.ticket, "display"] is None:
+        return "no_candles"
+    return "partial_candles" if frames.beyond_coverage(span[1]) else "ok"

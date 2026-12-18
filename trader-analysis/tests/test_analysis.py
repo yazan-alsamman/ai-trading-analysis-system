@@ -261,3 +261,48 @@ def test_the_internal_portal_path_is_marked_as_such():
     assert result["input_summary"]["report_format"] == "broker_portal_export"
     assert result["input_summary"]["language_profile"] is None
     assert validate_report(result) == []
+
+
+def test_a_chart_range_past_the_end_of_the_data_is_partial_and_a_trade_beyond_it_is_listed():
+    parsed, _ = with_candles()
+    late = round(up(ENTRY_UTC + 965 * MIN), 2)  # 23:05 UTC, after the break
+    trades = [*parsed_trades(), T(965, 970, entry=late, pnl=0.5, sl=late - 1)]
+    beyond = round(up(ENTRY_UTC + 1020 * MIN), 2)
+    trades.append(T(1020, 1025, entry=beyond, pnl=0.5, sl=beyond - 1))  # after the data ends
+    far = round(up(ENTRY_UTC + 3000 * MIN), 2)
+    trades.append(T(3000, 3005, entry=far, pnl=0.5, sl=far - 1))  # two days after the end
+    end = ENTRY_UTC + timedelta(minutes=975)  # the fills must be 12h inside the data
+    source = Sources(MemorySource([b for b in make_bars(up) if b.time < end], CONFIG.market))
+    result = analyse_report(report(trades), source, CONFIG, STAMP, "html")
+    assert validate_report(result) == []
+    status = {t["position"]: t["candle_status"] for t in result["trades"]}
+    assert status[13] == status[14] == "partial_candles" and status[15] == "no_candles"
+    assert status[1] == "ok"
+    partial = [w for w in result["candles"]["windows"] if w["status"] == "partial_candles"]
+    assert partial and all(w["to_utc"] > "2026-03-02T23:10:00Z" for w in partial)
+    last = next(t for t in result["trades"] if t["position"] == 15)
+    assert last["candle_windows"] == {"display": None, "higher": None}
+    assert last["price_badge"] == "no_candles" and last["offset"]["status"] == "resolved"
+    assert next(t for t in result["trades"] if t["position"] == 14)["price_badge"] == "no_candles"
+
+
+def parsed_trades():
+    trades = []
+    for i in range(12):
+        entry = round(up(ENTRY_UTC + i * 17 * MIN), 2)
+        exit_ = round(up(ENTRY_UTC + (i * 17 + 5) * MIN), 2)
+        trades.append(T(i * 17, i * 17 + 5, entry=entry, pnl=round(exit_ - entry, 2), sl=entry - 1))
+    return trades
+
+
+def test_every_trade_has_a_candle_status_and_a_complete_source_is_ok():
+    parsed, sources = with_candles()
+    result = analyse_report(parsed, sources, CONFIG, STAMP, "html")
+    assert {
+        t["candle_status"] for t in result["trades"] if t["offset"]["status"] == "resolved"
+    } <= {
+        "ok",
+        "partial_candles",
+    }
+    assert [t["candle_status"] for t in result["trades"]][-1] == "unresolved_offset"
+    assert {t["candle_status"] for t in run(FILES[0])["trades"]} == {"unresolved_offset"}

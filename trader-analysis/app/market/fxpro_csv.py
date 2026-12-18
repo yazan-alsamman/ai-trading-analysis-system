@@ -151,6 +151,12 @@ class FxProCsvSource(CandleSource):
         )
         return cls(files[-1], settings, folder / "cache") if files else None
 
+    def bounds(self) -> tuple[datetime, datetime] | None:
+        times = self._columns[0]
+        if not len(times):
+            return None
+        return EPOCH + timedelta(minutes=times[0]), EPOCH + timedelta(minutes=times[-1])
+
     def __len__(self) -> int:
         return len(self._columns[0])
 

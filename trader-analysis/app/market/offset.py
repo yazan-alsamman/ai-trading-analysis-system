@@ -182,9 +182,21 @@ def _season_periods(
     return [period]
 
 
+def _testable(fill: Fill, bounds: tuple[datetime, datetime], s: dict) -> bool:
+    """Whether the fill's minute lies inside the covered span at EVERY offset tried. A fill near
+    the edge of the data would count as "no match" at the offsets that put it outside, which
+    would be missing data read as a mismatch."""
+    earliest = fill.time - timedelta(hours=s["offset_max"])
+    latest = fill.time - timedelta(hours=s["offset_min"]) + timedelta(minutes=1)
+    return bounds[0] <= earliest and latest <= bounds[1] + timedelta(minutes=1)
+
+
 def estimate_offsets(report: ParsedReport, source: CandleSource, settings: dict) -> OffsetEstimate:
     seasons: dict[tuple[str, date, date], list[Fill]] = {}
+    bounds = source.bounds()
     for fill in gold_fills(report):
+        if bounds is not None and not _testable(fill, bounds, settings):
+            continue  # its minute may lie beyond the data: no bar there says nothing about it
         seasons.setdefault(_season(fill.time.date()), []).append(fill)
     periods = [
         period

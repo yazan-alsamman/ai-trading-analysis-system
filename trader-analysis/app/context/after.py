@@ -89,12 +89,16 @@ def hindsight(
     risk = abs(t.entry_price - stop.value)
     levels = {"entry": t.level, "stop": stop.level, "path": Level.R}
 
-    # A02: up at least 1R at best, closed at a loss
+    # A02: up at least 1R at best, closed at a loss. A path that stops where the data ends can
+    # only prove "yes" (a lower bound of the best); it never proves "not triggered".
     best = max(sign * (_favourable(t, b) - t.entry_price) for b in path)
-    if t.net < 0 and risk and best >= s["a02_min_mfe_r"] * risk:
+    triggered = t.net < 0 and risk and best >= s["a02_min_mfe_r"] * risk
+    if triggered:
         notes.append(
             _note("A02", t, context, "found", levels, measured=best / risk, mfe=best, risk=risk)
         )
+    elif t.net < 0 and frames.beyond_coverage(exit_minute):
+        status["A02"] = "not_assessable_no_candles"
 
     # A01: closed by hand at a net profit, then price reached the original target before the stop
     p = t.position
@@ -110,11 +114,13 @@ def hindsight(
                 timedelta(minutes=s["a01_window_min_minutes"]),
             )
             after = frames.m1(exit_minute + MINUTE, exit_utc + window)
+            resolved = False
             for bar in after:
                 reached = sign * (_favourable(t, bar) - target) >= 0
                 stopped = sign * (_adverse(t, bar) - stop.value) <= 0
                 if not (reached or stopped):
                     continue
+                resolved = True  # the target or the stop came first: a real answer
                 if reached and stopped:
                     outcome = "ambiguous"
                 elif reached:
@@ -136,4 +142,7 @@ def hindsight(
                     )  # fmt: skip
                 )
                 break
+            if not resolved and frames.beyond_coverage(exit_utc + window):
+                # nothing reached, but the window runs past the end of the data: not "no"
+                status["A01"] = "not_assessable_no_candles"
     return notes, status

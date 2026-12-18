@@ -1,6 +1,6 @@
 """``evaluate_context``: component 2b. Pure; candles are read only through ``CandleSource``."""
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from app.context import at_entry
 from app.context.after import hindsight, outcome_path, path_gap
@@ -16,6 +16,7 @@ from app.context.models import (
 )
 from app.ledger import Ledger, Level, RulesConfig
 from app.market.candles import CandleSource
+from app.market.schedule import trading_minutes
 from app.report.models import ParsedReport
 from app.rules.context import Trade, build_context
 
@@ -35,11 +36,33 @@ def _badge(t: Trade, frames: Frames, entry_utc, tolerance: float):
     minute = entry_utc.replace(second=0, microsecond=0)
     bars = frames.m1(minute, minute + MINUTE)
     if not bars or t.entry_price is None:
-        return "no_bar", None
+        # past the end of the data is missing data; a minute inside it with no bar is a closure
+        return ("no_candles" if frames.beyond_coverage(minute + MINUTE) else "no_bar"), None
     bar = bars[0]
     spread = bar.spread if t.side == "buy" else 0.0
     inside = bar.low + spread - tolerance <= t.entry_price <= bar.high + spread + tolerance
     return ("ok" if inside else "fill_outside_fxpro_range"), bar
+
+
+def missing_before_entry(frames: Frames, entry_utc: datetime, s: dict, market: dict) -> bool:
+    """Whether the candles right before an entry are missing (not merely a closed market).
+
+    Missing when EITHER the source ends before the entry minute (a), OR the last closed M1 bar
+    is older than ``max_bar_age_minutes`` TRADING minutes (b) and the source has no bar in the
+    entry minute (so nothing shows the gap was a closure). Daily break and weekend are not
+    trading time; a holiday gap after which bars are back by the entry minute is a closure.
+    (The older rule "no bar within 30 minutes either side" is gone: it looked at bars after
+    the entry and (a)+(b) cover what it caught.)"""
+    minute = entry_utc.replace(second=0, microsecond=0)
+    bounds = frames.source.bounds()
+    if bounds is not None and bounds[1] < minute:
+        return True  # (a)
+    last = frames.previous_m1(minute)
+    if last is None:
+        return bounds is not None  # nothing before the entry in the look-back
+    if trading_minutes(last.time + MINUTE, minute, market) <= s["max_bar_age_minutes"]:
+        return False
+    return not frames.m1(minute, minute + MINUTE)  # (b): back by the entry minute = closure
 
 
 def status(trade: TradeContext, rules, code, needed="") -> None:
@@ -58,6 +81,8 @@ def _outcome_path(t: Trade, frames: Frames, entry_utc, exit_utc) -> dict:
     gap = path_gap(entry_minute, exit_minute, path)
     if gap:
         return {"status": gap}
+    if frames.beyond_coverage(exit_minute):  # the path stops where the data ends
+        return {"status": "not_assessable_no_candles"}
     return {"status": "ok", **outcome_path(t, path, t.risk.risk_stop)}
 
 
@@ -89,10 +114,8 @@ def evaluate_context(
         }
         for tf, found in bars.items():
             trade.grade_notes += at_entry.completeness(tf, found, s)
-        around = timedelta(minutes=s["no_candles_minutes"])
-        if not frames.m1(entry_utc - around, entry_utc + around):
-            # the warm-up bars may all be old: the candle file may simply end before this trade
-            trade.grade_notes.append(f"no candles within {s['no_candles_minutes']} minutes")
+        if missing_before_entry(frames, entry_utc, s, config.market):
+            trade.grade_notes.append("candles missing before entry")
         trade.grade = "B" if not trade.grade_notes else "C"
         trade.price_badge, _ = _badge(t, frames, entry_utc, config.market["offset_price_tolerance"])
         badge = trade.price_badge
@@ -121,7 +144,9 @@ def evaluate_context(
         # C05: the entry minute's own lowest spread against its usual top level for the hour
         minute = entry_utc.replace(second=0, microsecond=0)
         entry_bars = frames.m1(minute, minute + MINUTE)
-        if not entry_bars or entry_bars[0].spread <= 0:
+        if not entry_bars and frames.beyond_coverage(minute + MINUTE):
+            status(trade, ("C05",), "not_assessable_no_candles")
+        elif not entry_bars or entry_bars[0].spread <= 0:
             status(trade, ("C05",), "not_assessable_no_spread")
         else:
             top, days = spreads.top(entry_utc)

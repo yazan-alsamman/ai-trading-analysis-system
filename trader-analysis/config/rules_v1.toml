@@ -98,6 +98,15 @@ offset_min_fills = 10
 offset_min_match_rate = 0.50
 offset_margin = 0.15          # the winner's lead over the runner-up, as a share of the fills
 quote_max_age_minutes = 10    # an older last bar is no price
+# The gold schedule (America/New_York): closed 17:00-18:00 every day and from Friday 17:00 to
+# Sunday 18:00. Closed time is normal and never "missing data"; only time the candle source does
+# not cover (before its first bar, after its last) is. Holidays and early closes are not in the
+# schedule: a gap they cause is a closure when the source has bars again by the entry minute.
+schedule_zone = "America/New_York"
+schedule_break_start_hour = 17
+schedule_break_end_hour = 18
+schedule_week_close_weekday = 4   # Friday (Monday = 0)
+schedule_week_open_weekday = 6    # Sunday
 
 # --- context rules C01-C05 and hindsight notes A01-A02 (component 2b). PROVISIONAL. ---
 # Bars are built from M1 on the candle export's SERVER clock ([market] reference_timezone, verified
@@ -114,7 +123,7 @@ ema_period = 50
 atr_period = 14
 slope_bars = 10
 slope_min = 0.2                # in ATRs, either way
-no_candles_minutes = 30       # no M1 bar this close either side of the entry: grade C
+max_bar_age_minutes = 5          # the last closed bar before an entry may be this old in TRADING minutes
 warmup_bars = 200              # closed bars read per timeframe (indicator warm-up included)
 # C02, C03: the stop distance in ATRs of the display timeframe
 c02_below_atr = 0.5

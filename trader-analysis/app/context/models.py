@@ -15,9 +15,10 @@ StatusCode = Literal[
     "not_assessable_no_spread",
     "not_assessable_too_short",
     "not_assessable_no_candles",
+    "candles_missing_before_entry",
     "not_assessable_open_position",
 ]
-PriceBadge = Literal["ok", "fill_outside_fxpro_range", "no_bar"]
+PriceBadge = Literal["ok", "fill_outside_fxpro_range", "no_bar", "no_candles"]
 AT_ENTRY = ("C01", "C02", "C03", "C04", "C05")
 AFTER = ("A01", "A02")
 

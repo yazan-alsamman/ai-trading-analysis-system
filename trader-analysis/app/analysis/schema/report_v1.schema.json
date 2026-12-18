@@ -338,7 +338,7 @@
       "type": "object",
       "required": ["position", "side", "symbol", "volume", "close_reason", "is_open", "entries",
                    "exits", "stop", "target", "timeframes", "candle_windows", "offset",
-                   "price_badge", "rule_references", "at_entry", "after_the_trade"],
+                   "price_badge", "candle_status", "rule_references", "at_entry", "after_the_trade"],
       "additionalProperties": false,
       "properties": {
         "position": {"type": "integer"},
@@ -377,7 +377,8 @@
             "reason": {"$ref": "#/$defs/nullable_string"}
           }
         },
-        "price_badge": {"enum": ["ok", "fill_outside_fxpro_range", "no_bar", null]},
+        "price_badge": {"enum": ["ok", "fill_outside_fxpro_range", "no_bar", "no_candles", null]},
+        "candle_status": {"enum": ["ok", "partial_candles", "no_candles", "unresolved_offset"]},
         "rule_references": {"type": "array", "items": {"type": "string"}},
         "at_entry": {
           "type": "object",
@@ -413,12 +414,13 @@
     "window_bars": {"type": "array", "items": {"type": "number"}},
     "candle_window": {
       "type": "object",
-      "required": ["id", "timeframe", "from_utc", "to_utc", "truncated", "bars", "t", "o", "h",
+      "required": ["id", "timeframe", "from_utc", "to_utc", "truncated", "status", "bars", "t", "o", "h",
                    "l", "c"],
       "properties": {
         "id": {"type": "string"},
         "timeframe": {"enum": ["M1", "M5", "M15", "H1", "H4", "D1", "W1"]},
         "truncated": {"type": "boolean"},
+        "status": {"enum": ["ok", "partial_candles"]},
         "bars": {"type": "integer", "minimum": 1},
         "t": {"type": "array", "items": {"type": "integer"}},
         "o": {"$ref": "#/$defs/window_bars"},

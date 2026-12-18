@@ -74,6 +74,19 @@ class Frames:
     def end_of(bar: FrameBar, tf: str) -> datetime:
         return bar.start + timedelta(minutes=MINUTES[tf])
 
+    # --- coverage ---------------------------------------------------------------------
+
+    @property
+    def coverage_end(self) -> datetime | None:
+        """Where the source's data ends (UTC); None if it cannot say."""
+        return self.source.coverage_end
+
+    def beyond_coverage(self, end: datetime) -> bool:
+        """Whether something up to ``end`` (UTC) needs data the source does not have: after its
+        last bar. Missing bars inside the covered span (closed market) do not count."""
+        limit = self.source.coverage_end
+        return limit is not None and end > limit
+
     # --- M1 ----------------------------------------------------------------------------
 
     def _chunk(self, index: int) -> tuple[list[datetime], list[Bar]]:
