@@ -11,6 +11,7 @@ from app.ledger.config import DEFAULT_PATH as RULES_PATH
 from ml import ROOT
 
 MODEL_PATH = ROOT / "config" / "model_v1.toml"
+HOLIDAYS_PATH = ROOT / "config" / "model_holidays.toml"
 
 
 @dataclass(frozen=True)
@@ -32,12 +33,13 @@ class ModelConfig:
     validation_end: datetime
     test_start: datetime  # SEALED; to the end of the export
     horizons: dict[str, Horizon]
-    embargo: timedelta
+    embargo: timedelta  # in OPEN-MARKET time: see splits.cutoffs for the calendar boundaries
     longest_barrier: timedelta
     data: dict
     labels: dict
     features: dict
     sessions: dict
+    holidays: tuple  # ml side only: the confirmed holiday closures and early closes
     time_check: dict
     market: dict  # [market] of rules_v1.toml
     context: dict  # [context] of rules_v1.toml: ATR period and warm-up of rule C01
@@ -57,7 +59,11 @@ def _day(text: str, *, end: bool = False) -> datetime:
     return start + timedelta(days=1) if end else start
 
 
-def load_model_config(model_path: Path = MODEL_PATH, rules_path: Path = RULES_PATH) -> ModelConfig:
+def load_model_config(
+    model_path: Path = MODEL_PATH,
+    rules_path: Path = RULES_PATH,
+    holidays_path: Path = HOLIDAYS_PATH,
+) -> ModelConfig:
     text = model_path.read_bytes()
     raw = tomllib.loads(text.decode("utf-8"))
     with rules_path.open("rb") as file:
@@ -77,10 +83,15 @@ def load_model_config(model_path: Path = MODEL_PATH, rules_path: Path = RULES_PA
     breaking = timedelta(
         hours=market["schedule_break_end_hour"] - market["schedule_break_start_hour"]
     )
-    embargo = max(
-        longest + breaking + timedelta(hours=raw["embargo"]["longest_feature_lookback_hours"]),
-        timedelta(hours=raw["embargo"]["min_hours"]),
-    )
+    window = longest + breaking
+    e = raw["embargo"]
+    if timedelta(hours=e["label_window_hours"]) != window:
+        raise ValueError("[embargo] label_window_hours is not the longest label window")
+    embargo = timedelta(hours=e["trading_hours"])
+    if embargo != window + timedelta(hours=e["trading_week_hours"]):
+        raise ValueError("[embargo] trading_hours is not the label window plus a trading week")
+    holiday_text = holidays_path.read_bytes() if holidays_path.exists() else b""
+    holidays = tuple(tomllib.loads(holiday_text.decode("utf-8")).get("holiday", ()))
     config = ModelConfig(
         raw=raw,
         version=raw["version"],
@@ -97,11 +108,14 @@ def load_model_config(model_path: Path = MODEL_PATH, rules_path: Path = RULES_PA
         labels=raw["labels"],
         features=raw["features"],
         sessions=raw["sessions"],
+        holidays=holidays,
         time_check=raw["time_check"],
         market=market,
         context=context,
         sha256=hashlib.sha256(
-            text.replace(b"\r\n", b"\n") + json.dumps([market, context], sort_keys=True).encode()
+            text.replace(b"\r\n", b"\n")
+            + holiday_text.replace(b"\r\n", b"\n")
+            + json.dumps([market, context], sort_keys=True).encode()
         ).hexdigest(),
     )
     ordered = [

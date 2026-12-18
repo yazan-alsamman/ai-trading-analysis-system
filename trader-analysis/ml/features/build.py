@@ -23,7 +23,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from app.news import load_calendar
-from ml import features_code_version
+from ml import features_code_version, splits
 from ml.config import ModelConfig, load_model_config
 from ml.data.access import BarStore, dataset_dir, read_derived
 from ml.data.build import peak_memory_mb
@@ -36,7 +36,6 @@ from ml.features.spec import (
     SESSION_NAMES,
     feature_defs,
     levels,
-    required_embargo_hours,
 )
 from ml.labels.series import Series
 
@@ -175,8 +174,8 @@ def build(private_dir: Path, label_set: str | None = None) -> dict:
     writer.close()
     partial.replace(path)
     report["embargo"] = {
-        "hours": config.embargo.total_seconds() / 3600,
-        "required_feature_lookback_hours": required_embargo_hours(config),
+        "trading_hours": config.embargo.total_seconds() / 3600,
+        "calendar_cutoffs_utc": {k: str(v) for k, v in splits.cutoffs(config).__dict__.items()},
     }
     report["performance"] = {
         "build_seconds": round(time.perf_counter() - started, 1),

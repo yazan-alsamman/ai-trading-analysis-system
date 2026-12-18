@@ -22,10 +22,8 @@ def test_the_dictionary_holds_no_data_and_every_feature_is_described():
     assert "TRADER_ANALYSIS" not in text
 
 
-def test_the_embargo_is_the_longest_label_window_plus_the_longest_look_back():
-    need = spec.required_embargo_hours(CONFIG)
-    assert CONFIG.raw["embargo"]["longest_feature_lookback_hours"] == need  # not stale, not more
+def test_the_embargo_is_the_longest_label_window_plus_a_trading_week_in_trading_hours():
     span = max(CONFIG.window_span(h) for h in CONFIG.horizons.values())
     assert span == timedelta(hours=9)  # 8 h barrier + the daily break
-    assert CONFIG.embargo == span + timedelta(hours=need)
-    assert spec.longest_lookback_minutes(CONFIG) == 3 * CONFIG.context["ema_period"] * 240
+    assert CONFIG.embargo == span + timedelta(hours=5 * 23) == timedelta(hours=124)
+    assert "124 trading hours" in DOC.read_text(encoding="utf-8")

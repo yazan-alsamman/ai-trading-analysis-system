@@ -45,7 +45,8 @@ def test_only_the_access_layer_reads_the_dataset():
 
 
 def test_only_data_verification_uses_the_raw_loader():
-    allowed = {"build.py", "verify.py", "bars.py", "timecheck.py"}
+    # holidays.py: a data-verification step too (bar presence only), its raw read is lazy in main()
+    allowed = {"build.py", "verify.py", "bars.py", "timecheck.py", "holidays.py"}
     for path in ML.rglob("*.py"):
         if path.name in allowed:
             continue

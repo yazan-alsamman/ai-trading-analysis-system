@@ -449,13 +449,16 @@ def test_purging_uses_the_longest_calendar_window_and_the_embargo_covers_it():
 
     assert CONFIG.window_span(H_INTRADAY) == timedelta(hours=9)
     assert CONFIG.window_span(H_SCALP) == timedelta(minutes=75)
+    cut = splits.cutoffs(CONFIG)
     for horizon in CONFIG.horizons.values():
         assert CONFIG.window_span(horizon) <= CONFIG.embargo  # nothing is purged by the gap alone
-        for boundary in (CONFIG.train_end, CONFIG.validation_end):
+        for boundary, start in (
+            (CONFIG.train_end, cut.train_embargo_from),
+            (CONFIG.validation_end, cut.validation_embargo_from),
+        ):
             span = CONFIG.window_span(horizon)
             around = np.array(
-                [boundary - CONFIG.embargo - timedelta(minutes=1), boundary - span],
-                dtype="datetime64[s]",
+                [start - timedelta(minutes=1), boundary - span], dtype="datetime64[s]"
             )
             codes = splits.assign(around, span, CONFIG)
             assert codes[0] in (splits.TRAIN, splits.VALIDATION) and codes[1] == splits.EMBARGO

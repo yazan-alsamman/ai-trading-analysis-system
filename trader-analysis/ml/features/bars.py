@@ -14,12 +14,14 @@ sequence drops the defective bars, as ``app.context.frames`` does for bars that 
 a value over it (rule C01's EMA and ATR) is the app's own.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import numpy as np
 
+from ml.config import ModelConfig
+from ml.data import holidays as holidays_mod
 from ml.features.spec import MINUTES
 from ml.labels.series import Series
 
@@ -48,12 +50,45 @@ class TfBars:
         """How many bars had CLOSED at or before each minute ``t``."""
         return np.searchsorted(self.end, t, side="right")
 
-    def clean(self, closed: np.ndarray, window: int) -> np.ndarray:
-        """Enough bars and none defective in the ``window`` bars that closed last."""
+    def usable(self, closed: np.ndarray, window: int, recent: int, min_share: float) -> np.ndarray:
+        """The NaN rule of the features: enough bars, at least ``min_share`` of the ``window``
+        expected bars that closed last are present, and none of the last ``recent`` is missing."""
         first = closed - window
-        ok = first >= 0
-        first = np.where(ok, first, 0)
-        return ok & (self.defect_cum[closed] - self.defect_cum[first] == 0)
+        have = first >= 0
+        first = np.where(have, first, 0)
+        absent = self.defect_cum[closed] - self.defect_cum[first]
+        near = np.maximum(closed - min(recent, window), 0)
+        last_absent = self.defect_cum[closed] - self.defect_cum[near]
+        return have & (absent <= (1 - min_share) * window) & (last_absent == 0)
+
+
+def holiday_adjusted(s: Series, config: ModelConfig) -> Series:
+    """The series with the confirmed holiday closures and early closes (``config.holidays``) as
+    CLOSED market, like the weekend: they are not open minutes, so a bar they cover does not
+    exist and their missing minutes are not gaps. For features only: labels keep the rule that a
+    window crossing a holiday is excluded (``ml.labels``)."""
+    n = s.size
+    hol = holidays_mod.closed_minutes(s.base, n, config.holidays)
+    open_h = s.open_mask & ~hol
+    missing = np.diff(s.missing_cum) > 0
+    flagged = np.diff(s.flagged_cum) > 0
+    edge = np.zeros(n, dtype=bool)  # the minute before a closure: the feed stops a minute early
+    for step in range(1, config.labels["edge_minute_tolerance"] + 1):
+        edge[: n - step] |= open_h[: n - step] & ~open_h[step:]
+    missing_h = missing & open_h & ~edge
+    flagged_h = flagged & open_h
+
+    def cum(mask: np.ndarray) -> np.ndarray:
+        return np.concatenate([[0], np.cumsum(mask, dtype=np.int64)])
+
+    return replace(
+        s,
+        open_mask=open_h,
+        open_rank=cum(open_h),
+        missing_cum=cum(missing_h),
+        flagged_cum=cum(flagged_h),
+        bad_cum=cum(missing_h | flagged_h),
+    )
 
 
 def server_offsets(base: int, n: int, zone: str) -> np.ndarray:

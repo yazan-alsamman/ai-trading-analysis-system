@@ -66,9 +66,11 @@ def feature_defs(config: ModelConfig) -> list[Feature]:
             f"(close - lowest low of the last {n} closed tf{k} bars) / ATR",
             bars=max(k_atr, n))  # fmt: skip
     for k in (0, 1, 2):
-        add(f"tf{k}_atr_pct", "volatility", k, False,
-            f"ATR{ctx['atr_period']} of tf{k} (rule C01) as percent of the last close",
-            bars=k_atr)  # fmt: skip
+        add(f"tf{k}_atr_pctile", "volatility", k, False,
+            f"percentile (0-1) of ATR{ctx['atr_period']} of tf{k} (rule C01) in percent of the "
+            f"last close within the same value sampled at every H1 close over the previous "
+            f"{f['atr_regime_days']} trading days (samples strictly before t)",
+            window="regime", bars=None)  # fmt: skip
     p = f["atr_long_period"]
     add("tf0_atr_ratio", "volatility", 0, False,
         f"ATR{ctx['atr_period']} / ATR{p} on tf0 (ATR{p} over the last "
@@ -125,6 +127,9 @@ def lookback_minutes(d: Feature, horizon: str, config: ModelConfig) -> int:
     day = f["trading_hours_per_week"] * 60 // 5  # trading minutes per day
     if d.bars is not None:
         return d.bars * MINUTES[levels(config, horizon)[d.level]]
+    if d.window == "regime":  # the samples' window + rule C01's bars of the slowest timeframe
+        slowest = max(MINUTES[levels(config, horizon)[d.level]], 1)
+        return f["atr_regime_days"] * day + config.context["warmup_bars"] * slowest
     if d.window == "session":
         return (f["typical_session_days"] + 1) * day
     if d.window == "week":
@@ -146,10 +151,8 @@ def calendar_hours(trading_minutes: int, config: ModelConfig) -> float:
     return trading_minutes / 60 * 168 / config.features["trading_hours_per_week"]
 
 
-def required_embargo_hours(config: ModelConfig) -> int:
-    import math
-
-    return math.ceil(calendar_hours(longest_lookback_minutes(config), config))
+def embargo_hours(config: ModelConfig) -> float:
+    return config.embargo.total_seconds() / 3600
 
 
 GROUPS = {
@@ -193,16 +196,24 @@ def render_dictionary(config: ModelConfig) -> str:
             signed = "yes" if d.directional else "no"
             lines.append(f"| `{d.name}` | {lvl} | {signed} | {d.definition} | {lb} |")
         lines.append("")
-    need = required_embargo_hours(config)
     lines += [
         "## Embargo",
         "",
-        f"Longest effective look-back: {longest_lookback_minutes(config):,} trading minutes = "
-        f"{need:,} calendar hours (gold week: {config.features['trading_hours_per_week']} trading "
-        f"hours in 168). Embargo = longest label window including the daily break "
-        f"({max(config.window_span(h) for h in config.horizons.values()).total_seconds() / 3600:g}"
-        f" h) + that = {config.embargo.total_seconds() / 3600:g} h "
-        "(`config/model_v1.toml`).",
+        f"Longest effective look-back: {longest_lookback_minutes(config):,} trading minutes (the "
+        f"{config.features['atr_regime_days']}-day regime window). It is NOT part of the embargo: "
+        "the splits are strictly forward in time, and a feature that reads older bars from an "
+        "earlier period uses past data, as a deployed model does. Leakage across a boundary comes "
+        "from label windows, which purging removes. The embargo (trading time, both sides of "
+        f"validation) is the longest label window including the daily break (9 h) + one trading "
+        f"week (115 h) = {embargo_hours(config):g} trading hours (`config/model_v1.toml`).",
+        "",
+        "## Missing values",
+        "",
+        f"A feature is NaN only if (a) fewer than {config.features['min_present_share']:.0%} of "
+        "the expected open-market bars of its look-back are present, or (b) any of the last "
+        f"{config.features['recent_bars']} bars before t on its timeframe is missing. Otherwise "
+        "missing bars are skipped, as `app/` aggregates bars. Holiday closures and early closes "
+        "(`config/model_holidays.toml`) are closed market, like weekends.",
         "",
     ]
     return "\n".join(lines)

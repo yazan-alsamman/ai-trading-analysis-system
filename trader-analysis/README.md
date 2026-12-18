@@ -231,7 +231,7 @@ Separate from `app/`: `ml` may import `app`, never the reverse (a test enforces 
 | `ml/data/build.py` | `python -m ml.data.build`: writes the Parquet dataset, `.quality.json` and `.gaps.parquet`. |
 | `ml/data/access.py` | The ONE reader of the dataset for candidates, labels, features, training, validation and evaluation. Calls the lockbox on every request. |
 | `ml/lockbox.py` | The final test (from 2025-07-01) is sealed: `LockboxSealedError` unless `open_final_test(reason, model_version)` ran in this process. Opening needs `ml/frozen/<model_version>.json` and is appended to `ml/lockbox_log.jsonl` (committed; no data). |
-| `ml/splits.py` | Periods, purging (label window crossing a boundary) and the embargo (longest label window including the daily break + the longest feature look-back, at least one day: 9 h + 877 h) on both sides of validation. A long and a short candidate of one timestamp always share a period. |
+| `ml/splits.py` | Periods, purging (label window crossing a boundary) and the embargo (in open-market time: longest label window including the daily break 9 h + one trading week 115 h = 124 trading hours, about 7.5 to 8.5 calendar days) on both sides of validation; `cutoffs` turns it into the calendar instants. A long and a short candidate of one timestamp always share a period. |
 
 Model inputs: **tick volume and the VOL column are never features.** TICKVOL is not stable over
 the years: its monthly median falls from 655 to 374 from 2022-05 and its 95th percentile from 1077
@@ -303,7 +303,7 @@ windows crossing the weekend close, holidays and early closes (a gap in schedule
 unscheduled gaps, removed summary bars and flagged bars. The entry exclusion (30 min either side of
 the break) and the edge-minute tolerance are unchanged. `t_end` is a calendar time; weights use the
 open-minute grid. Purging and the lockbox use the longest calendar window (T plus the break: 75 min,
-3 h and 9 h), still inside the embargo (since step 4: 886 h).
+3 h and 9 h), still inside the embargo (124 trading hours since step 4b).
 
 ### Point-in-time features (`ml/features/`, step 4)
 
@@ -317,8 +317,8 @@ feature dictionary (name, group, level, definition, look-back; no data) is
 
 | File | Role |
 |---|---|
-| `spec.py` | The 50 features and the explicit allow-list; effective look-back of each; the embargo they imply. |
-| `bars.py` | M1 to H4 bars on the server clock with defective bars marked (`full`) and removed (`ok`). |
+| `spec.py` | The 50 features and the explicit allow-list; effective look-back of each. |
+| `bars.py` | M1 to H4 bars on the server clock with defective bars marked (`full`) and removed (`ok`); `holiday_adjusted` makes confirmed holiday closures closed market. |
 | `compute.py` | The features, rule C01's EMA/ATR/trend, direction signing. |
 | `sessions.py`, `calendar_features.py` | Sessions in their own zones and the running session's range against its typical range; the weekly open; minutes to/since events through `Calendar.known_at`. |
 | `build.py` | The build, the report (missing share, PSI, medians) and the version id. |
@@ -334,16 +334,46 @@ swing distances, extension, consecutive candles, trend state, `direction`) are m
 for a long and -1 for a short; the others are identical. `tf0/tf1/tf2` are the horizon's
 timeframe and the two above it (H-scalp M1/M5/M15, H-short M5/M15/H1, H-intraday M15/H1/H4).
 
-Missing values are NaN and counted, never filled; no candidate is dropped for them. A feature
-is NaN if any bar of its effective look-back is defective (a gap, a flagged bar, more than 20 %
-of its open minutes missing): 3 x 50 bars for the EMA features, 3 x 14 (and the window) for the
-ATR-based ones, n bars for an n-bar window. A holiday closure has no bars, so it counts as a gap
-like an outage (the schedule has no holidays): this is the main source of NaN, largest for
-H4 over five weeks. Values are computed over the app's `warmup_bars` = 200 closed bars (as rule
-C01); a defective bar is skipped there like a bar that does not exist in `app.context.frames`.
-Embargo: longest label window including the break (9 h) + longest effective look-back
-(EMA(50) on H4: 150 bars = 600 trading hours = 877 calendar hours), 886 h; the labels were
-rebuilt with it. The older bars of the 200-bar window weigh under 0.3 % in the EMA.
+Missing values are NaN and counted, never filled; no candidate is dropped for them. Since step 4b
+a feature is NaN only if (a) fewer than 95 % of the expected open-market bars of its look-back are
+present (a defective bar, a gap, a flagged bar or more than 20 % of its open minutes missing, is not
+present), or (b) any of the last `recent_bars` = 20 bars before `t` on its timeframe is missing.
+Otherwise missing bars are skipped, as `app/` aggregates bars; values are computed over the app's
+`warmup_bars` = 200 closed bars (rule C01), so a trend feature equals rule C01 wherever it is not
+NaN. Why 20: it is the longest short window any feature reads (returns up to 12, range 20, swing
+20, the 20-bar mean, 20 consecutive candles) and above the ATR period 14 (the last 14 bars carry
+64 % of Wilder's ATR): a hole there leaves "now" unknown, while one 21 or more bars back only touches
+older, low-weight bars.
+
+*Holidays (`config/model_holidays.toml`, `ml/data/holidays.py`).* The schedule has no holidays, so
+their closures used to count as outages. A fixed candidate list (New Year's Day, MLK Day, Presidents'
+Day, Good Friday, Memorial Day, Juneteenth from 2022, Independence Day, Labor Day, Thanksgiving and
+the day after, Christmas Eve, Christmas Day, New Year's Eve, and the observed weekday for a fixed
+holiday on a weekend) is confirmed against the data: a date is accepted only where the bars show a
+closure of the day session reaching the daily break (at least 60 minutes; "closed" if it starts
+within 30 minutes of the first scheduled minute, else "early_close" with its start). The check
+reads bar PRESENCE only (timestamps; no price) for all years including the sealed period, as a
+data-verification step like step 2 Part A: it is the only other reader of the raw loader and it
+never goes through, or weakens, the model access layer. For features these minutes are closed
+market, like weekends; for labels the rule is unchanged (a window crossing a holiday closure or
+early close stays excluded).
+
+*Regime-relative volatility.* `tfX_atr_pctile` (X = 0, 1, 2) replaces the ATR in percent of price
+(whose PSI against training was 0.24 to 0.77 because gold's volatility regime changed): the
+percentile in 0-1 (ties count half) of the current ATR percent within that timeframe's values
+sampled at every H1 close over the previous 250 trading days (window measured back from the last
+sample before `t`; samples strictly before `t`; NaN with under half of the expected samples).
+`tf0_atr_ratio` (short ATR over long ATR) is unchanged. Its look-back (250 trading days) is why
+`lookback_pad_days` is 450.
+
+Embargo (step 4b, replaces "3 x period"): measured in open-market time, 124 trading hours = the
+longest label window including the daily break (9 h) + one trading week (115 h), on both sides of
+validation. The splits only go forward in time (training, then validation; walk-forward folds are
+expanding-window and forward only), and a feature reading older bars from an earlier period uses
+past data a deployed model uses too, so the feature look-back is not leakage and is not in the
+embargo; leakage across a boundary comes from label windows, which purging removes. The embargo
+guards against serial correlation between neighbouring regimes. It recovered 58 calendar days of
+validation (229 to 287 days, +25 %).
 
 ## Privacy
 

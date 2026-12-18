@@ -4,12 +4,14 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 
 import numpy as np
+import pytest
 
 from ml import splits
 from ml.config import MODEL_PATH, load_model_config
 from tests.ml_support import CONFIG
 
-E = CONFIG.embargo
+E = CONFIG.embargo  # 124 trading hours
+CUT = splits.cutoffs(CONFIG)
 M = timedelta(minutes=1)
 SCALP, SHORT, INTRADAY = (CONFIG.horizons[n].barrier for n in ("H-scalp", "H-short", "H-intraday"))
 
@@ -26,46 +28,82 @@ def test_the_configured_periods_and_embargo():
     )
     assert CONFIG.test_start == datetime(2025, 7, 1)
     assert CONFIG.longest_barrier == timedelta(hours=8)
-    # longest label window incl. the daily break (8 h + 1 h) + longest feature look-back (877 h)
-    assert E == timedelta(hours=9 + 877) and E >= timedelta(hours=24)
+    # 124 trading hours = the longest label window incl. the break (9 h) + a trading week (115 h)
+    assert E == timedelta(hours=124)
     assert {h.timeframe: h.barrier for h in CONFIG.horizons.values()} == {
         "M1": timedelta(minutes=15), "M5": timedelta(hours=2), "M15": timedelta(hours=8),
     }  # fmt: skip
 
 
-def test_the_embargo_is_at_least_a_trading_day(tmp_path):
-    text = MODEL_PATH.read_text().replace(
-        "longest_feature_lookback_hours = 877", "longest_feature_lookback_hours = 0"
-    )
+def test_the_embargo_is_a_label_window_plus_a_trading_week_and_is_checked(tmp_path):
+    text = MODEL_PATH.read_text().replace("trading_hours = 124", "trading_hours = 100")
     path = tmp_path / "m.toml"
     path.write_text(text)
-    assert load_model_config(path).embargo == timedelta(hours=24)  # 9 h + 0 h < one day
+    with pytest.raises(ValueError, match="label window plus a trading week"):
+        load_model_config(path)
+
+
+def test_the_embargo_cutoffs_are_124_open_minutes_from_each_boundary():
+    from ml.data import integrity as it
+
+    epoch = datetime(1970, 1, 1)
+    first = int((CONFIG.train_end - timedelta(days=30) - epoch).total_seconds() // 60)
+    last = int((CONFIG.validation_end + timedelta(days=30) - epoch).total_seconds() // 60)
+    grid = it.OpenMinutes(first, last, CONFIG.market)
+
+    def minute(d):
+        return int((d - epoch).total_seconds() // 60)
+
+    want = 124 * 60
+    assert (
+        grid.between(
+            np.array([minute(CUT.train_embargo_from)]), np.array([minute(CONFIG.train_end)])
+        )[0]
+        == want
+    )
+    assert (
+        grid.between(
+            np.array([minute(CONFIG.validation_start)]),
+            np.array([minute(CUT.validation_embargo_to)]),
+        )[0]
+        == want
+    )
+    assert (
+        grid.between(
+            np.array([minute(CUT.validation_embargo_from)]),
+            np.array([minute(CONFIG.validation_end)]),
+        )[0]
+        == want
+    )
+    # in calendar time it is longer than 124 hours (weekends and daily breaks do not count)
+    assert CONFIG.train_end - CUT.train_embargo_from > timedelta(hours=124)
+    assert CUT.validation_embargo_to - CONFIG.validation_start > timedelta(hours=124)
 
 
 def test_train_validation_and_test_with_the_gap_on_both_sides_of_validation():
-    t_end, v_start, v_end = CONFIG.train_end, CONFIG.validation_start, CONFIG.validation_end
+    v_start, v_end = CONFIG.validation_start, CONFIG.validation_end
     assert code(CONFIG.train_start - M, SCALP) == splits.OUTSIDE
     assert code(CONFIG.train_start, SCALP) == splits.TRAIN
-    assert code(t_end - E - M, SCALP) == splits.TRAIN
-    assert code(t_end - E, SCALP) == splits.EMBARGO  # the gap before validation
+    assert code(CUT.train_embargo_from - M, SCALP) == splits.TRAIN
+    assert code(CUT.train_embargo_from, SCALP) == splits.EMBARGO  # the gap before validation
     assert code(v_start - M, SCALP) == splits.EMBARGO
     assert code(v_start, SCALP) == splits.EMBARGO  # and after the boundary
-    assert code(v_start + E - M, SCALP) == splits.EMBARGO
-    assert code(v_start + E, SCALP) == splits.VALIDATION
-    assert code(v_end - E - M, INTRADAY) == splits.VALIDATION
-    assert code(v_end - E, SCALP) == splits.EMBARGO  # the gap before the sealed test
+    assert code(CUT.validation_embargo_to - M, SCALP) == splits.EMBARGO
+    assert code(CUT.validation_embargo_to, SCALP) == splits.VALIDATION
+    assert code(CUT.validation_embargo_from - M, INTRADAY) == splits.VALIDATION
+    assert code(CUT.validation_embargo_from, SCALP) == splits.EMBARGO  # before the sealed test
     assert code(v_end - M, SCALP) == splits.EMBARGO
     assert code(CONFIG.test_start, SCALP) == splits.TEST
 
 
 def test_purging_drops_a_label_window_that_crosses_the_boundary_from_the_earlier_period():
-    t_end, v_end = CONFIG.train_end, CONFIG.validation_end
-    last_train = t_end - E - M
+    t_end = CONFIG.train_end
+    last_train = CUT.train_embargo_from - M
     assert code(last_train, INTRADAY) == splits.TRAIN  # 8 h barrier stays inside
-    long_barrier = E + timedelta(hours=1)  # a barrier longer than the gap
+    long_barrier = timedelta(days=12)  # a barrier longer than the gap
     assert code(last_train, long_barrier) == splits.PURGED
-    assert code(v_end - E - M, long_barrier) == splits.PURGED
-    assert code(last_train, E) == splits.TRAIN  # ends exactly at the boundary: not crossing
+    assert code(CUT.validation_embargo_from - M, long_barrier) == splits.PURGED
+    assert code(last_train, t_end - last_train) == splits.TRAIN  # ends exactly at the boundary
 
 
 def test_no_label_window_of_any_horizon_crosses_a_period_boundary_or_the_gap():
@@ -79,9 +117,9 @@ def test_no_label_window_of_any_horizon_crosses_a_period_boundary_or_the_gap():
             assert (ends[train] <= np.datetime64(CONFIG.train_end, "s")).all()
             assert (ends[val] <= np.datetime64(CONFIG.validation_end, "s")).all()
             # the gap E is kept on both sides of validation
-            assert (starts[train] < np.datetime64(CONFIG.train_end - E, "s")).all()
-            assert (starts[val] >= np.datetime64(CONFIG.validation_start + E, "s")).all()
-            assert (starts[val] < np.datetime64(CONFIG.validation_end - E, "s")).all()
+            assert (starts[train] < np.datetime64(CUT.train_embargo_from, "s")).all()
+            assert (starts[val] >= np.datetime64(CUT.validation_embargo_to, "s")).all()
+            assert (starts[val] < np.datetime64(CUT.validation_embargo_from, "s")).all()
 
 
 def test_a_long_and_a_short_candidate_of_one_timestamp_always_share_a_period():
@@ -93,7 +131,7 @@ def test_a_long_and_a_short_candidate_of_one_timestamp_always_share_a_period():
         short_side = splits.assign(around, barrier, CONFIG)
         assert (long_side == short_side).all()
     # even if the two barriers differed, the pair is decided together, with the longer one
-    longer = E + timedelta(hours=1)
+    longer = timedelta(days=12)
     pair = splits.assign_pairs(around, SCALP, longer, CONFIG)
     assert (pair == splits.assign(around, longer, CONFIG)).all()
     shorter = splits.assign(around, SCALP, CONFIG)

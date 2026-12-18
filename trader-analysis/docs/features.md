@@ -54,9 +54,9 @@ Directional features are multiplied by the trade direction (+1 long, -1 short): 
 
 | Feature | Level | Signed | Definition | Look-back |
 |---|---|---|---|---|
-| `tf0_atr_pct` | tf0 | no | ATR14 of tf0 (rule C01) as percent of the last close | 42 / 210 / 630 |
-| `tf1_atr_pct` | tf1 | no | ATR14 of tf1 (rule C01) as percent of the last close | 210 / 630 / 2,520 |
-| `tf2_atr_pct` | tf2 | no | ATR14 of tf2 (rule C01) as percent of the last close | 630 / 2,520 / 10,080 |
+| `tf0_atr_pctile` | tf0 | no | percentile (0-1) of ATR14 of tf0 (rule C01) in percent of the last close within the same value sampled at every H1 close over the previous 250 trading days (samples strictly before t) | 345,200 / 346,000 / 348,000 |
+| `tf1_atr_pctile` | tf1 | no | percentile (0-1) of ATR14 of tf1 (rule C01) in percent of the last close within the same value sampled at every H1 close over the previous 250 trading days (samples strictly before t) | 346,000 / 348,000 / 357,000 |
+| `tf2_atr_pctile` | tf2 | no | percentile (0-1) of ATR14 of tf2 (rule C01) in percent of the last close within the same value sampled at every H1 close over the previous 250 trading days (samples strictly before t) | 348,000 / 357,000 / 393,000 |
 | `tf0_atr_ratio` | tf0 | no | ATR14 / ATR100 on tf0 (ATR100 over the last 300 closed bars) | 300 / 1,500 / 4,500 |
 | `session_range_ratio` | - | no | range of the running session so far (M1 highs/lows from its open) / the median full range of the same session over the previous 20 trading days (at least 10 usable) | 28,980 / 28,980 / 28,980 |
 
@@ -89,5 +89,9 @@ Directional features are multiplied by the trade direction (+1 long, -1 short): 
 
 ## Embargo
 
-Longest effective look-back: 36,000 trading minutes = 877 calendar hours (gold week: 115 trading hours in 168). Embargo = longest label window including the daily break (9 h) + that = 886 h (`config/model_v1.toml`).
+Longest effective look-back: 393,000 trading minutes (the 250-day regime window). It is NOT part of the embargo: the splits are strictly forward in time, and a feature that reads older bars from an earlier period uses past data, as a deployed model does. Leakage across a boundary comes from label windows, which purging removes. The embargo (trading time, both sides of validation) is the longest label window including the daily break (9 h) + one trading week (115 h) = 124 trading hours (`config/model_v1.toml`).
+
+## Missing values
+
+A feature is NaN only if (a) fewer than 95% of the expected open-market bars of its look-back are present, or (b) any of the last 20 bars before t on its timeframe is missing. Otherwise missing bars are skipped, as `app/` aggregates bars. Holiday closures and early closes (`config/model_holidays.toml`) are closed market, like weekends.
 

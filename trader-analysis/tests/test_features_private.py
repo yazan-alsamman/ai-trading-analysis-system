@@ -9,7 +9,7 @@ import numpy as np
 import pyarrow.parquet as pq
 import pytest
 
-from ml import lockbox
+from ml import lockbox, splits
 from ml.data.access import BarStore, read_derived
 from ml.features import build as features_build
 from ml.features import compute, spec
@@ -57,9 +57,9 @@ def test_the_table_has_exactly_the_allowed_columns_and_the_label_rows(built):
 def test_only_training_and_validation_candidates_and_the_embargo_is_the_configured_one(built):
     _, report, path = built
     t = read_derived(path, ["t"])["t"].to_numpy()
-    assert t.max() < np.datetime64(CONFIG.validation_end - CONFIG.embargo)
-    assert report["embargo"]["hours"] == CONFIG.embargo.total_seconds() / 3600
-    assert report["embargo"]["required_feature_lookback_hours"] <= 877
+    cut = splits.cutoffs(CONFIG)
+    assert t.max() < np.datetime64(cut.validation_embargo_from)
+    assert report["embargo"]["trading_hours"] == CONFIG.embargo.total_seconds() / 3600 == 124
     assert not lockbox.is_open()
 
 
@@ -83,9 +83,56 @@ def test_long_and_short_rows_are_negatives_for_directional_features(built):
         assert np.array_equal(a, -b if d.name in directional else b, equal_nan=True), d.name
 
 
+def _check_moments(folder: str, period: str, picks: list) -> int:
+    """Worker: for each (moment, {horizon: stored values}) rebuild the features from the bars
+    OPENING BEFORE the moment only (and not older than ``longest``) and count the differences."""
+    import time
+
+    from app.news.calendar import CalendarError
+
+    for attempt in range(8):  # six workers open the calendar files at once: a lock is transient
+        try:
+            calendar_index()
+            break
+        except CalendarError:
+            if attempt == 7:
+                raise
+            time.sleep(0.5 * (attempt + 1))
+    lockbox.close_final_test()
+    store = BarStore.find(Path(folder), config=CONFIG)
+    start, end = (
+        (CONFIG.train_start, CONFIG.train_end)
+        if period == "train"
+        else (CONFIG.validation_start, CONFIG.validation_end)
+    )
+    pad = timedelta(days=CONFIG.features["lookback_pad_days"])
+    full = store.read(start - pad, end, purpose="features", include_unusable=True)
+    ts = full["ts_utc"].to_numpy().astype("datetime64[m]").astype(np.int64)
+    longest = timedelta(days=420)  # more than any window a feature reads: 250 trading days + C01
+    bad = 0
+    for moment, stored_by_horizon in picks:
+        a = np.searchsorted(ts, moment - int(longest.total_seconds() // 60))
+        b = np.searchsorted(ts, moment)  # bars opening BEFORE t only
+        ctx = compute.Context(
+            Series.from_table(full.slice(a, b - a), CONFIG), CONFIG, calendar_index()
+        )
+        for horizon, stored_values in stored_by_horizon.items():
+            base = compute.base_features(ctx, np.array([moment]), horizon)
+            for name, stored in stored_values.items():
+                value = np.float32(base[name][0])
+                if name == "session":
+                    value = spec.SESSION_NAMES[int(base[name][0])]
+                same = (stored == value) or (
+                    isinstance(stored, float) and np.isnan(stored) and np.isnan(value)
+                )
+                bad += not same
+    return bad
+
+
 def test_truncation_on_real_bars_at_least_2000_candidates_per_horizon(built):
+    from concurrent.futures import ProcessPoolExecutor
+
     folder, report, path = built
-    store = BarStore.find(folder, config=CONFIG)
     table = read_derived(path)
     t_all = table["t"].to_numpy().astype("datetime64[m]")
     h_all = np.array(table["horizon"].to_pylist())
@@ -95,40 +142,33 @@ def test_truncation_on_real_bars_at_least_2000_candidates_per_horizon(built):
         ["period"],
     )
     period = np.array(labels["period"].to_pylist())
-    pad = timedelta(days=CONFIG.features["lookback_pad_days"])
-    rng = np.random.default_rng(2024)
-    longest = timedelta(hours=1300)  # more than any window of a feature reads
     names = [n for n in spec.feature_names(CONFIG) if n not in ("horizon", "direction")]
-    checked = {}
-    for p, (start, end) in (
-        ("train", (CONFIG.train_start, CONFIG.train_end)),
-        ("validation", (CONFIG.validation_start, CONFIG.validation_end)),
-    ):
-        full = store.read(start - pad, end, purpose="features", include_unusable=True)
-        ts = full["ts_utc"].to_numpy().astype("datetime64[m]").astype(np.int64)
-        for horizon in CONFIG.horizons:
-            rows = np.flatnonzero((h_all == horizon) & (period == p) & (d_all == 1))
-            pick = rng.choice(rows, size=SAMPLES // 2, replace=False)
-            bad = 0
-            for i in pick:
-                moment = int((t_all[i] - EPOCH).astype(np.int64))
-                a = np.searchsorted(ts, moment - int(longest.total_seconds() // 60))
-                b = np.searchsorted(ts, moment)  # bars opening BEFORE t only
-                cut = full.slice(a, b - a)
-                ctx = compute.Context(Series.from_table(cut, CONFIG), CONFIG, calendar_index())
-                base = compute.base_features(ctx, np.array([moment]), horizon)
-                for d in spec.feature_defs(CONFIG):
-                    if d.name in ("horizon", "direction"):
-                        continue
-                    stored = table[d.name][int(i)].as_py()
-                    value = np.float32(base[d.name][0])
-                    if d.name == "session":
-                        value = spec.SESSION_NAMES[int(base[d.name][0])]
-                    ok = (stored == value) or (
-                        isinstance(stored, float) and np.isnan(stored) and np.isnan(value)
-                    )
-                    bad += not ok
-            assert bad == 0, (p, horizon, bad)
-            checked[(p, horizon)] = len(pick)
-    assert all(v == SAMPLES // 2 for v in checked.values()) and len(checked) == 6
-    assert names  # the features compared are the whole dictionary
+    columns = {n: table[n].to_pylist() for n in names}
+    rng = np.random.default_rng(2024)
+    jobs, checked = [], {h: 0 for h in CONFIG.horizons}
+    for p in ("train", "validation"):
+        # entry minutes that are candidates (long rows) of EVERY horizon: one context serves the
+        # three, so that 1,000 per period and horizon are checked in reasonable time
+        rows = {}
+        for h in CONFIG.horizons:
+            index = np.flatnonzero((h_all == h) & (period == p) & (d_all == 1))
+            minutes_of = (t_all[index] - EPOCH).astype(np.int64)
+            rows[h] = {int(m): int(i) for m, i in zip(minutes_of, index, strict=True)}
+        common = sorted(set.intersection(*(set(r) for r in rows.values())))
+        assert len(common) >= SAMPLES // 2
+        moments = rng.choice(np.array(common), size=SAMPLES // 2, replace=False)
+        picks = [
+            (
+                int(m),
+                {h: {n: columns[n][rows[h][int(m)]] for n in names} for h in CONFIG.horizons},
+            )
+            for m in moments
+        ]
+        for h in CONFIG.horizons:
+            checked[h] += len(picks)
+        step = 40
+        jobs += [(p, picks[i : i + step]) for i in range(0, len(picks), step)]
+    with ProcessPoolExecutor(max_workers=6) as pool:  # at most 8 cores
+        bad = list(pool.map(_check_moments, [str(folder)] * len(jobs), *zip(*jobs, strict=True)))
+    assert sum(bad) == 0, sum(bad)
+    assert all(v >= SAMPLES for v in checked.values()) and names

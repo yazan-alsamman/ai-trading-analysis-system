@@ -67,6 +67,8 @@ _FEATURE_SOURCES = (
     "ml/features/calendar_features.py",
     "ml/features/compute.py",
     "ml/features/build.py",
+    "ml/data/holidays.py",
+    "ml/splits.py",
     "ml/labels/atr.py",
     "ml/labels/series.py",
     "app/context/indicators.py",

@@ -124,7 +124,7 @@ ALLOWED = [
         for k in (0, 1, 2)
         for name in (
             "ema_dist", "ema_slope", "trend_state", "ret_1", "ret_3", "ret_6", "ret_12",
-            "range_pos_20", "range_pos_60", "swing_high_dist", "swing_low_dist", "atr_pct",
+            "range_pos_20", "range_pos_60", "swing_high_dist", "swing_low_dist", "atr_pctile",
         )
     ],
     "tf0_atr_ratio", "session_range_ratio", "tf0_ext_sma", "tf0_consec_candles",
@@ -165,7 +165,7 @@ def test_features_are_scale_free_gold_at_twice_the_price_gives_the_same_ones():
             v[key] *= 2.0  # the price doubles, the percentage moves stay
     base = compute.base_features(FULL, t, "H-short")
     other = compute.base_features(feature_context(walk_table(TIMES, scaled)), t, "H-short")
-    for name in ("tf0_atr_pct", "tf1_ret_3", "tf1_range_pos_20", "tf0_ema_dist"):
+    for name in ("tf0_ema_dist", "tf1_ret_3", "tf1_range_pos_20", "tf0_ema_dist"):
         assert np.isfinite(base[name]).any()
     # ATR-unit and percent features are not the same here (the walk's steps do not double), but
     # unit-free ones of a pure scaling are: positions in a range and trend state
@@ -179,3 +179,63 @@ def test_features_are_scale_free_gold_at_twice_the_price_gives_the_same_ones():
         "tf2_swing_low_dist",
     ):
         assert np.allclose(base[name], other[name], equal_nan=True, rtol=1e-9, atol=1e-9)
+
+
+# --- the regime-relative ATR percentile -----------------------------------------------------
+def stub_regime(values: np.ndarray, config=CONFIG):
+    """A stand-in with ``regime`` = hourly samples (all open, rank = minutes) of ``values``."""
+    from types import SimpleNamespace
+
+    end = 10_000_000 + 60 * np.arange(len(values), dtype=np.int64)
+    rank = 60 * np.arange(len(values), dtype=np.int64)
+    return SimpleNamespace(config=config, regime=lambda tf: (end, rank, values)), end
+
+
+def percentile(stub, t, current):
+    return compute.Context.atr_percentile(stub, "M5", np.asarray(t), np.asarray(current, float))
+
+
+def test_the_atr_percentile_is_the_rank_in_the_previous_250_trading_days():
+    rng = np.random.default_rng(3)
+    values = rng.gamma(4.0, 0.02, 9000)
+    values[::17] = np.nan
+    stub, end = stub_regime(values)
+    width = 250 * 115 * 60 // 5
+    for i in (6500, 7000, 8000, 8999):
+        t = end[i] + 25  # between two samples
+        cur = float(rng.gamma(4.0, 0.02))
+        top = np.searchsorted(end, t, side="left")
+        window = values[
+            (np.arange(len(values)) < top) & (60 * np.arange(len(values)) > 60 * (top - 1) - width)
+        ]
+        window = window[~np.isnan(window)]
+        want = ((window < cur).sum() + 0.5 * (window == cur).sum()) / len(window)
+        assert percentile(stub, [t], [cur])[0] == pytest.approx(want, abs=1e-12)
+    assert np.isnan(percentile(stub, [end[8000] + 3], [np.nan])[0])
+
+
+def test_the_atr_percentile_uses_only_samples_strictly_before_t():
+    rng = np.random.default_rng(4)
+    values = rng.gamma(4.0, 0.02, 7000)
+    stub, end = stub_regime(values)
+    t, cur = int(end[6500]), 0.08  # t is exactly an H1 close: that sample is not used
+    base = percentile(stub, [t], [cur])[0]
+    for later in (6500, 6501, 6800, 6999):  # the sample at t and everything after it
+        other = values.copy()
+        other[later:] = 5.0 if later == 6500 else other[later:]
+        other[later] = 99.0
+        stub2, _ = stub_regime(other)
+        assert percentile(stub2, [t], [cur])[0] == base, later
+    low, high = values.copy(), values.copy()
+    low[6499], high[6499] = -1.0, 99.0  # the last sample BEFORE t does count
+    assert (
+        percentile(stub_regime(low)[0], [t], [cur])[0]
+        != percentile(stub_regime(high)[0], [t], [cur])[0]
+    )
+
+
+def test_the_atr_percentile_is_nan_without_enough_history():
+    values = np.random.default_rng(5).gamma(4.0, 0.02, 1500)  # far under half of 250 days
+    stub, end = stub_regime(values)
+    assert np.isnan(percentile(stub, [end[1400] + 5], [0.08])).all()
+    assert np.isnan(percentile(stub, [end[0] - 5], [0.08])).all()  # nothing before

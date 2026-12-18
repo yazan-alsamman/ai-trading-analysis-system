@@ -62,7 +62,9 @@ def test_trend_features_equal_the_production_trend_of_rule_c01(horizon):
             assert got[1] == pytest.approx(expected.slope, rel=1e-12, abs=1e-12), (tf, when)
             assert got[2] == state, (tf, when)
             close = fr.closed_bars(tf, when, 1)[0].close
-            assert base[f"tf{k}_atr_pct"][i] == pytest.approx(expected.atr / close * 100, rel=1e-12)
+            closed = CONTEXT.pair(tf)[0].closed_count(np.array([moment]))
+            raw = compute.level_features(CONTEXT, tf, k, closed)["_atr_pct"]
+            assert raw[0] == pytest.approx(expected.atr / close * 100, rel=1e-12)
 
 
 def test_bars_of_every_timeframe_equal_the_production_bars_across_the_server_clock_change():
@@ -116,37 +118,53 @@ def gap_context(drop_from: int, drop_to: int):
     return feature_context(walk_table(keep, EDITS))
 
 
-def test_a_gap_inside_a_look_back_makes_that_feature_nan_and_only_that_one():
+def test_a_gap_beyond_the_last_bars_is_skipped_not_nan():
     t = np.array([LATE])
     drop = LATE - 60 * 30  # a 90 minute hole, 30 hours before the entry
     base = compute.base_features(gap_context(drop, drop + 90), t, "H-short")
     ok = compute.base_features(CONTEXT, t, "H-short")
     assert not np.isnan(ok["tf0_ema_dist"]).any()
-    # tf0 = M5: the hole is 360 bars back: outside the 150-bar EMA look-back, so no NaN
+    # tf0 = M5: the hole is 360 bars back: outside the look-back, so the value is the same
     assert base["tf0_ema_dist"][0] == pytest.approx(ok["tf0_ema_dist"][0], rel=0.01)
-    # tf2 = H1: the hole is 30 bars back: inside the 150-bar look-back, so the EMA features are NaN
-    assert np.isnan(base["tf2_ema_dist"]).all() and np.isnan(base["tf2_trend_state"]).all()
-    # ... and the ATR (42 bars) and a 20-bar range reach back to the hole as well
-    assert np.isnan(base["tf2_atr_pct"]).all() and np.isnan(base["tf2_range_pos_60"]).all()
-    assert not np.isnan(base["tf2_range_pos_20"]).any()  # only 20 bars of H1: 20 h < 30 h
+    # tf2 = H1: the hole is 30 bars back, 2 of the 150 expected bars (under 5 %): skipped, no NaN
+    for name in ("tf2_ema_dist", "tf2_trend_state", "tf2_ret_1", "tf2_range_pos_60"):
+        assert not np.isnan(base[name]).any(), name
     assert not np.isnan(base["session"]).any() and not np.isnan(base["dow_ny"]).any()
 
 
-def test_a_hole_in_the_last_bars_of_the_entry_makes_the_level_nan():
+def test_more_than_five_percent_of_the_look_back_missing_makes_the_feature_nan():
     t = np.array([LATE])
-    base = compute.base_features(gap_context(LATE - 180, LATE - 100), t, "H-short")
-    # the hole is 20-36 M5 bars back: inside the 42-bar ATR and the 150-bar EMA look-backs ...
-    for name in ("tf0_ema_dist", "tf0_atr_pct", "tf0_ret_1", "tf0_range_pos_60", "tf0_ext_sma"):
+    # a 90 minute hole ending 24 M5 bars back (outside the last 20): 18 of the 42 bars of the
+    # ATR look-back and of the 150 of the EMA are absent: far over 5 %
+    base = compute.base_features(gap_context(LATE - 210, LATE - 120), t, "H-short")
+    for name in ("tf0_ema_dist", "tf0_atr_pctile", "tf0_ret_1", "tf0_ext_sma"):
         assert np.isnan(base[name]).all(), name
-    # ... but outside a 20-bar window of prices alone
+    # the 20-bar windows lie after the hole: not affected
     for name in ("tf0_range_pos_20", "tf0_consec_candles"):
         assert not np.isnan(base[name]).any(), name
+    # a small hole (10 minutes = at most 3 bars of 150, 42) far back is skipped
+    first = (LATE - 150) // 5 * 5
+    base = compute.base_features(gap_context(first, first + 10), t, "H-short")
+    assert not np.isnan(base["tf0_ema_dist"]).any() and not np.isnan(base["tf0_ret_1"]).any()
+
+
+def test_a_hole_among_the_last_twenty_bars_makes_the_level_nan():
+    t = np.array([LATE])
+    # 6 to 18 M5 bars back: inside the last 20, so "now" is not known
+    base = compute.base_features(gap_context(LATE - 90, LATE - 30), t, "H-short")
+    for name in (
+        "tf0_ema_dist", "tf0_ret_1", "tf0_range_pos_20", "tf0_range_pos_60", "tf0_ext_sma",
+        "tf0_consec_candles", "tf0_atr_pctile", "tf0_atr_ratio",
+    ):  # fmt: skip
+        assert np.isnan(base[name]).all(), name
+    # H1: the closed 11:00 bar is mostly missing (a defective bar among the last 20): NaN as well
+    assert np.isnan(base["tf2_ema_dist"]).all()
 
 
 def test_warm_up_is_nan_not_filled():
     early = minutes(datetime(2023, 1, 18, 13, 0))
     base = compute.base_features(CONTEXT, np.array([early]), "H-intraday")
-    assert np.isnan(base["tf2_ema_dist"]).all() and np.isnan(base["tf2_atr_pct"]).all()
+    assert np.isnan(base["tf2_ema_dist"]).all() and np.isnan(base["tf2_atr_pctile"]).all()
     assert not np.isnan(base["dow_ny"]).any()
 
 
@@ -287,15 +305,16 @@ def test_features_follow_the_schedule_known_at_t_around_a_2025_reschedule():
 
 
 # --- look-backs and the embargo ------------------------------------------------------------------
-def test_every_feature_has_a_look_back_and_the_embargo_covers_the_longest():
+def test_every_feature_has_a_look_back_and_the_embargo_does_not_depend_on_it():
     from ml.features import spec
 
     for h in CONFIG.horizons:
         for d in feature_defs(CONFIG):
             assert lookback_minutes(d, h, CONFIG) >= 0
-    need = spec.required_embargo_hours(CONFIG)
     assert CONFIG.features["trading_hours_per_week"] == 115
-    assert CONFIG.embargo >= CONFIG.window_span(CONFIG.horizons["H-intraday"]) + timedelta(
-        hours=need
-    )
-    assert need == 877 and spec.longest_lookback_minutes(CONFIG) == 3 * 50 * 240
+    # the embargo is label window + a trading week, whatever the features read: splits are forward
+    assert CONFIG.embargo == timedelta(hours=124)
+    assert spec.longest_lookback_minutes(CONFIG) > 250 * 23 * 60  # the regime window
+    pad = timedelta(days=CONFIG.features["lookback_pad_days"])
+    need = spec.calendar_hours(spec.longest_lookback_minutes(CONFIG), CONFIG)
+    assert pad >= timedelta(hours=need)  # bars are read far enough before a period
