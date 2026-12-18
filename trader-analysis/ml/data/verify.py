@@ -194,6 +194,81 @@ def yearly_counts(bars: Bars, config) -> tuple[dict, tuple[np.ndarray, np.ndarra
     return out, (start, stop, missing)
 
 
+def _months(minutes: np.ndarray) -> np.ndarray:
+    return minutes.astype("datetime64[m]").astype("datetime64[M]").astype(np.int64)
+
+
+def _level_break(months: np.ndarray, levels: np.ndarray, p: dict) -> dict | None:
+    """The split of a monthly series (first month of the new level) that best separates two
+    steady levels: the largest drop or rise of the mean of log levels between the segments,
+    relative to the spread within them. Reported only if the two medians differ by at least
+    ``tick_break_min_ratio``."""
+    n, k = len(levels), p["tick_break_min_months"]
+    if n < 2 * k:
+        return None
+    logs = np.log(levels)
+    best = None
+    for i in range(k, n - k + 1):
+        a, b = logs[:i], logs[i:]
+        spread = np.sqrt((a.var() * len(a) + b.var() * len(b)) / n) + 1e-9
+        score = abs(a.mean() - b.mean()) / spread
+        if best is None or score > best[0]:
+            best = (score, i)
+    score, i = best
+    before, after = float(np.median(levels[:i])), float(np.median(levels[i:]))
+    ratio = after / before
+    if max(ratio, 1 / ratio) < p["tick_break_min_ratio"]:
+        return None
+    return {
+        "first_month": str(np.datetime64(int(months[i]), "M")),
+        "median_before": round(before, 1),
+        "median_after": round(after, 1),
+        "ratio_after_over_before": round(ratio, 2),
+        "separation_score": round(float(score), 1),
+    }
+
+
+def tick_volume_diagnostic(bars: Bars, config) -> dict:
+    """Median and 95th percentile of tick volume per bar in open-market minutes, per year and per
+    month (2023-2025), and the structural break of the monthly level. Informational: tick volume
+    is excluded from the model's features."""
+    p = config.data
+    keep = bars.usable & ((bars.flags & it.F_CLOSED_MARKET) == 0)
+    ts, tick = bars.ts_utc[keep], bars.tick_volume[keep].astype(float)
+
+    def stats(values: np.ndarray) -> dict:
+        return {
+            "bars": int(len(values)),
+            "median": round(float(np.median(values)), 1),
+            "p95": round(float(np.percentile(values, 95)), 1),
+        }
+
+    years = it.years(ts)
+    per_year = {str(int(y)): stats(tick[years == y]) for y in np.unique(years)}
+    month_id = _months(ts)
+    per_month: dict[str, dict] = {}
+    for m in np.unique(month_id):
+        label = str(np.datetime64(int(m), "M"))
+        if p["tick_diagnostic_months_from"] <= int(label[:4]) <= p["tick_diagnostic_months_to"]:
+            per_month[label] = stats(tick[month_id == m])
+    # the break is sought on the monthly series of the whole export (full months only)
+    ids = np.unique(month_id)[1:-1]
+    medians = np.array([np.median(tick[month_id == m]) for m in ids])
+    p95s = np.array([np.percentile(tick[month_id == m], 95) for m in ids])
+    recent = ids >= np.datetime64(f"{p['tick_break_search_from']}", "M").astype(np.int64)
+    return {
+        "unit": "tick volume per usable bar in open-market minutes",
+        "structural_break_median_from_search_start": _level_break(ids[recent], medians[recent], p),
+        "structural_break_p95_from_search_start": _level_break(ids[recent], p95s[recent], p),
+        "search_start": p["tick_break_search_from"],
+        "per_year": per_year,
+        "per_month": per_month,
+        "structural_break_median": _level_break(ids, medians, p),
+        "structural_break_p95": _level_break(ids, p95s, p),
+        "decision": "tick volume and VOL are excluded from model features",
+    }
+
+
 def clock_report(bars: Bars) -> dict:
     table = bars.clock_table
     return {
@@ -236,6 +311,7 @@ def quality_report(bars: Bars, calendar, config, metadata: dict) -> tuple[dict, 
         },
         "summary_rule_b30": verify_summary_rule(bars, calendar, config),
         "time_check": timecheck.run(bars, calendar, config),
+        "tick_volume_diagnostic": tick_volume_diagnostic(bars, config),
         "note": "Counts and percentages only. No labels, inputs or metrics.",
     }
     return report, gaps

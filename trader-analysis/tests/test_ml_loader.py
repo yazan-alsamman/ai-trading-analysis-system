@@ -290,3 +290,35 @@ def test_sha256_of_a_file(tmp_path):
         == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
     )
     assert timedelta(0) == timedelta(0)
+
+
+# --- time-check verdict and the tick diagnostic ----------------------------------------------
+def test_the_time_check_passes_on_range_alone():
+    from ml.data import timecheck
+
+    good = {"evaluated": 20, "range_jump_pct": 100.0, "range_peak_within_1_minute_pct": 40.0,
+            "control_range_jump_pct": 0.0, "tick_jump_pct": 0.0}  # fmt: skip
+    bad = dict(good, range_jump_pct=60.0)
+    noisy = dict(good, control_range_jump_pct=50.0)  # the test cannot tell a release from chance
+    p = CONFIG.time_check
+    assert timecheck.range_verdict({"per_year": {"2024": good}}, p)["pass"] is True  # ticks ignored
+    assert timecheck.range_verdict({"per_year": {"2024": good, "2025": bad}}, p)["pass"] is False
+    assert timecheck.range_verdict({"per_year": {"2024": noisy}}, p)["pass"] is False
+    assert timecheck.range_verdict({"per_year": {}}, p)["pass"] is False
+
+
+def test_a_structural_break_in_a_monthly_level_is_found():
+    from ml.data import verify
+
+    months = np.arange(600, 640)
+    levels = np.where(months < 620, 100.0, 40.0) * (1 + 0.02 * np.sin(months))
+    found = verify._level_break(months, levels, CONFIG.data)
+    assert (
+        found["first_month"] == str(np.datetime64(620, "M"))
+        and found["ratio_after_over_before"] < 0.5
+    )
+    assert verify._level_break(months, 100 * (1 + 0.02 * np.sin(months)), CONFIG.data) is None
+
+
+def test_tick_volume_is_declared_excluded_from_features():
+    assert CONFIG.raw["features_excluded"]["columns"] == ["tick_volume", "volume"]

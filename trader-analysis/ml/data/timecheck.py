@@ -206,14 +206,47 @@ def usable_series(bars) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     )
 
 
+def range_verdict(release: dict, p: dict) -> dict:
+    """PASS/FAIL of the time check, from the price range only (decision: range is the main
+    evidence). A year passes if the release-minute range is at least ``range_multiple`` times its
+    baseline on at least ``pass_min_range_jump_pct`` of its events, while the same test at the
+    control time passes on at most ``pass_max_control_pct`` (so the test can tell). The range peak
+    at the release minute is reported as supporting evidence. Tick volume is informational."""
+
+    def passes(row: dict) -> bool | None:
+        if not row.get("evaluated"):
+            return None
+        control = row["control_range_jump_pct"] or 0.0
+        return bool(
+            row["range_jump_pct"] >= p["pass_min_range_jump_pct"]
+            and control <= p["pass_max_control_pct"]
+        )
+
+    years = {y: passes(r) for y, r in release["per_year"].items()}
+    return {
+        "basis": "price range of the release-minute bar (high - low); tick volume is not used",
+        "min_range_jump_pct": p["pass_min_range_jump_pct"],
+        "max_control_pct": p["pass_max_control_pct"],
+        "per_year": years,
+        "supporting_range_peak_within_1_minute_pct": {
+            y: r["range_peak_within_1_minute_pct"] for y, r in release["per_year"].items()
+        },
+        "pass": all(v for v in years.values() if v is not None) and bool(years),
+    }
+
+
 def run(bars, calendar, config) -> dict:
     ts, tick, rng = usable_series(bars)
     codes = set(config.time_check["event_codes"])
     events = [(e.code, e.time_utc) for e in calendar.events if e.code in codes]
+    release = release_jumps(ts, tick, rng, events, config.time_check)
     return {
         "calendar_version": calendar.version,
         "event_codes": sorted(codes),
         "criteria": {k: config.time_check[k] for k in config.time_check if k != "event_codes"},
-        "release_minute": release_jumps(ts, tick, rng, events, config.time_check),
+        "release_minute": release,
+        "release_minute_verdict": range_verdict(release, config.time_check),
+        "release_minute_tick_volume_note": "tick_* fields in release_minute are informational "
+        "only: tick volume is excluded from the model (see tick_volume_diagnostic).",
         "scheduled_breaks": daily_break(ts, int(ts[0]), int(ts[-1]), config.market),
     }

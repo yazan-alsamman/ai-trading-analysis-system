@@ -233,6 +233,17 @@ Separate from `app/`: `ml` may import `app`, never the reverse (a test enforces 
 | `ml/lockbox.py` | The final test (from 2025-07-01) is sealed: `LockboxSealedError` unless `open_final_test(reason, model_version)` ran in this process. Opening needs `ml/frozen/<model_version>.json` and is appended to `ml/lockbox_log.jsonl` (committed; no data). |
 | `ml/splits.py` | Periods, purging (label window crossing a boundary) and the embargo (8 h barrier + 24 h look-back, at least one day) on both sides of validation. A long and a short candidate of one timestamp always share a period. |
 
+Model inputs: **tick volume and the VOL column are never features.** TICKVOL is not stable over
+the years: its monthly median falls from 655 to 374 from 2022-05 and its 95th percentile from 1077
+to 578 from 2022-07 (inside the training period, which starts 2021-09), with a smaller drift in
+2024-25. A feature built from it would not mean the same thing in training and validation.
+Evidence: `tick_volume_diagnostic` in the data-quality report (median and p95 per year, per month
+for 2023-2025, detected breaks); on NFP/CPI the release-minute tick jump is 36-50% of events in
+2021-22, 22% in 2023 and 0% in 2024-26, while the range jump is 96-100% every year. VOL is
+unreliable (zero for long stretches, e.g. 2017). The time check passes or fails on the price range
+of the release-minute bar only (a jump on at least 90% of events, with the control time at most
+10%); tick fields are informational. Recorded in `config/model_v1.toml` (`[features_excluded]`).
+
 Feature rule (enforced in the feature step, later): a feature may read bars before a period
 starts, but never a bar after the candidate's entry time (`BarStore.read_window` ends before it).
 

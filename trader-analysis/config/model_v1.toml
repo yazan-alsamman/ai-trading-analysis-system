@@ -30,6 +30,21 @@ barrier_minutes = 480
 longest_feature_lookback_hours = 24
 min_hours = 24
 
+# DECISION (milestone 2, step 2): tick volume (TICKVOL) is EXCLUDED from model features, and so
+# is the VOL column.
+#  - TICKVOL: its level and shape change over the years, and the break the data shows is in
+#    2022 (monthly median 655 -> 374 from 2022-05, 95th percentile 1077 -> 578 from 2022-07),
+#    INSIDE the training period (it starts 2021-09); the 95th percentile then stays near 580. A
+#    smaller drift follows in 2024-25. A feature built from it would not mean the same thing
+#    across the training years or between training and validation. Evidence: the data-quality
+#    report "tick_volume_diagnostic" (median and p95 per year, per month for 2023-2025, detected
+#    breaks) and the release check: on NFP/CPI the tick jump is 36-50% of events in 2021-22, 22%
+#    in 2023 and 0% in 2024-2026, while the range jump is 96-100% every year.
+#  - VOL: unreliable (zero for long stretches, e.g. 1,904 normal bars in 2017).
+# The price range, not tick volume, is the time evidence.
+[features_excluded]
+columns = ["tick_volume", "volume"]
+
 [lockbox]
 log = "ml/lockbox_log.jsonl"        # relative to the trader-analysis folder; committed, no data
 frozen_dir = "ml/frozen"            # <model_version>.json must exist before the test opens
@@ -54,8 +69,16 @@ gap_buckets = [1, 5, 59]            # 1 / 2-5 / 6-59 / 60 or more
 b30_event_window_minutes = 30
 b30_neighbour_bars = 60
 b30_fake_tick_multiple = 5.0        # a fake bar's ticks vs the busiest neighbouring bar
+tick_diagnostic_months_from = 2023  # per-month table for these years ...
+tick_diagnostic_months_to = 2025    # ... inclusive
+tick_break_search_from = "2021-06"  # the second search starts here (the training years on)
+tick_break_min_months = 6           # months needed on each side of a structural break
+tick_break_min_ratio = 1.3          # median level before / after (or the inverse) to call it a break
 
 [time_check]
+# Pass/fail evidence is the PRICE RANGE of the release-minute bar. Tick volume is informational.
+pass_min_range_jump_pct = 90.0      # share of events with range >= range_multiple x baseline
+pass_max_control_pct = 10.0         # ... while the same test at the control time passes at most this often
 # On NFP and CPI releases the bar of the release minute must show a jump against the 30 minutes
 # that end 5 minutes before it.
 event_codes = ["US_NFP", "US_CPI"]
