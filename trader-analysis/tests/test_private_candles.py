@@ -43,10 +43,12 @@ def test_the_measured_clock_covers_the_whole_export(source):
     assert all(a.end == b.start for a, b in zip(periods, periods[1:], strict=False))
     assert all(p.days_used and p.agreement >= 0.9 for p in periods)
     assert source.clock.unexplained == []
-    # the first bar is 2016-01-19 01:00 on the server clock, the last 2026-12-17 23:59
+    # the first bar is 2016-01-19 01:00 on the server clock; the export was re-made on
+    # 2026-12-18 and ends that day (the first bar's day is UTC, hence the 18th of January)
     times = source._columns[0]
-    days = [(date(y, m, d) - date(1970, 1, 1)).days for y, m, d in ((2016, 1, 18), (2026, 12, 17))]
-    assert (times[0] // 1440, times[-1] // 1440) == tuple(days)
+    first = (date(2016, 1, 18) - date(1970, 1, 1)).days
+    last = (date(2026, 12, 18) - date(1970, 1, 1)).days
+    assert times[0] // 1440 == first and times[-1] // 1440 >= last - 1
 
 
 @pytest.mark.parametrize(

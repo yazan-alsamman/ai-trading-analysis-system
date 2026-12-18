@@ -14,6 +14,7 @@ StatusCode = Literal[
     "not_assessable_no_entry_price",
     "not_assessable_no_spread",
     "not_assessable_too_short",
+    "not_assessable_no_candles",
     "not_assessable_open_position",
 ]
 PriceBadge = Literal["ok", "fill_outside_fxpro_range", "no_bar"]

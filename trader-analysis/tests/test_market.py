@@ -77,6 +77,35 @@ def test_the_cache_is_reused_and_dropped_when_the_file_changes(tmp_path):
     assert len(FxProCsvSource(path, SETTINGS, tmp_path / "cache")) == 2
 
 
+def test_a_replaced_export_of_the_same_size_or_name_is_never_served_from_the_cache(tmp_path):
+    import os
+
+    path = tmp_path / "GOLD_M1_FxPro_test.csv"
+    old = "\n".join([HEADER, line("2026.01.05", "12:00:00", close="3000.00")])
+    new = "\n".join([HEADER, line("2026.01.05", "12:00:00", close="3111.11")])
+    assert len(old) == len(new)
+    path.write_text(old, encoding="utf-8")
+    os.utime(path, ns=(10**18, 10**18))
+    first = FxProCsvSource(path, SETTINGS, tmp_path / "cache")
+    path.write_text(new, encoding="utf-8")  # same size, same name, a later write
+    os.utime(path, ns=(10**18 + 5 * 10**9, 10**18 + 5 * 10**9))
+    again = FxProCsvSource(path, SETTINGS, tmp_path / "cache")
+    start = datetime(2026, 1, 5, 0, 0)
+    assert first.get_m1(start, start + timedelta(days=1))[0].close == 3000.00
+    assert again.get_m1(start, start + timedelta(days=1))[0].close == 3111.11
+
+
+def test_find_takes_the_newest_export_even_when_an_older_one_sorts_last(tmp_path):
+    import os
+
+    for name, stamp in (("GOLD_M1_FxPro_9.csv", 1), ("GOLD_M1_FxPro_1.csv", 2)):
+        (tmp_path / name).write_text("\n".join([HEADER, line("2026.01.05", "12:00:00")]))
+        os.utime(tmp_path / name, ns=(stamp * 10**18, stamp * 10**18))
+    source = FxProCsvSource.find(tmp_path, SETTINGS)
+    assert (tmp_path / "cache" / "GOLD_M1_FxPro_1.m1cache").exists() and source is not None
+    assert not (tmp_path / "cache" / "GOLD_M1_FxPro_9.m1cache").exists()
+
+
 def test_one_request_has_a_longest_window():
     source = MemorySource([], SETTINGS)
     with pytest.raises(ValueError, match="7 days"):

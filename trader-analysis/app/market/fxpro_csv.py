@@ -144,7 +144,11 @@ class FxProCsvSource(CandleSource):
     @classmethod
     def find(cls, folder: Path, settings: dict) -> "FxProCsvSource | None":
         """The export in the private folder, cached next to it; None if it is not there."""
-        files = sorted(folder.glob(settings["file_pattern"]))
+        # the most recently written export, not the last by name: a re-export may be named
+        # differently, and the cache is keyed on the file's size and modification time as well
+        files = sorted(
+            folder.glob(settings["file_pattern"]), key=lambda f: (f.stat().st_mtime_ns, f.name)
+        )
         return cls(files[-1], settings, folder / "cache") if files else None
 
     def __len__(self) -> int:

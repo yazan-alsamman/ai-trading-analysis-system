@@ -3,7 +3,7 @@
 from datetime import timedelta
 
 from app.context import at_entry
-from app.context.after import hindsight, outcome_path
+from app.context.after import hindsight, outcome_path, path_gap
 from app.context.at_entry import ABOVE, SpreadHistory, display_timeframe
 from app.context.frames import Frames
 from app.context.indicators import trend
@@ -52,12 +52,12 @@ def _outcome_path(t: Trade, frames: Frames, entry_utc, exit_utc) -> dict:
         return {"status": "not_assessable_open_position"}
     if t.entry_price is None:
         return {"status": "not_assessable_no_entry_price"}
-    path = frames.m1(
-        entry_utc.replace(second=0, microsecond=0) + MINUTE,
-        exit_utc.replace(second=0, microsecond=0),
-    )
-    if not path:
-        return {"status": "not_assessable_too_short"}
+    entry_minute = entry_utc.replace(second=0, microsecond=0)
+    exit_minute = exit_utc.replace(second=0, microsecond=0)
+    path = frames.m1(entry_minute + MINUTE, exit_minute)
+    gap = path_gap(entry_minute, exit_minute, path)
+    if gap:
+        return {"status": gap}
     return {"status": "ok", **outcome_path(t, path, t.risk.risk_stop)}
 
 
@@ -89,6 +89,10 @@ def evaluate_context(
         }
         for tf, found in bars.items():
             trade.grade_notes += at_entry.completeness(tf, found, s)
+        around = timedelta(minutes=s["no_candles_minutes"])
+        if not frames.m1(entry_utc - around, entry_utc + around):
+            # the warm-up bars may all be old: the candle file may simply end before this trade
+            trade.grade_notes.append(f"no candles within {s['no_candles_minutes']} minutes")
         trade.grade = "B" if not trade.grade_notes else "C"
         trade.price_badge, _ = _badge(t, frames, entry_utc, config.market["offset_price_tolerance"])
         badge = trade.price_badge

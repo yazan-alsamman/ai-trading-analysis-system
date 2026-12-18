@@ -114,6 +114,7 @@ ema_period = 50
 atr_period = 14
 slope_bars = 10
 slope_min = 0.2                # in ATRs, either way
+no_candles_minutes = 30       # no M1 bar this close either side of the entry: grade C
 warmup_bars = 200              # closed bars read per timeframe (indicator warm-up included)
 # C02, C03: the stop distance in ATRs of the display timeframe
 c02_below_atr = 0.5

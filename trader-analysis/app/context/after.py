@@ -50,6 +50,19 @@ def outcome_path(t: Trade, path: list, stop: Value) -> dict:
     return result
 
 
+def path_gap(entry_minute: datetime, exit_minute: datetime, path: list) -> str | None:
+    """Why the M1 path between the entry minute and the exit minute (both excluded) is empty.
+
+    "too_short": no whole minute lies between them, so no bar could exist. "no_candles": at least
+    one whole minute lies between them but the candle source has no bar there. The two are never
+    confused: the first is a property of the trade, the second of the data."""
+    if path:
+        return None
+    if exit_minute - entry_minute <= MINUTE:
+        return "not_assessable_too_short"
+    return "not_assessable_no_candles"
+
+
 def hindsight(
     t: Trade, context, frames: Frames, entry_utc: datetime, exit_utc: datetime | None, stop: Value
 ) -> tuple[list[HindsightNote], dict[str, str]]:
@@ -68,8 +81,9 @@ def hindsight(
     s = context.config.context
     entry_minute, exit_minute = _minute(entry_utc), _minute(exit_utc)
     path = frames.m1(entry_minute + MINUTE, exit_minute)
-    if not path:
-        return notes, {"A01": "not_assessable_too_short", "A02": "not_assessable_too_short"}
+    gap = path_gap(entry_minute, exit_minute, path)
+    if gap:
+        return notes, {"A01": gap, "A02": gap}
 
     sign = 1 if t.side == "buy" else -1
     risk = abs(t.entry_price - stop.value)

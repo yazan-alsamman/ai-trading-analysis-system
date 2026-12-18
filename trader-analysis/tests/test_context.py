@@ -441,6 +441,41 @@ def test_a_trade_shorter_than_one_full_bar_is_too_short():
     assert not [s for _, s in statuses_of(longer) if s == "not_assessable_too_short"]
 
 
+def test_a_39_minute_trade_has_a_path_and_is_not_too_short():
+    result = evaluate([trade(close=39)], shared(flat))
+    assert not [s for _, s in statuses_of(result) if s.startswith("not_assessable")]
+    assert result.trades[0].outcome_path["status"] == "ok"
+    assert 37 <= result.trades[0].outcome_path["bars"] <= 39
+
+
+def test_missing_candles_are_reported_as_no_candles_never_as_too_short():
+    """The same 39-minute trade over a source that has no bars for its minutes."""
+    sparse = MemorySource(
+        [b for b in make_bars(flat) if not ENTRY_UTC <= b.time < ENTRY_UTC + 45 * MIN],
+        CONTEXT.market,
+    )
+    result = evaluate([trade(close=39)], sparse)
+    assert {(r, s) for r, s in statuses_of(result) if r in ("A01", "A02")} == {
+        ("A01", "not_assessable_no_candles"), ("A02", "not_assessable_no_candles")
+    }  # fmt: skip
+    assert result.trades[0].outcome_path == {"status": "not_assessable_no_candles"}
+    # and a trade too short for any whole minute stays "too short" even without bars
+    short = evaluate([trade(close=1.5)], sparse)
+    assert {s for r, s in statuses_of(short) if r == "A01"} == {"not_assessable_too_short"}
+    assert short.trades[0].outcome_path == {"status": "not_assessable_too_short"}
+
+
+def test_a_candle_file_that_ends_before_the_trade_gives_grade_c_not_stale_context():
+    early = MemorySource(
+        [b for b in make_bars(flat) if b.time < ENTRY_UTC - timedelta(hours=5)], CONTEXT.market
+    )
+    result = evaluate([trade()], early)
+    assert result.trades[0].grade == "C"
+    assert any("no candles" in n for n in result.trades[0].grade_notes)
+    assert rules_of(result) == []
+    assert evaluate([trade()], shared(flat)).trades[0].grade == "B"
+
+
 def test_c05_compares_the_new_york_hour_across_the_us_clock_change():
     """The US changes its clocks on 8 March 2026. Spreads are high in the New York hour 10:00 on
     every day; on 10 March that hour is 14:00 UTC, before the change it was 15:00 UTC. A
