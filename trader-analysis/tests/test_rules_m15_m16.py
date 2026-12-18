@@ -156,3 +156,51 @@ def test_a_netting_account_is_not_applicable():
 
 def test_the_two_rules_are_not_a_risk_pair_with_m03():
     assert "M15" not in CONFIG.severity["risk_rules"] and "M16" not in CONFIG.severity["risk_rules"]
+
+
+# --- M11 time limit -------------------------------------------------------------------------
+# Monday 2026-03-02, report time = UTC (offset 0): the daily break is 22:00-23:00 (minutes 780-840).
+
+
+def streak_then(entry_minute, lots=0.2, with_clock=True):
+    calm = [T(i * 100 - 1100, i * 100 - 1095, pnl=1.0) for i in range(6)]  # slow habit
+    losses = [T(600 + i * 50, 605 + i * 50) for i in range(3)]  # the last one closes at 705
+    trades = [*calm, *losses, T(entry_minute, entry_minute + 5, lots=lots)]
+    return priced(trades) if with_clock else evaluate_rules_only(trades)
+
+
+def evaluate_rules_only(trades):
+    from tests.synthetic import run
+
+    return run(trades)
+
+
+def test_a_size_increase_ten_minutes_after_the_streak_still_hits():
+    hit_positions_ = hit_positions(streak_then(715), "M11")
+    assert hit_positions_ == [10]
+    (hit,) = hits(streak_then(715), "M11")
+    assert hit.details["bigger"] and hit.details["closure_checked"]
+
+
+def test_an_entry_the_next_morning_is_not_an_escalation():
+    # 11 hours after the last losing close, a bigger size: not an impulsive reaction
+    assert hits(streak_then(705 + 11 * 60), "M11") == []
+    assert hits(streak_then(705 + 11 * 60, with_clock=False), "M11") == []
+
+
+def test_the_limit_is_four_hours_included():
+    # (without a clock: the 4 h limit alone; with one, the break at 22:00 would lie between)
+    assert hit_positions(streak_then(705 + 240, with_clock=False), "M11") == [10]
+    assert hits(streak_then(705 + 241, with_clock=False), "M11") == []
+
+
+def test_a_size_increase_across_the_daily_break_does_not_hit():
+    # last loss closes 705 (20:45); the entry at 845 (23:05) is 2 h 20 min later, past the break
+    assert hits(streak_then(845), "M11") == []
+    # the same entry just before the break, with no closure between, still hits
+    assert hit_positions(streak_then(770), "M11") == [10]
+
+
+def test_without_a_clock_only_the_hour_limit_applies():
+    (hit,) = hits(streak_then(845, with_clock=False), "M11")
+    assert hit.details["closure_checked"] is False

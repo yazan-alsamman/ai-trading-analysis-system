@@ -1,9 +1,10 @@
 """M06-M13: how the entries follow each other and the results before them."""
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from statistics import median, quantiles
 
 from app.ledger import Level
+from app.market.schedule import trading_minutes
 from app.rules.context import Context, Outcome, Trade, on
 from app.rules.models import Scope, Severity
 
@@ -198,9 +199,16 @@ def after_losing_streak(context: Context) -> Outcome:
         streak = streak + 1 if close.net < 0 else 0
         if streak >= needed and entry:
             after[entry.ticket] = (entry, close, streak)
+    limit = timedelta(hours=context.config.rules["m11_max_gap_hours"])
     for entry, loser, length in after.values():
         outcome.qualifying.add(entry.ticket)
         gap = (entry.entry_time - loser.close_time).total_seconds()
+        # an entry after an overnight or weekend pause is not an impulsive reaction
+        if gap > limit.total_seconds():
+            continue
+        closed = _closure_between(context, loser.close_time, entry.entry_time)
+        if closed:
+            continue
         faster, bigger = gap < usual_fast, entry.lots > loser.lots + EPSILON
         if faster or bigger:
             outcome.hit(
@@ -214,8 +222,20 @@ def after_losing_streak(context: Context) -> Outcome:
                 fast_gap_seconds=usual_fast,
                 faster=faster,
                 bigger=bigger,
+                max_gap_hours=context.config.rules["m11_max_gap_hours"],
+                closure_checked=closed is not None,
             )
     return outcome
+
+
+def _closure_between(context: Context, start: datetime, end: datetime) -> bool | None:
+    """Whether a scheduled closure (the daily break or the weekend) lies between two report
+    times; None when that cannot be told (no resolved clock offset: only the time limit applies)."""
+    first, last = context.entry_utc(start), context.entry_utc(end)
+    if first is None or last is None:
+        return None
+    minutes = (last - first) / timedelta(minutes=1)
+    return trading_minutes(first, last, context.config.market) < int(minutes)
 
 
 def _stop_out_events(trades: list[Trade], gap: timedelta) -> list[list[Trade]]:

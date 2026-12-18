@@ -214,6 +214,12 @@ m09_lot_ratio = 1.5
 m10_min_chain = 3
 m11_losing_streak = 3
 m11_gap_percentile = 25
+# REFINES the design text, which gives M11 no time limit: both conditions (faster than the usual
+# fast gap, or size rises) apply only when the next entry comes within this many hours of the
+# streak's last losing close AND no scheduled closure (daily break or weekend) lies between them.
+# An entry after a night or a weekend is not an impulsive reaction. The closure test needs a
+# resolved clock offset; without one only the hour limit applies. Provisional.
+m11_max_gap_hours = 4
 m12_redeposit_hours = 72
 m12_event_gap_minutes = 10  # stop-out closes this close together are one event
 m12_critical_cycle = 3
