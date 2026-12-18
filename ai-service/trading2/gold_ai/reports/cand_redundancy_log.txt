@@ -1,0 +1,11 @@
+2019-23 top families per day: {'T_SWARM:TIMEGRID': 169.2, 'T_TREND:all': 106.6, 'T_SWARM:NEAR-INV': 101.4, 'T_SWARM:PULLBACK': 73.5, 'T_SWARM:IMPULSE': 38.8, 'T_SWARM:LEVEL': 28.8, 'T_SWARM:DAYEXT': 21.7, 'T_SWARM:COMPRESS': 15.6, 'LEVELS:break_H4': 9.8, 'MODEL:drop_from_high_trend': 9.0, 'MODEL:zscore_dip_trend': 8.3, 'T_SWARM:SESSION': 6.0}
+2024-26 top families per day: {'T_SWARM:TIMEGRID': 172.6, 'T_TREND:all': 117.1, 'T_SWARM:NEAR-INV': 110.4, 'T_SWARM:PULLBACK': 77.3, 'T_SWARM:IMPULSE': 37.2, 'T_SWARM:LEVEL': 35.1, 'T_SWARM:DAYEXT': 23.0, 'T_SWARM:COMPRESS': 15.3, 'LEVELS:break_H4': 9.8, 'MODEL:drop_from_high_trend': 9.5, 'MODEL:zscore_dip_trend': 8.4, 'T_SWARM:SESSION': 6.1}
+ window                            def  per_day  avg_size  ICC_R  share_rows_in_multi%  clusters_multi_family%
+2019-23                       raw rows  660.940     1.000    NaN                   NaN                     NaN
+2019-23          D1 same family, 5 min  608.779     1.086  0.957                13.798                   0.000
+2019-23 D2 any family, 5 min, 0.25 ATR  242.970     2.720  0.707                85.026                  59.241
+2019-23 D3 any family, 30 min, 0.5 ATR   86.164     7.671  0.674                99.494                  91.698
+2024-26                       raw rows  700.980     1.000    NaN                   NaN                     NaN
+2024-26          D1 same family, 5 min  627.404     1.117  0.837                16.936                   0.000
+2024-26 D2 any family, 5 min, 0.25 ATR  244.992     2.861  0.845                86.204                  60.503
+2024-26 D3 any family, 30 min, 0.5 ATR   86.499     8.104  0.807                99.590                  92.691

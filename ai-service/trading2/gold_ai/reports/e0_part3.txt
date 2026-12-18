@@ -1,0 +1,19 @@
+### d. Ambiguous exit bars (stop and target inside the same M1 bar; stop counted first)
+      cfg  ambig_DEV_%  ambig_VAL_%  win_labels  win_ambig  resolved_%  tp_first_%_of_resolved  dR_mean_all_labels
+  H5_m1.0       0.0384       0.0218       64782          7       100.0                 42.8571              0.0001
+  H5_m1.5       0.0157       0.0061       64782          0         NaN                  0.0000              0.0000
+  H5_m2.0       0.0075       0.0046       64782          1       100.0                100.0000              0.0000
+ H15_m1.0       0.0067       0.0015       64782          0         NaN                  0.0000              0.0000
+ H15_m1.5       0.0035       0.0005       64782          0         NaN                  0.0000              0.0000
+ H15_m2.0       0.0021       0.0005       64782          0         NaN                  0.0000              0.0000
+ H30_m1.0       0.0067       0.0097       64782          0         NaN                  0.0000              0.0000
+ H30_m1.5       0.0059       0.0066       64782          0         NaN                  0.0000              0.0000
+ H30_m2.0       0.0051       0.0056       64782          0         NaN                  0.0000              0.0000
+ H60_m1.0       0.0186       0.0308       64156          0         NaN                  0.0000              0.0000
+ H60_m1.5       0.0128       0.0226       64156          0         NaN                  0.0000              0.0000
+ H60_m2.0       0.0088       0.0200       64156          0         NaN                  0.0000              0.0000
+H120_m1.0       0.0237       0.0301       61300          0         NaN                  0.0000              0.0000
+H120_m1.5       0.0126       0.0258       61300          0         NaN                  0.0000              0.0000
+H120_m2.0       0.0099       0.0177       61300          0         NaN                  0.0000              0.0000
+
+dR_mean_all_labels = how much mean r_net per trade rises if ambiguous bars used the true tick order (2025-01..06 window). Stop-first is the conservative bias.

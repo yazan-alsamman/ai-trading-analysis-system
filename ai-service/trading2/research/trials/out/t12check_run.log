@@ -1,0 +1,16 @@
+P1 done 1456 (20s)
+P2 models done (765s)
+=== Trial 12 CHECK (END = old CUT) run 2026-12-08 14:22:55.387115  prereg b386e05e9255c47f
+bars 2016-01-03 23:00:00+00:00 .. 2026-06-30 20:59:00+00:00
+CHECK P1: trades 1456 vs t11 1456; total pnl 391.118 vs 391.118
+CHECK P2: rows matched 566236 of 566236; max |p diff| 0.00e+00; max |r_e1 diff| 0.00e+00
+
+period ('2024-01-01', '2026-07-01'): P2 kill off 25.5% of days; kill state at the start: ON
+
+--- RECENT (check) ---
+                   trades  trades/day  P2/day    win%  mean_R  total_R  total_R_cost2(P2)  Sharpe  max_dd  pos_days%  pos_weeks%  pos_months%  P2_mean_R  P2_total  P2_asia%  P2_london%  P2_ny%
+ENGINE             2320.0       3.602   2.648  44.569   0.143  244.798            193.661   1.953 -31.774     47.589      52.381         70.0      0.145   123.195    39.883      24.282  35.836
+P1 alone (LEVELS)   615.0       0.955   0.000  53.496   0.141  121.603            106.427   1.434 -26.667     54.104      51.376         60.0        NaN     0.000     0.000       0.000   0.000
+ENGINE (no kill)   2782.0       4.320   3.365  43.278   0.147  283.048            218.732   1.981 -25.559     44.956      52.672         70.0      0.149   161.445    41.209      23.673  35.118
+P2 alone           1705.0       2.648   2.648  41.349   0.145  123.195             87.233   1.349 -31.290     41.645      50.467         50.0      0.145   123.195    39.883      24.282  35.836
+CHECK engine: stage-2 v1.2 RECENT reference Sharpe 1.953, total 244.798, mean R 0.143

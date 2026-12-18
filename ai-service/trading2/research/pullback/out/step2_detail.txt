@@ -1,0 +1,275 @@
+=== step 2 detail 2026-12-10 05:07:03.808645
+re-simulation check: max |r - saved r| = 0.00e+00  (n 5615)
+
+################ LEVEL
+                    2019-23  2024-26/6  ALL 2019-26/6
+trades             1958.000   1312.000       3270.000
+per day               1.518      2.037          1.691
+days w/ trade %      61.318     61.957         61.531
+win % (r>0)          39.070     43.902         41.009
+TP hit %             29.265     33.765         31.070
+avg win R             1.228      1.272          1.247
+avg loss R           -0.944     -0.921         -0.935
+PF                    0.835      1.081          0.927
+mean R net           -0.095      0.042         -0.040
+mean R gross          0.027      0.076          0.047
+cost R                0.105      0.029          0.075
+total R            -186.137     54.900       -131.237
+total R/yr          -36.362     21.483        -17.100
+max DD R           -189.738    -37.361       -195.527
+Sharpe(d)            -1.686      0.709         -0.687
+pos days %           39.823     42.356         40.672
+pos months %         30.000     50.000         36.667
+best day              7.906     19.430         19.430
+worst day            -6.285     -5.123         -6.285
+worst month         -17.858    -17.398        -17.858
+best month           13.990     28.641         28.641
+R w/o top10% days  -429.337   -146.422       -583.239
+buy %                48.212     44.893         46.881
+R buy                -0.050      0.093          0.005
+R sell               -0.137     -0.000         -0.080
+stop $ med            3.995     11.246          4.955
+stop/A                1.000      1.000          1.000
+held min med         34.000     37.000         35.000
+-- by year
+                 2019     2020     2021     2022     2023     2024     2025     2026
+trades        444.000  383.000  397.000  344.000  390.000  389.000  495.000  428.000
+per day         1.721    1.479    1.539    1.333    1.518    1.502    1.919    3.370
+win % (r>0)    35.135   40.731   39.043   40.698   40.513   43.445   43.838   44.393
+TP hit %       27.477   27.415   28.715   28.779   34.103   35.219   31.717   34.813
+PF              0.720    0.873    0.809    0.868    0.934    1.041    1.052    1.154
+mean R net     -0.171   -0.069   -0.109   -0.074   -0.038    0.022    0.027    0.077
+mean R gross    0.021    0.035   -0.023    0.047    0.060    0.087    0.057    0.087
+total R       -76.038  -26.565  -43.434  -25.287  -14.814    8.636   13.184   33.080
+max DD R      -76.440  -54.479  -56.615  -41.655  -30.931  -37.361  -20.430  -16.820
+Sharpe(d)      -3.552   -1.183   -1.927   -1.155   -0.671    0.373    0.480    1.409
+pos months %   25.000   33.333   16.667   50.000   25.000   58.333   41.667   50.000
+buy %          48.198   47.781   48.866   49.709   46.667   45.244   50.505   38.084
+-- exits 2019-23
+        size   mean  share %
+reason                      
+16:55      3  0.249    0.153
+4h       163  0.129    8.325
+news     187  0.057    9.551
+sl      1032 -1.034   52.707
+tp       573  1.481   29.265
+-- sessions 2019-23
+              trades  meanR  totalR
+ASIA 18-03       265 -0.065 -17.305
+LONDON 03-08     369 -0.252 -92.905
+NY 08-15        1324 -0.057 -75.927
+-- level group (first group broken that minute) 2019-23
+       trades  meanR   totalR    hit
+group                               
+ASIA      354 -0.043  -15.344  0.308
+H4        789 -0.143 -113.026  0.266
+PD        351 -0.041  -14.293  0.311
+PW        156 -0.248  -38.727  0.256
+ROUND     308 -0.015   -4.747  0.341
+   minutes breaking >1 level at once: 17.3%
+-- concurrency 2019-23: open at entry: mean 0.31, share entering with >=1 open % 26.56, share with >=3 open % 0.61, max open 5.00, trades/day when trading: mean 2.48, p90 5.00, max 9.00
+-- exits 2024-26/6
+        size   mean  share %
+reason                      
+16:55      1 -0.283    0.076
+4h       133  0.187   10.137
+news     100  0.130    7.622
+sl       635 -1.014   48.399
+tp       443  1.492   33.765
+-- sessions 2024-26/6
+              trades  meanR  totalR
+ASIA 18-03       405  0.102  41.119
+LONDON 03-08     207 -0.119 -24.617
+NY 08-15         700  0.055  38.399
+-- level group (first group broken that minute) 2024-26/6
+       trades  meanR  totalR    hit
+group                              
+ASIA      175 -0.011  -1.941  0.309
+H4        353  0.060  21.025  0.337
+PD        236  0.088  20.869  0.360
+PW         68 -0.064  -4.384  0.338
+ROUND     480  0.040  19.331  0.338
+   minutes breaking >1 level at once: 18.1%
+-- concurrency 2024-26/6: open at entry: mean 0.56, share entering with >=1 open % 40.40, share with >=3 open % 2.97, max open 6.00, trades/day when trading: mean 3.29, p90 6.20, max 33.00
+
+################ DAYEXT
+                    2019-23  2024-26/6  ALL 2019-26/6
+trades             1479.000    866.000       2345.000
+per day               1.147      1.345          1.213
+days w/ trade %      51.395     52.329         51.706
+win % (r>0)          41.041     46.998         43.241
+TP hit %             29.615     31.986         30.490
+avg win R             1.205      1.189          1.199
+avg loss R           -0.925     -0.913         -0.921
+PF                    0.907      1.154          0.991
+mean R net           -0.051      0.075         -0.005
+mean R gross          0.059      0.119          0.081
+cost R                0.104      0.031          0.077
+total R             -75.297     64.592        -10.705
+total R/yr          -14.709     25.275         -1.395
+max DD R            -93.351    -33.603        -93.351
+Sharpe(d)            -0.703      1.094         -0.064
+pos days %           39.517     46.588         41.900
+pos months %         31.667     60.000         41.111
+best day              8.807      7.969          8.807
+worst day            -7.900     -5.076         -7.900
+worst month         -20.207    -13.260        -20.207
+best month           15.868     22.336         22.336
+R w/o top10% days  -325.309    -79.847       -411.395
+buy %                51.657     56.467         53.433
+R buy                -0.015      0.106          0.033
+R sell               -0.090      0.034         -0.047
+stop $ med            4.070      9.065          4.850
+stop/A                1.000      1.000          1.000
+held min med         42.000     63.500         49.000
+-- by year
+                 2019     2020     2021     2022     2023     2024     2025     2026
+trades        245.000  340.000  281.000  273.000  340.000  311.000  387.000  168.000
+per day         0.950    1.313    1.089    1.058    1.323    1.201    1.500    1.323
+win % (r>0)    39.592   47.353   37.722   39.560   39.706   46.945   44.703   52.381
+TP hit %       28.163   32.941   28.470   28.205   29.412   35.370   27.907   35.119
+PF              0.837    1.149    0.829    0.850    0.855    1.189    1.021    1.432
+mean R net     -0.092    0.073   -0.094   -0.084   -0.083    0.092    0.010    0.190
+mean R gross    0.089    0.161    0.008    0.003    0.021    0.173    0.041    0.197
+total R       -22.618   24.780  -26.459  -22.804  -28.196   28.592    4.017   31.983
+max DD R      -33.514  -17.745  -36.662  -39.493  -43.811  -19.143  -33.603  -15.679
+Sharpe(d)      -1.091    1.002   -1.333   -1.034   -1.468    1.225    0.168    2.712
+pos months %   25.000   50.000   25.000   33.333   25.000   58.333   50.000   83.333
+buy %          55.102   57.059   41.993   53.846   50.000   56.592   61.499   44.643
+-- exits 2019-23
+        size   mean  share %
+reason                      
+16:55      9  0.143    0.609
+4h       140  0.072    9.466
+news     162  0.119   10.953
+sl       730 -1.033   49.358
+tp       438  1.481   29.615
+-- sessions 2019-23
+              trades  meanR  totalR
+ASIA 18-03       264 -0.037  -9.847
+LONDON 03-08     393 -0.163 -63.903
+NY 08-15         822 -0.002  -1.548
+-- concurrency 2019-23: open at entry: mean 0.32, share entering with >=1 open % 24.75, share with >=3 open % 1.49, max open 5.00, trades/day when trading: mean 2.23, p90 4.00, max 11.00
+-- exits 2024-26/6
+        size   mean  share %
+reason                      
+16:55      1  0.620    0.115
+4h       132  0.281   15.242
+news      71  0.064    8.199
+sl       385 -1.015   44.457
+tp       277  1.491   31.986
+-- sessions 2024-26/6
+              trades  meanR  totalR
+ASIA 18-03       313  0.132  41.457
+LONDON 03-08     195 -0.023  -4.424
+NY 08-15         358  0.077  27.559
+-- concurrency 2024-26/6: open at entry: mean 0.53, share entering with >=1 open % 34.53, share with >=3 open % 4.27, max open 6.00, trades/day when trading: mean 2.57, p90 5.00, max 13.00
+
+################ LEVEL+DAYEXT
+                    2019-23  2024-26/6  ALL 2019-26/6
+trades             3437.000   2178.000       5615.000
+per day               2.664      3.382          2.903
+days w/ trade %      72.248     70.031         71.510
+win % (r>0)          39.919     45.133         41.941
+TP hit %             29.415     33.058         30.828
+avg win R             1.218      1.237          1.226
+avg loss R           -0.936     -0.918         -0.929
+PF                    0.865      1.109          0.953
+mean R net           -0.076      0.055         -0.025
+mean R gross          0.041      0.093          0.061
+cost R                0.105      0.030          0.076
+total R            -261.434    119.492       -141.942
+total R/yr          -51.071     46.758        -18.495
+max DD R           -268.558    -44.150       -268.558
+Sharpe(d)            -1.466      1.052         -0.482
+pos days %           37.661     43.459         39.552
+pos months %         38.333     46.667         41.111
+best day             16.274     23.925         23.925
+worst day           -10.928     -8.136        -10.928
+worst month         -27.986    -17.220        -27.986
+best month           26.114     50.977         50.977
+R w/o top10% days  -733.780   -212.371       -958.093
+buy %                49.695     49.495         49.617
+R buy                -0.034      0.099          0.017
+R sell               -0.117      0.011         -0.067
+stop $ med            4.027     10.144          4.918
+stop/A                1.000      1.000          1.000
+held min med         37.000     46.500         40.000
+-- by year
+                 2019     2020     2021     2022     2023     2024     2025     2026
+trades        689.000  723.000  678.000  617.000  730.000  700.000  882.000  596.000
+per day         2.671    2.792    2.628    2.391    2.840    2.703    3.419    4.693
+win % (r>0)    36.720   43.845   38.496   40.194   40.137   45.000   44.218   46.644
+TP hit %       27.721   30.014   28.614   28.525   31.918   35.286   30.045   34.899
+PF              0.759    0.995    0.817    0.860    0.898    1.103    1.038    1.225
+mean R net     -0.143   -0.002   -0.103   -0.078   -0.059    0.053    0.020    0.109
+mean R gross    0.045    0.094   -0.010    0.027    0.042    0.126    0.050    0.118
+total R       -98.656   -1.784  -69.893  -48.090  -43.010   37.229   17.201   65.063
+max DD R     -105.504  -64.250  -86.411  -63.445  -59.482  -44.150  -40.970  -28.493
+Sharpe(d)      -2.886   -0.045   -2.073   -1.301   -1.277    0.949    0.417    2.110
+pos months %   16.667   50.000   41.667   50.000   33.333   50.000   41.667   50.000
+buy %          50.653   52.144   46.018   51.540   48.219   50.286   55.329   39.933
+-- exits 2019-23
+        size   mean  share %
+reason                      
+16:55     12  0.170    0.349
+4h       303  0.103    8.816
+news     349  0.086   10.154
+sl      1762 -1.034   51.266
+tp      1011  1.481   29.415
+-- sessions 2019-23
+              trades  meanR   totalR
+ASIA 18-03       529 -0.051  -27.152
+LONDON 03-08     762 -0.206 -156.808
+NY 08-15        2146 -0.036  -77.475
+-- concurrency 2019-23: open at entry: mean 0.66, share entering with >=1 open % 43.09, share with >=3 open % 4.51, max open 8.00, trades/day when trading: mean 3.69, p90 8.00, max 16.00
+-- exits 2024-26/6
+        size   mean  share %
+reason                      
+16:55      2  0.169    0.092
+4h       265  0.234   12.167
+news     171  0.103    7.851
+sl      1020 -1.014   46.832
+tp       720  1.492   33.058
+-- sessions 2024-26/6
+              trades  meanR  totalR
+ASIA 18-03       718  0.115  82.576
+LONDON 03-08     402 -0.072 -29.042
+NY 08-15        1058  0.062  65.958
+-- concurrency 2024-26/6: open at entry: mean 1.06, share entering with >=1 open % 56.01, share with >=3 open % 12.76, max open 9.00, trades/day when trading: mean 4.83, p90 11.00, max 36.00
+
+same minute & side in both families: 628 of LEVEL 3270 / DAYEXT 2345
+daily corr LEVEL vs DAYEXT: 0.356
+daily corr with LEVELS book: LEVEL 0.101  DAYEXT 0.104  combined 0.124
+
+-- LEVEL: 2026-model feature importance (gain %, top 12, trained on 35,122 rows)
+mins               12.2
+m1_vs_h1_atr       10.2
+rng_15              7.5
+cost_r              6.6
+pos_in_prev_day     6.2
+mom_15              4.8
+prev_day_ret        4.6
+h1_vs_d1_atr        3.9
+hour                3.9
+vol_regime          3.4
+trend_h1            3.3
+slope_h4            3.3
+
+-- DAYEXT: 2026-model feature importance (gain %, top 12, trained on 26,056 rows)
+pos_in_prev_day    11.2
+mins                9.2
+prev_day_ret        7.6
+rng_15              6.7
+cost_r              6.1
+vol_regime          5.2
+slope_h4            4.9
+trend_h1            4.3
+m1_vs_h1_atr        4.2
+h1_vs_d1_atr        3.9
+spread_rel          3.2
+hour                3.2
+raw LEVEL 2019-23: candidates 18243 (14.1/day) TP hit 18.0% win 41.0% mean R net -0.115 gross -0.001
+raw LEVEL 2024-26/6: candidates 10663 (16.6/day) TP hit 21.0% win 44.5% mean R net -0.032 gross +0.003
+raw DAYEXT 2019-23: candidates 13821 (10.7/day) TP hit 15.6% win 39.7% mean R net -0.150 gross -0.031
+raw DAYEXT 2024-26/6: candidates 7088 (11.0/day) TP hit 20.3% win 45.8% mean R net -0.017 gross +0.023

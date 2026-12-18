@@ -1,0 +1,79 @@
+LEVELS:break_ROUND monthly retrains done 86s
+MODEL:zscore_dip_trend monthly retrains done 94s
+MODEL:drop_from_high_trend monthly retrains done 95s
+MODEL:failed_break_trend monthly retrains done 88s
+LEVELS:break_H4 monthly retrains done 97s
+T_SWARM:LEVEL monthly retrains done 102s
+MODEL:silver_gap monthly retrains done 64s
+T_SWARM:NEAR-INV monthly retrains done 119s
+LEVELS:break_PD monthly retrains done 55s
+MODEL:spx_haven monthly retrains done 62s
+MODEL:vwap_dip_trend monthly retrains done 63s
+ZONES:zone_bounce monthly retrains done 64s
+T_SWARM:IMPULSE monthly retrains done 80s
+MODEL:autocorr_switch monthly retrains done 61s
+T_SWARM:COMPRESS monthly retrains done 73s
+MODEL:down_streak_trend monthly retrains done 62s
+MODEL:tsmom monthly retrains done 61s
+MODEL:rsi2_m15_trend monthly retrains done 63s
+T_TREND:all monthly retrains done 116s
+T_SWARM:DAYEXT monthly retrains done 71s
+LEVELS:break_ASIA monthly retrains done 62s
+T_SWARM:TIMEGRID monthly retrains done 150s
+v2b engines 26 | s chosen on DEV (2021-07..2025-06): 0.5 {0.1: np.float64(0.928), 0.2: np.float64(1.055), 0.3: np.float64(1.181), 0.5: np.float64(1.404)}
+                    engine   option     combo  TEST_sharpe  win_days%  win_months%  maxDD/vol  top10_days%  trades  per_day  R_per_trade
+               T_TREND:all    q0.02  src_none        2.292     43.636       64.706     -0.284      100.486     863     2.44        0.663
+           LEVELS:break_H4    q0.05 A125_none        2.211     48.819       70.588     -0.454       91.759     271     0.77        0.315
+      MODEL:composite_macd no_model A125_none        2.181     37.931       64.706     -0.587       91.996     378     1.07        0.338
+           T_SWARM:IMPULSE    q0.02  src_none        2.100     38.947       58.824     -0.239      106.598     445     1.26        0.661
+   MODEL:down_streak_trend     q0.1  src_none        1.998     45.385       70.588     -0.395      102.539     304     0.86        0.455
+          T_SWARM:TIMEGRID    q0.05 A125_none        1.950     38.824       70.588     -0.523      109.147    2283     6.47        0.304
+      MODEL:rsi2_m15_trend     q0.1  src_none        1.921     47.863       64.706     -0.370       98.434     247     0.70        0.296
+          T_SWARM:NEAR-INV    q0.02  src_none        1.900     37.500       52.941     -0.424      122.312     743     2.10        0.653
+             T_SWARM:LEVEL    q0.02 A125_none        1.711     39.175       52.941     -0.679      127.087     281     0.80        0.407
+        LEVELS:break_ROUND     q0.2 A125_none        1.692     46.414       52.941     -0.613      118.191     514     1.46        0.166
+  MODEL:failed_break_trend    q0.05  src_none        1.632     43.750       52.941     -0.522      129.943     142     0.40        0.373
+          T_SWARM:COMPRESS    q0.05 A125_none        1.450     45.902       64.706     -0.618      140.602     272     0.77        0.263
+           $50:r50_retouch no_model   src_tp2        1.348     46.789       64.706     -0.735       99.837    1179     3.34        0.051
+            T_SWARM:DAYEXT     q0.1 A125_none        1.320     43.548       47.059     -0.945      152.795     764     2.16        0.198
+       MODEL:rsi_dip_trend no_model  A125_tp2        0.965     51.235       70.588     -1.302       99.698     226     0.64        0.094
+          MODEL:silver_gap     q0.1 A125_none        0.872     40.845       58.824     -0.643      202.534     106     0.30        0.301
+     MODEL:autocorr_switch     q0.1 A125_none        0.868     40.789       52.941     -0.659      228.947     122     0.35        0.213
+               MODEL:tsmom     q0.4  src_none        0.864     41.317       58.824     -0.867      217.452     316     0.90        0.107
+         LEVELS:break_ASIA     q0.1  src_none        0.771     42.466       35.294     -0.981      250.431      76     0.22        0.126
+         ZONES:zone_bounce    q0.05 A075_none        0.658     36.066       41.176     -0.653      320.720     109     0.31        0.186
+    MODEL:zscore_dip_trend    q0.05 A125_none        0.609     36.905       47.059     -0.878      340.307     178     0.50        0.120
+           LEVELS:break_PD     q0.4  src_none        0.383     40.359       41.176     -0.898      436.650     304     0.86        0.029
+           LEVELS:break_PW no_model  src_none        0.350     37.405       47.059     -1.000      518.301     247     0.70        0.025
+         MODEL:r50_retouch no_model A075_none        0.262     34.122       58.824     -0.655      743.181     865     2.45        0.024
+             MODEL:lvl_r50 no_model   src_tp2        0.049     40.889       47.059     -1.292     2679.270     252     0.71        0.005
+           MODEL:spx_haven    q0.05   src_tp1       -0.177     46.377       47.059     -0.945          NaN      89     0.25       -0.023
+       MODEL:fix_pm_follow no_model A125_none       -0.325     42.568       41.176     -1.691          NaN     148     0.42       -0.035
+      MODEL:vwap_dip_trend     q0.1  A125_tp1       -0.632     54.545       47.059     -1.443          NaN     124     0.35       -0.110
+MODEL:drop_from_high_trend    q0.02 A125_none       -1.093     35.556       29.412     -1.947          NaN      95     0.27       -0.203
+              MODEL:lvl_pd no_model  src_none       -1.522     34.211       23.529     -2.234          NaN     158     0.45       -0.180
+              MODEL:lvl_pw no_model  A125_tp2       -1.599     31.081       17.647     -2.352          NaN      74     0.21       -0.260
+
+== v2
+                          book  TEST_sharpe  win_days%  win_months%  maxDD/vol  top10_days%  trades  per_day  R_per_trade
+                     REFERENCE        3.674     49.573       94.118     -0.490       37.311     NaN      NaN          NaN
+                  v2 BOOK (31)        2.276     41.429       70.588     -0.564       85.702 12175.0     34.5        0.256
+                REF + v2 s=0.5        3.401     49.003       88.235     -0.402       49.639     NaN      NaN          NaN
+      luck median: random book        1.096        NaN          NaN        NaN          NaN     NaN      NaN          NaN
+luck median: REF + random book        2.875        NaN          NaN        NaN          NaN     NaN      NaN          NaN
+book beats 20/20 random books; REF+book beats 20/20
+corr(book, REF) TEST: 0.564
+2025-07..2025-12 book 3.391 | REF 3.748 | REF+book 3.978
+2026-01..2026-11 book 1.308 | REF 3.621 | REF+book 3.047
+
+== v2b
+                          book  TEST_sharpe  win_days%  win_months%  maxDD/vol  top10_days%  trades  per_day  R_per_trade
+                     REFERENCE        3.674     49.573       94.118     -0.490       37.311     NaN      NaN          NaN
+                 v2b BOOK (26)        2.018     44.000       70.588     -0.562       91.688  7963.0     22.6         0.21
+               REF + v2b s=0.5        3.256     46.724       82.353     -0.450       50.442     NaN      NaN          NaN
+      luck median: random book        1.088        NaN          NaN        NaN          NaN     NaN      NaN          NaN
+luck median: REF + random book        2.873        NaN          NaN        NaN          NaN     NaN      NaN          NaN
+book beats 20/20 random books; REF+book beats 20/20
+corr(book, REF) TEST: 0.578
+2025-07..2025-12 book 2.81 | REF 3.748 | REF+book 3.659
+2026-01..2026-11 book 1.39 | REF 3.621 | REF+book 3.013

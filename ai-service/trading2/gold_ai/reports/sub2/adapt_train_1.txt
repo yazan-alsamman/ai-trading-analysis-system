@@ -1,0 +1,75 @@
+T_SWARM:TIMEGRID A125_none 334s
+T_TREND:all A075_none 249s
+T_TREND:all src_none 246s
+T_SWARM:NEAR-INV A125_none 255s
+T_SWARM:PULLBACK A075_none 244s
+RESUME 2026-12-14T04:25:29.5248648+03:00
+C:\Users\LENOVO\AppData\Local\Programs\Python\Python311\Lib\site-packages\xgboost\core.py:751: UserWarning: [04:26:41] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\common\error_msg.cc:62: Falling back to prediction using DMatrix due to mismatched devices. This might lead to higher memory usage and slower performance. XGBoost is running on: cuda:0, while the input data is on: cpu.
+Potential solutions:
+- Use a data structure that matches the device ordinal in the booster.
+- Set the device for booster before call to inplace_predict.
+
+This warning will only be shown once.
+
+  return func(**kwargs)
+T_SWARM:PULLBACK src_none 258s
+T_SWARM:IMPULSE A125_none 183s
+RESUME 2026-12-14T20:22:42+03:00
+C:\Users\LENOVO\AppData\Local\Programs\Python\Python311\Lib\site-packages\xgboost\core.py:751: UserWarning: [20:24:24] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\common\error_msg.cc:62: Falling back to prediction using DMatrix due to mismatched devices. This might lead to higher memory usage and slower performance. XGBoost is running on: cuda:0, while the input data is on: cpu.
+Potential solutions:
+- Use a data structure that matches the device ordinal in the booster.
+- Set the device for booster before call to inplace_predict.
+
+This warning will only be shown once.
+
+  return func(**kwargs)
+E01 A125_none 337s
+E02 A075_none 334s
+RESUME v2 2026-12-14T20:39:34+03:00
+C:\Users\LENOVO\AppData\Local\Programs\Python\Python311\Lib\site-packages\xgboost\core.py:751: UserWarning: [20:41:05] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\common\error_msg.cc:62: Falling back to prediction using DMatrix due to mismatched devices. This might lead to higher memory usage and slower performance. XGBoost is running on: cuda:0, while the input data is on: cpu.
+Potential solutions:
+- Use a data structure that matches the device ordinal in the booster.
+- Set the device for booster before call to inplace_predict.
+
+This warning will only be shown once.
+
+  return func(**kwargs)
+T_SWARM:LEVEL A075_none 194s
+T_SWARM:LEVEL src_none 188s
+T_SWARM:DAYEXT A125_none 143s
+T_SWARM:COMPRESS A075_none 132s
+T_SWARM:COMPRESS src_none 127s
+LEVELS:break_H4 A125_none 114s
+MODEL:drop_from_high_trend A125_none 121s
+MODEL:drop_from_high_trend src_tp2 121s
+MODEL:zscore_dip_trend src_none 119s
+MODEL:failed_break_trend A075_none 119s
+MODEL:failed_break_trend src_none 117s
+MODEL:down_streak_trend src_none 118s
+T_SWARM:SESSION A075_none 118s
+T_SWARM:SESSION src_none 118s
+ZONES:zone_bounce A125_none 119s
+MODEL:rsi2_m15_trend A075_none 117s
+MODEL:rsi2_m15_trend src_none 117s
+ZONES:zone_break A125_none 117s
+MODEL:spx_haven A075_tp2 118s
+MODEL:spx_haven src_tp1 118s
+MODEL:silver_gap A125_none 118s
+MODEL:vwap_dip_trend A125_none 118s
+MODEL:vwap_dip_trend src_none 117s
+MODEL:m15_impulse_fade A125_none 118s
+MODEL:autocorr_switch A125_none 117s
+MODEL:autocorr_switch src_tp2 117s
+MODEL:m15_impulse_follow A125_none 117s
+MODEL:jpy_haven src_none 116s
+LEVELS:break_ROUND A125_none 110s
+MODEL:rsi_m5_30_h4 src_tp1 110s
+LEVELS:break_PD src_none 105s
+COMP:composite_macd src_tp2 78s
+MODEL:lvl_asia src_tp2 74s
+MODEL:orb_ny src_tp2 68s
+LEVELS:break_PW src_none 51s
+MODEL:rsi_dip_trend A125_tp2 48s
+MODEL:lvl_pivot src_none 43s
+MODEL:fix_pm_follow A125_none 32s
+MODEL:fix_am_follow src_tp2 25s

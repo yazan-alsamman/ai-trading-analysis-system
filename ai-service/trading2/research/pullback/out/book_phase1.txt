@@ -1,0 +1,48 @@
+=== BOOK phase 1 2026-12-10 05:16:11.906470  plan 48e9578a1226fd9a (matches frozen)
+signals 5615  kept 4195  dropped {'same minute': 628, '3 open': 116, '4 per side/day': 676}
+                                   trades   win %    TP %     PF  R/trade net  R/trade gross  R/trade cost x2  total R     R/yr   max DD  Sharpe  pos days %  pos months %  R w/o top10% days
+A TPE         2019-23              2731.0  38.923  28.122  0.825       -0.100          0.018           -0.210 -136.086  -26.584 -138.223  -1.928      38.734        33.333           -311.748
+LEVELS        2019-23               837.0     NaN     NaN    NaN          NaN            NaN              NaN  294.019   57.436  -17.661   1.668      49.272        58.333            -64.643
+B LEVELS+TPE  2019-23                 NaN     NaN     NaN    NaN          NaN            NaN              NaN  157.933   30.852  -55.564   0.810      42.500        55.000           -401.522
+corr A~LEVELS 2019-23                 NaN     NaN     NaN    NaN          NaN            NaN              NaN    0.080      NaN      NaN     NaN         NaN           NaN                NaN
+A TPE         2024-26/6            1464.0  45.014  32.650  1.114        0.057          0.095            0.012   41.523   16.248  -21.089   1.053      44.124        66.667            -67.384
+LEVELS        2024-26/6             620.0     NaN     NaN    NaN          NaN            NaN              NaN  137.136   53.662  -23.023   1.606      54.851        60.000            -59.775
+B LEVELS+TPE  2024-26/6               NaN     NaN     NaN    NaN          NaN            NaN              NaN  178.659   69.910  -27.219   1.859      48.197        60.000           -129.638
+corr A~LEVELS 2024-26/6               NaN     NaN     NaN    NaN          NaN            NaN              NaN    0.058      NaN      NaN     NaN         NaN           NaN                NaN
+A TPE         H1 2024-01..2025-03   626.0  42.812  32.588  1.006        0.003          0.068           -0.058    0.961    0.752  -21.089   0.051      41.176        53.333            -46.923
+LEVELS        H1 2024-01..2025-03   274.0     NaN     NaN    NaN          NaN            NaN              NaN   33.489   26.209  -23.023   0.860      54.472        60.000            -47.041
+B LEVELS+TPE  H1 2024-01..2025-03     NaN     NaN     NaN    NaN          NaN            NaN              NaN   34.450   26.961  -27.219   0.766      45.418        46.667            -98.472
+corr A~LEVELS H1 2024-01..2025-03     NaN     NaN     NaN    NaN          NaN            NaN              NaN    0.109      NaN      NaN     NaN         NaN           NaN                NaN
+A TPE         H2 2025-04..2026-06   838.0  46.659  32.697  1.206        0.097          0.114            0.065   40.562   31.745  -10.290   1.965      46.559        80.000            -19.240
+LEVELS        H2 2025-04..2026-06   346.0     NaN     NaN    NaN          NaN            NaN              NaN  103.647   81.115  -18.022   2.248      55.172        60.000            -14.839
+B LEVELS+TPE  H2 2025-04..2026-06     NaN     NaN     NaN    NaN          NaN            NaN              NaN  144.209  112.860  -14.333   2.841      50.725        73.333            -32.645
+corr A~LEVELS H2 2025-04..2026-06     NaN     NaN     NaN    NaN          NaN            NaN              NaN    0.013      NaN      NaN     NaN         NaN           NaN                NaN
+
+-- by year
+                  2019     2020     2021     2022     2023     2024     2025     2026
+A trades       553.000  560.000  534.000  502.000  582.000  509.000  624.000  331.000
+A win%          33.996   43.036   38.577   38.446   40.378   43.615   44.872   47.432
+A R/trade       -0.211   -0.021   -0.099   -0.121   -0.052    0.025    0.037    0.143
+A total(0.5R)  -58.386   -5.780  -26.380  -30.268  -15.272    6.470   11.458   23.595
+A maxDD        -59.061  -24.328  -34.443  -33.615  -22.094  -21.089  -10.396   -6.360
+LEVELS total    28.717   83.389   66.465   52.478   62.970   44.483   63.548   29.104
+B total        -29.668   77.610   40.085   22.210   47.698   50.953   75.006   52.699
+B Sharpe        -1.173    1.993    1.032    0.487    1.106    1.320    2.098    2.445
+LEVELS Sharpe    1.343    2.501    1.954    1.245    1.519    1.323    2.023    1.452
+
+-- A by stop $ (monitoring only)
+              n   cost  gross    net
+b                                   
+(0, 3]      628  0.170  0.045 -0.138
+(3, 5]     1671  0.089  0.044 -0.065
+(5, 8]     1007  0.055 -0.007 -0.066
+(8, 12]     287  0.033  0.014 -0.021
+(12, 20]    361  0.020  0.152  0.132
+(20, 100]   241  0.012  0.134  0.129
+
+-- gates (BOOK_PLAN 4)
+G1 A net R/trade 24-26 +0.0567 > 0 and gross 19-23 +0.0176 > 0 -> True
+G2 Sharpe 24-26 B 1.859 >= LEVELS 1.606 -> True
+G3 halves B >= LEVELS: H1 2024-01..2025-03: B +34.4 vs L +33.5, H2 2025-04..2026-06: B +144.2 vs L +103.6 -> True
+G4 maxDD 24-26 B -27.2 within 1.5x LEVELS -23.0 (limit -34.5) -> True
+PHASE 1: PASS -> HOLDOUT may be opened once (BOOK_PLAN 6)

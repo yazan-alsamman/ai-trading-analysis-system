@@ -1,0 +1,16 @@
+side 1: n=123989 win=0.529 timeouts=0.093 timeout R mean=-0.126 median=-0.123 p10=-0.610 p90=0.345 amb=0.0002 gap_sl=0.0007
+  days=1484 candidates/day=83.2 design effect=12.0 effective independent trades/day=6.91
+  corr(win_t, win_t+5min) = 0.679
+  corr(win_t, win_t+15min) = 0.463
+  corr(win_t, win_t+30min) = 0.281
+  corr(win_t, win_t+60min) = 0.109
+  corr(win_t, win_t+120min) = -0.003
+  corr(win_t, win_t+240min) = 0.001
+side -1: n=123989 win=0.545 timeouts=0.094 timeout R mean=-0.150 median=-0.153 p10=-0.626 p90=0.332 amb=0.0003 gap_sl=0.0007
+  days=1484 candidates/day=83.2 design effect=12.3 effective independent trades/day=6.75
+  corr(win_t, win_t+5min) = 0.683
+  corr(win_t, win_t+15min) = 0.465
+  corr(win_t, win_t+30min) = 0.288
+  corr(win_t, win_t+60min) = 0.112
+  corr(win_t, win_t+120min) = -0.002
+  corr(win_t, win_t+240min) = 0.001

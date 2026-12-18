@@ -1,0 +1,2 @@
+# Keep bytes exact: frozen plans are verified by sha256
+* -text

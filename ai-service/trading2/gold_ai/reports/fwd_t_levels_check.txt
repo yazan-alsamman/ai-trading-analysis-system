@@ -1,0 +1,3 @@
+[1] stored table + models vs stored BASE book: 1493 vs 1493 | both 1493 only-1st 0 only-2nd 0 | max |dr| 0.0e+00 max |dw| 0.0e+00 | sum +395.05 vs +395.05  (5s)
+[2] pseudo-forward 2026-10-06..11-05, stored vs runner: 19 vs 19 | both 19 only-1st 0 only-2nd 0 | max |dr| 0.0e+00 max |dw| 0.0e+00 | sum +6.66 vs +6.66  (12s)
+[3] bars cut 2026-10-20, new trades before 10-19, full vs cut: 1 vs 1 | both 1 only-1st 0 only-2nd 0 | max |dr| 0.0e+00 max |dw| 0.0e+00 | sum -0.18 vs -0.18  (18s)

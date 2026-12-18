@@ -1,0 +1,18 @@
+val: 1,269,901 train bars, 141,100 early-stop bars (first 50,000 used), setup 35s
+epoch 0 (untrained): val 1.05418
+epoch 1: train 0.45538 val 0.44401 lr 9.94e-04 (161s)
+epoch 2: train 0.43347 val 0.44075 lr 9.76e-04 (162s)
+epoch 3: train 0.43079 val 0.44022 lr 9.46e-04 (163s)
+epoch 4: train 0.42921 val 0.44094 lr 9.05e-04 (167s)
+epoch 5: train 0.42753 val 0.43821 lr 8.54e-04 (169s)
+epoch 6: train 0.42540 val 0.43768 lr 7.94e-04 (148s)
+epoch 7: train 0.42419 val 0.43763 lr 7.27e-04 (148s)
+epoch 8: train 0.42324 val 0.43782 lr 6.55e-04 (124s)
+epoch 9: train 0.42246 val 0.43736 lr 5.78e-04 (123s)
+epoch 10: train 0.42157 val 0.43573 lr 5.00e-04 (124s)
+epoch 11: train 0.42088 val 0.43818 lr 4.22e-04 (125s)
+epoch 12: train 0.42022 val 0.43766 lr 3.45e-04 (124s)
+epoch 13: train 0.41941 val 0.43764 lr 2.73e-04 (124s)
+trained: PCA(32) explained variance 0.954
+random: PCA(32) explained variance 0.977
+best val 0.43573 vs untrained 1.05418; total 1915s
