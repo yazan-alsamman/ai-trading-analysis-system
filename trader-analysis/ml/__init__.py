@@ -57,3 +57,29 @@ def labels_code_version() -> str:
     for name in _LABEL_SOURCES:
         digest.update((ROOT / name).read_bytes().replace(b"\r\n", b"\n"))
     return f"ml-labels-{ML_VERSION}+{digest.hexdigest()[:12]}"
+
+
+_FEATURE_SOURCES = (
+    "ml/config.py",
+    "ml/features/spec.py",
+    "ml/features/bars.py",
+    "ml/features/sessions.py",
+    "ml/features/calendar_features.py",
+    "ml/features/compute.py",
+    "ml/features/build.py",
+    "ml/labels/atr.py",
+    "ml/labels/series.py",
+    "app/context/indicators.py",
+    "app/context/frames.py",
+    "app/news/calendar.py",
+    "app/market/schedule.py",
+)
+
+
+@cache
+def features_code_version() -> str:
+    """The version of the code that makes features (a change to any of its sources changes it)."""
+    digest = hashlib.sha256()
+    for name in _FEATURE_SOURCES:
+        digest.update((ROOT / name).read_bytes().replace(b"\r\n", b"\n"))
+    return f"ml-features-{ML_VERSION}+{digest.hexdigest()[:12]}"

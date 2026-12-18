@@ -25,6 +25,9 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
+[tool.ruff.lint.per-file-ignores]
+"ml/features/spec.py" = ["E501"]  # one-line feature definitions
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

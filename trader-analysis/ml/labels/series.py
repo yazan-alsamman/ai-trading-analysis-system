@@ -45,6 +45,8 @@ class Series:
     usable_minutes: np.ndarray
     bad_cum: np.ndarray  # prefix sums: open minutes with no clean bar, and flagged bars
     bad_cum_strict: np.ndarray  # the same, without the edge-minute tolerance
+    flagged_cum: np.ndarray  # prefix sums: flagged bars (not summary bars)
+    missing_cum: np.ndarray  # prefix sums: open minutes with no bar, edge minutes excepted
     break_cum: np.ndarray  # prefix sums of closed minutes: the daily break
     weekend_cum: np.ndarray  # ... and the weekend (a closure of at least weekend_min_closed_hours)
     ny_minute: np.ndarray  # New York minute of the day
@@ -105,6 +107,8 @@ class Series:
             spread=sp,
             usable_minutes=ts[usable],
             bad_cum=_cum(bad),
+            flagged_cum=_cum(flagged_real),
+            missing_cum=_cum(missing & ~edge),
             bad_cum_strict=_cum(strict),
             break_cum=_cum(closed & ~weekend),
             weekend_cum=_cum(weekend),

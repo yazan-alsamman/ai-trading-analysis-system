@@ -71,3 +71,9 @@ class BarStore:
         """The bars of the ``lookback`` before ``entry`` and the bar that opens at ``entry`` is
         NOT included: a feature never reads the entry bar or anything after it."""
         return self.read(entry - lookback, entry, purpose=purpose)
+
+
+def read_derived(path: Path, columns: list[str] | None = None) -> pa.Table:
+    """A table derived from the dataset (the label set): candidates of the training and validation
+    periods only, no bars. Read here so that this is the only module that reads parquet."""
+    return pq.read_table(path, columns=columns)

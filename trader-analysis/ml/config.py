@@ -36,6 +36,8 @@ class ModelConfig:
     longest_barrier: timedelta
     data: dict
     labels: dict
+    features: dict
+    sessions: dict
     time_check: dict
     market: dict  # [market] of rules_v1.toml
     context: dict  # [context] of rules_v1.toml: ATR period and warm-up of rule C01
@@ -72,8 +74,11 @@ def load_model_config(model_path: Path = MODEL_PATH, rules_path: Path = RULES_PA
         for name, h in raw["horizons"].items()
     }
     longest = max(h.barrier for h in horizons.values())
+    breaking = timedelta(
+        hours=market["schedule_break_end_hour"] - market["schedule_break_start_hour"]
+    )
     embargo = max(
-        longest + timedelta(hours=raw["embargo"]["longest_feature_lookback_hours"]),
+        longest + breaking + timedelta(hours=raw["embargo"]["longest_feature_lookback_hours"]),
         timedelta(hours=raw["embargo"]["min_hours"]),
     )
     config = ModelConfig(
@@ -90,6 +95,8 @@ def load_model_config(model_path: Path = MODEL_PATH, rules_path: Path = RULES_PA
         longest_barrier=longest,
         data=raw["data"],
         labels=raw["labels"],
+        features=raw["features"],
+        sessions=raw["sessions"],
         time_check=raw["time_check"],
         market=market,
         context=context,

@@ -27,10 +27,14 @@ timeframe = "M15"
 barrier_minutes = 480
 entry_grid_minutes = 5      # entries at every M5 bar close (the ATR is of M15 bars)
 
-# Embargo between periods = longest time barrier + longest feature look-back, and at least
-# one full trading day. The look-back is a PLACEHOLDER until the feature step fixes it.
+# Embargo between periods = longest label window (time barrier plus the daily break it may cross)
+# + longest effective feature look-back, and at least one full trading day. The look-back is the
+# longest of ml/features/spec.py (in TRADING minutes, converted to calendar hours with the gold
+# week of 115 trading hours in 168), rounded up: tests/test_features.py checks that this value
+# is at least what the feature dictionary says. Step 4: tf2 of H-intraday is H4 and the EMA(50) of
+# the trend features needs 3 x 50 = 150 bars, i.e. 600 trading hours = 877 calendar hours.
 [embargo]
-longest_feature_lookback_hours = 24
+longest_feature_lookback_hours = 877
 min_hours = 24
 
 # DECISION (milestone 2, step 2): tick volume (TICKVOL) is EXCLUDED from model features, and so
@@ -120,3 +124,42 @@ tick_multiple = 3.0
 range_multiple = 3.0
 peak_window_minutes = 10
 control_shift_minutes = -90         # the same test at a time with no scheduled release
+
+[features]
+# Point-in-time market features (step 4). PROVISIONAL. Every feature of a candidate at t uses only
+# M1 bars that closed at or before t; bars of a higher timeframe only if fully closed at t.
+calendar_version = "2026.12.18-2"   # data/calendar; events through Calendar.known_at(t)
+lookback_pad_days = 90              # bars read before a period starts (past data only)
+max_missing_share = 0.2             # a bar with more of its open minutes missing is defective
+ret_bars = [1, 3, 6, 12]            # returns over this many bars of the timeframe, in ATR units
+range_bars = [20, 60]               # position in the range of the last n bars
+swing_bars = 20                     # recent swing high/low = extreme of the last n bars
+extension_bars = 20                 # extension from the mean of the last n closes (tf0)
+consecutive_cap = 20                # consecutive same-direction candles are capped here (tf0)
+atr_long_period = 100               # ATR(14)/ATR(100) on tf0; the window is window_multiple x period
+atr_window_multiple = 3
+calendar_cap_minutes = 1440         # minutes to/since an event are capped here
+typical_session_days = 20           # typical session range = median over the previous N sessions
+typical_min_days = 10               # ... of the same session, needing at least this many usable
+typical_min_coverage = 0.8          # a past session counts if this share of its open minutes has bars
+trading_hours_per_week = 115        # for trading minutes -> calendar hours (see [embargo])
+# tf0/tf1/tf2 of each horizon: its own timeframe and the two above it
+[features.levels]
+H-scalp = ["M1", "M5", "M15"]
+H-short = ["M5", "M15", "H1"]
+H-intraday = ["M15", "H1", "H4"]
+
+# Sessions in their own IANA zones: local open time and length. The session of a minute is the
+# most recently opened one that is still running; none running = "off".
+[sessions.asia]
+zone = "Asia/Tokyo"
+open = "09:00"
+hours = 9
+[sessions.london]
+zone = "Europe/London"
+open = "08:00"
+hours = 9
+[sessions.new_york]
+zone = "America/New_York"
+open = "08:00"
+hours = 9

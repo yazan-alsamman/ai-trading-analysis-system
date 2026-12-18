@@ -26,7 +26,8 @@ def test_the_configured_periods_and_embargo():
     )
     assert CONFIG.test_start == datetime(2025, 7, 1)
     assert CONFIG.longest_barrier == timedelta(hours=8)
-    assert E == timedelta(hours=32) and E >= timedelta(hours=24)
+    # longest label window incl. the daily break (8 h + 1 h) + longest feature look-back (877 h)
+    assert E == timedelta(hours=9 + 877) and E >= timedelta(hours=24)
     assert {h.timeframe: h.barrier for h in CONFIG.horizons.values()} == {
         "M1": timedelta(minutes=15), "M5": timedelta(hours=2), "M15": timedelta(hours=8),
     }  # fmt: skip
@@ -34,11 +35,11 @@ def test_the_configured_periods_and_embargo():
 
 def test_the_embargo_is_at_least_a_trading_day(tmp_path):
     text = MODEL_PATH.read_text().replace(
-        "longest_feature_lookback_hours = 24", "longest_feature_lookback_hours = 0"
+        "longest_feature_lookback_hours = 877", "longest_feature_lookback_hours = 0"
     )
     path = tmp_path / "m.toml"
     path.write_text(text)
-    assert load_model_config(path).embargo == timedelta(hours=24)  # 8 h + 0 h < one day
+    assert load_model_config(path).embargo == timedelta(hours=24)  # 9 h + 0 h < one day
 
 
 def test_train_validation_and_test_with_the_gap_on_both_sides_of_validation():

@@ -125,3 +125,55 @@ def flat_table(times: np.ndarray, price=1900.0, half=0.5, spread_points=0, edits
     )  # fmt: skip
     del it
     return bars_mod.to_table(bars, {"dataset": {"id": "ds-synthetic"}})
+
+
+# --- features ------------------------------------------------------------------------------
+def walk_edits(times: np.ndarray, seed: int = 42, start: float = 1900.0) -> dict:
+    """A random walk with a range on every bar: {minute: {o, h, l, c, sp}}, one entry per time
+    (the same minute always gets the same bar, whatever other minutes are asked for)."""
+    rng = np.random.default_rng(seed)
+    n = int(times[-1] - times[0] + 1)
+    steps = rng.normal(0, 0.4, n)
+    close = start + np.cumsum(steps)
+    spread = np.abs(rng.normal(0.5, 0.3, n))
+    out = {}
+    for m in times:
+        i = int(m - times[0])
+        o = close[i - 1] if i else start
+        out[int(m)] = {
+            "o": o, "c": close[i], "h": max(o, close[i]) + spread[i],
+            "l": min(o, close[i]) - spread[i], "sp": int(spread[i] * 100),
+        }  # fmt: skip
+    return out
+
+
+def walk_table(times: np.ndarray, edits: dict, upto: int | None = None, since: int | None = None):
+    """The walk's bars at ``times`` with minutes < ``upto`` (truncation) and >= ``since``."""
+    keep = times
+    if upto is not None:
+        keep = keep[keep < upto]
+    if since is not None:
+        keep = keep[keep >= since]
+    return flat_table(keep, edits={int(m): edits[int(m)] for m in keep})
+
+
+_CALENDAR = {}
+
+
+def calendar_index():
+    if "index" not in _CALENDAR:
+        from app.news import load_calendar
+        from ml.features.calendar_features import CalendarIndex
+
+        _CALENDAR["index"] = CalendarIndex(
+            load_calendar(version=CONFIG.features["calendar_version"]),
+            CONFIG.features["calendar_cap_minutes"],
+        )
+    return _CALENDAR["index"]
+
+
+def feature_context(table):
+    from ml.features import compute
+    from ml.labels.series import Series
+
+    return compute.Context(Series.from_table(table, CONFIG), CONFIG, calendar_index())
