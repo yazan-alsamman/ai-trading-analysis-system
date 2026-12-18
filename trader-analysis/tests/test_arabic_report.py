@@ -112,13 +112,30 @@ def arabic_with_section(title: str, after: str | None = None) -> bytes:
 
 
 def test_an_unknown_section_after_the_deals_warns_and_is_not_merged():
-    parsed = parse_report(arabic_with_section("المراكز المفتوحة"))
+    parsed = parse_report(arabic_with_section("قسم جديد"))
     base = parse_report(fixture_bytes(AR))
     codes = {i.code: i for i in parsed.issues}
-    assert codes["unknown_section"].message == "unknown section المراكز المفتوحة"
+    assert codes["unknown_section"].message == "unknown section قسم جديد"
     assert codes["unknown_section"].severity == "warning"
-    assert "open_positions_may_be_missing" in codes
+    assert "open_positions_may_be_missing" not in codes  # the Arabic titles are known now
     assert parsed.deals == base.deals and parsed.summary == base.summary  # nothing merged
+
+
+def test_a_profile_without_open_titles_warns_that_open_positions_may_be_missing():
+    text = fixture_bytes(AR).decode("utf-16")
+    start = text.rfind("<tr", 0, text.index("<b>النتائج</b>"))
+    row = '<tr><th colspan="14"><b>قسم جديد</b></th></tr>'
+    data = (text[:start] + row + text[start:]).encode("utf-16")
+    import app.report.parser as parser
+
+    unknown = replace(MT5_AR, open_sections_known=False)
+    original = parser.PROFILES
+    parser.PROFILES = (unknown,)
+    try:
+        codes = [i.code for i in parse_report(data).issues]
+    finally:
+        parser.PROFILES = original
+    assert codes == ["unknown_section", "open_positions_may_be_missing"]
 
 
 def test_an_unknown_section_in_english_warns_without_the_open_positions_note():
@@ -137,6 +154,75 @@ def test_an_unrecognised_language_is_still_unsupported():
 
 
 def test_profile_flags():
-    assert MT5_AR.comma_is_thousands and not MT5_AR.open_sections_known
+    assert MT5_AR.comma_is_thousands and MT5_AR.open_sections_known
     assert not MT5_EN.comma_is_thousands and MT5_EN.open_sections_known
     assert replace(MT5_AR).words is MT5_EN.words
+
+
+# --- the Arabic report with an open position and a working order ---------------------------------
+
+OPEN_AR = "scenario_open_fxpro_demo_ar.html"
+OPEN_TICKET, ORDER_TICKET = 425106596, 425111338
+
+
+@pytest.fixture(scope="module")
+def open_ar():
+    return parse_report(fixture_bytes(OPEN_AR))
+
+
+def test_counts_and_no_issues(open_ar):
+    assert open_ar.profile == "mt5_ar" and open_ar.issues == []
+    assert (len(open_ar.positions), len(open_ar.open_positions), len(open_ar.working_orders)) == (
+        41, 1, 1)  # fmt: skip
+    assert (len(open_ar.orders), len(open_ar.deals), len(open_ar.balance_operations)) == (87, 85, 1)
+
+
+def test_the_open_position(open_ar):
+    (p,) = open_ar.open_positions
+    assert (p.ticket, p.symbol, p.side, p.volume) == (OPEN_TICKET, "GOLD", "buy", 0.01)
+    assert (p.open_price, p.sl, p.tp, p.current_price, p.profit) == (
+        3630.19,
+        None,
+        None,
+        3635.61,
+        5.42,
+    )
+    assert p.open_time == datetime(2026, 12, 18, 16, 45, 8) and not p.comment
+    assert OPEN_TICKET not in [c.ticket for c in open_ar.positions]  # not counted as closed
+    assert p.opened_by == "market" and p.entry_deals == (390031560,)
+    opening = next(o for o in open_ar.orders if o.ticket == OPEN_TICKET)
+    assert (opening.type, opening.price, opening.state) == ("buy", None, "filled")
+    assert next(d for d in open_ar.deals if d.ticket == 390031560).direction == "in"
+
+
+def test_the_working_order(open_ar):
+    (o,) = open_ar.working_orders
+    assert (o.ticket, o.symbol, o.type, o.price, o.state) == (
+        ORDER_TICKET, "GOLD", "buy limit", 3612.91, "placed")  # fmt: skip
+    assert (o.volume_requested, o.volume_filled) == (0.01, 0.0)
+    assert (o.sl, o.tp, o.current_price) == (None, None, 3635.76)
+    assert o.open_time == datetime(2026, 12, 18, 16, 48, 8)
+    assert ORDER_TICKET not in [x.ticket for x in open_ar.orders]
+
+
+def test_the_arabic_summary_with_open_trades(open_ar):
+    s = open_ar.summary
+    assert (s.balance, s.floating_pl, s.equity, s.margin, s.free_margin) == (
+        9666.28, 5.42, 9671.70, 36.30, 9635.40)  # fmt: skip
+    assert s.margin_level_pct == 26643.80
+
+
+def test_analyse_validates_and_flags_the_open_position(open_ar):
+    result = analyse(fixture_bytes(OPEN_AR), Sources(None), CONFIG, datetime(2026, 12, 18, 18, 0))
+    assert validate_report(result) == []
+    assert result["input_summary"]["language_profile"] == "mt5_ar"
+    fired = {
+        h["rule"] for h in result["rules"]["results"] if OPEN_TICKET in h["scope"]["positions"]
+    }
+    assert {"M01", "M05"} <= fired
+
+
+def test_privacy_of_the_open_report(open_ar):
+    assert "test trader" not in str(asdict(open_ar)).lower() and "100000001" not in str(open_ar)
+    result = analyse(fixture_bytes(OPEN_AR), Sources(None), CONFIG, datetime(2026, 12, 18, 18, 0))
+    assert "test trader" not in str(result).lower() and "100000001" not in str(result)

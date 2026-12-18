@@ -229,14 +229,50 @@ def _arabic_sections() -> dict[str, SectionFormat]:
             ),
             {},
         ),
+        "Open Positions": SectionFormat(
+            "المراكز المفتوحة",
+            _columns(
+                time="الوقت",
+                ticket="موقف",
+                symbol="الرمز",
+                type="النوع",
+                volume="الحجم",
+                price="سعر",
+            ),
+            _columns(
+                sl="S / L",
+                tp="T / P",
+                current_price=("سعر السوق", "سعر_2"),
+                swap="مقايضة",
+                profit="ربح",
+                comment="ملاحظة",
+            ),
+        ),
+        "Working Orders": SectionFormat(
+            "أوامر العمل",
+            _columns(
+                time="وقت الفتح",
+                ticket="الطلب",
+                symbol="الرمز",
+                type="النوع",
+                volume="الحجم",
+                price="سعر",
+            ),
+            _columns(
+                sl="S / L",
+                tp="T / P",
+                current_price=("سعر السوق", "سعر_2"),
+                state="حالة",
+                comment="ملاحظة",
+            ),
+        ),
     }
 
 
 # MT5 with the Arabic interface. Every data value (buy, sell, close by, filled, market ...) stays
 # English; only titles, column names and labels are Arabic, and the thousands separator is ",".
-# The Arabic titles of "Open Positions" and "Working Orders" are not known yet (no Arabic report
-# with open trades was available). MT5 Arabic UI could not export XLSX in testing: Arabic users
-# upload HTML.
+# The Arabic titles of "Open Positions" and "Working Orders" come from a report with open trades.
+# MT5 Arabic UI could not export XLSX in testing: Arabic users upload HTML.
 MT5_AR = FormatProfile(
     name="mt5_ar",
     report_title="تقرير تاريخ التجارة",
@@ -260,7 +296,6 @@ MT5_AR = FormatProfile(
     words=MT5_EN.words,
     close_tags=MT5_EN.close_tags,
     comma_is_thousands=True,
-    open_sections_known=False,
 )
 
 PROFILES: tuple[FormatProfile, ...] = (MT5_EN, MT5_AR)
