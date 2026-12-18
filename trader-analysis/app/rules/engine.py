@@ -32,10 +32,16 @@ def _stop_notes(context: Context) -> list[StopNote]:
 
 
 def evaluate_rules(
-    report: ParsedReport, ledger: Ledger, config: RulesConfig, calendar: Calendar | None = None
+    report: ParsedReport,
+    ledger: Ledger,
+    config: RulesConfig,
+    calendar: Calendar | None = None,
+    context: Context | None = None,
 ) -> RuleReport:
-    """``calendar``: the economic calendar for M08; without one M08 has no coverage."""
-    context = build_context(report, ledger, config, calendar)
+    """``calendar``: the economic calendar for M08; without one M08 has no coverage.
+    ``context``: the trades already built from the same report, ledger and config (the analysis
+    builds them once and shares them; nothing here changes them)."""
+    context = context or build_context(report, ledger, config, calendar)
     outcomes = [
         *position_rules.stops(context),
         position_rules.risk_size(context),

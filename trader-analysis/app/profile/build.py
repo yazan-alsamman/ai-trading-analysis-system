@@ -56,9 +56,14 @@ def _window(name: str, context: Context, rules: RuleReport, month: tuple | None)
 
 
 def build_profile(
-    report: ParsedReport, ledger: Ledger, rule_report: RuleReport, config: RulesConfig
+    report: ParsedReport,
+    ledger: Ledger,
+    rule_report: RuleReport,
+    config: RulesConfig,
+    context: Context | None = None,
 ) -> Profile:
-    context = build_context(report, ledger, config)
+    """``context``: the shared trades of this report, if the caller has built them already."""
+    context = context or build_context(report, ledger, config)
     months = sorted({(t.entry_time.year, t.entry_time.month) for t in context.trades})
     return Profile(
         config.version,

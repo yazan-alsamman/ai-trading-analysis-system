@@ -18,7 +18,7 @@ from app.ledger import Ledger, Level, RulesConfig
 from app.market.candles import CandleSource
 from app.market.schedule import trading_minutes
 from app.report.models import ParsedReport
-from app.rules.context import Trade, build_context
+from app.rules.context import Context, Trade, build_context
 
 MINUTE = timedelta(minutes=1)
 
@@ -90,9 +90,14 @@ def _outcome_path(t: Trade, frames: Frames, entry_utc, exit_utc) -> dict:
 
 
 def evaluate_context(
-    report: ParsedReport, ledger: Ledger, candles: CandleSource, config: RulesConfig
+    report: ParsedReport,
+    ledger: Ledger,
+    candles: CandleSource,
+    config: RulesConfig,
+    context: Context | None = None,
 ) -> ContextReport:
-    context = build_context(report, ledger, config)
+    """``context``: the shared trades of this report, if the caller has built them already."""
+    context = context or build_context(report, ledger, config)
     s = config.context
     frames = Frames(candles, config.market["reference_timezone"], s)
     spreads = SpreadHistory(frames, s)

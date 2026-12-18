@@ -1,0 +1,224 @@
+# trader-analysis
+
+An expert system that analyses how a trader behaves on gold (XAUUSD). The trader uploads the
+official MT5 **Trade History Report** (`.html` or `.xlsx`). The system checks it against a set of
+rules and behavioural labels and returns one JSON report for the mobile app.
+
+It is **stateless**: a report goes in, a JSON report comes out, and nothing about the trader is
+stored. Every threshold lives in one file, `config/rules_v1.toml`, and every threshold is
+provisional until it has been validated on real data. Milestone 2 will add one ML model; this
+folder is the rule-based part (milestone 1).
+
+## What it does, in order
+
+`analyse()` (in `app/analysis/analyse.py`) runs these stages. Each stage only uses what is above it.
+
+| # | Stage | What happens |
+|---|---|---|
+| 1 | Parse the file | Reads the html or xlsx, finds the report language, reads the header, Positions, Orders, Deals, open positions, working orders and the summary. Links every position to its opening order and its deals. Removes the trader's name and account number. Checks upload limits. |
+| 2 | Market | If candles are available: finds how many hours the report's clock is ahead of UTC, from the report's own fills, and builds prices at any moment. |
+| 3 | Ledger | Rebuilds the balance, classifies deposits and withdrawals, derives the contract size, and computes the risk and equity at each entry. Every value carries an evidence level. |
+| 4 | Trades | Builds the list of gold trades once. The rules, the profile and the chart context all share it. |
+| 5 | Rules M01-M16 | Runs the rules, then settles severity (magnitude, evidence cap, aggravation, cap again). |
+| 6 | Profile | Reads the behavioural labels from the rule results and measures. |
+| 7 | Chart context | C01-C05 (what the chart showed at entry) and A01-A02 (what price did after the trade). Needs candles. |
+| 8 | Assemble | Builds the per-trade entries, the embedded candle windows and the report sections. |
+
+Between stages the analysis checks a time budget. Without candles every stage still runs; whatever
+needs candles says it is "unavailable" instead of guessing.
+
+## The folders
+
+### `app/report/` - reads the MT5 file
+| File | Role |
+|---|---|
+| `reader.py` | Turns html or xlsx bytes into rows of cells, with the upload safety limits. |
+| `profiles.py` | The words each report language uses (`mt5_en`, `mt5_ar`). A new language is a new profile here. |
+| `parser.py` | Rows to a parsed report: header, sections, summary, issues, unknown-section warnings, number rules. |
+| `linking.py` | Joins positions to their orders and deals; pending-order fills; Close By pairs. |
+| `models.py` | The typed parser output. |
+| `errors.py` | The one exception the parser raises. |
+| `symbols.py` | Recognises gold symbols. |
+
+### `app/ledger/` - money, with evidence levels
+| File | Role |
+|---|---|
+| `build.py` | `build_ledger`: runs the pieces below. |
+| `balance.py` | Rebuilds the balance deal by deal and checks it against the report. |
+| `cashflows.py` | Classifies deposits and withdrawals. |
+| `contracts.py` | Derives the contract size; checks each position's profit (a Close By pair is checked as a whole). |
+| `risk.py` | Risk at entry and equity for each gold position. |
+| `evidence.py` | The evidence levels C, P, D, R, E, I, S, U. |
+| `config.py`, `models.py` | Loads the config; the ledger's types. |
+
+### `app/market/` - candles, clock, prices
+| File | Role |
+|---|---|
+| `candles.py` | The candle-source interface and an in-memory source. |
+| `fxpro_csv.py` | Reads the FxPro M1 export from a private folder (development only), with a cache. |
+| `clock.py` | Measures the export's own clock from the data. |
+| `offset.py` | Estimates the report's clock offset per period from its fills. |
+| `quotes.py` | The price at a moment: candles plus the offset. |
+| `schedule.py` | The gold trading schedule: a closed market is not missing data. |
+
+### `app/news/`
+| File | Role |
+|---|---|
+| `calendar.py` | Loads the versioned US economic calendar from `data/calendar/` (used by M08). |
+
+### `app/rules/` - rules M01-M16
+| File | Role |
+|---|---|
+| `engine.py` | `evaluate_rules`: runs every rule, then settles severity. |
+| `context.py` | The gold trades the rules read; a Close By pair counts once. |
+| `position_rules.py` | M01-M05. |
+| `sequence_rules.py` | M06-M13, M15, M16. |
+| `disposition.py` | M14. |
+| `severity.py` | The severity order. |
+| `models.py` | The result types and status codes. |
+
+### `app/context/` - chart at entry (C01-C05) and hindsight (A01-A02)
+| File | Role |
+|---|---|
+| `build.py` | `evaluate_context`: runs C01-C05 and A01/A02 for each trade and grades the data. C05 is here. |
+| `at_entry.py` | C01-C04, the display timeframe, and the C05 spread history. |
+| `after.py` | A01 and A02 and the outcome path. |
+| `frames.py` | Builds higher-timeframe bars from M1. |
+| `indicators.py` | EMA, ATR and trend on closed bars. |
+| `models.py` | The context result types. |
+
+### `app/profile/` - behavioural labels
+| File | Role |
+|---|---|
+| `build.py` | `build_profile`: the whole file and each month. |
+| `labels.py` | The eight labels. |
+| `evidence.py` | Whether there is enough data, and how a label is read from its measures. |
+| `stats.py` | Seeded Wilson, bootstrap and day-block intervals. |
+| `models.py` | The profile types. |
+
+### `app/analysis/` - the report JSON
+| File | Role |
+|---|---|
+| `analyse.py` | `analyse` and `analyse_report`: the entry points. |
+| `sections.py` | Header, input summary, data quality, rules, daily metrics, profile, insufficient evidence. |
+| `trades.py` | One JSON entry per gold trade. |
+| `charts.py` | The embedded candle windows. |
+| `serialize.py` | Objects to plain JSON values. |
+| `validate.py` | A small JSON Schema validator. |
+| `versions.py` | The versions the report states. |
+| `schema/report_v1.schema.json` | The report's JSON Schema. |
+
+Also: `app/blocks.py` resamples whole trading days for the bootstrap intervals.
+
+### Other folders
+| Folder | Role |
+|---|---|
+| `config/` | `rules_v1.toml`: every threshold, severity and message. |
+| `data/calendar/` | The economic calendar (a CSV and its manifest). |
+| `tools/` | Developer tools, never imported by `app/`: `try_report.py` (try a report by hand), `snapshots.py` (regenerate the golden snapshots), `portal_export/` (an internal test mapper). |
+| `tests/` | The tests. `tests/fixtures/mt5_reports/` holds anonymised reports; `tests/snapshots/` the golden outputs. |
+
+## Where each rule lives
+
+Thresholds are in `config/rules_v1.toml`, section `[rules]` unless noted. Every rule also has an
+entry in `[severity]` and a message in `[messages]`.
+
+| Rule | Meaning | Where | Config keys |
+|---|---|---|---|
+| M01 | No stop loss | `position_rules.py` `stops` | (severity only) |
+| M02 | Stop added after entry | `position_rules.py` `stops` | (severity only) |
+| M03 | Risk at entry too large | `position_rules.py` `risk_size` | `m03_medium_pct`, `m03_high_pct`, `m03_critical_pct` |
+| M04 | Reward to risk too low | `position_rules.py` `reward_to_risk` | `m04_min_rr` |
+| M05 | No take profit | `position_rules.py` `targets` | (severity only) |
+| M06 | A day with far too many entries | `sequence_rules.py` `daily_count` | `m06_median_multiple` |
+| M07 | A burst of entries | `sequence_rules.py` `bursts` | `m07_min_entries`, `m07_window_minutes` |
+| M08 | Entry near a High-impact US release | `sequence_rules.py` `news` | `m08_window_minutes` |
+| M09 | Bigger entry soon after a loss | `sequence_rules.py` `bigger_after_loss` | `m09_window_minutes`, `m09_lot_ratio` |
+| M10 | Size rising entry after entry after losses | `sequence_rules.py` `doubling_chain` | `m10_min_chain` |
+| M11 | Hurried or bigger entry after a losing streak | `sequence_rules.py` `after_losing_streak` | `m11_losing_streak`, `m11_gap_percentile`, `m11_max_gap_hours` |
+| M12 | Money added soon after a stop-out | `sequence_rules.py` `redeposit_after_stop_out` | `m12_redeposit_hours`, `m12_event_gap_minutes`, `m12_critical_cycle` |
+| M13 | Adding to a losing position | `sequence_rules.py` `adding_to_a_loser` | (severity only) |
+| M14 | Losses held longer than wins | `disposition.py` `disposition` | `m14_*` |
+| M15 | Total open risk too large | `sequence_rules.py` `total_open_risk` | `m15_min_open`, `m15_medium_pct`, `m15_high_pct`, `m15_critical_pct` |
+| M16 | Hedge lock (opposite entry while one is open) | `sequence_rules.py` `hedge_lock` | (severity only) |
+| C01 | Against the trend on two higher timeframes | `context/at_entry.py` `against_trend` | `[context]` `ema_period`, `atr_period`, `slope_bars`, `slope_min`, `display_*` |
+| C02 | Stop too tight | `context/at_entry.py` `stop_distance` | `[context]` `c02_below_atr` |
+| C03 | Stop too wide | `context/at_entry.py` `stop_distance` | `[context]` `c03_above_atr` |
+| C04 | Entry into a stretched move | `context/at_entry.py` `extended_move` | `[context]` `c04_sma_bars`, `c04_distance_atr`, `c04_run_candles` |
+| C05 | Wide spread at entry | `context/build.py` and `at_entry.py` `SpreadHistory` | `[context]` `c05_percentile`, `c05_trading_days`, `c05_min_days` |
+| A01, A02 | What price did after the trade (notes, never mistakes) | `context/after.py` `hindsight` | `[context]` `a01_*`, `a02_min_mfe_r` |
+
+## Where each label lives
+
+All in `app/profile/labels.py`; keys in `config/rules_v1.toml` section `[profile]`.
+
+| Label | Function | Config keys |
+|---|---|---|
+| Style | `style` | `scalper_minutes`, `intraday_hours`, `min_trades` |
+| Excessive risk | `excessive_risk` | `risk_median_pct`, `risk_high_pct`, `risk_high_share`, `no_stop_share`, `min_trades` |
+| Overtrading | `overtrading` | `overtrading_day_share`, `min_active_days` |
+| Escalation after losses | `escalation_after_losses` | `escalation_min_hits`, `min_episodes` |
+| Stop-out re-deposit cycle | `stop_out_redeposit_cycle` | `cycle_min` |
+| Disposition pattern | `disposition_pattern` | `[rules]` `m14_*`, `min_episodes` |
+| Unstructured trading | `unstructured_trading` | `unstructured_min`, `unstructured_risk_cv`, `unstructured_lots_cv`, `unstructured_equity_cv`, `stop_usage_low`, `stop_usage_high` |
+| Disciplined | `disciplined` | `disciplined_*` |
+
+The settings shared by all labels are `confidence`, `bootstrap_iterations`, `bootstrap_seed`,
+`limited_share` and `examples`.
+
+## How to change a threshold
+
+Edit `config/rules_v1.toml` only; no code change is needed. Then run the tests. If the change is
+meant to change the output of the fixtures, regenerate the golden snapshots on purpose (see below)
+and review the snapshot diff like any other change.
+
+## Commands (PowerShell, from inside `trader-analysis`)
+
+Set the private folder for this PowerShell window (the candle export and the real trader's file
+live there, never in the repository). Without it everything still runs, but the tests that need
+candles are skipped.
+
+```powershell
+$env:TRADER_ANALYSIS_PRIVATE_DIR = 'C:\Users\Batool\Desktop\senior\private-data'
+```
+
+Try a report by hand (a short plain-English summary):
+
+```powershell
+.\.venv\Scripts\python -m tools.try_report tests\fixtures\mt5_reports\scenario_fxpro_demo.html
+```
+
+Also save the full report JSON, outside the repository:
+
+```powershell
+.\.venv\Scripts\python -m tools.try_report tests\fixtures\mt5_reports\scenario_long_fxpro_demo.html --json C:\Users\Batool\Desktop\senior\private-data\out\report.json
+```
+
+Run all the tests, and the linter:
+
+```powershell
+.\.venv\Scripts\python -m pytest
+```
+
+```powershell
+.\.venv\Scripts\ruff check .
+```
+
+Regenerate the golden snapshots deliberately (needs the private folder):
+
+```powershell
+.\.venv\Scripts\python -m tools.snapshots
+```
+
+## Golden snapshots
+
+`tests/snapshots/` holds the full report JSON of every anonymised fixture, analysed with the real
+candles. `tests/test_snapshots.py` re-runs each fixture and requires an exact match, and on a
+mismatch prints which rule, label or trade changed. The generation time is fixed, and the candles
+section is stored only as its SHA-256, so no price data is in the repository.
+
+## Privacy
+
+No trader data is stored by the system. The repository contains only anonymised fixtures. The
+real trader's history, the candle export and its cache stay in the private folder outside the
+repository. Parsed objects never keep the trader's name or full account number.

@@ -86,12 +86,15 @@ def analyse_report(
     check()
     ledger = build_ledger(parsed, config, market)
     check()
-    rules = evaluate_rules(parsed, ledger, config, sources.calendar)
-    check()
-    profile = build_profile(parsed, ledger, rules, config)
-    context_report = evaluate_context(parsed, ledger, candles, config)
-    check()
+    # The trades the rules, the profile, the chart context and the report all read are built ONCE
+    # from the report, the ledger and the config. Only M08 reads the calendar; nothing changes
+    # the context afterwards, so sharing it gives the same results as building it again.
     ctx = build_context(parsed, ledger, config, sources.calendar)
+    rules = evaluate_rules(parsed, ledger, config, sources.calendar, ctx)
+    check()
+    profile = build_profile(parsed, ledger, rules, config, ctx)
+    context_report = evaluate_context(parsed, ledger, candles, config, ctx)
+    check()
 
     contexts = {t.ticket: t for t in context_report.trades}
     frames = Frames(candles, config.market["reference_timezone"], config.context)
