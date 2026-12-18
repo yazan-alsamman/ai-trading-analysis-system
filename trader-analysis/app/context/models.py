@@ -15,6 +15,7 @@ StatusCode = Literal[
     "not_assessable_no_spread",
     "not_assessable_too_short",
     "not_assessable_no_candles",
+    "not_assessable_close_by",
     "candles_missing_before_entry",
     "not_assessable_open_position",
 ]

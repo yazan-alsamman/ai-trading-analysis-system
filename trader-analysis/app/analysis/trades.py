@@ -14,6 +14,7 @@ CLOSE_REASONS = {
     "tp": "target",
     "stop_out": "stop_out",
     "manual_or_unknown": "manual",
+    "close_by": "close_by",
 }
 CHANGED = "changed during the trade, time unknown"
 

@@ -31,6 +31,8 @@ def contract_sizes(
     samples: dict[str, list[float]] = defaultdict(list)
     usable = []
     for row, p in enumerate(positions, 1):
+        if p.close_by_order is not None:
+            continue  # a Close By position's own profit is an allocation: see _check_pairs
         move = _move(p, by_ticket)
         if move is None or p.symbol is None or p.profit is None or not p.volume:
             continue
@@ -68,4 +70,46 @@ def contract_sizes(
         else:
             message = "The profit does not follow from the prices, volume and contract size."
             issues.append(Issue("profit_recompute_mismatch", "warning", "Positions", row, message))
+    issues += _check_pairs(positions, by_ticket, sizes, config)
     return sizes, reconciled, issues
+
+
+def _check_pairs(
+    positions: list[Position],
+    deals: dict[int, Deal],
+    sizes: dict[str, ContractSize],
+    config: RulesConfig,
+) -> list[Issue]:
+    """A Close By pair is checked as a whole: the two profits together equal
+    (sell open - buy open) x volume x contract size. Per position they are an arbitrary
+    allocation (MT5 puts the whole result on one and 0 on the other), so no per-position check."""
+    issues: list[Issue] = []
+    by_ticket = {p.ticket: p for p in positions}
+    done: set[int] = set()
+    for p in positions:
+        partner = by_ticket.get(p.close_by_partner)
+        if p.close_by_partner is None or p.ticket in done:
+            continue
+        done.update({p.ticket, p.close_by_partner})
+        pure = partner is not None and all(
+            deals[t].direction == "out_by" for q in (p, partner) for t in q.exit_deals if t in deals
+        )
+        buy, sell = (p, partner) if p.side == "buy" else (partner, p)
+        size = sizes.get(p.symbol)
+        if not pure or partner.volume != p.volume or None in (p.profit, partner.profit):
+            issues.append(
+                Issue("close_by_pair_not_checked", "info", "Positions", None,
+                      "A Close By pair that is partly closed by other trades is not checked.")
+            )  # fmt: skip
+        elif (
+            size is not None
+            and buy.side != sell.side
+            and None not in (buy.open_price, sell.open_price)
+        ):
+            expected = (sell.open_price - buy.open_price) * p.volume * size.size.value
+            if abs(expected - (p.profit + partner.profit)) > config.profit_tolerance + 1e-9:
+                issues.append(
+                    Issue("close_by_pair_mismatch", "warning", "Positions", None,
+                          "A Close By pair's profits do not follow from its two open prices.")
+                )  # fmt: skip
+    return issues

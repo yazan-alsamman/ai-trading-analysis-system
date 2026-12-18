@@ -355,7 +355,7 @@
         "side": {"enum": ["buy", "sell"]},
         "symbol": {"type": "string"},
         "volume": {"type": "number"},
-        "close_reason": {"enum": ["target", "stop", "stop_out", "manual", null]},
+        "close_reason": {"enum": ["target", "stop", "stop_out", "manual", "close_by", null]},
         "is_open": {"type": "boolean"},
         "entries": {"type": "array", "items": {"$ref": "#/$defs/deal_point"}},
         "exits": {"type": "array", "items": {"$ref": "#/$defs/deal_point"}},

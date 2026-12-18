@@ -71,6 +71,8 @@ def hindsight(
     status: dict[str, str] = {}
     if exit_utc is None or t.net is None:
         return notes, {"A01": "not_assessable_open_position", "A02": "not_assessable_open_position"}
+    if t.close_reason == "close_by":  # the result of one position of a pair is an allocation
+        return notes, {"A01": "not_assessable_close_by", "A02": "not_assessable_close_by"}
     if stop.value is None:
         return notes, {"A01": "not_assessable_no_stop", "A02": "not_assessable_no_stop"}
     if t.entry_price is None:

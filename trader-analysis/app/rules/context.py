@@ -1,6 +1,6 @@
 """The gold trades the rules read, and what one rule returns before severity is settled."""
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 
 from app.ledger import Ledger, Level, PositionRisk, RulesConfig
@@ -24,6 +24,8 @@ class Trade:
     net: float | None  # None: open, or a money cell is missing
     stop_known: bool  # the opening order and the stop cells are in the report
     target_known: bool
+    pair_partner: int | None = None  # the other position of a Close By pair
+    pair_net: float | None = None  # the pair's net result (the positions' own are arbitrary)
 
 
 @dataclass
@@ -44,8 +46,20 @@ class Context:
         return None
 
     def closes(self) -> list[Trade]:
-        """Closed trades with a known result, by close time, then ticket."""
-        done = [t for t in self.trades if t.close_time is not None and t.net is not None]
+        """Closed trades with a known result, by close time, then ticket. A Close By pair is ONE
+        outcome: its lower ticket, carrying the pair's net result, at the pair's close time."""
+        done, seen = [], set()
+        by_ticket = {t.ticket: t for t in self.trades}
+        for t in self.trades:
+            if t.close_time is None or t.net is None or t.ticket in seen:
+                continue
+            partner = by_ticket.get(t.pair_partner)
+            if t.pair_partner is not None and partner is not None and t.pair_net is not None:
+                seen.update({t.ticket, partner.ticket})
+                first = min(t, partner, key=lambda x: x.ticket)
+                done.append(replace(first, net=t.pair_net))
+            else:
+                done.append(t)
         return sorted(done, key=lambda t: (t.close_time, t.ticket))
 
     def first_entry_after(self, when: datetime) -> Trade | None:
@@ -91,6 +105,8 @@ def build_context(
                     net=None if is_open else p.net_pnl,
                     stop_known=order is not None and "sl" not in missing,
                     target_known=order is not None and "tp" not in missing,
+                    pair_partner=getattr(p, "close_by_partner", None),
+                    pair_net=getattr(p, "pair_net_pnl", None),
                 )
             )
     trades.sort(key=lambda t: (t.entry_time, t.ticket))

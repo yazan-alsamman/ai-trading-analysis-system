@@ -11,7 +11,7 @@ from typing import Literal
 
 from app.report.symbols import is_gold_symbol
 
-CloseReason = Literal["sl", "tp", "stop_out", "manual_or_unknown"]
+CloseReason = Literal["sl", "tp", "stop_out", "manual_or_unknown", "close_by"]
 # "initial_unknown": the source has no stop at entry, only the one at closing
 SlStatus = Literal[
     "none", "added_after_entry", "widened", "tightened", "unchanged", "removed", "initial_unknown"
@@ -89,6 +89,10 @@ class Position(_Row, _Symbol):
     # Close By (hedge accounts): the closing order, and the opposite position it closed with
     close_by_order: int | None = None
     close_by_partner: int | None = None
+    # Inside a Close By pair MT5 puts the whole pair result on one position and 0 on the other:
+    # a position's own P&L is an arbitrary allocation, only the pair's total means anything.
+    pair_net_pnl: float | None = None
+    pnl_allocation: str | None = None  # "arbitrary_close_by" for such a position
 
     @property
     def net_pnl(self) -> float | None:

@@ -4,6 +4,7 @@ Out deals do not carry the position number, so exits are matched on symbol, side
 volume and volume-weighted price; profit and commission break ties.
 """
 
+import re
 from collections import defaultdict
 from collections.abc import Iterator
 
@@ -78,6 +79,36 @@ def _matchable(p: Position) -> bool:
     return None not in needed
 
 
+CLOSE_BY_COMMENT = re.compile(r"#(\d+)\s+by\s+#(\d+)", re.IGNORECASE)
+
+
+def _close_by_links(positions: list[Position], deals: list[Deal]) -> dict[int, Deal]:
+    """The out-by deals tied to their positions by the comment "#A by #B" (both positions' own
+    tickets): the deal of the opposite type, at the close time, of the position's whole volume.
+    Anything else is left to the general matching."""
+    by_ticket = {p.ticket: p for p in positions if p.ticket is not None}
+    linked: dict[int, Deal] = {}
+    for d in deals:
+        found = CLOSE_BY_COMMENT.search(d.comment or "")
+        if d.direction != "out_by" or not found or d.ticket is None:
+            continue
+        for ticket in map(int, found.groups()):
+            p = by_ticket.get(ticket)
+            if (
+                p is not None
+                and p.ticket not in linked
+                and p.side in ("buy", "sell")
+                and d.type in ("buy", "sell")
+                and d.type != p.side
+                and d.time == p.close_time
+                and d.volume is not None
+                and _units(d.volume) == _units(p.volume or 0.0)
+            ):
+                linked[p.ticket] = d
+                break
+    return linked
+
+
 def _match_exits(
     positions: list[Position],
     deals: list[Deal],
@@ -107,8 +138,13 @@ def _match_exits(
         used.update(d.ticket for d in exits)
 
     ordered = sorted((p for p in positions if _matchable(p)), key=lambda p: p.ticket)
+    for ticket, deal in _close_by_links(positions, deals).items():
+        if deal.ticket not in used:
+            take(next(p for p in ordered if p.ticket == ticket), [deal])
     # Whole closes first, so a partially closed position cannot take another position's only deal.
     for p in ordered:
+        if p.ticket in matched:
+            continue
         singles = [
             d
             for d in candidates(p)
@@ -218,6 +254,10 @@ def _close_by(positions: list[Position], deals: list[Deal]) -> list[Issue]:
         if len(group) == 2:
             first, second = group
             first.close_by_partner, second.close_by_partner = second.ticket, first.ticket
+            nets = [first.net_pnl, second.net_pnl]
+            pair = None if None in nets else round(sum(nets), 2)
+            for p in group:
+                p.pair_net_pnl, p.pnl_allocation = pair, "arbitrary_close_by"
         else:
             message = f"A Close By order is linked to {len(group)} positions, not two."
             issues.append(Issue("close_by_ambiguous", "warning", "Deals", None, message))
@@ -261,6 +301,8 @@ def link(
             continue
         p.exit_comment = out[-1].comment or ""
         p.close_reason = _close_reason(p.exit_comment, profile)
+        if any(d.direction == "out_by" for d in out):
+            p.close_reason = "close_by"  # a trader-initiated close against an opposite position
         if entry:
             profit_ok, commission_ok = _money_ok(entry, out, p)
             if not profit_ok:

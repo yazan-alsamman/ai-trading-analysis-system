@@ -191,6 +191,12 @@ m03_medium_pct = 2.0     # risk at entry ABOVE these, in percent of equity
 m03_high_pct = 5.0
 m03_critical_pct = 10.0
 m04_min_rr = 1.0
+# Close By (hedge accounts): the two positions of a pair are ONE outcome. MT5 puts the pair's whole
+# result on one position and 0 on the other, so per-position P&L is an arbitrary allocation; "was
+# the previous trade a loss/win" (M09, M10, M11, episodes) uses the pair's net result once, at the
+# pair's close time. A Close By is a trader-initiated close, but it is left out of M14 and the
+# disposition label (holding times of a locked pair mean nothing) and out of contract-size
+# derivation and per-position profit recomputation (the pair is checked as a whole instead).
 m15_min_open = 2             # gold positions open at an entry (the new one included)
 m15_medium_pct = 5.0         # total open risk ABOVE these, in percent of equity at entry
 m15_high_pct = 10.0
