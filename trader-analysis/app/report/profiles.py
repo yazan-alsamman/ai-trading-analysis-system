@@ -25,6 +25,10 @@ class FormatProfile:
     summary_labels: dict[str, str]
     words: dict[str, str]  # report word -> canonical value
     close_tags: dict[str, str]  # first word of a "[...]" deal comment -> close reason
+    # True: "," is always a thousands separator and "." the decimal point (never "1,234" = 1.234).
+    comma_is_thousands: bool = False
+    # False: the report's "Open Positions" / "Working Orders" titles in this language are not known
+    open_sections_known: bool = True
 
 
 def _columns(**names: str | tuple[str, ...]) -> dict[str, tuple[str, ...]]:
@@ -166,4 +170,97 @@ MT5_EN = FormatProfile(
     close_tags={"sl": "sl", "tp": "tp", "so": "stop_out"},
 )
 
-PROFILES: tuple[FormatProfile, ...] = (MT5_EN,)
+
+def _arabic_sections() -> dict[str, SectionFormat]:
+    return {
+        "Positions": SectionFormat(
+            "الأوضاع",
+            _columns(
+                time="الوقت",
+                ticket="موقف",
+                symbol="الرمز",
+                type="النوع",
+                volume="الحجم",
+                price="سعر",
+                sl="S / L",
+                tp="T / P",
+                close_time="الوقت_2",
+                close_price="سعر_2",
+                commission="عمولة",
+                swap="مقايضة",
+                profit="ربح",
+            ),
+            _columns(comment="ملاحظة"),
+        ),
+        "Orders": SectionFormat(
+            "الأوامر",
+            _columns(
+                time="وقت الفتح",
+                ticket="الطلب",
+                symbol="الرمز",
+                type="النوع",
+                volume="الحجم",
+                price="سعر",
+                sl="S / L",
+                tp="T / P",
+                done_time="الوقت",
+                state="حالة",
+                comment="ملاحظة",
+            ),
+            {},
+        ),
+        "Deals": SectionFormat(
+            "الصفقات",
+            _columns(
+                time="الوقت",
+                ticket="صفقة",
+                symbol="الرمز",
+                type="النوع",
+                direction="الاتجاه",
+                volume="الحجم",
+                price="سعر",
+                order="الطلب",
+                commission="عمولة",
+                fee="رسوم",
+                swap="مقايضة",
+                profit="ربح",
+                balance="الرصيد",
+                comment="ملاحظة",
+            ),
+            {},
+        ),
+    }
+
+
+# MT5 with the Arabic interface. Every data value (buy, sell, close by, filled, market ...) stays
+# English; only titles, column names and labels are Arabic, and the thousands separator is ",".
+# The Arabic titles of "Open Positions" and "Working Orders" are not known yet (no Arabic report
+# with open trades was available). MT5 Arabic UI could not export XLSX in testing: Arabic users
+# upload HTML.
+MT5_AR = FormatProfile(
+    name="mt5_ar",
+    report_title="تقرير تاريخ التجارة",
+    sections=_arabic_sections(),
+    results_title="النتائج",
+    header_labels={
+        "account": "الحساب:",
+        "company": "الشركة:",
+        "date": "التاريخ:",
+        "name": "الاسم:",
+    },
+    summary_labels={
+        "balance": "الرصيد:",
+        "equity": "أسهم عادية:",
+        "credit": "تسهيل ائتماني:",
+        "floating_pl": "عائم P/L:",
+        "margin": "الهامش:",
+        "free_margin": "الهامش الحر:",
+        "margin_level_pct": "مستوى الهامش:",
+    },
+    words=MT5_EN.words,
+    close_tags=MT5_EN.close_tags,
+    comma_is_thousands=True,
+    open_sections_known=False,
+)
+
+PROFILES: tuple[FormatProfile, ...] = (MT5_EN, MT5_AR)

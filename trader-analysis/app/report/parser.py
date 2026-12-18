@@ -43,6 +43,17 @@ class _Record:
         return {"raw_cells": self.raw_cells, "missing_fields": missing}
 
 
+def _unknown_title(row: Row, profile: FormatProfile) -> str | None:
+    """The text of a row that looks like a section title but is not one of the profile's: a lone
+    cell, not a "Label:", not a time stamp."""
+    texts = [text for text, _ in row if text]
+    if len(texts) != 1 or texts[0].endswith(":") or _STAMP.match(texts[0]):
+        return None
+    if texts[0] == profile.report_title or _title(row, profile):
+        return None
+    return texts[0]
+
+
 def _title(row: Row, profile: FormatProfile) -> str | None:
     """The parser's section name if the row is a section title ("Results" included)."""
     texts = [text for text, _ in row if text]
@@ -95,7 +106,11 @@ def _section(
     records = []
     for row in rows[start + 2 :]:
         first = next((text for text, hidden in row if text and not hidden), "")
-        if _title(row, profile) or first in profile.summary_labels.values():
+        if (
+            _title(row, profile)
+            or _unknown_title(row, profile)  # an unknown section never merges into this one
+            or first in profile.summary_labels.values()
+        ):
             break
         shown = [index for index, (_, hidden) in enumerate(row) if not hidden]
         # spacer and totals rows have nothing in the first column (the time)
@@ -112,12 +127,25 @@ def _section(
         for index in hidden_cells:
             cells[index] = redact(cells[index])
         values: dict[str, str | None] = {
-            key: cells[shown[i]] if i < len(shown) else None for key, i in columns.items()
+            key: _local(cells[shown[i]], profile) if i < len(shown) else None
+            for key, i in columns.items()
         }
         if name == "Positions" and comment_at is None and hidden_cells:
             values["comment"] = " ".join(cells[i] for i in hidden_cells if cells[i])
         records.append(_Record(values, tuple(cells)))
     return records
+
+
+_THOUSANDS = re.compile(r"^[-+]?\d{1,3}(?:,\d{3})+(?:\.\d+)?%?$|^[-+]?\d+(?:,\d+)+(?:\.\d+)?%?$")
+
+
+def _local(text: str | None, profile: FormatProfile) -> str | None:
+    """A number cell in the profile's notation, as ``_number`` reads it. Where "," is always a
+    thousands separator it is dropped, so "1,234" is 1234 and never 1.234."""
+    if text is None or not profile.comma_is_thousands:
+        return text
+    compact = "".join(text.split())
+    return compact.replace(",", "") if _THOUSANDS.match(compact) else text
 
 
 def _number(text: str | None) -> float | None:
@@ -309,12 +337,12 @@ def _summary(rows: list[Row], profile: FormatProfile) -> ReportSummary:
     end = _find(rows, "Results", profile)
     values = _labelled(rows[start : len(rows) if end is None else end])
     found = {
-        key: _number(values[label])
+        key: _number(_local(values[label], profile))
         for key, label in profile.summary_labels.items()
         if label in values
     }
     # HTML writes a percentage ("26 266.84%"), XLSX the ratio it formats as one (262.6684)
-    level = values.get(profile.summary_labels["margin_level_pct"])
+    level = _local(values.get(profile.summary_labels["margin_level_pct"]), profile)
     if level is not None and "%" not in level:
         found["margin_level_pct"] = round(found["margin_level_pct"] * 100, 4)
     if "balance" not in found or "equity" not in found:
@@ -349,10 +377,35 @@ def _missing_cells(section: str, records: list[_Record]) -> list[Issue]:
 
 
 def _profile_of(rows: list[Row]) -> FormatProfile:
+    """The profile whose three required section titles (and report title) are in the report."""
+    lone = {texts[0] for row in rows if len(texts := [t for t, _ in row if t]) == 1}
     for profile in PROFILES:
-        if any([text for text, _ in row if text] == [profile.report_title] for row in rows):
+        titles = [profile.sections[name].title for name in REQUIRED_SECTIONS]
+        if profile.report_title in lone and all(title in lone for title in titles):
             return profile
     raise ReportParseError(f"{UNSUPPORTED}: not an MT5 Trade History Report in a known language.")
+
+
+def _unknown_sections(rows: list[Row], profile: FormatProfile) -> list[Issue]:
+    """A title the profile does not know is reported, never merged into the section before it."""
+    issues: list[Issue] = []
+    deals = _find(rows, "Deals", profile)
+    for index, row in enumerate(rows):
+        title = _unknown_title(row, profile)
+        if title is None:
+            continue
+        # the Results block (after its title) has its own lone cells: those are not sections
+        results = _find(rows, "Results", profile)
+        if results is not None and index > results:
+            break
+        issues.append(Issue("unknown_section", "warning", title, None, f"unknown section {title}"))
+        if not profile.open_sections_known and deals is not None and index > deals:
+            message = (
+                f"The section {title} comes after the Deals section: open positions or working "
+                "orders may be missing from this report."
+            )
+            issues.append(Issue("open_positions_may_be_missing", "warning", title, None, message))
+    return issues
 
 
 def parse_report(data: bytes, limits: dict | None = None) -> ParsedReport:
@@ -396,6 +449,7 @@ def parse_report(data: bytes, limits: dict | None = None) -> ParsedReport:
             continue
         issues += _missing_cells(name, records)
 
+    issues += _unknown_sections(rows, profile)
     issues += link(positions, optional["Open Positions"], orders, deals, points, profile)
     if header.margin_mode != "Hedge":
         message = "Not a hedge account: linking of positions to deals is unverified."

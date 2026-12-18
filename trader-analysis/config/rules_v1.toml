@@ -191,6 +191,11 @@ m03_medium_pct = 2.0     # risk at entry ABOVE these, in percent of equity
 m03_high_pct = 5.0
 m03_critical_pct = 10.0
 m04_min_rr = 1.0
+# Report languages: mt5_en and mt5_ar (Arabic UI; data values stay English, "," is always a
+# thousands separator). MT5 Arabic UI could not export XLSX in testing; Arabic users upload HTML.
+# The Arabic titles of "Open Positions" / "Working Orders" are not known yet: an unknown section
+# gives a warning (never merged into the section before it), and after the Deals section a note
+# that open positions may be missing.
 # Close By (hedge accounts): the two positions of a pair are ONE outcome. MT5 puts the pair's whole
 # result on one position and 0 on the other, so per-position P&L is an arbitrary allocation; "was
 # the previous trade a loss/win" (M09, M10, M11, episodes) uses the pair's net result once, at the
