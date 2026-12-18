@@ -122,6 +122,9 @@ def build(private_dir: Path) -> dict:
     report: dict = {"label_set": version, "horizons": {}, "periods": {}}
     writer = None
     rows = 0
+    first_minute = int((np.datetime64(config.train_start - pad, "m") - epoch).astype(np.int64))
+    last_minute = int((np.datetime64(config.validation_end, "m") - epoch).astype(np.int64))
+    trading_grid = it.OpenMinutes(first_minute, last_minute, config.market)
     for name, horizon in config.horizons.items():
         parts, evaluations = [], {}
         counts: dict = defaultdict(lambda: defaultdict(int))  # (period, year) -> reason -> n
@@ -135,7 +138,7 @@ def build(private_dir: Path) -> dict:
                 int((np.datetime64(end, "m") - epoch).astype(np.int64)),
             )
             codes = splits.assign(
-                pipeline.to_datetime(t).astype("datetime64[s]"), horizon.barrier, config
+                pipeline.to_datetime(t).astype("datetime64[s]"), config.window_span(horizon), config
             )
             ev = series_mod.evaluate(s, t, codes, horizon, config)
             evaluations[period] = (ev, s, table)
@@ -150,6 +153,9 @@ def build(private_dir: Path) -> dict:
                 cell["kept_only_thanks_to_edge_minute_tolerance"] += 2 * int(
                     (here & ev.edge_dependent).sum()
                 )
+                cell["kept_window_continues_across_daily_break"] += 2 * int(
+                    (here & ev.crosses_break).sum()
+                )
                 cell["kept_with_atr_lookback_crossing_weekend"] += 2 * int(
                     (here & ev.lookback_crosses_weekend).sum()
                 )
@@ -159,7 +165,7 @@ def build(private_dir: Path) -> dict:
         # weights: uniqueness over all of the horizon's samples
         merged = _merge([p for p, _ in parts])
         period_code = np.concatenate([q for _, q in parts])
-        weight = pipeline.weights(merged)
+        weight = pipeline.weights(merged, trading_grid)
         table_out = _table(merged, period_code, weight, name, dataset_id, version, config)
         if writer is None:
             writer = pq.ParquetWriter(partial, table_out.schema, compression="zstd")
@@ -209,7 +215,7 @@ def _table(lab, period_code, weight, horizon, dataset_id, version, config) -> pa
         "direction": pa.array(lab.direction, pa.int8()),
         "entry_price": pa.array(lab.entry, pa.float64()),
         "r": pa.array(lab.r, pa.float64()),
-        "spread_used": pa.array(lab.spread_points, pa.int32()),  # points of $0.01, main (x1)
+        "spread_used": pa.array(lab.spread_points, pa.int32()),  # bar closing at t, points of $0.01
         "outcome": _names(lab.outcome["main"]),
         "label": _label(lab.outcome["main"]),
         "t_end": _minutes(lab.t_end["main"]),
@@ -269,10 +275,30 @@ def _horizon_report(lab, period_code, weight, counts, evaluations, horizon, conf
         entry["variants_base_rate"] = {
             v: _rate(lab.outcome[v][here]) for v in lab.outcome if v != "main"
         }
+        entry["variants_outcome_share"] = {
+            v: {
+                barriers.NAMES[c]: round(float((lab.outcome[v][here] == c).mean()), 4)
+                for c in (barriers.PROFIT, barriers.LOSS, barriers.TIMEOUT, barriers.AMBIGUOUS)
+            }
+            for v in lab.outcome
+            if v != "main" and kept
+        }
         out["per_period_year"].setdefault(period, {})[str(y)] = entry
     for period in PERIODS:
         here = period_code == PERIODS.index(period)
         out["variants_base_rate"][period] = {v: _rate(lab.outcome[v][here]) for v in lab.outcome}
+    out["train_vs_validation_base_rate_gap"] = {
+        v: (
+            round(
+                out["variants_base_rate"]["validation"][v] - out["variants_base_rate"]["train"][v],
+                4,
+            )
+            if out["variants_base_rate"]["validation"][v] is not None
+            and out["variants_base_rate"]["train"][v] is not None
+            else None
+        )
+        for v in lab.outcome
+    }
     half = len(lab.r) // 2
     r = lab.r[:half]
     if half:

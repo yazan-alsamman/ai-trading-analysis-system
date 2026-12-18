@@ -266,9 +266,9 @@ up to its own end through the access layer). Settings: `[labels]` and `[horizons
 | File | Role |
 |---|---|
 | `atr.py` | Bars of M1/M5/M15 and Wilder's ATR on the last 200 closed bars for many entries at once; equal to `app.context.indicators.atr` on `Frames.closed_bars` (rule C01), checked in tests and on a sample at every build. |
-| `series.py` | Dense per-minute view of a period; the exclusions, counted by reason in a fixed order: embargo, purged, market closed, daily-break window (30 min either side), too little history, gap or flagged bar in the ATR look-back, label window crossing the daily break or the weekend, gap or flagged bar in the label window, zero ATR. |
-| `barriers.py` | Triple-barrier outcome on the M1 path: long at the ask on the bid path, short at the bid on the ask path; profit at X R, loss at 1 R; both in one bar is ambiguous. |
-| `weights.py` | Average uniqueness on the M1 grid; ambiguous samples get weight 0 and do not count. |
+| `series.py` | Dense per-minute view of a period; the exclusions, counted by reason in a fixed order: embargo, purged, market closed, daily-break window (30 min either side), too little history, gap or flagged bar in the ATR look-back, label window crossing the weekend, gap or flagged bar in the label window (this also catches holidays and early closes), zero ATR. A window may cross the scheduled daily break. |
+| `barriers.py` | Triple-barrier outcome on the M1 path; profit at X R, loss at 1 R; both in one bar is ambiguous. Main: cost-free, entry at the bid close, both directions on the bid path. Cost-inclusive variants: long at the ask on the bid path, short at the bid on the ask path. |
+| `weights.py` | Average uniqueness on the trading-minute grid (open minutes); ambiguous samples get weight 0 and do not count. |
 | `pipeline.py`, `build.py` | The engine (`label_entries` refuses sealed entries before reading) and the build with its report. |
 
 Assumptions: R is 1 x ATR(14) with rule C01's 200-bar warm-up; the entry is at the close of a bar
@@ -277,6 +277,33 @@ bar that touched, or `t + T`; the spread is the lowest in the bar (optimistic, h
 x2 variants); a missing minute right before a closure is not a gap (the feed stops a minute early
 in 2024-25; it is reported as `kept_only_thanks_to_edge_minute_tolerance`); a removed summary bar
 at a closed minute is not a gap, at an open minute it is.
+
+**Redesign (step 3b), two decisions.**
+
+*Decision 1, cost-free main label.* The main label enters at the BID close at `t` for both
+directions and checks both barriers on the BID path (X = 1, loss 1 R), so the short is the exact
+mirror of the long. The cost-inclusive label of step 3 stays as sensitivity only (`cost_x05`,
+`cost_x1` = the step-3 main, `cost_x2`; `x2` is X = 2 cost-free). Why: the FxPro "lowest in bar"
+spread changes regime, with a median of 24-25 points in 2021-23 and 10 points in 2024-25, and
+price and R in dollars rose (H-scalp median R about $0.39 in 2021 and $1.02 in 2025). In the
+cost-inclusive label the spread is a large and changing share of R (H-scalp median spread/R 0.62
+in 2021, 0.11 in 2025), so its base rate drifted from 0.26 in training to 0.42 in validation for
+H-scalp (0.39 to 0.47 for H-short, 0.44 to 0.48 for H-intraday): a broker-history artefact in the
+target that the model cannot see (spread is not a feature). The model is about market context, not
+one broker's execution cost, and production traders use other brokers. Consequence: the main
+label is close to a coin flip by construction (profit and loss shares are equal; only timeouts and
+ambiguous bars break the symmetry), and the long and the short label of one time are nearly
+complements, never both 1. Any information the model gets must come from features, not from the
+base rate.
+
+*Decision 2, windows in trading time.* The time barrier T counts open-market minutes. The window
+may continue across the scheduled daily break: the closed hour is skipped and the first bar after
+the reopen is scanned normally (a reopening gap that touches a barrier counts). Still excluded:
+windows crossing the weekend close, holidays and early closes (a gap in scheduled-open minutes),
+unscheduled gaps, removed summary bars and flagged bars. The entry exclusion (30 min either side of
+the break) and the edge-minute tolerance are unchanged. `t_end` is a calendar time; weights use the
+open-minute grid. Purging and the lockbox use the longest calendar window (T plus the break: 75 min,
+3 h and 9 h), still inside the 32 h embargo.
 
 ## Privacy
 

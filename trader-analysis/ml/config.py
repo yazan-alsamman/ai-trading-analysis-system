@@ -41,6 +41,14 @@ class ModelConfig:
     context: dict  # [context] of rules_v1.toml: ATR period and warm-up of rule C01
     sha256: str  # of both files: part of every dataset's version id
 
+    def window_span(self, horizon: "Horizon") -> timedelta:
+        """The longest CALENDAR time a label window can take: T open-market minutes plus the one
+        daily break it may cross. This is what purging and the lockbox use."""
+        m = self.market
+        return horizon.barrier + timedelta(
+            hours=m["schedule_break_end_hour"] - m["schedule_break_start_hour"]
+        )
+
 
 def _day(text: str, *, end: bool = False) -> datetime:
     start = datetime.fromisoformat(text)

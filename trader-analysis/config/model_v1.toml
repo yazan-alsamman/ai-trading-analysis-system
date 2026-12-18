@@ -53,9 +53,19 @@ columns = ["tick_volume", "volume"]
 r_atr_multiple = 1.0                # R = this x ATR(14) of the horizon's timeframe (rule C01's ATR)
 loss_barrier_r = 1.0                # loss barrier at 1 R
 profit_barrier_r = 1.0              # X of the main label
-sensitivity_profit_barrier_r = 2.0  # X = 2, stored in the same pass
-spread_scale = 1.0                  # main
-sensitivity_spread_scales = [0.5, 2.0]
+sensitivity_profit_barrier_r = 2.0  # X = 2 (cost-free), stored in the same pass
+# MAIN label (decision 1): cost-free. Entry at the BID close at t for both directions; the long and
+# the short barriers are both checked on the BID path. Reason: the FxPro lowest-in-bar spread
+# changes regime (median 24-25 points in 2021-23, 10 points in 2024-25), so a cost-inclusive label
+# would put a broker-history artefact into the target (a train/validation shift the model cannot
+# see), and the model is about market context, not one broker's execution cost.
+# Cost-inclusive variants (long at the ask on the bid path, short at the bid on the ask path),
+# sensitivity only: the spread of the bar closing at t and of each path bar, times these scales.
+cost_spread_scales = [0.5, 1.0, 2.0]
+# DECISION 2: the time barrier T counts OPEN-MARKET minutes. A window continues across the scheduled
+# daily break (the closed hour is skipped; the first bar after the reopen is scanned normally).
+# Windows crossing the weekend close, a holiday or early close (a gap in scheduled-open minutes),
+# or any gap, removed summary bar or flagged bar are excluded.
 break_margin_minutes = 30           # no entries from 30 min before the daily break to 30 min after
 lookback_pad_days = 14              # bars read before a period starts (past data only)
 # The feed stops a minute early before every closure in 2024-2025 (the last bar before the daily

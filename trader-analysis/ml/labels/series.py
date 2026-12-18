@@ -25,7 +25,6 @@ REASONS = {
     4: "daily_break_window",
     5: "insufficient_history_for_atr",
     6: "gap_or_flagged_bar_in_atr_lookback",
-    7: "label_window_crosses_daily_break",
     8: "label_window_crosses_weekend",
     9: "gap_or_flagged_bar_in_label_window",
     10: "label_window_beyond_loaded_bars",
@@ -49,6 +48,8 @@ class Series:
     break_cum: np.ndarray  # prefix sums of closed minutes: the daily break
     weekend_cum: np.ndarray  # ... and the weekend (a closure of at least weekend_min_closed_hours)
     ny_minute: np.ndarray  # New York minute of the day
+    open_idx: np.ndarray  # indices of the scheduled-open minutes: the TRADING-time grid
+    open_rank: np.ndarray  # open minutes before each index (prefix sums of open_mask)
     ohlc: tuple = field(repr=False, default=())
     _bars: dict = field(default_factory=dict, repr=False)
 
@@ -108,6 +109,8 @@ class Series:
             break_cum=_cum(closed & ~weekend),
             weekend_cum=_cum(weekend),
             ny_minute=_ny_minute(grid.base, n, config.market["schedule_zone"]),
+            open_idx=np.flatnonzero(open_mask),
+            open_rank=_cum(open_mask),
             ohlc=(op, hi, lo, cl),
         )
 
@@ -154,6 +157,7 @@ class Evaluation:
     atr_closed_count: np.ndarray
     edge_dependent: np.ndarray  # kept only because of the edge-minute tolerance
     lookback_crosses_weekend: np.ndarray
+    crosses_break: np.ndarray  # kept, and its window continues across the daily break
 
     @property
     def kept(self) -> np.ndarray:
@@ -196,13 +200,15 @@ def evaluate(
     look_bad = s.bad_cum[ti] - s.bad_cum[look_start]
     mark(look_bad > 0, "gap_or_flagged_bar_in_atr_lookback")
 
+    # The window is the next T OPEN-MARKET minutes from t: the closed hour of the daily break is
+    # skipped. It must not cross the weekend close, and no scheduled-open minute of it may be
+    # missing or flagged (that also catches holidays and early closes).
     barrier = int(horizon.barrier.total_seconds() // 60)
-    te = ti + barrier
-    mark(te >= s.size, "label_window_beyond_loaded_bars")
-    te = np.minimum(te, s.size - 1)
-    mark(s.break_cum[te] - s.break_cum[ti] > 0, "label_window_crosses_daily_break")
-    mark(s.weekend_cum[te] - s.weekend_cum[ti] > 0, "label_window_crosses_weekend")
-    mark(s.bad_cum[te] - s.bad_cum[ti] > 0, "gap_or_flagged_bar_in_label_window")
+    last_pos = s.open_rank[ti] + barrier - 1  # ti is an open minute here
+    mark(last_pos >= len(s.open_idx), "label_window_beyond_loaded_bars")
+    end = s.open_idx[np.minimum(last_pos, len(s.open_idx) - 1)] + 1
+    mark(s.weekend_cum[end] - s.weekend_cum[ti] > 0, "label_window_crosses_weekend")
+    mark(s.bad_cum[end] - s.bad_cum[ti] > 0, "gap_or_flagged_bar_in_label_window")
 
     r = np.full(n, np.nan)
     keep = reason == KEPT
@@ -211,7 +217,7 @@ def evaluate(
     mark(~(r > 0), "zero_atr")
     keep = reason == KEPT
     strict = (s.bad_cum_strict[ti] - s.bad_cum_strict[look_start] > 0) | (
-        s.bad_cum_strict[te] - s.bad_cum_strict[ti] > 0
+        s.bad_cum_strict[end] - s.bad_cum_strict[ti] > 0
     )
     entry_bar = ti - 1
     return Evaluation(
@@ -223,6 +229,7 @@ def evaluate(
         atr_closed_count=closed,
         edge_dependent=keep & strict,
         lookback_crosses_weekend=keep & (s.weekend_cum[ti] - s.weekend_cum[look_start] > 0),
+        crosses_break=keep & (s.break_cum[end] - s.break_cum[ti] > 0),
     )
 
 
