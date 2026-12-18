@@ -1,5 +1,6 @@
 """Candles, the report's offset and point-in-time prices, on tiny made-up bars."""
 
+from dataclasses import replace
 from datetime import date, datetime, timedelta
 from random import Random
 
@@ -249,15 +250,72 @@ def test_candles_do_not_turn_a_better_fill_into_a_hit(side, second, bid):
     assert hits(rules, "M13") == [] and statuses(rules, "M13") == []
 
 
-def test_fills_the_data_may_not_reach_are_not_tested_against_it():
-    """A fill within the offset range (-12h..+14h) of either edge of the data would read as a
-    mismatch at the offsets that put it outside: missing data taken for a mismatch."""
-    from app.market.offset import Fill, _testable
+# --- offsets scored per candidate: unknown (beyond the data), closed market, known -------------
 
-    first, last = datetime(2026, 1, 1), datetime(2026, 1, 31, 23, 59)
-    inside = Fill(datetime(2026, 1, 15, 12, 0), 3000.0, "buy")
-    near_end = Fill(last - timedelta(hours=3), 3000.0, "buy")
-    near_start = Fill(first + timedelta(hours=3), 3000.0, "buy")
-    assert _testable(inside, (first, last), SETTINGS)
-    assert not _testable(near_end, (first, last), SETTINGS)
-    assert not _testable(near_start, (first, last), SETTINGS)
+
+def rising(time):  # a price that tells every minute apart: 0.05 per minute
+    return 3000.0 + (time - datetime(2026, 1, 1)).total_seconds() / 60 * 0.05
+
+
+def rising_source(start, end):
+    bars, t = [], start
+    while t < end:
+        if t.hour != 22 and t.weekday() < 5 or (t.weekday() == 6 and t.hour >= 23):
+            bars.append(bar(t, round(rising(t), 2)))
+        t += MIN
+    return MemorySource(bars, SETTINGS)
+
+
+def fills_at(times, offset=2):
+    """Gold trades whose fills sit at the price of (report time - offset)."""
+    trades = []
+    for when in times:
+        price = round(rising(when), 2)
+        trades.append(T((when - at(0)) / MIN + offset * 60, (when - at(0)) / MIN + offset * 60 + 1,
+                        entry=price, pnl=0.0, sl=price - 1))  # fmt: skip
+    return trades
+
+
+def test_a_report_made_of_the_last_two_hours_of_data_resolves_its_offset():
+    end = datetime(2026, 1, 14, 12, 0)  # a Wednesday
+    source = rising_source(datetime(2026, 1, 12), end)
+    times = [end - timedelta(minutes=5 + 8 * i) for i in range(14)]  # the last two hours
+    estimate = estimate_offsets(report(fills_at(times)), source, SETTINGS)
+    (period,) = estimate.periods
+    assert (period.status, period.offset) == ("resolved", 2)
+    by_offset = {c["offset"]: c for c in period.candidates}
+    assert by_offset[2]["known"] == by_offset[2]["matches"] == 28  # entry and exit fills
+    assert by_offset[2]["unknown"] == 0
+    # an offset that moves the fills after the end of the data has no vote
+    assert by_offset[-5]["unknown"] == 28 and by_offset[-5]["known"] == 0
+    assert not by_offset[-5]["competes"]
+
+
+def test_a_wrong_candidate_that_puts_fills_in_the_weekend_loses_by_the_closed_market():
+    source = rising_source(datetime(2026, 1, 9), datetime(2026, 1, 14))
+    times = [datetime(2026, 1, 12, 1, 0) + timedelta(minutes=7 * i) for i in range(14)]  # Monday
+    (period,) = estimate_offsets(report(fills_at(times)), source, SETTINGS).periods
+    assert (period.status, period.offset) == ("resolved", 2)
+    by_offset = {c["offset"]: c for c in period.candidates}
+    # +14 puts Monday 03:00 report time on Sunday 13:00 UTC: the market was closed
+    assert by_offset[14]["closed_market"] == 28 and by_offset[14]["matches"] == 0
+    assert by_offset[14]["known"] == 28  # evidence against, not "unknown"
+
+
+def test_candidates_with_few_known_fills_cannot_win():
+    end = datetime(2026, 1, 14, 12, 0)
+    source = rising_source(datetime(2026, 1, 12), end)
+    # three trades: six fills, too few for any candidate
+    times = [end - timedelta(minutes=5 + 8 * i) for i in range(3)]
+    (period,) = estimate_offsets(report(fills_at(times)), source, SETTINGS).periods
+    assert period.status == "unresolved" and period.offset is None and period.timestamp_grade == "C"
+    # a flat market: every candidate matches all of ITS known fills (rate 1.0). Those pushed past
+    # the end of the data know few fills and do not compete, so the winner is not among them.
+    flat_bars = [replace(b, open=3000.0, high=3000.1, low=2999.9, close=3000.0)
+                 for b in source._bars]  # fmt: skip
+    flat_source = MemorySource(flat_bars, SETTINGS)
+    times = [end - timedelta(minutes=5 + 8 * i) for i in range(14)]
+    (period,) = estimate_offsets(report(fills_at(times, 2)), flat_source, SETTINGS).periods
+    few = [c for c in period.candidates if c["known"] < SETTINGS["offset_min_known_fills"]]
+    assert few and all(not c["competes"] and c["rate"] in (0.0, 1.0) for c in few)
+    assert period.runner_up not in {c["offset"] for c in few}

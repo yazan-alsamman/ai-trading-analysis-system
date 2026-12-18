@@ -2,6 +2,7 @@
 calls. Stateless and pure apart from reading the candle source it is given; the generation time
 is passed in, so the same input gives the same output."""
 
+import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
@@ -13,7 +14,7 @@ from app.ledger import RulesConfig, build_ledger
 from app.market import CandleSource, build_market
 from app.news import Calendar
 from app.profile import build_profile
-from app.report import ParsedReport, parse_report
+from app.report import ParsedReport, ReportParseError, parse_report
 from app.rules import evaluate_rules
 from app.rules.context import build_context
 
@@ -53,9 +54,10 @@ def analyse(
     file_bytes: bytes, sources: Sources, config: RulesConfig, generated_at: datetime | None = None
 ) -> dict:
     """Parse an official MT5 report (html or xlsx) and analyse it. Raises ReportParseError."""
-    parsed = parse_report(file_bytes)
+    started = time.monotonic()
+    parsed = parse_report(file_bytes, config.upload)
     fmt = "xlsx" if file_bytes[:2] == b"PK" else "html"
-    return analyse_report(parsed, sources, config, generated_at, fmt)
+    return analyse_report(parsed, sources, config, generated_at, fmt, started)
 
 
 def analyse_report(
@@ -64,19 +66,36 @@ def analyse_report(
     config: RulesConfig,
     generated_at: datetime | None = None,
     source_format: str | None = None,
+    started: float | None = None,
 ) -> dict:
-    """The same from an already parsed report (an internal entry point: tests, other tools)."""
+    """The same from an already parsed report (an internal entry point: tests, other tools).
+
+    The time budget ([upload] time_budget_seconds, counted from ``started``, a monotonic time)
+    is checked between the stages; each stage is bounded by the upload limits. Over budget:
+    ReportParseError."""
+    begun = time.monotonic() if started is None else started
+
+    def check() -> None:
+        if time.monotonic() - begun > config.upload["time_budget_seconds"]:
+            raise ReportParseError("The analysis took too long.")
+
+    check()
     when = generated_at or datetime.now(UTC).replace(tzinfo=None)
     candles = sources.candles or _NoCandles(config.market)
     market = build_market(parsed, candles, config.market) if sources.candles else None
+    check()
     ledger = build_ledger(parsed, config, market)
+    check()
     rules = evaluate_rules(parsed, ledger, config, sources.calendar)
+    check()
     profile = build_profile(parsed, ledger, rules, config)
     context_report = evaluate_context(parsed, ledger, candles, config)
+    check()
     ctx = build_context(parsed, ledger, config, sources.calendar)
 
     contexts = {t.ticket: t for t in context_report.trades}
     frames = Frames(candles, config.market["reference_timezone"], config.context)
+    check()
     windows, refs = charts.build_windows(ctx, contexts, frames, config.report)
     rules_block, rule_ids = sections.rules_section(rules)
     deals = {d.ticket: d for d in parsed.deals if d.ticket is not None}

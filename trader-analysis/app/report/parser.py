@@ -355,9 +355,9 @@ def _profile_of(rows: list[Row]) -> FormatProfile:
     raise ReportParseError(f"{UNSUPPORTED}: not an MT5 Trade History Report in a known language.")
 
 
-def parse_report(data: bytes) -> ParsedReport:
+def parse_report(data: bytes, limits: dict | None = None) -> ParsedReport:
     """Parses the bytes of an exported report. Raises ``ReportParseError``."""
-    rows = read_rows(data)
+    rows = read_rows(data, limits)
     profile = _profile_of(rows)
     issues: list[Issue] = []
     try:

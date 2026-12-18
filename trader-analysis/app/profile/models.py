@@ -25,6 +25,10 @@ class Metric:
     met: bool | None = None  # the label's condition; None unless the evidence is sufficient
     missing: str = ""
     details: dict = field(default_factory=dict)
+    # what the minimum counts: "trade", "day" or "episode"; n_effective = distinct report days
+    # among the observations (they are not independent within a day)
+    unit_basis: str = "trade"
+    n_effective: int | None = None
 
 
 @dataclass

@@ -36,7 +36,18 @@ def _levels(trades: list[Trade]) -> list[Level]:
     return [t.level for t in trades]
 
 
+def _days(trades: list[Trade]) -> list[date]:
+    """The report day of each trade's entry: the block a bootstrap keeps together."""
+    return [t.entry_time.date() for t in trades]
+
+
+def _n_days(trades: list[Trade]) -> int:
+    return len(set(_days(trades)))
+
+
 def _share(view: View, name: str, count: int, n: int, minimum: int, decide, **kwargs) -> Metric:
+    # n_effective (distinct days of the trades) is passed by the caller; the Wilson interval
+    # itself is still over n trades (see the evidence-unit note in the config)
     """A share with its Wilson interval; ``decide(share, interval)`` is the condition."""
     value = count / n if n else None
     interval = stats.wilson(count, n, view.settings["confidence"]) if n else None
@@ -79,8 +90,9 @@ def style(view: View) -> Label:
         excluded=len(view.trades) - len(closed),
         levels=_levels(closed),
         value=median(minutes) if minutes else None,
-        interval=stats.median_interval(minutes, s) if minutes else None,
+        interval=stats.median_interval(minutes, s, _days(closed)) if minutes else None,
         met=True,
+        n_effective=_n_days(closed),
     )
     primary = None if holding.value is None else kind(holding.value)
     return label(
@@ -109,7 +121,7 @@ def _median_risk(view: View, name: str, limit: float, above: bool) -> Metric:
     values = [t.risk.risk_pct.value for t in trades]
     interval, met, details = None, None, {}
     if values:
-        interval = stats.median_interval(values, s)
+        interval = stats.median_interval(values, s, _days(trades))
         met = interval[0] > limit if above else median(values) <= limit
         quarters = quantiles(values, n=4, method="inclusive") if len(values) > 1 else values * 3
         top = sorted(trades, key=lambda t: (-t.risk.risk_pct.value, t.ticket))[: s["examples"]]
@@ -130,6 +142,7 @@ def _median_risk(view: View, name: str, limit: float, above: bool) -> Metric:
         interval=interval,
         met=met,
         details=details,
+        n_effective=_n_days(trades),
     )
 
 
@@ -149,6 +162,7 @@ def _risk_variation(view: View, name: str, limit: float, above: bool) -> Metric:
         levels=[t.risk.risk_pct.level for t in trades],
         value=value,
         met=None if value is None else (value > limit if above else value <= limit),
+        n_effective=_n_days(trades),
     )
 
 
@@ -169,6 +183,7 @@ def excessive_risk(view: View) -> Label:
             unit="trades with defined risk",
             excluded=len(view.trades) - len(trades),
             levels=[t.risk.risk_pct.level for t in trades],
+            n_effective=_n_days(trades),
         )
     else:
         high = not_assessable(name, "not a USD account")
@@ -192,6 +207,7 @@ def excessive_risk(view: View) -> Label:
         lambda _, interval: interval[0] >= s["no_stop_share"],
         excluded=len(view.trades) - len(judged),
         levels=levels,
+        n_effective=_n_days(judged),
     )
     return label(
         "excessive_risk",
@@ -217,6 +233,8 @@ def _flagged_days(view: View, name: str, decide) -> Metric:
         unit="complete active days",
         levels=_levels([t for trades in view.days.values() for t in trades]),
         details={"days": sorted(flagged)},
+        basis="day",
+        n_effective=len(view.days),
     )
 
 
@@ -266,7 +284,13 @@ def escalation_after_losses(view: View) -> Label:
         value, interval, met, details = None, None, None, {}
         if after_loss and after_win:
             value = median(after_loss) - median(after_win)
-            interval = stats.difference_interval(after_loss, after_win, s)
+            interval = stats.difference_interval(
+                after_loss,
+                after_win,
+                s,
+                [c.close_time.date() for c, _ in losses],
+                [c.close_time.date() for c, _ in wins],
+            )
             met = escalates(interval)
             details = {
                 "after_loss": median(after_loss),
@@ -287,6 +311,8 @@ def escalation_after_losses(view: View) -> Label:
             met=met,
             missing=missing,
             details=details,
+            basis="episode",
+            n_effective=len({c.close_time.date() for c, _ in episodes}),
         )
 
     def gap(closed: Trade, entry: Trade) -> float:
@@ -393,6 +419,7 @@ def disposition_pattern(view: View) -> Label:
             met=found.get(met),
             missing=missing,
             details={"wins": len(wins), "losses": len(losses), "unit": found.get("unit")},
+            n_effective=_n_days(wins + losses),
         )
         for name, value, interval, met in (
             ("loss / win holding time", "holding_ratio", "interval", "held_longer"),
@@ -435,6 +462,7 @@ def _stop_at_entry(view: View, name: str, decide) -> Metric:
         decide,
         excluded=len(view.trades) - len(known),
         levels=_levels(known),
+        n_effective=_n_days(known),
     )
 
 
@@ -460,6 +488,7 @@ def _size_unrelated_to_equity(view: View) -> Metric:
         value=lots,
         met=met,
         details={"cv_lots": lots, "cv_equity": equity},
+        n_effective=_n_days(trades),
     )
 
 
@@ -500,6 +529,7 @@ def disciplined(view: View, others: dict[str, Label]) -> Label:
             levels=_levels(view.trades),
             value=count,
             met=count == 0,
+            n_effective=_n_days(view.trades),
         )
 
     limit = s["disciplined_flagged_days"]

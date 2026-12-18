@@ -31,6 +31,7 @@ class RulesConfig:
     market: dict  # [market]: candles and offset estimation
     context: dict  # [context]: chart context rules C01-C05 and hindsight notes A01-A02
     report: dict  # [report]: what goes into the report JSON
+    upload: dict  # [upload]: limits for files from the public
 
 
 def load_config(path: Path = DEFAULT_PATH) -> RulesConfig:
@@ -46,6 +47,7 @@ def load_config(path: Path = DEFAULT_PATH) -> RulesConfig:
         market=data["market"],
         context=data["context"],
         report=data["report"],
+        upload=data["upload"],
         balance_tolerance=tolerances["balance"],
         profit_tolerance=tolerances["profit"],
         contract_size_tolerance=tolerances["contract_size"],

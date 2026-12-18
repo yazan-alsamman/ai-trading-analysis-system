@@ -152,6 +152,8 @@ MT5_EN = FormatProfile(
         "balance": "balance",
         "in": "in",
         "out": "out",
+        "out by": "out_by",  # Close By: two opposite positions closed against each other
+        "in/out": "in_out",  # netting: a reversal that closes one position and opens the next
         "filled": "filled",
         "placed": "placed",
         "canceled": "canceled",

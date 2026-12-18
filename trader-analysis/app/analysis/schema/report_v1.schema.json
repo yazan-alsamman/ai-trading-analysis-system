@@ -125,6 +125,13 @@
         "match_rate": {"type": "number"},
         "runner_up": {"type": ["integer", "null"]},
         "runner_up_matches": {"type": "integer"},
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["offset", "known", "unknown", "closed_market", "matches", "rate", "competes"]
+          }
+        },
         "confidence": {"enum": ["high", "moderate", "none"]},
         "timestamp_grade": {"enum": ["B", "C"]},
         "method": {"type": "string"},
@@ -259,8 +266,10 @@
     "metric": {
       "type": "object",
       "required": ["name", "unit", "n", "minimum", "excluded", "evidence", "value", "interval",
-                   "level", "met", "missing", "details"],
+                   "level", "met", "missing", "details", "unit_basis", "n_effective"],
       "properties": {
+        "unit_basis": {"enum": ["trade", "day", "episode"]},
+        "n_effective": {"type": ["integer", "null"]},
         "evidence": {"enum": ["sufficient", "limited", "insufficient", "not_assessable"]},
         "level": {"$ref": "#/$defs/level"}
       }
@@ -292,12 +301,13 @@
     },
     "profile": {
       "type": "object",
-      "required": ["config_version", "overall", "months", "issues"],
+      "required": ["config_version", "overall", "months", "issues", "evidence_units"],
       "properties": {
         "config_version": {"type": "string"},
         "overall": {"$ref": "#/$defs/profile_window"},
         "months": {"type": "array", "items": {"$ref": "#/$defs/profile_window"}},
-        "issues": {"type": "array", "items": {"$ref": "#/$defs/issue"}}
+        "issues": {"type": "array", "items": {"$ref": "#/$defs/issue"}},
+        "evidence_units": {"type": "object", "additionalProperties": {"enum": ["trade", "day", "episode"]}}
       }
     },
     "deal_point": {

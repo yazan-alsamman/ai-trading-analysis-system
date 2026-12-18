@@ -4,6 +4,8 @@ from math import sqrt
 from random import Random
 from statistics import NormalDist, fmean, median, stdev
 
+from app.blocks import Blocks
+
 
 def wilson(hits: int, n: int, confidence: float) -> tuple[float, float]:
     z = NormalDist().inv_cdf(0.5 + confidence / 2)
@@ -19,20 +21,21 @@ def _percentiles(samples: list[float], confidence: float) -> tuple[float, float]
     return samples[tail], samples[-1 - tail]
 
 
-def median_interval(values: list[float], settings: dict) -> tuple[float, float]:
-    random = Random(settings["bootstrap_seed"])
-    samples = [
-        median(random.choices(values, k=len(values)))
-        for _ in range(settings["bootstrap_iterations"])
-    ]
+def median_interval(values: list[float], settings: dict, days=None) -> tuple[float, float]:
+    """Bootstrap interval of the median, resampling whole days (``days``: each value's day)."""
+    random, blocks = Random(settings["bootstrap_seed"]), Blocks(values, days)
+    samples = [median(blocks.sample(random)) for _ in range(settings["bootstrap_iterations"])]
     return _percentiles(samples, settings["confidence"])
 
 
-def difference_interval(first: list[float], second: list[float], settings: dict) -> tuple:
-    """Of median(first) - median(second)."""
+def difference_interval(
+    first: list[float], second: list[float], settings: dict, days_first=None, days_second=None
+) -> tuple:
+    """Of median(first) - median(second), each side resampled by whole days."""
     random = Random(settings["bootstrap_seed"])
+    one, two = Blocks(first, days_first), Blocks(second, days_second)
     samples = [
-        median(random.choices(first, k=len(first))) - median(random.choices(second, k=len(second)))
+        median(one.sample(random)) - median(two.sample(random))
         for _ in range(settings["bootstrap_iterations"])
     ]
     return _percentiles(samples, settings["confidence"])

@@ -22,6 +22,8 @@ def metric(
     met: bool | None = None,
     missing: str = "",
     details: dict | None = None,
+    basis: str = "trade",
+    n_effective: int | None = None,
 ) -> Metric:
     """``value``, ``interval`` and ``met`` are kept only as far as the evidence allows."""
     if n >= minimum:
@@ -45,6 +47,8 @@ def metric(
         met=met,
         missing=missing,
         details=details or {},
+        unit_basis=basis,
+        n_effective=n_effective,
     )
 
 

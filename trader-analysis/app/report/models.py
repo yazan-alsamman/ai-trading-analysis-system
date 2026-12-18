@@ -86,6 +86,9 @@ class Position(_Row, _Symbol):
     # Entry time and price are the fill's (the Positions and Deals rows), never the order row's.
     opened_by: str | None = None
     order_placed_time: datetime | None = None  # a pending order's placement time; else None
+    # Close By (hedge accounts): the closing order, and the opposite position it closed with
+    close_by_order: int | None = None
+    close_by_partner: int | None = None
 
     @property
     def net_pnl(self) -> float | None:
@@ -116,7 +119,7 @@ class Deal(_Row, _Symbol):
     time: datetime | None
     symbol: str | None  # empty for balance operations
     type: str | None  # "buy", "sell", "balance", ...
-    direction: str | None  # "in", "out", ...; empty for balance operations
+    direction: str | None  # "in", "out", "out_by", "in_out"; empty for balance operations
     volume: float | None
     price: float | None
     order: int | None

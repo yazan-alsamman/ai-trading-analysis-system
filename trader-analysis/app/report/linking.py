@@ -12,6 +12,8 @@ from app.report.profiles import FormatProfile
 
 MONEY_TOLERANCE = 0.01 + 1e-9
 SEARCH_LIMIT = 200_000  # partial-close combinations tried per position
+ENTRY_DIRECTIONS = ("in", "in_out")
+EXIT_DIRECTIONS = ("out", "out_by", "in_out")  # out_by: Close By; in_out: a netting reversal
 
 
 def _units(volume: float) -> int:
@@ -86,7 +88,7 @@ def _match_exits(
     for d in deals:
         if None in (d.ticket, d.time, d.symbol, d.type, d.volume, d.price):
             continue
-        if d.direction == "out" and d.volume:
+        if d.direction in EXIT_DIRECTIONS and d.volume:
             outs[(d.symbol, d.type)].append(d)
 
     used: set[int] = set()
@@ -197,6 +199,36 @@ def _link_opening(
     return issues
 
 
+def _close_by(positions: list[Position], deals: list[Deal]) -> list[Issue]:
+    """Pairs the two positions a Close By order closed (they share its order ticket) and says so
+    when that is not clear: the order closed other than two positions, or an out-by deal was
+    matched to no position."""
+    issues: list[Issue] = []
+    by_ticket = {d.ticket: d for d in deals if d.ticket is not None}
+    groups: dict[int, list[Position]] = defaultdict(list)
+    for p in positions:
+        for ticket in p.exit_deals:
+            d = by_ticket.get(ticket)
+            if d is not None and d.direction == "out_by" and d.order is not None:
+                if p not in groups[d.order]:
+                    groups[d.order].append(p)
+    for order, group in sorted(groups.items()):
+        for p in group:
+            p.close_by_order = order
+        if len(group) == 2:
+            first, second = group
+            first.close_by_partner, second.close_by_partner = second.ticket, first.ticket
+        else:
+            message = f"A Close By order is linked to {len(group)} positions, not two."
+            issues.append(Issue("close_by_ambiguous", "warning", "Deals", None, message))
+    used = {t for p in positions for t in p.exit_deals}
+    unlinked = [d for d in deals if d.direction == "out_by" and d.ticket not in used]
+    if unlinked:
+        message = f"{len(unlinked)} Close By deals could not be linked to a position."
+        issues.append(Issue("close_by_ambiguous", "warning", "Deals", None, message))
+    return issues
+
+
 def link(
     positions: list[Position],
     open_positions: list[OpenPosition],
@@ -210,7 +242,7 @@ def link(
     by_order = {o.ticket: o for o in orders if o.ticket is not None}
     ins: dict[int, list[Deal]] = defaultdict(list)
     for d in deals:
-        if d.direction == "in" and d.order is not None and d.ticket is not None:
+        if d.direction in ENTRY_DIRECTIONS and d.order is not None and d.ticket is not None:
             ins[d.order].append(d)
     entries = {p.ticket: ins.get(p.ticket, []) for p in positions}
     exits = _match_exits(positions, deals, entries, points)
@@ -235,6 +267,11 @@ def link(
                 report("profit_mismatch", "Deal profits do not add up to the position's.")
             if not commission_ok:
                 report("commission_mismatch", "Deal commissions do not add up to the position's.")
+
+    issues += _close_by(positions, deals)
+    if any(d.direction == "in_out" for d in deals):
+        message = "A deal both closes and opens a position (netting); its volume is not split."
+        issues.append(Issue("netting_reversal", "warning", "Deals", None, message))
 
     for row, p in enumerate(open_positions, 1):
         issues.extend(

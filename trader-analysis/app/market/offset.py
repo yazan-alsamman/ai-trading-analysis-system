@@ -2,16 +2,20 @@
 
 For each candidate offset, a gold fill is moved to UTC and looked for inside the candle of that
 minute: a sell against the bid range, a buy against the bid range plus spread, both widened by a
-tolerance for another broker's prices. Summer and winter (EU dates) are estimated apart. A
-change of offset inside a season is accepted only on a US DST date; anywhere else the season is
-flagged for review.
+tolerance for another broker's prices. Each candidate is scored on its own fills: a fill the data
+does not cover at that offset is unknown for it (no vote), a fill that lands in closed-market
+time is a mismatch (evidence against), and the score is matches over known fills. Summer and
+winter (EU dates) are estimated apart. A change of offset inside a season is accepted only on a
+US DST date; anywhere else the season is flagged for review.
 """
 
-from dataclasses import dataclass
+from collections import Counter
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Literal
 
 from app.market.candles import CandleSource
+from app.market.schedule import is_open
 from app.report.models import ParsedReport
 from app.report.symbols import is_gold_symbol
 
@@ -41,6 +45,9 @@ class OffsetPeriod:
     timestamp_grade: Literal["B", "C"]
     method: str = METHOD
     note: str = ""
+    # per candidate offset: how many of the period's fills were known (covered by the data),
+    # unknown (beyond it), in closed-market time, and how many matched
+    candidates: list[dict] = field(default_factory=list)
 
 
 @dataclass
@@ -91,33 +98,68 @@ def gold_fills(report: ParsedReport) -> list[Fill]:
     ]
 
 
-def _matches(fill: Fill, offset: int, source: CandleSource, tolerance: float) -> bool:
+def _judge(fill: Fill, offset: int, source: CandleSource, bounds, s: dict) -> str:
+    """ "match", "mismatch", "closed" or "unknown" for one fill at one candidate offset.
+
+    unknown: the converted minute is outside what the source covers (before its first bar, after
+    its last): the data says nothing, so it counts for or against nobody.
+    closed: the converted minute falls in the gold schedule's closed time (daily break, weekend):
+    nobody can trade then, so it is evidence AGAINST this offset, a mismatch, never unknown.
+    mismatch: covered and the market open, but the price is not in the bar (or the data has no
+    bar, a gap it shows as closed)."""
     minute = (fill.time - timedelta(hours=offset)).replace(second=0, microsecond=0)
+    if bounds is not None and not bounds[0] <= minute <= bounds[1]:
+        return "unknown"
     bars = source.get_m1(minute, minute + timedelta(minutes=1))
     if not bars:
-        return False
+        return "mismatch" if is_open(minute, s) else "closed"
     bar = bars[0]
     spread = bar.spread if fill.side == "buy" else 0.0
-    return bar.low + spread - tolerance <= fill.price <= bar.high + spread + tolerance
+    tolerance = s["offset_price_tolerance"]
+    inside = bar.low + spread - tolerance <= fill.price <= bar.high + spread + tolerance
+    return "match" if inside else "mismatch"
+
+
+def _candidates(fills: list[Fill], source: CandleSource, s: dict) -> list[dict]:
+    bounds = source.bounds()
+    out = []
+    for offset in range(s["offset_min"], s["offset_max"] + 1):
+        count = Counter(_judge(f, offset, source, bounds, s) for f in fills)
+        known = len(fills) - count["unknown"]
+        out.append(
+            {
+                "offset": offset,
+                "known": known,
+                "unknown": count["unknown"],
+                "closed_market": count["closed"],
+                "matches": count["match"],
+                "rate": round(count["match"] / known, 4) if known else 0.0,
+                "competes": known >= s["offset_min_known_fills"],
+            }
+        )
+    return out
 
 
 def _estimate(
     name: str, start: date, end: date, fills: list[Fill], source: CandleSource, s: dict
 ) -> OffsetPeriod:
-    scores = {
-        offset: sum(_matches(f, offset, source, s["offset_price_tolerance"]) for f in fills)
-        for offset in range(s["offset_min"], s["offset_max"] + 1)
-    }
-    best, second = sorted(scores, key=lambda o: (-scores[o], abs(o)))[:2]
+    candidates = _candidates(fills, source, s)
+    competing = sorted(
+        (c for c in candidates if c["competes"]),
+        key=lambda c: (-c["rate"], -c["known"], abs(c["offset"])),
+    )
     n = len(fills)
-    rate = scores[best] / n if n else 0.0
-    lead = (scores[best] - scores[second]) / n if n else 0.0
     note = ""
     if n < s["offset_min_fills"]:
         note = f"needs {s['offset_min_fills'] - n} more gold fills"
-    elif rate < s["offset_min_match_rate"]:
+    elif not competing:
+        note = f"no offset has {s['offset_min_known_fills']} fills the data covers"
+    best = competing[0] if competing else {"offset": 0, "known": 0, "matches": 0, "rate": 0.0}
+    second = competing[1] if len(competing) > 1 else None
+    lead = best["rate"] - (second["rate"] if second else 0.0)
+    if not note and best["rate"] < s["offset_min_match_rate"]:
         note = "too few fills match the candles at any offset"
-    elif lead < s["offset_margin"]:
+    elif not note and lead < s["offset_margin"]:
         note = "no offset clearly beats the others"
     resolved = not note
     confidence = "none"
@@ -128,15 +170,16 @@ def _estimate(
         start=start,
         end=end,
         status="resolved" if resolved else "unresolved",
-        offset=best if resolved else None,
+        offset=best["offset"] if resolved else None,
         fills=n,
-        matches=scores[best],
-        match_rate=rate,
-        runner_up=second,
-        runner_up_matches=scores[second],
+        matches=best["matches"],
+        match_rate=best["rate"],
+        runner_up=second["offset"] if second else None,
+        runner_up_matches=second["matches"] if second else 0,
         confidence=confidence,
         timestamp_grade="B" if resolved else "C",
         note=note,
+        candidates=candidates,
     )
 
 
@@ -182,21 +225,9 @@ def _season_periods(
     return [period]
 
 
-def _testable(fill: Fill, bounds: tuple[datetime, datetime], s: dict) -> bool:
-    """Whether the fill's minute lies inside the covered span at EVERY offset tried. A fill near
-    the edge of the data would count as "no match" at the offsets that put it outside, which
-    would be missing data read as a mismatch."""
-    earliest = fill.time - timedelta(hours=s["offset_max"])
-    latest = fill.time - timedelta(hours=s["offset_min"]) + timedelta(minutes=1)
-    return bounds[0] <= earliest and latest <= bounds[1] + timedelta(minutes=1)
-
-
 def estimate_offsets(report: ParsedReport, source: CandleSource, settings: dict) -> OffsetEstimate:
     seasons: dict[tuple[str, date, date], list[Fill]] = {}
-    bounds = source.bounds()
     for fill in gold_fills(report):
-        if bounds is not None and not _testable(fill, bounds, settings):
-            continue  # its minute may lie beyond the data: no bar there says nothing about it
         seasons.setdefault(_season(fill.time.date()), []).append(fill)
     periods = [
         period

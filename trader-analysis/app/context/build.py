@@ -62,7 +62,10 @@ def missing_before_entry(frames: Frames, entry_utc: datetime, s: dict, market: d
         return bounds is not None  # nothing before the entry in the look-back
     if trading_minutes(last.time + MINUTE, minute, market) <= s["max_bar_age_minutes"]:
         return False
-    return not frames.m1(minute, minute + MINUTE)  # (b): back by the entry minute = closure
+    # KNOWN LIMITATION: a hole inside open hours that ends exactly at the entry minute (a bar is
+    # there) is read as a market closure, because a holiday or early close looks the same.
+    # To revisit with the team's live feed, which can tell the two apart.
+    return not frames.m1(minute, minute + MINUTE)  # (b)
 
 
 def status(trade: TradeContext, rules, code, needed="") -> None:

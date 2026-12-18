@@ -245,7 +245,18 @@ def daily_metrics(ctx: Context, market: Market | None, ledger: Ledger) -> dict:
 
 
 def profile_section(profile: Profile) -> dict:
-    return plain(profile)
+    """The profile as is, plus which unit each measure's minimum counts. Observations within a
+    report day are not independent, so intervals resample whole days and every measure also
+    reports ``n_effective`` (distinct days). The minimum counts days only where the design's unit
+    is the day (the share of flagged days); elsewhere it stays the trade (or episode)."""
+    block = plain(profile)
+    units: dict[str, str] = {}
+    for window in (profile.overall, *profile.months):
+        for name, label in [("style", window.style), *window.labels.items()]:
+            for metric in label.metrics:
+                units[f"{name}: {metric.name}"] = metric.unit_basis
+    block["evidence_units"] = dict(sorted(units.items()))
+    return block
 
 
 def insufficient_evidence(profile: Profile, rules: RuleReport, context_report) -> list[dict]:

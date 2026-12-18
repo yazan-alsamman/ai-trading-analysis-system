@@ -73,6 +73,12 @@ disciplined_median_risk_pct = 2.0
 disciplined_risk_cv = 0.5
 disciplined_flagged_days = 0.10
 examples = 3             # trades or sequences listed with a label
+# EVIDENCE UNIT. Trades on one report day are not independent, so every bootstrap interval
+# (medians, differences, the M14 ratio) resamples WHOLE days, and every measure reports
+# n_effective = distinct days next to n. The minimum counts days only where the design's unit is
+# the day (share of flagged days); trades, episodes and cycles stay the unit elsewhere. Wilson
+# shares are still over trades: their intervals are narrower than a day-clustered one would be.
+# With fewer than 2 days a bootstrap cannot resample days and falls back to single observations.
 
 # --- market candles and the report's time offset. PROVISIONAL. ---
 
@@ -95,6 +101,7 @@ offset_min = -12
 offset_max = 14
 offset_price_tolerance = 0.50 # price units, for another broker's prices
 offset_min_fills = 10
+offset_min_known_fills = 10   # a candidate offset needs this many fills the data covers to compete
 offset_min_match_rate = 0.50
 offset_margin = 0.15          # the winner's lead over the runner-up, as a share of the fills
 quote_max_age_minutes = 10    # an older last bar is no price
@@ -124,6 +131,9 @@ atr_period = 14
 slope_bars = 10
 slope_min = 0.2                # in ATRs, either way
 max_bar_age_minutes = 5          # the last closed bar before an entry may be this old in TRADING minutes
+# KNOWN LIMITATION: a hole inside open hours that ends exactly at the entry minute (a bar is
+# there) is read as a market closure, since a holiday or early close looks the same. To revisit
+# with the team's live feed.
 warmup_bars = 200              # closed bars read per timeframe (indicator warm-up included)
 # C02, C03: the stop distance in ATRs of the display timeframe
 c02_below_atr = 0.5
@@ -154,6 +164,17 @@ a02_min_mfe_r = 1.0
 # the start of the day"): the denominator is start-of-day equity PLUS external inflows during
 # the day (external_deposit, wallet_transfer_in, not cancelled), the capital actually exposed.
 # After a wipe-out and a re-deposit the start-of-day figure alone made the percentage meaningless.
+
+[upload]
+# Files come from the public: limits applied BEFORE and DURING parsing. A violation raises
+# ReportParseError with a short message that never quotes the file.
+max_file_bytes = 20_000_000          # the uploaded file as received
+max_xlsx_uncompressed_bytes = 80_000_000   # all zip entries together, declared and actually read
+max_xlsx_ratio = 100                 # uncompressed / compressed (a zip bomb is far above this)
+max_xlsx_entries = 100               # zip members
+max_rows = 200_000                   # table rows, HTML or XLSX
+max_columns = 100                    # XLSX: a cell reference past this column is refused
+time_budget_seconds = 60             # analyse() as a whole, checked between its stages
 
 [report]
 chart_pad_before_bars = 60     # bars of the window's own timeframe before the entry

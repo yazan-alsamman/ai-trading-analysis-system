@@ -3,6 +3,7 @@
 from random import Random
 from statistics import fmean, median
 
+from app.blocks import Blocks
 from app.ledger import Level
 from app.rules.context import Context, Outcome, Trade
 from app.rules.models import Scope
@@ -12,13 +13,17 @@ def _seconds(trades: list[Trade]) -> list[float]:
     return [(t.close_time - t.entry_time).total_seconds() for t in trades]
 
 
-def ratio_interval(losers: list[float], winners: list[float], settings: dict) -> tuple:
-    """The bootstrap interval of median(losers) / median(winners); seeded, so repeatable."""
+def ratio_interval(
+    losers: list[float], winners: list[float], settings: dict, loser_days=None, winner_days=None
+) -> tuple:
+    """The bootstrap interval of median(losers) / median(winners); seeded, so repeatable. Whole
+    report days are resampled together (``*_days``: each value's day)."""
     random = Random(settings["m14_bootstrap_seed"])
+    top_blocks, bottom_blocks = Blocks(losers, loser_days), Blocks(winners, winner_days)
     ratios = []
     for _ in range(settings["m14_bootstrap_iterations"]):
-        top = median(random.choices(losers, k=len(losers)))
-        bottom = median(random.choices(winners, k=len(winners)))
+        top = median(top_blocks.sample(random))
+        bottom = median(bottom_blocks.sample(random))
         ratios.append(top / bottom if bottom else float("inf"))
     ratios.sort()
     tail = int((1 - settings["m14_confidence"]) / 2 * len(ratios))
@@ -37,7 +42,13 @@ def measure(wins: list[Trade], losses: list[Trade], settings: dict) -> dict:
     ratio, interval = None, None
     if median(win_times):
         ratio = median(loss_times) / median(win_times)
-        interval = ratio_interval(loss_times, win_times, settings)
+        interval = ratio_interval(
+            loss_times,
+            win_times,
+            settings,
+            [t.entry_time.date() for t in losses],
+            [t.entry_time.date() for t in wins],
+        )
 
     # In R (result over initial risk) only if every trade has that risk, else in money.
     in_r = all(
