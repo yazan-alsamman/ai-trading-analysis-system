@@ -6,8 +6,8 @@
    "parser": "mt5_report_parser/1",
    "rules_config": "rules_v1",
    "calendar": {
-    "version": "2026.12.18-1",
-    "coverage_from": "2025-10-01",
+    "version": "2026.12.18-2",
+    "coverage_from": "2021-06-01",
     "coverage_to": "2026-12-31"
    },
    "candle_source": {
@@ -428,7 +428,7 @@
  "rules": {
   "config_version": "rules_v1",
   "timestamp_grade": "B",
-  "calendar_version": "2026.12.18-1",
+  "calendar_version": "2026.12.18-2",
   "results": [
    {
     "id": "M01#1",

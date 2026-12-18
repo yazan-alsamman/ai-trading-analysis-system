@@ -64,7 +64,7 @@ needs candles says it is "unavailable" instead of guessing.
 ### `app/news/`
 | File | Role |
 |---|---|
-| `calendar.py` | Loads the versioned US economic calendar from `data/calendar/` (used by M08). |
+| `calendar.py` | Loads the versioned US economic calendar from `data/calendar/`: the final schedule (M08, High events only) and `known_at`, the schedule as known at a moment (for model features). |
 
 ### `app/rules/` - rules M01-M16
 | File | Role |
@@ -114,7 +114,7 @@ Also: `app/blocks.py` resamples whole trading days for the bootstrap intervals.
 | Folder | Role |
 |---|---|
 | `config/` | `rules_v1.toml`: every threshold, severity and message. |
-| `data/calendar/` | The economic calendar (a CSV and its manifest). |
+| `data/calendar/` | The economic calendar, one CSV and manifest per version; the newest is used. Version 2026.12.18-2 covers 2021-06 to 2026-12 with High and Medium US events and each change's `notice_date_local`. |
 | `tools/` | Developer tools, never imported by `app/`: `try_report.py` (try a report by hand), `snapshots.py` (regenerate the golden snapshots), `portal_export/` (an internal test mapper). |
 | `tests/` | The tests. `tests/fixtures/mt5_reports/` holds anonymised reports; `tests/snapshots/` the golden outputs. |
 

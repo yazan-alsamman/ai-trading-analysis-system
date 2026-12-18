@@ -101,7 +101,7 @@ def news(context: Context) -> Outcome:
             )
             continue
         outcome.qualifying.add(t.ticket)
-        for event in calendar.near(when, minutes):
+        for event in calendar.near(when, minutes, importance="High"):
             gap = (when - event.time_utc).total_seconds() / 60  # negative: before the release
             outcome.hit(
                 context,

@@ -115,10 +115,19 @@ def test_the_newest_version_is_loaded_unless_one_is_named(tmp_path):
         load_calendar(tmp_path, "1999.1-1")
 
 
-def test_the_shipped_calendar_is_valid():
-    calendar = load_calendar()
-    assert calendar.version and calendar.events and calendar.cancelled == 3
+def test_the_first_shipped_calendar_is_still_valid_and_has_no_notice_column():
+    calendar = load_calendar(version="2026.12.18-1")
+    assert calendar.events and calendar.cancelled == 3
     assert (calendar.coverage_from, calendar.coverage_to) == (date(2025, 10, 1), date(2026, 12, 31))
+    assert {e.importance for e in calendar.events} == {"High"}
+    assert all(entry.notice is None for entry in calendar.entries)
+
+
+def test_the_newest_shipped_calendar_is_the_default_and_valid():
+    calendar = load_calendar()
+    assert calendar.version == "2026.12.18-2" and calendar.events and calendar.cancelled == 5
+    assert (calendar.coverage_from, calendar.coverage_to) == (date(2021, 6, 1), date(2026, 12, 31))
+    assert {e.importance for e in calendar.events} == {"High", "Medium"}
 
 
 # --- M08 ----------------------------------------------------------------------------------------
@@ -218,3 +227,12 @@ def test_outside_the_coverage_is_a_status(calendar):
     nothing = m08([entry(EVENT_LOCAL)], None)
     assert [s.status for s in statuses(nothing, "M08")] == ["unavailable_no_calendar_coverage"]
     assert nothing.calendar_version is None
+
+
+def test_m08_looks_at_high_events_only(tmp_path):
+    medium = row("E1", code="US_PPI", importance="Medium")
+    calendar = make(tmp_path, [medium], importance_included=["High", "Medium"])
+    assert [e.code for e in calendar.near(datetime(2026, 3, 2, 13, 30), 5)] == ["US_PPI"]
+    assert calendar.near(datetime(2026, 3, 2, 13, 30), 5, importance="High") == []
+    result = m08([entry(EVENT_LOCAL)], calendar)
+    assert hits(result, "M08") == [] and statuses(result, "M08") == []
