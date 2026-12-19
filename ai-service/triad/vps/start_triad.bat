@@ -18,3 +18,10 @@ timeout /t 10 /nobreak > nul
 REM answers the backend's chart analyses (docs/TRIAD_EXPLAIN.md); read-only, one request at a time.
 REM Without TSR_EXPLAIN_KEY / TSR_EXPLAIN_ALLOW in .env it refuses to start (and run_service retries every 30 s).
 start "TRIAD EXPLAIN (/explain)" cmd /c vps\run_service.bat triad_explain_server.py
+REM DIRML forward test stage A (recorder only, never trades) - see docs/DIRML_FORWARD.md. Remove this block to stop it.
+set "DIRML_AI=%TSR_OLD_PROJECT%"
+if "%DIRML_AI%"=="" set "DIRML_AI=C:\TRIAD\ai-service"
+if exist "%DIRML_AI%\lab\live\dirml_live.py" (
+  timeout /t 20 /nobreak > nul
+  start "DIRML recorder" cmd /c vps\run_dirml_recorder.bat
+)

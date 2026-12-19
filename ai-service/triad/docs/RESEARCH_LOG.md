@@ -1861,3 +1861,130 @@ keep (−7% to −34% of the oracle gain); 30 min ≈ 4–30%, 4 h ≈ 50–64% 
 speed. Idea 3: 100% of oracle gain is CLOSE (never BE/trail), 59–83% from trades that end at the full SL, ~30% at the first
 checkpoint; winners > 1R give ≈ 0%. → The oracle = "know the losers in advance" = direction prediction, which our features can't do
 beyond what the brains already use. Oracle thread closed.
+
+## 2026-12-01 TREND model memory + in-day ranking (user: "a better way we missed?") — docs/INTRA5_MEMORY_RANK.md, scripts/intra5_memory_rank.py, reports/intra5_memory_rank.md → FAIL (all 5)
+- Parity: REF rebuild = stored C+D scores exactly (corr 1.0000, 15,560 = 15,560 trades). TP2 R, 5/day, 3 seeds.
+- 2017-23 / 2024→end ret/DD (Sharpe): REF −0.88 / 6.22 (−0.66 / 1.49); W6 −0.97 / −0.04; W24 −0.78 / 1.83; HL3 −0.97 / 1.62;
+  HL6 −0.87 / 3.61 (−0.61 / 1.45); RANK (lambdarank per day) −0.97 / −0.28. Picks shared with REF 27–57%.
+- HL6 looks better in 2026 (Sharpe 3.52 vs 2.59, +0.339 vs +0.239R) but loses 2024 (−0.48 vs +0.56) → chasing one year; not adopted.
+- Lessons: 12 equal months is the sweet spot (6 too noisy, 24 too stale); the lambdarank objective is clearly worse than R regression
+  (absolute expected R, not in-day order, is what carries the edge). Model-construction thread closed for TREND; don't re-propose
+  window/recency/ranking variants. SWARM not tested (rule: only if TREND passed). Live stack untouched.
+
+## 2026-12-01 TREND wider stop (user idea 1 after the cost-wall finding) — docs/INTRA5_WIDE_STOP.md, scripts/intra5_wide_stop.py, reports/intra5_wide_stop.md → FAIL (both)
+- Label parity k=1.0 exact (0 diff for no-target and TP2). Same candidates, labels + 3-seed models rebuilt per stop, TP2 = 2 × own stop.
+- 2017-23 / 2024→end ret/DD (Sharpe): REF −0.88 / 6.22 (−0.66 / 1.49); S15 (1.5 ATR) −0.58 / 4.90 (−0.28 / 1.37); S20 (2 ATR) −0.37 / 3.56 (−0.22 / 1.17).
+- Trade-off, not a win: wider stop halves the old-regime loss (2017-23 −624 → −267 / −183R) but costs the trend regime (2026 +357 → +232 / +84R,
+  2025→end ret/DD 7.17 → 4.26 / 2.30). 2017-23 no-target R unchanged (−0.012 / −0.010 / −0.025) → the cost share falls, but the model does not
+  pick better trades; the 1-ATR stop is what makes the trend years convex. Don't re-propose wider fixed stops for TREND. Live stack untouched.
+
+## 2026-12-01 TREND QUIET-FLOOR step 0 (user: focus on quiet days; today moved but all candidates were below thr) — scripts/intra5_quiet_floor.py, reports/intra5_quiet_floor.md → STOP
+- Rule (before running): extra trades taken only while the day has no main pick yet, at a lower threshold (10/day or 20/day quantile);
+  GO only if 2024→end R/trade > 0 with t ≥ 2 and 2017-23 not below the live book (−0.059).
+- Zero-pick days ≈ 46–48% of all days; about half of them MOVED (day range above median) → "moving but no trade" is normal.
+- Extra trades (TP2 R): floor 10/day 2024→end −0.052 (t −1.9), 2017-23 −0.067; floor 20/day −0.019 / −0.097. Moved days are no better
+  (−0.048 / −0.001). STOP: the below-threshold candidates lose, also on moving days → the threshold is right to reject them.
+  Quiet/no-trade days need a different engine (DIRML is the only diversifier candidate so far), not a lower threshold.
+
+## 2026-12-01 DIRML on TRIAD's no-trade days (2026, descriptive) — scripts/dirml_quiet_days.py, reports/dirml_quiet_days.md
+- Days where TREND+SWARM both opened nothing (67 of ~221): DIRML ALL +47.7R, +0.066R/trade, day t 1.56 (GOLD +12.6R t 1.40, indices +35.2R);
+  days where TREND traded: +0.025R/trade, t 0.64. Days where all of TRIAD (incl. LEVELS) is silent (43): ≈ 0 (+2.1R).
+- Shape fits (earns more when TREND/SWARM are silent), but no cell reaches t 2 and 2026 was read by the lab before → weak evidence.
+  Only a forward demo can settle it (lab/live/dirml_live.py in ai-service; indices need FxPro symbols).
+
+## 2026-12-02 DIRML forward test stage A set up (user: quiet days; recorder first, separate demo later, gold + 6 indices) — docs/DIRML_FORWARD.md
+- Files: scripts/dirml_calendar_sync.py (TRIAD calendar → ai-service calendar.parquet; ai-service copy ended 2026-12-10), vps/run_dirml_recorder.bat
+  (auto-restart, lab recorder, never trades), start_triad.bat starts it if the lab is present, scripts/dirml_forward_report.py (60-min proxy R per
+  recorded signal from MT5 bars, split by TREND/SWARM day logs; maths checked on a fake series: R 0.817 = expected), vps/dirml_bundle.zip (73 files).
+- Registered stage-B rule: after ≥ 40 quiet days, GO (EA on a separate demo) if quiet-day R/trade ≥ +0.02, total > 0, 5-s entry slip < 0.10 V;
+  STOP if quiet-day R/trade < 0; else 40 more quiet days, then final. Not deployed yet — the user copies the bundle to the VPS.
+
+## 2026-12-02 DIFF4 (user: engines that earn differently from TRIAD; 4 invented ideas) — docs/DIFF4.md, scripts/diff4_screen.py, reports/diff4_screen.md → 12/12 FAIL
+- Pre-registered 12 variants: AFTERMATH (day after a big trend day, 03:00/09:30 NY, CONT/REV), PIN (gold options expiry E−1/E,
+  fade to nearest $25/$50), NIGHT SHIFT (01:00→07:30 UTC, Asia-flow or NY-day echo, CONT/REV, Mondays apart), REOPEN GAP (fade the
+  17–18 NY break gap back to the 16:59 close, k 0.15/0.30 × ATR). Gates: net > 0 DEV 2017–23 and CHK 2024–25, beat random side q95,
+  beat idea control q95, corr with TRIAD ≤ 0.10 and R > 0 on TRIAD losing days (2024–26), n ≥ 80.
+- All net negative in DEV+CHK (−0.03 to −0.31R); gross ≈ 0 and equal to the controls (PIN +0.036 vs +0.005 non-expiry; GAP −0.035
+  vs +0.017 other hours). Cost 0.11–0.26R/trade at 2017–25 ATR. Gap-fill, expiry pin, day-after and Asia-session ideas closed.
+- 2026 (seen) best-of-12: NIGHT F-REV +0.155R × 186, AFTERMATH A9-CONT +0.56R × 24 — both negative in DEV → chance-level, observation only.
+- Lesson repeated: at gold's intraday scale the only edge found so far is trend context; new engines need another horizon,
+  another market set (DIRML) or the low-vol regime (WINTER idea, not run).
+
+## 2026-12-02 ORTHO (docs/ORTHO.md, reports/ortho.md) → FAIL
+Model trained on the residual after removing a trend-only fit, with no trend inputs (every M15 close, both sides, SL 1 ATR / TP 1R /
+120 min). Design 2019–24 −0.083R (≈ cost, below random-side q95 −0.073); test 2025–26 +0.005R (t 0.17). PLAIN (same inputs, raw
+label) also ≈ 0; TREND-ONLY picks +0.080R in 2025–26. Conclusion: no non-trend intraday gold edge reachable with price/time/level
+inputs. (Correlation columns came out NaN from a date-index mismatch; irrelevant since the book has no edge.)
+Also 2026-12-02: expert brief doc written (claude.ai artifact AY18wGkUyjzcojAgKuNTVX) summarising TRIAD + all attempts.
+
+## 2026-12-02 TRIAD v3 Phase 0 — opportunity audit (research_v3/, descriptive)
+Expert research program adopted as research_v3 (validation policy frozen, registry, data/PIT policy). Audit: TRIAD-2 daily Sharpe
+0.59 (2019–21), −0.35 (2022–23), 1.42 (2024–25), 2.73 (2026). Losses = quiet/chop days (quiet quintile −0.85R/day, wild +7.1R/day);
+67–87% of loss R is wrong side, 13–33% right side stopped early, costs ≈ 0. DIRML proxy 2019–26: corr ≈ 0 everywhere (incl. TRIAD
+losing and high-vol days), +0.004…+0.039R/trade, beats placebo in 4/8 years, long share 60–70%; +0.5-vol DIRML lifts Sharpe and
+ret/DD in every period (2022–23 −0.35 → +0.05). Index commissions unconfirmed. Next: Track 01 cost check + LOMO + delay; downloads
+(FRED/CFTC/WGC) need the user's OK. Day convention for v3 = 18:00→17:00 NY trading day.
+
+## 2026-12-02 — OPP-1 Opportunity Engine v0 (user's multi-strategy + regime + meta-labeling proposal) — FAIL
+Spec/outcome research_v3/experiments/failed/OPP-1.md; report research_v3/tracks/opportunity_engine/OPP-1_REPORT.md.
+3 fixed price-action brains on M5 (TC trend continuation, LR liquidity-sweep reversal, VE compression breakout), 39k candidates
+2016–26, causal H1 regime router learned in 2019–21, LightGBM meta-labeling on ALL candidates (walk-forward) + ablations.
+No brain beats random side (LR below it every period); router cells don't persist; META −0.13R 2022–23 / +0.07R 2024–25 (after LR day-id fix);
+regime-only model = 2024 structural break only; TC-META corr 0.41 with TRIAD in 2026. Placebo C (same-day random time) leaked
+(times before the signal) → rule: sample only after the signal. Answer to "many small vs few big": few big (right tail).
+- 2026-12-02 v3 data: Treasury par real/nominal yields 2010→2026-12-01 (FRED blocked) and CFTC COT gold 2006→2026-11-24 downloaded → research_v3/datasets/point_in_time (conservative PIT rules). WGC ETF flows need a signed-in account (403). Q5: TRIAD daily R vs real-yield shocks corr ≈ −0.03…+0.06 (same day and previous day) → yields do not explain TRIAD losses.
+- 2026-12-02 T01-AUDIT (DIRML, research_v3): gate FAIL with +1.2 bp/side index commission (ALL −0.009…−0.016R/period), PASS if indices are spread-only (ALL +0.015…+0.028R, beats placebo, 5-min delay keeps 59–70%, corr −0.02). Gold alone fails (2019–21 −0.004, below placebo). Track 01 blocked on the user confirming FxPro index commission.
+- 2026-12-02 T01 final: user confirmed #US30 commission $1.5/lot/deal (contract 1). With it no DIRML subset passes (US30 −0.003R, US-IDX −29R 2019–25, NAS100 +0.005R); gold-only +0.024…+0.037R 2022–26 but fails 2019–21. Track 01 model work stopped; DIRML = observation (forward recorder).
+
+## 2026-12-02 — OPP-2 Failed Auction / Session Auction / Volatility Transition — FAIL
+Spec/outcome research_v3/experiments/failed/OPP-2.md; report research_v3/tracks/opportunity_engine/OPP-2_REPORT.md.
+FA (prior-day value area exploration rejected within 1h), SA (first break of previous session range: Asia→London, London→NY),
+VT (quiet→active vol ratio, directional + OCO). All net negative 2019–23, none beats random side or trend side; Asia→London
+flips sign at the 2024 break; VT direction-free OCO loses. Day-id bug (asi8 on datetime64[us]) found pre-result, fixed in
+OPP-1 too (rerun, verdict unchanged). Price-structure brains closed; next = non-price information (Track 02–04).
+- 2026-12-02 T02-MACRO registered (M0–M4 gates fixed before results; principle: no gate change after T01's near-zero gold). M0 data audit ACCEPTED: Treasury yields complete (2 real closures), no revisions across archives, 2021-12-06 method change harmless, PIT D+1 08:00 NY kept, 2,724 gold-period events; M3 to start 2016 (gold data start).
+- 2026-12-02 T02-MACRO M1–M4 → FAIL, Track 02 closed. Real-yield shock IC on gold −0.024…+0.017 at 1h/4h/close/24h/72h (Holm p 1.0), event trades negative 2022–23, costs×2 negative everywhere; nominal / 2Y / real⟂breakeven nothing; M3 macro-only never beats shuffled/delayed ablations. Post-hoc only: breakeven (+z) positive 2019–25 at 24–72h but IC not significant (best of 25 tests) → watch item, needs 2027+ registered test.
+
+## 2026-12-03 SCORE-BANDS (user: rejected candidates with scores near zero, + or −, may win) — scripts/score_bands.py, reports/score_bands.md → FAIL
+- Every candidate row, score decile inside the previous 3 months' scores (causal). Rule: a band passes only if R/trade > 0, day t ≥ 2 and
+  ≥ +0.03R over the month's all-rows mean in EVERY window (TREND 2017-23 + 2024→end TP2 R; SWARM 2025 + 2026 F15 R).
+- Only SWARM D10 passes = the top decile the threshold already trades. NEAR-0 band: TREND −0.128 (2017-23) / +0.030 (2024→end, t 1.4);
+  SWARM −0.003 (2025) / +0.055 (2026, t 1.4) → sign flips by window, noise. R rises almost monotonically with score (TREND 2024→end D1 −0.079 …
+  D10 +0.070; SWARM 2026 D1 −0.075 … D10 +0.248). No middle-score or low-score trick; the top-score rule is right. Don't re-propose score bands.
+
+## 2026-12-03 TREND-BREAK LAG (user: does TRIAD catch a trend break?) — scripts/trend_break_lag.py, reports/trend_break_lag.md (descriptive, hindsight pivots)
+- Zigzag pivots K × H1 ATR (K 2 / 3) where the book traded the old side in the 2 h before; TREND 2024→end, SWARM ARM F 2026.
+- Break confirmed (price K ATR off the pivot) after a median 160–165 min (K2). TRIAD stops the old side at about that time on its own: median last
+  old-side entry 146–149 min after the pivot. It rarely flips: 87–90% of K2 pivots get NO new-side entry before the next pivot.
+- Cost: old-side entries between pivot and confirmation lose −0.74 (TREND) / −0.80R (SWARM) each, ≈ 3.2 per pivot; TREND −347R over 200 K2
+  pivots (book +659R 2024→end). Unavoidable without foresight (that window is unknowable by definition).
+- Old-side entries AFTER confirmation earn +0.20 (TREND) / +0.58R (SWARM), above the book average → a "stop the old side after a confirmed
+  break" rule would cut winners (same lesson as SLOW-RESCUE / ORACLE). Answer: TRIAD notices a break by going quiet, not by reversing.
+
+## 2026-12-03 REVERSE-LOW (user: trade the lowest-score candidates in the opposite direction) — scripts/reverse_low_score.py, reports/reverse_low_score.md → FAIL
+- Reverse = the paired other-side row (same minute, real costs). Rule: R > 0, day t ≥ 2, ≥ +0.03 over month mean in every window.
+- TREND reversed D1: 2017-23 −0.083 (t −3.8) / 2024→end +0.015 (t 0.5). SWARM reversed D1: 2025 +0.075 (t 1.2) / 2026 +0.227 (t 2.8) → FAIL (2025).
+- Why SWARM 2026 looks good: the model scores both sides, so a low BUY score is mostly a high SELL score — 51% of the reversed D1 rows are
+  D9–D10 on their own side (35% D10), i.e. largely trades the threshold already takes. No new information; same as v1.2 reverse-losers (2026-11-23).
+
+## 2026-12-03 Trades per day vs day R (user question; descriptive) — scripts/day_count_vs_r.py, reports/day_count_vs_r.md
+- TREND 2024→end: days with 21+ trades (57) avg +8.06R, 65% winning, 70% of all R; 1–5 trades ≈ 0. TREND 2017-23: reversed — 21+ days
+  avg −3.56R, 34% winning, −466R. SWARM 2026: best at 11–20 trades (+10.6R/day, 59% winning), 21+ +3.2R. Spearman ≈ 0 overall (−0.20 / +0.04 / −0.03).
+- Busy days = trend days: big wins in the trend regime, big losses outside it; the count is known only after the day → not a rule.
+
+## 2026-12-08 — SWARM WIN/LOSS LABEL (scripts/intraf_winloss_label.py, reports/intraf_winloss_label.md)
+User: train SWARM on win/loss instead of net R. Same arm F pipeline; REG rebuilt (parity 1842/1842 with the stored ARM F book).
+CLF = LGBMClassifier on (net R > 0), score P(win). Rule (before run): CLF must beat REG on R/trade, Sharpe and ret/DD in both 2025 (04-12) and 2026.
+- REG: 2025 +0.379R/trade (+1045R, Sharpe 3.13, ret/DD 10.5); 2026 +0.297 (+547R, 2.74, 5.4).
+- CLF: 2025 +0.295 (+367R, 2.99, 9.6, win 57%, worst day −13R); 2026 +0.090 (+182R, 1.47, 1.3, win 47%).
+- **FAIL.** Higher win %, smaller trades; loses the big runners that carry SWARM. Same result as TREND (V0/C classifier vs C+D regression). Net-R regression stays.
+
+## 2026-12-08 — TRIAD FAMILY QUOTA (scripts/triad_family_quota.py, reports/triad_family_quota.md)
+User: one system over all candidate families, a model per family, a quota per family. T1 = TREND PULLBACK / LEVEL (new per-family
+C+D models, TP2), T2 = SWARM six (arm F per-family), LEVELS unchanged; one trade per minute (highest in-family percentile); 4:2:1 weights.
+Rule (before run): Q-EQUAL (equal quota inside each brain) must beat TRIAD on Sharpe AND ret/DD in 2025 (04-12) and 2026.
+- BASE TRIAD: 2025 Sharpe 3.53 / ret/DD 9.55 / +425R; 2026 3.18 / 6.85 / +339R.
+- Q-EQUAL: 2025 3.54 / 8.53 / +347R; 2026 3.07 / 6.75 / +259R → **FAIL** (corr with TRIAD 0.90–0.92).
+- Q-SHARE (info only, quota = family's share of today's book over the previous 3 months): 2025 3.57 / 10.41 / +357R (DD −34 vs −44);
+  2026 3.55 / 8.70 / +302R (DD −35 vs −49). Better risk-adjusted in both windows with ~15% less total R, but NOT the registered
+  variant and 2025-26 seen → post-hoc idea only; would need its own forward/probation test. COMPRESS family weakest (2026 −0.09R).
