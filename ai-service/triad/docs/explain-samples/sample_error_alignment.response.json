@@ -1,0 +1,27 @@
+{
+ "schema": "triad-explain/0.1",
+ "chart_analysis_id": "demo-misaligned",
+ "error": "alignment_failed",
+ "http": 409,
+ "detail": {
+  "ok": false,
+  "triad_candle": {
+   "open": 4149.16,
+   "high": 4152.47,
+   "low": 4142.12,
+   "close": 4142.24
+  },
+  "diff_usd": {
+   "open": 0.0,
+   "high": 0.0,
+   "low": 0.0,
+   "close": -5.0
+  },
+  "tolerance_usd": {
+   "close": 1.0,
+   "high": 2.0,
+   "low": 2.0
+  },
+  "complete": true
+ }
+}
