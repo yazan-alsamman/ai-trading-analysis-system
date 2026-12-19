@@ -1,0 +1,76 @@
+T_SWARM:TIMEGRID A075_none 335s
+T_SWARM:TIMEGRID src_none 295s
+T_TREND:all A125_none 251s
+T_SWARM:NEAR-INV A075_none 254s
+RESUME 2026-12-14T04:25:28.4538043+03:00
+C:\Users\LENOVO\AppData\Local\Programs\Python\Python311\Lib\site-packages\xgboost\core.py:751: UserWarning: [04:26:42] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\common\error_msg.cc:62: Falling back to prediction using DMatrix due to mismatched devices. This might lead to higher memory usage and slower performance. XGBoost is running on: cuda:0, while the input data is on: cpu.
+Potential solutions:
+- Use a data structure that matches the device ordinal in the booster.
+- Set the device for booster before call to inplace_predict.
+
+This warning will only be shown once.
+
+  return func(**kwargs)
+T_SWARM:NEAR-INV src_none 274s
+T_SWARM:PULLBACK A125_none 197s
+RESUME 2026-12-14T20:22:42+03:00
+C:\Users\LENOVO\AppData\Local\Programs\Python\Python311\Lib\site-packages\xgboost\core.py:751: UserWarning: [20:24:24] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\common\error_msg.cc:62: Falling back to prediction using DMatrix due to mismatched devices. This might lead to higher memory usage and slower performance. XGBoost is running on: cuda:0, while the input data is on: cpu.
+Potential solutions:
+- Use a data structure that matches the device ordinal in the booster.
+- Set the device for booster before call to inplace_predict.
+
+This warning will only be shown once.
+
+  return func(**kwargs)
+E01 A075_none 337s
+E01 src_none 334s
+RESUME v2 2026-12-14T20:39:33+03:00
+C:\Users\LENOVO\AppData\Local\Programs\Python\Python311\Lib\site-packages\xgboost\core.py:751: UserWarning: [20:41:05] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\common\error_msg.cc:62: Falling back to prediction using DMatrix due to mismatched devices. This might lead to higher memory usage and slower performance. XGBoost is running on: cuda:0, while the input data is on: cpu.
+Potential solutions:
+- Use a data structure that matches the device ordinal in the booster.
+- Set the device for booster before call to inplace_predict.
+
+This warning will only be shown once.
+
+  return func(**kwargs)
+T_SWARM:IMPULSE A075_none 171s
+T_SWARM:IMPULSE src_none 166s
+T_SWARM:LEVEL A125_none 162s
+T_SWARM:DAYEXT A075_none 124s
+T_SWARM:DAYEXT src_none 121s
+T_SWARM:COMPRESS A125_none 127s
+LEVELS:break_H4 A075_none 120s
+LEVELS:break_H4 src_none 120s
+MODEL:drop_from_high_trend src_none 119s
+MODEL:zscore_dip_trend A125_none 119s
+MODEL:zscore_dip_trend src_tp2 120s
+MODEL:failed_break_trend A125_none 119s
+MODEL:down_streak_trend A125_none 119s
+MODEL:down_streak_trend src_tp2 118s
+T_SWARM:SESSION A125_none 118s
+ZONES:zone_bounce A075_none 120s
+ZONES:zone_bounce src_none 118s
+MODEL:rsi2_m15_trend A125_none 117s
+ZONES:zone_break A075_none 117s
+ZONES:zone_break src_none 118s
+MODEL:spx_haven src_none 118s
+MODEL:silver_gap A075_none 118s
+MODEL:silver_gap src_none 117s
+MODEL:vwap_dip_trend A125_tp1 117s
+MODEL:m15_impulse_fade A075_none 117s
+MODEL:m15_impulse_fade src_none 117s
+MODEL:autocorr_switch src_none 117s
+MODEL:m15_impulse_follow A075_none 117s
+MODEL:m15_impulse_follow src_none 118s
+LEVELS:break_ASIA src_none 117s
+MODEL:tsmom src_none 116s
+MODEL:vwap_pullback A075_none 107s
+MODEL:orb_london src_none 87s
+$50:r50_retouch src_tp2 62s
+MODEL:composite_macd A125_none 67s
+MODEL:asia_break A125_tp1 57s
+MODEL:r50_retouch A075_none 37s
+MODEL:pd_sweep src_none 24s
+MODEL:lvl_pd src_none 20s
+MODEL:lvl_r50 src_tp2 14s
+MODEL:lvl_pw A125_tp2 12s

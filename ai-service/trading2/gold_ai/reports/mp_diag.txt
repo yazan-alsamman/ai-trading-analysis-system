@@ -1,0 +1,45 @@
+                                               test  period          vs     IC  IC>0 months  top20 lift
+        T1 walk-forward as used (LGBM W12, 3 seeds) 2024-26           R 0.0011       0.4571      0.0250
+        T1 walk-forward as used (LGBM W12, 3 seeds) 2018-23           R 0.0362       0.5833      0.0363
+                      T2 planted edge, true IC 0.03 2024-26 label+plant 0.0322       0.6286      0.0173
+                      T2 planted edge, true IC 0.03 2024-26  plant only 0.0969       1.0000      0.1197
+                      T2 planted edge, true IC 0.05 2024-26 label+plant 0.0494       0.7143      0.0328
+                      T2 planted edge, true IC 0.05 2024-26  plant only 0.1837       1.0000      0.2245
+          T3 ceiling: CV by weeks inside the period 2024-26           R 0.0353       0.6286      0.0197
+          T3 ceiling: CV by weeks inside the period 2018-23           R 0.0467       0.6667      0.0275
+                     T4 ridge (linear) walk-forward 2024-26           R 0.0030       0.6286      0.0142
+T5 cleaner target: 60-min signed move (model on it) 2024-26    60m move 0.0173       0.6000      0.0241
+ T1 model trained on trade R, judged on 60-min move 2024-26    60m move 0.0144       0.6286      0.0166
+ T5 model trained on 60-min move, judged on trade R 2024-26           R 0.0059       0.5429      0.0014
+
+T6 single features (monthly IC vs trade R):
+      feature  IC 2018-23  IC 2024-26  stable
+      atr_rel      0.1383      0.1815    True
+    cost_risk     -0.1525     -0.1577    True
+     room_atr     -0.0967     -0.1341    True
+    range_rel      0.0832      0.1155    True
+     tgt_risk     -0.0975     -0.1056    True
+   r50_behind     -0.0357     -0.0515    True
+     slope_d1     -0.0346     -0.0495    True
+         hour      0.0718      0.0495    True
+   day_behind     -0.0005      0.0461   False
+    r50_ahead     -0.0282     -0.0371    True
+      ret_day     -0.0191      0.0302   False
+  fams_same60      0.0122      0.0296    True
+pool_recent50     -0.0161     -0.0296    True
+    pd_behind      0.0137      0.0273    True
+     slope_h1      0.0010      0.0205   False
+  vwap_signed     -0.0222      0.0189   False
+     pd_ahead      0.0047     -0.0176   False
+ crowd_same30      0.0071      0.0172   False
+     slope_h4     -0.0137     -0.0168    True
+ fam_recent20     -0.0121     -0.0156    True
+    day_ahead      0.0416      0.0146    True
+          dow     -0.0217     -0.0129    True
+        ret15      0.0040      0.0119   False
+        ret60     -0.0032      0.0098   False
+       ret240     -0.0098      0.0085   False
+  crowd_opp30     -0.0072     -0.0080   False
+     risk_atr     -0.0305      0.0053   False
+    vol_ratio     -0.0098     -0.0030   False
+      n_agree      0.0010      0.0027   False

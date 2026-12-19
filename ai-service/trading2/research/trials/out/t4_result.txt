@@ -1,0 +1,79 @@
+=== Trial 4 run 2026-12-07 14:57:16.921872  prereg fe74d15a143f5b1b (matches frozen)
+bars 2016-01-03 23:00:00+00:00 .. 2026-06-30 20:59:00+00:00 (3,706,333)
+
+--- MAIN causal thresholds ---
+                  trades   days  R_per_risk  total_R  max_dd_R  worst_day_R  flat_avg_r     pf    win%  t_day  pos_days%  R_wo_top10%days  pos_months%  top20days_share
+ALL 2019-26H1      804.0  395.0       0.232  248.482   -16.745       -6.485       0.213  1.673  56.095  4.183     55.190          -30.766       60.674            0.767
+OLD 2019-23        412.0  220.0       0.287  156.833   -12.568       -5.129       0.277  1.903  57.282  3.638     54.545            1.287       57.627            0.942
+RECENT 2024-26H1   392.0  175.0       0.175   91.649   -16.745       -6.485       0.146  1.447  54.847  2.239     56.000          -31.828       66.667            1.415
+
+cost x2:
+                  trades  R_per_risk  flat_avg_r  total_R
+ALL 2019-26H1      805.0       0.185       0.164  198.275
+OLD 2019-23        413.0       0.211       0.196  115.658
+RECENT 2024-26H1   392.0       0.158       0.129   82.617
+
+by year:
+            trades  R_per_risk  total_R  flat_avg_r    win%  pos_days%  pos_months%  max_dd_R
+entry_time                                                                                   
+2019          68.0       0.364   30.902       0.365  60.294     52.273       58.333    -9.299
+2020          65.0       0.167   13.896       0.176  44.615     48.780       58.333    -8.563
+2021          61.0       0.518   41.460       0.504  60.656     60.000       72.727    -5.949
+2022         104.0       0.244   34.450       0.195  61.538     52.083       41.667    -9.637
+2023         114.0       0.230   36.125       0.235  57.018     59.615       58.333   -12.568
+2024         129.0       0.168   31.196       0.117  55.814     58.491       75.000   -10.719
+2025         172.0       0.121   26.643       0.135  56.395     53.846       58.333   -16.745
+2026          91.0       0.289   33.810       0.208  50.549     56.818       66.667    -8.544
+
+--- SECONDARY thresholds from WF 2019-25 ---
+                  trades   days  R_per_risk  total_R  max_dd_R  worst_day_R  flat_avg_r     pf    win%  t_day  pos_days%  R_wo_top10%days  pos_months%  top20days_share
+ALL 2019-26H1     1560.0  751.0       0.182  394.277   -36.704       -8.121       0.152  1.420  51.474  4.141     49.534         -220.494       63.333            0.732
+OLD 2019-23       1041.0  515.0       0.201  291.145   -36.704       -8.121       0.165  1.440  50.528  3.546     48.155         -152.545       61.667            0.898
+RECENT 2024-26H1   519.0  236.0       0.144  103.132   -19.989       -7.106       0.126  1.376  53.372  2.134     52.542          -65.576       66.667            1.493
+
+cost x2:
+                  trades  R_per_risk  flat_avg_r  total_R
+ALL 2019-26H1     1563.0       0.121       0.091  261.317
+OLD 2019-23       1043.0       0.119       0.085  171.865
+RECENT 2024-26H1   520.0       0.125       0.104   89.452
+
+by year:
+            trades  R_per_risk  total_R  flat_avg_r    win%  pos_days%  pos_months%  max_dd_R
+entry_time                                                                                   
+2019         293.0       0.104   43.688       0.063  44.027     41.060       58.333   -36.704
+2020         244.0       0.259   85.894       0.260  52.459     51.587       58.333   -27.552
+2021         156.0       0.303   60.822       0.244  53.205     53.333       75.000    -9.177
+2022         183.0       0.176   45.731       0.121  52.459     48.276       58.333   -16.338
+2023         165.0       0.236   55.009       0.181  54.545     51.316       58.333   -16.062
+2024         162.0       0.105   26.079       0.109  53.704     54.795       75.000   -19.279
+2025         229.0       0.133   40.361       0.141  55.022     51.402       58.333   -19.963
+2026         128.0       0.224   36.693       0.122  50.000     51.786       66.667   -10.739
+
+model lift - all filled breaks with no model:
+                  all breaks  mean r (no model)
+win                                            
+OLD 2019-23            21373            -0.0537
+RECENT 2024-26H1       12425             0.0042
+ALL 2019-26H1          33798            -0.0324
+
+placebo (random picks, same yearly counts and 2R/1R mix, same portfolio), 200 runs, R per unit risk:
+         ALL  OLD 2019-23  RECENT 2024-26H1
+0.50 -0.0176      -0.0464            0.0054
+0.95  0.0508       0.0551            0.0980
+0.99  0.0633       0.0914            0.1274
+
+criteria:
+  [P] A1 R/risk > 0 in OLD and RECENT
+  [P] A2 day t >= 2 (ALL)
+  [P] A3 > placebo p95 (ALL)
+  [P] A4 cost x2 R/risk > 0 (ALL)
+  [P] B1 ALL flat r >= 0.10 & PF >= 1.3
+  [P] B2 ALL pos days >= 55%
+  [F] B3 ALL R w/o top10% days > 0
+  [F] B4 ALL pos months >= 70%
+  [P] B1 RECENT flat r >= 0.10 & PF >= 1.3
+  [P] B2 RECENT pos days >= 55%
+  [F] B3 RECENT R w/o top10% days > 0
+  [F] B4 RECENT pos months >= 70%
+
+=== VERDICT trial 4: REPLICATED (unstable)   (total 31s)

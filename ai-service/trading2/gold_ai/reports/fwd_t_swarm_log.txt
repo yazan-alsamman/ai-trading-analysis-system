@@ -1,0 +1,58 @@
+{'TIMEGRID': 62302, 'NEAR-INV': 40556, 'PULLBACK': 28068, 'IMPULSE': 13546, 'LEVEL': 12683, 'DAYEXT': 8335, 'COMPRESS': 5543, 'SESSION': 2206}
+rows (236804, 36) unique minutes 118781
+  e rows (8s)
+{'REFPX': 17674, 'PREVBAR': 13526, 'MA-TURN': 9508, 'SECOND-PUSH': 3160, 'HTFEXT': 2080, 'SESSBRK': 2010, 'POSTNEWS': 1774}
+rows (88384, 36) unique minutes 44340
+  a3e rows (18s)
+  stop labels (19s)
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+Pre-registration: docs/INTRA_FX.md. One run. 37 parity-passing families feed 8 features. 2026 not scored.
+
+| book                |   picks/day |     R |     t |    totR |   skill |   book ret/DD |   portfolio Sharpe |   portfolio ret/DD |   portfolio maxDD |
+|:--------------------|------------:|------:|------:|--------:|--------:|--------------:|-------------------:|-------------------:|------------------:|
+| BASE INTRA-F-6 F15  |       8.527 | 0.279 | 6.779 | 523.967 |    0.26 |         4.732 |              3.516 |              6.807 |           -49.34  |
+| ARM F (+ consensus) |       8.373 | 0.297 | 7.137 | 547.411 |    0.29 |         5.422 |              3.64  |              6.907 |           -49.471 |
+
+**Arm F ADOPTED → one 2026 test**
+  arm F (146s)
+[1] full rebuild to 2026-11-05 vs stored ARM F book: 1842 vs 1842 | both 1842 only-1st 0 only-2nd 0 | max |dr| 0.0e+00 | sum +547.41 vs +547.41  (148s)
+{'TIMEGRID': 60352, 'NEAR-INV': 39229, 'PULLBACK': 27159, 'IMPULSE': 13097, 'LEVEL': 12265, 'DAYEXT': 8051, 'COMPRESS': 5379, 'SESSION': 2137}
+rows (229236, 36) unique minutes 114990
+  e rows (8s)
+{'REFPX': 17092, 'PREVBAR': 13081, 'MA-TURN': 9188, 'SECOND-PUSH': 3070, 'HTFEXT': 2005, 'SESSBRK': 1946, 'POSTNEWS': 1726}
+rows (85486, 36) unique minutes 42885
+  a3e rows (18s)
+  stop labels (20s)
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+sandbox:intra_fx_armf.py:61: RuntimeWarning: Mean of empty slice
+Pre-registration: docs/INTRA_FX.md. One run. 37 parity-passing families feed 8 features. 2026 not scored.
+
+| book                |   picks/day |     R |     t |    totR |   skill |   book ret/DD |   portfolio Sharpe |   portfolio ret/DD |   portfolio maxDD |
+|:--------------------|------------:|------:|------:|--------:|--------:|--------------:|-------------------:|-------------------:|------------------:|
+| BASE INTRA-F-6 F15  |       8.456 | 0.348 | 7.646 | 568.707 |   0.296 |         6.696 |              4.165 |             19.836 |           -17.846 |
+| ARM F (+ consensus) |       8.295 | 0.35  | 7.636 | 559.895 |   0.314 |         6.738 |              4.221 |             19.94  |           -17.643 |
+
+**Arm F ADOPTED → one 2026 test**
+  arm F (143s)
+[2] bars cut 2026-10-06, trades before 10-05, full vs cut: 1570 vs 1570 | both 1570 only-1st 0 only-2nd 0 | max |dr| 0.0e+00 | sum +580.99 vs +580.99  (293s)

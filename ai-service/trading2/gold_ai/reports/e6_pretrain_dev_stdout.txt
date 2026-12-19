@@ -1,0 +1,8 @@
+epoch 1: train 0.45598 val 0.46603 lr 9.94e-04 (62s)
+epoch 2: train 0.42844 val 0.45249 lr 9.76e-04 (61s)
+epoch 3: train 0.41858 val 0.44698 lr 9.46e-04 (60s)
+epoch 4: train 0.41396 val 0.44744 lr 9.05e-04 (62s)
+epoch 5: train 0.41106 val 0.44540 lr 8.54e-04 (62s)
+epoch 6: train 0.40866 val 0.44587 lr 7.94e-04 (62s)
+epoch 7: train 0.40675 val 0.44622 lr 7.27e-04 (62s)
+epoch 8: train 0.40554 val 0.44630 lr 6.55e-04 (61s)

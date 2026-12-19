@@ -1,0 +1,122 @@
+===== 2019-2023 (1268 trading days) =====
+                               ZONES   LEVELS  COMBINED
+trades                      1552.000  857.000  2409.000
+trades_per_day                 1.224    0.676     1.900
+days_with_trade_%             57.808   32.886    71.924
+R_per_trade                   -0.090    0.321     0.057
+R_per_risk_unit               -0.090    0.232     0.050
+win_rate_%                    36.405   52.742    42.217
+avg_win_R                      1.424    1.497     1.456
+avg_loss_R                    -0.956   -0.990    -0.966
+profit_factor                  0.852    1.687     1.101
+total_R                     -139.377  274.034   134.657
+R_per_year                   -27.700   54.461    26.761
+sharpe_daily                  -1.005    1.569     0.581
+sortino                       -1.614    2.349     1.165
+pos_days_%                    40.109   49.880    43.421
+pos_months_%                  40.000   56.667    48.333
+best_day_R                    14.417   35.541    36.681
+worst_day_R                   -7.140   -8.121    -9.075
+top10_days_share_%               NaN   60.167   134.214
+R_without_top10             -220.292  109.156   -46.071
+max_drawdown_R              -164.279  -19.633   -54.022
+longest_losing_streak_days    14.000   11.000    11.000
+max_open_risk_R                3.000    6.000     9.000
+buy_share_%                   51.869   58.576    54.255
+buy_R                         -0.112    0.334     0.059
+sell_R                        -0.066    0.304     0.054
+
+relation: corr_daily=0.084, corr_monthly=-0.235, days_both_traded=238, corr_on_both_days=0.163, both_lose_same_day_%=35.714, opposite_direction_days=67, sharpe_equal_vol_mix=0.383
+
+===== 2024-2025H1 (381 trading days) =====
+                              ZONES   LEVELS  COMBINED
+trades                      692.000  334.000  1026.000
+trades_per_day                1.816    0.877     2.693
+days_with_trade_%            71.391   37.795    80.577
+R_per_trade                   0.043    0.094     0.059
+R_per_risk_unit               0.043    0.067     0.053
+win_rate_%                   39.884   50.898    43.470
+avg_win_R                     1.549    1.139     1.392
+avg_loss_R                   -0.956   -0.990    -0.966
+profit_factor                 1.075    1.192     1.109
+total_R                      29.727   27.088    56.815
+R_per_year                   19.662   17.917    37.579
+sharpe_daily                  0.575    0.594     0.790
+sortino                       1.120    0.667     1.524
+pos_days_%                   40.809   52.083    44.951
+pos_months_%                 55.556   50.000    55.556
+best_day_R                    8.478   20.091    25.251
+worst_day_R                  -6.735   -8.121    -8.378
+top10_days_share_%          230.680  272.555   180.415
+R_without_top10             -38.848  -46.742   -45.688
+max_drawdown_R              -35.778  -27.868   -44.657
+longest_losing_streak_days   12.000    6.000    12.000
+max_open_risk_R               3.000    6.000     8.000
+buy_share_%                  57.659   66.766    60.624
+buy_R                         0.114    0.084     0.103
+sell_R                       -0.053    0.113    -0.008
+
+relation: corr_daily=0.091, corr_monthly=0.134, days_both_traded=109, corr_on_both_days=0.165, both_lose_same_day_%=32.110, opposite_direction_days=21, sharpe_equal_vol_mix=0.792
+
+monthly R and trades
+         ZONES  LEVELS  COMBINED  ZONES_n  LEVELS_n
+2024-01   15.6     1.1      16.7       39        10
+2024-02   -1.3     1.1      -0.3       47         5
+2024-03    7.0    31.3      38.4       26        19
+2024-04    4.7    11.7      16.4       48        34
+2024-05   -3.2     6.8       3.6       26        22
+2024-06   -5.7    -5.8     -11.5       22        10
+2024-07   11.7   -10.8       1.0       24        25
+2024-08   -2.7     7.9       5.2       38        19
+2024-09    6.9     5.7      12.7       57         9
+2024-10    0.2    -3.3      -3.1       36        23
+2024-11   10.9     2.3      13.3       42        27
+2024-12   -0.3    -5.4      -5.7       27        17
+2025-01    5.0    -1.2       3.8       64         7
+2025-02    2.6    -6.3      -3.7       55        25
+2025-03  -15.3    -4.7     -20.0       32        11
+2025-04   14.9    -3.2      11.7       44        47
+2025-05   -9.0     3.4      -5.6       24        18
+2025-06  -12.3    -3.6     -15.9       41         6
+
+===== ALL 2019-2025H1 (1649 trading days) =====
+                               ZONES    LEVELS  COMBINED
+trades                      2244.000  1191.000  3435.000
+trades_per_day                 1.361     0.722     2.083
+days_with_trade_%             60.946    34.021    73.924
+R_per_trade                   -0.049     0.258     0.057
+R_per_risk_unit               -0.049     0.185     0.051
+win_rate_%                    37.478    52.225    42.591
+avg_win_R                      1.465     1.399     1.437
+avg_loss_R                    -0.956    -0.990    -0.966
+profit_factor                  0.918     1.545     1.103
+total_R                     -109.650   301.122   191.472
+R_per_year                   -16.757    46.017    29.261
+sharpe_daily                  -0.573     1.365     0.630
+sortino                       -0.971     1.905     1.251
+pos_days_%                    40.299    50.446    43.806
+pos_months_%                  43.590    55.128    50.000
+best_day_R                    14.417    35.541    36.681
+worst_day_R                   -7.140    -8.121    -9.075
+top10_days_share_%               NaN    59.512   102.444
+R_without_top10             -198.475   121.920    -4.679
+max_drawdown_R              -164.279   -27.868   -54.022
+longest_losing_streak_days    14.000    11.000    12.000
+max_open_risk_R                3.000     6.000     9.000
+buy_share_%                   53.654    60.873    56.157
+buy_R                         -0.037     0.257     0.073
+sell_R                        -0.062     0.259     0.037
+
+relation: corr_daily=0.083, corr_monthly=-0.178, days_both_traded=347, corr_on_both_days=0.154, both_lose_same_day_%=34.582, opposite_direction_days=88, sharpe_equal_vol_mix=0.538
+
+by year (2025 = Jan-Jun)
+         size         mean            sum                 
+engine LEVELS ZONES LEVELS  ZONES  LEVELS   ZONES COMBINED
+day                                                       
+2019       95   252  0.275 -0.169  26.128 -42.473  -16.345
+2020      184   297  0.409 -0.200  75.178 -59.397   15.781
+2021      159   363  0.469 -0.130  74.520 -47.365   27.155
+2022      238   343  0.204  0.040  48.608  13.697   62.305
+2023      181   297  0.282 -0.013  51.078  -3.839   47.238
+2024      220   432  0.224  0.101  49.171  43.830   93.001
+2025      114   260 -0.157 -0.054 -17.929 -14.102  -32.032

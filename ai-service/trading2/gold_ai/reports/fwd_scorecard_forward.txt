@@ -1,0 +1,18 @@
+FORWARD scorecard (forward): new days 2026-11-06 .. 2026-12-11
+fingerprints: all match
+
+                                                        book  days  sharpe   total  win_days%   maxDD  maxDD/vol_d  trades/day  R/trade            light
+                                           REF (BOOK5+TRIAD)  26.0   0.647   9.182     46.154 -57.137       -6.590      29.962    0.020            GREEN
+                             AMEND7: REF + 3 engines (s=0.2)  26.0   0.395   0.472     46.154  -4.914       -6.739         NaN      NaN            GREEN
+                                     AMEND7: 3 engines alone  26.0  -1.772  -6.473     50.000 -12.454       -5.585       3.269   -0.195                 
+                                                       ADAPT  26.0   2.233  49.282     46.154 -36.386       -2.700      45.115   -0.003            GREEN
+                                                          K3  26.0  -2.011 -11.943     30.000 -27.145       -7.485       3.615   -0.127 YELLOW (>= -3.9)
+          K3 luck: random same count median (beats K3 17/20)   NaN   0.456     NaN        NaN     NaN          NaN         NaN      NaN                 
+  AMEND7 luck: 3 random-inside median (beats 3 engines 9/20)   NaN  -2.140     NaN        NaN     NaN          NaN         NaN      NaN                 
+AMEND7 luck: REF + 3 random-inside median (beats REF+3 7/20)   NaN   0.292     NaN        NaN     NaN          NaN         NaN      NaN                 
+
+calendar months (FORWARD_JUDGE month rule; the last month is partial):
+  REF     2026-11: +38.40  2026-12: -38.01
+  AMEND7  2026-11: +3.34  2026-12: -3.63
+  ADAPT   2026-11: +94.20  2026-12: -23.40
+  K3      2026-11: +7.70  2026-12: -18.64

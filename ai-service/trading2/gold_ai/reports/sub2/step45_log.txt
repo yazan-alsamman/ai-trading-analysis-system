@@ -1,0 +1,58 @@
+                    engine   option     combo  DEV_sharpe  pos_folds  DEV_trades  per_day  R_per_trade beats_random_folds  PASS
+           $50:r50_retouch no_model   src_tp2       1.097          5        1102     0.94        0.084               auto  True
+         MODEL:r50_retouch no_model A075_none       1.057          5         667     0.57        0.198               auto  True
+        LEVELS:break_ROUND     q0.2 A125_none       0.907          4         500     0.43        0.136                4/5  True
+    MODEL:zscore_dip_trend    q0.05 A125_none       0.812          4         515     0.44        0.201                4/5  True
+           MODEL:lvl_pivot     q0.1  src_none       0.788          4          80     0.07        0.317                4/5 False
+MODEL:drop_from_high_trend    q0.02 A125_none       0.767          4         208     0.18        0.455                4/5  True
+           LEVELS:break_PD     q0.4  src_none       0.753          4         748     0.64        0.076                4/5  True
+   MODEL:down_streak_trend     q0.1  src_none       0.738          4         639     0.55        0.153                5/5  True
+       COMP:composite_macd     q0.4   src_tp2       0.665          3         594     0.51        0.081                2/5 False
+             MODEL:lvl_r50 no_model   src_tp2       0.655          3         417     0.36        0.090               auto  True
+             T_SWARM:LEVEL    q0.02 A125_none       0.625          3         561     0.48        0.119                4/5  True
+              MODEL:orb_ny     q0.1   src_tp2       0.621          3         117     0.10        0.146                4/5 False
+          T_SWARM:NEAR-INV    q0.02  src_none       0.608          4        1846     1.58        0.134                5/5  True
+          T_SWARM:COMPRESS    q0.05 A125_none       0.546          4         895     0.76        0.102                5/5  True
+           LEVELS:break_H4    q0.05 A125_none       0.520          4         576     0.49        0.088                4/5  True
+               MODEL:tsmom     q0.4  src_none       0.507          4        1030     0.88        0.061                5/5  True
+       MODEL:fix_pm_follow no_model A125_none       0.506          4         434     0.37        0.071               auto  True
+  MODEL:failed_break_trend    q0.05  src_none       0.504          4         353     0.30        0.148                4/5  True
+         ZONES:zone_bounce    q0.05 A075_none       0.503          3         297     0.25        0.163                4/5  True
+    MODEL:m15_impulse_fade    q0.02 A125_none       0.447          4          87     0.07        0.207                5/5 False
+  MODEL:m15_impulse_follow    q0.02  src_none       0.432          3          85     0.07        0.244                3/5 False
+      MODEL:rsi2_m15_trend     q0.1  src_none       0.407          3         512     0.44        0.083                4/5  True
+           LEVELS:break_PW no_model  src_none       0.358          3         865     0.74        0.024               auto  True
+       MODEL:fix_am_follow     q0.2   src_tp2       0.350          2          38     0.03        0.169                2/5 False
+               T_TREND:all    q0.02  src_none       0.323          3        1792     1.53        0.065                4/5  True
+           T_SWARM:SESSION    q0.02 A125_none       0.307          5         125     0.11        0.101                5/5 False
+           MODEL:spx_haven    q0.05   src_tp1       0.288          3         296     0.25        0.036                4/5  True
+      MODEL:composite_macd no_model A125_none       0.279          3        1181     1.01        0.037               auto  True
+           T_SWARM:IMPULSE    q0.02  src_none       0.274          3         846     0.72        0.059                3/5  True
+     MODEL:autocorr_switch     q0.1 A125_none       0.237          3         399     0.34        0.053                4/5  True
+              MODEL:lvl_pd no_model  src_none       0.236          3         601     0.51        0.036               auto  True
+      MODEL:vwap_dip_trend     q0.1  A125_tp1       0.225          3         462     0.39        0.027                5/5  True
+          MODEL:silver_gap     q0.1 A125_none       0.191          3         539     0.46        0.027                3/5  True
+              MODEL:lvl_pw no_model  A125_tp2       0.181          3         266     0.23        0.031               auto  True
+            T_SWARM:DAYEXT     q0.1 A125_none       0.126          4        2490     2.12        0.015                4/5  True
+         LEVELS:break_ASIA     q0.1  src_none       0.075          3         314     0.27        0.011                5/5  True
+       MODEL:rsi_dip_trend no_model  A125_tp2       0.044          3         831     0.71        0.004               auto  True
+          T_SWARM:TIMEGRID    q0.05 A125_none       0.024          3        5385     4.59        0.003                3/5  True
+          ZONES:zone_break     q0.1  src_none      -0.040          3         433     0.37       -0.008                3/5 False
+       MODEL:vwap_pullback no_model A075_none      -0.065          3        1949     1.66       -0.009               auto False
+          MODEL:orb_london     q0.1  src_none      -0.115          2         193     0.16       -0.029                4/5 False
+        MODEL:rsi_m5_30_h4     q0.1   src_tp1      -0.137          3         225     0.19       -0.019                3/5 False
+          T_SWARM:PULLBACK    q0.02  src_none      -0.140          3        1659     1.42       -0.028                5/5 False
+            MODEL:pd_sweep     q0.4  src_none      -0.267          2         282     0.24       -0.056                3/5 False
+            MODEL:lvl_asia     q0.1   src_tp2      -0.710          0         151     0.13       -0.163                2/5 False
+           MODEL:jpy_haven     q0.1  src_none      -0.715          1         327     0.28       -0.143                3/5 False
+          MODEL:asia_break no_model  A125_tp1      -1.005          3        1009     0.86       -0.066               auto False
+engines in the book: ['LEVELS:break_ROUND', '$50:r50_retouch', 'MODEL:zscore_dip_trend', 'MODEL:r50_retouch', 'MODEL:drop_from_high_trend', 'MODEL:failed_break_trend', 'LEVELS:break_H4', 'T_SWARM:LEVEL', 'MODEL:silver_gap', 'T_SWARM:NEAR-INV', 'MODEL:fix_pm_follow', 'MODEL:rsi_dip_trend', 'LEVELS:break_PD', 'MODEL:spx_haven', 'MODEL:vwap_dip_trend', 'ZONES:zone_bounce', 'MODEL:lvl_r50', 'T_SWARM:IMPULSE', 'MODEL:autocorr_switch', 'T_SWARM:COMPRESS', 'MODEL:down_streak_trend', 'MODEL:tsmom', 'MODEL:composite_macd', 'MODEL:lvl_pw', 'MODEL:lvl_pd', 'MODEL:rsi2_m15_trend', 'LEVELS:break_PW', 'T_TREND:all', 'T_SWARM:DAYEXT', 'LEVELS:break_ASIA', 'T_SWARM:TIMEGRID']
+max |corr| between book engines: 0.753
+corr(book, REF) 2021-07..2025-06: 0.456 | chosen s: 0.5
+            book  sharpe_2021H2_2025H1   2021  2022  2023  2024  2025  win_months%  maxDD/vol  top10_days%
+       REFERENCE                 0.811  0.188 0.684 0.603 0.994 1.494       62.500     -1.056       89.552
+ SUB-ENGINE BOOK                 1.395 -1.131 0.080 1.949 1.893 2.983       60.417     -0.878       64.277
+REF + book s=0.1                 0.905  0.240 0.633 0.854 1.131 1.539       64.583     -1.045       82.175
+REF + book s=0.2                 1.007  0.187 0.573 1.048 1.297 1.725       66.667     -1.019       73.267
+REF + book s=0.3                 1.108  0.122 0.501 1.234 1.458 1.922       68.750     -0.979       66.503
+REF + book s=0.5                 1.282 -0.065 0.317 1.557 1.721 2.318       64.583     -1.021       59.833

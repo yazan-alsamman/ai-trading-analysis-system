@@ -1,0 +1,8 @@
+236 236
+max |r diff| 2.289279876777073e-13 mismatch>1e-6: 0
+col_0      sl  time  tp
+row_0                  
+max_bars    0     9   0
+sl        164     0   0
+stop_gap    2     0   0
+tp          0     0  61

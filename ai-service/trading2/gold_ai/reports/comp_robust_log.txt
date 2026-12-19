@@ -1,0 +1,15 @@
+original reproduces the stored file: True 3234 3234
+{'variant': 'original', 'per_day': 1.826, 'R_2019_23': np.float64(0.031), 'R_2024_26': np.float64(0.107), 'years_pos': 7, 'years': 11, 'dSharpe_vs_BOOK4': np.float64(0.38)}
+{'variant': 'tf 5m', 'per_day': 3.66, 'R_2019_23': np.float64(-0.028), 'R_2024_26': np.float64(0.088), 'years_pos': 7, 'years': 11, 'dSharpe_vs_BOOK4': np.float64(0.179)}
+{'variant': 'tf 30m', 'per_day': 1.39, 'R_2019_23': np.float64(-0.017), 'R_2024_26': np.float64(0.145), 'years_pos': 5, 'years': 11, 'dSharpe_vs_BOOK4': np.float64(0.27)}
+{'variant': 'EMA 10/30', 'per_day': 1.718, 'R_2019_23': np.float64(0.036), 'R_2024_26': np.float64(0.137), 'years_pos': 8, 'years': 11, 'dSharpe_vs_BOOK4': np.float64(0.449)}
+{'variant': 'EMA 30/100', 'per_day': 1.93, 'R_2019_23': np.float64(0.01), 'R_2024_26': np.float64(0.108), 'years_pos': 7, 'years': 11, 'dSharpe_vs_BOOK4': np.float64(0.456)}
+{'variant': 'MACD 8/21/5', 'per_day': 2.418, 'R_2019_23': np.float64(0.005), 'R_2024_26': np.float64(0.125), 'years_pos': 7, 'years': 11, 'dSharpe_vs_BOOK4': np.float64(0.298)}
+{'variant': 'MACD 19/39/9', 'per_day': 1.649, 'R_2019_23': np.float64(0.043), 'R_2024_26': np.float64(0.159), 'years_pos': 8, 'years': 11, 'dSharpe_vs_BOOK4': np.float64(0.4)}
+{'variant': 'RSI wide', 'per_day': 2.012, 'R_2019_23': np.float64(0.012), 'R_2024_26': np.float64(0.114), 'years_pos': 7, 'years': 11, 'dSharpe_vs_BOOK4': np.float64(0.405)}
+{'variant': 'RSI narrow', 'per_day': 1.523, 'R_2019_23': np.float64(0.046), 'R_2024_26': np.float64(0.095), 'years_pos': 6, 'years': 11, 'dSharpe_vs_BOOK4': np.float64(0.297)}
+{'variant': 'no VWAP', 'per_day': 1.868, 'R_2019_23': np.float64(0.022), 'R_2024_26': np.float64(0.106), 'years_pos': 8, 'years': 11, 'dSharpe_vs_BOOK4': np.float64(0.359)}
+{'variant': 'no trend', 'per_day': 2.188, 'R_2019_23': np.float64(0.009), 'R_2024_26': np.float64(0.043), 'years_pos': 6, 'years': 11, 'dSharpe_vs_BOOK4': np.float64(0.128)}
+{'variant': 'trend H1', 'per_day': 1.921, 'R_2019_23': np.float64(0.031), 'R_2024_26': np.float64(0.064), 'years_pos': 6, 'years': 11, 'dSharpe_vs_BOOK4': np.float64(0.225)}
+BOOK4 Sharpe 1.705 | variants passing both: 11/11 (need 8) | median R 2024-26 0.108 vs half of original 0.054
+ROBUST

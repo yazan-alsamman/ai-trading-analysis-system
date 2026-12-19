@@ -1,0 +1,5 @@
+recorded atr_m15_14 m 0.5 46s
+recorded atr_m15_14 m 0.75 78s
+recorded atr_m15_14 m 1.0 105s
+recorded atr_m15_14 m 1.5 132s
+recorded atr_m15_14 m 2.0 164s

@@ -1,0 +1,82 @@
+                            A_sharpe  trades_per_day_A  corr_with_REF_A  eligible
+cls_r50_composite              4.070             0.105            0.189      True
+LEVELS:break_PD                0.857             0.131            0.134      True
+MODEL:drop_from_high_trend     0.714             0.869            0.231      True
+MODEL:silver_gap               0.648             0.307            0.047     False
+MODEL:composite_macd           0.497             0.103            0.175      True
+LEVELS:break_ROUND             0.481             0.113            0.091      True
+cls_levels_breaks              0.244             0.316            0.223      True
+MODEL:vwap_dip_trend           0.151             0.220            0.032     False
+MODEL:rsi_m5_30_h4             0.099             0.092            0.087     False
+MODEL:rsi2_m15_trend           0.002             0.410            0.160     False
+MODEL:lvl_asia                -0.043             0.100            0.129     False
+MODEL:zscore_dip_trend        -0.101             0.581            0.200     False
+MODEL:tsmom                   -0.151             0.179            0.083     False
+T_SWARM:DAYEXT                -0.195             0.901            0.135     False
+MODEL:jpy_haven               -0.200             0.156            0.046     False
+MODEL:spx_haven               -0.206             0.210            0.012     False
+MODEL:vwap_pullback           -0.223             0.080            0.016     False
+T_SWARM:LEVEL                 -0.242             0.782            0.109     False
+LEVELS:break_ASIA             -0.381             0.152            0.210     False
+T_SWARM:SESSION               -0.386             0.268            0.050     False
+ZONES:zone_bounce             -0.409             0.286            0.033     False
+MODEL:down_streak_trend       -0.420             0.313            0.111     False
+COMP:composite_macd           -0.425             0.046            0.130     False
+T_SWARM:NEAR-INV              -0.479             3.645            0.166     False
+LEVELS:break_H4               -0.517             0.333            0.170     False
+cls_trend_pullbacks           -0.536             0.016           -0.018     False
+ZONES:zone_break              -0.539             0.198            0.122     False
+cls_cross_time                -0.560             0.032            0.014     False
+MODEL:m15_impulse_follow      -0.599             0.145            0.010     False
+MODEL:failed_break_trend      -0.654             0.280            0.140     False
+MODEL:m15_impulse_fade        -0.695             0.147           -0.021     False
+T_SWARM:TIMEGRID              -0.697             4.687            0.140     False
+MODEL:orb_london              -0.760             0.067            0.084     False
+T_TREND:all                   -0.871             4.103            0.126     False
+T_SWARM:COMPRESS              -0.901             0.697            0.054     False
+MODEL:autocorr_switch         -0.909             0.218           -0.106     False
+T_SWARM:IMPULSE               -1.240             1.236            0.108     False
+BUILD A (from scratch): ['cls_r50_composite'] [4.07]
+BUILD B (on top of REF): ['REF', 'cls_r50_composite'] [0.796, 3.245]
+luck seed 0 1 2.052
+luck seed 1 1 2.479
+luck seed 2 1 2.205
+luck seed 3 2 1.842
+luck seed 4 1 2.273
+luck seed 5 1 2.047
+luck seed 6 1 2.017
+luck seed 7 1 2.058
+luck seed 8 1 1.988
+luck seed 9 1 2.044
+                   book  engines  A_sharpe  A_top10%  A_win_days%  A_win_months%  A_maxDD/vol  sharpe_2019  sharpe_2020  sharpe_2021  sharpe_2022  sharpe_2023
+   BUILD_A_from_scratch        1     4.070    20.543       94.118         71.667       -0.182        4.099        5.519        4.043        3.814        2.558
+         BUILD_B_on_REF        2     3.245    24.410       45.431         76.667       -0.723        3.461        4.505        2.958        3.203        1.739
+ALL_eligible_equal_risk        6     2.410    36.666       49.391         71.667       -0.790        1.398        3.343        2.621        2.426        1.945
+  REFERENCE BOOK5+TRIAD        8     0.796    76.335       42.299         63.333       -1.284        0.079        1.589        0.968        0.684        0.603
+luck check (random engines, same build): [2.052, 2.479, 2.205, 1.842, 2.273, 2.047, 2.017, 2.058, 1.988, 2.044] | real build A beats 10 of 10
+gap map, reference on A by entry hour (UTC):
+      size      sum   mean
+hour                      
+0     1121  -42.551 -0.038
+1     1236   75.268  0.061
+2     1021   32.488  0.032
+3      880  -43.918 -0.050
+4      604   -5.894 -0.010
+5      757   25.060  0.033
+6     1342   86.194  0.064
+7     1527  185.166  0.121
+8     1140  116.245  0.102
+9      904  -28.370 -0.031
+10     878  -44.001 -0.050
+11     917   37.903  0.041
+12    1111   87.798  0.079
+13    1502  -43.302 -0.029
+14    1653  -67.196 -0.041
+15    1253  -83.093 -0.066
+16     800 -103.510 -0.129
+17     615  -30.936 -0.050
+18     585  -17.619 -0.030
+19     479   -4.638 -0.010
+20     158   -5.767 -0.036
+22     340   -4.524 -0.013
+23     639  -71.602 -0.112

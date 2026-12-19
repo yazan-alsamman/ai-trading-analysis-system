@@ -1,0 +1,83 @@
+cut 2024-01-01 18s
+cut 2024-02-01 18s
+cut 2024-03-01 18s
+cut 2024-04-01 18s
+cut 2024-05-01 18s
+cut 2024-06-01 19s
+cut 2024-07-01 19s
+cut 2024-08-01 19s
+cut 2024-09-01 19s
+cut 2024-10-01 19s
+cut 2024-11-01 18s
+cut 2024-12-01 19s
+cut 2025-01-01 20s
+cut 2025-02-01 20s
+cut 2025-03-01 19s
+cut 2025-04-01 20s
+cut 2025-05-01 20s
+cut 2025-06-01 20s
+cut 2025-07-01 20s
+cut 2025-08-01 20s
+cut 2025-09-01 20s
+cut 2025-10-01 20s
+cut 2025-11-01 20s
+cut 2025-12-01 21s
+cut 2026-01-01 21s
+cut 2026-02-01 21s
+cut 2026-03-01 22s
+cut 2026-04-01 22s
+cut 2026-05-01 22s
+cut 2026-06-01 22s
+cut 2026-07-01 22s
+cut 2026-08-01 22s
+cut 2026-09-01 23s
+cut 2026-10-01 22s
+cut 2026-11-01 22s
+trades 2024-01..2026-11 per engine: {'LEVELS:break_ROUND': 210, 'MODEL:drop_from_high_trend': 679, 'MODEL:vwap_pullback': 173}
+corr(3 engines, REF) 2024-26: 0.278
+luck 2024-01..2025-06: 3-book beats 18/20, REF+3 beats 18/20
+luck 2025-07..2026-11: 3-book beats 20/20, REF+3 beats 19/20
+
+== 2024-01..2025-06
+                              book  2024-01..2025-06 sharpe  2024-01..2025-06 win_days%  2024-01..2025-06 win_months%  2024-01..2025-06 maxDD/vol
+             REFERENCE BOOK5+TRIAD                    1.168                      48.187                        61.111                      -0.779
+                   REF + 3 engines                    0.892                      46.770                        55.556                      -0.766
+                         3 engines                    0.537                      41.830                        33.333                      -0.845
+ engine MODEL:drop_from_high_trend                    0.387                      45.679                        27.778                      -0.827
+         engine LEVELS:break_ROUND                      NaN                         NaN                         0.000                         NaN
+        engine MODEL:vwap_pullback                   -0.189                      40.230                        38.889                      -1.041
+      luck median: 3 random-inside                    0.345                      37.908                        33.333                      -0.726
+luck median: REF + 3 random-inside                    0.734                      45.995                        44.444                      -0.739
+
+== 2025-07..2026-11
+                              book  2025-07..2026-11 sharpe  2025-07..2026-11 win_days%  2025-07..2026-11 win_months%  2025-07..2026-11 maxDD/vol
+             REFERENCE BOOK5+TRIAD                    3.674                      49.573                        94.118                      -0.490
+                   REF + 3 engines                    3.073                      49.288                        76.471                      -0.352
+                         3 engines                    1.969                      45.291                        64.706                      -0.600
+ engine MODEL:drop_from_high_trend                    0.649                      45.775                        52.941                      -1.317
+         engine LEVELS:break_ROUND                    1.892                      45.690                        52.941                      -0.506
+        engine MODEL:vwap_pullback                    0.033                      32.653                        29.412                      -0.911
+      luck median: 3 random-inside                    1.332                      45.740                        61.765                      -0.668
+luck median: REF + 3 random-inside                    2.699                      48.860                        76.471                      -0.423
+
+== 2024-01..2026-11
+                              book  2024-01..2026-11 sharpe  2024-01..2026-11 win_days%  2024-01..2026-11 win_months%  2024-01..2026-11 maxDD/vol
+             REFERENCE BOOK5+TRIAD                    2.465                      48.847                        77.143                      -0.731
+                   REF + 3 engines                    2.166                      47.967                        65.714                      -0.551
+                         3 engines                    1.393                      43.883                        48.571                      -0.790
+ engine MODEL:drop_from_high_trend                    0.520                      45.740                        40.000                      -1.419
+         engine LEVELS:break_ROUND                    1.299                      45.690                        25.714                      -0.732
+        engine MODEL:vwap_pullback                   -0.086                      37.500                        34.286                      -1.331
+      luck median: 3 random-inside                    0.887                      42.686                        45.714                      -0.820
+luck median: REF + 3 random-inside                    1.796                      47.290                        60.000                      -0.652
+
+== A 2019-23 (info)
+                              book  A 2019-23 (info) sharpe  A 2019-23 (info) win_days%  A 2019-23 (info) win_months%  A 2019-23 (info) maxDD/vol
+             REFERENCE BOOK5+TRIAD                    0.796                      42.299                        63.333                      -1.284
+                   REF + 3 engines                    1.221                      40.784                        61.667                      -1.490
+                         3 engines                    0.959                      38.710                        56.667                      -1.364
+ engine MODEL:drop_from_high_trend                    0.676                      40.854                        48.333                      -0.840
+         engine LEVELS:break_ROUND                    0.537                      40.491                        38.333                      -1.410
+        engine MODEL:vwap_pullback                    0.191                      35.088                        30.000                      -1.894
+      luck median: 3 random-inside                    0.686                      38.046                        52.500                      -1.675
+luck median: REF + 3 random-inside                    1.026                      40.367                        60.000                      -1.533

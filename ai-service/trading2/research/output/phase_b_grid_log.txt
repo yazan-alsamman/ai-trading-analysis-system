@@ -1,0 +1,144 @@
+  range_breakout {'window': (60, 480, 840), 'sl_mode': 'mid', 'tp_r': 1.0} DEV exp -0.087 VAL exp 0.039
+  range_breakout {'window': (60, 480, 840), 'sl_mode': 'mid', 'tp_r': 1.5} DEV exp -0.095 VAL exp 0.074
+  range_breakout {'window': (60, 480, 840), 'sl_mode': 'mid', 'tp_r': 2.0} DEV exp -0.085 VAL exp 0.072
+  range_breakout {'window': (60, 480, 840), 'sl_mode': 'mid', 'tp_r': 3.0} DEV exp -0.069 VAL exp 0.013
+  range_breakout {'window': (60, 480, 840), 'sl_mode': 'opposite', 'tp_r': 1.0} DEV exp -0.033 VAL exp 0.080
+  range_breakout {'window': (60, 480, 840), 'sl_mode': 'opposite', 'tp_r': 1.5} DEV exp -0.035 VAL exp 0.072
+  range_breakout {'window': (60, 480, 840), 'sl_mode': 'opposite', 'tp_r': 2.0} DEV exp -0.034 VAL exp 0.109
+  range_breakout {'window': (60, 480, 840), 'sl_mode': 'opposite', 'tp_r': 3.0} DEV exp -0.020 VAL exp 0.097
+  range_breakout {'window': (60, 480, 1080), 'sl_mode': 'mid', 'tp_r': 1.0} DEV exp -0.087 VAL exp 0.020
+  range_breakout {'window': (60, 480, 1080), 'sl_mode': 'mid', 'tp_r': 1.5} DEV exp -0.098 VAL exp 0.054
+  range_breakout {'window': (60, 480, 1080), 'sl_mode': 'mid', 'tp_r': 2.0} DEV exp -0.086 VAL exp 0.055
+  range_breakout {'window': (60, 480, 1080), 'sl_mode': 'mid', 'tp_r': 3.0} DEV exp -0.065 VAL exp 0.005
+  range_breakout {'window': (60, 480, 1080), 'sl_mode': 'opposite', 'tp_r': 1.0} DEV exp -0.035 VAL exp 0.074
+  range_breakout {'window': (60, 480, 1080), 'sl_mode': 'opposite', 'tp_r': 1.5} DEV exp -0.031 VAL exp 0.069
+  range_breakout {'window': (60, 480, 1080), 'sl_mode': 'opposite', 'tp_r': 2.0} DEV exp -0.029 VAL exp 0.103
+  range_breakout {'window': (60, 480, 1080), 'sl_mode': 'opposite', 'tp_r': 3.0} DEV exp -0.016 VAL exp 0.096
+  range_breakout {'window': (480, 900, 1080), 'sl_mode': 'mid', 'tp_r': 1.0} DEV exp -0.115 VAL exp -0.049
+  range_breakout {'window': (480, 900, 1080), 'sl_mode': 'mid', 'tp_r': 1.5} DEV exp -0.094 VAL exp -0.056
+  range_breakout {'window': (480, 900, 1080), 'sl_mode': 'mid', 'tp_r': 2.0} DEV exp -0.099 VAL exp -0.039
+  range_breakout {'window': (480, 900, 1080), 'sl_mode': 'mid', 'tp_r': 3.0} DEV exp -0.087 VAL exp -0.009
+  range_breakout {'window': (480, 900, 1080), 'sl_mode': 'opposite', 'tp_r': 1.0} DEV exp -0.070 VAL exp 0.004
+  range_breakout {'window': (480, 900, 1080), 'sl_mode': 'opposite', 'tp_r': 1.5} DEV exp -0.068 VAL exp -0.003
+  range_breakout {'window': (480, 900, 1080), 'sl_mode': 'opposite', 'tp_r': 2.0} DEV exp -0.059 VAL exp 0.006
+  range_breakout {'window': (480, 900, 1080), 'sl_mode': 'opposite', 'tp_r': 3.0} DEV exp -0.055 VAL exp 0.023
+  range_breakout {'window': (780, 930, 1080), 'sl_mode': 'mid', 'tp_r': 1.0} DEV exp -0.125 VAL exp -0.007
+  range_breakout {'window': (780, 930, 1080), 'sl_mode': 'mid', 'tp_r': 1.5} DEV exp -0.102 VAL exp -0.029
+  range_breakout {'window': (780, 930, 1080), 'sl_mode': 'mid', 'tp_r': 2.0} DEV exp -0.098 VAL exp -0.113
+  range_breakout {'window': (780, 930, 1080), 'sl_mode': 'mid', 'tp_r': 3.0} DEV exp -0.105 VAL exp -0.035
+  range_breakout {'window': (780, 930, 1080), 'sl_mode': 'opposite', 'tp_r': 1.0} DEV exp -0.056 VAL exp -0.051
+  range_breakout {'window': (780, 930, 1080), 'sl_mode': 'opposite', 'tp_r': 1.5} DEV exp -0.053 VAL exp -0.004
+  range_breakout {'window': (780, 930, 1080), 'sl_mode': 'opposite', 'tp_r': 2.0} DEV exp -0.058 VAL exp 0.004
+  range_breakout {'window': (780, 930, 1080), 'sl_mode': 'opposite', 'tp_r': 3.0} DEV exp -0.035 VAL exp 0.006
+
+===== range_breakout (sorted by DEV exp_r)
+          window  sl_mode tp_r  DEV_n  DEV_win%  DEV_exp_r  DEV_pf  DEV_max_dd_r  VAL_n  VAL_win%  VAL_exp_r  VAL_pf  VAL_max_dd_r
+ (60, 480, 1080) opposite  3.0   1736    38.018     -0.016   0.969       -40.947    294    42.177      0.096   1.207       -15.904
+  (60, 480, 840) opposite  3.0   1618    37.639     -0.020   0.962       -47.077    279    42.294      0.097   1.208       -15.904
+ (60, 480, 1080) opposite  2.0   1736    39.171     -0.029   0.943       -51.570    294    43.537      0.103   1.229       -11.205
+ (60, 480, 1080) opposite  1.5   1736    41.647     -0.031   0.936       -61.838    294    45.578      0.069   1.158       -13.388
+  (60, 480, 840) opposite  1.0   1618    47.590     -0.033   0.926       -60.558    279    53.763      0.080   1.204       -12.297
+  (60, 480, 840) opposite  2.0   1618    38.813     -0.034   0.934       -56.412    279    43.728      0.109   1.239       -11.214
+  (60, 480, 840) opposite  1.5   1618    41.471     -0.035   0.931       -63.263    279    45.878      0.072   1.164       -14.197
+ (60, 480, 1080) opposite  1.0   1736    47.350     -0.035   0.922       -66.092    294    53.061      0.074   1.188       -11.488
+(780, 930, 1080) opposite  3.0   1257    40.175     -0.035   0.925       -67.002    248    41.532      0.006   1.014       -11.943
+(780, 930, 1080) opposite  1.5   1257    42.164     -0.053   0.883       -78.264    248    43.952     -0.004   0.991       -11.095
+(480, 900, 1080) opposite  3.0   1147    39.582     -0.055   0.867       -75.569    212    43.396      0.023   1.065       -12.976
+(780, 930, 1080) opposite  1.0   1257    46.062     -0.056   0.868       -81.799    248    45.565     -0.051   0.878       -14.823
+(780, 930, 1080) opposite  2.0   1257    40.493     -0.058   0.875       -83.811    248    42.742      0.004   1.009       -11.636
+(480, 900, 1080) opposite  2.0   1147    39.843     -0.059   0.855       -80.104    212    43.396      0.006   1.017       -14.202
+ (60, 480, 1080)      mid  3.0   1736    28.341     -0.065   0.907      -129.853    294    29.932      0.005   1.007       -22.211
+(480, 900, 1080) opposite  1.5   1147    40.715     -0.068   0.830       -87.704    212    43.868     -0.003   0.991       -12.704
+  (60, 480, 840)      mid  3.0   1618    27.874     -0.069   0.902      -129.682    279    30.108      0.013   1.019       -20.910
+(480, 900, 1080) opposite  1.0   1147    43.505     -0.070   0.815       -90.584    212    46.698      0.004   1.013       -10.028
+  (60, 480, 840)      mid  2.0   1618    32.386     -0.085   0.872      -148.991    279    38.351      0.072   1.118       -15.286
+ (60, 480, 1080)      mid  2.0   1736    32.546     -0.086   0.869      -161.012    294    37.755      0.055   1.090       -15.255
+ (60, 480, 1080)      mid  1.0   1736    46.429     -0.087   0.836      -163.469    294    51.701      0.020   1.041       -16.099
+(480, 900, 1080)      mid  3.0   1147    32.694     -0.087   0.860      -114.839    212    35.377     -0.009   0.984       -15.524
+  (60, 480, 840)      mid  1.0   1618    46.539     -0.087   0.836      -158.406    279    52.688      0.039   1.083       -14.067
+(480, 900, 1080)      mid  1.5   1147    38.622     -0.094   0.834      -118.637    212    39.151     -0.056   0.894       -20.577
+  (60, 480, 840)      mid  1.5   1618    37.330     -0.095   0.847      -172.941    279    44.086      0.074   1.134       -15.873
+ (60, 480, 1080)      mid  1.5   1736    37.270     -0.098   0.841      -187.166    294    43.197      0.054   1.096       -17.419
+(780, 930, 1080)      mid  2.0   1257    33.413     -0.098   0.846      -135.985    248    33.468     -0.113   0.824       -31.305
+(480, 900, 1080)      mid  2.0   1147    35.048     -0.099   0.835      -126.867    212    36.321     -0.039   0.929       -14.099
+(780, 930, 1080)      mid  1.5   1257    37.709     -0.102   0.829      -132.018    248    40.323     -0.029   0.950       -18.882
+(780, 930, 1080)      mid  3.0   1257    30.151     -0.105   0.842      -148.806    248    32.661     -0.035   0.945       -23.559
+(480, 900, 1080)      mid  1.0   1147    44.551     -0.115   0.778      -138.009    212    46.698     -0.049   0.899       -18.908
+(780, 930, 1080)      mid  1.0   1257    44.630     -0.125   0.768      -173.954    248    50.403     -0.007   0.985       -18.133
+  sweep_reversal {'levels': ('pd',), 'win': (480, 1080), 'tp_r': 1.0, 'reclaim_bars': 2} DEV exp -0.187 VAL exp -0.086
+  sweep_reversal {'levels': ('pd',), 'win': (480, 1080), 'tp_r': 1.0, 'reclaim_bars': 4} DEV exp -0.157 VAL exp -0.041
+  sweep_reversal {'levels': ('pd',), 'win': (480, 1080), 'tp_r': 1.5, 'reclaim_bars': 2} DEV exp -0.196 VAL exp -0.116
+  sweep_reversal {'levels': ('pd',), 'win': (480, 1080), 'tp_r': 1.5, 'reclaim_bars': 4} DEV exp -0.151 VAL exp -0.032
+  sweep_reversal {'levels': ('pd',), 'win': (480, 1080), 'tp_r': 2.0, 'reclaim_bars': 2} DEV exp -0.203 VAL exp -0.095
+  sweep_reversal {'levels': ('pd',), 'win': (480, 1080), 'tp_r': 2.0, 'reclaim_bars': 4} DEV exp -0.154 VAL exp -0.047
+  sweep_reversal {'levels': ('pd',), 'win': (900, 1080), 'tp_r': 1.0, 'reclaim_bars': 2} DEV exp -0.178 VAL exp -0.033
+  sweep_reversal {'levels': ('pd',), 'win': (900, 1080), 'tp_r': 1.0, 'reclaim_bars': 4} DEV exp -0.149 VAL exp -0.043
+  sweep_reversal {'levels': ('pd',), 'win': (900, 1080), 'tp_r': 1.5, 'reclaim_bars': 2} DEV exp -0.157 VAL exp -0.196
+  sweep_reversal {'levels': ('pd',), 'win': (900, 1080), 'tp_r': 1.5, 'reclaim_bars': 4} DEV exp -0.119 VAL exp -0.159
+  sweep_reversal {'levels': ('pd',), 'win': (900, 1080), 'tp_r': 2.0, 'reclaim_bars': 2} DEV exp -0.196 VAL exp -0.181
+  sweep_reversal {'levels': ('pd',), 'win': (900, 1080), 'tp_r': 2.0, 'reclaim_bars': 4} DEV exp -0.162 VAL exp -0.187
+  sweep_reversal {'levels': ('asia',), 'win': (480, 1080), 'tp_r': 1.0, 'reclaim_bars': 2} DEV exp -0.217 VAL exp 0.052
+  sweep_reversal {'levels': ('asia',), 'win': (480, 1080), 'tp_r': 1.0, 'reclaim_bars': 4} DEV exp -0.215 VAL exp 0.034
+  sweep_reversal {'levels': ('asia',), 'win': (480, 1080), 'tp_r': 1.5, 'reclaim_bars': 2} DEV exp -0.226 VAL exp 0.039
+  sweep_reversal {'levels': ('asia',), 'win': (480, 1080), 'tp_r': 1.5, 'reclaim_bars': 4} DEV exp -0.221 VAL exp 0.028
+  sweep_reversal {'levels': ('asia',), 'win': (480, 1080), 'tp_r': 2.0, 'reclaim_bars': 2} DEV exp -0.208 VAL exp -0.013
+  sweep_reversal {'levels': ('asia',), 'win': (480, 1080), 'tp_r': 2.0, 'reclaim_bars': 4} DEV exp -0.210 VAL exp -0.040
+  sweep_reversal {'levels': ('asia',), 'win': (900, 1080), 'tp_r': 1.0, 'reclaim_bars': 2} DEV exp -0.162 VAL exp 0.181
+  sweep_reversal {'levels': ('asia',), 'win': (900, 1080), 'tp_r': 1.0, 'reclaim_bars': 4} DEV exp -0.176 VAL exp 0.112
+  sweep_reversal {'levels': ('asia',), 'win': (900, 1080), 'tp_r': 1.5, 'reclaim_bars': 2} DEV exp -0.153 VAL exp 0.210
+  sweep_reversal {'levels': ('asia',), 'win': (900, 1080), 'tp_r': 1.5, 'reclaim_bars': 4} DEV exp -0.176 VAL exp 0.161
+  sweep_reversal {'levels': ('asia',), 'win': (900, 1080), 'tp_r': 2.0, 'reclaim_bars': 2} DEV exp -0.106 VAL exp 0.190
+  sweep_reversal {'levels': ('asia',), 'win': (900, 1080), 'tp_r': 2.0, 'reclaim_bars': 4} DEV exp -0.153 VAL exp 0.147
+  sweep_reversal {'levels': ('pd', 'asia'), 'win': (480, 1080), 'tp_r': 1.0, 'reclaim_bars': 2} DEV exp -0.216 VAL exp 0.012
+  sweep_reversal {'levels': ('pd', 'asia'), 'win': (480, 1080), 'tp_r': 1.0, 'reclaim_bars': 4} DEV exp -0.203 VAL exp 0.025
+  sweep_reversal {'levels': ('pd', 'asia'), 'win': (480, 1080), 'tp_r': 1.5, 'reclaim_bars': 2} DEV exp -0.224 VAL exp -0.009
+  sweep_reversal {'levels': ('pd', 'asia'), 'win': (480, 1080), 'tp_r': 1.5, 'reclaim_bars': 4} DEV exp -0.207 VAL exp 0.017
+  sweep_reversal {'levels': ('pd', 'asia'), 'win': (480, 1080), 'tp_r': 2.0, 'reclaim_bars': 2} DEV exp -0.210 VAL exp -0.028
+  sweep_reversal {'levels': ('pd', 'asia'), 'win': (480, 1080), 'tp_r': 2.0, 'reclaim_bars': 4} DEV exp -0.200 VAL exp -0.022
+  sweep_reversal {'levels': ('pd', 'asia'), 'win': (900, 1080), 'tp_r': 1.0, 'reclaim_bars': 2} DEV exp -0.185 VAL exp 0.102
+  sweep_reversal {'levels': ('pd', 'asia'), 'win': (900, 1080), 'tp_r': 1.0, 'reclaim_bars': 4} DEV exp -0.184 VAL exp 0.054
+  sweep_reversal {'levels': ('pd', 'asia'), 'win': (900, 1080), 'tp_r': 1.5, 'reclaim_bars': 2} DEV exp -0.170 VAL exp 0.083
+  sweep_reversal {'levels': ('pd', 'asia'), 'win': (900, 1080), 'tp_r': 1.5, 'reclaim_bars': 4} DEV exp -0.169 VAL exp 0.059
+  sweep_reversal {'levels': ('pd', 'asia'), 'win': (900, 1080), 'tp_r': 2.0, 'reclaim_bars': 2} DEV exp -0.152 VAL exp 0.072
+  sweep_reversal {'levels': ('pd', 'asia'), 'win': (900, 1080), 'tp_r': 2.0, 'reclaim_bars': 4} DEV exp -0.167 VAL exp 0.033
+
+===== sweep_reversal (sorted by DEV exp_r)
+        levels         win tp_r reclaim_bars  DEV_n  DEV_win%  DEV_exp_r  DEV_pf  DEV_max_dd_r  VAL_n  VAL_win%  VAL_exp_r  VAL_pf  VAL_max_dd_r
+     ('asia',) (900, 1080)  2.0            2    631    34.390     -0.106   0.836       -67.947    101    44.554      0.190   1.347       -11.065
+       ('pd',) (900, 1080)  1.5            4    398    38.945     -0.119   0.798       -52.044     76    35.526     -0.159   0.740       -17.927
+       ('pd',) (900, 1080)  1.0            4    398    46.734     -0.149   0.715       -60.568     76    48.684     -0.043   0.912       -11.913
+       ('pd',) (480, 1080)  1.5            4    632    38.291     -0.151   0.753      -114.048    110    40.000     -0.032   0.944       -17.122
+('pd', 'asia') (900, 1080)  2.0            2    924    32.576     -0.152   0.771      -143.865    154    40.260      0.072   1.123       -15.214
+     ('asia',) (900, 1080)  1.5            2    641    38.222     -0.153   0.750      -100.562    101    51.485      0.210   1.433        -9.230
+     ('asia',) (900, 1080)  2.0            4    762    32.808     -0.153   0.766      -117.102    124    42.742      0.147   1.260       -11.127
+       ('pd',) (480, 1080)  2.0            4    632    32.278     -0.154   0.769      -106.341    110    33.636     -0.047   0.925       -19.364
+       ('pd',) (900, 1080)  1.5            2    336    37.798     -0.157   0.743       -55.486     62    35.484     -0.196   0.690       -15.275
+       ('pd',) (480, 1080)  1.0            4    632    47.310     -0.157   0.701      -119.086    110    49.091     -0.041   0.917       -15.325
+     ('asia',) (900, 1080)  1.0            2    643    46.501     -0.162   0.694      -104.853    102    61.765      0.181   1.474        -4.180
+       ('pd',) (900, 1080)  2.0            4    398    31.658     -0.162   0.753       -67.849     76    30.263     -0.187   0.712       -19.200
+('pd', 'asia') (900, 1080)  2.0            4   1093    32.113     -0.167   0.747      -183.114    189    38.095      0.033   1.056       -16.375
+('pd', 'asia') (900, 1080)  1.5            4   1104    37.228     -0.169   0.724      -195.532    189    44.444      0.059   1.109       -15.321
+('pd', 'asia') (900, 1080)  1.5            2    934    37.366     -0.170   0.725      -162.536    154    46.104      0.083   1.156       -11.434
+     ('asia',) (900, 1080)  1.5            4    774    37.080     -0.176   0.715      -140.687    124    49.194      0.161   1.317        -9.781
+     ('asia',) (900, 1080)  1.0            4    780    45.385     -0.176   0.671      -139.661    126    57.937      0.112   1.268        -5.000
+       ('pd',) (900, 1080)  1.0            2    336    45.833     -0.178   0.670       -59.645     62    50.000     -0.033   0.931        -9.886
+('pd', 'asia') (900, 1080)  1.0            4   1120    45.000     -0.184   0.660      -209.022    193    54.404      0.054   1.122       -10.826
+('pd', 'asia') (900, 1080)  1.0            2    941    45.377     -0.185   0.658      -174.495    157    57.325      0.102   1.241        -5.846
+       ('pd',) (480, 1080)  1.0            2    528    45.833     -0.187   0.654      -117.769     91    47.253     -0.086   0.833       -16.013
+       ('pd',) (900, 1080)  2.0            2    336    30.655     -0.196   0.709       -70.751     62    32.258     -0.181   0.727       -16.318
+       ('pd',) (480, 1080)  1.5            2    528    36.364     -0.196   0.689      -120.917     91    37.363     -0.116   0.812       -20.418
+('pd', 'asia') (480, 1080)  2.0            4   2044    30.822     -0.200   0.708      -411.029    350    34.857     -0.022   0.965       -28.331
+('pd', 'asia') (480, 1080)  1.0            4   2070    45.217     -0.203   0.627      -420.614    354    53.107      0.025   1.053       -14.355
+       ('pd',) (480, 1080)  2.0            2    528    30.492     -0.203   0.704      -113.223     91    32.967     -0.095   0.856       -17.249
+('pd', 'asia') (480, 1080)  1.5            4   2060    36.165     -0.207   0.673      -429.611    353    42.493      0.017   1.029       -14.204
+     ('asia',) (480, 1080)  2.0            2   1283    30.553     -0.208   0.698      -269.913    203    35.468     -0.013   0.980       -21.609
+('pd', 'asia') (480, 1080)  2.0            2   1751    30.497     -0.210   0.696      -370.112    289    34.948     -0.028   0.957       -24.046
+     ('asia',) (480, 1080)  2.0            4   1507    30.458     -0.210   0.695      -319.411    252    34.524     -0.040   0.939       -26.833
+     ('asia',) (480, 1080)  1.0            4   1517    44.628     -0.215   0.609      -327.434    254    53.937      0.034   1.074       -12.763
+('pd', 'asia') (480, 1080)  1.0            2   1760    44.716     -0.216   0.608      -382.056    291    52.577      0.012   1.025       -16.650
+     ('asia',) (480, 1080)  1.0            2   1286    44.712     -0.217   0.605      -281.490    204    54.902      0.052   1.116       -11.776
+     ('asia',) (480, 1080)  1.5            4   1516    35.620     -0.221   0.655      -338.863    254    43.307      0.028   1.049       -18.119
+('pd', 'asia') (480, 1080)  1.5            2   1755    35.556     -0.224   0.650      -397.174    291    41.581     -0.009   0.985       -18.365
+     ('asia',) (480, 1080)  1.5            2   1285    35.564     -0.226   0.648      -293.921    204    43.627      0.039   1.068       -15.524
+
+done in 235s

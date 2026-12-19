@@ -1,0 +1,22 @@
+M2 trades/day per engine on A: {'cross_time': 7.46, 'levels_breaks': 1.48, 'momentum_extremes': 3.71, 'r50_composite': 0.21, 'trend_pullbacks': 4.78} corr with REF on A: 0.286
+M1 trades/day per engine on A: {'cross_time': 8.42, 'levels_breaks': 2.27, 'momentum_extremes': 4.37, 'r50_composite': 0.22, 'trend_pullbacks': 7.6} corr with REF on A: 0.313
+arm                     book  A_sharpe  A_top10%  A_win_days%  A_win_months%  A_maxDD/vol  B_sharpe  B_top10%  sharpe_2019  sharpe_2020  sharpe_2021  sharpe_2022  sharpe_2023
+ M2                    layer    -0.592  -142.260       34.378         33.333       -3.871       NaN       NaN       -2.255        0.697       -1.166       -0.088       -0.274
+ M2                 flat_q10    -0.948   -83.694       34.286         36.667       -5.082       NaN       NaN       -3.158        0.597       -1.433       -0.590       -0.614
+ M2     random_inside_mean20    -1.203   -74.656       30.323         33.333       -6.655       NaN       NaN       -3.478       -0.371       -2.616        0.255       -1.641
+ M2                REF+layer    -0.063 -1163.851       39.100         53.333       -3.370     3.674    37.311       -2.109        1.371       -0.104        0.379        0.357
+ M2     engine:levels_breaks    -0.478  -191.604       35.131         40.000       -3.536       NaN       NaN       -1.926        1.096       -1.118       -1.912        0.962
+ M2   engine:trend_pullbacks    -0.955   -79.320       37.952         40.000       -5.185       NaN       NaN       -2.741        0.235       -1.689       -0.482        0.524
+ M2 engine:momentum_extremes    -0.867   -88.806       33.432         35.000       -5.053       NaN       NaN       -2.164        0.001       -0.788        0.363       -2.065
+ M2        engine:cross_time    -0.356  -253.407       33.413         38.333       -2.826       NaN       NaN       -1.598        1.054       -0.809       -0.735        0.875
+ M2     engine:r50_composite    -0.097  -887.036       38.426         38.333       -2.425       NaN       NaN       -1.507       -0.188        0.646        0.884       -0.234
+ M1                    layer    -0.695  -120.338       36.738         41.667       -4.368       NaN       NaN       -2.533        0.211       -0.433       -0.409        0.025
+ M1                 flat_q10    -1.054   -75.018       35.255         31.667       -5.640       NaN       NaN       -3.125        0.280       -1.329       -0.863        0.474
+ M1     random_inside_mean20    -1.732   -49.182       28.171         28.333       -9.065       NaN       NaN       -4.523       -0.733       -3.106       -0.113       -2.837
+ M1                REF+layer    -0.100  -723.489       39.737         51.667       -3.420     3.674    37.311       -2.240        1.103        0.303        0.168        0.467
+ M1     engine:levels_breaks    -0.527  -178.264       34.649         35.000       -3.200       NaN       NaN       -1.419        0.375       -0.201       -2.019       -0.024
+ M1   engine:trend_pullbacks    -1.381   -46.417       36.468         28.333       -7.522       NaN       NaN       -3.859       -0.240       -1.391       -0.842        0.855
+ M1 engine:momentum_extremes    -0.719  -110.110       34.994         38.333       -4.861       NaN       NaN       -2.508       -0.233        0.562       -0.333        0.154
+ M1        engine:cross_time    -0.493  -192.726       35.381         38.333       -3.185       NaN       NaN       -1.692        0.785       -1.516       -0.590       -0.057
+ M1     engine:r50_composite    -0.292  -284.030       38.532         35.000       -2.467       NaN       NaN       -1.507       -0.188        0.646        0.884       -1.164
+  -    REFERENCE BOOK5+TRIAD     0.796    76.335       42.299         63.333       -1.284     3.674    37.311        0.079        1.589        0.968        0.684        0.603

@@ -1,0 +1,61 @@
+{
+  "plan_sha256": "6b70b92f320329542dc35a2b98f4017f622f0136bfe93db859c3d9a81f8788dc",
+  "commit": "56286412b13652844a2f9b0d0a08f983aad0fccf",
+  "verdict": "FAIL",
+  "conditions": {
+    "1 VAL net>0 & DEV-OOS gross>0": false,
+    "2 edge vs matched random >0 in 4 cells": false,
+    "3 VAL daily mean CI>0": false,
+    "4 VAL net at cost x2 >=0": false,
+    "5 beats calibrated control, CI>0": false,
+    "6 VAL median day>=0 & each year >0 with top10<50%": false,
+    "7 DSR>0.95 (N=26)": false,
+    "8 |corr gold| <0.15": true
+  },
+  "surprise_flag": false,
+  "dsr": 0.00042108698482707925,
+  "cells": {
+    "DEV-OOS/BUY": 0.0029095765203237534,
+    "DEV-OOS/SELL": -0.02151929773390293,
+    "VAL/BUY": -0.0426926389336586,
+    "VAL/SELL": -0.06543008238077164
+  },
+  "ci_val": [
+    -17.975498342514037,
+    5.4003800034522955
+  ],
+  "ci_vs_control": [
+    -18.429978847503662,
+    1.7267241030931377
+  ],
+  "ci_B_minus_A": {
+    "VAL": [
+      -2.195498418807983,
+      8.011572694778442
+    ],
+    "DEV-OOS": [
+      -2.1650153160095216,
+      3.333896487951278
+    ]
+  },
+  "levels": {
+    "DEV-OOS": {
+      "LEVELS trades": 854,
+      "LEVELS sharpe": 1.5526154467673579,
+      "LEVELS total R": 272.85051912444754,
+      "LEVELS pos_days%": 16.380655226209047,
+      "Linf-B sharpe": -0.31751732375178565,
+      "corr daily (Linf-B, LEVELS)": -0.0073656602218801935,
+      "LEVELS days unmatched": 1
+    },
+    "VAL": {
+      "LEVELS trades": 334,
+      "LEVELS sharpe": 0.6656248115897965,
+      "LEVELS total R": 31.242064894655194,
+      "LEVELS pos_days%": 19.94818652849741,
+      "Linf-B sharpe": -0.825057272626511,
+      "corr daily (Linf-B, LEVELS)": 0.16629090928942936,
+      "LEVELS days unmatched": 0
+    }
+  }
+}

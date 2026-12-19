@@ -1,0 +1,5 @@
+levels raw: 468 vs 468 | both 468 only-stored 0 only-new 0 | max |dr| 0.0e+00
+specs: rows 31740 vs 31740 | max |dA| 0.0e+00 | force equal 1.0000
+T_TREND rows: 2742 vs 2742 | both 2742 only-stored 0 only-new 0 | max |dr| 0.0e+00
+T_SWARM rows: 7594 vs 7594 | both 7594 only-stored 0 only-new 0 | max |dr_atr| 0.0e+00
+T_SWARM families: 5574 vs 5574 | both 5574 only-stored 0 only-new 0 | max |done| 0.0e+00

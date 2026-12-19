@@ -1,0 +1,14 @@
+{'exit': 'CUR', 'trades': 3234, 'R_2019_23': np.float64(0.031), 'R_2024_26': np.float64(0.107), 'years_pos': 7, 'B_Sharpe': np.float64(2.085), 'B_top10%': np.float64(40.461), 'B_maxDD': np.float64(-78.537), 'B_total': np.float64(413.965), 'B_months+': '20/29', 'A_Sharpe': np.float64(1.028)}
+{'exit': 'NOTGT', 'trades': 3234, 'R_2019_23': np.float64(0.013), 'R_2024_26': np.float64(0.14), 'years_pos': 8, 'B_Sharpe': np.float64(2.124), 'B_top10%': np.float64(40.692), 'B_maxDD': np.float64(-81.504), 'B_total': np.float64(434.856), 'B_months+': '20/29', 'A_Sharpe': np.float64(0.944)}
+{'exit': 'TRAIL', 'trades': 3234, 'R_2019_23': np.float64(0.026), 'R_2024_26': np.float64(0.055), 'years_pos': 7, 'B_Sharpe': np.float64(1.917), 'B_top10%': np.float64(45.846), 'B_maxDD': np.float64(-75.508), 'B_total': np.float64(370.924), 'B_months+': '21/29', 'A_Sharpe': np.float64(1.053)}
+{'exit': 'S1T2', 'trades': 3234, 'R_2019_23': np.float64(-0.048), 'R_2024_26': np.float64(0.047), 'years_pos': 4, 'B_Sharpe': np.float64(1.739), 'B_top10%': np.float64(50.088), 'B_maxDD': np.float64(-78.938), 'B_total': np.float64(348.282), 'B_months+': '19/29', 'A_Sharpe': np.float64(0.708)}
+{'exit': 'DYN_PART', 'trades': 3234, 'R_2019_23': np.float64(-0.016), 'R_2024_26': np.float64(0.052), 'years_pos': 6, 'B_Sharpe': np.float64(1.838), 'B_top10%': np.float64(47.276), 'B_maxDD': np.float64(-76.697), 'B_total': np.float64(366.112), 'B_months+': '20/29', 'A_Sharpe': np.float64(0.84)}
+{'exit': 'DYN_NONE', 'trades': 3234, 'R_2019_23': np.float64(0.02), 'R_2024_26': np.float64(0.165), 'years_pos': 9, 'B_Sharpe': np.float64(1.987), 'B_top10%': np.float64(45.307), 'B_maxDD': np.float64(-82.754), 'B_total': np.float64(432.727), 'B_months+': '19/29', 'A_Sharpe': np.float64(0.916)}
+    exit  trades  R_2019_23  R_2024_26  years_pos  B_Sharpe  B_top10%  B_maxDD  B_total B_months+  A_Sharpe  passes
+     CUR    3234      0.031      0.107          7     2.085    40.461  -78.537  413.965     20/29     1.028   False
+   NOTGT    3234      0.013      0.140          8     2.124    40.692  -81.504  434.856     20/29     0.944   False
+   TRAIL    3234      0.026      0.055          7     1.917    45.846  -75.508  370.924     21/29     1.053   False
+    S1T2    3234     -0.048      0.047          4     1.739    50.088  -78.938  348.282     19/29     0.708   False
+DYN_PART    3234     -0.016      0.052          6     1.838    47.276  -76.697  366.112     20/29     0.840   False
+DYN_NONE    3234      0.020      0.165          9     1.987    45.307  -82.754  432.727     19/29     0.916   False
+CHOSEN: CUR (no alternative passes)
