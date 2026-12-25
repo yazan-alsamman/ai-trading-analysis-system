@@ -1,0 +1,2 @@
+Reliability of variant none with the 0.005 floor on validation: top label and each class (10 equal-width bins; target = label mass).
+Data: dataset e3a3-b39bbd64962b, validation split (1,818 classifiable traders); calibrators fitted on the E4a hold-out (seed 41001); preregistration Q2-calibration-comparison-v1.

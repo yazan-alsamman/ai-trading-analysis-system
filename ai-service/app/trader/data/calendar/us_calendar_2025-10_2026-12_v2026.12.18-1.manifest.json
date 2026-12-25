@@ -1,0 +1,56 @@
+{
+  "calendar_version": "2026.12.18-1",
+  "coverage_from": "2025-10-01",
+  "coverage_to": "2026-12-31",
+  "importance_included": [
+    "High"
+  ],
+  "built_at": "2026-12-18",
+  "sources": [
+    {
+      "publisher": "BLS",
+      "urls": [
+        "https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",
+        "https://www.bls.gov/schedule/news_release/empsit.htm",
+        "https://www.bls.gov/schedule/news_release/cpi.htm",
+        "https://www.bls.gov/bls/092025-cpi-reschedule-notice.htm"
+      ],
+      "retrieved_on": "2026-12-18",
+      "terms": "US federal government work; site notices to be re-checked before release"
+    },
+    {
+      "publisher": "Federal Reserve Board",
+      "urls": [
+        "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+        "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251029a.htm"
+      ],
+      "retrieved_on": "2026-12-18",
+      "terms": "US federal government work; site notices to be re-checked"
+    },
+    {
+      "publisher": "BEA",
+      "urls": [
+        "https://bea.gov/news/blog/2025-11-24/economic-release-schedule-updates",
+        "https://bea.gov/news/blog/2025-12-10/economic-release-schedule-updates",
+        "https://bea.gov/news/blog/2026-01-07/economic-release-schedule-updates-gdp-personal-income-and-outlays",
+        "https://www.bea.gov/index.php/news/blog/2026-01-15/economic-release-schedule-updates-gdp-personal-income-and-outlays",
+        "https://www.bea.gov/news/2026/personal-income-and-outlays-december-2025",
+        "https://bea.gov/news/2025/personal-income-and-outlays-september-2025",
+        "https://bea.gov/bea/rels.htm"
+      ],
+      "retrieved_on": "2026-12-18",
+      "terms": "US federal government work; site notices to be re-checked"
+    }
+  ],
+  "row_count": 70,
+  "checksum_sha256": "590e2830b2b9eabcaabb36a6fd66e58cf57c109141cd94edd7b4b0835365d7e8",
+  "change_log": [
+    "2026.12.18-1: first version, High-importance events only (NFP, CPI, FOMC statement and press conference, GDP advance, PCE) for Oct 2025 - Dec 2026, including the 2025 and 2026 lapse reschedules and cancellations"
+  ],
+  "known_gaps": [
+    "Medium-importance events not included yet (PPI, JOLTS, FOMC minutes, GDP second/third, retail sales, jobless claims)",
+    "Coverage before 2025-10 not included yet (needed from mid-2021 for the model)",
+    "FOMC times: 2025-10-29 statement verified from the press release (2:00 p.m. EDT); other statement/press-conference times are the standard 14:00/14:30 ET, still to be checked against each press release"
+  ],
+  "checksum_covers": "SHA-256 of the CSV file bytes exactly as shipped (UTF-8, CRLF line endings, header included)"
+}

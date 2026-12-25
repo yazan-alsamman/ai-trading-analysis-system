@@ -1,0 +1,10 @@
+lang,answered_calls,median_s,p95_s,max_s,row,call,latency_s,in_time
+en,4,14.68,17.8,18.33,summary,,,
+ar,2,12.77,17.52,18.05,summary,,,
+en,,,,,call,1,6.343,True
+en,,,,,call,2,14.578,True
+en,,,,,call,3,14.781,True
+en,,,,,call,4,18.328,True
+ar,,,,,call,1,7.484,True
+ar,,,,,call,2,18.046,True
+ar,,,,,call,3,20.389,False

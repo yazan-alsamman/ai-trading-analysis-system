@@ -1,0 +1,17 @@
+rule,step,segments,traders,share
+E5,eligible segments,19253,1274,
+E5,below the rest,9696,1274,
+E5,significant before BH (p <= 0.10),1702,1274,
+E5,significant after BH (q = 0.10),527,1274,
+E5,kept after the stability rule,410,1274,
+E5,share dropped by BH (of significant before BH),1175,1274,0.6903642773207991
+E5,share dropped by the stability rule (of significant after BH),117,1274,0.222011385199241
+E5c,eligible segments,16485,1274,
+E5c,below the rest,8394,1274,
+E5c,significant before BH (p <= 0.05),1182,1274,
+E5c,significant after BH (q = 0.05),447,1274,
+E5c,kept after the stability rule,396,1274,
+E5c,kept after the -1% rule,279,1274,
+E5c,share dropped by BH (of significant before BH),735,1274,0.6218274111675127
+E5c,share dropped by the stability rule (of after BH),51,1274,0.11409395973154363
+E5c,share dropped by the -1% rule (of kept),117,1274,0.29545454545454547

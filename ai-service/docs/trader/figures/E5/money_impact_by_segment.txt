@@ -1,0 +1,2 @@
+Kept segment weak points by segment type on the validation split: count and median money impact ((segment mean - rest mean) x segment trades) as a share of the starting balance (CSV: quartiles in account currency).
+E3a3 validation split, traders with 10 or more closed trades, through the route's run-time path (frozen score_v3 and detectors); weak points of preregistration E5-weak-points-v1; nothing fitted.

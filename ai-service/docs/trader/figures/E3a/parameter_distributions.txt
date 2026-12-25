@@ -1,0 +1,2 @@
+Drawn parameters of pure training traders by archetype: risk per trade, account size, primary session and planned holding time.
+Boxes: quartiles, whiskers 1.5 IQR, no outliers; ranges are those of generator_v1.1 (account size and session drawn the same way for every archetype).

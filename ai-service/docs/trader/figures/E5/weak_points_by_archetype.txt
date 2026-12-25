@@ -1,0 +1,2 @@
+Reported money and Layer A weak points per validation trader by archetype, and the share of traders with no money weak point (CSV: also the share of traders with segments tested).
+E3a3 validation split, traders with 10 or more closed trades, through the route's run-time path (frozen score_v3 and detectors); weak points of preregistration E5-weak-points-v1; nothing fitted.

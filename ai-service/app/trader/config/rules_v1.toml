@@ -1,0 +1,287 @@
+# Provisional values and patterns. A change in meaning needs a new version and a new file.
+version = "rules_v1"
+
+[tolerances]
+balance = 0.01          # rebuilt balance against the report's Balance
+profit = 0.01           # recomputed position profit against the reported one
+contract_size = 0.01    # positions of one symbol may disagree by this share
+contract_size_digits = 2  # the median is rounded to this many significant digits
+
+[cash_flows]
+reversal_window_days = 30
+
+# Regular expressions on the balance row's comment, case-insensitive. FIRST MATCH WINS, so the
+# order of these tables matters: the most specific come first.
+# The parser replaces the account number in comments with "[redacted]", so a wallet number can
+# appear that way.
+
+[[cash_flows.category]]
+name = "wallet_transfer_in"
+patterns = ['From (\d+|\[redacted\]) USD Wallet', 'Deposit from #(\d+|\[redacted\])']
+
+[[cash_flows.category]]
+name = "withdrawal_reversal"
+patterns = ['Declined withdrawal\(money back\)']
+
+[[cash_flows.category]]
+name = "wallet_transfer_out"
+patterns = ['To (\d+|\[redacted\]) USD Wallet']
+
+# also matched by deal type "credit" or "bonus", whatever the comment says
+[[cash_flows.category]]
+name = "credit_or_bonus"
+deal_types = ["credit", "bonus"]
+patterns = ['\b(credit|bonus)\b']
+
+[[cash_flows.category]]
+name = "external_deposit"
+# PROVISIONAL: "User with ID" is how FxPro funds a demo account
+patterns = ['Deposit', 'User with ID']
+
+[[cash_flows.category]]
+name = "external_withdrawal"
+patterns = ['Withdrawal']
+
+# --- behavioural profile (component 1b). Every threshold is a PROVISIONAL default. ---
+
+[profile]
+min_trades = 20
+min_active_days = 20
+min_episodes = 15        # loss episodes, and win episodes
+limited_share = 0.5      # "limited evidence" from this share of a minimum up
+confidence = 0.95        # Wilson and bootstrap intervals
+bootstrap_iterations = 2000
+bootstrap_seed = 20261218
+scalper_minutes = 5      # held for less: scalper
+intraday_hours = 24      # held for less: intraday; else swing
+risk_median_pct = 2.0
+risk_high_pct = 5.0
+risk_high_share = 0.20
+no_stop_share = 0.10
+overtrading_day_share = 0.25
+escalation_min_hits = 2  # M09 or M11
+cycle_min = 2
+unstructured_min = 2     # of the three measures
+unstructured_risk_cv = 1.0
+stop_usage_low = 0.20
+stop_usage_high = 0.80
+unstructured_lots_cv = 0.5
+unstructured_equity_cv = 0.2
+disciplined_stop_share = 0.95
+disciplined_stop_lower = 0.90
+disciplined_median_risk_pct = 2.0
+disciplined_risk_cv = 0.5
+disciplined_flagged_days = 0.10
+examples = 3             # trades or sequences listed with a label
+# EVIDENCE UNIT. Trades on one report day are not independent, so every bootstrap interval
+# (medians, differences, the M14 ratio) resamples WHOLE days, and every measure reports
+# n_effective = distinct days next to n. The minimum counts days only where the design's unit is
+# the day (share of flagged days); trades, episodes and cycles stay the unit elsewhere. Wilson
+# shares are still over trades: their intervals are narrower than a day-clustered one would be.
+# With fewer than 2 days a bootstrap cannot resample days and falls back to single observations.
+
+# --- market candles and the report's time offset. PROVISIONAL. ---
+
+[market]
+file_pattern = "GOLD_M1_FxPro_*.csv"  # in TRADER_ANALYSIS_PRIVATE_DIR, never in the repo
+# The export's own clock is MEASURED (app/market/clock.py), not assumed. This zone is only what
+# the measurement is compared with, and the fallback for a file with no week that shows its clock.
+reference_timezone = "Europe/Athens"
+clock_reopen_hour_ny = 18       # gold reopens at 18:00 New York after its daily break
+clock_min_break_minutes = 30    # a gap this long ends a break
+clock_tolerance_minutes = 5     # a reopen bar this close to a whole-hour offset is a clean day
+clock_min_days_per_week = 3     # fewer clean days: the week shows nothing
+clock_min_week_agreement = 0.6  # share of a week's clean days that must agree on its offset
+clock_reported_changes = []     # ISO dates of broker clock changes known from the broker
+first_date = "2016-01-19"
+point = 0.01
+summary_tick_volume = 5000    # real volume 0 and more ticks than this: a fake summary bar
+max_window_days = 7           # per candle request
+offset_min = -12
+offset_max = 14
+offset_price_tolerance = 0.50 # price units, for another broker's prices
+offset_min_fills = 10
+offset_min_known_fills = 10   # a candidate offset needs this many fills the data covers to compete
+offset_min_match_rate = 0.50
+offset_margin = 0.15          # the winner's lead over the runner-up, as a share of the fills
+quote_max_age_minutes = 10    # an older last bar is no price
+# The gold schedule (America/New_York): closed 17:00-18:00 every day and from Friday 17:00 to
+# Sunday 18:00. Closed time is normal and never "missing data"; only time the candle source does
+# not cover (before its first bar, after its last) is. Holidays and early closes are not in the
+# schedule: a gap they cause is a closure when the source has bars again by the entry minute.
+schedule_zone = "America/New_York"
+schedule_break_start_hour = 17
+schedule_break_end_hour = 18
+schedule_week_close_weekday = 4   # Friday (Monday = 0)
+schedule_week_open_weekday = 6    # Sunday
+
+# --- context rules C01-C05 and hindsight notes A01-A02 (component 2b). PROVISIONAL. ---
+# Bars are built from M1 on the candle export's SERVER clock ([market] reference_timezone, verified
+# for this export), like MT5: D1 is a trading day, W1 starts on the server Monday.
+
+[context]
+# display timeframe from the holding time (inferred): shorter than this, in minutes
+display_m1_below = 5
+display_m5_below = 30
+display_m15_below = 120
+display_h1_up_to_hours = 24    # up to this: H1, longer: H4
+# trend on a timeframe
+ema_period = 50
+atr_period = 14
+slope_bars = 10
+slope_min = 0.2                # in ATRs, either way
+max_bar_age_minutes = 5          # the last closed bar before an entry may be this old in TRADING minutes
+# KNOWN LIMITATION: a hole inside open hours that ends exactly at the entry minute (a bar is
+# there) is read as a market closure, since a holiday or early close looks the same. To revisit
+# with the team's live feed.
+warmup_bars = 200              # closed bars read per timeframe (indicator warm-up included)
+# C02, C03: the stop distance in ATRs of the display timeframe
+c02_below_atr = 0.5
+c03_above_atr = 3.0
+# C04
+c04_sma_bars = 20
+c04_distance_atr = 2.0
+c04_run_candles = 5
+# C05: the entry minute's spread against its own percentile for that New York hour of the day
+c05_percentile = 95
+c05_trading_days = 60
+c05_min_days = 20
+# data completeness (context grade B or C)
+min_bar_share = 0.5            # a bar built from fewer M1 bars than this share of full is thin
+session_share = 0.95           # share of a full bar's minutes gold trades in a day
+max_thin_share = 0.05          # thin bars allowed among those read
+max_missing_share = 0.05       # bars missing inside a session (gaps shorter than a break)
+break_minutes = 55             # a gap this long is a break or closure, not missing data
+history_lookback_days = 90     # how far back to look for the previous bar before giving up
+# hindsight notes
+a01_window_factor = 2.0        # look for the target for this many holding times ...
+a01_window_min_minutes = 15    # ... but at least this long
+a01_no_target_r = 1.0          # without a target: exit price plus this many R
+a02_min_mfe_r = 1.0
+
+# --- the report JSON (schema v1). PROVISIONAL. ---
+# NOTE: the daily realised loss % in daily_metrics deviates from the design text ("% of equity at
+# the start of the day"): the denominator is start-of-day equity PLUS external inflows during
+# the day (external_deposit, wallet_transfer_in, not cancelled), the capital actually exposed.
+# After a wipe-out and a re-deposit the start-of-day figure alone made the percentage meaningless.
+
+[upload]
+# Files come from the public: limits applied BEFORE and DURING parsing. A violation raises
+# ReportParseError with a short message that never quotes the file.
+max_file_bytes = 20_000_000          # the uploaded file as received
+max_xlsx_uncompressed_bytes = 80_000_000   # all zip entries together, declared and actually read
+max_xlsx_ratio = 100                 # uncompressed / compressed (a zip bomb is far above this)
+max_xlsx_entries = 100               # zip members
+max_rows = 200_000                   # table rows, HTML or XLSX
+max_columns = 100                    # XLSX: a cell reference past this column is refused
+time_budget_seconds = 60             # analyse() as a whole, checked between its stages
+
+[report]
+chart_pad_before_bars = 60     # bars of the window's own timeframe before the entry
+chart_pad_after_bars = 30      # ... and after the exit
+chart_max_window_bars = 2000   # longest embedded window; a longer one is cut and marked
+price_digits = 3               # candle prices are rounded to this many decimals
+
+# --- rules M01-M14 (component 1a). Every threshold is a PROVISIONAL default. ---
+
+[rules]
+pnl_basis = "net"        # a loss is profit + commission + swap + fee < 0, a win > 0
+timestamp_grade = "B"    # report times are to the second
+m03_medium_pct = 2.0     # risk at entry ABOVE these, in percent of equity
+m03_high_pct = 5.0
+m03_critical_pct = 10.0
+m04_min_rr = 1.0
+# Report languages: mt5_en and mt5_ar (Arabic UI; data values stay English, "," is always a
+# thousands separator). MT5 Arabic UI could not export XLSX in testing; Arabic users upload HTML.
+# An unknown section title gives a warning (never merged into the section before it). A profile
+# without known open-position titles would also warn that open positions may be missing.
+# Close By (hedge accounts): the two positions of a pair are ONE outcome. MT5 puts the pair's whole
+# result on one position and 0 on the other, so per-position P&L is an arbitrary allocation; "was
+# the previous trade a loss/win" (M09, M10, M11, episodes) uses the pair's net result once, at the
+# pair's close time. A Close By is a trader-initiated close, but it is left out of M14 and the
+# disposition label (holding times of a locked pair mean nothing) and out of contract-size
+# derivation and per-position profit recomputation (the pair is checked as a whole instead).
+m15_min_open = 2             # gold positions open at an entry (the new one included)
+m15_medium_pct = 5.0         # total open risk ABOVE these, in percent of equity at entry
+m15_high_pct = 10.0
+m15_critical_pct = 20.0
+m06_median_multiple = 3.0
+m07_min_entries = 5
+m07_window_minutes = 10
+m08_window_minutes = 5      # either side of a High release, ends included
+m09_window_minutes = 60
+m09_lot_ratio = 1.5
+m10_min_chain = 3
+m11_losing_streak = 3
+m11_gap_percentile = 25
+# REFINES the design text, which gives M11 no time limit: both conditions (faster than the usual
+# fast gap, or size rises) apply only when the next entry comes within this many hours of the
+# streak's last losing close AND no scheduled closure (daily break or weekend) lies between them.
+# An entry after a night or a weekend is not an impulsive reaction. The closure test needs a
+# resolved clock offset; without one only the hour limit applies. Provisional.
+m11_max_gap_hours = 4
+m12_redeposit_hours = 72
+m12_event_gap_minutes = 10  # stop-out closes this close together are one event
+m12_critical_cycle = 3
+m14_min_wins = 15
+m14_min_losses = 15
+m14_holding_ratio = 1.5
+m14_interval_floor = 1.0   # the bootstrap lower bound of the holding ratio must be above this
+m14_confidence = 0.95
+m14_bootstrap_iterations = 2000
+m14_bootstrap_seed = 20261218
+m14_win_to_loss = 0.75
+
+[severity]
+M01 = "High"
+M02 = "Medium"
+M04 = "Medium"
+M05 = "Info"
+M06 = "Medium"
+M07 = "Medium"
+M08 = "Medium"
+C01 = "Low"
+C02 = "Low"
+C03 = "Low"
+C04 = "Low"
+C05 = "Low"
+M09 = "Medium"
+M10 = "High"
+M11 = "Medium"
+M12 = "High"
+M13 = "Medium"
+M14 = "Medium"
+M15 = "Medium"
+M16 = "Medium"
+aggravation_share = 0.2
+# the share step needs this many qualifying trades (as the design's risk-per-trade metrics)
+aggravation_min_qualifying = 20
+no_repetition_rules = ["M12"]  # M12 escalates by cycle instead; Info rules never rise
+risk_rules = ["M01", "M02", "M03", "M04", "M13"]
+
+[messages]
+M01 = "This trade had no stop loss at any time."
+M01_initial_unknown = "This trade had no stop loss when it closed (only final stops are known)."
+M02 = "The stop loss was added after entry; when it was added is not in the report."
+M03 = "The stop put {measured:.1f}% of equity at risk, above {threshold:g}%."
+M04 = "The target was {measured:.2f} times the risk, below {threshold:g}."
+M05 = "This trade had no take profit at any time."
+M06 = "{measured:g} entries on {day}, more than {multiple:g} times your usual {median:g} a day."
+M07 = "{measured:g} entries within a short burst ({threshold:g} or more in {minutes:g} minutes)."
+M08 = "The entry came {measured:+.1f} minutes from {event_name} (high-impact US news), within {threshold:g}."
+C01 = "Entry {direction} the trend on {tf1} and {tf2} (the timeframes above {display})."
+C02 = "The stop was {measured:.2f} times the usual range ({display}), tighter than {threshold:g}."
+C03 = "The stop was {measured:.2f} times the usual range ({display}), wider than {threshold:g}."
+C04 = "Entry {direction} a move that had already run far ({reason})."
+C05 = "The spread at entry was {measured:.2f}, above its usual top level of {threshold:.2f} for this hour."
+A01 = "After you closed with a profit, price reached the original target within {minutes:g} minutes."
+A02 = "The trade was up {measured:.1f} times the risk at its best, then closed at a loss."
+M09 = "After a losing trade, the next entry was {measured:.1f} times its size."
+M10 = "Size went up again after a loss, {measured:g} increases in a row."
+M11 = "After {measured:g} losses in a row, the next entry came unusually fast or with a bigger size."
+M12 = "After a stop-out you added funds within {measured:.0f} hours (cycle {cycle:g})."
+M15 = "{count:g} gold positions were open after this entry, with {measured:.1f}% of equity at risk in total, above {threshold:g}%. Buy and sell positions are added together (worst case: each stop can be hit in turn)."
+M16 = "A {side} was opened while {opposite} stayed open the other way (net {net:+.2f} lots); both were open together {together}."
+M13 = "A trade was added in the same direction while an earlier one was losing."
+M14 = "Among manually closed trades, losses run longer or larger than wins."
+stop_change = "The stop was changed during the trade ({direction}; when is unknown)."

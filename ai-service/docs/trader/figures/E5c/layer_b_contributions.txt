@@ -1,0 +1,2 @@
+Exact Layer B contributions (coefficient x standardised value, log-odds, summed per feature group with its missing indicator or one-hots) on the validation split: mean, 10th and 90th percentiles, and the share of traders at or below -0.25 (CSV: all 44 groups).
+E3a3 validation split, traders with 10 or more closed trades, through the route's run-time path (frozen score_v3, detectors and Layer B); weak points of E5c-weak-points-v2 and, for comparison, E5-weak-points-v1; nothing fitted.

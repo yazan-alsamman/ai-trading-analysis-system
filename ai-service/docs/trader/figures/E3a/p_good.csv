@@ -1,0 +1,34 @@
+split,group,traders,p_good,p_good_reference_spread,blown_share
+train,conservative,700,0.4014,0.4129,0.0
+train,disciplined,700,0.1929,0.1714,0.0257
+train,aggressive,700,0.0114,0.0114,0.7843
+train,gambler,700,0.0014,0.0014,0.9886
+train,revenge,700,0.01,0.01,0.7443
+train,martingale,700,0.1586,0.2057,0.3714
+train,overtrader,700,0.0,0.0,0.9314
+train,novice,700,0.0214,0.0257,0.8386
+train,all blend,3024,0.0347,0.0394,0.7619
+train,all pure,5600,0.0996,0.1048,0.5855
+train,all,8624,0.0769,0.0819,0.6474
+validation,conservative,150,0.5333,0.4333,0.0
+validation,disciplined,150,0.2667,0.2533,0.0067
+validation,aggressive,150,0.0267,0.0133,0.72
+validation,gambler,150,0.0,0.0067,0.96
+validation,revenge,150,0.02,0.0133,0.64
+validation,martingale,150,0.2667,0.2,0.24
+validation,overtrader,150,0.0,0.0,0.8467
+validation,novice,150,0.0467,0.0333,0.7867
+validation,all blend,644,0.0481,0.0295,0.6957
+validation,all pure,1200,0.145,0.1192,0.525
+validation,all,1844,0.1112,0.0879,0.5846
+test,conservative,150,0.48,0.4867,0.0
+test,disciplined,150,0.4533,0.4,0.0067
+test,aggressive,150,0.0533,0.0267,0.36
+test,gambler,150,0.0,0.0067,0.9267
+test,revenge,150,0.1,0.06,0.4
+test,martingale,150,0.3067,0.26,0.1933
+test,overtrader,150,0.02,0.0,0.54
+test,novice,150,0.0667,0.0533,0.6333
+test,all blend,644,0.0963,0.0885,0.5373
+test,all pure,1200,0.185,0.1617,0.3825
+test,all,1844,0.154,0.1361,0.4366

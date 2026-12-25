@@ -1,0 +1,2 @@
+Layer B (logistic regression, committed) against the LightGBM binary comparison: CV log loss of every configuration (left) and validation AUC, Brier and log loss of each family's refitted choice (right).
+Dataset e3a3-b39bbd64962b: Layer B fitted on the E4a fitting part (6,813 training traders), C chosen by 5-fold CV stratified by label and archetype (seed 42002); validation split (1,818 traders with 10+ trades), evaluated once, no recalibration. Reported only: Layer B stays logistic regression whatever this shows (decision 76).

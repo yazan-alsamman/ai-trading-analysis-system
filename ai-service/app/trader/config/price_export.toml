@@ -1,0 +1,20 @@
+# The FxPro GOLD M1 export the engine reads in development and for the generator (Component 3:
+# FxPro only, through the pluggable candle source; the production source is the team's REST
+# endpoint). Kept in TRADER_ANALYSIS_PRIVATE_DIR, never in the repo.
+#
+# Pinned by name and SHA-256 (step E2b), verified every time it is loaded, instead of a glob that
+# could match more than one export. The older export (GOLD_M1_FxPro_201601190100_202612172359.csv)
+# stays in the folder unchanged: the trader-analysis/ archive finds it with its own glob
+# "GOLD_M1_FxPro_*.csv", which this file's name does not match. docs/trader/data_sources.md
+# records both files and how they compare.
+
+# Step E8a (24 December 2026): re-pinned to the export below, before the freeze. Every bar it
+# shares with the E2b export (GOLD_M1_201601190100_202612220102.csv, SHA-256 b5243fc8...) is
+# identical except that file's own final bar; the earlier exports stay in the folder unchanged.
+
+[fxpro_export]
+file = "GOLD_M1_201601190100_202612241233.csv"
+sha256 = "65645162a960076fe0360cc849d4b4b2eae681c9b661730235bbcbdb2219167c"
+# The final bar was still forming when the file was exported (the older export's final bar
+# differs from the same minute here), so it is dropped.
+drop_last_bar = true

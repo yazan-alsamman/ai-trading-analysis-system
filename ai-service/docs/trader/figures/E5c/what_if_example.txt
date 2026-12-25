@@ -1,0 +1,2 @@
+Both decided what-if rules for one synthetic validation trader (fixed rule): balance as traded, with fixed 1% risk (approximation) and without the trades opened within 30 minutes after a loss (CSV: the report summary numbers only).
+E3a3 validation split, traders with 10 or more closed trades, through the route's run-time path (frozen score_v3, detectors and Layer B); weak points of E5c-weak-points-v2 and, for comparison, E5-weak-points-v1; nothing fitted.

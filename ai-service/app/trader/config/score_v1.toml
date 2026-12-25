@@ -1,0 +1,285 @@
+# Trader Report Scoring Engine, version 1: feature settings, detector settings and the Layer A
+# score (decisions 70-72, Amendment 4). The report records this file's SHA-256.
+#
+# FIXED IN ADVANCE. Written on 22 December 2026 before the engine ran on any report (the real
+# trader's file and the demo fixtures included). Five anchors come from the guide's Section 8.1
+# (marked "guide"); every other anchor, weight and parameter marked "chosen" was chosen from the
+# guide's text and general trading practice, never from results, and is listed as an open choice in
+# docs/trader/features.md. No value here may change after looking at results: a change is a new
+# file (score_v2.toml) with its own hash.
+#
+# Units: shares and percentages are FRACTIONS (0.01 = 1%); R is the net result divided by the
+# money at risk at entry; times are minutes or hours as named.
+
+version = "score_v1"
+
+[minimum]
+no_score_below = 10        # closed trades; fewer: no score, with a reason (decision 69)
+low_confidence_below = 30  # 10-29: low confidence; 30+: full
+
+[features]
+min_qualifying = 5            # chosen: fewest qualifying observations for a share, median or ratio
+proxy_atr_multiple = 1.0      # guide 4: a trade without a stop risks 1 x ATR(14, H1) at entry ...
+                              # ... when the trader has no stopped trade to take a median risk from
+atr_period = 14               # guide: ATR(14) on H1 (simple mean of the true range)
+ema_period = 50               # guide: H1 EMA(50)
+ema_history_bars = 150        # chosen: closed H1 bars the EMA is run over (seeded by an SMA)
+min_hourly_bars = 60          # chosen: fewer closed H1 bars before an entry: no ATR/trend there
+hourly_lookback_days = 16     # chosen: calendar days of M1 read before the first entry
+chase_window_minutes = 75     # chosen: "the last 15 bars" read as 15 M5 bars of M1 prices
+chase_min_bars = 30           # chosen: fewer M1 bars in that window (a reopen): not judged
+chase_atr_multiple = 1.5      # guide: a move of more than 1.5 ATR in the trade's direction
+news_window_minutes = 15      # guide: entries within +/-15 min of a High-impact release
+news_importance = "High"
+tp_hit_tolerance_r = 0.1      # guide: a close within 0.1 R of the target
+early_close_fraction = 0.5    # guide: a winner closed before half its planned target
+loss_beyond_sl_r = -1.2       # guide: a losing trade with R below -1.2
+streak_length = 3             # guide: 3+ consecutive losses (tilt) or wins (overconfidence)
+streak_window_hours = 2       # guide: the 2 hours after the streak
+after_loss_minutes = 30       # guide: trades opened within 30 min after a loss (pnl_after_loss);
+                              # chosen: the same window for same_side_reentry
+bootstrap_iterations = 2000   # chosen: weekly block bootstrap of mean R (edge_pvalue)
+bootstrap_seed = 20261222
+min_weeks = 4                 # chosen: fewer trading weeks: no edge_pvalue
+random_traders = 1000         # guide: 1,000 random-entry copies (skill_vs_random)
+random_seed = 20261223
+best_trades = 3               # guide: share of profit from the best 3 trades
+weekend_probe_hour = 12       # chosen: a position open at Saturday 12:00 (history clock) was
+                              # held over the weekend
+scalper_max_minutes = 15      # guide 4.6: scalper < 15 min, intraday < 1 day, swing longer
+intraday_max_minutes = 1440
+
+# chosen: sessions by UTC hour of entry, [start, end)
+[[features.session]]
+name = "asia"
+start_hour = 0
+end_hour = 7
+[[features.session]]
+name = "london"
+start_hour = 7
+end_hour = 12
+[[features.session]]
+name = "london_new_york_overlap"
+start_hour = 12
+end_hour = 16
+[[features.session]]
+name = "new_york"
+start_hour = 16
+end_hour = 21
+[[features.session]]
+name = "late"
+start_hour = 21
+end_hour = 24
+
+[detectors]
+min_trades = 10               # chosen: fewer closed trades: detectors say "not run"
+flag_min_strength = 0.5       # chosen: revenge and no-stop flag at this strength or above
+flag_min_episodes = 2         # chosen: ... and with at least this many episodes
+full_strength_episodes = 3    # chosen: martingale, grid, burst and tilt reach strength 1 here
+revenge_gap_minutes = 15      # guide 5.1
+revenge_risk_multiple = 1.3   # guide 5.1
+revenge_strength_scale = 0.3  # guide 5.1: clip((rate - baseline) / 0.3, 0, 1)
+martingale_volume_multiple = 1.5  # guide 5.2
+martingale_min_steps = 2          # guide 5.2: at least twice inside one losing streak
+grid_min_positions = 3            # guide 5.2
+burst_window_hours = 2            # guide 5.3
+burst_multiple = 3.0              # guide 5.3: more than 3 x the median per 2 hours
+tilt_daily_loss = 0.02            # guide 5.3: a daily loss larger than 2% of equity
+tilt_after_hours = 1              # guide 5.3: a burst that starts within 1 hour after it
+no_stop_strength_scale = 0.3      # chosen: clip((no-stop rate after a loss - overall) / 0.3, 0, 1)
+stop_moved_strength_share = 0.2   # chosen: strength 1 when 20% of stopped losers moved the stop away
+burst_full_share = 0.2            # chosen: strength 1 when 20% of trades sit inside bursts
+
+[score]
+# decision 72: axis weights, fixed in version 1
+[score.axes]
+risk = 30
+discipline = 20
+psychology = 20
+entry_quality = 15
+performance = 15
+
+# decision 72: caps applied after the weighted total
+[score.caps]
+martingale = 40               # the martingale detector flags
+no_stop_majority = 50         # no_sl_rate above the share below
+no_stop_majority_share = 0.5
+
+# Piecewise-linear anchors: [[value, points], ...] in order of value; points are linear between
+# anchors and held at the end anchors beyond them. weight = within the axis (chosen: all 1).
+# A feature with no entry here is descriptive: reported, never scored.
+
+[score.features.no_sl_rate]          # guide
+axis = "risk"
+weight = 1
+anchors = [[0.0, 100], [0.15, 50], [0.5, 0]]
+
+[score.features.risk_pct_median]     # guide (1% / 3% / 8%)
+axis = "risk"
+weight = 1
+anchors = [[0.01, 100], [0.03, 50], [0.08, 0]]
+
+[score.features.risk_pct_p95]        # chosen
+axis = "risk"
+weight = 1
+anchors = [[0.02, 100], [0.05, 50], [0.15, 0]]
+
+[score.features.max_loss_pct]        # chosen (worst single loss, as a positive share of equity)
+axis = "risk"
+weight = 1
+anchors = [[0.02, 100], [0.05, 50], [0.2, 0]]
+
+[score.features.planned_rr_median]   # chosen
+axis = "risk"
+weight = 1
+anchors = [[0.5, 0], [1.0, 50], [2.0, 100]]
+
+[score.features.loss_beyond_sl_rate] # chosen
+axis = "risk"
+weight = 1
+anchors = [[0.0, 100], [0.1, 50], [0.3, 0]]
+
+[score.features.max_drawdown]        # guide (5% / 15% / 40%)
+axis = "risk"
+weight = 1
+anchors = [[0.05, 100], [0.15, 50], [0.4, 0]]
+
+[score.features.exposure_peak]       # chosen
+axis = "risk"
+weight = 1
+anchors = [[0.02, 100], [0.06, 50], [0.2, 0]]
+
+[score.features.leverage_used_p95]   # chosen
+axis = "risk"
+weight = 1
+anchors = [[5.0, 100], [20.0, 50], [100.0, 0]]
+
+[score.features.lot_cv]              # chosen
+axis = "discipline"
+weight = 1
+anchors = [[0.2, 100], [0.6, 50], [1.5, 0]]
+
+[score.features.trades_per_day_cv]   # chosen
+axis = "discipline"
+weight = 1
+anchors = [[0.5, 100], [1.0, 50], [2.0, 0]]
+
+[score.features.disposition_ratio]   # guide (1.0 / 1.6 / 3.0)
+axis = "discipline"
+weight = 1
+anchors = [[1.0, 100], [1.6, 50], [3.0, 0]]
+
+[score.features.hour_entropy]        # chosen
+axis = "discipline"
+weight = 1
+anchors = [[0.5, 100], [0.75, 50], [0.95, 0]]
+
+[score.features.tp_hit_rate]         # chosen
+axis = "discipline"
+weight = 1
+anchors = [[0.0, 0], [0.2, 50], [0.4, 100]]
+
+[score.features.early_close_rate]    # chosen
+axis = "discipline"
+weight = 1
+anchors = [[0.1, 100], [0.3, 50], [0.6, 0]]
+
+[score.features.weekend_hold_rate]   # chosen
+axis = "discipline"
+weight = 1
+anchors = [[0.0, 100], [0.1, 50], [0.3, 0]]
+
+[score.features.size_after_loss]     # guide (1.0 / 1.4 / 2.0)
+axis = "psychology"
+weight = 1
+anchors = [[1.0, 100], [1.4, 50], [2.0, 0]]
+
+[score.features.reentry_gap_after_loss]  # chosen (gap after a loss / gap after a win)
+axis = "psychology"
+weight = 1
+anchors = [[0.2, 0], [0.5, 50], [1.0, 100]]
+
+[score.features.martingale_index]    # chosen
+axis = "psychology"
+weight = 1
+anchors = [[0.0, 100], [0.3, 50], [0.7, 0]]
+
+[score.features.tilt_score]          # chosen (1 = no change)
+axis = "psychology"
+weight = 1
+anchors = [[1.0, 100], [1.5, 50], [3.0, 0]]
+
+[score.features.overconfidence]      # chosen (1 = no change)
+axis = "psychology"
+weight = 1
+anchors = [[1.0, 100], [1.5, 50], [3.0, 0]]
+
+[score.features.pnl_after_loss]      # chosen (mean R after a loss minus mean R of the others)
+axis = "psychology"
+weight = 1
+anchors = [[-1.0, 0], [-0.25, 50], [0.0, 100]]
+
+[score.features.same_side_reentry]   # chosen (0.5 = a coin)
+axis = "psychology"
+weight = 1
+anchors = [[0.5, 100], [0.7, 50], [0.9, 0]]
+
+[score.features.mae_r]               # chosen (median adverse excursion, R or ATR units)
+axis = "entry_quality"
+weight = 1
+anchors = [[0.3, 100], [0.6, 50], [1.0, 0]]
+
+[score.features.entry_efficiency]    # chosen (0.5 = random)
+axis = "entry_quality"
+weight = 1
+anchors = [[0.3, 0], [0.5, 50], [0.7, 100]]
+
+[score.features.exit_efficiency]     # chosen
+axis = "entry_quality"
+weight = 1
+anchors = [[0.1, 0], [0.4, 50], [0.7, 100]]
+
+[score.features.news_entry_rate]     # chosen
+axis = "entry_quality"
+weight = 1
+anchors = [[0.02, 100], [0.1, 50], [0.3, 0]]
+
+[score.features.spread_cost_r]       # chosen
+axis = "entry_quality"
+weight = 1
+anchors = [[0.05, 100], [0.15, 50], [0.4, 0]]
+
+[score.features.chase_rate]          # chosen
+axis = "entry_quality"
+weight = 1
+anchors = [[0.05, 100], [0.15, 50], [0.4, 0]]
+
+[score.features.profit_factor]       # chosen
+axis = "performance"
+weight = 1
+anchors = [[0.6, 0], [1.1, 50], [1.8, 100]]
+
+[score.features.expectancy_r]        # chosen
+axis = "performance"
+weight = 1
+anchors = [[-0.5, 0], [0.0, 50], [0.3, 100]]
+
+[score.features.sharpe_trade]        # chosen
+axis = "performance"
+weight = 1
+anchors = [[-0.2, 0], [0.0, 50], [0.2, 100]]
+
+[score.features.edge_pvalue]         # chosen (one-sided p of mean R > 0)
+axis = "performance"
+weight = 1
+anchors = [[0.05, 100], [0.3, 50], [0.8, 0]]
+
+[score.features.skill_vs_random]     # chosen (percentile among random-direction copies, 0-1)
+axis = "performance"
+weight = 1
+anchors = [[0.2, 0], [0.5, 50], [0.9, 100]]
+
+[score.features.return_concentration]  # chosen (best 3 trades / gross profit)
+axis = "performance"
+weight = 1
+anchors = [[0.2, 100], [0.5, 50], [0.9, 0]]

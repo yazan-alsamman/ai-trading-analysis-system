@@ -1,0 +1,72 @@
+model,macro_f1,true,predicted,traders
+all (target),0.1815,,,
+all (actual),0.2244,,,
+start year,0.0278,,,
+account size,0.0521,,,
+target length,0.0278,,,
+actual length,0.0901,,,
+regime,0.1811,,,
+confusion,,conservative,conservative,109
+confusion,,conservative,disciplined,14
+confusion,,conservative,aggressive,11
+confusion,,conservative,gambler,0
+confusion,,conservative,revenge,0
+confusion,,conservative,martingale,14
+confusion,,conservative,overtrader,0
+confusion,,conservative,novice,2
+confusion,,disciplined,conservative,89
+confusion,,disciplined,disciplined,17
+confusion,,disciplined,aggressive,16
+confusion,,disciplined,gambler,0
+confusion,,disciplined,revenge,0
+confusion,,disciplined,martingale,14
+confusion,,disciplined,overtrader,5
+confusion,,disciplined,novice,9
+confusion,,aggressive,conservative,51
+confusion,,aggressive,disciplined,15
+confusion,,aggressive,aggressive,35
+confusion,,aggressive,gambler,5
+confusion,,aggressive,revenge,0
+confusion,,aggressive,martingale,23
+confusion,,aggressive,overtrader,12
+confusion,,aggressive,novice,9
+confusion,,gambler,conservative,45
+confusion,,gambler,disciplined,8
+confusion,,gambler,aggressive,25
+confusion,,gambler,gambler,1
+confusion,,gambler,revenge,0
+confusion,,gambler,martingale,17
+confusion,,gambler,overtrader,44
+confusion,,gambler,novice,10
+confusion,,revenge,conservative,57
+confusion,,revenge,disciplined,16
+confusion,,revenge,aggressive,42
+confusion,,revenge,gambler,3
+confusion,,revenge,revenge,0
+confusion,,revenge,martingale,14
+confusion,,revenge,overtrader,11
+confusion,,revenge,novice,7
+confusion,,martingale,conservative,69
+confusion,,martingale,disciplined,14
+confusion,,martingale,aggressive,29
+confusion,,martingale,gambler,4
+confusion,,martingale,revenge,0
+confusion,,martingale,martingale,22
+confusion,,martingale,overtrader,2
+confusion,,martingale,novice,10
+confusion,,overtrader,conservative,17
+confusion,,overtrader,disciplined,5
+confusion,,overtrader,aggressive,18
+confusion,,overtrader,gambler,6
+confusion,,overtrader,revenge,0
+confusion,,overtrader,martingale,11
+confusion,,overtrader,overtrader,81
+confusion,,overtrader,novice,12
+confusion,,novice,conservative,54
+confusion,,novice,disciplined,21
+confusion,,novice,aggressive,25
+confusion,,novice,gambler,3
+confusion,,novice,revenge,0
+confusion,,novice,martingale,21
+confusion,,novice,overtrader,14
+confusion,,novice,novice,12

@@ -1,0 +1,2 @@
+Pure synthetic traders per cell: archetype x target history length (rows) x start year x regime of the 20 trading days ending at the last trade (columns; trend u/d/r, volatility h/l), per split.
+After quota selection; validation starts in 2023 only and test in 2024 only, so their years are few (empty and thin cells in the strata summary).

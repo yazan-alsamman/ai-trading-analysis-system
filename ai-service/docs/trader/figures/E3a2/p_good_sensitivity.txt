@@ -1,0 +1,2 @@
+P(good) of pure traders per archetype and split with two sensitivities (same seeds re-simulated: constant spread $0.26, and swap set to 0), and P(good) by training start year.
+The label keeps the per-bar spread and the swap; sensitivities are reported only.

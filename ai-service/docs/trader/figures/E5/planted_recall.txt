@@ -1,0 +1,2 @@
+Recall (heavy variants whose planted behaviour touched enough trades to be eligible) and false rate (their clean twins) of a matching reported money weak point, H2 after-loss bursts, H3 stops, H4 irregular sessions, H6 Friday holds; careful types and all archetypes.
+Stored E4d robustness set (manifest hash checked, nothing regenerated): heavy variants without drift whose planted trades are eligible (A2), and their clean twins; Wilson 95% intervals; nothing fitted.

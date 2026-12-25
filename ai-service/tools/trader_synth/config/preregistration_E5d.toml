@@ -1,0 +1,56 @@
+# Pre-registration of step E5d: the selection of model-explanation weak points.
+#
+# Disclosed: step E5c showed that model explanations filled the weak-point list (89.5% of the
+# validation traders had one; only 23.3% of the conservative traders had no weak point at all).
+# This was seen. The two changes below are justified by earlier definitions of the project (the
+# descriptive list of features.md, and the 5-point rule of E5 A7 for Layer A weak points); they
+# are NOT tuned to a target share, and no alternative threshold is tried.
+#
+# Frozen and hashed BEFORE the new rule is computed on data; its SHA-256 (LF line ends) is in
+# docs/trader/registry.md. Everything else of E5c-weak-points-v2 stays: segments, test, stability,
+# money rule, detector weak points, ordering of money weak points, the slot rule, the mapping
+# skip, the limit of 5, the what-if list and the contributions (which gain a delta field only).
+# Nothing changes the score, type, band, grade or style change. THE TEST SPLIT IS NOT READ.
+
+[preregistration]
+id = "E5d-model-explanations-v1"
+date = "2026-12-24"
+amends = "E5c-weak-points-v2, A7 (selection of model-explanation weak points only)"
+e5c_preregistration_sha256 = "157181848da0e09b0a35ec222c155e7eb4aadf23448be6c6a09b49e6c6fd1b3d"
+score_config_sha256 = "20631ebaa7863ce809762a30a2e73952b0d8efdfc37e52adf9a676e7f985565e"
+layer_b_runtime_sha256 = "af787d371088e5cfbb3fb8f8d0150a34da37d3d78597248f2c16ff1c34f0c96c"
+classifier_runtime_sha256 = "48ebe245892faf54bf9d91c3d10bb891c0131cc33e05abe132fd91f40af8472b"
+engine_version = "trader-eval/0.6.2"
+not_yet_available = ["narrative"]
+
+# --- A1: only behaviour can be a weakness ---------------------------------------------------------
+[exclusion]
+rule = "a Layer B feature group that the project treats as descriptive is never a model-explanation weak point; it stays in scores.outcome_score.contributions"
+source = "docs/trader/features.md: every feature whose Scored column is 'desc' and the strategy profile block (descriptive, guide 4.6); plus the one-hot groups style and main_session"
+excluded_groups = [
+  "win_rate", "breakeven_wr", "realised_payoff", "trend_alignment", "trades_per_day_mean",
+  "trades_per_day_max", "mfe_r", "planned_rr_median", "tp_hit_rate", "return_concentration",
+  "median_hold_minutes", "long_share", "style", "main_session",
+]
+not_a_layer_b_input = ["edge_pvalue", "ea_share"]  # descriptive in features.md, not model inputs
+
+# --- A2: a threshold in score points ----------------------------------------------------------------
+[threshold]
+source = "E5 A7: a Layer A weak point needs at least 5 points lost; the same 5 points on the Score_B scale (Score_B = 100 x P(good))"
+delta = "delta = 100 x (sigmoid(z - c) - sigmoid(z)), z the trader's Layer B logit (intercept and E4c offset included), c the group's contribution: the Score_B points the trader would gain if that group were at the training average (z = 0 for the group, so its contribution is removed)"
+sign_note = "the step brief wrote 100 x (sigmoid(z) - sigmoid(z - c)); that expression is negative for every c < 0, so it cannot describe a gain and no group could pass 'delta >= 5 and c < 0'. The brief's own words ('how many Score_B points the trader would gain') fix the sign used here; nothing else differs"
+min_points = 5.0
+rule = "a remaining group becomes a model-explanation weak point only if c < 0 and delta >= 5"
+order = "largest delta first; ties by group name"
+unchanged = "the E5c slot rule (model explanations fill the slots after the money weak points), the mapping skip and the limit of 5"
+report = "each model-explanation weak point carries delta as evidence.outcome_score_points; scores.outcome_score.contributions gains delta for every group (signed; negative when the group raises the score)"
+replaces = "E5c's c <= -0.25 log-odds threshold and its ordering by c"
+
+# --- A3: evaluation (once, descriptive) -----------------------------------------------------------
+[evaluation]
+data = "the E3a3 validation split (traders with >= 10 trades) and the stored E4d robustness set, through the route's run-time path; E5c and E5d selections computed in the same pass from the same contributions"
+side_by_side = "E5c vs E5d: share of validation traders with a model-explanation weak point, by archetype; share with no weak point at all, by archetype; the most frequent groups as weak points; planted-behaviour tables"
+planted = "as in E5c (A11): matches on reported segment and detector weak points; model explanations fill slots only after the money weak points, so the planted tables are not expected to change"
+[expectations]
+e1 = "careful types: false rate on clean twins <= 10% for each behaviour (H2, H3, H4, H6)"
+e2 = "careful types: recall on heavy higher than the false rate for each behaviour"

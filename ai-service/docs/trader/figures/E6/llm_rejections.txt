@@ -1,0 +1,2 @@
+Live language model: outcome of every call (rate-limit or quota errors apart from model failures) and the number of rejected calls for each reason kind of the check, by language.
+Live language model (gemini-3.6-flash, temperature 0, narrative_v1.1 limits: 20 s a call, 30 s a request); 50 validation traders of dataset e3a3-b39bbd64962b (seed 60006, with prices), English and Arabic; synthetic payloads only, the test split is not read.

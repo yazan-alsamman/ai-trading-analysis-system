@@ -1,0 +1,91 @@
+{
+ "step": "E6b",
+ "config": "narrative_v1.1",
+ "split": "validation",
+ "sample_seed": 60006,
+ "traders": 50,
+ "prices": "with prices",
+ "models": [
+  "gemini-3.6-flash"
+ ],
+ "spacing_seconds": 12.0,
+ "groups": {
+  "en": {
+   "narratives": 50,
+   "first_call_not_rate_limited": 7,
+   "first_attempt_pass_rate_when_reached": 0.5714,
+   "pass_rate_after_regeneration_when_reached": 0.5714,
+   "calls": 93,
+   "first_attempt_passed": 4,
+   "first_attempt_pass_rate": 0.08,
+   "passed_after_regeneration": 4,
+   "pass_rate_after_regeneration": 0.08,
+   "regenerations": 43,
+   "template_share": 0.92,
+   "fallback_reasons": {
+    "llm_error": 43,
+    "timeout": 3
+   },
+   "call_outcomes": {
+    "passed": 4,
+    "rate_limit": 86,
+    "timeout": 3
+   },
+   "rejection_reasons": {},
+   "rate_limit_or_quota_errors": 86,
+   "answered_after_the_limit": 0,
+   "model_failures": 3,
+   "latency_answered_s": {
+    "median": 14.68,
+    "p95": 17.8,
+    "max": 18.33,
+    "n": 4
+   },
+   "latency_all_calls_s": {
+    "median": 1.41,
+    "p95": 10.05,
+    "n": 92
+   },
+   "words_llm_median": 200.5
+  },
+  "ar": {
+   "narratives": 50,
+   "first_call_not_rate_limited": 6,
+   "first_attempt_pass_rate_when_reached": 0.3333,
+   "pass_rate_after_regeneration_when_reached": 0.3333,
+   "calls": 94,
+   "first_attempt_passed": 2,
+   "first_attempt_pass_rate": 0.04,
+   "passed_after_regeneration": 2,
+   "pass_rate_after_regeneration": 0.04,
+   "regenerations": 44,
+   "template_share": 0.96,
+   "fallback_reasons": {
+    "llm_error": 44,
+    "timeout": 4
+   },
+   "call_outcomes": {
+    "passed": 2,
+    "rate_limit": 88,
+    "timeout": 4
+   },
+   "rejection_reasons": {},
+   "rate_limit_or_quota_errors": 88,
+   "answered_after_the_limit": 1,
+   "model_failures": 4,
+   "latency_answered_s": {
+    "median": 12.77,
+    "p95": 17.52,
+    "max": 18.05,
+    "n": 2
+   },
+   "latency_all_calls_s": {
+    "median": 1.42,
+    "p95": 1.79,
+    "n": 92
+   },
+   "words_llm_median": 145.5
+  }
+ },
+ "minutes": 21.8
+}

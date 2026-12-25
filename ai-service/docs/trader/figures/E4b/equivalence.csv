@@ -1,0 +1,11 @@
+model,output,split,rows,max_abs_diff,decisions_identical
+"classifier (LightGBM, isotonic, isolation forest)",calibrated_probability,train,8517,3.914923940584458e-14,True
+"classifier (LightGBM, isotonic, isolation forest)",ood_score,train,8517,0.0,True
+"classifier (LightGBM, isotonic, isolation forest)",probability,train,8517,5.551115123125783e-16,True
+"classifier (LightGBM, isotonic, isolation forest)",raw_score,train,8517,0.0,True
+"classifier (LightGBM, isotonic, isolation forest)",calibrated_probability,validation,1818,2.040034807748725e-14,True
+"classifier (LightGBM, isotonic, isolation forest)",ood_score,validation,1818,0.0,True
+"classifier (LightGBM, isotonic, isolation forest)",probability,validation,1818,5.551115123125783e-16,True
+"classifier (LightGBM, isotonic, isolation forest)",raw_score,validation,1818,0.0,True
+Layer B (logistic regression),P(good),train,8517,1.1102230246251565e-16,
+Layer B (logistic regression),P(good),validation,1818,1.1102230246251565e-16,

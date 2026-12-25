@@ -1,0 +1,2 @@
+Validation confusion matrices of the final calibrated model by history length (pure traders): counts in the cells, shading = share of the true row.
+Dataset e3a3-b39bbd64962b: models fitted on the training split minus the 20% calibration hold-out (seed 41001), chosen by grouped stratified 5-fold CV (seed 41002); validation split (1,844 traders, 1,818 with 10+ trades), evaluated once after every choice. Length = trades in the history: 10-29, 30-99, 100-299, 300+.

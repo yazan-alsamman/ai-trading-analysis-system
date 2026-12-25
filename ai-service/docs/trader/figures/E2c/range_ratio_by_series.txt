@@ -1,0 +1,2 @@
+Distribution of the release-minute M1 range divided by the median range at the same New York minute over the previous 20 trading days, by series (dotted line: ratio 2).
+Data: calendar 2026.12.22-1 rows E2001 onwards and the pinned FxPro GOLD M1 export (histogram counts only); a check, never a source; no split or seed.

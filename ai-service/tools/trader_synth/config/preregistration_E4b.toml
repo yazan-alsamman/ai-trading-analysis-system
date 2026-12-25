@@ -1,0 +1,117 @@
+# Pre-registration of step E4b: the probability floor of the trader-type classifier, the Layer B
+# outcome model (decision 76), the final score with its grade and bootstrap band (decision 77).
+#
+# Frozen and hashed BEFORE Layer B is fitted on dataset e3a3-b39bbd64962b; its SHA-256 (LF line
+# ends) is in docs/trader/registry.md. Disclosed, seen before this file was written:
+# - every E4a result (classifier CV and validation metrics, the calibration result, the bias
+#   tables, the ablation), including the 7 validation traders whose calibrated probability of a
+#   true archetype is exactly 0 (the reason for A1);
+# - the P(good) aggregates per archetype and split of the E3a / E3a3 dataset reviews
+#   (docs/trader/generator.md), which include validation and test aggregates; they were reviewed
+#   for the generator, before any model;
+# - one timing measurement of the bootstrap (A7) on a training history (no outcome read): see
+#   [bootstrap] measured.
+# No Layer B model of any kind has been fitted, and no Layer B or final-score result has been seen.
+# THE TEST SPLIT IS NOT READ IN THIS STEP: the loader refuses it.
+
+[preregistration]
+id = "E4b-final-v1"
+date = "2026-12-23"
+dataset = "e3a3-b39bbd64962b"
+score_config = "app/trader/config/score_v3.toml"
+score_config_sha256 = "20631ebaa7863ce809762a30a2e73952b0d8efdfc37e52adf9a676e7f985565e"
+classifier_preregistration = "E4a-classifier-v1"
+classifier_manifest_sha256 = "a904cdaa217cbdccc331d7133aefdfa74376d9cefdeb9a464e7416f3b8732b90"
+classifier_runtime_sha256 = "48ebe245892faf54bf9d91c3d10bb891c0131cc33e05abe132fd91f40af8472b"
+engine_version = "trader-eval/0.5"
+
+# --- A1: probability floor of the trader-type classifier ------------------------------------------
+[floor]
+value = 0.005
+rule = "after the E4a isotonic calibration and its renormalisation, every class probability below 0.005 is raised to 0.005 and the vector is renormalised to sum to 1 (so a floored value ends a little below 0.005 after the renormalisation; no value is 0)"
+reason = "an isotonic step function fitted on a finite hold-out can return exactly 0 for a class, which claims that the archetype is impossible and makes log loss unbounded for a trader of that archetype"
+disclosure = "noticed on the E4a validation result (7 of 1,818 validation traders had a calibrated probability of exactly 0 for one of their true archetypes); the committed E4a calibrator is unchanged; the floor is chosen after seeing validation, so the validation figures with the floor are post-hoc and labelled so; the test split gives the honest final number"
+reported = "validation log loss, macro F1 (pure traders), blend log loss and top-label ECE with and without the floor, labelled post-hoc"
+unclear_rule = "the 'Mixed / unclear profile' rule (top probability < 0.40 or out of distribution) is applied to the floored probabilities"
+
+# --- A2: Layer B target ---------------------------------------------------------------------------
+[target]
+column = "good"
+definition = "good = 1 if over the hidden 6-month future window the closed-balance maximum drawdown is <= 30% and the net return is > 0; a blown account (balance <= 10% of the starting balance) is good = 0, as generated (generator v1.3 [label])"
+rows = "one row per trader, blends included (one row each; a blend's archetype for stratification is its larger-weight archetype)"
+population = "classifiable traders only (at least 10 history trades), as in E4a"
+
+# --- A3: Layer B inputs ---------------------------------------------------------------------------
+[inputs]
+columns = "exactly the classifier's 94 input columns of E4a (app.trader.classifier.input_columns(), SHA-256 d426f67f99b278997f75e4c6787a9bd27f2656a2e0b38441b1ad1b0ea68c3745), so the same exclusions apply: no generator setting, no ea_share, no symbol feature, no edge_pvalue or skill_vs_random"
+
+[inputs.excluded]
+detectors = "every detector flag, strength and episode count: their thresholds and the martingale cap were selected on this training split against the generator's ground truth"
+layer_a = "the Layer A score and its axes, for the same reason; it enters the final score separately (A6)"
+classifier = "the classifier's probabilities and label: no stacking, so the two models stay independent"
+
+# --- A4: Layer B model ----------------------------------------------------------------------------
+[model]
+family = "logistic"
+penalty = "L2"
+fixed = { solver = "lbfgs", max_iter = 5000 }
+grid = { C = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0] }   # 8 values; scikit-learn 1.10 fits it as alpha = 1 / C (the same fit)
+preprocessing = "fitted inside each fold on its training rows only: median imputation of the numeric inputs, clipping of the numeric inputs to their 1st and 99th percentiles, standardisation of every column (a constant column keeps scale 1) - the E4a logistic preprocessing"
+class_weight = "none (no reweighting, so the probabilities stay calibrated)"
+seed = 42001
+
+[selection]
+data = "the E4a fitting part (80% of the classifiable training traders, the E4a hold-out split with seed 41001, reproduced and checked against the stored E4a split)"
+folds = 5
+fold_seed = 42002
+grouping = "by trader (one row per trader)"
+stratify = "label x archetype (larger-weight archetype for blends), 16 strata"
+metric = "log loss"
+rule = "the C with the lowest mean CV log loss; a tie goes to the smaller C (stronger penalty)"
+refit = "the chosen C refitted on the whole fitting part, preprocessing included"
+holdout = "the E4a calibration hold-out is used only to report Layer B's calibration (log loss, Brier, calibration curve); never to fit, choose or recalibrate"
+validation = "evaluated once, after the refit; no recalibration on validation"
+saved = "coefficients, intercept and preprocessing as JSON (numpy run time), with SHA-256 verified at load"
+
+# --- A5: comparison (reported only) ---------------------------------------------------------------
+[comparison]
+family = "lightgbm binary"
+fixed = { objective = "binary", learning_rate = 0.05, lambda_l2 = 1.0, deterministic = true, force_row_wise = true, num_threads = 4, max_rounds = 3000, early_stopping_rounds = 100, seed = 42003, verbosity = -1 }
+grid = { num_leaves = [7, 15], min_child_samples = [20, 60], feature_fraction = [0.7, 1.0] }   # 8 configurations
+early_stopping = "on an inner 15% of each fold's training traders only (stratified), never on the fold's held-out rows, the hold-out or validation"
+same_cv = "the same 5 folds and metric as A4; the best configuration refitted on the fitting part with the mean of its folds' best iterations"
+decision = "Layer B stays logistic regression whatever this shows (decision 76); the comparison is reported and not committed"
+
+# --- A6: final score and grade --------------------------------------------------------------------
+[final]
+score_a = "Layer A v3 total (after its caps), 0-100"
+score_b = "100 x P(good) from Layer B"
+formula = "final = 0.5 x score_a + 0.5 x score_b, fixed"
+grades_source = "the guide does not define grades (searched the trader-analysis guide's text in the repository and docs/trader), so the fallback scale of the E4b brief is used"
+grades = [["A", 80.0], ["B", 65.0], ["C", 50.0], ["D", 35.0], ["E", 0.0]]   # lower bounds on the unrounded final score: A >= 80, B 65-79.99, C 50-64.99, D 35-49.99, E < 35
+minimum = "fewer than 10 closed trades: no score (no Layer A, Layer B, final score, band or grade), with a reason"
+confidence = "10-29 closed trades: low confidence; 30 or more: full (decision 69)"
+not_available = "if Layer A has no total, there is no final score (the reason is given); Score_B is still shown"
+
+# --- A7: bootstrap band ---------------------------------------------------------------------------
+[bootstrap]
+resamples = 500
+seed = 20261224                 # the same fixed seed for every trader: the same upload gives the same band
+blocks = "trading days: the entry's date on the history clock"
+method = "the resampled history keeps the trader's sequence of trading days as slots; each slot is filled with the trades of one day drawn with replacement from the trader's days of the same weekday, moved by the whole number of weeks between the two dates; cash flows and the starting balance stay as they are"
+reason_for_weekday = "moving a day by whole weeks keeps weekend holds, the entry hours and sessions and the spacing of trading days; only which days' behaviour fills them is resampled"
+recomputed = "per resample: the features, the detectors, Layer A (score_v3) and Layer B, then the final score"
+reused = "per-trade facts that need prices (ATR, trend, excursions, chase, spread) and each entry's news check are computed once for the real history and reused; a resample only re-aggregates"
+in_resample = "edge_pvalue is not computed (neither a Layer A scored feature nor a Layer B input); skill_vs_random keeps its definition (1,000 random-direction copies) but is vectorised with the resample's own random stream"
+band = "5th to 95th percentile of the resamples' final scores; resamples with fewer than 10 closed trades are left out and counted; fewer than half usable: no band, with a reason"
+time_target = "at most 10 s for an 878-trade history; if 500 resamples cannot fit within 20 s, the largest number >= 200 that does, recorded as a deviation from decision 77"
+measured = "before this file was frozen: 14.9 s for 500 resamples on an 878-trade synthetic training history with prices (a training trader's 304 trades repeated in later weeks), on the development machine; the 10 s target is missed and 20 s is not passed, so the count stays 500 (no deviation from decision 77); the route timing is reported"
+
+# --- A8: metrics ----------------------------------------------------------------------------------
+[metrics]
+validation = ["AUC", "Brier score", "log loss", "calibration curve (10 equal-mass bins)"]
+by = ["archetype (larger-weight archetype for blends)", "history length (10-29, 30-99, 100-299, 300+ trades)", "history end before vs on or after 2023-10-01 (the FxPro spread break)"]
+base_rate = "share of good in the training split (classifiable) and in validation; no recalibration on validation"
+holdout = "Layer B log loss, Brier and calibration curve on the E4a hold-out (reported only)"
+comparison = "the same validation metrics for the LightGBM comparison"
+final_score = "Score_A vs Score_B, final score and grade distribution by archetype, band width by history length (validation; the band on a seeded subsample of 300 validation traders if the full set does not fit the time)"

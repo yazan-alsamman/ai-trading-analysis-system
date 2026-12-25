@@ -1,0 +1,285 @@
+# Trader Report Scoring Engine, score configuration version 2 (step E2c): feature settings,
+# detector settings and the Layer A score (decisions 70-72, 74, 83, Amendment 4). The report records
+# this file's SHA-256. score_v1.toml stays in the repository unchanged, as the record of version 1.
+#
+# Written on 22 December 2026. The v1 results on the demo fixtures and on the real trader had been
+# seen; they are NOT a criterion for any value here. Every change from v1 is justified by its
+# definition (a measurement bias across years, history lengths or trading styles, or trading
+# logic) and listed with its reason in docs/trader/features.md, "v1 -> v2 changes". Detector values
+# marked "provisional, calibrated in E3" will be chosen on synthetic TRAINING data only (step E3),
+# never on the real trader or the demo fixtures. Changing any value is a new file with a new hash.
+#
+# Units: shares and percentages are FRACTIONS (0.01 = 1%); R is the net result divided by the
+# money at risk at entry; times are minutes or hours as named.
+
+version = "score_v2"
+
+[minimum]
+no_score_below = 10        # closed trades; fewer: no score, with a reason (decision 69)
+low_confidence_below = 30  # 10-29: low confidence; 30+: full
+
+[features]
+min_qualifying = 10           # v2 (B5): the same as the engine's minimum of 10 closed trades
+proxy_atr_multiple = 1.0      # guide 4: a trade without a stop risks 1 x ATR(14, H1) at entry ...
+                              # ... when the trader has no stopped trade to take a median risk from
+atr_period = 14               # guide: ATR(14) on H1 (simple mean of the true range)
+ema_period = 50               # guide: H1 EMA(50)
+ema_history_bars = 150        # chosen: closed H1 bars the EMA is run over (seeded by an SMA)
+min_hourly_bars = 60          # chosen: fewer closed H1 bars before an entry: no ATR/trend there
+hourly_lookback_days = 16     # chosen: calendar days of M1 read before the first entry
+chase_window_minutes = 75     # chosen: "the last 15 bars" read as 15 M5 bars of M1 prices
+chase_min_bars = 30           # chosen: fewer M1 bars in that window (a reopen): not judged
+chase_atr_multiple = 1.5      # guide: a move of more than 1.5 ATR in the trade's direction
+news_window_minutes = 15      # guide: entries within +/-15 min of a High-impact release
+news_importance = "High"
+# v2 (A3): only the High series that exist on the same terms in every year 2016-2026; the FOMC
+# press conference is left out (four meetings a year before 2019, and its times are estimated)
+news_series = ["US_NFP", "US_CPI", "US_FOMC_STATEMENT", "US_GDP_ADV", "US_PCE"]
+# v2 (A2): one constant spread for spread_cost_r and the ask side of sell excursions, so that a
+# 2018 history and a 2023 history are costed alike (the export's recorded spread falls in
+# October 2023). The median per-bar spread of the pinned FxPro GOLD M1 export over the training
+# price period (decision 74), UTC dates, both ends included, rounded to $0.01; 2,461,827 bars.
+reference_spread = 0.26
+reference_spread_from = "2016-01-19"
+reference_spread_to = "2022-12-31"
+tp_hit_tolerance_r = 0.1      # guide: a close within 0.1 R of the target
+early_close_fraction = 0.5    # guide: a winner closed before half its planned target
+loss_beyond_sl_r = -1.2       # guide: a losing trade with R below -1.2
+streak_length = 3             # guide: 3+ consecutive losses (tilt) or wins (overconfidence)
+streak_window_hours = 2       # guide: the 2 hours after the streak
+after_loss_minutes = 30       # guide: trades opened within 30 min after a loss (pnl_after_loss);
+                              # chosen: the same window for same_side_reentry
+bootstrap_iterations = 2000   # chosen: weekly block bootstrap of mean R (edge_pvalue)
+bootstrap_seed = 20261222
+min_weeks = 4                 # chosen: fewer trading weeks: no edge_pvalue
+random_traders = 1000         # guide: 1,000 random-entry copies (skill_vs_random)
+random_seed = 20261223
+top_winner_share = 0.1        # v2 (B7): share of gross profit from the top 10% of winning trades
+min_winners = 20              # v2 (B7): fewer winning trades: unavailable
+weekend_probe_hour = 12       # chosen: a position open at Saturday 12:00 (history clock) was
+                              # held over the weekend
+scalper_max_minutes = 15      # guide 4.6: scalper < 15 min, intraday < 1 day, swing longer
+intraday_max_minutes = 1440
+
+# v2 (A4): sessions on each exchange's local clock with its own daylight saving, [start, end).
+# An entry inside both the London and the New York hours is "london_new_york_overlap"; inside
+# neither, it is "late" from the New York close to New York midnight, else "asia".
+[features.sessions]
+london = { zone = "Europe/London", start = "08:00", end = "17:00" }
+new_york = { zone = "America/New_York", start = "08:00", end = "17:00" }
+late = { zone = "America/New_York", start = "17:00", end = "24:00" }
+
+[detectors]
+min_trades = 10               # chosen: fewer closed trades: detectors say "not run"
+# Every threshold below is PROVISIONAL, CALIBRATED IN E3 (synthetic training data only); the
+# structure of each detector is fixed here.
+flag_min_strength = 0.5       # provisional, calibrated in E3 (revenge, no-stop)
+flag_min_episodes = 2         # provisional, calibrated in E3 (revenge, no-stop)
+full_strength_episodes = 3    # provisional, calibrated in E3: strength 1 at this many episodes
+revenge_gap_minutes = 15      # guide 5.1; provisional, calibrated in E3
+revenge_risk_multiple = 1.3   # guide 5.1; provisional, calibrated in E3
+revenge_strength_scale = 0.3  # guide 5.1; provisional, calibrated in E3
+# v2 (C1): a step needs volume >= m x the streak's last loss AND >= m x the history's median
+# volume; an episode is a losing streak with >= s steps; the flag needs >= E episodes AND an
+# escalation rate (episodes / losing streaks of length >= 2) >= r. The cap of 40 applies on the flag.
+martingale_volume_multiple = 1.5  # m: provisional, calibrated in E3
+martingale_min_steps = 2          # s: provisional, calibrated in E3
+martingale_min_episodes = 3       # E: provisional, calibrated in E3
+martingale_min_escalation = 0.25  # r: provisional, calibrated in E3
+# v2 (C2): >= 3 same-side positions each at a strictly worse entry AND averaging down without
+# protection: >= 2 of them without an initial stop, or their combined initial-stop risk above
+# 2 x the history's median per-trade risk. Flag at >= G groups.
+grid_min_positions = 3            # guide 5.2
+grid_min_unprotected = 2          # v2 (C2): positions of a group without an initial stop
+grid_risk_multiple = 2.0          # v2 (C2): combined stop risk / median per-trade risk
+grid_min_groups = 2               # G: provisional, calibrated in E3
+burst_window_hours = 2            # guide 5.3; provisional, calibrated in E3
+burst_multiple = 3.0              # guide 5.3; provisional, calibrated in E3
+tilt_daily_loss = 0.02            # guide 5.3; provisional, calibrated in E3
+tilt_after_hours = 1              # guide 5.3; provisional, calibrated in E3
+no_stop_strength_scale = 0.3      # provisional, calibrated in E3
+stop_moved_strength_share = 0.2   # provisional, calibrated in E3
+burst_full_share = 0.2            # provisional, calibrated in E3
+
+[score]
+# decision 72: axis weights, fixed in version 1
+[score.axes]
+risk = 30
+discipline = 20
+psychology = 20
+entry_quality = 15
+performance = 15
+
+# decision 72: caps applied after the weighted total
+[score.caps]
+martingale = 40               # the martingale detector flags
+no_stop_majority = 50         # no_sl_rate above the share below
+no_stop_majority_share = 0.5
+
+# Piecewise-linear anchors: [[value, points], ...] in order of value; points are linear between
+# anchors and held at the end anchors beyond them. weight = within the axis (chosen: all 1).
+# A feature with no entry here is descriptive: reported, never scored. v2 (B1, B2):
+# planned_rr_median, tp_hit_rate and edge_pvalue are descriptive.
+
+[score.features.no_sl_rate]          # guide
+axis = "risk"
+weight = 1
+anchors = [[0.0, 100], [0.15, 50], [0.5, 0]]
+
+[score.features.risk_pct_median]     # guide (1% / 3% / 8%)
+axis = "risk"
+weight = 1
+anchors = [[0.01, 100], [0.03, 50], [0.08, 0]]
+
+[score.features.risk_pct_p95]        # chosen
+axis = "risk"
+weight = 1
+anchors = [[0.02, 100], [0.05, 50], [0.15, 0]]
+
+[score.features.max_loss_pct]        # chosen (worst single loss, as a positive share of equity)
+axis = "risk"
+weight = 1
+anchors = [[0.02, 100], [0.05, 50], [0.2, 0]]
+
+[score.features.loss_beyond_sl_rate] # chosen
+axis = "risk"
+weight = 1
+anchors = [[0.0, 100], [0.1, 50], [0.3, 0]]
+
+[score.features.max_drawdown]        # guide (5% / 15% / 40%)
+axis = "risk"
+weight = 1
+anchors = [[0.05, 100], [0.15, 50], [0.4, 0]]
+
+[score.features.exposure_peak]       # chosen
+axis = "risk"
+weight = 1
+anchors = [[0.02, 100], [0.06, 50], [0.2, 0]]
+
+[score.features.leverage_used_p95]   # v2 (B4): 0.01 lot on gold needs about 18x on a small account
+axis = "risk"
+weight = 1
+anchors = [[10.0, 100], [40.0, 50], [150.0, 0]]
+
+[score.features.risk_cv]             # v2 (B3): replaces lot_cv; anchors as lot_cv
+axis = "discipline"
+weight = 1
+anchors = [[0.2, 100], [0.6, 50], [1.5, 0]]
+
+[score.features.trades_per_day_cv]   # chosen
+axis = "discipline"
+weight = 1
+anchors = [[0.5, 100], [1.0, 50], [2.0, 0]]
+
+[score.features.disposition_ratio]   # guide (1.0 / 1.6 / 3.0)
+axis = "discipline"
+weight = 1
+anchors = [[1.0, 100], [1.6, 50], [3.0, 0]]
+
+[score.features.hour_entropy]        # v2 (B6)
+axis = "discipline"
+weight = 1
+anchors = [[0.6, 100], [0.8, 50], [0.95, 0]]
+
+[score.features.early_close_rate]    # chosen
+axis = "discipline"
+weight = 1
+anchors = [[0.1, 100], [0.3, 50], [0.6, 0]]
+
+[score.features.weekend_hold_rate]   # chosen
+axis = "discipline"
+weight = 1
+anchors = [[0.0, 100], [0.1, 50], [0.3, 0]]
+
+[score.features.size_after_loss]     # guide (1.0 / 1.4 / 2.0)
+axis = "psychology"
+weight = 1
+anchors = [[1.0, 100], [1.4, 50], [2.0, 0]]
+
+[score.features.reentry_gap_after_loss]  # chosen (gap after a loss / gap after a win)
+axis = "psychology"
+weight = 1
+anchors = [[0.2, 0], [0.5, 50], [1.0, 100]]
+
+[score.features.martingale_index]    # chosen
+axis = "psychology"
+weight = 1
+anchors = [[0.0, 100], [0.3, 50], [0.7, 0]]
+
+[score.features.tilt_score]          # chosen (1 = no change)
+axis = "psychology"
+weight = 1
+anchors = [[1.0, 100], [1.5, 50], [3.0, 0]]
+
+[score.features.overconfidence]      # chosen (1 = no change)
+axis = "psychology"
+weight = 1
+anchors = [[1.0, 100], [1.5, 50], [3.0, 0]]
+
+[score.features.pnl_after_loss]      # chosen (mean R after a loss minus mean R of the others)
+axis = "psychology"
+weight = 1
+anchors = [[-1.0, 0], [-0.25, 50], [0.0, 100]]
+
+[score.features.same_side_reentry]   # chosen (0.5 = a coin)
+axis = "psychology"
+weight = 1
+anchors = [[0.5, 100], [0.7, 50], [0.9, 0]]
+
+[score.features.mae_r]               # chosen (median adverse excursion, R or ATR units)
+axis = "entry_quality"
+weight = 1
+anchors = [[0.3, 100], [0.6, 50], [1.0, 0]]
+
+[score.features.entry_efficiency]    # chosen (0.5 = random)
+axis = "entry_quality"
+weight = 1
+anchors = [[0.3, 0], [0.5, 50], [0.7, 100]]
+
+[score.features.exit_efficiency]     # chosen
+axis = "entry_quality"
+weight = 1
+anchors = [[0.1, 0], [0.4, 50], [0.7, 100]]
+
+[score.features.news_entry_rate]     # chosen
+axis = "entry_quality"
+weight = 1
+anchors = [[0.02, 100], [0.1, 50], [0.3, 0]]
+
+[score.features.spread_cost_r]       # chosen
+axis = "entry_quality"
+weight = 1
+anchors = [[0.05, 100], [0.15, 50], [0.4, 0]]
+
+[score.features.chase_rate]          # chosen
+axis = "entry_quality"
+weight = 1
+anchors = [[0.05, 100], [0.15, 50], [0.4, 0]]
+
+[score.features.profit_factor]       # chosen
+axis = "performance"
+weight = 1
+anchors = [[0.6, 0], [1.1, 50], [1.8, 100]]
+
+[score.features.expectancy_r]        # chosen
+axis = "performance"
+weight = 1
+anchors = [[-0.5, 0], [0.0, 50], [0.3, 100]]
+
+[score.features.sharpe_trade]        # chosen
+axis = "performance"
+weight = 1
+anchors = [[-0.2, 0], [0.0, 50], [0.2, 100]]
+
+[score.features.skill_vs_random]     # chosen (percentile among random-direction copies, 0-1)
+axis = "performance"
+weight = 1
+anchors = [[0.2, 0], [0.5, 50], [0.9, 100]]
+
+[score.features.return_concentration]  # v2 (B7): top 10% of winners / gross profit
+axis = "performance"
+weight = 1
+# chosen by definition: equal winners give 0.10 and an exponential spread of winners about 0.33
+# (top-p share p(1 - ln p)), so 100 points at 0.35; most of the profit from a tenth of the
+# winners (0.6) is 50, and 0.9 is 0
+anchors = [[0.35, 100], [0.6, 50], [0.9, 0]]

@@ -1,0 +1,161 @@
+# Pre-registration of step E3b: calibrating the behaviour detectors on synthetic TRAINING data and
+# freezing score configuration v3 (decisions 71, 82, 83; E3b brief).
+#
+# Frozen and hashed BEFORE any detector is computed on dataset e3a3-b39bbd64962b with any value
+# listed here; its SHA-256 (LF line ends) is in docs/trader/registry.md. Disclosed: the v2
+# provisional detector flag rates per archetype on the E3a3 training split were seen (figure
+# E3a3/detector_flags, as stored by the dataset build); no other detector result on this dataset
+# was seen. Every structure change below is decided by definition, before any calibration. The
+# ground truth is built from the GENERATOR's per-trader behaviour parameters (stored as pa_* and
+# pb_* in the private trader table); the detectors never read them.
+
+[preregistration]
+id = "E3b-detectors-v1"
+date = "2026-12-23"
+dataset = "e3a3-b39bbd64962b"
+manifest = "docs/trader/datasets/e3a3-b39bbd64962b/manifest.json"
+generator = "tools/trader_synth/config/generator_v1_3.toml"
+generator_sha256 = "1d58b2176ec471b6d27f8c927dcfc904ba6601408c0d1e628724ac18ff576c57"
+base_config = "app/trader/config/score_v2.toml"
+base_config_sha256 = "1f1828380880525641d07ea5f3106e790b15456152d585a969f2a3554366dfcf"
+new_config = "app/trader/config/score_v3.toml"   # written after selection (part B)
+new_engine_version = "trader-eval/0.4"
+
+# --- population ---------------------------------------------------------------------------------
+[population]
+selection_split = "train"            # 8,624 traders, pure and blended; the ONLY split used to choose
+evaluation_split = "validation"      # 1,844 traders; evaluated once, after selection, never to choose
+test_split = "not read in this step"
+histories = "the stored history trades of each trader, rebuilt into the engine's History exactly as the dataset build did (generator.to_history with the split's prices), and run through the engine's own detector code"
+not_run = "a detector that does not run on a trader (fewer than 10 trades, or its own reason) counts as NOT flagged"
+
+# --- ground truth (A1) --------------------------------------------------------------------------
+# Per detector, from the generator's per-trader parameters. Pure trader: its archetype's drawn
+# parameters (pa_*). Blended trader: the behaviour is present if the archetype that carries it
+# (its own drawn parameters meet the rule) has blend weight >= 0.5 (the first archetype has weight
+# w, the second 1 - w; w is drawn in [0.3, 0.7]).
+[truth]
+blend_rule = "present = (w >= 0.5 and rule(pa_*)) or (1 - w >= 0.5 and rule(pb_*))"
+
+[truth.revenge]
+rule = "revenge_rate >= 0.3"
+why = "after at least about one loss in three the generator opens a deliberate same-side re-entry within revenge_gap_minutes"
+
+[truth.martingale]
+rule = "martingale_multiplier >= 1.5 and max_steps >= 1"
+why = "the volume is multiplied by >= 1.5 per consecutive loss (the guide's 1.5-2.0 per loss)"
+
+[truth.grid]
+rule = "grid_rate >= 0.05 and grid_adds >= 1 and stop_use < 0.5"
+why = "averaging down is enabled (at least one position in twenty gets added legs) and most positions carry no stop"
+
+[truth.overtrading]
+rule = "trades_per_day >= 20"
+why = "the guide's overtrader range starts at 20 entries per trading day"
+
+[truth.tilt]
+rule = "tilt_risk_multiple >= 1.5"
+why = "risk rises by at least half while tilted after losses; generator v1.3 models no frequency increase after losses other than revenge re-entries, so the risk multiple is the only tilt parameter"
+
+[truth.no_stop]
+rule = "stop_use < 0.5"
+why = "the generated stop-use rate is below 50%"
+
+[truth.stop_moved_away]
+rule = "stop_widen_rate >= 0.1"
+why = "the generator models it: at least one stopped trade in ten has its stop moved away at the first touch (hope)"
+
+# --- detector structure for v3 (A2, A3), decided by definition ------------------------------------
+[structure.martingale]
+episode = "walking the entries in order, a trade opened during a losing streak is an escalation when its volume is >= m x the volume of the losing trade that closed last before it; an episode is a losing streak holding a run of at least s consecutive escalations (in entry order; an entry of the streak that is not an escalation ends the run)"
+removed = "v2's second condition (volume also >= m x the history's median volume): it hid the textbook doubling trader 0.5 -> 1 -> 2 -> 4 lots (found in E2c)"
+flag = "episodes >= E and escalation rate >= r"
+escalation_rate = "episodes / losing streaks of at least s losses (the streaks long enough to hold an episode); no such streak: no rate, no flag"
+calibrated = ["martingale_volume_multiple (m)", "martingale_min_steps (s)", "martingale_min_episodes (E)", "martingale_min_escalation (r)"]
+
+[structure.no_stop]
+flag = "share of trades without an initial stop (among trades whose stop at entry is known) >= q, with the engine minimum of 10 closed trades and at least 10 trades with a known stop at entry"
+strength = "the share itself"
+episodes = "the number of trades without an initial stop"
+details = "v2's measures stay as details (no-stop rate after a loss, first-trade days, stops removed in a losing streak), not used by the flag"
+why = "rate based, not count based: two forgotten stops in 300 trades are not a no-stop behaviour"
+calibrated = ["no_stop_min_share (q)"]
+
+[structure.unchanged]
+detectors = ["revenge", "grid", "overtrading", "tilt", "stop_moved_away"]
+rule = "structure as score_v2; only the thresholds below are calibrated"
+fixed = { flag_min_strength = 0.5, grid_min_positions = 3 }
+fixed_why = "flag_min_strength is shared by revenge and stop_moved_away: it stays 0.5 and each detector calibrates its own scale; grid_min_positions is the guide's definition (3 positions)"
+strength_only = ["full_strength_episodes", "burst_full_share"]  # change no flag: copied from v2
+
+[structure.return_concentration]
+change = "descriptive (reported, not scored)"
+why = "a trend-following gold trader normally earns most of the profit from a few large winners: the feature describes style, not quality (same reason as planned_rr_median in v2)"
+
+# --- candidate grids (A1) -----------------------------------------------------------------------
+# Every combination of a detector's listed values is a candidate. Each list runs from the least
+# strict to the most strict value (the tie order below).
+[grid.revenge]
+revenge_gap_minutes = [30, 15, 5]
+revenge_risk_multiple = [1.3, 1.5, 2.0]
+revenge_strength_scale = [0.1, 0.2, 0.3, 0.4]      # flag when (rate - baseline) / scale >= 0.5
+flag_min_episodes = [2, 5, 10]
+
+[grid.martingale]
+martingale_volume_multiple = [1.3, 1.5, 1.8, 2.0]
+martingale_min_steps = [2, 3]
+martingale_min_episodes = [1, 2, 3]
+martingale_min_escalation = [0.1, 0.25, 0.5]
+
+[grid.grid]
+grid_min_unprotected = [1, 2, 3]
+grid_risk_multiple = [1.5, 2.0, 3.0]
+grid_min_groups = [1, 2, 3, 5]
+
+[grid.overtrading]
+burst_window_hours = [4, 2, 1]
+burst_multiple = [3.0, 4.0, 6.0, 8.0, 12.0]
+
+[grid.tilt]
+# uses the burst values chosen for overtrading (shared by the two detectors); calibrated after it
+tilt_daily_loss = [0.01, 0.02, 0.03, 0.05]
+tilt_after_hours = [4, 2, 1]
+
+[grid.no_stop]
+no_stop_min_share = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
+
+[grid.stop_moved_away]
+stop_moved_strength_share = [0.05, 0.1, 0.2, 0.3, 0.4, 0.6]   # flag when share / value >= 0.5
+
+# --- selection rule (A1) ------------------------------------------------------------------------
+[selection]
+order = ["revenge", "martingale", "grid", "overtrading", "tilt", "no_stop", "stop_moved_away"]
+rule = "on the TRAINING split only: among the candidates whose false-positive rate on traders without the behaviour is <= 0.05, the highest F1; if no candidate reaches FPR <= 0.05, the lowest FPR (then the highest F1), reported as such"
+fpr_max = 0.05
+ties = "equal F1 (rounded to 6 decimals) goes to the stricter candidate: fewer flagged training traders, then the later candidate in the grid order (each parameter list runs least to most strict; the last-listed parameter varies fastest)"
+f1 = "2 x precision x recall / (precision + recall) on all training traders; 0 when nothing is flagged"
+validation = "precision, recall, F1 and FPR per detector with the chosen values, computed once after score_v3.toml is written and hashed"
+
+# --- score_v3 (B2) ------------------------------------------------------------------------------
+[score_v3]
+copy = "every value of score_v2.toml unchanged (anchors, axis weights, caps, features, minimum), except: the chosen detector values, the martingale and no-stop structure keys (A2), return_concentration descriptive (A3)"
+engine_version = "trader-eval/0.4"
+kept = "score_v2.toml stays unchanged as the record"
+
+[layer_a]
+check = "report only: the v3 Layer A score per archetype on the training split (pure traders) and how many traders hit each cap; if the order looks wrong (for example gambler above disciplined) it is reported, no anchor is changed in this step"
+
+[limitation]
+text = "the detectors are calibrated against our own generator's definitions; their real-world validity is checked later on the demo persona accounts"
+
+# --- figures (C) --------------------------------------------------------------------------------
+[figures]
+step = "E3b"
+notebook = "tools/trader_synth/notebooks/02_detector_calibration.ipynb"
+required = [
+    "detector_grid",          # per detector: F1 and FPR against the candidates (training), chosen marked
+    "confusion",              # per detector: truth vs flag, training and validation
+    "flag_rates_v2_v3",       # flag rate per archetype, v2 provisional vs v3 calibrated
+    "martingale_chain",       # two hand-made examples: doubling trader flagged; varying size not flagged
+    "layer_a_v3",             # v3 Layer A score per archetype (training) and cap counts
+]

@@ -1,0 +1,2 @@
+The two decided what-if rules on the validation split: the change in net P&L as a share of the starting balance, and the maximum drawdown before vs after; estimates with other trades assumed unchanged (CSV: medians, deciles and shares in account currency and drawdown fractions).
+E3a3 validation split, traders with 10 or more closed trades, through the route's run-time path (frozen score_v3, detectors and Layer B); weak points of E5c-weak-points-v2 and, for comparison, E5-weak-points-v1; nothing fitted.

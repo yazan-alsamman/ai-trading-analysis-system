@@ -1,0 +1,2 @@
+The committed FxPro demo fixtures against the synthetic 1st-99th percentile range of each scored feature: E3a2 (generator v1.2, left) and E3a3 (v1.3, right).
+Same fixtures, same analysis; feature values only, no score (o inside, x outside the range).

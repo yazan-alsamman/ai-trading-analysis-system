@@ -1,0 +1,2 @@
+P(good) of pure traders per archetype and split (bars; label from the per-bar spread) and the same traders re-simulated with the reference spread $0.26 (black ticks).
+good = future 6-month drawdown <= 30% and net return > 0, blown = 0; the sensitivity is reported only, the per-bar label stays the label.

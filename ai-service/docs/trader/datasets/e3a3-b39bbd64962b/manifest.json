@@ -1,0 +1,79 @@
+{
+  "dataset_id": "e3a3-b39bbd64962b",
+  "generator": "tools/trader_synth/config/generator_v1_3.toml",
+  "generator_version": "generator_v1.3",
+  "generator_sha256": "1d58b2176ec471b6d27f8c927dcfc904ba6601408c0d1e628724ac18ff576c57",
+  "preregistration": "tools/trader_synth/config/preregistration_E3a3.toml",
+  "preregistration_sha256": "91976a40ed327c0e1d10ee2b32baf49cbb9d64e50481607278e693742f4ad137",
+  "score_config": "score_v2",
+  "score_config_sha256": "1f1828380880525641d07ea5f3106e790b15456152d585a969f2a3554366dfcf",
+  "seeds": {
+    "train": 73301,
+    "validation": 73302,
+    "test": 73303
+  },
+  "seed_rule": "numpy.random.SeedSequence([split_seed, candidate index]) -> PCG64; a kept trader keeps its candidate index",
+  "regime_thresholds": {
+    "t_low": -0.33226478769167267,
+    "t_high": 0.5615243080594329,
+    "v_mid": 0.11842345135338411,
+    "windows": 1775,
+    "window_trading_days": 20
+  },
+  "counts": {
+    "train": {
+      "traders": 8624,
+      "pure": 5600,
+      "blend": 3024,
+      "history_trades": 869068,
+      "wall_seconds": 7714.6
+    },
+    "validation": {
+      "traders": 1844,
+      "pure": 1200,
+      "blend": 644,
+      "history_trades": 171280,
+      "wall_seconds": 613.6
+    },
+    "test": {
+      "traders": 1844,
+      "pure": 1200,
+      "blend": 644,
+      "history_trades": 155952,
+      "wall_seconds": 505.6
+    }
+  },
+  "files": {
+    "train_candidates.parquet": "41f05b66a18e5dc16dca9d101b2539bb4dd87eaa22a00d39b84684ad0d555da0",
+    "train_traders.parquet": "18063ef56e8c07b204dad585ccc36c3f85dfbc00e19fb36971404232db5c352c",
+    "train_features.parquet": "cca1b9dff8752c5c28c82731650e2a4e79c8eedf47b72c877da7b6f3e346ab31",
+    "train_trades.parquet": "c55ec7ebf1e18c6059f8febdfa85c2e95019866f09bc41da36a7818aaff032fd",
+    "validation_candidates.parquet": "65d073e0b6a3f71956b72fb902161892f28fa3c14864bba54842d2c746c2d00e",
+    "validation_traders.parquet": "6b286a2ce82f15748fbc8978b21510f40078bd0549c3e20bfc1b47e09d517795",
+    "validation_features.parquet": "65b1c46f7db28911936bd03856e4fb2a456aa8b8edbed8abf7bb9a7fa1dcdc8e",
+    "validation_trades.parquet": "0652ebf45a1277e820efde27cf864401266a8e8b782397c62048080d8a10ebe5",
+    "test_candidates.parquet": "a916f0e69a07109414205c5db5e000e2908c670a230b3b66ef7b43c6dc5fb0a0",
+    "test_traders.parquet": "112358bd44dd7f1240943ad1f8ccba49be230b96a36b288b2f76f1bff044ccf8",
+    "test_features.parquet": "6093ffd8be8cecca205ada6f72dcb78b34c39900edabf447e3e73bdc50ad3e9a",
+    "test_trades.parquet": "bc2dea13856435521725a1e0cd7b6b424d3580d6402fbe4d48ad9cc55f201a4e"
+  },
+  "processes": 12,
+  "candidates": {
+    "train": {
+      "candidates": 13804,
+      "kept": 8624,
+      "seconds": 2458.7
+    },
+    "validation": {
+      "candidates": 2956,
+      "kept": 1844,
+      "seconds": 184.3
+    },
+    "test": {
+      "candidates": 2956,
+      "kept": 1844,
+      "seconds": 151.3
+    }
+  },
+  "wall_seconds": 8833.8
+}

@@ -1,0 +1,2 @@
+Realised regime (20 trading days ending at the last trade) of pure candidates before quota selection and of kept traders after it, per split; dotted line: an even 1/6.
+Selection reads only archetype, target length, regime and year (never the label or a feature); per-archetype cell counts and year spread in the CSV (table = cells).

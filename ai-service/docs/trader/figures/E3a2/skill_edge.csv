@@ -1,0 +1,9 @@
+archetype,traders,skill_centre,skill_p5,skill_median,skill_p95,edge_target_low,edge_target_high,expectancy_measured,expectancy_p25,expectancy_median,expectancy_p75,positive_share,flag_below_10pct
+conservative,700,0.3,0.034,0.293,0.572,0.0,0.1,700,-0.0306,0.0808,0.1972,0.6743,False
+disciplined,700,0.6,0.335,0.584,0.867,0.05,0.25,699,0.0152,0.14,0.2955,0.7768,False
+aggressive,700,0.6,0.33,0.592,0.869,0.0,0.2,700,0.0338,0.1603,0.3294,0.8114,False
+gambler,700,0.2,-0.067,0.204,0.472,-0.15,0.0,652,-0.2379,-0.075,0.0228,0.2807,False
+revenge,700,0.6,0.335,0.623,0.879,0.0,0.1,700,-0.0692,0.0506,0.1903,0.6157,False
+martingale,700,0.1,-0.172,0.087,0.356,-0.05,0.05,697,-0.4387,-0.0562,0.1781,0.429,False
+overtrader,700,0.5,0.231,0.493,0.763,-0.1,-0.02,700,-0.1312,-0.067,-0.0191,0.1743,False
+novice,700,-0.3,-0.572,-0.293,-0.024,-0.3,-0.05,664,-0.5296,-0.242,-0.1015,0.0663,True

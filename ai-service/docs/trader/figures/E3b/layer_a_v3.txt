@@ -1,0 +1,2 @@
+Layer A score of score_v3 per archetype, pure training traders (left; boxes: quartiles, whiskers 1.5 IQR) and how many hit each cap with the total above it (right).
+Report only: no anchor was changed in this step. Quantiles, the v2 median as stored, and applied / binding cap counts in the CSV.

@@ -39,8 +39,10 @@ from app.live.evaluate import (
 )
 from app.news.pre_release import PreReleaseRequest, PreReleaseResponse, pre_release
 from app.scoring.size import UnknownSetup, size
+from app.trader.api import router as trader_router
 
 app = FastAPI(title="AI Trading Inference Service", version=SERVICE_VERSION)
+app.include_router(trader_router)  # POST /v1/trader/evaluate (app/trader/api.py)
 
 
 @app.get("/health")

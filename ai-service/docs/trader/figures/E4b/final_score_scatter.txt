@@ -1,0 +1,2 @@
+Score_A (Layer A, rules) against Score_B (Layer B, 100 x P(good)) on validation, per archetype: counts on a 10 x 10 grid (darker = more traders), the archetype mean (red x) and the correlation.
+Dataset e3a3-b39bbd64962b: Layer B fitted on the E4a fitting part (6,813 training traders), C chosen by 5-fold CV stratified by label and archetype (seed 42002); validation split (1,818 traders with 10+ trades), evaluated once, no recalibration. CSV: the grid counts (rows = Score_A bins, 10 points wide) and the means per archetype; no per-trader point.

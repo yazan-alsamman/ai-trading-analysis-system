@@ -1,0 +1,2 @@
+skill_vs_random of pure training traders per archetype, E3a2 (v1.2, negative skill allowed) and E3a3 (v1.3, skill never below 0), with the committed demo fixtures (lines).
+Red dashed: the random baseline 5th percentile; share of traders below it per archetype in the CSV. Feature values only, no score; the real trader is private.

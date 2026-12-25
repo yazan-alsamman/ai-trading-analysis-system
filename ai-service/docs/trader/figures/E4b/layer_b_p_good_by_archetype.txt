@@ -1,0 +1,2 @@
+Layer B on validation: the mean predicted P(good) against the observed share of good traders, per archetype (larger-weight archetype for blends).
+Dataset e3a3-b39bbd64962b: Layer B fitted on the E4a fitting part (6,813 training traders), C chosen by 5-fold CV stratified by label and archetype (seed 42002); validation split (1,818 traders with 10+ trades), evaluated once, no recalibration. The model never sees the archetype; the gaps follow the validation base rate shift.

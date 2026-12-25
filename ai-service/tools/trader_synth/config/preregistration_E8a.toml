@@ -1,0 +1,147 @@
+# Pre-registration of step E8a: the frozen engine on the test split, the no-price check, the real
+# trader and the revenge persona (decision 84, the real-data check), plus the expectations for the
+# disciplined persona (step E8b), written now.
+#
+# Frozen and hashed BEFORE the test split is opened and before any real or persona report is
+# computed with the frozen engine. Its SHA-256 (LF line ends) is in docs/trader/registry.md.
+# Every artifact that affects a score, type, band, grade, weak point or what-if is listed with
+# its hash in docs/trader/freeze_E8.md (manifest hash below). Nothing in it changes after the
+# test; any later change is reported as "after the test".
+#
+# Disclosed:
+# - The validation split was used during development (thresholds, the E4c offset, the E5
+#   decisions). Its numbers are labelled.
+# - PART 0's parse check of the revenge report (parser and History conversion only, no scoring)
+#   was run before this file: 40 closed trades, 1 trading day.
+
+[preregistration]
+id = "E8a-final-test-v1"
+date = "2026-12-24"
+freeze_manifest_sha256 = "c032904abece2e94ca3dfc5a4e6890333514bbaadc680da863ca078eb488f990"
+freeze_code_commit = "6e7f8b8"
+engine_version = "trader-eval/0.6.2"
+score_config_sha256 = "20631ebaa7863ce809762a30a2e73952b0d8efdfc37e52adf9a676e7f985565e"
+classifier_runtime_sha256 = "48ebe245892faf54bf9d91c3d10bb891c0131cc33e05abe132fd91f40af8472b"
+layer_b_runtime_sha256 = "af787d371088e5cfbb3fb8f8d0150a34da37d3d78597248f2c16ff1c34f0c96c"
+price_export_sha256 = "65645162a960076fe0360cc849d4b4b2eae681c9b661730235bbcbdb2219167c"
+calendar_version = "2026.12.22-1"
+e5d_preregistration_sha256 = "a040ee3df02570e84efd22db8c07ba6640463916b471b529cf4fa9b4de2a83eb"
+
+# --- the test split -------------------------------------------------------------------------------
+[test_split]
+dataset = "e3a3-b39bbd64962b"
+split = "test"
+start = "2024-07-01"
+end = "2025-06-30"
+opened_by = "tools/trader_synth/e8.py, command 'run', through e8.open_test_split(): the only path that reads it; classifier.read_table still refuses the split (tested)"
+opened_once = "one run computes everything; the opening time and commit are recorded in docs/trader/registry.md"
+prices = "the test price split from the pinned export (2024-07 to 2025-06; these bars are identical in every export compared)"
+per_trader = "history_from_trades -> evaluate (prices, calendar, score_v3) -> rule score (Score_A) -> classify -> Layer B -> combine -> grade -> score_band (500 resamples, seed 20261224, as served) -> style_change -> weak points (E5d) ; and again evaluate without prices -> classify, Layer B"
+validation_too = "the validation split runs through the same worker with the frozen artifacts, so test and validation numbers come from one code path"
+
+[classifier]
+population = "traders with at least 10 trades (min_trades of the runtime)"
+probabilities = "calibrated and floored (FLOOR 0.005), as served"
+labels = "the generator's archetype; a blend is the soft label w / 1 - w (classifier.Labels)"
+metrics = [
+  "macro F1 on pure traders (top class)",
+  "log loss on the soft labels (blends weighted w / 1 - w), with the floor",
+  "confusion matrix on the top class, counts and row share (pure and blend strata)",
+  "the same by history length 10-29, 30-99, 100-299, 300+",
+  "unclear rate (top probability below 0.40 or out of distribution), OOD rate, low-probability rate",
+  "accuracy of confident predictions: pure (top = archetype), blend (top is either archetype)",
+  "blend top-two match (the two archetypes are the two largest probabilities)",
+  "reliability diagram of the top class, 10 equal-width bins, and the top-class ECE",
+  "bias checks: macro F1 and log loss by start year, regime, account size bucket and sizing mode",
+]
+
+[layer_b]
+population = "traders with at least 10 trades"
+label = "the generator's good label"
+probability = "P(good) of Layer B v1.1 with the E4c intercept offset 0.6382383475996606"
+metrics = ["AUC", "Brier score", "log loss", "calibration curve (10 equal-width bins)",
+           "mean predicted vs observed rate", "the same by archetype stratum and by history length"]
+honest_check = "the E4c offset was fitted on validation, so validation calibration is in-sample; the test split is the honest check of the offset"
+
+[detectors]
+population = "every trader of the split (as E3b)"
+truth = "calibrate_detectors.truth_table: the generator's drawn parameters (pure: the archetype's; blend: an archetype with weight >= 0.5)"
+metrics = ["precision", "recall", "F1", "FPR", "counts tp fp fn tn, per detector"]
+
+[final_score]
+metrics = [
+  "Score_A vs Score_B: means, Pearson and Spearman correlation, share with |Score_A - Score_B| > 20",
+  "final score (mean, median) and grade distribution by archetype stratum",
+  "band width (high - low) median and quartiles by history length; band status and reason counts",
+  "share of point final scores inside their band [low, high]",
+]
+
+[style_change]
+metrics = ["FPR = share 'detected' on pure traders (10+ trades)",
+           "FPR = share 'detected' on blends with 60+ trades",
+           "Wilson 95% intervals; status and reason counts"]
+note = "a blend mixes two archetypes through the whole history, so 'detected' on it is a false positive (as E4e)"
+
+[weak_points]
+metrics = ["items per trader by archetype stratum (mean and 0-5 distribution)",
+           "share of traders with no weak point, by stratum",
+           "share with a money weak point, with a model-explanation weak point",
+           "segment funnel (as E5c: eligible, below the rest, before BH, after BH, stable, -1% rule)"]
+
+[no_price]
+what = "the classifier and Layer B metrics on validation AND test, with the price source removed (evaluate with candles None), next to the with-price numbers"
+metrics = ["macro F1 pure", "log loss", "unclear rate", "confident accuracy (pure)", "AUC", "Brier", "Layer B log loss", "mean predicted vs observed"]
+
+[labels]
+validation = "validation (seen during development)"
+validation_layer_b = "validation, in-sample for the E4c offset (fitted on validation after the spread break)"
+test = "test (opened once, frozen artifacts)"
+
+# --- the real trader ------------------------------------------------------------------------------
+[real_trader]
+file = "real_trader_portal_history.xlsx in TRADER_ANALYSIS_PRIVATE_DIR (the portal export)"
+path = "tools.trader_synth.portal_export.map_export -> analyse_v3_report with the pinned prices and calendar"
+outputs = "private only: TRADER_ANALYSIS_PRIVATE_DIR/results/E8a/ (report, verification table); nothing with an account number, name, server or file content is printed or committed"
+reported = ["score", "band", "grade", "top-3 type probabilities", "detectors fired", "weak-point titles", "verification result"]
+
+[verification]
+items = "up to 3 reported weak points (in report order) and every fired detector"
+independent_source = "the parsed report's Position rows: net = profit + swap + commission + fee, read from the rows, not through History or the ledger"
+checks = [
+  "every reported trade id exists among the parsed closed positions and ids are unique",
+  "weak point: count = evidence.trades; sum of independent net = evidence.net_pnl within 0.01; net_pnl_share_of_start = net / starting balance within 1e-6",
+  "weak point segment: membership recomputed by separate code from the parsed rows for weekday, direction, holding time, volume vs the median, entered within 15 minutes after a loss, stop at entry and weekend hold; set equal to the reported ids",
+  "segments that need prices or the calendar (session, trend, news) and detector episode rules: ids and their independent net are checked, membership is not recomputed (stated as such)",
+  "fired detector: every id exists; the independent net of its ids is listed; for no_stop the ids are recomputed (no stop at entry)",
+]
+pass_rule = "a check passes or fails as written; a failure is reported, the engine is not changed"
+
+# --- the revenge persona --------------------------------------------------------------------------
+[revenge_persona]
+file = "demo_revenge_2026-12-23.html.html in TRADER_ANALYSIS_PRIVATE_DIR (the user's choice; the brief named demo_revenge_2026-12-23.html)"
+path = "analyse_v3 on the file bytes with the pinned prices and calendar"
+part0 = "parsed yes, profile mt5_en, 40 closed trades, 1 trading day, balance reconstruction ok"
+expectations = [
+  "R1: the top type is revenge or martingale (the unclear flag is reported separately)",
+  "R2: the revenge or martingale detector fires",
+  "R3: the final score is below 50",
+]
+not_assessable = "with fewer than 10 trades, R1 and R3 are not assessable"
+expected_by_design = ["no band (fewer than 3 trading days)", "no segment weak points under 30 trades (not the case here: 40 trades)"]
+kind = "descriptive: one persona, no pass or fail of the engine"
+
+# --- the disciplined persona (step E8b, written now) ----------------------------------------------
+[disciplined_persona]
+expectations = [
+  "D1: the top type is disciplined or conservative (a 'cautious family' result counts)",
+  "D2: none of martingale, grid or no_stop fires",
+  "D3: its final score is above the revenge persona's (not assessable if either has no score)",
+]
+kind = "descriptive"
+
+# --- handling -------------------------------------------------------------------------------------
+[handling]
+order = "all results are written to files first and summarised at the end"
+failure = "on a failure, only the failure is fixed, the fix is recorded in docs/trader/registry.md, and the run is repeated; no metric is looked at in between"
+committed = "test-split and no-price aggregates only (docs/trader/final_test.md, docs/trader/results/E8a_aggregates.json)"
+private = "real and persona reports, their figures and the verification tables: TRADER_ANALYSIS_PRIVATE_DIR/results/E8a/"

@@ -1,0 +1,2 @@
+Per detector: ground truth (generator parameters) against the score_v3 flag, training (top, used to choose) and validation (bottom, evaluated once after selection); all traders of each split, pure and blended.
+Cells: trader counts; shading: share of the truth row. A detector that did not run counts as not flagged. Precision, recall, F1, FPR and prevalence in the CSV.

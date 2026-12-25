@@ -1,0 +1,2 @@
+Pure synthetic traders per cell: archetype x target history length (rows) x start year x realised regime (columns; trend u/d/r, volatility h/l), per split.
+Realised regime of the realised history window; empty and thin cells are listed in the strata summary (validation is 2023 only, test 2024 H2 only).

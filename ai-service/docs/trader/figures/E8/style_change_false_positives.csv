@@ -1,0 +1,7 @@
+split,group,k,n,rate,low,high
+validation,"pure, 10+ trades",4,1191,0.0034,0.0013,0.0086
+validation,"pure, 60+ trades (as E4e)",4,492,0.0081,0.0032,0.0207
+validation,"blend, 60+ trades",20,272,0.0735,0.0481,0.1108
+test,"pure, 10+ trades",5,1171,0.0043,0.0018,0.01
+test,"pure, 60+ trades (as E4e)",5,452,0.0111,0.0047,0.0256
+test,"blend, 60+ trades",15,272,0.0551,0.0337,0.089

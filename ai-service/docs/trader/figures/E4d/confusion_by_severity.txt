@@ -1,0 +1,2 @@
+Confusion matrices of the frozen classifier on non-drift robustness traders per severity: counts (top) and shares of the true row (bottom); predicted = the top class before the unclear rule.
+Robustness set of preregistration E4d-robustness-v1: 480 pure base traders (8 archetypes x 60, seed 74401), each simulated clean and with the human layer at light, medium and heavy on the same seed, validation price window; frozen models (score_v3, E4a classifier with floor, Layer B v1.1, E4c band rule), nothing fitted.

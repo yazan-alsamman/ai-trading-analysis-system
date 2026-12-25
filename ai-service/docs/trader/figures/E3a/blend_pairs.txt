@@ -1,0 +1,2 @@
+Blended traders: count per archetype pair (training) and the distribution of the blend weight w by split.
+Pre-registered: 108 / 23 / 23 per pair (35% of each split), w uniform in [0.3, 0.7], soft label (w, 1 - w).

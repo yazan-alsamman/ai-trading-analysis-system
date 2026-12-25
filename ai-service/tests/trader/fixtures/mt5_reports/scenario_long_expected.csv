@@ -1,0 +1,8 @@
+position,code,side,opened_by,order_placed_time,entry_time,exit_time,close_reason,initial_sl,final_sl,sl_status,sl_locks_profit,display_timeframe,must_fire,notes
+424750035,LB,buy,market,,2026.12.18 10:39:40,2026.12.18 11:00:42,sl,3662.67,3662.67,unchanged,false,M5,,
+424758113,LS,sell,market,,2026.12.18 10:51:41,2026.12.18 11:02:30,tp,3673.46,3673.46,unchanged,false,M5,M16,reached +1R before the target (script log)
+424771489,EX,buy,market,,2026.12.18 11:03:42,2026.12.18 11:17:21,sl,3650.31,3650.31,unchanged,false,M5,,"stop hit before +0.5R, so no manual early exit happened"
+424783784,GB,buy,market,,2026.12.18 11:15:44,2026.12.18 11:54:53,sl,3647.66,3647.66,unchanged,false,M15,M05;M13,"no target; did not reach +1R (script log); entered at 3654.93 while EX (buy, entry 3655.70) was open: real averaging down, M13 level D"
+424795450,BE,sell,market,,2026.12.18 11:27:46,2026.12.18 11:59:41,sl,3659.30,3653.30,tightened,true,M15,M16,reached +1R; stop moved to 3653.30 (profit side of entry 3653.85); closed by that stop at a small profit +0.86
+424803936,PF,buy,buy limit,2026.12.18 11:39:47,2026.12.18 11:46:16,2026.12.18 12:15:54,sl,3644.57,3644.57,unchanged,false,M5,M13;M16,"pending buy limit placed 11:39:47 at 3650.02, FILLED 11:46:16 at 3649.84; position ticket = order ticket; entered while GB (buy 3654.93) was open below its entry: M13"
+424811776,PS,buy,buy stop,2026.12.18 11:51:47,2026.12.18 11:52:45,2026.12.18 12:15:35,sl,3645.15,3645.15,unchanged,false,M5,M13;M16,"pending buy stop placed 11:51:47 at 3650.60, FILLED 11:52:45 at 3650.65; M13 vs GB (3654.93); NOT vs PF (3649.84, new fill is better)"

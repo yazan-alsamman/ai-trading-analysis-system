@@ -1,0 +1,2 @@
+Narrative template: share of texts that pass the number and wording check (left; required 100%) and the outcome status of the histories (right), per group.
+Template only (no language model), narrative_v1; 200 validation traders of dataset e3a3-b39bbd64962b (seed 60006), each with prices and with prices removed, in English and Arabic; the test split is not read.

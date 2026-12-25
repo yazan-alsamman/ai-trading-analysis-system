@@ -1,0 +1,2 @@
+Validation confusion matrices of the pure traders for each model: counts (top) and shares of the true row (bottom); the last column is the final model after isotonic calibration.
+Dataset e3a3-b39bbd64962b: models fitted on the training split minus the 20% calibration hold-out (seed 41001), chosen by grouped stratified 5-fold CV (seed 41002); validation split (1,844 traders, 1,818 with 10+ trades), evaluated once after every choice. Predicted = the top class (before the unclear rule).

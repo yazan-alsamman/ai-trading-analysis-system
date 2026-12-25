@@ -1,0 +1,2 @@
+Blended traders: share whose two most probable classes are exactly their two archetypes, by the larger blend weight.
+Dataset e3a3-b39bbd64962b: validation (2023-01 to 2024-06, seen during development, grey) and test (2024-07 to 2025-06, opened once, blue), traders with 10+ trades; frozen artifacts of freeze_E8.md, preregistration E8a-final-test-v1; nothing fitted.

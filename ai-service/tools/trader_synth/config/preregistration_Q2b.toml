@@ -1,0 +1,77 @@
+# Pre-registration of step Q2b: the fresh final check named by Q2-calibration-comparison-v1
+# (preregistration_Q2.toml, [final_check]), because step Q2a named a candidate ("none").
+#
+# Committed alone, BEFORE any trader of the fresh set is generated. The served engine stays locked:
+# nothing under ai-service/app/, no frozen file, no earlier result, documented number or dataset
+# changes. The original test split (dataset e3a3-b39bbd64962b, opened once in E8a) stays closed and
+# is NOT used; its numbers are shown next to the fresh ones as reference only.
+#
+# Disclosed, seen before this file was written: every Q2a number (validation and hold-out) and the
+# E8a test aggregates. Checked before this file was written, without generating any trader
+# (aggregates only): the pinned export has M1 bars in every month of the period, the clock table
+# and the economic calendar cover it (October and November 2025 hold few events: the releases
+# missed during the US government shutdown), and the Layer B intercept offset has no date rule.
+
+[preregistration]
+id = "Q2b-fresh-test-v1"
+date = "2026-12-24"
+parent = "Q2-calibration-comparison-v1 (tools/trader_synth/config/preregistration_Q2.toml)"
+reason = "Q2a named the candidate 'none' (raw LightGBM probabilities + 0.005 floor); Q2's final check evaluates it once on traders never seen by anyone"
+
+# --- generation ---------------------------------------------------------------------------------
+[generator]
+config = "tools/trader_synth/config/generator_v1_3.toml"
+config_sha256 = "1d58b2176ec471b6d27f8c927dcfc904ba6601408c0d1e628724ac18ff576c57"
+code = "tools/trader_synth/generator.py, quota.py and build_dataset.py (run_candidate, run_one) as committed; no change to the generator or to app/"
+pipeline = "as E3a3-dataset-v1 (preregistration_E3a3.toml, SHA-256 91976a40...ad137): candidates (factor 1.6), quota selection, strata, regime and label rules, score_v2 features in the stored tables; only the split, its period, its seed and its name differ"
+helper = "tools/trader_synth/q2b.py drives it with its own price cache (TRADER_ANALYSIS_PRIVATE_DIR/synthetic/cache_q2b/), so no existing cache or dataset is touched"
+
+[split]
+name = "fresh"
+start = "2025-07-01"
+end = "2026-11-30"
+seed = 20261224                      # set by the owner; never changed, never tried with another value
+trader_ids = "fresh-<index, 5 digits>"
+seed_rule = "numpy.random.SeedSequence([20261224, candidate index]) -> PCG64, as E3a3"
+history_end_latest = "2026-05-31 (split end minus 6 months); the 6-month future window ends by 2026-11-30"
+after = "after the training (to 2022-12-31), validation (to 2024-06-30) and original test (to 2025-06-30) periods"
+
+[prices]
+file = "GOLD_M1_201601190100_202612241233.csv"
+sha256 = "65645162a960076fe0360cc849d4b4b2eae681c9b661730235bbcbdb2219167c"
+reader = "the engine's pinned reader (app/trader/config/price_export.toml), which checks the SHA-256; bars of the split period only"
+regime_thresholds = "from the TRAINING price period (2016-01-19 to 2022-12-31) as in E3a3; recomputed and required to equal the E3a3 manifest's values, else stop"
+
+[counts]
+# the original test split: 1,844 traders (E8a_aggregates.json test.traders; e3a3 manifest counts.test)
+pure_per_archetype = 150
+blends_per_pair = 23
+pure = 1200
+blends = 644
+total = 1844
+blend_weight = [0.3, 0.7]
+classifiable = "traders with 10+ history trades; not fixed in advance (the original test had 1,800: 1,171 pure, 629 blends); reported"
+
+[dataset]
+id = "q2b-<first 12 hex of SHA-256(generator SHA-256 + this file's SHA-256)>, build_dataset.dataset_id"
+storage = "TRADER_ANALYSIS_PRIVATE_DIR/synthetic/<id>/ only (Parquet, manifest.json); e3a3-b39bbd64962b is never written; the committed copy holds hashes and counts only (docs/trader/datasets/<id>/manifest.json)"
+restart = "if generation stops part way it is rerun with the same seed and configuration; nothing is evaluated until it is complete"
+checks = "before evaluation: no trader id or seed shared with e3a3-b39bbd64962b; every history trade opens and closes, and every future window ends, inside 2025-07-01 to 2026-11-30; counts per archetype and the pure / blend mix equal [counts]"
+
+# --- evaluation ---------------------------------------------------------------------------------
+[opening]
+log = "tools/trader_synth/experimental/q2/fresh_test_opening.log: UTC time, commit and this file's SHA-256, written once before the evaluation; the E8a opening log is not touched and keeps exactly one entry"
+
+[evaluate]
+once = "each of (a) and (b) is evaluated exactly once, on the same fresh traders, in notebook tools/trader_synth/notebooks/12_fresh_test.ipynb"
+chain = "per trader: history rebuilt from the stored trades with the split's prices (generator.history_from_trades), app.trader.engine.evaluate with score_v3 (the frozen engine, as E8a), then the served models"
+served = "(a) the served engine: TraderClassifier.classify (isotonic + 0.005 floor, OOD and the 0.40 unclear rule); Layer B P(good); the final score, grade and bootstrap band; the price guard as served (app.trader.price_guard.check: Layer B, final score and band withheld when it says so)"
+candidate = "(b) the Q2a candidate: the frozen raw LightGBM probabilities with no calibrator (tools/trader_synth/experimental/q2/calibrator_none.json, checked against its manifest SHA-256), then app.trader.classifier.floor_probabilities; the same frozen OOD rule and 0.40 threshold"
+classifier_metrics = "for (a) and (b), traders with 10+ trades: macro F1 and per-class F1 (pure traders, top class), weighted soft-label log loss, Brier (sum over classes of squared error against the label mass), top-label ECE (10 equal-width bins), coverage and confident accuracy (pure and blend), the confusion matrix; definitions as E4a / E8a / Q2a"
+served_metrics = "for (a) only, as reported in E8a: Layer B n, base rate (observed share good), mean predicted P(good), AUC, Brier, log loss and the 10-bin calibration table; the final score: traders scored, mean Score_A and Score_B, Pearson and Spearman of A and B, share |A - B| > 20, band reasons, share of point scores inside their band; plus the number of traders the price guard withheld"
+figures = "docs/trader/figures/Q2b/: confusion matrices and reliability diagrams for (a) and (b)"
+reference = "the original E8a test numbers, read from docs/trader/results/E8a_aggregates.json, shown side by side as reference only"
+results = "aggregates only: docs/trader/results/Q2b_fresh_test.json"
+
+[decision]
+rule = "none: no result of Q2b switches the served engine; the numbers are reported to the owner, who decides"

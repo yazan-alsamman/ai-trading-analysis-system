@@ -1,0 +1,2 @@
+The score_v3 martingale chain on two invented histories: a doubling trader (0.5 -> 1 -> 2 lots lost, 4 won, three times) is flagged; a trader whose size goes up and down inside losing streaks is not.
+Red: losing trade, green: winning; black edge: trade named in an episode. v3: a run of >= 3 consecutive escalations, each >= 2 x the losing trade before it, inside one losing streak.

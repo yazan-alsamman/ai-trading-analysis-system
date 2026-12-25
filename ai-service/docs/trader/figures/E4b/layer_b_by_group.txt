@@ -1,0 +1,2 @@
+Layer B validation AUC, Brier and log loss by archetype (larger-weight archetype for blends), by history length and before vs on or after 2023-10-01 (history end), for the logistic regression and the LightGBM comparison.
+Dataset e3a3-b39bbd64962b: Layer B fitted on the E4a fitting part (6,813 training traders), C chosen by 5-fold CV stratified by label and archetype (seed 42002); validation split (1,818 traders with 10+ trades), evaluated once, no recalibration. CSV: n, base rate and mean prediction per group too.

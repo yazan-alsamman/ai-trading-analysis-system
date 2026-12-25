@@ -1,0 +1,8063 @@
+{
+ "header": {
+  "report_schema_version": "1",
+  "generated_at": "2026-12-18T12:00:00Z",
+  "versions": {
+   "parser": "mt5_report_parser/1",
+   "rules_config": "rules_v1",
+   "calendar": {
+    "version": "2026.12.22-1",
+    "coverage_from": "2016-01-19",
+    "coverage_to": "2026-12-31"
+   },
+   "candle_source": {
+    "name": "fxpro export",
+    "offset_table_method": "server clock measured weekly from the daily gold reopen (18:00 New York)",
+    "offset_table_periods": 23,
+    "offset_table_unexplained_changes": 0
+   }
+  },
+  "feature_set": {
+   "value": null,
+   "reason": "milestone 2"
+  },
+  "label_definition": {
+   "value": null,
+   "reason": "milestone 2"
+  },
+  "model": {
+   "value": null,
+   "reason": "milestone 2"
+  }
+ },
+ "input_summary": {
+  "report_format": "html",
+  "language_profile": "mt5_en",
+  "broker_company": "FxPro Markets Ltd.",
+  "server": "FxPro-MT5 Demo",
+  "period": {
+   "first_deal": "2026-12-17T17:20:29",
+   "last_deal": "2026-12-18T14:44:23",
+   "basis": "report server time, as written"
+  },
+  "currency": "USD",
+  "account_type": "demo",
+  "margin_mode": "Hedge",
+  "account_masked": "****0001",
+  "counts": {
+   "positions_closed": 41,
+   "positions_open": 0,
+   "orders": 86,
+   "deals": 84,
+   "balance_rows": 1,
+   "working_orders": 0
+  }
+ },
+ "data_quality": {
+  "issues": [
+   {
+    "code": "summary_bars_removed",
+    "severity": "info",
+    "section": "Candles",
+    "row": null,
+    "message": "54 summary bars removed from 2017."
+   },
+   {
+    "code": "summary_bars_removed",
+    "severity": "info",
+    "section": "Candles",
+    "row": null,
+    "message": "247 summary bars removed from 2018."
+   },
+   {
+    "code": "summary_bars_removed",
+    "severity": "info",
+    "section": "Candles",
+    "row": null,
+    "message": "254 summary bars removed from 2019."
+   },
+   {
+    "code": "summary_bars_removed",
+    "severity": "info",
+    "section": "Candles",
+    "row": null,
+    "message": "239 summary bars removed from 2020."
+   },
+   {
+    "code": "summary_bars_removed",
+    "severity": "info",
+    "section": "Candles",
+    "row": null,
+    "message": "243 summary bars removed from 2021."
+   },
+   {
+    "code": "summary_bars_removed",
+    "severity": "info",
+    "section": "Candles",
+    "row": null,
+    "message": "198 summary bars removed from 2022."
+   }
+  ],
+  "time_offsets": [
+   {
+    "name": "winter 2026-2027",
+    "start": "2026-10-25",
+    "end": "2027-03-28",
+    "status": "resolved",
+    "offset": 2,
+    "fills": 81,
+    "matches": 80,
+    "match_rate": 0.9877,
+    "runner_up": -4,
+    "runner_up_matches": 29,
+    "confidence": "high",
+    "timestamp_grade": "B",
+    "method": "fills inside the M1 bar at that minute",
+    "note": "",
+    "candidates": [
+     {
+      "offset": -12,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 18,
+      "matches": 0,
+      "rate": 0.0,
+      "competes": true
+     },
+     {
+      "offset": -11,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 16,
+      "matches": 0,
+      "rate": 0.0,
+      "competes": true
+     },
+     {
+      "offset": -10,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 6,
+      "matches": 0,
+      "rate": 0.0,
+      "competes": true
+     },
+     {
+      "offset": -9,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 4,
+      "matches": 3,
+      "rate": 0.037,
+      "competes": true
+     },
+     {
+      "offset": -8,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 4,
+      "matches": 2,
+      "rate": 0.0247,
+      "competes": true
+     },
+     {
+      "offset": -7,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 0,
+      "matches": 0,
+      "rate": 0.0,
+      "competes": true
+     },
+     {
+      "offset": -6,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 0,
+      "matches": 0,
+      "rate": 0.0,
+      "competes": true
+     },
+     {
+      "offset": -5,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 0,
+      "matches": 4,
+      "rate": 0.0494,
+      "competes": true
+     },
+     {
+      "offset": -4,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 0,
+      "matches": 29,
+      "rate": 0.358,
+      "competes": true
+     },
+     {
+      "offset": -3,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 0,
+      "matches": 0,
+      "rate": 0.0,
+      "competes": true
+     },
+     {
+      "offset": -2,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 6,
+      "matches": 2,
+      "rate": 0.0247,
+      "competes": true
+     },
+     {
+      "offset": -1,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 55,
+      "matches": 0,
+      "rate": 0.0,
+      "competes": true
+     },
+     {
+      "offset": 0,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 0,
+      "matches": 3,
+      "rate": 0.037,
+      "competes": true
+     },
+     {
+      "offset": 1,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 2,
+      "matches": 6,
+      "rate": 0.0741,
+      "competes": true
+     },
+     {
+      "offset": 2,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 0,
+      "matches": 80,
+      "rate": 0.9877,
+      "competes": true
+     },
+     {
+      "offset": 3,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 0,
+      "matches": 0,
+      "rate": 0.0,
+      "competes": true
+     },
+     {
+      "offset": 4,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 0,
+      "matches": 0,
+      "rate": 0.0,
+      "competes": true
+     },
+     {
+      "offset": 5,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 0,
+      "matches": 0,
+      "rate": 0.0,
+      "competes": true
+     },
+     {
+      "offset": 6,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 0,
+      "matches": 0,
+      "rate": 0.0,
+      "competes": true
+     },
+     {
+      "offset": 7,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 0,
+      "matches": 0,
+      "rate": 0.0,
+      "competes": true
+     },
+     {
+      "offset": 8,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 0,
+      "matches": 0,
+      "rate": 0.0,
+      "competes": true
+     },
+     {
+      "offset": 9,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 0,
+      "matches": 0,
+      "rate": 0.0,
+      "competes": true
+     },
+     {
+      "offset": 10,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 0,
+      "matches": 0,
+      "rate": 0.0,
+      "competes": true
+     },
+     {
+      "offset": 11,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 0,
+      "matches": 0,
+      "rate": 0.0,
+      "competes": true
+     },
+     {
+      "offset": 12,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 2,
+      "matches": 0,
+      "rate": 0.0,
+      "competes": true
+     },
+     {
+      "offset": 13,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 10,
+      "matches": 0,
+      "rate": 0.0,
+      "competes": true
+     },
+     {
+      "offset": 14,
+      "known": 81,
+      "unknown": 0,
+      "closed_market": 2,
+      "matches": 0,
+      "rate": 0.0,
+      "competes": true
+     }
+    ]
+   }
+  ],
+  "timestamp_grades": {
+   "B": 40,
+   "C": 0,
+   "basis": "B: the report's time offset is resolved from its own fills; C: unresolved"
+  },
+  "context_grades": {
+   "B": 40,
+   "C": 0
+  },
+  "price_badges": {
+   "ok": 40
+  },
+  "balance_chain": {
+   "status": "matched",
+   "ok": true,
+   "anchor": {
+    "value": 0.0,
+    "level": "C"
+   },
+   "final": {
+    "value": 9666.32,
+    "level": "C"
+   }
+  },
+  "contract_sizes": [
+   {
+    "symbol": "EURUSD",
+    "size": {
+     "value": 100000.0,
+     "level": "D"
+    },
+    "positions_used": 1,
+    "config_version": "rules_v1"
+   },
+   {
+    "symbol": "GOLD",
+    "size": {
+     "value": 100.0,
+     "level": "D"
+    },
+    "positions_used": 38,
+    "config_version": "rules_v1"
+   }
+  ],
+  "cash_flow_categories": {
+   "external_deposit": 1
+  },
+  "excluded": {
+   "non_gold_positions": 1,
+   "positions_not_evaluated": 0,
+   "trades_without_resolved_offset": 0,
+   "reasons": {
+    "non_gold_positions": "gold positions only for rules; non-gold kept for equity",
+    "positions_not_evaluated": "a position with missing cells",
+    "trades_without_resolved_offset": "listed, not drawn: no chart data"
+   }
+  },
+  "candle_source": {
+   "name": "fxpro export",
+   "offset_table_method": "server clock measured weekly from the daily gold reopen (18:00 New York)",
+   "offset_table_periods": 23,
+   "offset_table_unexplained_changes": 0
+  }
+ },
+ "rules": {
+  "config_version": "rules_v1",
+  "timestamp_grade": "B",
+  "calendar_version": "2026.12.22-1",
+  "results": [
+   {
+    "id": "M01#1",
+    "rule": "M01",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424291450
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "HIGH",
+    "severity": "HIGH",
+    "kind": "objective_error",
+    "levels": {
+     "stop": "C"
+    },
+    "message": "This trade had no stop loss at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M01#2",
+    "rule": "M01",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424332611
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "HIGH",
+    "severity": "HIGH",
+    "kind": "objective_error",
+    "levels": {
+     "stop": "C"
+    },
+    "message": "This trade had no stop loss at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M01#3",
+    "rule": "M01",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424332847
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "HIGH",
+    "severity": "HIGH",
+    "kind": "objective_error",
+    "levels": {
+     "stop": "C"
+    },
+    "message": "This trade had no stop loss at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M01#4",
+    "rule": "M01",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424938431
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "HIGH",
+    "severity": "HIGH",
+    "kind": "objective_error",
+    "levels": {
+     "stop": "P"
+    },
+    "message": "This trade had no stop loss at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M01#5",
+    "rule": "M01",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424938537
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "HIGH",
+    "severity": "HIGH",
+    "kind": "objective_error",
+    "levels": {
+     "stop": "P"
+    },
+    "message": "This trade had no stop loss at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M02#1",
+    "rule": "M02",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424333135
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "MEDIUM",
+    "severity": "MEDIUM",
+    "kind": "risk_warning",
+    "levels": {
+     "stop": "C"
+    },
+    "message": "The stop loss was added after entry; when it was added is not in the report.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M03#1",
+    "rule": "M03",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424333411
+     ],
+     "day": null
+    },
+    "measured": 6.4675069865044605,
+    "threshold": 5.0,
+    "band": "HIGH",
+    "severity": "HIGH",
+    "kind": "objective_error",
+    "levels": {
+     "risk_pct": "D"
+    },
+    "message": "The stop put 6.5% of equity at risk, above 5%.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M03#2",
+    "rule": "M03",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424333598
+     ],
+     "day": null
+    },
+    "measured": 12.299962367395926,
+    "threshold": 10.0,
+    "band": "CRITICAL",
+    "severity": "CRITICAL",
+    "kind": "objective_error",
+    "levels": {
+     "risk_pct": "D"
+    },
+    "message": "The stop put 12.3% of equity at risk, above 10%.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M04#1",
+    "rule": "M04",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424333902
+     ],
+     "day": null
+    },
+    "measured": 0.4854368932038749,
+    "threshold": 1.0,
+    "band": "MEDIUM",
+    "severity": "MEDIUM",
+    "kind": "risk_warning",
+    "levels": {
+     "planned_rr": "D"
+    },
+    "message": "The target was 0.49 times the risk, below 1.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M04#2",
+    "rule": "M04",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424335660
+     ],
+     "day": null
+    },
+    "measured": 0.09523809523816398,
+    "threshold": 1.0,
+    "band": "MEDIUM",
+    "severity": "MEDIUM",
+    "kind": "risk_warning",
+    "levels": {
+     "planned_rr": "D"
+    },
+    "message": "The target was 0.10 times the risk, below 1.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#1",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424291450
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#2",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424291452
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#3",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424332611
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#4",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424332847
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#5",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424333135
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#6",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424334014
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#7",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424334082
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#8",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424334164
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#9",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424334223
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#10",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424334264
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#11",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424334322
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#12",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424334383
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#13",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424334468
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#14",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424334516
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#15",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424334625
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#16",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424334724
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#17",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424334730
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#18",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424334859
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#19",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424335156
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#20",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424335349
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#21",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424337594
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#22",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424783784
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "C"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#23",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424938431
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "P"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M05#24",
+    "rule": "M05",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424938537
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "INFO",
+    "severity": "INFO",
+    "kind": "info",
+    "levels": {
+     "target": "P"
+    },
+    "message": "This trade had no take profit at any time.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {}
+   },
+   {
+    "id": "M07#1",
+    "rule": "M07",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "burst",
+     "positions": [
+      424331707,
+      424331944,
+      424332229,
+      424332611,
+      424332847,
+      424333135,
+      424333411,
+      424333598,
+      424333902,
+      424334014,
+      424334082,
+      424334164,
+      424334223,
+      424334264,
+      424334322,
+      424334383,
+      424334468,
+      424334516,
+      424334625,
+      424334724,
+      424334730,
+      424334859,
+      424335156,
+      424335349,
+      424335660,
+      424337543,
+      424337594
+     ],
+     "day": null
+    },
+    "measured": 27,
+    "threshold": 5,
+    "band": "MEDIUM",
+    "severity": "HIGH",
+    "kind": "behavioural_warning",
+    "levels": {
+     "position 424331707": "C",
+     "position 424331944": "C",
+     "position 424332229": "C",
+     "position 424332611": "C",
+     "position 424332847": "C",
+     "position 424333135": "C",
+     "position 424333411": "C",
+     "position 424333598": "C",
+     "position 424333902": "C",
+     "position 424334014": "C",
+     "position 424334082": "C",
+     "position 424334164": "C",
+     "position 424334223": "C",
+     "position 424334264": "C",
+     "position 424334322": "C",
+     "position 424334383": "C",
+     "position 424334468": "C",
+     "position 424334516": "C",
+     "position 424334625": "C",
+     "position 424334724": "C",
+     "position 424334730": "C",
+     "position 424334859": "C",
+     "position 424335156": "C",
+     "position 424335349": "C",
+     "position 424335660": "C",
+     "position 424337543": "C",
+     "position 424337594": "C"
+    },
+    "message": "27 entries within a short burst (5 or more in 10 minutes).",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": true,
+    "provisional": false,
+    "details": {
+     "minutes": 10
+    }
+   },
+   {
+    "id": "M09#1",
+    "rule": "M09",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424331707
+     ],
+     "day": null
+    },
+    "measured": 19.0,
+    "threshold": 1.5,
+    "band": "MEDIUM",
+    "severity": "HIGH",
+    "kind": "behavioural_warning",
+    "levels": {
+     "entry": "C",
+     "losing trade": "C"
+    },
+    "message": "After a losing trade, the next entry was 19.0 times its size.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": true,
+    "provisional": false,
+    "details": {
+     "losing_position": 424291440
+    }
+   },
+   {
+    "id": "M09#2",
+    "rule": "M09",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424333411
+     ],
+     "day": null
+    },
+    "measured": 19.9,
+    "threshold": 1.5,
+    "band": "MEDIUM",
+    "severity": "HIGH",
+    "kind": "behavioural_warning",
+    "levels": {
+     "entry": "C",
+     "losing trade": "C"
+    },
+    "message": "After a losing trade, the next entry was 19.9 times its size.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": true,
+    "provisional": false,
+    "details": {
+     "losing_position": 424333135
+    }
+   },
+   {
+    "id": "M09#3",
+    "rule": "M09",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424334082
+     ],
+     "day": null
+    },
+    "measured": 2.0,
+    "threshold": 1.5,
+    "band": "MEDIUM",
+    "severity": "HIGH",
+    "kind": "behavioural_warning",
+    "levels": {
+     "entry": "C",
+     "losing trade": "C"
+    },
+    "message": "After a losing trade, the next entry was 2.0 times its size.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": true,
+    "provisional": false,
+    "details": {
+     "losing_position": 424334014
+    }
+   },
+   {
+    "id": "M09#4",
+    "rule": "M09",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424334164
+     ],
+     "day": null
+    },
+    "measured": 2.0,
+    "threshold": 1.5,
+    "band": "MEDIUM",
+    "severity": "HIGH",
+    "kind": "behavioural_warning",
+    "levels": {
+     "entry": "C",
+     "losing trade": "C"
+    },
+    "message": "After a losing trade, the next entry was 2.0 times its size.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": true,
+    "provisional": false,
+    "details": {
+     "losing_position": 424334082
+    }
+   },
+   {
+    "id": "M09#5",
+    "rule": "M09",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424334724
+     ],
+     "day": null
+    },
+    "measured": 10.0,
+    "threshold": 1.5,
+    "band": "MEDIUM",
+    "severity": "HIGH",
+    "kind": "behavioural_warning",
+    "levels": {
+     "entry": "C",
+     "losing trade": "C"
+    },
+    "message": "After a losing trade, the next entry was 10.0 times its size.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": true,
+    "provisional": false,
+    "details": {
+     "losing_position": 424334625
+    }
+   },
+   {
+    "id": "M09#6",
+    "rule": "M09",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424334859
+     ],
+     "day": null
+    },
+    "measured": 2.0,
+    "threshold": 1.5,
+    "band": "MEDIUM",
+    "severity": "HIGH",
+    "kind": "behavioural_warning",
+    "levels": {
+     "entry": "C",
+     "losing trade": "C"
+    },
+    "message": "After a losing trade, the next entry was 2.0 times its size.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": true,
+    "provisional": false,
+    "details": {
+     "losing_position": 424334724
+    }
+   },
+   {
+    "id": "M11#1",
+    "rule": "M11",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424334082
+     ],
+     "day": null
+    },
+    "measured": 6,
+    "threshold": 3,
+    "band": "MEDIUM",
+    "severity": "MEDIUM",
+    "kind": "behavioural_warning",
+    "levels": {
+     "entry": "C",
+     "losing trade": "C"
+    },
+    "message": "After 6 losses in a row, the next entry came unusually fast or with a bigger size.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {
+     "gap_seconds": 4.0,
+     "fast_gap_seconds": 3.0,
+     "faster": false,
+     "bigger": true,
+     "max_gap_hours": 4,
+     "closure_checked": true
+    }
+   },
+   {
+    "id": "M11#2",
+    "rule": "M11",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424334164
+     ],
+     "day": null
+    },
+    "measured": 7,
+    "threshold": 3,
+    "band": "MEDIUM",
+    "severity": "MEDIUM",
+    "kind": "behavioural_warning",
+    "levels": {
+     "entry": "C",
+     "losing trade": "C"
+    },
+    "message": "After 7 losses in a row, the next entry came unusually fast or with a bigger size.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {
+     "gap_seconds": 3.0,
+     "fast_gap_seconds": 3.0,
+     "faster": false,
+     "bigger": true,
+     "max_gap_hours": 4,
+     "closure_checked": true
+    }
+   },
+   {
+    "id": "M11#3",
+    "rule": "M11",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424334724
+     ],
+     "day": null
+    },
+    "measured": 7,
+    "threshold": 3,
+    "band": "MEDIUM",
+    "severity": "MEDIUM",
+    "kind": "behavioural_warning",
+    "levels": {
+     "entry": "C",
+     "losing trade": "C"
+    },
+    "message": "After 7 losses in a row, the next entry came unusually fast or with a bigger size.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {
+     "gap_seconds": 5.0,
+     "fast_gap_seconds": 3.0,
+     "faster": false,
+     "bigger": true,
+     "max_gap_hours": 4,
+     "closure_checked": true
+    }
+   },
+   {
+    "id": "M11#4",
+    "rule": "M11",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424334859
+     ],
+     "day": null
+    },
+    "measured": 9,
+    "threshold": 3,
+    "band": "MEDIUM",
+    "severity": "MEDIUM",
+    "kind": "behavioural_warning",
+    "levels": {
+     "entry": "C",
+     "losing trade": "C"
+    },
+    "message": "After 9 losses in a row, the next entry came unusually fast or with a bigger size.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {
+     "gap_seconds": 4.0,
+     "fast_gap_seconds": 3.0,
+     "faster": false,
+     "bigger": true,
+     "max_gap_hours": 4,
+     "closure_checked": true
+    }
+   },
+   {
+    "id": "M13#1",
+    "rule": "M13",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424783784
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "MEDIUM",
+    "severity": "MEDIUM",
+    "kind": "risk_warning",
+    "levels": {
+     "fills": "D",
+     "entry": "C",
+     "position 424771489": "C"
+    },
+    "message": "A trade was added in the same direction while an earlier one was losing.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {
+     "earlier": [
+      424771489
+     ],
+     "decided_by": "fills"
+    }
+   },
+   {
+    "id": "M13#2",
+    "rule": "M13",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424803936
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "MEDIUM",
+    "severity": "MEDIUM",
+    "kind": "risk_warning",
+    "levels": {
+     "fills": "D",
+     "entry": "C",
+     "position 424783784": "C"
+    },
+    "message": "A trade was added in the same direction while an earlier one was losing.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {
+     "earlier": [
+      424783784
+     ],
+     "decided_by": "fills"
+    }
+   },
+   {
+    "id": "M13#3",
+    "rule": "M13",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424811776
+     ],
+     "day": null
+    },
+    "measured": null,
+    "threshold": null,
+    "band": "MEDIUM",
+    "severity": "MEDIUM",
+    "kind": "risk_warning",
+    "levels": {
+     "fills": "D",
+     "entry": "C",
+     "position 424783784": "C"
+    },
+    "message": "A trade was added in the same direction while an earlier one was losing.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {
+     "earlier": [
+      424783784
+     ],
+     "decided_by": "fills"
+    }
+   },
+   {
+    "id": "M16#1",
+    "rule": "M16",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424291452
+     ],
+     "day": null
+    },
+    "measured": 0.01,
+    "threshold": null,
+    "band": "MEDIUM",
+    "severity": "MEDIUM",
+    "kind": "behavioural_warning",
+    "levels": {
+     "entry": "C",
+     "position 424291440": "C",
+     "position 424291450": "C"
+    },
+    "message": "A sell was opened while 424291440, 424291450 stayed open the other way (net +0.01 lots); both were open together 1.18 minutes.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {
+     "side": "sell",
+     "opposite": "424291440, 424291450",
+     "opposite_positions": [
+      424291440,
+      424291450
+     ],
+     "net": 0.01,
+     "together": "1.18 minutes",
+     "together_minutes": {
+      "424291440": 1.18,
+      "424291450": 1.18
+     }
+    }
+   },
+   {
+    "id": "M16#2",
+    "rule": "M16",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424758113
+     ],
+     "day": null
+    },
+    "measured": 0.0,
+    "threshold": null,
+    "band": "MEDIUM",
+    "severity": "MEDIUM",
+    "kind": "behavioural_warning",
+    "levels": {
+     "entry": "C",
+     "position 424750035": "C"
+    },
+    "message": "A sell was opened while 424750035 stayed open the other way (net +0.00 lots); both were open together 9.02 minutes.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {
+     "side": "sell",
+     "opposite": "424750035",
+     "opposite_positions": [
+      424750035
+     ],
+     "net": 0.0,
+     "together": "9.02 minutes",
+     "together_minutes": {
+      "424750035": 9.02
+     }
+    }
+   },
+   {
+    "id": "M16#3",
+    "rule": "M16",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424795450
+     ],
+     "day": null
+    },
+    "measured": 0.0,
+    "threshold": null,
+    "band": "MEDIUM",
+    "severity": "MEDIUM",
+    "kind": "behavioural_warning",
+    "levels": {
+     "entry": "C",
+     "position 424783784": "C"
+    },
+    "message": "A sell was opened while 424783784 stayed open the other way (net +0.00 lots); both were open together 27.12 minutes.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {
+     "side": "sell",
+     "opposite": "424783784",
+     "opposite_positions": [
+      424783784
+     ],
+     "net": 0.0,
+     "together": "27.12 minutes",
+     "together_minutes": {
+      "424783784": 27.12
+     }
+    }
+   },
+   {
+    "id": "M16#4",
+    "rule": "M16",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424803936
+     ],
+     "day": null
+    },
+    "measured": 0.02,
+    "threshold": null,
+    "band": "MEDIUM",
+    "severity": "MEDIUM",
+    "kind": "behavioural_warning",
+    "levels": {
+     "entry": "C",
+     "position 424795450": "C"
+    },
+    "message": "A buy was opened while 424795450 stayed open the other way (net +0.02 lots); both were open together 13.42 minutes.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {
+     "side": "buy",
+     "opposite": "424795450",
+     "opposite_positions": [
+      424795450
+     ],
+     "net": 0.02,
+     "together": "13.42 minutes",
+     "together_minutes": {
+      "424795450": 13.42
+     }
+    }
+   },
+   {
+    "id": "M16#5",
+    "rule": "M16",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424811776
+     ],
+     "day": null
+    },
+    "measured": 0.04,
+    "threshold": null,
+    "band": "MEDIUM",
+    "severity": "MEDIUM",
+    "kind": "behavioural_warning",
+    "levels": {
+     "entry": "C",
+     "position 424795450": "C"
+    },
+    "message": "A buy was opened while 424795450 stayed open the other way (net +0.04 lots); both were open together 6.93 minutes.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {
+     "side": "buy",
+     "opposite": "424795450",
+     "opposite_positions": [
+      424795450
+     ],
+     "net": 0.04,
+     "together": "6.93 minutes",
+     "together_minutes": {
+      "424795450": 6.93
+     }
+    }
+   },
+   {
+    "id": "M16#6",
+    "rule": "M16",
+    "config_version": "rules_v1",
+    "scope": {
+     "kind": "position",
+     "positions": [
+      424938537
+     ],
+     "day": null
+    },
+    "measured": 0.0,
+    "threshold": null,
+    "band": "MEDIUM",
+    "severity": "MEDIUM",
+    "kind": "behavioural_warning",
+    "levels": {
+     "entry": "P",
+     "position 424938431": "P"
+    },
+    "message": "A sell was opened while 424938431 stayed open the other way (net +0.00 lots); both were open together 3.2 minutes.",
+    "threshold_source": "default",
+    "estimated": false,
+    "aggravated": false,
+    "provisional": false,
+    "details": {
+     "side": "sell",
+     "opposite": "424938431",
+     "opposite_positions": [
+      424938431
+     ],
+     "net": 0.0,
+     "together": "3.2 minutes",
+     "together_minutes": {
+      "424938431": 3.2
+     }
+    }
+   }
+  ],
+  "statuses": [
+   {
+    "rule": "*",
+    "status": "excluded_non_gold",
+    "positions": [
+     424337577
+    ],
+    "needed": ""
+   },
+   {
+    "rule": "M03",
+    "status": "insufficient_evidence",
+    "positions": [
+     424291450
+    ],
+    "needed": "a stop loss"
+   },
+   {
+    "rule": "M03",
+    "status": "insufficient_evidence",
+    "positions": [
+     424332611
+    ],
+    "needed": "a stop loss"
+   },
+   {
+    "rule": "M03",
+    "status": "insufficient_evidence",
+    "positions": [
+     424332847
+    ],
+    "needed": "a stop loss"
+   },
+   {
+    "rule": "M03",
+    "status": "insufficient_evidence",
+    "positions": [
+     424938431
+    ],
+    "needed": "a stop loss"
+   },
+   {
+    "rule": "M03",
+    "status": "insufficient_evidence",
+    "positions": [
+     424938537
+    ],
+    "needed": "a stop loss"
+   },
+   {
+    "rule": "M14",
+    "status": "insufficient_evidence",
+    "positions": [],
+    "needed": "10 more winning and 0 more losing manual closes (have 5 and 24)"
+   },
+   {
+    "rule": "M15",
+    "status": "not_assessable_open_position_without_stop",
+    "positions": [
+     424291450
+    ],
+    "needed": "a stop on every open position"
+   },
+   {
+    "rule": "M15",
+    "status": "not_assessable_open_position_without_stop",
+    "positions": [
+     424291450
+    ],
+    "needed": "a stop on every open position"
+   },
+   {
+    "rule": "M15",
+    "status": "not_assessable_open_position_without_stop",
+    "positions": [
+     424938431,
+     424938537
+    ],
+    "needed": "a stop on every open position"
+   }
+  ],
+  "stop_notes": [
+   {
+    "position": 424291452,
+    "change": "widened",
+    "level": "I",
+    "message": "The stop was changed during the trade (moved further away; when is unknown)."
+   },
+   {
+    "position": 424333135,
+    "change": "added_after_entry",
+    "level": "I",
+    "message": "The stop was changed during the trade (added after entry; when is unknown)."
+   },
+   {
+    "position": 424335156,
+    "change": "widened",
+    "level": "I",
+    "message": "The stop was changed during the trade (moved further away; when is unknown)."
+   },
+   {
+    "position": 424335349,
+    "change": "tightened",
+    "level": "I",
+    "message": "The stop was changed during the trade (moved closer; when is unknown)."
+   },
+   {
+    "position": 424795450,
+    "change": "tightened",
+    "level": "I",
+    "message": "The stop was changed during the trade (moved closer; when is unknown)."
+   }
+  ]
+ },
+ "daily_metrics": {
+  "basis": "gold positions; days are report server days; loss % is of start-of-day equity plus external inflows during the day",
+  "provisional": true,
+  "days": [
+   {
+    "day": "2026-12-17",
+    "entries": 31,
+    "closed_trades": 31,
+    "realised_net": -295.99,
+    "equity_at_start": {
+     "value": 0.0,
+     "level": "C",
+     "status": "ok"
+    },
+    "inflows_during_day": 10000.0,
+    "loss_denominator": 10000.0,
+    "loss_status": "ok",
+    "realised_loss_pct": 2.9599
+   },
+   {
+    "day": "2026-12-18",
+    "entries": 9,
+    "closed_trades": 9,
+    "realised_net": -37.58,
+    "equity_at_start": {
+     "value": 9703.9,
+     "level": "C",
+     "status": "ok"
+    },
+    "inflows_during_day": 0,
+    "loss_denominator": 9703.9,
+    "loss_status": "ok",
+    "realised_loss_pct": 0.3873
+   }
+  ]
+ },
+ "profile": {
+  "config_version": "rules_v1",
+  "overall": {
+   "name": "all",
+   "trades": 40,
+   "style": {
+    "name": "style",
+    "status": "shown",
+    "evidence": "sufficient",
+    "level": "P",
+    "estimated": false,
+    "metrics": [
+     {
+      "name": "median holding minutes",
+      "unit": "closed trades",
+      "n": 40,
+      "minimum": 20,
+      "excluded": 0,
+      "evidence": "sufficient",
+      "value": 0.3333333333333333,
+      "interval": [
+       0.18333333333333332,
+       21.033333333333335
+      ],
+      "level": "P",
+      "met": true,
+      "missing": "",
+      "details": {},
+      "unit_basis": "trade",
+      "n_effective": 2
+     }
+    ],
+    "value": "scalper",
+    "interval": [
+     0.18333333333333332,
+     21.033333333333335
+    ],
+    "missing": [],
+    "decided_by": [
+     "median holding minutes"
+    ],
+    "details": {
+     "shares": {
+      "scalper": 0.8,
+      "intraday": 0.2,
+      "swing": 0.0
+     },
+     "median_minutes": 0.3333333333333333
+    }
+   },
+   "labels": {
+    "excessive_risk": {
+     "name": "excessive_risk",
+     "status": "not_shown",
+     "evidence": "sufficient",
+     "level": "I",
+     "estimated": true,
+     "metrics": [
+      {
+       "name": "median risk %",
+       "unit": "trades with defined risk",
+       "n": 35,
+       "minimum": 20,
+       "excluded": 5,
+       "evidence": "sufficient",
+       "value": 0.11341737904809823,
+       "interval": [
+        0.11256165379045183,
+        0.22748114493606625
+       ],
+       "level": "I",
+       "met": false,
+       "missing": "",
+       "details": {
+        "quartiles": [
+         0.03931018644605226,
+         0.6041324703999598
+        ],
+        "range": [
+         0.0046367087198974566,
+         12.299962367395926
+        ],
+        "highest": [
+         [
+          424333598,
+          12.299962367395926
+         ],
+         [
+          424333411,
+          6.4675069865044605
+         ],
+         [
+          424334859,
+          1.059476762485882
+         ]
+        ]
+       },
+       "unit_basis": "trade",
+       "n_effective": 2
+      },
+      {
+       "name": "share above the high-risk level",
+       "unit": "trades with defined risk",
+       "n": 35,
+       "minimum": 20,
+       "excluded": 5,
+       "evidence": "sufficient",
+       "value": 0.05714285714285714,
+       "interval": [
+        0.0,
+        0.07142857142857142
+       ],
+       "level": "I",
+       "met": false,
+       "missing": "",
+       "details": {
+        "count": 2,
+        "wilson": [
+         0.015813161857108654,
+         0.18607057420164919
+        ],
+        "interval_basis": "day-block bootstrap"
+       },
+       "unit_basis": "trade",
+       "n_effective": 2
+      },
+      {
+       "name": "share without any stop (M01)",
+       "unit": "trades",
+       "n": 40,
+       "minimum": 20,
+       "excluded": 0,
+       "evidence": "sufficient",
+       "value": 0.125,
+       "interval": [
+        0.0967741935483871,
+        0.2222222222222222
+       ],
+       "level": "P",
+       "met": false,
+       "missing": "",
+       "details": {
+        "count": 5,
+        "wilson": [
+         0.054595002509454024,
+         0.2611211983885109
+        ],
+        "interval_basis": "day-block bootstrap"
+       },
+       "unit_basis": "trade",
+       "n_effective": 2
+      }
+     ],
+     "value": 0.11341737904809823,
+     "interval": [
+      0.11256165379045183,
+      0.22748114493606625
+     ],
+     "missing": [],
+     "decided_by": [
+      "median risk %",
+      "share above the high-risk level",
+      "share without any stop (M01)"
+     ],
+     "details": {}
+    },
+    "overtrading": {
+     "name": "overtrading",
+     "status": "insufficient_evidence",
+     "evidence": "insufficient",
+     "level": "U",
+     "estimated": false,
+     "metrics": [
+      {
+       "name": "share of days flagged by M06",
+       "unit": "complete active days",
+       "n": 1,
+       "minimum": 20,
+       "excluded": 0,
+       "evidence": "insufficient",
+       "value": null,
+       "interval": null,
+       "level": "C",
+       "met": null,
+       "missing": "needs 19 more complete active days",
+       "details": {
+        "days": [],
+        "count": 0,
+        "wilson": [
+         0.0,
+         0.7934506856227626
+        ],
+        "interval_basis": "wilson over days"
+       },
+       "unit_basis": "day",
+       "n_effective": 1
+      }
+     ],
+     "value": null,
+     "interval": null,
+     "missing": [
+      "share of days flagged by M06: needs 19 more complete active days"
+     ],
+     "decided_by": [],
+     "details": {}
+    },
+    "escalation_after_losses": {
+     "name": "escalation_after_losses",
+     "status": "insufficient_evidence",
+     "evidence": "limited",
+     "level": "U",
+     "estimated": false,
+     "metrics": [
+      {
+       "name": "seconds to the next entry",
+       "unit": "episodes of each kind",
+       "n": 8,
+       "minimum": 15,
+       "excluded": 0,
+       "evidence": "limited",
+       "value": -17.0,
+       "interval": [
+        -4872.5,
+        8705.0
+       ],
+       "level": "P",
+       "met": null,
+       "missing": "needs 0 more loss and 7 more win episodes",
+       "details": {
+        "after_loss": 5.0,
+        "after_win": 22.0,
+        "loss_episodes": 30,
+        "win_episodes": 8
+       },
+       "unit_basis": "episode",
+       "n_effective": 2
+      },
+      {
+       "name": "next size / this size",
+       "unit": "episodes of each kind",
+       "n": 8,
+       "minimum": 15,
+       "excluded": 0,
+       "evidence": "limited",
+       "value": 0.0,
+       "interval": [
+        -0.5,
+        0.25
+       ],
+       "level": "P",
+       "met": null,
+       "missing": "needs 0 more loss and 7 more win episodes",
+       "details": {
+        "after_loss": 1.0,
+        "after_win": 1.0,
+        "loss_episodes": 30,
+        "win_episodes": 8
+       },
+       "unit_basis": "episode",
+       "n_effective": 2
+      }
+     ],
+     "value": 0.0,
+     "interval": [
+      -0.5,
+      0.25
+     ],
+     "missing": [
+      "seconds to the next entry: needs 0 more loss and 7 more win episodes",
+      "next size / this size: needs 0 more loss and 7 more win episodes"
+     ],
+     "decided_by": [],
+     "details": {
+      "m09_m11_hits": 10,
+      "examples": [
+       [
+        424291440,
+        424331707
+       ],
+       [
+        424291450,
+        424331707
+       ],
+       [
+        424333135,
+        424333411
+       ]
+      ]
+     }
+    },
+    "stop_out_redeposit_cycle": {
+     "name": "stop_out_redeposit_cycle",
+     "status": "not_shown",
+     "evidence": "sufficient",
+     "level": "P",
+     "estimated": false,
+     "metrics": [
+      {
+       "name": "stop-out and re-deposit cycles (M12)",
+       "unit": "cycles",
+       "n": 0,
+       "minimum": 0,
+       "excluded": 0,
+       "evidence": "sufficient",
+       "value": 0,
+       "interval": null,
+       "level": "P",
+       "met": false,
+       "missing": "",
+       "details": {},
+       "unit_basis": "trade",
+       "n_effective": null
+      }
+     ],
+     "value": 0,
+     "interval": null,
+     "missing": [],
+     "decided_by": [
+      "stop-out and re-deposit cycles (M12)"
+     ],
+     "details": {
+      "cycles": [],
+      "balance_verified": true
+     }
+    },
+    "disposition_pattern": {
+     "name": "disposition_pattern",
+     "status": "insufficient_evidence",
+     "evidence": "insufficient",
+     "level": "U",
+     "estimated": false,
+     "metrics": [
+      {
+       "name": "loss / win holding time",
+       "unit": "manual closes of each kind",
+       "n": 5,
+       "minimum": 15,
+       "excluded": 11,
+       "evidence": "insufficient",
+       "value": null,
+       "interval": null,
+       "level": "C",
+       "met": null,
+       "missing": "needs 10 more winning and 0 more losing manual closes",
+       "details": {
+        "wins": 5,
+        "losses": 24,
+        "unit": "account currency"
+       },
+       "unit_basis": "trade",
+       "n_effective": 1
+      },
+      {
+       "name": "average win / average loss",
+       "unit": "manual closes of each kind",
+       "n": 5,
+       "minimum": 15,
+       "excluded": 11,
+       "evidence": "insufficient",
+       "value": null,
+       "interval": null,
+       "level": "C",
+       "met": null,
+       "missing": "needs 10 more winning and 0 more losing manual closes",
+       "details": {
+        "wins": 5,
+        "losses": 24,
+        "unit": "account currency"
+       },
+       "unit_basis": "trade",
+       "n_effective": 1
+      }
+     ],
+     "value": null,
+     "interval": null,
+     "missing": [
+      "loss / win holding time: needs 10 more winning and 0 more losing manual closes",
+      "average win / average loss: needs 10 more winning and 0 more losing manual closes"
+     ],
+     "decided_by": [],
+     "details": {}
+    },
+    "unstructured_trading": {
+     "name": "unstructured_trading",
+     "status": "shown",
+     "evidence": "sufficient",
+     "level": "I",
+     "estimated": true,
+     "metrics": [
+      {
+       "name": "CV of risk %",
+       "unit": "trades with defined risk",
+       "n": 35,
+       "minimum": 20,
+       "excluded": 5,
+       "evidence": "sufficient",
+       "value": 2.7529371763582633,
+       "interval": null,
+       "level": "I",
+       "met": true,
+       "missing": "",
+       "details": {},
+       "unit_basis": "trade",
+       "n_effective": 2
+      },
+      {
+       "name": "share with a stop at entry",
+       "unit": "trades",
+       "n": 40,
+       "minimum": 20,
+       "excluded": 0,
+       "evidence": "sufficient",
+       "value": 0.85,
+       "interval": [
+        0.7777777777777778,
+        0.8709677419354839
+       ],
+       "level": "P",
+       "met": false,
+       "missing": "",
+       "details": {
+        "count": 34,
+        "wilson": [
+         0.709276756335103,
+         0.9293881228267964
+        ],
+        "interval_basis": "day-block bootstrap"
+       },
+       "unit_basis": "trade",
+       "n_effective": 2
+      },
+      {
+       "name": "size unrelated to equity (CV of lots)",
+       "unit": "trades with known equity",
+       "n": 40,
+       "minimum": 20,
+       "excluded": 0,
+       "evidence": "sufficient",
+       "value": 2.614643597193863,
+       "interval": null,
+       "level": "E",
+       "met": true,
+       "missing": "",
+       "details": {
+        "cv_lots": 2.614643597193863,
+        "cv_equity": 0.012296409615405648
+       },
+       "unit_basis": "trade",
+       "n_effective": 2
+      }
+     ],
+     "value": 2,
+     "interval": null,
+     "missing": [],
+     "decided_by": [
+      "CV of risk %",
+      "size unrelated to equity (CV of lots)"
+     ],
+     "details": {}
+    },
+    "disciplined": {
+     "name": "disciplined",
+     "status": "suppressed",
+     "evidence": "insufficient",
+     "level": "I",
+     "estimated": true,
+     "metrics": [
+      {
+       "name": "share with a stop at entry",
+       "unit": "trades",
+       "n": 40,
+       "minimum": 20,
+       "excluded": 0,
+       "evidence": "sufficient",
+       "value": 0.85,
+       "interval": [
+        0.7777777777777778,
+        0.8709677419354839
+       ],
+       "level": "P",
+       "met": false,
+       "missing": "",
+       "details": {
+        "count": 34,
+        "wilson": [
+         0.709276756335103,
+         0.9293881228267964
+        ],
+        "interval_basis": "day-block bootstrap"
+       },
+       "unit_basis": "trade",
+       "n_effective": 2
+      },
+      {
+       "name": "median risk %",
+       "unit": "trades with defined risk",
+       "n": 35,
+       "minimum": 20,
+       "excluded": 5,
+       "evidence": "sufficient",
+       "value": 0.11341737904809823,
+       "interval": [
+        0.11256165379045183,
+        0.22748114493606625
+       ],
+       "level": "I",
+       "met": true,
+       "missing": "",
+       "details": {
+        "quartiles": [
+         0.03931018644605226,
+         0.6041324703999598
+        ],
+        "range": [
+         0.0046367087198974566,
+         12.299962367395926
+        ],
+        "highest": [
+         [
+          424333598,
+          12.299962367395926
+         ],
+         [
+          424333411,
+          6.4675069865044605
+         ],
+         [
+          424334859,
+          1.059476762485882
+         ]
+        ]
+       },
+       "unit_basis": "trade",
+       "n_effective": 2
+      },
+      {
+       "name": "CV of risk %",
+       "unit": "trades with defined risk",
+       "n": 35,
+       "minimum": 20,
+       "excluded": 5,
+       "evidence": "sufficient",
+       "value": 2.7529371763582633,
+       "interval": null,
+       "level": "I",
+       "met": false,
+       "missing": "",
+       "details": {},
+       "unit_basis": "trade",
+       "n_effective": 2
+      },
+      {
+       "name": "no M10 or M12 hit",
+       "unit": "trades",
+       "n": 40,
+       "minimum": 20,
+       "excluded": 0,
+       "evidence": "sufficient",
+       "value": 0,
+       "interval": null,
+       "level": "P",
+       "met": true,
+       "missing": "",
+       "details": {},
+       "unit_basis": "trade",
+       "n_effective": 2
+      },
+      {
+       "name": "share of days flagged by M06",
+       "unit": "complete active days",
+       "n": 1,
+       "minimum": 20,
+       "excluded": 0,
+       "evidence": "insufficient",
+       "value": null,
+       "interval": null,
+       "level": "C",
+       "met": null,
+       "missing": "needs 19 more complete active days",
+       "details": {
+        "days": [],
+        "count": 0,
+        "wilson": [
+         0.0,
+         0.7934506856227626
+        ],
+        "interval_basis": "wilson over days"
+       },
+       "unit_basis": "day",
+       "n_effective": 1
+      },
+      {
+       "name": "no escalation after losses",
+       "unit": "episodes of each kind",
+       "n": 8,
+       "minimum": 15,
+       "excluded": 0,
+       "evidence": "limited",
+       "value": -17.0,
+       "interval": [
+        -4872.5,
+        8705.0
+       ],
+       "level": "U",
+       "met": null,
+       "missing": "seconds to the next entry: needs 0 more loss and 7 more win episodes; next size / this size: needs 0 more loss and 7 more win episodes",
+       "details": {
+        "after_loss": 5.0,
+        "after_win": 22.0,
+        "loss_episodes": 30,
+        "win_episodes": 8
+       },
+       "unit_basis": "episode",
+       "n_effective": 2
+      },
+      {
+       "name": "no disposition pattern",
+       "unit": "manual closes of each kind",
+       "n": 5,
+       "minimum": 15,
+       "excluded": 11,
+       "evidence": "insufficient",
+       "value": null,
+       "interval": null,
+       "level": "U",
+       "met": null,
+       "missing": "loss / win holding time: needs 10 more winning and 0 more losing manual closes; average win / average loss: needs 10 more winning and 0 more losing manual closes",
+       "details": {
+        "wins": 5,
+        "losses": 24,
+        "unit": "account currency"
+       },
+       "unit_basis": "trade",
+       "n_effective": 1
+      }
+     ],
+     "value": null,
+     "interval": null,
+     "missing": [
+      "share of days flagged by M06: needs 19 more complete active days",
+      "no escalation after losses: seconds to the next entry: needs 0 more loss and 7 more win episodes; next size / this size: needs 0 more loss and 7 more win episodes",
+      "no disposition pattern: loss / win holding time: needs 10 more winning and 0 more losing manual closes; average win / average loss: needs 10 more winning and 0 more losing manual closes"
+     ],
+     "decided_by": [],
+     "details": {
+      "conditions_met": [
+       "median risk %",
+       "no M10 or M12 hit"
+      ],
+      "suppressed_by": [
+       "unstructured_trading"
+      ]
+     }
+    }
+   },
+   "notes": []
+  },
+  "months": [
+   {
+    "name": "2026-12",
+    "trades": 40,
+    "style": {
+     "name": "style",
+     "status": "shown",
+     "evidence": "sufficient",
+     "level": "P",
+     "estimated": false,
+     "metrics": [
+      {
+       "name": "median holding minutes",
+       "unit": "closed trades",
+       "n": 40,
+       "minimum": 20,
+       "excluded": 0,
+       "evidence": "sufficient",
+       "value": 0.3333333333333333,
+       "interval": [
+        0.18333333333333332,
+        21.033333333333335
+       ],
+       "level": "P",
+       "met": true,
+       "missing": "",
+       "details": {},
+       "unit_basis": "trade",
+       "n_effective": 2
+      }
+     ],
+     "value": "scalper",
+     "interval": [
+      0.18333333333333332,
+      21.033333333333335
+     ],
+     "missing": [],
+     "decided_by": [
+      "median holding minutes"
+     ],
+     "details": {
+      "shares": {
+       "scalper": 0.8,
+       "intraday": 0.2,
+       "swing": 0.0
+      },
+      "median_minutes": 0.3333333333333333
+     }
+    },
+    "labels": {
+     "excessive_risk": {
+      "name": "excessive_risk",
+      "status": "not_shown",
+      "evidence": "sufficient",
+      "level": "I",
+      "estimated": true,
+      "metrics": [
+       {
+        "name": "median risk %",
+        "unit": "trades with defined risk",
+        "n": 35,
+        "minimum": 20,
+        "excluded": 5,
+        "evidence": "sufficient",
+        "value": 0.11341737904809823,
+        "interval": [
+         0.11256165379045183,
+         0.22748114493606625
+        ],
+        "level": "I",
+        "met": false,
+        "missing": "",
+        "details": {
+         "quartiles": [
+          0.03931018644605226,
+          0.6041324703999598
+         ],
+         "range": [
+          0.0046367087198974566,
+          12.299962367395926
+         ],
+         "highest": [
+          [
+           424333598,
+           12.299962367395926
+          ],
+          [
+           424333411,
+           6.4675069865044605
+          ],
+          [
+           424334859,
+           1.059476762485882
+          ]
+         ]
+        },
+        "unit_basis": "trade",
+        "n_effective": 2
+       },
+       {
+        "name": "share above the high-risk level",
+        "unit": "trades with defined risk",
+        "n": 35,
+        "minimum": 20,
+        "excluded": 5,
+        "evidence": "sufficient",
+        "value": 0.05714285714285714,
+        "interval": [
+         0.0,
+         0.07142857142857142
+        ],
+        "level": "I",
+        "met": false,
+        "missing": "",
+        "details": {
+         "count": 2,
+         "wilson": [
+          0.015813161857108654,
+          0.18607057420164919
+         ],
+         "interval_basis": "day-block bootstrap"
+        },
+        "unit_basis": "trade",
+        "n_effective": 2
+       },
+       {
+        "name": "share without any stop (M01)",
+        "unit": "trades",
+        "n": 40,
+        "minimum": 20,
+        "excluded": 0,
+        "evidence": "sufficient",
+        "value": 0.125,
+        "interval": [
+         0.0967741935483871,
+         0.2222222222222222
+        ],
+        "level": "P",
+        "met": false,
+        "missing": "",
+        "details": {
+         "count": 5,
+         "wilson": [
+          0.054595002509454024,
+          0.2611211983885109
+         ],
+         "interval_basis": "day-block bootstrap"
+        },
+        "unit_basis": "trade",
+        "n_effective": 2
+       }
+      ],
+      "value": 0.11341737904809823,
+      "interval": [
+       0.11256165379045183,
+       0.22748114493606625
+      ],
+      "missing": [],
+      "decided_by": [
+       "median risk %",
+       "share above the high-risk level",
+       "share without any stop (M01)"
+      ],
+      "details": {}
+     },
+     "overtrading": {
+      "name": "overtrading",
+      "status": "insufficient_evidence",
+      "evidence": "insufficient",
+      "level": "U",
+      "estimated": false,
+      "metrics": [
+       {
+        "name": "share of days flagged by M06",
+        "unit": "complete active days",
+        "n": 1,
+        "minimum": 20,
+        "excluded": 0,
+        "evidence": "insufficient",
+        "value": null,
+        "interval": null,
+        "level": "C",
+        "met": null,
+        "missing": "needs 19 more complete active days",
+        "details": {
+         "days": [],
+         "count": 0,
+         "wilson": [
+          0.0,
+          0.7934506856227626
+         ],
+         "interval_basis": "wilson over days"
+        },
+        "unit_basis": "day",
+        "n_effective": 1
+       }
+      ],
+      "value": null,
+      "interval": null,
+      "missing": [
+       "share of days flagged by M06: needs 19 more complete active days"
+      ],
+      "decided_by": [],
+      "details": {}
+     },
+     "escalation_after_losses": {
+      "name": "escalation_after_losses",
+      "status": "insufficient_evidence",
+      "evidence": "limited",
+      "level": "U",
+      "estimated": false,
+      "metrics": [
+       {
+        "name": "seconds to the next entry",
+        "unit": "episodes of each kind",
+        "n": 8,
+        "minimum": 15,
+        "excluded": 0,
+        "evidence": "limited",
+        "value": -17.0,
+        "interval": [
+         -4872.5,
+         8705.0
+        ],
+        "level": "P",
+        "met": null,
+        "missing": "needs 0 more loss and 7 more win episodes",
+        "details": {
+         "after_loss": 5.0,
+         "after_win": 22.0,
+         "loss_episodes": 30,
+         "win_episodes": 8
+        },
+        "unit_basis": "episode",
+        "n_effective": 2
+       },
+       {
+        "name": "next size / this size",
+        "unit": "episodes of each kind",
+        "n": 8,
+        "minimum": 15,
+        "excluded": 0,
+        "evidence": "limited",
+        "value": 0.0,
+        "interval": [
+         -0.5,
+         0.25
+        ],
+        "level": "P",
+        "met": null,
+        "missing": "needs 0 more loss and 7 more win episodes",
+        "details": {
+         "after_loss": 1.0,
+         "after_win": 1.0,
+         "loss_episodes": 30,
+         "win_episodes": 8
+        },
+        "unit_basis": "episode",
+        "n_effective": 2
+       }
+      ],
+      "value": 0.0,
+      "interval": [
+       -0.5,
+       0.25
+      ],
+      "missing": [
+       "seconds to the next entry: needs 0 more loss and 7 more win episodes",
+       "next size / this size: needs 0 more loss and 7 more win episodes"
+      ],
+      "decided_by": [],
+      "details": {
+       "m09_m11_hits": 10,
+       "examples": [
+        [
+         424291440,
+         424331707
+        ],
+        [
+         424291450,
+         424331707
+        ],
+        [
+         424333135,
+         424333411
+        ]
+       ]
+      }
+     },
+     "stop_out_redeposit_cycle": {
+      "name": "stop_out_redeposit_cycle",
+      "status": "not_shown",
+      "evidence": "sufficient",
+      "level": "P",
+      "estimated": false,
+      "metrics": [
+       {
+        "name": "stop-out and re-deposit cycles (M12)",
+        "unit": "cycles",
+        "n": 0,
+        "minimum": 0,
+        "excluded": 0,
+        "evidence": "sufficient",
+        "value": 0,
+        "interval": null,
+        "level": "P",
+        "met": false,
+        "missing": "",
+        "details": {},
+        "unit_basis": "trade",
+        "n_effective": null
+       }
+      ],
+      "value": 0,
+      "interval": null,
+      "missing": [],
+      "decided_by": [
+       "stop-out and re-deposit cycles (M12)"
+      ],
+      "details": {
+       "cycles": [],
+       "balance_verified": true
+      }
+     },
+     "disposition_pattern": {
+      "name": "disposition_pattern",
+      "status": "insufficient_evidence",
+      "evidence": "insufficient",
+      "level": "U",
+      "estimated": false,
+      "metrics": [
+       {
+        "name": "loss / win holding time",
+        "unit": "manual closes of each kind",
+        "n": 5,
+        "minimum": 15,
+        "excluded": 11,
+        "evidence": "insufficient",
+        "value": null,
+        "interval": null,
+        "level": "C",
+        "met": null,
+        "missing": "needs 10 more winning and 0 more losing manual closes",
+        "details": {
+         "wins": 5,
+         "losses": 24,
+         "unit": "account currency"
+        },
+        "unit_basis": "trade",
+        "n_effective": 1
+       },
+       {
+        "name": "average win / average loss",
+        "unit": "manual closes of each kind",
+        "n": 5,
+        "minimum": 15,
+        "excluded": 11,
+        "evidence": "insufficient",
+        "value": null,
+        "interval": null,
+        "level": "C",
+        "met": null,
+        "missing": "needs 10 more winning and 0 more losing manual closes",
+        "details": {
+         "wins": 5,
+         "losses": 24,
+         "unit": "account currency"
+        },
+        "unit_basis": "trade",
+        "n_effective": 1
+       }
+      ],
+      "value": null,
+      "interval": null,
+      "missing": [
+       "loss / win holding time: needs 10 more winning and 0 more losing manual closes",
+       "average win / average loss: needs 10 more winning and 0 more losing manual closes"
+      ],
+      "decided_by": [],
+      "details": {}
+     },
+     "unstructured_trading": {
+      "name": "unstructured_trading",
+      "status": "shown",
+      "evidence": "sufficient",
+      "level": "I",
+      "estimated": true,
+      "metrics": [
+       {
+        "name": "CV of risk %",
+        "unit": "trades with defined risk",
+        "n": 35,
+        "minimum": 20,
+        "excluded": 5,
+        "evidence": "sufficient",
+        "value": 2.7529371763582633,
+        "interval": null,
+        "level": "I",
+        "met": true,
+        "missing": "",
+        "details": {},
+        "unit_basis": "trade",
+        "n_effective": 2
+       },
+       {
+        "name": "share with a stop at entry",
+        "unit": "trades",
+        "n": 40,
+        "minimum": 20,
+        "excluded": 0,
+        "evidence": "sufficient",
+        "value": 0.85,
+        "interval": [
+         0.7777777777777778,
+         0.8709677419354839
+        ],
+        "level": "P",
+        "met": false,
+        "missing": "",
+        "details": {
+         "count": 34,
+         "wilson": [
+          0.709276756335103,
+          0.9293881228267964
+         ],
+         "interval_basis": "day-block bootstrap"
+        },
+        "unit_basis": "trade",
+        "n_effective": 2
+       },
+       {
+        "name": "size unrelated to equity (CV of lots)",
+        "unit": "trades with known equity",
+        "n": 40,
+        "minimum": 20,
+        "excluded": 0,
+        "evidence": "sufficient",
+        "value": 2.614643597193863,
+        "interval": null,
+        "level": "E",
+        "met": true,
+        "missing": "",
+        "details": {
+         "cv_lots": 2.614643597193863,
+         "cv_equity": 0.012296409615405648
+        },
+        "unit_basis": "trade",
+        "n_effective": 2
+       }
+      ],
+      "value": 2,
+      "interval": null,
+      "missing": [],
+      "decided_by": [
+       "CV of risk %",
+       "size unrelated to equity (CV of lots)"
+      ],
+      "details": {}
+     },
+     "disciplined": {
+      "name": "disciplined",
+      "status": "suppressed",
+      "evidence": "insufficient",
+      "level": "I",
+      "estimated": true,
+      "metrics": [
+       {
+        "name": "share with a stop at entry",
+        "unit": "trades",
+        "n": 40,
+        "minimum": 20,
+        "excluded": 0,
+        "evidence": "sufficient",
+        "value": 0.85,
+        "interval": [
+         0.7777777777777778,
+         0.8709677419354839
+        ],
+        "level": "P",
+        "met": false,
+        "missing": "",
+        "details": {
+         "count": 34,
+         "wilson": [
+          0.709276756335103,
+          0.9293881228267964
+         ],
+         "interval_basis": "day-block bootstrap"
+        },
+        "unit_basis": "trade",
+        "n_effective": 2
+       },
+       {
+        "name": "median risk %",
+        "unit": "trades with defined risk",
+        "n": 35,
+        "minimum": 20,
+        "excluded": 5,
+        "evidence": "sufficient",
+        "value": 0.11341737904809823,
+        "interval": [
+         0.11256165379045183,
+         0.22748114493606625
+        ],
+        "level": "I",
+        "met": true,
+        "missing": "",
+        "details": {
+         "quartiles": [
+          0.03931018644605226,
+          0.6041324703999598
+         ],
+         "range": [
+          0.0046367087198974566,
+          12.299962367395926
+         ],
+         "highest": [
+          [
+           424333598,
+           12.299962367395926
+          ],
+          [
+           424333411,
+           6.4675069865044605
+          ],
+          [
+           424334859,
+           1.059476762485882
+          ]
+         ]
+        },
+        "unit_basis": "trade",
+        "n_effective": 2
+       },
+       {
+        "name": "CV of risk %",
+        "unit": "trades with defined risk",
+        "n": 35,
+        "minimum": 20,
+        "excluded": 5,
+        "evidence": "sufficient",
+        "value": 2.7529371763582633,
+        "interval": null,
+        "level": "I",
+        "met": false,
+        "missing": "",
+        "details": {},
+        "unit_basis": "trade",
+        "n_effective": 2
+       },
+       {
+        "name": "no M10 or M12 hit",
+        "unit": "trades",
+        "n": 40,
+        "minimum": 20,
+        "excluded": 0,
+        "evidence": "sufficient",
+        "value": 0,
+        "interval": null,
+        "level": "P",
+        "met": true,
+        "missing": "",
+        "details": {},
+        "unit_basis": "trade",
+        "n_effective": 2
+       },
+       {
+        "name": "share of days flagged by M06",
+        "unit": "complete active days",
+        "n": 1,
+        "minimum": 20,
+        "excluded": 0,
+        "evidence": "insufficient",
+        "value": null,
+        "interval": null,
+        "level": "C",
+        "met": null,
+        "missing": "needs 19 more complete active days",
+        "details": {
+         "days": [],
+         "count": 0,
+         "wilson": [
+          0.0,
+          0.7934506856227626
+         ],
+         "interval_basis": "wilson over days"
+        },
+        "unit_basis": "day",
+        "n_effective": 1
+       },
+       {
+        "name": "no escalation after losses",
+        "unit": "episodes of each kind",
+        "n": 8,
+        "minimum": 15,
+        "excluded": 0,
+        "evidence": "limited",
+        "value": -17.0,
+        "interval": [
+         -4872.5,
+         8705.0
+        ],
+        "level": "U",
+        "met": null,
+        "missing": "seconds to the next entry: needs 0 more loss and 7 more win episodes; next size / this size: needs 0 more loss and 7 more win episodes",
+        "details": {
+         "after_loss": 5.0,
+         "after_win": 22.0,
+         "loss_episodes": 30,
+         "win_episodes": 8
+        },
+        "unit_basis": "episode",
+        "n_effective": 2
+       },
+       {
+        "name": "no disposition pattern",
+        "unit": "manual closes of each kind",
+        "n": 5,
+        "minimum": 15,
+        "excluded": 11,
+        "evidence": "insufficient",
+        "value": null,
+        "interval": null,
+        "level": "U",
+        "met": null,
+        "missing": "loss / win holding time: needs 10 more winning and 0 more losing manual closes; average win / average loss: needs 10 more winning and 0 more losing manual closes",
+        "details": {
+         "wins": 5,
+         "losses": 24,
+         "unit": "account currency"
+        },
+        "unit_basis": "trade",
+        "n_effective": 1
+       }
+      ],
+      "value": null,
+      "interval": null,
+      "missing": [
+       "share of days flagged by M06: needs 19 more complete active days",
+       "no escalation after losses: seconds to the next entry: needs 0 more loss and 7 more win episodes; next size / this size: needs 0 more loss and 7 more win episodes",
+       "no disposition pattern: loss / win holding time: needs 10 more winning and 0 more losing manual closes; average win / average loss: needs 10 more winning and 0 more losing manual closes"
+      ],
+      "decided_by": [],
+      "details": {
+       "conditions_met": [
+        "median risk %",
+        "no M10 or M12 hit"
+       ],
+       "suppressed_by": [
+        "unstructured_trading"
+       ]
+      }
+     }
+    },
+    "notes": []
+   }
+  ],
+  "issues": [],
+  "evidence_units": {
+   "disciplined: CV of risk %": "trade",
+   "disciplined: median risk %": "trade",
+   "disciplined: no M10 or M12 hit": "trade",
+   "disciplined: no disposition pattern": "trade",
+   "disciplined: no escalation after losses": "episode",
+   "disciplined: share of days flagged by M06": "day",
+   "disciplined: share with a stop at entry": "trade",
+   "disposition_pattern: average win / average loss": "trade",
+   "disposition_pattern: loss / win holding time": "trade",
+   "escalation_after_losses: next size / this size": "episode",
+   "escalation_after_losses: seconds to the next entry": "episode",
+   "excessive_risk: median risk %": "trade",
+   "excessive_risk: share above the high-risk level": "trade",
+   "excessive_risk: share without any stop (M01)": "trade",
+   "overtrading: share of days flagged by M06": "day",
+   "stop_out_redeposit_cycle: stop-out and re-deposit cycles (M12)": "trade",
+   "style: median holding minutes": "trade",
+   "unstructured_trading: CV of risk %": "trade",
+   "unstructured_trading: share with a stop at entry": "trade",
+   "unstructured_trading: size unrelated to equity (CV of lots)": "trade"
+  }
+ },
+ "trades": [
+  {
+   "position": 424291440,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.01,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389267418,
+     "time_utc": "2026-12-17T18:51:39Z",
+     "time_report": "2026-12-17T20:51:39",
+     "price": 3707.65,
+     "volume": 0.01
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389268014,
+     "time_utc": "2026-12-17T18:52:50Z",
+     "time_report": "2026-12-17T20:52:50",
+     "price": 3706.65,
+     "volume": 0.01
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3702.5,
+     "from_utc": "2026-12-17T18:51:39Z",
+     "to_utc": "2026-12-17T18:52:50Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": {
+     "price": 3715.15,
+     "from_utc": "2026-12-17T18:51:39Z",
+     "to_utc": "2026-12-17T18:52:50Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [
+     {
+      "rule": "C03",
+      "ticket": 424291440,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": 3.027150253078223,
+      "threshold": 3.0,
+      "levels": {
+       "entry": "C",
+       "stop": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "The stop was 3.03 times the usual range (M1), wider than 3.",
+      "details": {
+       "display": "M1"
+      }
+     },
+     {
+      "rule": "C04",
+      "ticket": 424291440,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": 1.056857505832086,
+      "threshold": 2.0,
+      "levels": {
+       "entry": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "Entry in the direction of a move that had already run far (5 candles in a row).",
+      "details": {
+       "direction": "in the direction of",
+       "reason": "5 candles in a row",
+       "display": "M1",
+       "run": 5,
+       "stretch": 1.056857505832086
+      }
+     }
+    ],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424291440,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424291440,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424291450,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.01,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389267428,
+     "time_utc": "2026-12-17T18:51:39Z",
+     "time_report": "2026-12-17T20:51:39",
+     "price": 3707.65,
+     "volume": 0.01
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389268016,
+     "time_utc": "2026-12-17T18:52:50Z",
+     "time_report": "2026-12-17T20:52:50",
+     "price": 3706.65,
+     "volume": 0.01
+    }
+   ],
+   "stop": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M01#1",
+    "M05#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [
+     {
+      "rule": "C04",
+      "ticket": 424291450,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": 1.056857505832086,
+      "threshold": 2.0,
+      "levels": {
+       "entry": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "Entry in the direction of a move that had already run far (5 candles in a row).",
+      "details": {
+       "direction": "in the direction of",
+       "reason": "5 candles in a row",
+       "display": "M1",
+       "run": 5,
+       "stretch": 1.056857505832086
+      }
+     }
+    ],
+    "statuses": [
+     {
+      "rule": "C02",
+      "ticket": 424291450,
+      "status": "not_assessable_no_stop",
+      "needed": ""
+     },
+     {
+      "rule": "C03",
+      "ticket": 424291450,
+      "status": "not_assessable_no_stop",
+      "needed": ""
+     }
+    ],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424291450,
+      "status": "not_assessable_no_stop",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424291450,
+      "status": "not_assessable_no_stop",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424291452,
+   "side": "sell",
+   "symbol": "GOLD",
+   "volume": 0.01,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389267430,
+     "time_utc": "2026-12-17T18:51:39Z",
+     "time_report": "2026-12-17T20:51:39",
+     "price": 3707.5,
+     "volume": 0.01
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389268005,
+     "time_utc": "2026-12-17T18:52:50Z",
+     "time_report": "2026-12-17T20:52:50",
+     "price": 3706.77,
+     "volume": 0.01
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3712.65,
+     "from_utc": "2026-12-17T18:51:39Z",
+     "to_utc": "2026-12-17T18:52:50Z"
+    },
+    "final": {
+     "price": 3715.5,
+     "from": "unknown",
+     "to_utc": "2026-12-17T18:52:50Z",
+     "dashed": true,
+     "note": "changed during the trade, time unknown"
+    },
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M05#2",
+    "M16#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [
+     {
+      "rule": "C01",
+      "ticket": 424291452,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": null,
+      "threshold": null,
+      "levels": {
+       "entry": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "Entry against the trend on M5 and M15 (the timeframes above M1).",
+      "details": {
+       "direction": "against",
+       "display": "M1",
+       "tf1": "M5",
+       "tf2": "M15",
+       "trends": {
+        "M5": [
+         "up",
+         3.1203196384763534,
+         1.8170122098625408
+        ],
+        "M15": [
+         "up",
+         2.514001295648068,
+         0.8900217363944763
+        ]
+       }
+      }
+     },
+     {
+      "rule": "C03",
+      "ticket": 424291452,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": 3.027150253078223,
+      "threshold": 3.0,
+      "levels": {
+       "entry": "C",
+       "stop": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "The stop was 3.03 times the usual range (M1), wider than 3.",
+      "details": {
+       "display": "M1"
+      }
+     }
+    ],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424291452,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424291452,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424331707,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.19,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389301819,
+     "time_utc": "2026-12-17T19:45:20Z",
+     "time_report": "2026-12-17T21:45:20",
+     "price": 3711.77,
+     "volume": 0.19
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389301997,
+     "time_utc": "2026-12-17T19:45:40Z",
+     "time_report": "2026-12-17T21:45:40",
+     "price": 3711.9,
+     "volume": 0.19
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3706.62,
+     "from_utc": "2026-12-17T19:45:20Z",
+     "to_utc": "2026-12-17T19:45:40Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": {
+     "price": 3719.27,
+     "from_utc": "2026-12-17T19:45:20Z",
+     "to_utc": "2026-12-17T19:45:40Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M07#1",
+    "M09#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [
+     {
+      "rule": "C03",
+      "ticket": 424331707,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": 3.7899932548607733,
+      "threshold": 3.0,
+      "levels": {
+       "entry": "C",
+       "stop": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "The stop was 3.79 times the usual range (M1), wider than 3.",
+      "details": {
+       "display": "M1"
+      }
+     }
+    ],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424331707,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424331707,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424331944,
+   "side": "sell",
+   "symbol": "GOLD",
+   "volume": 0.19,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389302035,
+     "time_utc": "2026-12-17T19:45:43Z",
+     "time_report": "2026-12-17T21:45:43",
+     "price": 3711.7,
+     "volume": 0.19
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389302257,
+     "time_utc": "2026-12-17T19:46:04Z",
+     "time_report": "2026-12-17T21:46:04",
+     "price": 3711.46,
+     "volume": 0.19
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3716.85,
+     "from_utc": "2026-12-17T19:45:43Z",
+     "to_utc": "2026-12-17T19:46:04Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": {
+     "price": 3704.2,
+     "from_utc": "2026-12-17T19:45:43Z",
+     "to_utc": "2026-12-17T19:46:04Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M07#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [
+     {
+      "rule": "C01",
+      "ticket": 424331944,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": null,
+      "threshold": null,
+      "levels": {
+       "entry": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "Entry against the trend on M5 and M15 (the timeframes above M1).",
+      "details": {
+       "direction": "against",
+       "display": "M1",
+       "tf1": "M5",
+       "tf2": "M15",
+       "trends": {
+        "M5": [
+         "up",
+         3.127855314172598,
+         1.2787032566215903
+        ],
+        "M15": [
+         "up",
+         3.1819834627087498,
+         1.3397259803091572
+        ]
+       }
+      }
+     },
+     {
+      "rule": "C03",
+      "ticket": 424331944,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": 3.7899932548607733,
+      "threshold": 3.0,
+      "levels": {
+       "entry": "C",
+       "stop": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "The stop was 3.79 times the usual range (M1), wider than 3.",
+      "details": {
+       "display": "M1"
+      }
+     }
+    ],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424331944,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424331944,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424332229,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.19,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389302281,
+     "time_utc": "2026-12-17T19:46:07Z",
+     "time_report": "2026-12-17T21:46:07",
+     "price": 3711.41,
+     "volume": 0.19
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389302537,
+     "time_utc": "2026-12-17T19:46:27Z",
+     "time_report": "2026-12-17T21:46:27",
+     "price": 3709.89,
+     "volume": 0.19
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3706.26,
+     "from_utc": "2026-12-17T19:46:07Z",
+     "to_utc": "2026-12-17T19:46:27Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": {
+     "price": 3718.91,
+     "from_utc": "2026-12-17T19:46:07Z",
+     "to_utc": "2026-12-17T19:46:27Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M07#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [
+     {
+      "rule": "C03",
+      "ticket": 424332229,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": 3.925959059172327,
+      "threshold": 3.0,
+      "levels": {
+       "entry": "C",
+       "stop": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "The stop was 3.93 times the usual range (M1), wider than 3.",
+      "details": {
+       "display": "M1"
+      }
+     }
+    ],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424332229,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424332229,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424332611,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.1,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389302587,
+     "time_utc": "2026-12-17T19:46:31Z",
+     "time_report": "2026-12-17T21:46:31",
+     "price": 3709.99,
+     "volume": 0.1
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389302785,
+     "time_utc": "2026-12-17T19:46:46Z",
+     "time_report": "2026-12-17T21:46:46",
+     "price": 3710.14,
+     "volume": 0.1
+    }
+   ],
+   "stop": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M01#2",
+    "M05#3",
+    "M07#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [],
+    "statuses": [
+     {
+      "rule": "C02",
+      "ticket": 424332611,
+      "status": "not_assessable_no_stop",
+      "needed": ""
+     },
+     {
+      "rule": "C03",
+      "ticket": 424332611,
+      "status": "not_assessable_no_stop",
+      "needed": ""
+     }
+    ],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424332611,
+      "status": "not_assessable_no_stop",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424332611,
+      "status": "not_assessable_no_stop",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424332847,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.1,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389302822,
+     "time_utc": "2026-12-17T19:46:49Z",
+     "time_report": "2026-12-17T21:46:49",
+     "price": 3710.33,
+     "volume": 0.1
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389303016,
+     "time_utc": "2026-12-17T19:47:05Z",
+     "time_report": "2026-12-17T21:47:05",
+     "price": 3710.01,
+     "volume": 0.1
+    }
+   ],
+   "stop": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M01#3",
+    "M05#4",
+    "M07#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [],
+    "statuses": [
+     {
+      "rule": "C02",
+      "ticket": 424332847,
+      "status": "not_assessable_no_stop",
+      "needed": ""
+     },
+     {
+      "rule": "C03",
+      "ticket": 424332847,
+      "status": "not_assessable_no_stop",
+      "needed": ""
+     }
+    ],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424332847,
+      "status": "not_assessable_no_stop",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424332847,
+      "status": "not_assessable_no_stop",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424333135,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.1,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389303073,
+     "time_utc": "2026-12-17T19:47:08Z",
+     "time_report": "2026-12-17T21:47:08",
+     "price": 3710.12,
+     "volume": 0.1
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389303263,
+     "time_utc": "2026-12-17T19:47:39Z",
+     "time_report": "2026-12-17T21:47:39",
+     "price": 3710.16,
+     "volume": 0.1
+    }
+   ],
+   "stop": {
+    "initial": null,
+    "final": {
+     "price": 3705.26,
+     "from": "unknown",
+     "to_utc": "2026-12-17T19:47:39Z",
+     "dashed": true,
+     "note": "only the final level is known"
+    },
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M02#1",
+    "M05#5",
+    "M07#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [
+     {
+      "rule": "C03",
+      "ticket": 424333135,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": 3.532131047491584,
+      "threshold": 3.0,
+      "levels": {
+       "entry": "C",
+       "stop": "I",
+       "bars": "R"
+      },
+      "estimated": true,
+      "message": "The stop was 3.53 times the usual range (M1), wider than 3.",
+      "details": {
+       "display": "M1"
+      }
+     }
+    ],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424333135,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424333135,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424333411,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 1.99,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389303284,
+     "time_utc": "2026-12-17T19:47:42Z",
+     "time_report": "2026-12-17T21:47:42",
+     "price": 3710.4,
+     "volume": 1.99
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389303392,
+     "time_utc": "2026-12-17T19:47:52Z",
+     "time_report": "2026-12-17T21:47:52",
+     "price": 3709.78,
+     "volume": 1.99
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3707.16,
+     "from_utc": "2026-12-17T19:47:42Z",
+     "to_utc": "2026-12-17T19:47:52Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": {
+     "price": 3716.31,
+     "from_utc": "2026-12-17T19:47:42Z",
+     "to_utc": "2026-12-17T19:47:52Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M03#1",
+    "M07#1",
+    "M09#2"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424333411,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424333411,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424333598,
+   "side": "sell",
+   "symbol": "GOLD",
+   "volume": 1.96,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389303441,
+     "time_utc": "2026-12-17T19:47:56Z",
+     "time_report": "2026-12-17T21:47:56",
+     "price": 3709.36,
+     "volume": 1.96
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389303617,
+     "time_utc": "2026-12-17T19:48:06Z",
+     "time_report": "2026-12-17T21:48:06",
+     "price": 3709.75,
+     "volume": 1.96
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3715.53,
+     "from_utc": "2026-12-17T19:47:56Z",
+     "to_utc": "2026-12-17T19:48:06Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": {
+     "price": 3697.38,
+     "from_utc": "2026-12-17T19:47:56Z",
+     "to_utc": "2026-12-17T19:48:06Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M03#2",
+    "M07#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [
+     {
+      "rule": "C01",
+      "ticket": 424333598,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": null,
+      "threshold": null,
+      "levels": {
+       "entry": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "Entry against the trend on M5 and M15 (the timeframes above M1).",
+      "details": {
+       "direction": "against",
+       "display": "M1",
+       "tf1": "M5",
+       "tf2": "M15",
+       "trends": {
+        "M5": [
+         "up",
+         3.127855314172598,
+         1.2787032566215903
+        ],
+        "M15": [
+         "up",
+         3.1819834627087498,
+         1.3397259803091572
+        ]
+       }
+      }
+     },
+     {
+      "rule": "C03",
+      "ticket": 424333598,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": 4.484207523256131,
+      "threshold": 3.0,
+      "levels": {
+       "entry": "C",
+       "stop": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "The stop was 4.48 times the usual range (M1), wider than 3.",
+      "details": {
+       "display": "M1"
+      }
+     }
+    ],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424333598,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424333598,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424333902,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.1,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389303672,
+     "time_utc": "2026-12-17T19:48:09Z",
+     "time_report": "2026-12-17T21:48:09",
+     "price": 3710.78,
+     "volume": 0.1
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389303766,
+     "time_utc": "2026-12-17T19:48:20Z",
+     "time_report": "2026-12-17T21:48:20",
+     "price": 3710.48,
+     "volume": 0.1
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3705.63,
+     "from_utc": "2026-12-17T19:48:09Z",
+     "to_utc": "2026-12-17T19:48:20Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": {
+     "price": 3713.28,
+     "from_utc": "2026-12-17T19:48:09Z",
+     "to_utc": "2026-12-17T19:48:20Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M04#1",
+    "M07#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [
+     {
+      "rule": "C03",
+      "ticket": 424333902,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": 3.793295797445469,
+      "threshold": 3.0,
+      "levels": {
+       "entry": "C",
+       "stop": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "The stop was 3.79 times the usual range (M1), wider than 3.",
+      "details": {
+       "display": "M1"
+      }
+     }
+    ],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424333902,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424333902,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424334014,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.05,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389303788,
+     "time_utc": "2026-12-17T19:48:23Z",
+     "time_report": "2026-12-17T21:48:23",
+     "price": 3710.7,
+     "volume": 0.05
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389303812,
+     "time_utc": "2026-12-17T19:48:28Z",
+     "time_report": "2026-12-17T21:48:28",
+     "price": 3710.64,
+     "volume": 0.05
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3709.05,
+     "from_utc": "2026-12-17T19:48:23Z",
+     "to_utc": "2026-12-17T19:48:28Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M05#6",
+    "M07#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424334014,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424334014,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424334082,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.1,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389303836,
+     "time_utc": "2026-12-17T19:48:32Z",
+     "time_report": "2026-12-17T21:48:32",
+     "price": 3711.05,
+     "volume": 0.1
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389303876,
+     "time_utc": "2026-12-17T19:48:37Z",
+     "time_report": "2026-12-17T21:48:37",
+     "price": 3711.07,
+     "volume": 0.1
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3709.36,
+     "from_utc": "2026-12-17T19:48:32Z",
+     "to_utc": "2026-12-17T19:48:37Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M05#7",
+    "M07#1",
+    "M09#3",
+    "M11#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424334082,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424334082,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424334164,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.2,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389303897,
+     "time_utc": "2026-12-17T19:48:40Z",
+     "time_report": "2026-12-17T21:48:40",
+     "price": 3710.91,
+     "volume": 0.2
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389303929,
+     "time_utc": "2026-12-17T19:48:46Z",
+     "time_report": "2026-12-17T21:48:46",
+     "price": 3711.04,
+     "volume": 0.2
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3709.54,
+     "from_utc": "2026-12-17T19:48:40Z",
+     "to_utc": "2026-12-17T19:48:46Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M05#8",
+    "M07#1",
+    "M09#4",
+    "M11#2"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424334164,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424334164,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424334223,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.4,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389303946,
+     "time_utc": "2026-12-17T19:48:49Z",
+     "time_report": "2026-12-17T21:48:49",
+     "price": 3711.11,
+     "volume": 0.4
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389303971,
+     "time_utc": "2026-12-17T19:48:55Z",
+     "time_report": "2026-12-17T21:48:55",
+     "price": 3711.12,
+     "volume": 0.4
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3709.46,
+     "from_utc": "2026-12-17T19:48:49Z",
+     "to_utc": "2026-12-17T19:48:55Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M05#9",
+    "M07#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424334223,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424334223,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424334264,
+   "side": "sell",
+   "symbol": "GOLD",
+   "volume": 0.01,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389303987,
+     "time_utc": "2026-12-17T19:48:58Z",
+     "time_report": "2026-12-17T21:48:58",
+     "price": 3710.95,
+     "volume": 0.01
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389304003,
+     "time_utc": "2026-12-17T19:49:00Z",
+     "time_report": "2026-12-17T21:49:00",
+     "price": 3710.92,
+     "volume": 0.01
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3714.19,
+     "from_utc": "2026-12-17T19:48:58Z",
+     "to_utc": "2026-12-17T19:49:00Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M05#10",
+    "M07#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [
+     {
+      "rule": "C01",
+      "ticket": 424334264,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": null,
+      "threshold": null,
+      "levels": {
+       "entry": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "Entry against the trend on M5 and M15 (the timeframes above M1).",
+      "details": {
+       "direction": "against",
+       "display": "M1",
+       "tf1": "M5",
+       "tf2": "M15",
+       "trends": {
+        "M5": [
+         "up",
+         3.127855314172598,
+         1.2787032566215903
+        ],
+        "M15": [
+         "up",
+         3.1819834627087498,
+         1.3397259803091572
+        ]
+       }
+      }
+     }
+    ],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424334264,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424334264,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424334322,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.01,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389304037,
+     "time_utc": "2026-12-17T19:49:05Z",
+     "time_report": "2026-12-17T21:49:05",
+     "price": 3710.91,
+     "volume": 0.01
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389304060,
+     "time_utc": "2026-12-17T19:49:08Z",
+     "time_report": "2026-12-17T21:49:08",
+     "price": 3710.87,
+     "volume": 0.01
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3707.76,
+     "from_utc": "2026-12-17T19:49:05Z",
+     "to_utc": "2026-12-17T19:49:08Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M05#11",
+    "M07#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424334322,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424334322,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424334383,
+   "side": "sell",
+   "symbol": "GOLD",
+   "volume": 0.01,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389304093,
+     "time_utc": "2026-12-17T19:49:13Z",
+     "time_report": "2026-12-17T21:49:13",
+     "price": 3710.84,
+     "volume": 0.01
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389304116,
+     "time_utc": "2026-12-17T19:49:16Z",
+     "time_report": "2026-12-17T21:49:16",
+     "price": 3711.06,
+     "volume": 0.01
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3714.05,
+     "from_utc": "2026-12-17T19:49:13Z",
+     "to_utc": "2026-12-17T19:49:16Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M05#12",
+    "M07#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [
+     {
+      "rule": "C01",
+      "ticket": 424334383,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": null,
+      "threshold": null,
+      "levels": {
+       "entry": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "Entry against the trend on M5 and M15 (the timeframes above M1).",
+      "details": {
+       "direction": "against",
+       "display": "M1",
+       "tf1": "M5",
+       "tf2": "M15",
+       "trends": {
+        "M5": [
+         "up",
+         3.127855314172598,
+         1.2787032566215903
+        ],
+        "M15": [
+         "up",
+         3.1819834627087498,
+         1.3397259803091572
+        ]
+       }
+      }
+     }
+    ],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424334383,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424334383,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424334468,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.01,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389304176,
+     "time_utc": "2026-12-17T19:49:21Z",
+     "time_report": "2026-12-17T21:49:21",
+     "price": 3711.08,
+     "volume": 0.01
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389304191,
+     "time_utc": "2026-12-17T19:49:23Z",
+     "time_report": "2026-12-17T21:49:23",
+     "price": 3710.84,
+     "volume": 0.01
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3707.93,
+     "from_utc": "2026-12-17T19:49:21Z",
+     "to_utc": "2026-12-17T19:49:23Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M05#13",
+    "M07#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424334468,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424334468,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424334516,
+   "side": "sell",
+   "symbol": "GOLD",
+   "volume": 0.01,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389304224,
+     "time_utc": "2026-12-17T19:49:29Z",
+     "time_report": "2026-12-17T21:49:29",
+     "price": 3711.03,
+     "volume": 0.01
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389304252,
+     "time_utc": "2026-12-17T19:49:31Z",
+     "time_report": "2026-12-17T21:49:31",
+     "price": 3711.43,
+     "volume": 0.01
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3714.18,
+     "from_utc": "2026-12-17T19:49:29Z",
+     "to_utc": "2026-12-17T19:49:31Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M05#14",
+    "M07#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [
+     {
+      "rule": "C01",
+      "ticket": 424334516,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": null,
+      "threshold": null,
+      "levels": {
+       "entry": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "Entry against the trend on M5 and M15 (the timeframes above M1).",
+      "details": {
+       "direction": "against",
+       "display": "M1",
+       "tf1": "M5",
+       "tf2": "M15",
+       "trends": {
+        "M5": [
+         "up",
+         3.127855314172598,
+         1.2787032566215903
+        ],
+        "M15": [
+         "up",
+         3.1819834627087498,
+         1.3397259803091572
+        ]
+       }
+      }
+     }
+    ],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424334516,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424334516,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424334625,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.01,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389304313,
+     "time_utc": "2026-12-17T19:49:36Z",
+     "time_report": "2026-12-17T21:49:36",
+     "price": 3711.48,
+     "volume": 0.01
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389304329,
+     "time_utc": "2026-12-17T19:49:39Z",
+     "time_report": "2026-12-17T21:49:39",
+     "price": 3711.53,
+     "volume": 0.01
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3708.35,
+     "from_utc": "2026-12-17T19:49:36Z",
+     "to_utc": "2026-12-17T19:49:39Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M05#15",
+    "M07#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424334625,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424334625,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424334724,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.1,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389304414,
+     "time_utc": "2026-12-17T19:49:44Z",
+     "time_report": "2026-12-17T21:49:44",
+     "price": 3711.61,
+     "volume": 0.1
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389304514,
+     "time_utc": "2026-12-17T19:49:55Z",
+     "time_report": "2026-12-17T21:49:55",
+     "price": 3711.05,
+     "volume": 0.1
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3703.63,
+     "from_utc": "2026-12-17T19:49:44Z",
+     "to_utc": "2026-12-17T19:49:55Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M05#16",
+    "M07#1",
+    "M09#5",
+    "M11#3"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [
+     {
+      "rule": "C03",
+      "ticket": 424334724,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": 5.668315290260536,
+      "threshold": 3.0,
+      "levels": {
+       "entry": "C",
+       "stop": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "The stop was 5.67 times the usual range (M1), wider than 3.",
+      "details": {
+       "display": "M1"
+      }
+     }
+    ],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424334724,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424334724,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424334730,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.1,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389304417,
+     "time_utc": "2026-12-17T19:49:45Z",
+     "time_report": "2026-12-17T21:49:45",
+     "price": 3711.61,
+     "volume": 0.1
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389304517,
+     "time_utc": "2026-12-17T19:49:55Z",
+     "time_report": "2026-12-17T21:49:55",
+     "price": 3711.05,
+     "volume": 0.1
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3703.46,
+     "from_utc": "2026-12-17T19:49:45Z",
+     "to_utc": "2026-12-17T19:49:55Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M05#17",
+    "M07#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [
+     {
+      "rule": "C03",
+      "ticket": 424334730,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": 5.7890688741383185,
+      "threshold": 3.0,
+      "levels": {
+       "entry": "C",
+       "stop": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "The stop was 5.79 times the usual range (M1), wider than 3.",
+      "details": {
+       "display": "M1"
+      }
+     }
+    ],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424334730,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424334730,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424334859,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.2,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389304539,
+     "time_utc": "2026-12-17T19:49:59Z",
+     "time_report": "2026-12-17T21:49:59",
+     "price": 3711.29,
+     "volume": 0.2
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389304629,
+     "time_utc": "2026-12-17T19:50:09Z",
+     "time_report": "2026-12-17T21:50:09",
+     "price": 3710.91,
+     "volume": 0.1
+    },
+    {
+     "deal": 389304786,
+     "time_utc": "2026-12-17T19:50:19Z",
+     "time_report": "2026-12-17T21:50:19",
+     "price": 3710.92,
+     "volume": 0.1
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3706.14,
+     "from_utc": "2026-12-17T19:49:59Z",
+     "to_utc": "2026-12-17T19:50:19Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M05#18",
+    "M07#1",
+    "M09#6",
+    "M11#4"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [
+     {
+      "rule": "C03",
+      "ticket": 424334859,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": 3.6581232762960165,
+      "threshold": 3.0,
+      "levels": {
+       "entry": "C",
+       "stop": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "The stop was 3.66 times the usual range (M1), wider than 3.",
+      "details": {
+       "display": "M1"
+      }
+     }
+    ],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424334859,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424334859,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424335156,
+   "side": "sell",
+   "symbol": "GOLD",
+   "volume": 0.1,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389304822,
+     "time_utc": "2026-12-17T19:50:23Z",
+     "time_report": "2026-12-17T21:50:23",
+     "price": 3710.92,
+     "volume": 0.1
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389304977,
+     "time_utc": "2026-12-17T19:50:43Z",
+     "time_report": "2026-12-17T21:50:43",
+     "price": 3711.38,
+     "volume": 0.1
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3716.07,
+     "from_utc": "2026-12-17T19:50:23Z",
+     "to_utc": "2026-12-17T19:50:43Z"
+    },
+    "final": {
+     "price": 3718.92,
+     "from": "unknown",
+     "to_utc": "2026-12-17T19:50:43Z",
+     "dashed": true,
+     "note": "changed during the trade, time unknown"
+    },
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M05#19",
+    "M07#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [
+     {
+      "rule": "C01",
+      "ticket": 424335156,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": null,
+      "threshold": null,
+      "levels": {
+       "entry": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "Entry against the trend on M5 and M15 (the timeframes above M1).",
+      "details": {
+       "direction": "against",
+       "display": "M1",
+       "tf1": "M5",
+       "tf2": "M15",
+       "trends": {
+        "M5": [
+         "up",
+         2.918587424077978,
+         1.2756497428612346
+        ],
+        "M15": [
+         "up",
+         3.1819834627087498,
+         1.3397259803091572
+        ]
+       }
+      }
+     },
+     {
+      "rule": "C03",
+      "ticket": 424335156,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": 3.741230771876274,
+      "threshold": 3.0,
+      "levels": {
+       "entry": "C",
+       "stop": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "The stop was 3.74 times the usual range (M1), wider than 3.",
+      "details": {
+       "display": "M1"
+      }
+     }
+    ],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424335156,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424335156,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424335349,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.1,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389304995,
+     "time_utc": "2026-12-17T19:50:46Z",
+     "time_report": "2026-12-17T21:50:46",
+     "price": 3711.42,
+     "volume": 0.1
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389305167,
+     "time_utc": "2026-12-17T19:51:07Z",
+     "time_report": "2026-12-17T21:51:07",
+     "price": 3711.22,
+     "volume": 0.1
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3706.27,
+     "from_utc": "2026-12-17T19:50:46Z",
+     "to_utc": "2026-12-17T19:51:07Z"
+    },
+    "final": {
+     "price": 3709.42,
+     "from": "unknown",
+     "to_utc": "2026-12-17T19:51:07Z",
+     "dashed": true,
+     "note": "changed during the trade, time unknown"
+    },
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M05#20",
+    "M07#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [
+     {
+      "rule": "C03",
+      "ticket": 424335349,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": 3.741230771876274,
+      "threshold": 3.0,
+      "levels": {
+       "entry": "C",
+       "stop": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "The stop was 3.74 times the usual range (M1), wider than 3.",
+      "details": {
+       "display": "M1"
+      }
+     }
+    ],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424335349,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424335349,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424335660,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.01,
+   "close_reason": "target",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389305281,
+     "time_utc": "2026-12-17T19:51:24Z",
+     "time_report": "2026-12-17T21:51:24",
+     "price": 3711.22,
+     "volume": 0.01
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389306441,
+     "time_utc": "2026-12-17T19:53:48Z",
+     "time_report": "2026-12-17T21:53:48",
+     "price": 3711.58,
+     "volume": 0.01
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3708.07,
+     "from_utc": "2026-12-17T19:51:24Z",
+     "to_utc": "2026-12-17T19:53:48Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": {
+     "price": 3711.52,
+     "from_utc": "2026-12-17T19:51:24Z",
+     "to_utc": "2026-12-17T19:53:48Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M04#2",
+    "M07#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [],
+    "outcome_path": {
+     "status": "ok",
+     "bars": 1,
+     "mfe": 0.0,
+     "mae": 1.36,
+     "risk": 3.15,
+     "mfe_r": 0.0,
+     "mae_r": 0.4317
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424337543,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.01,
+   "close_reason": "stop",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389306952,
+     "time_utc": "2026-12-17T19:54:29Z",
+     "time_report": "2026-12-17T21:54:29",
+     "price": 3712.29,
+     "volume": 0.01
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389306958,
+     "time_utc": "2026-12-17T19:54:30Z",
+     "time_report": "2026-12-17T21:54:30",
+     "price": 3711.81,
+     "volume": 0.01
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3711.84,
+     "from_utc": "2026-12-17T19:54:29Z",
+     "to_utc": "2026-12-17T19:54:30Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": {
+     "price": 3715.29,
+     "from_utc": "2026-12-17T19:54:29Z",
+     "to_utc": "2026-12-17T19:54:30Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M07#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [
+     {
+      "rule": "C02",
+      "ticket": 424337543,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": 0.3424503058794364,
+      "threshold": 0.5,
+      "levels": {
+       "entry": "C",
+       "stop": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "The stop was 0.34 times the usual range (M1), tighter than 0.5.",
+      "details": {
+       "display": "M1"
+      }
+     }
+    ],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424337543,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424337543,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424337594,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.01,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389307006,
+     "time_utc": "2026-12-17T19:54:37Z",
+     "time_report": "2026-12-17T21:54:37",
+     "price": 3711.99,
+     "volume": 0.01
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389307093,
+     "time_utc": "2026-12-17T19:54:47Z",
+     "time_report": "2026-12-17T21:54:47",
+     "price": 3711.88,
+     "volume": 0.01
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3708.84,
+     "from_utc": "2026-12-17T19:54:37Z",
+     "to_utc": "2026-12-17T19:54:47Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-001",
+    "higher": "M5-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M05#21",
+    "M07#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424337594,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424337594,
+      "status": "not_assessable_too_short",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "not_assessable_too_short"
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424402022,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.01,
+   "close_reason": "manual",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389362152,
+     "time_utc": "2026-12-17T21:39:31Z",
+     "time_report": "2026-12-17T23:39:31",
+     "price": 3694.4,
+     "volume": 0.01
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389366451,
+     "time_utc": "2026-12-17T21:48:56Z",
+     "time_report": "2026-12-17T23:48:56",
+     "price": 3694.08,
+     "volume": 0.01
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3690.0,
+     "from_utc": "2026-12-17T21:39:31Z",
+     "to_utc": "2026-12-17T21:48:56Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": {
+     "price": 3705.0,
+     "from_utc": "2026-12-17T21:39:31Z",
+     "to_utc": "2026-12-17T21:48:56Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M5",
+    "higher": "M15",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M5-001",
+    "higher": "M15-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [],
+    "outcome_path": {
+     "status": "ok",
+     "bars": 8,
+     "mfe": 0.0,
+     "mae": 1.93,
+     "risk": 4.4,
+     "mfe_r": 0.0,
+     "mae_r": 0.4386
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424750035,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.02,
+   "close_reason": "stop",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389684335,
+     "time_utc": "2026-12-18T08:39:40Z",
+     "time_report": "2026-12-18T10:39:40",
+     "price": 3668.29,
+     "volume": 0.02
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389699083,
+     "time_utc": "2026-12-18T09:00:42Z",
+     "time_report": "2026-12-18T11:00:42",
+     "price": 3661.98,
+     "volume": 0.02
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3662.67,
+     "from_utc": "2026-12-18T08:39:40Z",
+     "to_utc": "2026-12-18T09:00:42Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": {
+     "price": 3679.03,
+     "from_utc": "2026-12-18T08:39:40Z",
+     "to_utc": "2026-12-18T09:00:42Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M5",
+    "higher": "M15",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M5-002",
+    "higher": "M15-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [],
+    "outcome_path": {
+     "status": "ok",
+     "bars": 20,
+     "mfe": 1.56,
+     "mae": 3.73,
+     "risk": 5.62,
+     "mfe_r": 0.2776,
+     "mae_r": 0.6637
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424758113,
+   "side": "sell",
+   "symbol": "GOLD",
+   "volume": 0.02,
+   "close_reason": "target",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389692326,
+     "time_utc": "2026-12-18T08:51:41Z",
+     "time_report": "2026-12-18T10:51:41",
+     "price": 3668.0,
+     "volume": 0.02
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389703601,
+     "time_utc": "2026-12-18T09:02:30Z",
+     "time_report": "2026-12-18T11:02:30",
+     "price": 3656.92,
+     "volume": 0.02
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3673.46,
+     "from_utc": "2026-12-18T08:51:41Z",
+     "to_utc": "2026-12-18T09:02:30Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": {
+     "price": 3657.1,
+     "from_utc": "2026-12-18T08:51:41Z",
+     "to_utc": "2026-12-18T09:02:30Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M5",
+    "higher": "M15",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M5-002",
+    "higher": "M15-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M16#2"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [],
+    "outcome_path": {
+     "status": "ok",
+     "bars": 10,
+     "mfe": 9.27,
+     "mae": 1.56,
+     "risk": 5.46,
+     "mfe_r": 1.6978,
+     "mae_r": 0.2857
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424771489,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.02,
+   "close_reason": "stop",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389705425,
+     "time_utc": "2026-12-18T09:03:42Z",
+     "time_report": "2026-12-18T11:03:42",
+     "price": 3655.7,
+     "volume": 0.02
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389718811,
+     "time_utc": "2026-12-18T09:17:21Z",
+     "time_report": "2026-12-18T11:17:21",
+     "price": 3650.18,
+     "volume": 0.02
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3650.31,
+     "from_utc": "2026-12-18T09:03:42Z",
+     "to_utc": "2026-12-18T09:17:21Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": {
+     "price": 3666.67,
+     "from_utc": "2026-12-18T09:03:42Z",
+     "to_utc": "2026-12-18T09:17:21Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M5",
+    "higher": "M15",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M5-002",
+    "higher": "M15-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [],
+    "outcome_path": {
+     "status": "ok",
+     "bars": 13,
+     "mfe": 2.15,
+     "mae": 4.35,
+     "risk": 5.39,
+     "mfe_r": 0.3989,
+     "mae_r": 0.8071
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424783784,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.02,
+   "close_reason": "stop",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389717157,
+     "time_utc": "2026-12-18T09:15:44Z",
+     "time_report": "2026-12-18T11:15:44",
+     "price": 3654.93,
+     "volume": 0.02
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389746477,
+     "time_utc": "2026-12-18T09:54:53Z",
+     "time_report": "2026-12-18T11:54:53",
+     "price": 3647.65,
+     "volume": 0.02
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3647.66,
+     "from_utc": "2026-12-18T09:15:44Z",
+     "to_utc": "2026-12-18T09:54:53Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M15",
+    "higher": "H1",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M15-001",
+    "higher": "H1-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M05#22",
+    "M13#1"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [],
+    "outcome_path": {
+     "status": "ok",
+     "bars": 38,
+     "mfe": 0.51,
+     "mae": 6.99,
+     "risk": 7.27,
+     "mfe_r": 0.0702,
+     "mae_r": 0.9615
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424795450,
+   "side": "sell",
+   "symbol": "GOLD",
+   "volume": 0.02,
+   "close_reason": "stop",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389728231,
+     "time_utc": "2026-12-18T09:27:46Z",
+     "time_report": "2026-12-18T11:27:46",
+     "price": 3653.85,
+     "volume": 0.02
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389749737,
+     "time_utc": "2026-12-18T09:59:41Z",
+     "time_report": "2026-12-18T11:59:41",
+     "price": 3653.42,
+     "volume": 0.02
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3659.3,
+     "from_utc": "2026-12-18T09:27:46Z",
+     "to_utc": "2026-12-18T09:59:41Z"
+    },
+    "final": {
+     "price": 3653.3,
+     "from": "unknown",
+     "to_utc": "2026-12-18T09:59:41Z",
+     "dashed": true,
+     "note": "changed during the trade, time unknown"
+    },
+    "to_open_position": false
+   },
+   "target": {
+    "initial": {
+     "price": 3642.94,
+     "from_utc": "2026-12-18T09:27:46Z",
+     "to_utc": "2026-12-18T09:59:41Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M15",
+    "higher": "H1",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M15-001",
+    "higher": "H1-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M16#3"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [
+     {
+      "rule": "C04",
+      "ticket": 424795450,
+      "kind": "context_warning",
+      "band": "LOW",
+      "severity": "LOW",
+      "measured": 2.2877015946033974,
+      "threshold": 2.0,
+      "levels": {
+       "entry": "C",
+       "bars": "R"
+      },
+      "estimated": false,
+      "message": "Entry in the direction of a move that had already run far (2.3 times the usual range from its 20-bar mean).",
+      "details": {
+       "direction": "in the direction of",
+       "reason": "2.3 times the usual range from its 20-bar mean",
+       "display": "M15",
+       "run": 4,
+       "stretch": 2.2877015946033974
+      }
+     }
+    ],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [],
+    "outcome_path": {
+     "status": "ok",
+     "bars": 31,
+     "mfe": 6.05,
+     "mae": 1.74,
+     "risk": 5.45,
+     "mfe_r": 1.1101,
+     "mae_r": 0.3193
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424803936,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.02,
+   "close_reason": "stop",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389739848,
+     "time_utc": "2026-12-18T09:46:16Z",
+     "time_report": "2026-12-18T11:46:16",
+     "price": 3649.84,
+     "volume": 0.02
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389764207,
+     "time_utc": "2026-12-18T10:15:54Z",
+     "time_report": "2026-12-18T12:15:54",
+     "price": 3644.51,
+     "volume": 0.02
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3644.57,
+     "from_utc": "2026-12-18T09:46:16Z",
+     "to_utc": "2026-12-18T10:15:54Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": {
+     "price": 3660.93,
+     "from_utc": "2026-12-18T09:46:16Z",
+     "to_utc": "2026-12-18T10:15:54Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M5",
+    "higher": "M15",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M5-002",
+    "higher": "M15-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M13#2",
+    "M16#4"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [],
+    "outcome_path": {
+     "status": "ok",
+     "bars": 28,
+     "mfe": 3.63,
+     "mae": 4.25,
+     "risk": 5.27,
+     "mfe_r": 0.6888,
+     "mae_r": 0.8065
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424811776,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.02,
+   "close_reason": "stop",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389744834,
+     "time_utc": "2026-12-18T09:52:45Z",
+     "time_report": "2026-12-18T11:52:45",
+     "price": 3650.65,
+     "volume": 0.02
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389763823,
+     "time_utc": "2026-12-18T10:15:35Z",
+     "time_report": "2026-12-18T12:15:35",
+     "price": 3645.12,
+     "volume": 0.02
+    }
+   ],
+   "stop": {
+    "initial": {
+     "price": 3645.15,
+     "from_utc": "2026-12-18T09:52:45Z",
+     "to_utc": "2026-12-18T10:15:35Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": {
+     "price": 3661.51,
+     "from_utc": "2026-12-18T09:52:45Z",
+     "to_utc": "2026-12-18T10:15:35Z"
+    },
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M5",
+    "higher": "M15",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M5-002",
+    "higher": "M15-001"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M13#3",
+    "M16#5"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [],
+    "statuses": [],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [],
+    "outcome_path": {
+     "status": "ok",
+     "bars": 22,
+     "mfe": 2.82,
+     "mae": 5.06,
+     "risk": 5.5,
+     "mfe_r": 0.5127,
+     "mae_r": 0.92
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424938431,
+   "side": "buy",
+   "symbol": "GOLD",
+   "volume": 0.01,
+   "close_reason": "close_by",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389868038,
+     "time_utc": "2026-12-18T12:41:02Z",
+     "time_report": "2026-12-18T14:41:02",
+     "price": 3657.69,
+     "volume": 0.01
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389869741,
+     "time_utc": "2026-12-18T12:44:23Z",
+     "time_report": "2026-12-18T14:44:23",
+     "price": 3658.09,
+     "volume": 0.01
+    }
+   ],
+   "stop": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-002",
+    "higher": "M5-002"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M01#4",
+    "M05#23"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [],
+    "statuses": [
+     {
+      "rule": "C02",
+      "ticket": 424938431,
+      "status": "not_assessable_no_stop",
+      "needed": ""
+     },
+     {
+      "rule": "C03",
+      "ticket": 424938431,
+      "status": "not_assessable_no_stop",
+      "needed": ""
+     }
+    ],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424938431,
+      "status": "not_assessable_close_by",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424938431,
+      "status": "not_assessable_close_by",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "ok",
+     "bars": 2,
+     "mfe": 0.86,
+     "mae": 0.48,
+     "risk": null,
+     "mfe_r": null,
+     "mae_r": null
+    }
+   },
+   "candle_status": "ok"
+  },
+  {
+   "position": 424938537,
+   "side": "sell",
+   "symbol": "GOLD",
+   "volume": 0.01,
+   "close_reason": "close_by",
+   "is_open": false,
+   "entries": [
+    {
+     "deal": 389868145,
+     "time_utc": "2026-12-18T12:41:11Z",
+     "time_report": "2026-12-18T14:41:11",
+     "price": 3658.09,
+     "volume": 0.01
+    }
+   ],
+   "exits": [
+    {
+     "deal": 389869742,
+     "time_utc": "2026-12-18T12:44:23Z",
+     "time_report": "2026-12-18T14:44:23",
+     "price": 3657.69,
+     "volume": 0.01
+    }
+   ],
+   "stop": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "target": {
+    "initial": null,
+    "final": null,
+    "to_open_position": false
+   },
+   "timeframes": {
+    "display": "M1",
+    "higher": "M5",
+    "basis": "inferred"
+   },
+   "candle_windows": {
+    "display": "M1-002",
+    "higher": "M5-002"
+   },
+   "offset": {
+    "status": "resolved",
+    "offset_hours": 2,
+    "reason": null
+   },
+   "price_badge": "ok",
+   "rule_references": [
+    "M01#5",
+    "M05#24",
+    "M16#6"
+   ],
+   "at_entry": {
+    "grade": "B",
+    "grade_notes": [],
+    "results": [],
+    "statuses": [
+     {
+      "rule": "C02",
+      "ticket": 424938537,
+      "status": "not_assessable_no_stop",
+      "needed": ""
+     },
+     {
+      "rule": "C03",
+      "ticket": 424938537,
+      "status": "not_assessable_no_stop",
+      "needed": ""
+     }
+    ],
+    "entry_quality": {
+     "value": null,
+     "status": "model_not_available_milestone_2"
+    }
+   },
+   "after_the_trade": {
+    "notes": [],
+    "statuses": [
+     {
+      "rule": "A01",
+      "ticket": 424938537,
+      "status": "not_assessable_close_by",
+      "needed": ""
+     },
+     {
+      "rule": "A02",
+      "ticket": 424938537,
+      "status": "not_assessable_close_by",
+      "needed": ""
+     }
+    ],
+    "outcome_path": {
+     "status": "ok",
+     "bars": 2,
+     "mfe": 0.73,
+     "mae": 0.61,
+     "risk": null,
+     "mfe_r": null,
+     "mae_r": null
+    }
+   },
+   "candle_status": "ok"
+  }
+ ],
+ "other_symbols": [
+  {
+   "position": 424337577,
+   "symbol": "EURUSD",
+   "opened_report": "2026-12-17T21:54:33",
+   "closed_report": "2026-12-17T21:54:48",
+   "is_open": false,
+   "realised_net": -0.11,
+   "floating": null
+  }
+ ],
+ "candles": {
+  "sha256": "6d4dbe9b7f035a4eecdb472c489a48a89a8fa197b26d7e4270ea5a22575860bc"
+ },
+ "insufficient_evidence": [
+  {
+   "source": "profile",
+   "window": "all",
+   "item": "overtrading",
+   "status": "insufficient_evidence",
+   "needed": [
+    "share of days flagged by M06: needs 19 more complete active days"
+   ]
+  },
+  {
+   "source": "profile",
+   "window": "all",
+   "item": "overtrading: share of days flagged by M06",
+   "status": "insufficient",
+   "needed": [
+    "needs 19 more complete active days"
+   ]
+  },
+  {
+   "source": "profile",
+   "window": "all",
+   "item": "escalation_after_losses",
+   "status": "insufficient_evidence",
+   "needed": [
+    "seconds to the next entry: needs 0 more loss and 7 more win episodes",
+    "next size / this size: needs 0 more loss and 7 more win episodes"
+   ]
+  },
+  {
+   "source": "profile",
+   "window": "all",
+   "item": "disposition_pattern",
+   "status": "insufficient_evidence",
+   "needed": [
+    "loss / win holding time: needs 10 more winning and 0 more losing manual closes",
+    "average win / average loss: needs 10 more winning and 0 more losing manual closes"
+   ]
+  },
+  {
+   "source": "profile",
+   "window": "all",
+   "item": "disposition_pattern: loss / win holding time",
+   "status": "insufficient",
+   "needed": [
+    "needs 10 more winning and 0 more losing manual closes"
+   ]
+  },
+  {
+   "source": "profile",
+   "window": "all",
+   "item": "disposition_pattern: average win / average loss",
+   "status": "insufficient",
+   "needed": [
+    "needs 10 more winning and 0 more losing manual closes"
+   ]
+  },
+  {
+   "source": "profile",
+   "window": "all",
+   "item": "disciplined: share of days flagged by M06",
+   "status": "insufficient",
+   "needed": [
+    "needs 19 more complete active days"
+   ]
+  },
+  {
+   "source": "profile",
+   "window": "all",
+   "item": "disciplined: no disposition pattern",
+   "status": "insufficient",
+   "needed": [
+    "loss / win holding time: needs 10 more winning and 0 more losing manual closes; average win / average loss: needs 10 more winning and 0 more losing manual closes"
+   ]
+  },
+  {
+   "source": "profile",
+   "window": "2026-12",
+   "item": "overtrading",
+   "status": "insufficient_evidence",
+   "needed": [
+    "share of days flagged by M06: needs 19 more complete active days"
+   ]
+  },
+  {
+   "source": "profile",
+   "window": "2026-12",
+   "item": "overtrading: share of days flagged by M06",
+   "status": "insufficient",
+   "needed": [
+    "needs 19 more complete active days"
+   ]
+  },
+  {
+   "source": "profile",
+   "window": "2026-12",
+   "item": "escalation_after_losses",
+   "status": "insufficient_evidence",
+   "needed": [
+    "seconds to the next entry: needs 0 more loss and 7 more win episodes",
+    "next size / this size: needs 0 more loss and 7 more win episodes"
+   ]
+  },
+  {
+   "source": "profile",
+   "window": "2026-12",
+   "item": "disposition_pattern",
+   "status": "insufficient_evidence",
+   "needed": [
+    "loss / win holding time: needs 10 more winning and 0 more losing manual closes",
+    "average win / average loss: needs 10 more winning and 0 more losing manual closes"
+   ]
+  },
+  {
+   "source": "profile",
+   "window": "2026-12",
+   "item": "disposition_pattern: loss / win holding time",
+   "status": "insufficient",
+   "needed": [
+    "needs 10 more winning and 0 more losing manual closes"
+   ]
+  },
+  {
+   "source": "profile",
+   "window": "2026-12",
+   "item": "disposition_pattern: average win / average loss",
+   "status": "insufficient",
+   "needed": [
+    "needs 10 more winning and 0 more losing manual closes"
+   ]
+  },
+  {
+   "source": "profile",
+   "window": "2026-12",
+   "item": "disciplined: share of days flagged by M06",
+   "status": "insufficient",
+   "needed": [
+    "needs 19 more complete active days"
+   ]
+  },
+  {
+   "source": "profile",
+   "window": "2026-12",
+   "item": "disciplined: no disposition pattern",
+   "status": "insufficient",
+   "needed": [
+    "loss / win holding time: needs 10 more winning and 0 more losing manual closes; average win / average loss: needs 10 more winning and 0 more losing manual closes"
+   ]
+  },
+  {
+   "source": "context",
+   "window": "all",
+   "item": "A01",
+   "status": "not_assessable_close_by",
+   "needed": [],
+   "positions": 2
+  },
+  {
+   "source": "context",
+   "window": "all",
+   "item": "A01",
+   "status": "not_assessable_no_stop",
+   "needed": [],
+   "positions": 3
+  },
+  {
+   "source": "context",
+   "window": "all",
+   "item": "A01",
+   "status": "not_assessable_too_short",
+   "needed": [],
+   "positions": 26
+  },
+  {
+   "source": "context",
+   "window": "all",
+   "item": "A02",
+   "status": "not_assessable_close_by",
+   "needed": [],
+   "positions": 2
+  },
+  {
+   "source": "context",
+   "window": "all",
+   "item": "A02",
+   "status": "not_assessable_no_stop",
+   "needed": [],
+   "positions": 3
+  },
+  {
+   "source": "context",
+   "window": "all",
+   "item": "A02",
+   "status": "not_assessable_too_short",
+   "needed": [],
+   "positions": 26
+  },
+  {
+   "source": "context",
+   "window": "all",
+   "item": "C02",
+   "status": "not_assessable_no_stop",
+   "needed": [],
+   "positions": 5
+  },
+  {
+   "source": "context",
+   "window": "all",
+   "item": "C03",
+   "status": "not_assessable_no_stop",
+   "needed": [],
+   "positions": 5
+  },
+  {
+   "source": "rules",
+   "window": "all",
+   "item": "*",
+   "status": "excluded_non_gold",
+   "needed": [],
+   "positions": 1
+  },
+  {
+   "source": "rules",
+   "window": "all",
+   "item": "M03",
+   "status": "insufficient_evidence",
+   "needed": [
+    "a stop loss"
+   ],
+   "positions": 5
+  },
+  {
+   "source": "rules",
+   "window": "all",
+   "item": "M14",
+   "status": "insufficient_evidence",
+   "needed": [
+    "10 more winning and 0 more losing manual closes (have 5 and 24)"
+   ],
+   "positions": 1
+  },
+  {
+   "source": "rules",
+   "window": "all",
+   "item": "M15",
+   "status": "not_assessable_open_position_without_stop",
+   "needed": [
+    "a stop on every open position"
+   ],
+   "positions": 3
+  }
+ ]
+}

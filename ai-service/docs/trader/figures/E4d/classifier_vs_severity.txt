@@ -1,0 +1,2 @@
+The frozen trader-type classifier on the robustness set by severity: macro F1 and accuracy of confident (not unclear) predictions on non-drift traders (left), unclear rate split by reason (right).
+Robustness set of preregistration E4d-robustness-v1: 480 pure base traders (8 archetypes x 60, seed 74401), each simulated clean and with the human layer at light, medium and heavy on the same seed, validation price window; frozen models (score_v3, E4a classifier with floor, Layer B v1.1, E4c band rule), nothing fitted. Macro F1 uses the top class before the unclear rule.

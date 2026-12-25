@@ -1,0 +1,21 @@
+group,behaviour,measure,k,n,rate,low,high,variants_heavy,table,recall,false_rate,e1_false_rate_le_10pct,e2_recall_above_false
+careful types,H2,recall (heavy),3,29,0.10344827586206896,0.035814891071239724,0.26385081247949216,57,,,,,
+careful types,H2,false rate (clean twins),0,29,0.0,0.0,0.11696980012918376,57,,,,,
+careful types,H3,recall (heavy),3,11,0.2727272727272727,0.09746059213308628,0.5656453033189257,57,,,,,
+careful types,H3,false rate (clean twins),0,11,0.0,0.0,0.25883296999442634,57,,,,,
+careful types,H4,recall (heavy),0,1,0.0,0.0,0.7934506882081973,57,,,,,
+careful types,H4,false rate (clean twins),0,1,0.0,0.0,0.7934506882081973,57,,,,,
+careful types,H6,recall (heavy),0,21,0.0,0.0,0.15463902098714374,57,,,,,
+careful types,H6,false rate (clean twins),0,21,0.0,0.0,0.15463902098714374,57,,,,,
+all archetypes,H2,recall (heavy),54,114,0.47368421052631576,0.3843877855008722,0.5646963479020931,255,,,,,
+all archetypes,H2,false rate (clean twins),14,114,0.12280701754385964,0.07458120749270625,0.19562470461646508,255,,,,,
+all archetypes,H3,recall (heavy),5,16,0.3125,0.14164643765150897,0.5559564434725178,255,,,,,
+all archetypes,H3,false rate (clean twins),1,16,0.0625,0.011119344641247308,0.283287377981482,255,,,,,
+all archetypes,H4,recall (heavy),3,10,0.3,0.10779126655639398,0.6032218546540291,255,,,,,
+all archetypes,H4,false rate (clean twins),1,10,0.1,0.017876212896073995,0.4041500295247722,255,,,,,
+all archetypes,H6,recall (heavy),0,21,0.0,0.0,0.15463902098714374,255,,,,,
+all archetypes,H6,false rate (clean twins),0,21,0.0,0.0,0.15463902098714374,255,,,,,
+,H2,,,29,,,,,expectations,0.10344827586206896,0.0,True,True
+,H3,,,11,,,,,expectations,0.2727272727272727,0.0,True,True
+,H4,,,1,,,,,expectations,0.0,0.0,True,False
+,H6,,,21,,,,,expectations,0.0,0.0,True,False

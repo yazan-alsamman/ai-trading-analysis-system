@@ -1,0 +1,2 @@
+Confusion matrix of (a) served (isotonic + floor) on the fresh test: share of each true archetype predicted as each class (pure traders, top class).
+Data: fresh synthetic traders (generator v1.3, seed 20261224, 2025-07-01 to 2026-11-30, dataset q2b-3fd556d23a7b), 10+ trades; evaluated once; preregistration Q2b-fresh-test-v1.

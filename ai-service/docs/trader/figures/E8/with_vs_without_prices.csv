@@ -1,0 +1,5 @@
+split,source,f1,ll,unc,auc,brier,layer_b_log_loss,mean_p,base_rate
+validation,with prices,0.9417,0.7154,0.0484,0.8913,0.1324,0.4129,0.4168,0.3966
+validation,no prices,0.9149,0.7816,0.0567,0.8872,0.3318,1.1567,0.7721,0.3966
+test,with prices,0.9339,0.7139,0.0422,0.8689,0.1481,0.4545,0.5285,0.5506
+test,no prices,0.9209,0.7686,0.0567,0.8618,0.2711,0.9762,0.8422,0.5506

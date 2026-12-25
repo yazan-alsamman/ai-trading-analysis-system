@@ -1,0 +1,2 @@
+Segment funnel on the validation split, E5 vs E5c: eligible, below the rest, significant before and after Benjamini-Hochberg, kept by the stability rule and (E5c) kept after the -1% money rule; E5 used net P&L, a permutation test and p/q 0.10, E5c mean R, a bootstrap and p/q 0.05.
+E3a3 validation split, traders with 10 or more closed trades, through the route's run-time path (frozen score_v3, detectors and Layer B); weak points of E5c-weak-points-v2 and, for comparison, E5-weak-points-v1; nothing fitted.

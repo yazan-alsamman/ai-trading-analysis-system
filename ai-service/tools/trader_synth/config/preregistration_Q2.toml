@@ -1,0 +1,63 @@
+# Pre-registration of step Q2: calibration comparison for the trader-type classifier, run as a
+# SEPARATE experimental engine.
+#
+# Reason: the project supervisor asked, after the Q1 check, to "try it again this way, and if it is
+# better, use it". Q1 was a read-only check (no file changed). Disclosed, seen before this file was
+# written (from Q1, on the calibration hold-out and on validation, never on the test split):
+# validation log loss uncalibrated 0.701 and Platt 0.701 (both WITHOUT the floor), isotonic without
+# the floor 0.752, isotonic with the 0.005 floor (as served) 0.715. No number WITH the floor was
+# seen for the uncalibrated or the Platt variant.
+#
+# Committed alone, BEFORE any Q2 computation (notebook 11). The test split is not read in Q2a.
+
+[preregistration]
+id = "Q2-calibration-comparison-v1"
+date = "2026-12-24"
+reason = "supervisor request after the Q1 check: compare calibrations and use a better one only by this rule"
+dataset = "e3a3-b39bbd64962b"
+classifier_preregistration = "E4a-classifier-v1 (tools/trader_synth/config/preregistration_E4a.toml)"
+floor_preregistration = "E4b-final-v1 (the 0.005 floor, app.trader.classifier.floor_probabilities)"
+
+[locked]
+served_engine = "the current engine (LightGBM + isotonic + 0.005 floor) stays locked and unchanged: nothing under ai-service/app/, no frozen file, model, config, results file or documented number of an earlier step changes, in Q2a or Q2b"
+scope = "Q2 builds a separate experimental variant only; switching the served engine is NOT part of Q2 and needs a later explicit decision by the owner"
+candidate_location = "a candidate's fitted calibrator is saved only under ai-service/tools/trader_synth/experimental/q2/ (JSON or .npz, no pickle) with its SHA-256 in a manifest there; never under app/"
+
+# --- fixed inputs -------------------------------------------------------------------------------
+[fixed]
+classifier = "retrained in memory exactly as the frozen one: the E4a pre-registered settings and seeds (LightGBM fixed parameters, seed 41003), the configuration and number of rounds that E4a's CV selected and the frozen manifest records (num_leaves 31, min_child_samples 60, feature_fraction 0.7, 111 rounds), fitted on the classifiable training traders minus the 20% calibration hold-out (E4a holdout: share 0.20, seed 41001, stratified by stratum). The E4a CV selection itself is not rerun"
+reproducibility = "the retrained raw validation probabilities must equal the frozen model's within 1e-9, and the isotonic calibrator refitted on the hold-out must give the frozen calibrated outputs within 1e-9; if either fails, this is reported and the frozen raw outputs and the frozen isotonic are used"
+calibration_rows = "every calibrator is fitted on the same calibration hold-out (1,704 traders) with the same rows and weights as the frozen isotonic: a pure trader gives one row (its archetype, weight 1), a blend two rows (first archetype weight w, second 1 - w), tools.trader_synth.classifier.expand"
+evaluation = "the same validation split (classifiable traders, 10+ trades) and the same metric definitions as E4a and Q1; the isotonic + floor validation log loss should reproduce 0.715"
+unchanged_rules = "the OOD detector (frozen isolation forest and threshold) and the 'Mixed / unclear' threshold 0.40 stay as they are"
+loaders = "the normal E4a loaders (tools.trader_synth.classifier.load_split / read_table), which refuse the test split"
+
+# --- variants -----------------------------------------------------------------------------------
+[variants]
+names = ["none", "isotonic", "sigmoid"]
+none = "no calibrator: the raw LightGBM probabilities (0 fitted calibration parameters)"
+isotonic = "the current method (E4a A7): isotonic regression per class, one-vs-rest, increasing, clipped out of bounds, with the row weights; renormalised to sum 1 (a row whose calibrated values are all 0 keeps its raw vector), app.trader.classifier.calibrate"
+sigmoid = "Platt, the same method as Q1: per class k one logistic map a_k * logit(p_k) + b_k on the logit of its raw one-vs-rest probability (p clipped to [1e-6, 1 - 1e-6]), target 1 when the row's class is k, with the row weights; scikit-learn LogisticRegression, lbfgs, max_iter 1000, alpha 1e-6 (the same fit as Q1's C = 1e6); renormalised to sum 1 (2 parameters per class)"
+floor = "the 0.005 floor is applied to ALL variants, after calibration and renormalisation, with the engine's own function app.trader.classifier.floor_probabilities"
+
+# --- metrics ------------------------------------------------------------------------------------
+[metrics]
+primary = "validation log loss WITH the floor: weighted soft-label log loss, -sum(w log p) / sum(w), probabilities clipped to [1e-15, 1] (tools.trader_synth.classifier.log_loss_soft)"
+secondary = "reported only, never used to decide: Brier (sum over classes of (p - label mass)^2, mean over traders); top-label ECE (10 equal-width bins, target = label mass of the top class, tools.trader_synth.classifier.ece_top); per-class ECE (10 equal-width bins on p_k, target = label mass of class k) and their mean; macro F1 of pure traders (top class); confident accuracy, pure and blend, with the coverage, using the fixed thresholds (0.40 and the frozen OOD rule), which were set on isotonic outputs"
+where = "every metric on the calibration hold-out (in-sample for the calibrators) and on validation; only validation decides"
+figures = "reliability diagrams per variant (top label and per class, validation), docs/trader/figures/Q2/"
+
+# --- decision rule ------------------------------------------------------------------------------
+[rule]
+qualifies = "a variant other than isotonic QUALIFIES if its validation log loss (with the floor) is lower than isotonic's (with the floor) by at least 0.005"
+no_qualifier = "if no variant qualifies, isotonic remains and there is no candidate"
+both_close = "if both 'none' and 'sigmoid' qualify and their validation log losses are within 0.002 of each other, the variant 'none' is the candidate (fewer parameters: no calibrator)"
+otherwise = "otherwise the qualifying variant with the lowest validation log loss is the candidate"
+meaning = "a candidate is a variant for the final check (Q2b) only; it is not served"
+
+# --- final check (Q2b) --------------------------------------------------------------------------
+[final_check]
+when = "step Q2b, only if there is a candidate"
+original_test = "the original test split has been opened once (E8a) and is NOT used again; its result stays in the record unchanged"
+fresh_test = "Q2b generates a fresh test set never seen by anyone: new synthetic traders from generator v1.3 with a new seed fixed in Q2b's own pre-registration, in the new period 2025-07 to 2026-11 (prices from the newest pinned FxPro export); the current engine and the candidate are each evaluated once on it"
+no_candidate = "if there is no candidate, a fresh test is optional and only by the owner's decision"

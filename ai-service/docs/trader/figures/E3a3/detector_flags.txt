@@ -1,0 +1,2 @@
+Flag rate (%) of each behaviour detector per true archetype, pure training traders, with the current provisional thresholds of score_v2.
+Informational only: nothing is calibrated here (detectors are E3b); not-run counts per detector are in the CSV.

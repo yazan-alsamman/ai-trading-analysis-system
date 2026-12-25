@@ -1,0 +1,13 @@
+lang,what,name,count
+en,call outcome,passed,4
+en,call outcome,rejected,0
+en,call outcome,timeout,3
+en,call outcome,error,0
+en,call outcome,no_text,0
+en,call outcome,rate_limit,86
+ar,call outcome,passed,2
+ar,call outcome,rejected,0
+ar,call outcome,timeout,4
+ar,call outcome,error,0
+ar,call outcome,no_text,0
+ar,call outcome,rate_limit,88

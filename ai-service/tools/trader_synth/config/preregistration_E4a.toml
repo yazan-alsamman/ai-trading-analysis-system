@@ -1,0 +1,172 @@
+# Pre-registration of step E4a: the trader-type classifier (decision 75), its unsupervised check,
+# calibration and the "Mixed / unclear" rule (E4a brief).
+#
+# Frozen and hashed BEFORE any model is fitted on dataset e3a3-b39bbd64962b; its SHA-256 (LF line
+# ends) is in docs/trader/registry.md. Disclosed, seen before this file was written:
+# - the E3a3 figures (feature distributions per archetype, the shortcut check: macro F1 0.162 from
+#   generator settings only, the unavailable-feature shares) and every E3b result (detector
+#   metrics, flag rates, Layer A v3 per archetype);
+# - label-free summaries of the training split needed to write the input list: the share of
+#   missing values of each feature, the values of style and main_session, the trade-count buckets,
+#   the start years and history end dates of training and validation.
+# No model of any kind has been fitted on this dataset, and no classifier result has been seen.
+# THE TEST SPLIT IS NOT READ IN THIS STEP: the E4a loader refuses it.
+
+[preregistration]
+id = "E4a-classifier-v1"
+date = "2026-12-23"
+dataset = "e3a3-b39bbd64962b"
+manifest = "docs/trader/datasets/e3a3-b39bbd64962b/manifest.json"
+generator_sha256 = "1d58b2176ec471b6d27f8c927dcfc904ba6601408c0d1e628724ac18ff576c57"
+score_config = "app/trader/config/score_v3.toml"
+score_config_sha256 = "20631ebaa7863ce809762a30a2e73952b0d8efdfc37e52adf9a676e7f985565e"
+engine_version = "trader-eval/0.4"
+
+[population]
+fitting_split = "train"              # 8,624 traders; split into the fitting part and the calibration hold-out (A4)
+evaluation_split = "validation"      # 1,844 traders; evaluated once, after every choice, for all three models
+test_split = "not read in this step"
+min_trades = 10                      # the engine's minimum (score_v3 [minimum]); fewer = "insufficient history"
+insufficient = "traders with fewer than 10 history trades are not classified (the output is 'insufficient history'); they are left out of fitting and of every metric, and their count is reported"
+
+# --- A1: features and detector outputs ----------------------------------------------------------
+[rebuild]
+method = "each training and validation trader's history is rebuilt from the stored trades table (generator.history_from_trades with the split's prices) and run through engine.evaluate with score_v3, the same code as E3b's v3 run"
+check = "the rebuilt table must equal E3b's stored train_v3 / validation_v3 tables in every feature and detector column; a difference stops the step"
+table_hash = "SHA-256 of the rebuilt table (columns sorted, rows in trader order, CSV with LF), recorded in the run summary and the model card"
+
+# --- A2: model inputs ---------------------------------------------------------------------------
+[inputs]
+numeric = [
+  "no_sl_rate", "risk_pct_median", "risk_pct_p95", "max_loss_pct", "planned_rr_median",
+  "realised_payoff", "loss_beyond_sl_rate", "max_drawdown", "exposure_peak", "leverage_used_p95",
+  "risk_cv", "trades_per_day_mean", "trades_per_day_max", "trades_per_day_cv", "disposition_ratio",
+  "hour_entropy", "tp_hit_rate", "early_close_rate", "weekend_hold_rate", "size_after_loss",
+  "reentry_gap_after_loss", "martingale_index", "tilt_score", "overconfidence", "pnl_after_loss",
+  "same_side_reentry", "mae_r", "mfe_r", "entry_efficiency", "exit_efficiency", "trend_alignment",
+  "news_entry_rate", "spread_cost_r", "chase_rate", "win_rate", "breakeven_wr", "profit_factor",
+  "expectancy_r", "sharpe_trade", "return_concentration", "median_hold_minutes", "long_share",
+]
+missing_indicators = "one 0/1 column '<feature>__missing' per numeric feature, all 42 kept even where constant (the list does not depend on the data)"
+categorical = { style = ["scalper", "intraday", "swing"], main_session = ["asia", "london", "london_new_york_overlap", "new_york", "late"] }
+categorical_encoding = "one-hot '<feature>=<value>' in the order listed, plus '<feature>__missing'; an unseen value is all zeros"
+count = 94                           # 42 numeric + 42 indicators + 8 one-hot + 2 categorical indicators
+list_hash = "SHA-256 of the input names joined by LF (tools.trader_synth.classifier.input_columns()), recorded in the run summary and the model card"
+
+[inputs.excluded]
+# (a) a real report cannot give it, or it is a generator setting
+generator_settings = "never inputs: archetype parameters (pa_*, pb_*), skill, skill_u, sizing mode, primary session, narrow window, regime, trend, volatility, start year, account size, target and actual number of trades, history start, end and duration, seed, group, every future outcome; the classifier reads only engine features"
+ea_share = "(a) an MT5 History Report does not say who placed a trade (features.md); in the synthetic data it is 0 for every trader, a generator setting"
+symbol_count = "always unavailable (gold only, decision 67): no information"
+symbol_hhi = "always unavailable (gold only, decision 67): no information"
+# (b) mainly a function of the number of trades rather than of behaviour
+edge_pvalue = "(b) a significance test of mean R > 0: for the same edge it falls as trades are added"
+skill_vs_random = "(b) the percentile of the net result among random-direction copies, a significance level: for the same edge it moves towards 0 or 1 as trades are added; behaviour is measured by expectancy_r and sharpe_trade"
+strategy_profile_counts = "(b) the strategy profile (features.md, guide 4.6) has no count field among the engine features; nothing to exclude"
+# (c) detector outputs and the Layer A score
+detectors = "(c) every detector flag, strength and episode count: the thresholds were selected in E3b on this same training split with generator ground truth, so as inputs they would make cross-validation and calibration optimistic. The behaviours are measured by raw features without data-selected thresholds (size_after_loss, martingale_index, no_sl_rate, reentry_gap_after_loss, same_side_reentry, tilt_score, trades_per_day_*). Detectors keep their roles outside the classifier: evidence with trade ids in the report, the martingale cap, weak points and the explanation."
+layer_a = "(c) the Layer A score, its status and caps: built from the detectors (the martingale cap) and anchors; same reason"
+# kept, disclosed
+extremes_kept = "max_loss_pct, max_drawdown, risk_pct_p95, leverage_used_p95, exposure_peak and trades_per_day_max are extremes that grow slowly with history length but are mainly set by behaviour (risk size, frequency); kept, and the metrics by history length show any effect"
+
+# --- A3: labels ---------------------------------------------------------------------------------
+[labels]
+classes = ["conservative", "disciplined", "aggressive", "gambler", "revenge", "martingale", "overtrader", "novice"]
+pure = "one row, the archetype, weight 1"
+blend = "two rows, its first archetype with weight w and its second with weight 1 - w, always together (same fold, same side of every split)"
+stratum = "the archetype for pure traders; for blends the larger-weight archetype (the first when w >= 0.5)"
+
+# --- A4: calibration hold-out -------------------------------------------------------------------
+[holdout]
+share = 0.20
+seed = 41001
+method = "20% of the classifiable training traders, stratified by stratum (A3); never used to fit, tune or select any model, preprocessing or OOD rule; the rest is the fitting part"
+
+# --- A5: models ---------------------------------------------------------------------------------
+[models]
+seed = 41003
+final_default = "lightgbm"
+order_of_simplicity = ["logistic", "random_forest", "lightgbm"]
+
+[models.lightgbm]
+fixed = { objective = "multiclass", learning_rate = 0.05, lambda_l2 = 1.0, deterministic = true, force_row_wise = true, num_threads = 4, verbose = -1, max_rounds = 3000, early_stopping_rounds = 100 }
+grid = { num_leaves = [7, 15, 31], min_child_samples = [20, 60], feature_fraction = [0.7, 1.0] }   # 12 configurations
+preprocessing = "none fitted: raw values with NaN (LightGBM's own missing handling) plus the indicators"
+early_stopping = "on an inner split of the fold's training traders only (15%, stratified, blends together, seed 41003); the weighted multi-logloss of that inner split"
+final_rounds = "the refit on the whole fitting part uses the mean of the five folds' best iterations, rounded (no early stopping in the refit)"
+
+[models.logistic]
+fixed = { solver = "lbfgs", max_iter = 5000 }   # multinomial
+grid = { C = [0.01, 0.03, 0.1, 0.3, 1.0, 3.0] }   # 6 configurations
+preprocessing = "fitted in each fold on its training rows only: median imputation, clipping to the 1st and 99th percentiles, standardisation"
+
+[models.random_forest]
+fixed = { n_estimators = 500, n_jobs = 4, criterion = "gini" }
+grid = { max_features = ["sqrt", 0.3], min_samples_leaf = [1, 5, 20] }   # 6 configurations
+preprocessing = "fitted in each fold on its training rows only: median imputation"
+
+# --- A6: selection ------------------------------------------------------------------------------
+[selection]
+folds = 5
+seed = 41002
+cv = "5-fold, on the fitting part, stratified by stratum at the trader level (so grouped by trader: a blend's two rows are in the same fold)"
+metric = "mean over folds of the weighted log loss (soft labels for blends: -sum(w * log p) / sum(w)); probabilities clipped to [1e-15, 1]"
+within_family = "the configuration with the lowest mean CV log loss"
+across_families = "LightGBM is final unless a baseline's mean CV log loss is lower than LightGBM's by more than one standard error of the fold-wise difference (sd of the 5 differences / sqrt(5)); then that baseline is final (if both qualify, the one with the lower mean CV log loss)"
+refit = "the chosen configuration of each family is refitted once on the whole fitting part, preprocessing refitted on the fitting part"
+validation = "evaluated once, after the refit, for all three models; never used to choose anything"
+
+# --- A7: calibration ----------------------------------------------------------------------------
+[calibration]
+method = "isotonic regression per class, one-vs-rest (increasing, clipped out of bounds), with the row weights, fitted on the calibration hold-out using the refitted final model; the calibrated vector is renormalised to sum to 1 (if all are 0, the uncalibrated vector is kept)"
+
+# --- A8: output rules (fixed, not tuned) --------------------------------------------------------
+[output]
+unclear_below = 0.40                 # top calibrated probability below this: "Mixed / unclear profile"
+ood = "IsolationForest (200 trees, seed 41006, max_samples 'auto') on the median-imputed inputs of the fitting part (one row per trader), imputation fitted on the fitting part; a trader is out of distribution when its score_samples is below the 1st percentile of the fitting part's scores (its 99th percentile of anomaly)"
+rule = "Mixed / unclear profile when the top calibrated probability < 0.40 or the trader is out of distribution; otherwise the top class"
+report = "the share unclear by probability, by OOD and in total, on validation"
+
+# --- A9: metrics (validation) -------------------------------------------------------------------
+[metrics]
+pure = "macro F1 (top class) and the confusion matrix, pure traders"
+all = "weighted log loss, every classifiable trader"
+blends = "soft log loss, and the share whose top-2 classes are exactly their two archetypes"
+by_length = "each of the above by history trades: 10-29, 30-99, 100-299, 300+"
+confident = "coverage (share not unclear) and accuracy of the confident predictions: pure = top is the archetype; blend = top is one of its two archetypes"
+calibration = "weighted log loss and the top-label expected calibration error (10 equal-width bins) before and after isotonic calibration"
+bias = "macro F1 (pure traders) by evaluation group, never inputs: regime, account-size bucket (< 1,000; 1,000-4,999; 5,000-19,999; >= 20,000), sizing mode, history ending before vs after 2023-10-01 (the FxPro spread break), on validation; start year from the out-of-fold CV predictions of the final configuration on the fitting part (2016-2022) with validation (2023) as its own group, since every validation trader starts in 2023"
+blend_weight = "top-2 match rate by the larger blend weight: [0.50, 0.55), [0.55, 0.60), [0.60, 0.65), [0.65, 0.70]"
+
+# --- A10: unsupervised check --------------------------------------------------------------------
+[unsupervised]
+data = "pure traders of the fitting part; inputs median-imputed, clipped to the 1st / 99th percentiles and standardised (fitted on those traders)"
+pca = "2 components"
+tsne = { perplexity = 30, seed = 41004, init = "pca" }
+kmeans = { k = 8, n_init = 10, seed = 41005 }
+report = "adjusted Rand index of the k-means clusters against the archetype, the cluster x archetype table, the silhouette score (Euclidean, on the standardised inputs)"
+
+# --- A11: ablation (reported only, never used to choose) ----------------------------------------
+[ablation]
+added_inputs = "the 7 detector strengths and the 7 flags (1 / 0, missing when the detector did not run)"
+method = "the final model family with its chosen configuration, refitted on the fitting part with the added inputs and calibrated the same way; its CV log loss is optimistic for the reason in inputs.excluded.detectors"
+report = "CV log loss, validation log loss and macro F1, overall and per archetype, next to the main model"
+rule = "the main model is the one without detector inputs, whatever the ablation shows; the ablation model is not committed"
+
+# --- other reported analyses --------------------------------------------------------------------
+[reported]
+learning_curve = "the final configuration's CV log loss with each fold's training traders subsampled to 10%, 25%, 50%, 75% and 100% (stratified, seed 41007)"
+importance = "LightGBM gain importance, and mean |SHAP| per class on validation from LightGBM's built-in TreeSHAP (pred_contrib); for a baseline final model, permutation importance on validation instead"
+
+# --- artefacts ----------------------------------------------------------------------------------
+[artefacts]
+committed = "app/trader/models/: the final model (LightGBM text format, or joblib for a baseline), its calibrator, the OOD model, the preprocessing (imputation medians) and the input list, each with a SHA-256 verified at load; library versions recorded"
+private = "baseline and ablation models, predictions and tables: only under TRADER_ANALYSIS_PRIVATE_DIR/synthetic/e3a3-b39bbd64962b/e4a/"
+
+[figures]
+step = "E4a"
+required = [
+  "projection_pca_tsne", "cluster_table", "confusion_models", "confusion_by_length",
+  "macro_f1_by_length", "model_comparison", "reliability", "unclear_coverage",
+  "importance_shap", "learning_curve", "bias_check", "blend_top2", "ablation",
+]

@@ -1,0 +1,2 @@
+k-means clusters (k = 8) of the pure traders of the fitting part against their true archetype: trader counts, shading = share of the cluster; adjusted Rand index and silhouette in the title.
+Dataset e3a3-b39bbd64962b, training split minus the calibration hold-out; standardised imputed inputs; k-means n_init 10, seed 41005. Clusters are numbered by k-means, not matched to archetypes.
