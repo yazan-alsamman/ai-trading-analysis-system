@@ -1,0 +1,2 @@
+trader_archetype,trades,weak_point,weak_point_trades,final_balance_before,final_balance_after,max_drawdown_before,max_drawdown_after
+conservative,120,Trades held 15 minutes to a day,86,1569.39,1665.98,0.0689,0.0227

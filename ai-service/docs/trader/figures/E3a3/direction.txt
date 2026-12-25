@@ -1,0 +1,2 @@
+Long share of trades and of absolute P&L per archetype (left) and P(good) of mostly-long (> 60%), balanced and mostly-short (< 40%) traders (right); training, pure.
+Entries are a fair coin unless the trader peeks (skill), which follows the market; swap charges longs and pays shorts.

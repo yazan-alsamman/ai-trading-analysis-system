@@ -1,0 +1,48 @@
+# Pre-registration of step E4c: two corrections found in the E4b review - a Layer B intercept
+# offset for the October 2023 cost shift (A1) and the bootstrap band rule for short histories (A2).
+#
+# Frozen and hashed BEFORE the offset is fitted and before any band is computed with the new rule,
+# on dataset e3a3-b39bbd64962b; its SHA-256 (LF line ends) is in docs/trader/registry.md.
+# Disclosed, seen before this file was written:
+# - every E4b result, validation included: both items below were noticed on the E4b validation
+#   result (Layer B's under-prediction after 2023-10-01 and the narrow bands of short histories);
+# - no alternative method was tried for either item: no Platt slope, no isotonic, no refit, no
+#   other resampling scheme was fitted or computed;
+# - the validation figures after the correction are in-sample for A1 (the offset is fitted on
+#   validation traders), and labelled so; the test split gives the honest numbers in E8.
+# THE TEST SPLIT IS NOT READ IN THIS STEP: the loader refuses it.
+
+[preregistration]
+id = "E4c-corrections-v1"
+date = "2026-12-23"
+dataset = "e3a3-b39bbd64962b"
+score_config = "app/trader/config/score_v3.toml"
+score_config_sha256 = "20631ebaa7863ce809762a30a2e73952b0d8efdfc37e52adf9a676e7f985565e"
+classifier_manifest_sha256 = "a904cdaa217cbdccc331d7133aefdfa74376d9cefdeb9a464e7416f3b8732b90"
+classifier_runtime_sha256 = "48ebe245892faf54bf9d91c3d10bb891c0131cc33e05abe132fd91f40af8472b"
+e4b_preregistration_sha256 = "45cebe46df6842c740f4de25ee40c20fb159682e10128fa1359384ff0302876c"
+uncorrected_layer_b_runtime_sha256 = "cf44fd3642926654be0387847cfc0d6b6b2f7cbb02e08218c05edf39bcb1c791"
+uncorrected_layer_b_model_sha256 = "922e0ed10c33d23bed412ae15e0a4086bf1b42768080ab1fd2285110e1c929e6"
+engine_version = "trader-eval/0.5.1"
+
+# --- A1: Layer B intercept offset for the October 2023 cost shift --------------------------------
+[offset]
+reason = "every production trader and the whole test split have histories after 2023-10-01 (the FxPro spread break), and on validation Layer B under-predicts P(good) after the break: mean predicted 0.344 against an observed 0.397 overall, and 0.425 against 0.506 for histories ending on or after 2023-10-01"
+method = "keep every coefficient, the intercept and the preprocessing (medians, clip bounds, means, scales) of layer-b-v1 unchanged; fit one additive offset d to the log-odds, P(good) = sigmoid(intercept + d + x . coef), by maximum likelihood (Newton's method, start 0, until the step is below 1e-12) on the validation traders whose history ends on or after 2023-10-01, one row per trader"
+parameters = 1
+rows = "validation traders (classifiable, at least 10 history trades) with history end on or after 2023-10-01: the E4b 'period' column, 575 traders"
+not_tried = "no Platt slope, no isotonic regression, no refit of the coefficients, no other subset; no other form is tried"
+applied = "the offset applies to every trader at run time (production traders are all after the break)"
+served = "the offset is stored in layer_b_logistic.json (field intercept_offset) and the file's SHA-256 is verified at load through a new layer_b_runtime.json; the uncorrected files' hashes stay in this file and in the registry"
+label = "validation metrics after the correction are in-sample (the offset is fitted on validation) and are labelled so; the test split gives the honest numbers in E8"
+reported = "on validation, before vs after the correction, for histories ending before and on or after 2023-10-01: mean predicted vs observed share good, AUC, Brier, log loss; a calibration curve after the break, before vs after (in-sample)"
+limit = "a single shift of the log-odds: it moves the mean but cannot change the ranking (AUC is unchanged) or the shape of the calibration curve"
+
+# --- A2: bootstrap band for short histories --------------------------------------------------------
+[band]
+problem = "with weekday-matched day blocks, a weekday with a single trading day cannot vary, so 46% of the validation traders with 10-29 trades got a band under 1 point wide, which overstates certainty"
+rule = "weekday-matched resampling (the E4b-final-v1 A7 method) only when every weekday present in the history has at least 2 trading days; otherwise each slot of the trader's sequence of trading days is filled with the trades of one day drawn with replacement from all of the trader's trading days pooled, moved by the whole number of days between the two dates"
+too_few = "a history with fewer than 3 trading days: no band (band null, reason 'too_few_trading_days')"
+unchanged = "500 resamples; the same seed rule (day draws from seed 20261224, skill_vs_random's stream from seed + 1); the same reuse of per-trade facts and news checks; the same 5th-95th percentile; resamples with fewer than 10 closed trades left out; fewer than half usable: no band, with its reason"
+dropped = "the E4b note on a band that cannot vary (every weekday with one trading day) is removed; the reason field stays for the null cases"
+reported = "on validation, before vs after: band width by history length, share of traders with a band under 1 point, share with a null band; the time for an 878-trade history (it must stay within the registered 20 s rule of E4b-final-v1 A7)"

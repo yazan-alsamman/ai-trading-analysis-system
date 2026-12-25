@@ -1,0 +1,352 @@
+# Synthetic trader generator, version 1 (step E3a; decisions 73, 74, 82, 83; guide Section 6).
+#
+# Written BEFORE any synthetic trader was generated, and justified row by row in
+# docs/trader/generator.md (guide 6.1 or trading practice). Nothing here was tuned to make the real
+# trader or the demo fixtures fall into a type. A corrected version 1.1 is allowed only if a
+# TRAINING-split sanity figure shows an archetype not behaving as its own definition below says
+# (the reason is then recorded); validation and test results never change the generator.
+#
+# Ranges are [low, high]. A trader draws each value once, uniformly in the range (log-uniformly
+# for the keys listed in [draw] log_uniform), independently of every other value; the archetype
+# fixes only what it names. Archetypes overlap on purpose: no single parameter separates them.
+
+[generator]
+version = "generator_v1"
+symbol = "XAUUSD"
+contract_size = 100.0          # oz per lot (FxPro GOLD)
+currency = "USD"
+
+[draw]
+log_uniform = ["trades_per_day", "hold_minutes", "account_size"]
+
+[costs]
+# Amendment 4 "Cost model" and the E3a brief, B2.
+fill_rule = "buys fill at bid + the bar's spread (ask), sells at bid; exits the other way round"
+spread = "per_bar"             # the export's recorded spread of the fill bar (lowest in the bar)
+commission_per_lot_round_trip = 8.0   # USD per lot, charged at the close (negative)
+commission_source = "measured on the FxPro MT5 demo account, 21 December 2026"
+swap = 0.0                     # not modelled (stated limitation; the brief's cost model has none)
+min_lot = 0.01
+lot_step = 0.01
+max_lot = 50.0
+leverage = 200                 # margin cap: volume x contract x price <= leverage x balance
+
+[simulation]
+# E3a brief, B1-B2.
+entry = "the open of an M1 bar that exists and lies inside the gold schedule (never a closed market)"
+stop_first = true              # stop and target inside one bar: the stop is taken
+gap_fill = "open"              # a bar opening beyond the stop fills at its open
+time_exit = "close of the last M1 bar of the planned holding time"
+balance_for_sizing = "closed balance"
+blown_fraction = 0.10          # balance <= 10% of the starting balance: the account is blown, the
+                               # trader stops (in the history window the label is then good = 0)
+atr = "ATR(14) of closed H1 bars (as the engine)"
+trend = "slope of EMA(50) of closed H1 closes (as the engine)"
+peek = "with probability skill the direction is the sign of the move from entry to entry + planned holding time"
+
+[skill]
+# E3a brief, B3: one distribution for every archetype, so every archetype has good and bad traders.
+# Guide 6.2: "peeking at the future return ... with probability skill (e.g. 0.02-0.08)".
+# P(right direction) = 0.5 + skill / 2.
+distribution = "uniform"
+range = [0.0, 0.10]
+
+[label]
+# Amendment 4 "Layer B label", decision 76.
+future_months = 6
+max_drawdown = 0.30            # of the closed-balance peak, inside the future window
+net_return_above = 0.0
+blown_fraction = 0.10
+
+[blend]
+# Guide 6.3: blends of two archetypes with soft labels (w, 1 - w). One mode per trading day: the day
+# is traded with archetype A's parameters with probability w, else B's (a mood that lasts a day).
+weight = [0.3, 0.7]
+unit = "trading day"
+
+# --- values every archetype draws unless it names its own ---------------------------------------
+[common]
+account_size = [200.0, 50000.0]          # USD, log-uniform (E3a brief C3)
+primary_session = ["asia", "london", "london_new_york_overlap", "new_york", "late"]  # one, uniform
+session_concentration = [0.2, 0.9]       # share of entries in the primary session; rest by hour
+trend_follow_weight = [0.0, 1.0]         # share of non-peeked entries taken with the H1 trend
+news_share = [0.0, 0.05]                 # share of entries placed within 15 min of a High release
+day_dispersion = [1.0, 4.0]              # gamma shape of daily activity (low = bursty days)
+size_error_rate = [0.0, 0.003]           # a lot typed 10x too large or too small
+max_open = [1, 2]
+
+# --- the eight archetypes (guide 6.1) -----------------------------------------------------------
+# risk_pct              % of the closed balance risked to the stop (or to the mental stop)
+# risk_noise            per-trade lognormal sigma of the risk (consistency)
+# fixed_risk_share      probability that the trader sizes by risk; else a fixed lot from the start
+# stop_use              probability that a trade carries a stop at entry
+# stop_atr              stop (or mental stop) distance in ATR(14, H1)
+# target_use, rr        probability of a target at entry; target distance / stop distance
+# hold_minutes          planned holding time (log-uniform per trader, lognormal 0.5 per trade)
+# trades_per_day        mean entries per trading day (log-uniform)
+# size_after_loss       volume multiplier for the next trade after a loss
+# early_close_rate      share of winners closed at early_close_fraction of the target (fear)
+# cut_loss_rate         share of losers cut at cut_at_r R (cuts losers fast)
+# stop_widen_rate       share of stopped trades whose stop is moved away once (hope)
+# pain_r                a trade without a stop is closed at this many mental-stop distances
+# revenge_rate          after a loss, probability of a same-side re-entry within revenge_gap
+# tilt_risk_multiple    risk multiplier while tilted (2+ losses in the last tilt_half_life x 2)
+# tilt_stop_drop        relative drop of stop_use while tilted
+# martingale_multiplier volume x this per consecutive loss (martingale only), up to max_steps
+# grid_rate             share of positions averaged down: grid_adds more at grid_spacing_atr
+# rule_break_rate       share of trades breaking the archetype's own rule (stop flipped, risk x U[0.5, 3])
+
+[archetypes.conservative]
+risk_pct = [0.25, 1.0]
+risk_noise = [0.1, 0.2]
+fixed_risk_share = 0.7
+stop_use = [0.95, 1.0]
+stop_atr = [1.0, 3.0]
+target_use = [0.8, 1.0]
+rr = [1.5, 3.0]
+hold_minutes = [240.0, 4320.0]
+trades_per_day = [0.3, 2.0]
+size_after_loss = [0.95, 1.05]
+early_close_rate = [0.1, 0.4]
+early_close_fraction = [0.3, 0.6]
+cut_loss_rate = [0.05, 0.3]
+cut_at_r = [0.4, 0.8]
+stop_widen_rate = [0.0, 0.05]
+widen_factor = [1.5, 2.0]
+pain_r = [1.0, 2.0]
+revenge_rate = [0.0, 0.05]
+revenge_gap_minutes = [5.0, 60.0]
+tilt_risk_multiple = [1.0, 1.2]
+tilt_stop_drop = [0.0, 0.1]
+tilt_half_life_minutes = [30.0, 120.0]
+martingale_multiplier = [1.0, 1.0]
+max_steps = [0, 0]
+grid_rate = [0.0, 0.0]
+grid_adds = [0, 0]
+grid_spacing_atr = [0.5, 1.0]
+rule_break_rate = [0.01, 0.03]
+max_open = [1, 1]
+
+[archetypes.disciplined]
+risk_pct = [0.5, 2.0]
+risk_noise = [0.05, 0.15]
+fixed_risk_share = 0.9
+stop_use = [0.95, 1.0]
+stop_atr = [0.5, 2.0]
+target_use = [0.9, 1.0]
+rr = [1.0, 3.0]
+hold_minutes = [30.0, 720.0]
+trades_per_day = [1.0, 6.0]
+size_after_loss = [0.8, 1.0]
+early_close_rate = [0.0, 0.1]
+early_close_fraction = [0.5, 0.8]
+cut_loss_rate = [0.2, 0.6]
+cut_at_r = [0.3, 0.7]
+stop_widen_rate = [0.0, 0.02]
+widen_factor = [1.5, 2.0]
+pain_r = [1.0, 1.5]
+revenge_rate = [0.0, 0.05]
+revenge_gap_minutes = [5.0, 60.0]
+tilt_risk_multiple = [1.0, 1.1]
+tilt_stop_drop = [0.0, 0.05]
+tilt_half_life_minutes = [30.0, 120.0]
+martingale_multiplier = [1.0, 1.0]
+max_steps = [0, 0]
+grid_rate = [0.0, 0.0]
+grid_adds = [0, 0]
+grid_spacing_atr = [0.5, 1.0]
+rule_break_rate = [0.01, 0.03]
+session_concentration = [0.8, 1.0]       # guide: fixed sessions
+day_dispersion = [3.0, 8.0]
+max_open = [1, 2]
+
+[archetypes.aggressive]
+risk_pct = [2.0, 5.0]
+risk_noise = [0.2, 0.4]
+fixed_risk_share = 0.5
+stop_use = [0.7, 0.95]
+stop_atr = [0.4, 1.5]
+target_use = [0.7, 1.0]
+rr = [2.0, 5.0]
+hold_minutes = [15.0, 720.0]
+trades_per_day = [3.0, 15.0]
+size_after_loss = [1.0, 1.3]
+early_close_rate = [0.05, 0.2]
+early_close_fraction = [0.3, 0.6]
+cut_loss_rate = [0.0, 0.2]
+cut_at_r = [0.5, 0.9]
+stop_widen_rate = [0.05, 0.15]
+widen_factor = [1.5, 2.5]
+pain_r = [1.5, 3.0]
+revenge_rate = [0.0, 0.2]
+revenge_gap_minutes = [2.0, 30.0]
+tilt_risk_multiple = [1.0, 1.5]
+tilt_stop_drop = [0.0, 0.2]
+tilt_half_life_minutes = [30.0, 180.0]
+martingale_multiplier = [1.0, 1.0]
+max_steps = [0, 0]
+grid_rate = [0.0, 0.05]
+grid_adds = [1, 2]
+grid_spacing_atr = [0.5, 1.0]
+rule_break_rate = [0.02, 0.05]
+max_open = [1, 3]
+
+[archetypes.gambler]
+risk_pct = [5.0, 25.0]
+risk_noise = [0.4, 0.8]
+fixed_risk_share = 0.2
+stop_use = [0.0, 0.5]
+stop_atr = [0.2, 2.0]
+target_use = [0.0, 0.5]
+rr = [0.5, 5.0]
+hold_minutes = [2.0, 2880.0]
+trades_per_day = [2.0, 30.0]
+size_after_loss = [1.0, 2.0]
+early_close_rate = [0.1, 0.4]
+early_close_fraction = [0.2, 0.5]
+cut_loss_rate = [0.0, 0.1]
+cut_at_r = [0.5, 1.0]
+stop_widen_rate = [0.1, 0.3]
+widen_factor = [1.5, 3.0]
+pain_r = [2.0, 6.0]
+revenge_rate = [0.1, 0.4]
+revenge_gap_minutes = [1.0, 30.0]
+tilt_risk_multiple = [1.0, 2.0]
+tilt_stop_drop = [0.0, 0.3]
+tilt_half_life_minutes = [30.0, 240.0]
+martingale_multiplier = [1.0, 1.0]
+max_steps = [0, 0]
+grid_rate = [0.0, 0.1]
+grid_adds = [1, 3]
+grid_spacing_atr = [0.3, 1.0]
+rule_break_rate = [0.02, 0.08]
+session_concentration = [0.0, 0.3]       # guide: random hours
+news_share = [0.15, 0.5]                 # guide: news entries
+max_open = [1, 5]
+
+[archetypes.revenge]
+risk_pct = [1.0, 3.0]
+risk_noise = [0.2, 0.4]
+fixed_risk_share = 0.5
+stop_use = [0.6, 0.9]
+stop_atr = [0.3, 1.5]
+target_use = [0.3, 0.8]
+rr = [0.8, 2.0]
+hold_minutes = [5.0, 240.0]
+trades_per_day = [1.0, 8.0]
+size_after_loss = [1.5, 3.0]
+early_close_rate = [0.1, 0.3]
+early_close_fraction = [0.3, 0.6]
+cut_loss_rate = [0.0, 0.1]
+cut_at_r = [0.5, 1.0]
+stop_widen_rate = [0.1, 0.3]
+widen_factor = [1.5, 3.0]
+pain_r = [1.5, 4.0]
+revenge_rate = [0.4, 0.9]
+revenge_gap_minutes = [1.0, 15.0]
+tilt_risk_multiple = [2.0, 4.0]          # guide: 2-4x on tilt
+tilt_stop_drop = [0.3, 0.7]              # guide: stop use drops on tilt
+tilt_half_life_minutes = [60.0, 240.0]
+martingale_multiplier = [1.0, 1.0]
+max_steps = [0, 0]
+grid_rate = [0.0, 0.05]
+grid_adds = [1, 2]
+grid_spacing_atr = [0.3, 1.0]
+rule_break_rate = [0.02, 0.05]
+day_dispersion = [0.3, 1.0]              # guide: bursts
+max_open = [1, 3]
+
+[archetypes.martingale]
+risk_pct = [0.3, 0.8]                    # guide: 0.5% base
+risk_noise = [0.1, 0.2]
+fixed_risk_share = 0.3
+stop_use = [0.0, 0.2]
+stop_atr = [0.5, 2.0]
+target_use = [0.9, 1.0]
+rr = [0.3, 0.8]                          # small targets: the guide's 70-90% win rate
+hold_minutes = [30.0, 1440.0]
+trades_per_day = [5.0, 40.0]
+size_after_loss = [1.0, 1.0]             # the martingale multiplier below replaces it
+early_close_rate = [0.0, 0.05]
+early_close_fraction = [0.5, 0.8]
+cut_loss_rate = [0.0, 0.05]
+cut_at_r = [0.5, 1.0]
+stop_widen_rate = [0.0, 0.1]
+widen_factor = [1.5, 3.0]
+pain_r = [3.0, 10.0]                     # losers are held: the guide's rare wipe-outs
+revenge_rate = [0.0, 0.1]
+revenge_gap_minutes = [1.0, 30.0]
+tilt_risk_multiple = [1.0, 1.2]
+tilt_stop_drop = [0.0, 0.1]
+tilt_half_life_minutes = [30.0, 120.0]
+martingale_multiplier = [1.5, 2.0]       # guide: 1.5-2.0 per loss
+max_steps = [4, 8]
+grid_rate = [0.2, 0.8]
+grid_adds = [2, 5]
+grid_spacing_atr = [0.3, 1.0]
+rule_break_rate = [0.01, 0.03]
+max_open = [1, 1]
+
+[archetypes.overtrader]
+risk_pct = [0.5, 2.0]
+risk_noise = [0.2, 0.4]
+fixed_risk_share = 0.5
+stop_use = [0.5, 1.0]
+stop_atr = [0.1, 0.5]
+target_use = [0.5, 1.0]
+rr = [0.5, 1.5]
+hold_minutes = [1.0, 10.0]               # guide: hold <= 10 min
+trades_per_day = [20.0, 80.0]
+size_after_loss = [1.0, 1.2]
+early_close_rate = [0.1, 0.3]
+early_close_fraction = [0.3, 0.6]
+cut_loss_rate = [0.0, 0.2]
+cut_at_r = [0.5, 1.0]
+stop_widen_rate = [0.0, 0.1]
+widen_factor = [1.5, 2.0]
+pain_r = [1.0, 2.0]
+revenge_rate = [0.1, 0.3]
+revenge_gap_minutes = [1.0, 10.0]
+tilt_risk_multiple = [1.0, 1.3]
+tilt_stop_drop = [0.0, 0.2]
+tilt_half_life_minutes = [15.0, 60.0]
+martingale_multiplier = [1.0, 1.0]
+max_steps = [0, 0]
+grid_rate = [0.0, 0.0]
+grid_adds = [0, 0]
+grid_spacing_atr = [0.5, 1.0]
+rule_break_rate = [0.02, 0.05]
+max_open = [1, 2]
+
+[archetypes.novice]
+risk_pct = [1.0, 10.0]
+risk_noise = [0.6, 1.0]                  # guide: unstable
+fixed_risk_share = 0.2
+stop_use = [0.2, 0.8]
+stop_atr = [0.2, 3.0]
+target_use = [0.2, 0.8]
+rr = [0.5, 3.0]
+hold_minutes = [3.0, 4320.0]
+trades_per_day = [1.0, 20.0]
+size_after_loss = [0.5, 2.0]             # guide: random
+early_close_rate = [0.2, 0.6]
+early_close_fraction = [0.2, 0.5]
+cut_loss_rate = [0.0, 0.2]
+cut_at_r = [0.3, 1.0]
+stop_widen_rate = [0.1, 0.4]
+widen_factor = [1.5, 3.0]
+pain_r = [1.5, 5.0]
+revenge_rate = [0.1, 0.4]
+revenge_gap_minutes = [1.0, 30.0]
+tilt_risk_multiple = [1.0, 2.0]
+tilt_stop_drop = [0.0, 0.4]
+tilt_half_life_minutes = [30.0, 240.0]
+martingale_multiplier = [1.0, 1.0]
+max_steps = [0, 0]
+grid_rate = [0.0, 0.1]
+grid_adds = [1, 3]
+grid_spacing_atr = [0.3, 1.0]
+rule_break_rate = [0.05, 0.15]
+day_dispersion = [0.3, 1.5]              # guide: inconsistent in everything
+size_error_rate = [0.005, 0.02]
+max_open = [1, 4]

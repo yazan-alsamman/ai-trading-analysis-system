@@ -1,0 +1,2 @@
+Layer B on validation histories ending on or after 2023-10-01, before (grey) and after (blue) the intercept offset of preregistration E4c-corrections-v1: calibration in 10 equal-mass bins (left) and mean predicted P(good) against the observed share by period (right).
+In-sample: the single offset is fitted by maximum likelihood on the 575 validation traders after the break; coefficients and preprocessing unchanged, so AUC is unchanged. CSV: also AUC, Brier and log loss before and after, by period.

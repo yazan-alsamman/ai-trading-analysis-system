@@ -1,0 +1,2 @@
+Learning curve of the final configuration: CV log loss (mean +- 1 SE over the 5 folds) when each fold's training traders are subsampled to 10%, 25%, 50%, 75% and 100%.
+Dataset e3a3-b39bbd64962b, fitting part of the training split, the same 5 folds as the selection; subsamples stratified, seed 41007. Reported only.

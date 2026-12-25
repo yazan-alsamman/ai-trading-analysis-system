@@ -1,0 +1,2 @@
+Engine features (score_v2, the same code as real reports) of pure training traders by archetype.
+Boxes: quartiles, whiskers 1.5 IQR; unavailable values left out (n per box in the CSV).

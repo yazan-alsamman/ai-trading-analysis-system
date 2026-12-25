@@ -1,0 +1,2 @@
+Mean share of the 32 scored features that the engine reports as unavailable, by start year and by actual history length (all splits).
+Unavailable = too few qualifying observations (minimum 10, return_concentration 20 winners) or no price coverage; never imputed.

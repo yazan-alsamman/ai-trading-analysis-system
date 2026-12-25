@@ -1,0 +1,2 @@
+Sizing mode share per archetype (left; drawn independently of archetype except novice) and the engine risk_cv by sizing mode (right).
+Fixed lot: the risk per trade varies with the stop distance, so risk_cv is high; percent risk keeps it low.

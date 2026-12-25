@@ -1,0 +1,165 @@
+# Pre-registration of step E5c: weak points and what-if aligned with decision 78 and the guide.
+#
+# Every change below comes from decision 78 (AI scope document, Amendment 4), Component 3 and the
+# design guide v1.0 sections 9 and 11, as found by the E5b audit (docs/trader/design_alignment.md,
+# PART A). Disclosed: the E5 validation and robustness results were seen; NO change is chosen
+# from them. Frozen and hashed BEFORE any new rule is computed on data; its SHA-256 (LF line ends)
+# is in docs/trader/registry.md. Weak points, contributions and what-ifs NEVER change the score,
+# the type, the band, the grade or the style change. No model, threshold, cap, calibration,
+# offset or band rule is fitted or changed. THE TEST SPLIT IS NOT READ.
+#
+# Sources: [decision] = decision 78 / Component 3; [guide] = guide v1.0 (where the decisions say
+# nothing); [addition] = a documented addition of ours, not in the documents.
+
+[preregistration]
+id = "E5c-weak-points-v2"
+date = "2026-12-24"
+replaces = "E5-weak-points-v1 (run-time rules); E5 stays recorded with its results"
+score_config_sha256 = "20631ebaa7863ce809762a30a2e73952b0d8efdfc37e52adf9a676e7f985565e"
+layer_b_runtime_sha256 = "af787d371088e5cfbb3fb8f8d0150a34da37d3d78597248f2c16ff1c34f0c96c"
+classifier_runtime_sha256 = "48ebe245892faf54bf9d91c3d10bb891c0131cc33e05abe132fd91f40af8472b"
+e5_preregistration_sha256 = "193767f5d24f65ae9d0ee921528407c27962d95b96e23a121b0044a8cc9dd6c0"
+robustness_dataset = "e4d-4df167cf6716"
+robustness_manifest_sha256 = "41fc963fe80f94116bb7813211e567beb133cbef40b5d238ab06304343a924a1"
+engine_version = "trader-eval/0.6.1"
+not_yet_available = ["narrative"]
+
+# --- A1: segments ----------------------------------------------------------------------------------
+[segments]
+decided = [
+  "session:<asia|london|london_new_york_overlap|new_york|late> [decision] session_of on the UTC entry",
+  "after_loss_15m [decision; window from the guide's example] the last trade closed at or before the entry lost (net < 0) and the entry is at most 15 minutes after that close",
+  "with_initial_stop / no_initial_stop [decision] stop with the opening order known and set / known and not set; unknown order: neither",
+  "news_15m [decision] a High release of the score_v3 news series within +/-15 minutes of the UTC entry; only entries inside the calendar's coverage",
+  "trend:aligned / trend:counter [decision] the trade's direction vs the sign of the per-trade H1 EMA(50) slope used by trend_alignment (PriceFacts.slope of a covered trade); a zero or missing slope: neither; without prices the segment is not tested",
+  "hold:scalper (< 15 min) / hold:intraday (15 to < 1440 min) / hold:swing (>= 1440 min) [decision]",
+  "direction:long / direction:short [decision]",
+  "weekday:<mon..sun> [decision] entry date on the history clock",
+]
+additions = [
+  "volume:above_median / volume:at_or_below_median [addition] vs the median volume of all trades",
+  "day_after_large_loss [addition] trades opened on the next entry date after a day whose loss exceeds the 90th percentile (numpy linear) of the trader's daily losses (by close date)",
+  "weekend_hold [addition] held through the weekend (held_over_weekend, probe hour 12)",
+]
+removed = ["hour_block:* (they repeat the sessions)"]
+after_loss_minutes = 15
+news_window_minutes = 15
+hold_edges_minutes = [15, 1440]
+large_loss_percentile = 90
+
+# --- A2: eligibility ------------------------------------------------------------------------------
+[eligibility]
+min_segment_trades = 15         # [decision], trades with a computable R
+min_rest_trades = 10            # [addition]
+share_rule = "dropped"
+min_history_for_segments = 30   # [addition], unchanged from E5; fewer: reason "too_few_trades"
+min_history_for_weak_points = 10  # decision 69
+
+# --- A3: the test -----------------------------------------------------------------------------------
+[test]
+unit = "mean R per trade [guide 9.1]: the engine's R (Derived.r): net P&L / risk at the initial stop; trades without a known initial stop use the features' proxy risk (median stopped risk, else proxy_atr_multiple x ATR(14, H1)); trades with no computable R are excluded from segment and rest and counted (r_excluded)"
+statistic = "mean R of the segment minus mean R of the rest"
+bootstrap = "two-sided [decision: bootstrap test]: segment and rest resampled independently with replacement, B = 2000; d* = mean(segment*) - mean(rest*); p = min(1, 2 x min((#{d* >= 0} + 1) / (B + 1), (#{d* <= 0} + 1) / (B + 1)))"
+resamples = 2000
+config_seed = 20261226
+segment_seed = "the first 8 bytes of SHA-256('<config_seed>:<segment id>') as a big-endian unsigned integer, seeding numpy default_rng"
+multiple_testing = "Benjamini-Hochberg across the trader's eligible segments, q = 0.05 [guide 9.1]"
+bh_q = 0.05
+candidate = "BH-rejected AND segment mean R below the rest's"
+
+# --- A4: stability [addition], unchanged ---------------------------------------------------------
+[stability]
+rule = "kept only if the segment's mean R is below the rest's in both E4e halves (first floor(n/2) trades, then the rest), each half with >= 5 segment and >= 5 rest trades with R; otherwise 'not_stable'"
+min_half_trades = 5
+
+# --- A5: money impact [guide], one definition for segments and detectors -------------------------
+[impact]
+money = "the own net total of the weak point's trades in account currency (net P&L: profit + commission + swap)"
+large = "reported only if that total <= -1% of the starting balance [guide 9.1 'large', made explicit]"
+large_share = -0.01
+starting_balance = "the account balance just before the first closed trade (Derived.balance_before_close of the earliest-closing trade): the reported opening balance plus cash flows before that close; works for custom-period reports without an opening balance line. Unknown balance: the -1% rule cannot apply and money weak points are not reported (reason 'no_balance')"
+also_reported = "the E5 relative difference (segment mean - rest mean, in money) x trades, and the final balance without the weak point's trades"
+detectors_section = "detectors keep their flags, caps and evidence in the detectors section whatever this rule decides"
+
+# --- A6: ordering and limit [decision: behavioural preferred] ------------------------------------
+[ordering]
+behavioural = ["after_loss_15m", "with_initial_stop", "no_initial_stop", "news_15m", "trend:*", "hold:*", "direction:*", "volume:*", "day_after_large_loss", "weekend_hold", "detector weak points"]
+calendar = ["session:*", "weekday:*"]
+rule = "tier behavioural first, then calendar, then model explanations (A7); within a money tier, most money lost first (most negative own net total), ties by id; at most 5 weak points in total"
+max_reported = 5
+
+# --- A7: model explanation [decision: SHAP on Layer B] -------------------------------------------
+[model_explanation]
+contributions = "exact linear contributions c_j = coef_j x z_j in log-odds, z_j the served Layer B transform (impute, clip, standardise) of input j, pure numpy from layer_b_logistic.json; sum over j + intercept + E4c offset = the Layer B logit exactly"
+groups = "a numeric feature with its <name>__missing indicator; style=* and style__missing; main_session=* and main_session__missing (44 groups)"
+report = "scores.outcome_score.contributions: every group sorted by c ascending, with intercept and offset separately"
+threshold_log_odds = -0.25
+weak_point = "a group with c <= -0.25 becomes a model-explanation weak point, worded '<feature> lowers your outcome score compared with the average training trader'; they fill the slots left after the money weak points, most negative c first; a group is skipped when the mapping below links it to a reported money weak point"
+[model_explanation.mapping]
+no_sl_rate = ["segment:no_initial_stop", "detector:no_stop"]
+weekend_hold_rate = ["segment:weekend_hold"]
+news_entry_rate = ["segment:news_15m"]
+trend_alignment = ["segment:trend:*"]
+pnl_after_loss = ["segment:after_loss_15m", "detector:revenge"]
+reentry_gap_after_loss = ["segment:after_loss_15m", "detector:revenge"]
+same_side_reentry = ["segment:after_loss_15m", "detector:revenge"]
+size_after_loss = ["detector:martingale"]
+martingale_index = ["detector:martingale"]
+tilt_score = ["detector:tilt"]
+trades_per_day_mean = ["detector:overtrading"]
+trades_per_day_max = ["detector:overtrading"]
+trades_per_day_cv = ["detector:overtrading"]
+loss_beyond_sl_rate = ["detector:stop_moved_away"]
+risk_cv = ["segment:volume:*"]
+median_hold_minutes = ["segment:hold:*"]
+style = ["segment:hold:*"]
+main_session = ["segment:session:*"]
+long_share = ["segment:direction:*"]
+
+# --- A8: unchanged from E5 [addition] ------------------------------------------------------------
+[unchanged]
+detector_merge = "overlap |A n B| / min(|A|, |B|) >= 0.5 merges detectors (transitively) and a kept segment into a detector weak point (the detector's trades and money, carrying the segment's statistics); title 'emotional burst after losses' when revenge or tilt is in it"
+tilt = "never shown alone: kept only with overlap >= 0.5 to a flagged revenge, martingale or overtrading"
+layer_a = "weak_points.rule_score: at most 3 features with >= 5 points lost, skip mapping of E5 with friday_close renamed weekend_hold"
+detectors_tier = "behavioural; follow A5"
+
+# --- A9: what-if [decision 78, guide 11] -------------------------------------------------------
+[what_if]
+form = "top-level what_if list, one entry per rule: rule, advice_key, trades_affected, trades_unchanged_no_risk (fixed_1pct_risk only), net_pnl_before, net_pnl_after, max_drawdown_before, max_drawdown_after, approximation, note 'estimate: other trades assumed unchanged'; equity curves only in figures; deposits and withdrawals applied at their times"
+fixed_1pct_risk = "trades in open order; E_i = replay balance before the trade (start + cash flows + replayed nets of trades closed before its open); k_i = 0.01 x E_i / risk_i, risk_i = money risk at the initial stop or the features' proxy risk (stated); implied lot = volume x k_i rounded to the nearest 0.01 and clipped to [0.01, 50] (FxPro gold), then k_i = lot / volume; the trade's net P&L (commission and swap included) is scaled by k_i; a trade with no computable risk, or a replay balance <= 0, is kept unchanged and counted; approximation = true"
+risk_pct = 0.01
+lot_step = 0.01
+min_lot = 0.01
+max_lot = 50.0
+no_trade_30min_after_loss = "remove every trade opened within 30 minutes after the close of a losing trade (net < 0, any losing trade with 0 <= open - close <= 30 min), defined on the original sequence; other trades unchanged"
+after_loss_minutes = 30
+kept_additions = "the E5 per-weak-point skip what-if (hindsight_estimate = true) and the volume size cap stay as documented additions"
+unknown_balance = "both rules need the starting balance; unknown: status 'not_available', reason 'no_balance'"
+
+# --- A10: advice keys (the text is written in E6) -------------------------------------------------
+[advice_keys]
+segments = { "session:*" = "seg_session", "weekday:*" = "seg_weekday", "direction:long" = "seg_direction_long", "direction:short" = "seg_direction_short", "after_loss_15m" = "seg_after_loss", "news_15m" = "seg_news", "trend:aligned" = "seg_trend_aligned", "trend:counter" = "seg_trend_counter", "hold:scalper" = "seg_hold_scalper", "hold:intraday" = "seg_hold_intraday", "hold:swing" = "seg_hold_swing", "volume:above_median" = "seg_volume_above_median", "volume:at_or_below_median" = "seg_volume_at_or_below_median", "day_after_large_loss" = "seg_day_after_large_loss", "weekend_hold" = "seg_weekend_hold", "with_initial_stop" = "seg_with_initial_stop", "no_initial_stop" = "seg_no_initial_stop" }
+detectors = "det_emotional_burst when revenge or tilt is in the group; otherwise det_<first detector of the group in the order revenge, martingale, grid, overtrading, tilt, no_stop, stop_moved_away>"
+model = "model_<group name> for each of the 44 Layer B groups"
+rule_score = "rule_<feature name>"
+what_if = { fixed_1pct_risk = "whatif_fixed_1pct_risk", no_trade_30min_after_loss = "whatif_no_trade_30min_after_loss" }
+
+# --- A11: evaluation (once, after implementation, descriptive) -----------------------------------
+[evaluation]
+interval = "Wilson 95% (z = 1.959964)"
+match = "a REPORTED weak point (among the at most 5) containing the listed segments or detectors"
+eligible = "heavy variants without drift, >= 30 trades, touched trades >= 15 and untouched >= 10 (A2 with R not required for touch counts)"
+recall = "share of eligible heavy variants with a match"
+false_rate = "share of the same variants' clean twins with a match"
+groups = ["careful types (conservative, disciplined)", "all archetypes"]
+validation = "E3a3 validation traders with >= 10 trades: weak points per trader by archetype, share with none, segment funnel (eligible, below the rest, p <= 0.05 before BH, after BH, after stability, after the -1% rule), share with a model-explanation weak point, distribution of both what-if rules (net P&L and max drawdown before vs after)"
+side_by_side = "E5 and E5c reported side by side, labelled"
+[evaluation.behaviours]
+H2 = { touched_codes = ["H2"], matches = ["segment:after_loss_15m", "detector:revenge", "detector:tilt"] }
+H3 = { touched_codes = ["H3o", "H3m"], matches = ["segment:no_initial_stop", "detector:no_stop", "detector:stop_moved_away"] }
+H4 = { touched_codes = ["H4o"], matches = ["segment:session:*"] }
+H6 = { touched_codes = ["H6f"], matches = ["segment:weekend_hold"] }
+
+[expectations]
+e1 = "careful types: false rate on clean twins <= 10% for each behaviour (H2, H3, H4, H6)"
+e2 = "careful types: recall on heavy higher than the false rate for each behaviour"

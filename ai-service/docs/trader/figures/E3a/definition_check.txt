@@ -1,0 +1,2 @@
+Training-split definition check: the first 40 pure training traders per archetype under generator v1 and v1.1 (medians; win rate over all trades).
+v1 failed three definitions (disciplined TP hits, martingale win rate 70-90%, overtrader small - after costs); v1.1 changes those three ranges only.

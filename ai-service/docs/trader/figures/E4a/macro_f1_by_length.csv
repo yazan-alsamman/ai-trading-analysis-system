@@ -1,0 +1,13 @@
+model,length,traders,pure,blends,macro_f1_pure,log_loss,blend_log_loss,blend_top2_match,unclear_low_probability_share,unclear_ood_share,unclear_share,coverage,confident_accuracy_pure,confident_accuracy_blend
+final_calibrated,10-29,544,364,180,0.905,0.8992,1.9818,0.2556,,,,,,
+final_calibrated,30-99,571,378,193,0.9479,0.7368,1.7669,0.4041,,,,,,
+final_calibrated,100-299,447,284,163,0.9642,0.6633,1.5248,0.4969,,,,,,
+final_calibrated,300+,256,165,91,0.8646,0.625,1.5322,0.5824,,,,,,
+final_raw,10-29,544,364,180,0.9048,0.8522,1.8326,0.2889,,,,,,
+final_raw,30-99,571,378,193,0.948,0.6577,1.529,0.4404,,,,,,
+final_raw,100-299,447,284,163,0.9684,0.6371,1.4404,0.5031,,,,,,
+final_raw,300+,256,165,91,0.8646,0.5884,1.4213,0.6044,,,,,,
+final_calibrated_confident,10-29,544,,,,,,,0.057,0.0221,0.0772,0.9228,0.9179,0.8696
+final_calibrated_confident,30-99,571,,,,,,,0.0315,0.0123,0.0438,0.9562,0.9484,0.9719
+final_calibrated_confident,100-299,447,,,,,,,0.0224,0.0067,0.0291,0.9709,0.9679,0.9481
+final_calibrated_confident,300+,256,,,,,,,0.0234,0.0,0.0234,0.9766,0.9939,0.9885

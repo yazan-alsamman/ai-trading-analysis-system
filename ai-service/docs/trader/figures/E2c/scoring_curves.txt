@@ -1,0 +1,2 @@
+Points (0-100) by value for each of the 32 scored features of score_v2; v1 dashed where the anchors changed (hour_entropy, leverage_used_p95, return_concentration).
+Data: app/trader/config/score_v2.toml (SHA-256 1f18283808805256...) and score_v1.toml; definitions only, no trader data, no split or seed.

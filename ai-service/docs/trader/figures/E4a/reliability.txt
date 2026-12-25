@@ -1,0 +1,2 @@
+Reliability diagrams on validation before (grey) and after (blue) isotonic calibration: the top label (first panel; observed = label mass of the top class) and each class one-vs-rest.
+Dataset e3a3-b39bbd64962b: models fitted on the training split minus the 20% calibration hold-out (seed 41001), chosen by grouped stratified 5-fold CV (seed 41002); validation split (1,844 traders, 1,818 with 10+ trades), evaluated once after every choice. Isotonic per class fitted on the calibration hold-out only, renormalised; bins with no trader are not drawn.

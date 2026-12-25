@@ -1,0 +1,2 @@
+Closed balance divided by the starting balance for two training traders per archetype; the dashed line ends the history window.
+After the dashed line: the hidden 6-month future window (same behaviour), which only the Layer B label reads.

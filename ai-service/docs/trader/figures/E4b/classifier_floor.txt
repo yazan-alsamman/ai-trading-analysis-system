@@ -1,0 +1,2 @@
+Post-hoc: the classifier's validation log loss, blend log loss and top-label ECE with the calibrated probabilities as committed in E4a (grey) and with the 0.005 floor of preregistration E4b-final-v1 (blue).
+Validation split, 1,818 traders; the floor was chosen after seeing this result (7 traders had a probability of exactly 0 for a true archetype), so these numbers are post-hoc; the committed calibrator is unchanged.

@@ -1,0 +1,3 @@
+trader_archetype,trades,rule,advice_key,status,reason,trades_affected,net_pnl_before,net_pnl_after,max_drawdown_before,max_drawdown_after,approximation,trades_unchanged_no_risk
+conservative,300,fixed_1pct_risk,whatif_fixed_1pct_risk,computed,,281,1550.95,825.59,0.2044,0.1847,True,0
+conservative,300,no_trade_30min_after_loss,whatif_no_trade_30min_after_loss,computed,,41,1550.95,1561.77,0.2044,0.2176,False,

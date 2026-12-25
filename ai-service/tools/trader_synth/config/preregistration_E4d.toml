@@ -1,0 +1,110 @@
+# Pre-registration of step E4d: a robustness test of the frozen trader models on human-like,
+# imperfect synthetic traders. EVALUATION ONLY: no model, threshold, cap, calibration or offset is
+# fitted or changed in this step, whatever the results; any change afterwards needs a new step and
+# a new registration.
+#
+# Frozen and hashed BEFORE any robustness trader is generated; its SHA-256 (LF line ends) is in
+# docs/trader/registry.md. Disclosed, seen before this file was written: every result of steps
+# E3a3 to E4c, validation included. No trader with the human layer has been simulated.
+# THE TEST SPLIT IS NOT READ: its traders are never loaded, and the robustness set uses only the
+# validation price window (no entry and no hidden future-window bar on or after 2024-07-01).
+
+[preregistration]
+id = "E4d-robustness-v1"
+date = "2026-12-23"
+generator = "tools/trader_synth/config/generator_v1_3.toml"
+generator_sha256 = "1d58b2176ec471b6d27f8c927dcfc904ba6601408c0d1e628724ac18ff576c57"
+score_config_sha256 = "20631ebaa7863ce809762a30a2e73952b0d8efdfc37e52adf9a676e7f985565e"
+classifier_runtime_sha256 = "48ebe245892faf54bf9d91c3d10bb891c0131cc33e05abe132fd91f40af8472b"
+classifier_manifest_sha256 = "a904cdaa217cbdccc331d7133aefdfa74376d9cefdeb9a464e7416f3b8732b90"
+layer_b_runtime_sha256 = "af787d371088e5cfbb3fb8f8d0150a34da37d3d78597248f2c16ff1c34f0c96c"
+e4c_preregistration_sha256 = "e81b3080827a45a6233b8853064b69e49868334303e101cfec9e23dfd413713b"
+engine_version = "trader-eval/0.5.1"
+frozen = "score_v3 with the E3b/E3c detectors, the E4a classifier with the 0.005 floor, Layer B v1.1 with the E4c offset, the E4c band rule: loaded only from app/trader (hashes checked at load), never refitted"
+
+# --- A1: the human layer "h" -----------------------------------------------------------------------
+[human]
+default = "off: simulate(..., human=None) runs generator v1.3 unchanged; with h off the output is byte-identical to v1.3 (tested on a sample of stored E3a3 validation traders)"
+stream = "h draws only from its own generator: numpy SeedSequence([trader seed, trader index, H]) with H = the first 4 bytes of SHA-256(b'h') as a big-endian integer; it never draws from the trader's own stream, so a perturbed trader and its clean twin make the same base decisions until h first intervenes (the first intervention's minute is recorded)"
+draw_order = "every h decision draws from the h stream at the moment it is taken; a probability p is applied as (h uniform draw < p), so for the same trader a lighter severity's interventions are, draw for draw, a subset of a heavier one's until the histories diverge"
+outcomes = "every trade is simulated on the real FxPro M1 prices with the full broker specification (spread, commission per deal, swap, lot step, minimum and maximum lot, margin cap) exactly as v1.3"
+careful = ["conservative", "disciplined"]   # H6 applies only while the trader follows one of these
+
+# Probabilities per severity, [light, medium, heavy]. "per trade": an independent h draw at each
+# entry; "per day" / "per week": at the first trading day of each; "per trader": once at the start.
+[human.h1_drift]
+per_trader = [0.0, 0.25, 0.50]
+second_archetype = "uniform among the other 7 archetypes (h stream); its parameters drawn from generator v1.3's ranges with the h stream"
+trigger = "at the start of a UTC day during the history window: the trader switches when its closed balance is at least 10% below its running peak of closed balances, or when its history closes reach ceil(u x target), u ~ U(0.30, 0.70) drawn at the start, whichever comes first (only past information is used; the brief's fallback 'if the drawdown never happens' is applied causally as this first-of-two rule)"
+after = "the second archetype's parameters for the rest of the history and the whole future window; account, sizing mode, session, window and skill are kept"
+label = "both archetypes, in order [first, second]; a trader drawn for drift that never switches inside its history window is not a drift trader (counted and reported)"
+
+[human.h2_tilt]
+per_loss_streak = [0.15, 0.35, 0.60]   # when a close makes the losing streak >= 3 and no burst began in the previous 24 hours
+burst_trades = [3, 8]                   # uniform integer, inclusive
+burst_window_minutes = 60               # entry times uniform in (loss close, loss close + 60], sorted
+size_multiple = [1.5, 3.0]              # uniform, once per burst, on top of the trader's own size
+stop_omitted = 0.5                      # per burst trade
+side = "a fair coin per burst trade (h stream)"
+max_open = "burst trades ignore the trader's max_open"
+ground_truth = "a trader has tilt behaviour in the robustness set if its parameters meet the E3b tilt rule (tilt_risk_multiple >= 1.5) OR at least one H2 burst trade closed inside its history window; tilt recall is also reported on the H2 traders alone"
+
+[human.h3_stops]
+omit_at_entry = [0.01, 0.03, 0.06]          # per trade: no stop (the trader's pain level applies, as v1.3)
+move_away_once = [0.01, 0.03, 0.06]         # per trade with a stop: when price first comes within 30% of the stop distance of the stop, the stop moves away to entry -/+ f x distance, f ~ U(1.5, 2.5)
+close_early_by_hand = [0.01, 0.03, 0.06]    # per trade: closed at market after U(0.1, 0.5) x its planned holding time (if no level hits first)
+
+[human.h4_activity]
+skip_week = [0.02, 0.05, 0.10]       # per ISO week: no planned entries that week
+skip_day = [0.03, 0.08, 0.15]        # per trading day: no planned entries that day
+off_session = [0.005, 0.015, 0.03]   # per planned entry: moved to a random open bar of the same UTC day outside the trader's window (narrow-window traders) or primary session
+
+[human.h5_sizing]
+round_common = [0.015, 0.045, 0.09]  # per trade: the lot becomes the nearest of the common values
+common_lots = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0]
+fat_finger = [0.001, 0.003, 0.006]   # per trade: lot x 5
+limits = "after either change the lot is capped by the margin rule and the maximum lot and rounded to the lot step; it never falls below the minimum lot (a common value above the margin cap is replaced by the largest common value under it)"
+
+[human.h6_careful]
+no_target = [0.02, 0.05, 0.10]       # per trade of a careful type: no target
+friday_hold = [0.20, 0.40, 0.60]     # per trade of a careful type opened on a UTC Friday: held through the weekend, its time limit moved to Monday 02:00 UTC plus its planned holding time (clipped to the window end)
+
+[human.guide]
+touched_share = [0.05, 0.15, 0.30]   # about this share of trades carries at least one per-trade intervention (H3 + H4 off-session + H5 sum to 0.051 / 0.153 / 0.306, before H2 bursts and H6); the realised share is reported
+drift_share = [0.0, 0.25, 0.50]
+
+# --- A2: the robustness set ------------------------------------------------------------------------
+[set]
+archetypes = ["conservative", "disciplined", "aggressive", "gambler", "revenge", "martingale",
+              "overtrader", "novice"]
+kind = "pure archetypes only (drift is the only mixing)"
+per_cell = 60
+fallback_per_cell = 40               # used, and recorded, if the projected run exceeds 3 hours
+severities = ["clean", "light", "medium", "heavy"]
+twins = "480 base traders (8 x 60); each is simulated four times on the SAME seed: clean (h off) and with h at light, medium and heavy; clean is the paired control"
+seed = 74401
+seed_rule = "numpy SeedSequence([74401, index]) -> PCG64, index 0..479 (archetype = index div 60, k = index mod 60); 74401 is not a split seed of E3a (73001-73003), E3a2 (73201-73203) or E3a3 (73301-73303), so no robustness trader shares a seed with any stored trader; the seed list goes in the manifest"
+window = "the validation split's window and rules (start 2023-01-01, end 2024-06-30, history end at the latest 6 months before the split end, future window clipped at the split end): no entry and no future-window bar on or after 2024-07-01"
+strata = "as plan_split for the validation split: target = [20, 50, 100, 300][k mod 4], year 2023, planned regime = cell (k div 4) mod 6; the trailing-regime thresholds of dataset e3a3-b39bbd64962b"
+storage = "TRADER_ANALYSIS_PRIVATE_DIR/synthetic/<robustness id>/ (Parquet), never committed; manifest in docs/trader/datasets/<robustness id>/manifest.json"
+time_limit_hours = 3
+
+# --- A3: metrics -----------------------------------------------------------------------------------
+[metrics]
+path = "the route's run-time path: app.trader.engine.evaluate with score_v3 and the FxPro prices, rule_score, TraderClassifier.classify (numpy, floor 0.005), LayerB.p_good (v1.1), the final score and final_score.score_band (500 resamples, E4c rule); only the served artifacts are loaded"
+population = "traders with at least 10 closed history trades (classifiable); the counts below 10 are reported"
+classifier = ["macro F1 over the 8 archetypes on non-drift traders (top class, before the unclear rule)", "accuracy of confident predictions (not unclear) on non-drift traders", "unclear rate, and by reason (low_probability, out_of_distribution)", "confusion matrices (counts and row shares)"]
+drift = ["share whose top two classes contain both archetypes", "share whose top class is the later archetype"]
+layer_b = ["AUC", "Brier", "log loss", "mean predicted vs observed P(good) on the simulated outcomes"]
+final_score = ["paired shift vs the clean twin (final score with h minus clean), by archetype and severity", "band width (95th - 5th percentile), share with a null band"]
+detectors = "every detector's recall and false-positive rate against the E3b ground-truth rules on the trader's drawn parameters (non-drift traders), tilt also against the H2 bursts; no status changes here"
+features = "the shift of the 10 most important classifier inputs (E4a gain) between clean and heavy (paired, standardised by the clean standard deviation)"
+ood = "out-of-distribution rate per severity"
+
+# --- A4: expectations (descriptive; they trigger no change) -----------------------------------------
+[expectations]
+e1 = "light macro F1 drop <= 0.05 against clean"
+e2 = "medium accuracy of confident predictions >= 0.85"
+e3 = "unclear rate non-decreasing with severity (clean <= light <= medium <= heavy)"
+e4 = "Layer B AUC >= 0.80 at medium"
+report = "each as met or not met"

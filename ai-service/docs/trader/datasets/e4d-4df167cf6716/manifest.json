@@ -1,0 +1,3401 @@
+{
+  "dataset_id": "e4d-4df167cf6716",
+  "preregistration": "tools/trader_synth/config/preregistration_E4d.toml",
+  "preregistration_sha256": "2d1c6c897ffc6c29a237579cad584fc5cbaffc48f396aaab0329d42dd914e77b",
+  "generator_sha256": "1d58b2176ec471b6d27f8c927dcfc904ba6601408c0d1e628724ac18ff576c57",
+  "window": "validation split (2023-01-01 to 2024-06-30), no bar on or after 2024-07-01",
+  "per_cell": 60,
+  "severities": [
+    "clean",
+    "light",
+    "medium",
+    "heavy"
+  ],
+  "seed_rule": "numpy SeedSequence([74401, index]) -> PCG64, index 0..479 (archetype = index div 60, k = index mod 60); 74401 is not a split seed of E3a (73001-73003), E3a2 (73201-73203) or E3a3 (73301-73303), so no robustness trader shares a seed with any stored trader; the seed list goes in the manifest",
+  "seeds": [
+    {
+      "trader_id": "robust-00000",
+      "seed": 74401,
+      "index": 0,
+      "archetype": "conservative",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00001",
+      "seed": 74401,
+      "index": 1,
+      "archetype": "conservative",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00002",
+      "seed": 74401,
+      "index": 2,
+      "archetype": "conservative",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00003",
+      "seed": 74401,
+      "index": 3,
+      "archetype": "conservative",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00004",
+      "seed": 74401,
+      "index": 4,
+      "archetype": "conservative",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00005",
+      "seed": 74401,
+      "index": 5,
+      "archetype": "conservative",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00006",
+      "seed": 74401,
+      "index": 6,
+      "archetype": "conservative",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00007",
+      "seed": 74401,
+      "index": 7,
+      "archetype": "conservative",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00008",
+      "seed": 74401,
+      "index": 8,
+      "archetype": "conservative",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00009",
+      "seed": 74401,
+      "index": 9,
+      "archetype": "conservative",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00010",
+      "seed": 74401,
+      "index": 10,
+      "archetype": "conservative",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00011",
+      "seed": 74401,
+      "index": 11,
+      "archetype": "conservative",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00012",
+      "seed": 74401,
+      "index": 12,
+      "archetype": "conservative",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00013",
+      "seed": 74401,
+      "index": 13,
+      "archetype": "conservative",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00014",
+      "seed": 74401,
+      "index": 14,
+      "archetype": "conservative",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00015",
+      "seed": 74401,
+      "index": 15,
+      "archetype": "conservative",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00016",
+      "seed": 74401,
+      "index": 16,
+      "archetype": "conservative",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00017",
+      "seed": 74401,
+      "index": 17,
+      "archetype": "conservative",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00018",
+      "seed": 74401,
+      "index": 18,
+      "archetype": "conservative",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00019",
+      "seed": 74401,
+      "index": 19,
+      "archetype": "conservative",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00020",
+      "seed": 74401,
+      "index": 20,
+      "archetype": "conservative",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00021",
+      "seed": 74401,
+      "index": 21,
+      "archetype": "conservative",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00022",
+      "seed": 74401,
+      "index": 22,
+      "archetype": "conservative",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00023",
+      "seed": 74401,
+      "index": 23,
+      "archetype": "conservative",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00024",
+      "seed": 74401,
+      "index": 24,
+      "archetype": "conservative",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00025",
+      "seed": 74401,
+      "index": 25,
+      "archetype": "conservative",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00026",
+      "seed": 74401,
+      "index": 26,
+      "archetype": "conservative",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00027",
+      "seed": 74401,
+      "index": 27,
+      "archetype": "conservative",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00028",
+      "seed": 74401,
+      "index": 28,
+      "archetype": "conservative",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00029",
+      "seed": 74401,
+      "index": 29,
+      "archetype": "conservative",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00030",
+      "seed": 74401,
+      "index": 30,
+      "archetype": "conservative",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00031",
+      "seed": 74401,
+      "index": 31,
+      "archetype": "conservative",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00032",
+      "seed": 74401,
+      "index": 32,
+      "archetype": "conservative",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00033",
+      "seed": 74401,
+      "index": 33,
+      "archetype": "conservative",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00034",
+      "seed": 74401,
+      "index": 34,
+      "archetype": "conservative",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00035",
+      "seed": 74401,
+      "index": 35,
+      "archetype": "conservative",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00036",
+      "seed": 74401,
+      "index": 36,
+      "archetype": "conservative",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00037",
+      "seed": 74401,
+      "index": 37,
+      "archetype": "conservative",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00038",
+      "seed": 74401,
+      "index": 38,
+      "archetype": "conservative",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00039",
+      "seed": 74401,
+      "index": 39,
+      "archetype": "conservative",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00040",
+      "seed": 74401,
+      "index": 40,
+      "archetype": "conservative",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00041",
+      "seed": 74401,
+      "index": 41,
+      "archetype": "conservative",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00042",
+      "seed": 74401,
+      "index": 42,
+      "archetype": "conservative",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00043",
+      "seed": 74401,
+      "index": 43,
+      "archetype": "conservative",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00044",
+      "seed": 74401,
+      "index": 44,
+      "archetype": "conservative",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00045",
+      "seed": 74401,
+      "index": 45,
+      "archetype": "conservative",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00046",
+      "seed": 74401,
+      "index": 46,
+      "archetype": "conservative",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00047",
+      "seed": 74401,
+      "index": 47,
+      "archetype": "conservative",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00048",
+      "seed": 74401,
+      "index": 48,
+      "archetype": "conservative",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00049",
+      "seed": 74401,
+      "index": 49,
+      "archetype": "conservative",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00050",
+      "seed": 74401,
+      "index": 50,
+      "archetype": "conservative",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00051",
+      "seed": 74401,
+      "index": 51,
+      "archetype": "conservative",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00052",
+      "seed": 74401,
+      "index": 52,
+      "archetype": "conservative",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00053",
+      "seed": 74401,
+      "index": 53,
+      "archetype": "conservative",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00054",
+      "seed": 74401,
+      "index": 54,
+      "archetype": "conservative",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00055",
+      "seed": 74401,
+      "index": 55,
+      "archetype": "conservative",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00056",
+      "seed": 74401,
+      "index": 56,
+      "archetype": "conservative",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00057",
+      "seed": 74401,
+      "index": 57,
+      "archetype": "conservative",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00058",
+      "seed": 74401,
+      "index": 58,
+      "archetype": "conservative",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00059",
+      "seed": 74401,
+      "index": 59,
+      "archetype": "conservative",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00060",
+      "seed": 74401,
+      "index": 60,
+      "archetype": "disciplined",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00061",
+      "seed": 74401,
+      "index": 61,
+      "archetype": "disciplined",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00062",
+      "seed": 74401,
+      "index": 62,
+      "archetype": "disciplined",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00063",
+      "seed": 74401,
+      "index": 63,
+      "archetype": "disciplined",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00064",
+      "seed": 74401,
+      "index": 64,
+      "archetype": "disciplined",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00065",
+      "seed": 74401,
+      "index": 65,
+      "archetype": "disciplined",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00066",
+      "seed": 74401,
+      "index": 66,
+      "archetype": "disciplined",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00067",
+      "seed": 74401,
+      "index": 67,
+      "archetype": "disciplined",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00068",
+      "seed": 74401,
+      "index": 68,
+      "archetype": "disciplined",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00069",
+      "seed": 74401,
+      "index": 69,
+      "archetype": "disciplined",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00070",
+      "seed": 74401,
+      "index": 70,
+      "archetype": "disciplined",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00071",
+      "seed": 74401,
+      "index": 71,
+      "archetype": "disciplined",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00072",
+      "seed": 74401,
+      "index": 72,
+      "archetype": "disciplined",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00073",
+      "seed": 74401,
+      "index": 73,
+      "archetype": "disciplined",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00074",
+      "seed": 74401,
+      "index": 74,
+      "archetype": "disciplined",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00075",
+      "seed": 74401,
+      "index": 75,
+      "archetype": "disciplined",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00076",
+      "seed": 74401,
+      "index": 76,
+      "archetype": "disciplined",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00077",
+      "seed": 74401,
+      "index": 77,
+      "archetype": "disciplined",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00078",
+      "seed": 74401,
+      "index": 78,
+      "archetype": "disciplined",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00079",
+      "seed": 74401,
+      "index": 79,
+      "archetype": "disciplined",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00080",
+      "seed": 74401,
+      "index": 80,
+      "archetype": "disciplined",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00081",
+      "seed": 74401,
+      "index": 81,
+      "archetype": "disciplined",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00082",
+      "seed": 74401,
+      "index": 82,
+      "archetype": "disciplined",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00083",
+      "seed": 74401,
+      "index": 83,
+      "archetype": "disciplined",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00084",
+      "seed": 74401,
+      "index": 84,
+      "archetype": "disciplined",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00085",
+      "seed": 74401,
+      "index": 85,
+      "archetype": "disciplined",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00086",
+      "seed": 74401,
+      "index": 86,
+      "archetype": "disciplined",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00087",
+      "seed": 74401,
+      "index": 87,
+      "archetype": "disciplined",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00088",
+      "seed": 74401,
+      "index": 88,
+      "archetype": "disciplined",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00089",
+      "seed": 74401,
+      "index": 89,
+      "archetype": "disciplined",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00090",
+      "seed": 74401,
+      "index": 90,
+      "archetype": "disciplined",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00091",
+      "seed": 74401,
+      "index": 91,
+      "archetype": "disciplined",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00092",
+      "seed": 74401,
+      "index": 92,
+      "archetype": "disciplined",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00093",
+      "seed": 74401,
+      "index": 93,
+      "archetype": "disciplined",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00094",
+      "seed": 74401,
+      "index": 94,
+      "archetype": "disciplined",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00095",
+      "seed": 74401,
+      "index": 95,
+      "archetype": "disciplined",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00096",
+      "seed": 74401,
+      "index": 96,
+      "archetype": "disciplined",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00097",
+      "seed": 74401,
+      "index": 97,
+      "archetype": "disciplined",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00098",
+      "seed": 74401,
+      "index": 98,
+      "archetype": "disciplined",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00099",
+      "seed": 74401,
+      "index": 99,
+      "archetype": "disciplined",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00100",
+      "seed": 74401,
+      "index": 100,
+      "archetype": "disciplined",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00101",
+      "seed": 74401,
+      "index": 101,
+      "archetype": "disciplined",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00102",
+      "seed": 74401,
+      "index": 102,
+      "archetype": "disciplined",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00103",
+      "seed": 74401,
+      "index": 103,
+      "archetype": "disciplined",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00104",
+      "seed": 74401,
+      "index": 104,
+      "archetype": "disciplined",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00105",
+      "seed": 74401,
+      "index": 105,
+      "archetype": "disciplined",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00106",
+      "seed": 74401,
+      "index": 106,
+      "archetype": "disciplined",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00107",
+      "seed": 74401,
+      "index": 107,
+      "archetype": "disciplined",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00108",
+      "seed": 74401,
+      "index": 108,
+      "archetype": "disciplined",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00109",
+      "seed": 74401,
+      "index": 109,
+      "archetype": "disciplined",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00110",
+      "seed": 74401,
+      "index": 110,
+      "archetype": "disciplined",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00111",
+      "seed": 74401,
+      "index": 111,
+      "archetype": "disciplined",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00112",
+      "seed": 74401,
+      "index": 112,
+      "archetype": "disciplined",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00113",
+      "seed": 74401,
+      "index": 113,
+      "archetype": "disciplined",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00114",
+      "seed": 74401,
+      "index": 114,
+      "archetype": "disciplined",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00115",
+      "seed": 74401,
+      "index": 115,
+      "archetype": "disciplined",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00116",
+      "seed": 74401,
+      "index": 116,
+      "archetype": "disciplined",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00117",
+      "seed": 74401,
+      "index": 117,
+      "archetype": "disciplined",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00118",
+      "seed": 74401,
+      "index": 118,
+      "archetype": "disciplined",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00119",
+      "seed": 74401,
+      "index": 119,
+      "archetype": "disciplined",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00120",
+      "seed": 74401,
+      "index": 120,
+      "archetype": "aggressive",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00121",
+      "seed": 74401,
+      "index": 121,
+      "archetype": "aggressive",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00122",
+      "seed": 74401,
+      "index": 122,
+      "archetype": "aggressive",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00123",
+      "seed": 74401,
+      "index": 123,
+      "archetype": "aggressive",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00124",
+      "seed": 74401,
+      "index": 124,
+      "archetype": "aggressive",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00125",
+      "seed": 74401,
+      "index": 125,
+      "archetype": "aggressive",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00126",
+      "seed": 74401,
+      "index": 126,
+      "archetype": "aggressive",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00127",
+      "seed": 74401,
+      "index": 127,
+      "archetype": "aggressive",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00128",
+      "seed": 74401,
+      "index": 128,
+      "archetype": "aggressive",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00129",
+      "seed": 74401,
+      "index": 129,
+      "archetype": "aggressive",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00130",
+      "seed": 74401,
+      "index": 130,
+      "archetype": "aggressive",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00131",
+      "seed": 74401,
+      "index": 131,
+      "archetype": "aggressive",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00132",
+      "seed": 74401,
+      "index": 132,
+      "archetype": "aggressive",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00133",
+      "seed": 74401,
+      "index": 133,
+      "archetype": "aggressive",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00134",
+      "seed": 74401,
+      "index": 134,
+      "archetype": "aggressive",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00135",
+      "seed": 74401,
+      "index": 135,
+      "archetype": "aggressive",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00136",
+      "seed": 74401,
+      "index": 136,
+      "archetype": "aggressive",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00137",
+      "seed": 74401,
+      "index": 137,
+      "archetype": "aggressive",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00138",
+      "seed": 74401,
+      "index": 138,
+      "archetype": "aggressive",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00139",
+      "seed": 74401,
+      "index": 139,
+      "archetype": "aggressive",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00140",
+      "seed": 74401,
+      "index": 140,
+      "archetype": "aggressive",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00141",
+      "seed": 74401,
+      "index": 141,
+      "archetype": "aggressive",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00142",
+      "seed": 74401,
+      "index": 142,
+      "archetype": "aggressive",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00143",
+      "seed": 74401,
+      "index": 143,
+      "archetype": "aggressive",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00144",
+      "seed": 74401,
+      "index": 144,
+      "archetype": "aggressive",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00145",
+      "seed": 74401,
+      "index": 145,
+      "archetype": "aggressive",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00146",
+      "seed": 74401,
+      "index": 146,
+      "archetype": "aggressive",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00147",
+      "seed": 74401,
+      "index": 147,
+      "archetype": "aggressive",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00148",
+      "seed": 74401,
+      "index": 148,
+      "archetype": "aggressive",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00149",
+      "seed": 74401,
+      "index": 149,
+      "archetype": "aggressive",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00150",
+      "seed": 74401,
+      "index": 150,
+      "archetype": "aggressive",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00151",
+      "seed": 74401,
+      "index": 151,
+      "archetype": "aggressive",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00152",
+      "seed": 74401,
+      "index": 152,
+      "archetype": "aggressive",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00153",
+      "seed": 74401,
+      "index": 153,
+      "archetype": "aggressive",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00154",
+      "seed": 74401,
+      "index": 154,
+      "archetype": "aggressive",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00155",
+      "seed": 74401,
+      "index": 155,
+      "archetype": "aggressive",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00156",
+      "seed": 74401,
+      "index": 156,
+      "archetype": "aggressive",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00157",
+      "seed": 74401,
+      "index": 157,
+      "archetype": "aggressive",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00158",
+      "seed": 74401,
+      "index": 158,
+      "archetype": "aggressive",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00159",
+      "seed": 74401,
+      "index": 159,
+      "archetype": "aggressive",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00160",
+      "seed": 74401,
+      "index": 160,
+      "archetype": "aggressive",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00161",
+      "seed": 74401,
+      "index": 161,
+      "archetype": "aggressive",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00162",
+      "seed": 74401,
+      "index": 162,
+      "archetype": "aggressive",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00163",
+      "seed": 74401,
+      "index": 163,
+      "archetype": "aggressive",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00164",
+      "seed": 74401,
+      "index": 164,
+      "archetype": "aggressive",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00165",
+      "seed": 74401,
+      "index": 165,
+      "archetype": "aggressive",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00166",
+      "seed": 74401,
+      "index": 166,
+      "archetype": "aggressive",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00167",
+      "seed": 74401,
+      "index": 167,
+      "archetype": "aggressive",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00168",
+      "seed": 74401,
+      "index": 168,
+      "archetype": "aggressive",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00169",
+      "seed": 74401,
+      "index": 169,
+      "archetype": "aggressive",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00170",
+      "seed": 74401,
+      "index": 170,
+      "archetype": "aggressive",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00171",
+      "seed": 74401,
+      "index": 171,
+      "archetype": "aggressive",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00172",
+      "seed": 74401,
+      "index": 172,
+      "archetype": "aggressive",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00173",
+      "seed": 74401,
+      "index": 173,
+      "archetype": "aggressive",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00174",
+      "seed": 74401,
+      "index": 174,
+      "archetype": "aggressive",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00175",
+      "seed": 74401,
+      "index": 175,
+      "archetype": "aggressive",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00176",
+      "seed": 74401,
+      "index": 176,
+      "archetype": "aggressive",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00177",
+      "seed": 74401,
+      "index": 177,
+      "archetype": "aggressive",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00178",
+      "seed": 74401,
+      "index": 178,
+      "archetype": "aggressive",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00179",
+      "seed": 74401,
+      "index": 179,
+      "archetype": "aggressive",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00180",
+      "seed": 74401,
+      "index": 180,
+      "archetype": "gambler",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00181",
+      "seed": 74401,
+      "index": 181,
+      "archetype": "gambler",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00182",
+      "seed": 74401,
+      "index": 182,
+      "archetype": "gambler",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00183",
+      "seed": 74401,
+      "index": 183,
+      "archetype": "gambler",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00184",
+      "seed": 74401,
+      "index": 184,
+      "archetype": "gambler",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00185",
+      "seed": 74401,
+      "index": 185,
+      "archetype": "gambler",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00186",
+      "seed": 74401,
+      "index": 186,
+      "archetype": "gambler",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00187",
+      "seed": 74401,
+      "index": 187,
+      "archetype": "gambler",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00188",
+      "seed": 74401,
+      "index": 188,
+      "archetype": "gambler",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00189",
+      "seed": 74401,
+      "index": 189,
+      "archetype": "gambler",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00190",
+      "seed": 74401,
+      "index": 190,
+      "archetype": "gambler",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00191",
+      "seed": 74401,
+      "index": 191,
+      "archetype": "gambler",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00192",
+      "seed": 74401,
+      "index": 192,
+      "archetype": "gambler",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00193",
+      "seed": 74401,
+      "index": 193,
+      "archetype": "gambler",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00194",
+      "seed": 74401,
+      "index": 194,
+      "archetype": "gambler",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00195",
+      "seed": 74401,
+      "index": 195,
+      "archetype": "gambler",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00196",
+      "seed": 74401,
+      "index": 196,
+      "archetype": "gambler",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00197",
+      "seed": 74401,
+      "index": 197,
+      "archetype": "gambler",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00198",
+      "seed": 74401,
+      "index": 198,
+      "archetype": "gambler",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00199",
+      "seed": 74401,
+      "index": 199,
+      "archetype": "gambler",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00200",
+      "seed": 74401,
+      "index": 200,
+      "archetype": "gambler",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00201",
+      "seed": 74401,
+      "index": 201,
+      "archetype": "gambler",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00202",
+      "seed": 74401,
+      "index": 202,
+      "archetype": "gambler",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00203",
+      "seed": 74401,
+      "index": 203,
+      "archetype": "gambler",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00204",
+      "seed": 74401,
+      "index": 204,
+      "archetype": "gambler",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00205",
+      "seed": 74401,
+      "index": 205,
+      "archetype": "gambler",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00206",
+      "seed": 74401,
+      "index": 206,
+      "archetype": "gambler",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00207",
+      "seed": 74401,
+      "index": 207,
+      "archetype": "gambler",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00208",
+      "seed": 74401,
+      "index": 208,
+      "archetype": "gambler",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00209",
+      "seed": 74401,
+      "index": 209,
+      "archetype": "gambler",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00210",
+      "seed": 74401,
+      "index": 210,
+      "archetype": "gambler",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00211",
+      "seed": 74401,
+      "index": 211,
+      "archetype": "gambler",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00212",
+      "seed": 74401,
+      "index": 212,
+      "archetype": "gambler",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00213",
+      "seed": 74401,
+      "index": 213,
+      "archetype": "gambler",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00214",
+      "seed": 74401,
+      "index": 214,
+      "archetype": "gambler",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00215",
+      "seed": 74401,
+      "index": 215,
+      "archetype": "gambler",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00216",
+      "seed": 74401,
+      "index": 216,
+      "archetype": "gambler",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00217",
+      "seed": 74401,
+      "index": 217,
+      "archetype": "gambler",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00218",
+      "seed": 74401,
+      "index": 218,
+      "archetype": "gambler",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00219",
+      "seed": 74401,
+      "index": 219,
+      "archetype": "gambler",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00220",
+      "seed": 74401,
+      "index": 220,
+      "archetype": "gambler",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00221",
+      "seed": 74401,
+      "index": 221,
+      "archetype": "gambler",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00222",
+      "seed": 74401,
+      "index": 222,
+      "archetype": "gambler",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00223",
+      "seed": 74401,
+      "index": 223,
+      "archetype": "gambler",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00224",
+      "seed": 74401,
+      "index": 224,
+      "archetype": "gambler",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00225",
+      "seed": 74401,
+      "index": 225,
+      "archetype": "gambler",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00226",
+      "seed": 74401,
+      "index": 226,
+      "archetype": "gambler",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00227",
+      "seed": 74401,
+      "index": 227,
+      "archetype": "gambler",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00228",
+      "seed": 74401,
+      "index": 228,
+      "archetype": "gambler",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00229",
+      "seed": 74401,
+      "index": 229,
+      "archetype": "gambler",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00230",
+      "seed": 74401,
+      "index": 230,
+      "archetype": "gambler",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00231",
+      "seed": 74401,
+      "index": 231,
+      "archetype": "gambler",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00232",
+      "seed": 74401,
+      "index": 232,
+      "archetype": "gambler",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00233",
+      "seed": 74401,
+      "index": 233,
+      "archetype": "gambler",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00234",
+      "seed": 74401,
+      "index": 234,
+      "archetype": "gambler",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00235",
+      "seed": 74401,
+      "index": 235,
+      "archetype": "gambler",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00236",
+      "seed": 74401,
+      "index": 236,
+      "archetype": "gambler",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00237",
+      "seed": 74401,
+      "index": 237,
+      "archetype": "gambler",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00238",
+      "seed": 74401,
+      "index": 238,
+      "archetype": "gambler",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00239",
+      "seed": 74401,
+      "index": 239,
+      "archetype": "gambler",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00240",
+      "seed": 74401,
+      "index": 240,
+      "archetype": "revenge",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00241",
+      "seed": 74401,
+      "index": 241,
+      "archetype": "revenge",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00242",
+      "seed": 74401,
+      "index": 242,
+      "archetype": "revenge",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00243",
+      "seed": 74401,
+      "index": 243,
+      "archetype": "revenge",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00244",
+      "seed": 74401,
+      "index": 244,
+      "archetype": "revenge",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00245",
+      "seed": 74401,
+      "index": 245,
+      "archetype": "revenge",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00246",
+      "seed": 74401,
+      "index": 246,
+      "archetype": "revenge",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00247",
+      "seed": 74401,
+      "index": 247,
+      "archetype": "revenge",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00248",
+      "seed": 74401,
+      "index": 248,
+      "archetype": "revenge",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00249",
+      "seed": 74401,
+      "index": 249,
+      "archetype": "revenge",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00250",
+      "seed": 74401,
+      "index": 250,
+      "archetype": "revenge",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00251",
+      "seed": 74401,
+      "index": 251,
+      "archetype": "revenge",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00252",
+      "seed": 74401,
+      "index": 252,
+      "archetype": "revenge",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00253",
+      "seed": 74401,
+      "index": 253,
+      "archetype": "revenge",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00254",
+      "seed": 74401,
+      "index": 254,
+      "archetype": "revenge",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00255",
+      "seed": 74401,
+      "index": 255,
+      "archetype": "revenge",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00256",
+      "seed": 74401,
+      "index": 256,
+      "archetype": "revenge",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00257",
+      "seed": 74401,
+      "index": 257,
+      "archetype": "revenge",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00258",
+      "seed": 74401,
+      "index": 258,
+      "archetype": "revenge",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00259",
+      "seed": 74401,
+      "index": 259,
+      "archetype": "revenge",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00260",
+      "seed": 74401,
+      "index": 260,
+      "archetype": "revenge",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00261",
+      "seed": 74401,
+      "index": 261,
+      "archetype": "revenge",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00262",
+      "seed": 74401,
+      "index": 262,
+      "archetype": "revenge",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00263",
+      "seed": 74401,
+      "index": 263,
+      "archetype": "revenge",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00264",
+      "seed": 74401,
+      "index": 264,
+      "archetype": "revenge",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00265",
+      "seed": 74401,
+      "index": 265,
+      "archetype": "revenge",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00266",
+      "seed": 74401,
+      "index": 266,
+      "archetype": "revenge",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00267",
+      "seed": 74401,
+      "index": 267,
+      "archetype": "revenge",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00268",
+      "seed": 74401,
+      "index": 268,
+      "archetype": "revenge",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00269",
+      "seed": 74401,
+      "index": 269,
+      "archetype": "revenge",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00270",
+      "seed": 74401,
+      "index": 270,
+      "archetype": "revenge",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00271",
+      "seed": 74401,
+      "index": 271,
+      "archetype": "revenge",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00272",
+      "seed": 74401,
+      "index": 272,
+      "archetype": "revenge",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00273",
+      "seed": 74401,
+      "index": 273,
+      "archetype": "revenge",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00274",
+      "seed": 74401,
+      "index": 274,
+      "archetype": "revenge",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00275",
+      "seed": 74401,
+      "index": 275,
+      "archetype": "revenge",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00276",
+      "seed": 74401,
+      "index": 276,
+      "archetype": "revenge",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00277",
+      "seed": 74401,
+      "index": 277,
+      "archetype": "revenge",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00278",
+      "seed": 74401,
+      "index": 278,
+      "archetype": "revenge",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00279",
+      "seed": 74401,
+      "index": 279,
+      "archetype": "revenge",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00280",
+      "seed": 74401,
+      "index": 280,
+      "archetype": "revenge",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00281",
+      "seed": 74401,
+      "index": 281,
+      "archetype": "revenge",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00282",
+      "seed": 74401,
+      "index": 282,
+      "archetype": "revenge",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00283",
+      "seed": 74401,
+      "index": 283,
+      "archetype": "revenge",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00284",
+      "seed": 74401,
+      "index": 284,
+      "archetype": "revenge",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00285",
+      "seed": 74401,
+      "index": 285,
+      "archetype": "revenge",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00286",
+      "seed": 74401,
+      "index": 286,
+      "archetype": "revenge",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00287",
+      "seed": 74401,
+      "index": 287,
+      "archetype": "revenge",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00288",
+      "seed": 74401,
+      "index": 288,
+      "archetype": "revenge",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00289",
+      "seed": 74401,
+      "index": 289,
+      "archetype": "revenge",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00290",
+      "seed": 74401,
+      "index": 290,
+      "archetype": "revenge",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00291",
+      "seed": 74401,
+      "index": 291,
+      "archetype": "revenge",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00292",
+      "seed": 74401,
+      "index": 292,
+      "archetype": "revenge",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00293",
+      "seed": 74401,
+      "index": 293,
+      "archetype": "revenge",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00294",
+      "seed": 74401,
+      "index": 294,
+      "archetype": "revenge",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00295",
+      "seed": 74401,
+      "index": 295,
+      "archetype": "revenge",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00296",
+      "seed": 74401,
+      "index": 296,
+      "archetype": "revenge",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00297",
+      "seed": 74401,
+      "index": 297,
+      "archetype": "revenge",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00298",
+      "seed": 74401,
+      "index": 298,
+      "archetype": "revenge",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00299",
+      "seed": 74401,
+      "index": 299,
+      "archetype": "revenge",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00300",
+      "seed": 74401,
+      "index": 300,
+      "archetype": "martingale",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00301",
+      "seed": 74401,
+      "index": 301,
+      "archetype": "martingale",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00302",
+      "seed": 74401,
+      "index": 302,
+      "archetype": "martingale",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00303",
+      "seed": 74401,
+      "index": 303,
+      "archetype": "martingale",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00304",
+      "seed": 74401,
+      "index": 304,
+      "archetype": "martingale",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00305",
+      "seed": 74401,
+      "index": 305,
+      "archetype": "martingale",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00306",
+      "seed": 74401,
+      "index": 306,
+      "archetype": "martingale",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00307",
+      "seed": 74401,
+      "index": 307,
+      "archetype": "martingale",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00308",
+      "seed": 74401,
+      "index": 308,
+      "archetype": "martingale",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00309",
+      "seed": 74401,
+      "index": 309,
+      "archetype": "martingale",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00310",
+      "seed": 74401,
+      "index": 310,
+      "archetype": "martingale",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00311",
+      "seed": 74401,
+      "index": 311,
+      "archetype": "martingale",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00312",
+      "seed": 74401,
+      "index": 312,
+      "archetype": "martingale",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00313",
+      "seed": 74401,
+      "index": 313,
+      "archetype": "martingale",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00314",
+      "seed": 74401,
+      "index": 314,
+      "archetype": "martingale",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00315",
+      "seed": 74401,
+      "index": 315,
+      "archetype": "martingale",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00316",
+      "seed": 74401,
+      "index": 316,
+      "archetype": "martingale",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00317",
+      "seed": 74401,
+      "index": 317,
+      "archetype": "martingale",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00318",
+      "seed": 74401,
+      "index": 318,
+      "archetype": "martingale",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00319",
+      "seed": 74401,
+      "index": 319,
+      "archetype": "martingale",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00320",
+      "seed": 74401,
+      "index": 320,
+      "archetype": "martingale",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00321",
+      "seed": 74401,
+      "index": 321,
+      "archetype": "martingale",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00322",
+      "seed": 74401,
+      "index": 322,
+      "archetype": "martingale",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00323",
+      "seed": 74401,
+      "index": 323,
+      "archetype": "martingale",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00324",
+      "seed": 74401,
+      "index": 324,
+      "archetype": "martingale",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00325",
+      "seed": 74401,
+      "index": 325,
+      "archetype": "martingale",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00326",
+      "seed": 74401,
+      "index": 326,
+      "archetype": "martingale",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00327",
+      "seed": 74401,
+      "index": 327,
+      "archetype": "martingale",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00328",
+      "seed": 74401,
+      "index": 328,
+      "archetype": "martingale",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00329",
+      "seed": 74401,
+      "index": 329,
+      "archetype": "martingale",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00330",
+      "seed": 74401,
+      "index": 330,
+      "archetype": "martingale",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00331",
+      "seed": 74401,
+      "index": 331,
+      "archetype": "martingale",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00332",
+      "seed": 74401,
+      "index": 332,
+      "archetype": "martingale",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00333",
+      "seed": 74401,
+      "index": 333,
+      "archetype": "martingale",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00334",
+      "seed": 74401,
+      "index": 334,
+      "archetype": "martingale",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00335",
+      "seed": 74401,
+      "index": 335,
+      "archetype": "martingale",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00336",
+      "seed": 74401,
+      "index": 336,
+      "archetype": "martingale",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00337",
+      "seed": 74401,
+      "index": 337,
+      "archetype": "martingale",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00338",
+      "seed": 74401,
+      "index": 338,
+      "archetype": "martingale",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00339",
+      "seed": 74401,
+      "index": 339,
+      "archetype": "martingale",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00340",
+      "seed": 74401,
+      "index": 340,
+      "archetype": "martingale",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00341",
+      "seed": 74401,
+      "index": 341,
+      "archetype": "martingale",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00342",
+      "seed": 74401,
+      "index": 342,
+      "archetype": "martingale",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00343",
+      "seed": 74401,
+      "index": 343,
+      "archetype": "martingale",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00344",
+      "seed": 74401,
+      "index": 344,
+      "archetype": "martingale",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00345",
+      "seed": 74401,
+      "index": 345,
+      "archetype": "martingale",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00346",
+      "seed": 74401,
+      "index": 346,
+      "archetype": "martingale",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00347",
+      "seed": 74401,
+      "index": 347,
+      "archetype": "martingale",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00348",
+      "seed": 74401,
+      "index": 348,
+      "archetype": "martingale",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00349",
+      "seed": 74401,
+      "index": 349,
+      "archetype": "martingale",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00350",
+      "seed": 74401,
+      "index": 350,
+      "archetype": "martingale",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00351",
+      "seed": 74401,
+      "index": 351,
+      "archetype": "martingale",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00352",
+      "seed": 74401,
+      "index": 352,
+      "archetype": "martingale",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00353",
+      "seed": 74401,
+      "index": 353,
+      "archetype": "martingale",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00354",
+      "seed": 74401,
+      "index": 354,
+      "archetype": "martingale",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00355",
+      "seed": 74401,
+      "index": 355,
+      "archetype": "martingale",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00356",
+      "seed": 74401,
+      "index": 356,
+      "archetype": "martingale",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00357",
+      "seed": 74401,
+      "index": 357,
+      "archetype": "martingale",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00358",
+      "seed": 74401,
+      "index": 358,
+      "archetype": "martingale",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00359",
+      "seed": 74401,
+      "index": 359,
+      "archetype": "martingale",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00360",
+      "seed": 74401,
+      "index": 360,
+      "archetype": "overtrader",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00361",
+      "seed": 74401,
+      "index": 361,
+      "archetype": "overtrader",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00362",
+      "seed": 74401,
+      "index": 362,
+      "archetype": "overtrader",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00363",
+      "seed": 74401,
+      "index": 363,
+      "archetype": "overtrader",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00364",
+      "seed": 74401,
+      "index": 364,
+      "archetype": "overtrader",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00365",
+      "seed": 74401,
+      "index": 365,
+      "archetype": "overtrader",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00366",
+      "seed": 74401,
+      "index": 366,
+      "archetype": "overtrader",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00367",
+      "seed": 74401,
+      "index": 367,
+      "archetype": "overtrader",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00368",
+      "seed": 74401,
+      "index": 368,
+      "archetype": "overtrader",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00369",
+      "seed": 74401,
+      "index": 369,
+      "archetype": "overtrader",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00370",
+      "seed": 74401,
+      "index": 370,
+      "archetype": "overtrader",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00371",
+      "seed": 74401,
+      "index": 371,
+      "archetype": "overtrader",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00372",
+      "seed": 74401,
+      "index": 372,
+      "archetype": "overtrader",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00373",
+      "seed": 74401,
+      "index": 373,
+      "archetype": "overtrader",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00374",
+      "seed": 74401,
+      "index": 374,
+      "archetype": "overtrader",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00375",
+      "seed": 74401,
+      "index": 375,
+      "archetype": "overtrader",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00376",
+      "seed": 74401,
+      "index": 376,
+      "archetype": "overtrader",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00377",
+      "seed": 74401,
+      "index": 377,
+      "archetype": "overtrader",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00378",
+      "seed": 74401,
+      "index": 378,
+      "archetype": "overtrader",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00379",
+      "seed": 74401,
+      "index": 379,
+      "archetype": "overtrader",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00380",
+      "seed": 74401,
+      "index": 380,
+      "archetype": "overtrader",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00381",
+      "seed": 74401,
+      "index": 381,
+      "archetype": "overtrader",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00382",
+      "seed": 74401,
+      "index": 382,
+      "archetype": "overtrader",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00383",
+      "seed": 74401,
+      "index": 383,
+      "archetype": "overtrader",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00384",
+      "seed": 74401,
+      "index": 384,
+      "archetype": "overtrader",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00385",
+      "seed": 74401,
+      "index": 385,
+      "archetype": "overtrader",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00386",
+      "seed": 74401,
+      "index": 386,
+      "archetype": "overtrader",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00387",
+      "seed": 74401,
+      "index": 387,
+      "archetype": "overtrader",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00388",
+      "seed": 74401,
+      "index": 388,
+      "archetype": "overtrader",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00389",
+      "seed": 74401,
+      "index": 389,
+      "archetype": "overtrader",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00390",
+      "seed": 74401,
+      "index": 390,
+      "archetype": "overtrader",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00391",
+      "seed": 74401,
+      "index": 391,
+      "archetype": "overtrader",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00392",
+      "seed": 74401,
+      "index": 392,
+      "archetype": "overtrader",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00393",
+      "seed": 74401,
+      "index": 393,
+      "archetype": "overtrader",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00394",
+      "seed": 74401,
+      "index": 394,
+      "archetype": "overtrader",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00395",
+      "seed": 74401,
+      "index": 395,
+      "archetype": "overtrader",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00396",
+      "seed": 74401,
+      "index": 396,
+      "archetype": "overtrader",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00397",
+      "seed": 74401,
+      "index": 397,
+      "archetype": "overtrader",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00398",
+      "seed": 74401,
+      "index": 398,
+      "archetype": "overtrader",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00399",
+      "seed": 74401,
+      "index": 399,
+      "archetype": "overtrader",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00400",
+      "seed": 74401,
+      "index": 400,
+      "archetype": "overtrader",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00401",
+      "seed": 74401,
+      "index": 401,
+      "archetype": "overtrader",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00402",
+      "seed": 74401,
+      "index": 402,
+      "archetype": "overtrader",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00403",
+      "seed": 74401,
+      "index": 403,
+      "archetype": "overtrader",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00404",
+      "seed": 74401,
+      "index": 404,
+      "archetype": "overtrader",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00405",
+      "seed": 74401,
+      "index": 405,
+      "archetype": "overtrader",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00406",
+      "seed": 74401,
+      "index": 406,
+      "archetype": "overtrader",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00407",
+      "seed": 74401,
+      "index": 407,
+      "archetype": "overtrader",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00408",
+      "seed": 74401,
+      "index": 408,
+      "archetype": "overtrader",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00409",
+      "seed": 74401,
+      "index": 409,
+      "archetype": "overtrader",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00410",
+      "seed": 74401,
+      "index": 410,
+      "archetype": "overtrader",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00411",
+      "seed": 74401,
+      "index": 411,
+      "archetype": "overtrader",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00412",
+      "seed": 74401,
+      "index": 412,
+      "archetype": "overtrader",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00413",
+      "seed": 74401,
+      "index": 413,
+      "archetype": "overtrader",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00414",
+      "seed": 74401,
+      "index": 414,
+      "archetype": "overtrader",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00415",
+      "seed": 74401,
+      "index": 415,
+      "archetype": "overtrader",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00416",
+      "seed": 74401,
+      "index": 416,
+      "archetype": "overtrader",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00417",
+      "seed": 74401,
+      "index": 417,
+      "archetype": "overtrader",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00418",
+      "seed": 74401,
+      "index": 418,
+      "archetype": "overtrader",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00419",
+      "seed": 74401,
+      "index": 419,
+      "archetype": "overtrader",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00420",
+      "seed": 74401,
+      "index": 420,
+      "archetype": "novice",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00421",
+      "seed": 74401,
+      "index": 421,
+      "archetype": "novice",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00422",
+      "seed": 74401,
+      "index": 422,
+      "archetype": "novice",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00423",
+      "seed": 74401,
+      "index": 423,
+      "archetype": "novice",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00424",
+      "seed": 74401,
+      "index": 424,
+      "archetype": "novice",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00425",
+      "seed": 74401,
+      "index": 425,
+      "archetype": "novice",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00426",
+      "seed": 74401,
+      "index": 426,
+      "archetype": "novice",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00427",
+      "seed": 74401,
+      "index": 427,
+      "archetype": "novice",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00428",
+      "seed": 74401,
+      "index": 428,
+      "archetype": "novice",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00429",
+      "seed": 74401,
+      "index": 429,
+      "archetype": "novice",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00430",
+      "seed": 74401,
+      "index": 430,
+      "archetype": "novice",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00431",
+      "seed": 74401,
+      "index": 431,
+      "archetype": "novice",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00432",
+      "seed": 74401,
+      "index": 432,
+      "archetype": "novice",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00433",
+      "seed": 74401,
+      "index": 433,
+      "archetype": "novice",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00434",
+      "seed": 74401,
+      "index": 434,
+      "archetype": "novice",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00435",
+      "seed": 74401,
+      "index": 435,
+      "archetype": "novice",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00436",
+      "seed": 74401,
+      "index": 436,
+      "archetype": "novice",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00437",
+      "seed": 74401,
+      "index": 437,
+      "archetype": "novice",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00438",
+      "seed": 74401,
+      "index": 438,
+      "archetype": "novice",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00439",
+      "seed": 74401,
+      "index": 439,
+      "archetype": "novice",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00440",
+      "seed": 74401,
+      "index": 440,
+      "archetype": "novice",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00441",
+      "seed": 74401,
+      "index": 441,
+      "archetype": "novice",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00442",
+      "seed": 74401,
+      "index": 442,
+      "archetype": "novice",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00443",
+      "seed": 74401,
+      "index": 443,
+      "archetype": "novice",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00444",
+      "seed": 74401,
+      "index": 444,
+      "archetype": "novice",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00445",
+      "seed": 74401,
+      "index": 445,
+      "archetype": "novice",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00446",
+      "seed": 74401,
+      "index": 446,
+      "archetype": "novice",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00447",
+      "seed": 74401,
+      "index": 447,
+      "archetype": "novice",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00448",
+      "seed": 74401,
+      "index": 448,
+      "archetype": "novice",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00449",
+      "seed": 74401,
+      "index": 449,
+      "archetype": "novice",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00450",
+      "seed": 74401,
+      "index": 450,
+      "archetype": "novice",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00451",
+      "seed": 74401,
+      "index": 451,
+      "archetype": "novice",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00452",
+      "seed": 74401,
+      "index": 452,
+      "archetype": "novice",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00453",
+      "seed": 74401,
+      "index": 453,
+      "archetype": "novice",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00454",
+      "seed": 74401,
+      "index": 454,
+      "archetype": "novice",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00455",
+      "seed": 74401,
+      "index": 455,
+      "archetype": "novice",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00456",
+      "seed": 74401,
+      "index": 456,
+      "archetype": "novice",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00457",
+      "seed": 74401,
+      "index": 457,
+      "archetype": "novice",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00458",
+      "seed": 74401,
+      "index": 458,
+      "archetype": "novice",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00459",
+      "seed": 74401,
+      "index": 459,
+      "archetype": "novice",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00460",
+      "seed": 74401,
+      "index": 460,
+      "archetype": "novice",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00461",
+      "seed": 74401,
+      "index": 461,
+      "archetype": "novice",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00462",
+      "seed": 74401,
+      "index": 462,
+      "archetype": "novice",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00463",
+      "seed": 74401,
+      "index": 463,
+      "archetype": "novice",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00464",
+      "seed": 74401,
+      "index": 464,
+      "archetype": "novice",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00465",
+      "seed": 74401,
+      "index": 465,
+      "archetype": "novice",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00466",
+      "seed": 74401,
+      "index": 466,
+      "archetype": "novice",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00467",
+      "seed": 74401,
+      "index": 467,
+      "archetype": "novice",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00468",
+      "seed": 74401,
+      "index": 468,
+      "archetype": "novice",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00469",
+      "seed": 74401,
+      "index": 469,
+      "archetype": "novice",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00470",
+      "seed": 74401,
+      "index": 470,
+      "archetype": "novice",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00471",
+      "seed": 74401,
+      "index": 471,
+      "archetype": "novice",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00472",
+      "seed": 74401,
+      "index": 472,
+      "archetype": "novice",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00473",
+      "seed": 74401,
+      "index": 473,
+      "archetype": "novice",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00474",
+      "seed": 74401,
+      "index": 474,
+      "archetype": "novice",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00475",
+      "seed": 74401,
+      "index": 475,
+      "archetype": "novice",
+      "target": 300
+    },
+    {
+      "trader_id": "robust-00476",
+      "seed": 74401,
+      "index": 476,
+      "archetype": "novice",
+      "target": 20
+    },
+    {
+      "trader_id": "robust-00477",
+      "seed": 74401,
+      "index": 477,
+      "archetype": "novice",
+      "target": 50
+    },
+    {
+      "trader_id": "robust-00478",
+      "seed": 74401,
+      "index": 478,
+      "archetype": "novice",
+      "target": 100
+    },
+    {
+      "trader_id": "robust-00479",
+      "seed": 74401,
+      "index": 479,
+      "archetype": "novice",
+      "target": 300
+    }
+  ],
+  "counts": {
+    "base_traders": 480,
+    "variants": 1920,
+    "classifiable": {
+      "clean": 475,
+      "light": 472,
+      "medium": 475,
+      "heavy": 472
+    },
+    "history_trades": 178174,
+    "drift": {
+      "clean": 0,
+      "light": 0,
+      "medium": 110,
+      "heavy": 219
+    }
+  },
+  "files": {
+    "variants.parquet": "e13d38e0af7423456d71325f5dd99d4f718871d7fc96c6430d0de946fab81738",
+    "features.parquet": "b95224763a9c5206eccd54b86a09bcc1fa9779ca6d67fe5115a4ce9fc19a2fe0",
+    "trades.parquet": "1e59f965f4fd8cf2cbf17ccaf8356e0b6a98515a416b6c714ec0385f32775a36"
+  },
+  "processes": 12,
+  "wall_seconds": 1426.0
+}

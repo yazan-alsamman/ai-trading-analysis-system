@@ -1,0 +1,29 @@
+by,model,group,n,base_rate,mean_p,auc,brier,log_loss
+archetype,logistic,conservative,222,0.6577,0.6234,0.7354,0.1897,0.5794
+archetype,logistic,disciplined,229,0.7555,0.6221,0.8663,0.1416,0.4315
+archetype,logistic,aggressive,239,0.6109,0.5221,0.8979,0.1337,0.4198
+archetype,logistic,gambler,218,0.1284,0.0852,0.8977,0.0861,0.2713
+archetype,logistic,revenge,221,0.5113,0.4176,0.831,0.1791,0.5778
+archetype,logistic,martingale,230,0.1913,0.1988,0.7032,0.1505,0.468
+archetype,logistic,overtrader,234,0.2564,0.1842,0.8014,0.1479,0.4833
+archetype,logistic,novice,225,0.0489,0.0868,0.8849,0.0416,0.1526
+archetype,lightgbm,conservative,222,0.6577,0.6014,0.734,0.1955,0.5903
+archetype,lightgbm,disciplined,229,0.7555,0.6385,0.89,0.1286,0.3928
+archetype,lightgbm,aggressive,239,0.6109,0.5086,0.9014,0.1384,0.4362
+archetype,lightgbm,gambler,218,0.1284,0.1087,0.9094,0.0816,0.2491
+archetype,lightgbm,revenge,221,0.5113,0.4096,0.8463,0.1756,0.5388
+archetype,lightgbm,martingale,230,0.1913,0.1864,0.7218,0.1466,0.4524
+archetype,lightgbm,overtrader,234,0.2564,0.1831,0.7995,0.1526,0.503
+archetype,lightgbm,novice,225,0.0489,0.0817,0.8794,0.0412,0.1516
+length,logistic,10-29,544,0.3934,0.3302,0.8674,0.1491,0.4843
+length,logistic,30-99,571,0.3485,0.3483,0.9099,0.116,0.3588
+length,logistic,100-299,447,0.4541,0.3584,0.9003,0.1409,0.4337
+length,logistic,300+,256,0.4102,0.3364,0.8945,0.1292,0.4198
+length,lightgbm,10-29,544,0.3934,0.3258,0.8803,0.143,0.449
+length,lightgbm,30-99,571,0.3485,0.3462,0.9097,0.1169,0.3628
+length,lightgbm,100-299,447,0.4541,0.3522,0.8957,0.1474,0.4512
+length,lightgbm,300+,256,0.4102,0.3407,0.9063,0.1204,0.396
+period,logistic,before 2023-10-01,1243,0.3459,0.3063,0.9069,0.117,0.3759
+period,logistic,on or after 2023-10-01,575,0.5061,0.4245,0.8471,0.1705,0.526
+period,lightgbm,before 2023-10-01,1243,0.3459,0.3025,0.9085,0.1173,0.3709
+period,lightgbm,on or after 2023-10-01,575,0.5061,0.4236,0.8559,0.1658,0.5104

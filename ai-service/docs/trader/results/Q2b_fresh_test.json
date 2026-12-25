@@ -1,0 +1,611 @@
+{
+ "step": "Q2b",
+ "preregistration": "Q2b-fresh-test-v1",
+ "preregistration_sha256": "85f2fad515a2ef699f6e718eebf626b2ae931ddb6ea609a351658027c369e67b",
+ "preregistration_commit": "5c7eaa0",
+ "dataset_id": "q2b-3fd556d23a7b",
+ "seed": 20261224,
+ "period": [
+  "2025-07-01",
+  "2026-11-30"
+ ],
+ "original_test_split_read": false,
+ "served_engine": "unchanged: LightGBM + isotonic + 0.005 floor",
+ "decision_rule": "none: reported to the owner, who decides",
+ "opened_utc": "2026-12-24T20:45:54+00:00",
+ "generation_wall_seconds": 614.3,
+ "evaluation_minutes": 16.0,
+ "checks": {
+  "dataset_id": "q2b-3fd556d23a7b",
+  "files_match_manifest": true,
+  "traders": 1844,
+  "history_trades": 161704,
+  "ids_all_fresh": true,
+  "ids_shared_with_e3a3_train_validation": 0,
+  "ids_unique": true,
+  "seed": 20261224,
+  "seed_in_e3a3": false,
+  "trade_time_columns": [
+   "open_minute",
+   "close_minute"
+  ],
+  "trades_inside_period": true,
+  "first_trade_day": "2025-07-31",
+  "last_trade_day": "2026-05-29",
+  "history_start_min": "2025-07-31",
+  "history_end_max": "2026-06-01",
+  "future_end_max": "2026-12-01",
+  "future_inside_period": true,
+  "pure": 1200,
+  "blends": 644,
+  "pure_per_archetype": {
+   "aggressive": 150,
+   "conservative": 150,
+   "disciplined": 150,
+   "gambler": 150,
+   "martingale": 150,
+   "novice": 150,
+   "overtrader": 150,
+   "revenge": 150
+  },
+  "pure_per_archetype_ok": true,
+  "pairs": 28,
+  "blends_per_pair_ok": true,
+  "counts_ok": true
+ },
+ "fresh": {
+  "traders": 1844,
+  "classifiable": 1809,
+  "insufficient": 35,
+  "price_guard": {
+   "withheld": 0,
+   "coverage_min": 1.0,
+   "coverage_median": 1.0
+  },
+  "out_of_distribution": 32,
+  "a_served": {
+   "summary": {
+    "traders": 1809,
+    "pure": 1174,
+    "blends": 635,
+    "macro_f1_pure": 0.932801,
+    "log_loss": 0.751539,
+    "blend_log_loss": 1.63871,
+    "blend_top2_match": 0.393701
+   },
+   "per_class_f1": {
+    "conservative": 0.940397,
+    "disciplined": 0.939189,
+    "aggressive": 0.966887,
+    "gambler": 0.897059,
+    "revenge": 0.938111,
+    "martingale": 0.962963,
+    "overtrader": 0.989967,
+    "novice": 0.827839
+   },
+   "brier": 0.174455,
+   "ece_top": 0.0158062,
+   "confident": {
+    "traders": 1809,
+    "unclear_low_probability_share": 0.0359315,
+    "unclear_ood_share": 0.0176893,
+    "unclear_share": 0.0536208,
+    "coverage": 0.946379,
+    "confident_accuracy_pure": 0.944,
+    "confident_accuracy_blend": 0.897785
+   },
+   "confusion_counts": [
+    [
+     142,
+     6,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     139,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     146,
+     0,
+     1,
+     0,
+     0,
+     2
+    ],
+    [
+     0,
+     0,
+     2,
+     122,
+     1,
+     5,
+     0,
+     11
+    ],
+    [
+     0,
+     0,
+     0,
+     1,
+     144,
+     0,
+     1,
+     4
+    ],
+    [
+     0,
+     0,
+     0,
+     2,
+     0,
+     143,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     148,
+     2
+    ],
+    [
+     1,
+     0,
+     4,
+     6,
+     11,
+     4,
+     0,
+     113
+    ]
+   ],
+   "confusion_row_share": [
+    [
+     0.95302,
+     0.0402685,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.00671141
+    ],
+    [
+     0.0666667,
+     0.926667,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.00666667
+    ],
+    [
+     0.0,
+     0.00666667,
+     0.973333,
+     0.0,
+     0.00666667,
+     0.0,
+     0.0,
+     0.0133333
+    ],
+    [
+     0.0,
+     0.0,
+     0.0141844,
+     0.865248,
+     0.0070922,
+     0.035461,
+     0.0,
+     0.0780142
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.00666667,
+     0.96,
+     0.0,
+     0.00666667,
+     0.0266667
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0137931,
+     0.0,
+     0.986207,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.986667,
+     0.0133333
+    ],
+    [
+     0.00719424,
+     0.0,
+     0.028777,
+     0.0431655,
+     0.0791367,
+     0.028777,
+     0.0,
+     0.81295
+    ]
+   ]
+  },
+  "b_candidate": {
+   "summary": {
+    "traders": 1809,
+    "pure": 1174,
+    "blends": 635,
+    "macro_f1_pure": 0.933799,
+    "log_loss": 0.749466,
+    "blend_log_loss": 1.62519,
+    "blend_top2_match": 0.4
+   },
+   "per_class_f1": {
+    "conservative": 0.947712,
+    "disciplined": 0.948805,
+    "aggressive": 0.9701,
+    "gambler": 0.896296,
+    "revenge": 0.929487,
+    "martingale": 0.962712,
+    "overtrader": 0.983165,
+    "novice": 0.832117
+   },
+   "brier": 0.174283,
+   "ece_top": 0.0131816,
+   "confident": {
+    "traders": 1809,
+    "unclear_low_probability_share": 0.0486457,
+    "unclear_ood_share": 0.0176893,
+    "unclear_share": 0.066335,
+    "coverage": 0.933665,
+    "confident_accuracy_pure": 0.948214,
+    "confident_accuracy_blend": 0.903339
+   },
+   "confusion_counts": [
+    [
+     145,
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    [
+     10,
+     139,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     146,
+     0,
+     1,
+     0,
+     0,
+     2
+    ],
+    [
+     0,
+     0,
+     2,
+     121,
+     3,
+     4,
+     0,
+     11
+    ],
+    [
+     0,
+     0,
+     0,
+     1,
+     145,
+     0,
+     1,
+     3
+    ],
+    [
+     0,
+     0,
+     0,
+     2,
+     0,
+     142,
+     0,
+     1
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     2,
+     0,
+     146,
+     2
+    ],
+    [
+     2,
+     0,
+     3,
+     5,
+     11,
+     4,
+     0,
+     114
+    ]
+   ],
+   "confusion_row_share": [
+    [
+     0.973154,
+     0.0201342,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.00671141
+    ],
+    [
+     0.0666667,
+     0.926667,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.00666667
+    ],
+    [
+     0.0,
+     0.00666667,
+     0.973333,
+     0.0,
+     0.00666667,
+     0.0,
+     0.0,
+     0.0133333
+    ],
+    [
+     0.0,
+     0.0,
+     0.0141844,
+     0.858156,
+     0.0212766,
+     0.0283688,
+     0.0,
+     0.0780142
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.00666667,
+     0.966667,
+     0.0,
+     0.00666667,
+     0.02
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0137931,
+     0.0,
+     0.97931,
+     0.0,
+     0.00689655
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0133333,
+     0.0,
+     0.973333,
+     0.0133333
+    ],
+    [
+     0.0143885,
+     0.0,
+     0.0215827,
+     0.0359712,
+     0.0791367,
+     0.028777,
+     0.0,
+     0.820144
+    ]
+   ]
+  },
+  "a_layer_b": {
+   "metrics": {
+    "n": 1809,
+    "base_rate": 0.580431,
+    "mean_p": 0.576247,
+    "auc": 0.881195,
+    "brier": 0.137265,
+    "log_loss": 0.429466
+   },
+   "calibration": [
+    {
+     "bin": 0,
+     "n": 332,
+     "predicted": 0.0276774,
+     "observed": 0.0813253
+    },
+    {
+     "bin": 1,
+     "n": 99,
+     "predicted": 0.1508,
+     "observed": 0.151515
+    },
+    {
+     "bin": 2,
+     "n": 73,
+     "predicted": 0.256825,
+     "observed": 0.342466
+    },
+    {
+     "bin": 3,
+     "n": 79,
+     "predicted": 0.350895,
+     "observed": 0.35443
+    },
+    {
+     "bin": 4,
+     "n": 93,
+     "predicted": 0.451822,
+     "observed": 0.408602
+    },
+    {
+     "bin": 5,
+     "n": 102,
+     "predicted": 0.554971,
+     "observed": 0.578431
+    },
+    {
+     "bin": 6,
+     "n": 145,
+     "predicted": 0.650957,
+     "observed": 0.606897
+    },
+    {
+     "bin": 7,
+     "n": 194,
+     "predicted": 0.751918,
+     "observed": 0.742268
+    },
+    {
+     "bin": 8,
+     "n": 258,
+     "predicted": 0.858022,
+     "observed": 0.844961
+    },
+    {
+     "bin": 9,
+     "n": 434,
+     "predicted": 0.948357,
+     "observed": 0.940092
+    }
+   ]
+  },
+  "a_final_score": {
+   "scored": 1809,
+   "score_a_mean": 63.9278,
+   "score_b_mean": 57.6247,
+   "pearson": 0.712135,
+   "spearman": 0.703848,
+   "share_abs_diff_over_20": 0.454947,
+   "band_reasons": {
+    "band": 1650,
+    "too_few_trading_days": 159
+   },
+   "share_point_inside_band": 0.986667,
+   "grades": {
+    "A": 548,
+    "B": 381,
+    "C": 255,
+    "D": 207,
+    "E": 418
+   }
+  }
+ },
+ "reference_original_test_E8a": {
+  "traders": 1844,
+  "classifiable": 1800,
+  "summary": {
+   "traders": 1800,
+   "pure": 1171,
+   "blends": 629,
+   "macro_f1_pure": 0.933888,
+   "log_loss": 0.713897,
+   "blend_log_loss": 1.5816,
+   "blend_top2_match": 0.408585
+  },
+  "per_class_f1": {
+   "conservative": 0.916388,
+   "disciplined": 0.90785,
+   "aggressive": 0.986667,
+   "gambler": 0.903704,
+   "revenge": 0.940397,
+   "martingale": 0.979592,
+   "overtrader": 0.980392,
+   "novice": 0.856115
+  },
+  "ece_top": 0.015087,
+  "confident": {
+   "traders": 1800,
+   "unclear_low_probability_share": 0.031111,
+   "unclear_ood_share": 0.011111,
+   "unclear_share": 0.042222,
+   "coverage": 0.957778,
+   "confident_accuracy_pure": 0.940611,
+   "confident_accuracy_blend": 0.948187
+  },
+  "layer_b": {
+   "n": 1800,
+   "base_rate": 0.550556,
+   "mean_p": 0.528484,
+   "auc": 0.868872,
+   "brier": 0.14809,
+   "log_loss": 0.454545
+  },
+  "final_score": {
+   "scored": 1800,
+   "score_a_mean": 64.1272,
+   "score_b_mean": 52.8484,
+   "pearson": 0.741339,
+   "spearman": 0.745251,
+   "share_abs_diff_over_20": 0.488333,
+   "band_reasons": {
+    "band": 1645,
+    "too_few_trading_days": 155
+   },
+   "share_point_inside_band": 0.986626
+  }
+ },
+ "figures": [
+  "docs/trader/figures/Q2b/confusion_a.png",
+  "docs/trader/figures/Q2b/reliability_a.png",
+  "docs/trader/figures/Q2b/confusion_b.png",
+  "docs/trader/figures/Q2b/reliability_b.png"
+ ]
+}

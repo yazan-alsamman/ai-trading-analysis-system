@@ -1,0 +1,2 @@
+Drawn parameters of pure training traders by archetype: wanted risk per trade, account size, primary session (with the narrow-window share) and planned holding time.
+Ranges of generator_v1.3 (as v1.2); the traded risk can be higher (0.01-lot floor) or fixed-lot driven; account size, session and window drawn the same way for every archetype.

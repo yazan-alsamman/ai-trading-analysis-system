@@ -1,0 +1,113 @@
+# Pre-registration of step E3a: the synthetic trader dataset (decisions 73, 74, 82, 83).
+#
+# Frozen and hashed BEFORE any synthetic trader is generated; its SHA-256 (LF line ends) is in
+# docs/trader/registry.md. Changing anything here after generation needs a new pre-registration.
+# No model is trained in E3a; the classifier and Layer B model are pre-registered in later steps.
+
+[preregistration]
+id = "E3a-dataset-v1"
+date = "2026-12-22"
+generator = "tools/trader_synth/config/generator_v1.toml"
+generator_sha256 = "afbd787c9b92f29aacf3bf147dfb7a7d945928c523e7cf646e06d700e6f57346"
+score_config = "score_v2"       # features and detectors: the engine as shipped (trader-eval/0.3)
+prices = "the pinned FxPro GOLD M1 export (app/trader/config/price_export.toml), cleaned by the engine's reader"
+calendar = "the engine's default economic calendar (v2026.12.22-1)"
+
+# --- splits (decision 74, Amendment 4 "Split windows") --------------------------------------------
+# A trader's whole span (history and its 6-month future window) lies inside its split's period.
+# UTC dates, both ends included. No price after 2025-06-30 is loaded by the generator.
+[splits.train]
+start = "2016-01-19"
+end = "2022-12-31"
+seed = 73001
+[splits.validation]
+start = "2023-01-01"
+end = "2024-06-30"
+seed = 73002
+[splits.test]
+start = "2024-07-01"
+end = "2025-06-30"
+seed = 73003
+
+[seeds]
+# Each trader's random stream is numpy SeedSequence([split seed, trader index]); a trader's result
+# depends on nothing else, so parallel runs give identical results.
+rule = "numpy.random.SeedSequence([split_seed, index]) -> PCG64"
+
+# --- counts (E3a brief C1) --------------------------------------------------------------------------
+[counts]
+archetypes = ["conservative", "disciplined", "aggressive", "gambler", "revenge", "martingale",
+              "overtrader", "novice"]
+pure_per_archetype = { train = 700, validation = 150, test = 150 }
+# Blends: 35% of each split, evenly over the 28 unordered archetype pairs. 35% of a split is not a
+# multiple of 28, so the nearest multiple of 28 is used (share in brackets):
+blends_per_pair = { train = 108, validation = 23, test = 23 }   # 3,024 (35.06%) / 644 (34.93%) / 644 (34.93%)
+totals = { train = 8624, validation = 1844, test = 1844 }
+order = "index 0..: pure traders archetype by archetype (the order above), then blends pair by pair (itertools.combinations of that order)"
+blend_weight = [0.3, 0.7]       # uniform; soft label (w, 1 - w) for (first, second) of the pair
+pair_order_within_blend = "first archetype of the pair gets weight w"
+
+# --- strata (E3a brief C2) --------------------------------------------------------------------------
+[strata]
+history_targets = [20, 50, 100, 300]
+target_assignment = "index modulo 4 within each archetype (pure) or pair (blend)"
+year = "calendar year (UTC) of the history window's first day; the years a split allows, assigned by (index div 4) modulo the number of years"
+regime_assignment = "(index div (4 x years)) modulo 6 over (trend, volatility) cells; a start day is then drawn uniformly among the days whose window of the trader's EXPECTED history span has that regime; none: any day of the year; the realised regime is recorded and reported"
+expected_span = "target / (trades_per_day x 5/7) calendar days, at least 7"
+latest_history_end = "split end minus 6 months"
+# Regime of a window: from daily closes (last M1 close of each UTC day) inside the window.
+trend_statistic = "log(last close / first close) / (std of daily log returns x sqrt(days - 1))"
+trend_rule = "up if the statistic > t_high, down if < t_low, else range"
+volatility_statistic = "std of daily log returns x sqrt(252)"
+volatility_rule = "high if > v_mid, else low"
+# Thresholds from the TRAINING price period only, then fixed for every split:
+threshold_windows = "every training day as a start x spans of 30, 90, 180 and 365 calendar days, whole window inside the training period"
+t_low = "33.3rd percentile of the trend statistic over those windows"
+t_high = "66.7th percentile"
+v_mid = "median of the volatility statistic over those windows"
+values_recorded_in = "the dataset manifest (computed from prices only, before any trader)"
+
+# --- label (Amendment 4 "Layer B label", decision 76) ---------------------------------------------
+[label]
+rule = "good = 1 if over the 6-month future window the closed-balance drawdown stayed <= 30% and the net return was > 0; an account blown (balance <= 10% of its starting balance) is good = 0; a trader blown in its history window is good = 0"
+sensitivity = "the same traders (same seeds) re-simulated with a constant spread of 0.26 (score_v2 reference spread); reported only, the per-bar label stays the label"
+
+# --- checks -----------------------------------------------------------------------------------------
+[shortcut_check]
+# E3a brief C4. On pure traders: fit on the training split, evaluate on validation.
+model = "multinomial logistic regression (scikit-learn, lbfgs, C = 1.0, max_iter = 2000), standardised inputs"
+variables = ["start year (one-hot)", "log10 account size", "target history length (one-hot)",
+             "trend regime (one-hot)", "volatility regime (one-hot)"]
+secondary = "the same with the ACTUAL history length instead of the target (reported, not the criterion: the actual length reflects trading frequency, which is part of an archetype's definition)"
+metric = "macro F1 over the 8 archetypes"
+threshold = 0.20                # chance 0.125; above it: STOP and report which variable leaks
+[outcome_balance]
+report_below = 0.05             # P(good) of an archetype in training below this or above 0.95:
+report_above = 0.95             # reported, not changed
+[coverage]
+features = "every scored feature of score_v2"
+synthetic_range = "1st to 99th percentile over the training split (pure and blended)"
+compare = "demo fixtures (committed, tests/trader/fixtures/mt5_reports/*fxpro_demo*.xlsx|html, English versions); the real trader only under TRADER_ANALYSIS_PRIVATE_DIR"
+
+# --- resources and storage (E3a brief D) ------------------------------------------------------------
+[run]
+pilot = 100                     # first 100 training traders, timed; then the full set
+processes = "all logical CPUs"
+storage = "TRADER_ANALYSIS_PRIVATE_DIR/synthetic/<dataset_id>/ (Parquet) with manifest.json; only the manifest and aggregate figures and CSVs are committed"
+
+[figures]
+step = "E3a"
+notebook = "tools/trader_synth/notebooks/01_generator_check.ipynb"
+required = [
+  "counts_heatmap",            # archetype x history length x regime x year, per split
+  "blend_pairs",               # 28-pair matrix and blend-weight histogram
+  "parameter_distributions",   # risk, account size, session, holding time per archetype
+  "feature_boxplots",          # key features per archetype, training split
+  "equity_samples",            # sample equity curves per archetype, history and future marked
+  "history_length",            # actual vs target history length
+  "unavailable_share",         # unavailable-feature share by year and by history length
+  "shortcut_check",            # macro F1 vs chance and the confusion matrix
+  "p_good",                    # P(good) per archetype and split, with the reference-spread sensitivity
+  "feature_coverage",          # synthetic feature ranges with the demo fixtures overlaid
+  "detector_flags",            # detector flag rate per archetype, training split (score_v2 thresholds)
+]

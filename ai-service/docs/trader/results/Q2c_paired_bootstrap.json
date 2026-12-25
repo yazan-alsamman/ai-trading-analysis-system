@@ -1,0 +1,31 @@
+{
+ "step": "Q2c",
+ "what": "paired bootstrap of the difference (b) candidate - (a) served on the Q2b fresh test, for transparency only; it does not change the decision",
+ "source": "the saved Q2b per-trader predictions (private); no model was run",
+ "source_sha256": "ca1e3fe84d275d5daa7d9f4505f448d48c1a117606c2b990cc0639e59492f7a9",
+ "dataset_id": "q2b-3fd556d23a7b",
+ "traders": 1809,
+ "resamples": 1000,
+ "seed": 20261225,
+ "resampling": "traders with replacement (numpy default_rng), the same indices for (a) and (b); percentile interval",
+ "metrics": {
+  "log_loss": {
+   "a_served": 0.751539,
+   "b_candidate": 0.749466,
+   "difference_b_minus_a": -0.00207304,
+   "ci95_low": -0.00634453,
+   "ci95_high": 0.00218068,
+   "bootstrap_mean": -0.00221069,
+   "share_b_lower": 0.844
+  },
+  "macro_f1_pure": {
+   "a_served": 0.932801,
+   "b_candidate": 0.933799,
+   "difference_b_minus_a": 0.000997848,
+   "ci95_low": -0.00506335,
+   "ci95_high": 0.00703303,
+   "bootstrap_mean": 0.00102641,
+   "share_b_lower": 0.353
+  }
+ }
+}

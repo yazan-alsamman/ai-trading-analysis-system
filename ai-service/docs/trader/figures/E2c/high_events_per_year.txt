@@ -1,0 +1,2 @@
+High events per year by series; the five series news_entry_rate counts are present in every year 2016-2026, the FOMC press conference (hatched) is not counted.
+Data: economic calendar 2026.12.22-1 (official sources), New York years; no split or seed.

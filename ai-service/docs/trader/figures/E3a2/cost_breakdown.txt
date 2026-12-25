@@ -1,0 +1,2 @@
+Spread, commission and swap paid by pure training traders per archetype, each as a share of their summed absolute gross P&L before costs (history window).
+Swap below zero = earned (short positions); swap is the specification value applied to every year (a stated limitation).

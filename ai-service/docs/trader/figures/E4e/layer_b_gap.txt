@@ -1,0 +1,2 @@
+Layer B v1.1 on the E4d robustness set: mean predicted P(good) minus the observed share good, by severity and by the variant history ending before or on/after 2023-10-01; the clean twins (outlined) carry the known pre-break effect of the single E4c offset.
+Stored E4d robustness set (480 base traders x clean / light / medium / heavy, validation window), classifiable traders; frozen Layer B, nothing fitted. CSV: also the part added by the human layer and the effect on the mean final score (50 x the gap, in points).
