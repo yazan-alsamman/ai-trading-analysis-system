@@ -1,0 +1,194 @@
+# Pre-registration of step T4: two SUPPLEMENTARY, post-freeze, supervisor-requested experiments,
+# each reported in its own notebook, both evaluated ONCE on a NEW sealed test set (test4).
+#
+#   (A) a neural-network (MLP) trader-type classifier trained on exactly the data, inputs and
+#       calibration of the T3 comparison's LightGBM, random forest and logistic regression, and
+#       compared with them (literature: Kim et al., "Can Deep Learning Predict Risky Retail
+#       Investors?", arXiv:1812.06175);
+#   (B) the frozen served pipeline's results when each trader has only their first N closed trades
+#       (literature: "Classifying and Clustering Trading Agents", arXiv:2505.21662, the effect of
+#       noise in individual trading activity).
+#
+# "Supplementary, post-freeze, supervisor-requested experiments. They do not change the frozen
+# engine."
+#
+# Committed alone, BEFORE any test4 trader is generated and before any T4 model is trained. Every
+# setting below (grid, selection metric, seeds, N values, metrics, comparisons, bootstrap and the
+# reliability threshold) is fixed now and does not change afterwards; every result is reported
+# whatever it shows. If the MLP does better, the engine is NOT changed: it is reported as a
+# finding only. Nothing under ai-service/app/ changes; no frozen file (docs/trader/freeze_E8.md),
+# no existing dataset, results file, notebook or loader changes. The original test split (E8a,
+# dataset e3a3-b39bbd64962b), the fresh test (Q2b, q2b-3fd556d23a7b) and the third test (T3,
+# t3-a6b5c115059f) are closed: they are not opened, evaluated or read (not even their trader ids;
+# see [dataset] checks), and notebook comparisons/01 stays sealed.
+#
+# Checked before this file was written (no trader generated, no model trained, aggregates only):
+# - the T3 comparison trained LightGBM, random forest and logistic regression on dataset
+#   e3a3-b39bbd64962b: the classifiable TRAINING traders split by tools/trader_synth/classifier.py
+#   holdout_split (share 0.2, seed 41001) into the fitting part (6,813 traders; every model and
+#   every preprocessing is fitted here) and the calibration hold-out (1,704 traders; isotonic
+#   calibrators only), and the classifiable VALIDATION traders (1,818) for the report;
+# - T3's LightGBM was retrained in memory and proved equal to the served model file (validation
+#   probabilities within 1e-9): the served artifact IS T3's LightGBM;
+# - the rebuilt input tables reproduce the SHA-256 recorded by E4a (train 1b6142d3...e11e14,
+#   validation 19f6475a...9a9cd2); T3 recorded no matrix hash, so the matrix hashes in
+#   [shared_data] are new and were computed by the loaders T3 used;
+# - no test4 period can avoid the earlier test periods: the pinned prices cover 2016-01-19 to
+#   2026-12-17; training 2016-01-19 to 2022-12-31, validation 2023-01-01 to 2024-06-30, the
+#   original test and the third test 2024-07-01 to 2025-06-30, the fresh test 2025-07-01 to
+#   2026-11-30; the 17 days left (2026-12-01 to 2026-12-17) cannot hold a history and its 6-month
+#   future window. See [split] overlap;
+# - the pinned export has 27,411 to 31,699 M1 bars in every month of 2024-07 to 2025-06;
+# - scikit-learn 1.10.0 (MLPClassifier, with sample_weight), numpy 2.5.5, lightgbm 4.7.0 in the
+#   project environment; seed 20261227 appears in no committed dataset manifest and in no earlier
+#   pre-registration file.
+
+[preregistration]
+id = "T4-supplementary-v1"
+date = "2026-12-27"
+statement = "Supplementary, post-freeze, supervisor-requested experiments. They do not change the frozen engine."
+purpose = "at the supervisor's request: (A) compare a neural-network classifier with the T3 classifiers on identical data; (B) measure how the frozen served pipeline's results change with the number of trades per trader"
+parents = [
+  "T3-comparisons-v1 (preregistration_T3.toml): the classifier comparison, its data, splits, calibration and metrics",
+  "E3a3-dataset-v1 (preregistration_E3a3.toml): the generator pipeline and the counts",
+  "E4a-classifier-v1 (preregistration_E4a.toml): the fitting part, the calibration hold-out, the families, isotonic calibration, the unclear rule",
+  "E4b-final-v1 (preregistration_E4b.toml): the 0.005 floor, Layer B and the final score",
+  "E4c-corrections-v1 (preregistration_E4c.toml): the Layer B intercept offset",
+]
+
+# --- the shared data of experiment A (exactly the data T3's models used) -----------------------
+[shared_data]
+dataset_id = "e3a3-b39bbd64962b"
+loader = "tools.trader_synth.classifier.load_split (refuses any split but train and validation); Labels.from_meta; holdout_split(share 0.2, seed 41001)"
+inputs = "the 94 classifier inputs (app.trader.classifier.input_columns: 42 numeric, 42 missing-value flags, 10 one-hot columns), classifiable traders (10+ history trades)"
+rebuilt_table_sha256_train = "1b6142d30566cba45e06043e7071dde32fd7d29ce5db0f854d4e3a2f97911e14"
+rebuilt_table_sha256_validation = "19f6475ad709dc9c4ca000e80c63ea7cf56ed972759bc975e946d482345a9cd2"
+matrix_hash = "SHA-256 of str(shape) followed by the float64 C-order bytes of the matrix"
+fitting_part_traders = 6813
+fitting_part_X_sha256 = "bb6d7be1e10fe434184d8de9fd7a4a386cb164f0286bc96e5619af78c963afdb"
+fitting_part_labels_sha256 = "38ad4d99ed1ba0a611cb6c3579fc0e1b52db5c4230226a154ccd0bb73c457e20"
+calibration_holdout_traders = 1704
+calibration_holdout_X_sha256 = "d0ca21555ce7402adbfe1361140654245bd95e2e0910aad6067f25e4bd861c08"
+calibration_holdout_labels_sha256 = "8732a1f4b38a27ad0e6b5c4363e06125b21b652b842c7056d9d9446a80489de2"
+validation_traders = 1818
+validation_X_sha256 = "bb5c63f39d22efd6b5d645789d3eb95b5f6494ee79f96125425d4baf89db8c5b"
+validation_labels_sha256 = "b184b8740e03381b07db1ab735a616e819eabc1f0f47016b8453694fa21240b4"
+labels_matrix = "columns: first archetype index, second archetype index (-1 for a pure trader), weight of the first"
+rows = "as T3: a pure trader gives one row (weight 1), a blend two rows (w and 1 - w), classifier.expand"
+rule = "all four models of experiment A use these identical splits; the hashes are checked before training and again before test4 is opened, else stop"
+
+# --- test4 ---------------------------------------------------------------------------------------
+[generator]
+config = "tools/trader_synth/config/generator_v1_3.toml"
+config_sha256 = "1d58b2176ec471b6d27f8c927dcfc904ba6601408c0d1e628724ac18ff576c57"
+code = "tools/trader_synth/generator.py, quota.py and build_dataset.py (run_candidate, run_one) as committed; no change to the generator or to app/"
+pipeline = "as T3 and E3a3-dataset-v1: candidates (factor 1.6), quota selection, strata, regime and label rules, score_v2 features in the stored tables; only the split's name and seed differ from the third test"
+helper = "tools/trader_synth/t4.py (new, for this step only) drives it with its own price cache (TRADER_ANALYSIS_PRIVATE_DIR/synthetic/cache_t4/) and its own dataset folder; no existing cache, dataset or file under app/ is written"
+
+[split]
+name = "test4"
+start = "2024-07-01"
+end = "2025-06-30"
+seed = 20261227                      # set by the owner; never changed, never retried with another value
+trader_ids = "test4-<index, 5 digits>"
+seed_rule = "numpy.random.SeedSequence([20261227, candidate index]) -> PCG64, as E3a3"
+history_end_latest = "2024-12-31 (split end minus 6 months); the 6-month future window ends by 2025-06-30"
+overlap = "the PRICE PERIOD is shared with the original test split (E8a) and the third test (T3): no period that avoids every earlier test fits inside the price coverage (see the header). The third test was registered on the same period for the same reason of comparability. Test4 shares no trader, no trader id and no seed with any earlier split or test; it does not overlap the training (to 2022-12-31), validation (to 2024-06-30) or calibration-hold-out (training) periods, so no model of experiment A saw a price of this period during fitting, selection or calibration."
+
+[prices]
+file = "GOLD_M1_201601190100_202612241233.csv"
+sha256 = "65645162a960076fe0360cc849d4b4b2eae681c9b661730235bbcbdb2219167c"
+reader = "the engine's pinned reader (app/trader/config/price_export.toml), which checks the SHA-256; bars of the split period only"
+regime_thresholds = "from the TRAINING price period (2016-01-19 to 2022-12-31) as in E3a3; recomputed and required to equal the E3a3 manifest's values, else stop"
+coverage_guard = "identical to T3: before generation, the period lies inside the pinned price coverage and every calendar month of it has at least 20,000 M1 bars (else stop); at evaluation, app.trader.price_guard.check on every trader as served (traders it withholds are counted and left out of Layer B and final-score metrics)"
+
+[counts]
+# as the third test (T3 [counts])
+pure_per_archetype = 150
+blends_per_pair = 23
+pure = 1200
+blends = 644
+total = 1844
+blend_weight = [0.3, 0.7]
+classifiable = "traders with 10+ history trades; not fixed in advance; reported"
+
+[dataset]
+id = "t4-<first 12 hex of SHA-256(generator SHA-256 + this file's SHA-256)>, build_dataset.dataset_id"
+storage = "TRADER_ANALYSIS_PRIVATE_DIR/synthetic/<id>/ only (Parquet, manifest.json); the committed copy holds hashes and counts only (docs/trader/datasets/<id>/manifest.json)"
+restart = "if generation stops part way (before the opening log is written) it is rerun with the same seed and configuration; nothing is evaluated until it is complete"
+checks = "before evaluation: every test4 id is unique and starts with 'test4-'; no test4 id is among the ids of e3a, e3a2, e3a3 train and validation (through the normal loader) and e4d; the closed tests are NOT read: their ids follow the registered rules 'test-<index>' (E8a), 'fresh-<index>' (Q2b) and 'test3-<index>' (T3), which no 'test4-' id matches, and this is asserted on the id strings; the seed is not a split seed of any committed dataset manifest (the t3 manifest included) and not a seed-like value of any earlier pre-registration file; every history trade opens and closes, and every future window ends, inside 2024-07-01 to 2025-06-30; counts per archetype and the pure / blend mix equal [counts]; the stored files match the manifest"
+
+[opening]
+log = "tools/trader_synth/experimental/t4/test4_opening.log (new): UTC time, commit, this file's SHA-256, the SHA-256 of every saved model of experiment A and of the shared matrices; written once, after generation and its checks and BEFORE any test4 label, feature or prediction is computed"
+guard = "tools/trader_synth/t4.py open_test4 is the only reader of test4: it refuses if the log holds an entry or T4_experiments.json exists (a second call raises and changes nothing), if this file's SHA-256 differs from the registered one, or if any saved model or shared matrix hash differs from the one recorded before the opening"
+once = "generation, checks, the opening log and every test4 result of experiments A and B are produced by ONE call of open_test4; notebooks never open test4, they only load the saved results"
+failure = "if anything fails after the opening log is written: nothing is re-opened or regenerated and no model or setting changes; the failure is reported as it is"
+
+# --- experiment A: the MLP classifier -----------------------------------------------------------
+[experiment_a]
+model = "sklearn.neural_network.MLPClassifier: solver adam, activation relu (the default), batch_size auto (min(200, rows)), learning_rate constant, early_stopping true, validation_fraction 0.1 (sklearn's internal split of the TRAINING rows only), n_iter_no_change 20, tol 1e-4 (the default), max_iter 500, shuffle true"
+rows = "the fitting part's training rows as T3 (classifier.expand: blends as two weighted rows), with sample_weight; sklearn's internal early-stopping split is drawn over rows, so a blend's two rows may fall on different sides of it (disclosed)"
+preprocessing = "median imputation of the 42 numeric inputs (classifier.Prep.fit medians) then sklearn StandardScaler on those 42 columns, both fitted on the fitting part only; the 42 missing-value flags and the 10 one-hot columns pass through unscaled; no clipping"
+grid = "9 configurations: hidden_layer_sizes in [(64,), (128, 64), (256, 128)] x alpha in [1e-4, 1e-3, 1e-2]; learning_rate_init 1e-3"
+grid_hidden_layer_sizes = [[64], [128, 64], [256, 128]]
+grid_alpha = [1e-4, 1e-3, 1e-2]
+learning_rate_init = 1e-3
+selection = "the lowest validation weighted soft-label log loss (classifier.log_loss_soft) of the uncalibrated probabilities; a tie (equal to 1e-12) goes to the higher validation macro F1 (pure traders)"
+random_state = 20261227
+selection_note = "the MLP's configuration is chosen on validation (the T3 families were chosen by cross-validation on the fitting part), so the MLP's validation numbers are optimistic; test4 is the fair comparison"
+seed_stability = "the selected configuration retrained with random_state 1, 2, 3, 4 and 5 (same data, preprocessing and settings); validation mean and standard deviation (ddof 1) of macro F1 and log loss reported; the test4 MLP is the random_state 20261227 model"
+seed_stability_seeds = [1, 2, 3, 4, 5]
+calibration = "the SAME method, code and calibration data as T3's LightGBM: classifier.fit_calibrators (isotonic per class, one-vs-rest, row weights) fitted on the MLP's probabilities of the calibration hold-out; applied with app.trader.classifier.calibrate (renormalised) and floor_probabilities (0.005, renormalised). The uncalibrated MLP is reported too"
+comparators = [
+  "LightGBM exactly as in T3: the served model (T3 retrained it and proved it equal within 1e-9): classifier.fit_model with the chosen configuration and 111 rounds on the fitting part, proved again against the served model file within 1e-9; uncalibrated",
+  "random forest exactly as in T3: max_features 0.3, min_samples_leaf 5, 500 trees, gini, random_state 41003, median imputation fitted on the fitting part; uncalibrated; proved against the saved E4a model within 1e-9",
+  "logistic regression exactly as in T3: C 0.1 (alpha = 1 / C), lbfgs, max_iter 5000, median imputation, clipping to the 1st / 99th percentiles and standardisation fitted on the fitting part; uncalibrated; proved against the saved E4a model within 1e-9",
+  "the frozen served pipeline: the served LightGBM with its isotonic calibrators and the 0.005 floor (and, for coverage, the out-of-distribution model and the 0.40 unclear rule); it differs from the uncalibrated LightGBM row only by calibration and floor",
+]
+rows_reported = "lightgbm, random_forest, logistic, mlp (all uncalibrated, as T3 compared the families), mlp_calibrated and lightgbm_served (isotonic + floor)"
+population = "classifiable traders (10+ history trades): pure traders for macro F1, per-class F1 and the confusion matrix; every classifiable trader for log loss and ECE; blends for top-2 match"
+inputs_test4 = "per test4 trader: history rebuilt from the stored trades with the split's prices (generator.history_from_trades), app.trader.engine.evaluate with score_v3 (the frozen engine, as T3), app.trader.classifier.input_row of the feature values"
+metrics = "on validation and test4, from tools.trader_synth.t3_support.classifier_block (T3's definitions): macro F1 (pure, top class), weighted soft-label log loss, Brier, top-label ECE (10 equal-width bins, target the label mass of the top class: classifier.ece_top), blend top-2 match, per-class precision, recall and F1, confusion matrix (counts), reliability bins; coverage and confident accuracy for the calibrated rows (served OOD model, 0.40 threshold)"
+timing = "training time: wall time of the final fit on the fitting part (LightGBM 111 rounds, random forest, logistic regression, the selected MLP; MLP calibration separately) and the MLP grid's total; inference time per 1,000 traders: median of 5 repeated predictions of the classifiable traders (preprocessing included), scaled to 1,000; one machine (12 logical CPUs, random forest n_jobs 4 as registered); machine-dependent, reported as measured"
+bootstrap = "paired bootstrap on test4: 2,000 resamples with replacement of the classifiable test4 traders, numpy default_rng(20261227); in each resample macro F1 over the drawn pure traders (each draw counts) and log loss over all drawn traders; delta = MLP minus LightGBM; 95% percentile interval (2.5th and 97.5th)"
+bootstrap_resamples = 2000
+bootstrap_seed = 20261227
+bootstrap_primary = "mlp_calibrated minus lightgbm_served (both isotonic + 0.005 floor: the form in which a classifier is served)"
+bootstrap_secondary = "mlp minus lightgbm (both uncalibrated: the form in which T3 compared the families)"
+no_other_tests = "no other significance test; every difference is reported as it comes out, with the number of traders"
+storage = "fitted models: TRADER_ANALYSIS_PRIVATE_DIR/synthetic/t4_work/models/ (joblib, never committed); their SHA-256 and the validation aggregates in docs/trader/results/T4_validation.json, committed before test4 is opened"
+
+# --- experiment B: trade-count robustness of the served pipeline -------------------------------
+[experiment_b]
+model = "the frozen served pipeline only, through the engine's own public functions, read only: app.trader.engine.evaluate (score_v3), app.trader.engine.score.rule_score (Layer A), app.trader.engine.report_v3.models() (served classifier and Layer B, hash-checked), TraderClassifier.classify (isotonic calibration, 0.005 floor, 0.40 / out-of-distribution unclear rule), app.trader.price_guard.check, LayerB.p_good (offset included), app.trader.final_score.combine"
+n_values = [15, 30, 50, 100, 200]
+full = "every history trade ('full')"
+truncation = "the FIRST N closed trades of each test4 trader in chronological order: stored trade rows sorted by (close time, open time, trade id), the first N kept, then generator.history_from_trades; the rebuilt history must hold exactly N trades"
+eligibility = "at N: test4 traders with at least N history trades; traders with fewer are excluded at that N; at 'full': every trader with 10+ trades; counts reported per N (pure, blends, withheld by the price guard)"
+label_note = "the Layer B target ('good', from each trader's future window after the full history) is not changed by truncation; at a smaller N it describes the trader's later outcome, not the window right after the truncated history (disclosed)"
+metrics = [
+  "macro F1: pure eligible traders, top class of the served calibrated, floored probabilities (T3's served-row definition)",
+  "accuracy on non-unclear traders: pure eligible traders whose served label is not 'Mixed / unclear profile', share whose label equals the archetype (classifier.confident_stats, confident_accuracy_pure)",
+  "unclear rate: share of all eligible traders (pure and blends) whose served label is 'Mixed / unclear profile'",
+  "Layer B AUC: eligible traders not withheld by the price guard, served P(good) against the generator label 'good'",
+  "mean absolute final-score shift: eligible traders with a final score both at N and at full history, mean of |final(N) - final(full)| (score points, 0-100)",
+]
+bootstrap = "1,000 resamples with replacement of the eligible traders at each N, a new numpy default_rng(20261227) for each N; 95% percentile interval"
+bootstrap_resamples = 1000
+bootstrap_seed = 20261227
+reliability_threshold = "the smallest N of [15, 30, 50, 100, 200] whose macro F1 point estimate is >= 0.90 AND whose bootstrap 95% lower bound is >= 0.85; if no N meets it the answer is 'none' (and whether 'full' meets it is stated)"
+threshold_macro_f1 = 0.90
+threshold_lower_bound = 0.85
+secondary_fixed_cohort = "reported, not used for the threshold: the same metrics on ONE fixed cohort, the test4 traders with at least 100 history trades, at N = 15, 30, 50, 100 and full, so that a change with N is not a change of population"
+fixed_cohort_min_trades = 100
+dry_run = "the whole path (engine run at every N, metrics, bootstrap, JSON) is run first on the VALIDATION split and written to a temporary dry-run file (TRADER_ANALYSIS_PRIVATE_DIR/synthetic/t4_work/dry_run.json); the dry run also rebuilds the validation inputs through this path and requires them to equal the shared validation matrix (hash), and regenerates the first 24 candidates of the e3a3 validation split through t4.py's generation wrapper and requires them to equal the stored candidate views"
+
+# --- reporting ------------------------------------------------------------------------------------
+[reporting]
+outputs = "docs/trader/results/T4_validation.json (before the opening: grid, seed stability, validation metrics, model hashes); docs/trader/results/T4_experiments.json (test4, aggregates only, written once by open_test4); per-trader predictions only under TRADER_ANALYSIS_PRIVATE_DIR/synthetic/<t4 id>/evaluation/"
+notebooks = "tools/trader_synth/notebooks/comparisons/15_t4_mlp_deep_learning.ipynb (experiment A) and 16_t4_trade_count_robustness.ipynb (experiment B), marked 'Supplementary (post-freeze)'; they load the saved results and never open test4"
+rule = "every number is shown as it comes out; where the MLP does better this is stated plainly"
+registry = "a T4 entry in docs/trader/corrections.md and docs/trader/registry.md: supplementary, post-freeze, supervisor-requested, test4 opened once, engine unchanged"
+
+[decision]
+rule = "none: no result of T4 changes any model, threshold, calibration, offset, rule or served file"
