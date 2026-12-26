@@ -333,8 +333,8 @@ the dataset id stays `e3a2-ff9044b95252` (it is computed from those two hashes o
   verification, the revenge persona (R1-R3) and the disciplined persona's expectations (D1-D3).
 - **Price export:** re-pinned before the freeze (step E8a, part A; see
   [data_sources.md](data_sources.md)).
-- **Revenge persona file:** `<demo-persona-file>.html.html`. The brief named
-  `<demo-persona-file>.html`; the folder holds the file with a double extension, and the user
+- **Revenge persona file:** `<demo-persona-file>.<ext2>`. The brief named
+  `<demo-persona-file>`; the folder holds the file with a double extension, and the user
   chose to use it.
 - **Disclosed before the freeze:** PART 0's parse check of that file (parser and History
   conversion only, no scoring): 40 closed trades, 1 trading day, balance reconstruction ok.
