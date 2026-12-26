@@ -15,6 +15,8 @@ For the thesis committee, [`thesis/00_overview.ipynb`](../../tools/trader_synth/
 
 [`committee/00_overview.ipynb`](../../tools/trader_synth/notebooks/committee/00_overview.ipynb) is the same set as executed training notebooks: each experiment's real training and evaluation code with its saved output, professional figures, and a proof that each model trained there equals the saved one.
 
+[`comparisons/00_overview.ipynb`](../../tools/trader_synth/notebooks/comparisons/00_overview.ipynb) gives one notebook per model or method, chosen and compared alike, from data to a third test set evaluated once.
+
 Commit hashes quoted in these docs refer to the development history, which is kept in the owner's local repository; the pull request carries the final result as one commit.
 
 **Status (step E2, 22 December 2026):** the milestone-1 engine moved here unchanged (step E1)
