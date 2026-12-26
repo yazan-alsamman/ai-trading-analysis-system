@@ -954,5 +954,5 @@ def per_class_f1_bars(rows: dict[str, dict], title: str):
     ax.set_xlabel("trader type (pure traders)")
     ax.set_ylabel("F1")
     ax.set_title(title)
-    ax.legend(ncols=3, loc="lower right", fontsize=7)
+    ax.legend(ncols=3, loc="upper center", bbox_to_anchor=(0.5, -0.32), fontsize=7)
     plt.show()

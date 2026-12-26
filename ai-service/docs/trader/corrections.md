@@ -21,6 +21,7 @@ says **not found**. The hashes of the pre-registrations are in [registry.md](reg
 | 12 | Live-run figures | E9 | d826061 |
 | 13 | Removal of the stopped entry-quality model | R1, R2 | 58d1ec3, 881480e |
 | 14 | Packaging of the trader data files (Docker) | E10, E11 | this step's commit |
+| 15 | Supplementary experiments after the freeze: MLP classifier and trade-count robustness (no engine change) | T4 | 14a562c, 6ee57db, this step's commit |
 
 ## 1. Generator v1 -> v1.1
 
@@ -243,3 +244,31 @@ says **not found**. The hashes of the pre-registrations are in [registry.md](reg
   freeze manifests are unchanged. An installed wheel returned a valid schema-v3 report.
 - **Commit:** the E11 commit ("package trader data files so the evaluate route works when
   installed (Docker)").
+
+## 15. Supplementary experiments after the freeze (T4): no engine change
+
+- **What changed:** nothing in the engine. Two **supplementary, post-freeze, supervisor-requested**
+  experiments were added, each in its own notebook: (A) a neural-network (MLP) trader-type
+  classifier trained on exactly the data of the T3 classifiers
+  (`comparisons/15_t4_mlp_deep_learning.ipynb`); (B) the frozen served pipeline on each trader's
+  first N closed trades (`comparisons/16_t4_trade_count_robustness.ipynb`). New code:
+  `tools/trader_synth/t4.py`, `t4_support.py`, `tests/trader/test_t4.py`.
+- **Steps:** T4, pre-registration T4-supplementary-v1 (`preregistration_T4.toml`, committed alone
+  before any test4 trader was generated or any T4 model trained).
+- **Test4:** a new sealed set of 1,844 synthetic traders (generator v1.3 unchanged, seed
+  20261227), generated, checked and **opened once at 2026-12-26T21:37:39+00:00** by `t4.open_test4`
+  (opening log `tools/trader_synth/experimental/t4/test4_opening.log`). Its price period
+  (2024-07-01 to 2025-06-30) is shared with the original and third tests because no period that
+  avoids every earlier test fits inside the price data; it shares no trader, id or seed with any
+  earlier split or test. The original test, the fresh test and the third test were not opened again.
+- **Why:** the supervisor asked whether a neural network classifies better (Kim et al.,
+  arXiv:1812.06175) and how the results depend on the number of trades (arXiv:2505.21662).
+- **Effect on reported numbers:** none of the engine's numbers change. Findings: the MLP's test4
+  macro F1 is 0.910 calibrated against
+  0.942 for the served LightGBM (paired bootstrap delta
+  -0.032, 95% CI -0.047 to -0.016);
+  the served pipeline's macro F1 is 0.857 with 15 trades and
+  0.931 with 30, and the pre-registered reliability threshold is met from
+  30 trades. The engine is unchanged whatever the results showed.
+- **Commits:** 14a562c (pre-registration), 6ee57db (code and validation results, before the
+  opening), and this step's commit (results and notebooks).
