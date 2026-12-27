@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,14 +25,13 @@ import 'package:trading_app/features/trader_report/widgets/trader_report_link.da
 import 'package:trading_app/l10n/app_localizations.dart';
 
 import '../../helpers/fake_coach.dart';
+import '../../helpers/fake_trader_report.dart';
 import '../../helpers/test_app.dart';
 
 // MOBILE-TRADER-REPORT: الكرت بـ Signals، "صفقاتي"، الرفع والتحليل، التقرير،
 // الأخطاء - بالفاتح والغامق، بالعربي (RTL)، وبخط ×2
 
 AppLocalizations _l10n(String code) => AppLocalizations(Locale(code));
-
-Map<String, Object?> _asset(String name) => jsonDecode(File('assets/mock/$name').readAsStringSync()) as Map<String, Object?>;
 
 final _html = Uint8List.fromList(utf8.encode('<html><body>r</body></html>'));
 
@@ -53,37 +51,11 @@ final class _FakePicker implements ReportFilePicker {
   }
 }
 
-/// خادم تحليل وهمي: [gate] بيمسك الجواب لحد ما الاختبار يقرّر
-final class _FakeAnalysis implements TraderReportRepository {
-  _FakeAnalysis({this.report, this.failure});
-
-  TraderReport? report;
-  TraderReportFailure? failure;
-  Completer<void>? gate;
-  int calls = 0;
-  bool cancelled = false;
-
-  @override
-  Future<TraderReport> evaluate(Uint8List bytes, String fileName, CancelToken cancelToken, {void Function()? onUploaded}) async {
-    calls++;
-    onUploaded?.call();
-    if (gate case final g?) {
-      await Future.any<Object?>([g.future, cancelToken.whenCancel]);
-      if (cancelToken.isCancelled) {
-        cancelled = true;
-        throw const TraderReportFailure(TraderFailureKind.cancelled);
-      }
-    }
-    if (failure case final f?) throw f;
-    return report!;
-  }
-}
-
-TraderReport _scored() => TraderReport.fromJson(_asset('trader_report.json'))!;
-TraderReport _withheld() => TraderReport.fromJson(_asset('trader_report_withheld.json'))!;
+TraderReport _scored() => TraderReport.fromJson(traderFixture('trader_report'))!;
+TraderReport _withheld() => TraderReport.fromJson(traderFixture('trader_report_withheld'))!;
 
 TraderReport _unclearOod() {
-  final json = _asset('trader_report.json');
+  final json = traderFixture('trader_report');
   json['trader_type'] = {
     ...(json['trader_type']! as Map<String, Object?>),
     'label': 'Mixed / unclear profile',
@@ -112,7 +84,7 @@ Future<void> _pump(
   double height = 2400,
   TraderReportsDatabase? db,
   _FakePicker? picker,
-  _FakeAnalysis? analysis,
+  FakeTraderAnalysis? analysis,
   List<Override> overrides = const [],
 }) async {
   await tester.pumpWidget(const SizedBox());
@@ -124,7 +96,7 @@ Future<void> _pump(
     overrides: [
       if (db != null) traderReportsDatabaseProvider.overrideWithValue(db),
       reportFilePickerProvider.overrideWithValue(picker ?? _FakePicker()),
-      traderReportRepositoryProvider.overrideWithValue(analysis ?? _FakeAnalysis(report: _scored())),
+      traderReportRepositoryProvider.overrideWithValue(analysis ?? FakeTraderAnalysis(report: _scored())),
       ...overrides,
     ],
   ));
@@ -171,10 +143,13 @@ void main() {
       expect(find.byType(MyTradesScreen), findsOneWidget);
     });
 
-    testWidgets('hidden in release without the flag', (tester) async {
+    // release: مخفي افتراضيًا؛ ظاهر بس مع --dart-define=TRADER_REPORT_ENABLED=true
+    // (الملف نفسه بينفع مع الـ define وبلاه)
+    testWidgets('release build: hidden by default, shown only with the dart-define', (tester) async {
       await _pump(tester, const SignalsScreen(), overrides: [debugToolsEnabledProvider.overrideWithValue(false)]);
-      expect(find.byType(TraderReportLink), findsNothing, reason: 'TRADER_REPORT_ENABLED is ${kTraderReportFlag ? 'on' : 'off'}');
-    }, skip: kTraderReportFlag);
+      expect(find.byType(TraderReportLink), kTraderReportFlag ? findsOneWidget : findsNothing,
+          reason: 'TRADER_REPORT_ENABLED is ${kTraderReportFlag ? 'on' : 'off'}');
+    });
   });
 
   group('My trades', () {
@@ -215,7 +190,7 @@ void main() {
 
     testWidgets('a wrong file never reaches the server', (tester) async {
       final l10n = _l10n('en');
-      final analysis = _FakeAnalysis(report: _scored());
+      final analysis = FakeTraderAnalysis(report: _scored());
       await _pump(tester, const MyTradesScreen(), picker: _FakePicker(problem: ReportFileProblem.wrongType), analysis: analysis);
       await tester.tap(find.text(l10n.trNewAnalysis));
       await tester.pumpAndSettle();
@@ -226,7 +201,7 @@ void main() {
     testWidgets('pick → confirm → analyse → report saved and shown', (tester) async {
       final l10n = _l10n('en');
       final s = _store();
-      final analysis = _FakeAnalysis(report: _scored())..gate = Completer<void>();
+      final analysis = FakeTraderAnalysis(report: _scored())..gate = Completer<void>();
       await _pump(
         tester,
         const MyTradesScreen(),
@@ -256,7 +231,7 @@ void main() {
     testWidgets('Cancel stops the analysis and saves nothing', (tester) async {
       final l10n = _l10n('en');
       final s = _store();
-      final analysis = _FakeAnalysis(report: _scored())..gate = Completer<void>();
+      final analysis = FakeTraderAnalysis(report: _scored())..gate = Completer<void>();
       await _pump(
         tester,
         const MyTradesScreen(),
@@ -284,7 +259,7 @@ void main() {
     ]) {
       testWidgets('error ${failure.kind.name}: message and the right actions', (tester) async {
         final l10n = _l10n('en');
-        final analysis = _FakeAnalysis(failure: failure);
+        final analysis = FakeTraderAnalysis(failure: failure);
         await _pump(
           tester,
           const MyTradesScreen(),
@@ -358,7 +333,7 @@ void main() {
     for (final withCode in [true, false]) {
       testWidgets('balance mismatch shows once on About the data (issue code $withCode)', (tester) async {
         final l10n = _l10n('en');
-        final json = _asset('trader_report.json');
+        final json = traderFixture('trader_report');
         final quality = json['data_quality']! as Map<String, Object?>;
         quality['balance_chain'] = {'status': 'mismatch', 'ok': false};
         if (withCode) {
@@ -415,7 +390,7 @@ void main() {
           theme: theme,
           height: 812,
           picker: _FakePicker(upload: ReportUpload(bytes: _html, fileName: 'History.html')),
-          analysis: _FakeAnalysis(failure: const TraderReportFailure(TraderFailureKind.busy, retryAfter: Duration(seconds: 30))),
+          analysis: FakeTraderAnalysis(failure: const TraderReportFailure(TraderFailureKind.busy, retryAfter: Duration(seconds: 30))),
         );
         await tester.tap(find.text(l10n.trNewAnalysis));
         await tester.pumpAndSettle();
@@ -438,7 +413,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('mock assets are listed in pubspec', () {
-    expect(File('pubspec.yaml').readAsStringSync(), contains('assets/mock/'));
+  test('test fixtures are never bundled with the app', () {
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    expect(pubspec, isNot(contains('assets/mock')));
+    expect(pubspec, isNot(contains('test/fixtures')));
+    expect(File('test/fixtures/trader_report/trader_report.json').existsSync(), isTrue);
   });
 }

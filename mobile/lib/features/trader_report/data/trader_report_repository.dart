@@ -1,7 +1,5 @@
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/debug_tools.dart';
@@ -67,61 +65,15 @@ final class ApiTraderReportRepository implements TraderReportRepository {
   }
 }
 
-/// أداة التطوير (debug بس): شو بيرجّع التحليل الوهمي
-enum TraderMockMode {
-  /// الخادم الحقيقي (الافتراضي)
-  off,
+/// دايمًا الخادم
+final traderReportRepositoryProvider = Provider<TraderReportRepository>((ref) => ApiTraderReportRepository(ref.watch(apiClientProvider)));
 
-  /// تقرير بدرجة
-  scored,
+/// MOBILE-TRADER-REPORT: بوابة الإصدار. مسار الخادم (`ai/trader-backend`) لسّا مش شغّال،
+/// فالكرت مخفي بنسخ release افتراضيًا. لما يصير شغّال: `true` هون (سطر واحد).
+const bool kTraderReportEnabledByDefault = false;
 
-  /// درجة محجوبة (`prices_unavailable`)
-  withheld,
+/// `--dart-define=TRADER_REPORT_ENABLED=true|false` بيغلب [kTraderReportEnabledByDefault]
+const bool kTraderReportFlag = bool.fromEnvironment('TRADER_REPORT_ENABLED', defaultValue: kTraderReportEnabledByDefault);
 
-  /// خطأ (`analysis_failed`)
-  error,
-}
-
-/// تقرير وهمي من `assets/mock/` (قيم مصطنعة بشكل تقرير المحرّك) بعد تأخير قصير.
-/// موجود بس ورا [debugToolsEnabledProvider] ([traderReportRepositoryProvider]).
-final class MockTraderReportRepository implements TraderReportRepository {
-  MockTraderReportRepository(this.mode, {AssetBundle? bundle, this.delay = const Duration(milliseconds: 1200)}) : _bundle = bundle ?? rootBundle;
-
-  final TraderMockMode mode;
-  final AssetBundle _bundle;
-  final Duration delay;
-
-  static const String scoredAsset = 'assets/mock/trader_report.json';
-  static const String withheldAsset = 'assets/mock/trader_report_withheld.json';
-
-  @override
-  Future<TraderReport> evaluate(Uint8List bytes, String fileName, CancelToken cancelToken, {void Function()? onUploaded}) async {
-    await Future.any<Object?>([Future<Object?>.delayed(delay ~/ 3), cancelToken.whenCancel]);
-    if (cancelToken.isCancelled) throw const TraderReportFailure(TraderFailureKind.cancelled);
-    onUploaded?.call();
-    await Future.any<Object?>([Future<Object?>.delayed(delay), cancelToken.whenCancel]);
-    if (cancelToken.isCancelled) throw const TraderReportFailure(TraderFailureKind.cancelled);
-    if (mode == TraderMockMode.error) throw const TraderReportFailure(TraderFailureKind.analysisFailed);
-    final text = await _bundle.loadString(mode == TraderMockMode.withheld ? withheldAsset : scoredAsset);
-    final report = TraderReport.fromJson(jsonDecode(text));
-    if (report == null) throw const TraderReportFailure(TraderFailureKind.generic);
-    return report;
-  }
-}
-
-/// مفتاح التطوير: بنسخ الـ debug بس (release = دايمًا [TraderMockMode.off])
-final traderMockModeProvider = StateProvider<TraderMockMode>((ref) => TraderMockMode.off);
-
-/// حقيقي افتراضيًا؛ الوهمي بس لما أدوات التطوير شغّالة والمفتاح مختار
-final traderReportRepositoryProvider = Provider<TraderReportRepository>((ref) {
-  final mode = ref.watch(debugToolsEnabledProvider) ? ref.watch(traderMockModeProvider) : TraderMockMode.off;
-  if (mode != TraderMockMode.off) return MockTraderReportRepository(mode);
-  return ApiTraderReportRepository(ref.watch(apiClientProvider));
-});
-
-/// MOBILE-TRADER-REPORT: كرت "تحليل صفقاتي" ظاهر؟ `--dart-define=TRADER_REPORT_ENABLED=true`
-/// أو نسخة debug. لما يصير مسار الخادم شغّال: بدّل [kTraderReportFlag] لـ `true`
-/// (سطر واحد) أو مرّر الـ define بأمر البناء.
-const bool kTraderReportFlag = bool.fromEnvironment('TRADER_REPORT_ENABLED');
-
+/// كرت "تحليل صفقاتي" ظاهر: [kTraderReportFlag]، أو نسخة debug
 final traderReportEnabledProvider = Provider<bool>((ref) => kTraderReportFlag || ref.watch(debugToolsEnabledProvider));

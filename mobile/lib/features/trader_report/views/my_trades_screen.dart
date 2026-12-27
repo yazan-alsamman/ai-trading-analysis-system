@@ -3,19 +3,16 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/app_navigator.dart';
-import '../../../core/debug_tools.dart';
 import '../../../core/format/unit_text.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/feedback_states.dart';
-import '../../../core/widgets/headings.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../coach/widgets/coach_format.dart' show CoachPill;
 import '../data/report_file.dart';
 import '../data/saved_reports_repository.dart';
-import '../data/trader_report_repository.dart';
 import '../view_models/trader_report_view_models.dart';
 import '../widgets/trader_labels.dart';
 import '../widgets/trader_report_sheets.dart';
@@ -72,7 +69,6 @@ class _MyTradesScreenState extends ConsumerState<MyTradesScreen> {
     final l10n = AppLocalizations.of(context)!;
     final gutter = AppSpacing.gutter(context);
     final reports = ref.watch(savedReportsProvider);
-    final debug = ref.watch(debugToolsEnabledProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -113,7 +109,6 @@ class _MyTradesScreenState extends ConsumerState<MyTradesScreen> {
                     expand: true,
                     onPressed: () => showExportHelpSheet(context),
                   ),
-                  if (debug) ...[const SizedBox(height: AppSpacing.md), const _DebugMockPicker()],
                   const SizedBox(height: AppSpacing.lg),
                   ...reports.when(
                     loading: () => [
@@ -208,45 +203,6 @@ class _ReportTile extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// أداة تطوير (debug بس، [debugToolsEnabledProvider]): الخادم الحقيقي أو تقرير وهمي
-class _DebugMockPicker extends ConsumerWidget {
-  const _DebugMockPicker();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final mode = ref.watch(traderMockModeProvider);
-    String label(TraderMockMode m) => switch (m) {
-          TraderMockMode.off => l10n.trDebugReal,
-          TraderMockMode.scored => l10n.trDebugScored,
-          TraderMockMode.withheld => l10n.trDebugWithheld,
-          TraderMockMode.error => l10n.trDebugError,
-        };
-    return AppCard(
-      color: context.colors.demoSoft,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Eyebrow(l10n.trDebugTitle),
-          const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: [
-              for (final m in TraderMockMode.values)
-                ChoiceChip(
-                  label: Text(label(m)),
-                  selected: mode == m,
-                  onSelected: (_) => ref.read(traderMockModeProvider.notifier).state = m,
-                ),
-            ],
-          ),
-        ],
       ),
     );
   }

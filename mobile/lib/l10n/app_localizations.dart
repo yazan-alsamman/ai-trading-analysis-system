@@ -1645,11 +1645,6 @@ class AppLocalizations {
       'trGrade': 'Grade {grade}',
       'trPeriod': '{from} – {to}',
       'trPeriodUnknown': 'Period not known',
-      'trDebugTitle': 'Developer: analysis source',
-      'trDebugReal': 'Server',
-      'trDebugScored': 'Mock: scored',
-      'trDebugWithheld': 'Mock: withheld',
-      'trDebugError': 'Mock: error',
       'trHelpTitle': 'Export your History report',
       'trHelpIntro': 'The analysis needs the History report file from MetaTrader 5, as HTML or Excel (.xlsx).',
       'trHelpDesktopTitle': 'On a computer (MT5 desktop)',
@@ -3563,11 +3558,6 @@ class AppLocalizations {
       'trGrade': 'التقدير {grade}',
       'trPeriod': '{from} – {to}',
       'trPeriodUnknown': 'الفترة غير معروفة',
-      'trDebugTitle': 'للمطوّر: مصدر التحليل',
-      'trDebugReal': 'الخادم',
-      'trDebugScored': 'تجريبي: بدرجة',
-      'trDebugWithheld': 'تجريبي: محجوبة',
-      'trDebugError': 'تجريبي: خطأ',
       'trHelpTitle': 'تصدير تقرير السجل',
       'trHelpIntro': 'يحتاج التحليل إلى ملف تقرير السجل من ميتاتريدر 5، بصيغة HTML أو Excel (.xlsx).',
       'trHelpDesktopTitle': 'على الكمبيوتر (MT5 لسطح المكتب)',
@@ -5538,11 +5528,6 @@ class AppLocalizations {
   String trGrade(String grade) => _f('trGrade', {'grade': grade});
   String trPeriod(String from_, String to) => _f('trPeriod', {'from': from_, 'to': to});
   String get trPeriodUnknown => _v('trPeriodUnknown');
-  String get trDebugTitle => _v('trDebugTitle');
-  String get trDebugReal => _v('trDebugReal');
-  String get trDebugScored => _v('trDebugScored');
-  String get trDebugWithheld => _v('trDebugWithheld');
-  String get trDebugError => _v('trDebugError');
   String get trHelpTitle => _v('trHelpTitle');
   String get trHelpIntro => _v('trHelpIntro');
   String get trHelpDesktopTitle => _v('trHelpDesktopTitle');

@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -11,13 +10,13 @@ import 'package:trading_app/features/trader_report/models/trader_report.dart';
 import 'package:trading_app/features/trader_report/models/trader_report_failure.dart';
 import 'package:trading_app/l10n/app_localizations.dart';
 
+import '../../helpers/fake_trader_report.dart';
+
 // MOBILE-TRADER-REPORT: قراءة التقرير (الشكلين)، القصّ قبل الحفظ، فحص الملف قبل
 // الرفع، أخطاء الخادم، وتطابق النصوص (إنجليزي / عربي)
 
-Map<String, Object?> _asset(String name) => jsonDecode(File('assets/mock/$name').readAsStringSync()) as Map<String, Object?>;
-
-Map<String, Object?> scoredJson() => _asset('trader_report.json');
-Map<String, Object?> withheldJson() => _asset('trader_report_withheld.json');
+Map<String, Object?> scoredJson() => traderFixture('trader_report');
+Map<String, Object?> withheldJson() => traderFixture('trader_report_withheld');
 
 /// شكل الخدمة الوهمية (docs/api/ai-service-examples/trader/evaluate-response.json بفرع الـ backend)
 Map<String, Object?> fakeServiceJson() => {

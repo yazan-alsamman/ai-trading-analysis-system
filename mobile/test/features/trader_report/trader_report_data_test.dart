@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -24,11 +23,10 @@ import 'package:trading_app/features/trader_report/view_models/trader_report_vie
 import 'package:trading_app/models/user_model.dart';
 
 import '../../helpers/fake_api.dart';
+import '../../helpers/fake_trader_report.dart';
 
 // MOBILE-TRADER-REPORT: الطلب للخادم (multipart، المهل، كل رموز الخطأ، الإلغاء)،
 // التحليل الوهمي، والحفظ عالجهاز (Drift، لكل حساب، والمسح عند الخروج)
-
-Map<String, Object?> _asset(String name) => jsonDecode(File('assets/mock/$name').readAsStringSync()) as Map<String, Object?>;
 
 final _html = Uint8List.fromList(utf8.encode('<html><body>report</body></html>'));
 
@@ -41,18 +39,12 @@ Future<TraderReportFailure> _failureOf(Future<Object?> future) async {
   fail('expected a TraderReportFailure');
 }
 
-/// الأصول من القرص (بدل حزمة التطبيق)
-final class _DiskBundle extends CachingAssetBundle {
-  @override
-  Future<ByteData> load(String key) async => ByteData.sublistView(File(key).readAsBytesSync());
-}
-
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   group('ApiTraderReportRepository', () {
     test('one multipart field "file", 150 s timeouts, reads the report', () async {
-      final adapter = FakeApiAdapter((_) => FakeReply(200, _asset('trader_report.json')));
+      final adapter = FakeApiAdapter((_) => FakeReply(200, traderFixture('trader_report')));
       final repo = ApiTraderReportRepository(fakeApiClient(adapter));
       final report = await repo.evaluate(_html, 'History.html', CancelToken());
       expect(report.scores.finalScore!.value, 68.8);
@@ -69,7 +61,7 @@ void main() {
     });
 
     test('xlsx content type', () async {
-      final adapter = FakeApiAdapter((_) => FakeReply(200, _asset('trader_report.json')));
+      final adapter = FakeApiAdapter((_) => FakeReply(200, traderFixture('trader_report')));
       await ApiTraderReportRepository(fakeApiClient(adapter)).evaluate(Uint8List.fromList([0x50, 0x4B]), 'r.xlsx', CancelToken());
       final form = adapter.requests.single.data as FormData;
       expect(form.files.single.value.contentType.toString(), contains('spreadsheetml'));
@@ -130,49 +122,30 @@ void main() {
       final future = _failureOf(ApiTraderReportRepository(fakeApiClient(adapter)).evaluate(_html, 'a.html', token));
       await pumpEventQueue();
       token.cancel();
-      gate.complete(FakeReply(200, _asset('trader_report.json')));
+      gate.complete(FakeReply(200, traderFixture('trader_report')));
       expect((await future).kind, TraderFailureKind.cancelled);
     });
   });
 
-  group('MockTraderReportRepository', () {
-    test('scored / withheld / error, upload step first', () async {
-      final bundle = _DiskBundle();
-      var uploaded = 0;
-      final scored = await MockTraderReportRepository(TraderMockMode.scored, bundle: bundle, delay: Duration.zero)
-          .evaluate(_html, 'a.html', CancelToken(), onUploaded: () => uploaded++);
-      expect(uploaded, 1);
-      expect(scored.scores.finalScore!.isScored, isTrue);
-      final withheld = await MockTraderReportRepository(TraderMockMode.withheld, bundle: bundle, delay: Duration.zero).evaluate(_html, 'a.html', CancelToken());
-      expect(withheld.isWithheld, isTrue);
-      final f =
-          await _failureOf(MockTraderReportRepository(TraderMockMode.error, bundle: bundle, delay: Duration.zero).evaluate(_html, 'a.html', CancelToken()));
-      expect(f.kind, TraderFailureKind.analysisFailed);
-    });
+  group('providers', () {
+    ProviderContainer make({required bool debug}) {
+      final c = ProviderContainer(overrides: [debugToolsEnabledProvider.overrideWithValue(debug)]);
+      addTearDown(c.dispose);
+      return c;
+    }
 
-    test('cancel stops it', () async {
-      final token = CancelToken();
-      final future = _failureOf(
-          MockTraderReportRepository(TraderMockMode.scored, bundle: _DiskBundle(), delay: const Duration(seconds: 5)).evaluate(_html, 'a.html', token));
-      token.cancel();
-      expect((await future).kind, TraderFailureKind.cancelled);
-    });
-
-    test('provider: mock only in debug builds and when chosen', () {
-      ProviderContainer make({required bool debug, TraderMockMode mode = TraderMockMode.scored}) {
-        final c = ProviderContainer(overrides: [
-          debugToolsEnabledProvider.overrideWithValue(debug),
-          traderMockModeProvider.overrideWith((ref) => mode),
-        ]);
-        addTearDown(c.dispose);
-        return c;
-      }
-
-      expect(make(debug: true).read(traderReportRepositoryProvider), isA<MockTraderReportRepository>());
-      expect(make(debug: true, mode: TraderMockMode.off).read(traderReportRepositoryProvider), isA<ApiTraderReportRepository>());
+    test('the repository is always the API', () {
+      expect(make(debug: true).read(traderReportRepositoryProvider), isA<ApiTraderReportRepository>());
       expect(make(debug: false).read(traderReportRepositoryProvider), isA<ApiTraderReportRepository>());
-      expect(make(debug: false).read(traderReportEnabledProvider), kTraderReportFlag);
+    });
+
+    test('release gate: hidden by default, on in debug, the dart-define wins', () {
+      // الافتراضي مطفي لحد ما يصير مسار الخادم شغّال
+      expect(kTraderReportEnabledByDefault, isFalse);
+      const defined = bool.hasEnvironment('TRADER_REPORT_ENABLED');
+      expect(kTraderReportFlag, defined ? const bool.fromEnvironment('TRADER_REPORT_ENABLED') : kTraderReportEnabledByDefault);
       expect(make(debug: true).read(traderReportEnabledProvider), isTrue);
+      expect(make(debug: false).read(traderReportEnabledProvider), kTraderReportFlag);
     });
   });
 
@@ -188,8 +161,8 @@ void main() {
     });
     tearDown(() => db.close());
 
-    TraderReport scored() => TraderReport.fromJson(_asset('trader_report.json'))!;
-    TraderReport withheld() => TraderReport.fromJson(_asset('trader_report_withheld.json'))!;
+    TraderReport scored() => TraderReport.fromJson(traderFixture('trader_report'))!;
+    TraderReport withheld() => TraderReport.fromJson(traderFixture('trader_report_withheld'))!;
 
     test('save stores a trimmed copy and the summary columns', () async {
       final s = await repo.save('u1', scored());
@@ -266,7 +239,7 @@ void main() {
     addTearDown(c.dispose);
     c.listen(userCacheGuardProvider, (_, __) {});
     final repo = SavedReportsRepository(db);
-    final report = TraderReport.fromJson(_asset('trader_report.json'))!;
+    final report = TraderReport.fromJson(traderFixture('trader_report'))!;
 
     c.read(auth.notifier).state = const SignedIn(UserModel(id: 'uid_a', email: 'a@x.com'));
     await pumpEventQueue();
@@ -300,11 +273,15 @@ void main() {
     test('success saves and drops the bytes', () async {
       final db = TraderReportsDatabase.memory();
       addTearDown(db.close);
-      final c = make(MockTraderReportRepository(TraderMockMode.scored, bundle: _DiskBundle(), delay: Duration.zero), db);
+      final analysis = FakeTraderAnalysis(report: TraderReport.fromJson(traderFixture('trader_report')))..gate = Completer<void>();
+      final c = make(analysis, db);
       c.read(pendingReportUploadProvider.notifier).state = ReportUpload(bytes: _html, fileName: 'a.html');
       final vm = c.read(traderAnalysisProvider.notifier)..startPending();
       expect(c.read(pendingReportUploadProvider), isNull);
-      expect(c.read(traderAnalysisProvider), isA<AnalysisUploading>());
+      // الرفع خلص (onUploaded) والخادم عم يحلّل
+      expect(c.read(traderAnalysisProvider), isA<AnalysisRunning>());
+      expect(vm.holdsBytes, isTrue);
+      analysis.gate!.complete();
       await pumpEventQueue(times: 50);
       final state = c.read(traderAnalysisProvider);
       expect(state, isA<AnalysisDone>());
@@ -315,7 +292,7 @@ void main() {
     test('failure keeps the file for retry; cancel saves nothing', () async {
       final db = TraderReportsDatabase.memory();
       addTearDown(db.close);
-      final c = make(MockTraderReportRepository(TraderMockMode.error, bundle: _DiskBundle(), delay: Duration.zero), db);
+      final c = make(FakeTraderAnalysis(failure: const TraderReportFailure(TraderFailureKind.analysisFailed)), db);
       c.read(pendingReportUploadProvider.notifier).state = ReportUpload(bytes: _html, fileName: 'a.html');
       final vm = c.read(traderAnalysisProvider.notifier)..startPending();
       await pumpEventQueue(times: 50);
