@@ -1,0 +1,72 @@
+{
+  "synthetic": "Debug-only mock for the mobile app (MockTraderReportRepository). Made-up values in the shape of the trader-eval/0.7 report with the outcome withheld for missing prices; not a real trader.",
+  "header": {"report_schema_version": "3", "generated_at": "2026-12-20T10:00:00Z"},
+  "input_summary": {
+    "report_format": "xlsx",
+    "period": {"first_deal": "2026-06-01", "last_deal": "2026-11-30", "basis": "deals"},
+    "currency": "USD",
+    "account_masked": "****0937",
+    "counts": {"positions_closed": 42, "positions_open": 1, "orders": 90, "deals": 85, "balance_rows": 1, "working_orders": 0}
+  },
+  "data_quality": {
+    "issues": [
+      {"code": "open_positions_may_be_missing", "severity": "warning", "section": "positions", "row": null, "message": "synthetic"}
+    ],
+    "balance_chain": {"status": "matched", "ok": true},
+    "excluded": {"non_gold_positions": 0, "positions_not_evaluated": 1, "trades_without_resolved_offset": 0, "reasons": {}}
+  },
+  "trades": [],
+  "other_symbols": [],
+  "insufficient_evidence": [],
+  "trader_type": {
+    "status": "classified",
+    "reason": null,
+    "label": "Mixed / unclear profile",
+    "top_type": "aggressive",
+    "top_probability": 0.38,
+    "unclear": true,
+    "unclear_reasons": ["low_probability"],
+    "probabilities": {
+      "conservative": 0.05, "disciplined": 0.11, "aggressive": 0.38, "gambler": 0.14,
+      "revenge": 0.09, "martingale": 0.04, "overtrader": 0.15, "novice": 0.04
+    },
+    "model": {"id": "synthetic", "runtime_sha256": "0", "floor": 0.4},
+    "note": "The type was estimated without price features."
+  },
+  "scores": {
+    "rule_score": {
+      "label": "Layer A: the rule-based part of the score, not the final score",
+      "status": "scored", "reason": null, "confidence": "low", "trades": 42,
+      "total": 54.0, "total_before_caps": 54.0,
+      "axes": {
+        "risk": {"score": 49.0, "weight": 0.3, "effective_weight": 0.3, "features": {}, "reason": null},
+        "discipline": {"score": 60.0, "weight": 0.2, "effective_weight": 0.2, "features": {}, "reason": null},
+        "psychology": {"score": 52.5, "weight": 0.2, "effective_weight": 0.2, "features": {}, "reason": null},
+        "entry_quality": {"score": null, "weight": 0.15, "effective_weight": 0.0, "features": {}, "reason": "no candles"},
+        "performance": {"score": 57.0, "weight": 0.15, "effective_weight": 0.15, "features": {}, "reason": null}
+      },
+      "caps_applied": [],
+      "points_lost": []
+    },
+    "outcome_score": {"label": "Layer B", "status": "withheld", "reason": "prices_unavailable", "value": null, "p_good": null, "target": "synthetic", "model": {"id": "synthetic", "runtime_sha256": "0"}, "contributions": null, "price_coverage": 0.42},
+    "final_score": {
+      "label": "final", "status": "withheld", "reason": "prices_unavailable", "value": null,
+      "weights": {"rule_score": 0.5, "outcome_score": 0.5}, "band": null, "grade": null, "grade_scale": [],
+      "price_coverage": 0.42
+    },
+    "confidence": null
+  },
+  "weak_points": {"status": "assessed", "reason": null, "starting_balance": 5000, "items": [], "not_shown": 0, "dropped_below_large_rule": [], "rule_score": [], "note": "synthetic"},
+  "what_if": [
+    {"rule": "fixed_1pct_risk", "advice_key": "whatif_fixed_1pct_risk", "status": "computed", "reason": null, "trades_affected": 42, "net_pnl_before": -320.0, "net_pnl_after": -110.0, "max_drawdown_before": 0.18, "max_drawdown_after": 0.09, "approximation": true, "note": "estimate: other trades assumed unchanged"},
+    {"rule": "no_trade_30min_after_loss", "advice_key": "whatif_no_trade_30min_after_loss", "status": "not_available", "reason": "too_few_trades", "trades_affected": null, "net_pnl_before": null, "net_pnl_after": null, "max_drawdown_before": null, "max_drawdown_after": null, "approximation": false, "note": "estimate: other trades assumed unchanged"}
+  ],
+  "narrative": {
+    "lang": "ar",
+    "text": "الملخص\nتقرير تجريبي بقيم مصطنعة. درجة النتائج والدرجة النهائية غير متاحتين لأن بيانات الأسعار كانت مفقودة.\n\nهذا ليس نصيحة مالية.",
+    "source": "template",
+    "fallback_reason": "no_key",
+    "disclosure": "يكتب هذا الشرح خدمة نماذج لغوية خارجية، ولا تُرسل إليها أي معرّفات للحساب."
+  },
+  "engine": {"version": "trader-eval/0.7", "not_yet_available": []}
+}
