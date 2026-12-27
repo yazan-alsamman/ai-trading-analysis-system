@@ -35,6 +35,11 @@ final userCacheGuardProvider = Provider<void>((ref) {
     (previous, next) {
       // قبل ما الـ providers (يلي بتراقب الحساب) تنبنى من جديد: متزامن
       scopeAccountPrefs(ref, previous: previous, next: next);
+      // MOBILE-TRADER-REPORT: خروج (أو حساب تاني بلا خروج نظيف) = تقارير الحساب
+      // يلي طلع بتنمسح من الجهاز
+      if (previous != null && previous.isNotEmpty && previous != next) {
+        unawaited(clearSavedTraderReports(ref, previous));
+      }
       if (next.isNotEmpty) {
         unawaited(clearUserCache(ref, keep: next));
       } else if (previous != null && previous.isNotEmpty) {
@@ -153,6 +158,16 @@ Future<void> clearUserCache(Ref ref, {String? keep}) async {
     await ref.read(appDatabaseProvider).run((db) => db.clearUserRows(keep: keep));
   } catch (error) {
     debugPrint('UserCacheGuard: clear failed: $error');
+  }
+}
+
+/// MOBILE-TRADER-REPORT: بيمسح تقارير المتداول المحفوظة لـ [owner] (قاعدتها
+/// المنفصلة). خطأ بينبلع: القراءة أصلًا بمعرّف الحساب.
+Future<void> clearSavedTraderReports(Ref ref, String owner) async {
+  try {
+    await ref.read(savedReportsRepositoryProvider).deleteAllForOwner(owner);
+  } catch (error) {
+    debugPrint('UserCacheGuard: saved trader reports clear failed (${error.runtimeType})');
   }
 }
 
