@@ -23,6 +23,7 @@ import 'package:trading_app/core/database/user_cache_guard.dart';
 import 'package:trading_app/core/network/connectivity_source.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/features/alerts/data/alerts_repository.dart';
+import 'package:trading_app/features/trader_report/data/trader_reports_database.dart';
 import 'package:trading_app/features/auth/auth_state.dart';
 import 'package:trading_app/features/auth/data/auth_api.dart';
 import 'package:trading_app/features/auth/data/session_store.dart';
@@ -188,6 +189,8 @@ Future<ProviderScope> testScope(
         ref.onDispose(holder.close);
         return holder;
       }),
+      // MOBILE-TRADER-REPORT: قاعدة تقارير المتداول بالذاكرة كمان (ولا ملف حقيقي)
+      traderReportsMemoryOverride(),
       ...fakeMarketOverrides(),
       // G1: كل شي حقيقي بالتطبيق؛ بالاختبارات الذهب محلول، والطلبات على خادم
       // بالذاكرة (AI setups فاضية، غير هيك 404) - ولا مرة الشبكة. بلا socket
@@ -339,6 +342,14 @@ class _RestoredSession extends SessionRestoreNotifier {
   @override
   bool build() => true;
 }
+
+/// MOBILE-TRADER-REPORT: قاعدة تقارير المتداول بالذاكرة (الملف الحقيقي بدو
+/// path_provider، مش موجود بالاختبارات) - لكل container بيشغّل userCacheGuardProvider
+Override traderReportsMemoryOverride() => traderReportsDatabaseProvider.overrideWith((ref) {
+      final db = TraderReportsDatabase.memory();
+      ref.onDispose(db.close);
+      return db;
+    });
 
 /// مسار الشاشة يلي بيمرّرها الاختبار بـ [TestApp.home] (بالـ navigator الجذر)
 const kTestHomePath = '/test-home';

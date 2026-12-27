@@ -215,6 +215,7 @@ void main() {
       sharedPreferencesProvider.overrideWithValue(prefs),
       authStateProvider.overrideWith((ref) => ref.watch(auth)),
       appDatabaseProvider.overrideWith((ref) => AppDatabaseHolder.memory()),
+      traderReportsMemoryOverride(),
     ]);
     addTearDown(c.dispose);
     c.listen(userCacheGuardProvider, (_, __) {});

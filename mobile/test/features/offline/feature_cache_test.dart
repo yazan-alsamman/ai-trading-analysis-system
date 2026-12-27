@@ -216,6 +216,7 @@ void main() {
       final container = ProviderContainer(overrides: [
         authStateProvider.overrideWith((ref) => ref.watch(auth)),
         appDatabaseProvider.overrideWithValue(db),
+        traderReportsMemoryOverride(),
       ]);
       addTearDown(container.dispose);
       container.listen(userCacheGuardProvider, (_, __) {});
