@@ -1,0 +1,21 @@
+Zones v2 on 11 markets, same setup as gold (W6 pred>0.1 + H1 trend, base exits). R per trade after costs.
+           raw_R_all  cost_share_of_stop     IC  2018-2022 n  2018-2022 R/trade  2023 n  2023 R/trade  2024-2025H1 n  2024-2025H1 R/trade  2025H2-2026/11 n  2025H2-2026/11 R/trade  2024-2026/11 n  2024-2026/11 R/trade
+market                                                                                                                                                                                                                   
+GOLD          -0.097               0.067  0.010         1396             -0.127     297        -0.013            692                0.043               569                   0.104            1261                 0.071
+SILVER        -0.395               0.326  0.185          746              0.344      80        -0.143            199               -0.240               366                  -0.088             565                -0.142
+EURUSD        -0.199               0.124  0.024         1089             -0.178     223         0.028            337               -0.215               250                  -0.197             587                -0.207
+GBPUSD        -0.164               0.111  0.029         1519             -0.039     204        -0.125            347               -0.160               299                  -0.159             646                -0.159
+USDJPY        -0.162               0.099  0.047         1185             -0.040     240        -0.163            508               -0.028               321                  -0.263             829                -0.119
+USDCAD        -0.220               0.136  0.029         1059             -0.117     174        -0.440            245               -0.399               296                  -0.241             541                -0.313
+USDCHF        -0.247               0.196  0.042          841             -0.157     151        -0.407            229               -0.177               192                  -0.417             421                -0.286
+USDSEK        -0.667               0.581  0.380          230              0.342       0           NaN              0                  NaN                 0                     NaN               0                   NaN
+USNDAQ100     -0.078               0.043  0.161         1786              0.446     444        -0.018            468               -0.092               553                  -0.167            1021                -0.133
+USSPX500      -0.163               0.111  0.165         1566              0.384     383         0.010            427               -0.090               401                   0.001             828                -0.046
+BITCOIN       -0.351               0.249  0.064          621             -0.196      48        -0.204            379               -0.079               506                  -0.227             885                -0.163
+
+Portfolio 2024-01..2026-11 (1R per trade, every market):
+  GOLD only: total 89.0R, Sharpe 0.82, max drawdown -48.2R
+  all 11 markets: total -922.0R, Sharpe -3.35, max drawdown -948.9R
+  all except GOLD: total -1011.0R, Sharpe -4.19, max drawdown -1032.9R
+
+Daily correlation with GOLD 2024-2026/11: SILVER 0.13, EURUSD -0.01, GBPUSD 0.03, USDJPY 0.04, USDCAD -0.01, USDCHF 0.06, USDSEK nan, USNDAQ100 0.06, USSPX500 0.02, BITCOIN 0.03

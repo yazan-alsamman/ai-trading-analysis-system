@@ -1,0 +1,122 @@
+events 173,334  features 50  (0s)
+2018-01-01 lgb     fit  20006 cal  16548 test  5416 AUC 0.502 rate 5.9->12.3/d win 0.368 r -0.257 (all -0.171)
+2018-01-01 lgb_reg fit  20006 cal  16548 test  5416 AUC 0.510 rate 5.5->12.0/d win 0.418 r -0.162 (all -0.171)
+2018-04-01 lgb     fit  25416 cal  16462 test  5580 AUC 0.516 rate 5.7->4.7/d win 0.333 r -0.284 (all -0.174)
+2018-04-01 lgb_reg fit  25416 cal  16462 test  5580 AUC 0.521 rate 5.5->3.3/d win 0.406 r -0.196 (all -0.174)
+2018-07-01 lgb     fit  30918 cal  16467 test  5576 AUC 0.506 rate 5.7->5.8/d win 0.463 r -0.034 (all -0.143)
+2018-07-01 lgb_reg fit  30918 cal  16467 test  5576 AUC 0.490 rate 6.8->6.7/d win 0.415 r -0.135 (all -0.143)
+2018-10-01 lgb     fit  36579 cal  16572 test  5533 AUC 0.502 rate 5.5->10.6/d win 0.424 r -0.168 (all -0.165)
+2018-10-01 lgb_reg fit  36579 cal  16572 test  5533 AUC 0.501 rate 5.5->10.6/d win 0.436 r -0.149 (all -0.165)
+2019-01-01 lgb     fit  42050 cal  16609 test  5376 AUC 0.465 rate 5.5->6.1/d win 0.336 r -0.326 (all -0.174)
+2019-01-01 lgb_reg fit  42050 cal  16609 test  5376 AUC 0.485 rate 5.5->7.2/d win 0.364 r -0.236 (all -0.174)
+2019-04-01 lgb     fit  47466 cal  16484 test  5494 AUC 0.507 rate 5.5->9.0/d win 0.425 r -0.162 (all -0.183)
+2019-04-01 lgb_reg fit  47466 cal  16484 test  5494 AUC 0.505 rate 5.5->6.6/d win 0.392 r -0.239 (all -0.183)
+2019-07-01 lgb     fit  53046 cal  16403 test  5658 AUC 0.499 rate 5.5->4.3/d win 0.452 r -0.101 (all -0.101)
+2019-07-01 lgb_reg fit  53046 cal  16403 test  5658 AUC 0.495 rate 8.2->5.6/d win 0.413 r -0.167 (all -0.101)
+2019-10-01 lgb     fit  58622 cal  16440 test  5536 AUC 0.492 rate 5.9->4.1/d win 0.468 r -0.076 (all -0.139)
+2019-10-01 lgb_reg fit  58622 cal  16440 test  5536 AUC 0.499 rate 5.5->2.9/d win 0.328 r -0.277 (all -0.139)
+2020-01-01 lgb     fit  64075 cal  16608 test  4945 AUC 0.518 rate 5.7->8.0/d win 0.450 r -0.114 (all -0.125)
+2020-01-01 lgb_reg fit  64075 cal  16608 test  4945 AUC 0.506 rate 5.5->8.9/d win 0.427 r -0.145 (all -0.125)
+2020-04-01 lgb     fit  69530 cal  16139 test  4716 AUC 0.504 rate 5.5->2.9/d win 0.402 r -0.231 (all -0.170)
+2020-04-01 lgb_reg fit  69530 cal  16139 test  4716 AUC 0.502 rate 5.5->1.6/d win 0.312 r -0.371 (all -0.170)
+2020-07-01 lgb     fit  75025 cal  15111 test  5596 AUC 0.493 rate 5.5->5.7/d win 0.473 r -0.067 (all -0.073)
+2020-07-01 lgb_reg fit  75025 cal  15111 test  5596 AUC 0.503 rate 5.5->5.5/d win 0.476 r -0.083 (all -0.073)
+2020-10-01 lgb     fit  80595 cal  15172 test  5558 AUC 0.514 rate 5.5->3.6/d win 0.397 r -0.187 (all -0.097)
+2020-10-01 lgb_reg fit  80595 cal  15172 test  5558 AUC 0.507 rate 5.5->3.7/d win 0.417 r -0.162 (all -0.097)
+2021-01-01 lgb     fit  86139 cal  15792 test  5383 AUC 0.509 rate 5.5->3.9/d win 0.468 r -0.063 (all -0.094)
+2021-01-01 lgb_reg fit  86139 cal  15792 test  5383 AUC 0.519 rate 68.4->69.6/d win 0.457 r -0.082 (all -0.094)
+2021-04-01 lgb     fit  91164 cal  16451 test  5506 AUC 0.506 rate 5.6->5.4/d win 0.449 r -0.091 (all -0.078)
+2021-04-01 lgb_reg fit  91164 cal  16451 test  5506 AUC 0.498 rate 5.5->4.1/d win 0.407 r -0.171 (all -0.078)
+2021-07-01 lgb     fit  95794 cal  16361 test  5649 AUC 0.497 rate 81.6->80.0/d win 0.438 r -0.112 (all -0.108)
+2021-07-01 lgb_reg fit  95794 cal  16361 test  5649 AUC 0.500 rate 5.5->5.5/d win 0.470 r -0.075 (all -0.108)
+2021-10-01 lgb     fit 101391 cal  16454 test  5563 AUC 0.523 rate 5.5->5.6/d win 0.426 r -0.127 (all -0.128)
+2021-10-01 lgb_reg fit 101391 cal  16454 test  5563 AUC 0.490 rate 5.5->4.9/d win 0.395 r -0.195 (all -0.128)
+2022-01-01 lgb     fit 106956 cal  16640 test  5504 AUC 0.514 rate 5.5->9.6/d win 0.502 r +0.009 (all -0.085)
+2022-01-01 lgb_reg fit 106956 cal  16640 test  5504 AUC 0.505 rate 5.5->8.0/d win 0.489 r -0.031 (all -0.085)
+2022-04-01 lgb     fit 112331 cal  16630 test  5466 AUC 0.495 rate 70.9->73.1/d win 0.444 r -0.105 (all -0.102)
+2022-04-01 lgb_reg fit 112331 cal  16630 test  5466 AUC 0.489 rate 5.5->4.4/d win 0.444 r -0.117 (all -0.102)
+2022-07-01 lgb     fit 117837 cal  16447 test  5676 AUC 0.500 rate 5.5->3.1/d win 0.439 r -0.112 (all -0.103)
+2022-07-01 lgb_reg fit 117837 cal  16447 test  5676 AUC 0.490 rate 5.5->5.8/d win 0.432 r -0.140 (all -0.103)
+2022-10-01 lgb     fit 123488 cal  16560 test  5503 AUC 0.488 rate 7.7->7.7/d win 0.383 r -0.157 (all -0.085)
+2022-10-01 lgb_reg fit 123488 cal  16560 test  5503 AUC 0.498 rate 36.2->35.1/d win 0.456 r -0.082 (all -0.085)
+2023-01-01 lgb     fit 129057 cal  16645 test  5507 AUC 0.507 rate 6.4->7.3/d win 0.447 r -0.099 (all -0.102)
+2023-01-01 lgb_reg fit 129057 cal  16645 test  5507 AUC 0.508 rate 82.4->81.3/d win 0.440 r -0.101 (all -0.102)
+2023-04-01 lgb     fit 134553 cal  16600 test  5487 AUC 0.493 rate 5.5->3.2/d win 0.446 r -0.069 (all -0.102)
+2023-04-01 lgb_reg fit 134553 cal  16600 test  5487 AUC 0.495 rate 5.5->2.6/d win 0.446 r -0.064 (all -0.102)
+2023-07-01 lgb     fit 140019 cal  16411 test  5593 AUC 0.488 rate 5.5->4.2/d win 0.395 r -0.192 (all -0.157)
+2023-07-01 lgb_reg fit 140019 cal  16411 test  5593 AUC 0.491 rate 5.5->7.6/d win 0.404 r -0.200 (all -0.157)
+2023-10-01 lgb     fit 145695 cal  16587 test  5463 AUC 0.490 rate 5.5->5.5/d win 0.464 r -0.067 (all -0.061)
+2023-10-01 lgb_reg fit 145695 cal  16587 test  5463 AUC 0.496 rate 5.5->7.1/d win 0.422 r -0.143 (all -0.061)
+variant=control_s17 cfg: retrain=QS thr=rate calib=isotonic weights=True window=None
+
+ALL candidates      n  131284  85.25/day  zero-days 0.00  win 0.438 [0.434,0.442]  mean_r -0.121 [-0.127,-0.114]  PF 0.75
+lgb      selected     n   18428  11.97/day  zero-days 0.16  win 0.434 [0.425,0.444]  mean_r -0.122 [-0.138,-0.106]  PF 0.74
+lgb_reg  selected     n   19835  12.88/day  zero-days 0.13  win 0.438 [0.429,0.446]  mean_r -0.116 [-0.133,-0.102]  PF 0.76
+
+lgb      2018  n    2143   8.31/day  zero-days 0.22  win 0.398 [0.370,0.423]  mean_r -0.194 [-0.243,-0.149]  PF 0.63   all r -0.163 win 0.421
+lgb      2019  n    1508   5.84/day  zero-days 0.24  win 0.415 [0.386,0.445]  mean_r -0.177 [-0.230,-0.124]  PF 0.66   all r -0.149 win 0.423
+lgb      2020  n    1256   5.00/day  zero-days 0.18  win 0.440 [0.409,0.472]  mean_r -0.130 [-0.194,-0.070]  PF 0.75   all r -0.114 win 0.442
+lgb      2021  n    6241  24.19/day  zero-days 0.10  win 0.440 [0.421,0.456]  mean_r -0.110 [-0.139,-0.082]  PF 0.76   all r -0.102 win 0.448
+lgb      2022  n    5986  23.20/day  zero-days 0.07  win 0.445 [0.431,0.460]  mean_r -0.098 [-0.124,-0.070]  PF 0.79   all r -0.094 win 0.451
+lgb      2023  n    1294   5.04/day  zero-days 0.14  win 0.440 [0.409,0.471]  mean_r -0.105 [-0.163,-0.049]  PF 0.78   all r -0.106 win 0.442
+
+lgb_reg  2018  n    2099   8.14/day  zero-days 0.19  win 0.422 [0.396,0.448]  mean_r -0.156 [-0.197,-0.115]  PF 0.70   all r -0.163 win 0.421
+lgb_reg  2019  n    1434   5.56/day  zero-days 0.12  win 0.380 [0.351,0.407]  mean_r -0.225 [-0.274,-0.176]  PF 0.59   all r -0.149 win 0.423
+lgb_reg  2020  n    1226   4.88/day  zero-days 0.17  win 0.431 [0.398,0.464]  mean_r -0.148 [-0.208,-0.087]  PF 0.72   all r -0.114 win 0.442
+lgb_reg  2021  n    5334  20.67/day  zero-days 0.11  win 0.452 [0.436,0.466]  mean_r -0.093 [-0.120,-0.068]  PF 0.80   all r -0.102 win 0.448
+lgb_reg  2022  n    3420  13.26/day  zero-days 0.07  win 0.457 [0.434,0.481]  mean_r -0.084 [-0.123,-0.044]  PF 0.82   all r -0.094 win 0.451
+lgb_reg  2023  n    6322  24.60/day  zero-days 0.11  win 0.436 [0.421,0.450]  mean_r -0.111 [-0.140,-0.085]  PF 0.77   all r -0.106 win 0.442
+
+lgb      grade A  n   11866   7.71/day  zero-days 0.54  win 0.442 [0.429,0.454]  mean_r -0.112 [-0.134,-0.091]  PF 0.76
+lgb      grade B  n    4515   2.93/day  zero-days 0.37  win 0.419 [0.403,0.436]  mean_r -0.139 [-0.168,-0.112]  PF 0.71
+lgb      grade C  n    2047   1.33/day  zero-days 0.52  win 0.426 [0.407,0.449]  mean_r -0.143 [-0.178,-0.103]  PF 0.71
+
+lgb_reg  grade A  n   13571   8.81/day  zero-days 0.50  win 0.445 [0.434,0.455]  mean_r -0.101 [-0.121,-0.083]  PF 0.79
+lgb_reg  grade B  n    4160   2.70/day  zero-days 0.36  win 0.424 [0.408,0.440]  mean_r -0.148 [-0.177,-0.121]  PF 0.71
+lgb_reg  grade C  n    2104   1.37/day  zero-days 0.49  win 0.423 [0.402,0.445]  mean_r -0.154 [-0.194,-0.116]  PF 0.69
+
+lgb      OOS Brier 0.2466 (base 0.2461)  ECE 0.0180  ECE_selected 0.0216  mean p_sel 0.426 vs win_sel 0.434
+lgb      drift z(150 trades): min -5.15  share z<-2 0.094  share z<-3 0.025
+
+         auc_test  rate_cal  rate_test  win_test_sel  r_test_sel  r_test_all  best_iter
+model                                                                                  
+lgb        0.5012   11.5883    11.8974        0.4289     -0.1330     -0.1217    65.4167
+lgb_reg    0.5000   12.7801    12.9483        0.4195     -0.1551     -0.1217    35.3750
+
+precision/coverage (pooled OOS, threshold = OOS quantile: DIAGNOSTIC ONLY, not tradable)
+  model  top_share    thr      n  per_day   win  mean_r   r_lo   r_hi    pf
+    lgb      1.000  0.094 131284   85.249 0.438  -0.121 -0.127 -0.114 0.746
+    lgb      0.500  0.420  66678   43.297 0.444  -0.107 -0.116 -0.097 0.771
+    lgb      0.250  0.425  34976   22.712 0.443  -0.108 -0.122 -0.097 0.767
+    lgb      0.150  0.428  19746   12.822 0.446  -0.095 -0.112 -0.080 0.792
+    lgb      0.100  0.430  17698   11.492 0.443  -0.100 -0.120 -0.084 0.782
+    lgb      0.075  0.434  10098    6.557 0.446  -0.096 -0.118 -0.076 0.784
+    lgb      0.050  0.434   9657    6.271 0.445  -0.096 -0.122 -0.074 0.783
+    lgb      0.040  0.434   9657    6.271 0.445  -0.096 -0.122 -0.074 0.783
+    lgb      0.030  0.435   5181    3.364 0.428  -0.126 -0.156 -0.099 0.723
+    lgb      0.020  0.440   2888    1.875 0.417  -0.153 -0.194 -0.119 0.688
+    lgb      0.010  0.451   1541    1.001 0.433  -0.133 -0.183 -0.088 0.742
+    lgb      0.005  0.457    725    0.471 0.434  -0.135 -0.198 -0.071 0.745
+lgb_reg      1.000 -0.455 131284   85.249 0.438  -0.121 -0.127 -0.114 0.746
+lgb_reg      0.500 -0.152  65642   42.625 0.445  -0.105 -0.114 -0.095 0.775
+lgb_reg      0.250 -0.140  35810   23.253 0.442  -0.110 -0.121 -0.098 0.765
+lgb_reg      0.150 -0.135  19715   12.802 0.441  -0.109 -0.125 -0.093 0.767
+lgb_reg      0.100 -0.134  13172    8.553 0.441  -0.112 -0.131 -0.095 0.758
+lgb_reg      0.075 -0.134  12032    7.813 0.443  -0.111 -0.131 -0.095 0.762
+lgb_reg      0.050 -0.132   6565    4.263 0.442  -0.116 -0.142 -0.089 0.759
+lgb_reg      0.040 -0.130   5252    3.410 0.443  -0.115 -0.138 -0.092 0.762
+lgb_reg      0.030 -0.127   3944    2.561 0.439  -0.126 -0.158 -0.098 0.745
+lgb_reg      0.020 -0.122   2626    1.705 0.428  -0.147 -0.180 -0.118 0.711
+lgb_reg      0.010 -0.109   1313    0.853 0.425  -0.158 -0.212 -0.110 0.697
+lgb_reg      0.005 -0.094    657    0.427 0.423  -0.170 -0.238 -0.102 0.682
+
+reliability lgb (OOS)
+                  n  p_mean    win  mean_r
+(0.0, 0.35]     233   0.313  0.489  -0.063
+(0.35, 0.4]    2650   0.387  0.438  -0.137
+(0.4, 0.45]  126813   0.420  0.438  -0.121
+(0.45, 0.5]    1519   0.457  0.432  -0.136
+(0.5, 0.55]      36   0.521  0.500  -0.007
+(0.55, 0.6]       8   0.589  0.375  -0.205
+(0.6, 1.0]       25   0.922  0.440  -0.135
+done in 41s

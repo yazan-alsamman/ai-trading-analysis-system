@@ -1,0 +1,37 @@
+leak test cut at 2024-06-12 14:00: 151496 candidates before the cut, identical = True
+leak test cut at 2025-09-03 09:30: 175293 candidates before the cut, identical = True
+
+                 test                                     set  period      IC  sd over shuffles  IC>0 months  top20 lift
+ceiling (CV by weeks)                 base (current features) 2024-26  0.0191            0.0079          NaN         NaN
+ceiling (CV by weeks)                    base + other markets 2024-26  0.0131            0.0065          NaN         NaN
+ceiling (CV by weeks) base + other markets SHUFFLED (placebo) 2024-26  0.0170            0.0085          NaN         NaN
+ceiling (CV by weeks)                 base (current features) 2018-23  0.0505            0.0021          NaN         NaN
+ceiling (CV by weeks)                    base + other markets 2018-23  0.0424            0.0019          NaN         NaN
+ceiling (CV by weeks) base + other markets SHUFFLED (placebo) 2018-23  0.0497            0.0029          NaN         NaN
+     walk-forward W12                 base (current features) 2024-26 -0.0007               NaN       0.4857      0.0181
+     walk-forward W12                    base + other markets 2024-26  0.0018               NaN       0.5143      0.0164
+
+single cross features (monthly IC vs trade R):
+          feature  IC 2018-23  IC 2024-26
+corr_USSPX500_240     -0.0047      0.0255
+     corr_DXY_240      0.0165     -0.0250
+   gold_vs_DXY_60      0.0006      0.0162
+          DXY_z60     -0.0039     -0.0145
+       EURUSD_z60      0.0031      0.0136
+      EURUSD_z240      0.0082      0.0132
+         DXY_z240     -0.0110     -0.0130
+       USDJPY_z60     -0.0011     -0.0100
+       SILVER_z15      0.0052      0.0088
+       SILVER_z60      0.0012      0.0087
+      USDJPY_z240     -0.0058     -0.0084
+     USSPX500_z15     -0.0090     -0.0070
+gold_vs_SILVER_60     -0.0061     -0.0060
+      SILVER_z240     -0.0040      0.0056
+    USNDAQ100_z15     -0.0104     -0.0055
+    USSPX500_z240      0.0009     -0.0039
+          DXY_z15     -0.0033      0.0026
+       EURUSD_z15      0.0037     -0.0013
+   USNDAQ100_z240     -0.0019     -0.0011
+       USDJPY_z15     -0.0058      0.0009
+    USNDAQ100_z60     -0.0074      0.0006
+     USSPX500_z60     -0.0075      0.0000

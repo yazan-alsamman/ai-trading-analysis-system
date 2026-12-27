@@ -1,0 +1,4 @@
+dev_trained {'pca_explained': 0.9627, 'seconds': 47}
+dev_random {'pca_explained': 0.9794, 'seconds': 71}
+val_trained {'pca_explained': 0.9542, 'seconds': 95}
+val_random {'pca_explained': 0.977, 'seconds': 119}

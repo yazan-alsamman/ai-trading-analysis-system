@@ -1,0 +1,17 @@
+entry-1 geometry ok on 2706 of 2706 baskets
+independent re-walk: 500 of 500 baskets identical (R and number of entries)
+
+basket at 2017-05-30 14:51:00+00:00 side 1: S 1260.10 E 1264.60 leg 2.16 ATR, entry-1 close 1262.22 (52% level 1262.26), 82% level 1260.91, stop 1259.89; fill-1 1262.59 (open 1262.23, spread 0.36) -> basket R 0.515 (stored 0.515)
+   2017-05-30 14:56:00+00:00  entry 2 trigger (close)  1260.89   bar O 1261.80 H 1261.90 L 1260.71 C 1260.89 spr 0.33
+   2017-05-30 14:57:00+00:00  entry 2 fill             1261.21   bar O 1260.88 H 1261.72 L 1260.73 C 1261.53 spr 0.33
+   2017-05-30 14:57:00+00:00  entry 2 exit             1261.61   bar O 1260.88 H 1261.72 L 1260.73 C 1261.53 spr 0.33
+   2017-05-30 15:29:00+00:00  entry 1 exit             1263.40   bar O 1263.22 H 1263.62 L 1263.13 C 1263.51 spr 0.36
+
+basket at 2022-06-10 14:24:00+00:00 side -1: S 1842.62 E 1830.27 leg 2.68 ATR, entry-1 close 1836.95 (52% level 1836.69), 82% level 1840.40, stop 1843.08; fill-1 1836.95 (open 1836.95, spread 0.24) -> basket R -1.893 (stored -1.893)
+   2022-06-10 14:28:00+00:00  entry 2 trigger (close)  1840.45   bar O 1839.75 H 1840.92 L 1839.75 C 1840.45 spr 0.24
+   2022-06-10 14:29:00+00:00  entry 2 fill             1840.45   bar O 1840.45 H 1841.97 L 1840.33 C 1841.24 spr 0.24
+   2022-06-10 14:30:00+00:00  entry 1 exit             1843.08   bar O 1841.24 H 1846.34 L 1840.72 C 1846.25 spr 0.24
+   2022-06-10 14:30:00+00:00  entry 2 exit             1843.08   bar O 1841.24 H 1846.34 L 1840.72 C 1846.25 spr 0.24
+
+basket at 2017-09-14 02:26:00+00:00 side -1: S 1324.70 E 1319.17 leg 2.27 ATR, entry-1 close 1322.38 (52% level 1322.05), 82% level 1323.70, stop 1324.94; fill-1 1322.35 (open 1322.35, spread 0.37) -> basket R 0.273 (stored 0.273)
+   2017-09-14 03:10:00+00:00  entry 1 exit             1321.57   bar O 1321.30 H 1321.33 L 1321.11 C 1321.14 spr 0.39

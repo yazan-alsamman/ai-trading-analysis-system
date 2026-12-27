@@ -1,0 +1,1195 @@
+{
+ "schema": "triad-explain/0.1",
+ "chart_analysis_id": "demo-sample_no_trade_m15",
+ "symbol": "XAUUSD",
+ "timeframe": "M15",
+ "label": "demo / forward test",
+ "disclaimer": {
+  "en": "TRIAD is an automated engine in a demo / forward test. This is an explanation of its model, not a recommendation.",
+  "ar": "TRIAD محرّك آلي بمرحلة تجربة (demo / forward test). هاد شرح لقرارات الموديل، مش توصية."
+ },
+ "alignment": {
+  "ok": true,
+  "triad_candle": {
+   "open": 4149.16,
+   "high": 4152.47,
+   "low": 4142.12,
+   "close": 4142.24
+  },
+  "diff_usd": {
+   "open": 0.0,
+   "high": 0.0,
+   "low": 0.0,
+   "close": 0.0
+  },
+  "tolerance_usd": {
+   "close": 1.0,
+   "high": 2.0,
+   "low": 2.0
+  },
+  "complete": true
+ },
+ "verdict": "NO_TRADE",
+ "verdict_rule": "SIGNAL = a TRIAD brain opened a signal inside the last candle; otherwise NO_TRADE. On NO_TRADE the text must not suggest an entry.",
+ "signals_now": [],
+ "open_positions": null,
+ "context": {
+  "price": 4142.24,
+  "time_ny": "2025-11-26 10:00",
+  "session": "New York (08:30-17:00 NY)",
+  "volatility": {
+   "atr_h1_usd": 15.26,
+   "atr_d1_usd": 91.33,
+   "vol_regime": 0.84,
+   "today_range_usd": 43.89,
+   "today_range_vs_atr_d1": 0.48,
+   "expected_today": {
+    "label": "نشيط",
+    "expected_range_usd": 81.86,
+    "typical_range_usd": 70.73
+   }
+  },
+  "trend": {
+   "vs_h1_ema50_in_h1_atr": 0.63,
+   "vs_h4_ema20_in_d1_atr": 0.24,
+   "h4_ema20_slope_in_h1_atr": 1.03,
+   "move_today_in_d1_atr": 0.09,
+   "yesterday_move_in_d1_atr": -0.04,
+   "mom_15m_h1_atr": -0.45,
+   "mom_60m_h1_atr": -0.73,
+   "mom_4h_h1_atr": -1.17,
+   "position_in_yesterday_range": 0.66,
+   "note": "all signed for a BUY: > 0 = price above the average / rising"
+  },
+  "levels": [
+   {
+    "level": "h4l",
+    "name": "previous 4-hour block low",
+    "price": 4149.18,
+    "where": "above",
+    "distance_usd": 6.94,
+    "distance_h1_atr": 0.45,
+    "broken_up_today": true,
+    "broken_down_today": true
+   },
+   {
+    "level": "rnd_up",
+    "name": "round number above ($25 step)",
+    "price": 4150.0,
+    "where": "above",
+    "distance_usd": 7.76,
+    "distance_h1_atr": 0.51,
+    "broken_up_today": true,
+    "broken_down_today": false
+   },
+   {
+    "level": "pwh",
+    "name": "previous week high",
+    "price": 4132.85,
+    "where": "below",
+    "distance_usd": -9.39,
+    "distance_h1_atr": -0.62,
+    "broken_up_today": true,
+    "broken_down_today": true
+   },
+   {
+    "level": "asl",
+    "name": "Asia session low",
+    "price": 4129.64,
+    "where": "below",
+    "distance_usd": -12.6,
+    "distance_h1_atr": -0.83,
+    "broken_up_today": false,
+    "broken_down_today": false
+   },
+   {
+    "level": "pdh",
+    "name": "previous day high",
+    "price": 4159.41,
+    "where": "above",
+    "distance_usd": 17.17,
+    "distance_h1_atr": 1.13,
+    "broken_up_today": true,
+    "broken_down_today": true
+   },
+   {
+    "level": "rnd_dn",
+    "name": "round number below ($25 step)",
+    "price": 4125.0,
+    "where": "below",
+    "distance_usd": -17.24,
+    "distance_h1_atr": -1.13,
+    "broken_up_today": false,
+    "broken_down_today": false
+   },
+   {
+    "level": "h4h",
+    "name": "previous 4-hour block high",
+    "price": 4168.59,
+    "where": "above",
+    "distance_usd": 26.35,
+    "distance_h1_atr": 1.73,
+    "broken_up_today": true,
+    "broken_down_today": true
+   },
+   {
+    "level": "ash",
+    "name": "Asia session high",
+    "price": 4169.3,
+    "where": "above",
+    "distance_usd": 27.06,
+    "distance_h1_atr": 1.77,
+    "broken_up_today": true,
+    "broken_down_today": true
+   },
+   {
+    "level": "pdl",
+    "name": "previous day low",
+    "price": 4109.54,
+    "where": "below",
+    "distance_usd": -32.7,
+    "distance_h1_atr": -2.14,
+    "broken_up_today": false,
+    "broken_down_today": false
+   },
+   {
+    "level": "pwl",
+    "name": "previous week low",
+    "price": 3997.93,
+    "where": "below",
+    "distance_usd": -144.31,
+    "distance_h1_atr": -9.46,
+    "broken_up_today": false,
+    "broken_down_today": false
+   }
+  ],
+  "next_usd_high_impact": {
+   "utc": "2025-11-26T15:30Z",
+   "in_minutes": 30,
+   "events": [
+    "EIA Crude Oil Stocks Change"
+   ]
+  }
+ },
+ "conditions": [
+  {
+   "if": "a 1-minute candle CLOSES above 4149.18",
+   "level": "h4l",
+   "level_name": "previous 4-hour block low",
+   "level_price": 4149.18,
+   "side": "buy",
+   "distance_usd": 6.94,
+   "status": "already broken this way today: LEVELS takes only the first close-through, no new candidate",
+   "kind": "triad_trigger_condition"
+  },
+  {
+   "if": "a 1-minute candle CLOSES above 4150.00",
+   "level": "rnd_up",
+   "level_name": "round number above ($25 step)",
+   "level_price": 4150.0,
+   "side": "buy",
+   "distance_usd": 7.76,
+   "status": "already broken this way today: LEVELS takes only the first close-through, no new candidate",
+   "kind": "triad_trigger_condition"
+  },
+  {
+   "if": "a 1-minute candle CLOSES below 4132.85",
+   "level": "pwh",
+   "level_name": "previous week high",
+   "level_price": 4132.85,
+   "side": "sell",
+   "distance_usd": -9.39,
+   "status": "already broken this way today: LEVELS takes only the first close-through, no new candidate",
+   "kind": "triad_trigger_condition"
+  },
+  {
+   "if": "a 1-minute candle CLOSES below 4129.64",
+   "level": "asl",
+   "level_name": "Asia session low",
+   "level_price": 4129.64,
+   "side": "sell",
+   "distance_usd": -12.6,
+   "status": "would be a level-break candidate",
+   "levels": {
+    "what_if_score": 0.4317,
+    "threshold": 0.494,
+    "would_pass": false,
+    "why": {
+     "schema": "triad-why/0.1",
+     "method": "TreeSHAP (LightGBM pred_contrib, exact)",
+     "brain": "LEVELS",
+     "model": "v1.2 LightGBM classifier",
+     "output": "log_odds",
+     "base_value": -0.40896,
+     "raw_score": -0.2749,
+     "score": 0.4317,
+     "threshold": 0.49401,
+     "sum_for": 0.35752,
+     "sum_against": -0.22346,
+     "factors": [
+      {
+       "feature": "side",
+       "value": -1.0,
+       "shap": -0.07706,
+       "effect": "against",
+       "top": true,
+       "meaning": "trade direction (+1 buy, -1 sell)",
+       "meaning_ar": "اتجاه الصفقة (+1 شراء، -1 بيع)",
+       "value_text": "sell"
+      },
+      {
+       "feature": "mins",
+       "value": 959.0,
+       "shap": 0.07098,
+       "effect": "for",
+       "top": true,
+       "meaning": "minutes since the 18:00 New York reopen",
+       "meaning_ar": "الدقائق من افتتاح نيويورك 18:00",
+       "value_text": "15h59 after the NY 18:00 reopen"
+      },
+      {
+       "feature": "mom_15",
+       "value": 1.3806,
+       "shap": 0.0651,
+       "effect": "for",
+       "top": true,
+       "meaning": "15-minute move in H1 ATRs (trade-relative)",
+       "meaning_ar": "حركة آخر 15 دقيقة بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)"
+      },
+      {
+       "feature": "breaks_before",
+       "value": 16.0,
+       "shap": 0.05919,
+       "effect": "for",
+       "top": true,
+       "meaning": "how many level breaks already happened today before this one",
+       "meaning_ar": "عدد كسرات المستويات اليوم قبل هاد الكسر"
+      }
+     ],
+     "base_prob": 0.3992,
+     "prob": 0.4317,
+     "score_unit": "probability the break wins (uncalibrated)"
+    }
+   },
+   "trend": {
+    "what_if_score": -0.1912,
+    "threshold": 0.4628,
+    "would_pass": false,
+    "why": {
+     "schema": "triad-why/0.1",
+     "method": "TreeSHAP (LightGBM pred_contrib, exact)",
+     "brain": "TREND",
+     "model": "INTRA-5 C+D, 3 LightGBM regressions, month 2026-11",
+     "output": "expected_net_R",
+     "base_value": -0.01898,
+     "raw_score": -0.19118,
+     "score": -0.19118,
+     "threshold": 0.4628,
+     "sum_for": 0.17166,
+     "sum_against": -0.34385,
+     "factors": [
+      {
+       "feature": "mom_15",
+       "value": 1.3806,
+       "shap": -0.12877,
+       "effect": "against",
+       "top": true,
+       "meaning": "15-minute move in H1 ATRs (trade-relative)",
+       "meaning_ar": "حركة آخر 15 دقيقة بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)"
+      },
+      {
+       "feature": "slope_h4",
+       "value": -1.0295,
+       "shap": -0.11075,
+       "effect": "against",
+       "top": true,
+       "meaning": "slope of the H4 EMA20, in H1 ATRs (trade-relative)",
+       "meaning_ar": "ميل EMA20 على 4 ساعات، بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)"
+      },
+      {
+       "feature": "prev_day_ret",
+       "value": 0.0351,
+       "shap": -0.04857,
+       "effect": "against",
+       "top": true,
+       "meaning": "yesterday's move ÷ daily ATR (trade-relative)",
+       "meaning_ar": "حركة مبارح ÷ ATR اليوم (نسبةً لاتجاه الصفقة)"
+      },
+      {
+       "feature": "vol_regime",
+       "value": 0.8419,
+       "shap": 0.04268,
+       "effect": "for",
+       "top": true,
+       "meaning": "H1 ATR ÷ its 20-day median (>1 = more volatile than usual)",
+       "meaning_ar": "ATR الساعة ÷ وسيطه لآخر 20 يوم (أكبر من 1 = تذبذب أعلى من العادي)"
+      }
+     ],
+     "score_unit": "expected net R"
+    }
+   },
+   "kind": "triad_trigger_condition"
+  },
+  {
+   "if": "a 1-minute candle CLOSES below 4125.00",
+   "level": "rnd_dn",
+   "level_name": "round number below ($25 step)",
+   "level_price": 4125.0,
+   "side": "sell",
+   "distance_usd": -17.24,
+   "status": "would be a level-break candidate",
+   "levels": {
+    "what_if_score": 0.3999,
+    "threshold": 0.494,
+    "would_pass": false,
+    "why": {
+     "schema": "triad-why/0.1",
+     "method": "TreeSHAP (LightGBM pred_contrib, exact)",
+     "brain": "LEVELS",
+     "model": "v1.2 LightGBM classifier",
+     "output": "log_odds",
+     "base_value": -0.40896,
+     "raw_score": -0.40589,
+     "score": 0.3999,
+     "threshold": 0.49401,
+     "sum_for": 0.27866,
+     "sum_against": -0.27559,
+     "factors": [
+      {
+       "feature": "side",
+       "value": -1.0,
+       "shap": -0.08092,
+       "effect": "against",
+       "top": true,
+       "meaning": "trade direction (+1 buy, -1 sell)",
+       "meaning_ar": "اتجاه الصفقة (+1 شراء، -1 بيع)",
+       "value_text": "sell"
+      },
+      {
+       "feature": "mins",
+       "value": 959.0,
+       "shap": 0.07711,
+       "effect": "for",
+       "top": true,
+       "meaning": "minutes since the 18:00 New York reopen",
+       "meaning_ar": "الدقائق من افتتاح نيويورك 18:00",
+       "value_text": "15h59 after the NY 18:00 reopen"
+      },
+      {
+       "feature": "breaks_before",
+       "value": 16.0,
+       "shap": 0.05346,
+       "effect": "for",
+       "top": true,
+       "meaning": "how many level breaks already happened today before this one",
+       "meaning_ar": "عدد كسرات المستويات اليوم قبل هاد الكسر"
+      },
+      {
+       "feature": "mom_15",
+       "value": 1.6847,
+       "shap": 0.05261,
+       "effect": "for",
+       "top": true,
+       "meaning": "15-minute move in H1 ATRs (trade-relative)",
+       "meaning_ar": "حركة آخر 15 دقيقة بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)"
+      }
+     ],
+     "base_prob": 0.3992,
+     "prob": 0.3999,
+     "score_unit": "probability the break wins (uncalibrated)"
+    }
+   },
+   "trend": {
+    "what_if_score": -0.2052,
+    "threshold": 0.4628,
+    "would_pass": false,
+    "why": {
+     "schema": "triad-why/0.1",
+     "method": "TreeSHAP (LightGBM pred_contrib, exact)",
+     "brain": "TREND",
+     "model": "INTRA-5 C+D, 3 LightGBM regressions, month 2026-11",
+     "output": "expected_net_R",
+     "base_value": -0.01898,
+     "raw_score": -0.20522,
+     "score": -0.20522,
+     "threshold": 0.4628,
+     "sum_for": 0.18191,
+     "sum_against": -0.36814,
+     "factors": [
+      {
+       "feature": "mom_15",
+       "value": 1.6847,
+       "shap": -0.13734,
+       "effect": "against",
+       "top": true,
+       "meaning": "15-minute move in H1 ATRs (trade-relative)",
+       "meaning_ar": "حركة آخر 15 دقيقة بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)"
+      },
+      {
+       "feature": "slope_h4",
+       "value": -1.0295,
+       "shap": -0.11325,
+       "effect": "against",
+       "top": true,
+       "meaning": "slope of the H4 EMA20, in H1 ATRs (trade-relative)",
+       "meaning_ar": "ميل EMA20 على 4 ساعات، بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)"
+      },
+      {
+       "feature": "vol_regime",
+       "value": 0.8419,
+       "shap": 0.0389,
+       "effect": "for",
+       "top": true,
+       "meaning": "H1 ATR ÷ its 20-day median (>1 = more volatile than usual)",
+       "meaning_ar": "ATR الساعة ÷ وسيطه لآخر 20 يوم (أكبر من 1 = تذبذب أعلى من العادي)"
+      },
+      {
+       "feature": "mom_240",
+       "value": 2.3984,
+       "shap": -0.03443,
+       "effect": "against",
+       "top": true,
+       "meaning": "4-hour move in H1 ATRs (trade-relative)",
+       "meaning_ar": "حركة آخر 4 ساعات بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)"
+      }
+     ],
+     "score_unit": "expected net R"
+    }
+   },
+   "kind": "triad_trigger_condition"
+  }
+ ],
+ "conditions_note": "TRIAD's own trigger rules (a 1-minute CLOSE through a level), with the score it would give if that happened now. A description of the engine, not an entry suggestion.",
+ "range": {
+  "start_utc": "2025-11-23T15:00:00Z",
+  "end_utc": "2025-11-26T15:00:00Z",
+  "minutes": 4320,
+  "brains": {
+   "LEVELS": {
+    "signals": [],
+    "near_misses": [
+     {
+      "time_ny": "22:08",
+      "side": "buy",
+      "score": 0.47849,
+      "gap": -0.01552,
+      "level": "h4h",
+      "top": [
+       {
+        "feature": "side",
+        "meaning": "trade direction (+1 buy, -1 sell)",
+        "meaning_ar": "اتجاه الصفقة (+1 شراء، -1 بيع)",
+        "value": "buy",
+        "shap": 0.10922,
+        "effect": "for"
+       },
+       {
+        "feature": "pos_in_prev_day",
+        "meaning": "position inside yesterday's range, trade-relative (0 = yesterday's extreme against the trade, 1 = the extreme with it, > 1 = already beyond it)",
+        "meaning_ar": "مكان السعر بمدى مبارح نسبةً للصفقة (0 = الطرف العكسي، 1 = الطرف مع الصفقة، أكبر من 1 = تجاوزه)",
+        "value": 1.1552,
+        "shap": 0.09809,
+        "effect": "for"
+       },
+       {
+        "feature": "spread_rel",
+        "meaning": "spread ÷ its 1-day median (>1 = wider than usual)",
+        "meaning_ar": "السبريد ÷ وسيطه لآخر يوم (أكبر من 1 = أعرض من العادي)",
+        "value": 1.5833,
+        "shap": 0.09412,
+        "effect": "for"
+       }
+      ]
+     },
+     {
+      "time_ny": "06:33",
+      "side": "buy",
+      "score": 0.47826,
+      "gap": -0.01575,
+      "level": "ash",
+      "top": [
+       {
+        "feature": "pos_in_prev_day",
+        "meaning": "position inside yesterday's range, trade-relative (0 = yesterday's extreme against the trade, 1 = the extreme with it, > 1 = already beyond it)",
+        "meaning_ar": "مكان السعر بمدى مبارح نسبةً للصفقة (0 = الطرف العكسي، 1 = الطرف مع الصفقة، أكبر من 1 = تجاوزه)",
+        "value": 1.2198,
+        "shap": 0.10902,
+        "effect": "for"
+       },
+       {
+        "feature": "slope_h4",
+        "meaning": "slope of the H4 EMA20, in H1 ATRs (trade-relative)",
+        "meaning_ar": "ميل EMA20 على 4 ساعات، بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)",
+        "value": 0.9084,
+        "shap": 0.07523,
+        "effect": "for"
+       },
+       {
+        "feature": "day_move",
+        "meaning": "move since today's open ÷ daily ATR (trade-relative)",
+        "meaning_ar": "الحركة من افتتاح اليوم ÷ ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": 0.3931,
+        "shap": -0.07235,
+        "effect": "against"
+       }
+      ]
+     },
+     {
+      "time_ny": "21:38",
+      "side": "buy",
+      "score": 0.45358,
+      "gap": -0.04043,
+      "level": "rnd_up",
+      "top": [
+       {
+        "feature": "side",
+        "meaning": "trade direction (+1 buy, -1 sell)",
+        "meaning_ar": "اتجاه الصفقة (+1 شراء، -1 بيع)",
+        "value": "buy",
+        "shap": 0.09847,
+        "effect": "for"
+       },
+       {
+        "feature": "room",
+        "meaning": "distance to the next known level ahead of the trade, in H1 ATRs (max 5)",
+        "meaning_ar": "المسافة لأقرب مستوى قدّام الصفقة، بوحدات ATR الساعة (أقصى 5)",
+        "value": 0.1529,
+        "shap": 0.08727,
+        "effect": "for"
+       },
+       {
+        "feature": "spread_rel",
+        "meaning": "spread ÷ its 1-day median (>1 = wider than usual)",
+        "meaning_ar": "السبريد ÷ وسيطه لآخر يوم (أكبر من 1 = أعرض من العادي)",
+        "value": 1.5833,
+        "shap": 0.06359,
+        "effect": "for"
+       }
+      ]
+     }
+    ],
+    "summary": {
+     "signals": 0,
+     "candidate_minutes_without_signal": 51,
+     "blocked_minutes": 0,
+     "closest_gap": -0.01552
+    }
+   },
+   "TREND": {
+    "signals": [
+     {
+      "time_ny": "23:39",
+      "side": "buy",
+      "score": 0.4949,
+      "threshold": 0.4628,
+      "top": [
+       {
+        "feature": "prev_day_ret",
+        "meaning": "yesterday's move ÷ daily ATR (trade-relative)",
+        "meaning_ar": "حركة مبارح ÷ ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": -0.1064,
+        "shap": 0.21686,
+        "effect": "for"
+       },
+       {
+        "feature": "pos_in_prev_day",
+        "meaning": "position inside yesterday's range, trade-relative (0 = yesterday's extreme against the trade, 1 = the extreme with it, > 1 = already beyond it)",
+        "meaning_ar": "مكان السعر بمدى مبارح نسبةً للصفقة (0 = الطرف العكسي، 1 = الطرف مع الصفقة، أكبر من 1 = تجاوزه)",
+        "value": 0.324,
+        "shap": 0.09586,
+        "effect": "for"
+       },
+       {
+        "feature": "h1_vs_d1_atr",
+        "meaning": "H1 ATR ÷ daily ATR",
+        "meaning_ar": "ATR الساعة ÷ ATR اليوم",
+        "value": 0.2159,
+        "shap": 0.07614,
+        "effect": "for"
+       }
+      ]
+     },
+     {
+      "time_ny": "01:10",
+      "side": "buy",
+      "score": 0.501,
+      "threshold": 0.4628,
+      "top": [
+       {
+        "feature": "prev_day_ret",
+        "meaning": "yesterday's move ÷ daily ATR (trade-relative)",
+        "meaning_ar": "حركة مبارح ÷ ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": -0.1064,
+        "shap": 0.22036,
+        "effect": "for"
+       },
+       {
+        "feature": "pos_in_prev_day",
+        "meaning": "position inside yesterday's range, trade-relative (0 = yesterday's extreme against the trade, 1 = the extreme with it, > 1 = already beyond it)",
+        "meaning_ar": "مكان السعر بمدى مبارح نسبةً للصفقة (0 = الطرف العكسي، 1 = الطرف مع الصفقة، أكبر من 1 = تجاوزه)",
+        "value": 0.3739,
+        "shap": 0.09546,
+        "effect": "for"
+       },
+       {
+        "feature": "h1_vs_d1_atr",
+        "meaning": "H1 ATR ÷ daily ATR",
+        "meaning_ar": "ATR الساعة ÷ ATR اليوم",
+        "value": 0.2104,
+        "shap": 0.08066,
+        "effect": "for"
+       }
+      ]
+     },
+     {
+      "time_ny": "01:31",
+      "side": "buy",
+      "score": 0.4944,
+      "threshold": 0.4628,
+      "top": [
+       {
+        "feature": "prev_day_ret",
+        "meaning": "yesterday's move ÷ daily ATR (trade-relative)",
+        "meaning_ar": "حركة مبارح ÷ ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": -0.1064,
+        "shap": 0.2198,
+        "effect": "for"
+       },
+       {
+        "feature": "pos_in_prev_day",
+        "meaning": "position inside yesterday's range, trade-relative (0 = yesterday's extreme against the trade, 1 = the extreme with it, > 1 = already beyond it)",
+        "meaning_ar": "مكان السعر بمدى مبارح نسبةً للصفقة (0 = الطرف العكسي، 1 = الطرف مع الصفقة، أكبر من 1 = تجاوزه)",
+        "value": 0.3915,
+        "shap": 0.09426,
+        "effect": "for"
+       },
+       {
+        "feature": "h1_vs_d1_atr",
+        "meaning": "H1 ATR ÷ daily ATR",
+        "meaning_ar": "ATR الساعة ÷ ATR اليوم",
+        "value": 0.2104,
+        "shap": 0.07807,
+        "effect": "for"
+       }
+      ]
+     },
+     {
+      "time_ny": "21:08",
+      "side": "sell",
+      "score": 0.4671,
+      "threshold": 0.4628,
+      "top": [
+       {
+        "feature": "slope_h4",
+        "meaning": "slope of the H4 EMA20, in H1 ATRs (trade-relative)",
+        "meaning_ar": "ميل EMA20 على 4 ساعات، بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)",
+        "value": -0.7824,
+        "shap": 0.18757,
+        "effect": "for"
+       },
+       {
+        "feature": "trend_h4",
+        "meaning": "price minus H4 EMA20, in daily ATRs (trade-relative)",
+        "meaning_ar": "السعر ناقص EMA20 على 4 ساعات، بوحدات ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": -0.596,
+        "shap": 0.16518,
+        "effect": "for"
+       },
+       {
+        "feature": "mins",
+        "meaning": "minutes since the 18:00 New York reopen",
+        "meaning_ar": "الدقائق من افتتاح نيويورك 18:00",
+        "value": "3h07 after the NY 18:00 reopen",
+        "shap": 0.04211,
+        "effect": "for"
+       }
+      ]
+     },
+     {
+      "time_ny": "07:52",
+      "side": "buy",
+      "score": 0.5032,
+      "threshold": 0.4628,
+      "top": [
+       {
+        "feature": "slope_h4",
+        "meaning": "slope of the H4 EMA20, in H1 ATRs (trade-relative)",
+        "meaning_ar": "ميل EMA20 على 4 ساعات، بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)",
+        "value": 1.0653,
+        "shap": 0.36264,
+        "effect": "for"
+       },
+       {
+        "feature": "prev_day_ret",
+        "meaning": "yesterday's move ÷ daily ATR (trade-relative)",
+        "meaning_ar": "حركة مبارح ÷ ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": -0.0351,
+        "shap": 0.11124,
+        "effect": "for"
+       },
+       {
+        "feature": "day_move",
+        "meaning": "move since today's open ÷ daily ATR (trade-relative)",
+        "meaning_ar": "الحركة من افتتاح اليوم ÷ ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": 0.2056,
+        "shap": 0.06913,
+        "effect": "for"
+       }
+      ]
+     }
+    ],
+    "near_misses": [
+     {
+      "time_ny": "20:25",
+      "side": "sell",
+      "score": 0.46256,
+      "gap": -0.00024,
+      "top": [
+       {
+        "feature": "slope_h4",
+        "meaning": "slope of the H4 EMA20, in H1 ATRs (trade-relative)",
+        "meaning_ar": "ميل EMA20 على 4 ساعات، بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)",
+        "value": -0.781,
+        "shap": 0.18578,
+        "effect": "for"
+       },
+       {
+        "feature": "trend_h4",
+        "meaning": "price minus H4 EMA20, in daily ATRs (trade-relative)",
+        "meaning_ar": "السعر ناقص EMA20 على 4 ساعات، بوحدات ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": -0.4749,
+        "shap": 0.14117,
+        "effect": "for"
+       },
+       {
+        "feature": "mins",
+        "meaning": "minutes since the 18:00 New York reopen",
+        "meaning_ar": "الدقائق من افتتاح نيويورك 18:00",
+        "value": "2h24 after the NY 18:00 reopen",
+        "shap": 0.04528,
+        "effect": "for"
+       }
+      ]
+     },
+     {
+      "time_ny": "19:29",
+      "side": "sell",
+      "score": 0.45786,
+      "gap": -0.00494,
+      "top": [
+       {
+        "feature": "trend_h4",
+        "meaning": "price minus H4 EMA20, in daily ATRs (trade-relative)",
+        "meaning_ar": "السعر ناقص EMA20 على 4 ساعات، بوحدات ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": -0.5867,
+        "shap": 0.17702,
+        "effect": "for"
+       },
+       {
+        "feature": "slope_h4",
+        "meaning": "slope of the H4 EMA20, in H1 ATRs (trade-relative)",
+        "meaning_ar": "ميل EMA20 على 4 ساعات، بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)",
+        "value": -0.7806,
+        "shap": 0.16708,
+        "effect": "for"
+       },
+       {
+        "feature": "mins",
+        "meaning": "minutes since the 18:00 New York reopen",
+        "meaning_ar": "الدقائق من افتتاح نيويورك 18:00",
+        "value": "1h28 after the NY 18:00 reopen",
+        "shap": 0.05532,
+        "effect": "for"
+       }
+      ]
+     },
+     {
+      "time_ny": "20:12",
+      "side": "buy",
+      "score": 0.45457,
+      "gap": -0.00823,
+      "top": [
+       {
+        "feature": "prev_day_ret",
+        "meaning": "yesterday's move ÷ daily ATR (trade-relative)",
+        "meaning_ar": "حركة مبارح ÷ ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": -0.1064,
+        "shap": 0.20535,
+        "effect": "for"
+       },
+       {
+        "feature": "pos_in_prev_day",
+        "meaning": "position inside yesterday's range, trade-relative (0 = yesterday's extreme against the trade, 1 = the extreme with it, > 1 = already beyond it)",
+        "meaning_ar": "مكان السعر بمدى مبارح نسبةً للصفقة (0 = الطرف العكسي، 1 = الطرف مع الصفقة، أكبر من 1 = تجاوزه)",
+        "value": 0.3807,
+        "shap": 0.08943,
+        "effect": "for"
+       },
+       {
+        "feature": "trend_h4",
+        "meaning": "price minus H4 EMA20, in daily ATRs (trade-relative)",
+        "meaning_ar": "السعر ناقص EMA20 على 4 ساعات، بوحدات ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": -0.1964,
+        "shap": 0.07196,
+        "effect": "for"
+       }
+      ]
+     }
+    ],
+    "summary": {
+     "signals": 5,
+     "candidate_minutes_without_signal": 144,
+     "blocked_minutes": 0,
+     "closest_gap": -0.00024
+    }
+   },
+   "SWARM": {
+    "signals": [
+     {
+      "time_ny": "23:48",
+      "side": "buy",
+      "family": "PREVBAR",
+      "score": 0.6121,
+      "threshold": 0.6048,
+      "top": [
+       {
+        "feature": "prev_day_ret",
+        "meaning": "yesterday's move ÷ daily ATR (trade-relative)",
+        "meaning_ar": "حركة مبارح ÷ ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": -0.1064,
+        "shap": 0.28413,
+        "effect": "for"
+       },
+       {
+        "feature": "behind_1",
+        "meaning": "distance to the nearest level behind the trade, in H1 ATRs (max 5)",
+        "meaning_ar": "المسافة لأقرب مستوى ورا الصفقة، بوحدات ATR الساعة (أقصى 5)",
+        "value": 0.129,
+        "shap": 0.08488,
+        "effect": "for"
+       },
+       {
+        "feature": "slope_h4",
+        "meaning": "slope of the H4 EMA20, in H1 ATRs (trade-relative)",
+        "meaning_ar": "ميل EMA20 على 4 ساعات، بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)",
+        "value": -0.099,
+        "shap": 0.06586,
+        "effect": "for"
+       }
+      ]
+     },
+     {
+      "time_ny": "00:50",
+      "side": "buy",
+      "family": "PREVBAR",
+      "score": 0.6468,
+      "threshold": 0.6048,
+      "top": [
+       {
+        "feature": "prev_day_ret",
+        "meaning": "yesterday's move ÷ daily ATR (trade-relative)",
+        "meaning_ar": "حركة مبارح ÷ ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": -0.1064,
+        "shap": 0.29238,
+        "effect": "for"
+       },
+       {
+        "feature": "mom_240",
+        "meaning": "4-hour move in H1 ATRs (trade-relative)",
+        "meaning_ar": "حركة آخر 4 ساعات بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)",
+        "value": -0.5451,
+        "shap": 0.06705,
+        "effect": "for"
+       },
+       {
+        "feature": "slope_h4",
+        "meaning": "slope of the H4 EMA20, in H1 ATRs (trade-relative)",
+        "meaning_ar": "ميل EMA20 على 4 ساعات، بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)",
+        "value": -0.0993,
+        "shap": 0.06437,
+        "effect": "for"
+       }
+      ]
+     },
+     {
+      "time_ny": "04:08",
+      "side": "buy",
+      "family": "PREVBAR",
+      "score": 0.6513,
+      "threshold": 0.6048,
+      "top": [
+       {
+        "feature": "prev_day_ret",
+        "meaning": "yesterday's move ÷ daily ATR (trade-relative)",
+        "meaning_ar": "حركة مبارح ÷ ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": -0.1064,
+        "shap": 0.30898,
+        "effect": "for"
+       },
+       {
+        "feature": "stop_atr",
+        "meaning": "the fixed $15 stop ÷ H1 ATR",
+        "meaning_ar": "الستوب الثابت $15 ÷ ATR الساعة",
+        "value": 0.7947,
+        "shap": 0.09581,
+        "effect": "for"
+       },
+       {
+        "feature": "slope_h4",
+        "meaning": "slope of the H4 EMA20, in H1 ATRs (trade-relative)",
+        "meaning_ar": "ميل EMA20 على 4 ساعات، بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)",
+        "value": -0.1215,
+        "shap": 0.08275,
+        "effect": "for"
+       }
+      ]
+     },
+     {
+      "time_ny": "07:44",
+      "side": "buy",
+      "family": "LEVEL",
+      "score": 0.6878,
+      "threshold": 0.6048,
+      "top": [
+       {
+        "feature": "prev_day_ret",
+        "meaning": "yesterday's move ÷ daily ATR (trade-relative)",
+        "meaning_ar": "حركة مبارح ÷ ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": -0.1064,
+        "shap": 0.1726,
+        "effect": "for"
+       },
+       {
+        "feature": "stop_atr",
+        "meaning": "the fixed $15 stop ÷ H1 ATR",
+        "meaning_ar": "الستوب الثابت $15 ÷ ATR الساعة",
+        "value": 0.8356,
+        "shap": 0.11275,
+        "effect": "for"
+       },
+       {
+        "feature": "slope_h4",
+        "meaning": "slope of the H4 EMA20, in H1 ATRs (trade-relative)",
+        "meaning_ar": "ميل EMA20 على 4 ساعات، بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)",
+        "value": -0.1428,
+        "shap": 0.08294,
+        "effect": "for"
+       }
+      ]
+     },
+     {
+      "time_ny": "07:57",
+      "side": "buy",
+      "family": "LEVEL",
+      "score": 0.7053,
+      "threshold": 0.6048,
+      "top": [
+       {
+        "feature": "prev_day_ret",
+        "meaning": "yesterday's move ÷ daily ATR (trade-relative)",
+        "meaning_ar": "حركة مبارح ÷ ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": -0.1064,
+        "shap": 0.18307,
+        "effect": "for"
+       },
+       {
+        "feature": "stop_atr",
+        "meaning": "the fixed $15 stop ÷ H1 ATR",
+        "meaning_ar": "الستوب الثابت $15 ÷ ATR الساعة",
+        "value": 0.8356,
+        "shap": 0.11102,
+        "effect": "for"
+       },
+       {
+        "feature": "slope_h4",
+        "meaning": "slope of the H4 EMA20, in H1 ATRs (trade-relative)",
+        "meaning_ar": "ميل EMA20 على 4 ساعات، بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)",
+        "value": -0.1428,
+        "shap": 0.08681,
+        "effect": "for"
+       }
+      ]
+     },
+     {
+      "time_ny": "08:08",
+      "side": "buy",
+      "family": "LEVEL",
+      "score": 0.6344,
+      "threshold": 0.6048,
+      "top": [
+       {
+        "feature": "prev_day_ret",
+        "meaning": "yesterday's move ÷ daily ATR (trade-relative)",
+        "meaning_ar": "حركة مبارح ÷ ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": -0.1064,
+        "shap": 0.17256,
+        "effect": "for"
+       },
+       {
+        "feature": "stop_atr",
+        "meaning": "the fixed $15 stop ÷ H1 ATR",
+        "meaning_ar": "الستوب الثابت $15 ÷ ATR الساعة",
+        "value": 0.8348,
+        "shap": 0.09835,
+        "effect": "for"
+       },
+       {
+        "feature": "day_range_rel",
+        "meaning": "today's high-low range ÷ daily ATR (how much of a normal day is already used)",
+        "meaning_ar": "مدى اليوم لهلق ÷ ATR اليوم (قديش استُهلك من يوم عادي)",
+        "value": 0.4681,
+        "shap": 0.07958,
+        "effect": "for"
+       }
+      ]
+     },
+     {
+      "time_ny": "21:54",
+      "side": "buy",
+      "family": "DAYEXT",
+      "score": 0.6871,
+      "threshold": 0.6048,
+      "top": [
+       {
+        "feature": "trend_h4",
+        "meaning": "price minus H4 EMA20, in daily ATRs (trade-relative)",
+        "meaning_ar": "السعر ناقص EMA20 على 4 ساعات، بوحدات ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": 0.6758,
+        "shap": 0.18988,
+        "effect": "for"
+       },
+       {
+        "feature": "prev_day_ret",
+        "meaning": "yesterday's move ÷ daily ATR (trade-relative)",
+        "meaning_ar": "حركة مبارح ÷ ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": -0.0351,
+        "shap": 0.13981,
+        "effect": "for"
+       },
+       {
+        "feature": "trend_h1",
+        "meaning": "price minus H1 EMA50, in H1 ATRs (trade-relative)",
+        "meaning_ar": "السعر ناقص EMA50 على الساعة، بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)",
+        "value": 3.1452,
+        "shap": 0.0838,
+        "effect": "for"
+       }
+      ]
+     }
+    ],
+    "near_misses": [
+     {
+      "time_ny": "07:43",
+      "side": "buy",
+      "score": 0.59651,
+      "gap": -0.0083,
+      "reason": "below threshold",
+      "family": "LEVEL",
+      "top": [
+       {
+        "feature": "prev_day_ret",
+        "meaning": "yesterday's move ÷ daily ATR (trade-relative)",
+        "meaning_ar": "حركة مبارح ÷ ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": -0.1064,
+        "shap": 0.17367,
+        "effect": "for"
+       },
+       {
+        "feature": "ahead_1",
+        "meaning": "distance to the nearest level ahead of the trade, in H1 ATRs (max 5)",
+        "meaning_ar": "المسافة لأقرب مستوى قدّام الصفقة، بوحدات ATR الساعة (أقصى 5)",
+        "value": 0.0045,
+        "shap": -0.11504,
+        "effect": "against"
+       },
+       {
+        "feature": "stop_atr",
+        "meaning": "the fixed $15 stop ÷ H1 ATR",
+        "meaning_ar": "الستوب الثابت $15 ÷ ATR الساعة",
+        "value": 0.8356,
+        "shap": 0.11133,
+        "effect": "for"
+       }
+      ]
+     },
+     {
+      "time_ny": "21:26",
+      "side": "buy",
+      "score": 0.58122,
+      "gap": -0.02359,
+      "reason": "below threshold",
+      "family": "DAYEXT",
+      "top": [
+       {
+        "feature": "trend_h4",
+        "meaning": "price minus H4 EMA20, in daily ATRs (trade-relative)",
+        "meaning_ar": "السعر ناقص EMA20 على 4 ساعات، بوحدات ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": 0.6177,
+        "shap": 0.14092,
+        "effect": "for"
+       },
+       {
+        "feature": "prev_day_ret",
+        "meaning": "yesterday's move ÷ daily ATR (trade-relative)",
+        "meaning_ar": "حركة مبارح ÷ ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": -0.0351,
+        "shap": 0.1268,
+        "effect": "for"
+       },
+       {
+        "feature": "mom_60",
+        "meaning": "60-minute move in H1 ATRs (trade-relative)",
+        "meaning_ar": "حركة آخر ساعة بوحدات ATR الساعة (نسبةً لاتجاه الصفقة)",
+        "value": 0.9479,
+        "shap": 0.07553,
+        "effect": "for"
+       }
+      ]
+     },
+     {
+      "time_ny": "22:11",
+      "side": "buy",
+      "score": 0.57612,
+      "gap": -0.02869,
+      "reason": "below threshold",
+      "family": "LEVEL",
+      "top": [
+       {
+        "feature": "trend_h4",
+        "meaning": "price minus H4 EMA20, in daily ATRs (trade-relative)",
+        "meaning_ar": "السعر ناقص EMA20 على 4 ساعات، بوحدات ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": 0.6712,
+        "shap": 0.2366,
+        "effect": "for"
+       },
+       {
+        "feature": "prev_day_ret",
+        "meaning": "yesterday's move ÷ daily ATR (trade-relative)",
+        "meaning_ar": "حركة مبارح ÷ ATR اليوم (نسبةً لاتجاه الصفقة)",
+        "value": -0.0351,
+        "shap": 0.12383,
+        "effect": "for"
+       },
+       {
+        "feature": "noise",
+        "meaning": "M5 ATR ÷ the $15 stop",
+        "meaning_ar": "ATR الخمس دقائق ÷ الستوب $15",
+        "value": 0.2852,
+        "shap": 0.0921,
+        "effect": "for"
+       }
+      ]
+     }
+    ],
+    "summary": {
+     "signals": 7,
+     "candidate_minutes_without_signal": 248,
+     "blocked_minutes": 1,
+     "closest_gap": -0.0083
+    }
+   }
+  }
+ },
+ "latency_ms": 4752,
+ "sample_note": "Sample from 2025 data with models of 2026-11 (seen data); SWARM old-strategy consensus off here."
+}

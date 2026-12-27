@@ -1,0 +1,41 @@
+=== Trial 6 run 2026-12-07 15:55:54.430566  prereg 3e20df2d89b328eb (matches frozen)
+COMPRESS trades 2019-26H1: 449 (1.16/week); setup days 596, placebo pool 1318
+
+COMPRESS alone (R per trade):
+                  size   mean    win%  cost x2 mean
+win                                                
+OLD 2019-23        290  0.138  46.897         0.031
+RECENT 2024-26H1   159  0.125  45.912         0.065
+ALL                449  0.133  46.548         0.043
+by year:
+entry_time    2019    2020    2021    2022    2023    2024    2025    2026
+size        58.000  62.000  56.000  61.000  53.000  52.000  71.000  36.000
+mean         0.117   0.226   0.179   0.061   0.103   0.154   0.185  -0.035
+sum          6.773  14.042  10.038   3.726   5.448   7.999  13.147  -1.250
+
+books (daily R by entry day, all trading days):
+                              active_days  total_R  max_dd_R  ret/dd  t_day  pos_days%  R_wo_top10%days  pos_months%  daily_SR_ann
+LEVELS                ALL           395.0  248.482   -16.745  14.839  4.183     55.190          -30.766       60.000         1.485
+                      OLD           220.0  156.833   -12.170  12.887  3.638     54.545            1.287       56.667         1.572
+                      RECENT        175.0   91.649   -16.745   5.473  2.239     56.000          -31.828       66.667         1.389
+COMPRESS (1R)         ALL           449.0   59.923   -10.523   5.695  2.263     46.548           -7.346       62.222         0.814
+                      OLD           290.0   40.028   -10.523   3.804  1.875     46.897           -3.083       60.000         0.826
+                      RECENT        159.0   19.896    -9.269   2.146  1.265     45.912           -4.084       66.667         0.790
+LEVELS + 0.5 COMPRESS ALL           795.0  278.444   -13.663  20.380  4.526     50.566         -109.617       67.778         1.622
+                      OLD           490.0  176.847   -13.663  12.944  3.925     50.204          -51.145       68.333         1.719
+                      RECENT        305.0  101.597   -12.231   8.307  2.421     51.148          -57.616       66.667         1.508
+LEVELS + 1.0 COMPRESS ALL           795.0  308.406   -18.377  16.782  4.693     50.440          -85.451       70.000         1.681
+                      OLD           490.0  196.861   -18.377  10.712  4.042     50.408          -32.350       71.667         1.769
+                      RECENT        305.0  111.544   -12.537   8.897  2.524     50.492          -50.772       66.667         1.572
+
+correlation daily +0.011, monthly -0.120; LEVELS losing months 35: COMPRESS +23.4R there, positive in 71%
+placebo (no-setup-day breakouts, same yearly counts) mean R: median -0.0823 p95 -0.0205 p99 +0.0118; all no-setup breakouts mean -0.0982 (n 944)
+
+criteria:
+  [P] C1 COMPRESS >0 OLD & RECENT, > placebo p95
+  [P] C2 corr daily & monthly <= 0.10
+  [P] C3 combined ret/dd > LEVELS & pos months >= LEVELS (OLD, RECENT)
+  [P] C4 COMPRESS cost x2 mean > 0
+  [F] C5 combined pos months >= 70% & R w/o top10% days > 0 (ALL, RECENT)
+
+=== VERDICT trial 6: USEFUL PARTNER   (total 17s)

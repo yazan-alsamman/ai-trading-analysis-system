@@ -1,0 +1,33 @@
+=== arm C split 2026-12-09 20:20:32.961513 (descriptive follow-up, not part of the frozen decision)
+real trades 1456; with before-twins 1361, with after-twins 1290, with both 1218
+columns: n | real mean | twin mean | paired diff | 95% CI (day bootstrap)
+
+--- 2019-23
+all                          net   n  833 | real +0.197 | twin +0.091 | diff +0.106 [+0.048, +0.161]
+all                          gross n  833 | real +0.265 | twin +0.161 | diff +0.104 [+0.051, +0.156]
+before                       net   n  778 | real +0.204 | twin +0.103 | diff +0.101 [+0.028, +0.178]
+before                       gross n  778 | real +0.268 | twin +0.175 | diff +0.094 [+0.021, +0.163]
+before [trades with both]    net   n  715 | real +0.211 | twin +0.116 | diff +0.095 [+0.017, +0.176]
+before [trades with both]    gross n  715 | real +0.276 | twin +0.187 | diff +0.089 [+0.012, +0.166]
+after                        net   n  770 | real +0.202 | twin +0.096 | diff +0.107 [+0.048, +0.173]
+after                        gross n  770 | real +0.272 | twin +0.164 | diff +0.107 [+0.048, +0.172]
+after [trades with both]     net   n  715 | real +0.211 | twin +0.085 | diff +0.125 [+0.059, +0.192]
+after [trades with both]     gross n  715 | real +0.276 | twin +0.154 | diff +0.121 [+0.059, +0.190]
+by family (AFTER twins, net): ASIA n 126 +0.199, H4 n 478 +0.070, PD n 61 -0.027, PW n 28 +0.461, ROUND n 77 +0.162
+by family (ALL twins, net):   ASIA n 132 +0.123, H4 n 509 +0.070, PD n 70 +0.058, PW n 34 +0.424, ROUND n 88 +0.201
+cost in R: real 0.068, twins (all) 0.070
+
+--- 2024-26/6
+all                          net   n  600 | real +0.126 | twin +0.150 | diff -0.024 [-0.096, +0.044]
+all                          gross n  600 | real +0.152 | twin +0.172 | diff -0.019 [-0.088, +0.048]
+before                       net   n  583 | real +0.122 | twin +0.171 | diff -0.049 [-0.148, +0.045]
+before                       gross n  583 | real +0.149 | twin +0.192 | diff -0.043 [-0.140, +0.055]
+before [trades with both]    net   n  503 | real +0.134 | twin +0.158 | diff -0.024 [-0.131, +0.076]
+before [trades with both]    gross n  503 | real +0.163 | twin +0.180 | diff -0.017 [-0.117, +0.085]
+after                        net   n  520 | real +0.137 | twin +0.110 | diff +0.028 [-0.053, +0.100]
+after                        gross n  520 | real +0.166 | twin +0.133 | diff +0.032 [-0.041, +0.105]
+after [trades with both]     net   n  503 | real +0.134 | twin +0.107 | diff +0.027 [-0.054, +0.104]
+after [trades with both]     gross n  503 | real +0.163 | twin +0.132 | diff +0.031 [-0.041, +0.108]
+by family (AFTER twins, net): ASIA n 73 +0.051, H4 n 265 -0.002, PD n 25 +0.211, PW n 20 +0.149, ROUND n 137 +0.021
+by family (ALL twins, net):   ASIA n 81 +0.101, H4 n 307 -0.078, PD n 32 +0.202, PW n 22 +0.042, ROUND n 158 -0.038
+cost in R: real 0.026, twins (all) 0.022

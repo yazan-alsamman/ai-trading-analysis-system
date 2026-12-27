@@ -1,0 +1,39 @@
+engine   option     combo  DEV_sharpe  pos_folds  DEV_trades  per_day  R_per_trade beats_random_folds  PASS
+   E03     q0.1  src_none       1.166          5        2460     2.10        0.205                4/5  True
+   E20 no_model   src_tp2       1.110          5        1102     0.94        0.086               auto  True
+   E18     q0.1  src_none       0.909          4         175     0.15        0.322                4/5 False
+   E24     q0.1  src_none       0.788          4          80     0.07        0.317                4/5 False
+   E27 no_model   src_tp2       0.655          3         417     0.36        0.090               auto  True
+   E19     q0.1   src_tp2       0.621          3         117     0.10        0.146                4/5 False
+   E04     q0.2 A125_none       0.613          5        1165     0.99        0.060                5/5  True
+   E26 no_model A125_none       0.506          4         434     0.37        0.071               auto  True
+   E21 no_model  src_none       0.358          3         865     0.74        0.024               auto  True
+   E11     q0.2  src_none       0.330          3         721     0.62        0.055                5/5  True
+   E05     q0.4 A075_none       0.325          3        2530     2.16        0.034                4/5  True
+   E12     q0.1 A125_none       0.237          3         399     0.34        0.053                4/5  True
+   E25 no_model  src_none       0.236          3         601     0.51        0.036               auto  True
+   E09     q0.1  A125_tp1       0.225          3         462     0.39        0.027                5/5  True
+   E07     q0.1 A125_none       0.191          3         539     0.46        0.027                3/5  True
+   E28 no_model  A125_tp2       0.181          3         266     0.23        0.031               auto  True
+   E14     q0.1  src_none       0.111          3         317     0.27        0.025                3/5  True
+   E15     q0.2  src_none       0.102          3         483     0.41        0.020                3/5  True
+   E01     q0.1 A075_none       0.067          3       11603     9.90        0.007                3/5  True
+   E22 no_model  A125_tp2       0.044          3         831     0.71        0.004               auto  True
+   E10     q0.4  src_none       0.009          4        1542     1.32        0.001                4/5  True
+   E08     q0.1  src_none      -0.040          3         433     0.37       -0.008                3/5 False
+   E16 no_model A075_none      -0.065          3        1949     1.66       -0.009               auto False
+   E17     q0.1  src_none      -0.115          2         193     0.16       -0.029                4/5 False
+   E06     q0.1  src_none      -0.236          3         628     0.54       -0.033                4/5 False
+   E23     q0.4  src_none      -0.267          2         282     0.24       -0.056                3/5 False
+   E02     q0.2 A075_none      -0.621          2       22984    19.61       -0.037                3/5 False
+   E13     q0.1  src_none      -0.715          1         327     0.28       -0.143                3/5 False
+engines in the book: ['E03', 'E20', 'E05', 'E07', 'E26', 'E22', 'E09', 'E27', 'E12', 'E04', 'E11', 'E28', 'E25', 'E15', 'E21', 'E01', 'E14', 'E10']
+max |corr| between book engines: 0.541
+corr(book, REF) 2021-07..2025-06: 0.363 | chosen s: 0.5
+            book  sharpe_2021H2_2025H1   2021   2022  2023  2024  2025  win_months%  maxDD/vol  top10_days%
+       REFERENCE                 0.811  0.188  0.684 0.603 0.994 1.494       62.500     -1.056       89.552
+ SUB-ENGINE BOOK                 1.041 -1.345 -0.385 1.352 2.256 2.357       56.250     -1.173       78.672
+REF + book s=0.1                 0.884  0.234  0.614 0.789 1.164 1.479       66.667     -1.074       84.222
+REF + book s=0.2                 0.966  0.173  0.530 0.919 1.370 1.604       66.667     -1.081       76.504
+REF + book s=0.3                 1.045  0.096  0.429 1.043 1.579 1.739       66.667     -1.075       69.966
+REF + book s=0.5                 1.174 -0.138  0.174 1.246 1.948 2.020       66.667     -1.127       65.384

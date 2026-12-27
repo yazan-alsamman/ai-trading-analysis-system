@@ -1,0 +1,5 @@
+zero atr_m15_14 m 0.5 33s
+zero atr_m15_14 m 0.75 57s
+zero atr_m15_14 m 1.0 84s
+zero atr_m15_14 m 1.5 110s
+zero atr_m15_14 m 2.0 136s

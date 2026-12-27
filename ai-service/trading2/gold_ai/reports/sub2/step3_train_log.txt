@@ -1,0 +1,9 @@
+$50:r50_retouch src_tp2 cuts 21 23s
+COMP:composite_macd src_tp2 cuts 22 37s
+LEVELS:break_ASIA src_none cuts 22 68s
+LEVELS:break_H4 A125_none cuts 22 82s
+LEVELS:break_H4 src_none cuts 22 81s
+LEVELS:break_H4 A075_none cuts 22 84s
+LEVELS:break_PD src_none cuts 22 49s
+LEVELS:break_PW src_none cuts 22 26s
+LEVELS:break_ROUND A125_none cuts 22 40s

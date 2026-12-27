@@ -1,0 +1,236 @@
+{"utc": "2026-12-10T12:35:27+00:00", "experiment": "STAGE1_DATA_AUDIT", "status": "started", "commit": "b12ec8125d72c207328dc8f3dac9f847476e11d4+dirty"}
+{"utc": "2026-12-10T12:36:55+00:00", "experiment": "STAGE1_DATA_AUDIT", "status": "ok", "commit": "b12ec8125d72c207328dc8f3dac9f847476e11d4+dirty", "output": "gold_ai\\reports\\data_audit.txt"}
+{"utc": "2026-12-10T14:04:13+00:00", "experiment": "PARITY_SIM", "status": "started", "commit": "58bb465d7a02737b764b896e413ae5b4549464cd+dirty", "n": 3000, "seed": 20261210}
+{"utc": "2026-12-10T14:04:52+00:00", "experiment": "PARITY_SIM", "status": "started", "commit": "58bb465d7a02737b764b896e413ae5b4549464cd+dirty", "n": 3000, "seed": 20261210}
+{"utc": "2026-12-10T14:06:08+00:00", "experiment": "PARITY_SIM", "status": "failed", "commit": "58bb465d7a02737b764b896e413ae5b4549464cd+dirty", "identical": 2977, "clock": 0, "mismatches": 23}
+{"utc": "2026-12-10T14:08:00+00:00", "experiment": "PARITY_SIM", "status": "started", "commit": "58bb465d7a02737b764b896e413ae5b4549464cd+dirty", "n": 3000, "seed": 20261210}
+{"utc": "2026-12-10T14:09:18+00:00", "experiment": "PARITY_SIM", "status": "ok", "commit": "58bb465d7a02737b764b896e413ae5b4549464cd+dirty", "identical": 2977, "clock": 7, "mismatches": 0}
+{"utc": "2026-12-10T14:10:00+00:00", "experiment": "BUILD_labels_v1", "status": "started", "commit": "b0db2374b2ddf3a3ab6674ec4141d8c2d6cc60a3+dirty", "plan": "eebce921f03a"}
+{"utc": "2026-12-10T14:10:27+00:00", "experiment": "BUILD_labels_v1", "status": "ok", "commit": "b0db2374b2ddf3a3ab6674ec4141d8c2d6cc60a3+dirty", "decisions": 618488, "labels": {"5": 3710928, "15": 3710928, "30": 3710928, "60": 3675120, "120": 3510996}, "seconds": 27}
+{"utc": "2026-12-10T14:10:37+00:00", "experiment": "BUILD_labels_v1", "status": "started", "commit": "eab5ca90536e4ead5cb707fa0a20c136ada3a491+dirty", "plan": "eebce921f03a"}
+{"utc": "2026-12-10T14:11:04+00:00", "experiment": "BUILD_labels_v1", "status": "ok", "commit": "eab5ca90536e4ead5cb707fa0a20c136ada3a491+dirty", "decisions": 618488, "labels": {"5": 3710928, "15": 3710928, "30": 3710928, "60": 3675120, "120": 3510996}, "seconds": 27}
+{"utc": "2026-12-10T14:11:32+00:00", "experiment": "BUILD_labels_v1", "status": "started", "commit": "7733293829075130ee6620e8c7a1a0a35463aa10", "plan": "eebce921f03a"}
+{"utc": "2026-12-10T14:11:59+00:00", "experiment": "BUILD_labels_v1", "status": "ok", "commit": "7733293829075130ee6620e8c7a1a0a35463aa10", "decisions": 618488, "labels": {"5": 3710928, "15": 3710928, "30": 3710928, "60": 3675120, "120": 3510996}, "seconds": 28}
+{"utc": "2026-12-10T14:28:35+00:00", "experiment": "E0_PART1", "status": "started", "commit": "7733293829075130ee6620e8c7a1a0a35463aa10+dirty", "dataset_commit": "7733293829075130ee6620e8c7a1a0a35463aa10"}
+{"utc": "2026-12-10T14:28:47+00:00", "experiment": "E0_PART1", "status": "ok", "commit": "7733293829075130ee6620e8c7a1a0a35463aa10+dirty", "primary_H": 30}
+{"utc": "2026-12-10T14:37:44+00:00", "experiment": "E0_PART2", "status": "started", "commit": "7733293829075130ee6620e8c7a1a0a35463aa10+dirty", "dataset_commit": "7733293829075130ee6620e8c7a1a0a35463aa10"}
+{"utc": "2026-12-10T14:38:07+00:00", "experiment": "E0_PART2", "status": "ok", "commit": "7733293829075130ee6620e8c7a1a0a35463aa10+dirty"}
+{"utc": "2026-12-10T14:38:56+00:00", "experiment": "E0_PART3", "status": "started", "commit": "7733293829075130ee6620e8c7a1a0a35463aa10+dirty", "dataset_commit": "7733293829075130ee6620e8c7a1a0a35463aa10"}
+{"utc": "2026-12-10T14:39:20+00:00", "experiment": "E0_PART3", "status": "ok", "commit": "7733293829075130ee6620e8c7a1a0a35463aa10+dirty"}
+{"utc": "2026-12-11T00:58:36+00:00", "experiment": "BUILD_features_v1", "status": "started", "commit": "1fd6c627485b68e9dcb43dee33d152b9c0ac5c97+dirty"}
+{"utc": "2026-12-11T00:59:16+00:00", "experiment": "BUILD_features_v1", "status": "ok", "commit": "1fd6c627485b68e9dcb43dee33d152b9c0ac5c97+dirty", "rows": 618488, "n_features": 80, "seconds": 40}
+{"utc": "2026-12-11T01:01:32+00:00", "experiment": "BUILD_features_v1", "status": "started", "commit": "b76443cbeeac33aa6905e67c5f4effdda85f7f2f"}
+{"utc": "2026-12-11T01:02:11+00:00", "experiment": "BUILD_features_v1", "status": "ok", "commit": "b76443cbeeac33aa6905e67c5f4effdda85f7f2f", "rows": 618488, "n_features": 80, "seconds": 39}
+{"utc": "2026-12-11T01:05:21+00:00", "experiment": "E1_PLAN", "status": "frozen", "commit": "3ff39edbd4c8a0eedaa3415c9d8bd146d3ac79fb+dirty", "sha": "4e7e77f0ccf5"}
+{"utc": "2026-12-11T01:06:04+00:00", "experiment": "E1_part1", "status": "started", "commit": "39bab0af99a27c1e537f1514aa5acb26404f9c9a+dirty", "plan": "4e7e77f0ccf5"}
+{"utc": "2026-12-11T01:07:56+00:00", "experiment": "E1_part1", "status": "ok", "commit": "39bab0af99a27c1e537f1514aa5acb26404f9c9a+dirty", "plan": "4e7e77f0ccf5", "stable": 51, "shuffled_discoveries": 0}
+{"utc": "2026-12-11T01:08:16+00:00", "experiment": "E1_part2", "status": "started", "commit": "39bab0af99a27c1e537f1514aa5acb26404f9c9a+dirty", "plan": "4e7e77f0ccf5"}
+{"utc": "2026-12-11T01:09:01+00:00", "experiment": "E1_part2", "status": "ok", "commit": "39bab0af99a27c1e537f1514aa5acb26404f9c9a+dirty", "plan": "4e7e77f0ccf5", "significant_rules": []}
+{"utc": "2026-12-11T01:31:16+00:00", "experiment": "E2_PLAN", "status": "frozen", "commit": "060aaa65ab7e23c1b26a7a4b49b6317b2edbb7b6+dirty", "sha": "efe4fe8f1a87"}
+{"utc": "2026-12-11T01:32:45+00:00", "experiment": "E2_train", "status": "started", "commit": "35288841630e1b6ea8e06e696aba54252f0ec047", "plan": "efe4fe8f1a87", "jobs": ["lgbm_A1_s0", "lgbm_A2_s0", "lgbm_A3_s0", "lgbm_A4_s0", "lgbm_A4_s1", "lgbm_A4_s2", "xgb_A4_s0", "cat_A4_s0", "rf_A4_s0", "ridge_A4", "control_A4", "shuffled_A4", "clf_A4"]}
+{"utc": "2026-12-11T01:50:00+00:00", "experiment": "E2_train", "status": "ok", "commit": "35288841630e1b6ea8e06e696aba54252f0ec047+dirty", "plan": "efe4fe8f1a87", "jobs": ["lgbm_A1_s0", "lgbm_A2_s0", "lgbm_A3_s0", "lgbm_A4_s0", "lgbm_A4_s1", "lgbm_A4_s2", "xgb_A4_s0", "cat_A4_s0", "rf_A4_s0", "ridge_A4", "control_A4", "shuffled_A4", "clf_A4"]}
+{"utc": "2026-12-11T01:50:12+00:00", "experiment": "E2_eval", "status": "started", "commit": "8e0575fea672b90856843ca0c0747681db7a1d66", "plan": "efe4fe8f1a87"}
+{"utc": "2026-12-11T01:50:54+00:00", "experiment": "E2_eval", "status": "ok", "commit": "8e0575fea672b90856843ca0c0747681db7a1d66", "plan": "efe4fe8f1a87", "verdict": "FAIL", "surprise": false}
+{"utc": "2026-12-11T01:54:54+00:00", "experiment": "E4_PLAN", "status": "frozen", "commit": "0c60b20c4d389be11eefbed047cec15b7b197fd5+dirty", "sha": "dfb8b98912f9"}
+{"utc": "2026-12-11T01:55:31+00:00", "experiment": "E4_train", "status": "started", "commit": "58f8789d1e9f8e6bee88df83614970fcc198de3c", "plan": "dfb8b98912f9"}
+{"utc": "2026-12-11T02:09:05+00:00", "experiment": "E4_train", "status": "ok", "commit": "58f8789d1e9f8e6bee88df83614970fcc198de3c+dirty", "plan": "dfb8b98912f9"}
+{"utc": "2026-12-11T02:09:17+00:00", "experiment": "E4_eval", "status": "started", "commit": "717ef600c4b5616b9bd39b54f551e69326f83649", "plan": "dfb8b98912f9"}
+{"utc": "2026-12-11T02:09:50+00:00", "experiment": "E4_eval", "status": "ok", "commit": "717ef600c4b5616b9bd39b54f551e69326f83649", "plan": "dfb8b98912f9", "verdict": "FAIL", "surprise": false}
+{"utc": "2026-12-11T02:10:22+00:00", "experiment": "E2_eval", "status": "started", "commit": "717ef600c4b5616b9bd39b54f551e69326f83649+dirty", "plan": "efe4fe8f1a87"}
+{"utc": "2026-12-11T02:11:03+00:00", "experiment": "E2_eval", "status": "ok", "commit": "717ef600c4b5616b9bd39b54f551e69326f83649+dirty", "plan": "efe4fe8f1a87", "verdict": "FAIL", "surprise": false}
+{"utc": "2026-12-11T02:11:08+00:00", "experiment": "E4_eval", "status": "started", "commit": "717ef600c4b5616b9bd39b54f551e69326f83649+dirty", "plan": "dfb8b98912f9"}
+{"utc": "2026-12-11T02:11:42+00:00", "experiment": "E4_eval", "status": "ok", "commit": "717ef600c4b5616b9bd39b54f551e69326f83649+dirty", "plan": "dfb8b98912f9", "verdict": "FAIL", "surprise": false}
+{"utc": "2026-12-11T02:23:43+00:00", "experiment": "E3_PLAN", "status": "frozen", "commit": "330f4bbfe6cab1f1e9802abc9058d133dd651770+dirty", "sha": "c671036d3c7e"}
+{"utc": "2026-12-11T02:24:32+00:00", "experiment": "E3_train", "status": "started", "commit": "95a86aafad48f64041220be7685460a371070814", "plan": "c671036d3c7e"}
+{"utc": "2026-12-11T02:52:22+00:00", "experiment": "E3_train", "status": "ok", "commit": "8cd47ef4f7bc428d18d0133a952c27ed45ddfdb6", "plan": "c671036d3c7e"}
+{"utc": "2026-12-11T02:52:41+00:00", "experiment": "E3_eval", "status": "started", "commit": "1e52f71c8b3ae0c9bf04b934479e6863c73f0f54", "plan": "c671036d3c7e"}
+{"utc": "2026-12-11T02:55:34+00:00", "experiment": "E3_eval", "status": "started", "commit": "2dc0bb56dfe4b97aacd2ed3aacdabb8b53179796", "plan": "c671036d3c7e"}
+{"utc": "2026-12-11T02:57:44+00:00", "experiment": "E3_eval", "status": "started", "commit": "4f1cb6f96f3e276de6f376810ab459385caa9369", "plan": "c671036d3c7e"}
+{"utc": "2026-12-11T03:00:04+00:00", "experiment": "E3_eval", "status": "started", "commit": "1ff5cc0098f53bcdb8dd302411b285422c5f7128", "plan": "c671036d3c7e"}
+{"utc": "2026-12-11T03:02:23+00:00", "experiment": "E3_eval", "status": "ok", "commit": "1ff5cc0098f53bcdb8dd302411b285422c5f7128", "plan": "c671036d3c7e", "verdict": "FAIL", "surprise": false}
+{"utc": "2026-12-11T03:20:56+00:00", "experiment": "EL_PLAN", "status": "frozen", "commit": "190aca4bd63c816c17d5c1e3fef591d5ebec51e1+dirty", "sha": "6b70b92f3203"}
+{"utc": "2026-12-11T03:24:12+00:00", "experiment": "BUILD_labels_long_v1", "status": "started", "commit": "383d784772eb8b420d9b4406ecb314d3ac24bf77", "plan": "6b70b92f3203"}
+{"utc": "2026-12-11T03:24:30+00:00", "experiment": "BUILD_labels_long_v1", "status": "ok", "commit": "383d784772eb8b420d9b4406ecb314d3ac24bf77", "rows": 3675120, "seconds": 19}
+{"utc": "2026-12-11T03:26:44+00:00", "experiment": "BUILD_features_brk_v1", "status": "started", "commit": "9d2f4e93de148f954176e0e8104a7663761f835f"}
+{"utc": "2026-12-11T03:27:10+00:00", "experiment": "BUILD_features_brk_v1", "status": "ok", "commit": "9d2f4e93de148f954176e0e8104a7663761f835f", "rows": 618488, "seconds": 26}
+{"utc": "2026-12-11T03:27:58+00:00", "experiment": "EL_train", "status": "started", "commit": "41ead160ba483725cb509e443b56d13d79f6fcf4", "plan": "6b70b92f3203"}
+{"utc": "2026-12-11T12:22:51+00:00", "experiment": "EL_train", "status": "ok", "commit": "7f064571a9c0266c158da2b13800ba6c53054567", "plan": "6b70b92f3203"}
+{"utc": "2026-12-11T12:23:07+00:00", "experiment": "EL_eval", "status": "started", "commit": "617d81fb296dd16218d442303edeb0767331565b", "plan": "6b70b92f3203"}
+{"utc": "2026-12-11T12:27:01+00:00", "experiment": "EL_eval", "status": "started", "commit": "56286412b13652844a2f9b0d0a08f983aad0fccf", "plan": "6b70b92f3203"}
+{"utc": "2026-12-11T12:30:21+00:00", "experiment": "EL_eval", "status": "ok", "commit": "56286412b13652844a2f9b0d0a08f983aad0fccf", "plan": "6b70b92f3203", "verdict": "FAIL", "surprise": false}
+{"utc": "2026-12-11T12:35:20+00:00", "experiment": "E6_PLAN", "status": "frozen", "commit": "18205f3746d500be2ce0d525445026f6a4f1617c+dirty", "sha": "11095b1bf3ba"}
+{"utc": "2026-12-11T12:42:31+00:00", "experiment": "E6_pretrain_dev", "status": "started", "commit": "f7bea57046a53442699bc11595b350dd9d2771f1", "plan": "11095b1bf3ba"}
+{"utc": "2026-12-11T12:51:43+00:00", "experiment": "E6_pretrain_dev", "status": "ok", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "best_val": 0.4454, "untrained": 1.06841}
+{"utc": "2026-12-11T12:52:25+00:00", "experiment": "E6_pretrain_val", "status": "started", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "plan": "11095b1bf3ba"}
+{"utc": "2026-12-11T13:24:21+00:00", "experiment": "E6_pretrain_val", "status": "ok", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "best_val": 0.43573, "untrained": 1.05418}
+{"utc": "2026-12-11T13:24:33+00:00", "experiment": "E6_embed", "status": "started", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "plan": "11095b1bf3ba"}
+{"utc": "2026-12-11T13:25:22+00:00", "experiment": "E6_embed", "status": "started", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "plan": "11095b1bf3ba"}
+{"utc": "2026-12-11T13:27:22+00:00", "experiment": "E6_embed", "status": "ok", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "decisions": 618488, "without_full_history": 210}
+{"utc": "2026-12-11T13:27:32+00:00", "experiment": "E6_train", "status": "started", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "plan": "11095b1bf3ba"}
+{"utc": "2026-12-11T13:37:48+00:00", "experiment": "E6_train", "status": "ok", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "plan": "11095b1bf3ba"}
+{"utc": "2026-12-11T13:37:55+00:00", "experiment": "E6_eval", "status": "started", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "plan": "11095b1bf3ba"}
+{"utc": "2026-12-11T13:40:28+00:00", "experiment": "E6_eval", "status": "ok", "commit": "128a88edb8e2972386144e8e44ff304b666c3ef8", "plan": "11095b1bf3ba", "verdict": "FAIL", "info": false, "surprise": false}
+{"utc": "2026-12-11T13:53:04+00:00", "experiment": "ORACLE_FAIR_SPEC", "status": "frozen", "commit": "968dfef7082f32f1b185e6c7fc243e25178c20ce+dirty", "sha": "5e84af14c020"}
+{"utc": "2026-12-11T13:54:49+00:00", "experiment": "ORACLE_FAIR", "status": "started", "commit": "bc55ca1fe27321536ec716fee5abb47bb6cbb31f", "spec": "5e84af14c020"}
+{"utc": "2026-12-11T13:55:34+00:00", "experiment": "ORACLE_FAIR", "status": "started", "commit": "f22187e18437adc58def98b3257269bf4481860e", "spec": "5e84af14c020"}
+{"utc": "2026-12-11T13:55:59+00:00", "experiment": "ORACLE_FAIR", "status": "ok", "commit": "f22187e18437adc58def98b3257269bf4481860e", "spec": "5e84af14c020", "richer": false, "dir_info": false}
+{"utc": "2026-12-11T14:06:07+00:00", "experiment": "EVENTS_RICHNESS_SPEC", "status": "frozen", "commit": "688c29c89bcf374b1f82a869d31721fc4b46987c+dirty", "sha": "ab7a472e3eb4"}
+{"utc": "2026-12-11T14:08:34+00:00", "experiment": "EVENTS_RICHNESS", "status": "started", "commit": "9d824bd94b119be7dd035f1881084422d60cf2a0", "spec": "ab7a472e3eb4"}
+{"utc": "2026-12-11T14:09:05+00:00", "experiment": "EVENTS_RICHNESS", "status": "ok", "commit": "9d824bd94b119be7dd035f1881084422d60cf2a0", "spec": "ab7a472e3eb4", "richer": [], "informative": ["SHOCK1", "RANGE15"]}
+{"utc": "2026-12-11T14:24:20+00:00", "experiment": "ED_PLAN", "status": "frozen", "commit": "28a9ecba8d732602cbefd1b608e64a1d4ffb0fcc+dirty", "sha": "0c656a302a5a"}
+{"utc": "2026-12-11T14:25:28+00:00", "experiment": "ED_train", "status": "started", "commit": "a06b6cc7bf7c69089b380be354d146c1b9a16be6", "plan": "0c656a302a5a"}
+{"utc": "2026-12-11T14:35:36+00:00", "experiment": "ED_train", "status": "ok", "commit": "c65b7379455bf6b4703a342950649e5399420f41", "plan": "0c656a302a5a"}
+{"utc": "2026-12-11T14:41:28+00:00", "experiment": "ED_eval", "status": "started", "commit": "c65b7379455bf6b4703a342950649e5399420f41", "plan": "0c656a302a5a"}
+{"utc": "2026-12-11T14:44:38+00:00", "experiment": "ED_eval", "status": "ok", "commit": "c65b7379455bf6b4703a342950649e5399420f41", "plan": "0c656a302a5a", "verdict": "FAIL", "D1": false, "D2": false, "surprise": false}
+{"utc": "2026-12-11T15:45:48+00:00", "experiment": "LEVELS_AUDIT_SPEC", "status": "frozen", "commit": "150b94caa5dd19a5b0e554ad83f0f5e67fb8c3c0+dirty", "sha": "e08c24f43c36"}
+{"utc": "2026-12-11T15:46:48+00:00", "experiment": "LEVELS_AUDIT", "status": "started", "commit": "eef976efbc232dae405faa6003618a7e7e236616", "spec": "e08c24f43c36"}
+{"utc": "2026-12-11T15:46:56+00:00", "experiment": "LEVELS_AUDIT", "status": "ok", "commit": "eef976efbc232dae405faa6003618a7e7e236616", "spec": "e08c24f43c36", "book_arithmetic_confirmed": true, "edge_strong_to_2025_06": false, "edge_stable_both_periods": false}
+{"utc": "2026-12-12T01:29:55+00:00", "experiment": "ZONES_V2_LOCKED_forward", "status": "ok", "commit": "3c972d9dcf8029576eee5b335e11c09056775e2f+dirty", "through": "SEMI_HOLDOUT", "trades": 1261, "total_R": 88.99868645923081, "last_month": "2026-11", "health": "OK", "seconds": 42}
+{"utc": "2026-12-12T02:58:17+00:00", "experiment": "MODEL_POOLS_TRAIN", "status": "started", "commit": "b5e1b4c9edb9829c78c8c2cf7ddc41b2f278a692+dirty", "plan": "330b0f22a7b4"}
+{"utc": "2026-12-12T03:05:42+00:00", "experiment": "MODEL_POOLS_TRAIN", "status": "finished", "commit": "b5e1b4c9edb9829c78c8c2cf7ddc41b2f278a692+dirty", "plan": "330b0f22a7b4"}
+{"utc": "2026-12-12T03:09:44+00:00", "experiment": "MODEL_POOLS_TRAIN", "status": "started", "commit": "bc593367289da24a6a527b0d04959388fa76a4f8+dirty", "plan": "8a968c0bcc39"}
+{"utc": "2026-12-12T03:13:49+00:00", "experiment": "MODEL_POOLS_TRAIN", "status": "finished", "commit": "db0795c84292d745cc09114ff4a58f7843a4df80+dirty", "plan": "8a968c0bcc39"}
+{"utc": "2026-12-12T03:18:07+00:00", "experiment": "MODEL_POOLS_ROBUST", "status": "started", "commit": "f581c77fa728e0531e5d37c045c0d8c54f39cba0", "plan": "5f17c241994c"}
+{"utc": "2026-12-12T03:34:43+00:00", "experiment": "MODEL_POOLS_ROBUST", "status": "finished", "commit": "d73b6cf0de83a48d523ccb4398a0ca8c07877b94+dirty", "plan": "5f17c241994c"}
+{"utc": "2026-12-12T03:41:39+00:00", "experiment": "MODEL_POOLS_V2", "status": "started", "commit": "25db21843fe819407499298ad5770e8f6cde8e07", "plan": "edcbd80448f9"}
+{"utc": "2026-12-12T03:49:09+00:00", "experiment": "MODEL_POOLS_V2", "status": "finished", "commit": "ba140f86a879f556850eff1042617406afa2c48e", "plan": "edcbd80448f9"}
+{"utc": "2026-12-12T08:06:59+00:00", "experiment": "PULLBACK", "status": "started", "commit": "d435b26167f7d97ecb79008000900c00d666b546+dirty", "plan": "0281f873cdeb"}
+{"utc": "2026-12-12T08:07:26+00:00", "experiment": "PULLBACK", "status": "ok", "commit": "d435b26167f7d97ecb79008000900c00d666b546+dirty", "plan": "0281f873cdeb"}
+{"utc": "2026-12-12T08:07:45+00:00", "experiment": "MODEL_POOLS_DIR", "status": "started", "commit": "9ade3f5fd26c469b182cd793e354c23f389ebb45+dirty", "plan": "f44d57ee288b"}
+{"utc": "2026-12-12T08:10:17+00:00", "experiment": "MODEL_POOLS_DIR", "status": "finished", "commit": "b9407efee53c644889fb55470e88919ff4137715", "plan": "f44d57ee288b"}
+{"utc": "2026-12-12T08:15:44+00:00", "experiment": "MODEL_POOLS_NOTARGET", "status": "started", "commit": "d1362ad9039a7ed6a7a3b12ff0c548f21e5f96ad", "plan": "200d7a364c8e"}
+{"utc": "2026-12-12T08:17:16+00:00", "experiment": "MODEL_POOLS_NOTARGET", "status": "finished", "commit": "d1362ad9039a7ed6a7a3b12ff0c548f21e5f96ad", "plan": "200d7a364c8e"}
+{"utc": "2026-12-12T08:17:34+00:00", "experiment": "MODEL_POOLS_NOTARGET", "status": "started", "commit": "d1362ad9039a7ed6a7a3b12ff0c548f21e5f96ad+dirty", "plan": "200d7a364c8e"}
+{"utc": "2026-12-12T08:18:59+00:00", "experiment": "MODEL_POOLS_NOTARGET", "status": "finished", "commit": "d1362ad9039a7ed6a7a3b12ff0c548f21e5f96ad+dirty", "plan": "200d7a364c8e"}
+{"utc": "2026-12-12T08:27:56+00:00", "experiment": "MODEL_POOLS_ROBUST", "status": "started", "commit": "00f7506122e81e6ba0ea5633910704cd0924bf99", "plan": "a3904777cd95"}
+{"utc": "2026-12-12T08:39:37+00:00", "experiment": "PULLBACK_TRADER", "status": "started", "commit": "52541199bb1160badc0bcb30b28ac29cdc984548+dirty", "plan": "859766117d01"}
+{"utc": "2026-12-12T08:40:01+00:00", "experiment": "PULLBACK_TRADER", "status": "started", "commit": "52541199bb1160badc0bcb30b28ac29cdc984548+dirty", "plan": "859766117d01"}
+{"utc": "2026-12-12T08:40:48+00:00", "experiment": "PULLBACK_TRADER", "status": "ok", "commit": "52541199bb1160badc0bcb30b28ac29cdc984548+dirty", "plan": "859766117d01"}
+{"utc": "2026-12-12T08:43:55+00:00", "experiment": "MODEL_POOLS_ROBUST", "status": "finished", "commit": "f758f6df57ddf01d1ecb9dc665d48aa7f67b5f74", "plan": "a3904777cd95"}
+{"utc": "2026-12-12T08:44:14+00:00", "experiment": "PULLBACK_AI_BUILD", "status": "started", "commit": "4c021b41e5b78bb27ac9e1aa4f0027a4a9e04ff0+dirty", "plan": "7df63fa9dd04"}
+{"utc": "2026-12-12T08:44:35+00:00", "experiment": "PULLBACK_AI_BUILD", "status": "ok", "commit": "4c021b41e5b78bb27ac9e1aa4f0027a4a9e04ff0+dirty", "plan": "7df63fa9dd04", "n": 97087}
+{"utc": "2026-12-12T08:44:44+00:00", "experiment": "PULLBACK_AI_TRAIN", "status": "started", "commit": "4c021b41e5b78bb27ac9e1aa4f0027a4a9e04ff0+dirty", "plan": "7df63fa9dd04"}
+{"utc": "2026-12-12T08:47:00+00:00", "experiment": "PULLBACK_AI_TRAIN", "status": "ok", "commit": "4c021b41e5b78bb27ac9e1aa4f0027a4a9e04ff0+dirty", "plan": "7df63fa9dd04"}
+{"utc": "2026-12-12T08:51:12+00:00", "experiment": "BOOK_NT_R50", "status": "started", "commit": "dd12db99ec3cc7b5fdd473e2ec6da7c1ccfcbe8f+dirty", "plan": "03ef9fca834f"}
+{"utc": "2026-12-12T08:51:25+00:00", "experiment": "BOOK_NT_R50", "status": "finished", "commit": "dd12db99ec3cc7b5fdd473e2ec6da7c1ccfcbe8f+dirty", "plan": "03ef9fca834f"}
+{"utc": "2026-12-12T08:58:22+00:00", "experiment": "BOOK4", "status": "started", "commit": "2e70d8e91d071fe1510f48d97ef2dfe2bba3456e+dirty", "plan": "76f5ebeff37f"}
+{"utc": "2026-12-12T08:58:36+00:00", "experiment": "BOOK4", "status": "finished", "commit": "2e70d8e91d071fe1510f48d97ef2dfe2bba3456e+dirty", "plan": "76f5ebeff37f"}
+{"utc": "2026-12-12T09:25:23+00:00", "experiment": "BOOK4", "status": "started", "commit": "89e592a18e312727f1d5649ee700d52b05ae2151+dirty", "plan": "3358144d6ec2"}
+{"utc": "2026-12-12T09:25:37+00:00", "experiment": "BOOK4", "status": "finished", "commit": "89e592a18e312727f1d5649ee700d52b05ae2151+dirty", "plan": "3358144d6ec2"}
+{"utc": "2026-12-12T09:27:50+00:00", "experiment": "BOOK4_WEIGHT", "status": "started", "commit": "e298fb444877c6488574a6f50114685bc73d58b1+dirty", "plan": "d4bc53346a03"}
+{"utc": "2026-12-12T09:28:03+00:00", "experiment": "BOOK4_WEIGHT", "status": "finished", "commit": "e298fb444877c6488574a6f50114685bc73d58b1+dirty", "plan": "d4bc53346a03"}
+{"utc": "2026-12-12T09:29:16+00:00", "experiment": "MODEL_POOLS_HYBRID", "status": "started", "commit": "a5477db170e9fd3e54a430534c9b75a6acb64927+dirty", "plan": "adda355bcd8a"}
+{"utc": "2026-12-12T09:29:54+00:00", "experiment": "BOOK4_RISK", "status": "started", "commit": "a5477db170e9fd3e54a430534c9b75a6acb64927+dirty", "plan": "b0adfeed46d3"}
+{"utc": "2026-12-12T09:30:11+00:00", "experiment": "BOOK4_RISK", "status": "finished", "commit": "a5477db170e9fd3e54a430534c9b75a6acb64927+dirty", "plan": "b0adfeed46d3"}
+{"utc": "2026-12-12T09:31:39+00:00", "experiment": "MODEL_POOLS_HYBRID", "status": "ok", "commit": "0cb7f6da5f1ff24e5a7a1a5314b7d4b4122dc20c+dirty", "plan": "adda355bcd8a"}
+{"utc": "2026-12-12T09:40:12+00:00", "experiment": "BOOK_TRIAD", "status": "started", "commit": "ff1e84d8276dfa648d9c242db413a8b0efda5083+dirty", "plan": "9abae96ee74b"}
+{"utc": "2026-12-12T09:40:25+00:00", "experiment": "BOOK_TRIAD", "status": "finished", "commit": "ff1e84d8276dfa648d9c242db413a8b0efda5083+dirty", "plan": "9abae96ee74b"}
+{"utc": "2026-12-12T09:45:55+00:00", "experiment": "BOOK4_LOCKED_run", "status": "ok", "commit": "f9403548ba2c8e4148e6ff3d51580c64199fdf00+dirty", "through": "2026-11-05", "dSharpe": 1.705336419036844, "total_R": 299.17606780320557, "maxDD": -72.2781221233889}
+{"utc": "2026-12-12T09:46:21+00:00", "experiment": "BOOK4_LOCKED_run", "status": "ok", "commit": "b649f7c6a2e5ca8bedb333173e05995a5e0cfc6a+dirty", "through": "2026-11-05", "dSharpe": 1.705336419036844, "total_R": 299.17606780320557, "maxDD": -72.2781221233889}
+{"utc": "2026-12-12T10:22:35+00:00", "experiment": "SIDE_CAP", "status": "started", "commit": "ec9b5785be996453eb1ddcdb25ca3f9a9fd428cd+dirty", "plan": "5bb7c6bd0718"}
+{"utc": "2026-12-12T10:22:48+00:00", "experiment": "SIDE_CAP", "status": "finished", "commit": "ec9b5785be996453eb1ddcdb25ca3f9a9fd428cd+dirty", "plan": "5bb7c6bd0718"}
+{"utc": "2026-12-12T10:25:42+00:00", "experiment": "NEW_ENGINE_SCREEN", "status": "started", "commit": "ee06cf48d52d4b073bf1723b90a1c71c2dec60e8+dirty", "plan": "31563400a60a"}
+{"utc": "2026-12-12T10:26:22+00:00", "experiment": "NEW_ENGINE_SCREEN", "status": "started", "commit": "ee06cf48d52d4b073bf1723b90a1c71c2dec60e8+dirty", "plan": "31563400a60a"}
+{"utc": "2026-12-12T10:27:02+00:00", "experiment": "NEW_ENGINE_SCREEN", "status": "finished", "commit": "ee06cf48d52d4b073bf1723b90a1c71c2dec60e8+dirty", "plan": "31563400a60a", "passed": 1}
+{"utc": "2026-12-12T10:30:24+00:00", "experiment": "BOOK5", "status": "started", "commit": "9599e52e7497203d0c0f0305049bcd92c3f2b964+dirty", "plan": "5c5ce0b01a0c"}
+{"utc": "2026-12-12T10:30:37+00:00", "experiment": "BOOK5", "status": "finished", "commit": "9599e52e7497203d0c0f0305049bcd92c3f2b964+dirty", "plan": "5c5ce0b01a0c"}
+{"utc": "2026-12-12T11:19:29+00:00", "experiment": "BOOK5_TRIAD", "status": "started", "commit": "91c0be06a339d7624cd7ab3a5666dc30ccba4e5d+dirty", "plan": "f688409ab459"}
+{"utc": "2026-12-12T11:19:38+00:00", "experiment": "BOOK5_TRIAD", "status": "finished", "commit": "91c0be06a339d7624cd7ab3a5666dc30ccba4e5d+dirty", "plan": "f688409ab459"}
+{"utc": "2026-12-12T11:22:27+00:00", "experiment": "COMP_ROBUST", "status": "started", "commit": "7dcb18097d0e2018cd2f80a4bc9c55431d547a80+dirty", "plan": "472733e5f0d9"}
+{"utc": "2026-12-12T11:22:48+00:00", "experiment": "COMP_ROBUST", "status": "finished", "commit": "7dcb18097d0e2018cd2f80a4bc9c55431d547a80+dirty", "plan": "472733e5f0d9", "passing": 11}
+{"utc": "2026-12-12T11:27:18+00:00", "experiment": "COMP_EXIT", "status": "started", "commit": "c77d6f4921bcede4d120f64b497ec030c9872e49+dirty", "plan": "2870e4293cce"}
+{"utc": "2026-12-12T11:27:28+00:00", "experiment": "COMP_EXIT", "status": "finished", "commit": "c77d6f4921bcede4d120f64b497ec030c9872e49+dirty", "plan": "2870e4293cce"}
+{"utc": "2026-12-12T11:45:58+00:00", "experiment": "TREND_FILTER", "status": "started", "commit": "3ab1c6c86bcf77b015103902895132724b99331e+dirty", "plan": "19591a3f6785"}
+{"utc": "2026-12-12T11:46:07+00:00", "experiment": "TREND_FILTER", "status": "finished", "commit": "3ab1c6c86bcf77b015103902895132724b99331e+dirty", "plan": "19591a3f6785", "chosen": "None"}
+{"utc": "2026-12-12T11:51:28+00:00", "experiment": "AGREE_SELECTOR", "status": "started", "commit": "cfa9c2e4e5f8e8807b1da10f7bf9a3dadca90e3c+dirty", "plan": "e6ffdbc15b4b"}
+{"utc": "2026-12-12T11:51:38+00:00", "experiment": "AGREE_SELECTOR", "status": "finished", "commit": "cfa9c2e4e5f8e8807b1da10f7bf9a3dadca90e3c+dirty", "plan": "e6ffdbc15b4b", "chosen": "None"}
+{"utc": "2026-12-12T11:54:41+00:00", "experiment": "AGREE_V2", "status": "started", "commit": "0587104c280c6f72e766b052b5f5d5708266acb0+dirty", "plan": "ef2611beedad"}
+{"utc": "2026-12-12T11:54:50+00:00", "experiment": "AGREE_V2", "status": "finished", "commit": "0587104c280c6f72e766b052b5f5d5708266acb0+dirty", "plan": "ef2611beedad", "chosen": "None"}
+{"utc": "2026-12-12T12:18:21+00:00", "experiment": "MOMENTUM_FILTER", "status": "started", "commit": "50b3c9409133549de967fd3589f3d6faea21ca1f+dirty", "plan": "f3969a7ed624"}
+{"utc": "2026-12-12T12:18:31+00:00", "experiment": "MOMENTUM_FILTER", "status": "finished", "commit": "50b3c9409133549de967fd3589f3d6faea21ca1f+dirty", "plan": "f3969a7ed624", "chosen": "None"}
+{"utc": "2026-12-12T12:22:39+00:00", "experiment": "MOMENTUM_FILTER_MODEL", "status": "started", "commit": "08b1339725c82615493df1c29508a33fbd35b573+dirty", "plan": "51433da79087"}
+{"utc": "2026-12-12T12:22:50+00:00", "experiment": "MOMENTUM_FILTER_MODEL", "status": "finished", "commit": "08b1339725c82615493df1c29508a33fbd35b573+dirty", "plan": "51433da79087", "chosen": "MOD_LOW3"}
+{"utc": "2026-12-12T12:26:55+00:00", "experiment": "DEDUP", "status": "started", "commit": "53357c06037dd52bc00214657450d2782aba3633+dirty", "plan": "b2a095fca025"}
+{"utc": "2026-12-12T12:27:09+00:00", "experiment": "DEDUP", "status": "finished", "commit": "53357c06037dd52bc00214657450d2782aba3633+dirty", "plan": "b2a095fca025", "chosen": "None"}
+{"utc": "2026-12-12T13:41:33+00:00", "experiment": "UNIFIED_ENGINE", "status": "plan_frozen", "commit": "4a04e95f4b519bc6d0ba553509c6aaba774b068a+dirty", "plan": "1f209501cbe1"}
+{"utc": "2026-12-12T13:44:26+00:00", "experiment": "UNIFIED_STAGE0", "status": "started", "commit": "372f1648f0b0b673dcc39981c435c3d97a3c2fb6+dirty", "plan": "1f209501cbe1"}
+{"utc": "2026-12-12T13:44:55+00:00", "experiment": "UNIFIED_STAGE0", "status": "finished", "commit": "372f1648f0b0b673dcc39981c435c3d97a3c2fb6+dirty", "plan": "1f209501cbe1", "rows": 1852460}
+{"utc": "2026-12-12T13:45:43+00:00", "experiment": "UNIFIED_STAGE0_TABLE", "status": "finished", "commit": "372f1648f0b0b673dcc39981c435c3d97a3c2fb6+dirty", "plan": "1f209501cbe1", "trades": 1400189}
+{"utc": "2026-12-12T13:48:57+00:00", "experiment": "UNIFIED_STAGE1", "status": "started", "commit": "eea32e1854e664221140793243c943c195b7e846+dirty", "plan": "1f209501cbe1"}
+{"utc": "2026-12-12T13:49:36+00:00", "experiment": "UNIFIED_STAGE1", "status": "finished", "commit": "eea32e1854e664221140793243c943c195b7e846+dirty", "plan": "1f209501cbe1"}
+{"utc": "2026-12-12T13:58:11+00:00", "experiment": "UNIFIED_ENGINE", "status": "amend1_frozen", "commit": "d342de910595e7bc78029bb34be73a872574904c+dirty", "plan": "3d979e1ce7c7"}
+{"utc": "2026-12-12T13:58:53+00:00", "experiment": "UNIFIED_STAGE2", "status": "started", "commit": "7a41c5cfc0d49ba3c87c642726968abe69c0664e+dirty", "plan": "1f209501cbe1", "amend": "3d979e1ce7c7"}
+{"utc": "2026-12-12T13:59:29+00:00", "experiment": "UNIFIED_STAGE2", "status": "started", "commit": "7a41c5cfc0d49ba3c87c642726968abe69c0664e+dirty", "plan": "1f209501cbe1", "amend": "3d979e1ce7c7"}
+{"utc": "2026-12-12T14:04:46+00:00", "experiment": "UNIFIED_STAGE2", "status": "finished", "commit": "7a41c5cfc0d49ba3c87c642726968abe69c0664e+dirty", "plan": "1f209501cbe1", "cols": 84}
+{"utc": "2026-12-12T14:05:39+00:00", "experiment": "UNIFIED_STAGE3", "status": "started", "commit": "b031c8a244d40d321eb9eeb1e8dbc2b0fb982848+dirty", "plan": "1f209501cbe1", "amend": "3d979e1ce7c7", "arm": "M3", "monthly": false}
+{"utc": "2026-12-12T14:13:46+00:00", "experiment": "UNIFIED_STAGE3", "status": "started", "commit": "b031c8a244d40d321eb9eeb1e8dbc2b0fb982848+dirty", "plan": "1f209501cbe1", "amend": "3d979e1ce7c7", "amend2": "5ae01f82bb91", "lib": "xgboost-cuda", "arm": "M3", "monthly": false}
+{"utc": "2026-12-12T14:27:15+00:00", "experiment": "UNIFIED_STAGE3", "status": "finished", "commit": "9424ec501536abee98e5b6e89f4f4b41eda37049+dirty", "plan": "1f209501cbe1", "arm": "M3", "monthly": false, "rows": 770349}
+{"utc": "2026-12-12T14:27:25+00:00", "experiment": "UNIFIED_STAGE3", "status": "started", "commit": "9424ec501536abee98e5b6e89f4f4b41eda37049+dirty", "plan": "1f209501cbe1", "amend": "3d979e1ce7c7", "amend2": "5ae01f82bb91", "lib": "xgboost-cuda", "arm": "M2", "monthly": false}
+{"utc": "2026-12-12T14:35:12+00:00", "experiment": "UNIFIED_STAGE4", "status": "finished", "commit": "9424ec501536abee98e5b6e89f4f4b41eda37049+dirty", "plan": "1f209501cbe1", "amend": "3d979e1ce7c7", "arms": "M3", "monthly": false}
+{"utc": "2026-12-12T14:56:52+00:00", "experiment": "UNIFIED_STAGE3", "status": "finished", "commit": "9424ec501536abee98e5b6e89f4f4b41eda37049+dirty", "plan": "1f209501cbe1", "arm": "M2", "monthly": false, "rows": 770349}
+{"utc": "2026-12-12T14:57:03+00:00", "experiment": "UNIFIED_STAGE3", "status": "started", "commit": "9424ec501536abee98e5b6e89f4f4b41eda37049+dirty", "plan": "1f209501cbe1", "amend": "3d979e1ce7c7", "amend2": "5ae01f82bb91", "lib": "xgboost-cuda", "arm": "M1", "monthly": false}
+{"utc": "2026-12-12T14:58:27+00:00", "experiment": "UNIFIED_STAGE4", "status": "finished", "commit": "9424ec501536abee98e5b6e89f4f4b41eda37049+dirty", "plan": "1f209501cbe1", "amend": "3d979e1ce7c7", "arms": "M3,M2", "monthly": false}
+{"utc": "2026-12-12T15:49:53+00:00", "experiment": "UNIFIED_EOE", "status": "finished", "commit": "9424ec501536abee98e5b6e89f4f4b41eda37049+dirty", "plan": "1f209501cbe1", "amend3": "5d4c3f2d97c2", "arms": "M2"}
+{"utc": "2026-12-12T16:55:24+00:00", "experiment": "UNIFIED_STAGE3", "status": "finished", "commit": "bdd4176cdecd278c90a9e3ab89dbd1ee5ec67d04", "plan": "1f209501cbe1", "arm": "M1", "monthly": false, "rows": 770349}
+{"utc": "2026-12-12T16:56:54+00:00", "experiment": "UNIFIED_EOE", "status": "finished", "commit": "bdd4176cdecd278c90a9e3ab89dbd1ee5ec67d04", "plan": "1f209501cbe1", "amend3": "5d4c3f2d97c2", "arms": "M2,M1"}
+{"utc": "2026-12-12T16:58:00+00:00", "experiment": "UNIFIED_BOOK_BUILD", "status": "finished", "commit": "bdd4176cdecd278c90a9e3ab89dbd1ee5ec67d04", "plan": "1f209501cbe1", "bplan": "5e5eb9a4eca7", "chosenA": "cls_r50_composite", "chosenB": "REF,cls_r50_composite"}
+{"utc": "2026-12-12T17:09:17+00:00", "experiment": "UNIFIED_STAGE0_TABLE", "status": "finished", "commit": "bdd4176cdecd278c90a9e3ab89dbd1ee5ec67d04+dirty", "plan": "1f209501cbe1", "version": "v4", "trades": 1782711, "outcome_test": 0}
+{"utc": "2026-12-12T17:09:31+00:00", "experiment": "UNIFIED_STAGE1", "status": "started", "commit": "bdd4176cdecd278c90a9e3ab89dbd1ee5ec67d04+dirty", "plan": "1f209501cbe1"}
+{"utc": "2026-12-12T17:09:53+00:00", "experiment": "UNIFIED_STAGE1", "status": "finished", "commit": "a116a566ef11a9574268b50878ce30e257225fba", "plan": "1f209501cbe1"}
+{"utc": "2026-12-12T17:09:57+00:00", "experiment": "UNIFIED_STAGE2", "status": "started", "commit": "a116a566ef11a9574268b50878ce30e257225fba", "plan": "1f209501cbe1", "amend": "3d979e1ce7c7"}
+{"utc": "2026-12-12T17:13:15+00:00", "experiment": "UNIFIED_STAGE2", "status": "finished", "commit": "a116a566ef11a9574268b50878ce30e257225fba", "plan": "1f209501cbe1", "cols": 84}
+{"utc": "2026-12-12T17:13:27+00:00", "experiment": "UNIFIED_STAGE3", "status": "started", "commit": "a116a566ef11a9574268b50878ce30e257225fba", "plan": "1f209501cbe1", "amend": "3d979e1ce7c7", "amend2": "5ae01f82bb91", "lib": "xgboost-cuda", "arm": "M2", "monthly": false}
+{"utc": "2026-12-12T17:24:14+00:00", "experiment": "UNIFIED_STAGE2", "status": "started", "commit": "a116a566ef11a9574268b50878ce30e257225fba", "plan": "1f209501cbe1", "amend": "3d979e1ce7c7"}
+{"utc": "2026-12-12T17:35:54+00:00", "experiment": "UNIFIED_STAGE3", "status": "finished", "commit": "a116a566ef11a9574268b50878ce30e257225fba", "plan": "1f209501cbe1", "arm": "M2", "monthly": false, "rows": 979661}
+{"utc": "2026-12-12T17:36:00+00:00", "experiment": "UNIFIED_STAGE3", "status": "started", "commit": "a116a566ef11a9574268b50878ce30e257225fba", "plan": "1f209501cbe1", "amend": "3d979e1ce7c7", "amend2": "5ae01f82bb91", "lib": "xgboost-cuda", "arm": "M1", "monthly": false}
+{"utc": "2026-12-12T17:38:51+00:00", "experiment": "UNIFIED_STAGE4", "status": "finished", "commit": "a116a566ef11a9574268b50878ce30e257225fba", "plan": "1f209501cbe1", "amend": "3d979e1ce7c7", "arms": "M2", "monthly": false}
+{"utc": "2026-12-12T17:39:42+00:00", "experiment": "UNIFIED_EOE", "status": "finished", "commit": "a116a566ef11a9574268b50878ce30e257225fba", "plan": "1f209501cbe1", "amend3": "5d4c3f2d97c2", "arms": "M2"}
+{"utc": "2026-12-12T19:08:42+00:00", "experiment": "UNIFIED_STAGE3", "status": "finished", "commit": "a116a566ef11a9574268b50878ce30e257225fba", "plan": "1f209501cbe1", "arm": "M1", "monthly": false, "rows": 979661}
+{"utc": "2026-12-12T19:09:55+00:00", "experiment": "UNIFIED_STAGE4", "status": "finished", "commit": "a116a566ef11a9574268b50878ce30e257225fba", "plan": "1f209501cbe1", "amend": "3d979e1ce7c7", "arms": "M2,M1", "monthly": false}
+{"utc": "2026-12-12T19:12:04+00:00", "experiment": "UNIFIED_EOE", "status": "finished", "commit": "a116a566ef11a9574268b50878ce30e257225fba", "plan": "1f209501cbe1", "amend3": "5d4c3f2d97c2", "arms": "M2,M1"}
+{"utc": "2026-12-12T19:14:43+00:00", "experiment": "UNIFIED_BOOK_BUILD", "status": "finished", "commit": "a116a566ef11a9574268b50878ce30e257225fba", "plan": "1f209501cbe1", "bplan": "5e5eb9a4eca7", "chosenA": "MODEL:drop_from_high_trend,LEVELS:break_ROUND,MODEL:vwap_pullback", "chosenB": "REF,MODEL:drop_from_high_trend,LEVELS:break_ROUND,MODEL:vwap_pullback"}
+{"utc": "2026-12-12T23:09:21+00:00", "experiment": "UNIFIED_AMEND4", "status": "finished", "commit": "680d9448bb44276346b76addf8b2464bc46b6784", "plan": "1f209501cbe1", "amend4": "d95dbde7571f", "engines": "MODEL:drop_from_high_trend,LEVELS:break_ROUND,MODEL:vwap_pullback"}
+{"utc": "2026-12-12T23:13:10+00:00", "experiment": "UNIFIED_AMEND6", "status": "finished", "commit": "939f49d79b4228ba95887d5c18518c3e7c201997+dirty", "plan": "1f209501cbe1", "amend6": "e88e090fbad0", "chosen": "s=0.5"}
+{"utc": "2026-12-12T23:28:57+00:00", "experiment": "SUB_STEP1", "status": "finished", "commit": "25392363c3bcf666c0bb8153b583e8e30b327944+dirty", "plan": "7167b68a561b", "engines": 28}
+{"utc": "2026-12-12T23:30:32+00:00", "experiment": "SUB_STEP2", "status": "finished", "commit": "25392363c3bcf666c0bb8153b583e8e30b327944+dirty", "plan": "7167b68a561b", "engines": 28}
+{"utc": "2026-12-12T23:37:28+00:00", "experiment": "SUB_STEP3_TRAIN", "status": "started", "commit": "386786db4ed7d28f9e2629fc2fbdf94bd08b3eb7+dirty", "plan": "7167b68a561b", "amend1": "70e9dab6a83b"}
+{"utc": "2026-12-13T00:40:35+00:00", "experiment": "SUB_STEP3_TRAIN", "status": "finished", "commit": "386786db4ed7d28f9e2629fc2fbdf94bd08b3eb7+dirty", "plan": "7167b68a561b", "amend1": "70e9dab6a83b", "rows": 1698649}
+{"utc": "2026-12-13T00:41:19+00:00", "experiment": "SUB_STEP3_CHOOSE", "status": "finished", "commit": "386786db4ed7d28f9e2629fc2fbdf94bd08b3eb7+dirty", "plan": "7167b68a561b", "amend1": "70e9dab6a83b"}
+{"utc": "2026-12-13T00:42:48+00:00", "experiment": "SUB_STEP45", "status": "finished", "commit": "386786db4ed7d28f9e2629fc2fbdf94bd08b3eb7+dirty", "plan": "7167b68a561b", "amend1": "70e9dab6a83b", "engines": 18, "s": 0.1}
+{"utc": "2026-12-13T00:44:45+00:00", "experiment": "SUB_STEP45", "status": "finished", "commit": "386786db4ed7d28f9e2629fc2fbdf94bd08b3eb7+dirty", "plan": "7167b68a561b", "amend1": "70e9dab6a83b", "engines": 18, "s": 0.5}
+{"utc": "2026-12-13T00:49:10+00:00", "experiment": "SUB_TEST", "status": "started", "commit": "5e434a82e4bb32424cb7b221450f481351f8a17d+dirty", "plan": "7167b68a561b"}
+{"utc": "2026-12-13T00:57:07+00:00", "experiment": "SUB2_STEP1", "status": "finished", "commit": "4410b9b28d2f4badd0a3f2ee664baa84f341dc61+dirty", "plan": "0066b0ee3481", "engines": 26}
+{"utc": "2026-12-13T00:57:37+00:00", "experiment": "SUB2_STEP1", "status": "finished", "commit": "4410b9b28d2f4badd0a3f2ee664baa84f341dc61+dirty", "plan": "0066b0ee3481", "engines": 47}
+{"utc": "2026-12-13T00:58:17+00:00", "experiment": "SUB_STEP2", "status": "finished", "commit": "8e0274cb5fd5eb7e6fbaa9046d1751556b51f96d", "plan": "0066b0ee3481", "engines": 47}
+{"utc": "2026-12-13T00:58:22+00:00", "experiment": "SUB_STEP3_TRAIN", "status": "started", "commit": "8e0274cb5fd5eb7e6fbaa9046d1751556b51f96d", "plan": "0066b0ee3481", "amend1": "0066b0ee3481"}
+{"utc": "2026-12-13T00:59:03+00:00", "experiment": "SUB_STEP3_TRAIN", "status": "started", "commit": "8e0274cb5fd5eb7e6fbaa9046d1751556b51f96d+dirty", "plan": "0066b0ee3481", "amend1": "0066b0ee3481"}
+{"utc": "2026-12-13T01:08:02+00:00", "experiment": "SUB_STEP3_TRAIN", "status": "started", "commit": "8e0274cb5fd5eb7e6fbaa9046d1751556b51f96d+dirty", "plan": "0066b0ee3481", "amend1": "0066b0ee3481", "shard": "0/3"}
+{"utc": "2026-12-13T01:08:48+00:00", "experiment": "SUB_STEP3_TRAIN", "status": "started", "commit": "8e0274cb5fd5eb7e6fbaa9046d1751556b51f96d+dirty", "plan": "0066b0ee3481", "amend1": "0066b0ee3481", "shard": "1/3"}
+{"utc": "2026-12-13T01:09:34+00:00", "experiment": "SUB_STEP3_TRAIN", "status": "started", "commit": "8e0274cb5fd5eb7e6fbaa9046d1751556b51f96d+dirty", "plan": "0066b0ee3481", "amend1": "0066b0ee3481", "shard": "2/3"}
+{"utc": "2026-12-13T02:30:53+00:00", "experiment": "SUB_STEP3_TRAIN", "status": "finished", "commit": "8e0274cb5fd5eb7e6fbaa9046d1751556b51f96d+dirty", "plan": "0066b0ee3481", "amend1": "0066b0ee3481", "shard": "0/3"}
+{"utc": "2026-12-13T02:43:02+00:00", "experiment": "SUB_STEP3_TRAIN", "status": "finished", "commit": "8e0274cb5fd5eb7e6fbaa9046d1751556b51f96d+dirty", "plan": "0066b0ee3481", "amend1": "0066b0ee3481", "shard": "1/3"}
+{"utc": "2026-12-13T02:47:16+00:00", "experiment": "SUB_STEP3_TRAIN", "status": "finished", "commit": "8e0274cb5fd5eb7e6fbaa9046d1751556b51f96d+dirty", "plan": "0066b0ee3481", "amend1": "0066b0ee3481", "shard": "2/3"}
+{"utc": "2026-12-13T02:48:54+00:00", "experiment": "SUB_STEP3_CHOOSE", "status": "finished", "commit": "8e0274cb5fd5eb7e6fbaa9046d1751556b51f96d+dirty", "plan": "0066b0ee3481", "amend1": "0066b0ee3481"}
+{"utc": "2026-12-13T02:49:51+00:00", "experiment": "SUB_STEP45", "status": "finished", "commit": "8e0274cb5fd5eb7e6fbaa9046d1751556b51f96d+dirty", "plan": "0066b0ee3481", "amend1": "0066b0ee3481", "engines": 31, "s": 0.5}
+{"utc": "2026-12-13T09:14:40+00:00", "experiment": "SUB_TEST", "status": "started", "commit": "147102abb37e30e136823d90aea3f25579e786ae", "plan": "0066b0ee3481"}
+{"utc": "2026-12-13T09:47:07+00:00", "experiment": "SUB_TEST", "status": "started", "commit": "58bf219e40c7577ee791769fe6502c654d2d4752", "plan": "0066b0ee3481"}
+{"utc": "2026-12-13T10:17:57+00:00", "experiment": "SUB_TEST", "status": "finished", "commit": "58bf219e40c7577ee791769fe6502c654d2d4752", "plan": "0066b0ee3481", "variants": "v2,v2b"}
+{"utc": "2026-12-13T10:37:02+00:00", "experiment": "AGREE_REF_TEST", "status": "started", "commit": "00e53e22b37353a5d86bd6db7cf184d6589b0a93", "plan": "16efe64605cc"}
+{"utc": "2026-12-13T10:58:39+00:00", "experiment": "AGREE_REF_TEST", "status": "finished", "commit": "a468d0285b9ec4dd07a9626bf20af0cb2f580ace", "plan": "16efe64605cc"}
+{"utc": "2026-12-13T10:58:55+00:00", "experiment": "AGREE_REF_VARIANTS", "status": "started", "commit": "a468d0285b9ec4dd07a9626bf20af0cb2f580ace", "plan": "baa41f0c7c6c"}
+{"utc": "2026-12-13T10:59:15+00:00", "experiment": "AGREE_REF_VARIANTS", "status": "finished", "commit": "a468d0285b9ec4dd07a9626bf20af0cb2f580ace", "plan": "baa41f0c7c6c", "chosen": "W32/1/none"}
+{"utc": "2026-12-13T11:12:52+00:00", "experiment": "AGREE_WEIGHT", "status": "started", "commit": "d9670f211493f33c6b1e9da00b4b3756d48c9449", "plan": "040493ac3e3c"}
+{"utc": "2026-12-13T11:25:17+00:00", "experiment": "AGREE_WEIGHT", "status": "finished", "commit": "eaa13b8d4fa84a3256b0f19c9af3da14c816c08b", "plan": "040493ac3e3c", "chosen": "S3 cap=2"}
+{"utc": "2026-12-13T11:34:44+00:00", "experiment": "REF_ROBUST", "status": "started", "commit": "426fcce5b212ccc229060cd5d2dd380f27749278", "plan": "be33e5c67d72"}
+{"utc": "2026-12-13T11:34:56+00:00", "experiment": "REF_ROBUST", "status": "finished", "commit": "426fcce5b212ccc229060cd5d2dd380f27749278", "plan": "be33e5c67d72"}
+{"utc": "2026-12-13T14:33:13+00:00", "experiment": "V2B_ROBUST", "status": "started", "commit": "a6b05a2b87931c47f7d57351c7963d4af9bbe5df+dirty", "plan": "e2bf10ff3709"}
+{"utc": "2026-12-13T14:33:24+00:00", "experiment": "V2B_ROBUST", "status": "finished", "commit": "a6b05a2b87931c47f7d57351c7963d4af9bbe5df+dirty", "plan": "e2bf10ff3709", "reproduces": true}
+{"utc": "2026-12-13T14:38:47+00:00", "experiment": "V2B_EXIT", "status": "started", "commit": "2e5a4c21f17d48a5b00e5c84bf03b3dde7bbf5fd", "plan": "6bc1d7ef3483"}
+{"utc": "2026-12-13T14:39:10+00:00", "experiment": "V2B_EXIT", "status": "started", "commit": "2e5a4c21f17d48a5b00e5c84bf03b3dde7bbf5fd+dirty", "plan": "6bc1d7ef3483"}
+{"utc": "2026-12-13T14:39:21+00:00", "experiment": "V2B_EXIT", "status": "finished", "commit": "2e5a4c21f17d48a5b00e5c84bf03b3dde7bbf5fd+dirty", "plan": "6bc1d7ef3483", "chosen": "E0"}
+{"utc": "2026-12-14T17:36:51+00:00", "experiment": "DD_BRAKE", "status": "started", "commit": "b363f1102acc6d3bcd4e9f118d59d8fd2440974b+dirty", "plan": "dc6e3c7b984a"}
+{"utc": "2026-12-14T17:37:25+00:00", "experiment": "DD_BRAKE", "status": "finished", "commit": "b363f1102acc6d3bcd4e9f118d59d8fd2440974b+dirty", "plan": "dc6e3c7b984a", "chosen": "X 2.0 | P L20 f0.5"}
+{"utc": "2026-12-14T23:36:33+00:00", "experiment": "ADAPT_RUN", "status": "started", "commit": "6150c116c38ee54eaba94d378c8a458f963f362a+dirty", "plan": "f2ca102e0c45"}
+{"utc": "2026-12-14T23:38:25+00:00", "experiment": "ADAPT_RUN", "status": "finished", "commit": "6150c116c38ee54eaba94d378c8a458f963f362a+dirty", "plan": "f2ca102e0c45"}
+{"utc": "2026-12-15T00:07:36+00:00", "experiment": "SETTING_BOOK", "status": "started", "commit": "462a5d5816c55bfdd800547a79d816b415f7fc1c+dirty", "plan": "7c18f1499706"}
+{"utc": "2026-12-15T00:07:52+00:00", "experiment": "SETTING_BOOK", "status": "finished", "commit": "462a5d5816c55bfdd800547a79d816b415f7fc1c+dirty", "plan": "7c18f1499706", "chosen": "K2 | 2nd w2 | cap None"}

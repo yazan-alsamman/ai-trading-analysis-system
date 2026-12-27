@@ -1,0 +1,62 @@
+DAY_REGIME (plan DAY_REGIME_PLAN.md): predictors known at the start of the day vs the book's day R
+
+Spearman with REF day R (rho R), |R| and big day (top 10%):
+window    CHOOSE  H1 2019-21  H2 2022-25H1   TEST
+pred                                             
+book1      0.041       0.081         0.005 -0.055
+book5d     0.024       0.028         0.019  0.046
+dow       -0.019      -0.007        -0.030 -0.017
+gap       -0.005       0.010        -0.010  0.076
+range1     0.014      -0.000         0.025  0.051
+ret1       0.030      -0.002         0.054 -0.020
+rv_ratio   0.030       0.031         0.026  0.054
+trend20   -0.003      -0.012        -0.001  0.087
+vol_pct   -0.001      -0.004         0.001  0.043
+
+rho |R|:
+window    CHOOSE  H1 2019-21  H2 2022-25H1   TEST
+pred                                             
+book1      0.019       0.044        -0.004 -0.076
+book5d    -0.008       0.013        -0.024  0.017
+dow        0.016       0.028         0.006 -0.108
+gap        0.024       0.032         0.036  0.022
+range1     0.061       0.048         0.070 -0.009
+ret1       0.076       0.054         0.090 -0.037
+rv_ratio   0.090       0.077         0.097  0.035
+trend20    0.052       0.027         0.069  0.076
+vol_pct   -0.019      -0.068         0.019 -0.030
+
+rho big:
+window    CHOOSE  H1 2019-21  H2 2022-25H1   TEST
+pred                                             
+book1      0.026       0.050         0.007 -0.034
+book5d     0.017       0.027         0.005  0.028
+dow       -0.014       0.026        -0.051 -0.033
+gap        0.003      -0.001         0.014  0.083
+range1     0.070       0.032         0.096 -0.120
+ret1       0.071       0.036         0.096 -0.135
+rv_ratio   0.086       0.060         0.107 -0.058
+trend20    0.012       0.024         0.007  0.021
+vol_pct   -0.008      -0.037         0.009  0.018
+
+mean REF day R by predictor quintile (Q1 low .. Q5 high):
+    pred window    Q1    Q2    Q3    Q4   Q5
+rv_ratio CHOOSE  0.13  0.34 -0.60  0.97 1.14
+rv_ratio   TEST  3.85 -0.05  1.87  3.14 2.42
+  range1 CHOOSE  0.23  0.16  0.51 -0.40 1.47
+  range1   TEST  2.70  2.12  1.86  0.89 3.66
+ trend20 CHOOSE  0.39  0.10  0.59  0.64 0.26
+ trend20   TEST  1.71  2.20  0.46  1.68 5.18
+    ret1 CHOOSE  0.37  0.21 -0.26  0.04 1.61
+    ret1   TEST  3.61  3.46  0.66  0.32 3.20
+ vol_pct CHOOSE  0.32  0.94  0.27  0.10 0.35
+ vol_pct   TEST  1.56  2.01  1.71  3.99 1.97
+     gap CHOOSE  0.58  0.32  0.16  0.37 0.54
+     gap   TEST  0.28  3.43  0.97  3.42 3.13
+  book5d CHOOSE  0.30  0.41 -0.03  0.70 0.58
+  book5d   TEST  1.14  3.27  1.42  2.62 2.75
+   book1 CHOOSE -0.05  0.46  0.04  0.62 0.89
+   book1   TEST  2.70  3.06  3.58  0.03 1.79
+
+eligible (same sign both halves, |rho| >= 0.03 each): []
+no predictor qualifies -> no rule; the idea is closed (plan).

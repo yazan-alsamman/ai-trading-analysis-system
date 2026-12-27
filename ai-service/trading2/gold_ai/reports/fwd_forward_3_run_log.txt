@@ -1,0 +1,70 @@
+fingerprints: all match
+[forward] MODEL chain (68s)
+D:\trading2\gold_ai\experiments\fwd_run.py:158: FutureWarning: Logical ops (and, or, xor) between Pandas objects and dtype-less sequences (e.g. list, tuple) are deprecated and will raise in a future version. Wrap the object in a Series, Index, or np.array before operating instead.
+  r5 = r5[(r5["t"] > hist) & [x not in keyM for x in zip(r5["m"], r5["side"])]]
+D:\trading2\gold_ai\experiments\fwd_run.py:169: FutureWarning: Logical ops (and, or, xor) between Pandas objects and dtype-less sequences (e.g. list, tuple) are deprecated and will raise in a future version. Wrap the object in a Series, Index, or np.array before operating instead.
+  c = c[(c["t"] > hist) & [x not in keyM for x in zip(c["m"], c["side"])]]
+[forward] REF engines: {'MODEL': 255, '$50': 77, 'ZONES': 37, 'LEVELS': 33, 'COMP': 25, 'T_LEVELS': 22, 'T_TREND': 231, 'T_SWARM': 144} (97s)
+sources 18523 (15s)
+universe: trades 1800568, candidates 1800568 (new 17857) (238s)
+C:\Users\LENOVO\Desktop\ai_model\.venv\Lib\site-packages\xgboost\core.py:751: UserWarning: [04:23:29] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\common\error_msg.cc:62: Falling back to prediction using DMatrix due to mismatched devices. This might lead to higher memory usage and slower performance. XGBoost is running on: cuda:0, while the input data is on: cpu.
+Potential solutions:
+- Use a data structure that matches the device ordinal in the booster.
+- Set the device for booster before call to inplace_predict.
+
+This warning will only be shown once.
+
+  return func(**kwargs)
+LEVELS:break_ASIA q0.2|src_none scored
+LEVELS:break_H4 q0.1|src_none scored
+LEVELS:break_PD q0.1|src_none scored
+LEVELS:break_PW q0.2|src_none scored
+LEVELS:break_ROUND q0.2|A125_none scored
+MODEL:down_streak_trend q0.05|src_none scored
+MODEL:drop_from_high_trend q0.02|src_tp2 scored
+MODEL:failed_break_trend q0.05|A075_none scored
+MODEL:m15_impulse_follow q0.05|A125_none scored
+MODEL:orb_london q0.1|src_none scored
+MODEL:orb_ny q0.4|src_tp2 scored
+MODEL:pd_sweep q0.4|src_none scored
+MODEL:r50_retouch q0.1|A075_none scored
+MODEL:rsi2_m15_trend q0.1|src_none scored
+MODEL:spx_haven q0.02|A075_tp2 scored
+MODEL:tsmom q0.1|src_none scored
+MODEL:vwap_dip_trend q0.05|src_none scored
+MODEL:zscore_dip_trend q0.1|src_tp2 scored
+T_SWARM:COMPRESS q0.02|A125_none scored
+T_SWARM:DAYEXT q0.02|A075_none scored
+T_SWARM:IMPULSE q0.1|src_none scored
+T_SWARM:LEVEL q0.02|src_none scored
+T_SWARM:NEAR-INV q0.05|A125_none scored
+T_SWARM:PULLBACK q0.1|src_none scored
+T_SWARM:SESSION q0.1|A075_none scored
+T_SWARM:TIMEGRID q0.05|src_none scored
+T_TREND:all q0.1|src_none scored
+ZONES:zone_bounce q0.1|A125_none scored
+ZONES:zone_break q0.05|A075_none scored
+book (534s)
+[forward] ADAPT (632s)
+AMEND7 scores 2026-11
+AMEND7 scores 2026-12
+[forward] AMEND7 (694s)
+[forward] K3 (694s)
+FORWARD scorecard (forward): new days 2026-11-06 .. 2026-12-11
+fingerprints: all match
+
+                                                        book  days  sharpe   total  win_days%   maxDD  maxDD/vol_d  trades/day  R/trade            light
+                                           REF (BOOK5+TRIAD)  26.0   0.647   9.182     46.154 -57.137       -6.590      29.962    0.020            GREEN
+                             AMEND7: REF + 3 engines (s=0.2)  26.0   0.395   0.472     46.154  -4.914       -6.739         NaN      NaN            GREEN
+                                     AMEND7: 3 engines alone  26.0  -1.772  -6.473     50.000 -12.454       -5.585       3.269   -0.195                 
+                                                       ADAPT  26.0   2.233  49.282     46.154 -36.386       -2.700      45.115   -0.003            GREEN
+                                                          K3  26.0  -2.011 -11.943     30.000 -27.145       -7.485       3.615   -0.127 YELLOW (>= -3.9)
+          K3 luck: random same count median (beats K3 17/20)   NaN   0.456     NaN        NaN     NaN          NaN         NaN      NaN                 
+  AMEND7 luck: 3 random-inside median (beats 3 engines 9/20)   NaN  -2.140     NaN        NaN     NaN          NaN         NaN      NaN                 
+AMEND7 luck: REF + 3 random-inside median (beats REF+3 7/20)   NaN   0.292     NaN        NaN     NaN          NaN         NaN      NaN                 
+
+calendar months (FORWARD_JUDGE month rule; the last month is partial):
+  REF     2026-11: +38.40  2026-12: -38.01
+  AMEND7  2026-11: +3.34  2026-12: -3.63
+  ADAPT   2026-11: +94.20  2026-12: -23.40
+  K3      2026-11: +7.70  2026-12: -18.64

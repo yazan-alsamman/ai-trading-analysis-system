@@ -1,0 +1,35 @@
+{
+  "plan_sha256": "c671036d3c7e54e8acabbd07a81ad45a90f63636e730eff3edd5f76898a72bb0",
+  "commit": "1ff5cc0098f53bcdb8dd302411b285422c5f7128",
+  "verdict": "FAIL",
+  "conditions": {
+    "1 VAL net>0 & DEV-OOS gross>0": true,
+    "2 edge vs matched random >0 in 4 cells": true,
+    "3 VAL daily mean CI>0": false,
+    "4 VAL net at cost x2 >=0": false,
+    "5 S4 beats calibrated control S4, CI>0": false,
+    "6 VAL median day>=0 & each year >0 with top10<50%": false,
+    "7 DSR>0.95 (N=20)": false,
+    "8 |corr gold| <0.15": true
+  },
+  "surprise_flag": false,
+  "dsr": 0.04379988313304676,
+  "cells": {
+    "DEV-OOS/BUY": 0.009231772273778915,
+    "DEV-OOS/SELL": 0.03269380331039429,
+    "VAL/BUY": 0.02495938539505005,
+    "VAL/SELL": 0.03381957858800888
+  },
+  "ci_val": [
+    -0.3198129624128342,
+    0.6776274964213369
+  ],
+  "ci_s4_vs_control": [
+    -2.793040633201599,
+    2.142017608880995
+  ],
+  "ci_vs_f30": [
+    -0.34845990762114526,
+    0.5066546767950054
+  ]
+}

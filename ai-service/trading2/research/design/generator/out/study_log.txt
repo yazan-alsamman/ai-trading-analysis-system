@@ -1,0 +1,62 @@
+ctx 2796722 bars, 2039 days, 5s
+  key_levels     137445 rows    4.7s
+  round           80285 rows    0.6s
+  swings         254456 rows    2.7s
+  equal_hl        26235 rows    0.6s
+  double           2045 rows    0.3s
+  compression    137004 rows    1.1s
+  pullbacks       35530 rows    0.3s
+  retracement     12536 rows    0.5s
+  momentum        40487 rows    0.6s
+  meanrev         52796 rows    1.7s
+  fvg             86131 rows    2.4s
+  time            30960 rows    1.3s
+  news_after       1956 rows    0.3s
+  gap              2182 rows    0.1s
+generated 900048 (441/day) 22s
+labelled 55s
+random 85s
+traded 829630 of 900048; random traded 500000
+                      0
+all                 all
+n                829630
+per_day      406.880824
+win_g%        49.573545
+win_n%        38.405193
+exp_g         -0.007454
+exp_n         -0.259687
+base_win_g%   50.033917
+base_win_n%   38.967081
+base_exp_n    -0.247808
+lift_g        -0.008323
+t_lift_g            NaN
+lift_n        -0.011879
+yrs_pos               2
+yrs                   8
+R_usd          1.953943
+cost_r         0.220268
+pf_n           0.562716
+tp%           35.815243
+time%          6.067886
+                      0
+all               dedup
+n                426164
+per_day      209.006376
+win_g%        49.694718
+win_n%         38.54197
+exp_g         -0.005406
+exp_n         -0.256455
+base_win_g%   50.021831
+base_win_n%   38.878694
+base_exp_n    -0.249074
+lift_g        -0.006089
+t_lift_g            NaN
+lift_n        -0.007386
+yrs_pos               2
+yrs                   8
+R_usd          1.955583
+cost_r         0.220575
+pf_n           0.564942
+tp%            35.55603
+time%          6.909312
+done 650s

@@ -1,0 +1,12 @@
+K3 2nd none DEV: 1.10 vs random median 0.69 (max 1.15), random beats 1/20
+K3 2nd none 2023-01..2025-06: 1.53 vs random median 1.06 (max 1.63), random beats 3/20
+K3 2nd none TEST(info): 2.47 vs random median 2.63 (max 3.16), random beats 14/20
+K3 2nd none ALL: 1.56 vs random median 1.33 (max 1.76), random beats 4/20
+   by year: {2021: 0.62, 2022: -0.07, 2023: 1.07, 2024: 1.7, 2025: 2.49, 2026: 2.12}
+   entries by family %: {'T_TREND': 29.0, 'MODEL': 26.0, 'T_SWARM': 19.0, 'LEVELS': 14.0, 'ZONES': 6.0, 'COMP': 3.0, '$50': 3.0} R by family: {'$50': 0.201, 'COMP': 0.13, 'LEVELS': 0.069, 'MODEL': 0.281, 'T_SWARM': 0.15, 'T_TREND': 0.168, 'ZONES': -0.01}
+K3 2nd w1 DEV: 1.11 vs random median 0.68 (max 1.27), random beats 2/20
+K3 2nd w1 2023-01..2025-06: 1.51 vs random median 1.21 (max 2.01), random beats 4/20
+K3 2nd w1 TEST(info): 2.52 vs random median 2.90 (max 3.21), random beats 20/20
+K3 2nd w1 ALL: 1.59 vs random median 1.55 (max 1.93), random beats 8/20
+   by year: {2021: 0.76, 2022: -0.09, 2023: 0.99, 2024: 1.61, 2025: 2.61, 2026: 2.13}
+   entries by family %: {'T_TREND': 30.0, 'MODEL': 25.0, 'T_SWARM': 18.0, 'LEVELS': 14.0, 'ZONES': 7.0, 'COMP': 3.0, '$50': 3.0} R by family: {'$50': 0.182, 'COMP': 0.16, 'LEVELS': 0.101, 'MODEL': 0.298, 'T_SWARM': 0.138, 'T_TREND': 0.17, 'ZONES': 0.033}

@@ -1,0 +1,32 @@
+# News entry filter, copied unchanged from research/engine/config.py (research/PHASE_A_FINDINGS.md §4).
+# USD events only. Windows: minutes before, minutes after the release (UTC time column).
+category_a:
+  "Nonfarm Payrolls": [15, 75]
+  "CPI m/m": [15, 50]
+  "CPI y/y": [15, 50]
+  "Core CPI m/m": [15, 50]
+  "CPI": [15, 50]
+  "Core CPI n.s.a. m/m": [15, 50]
+  "Fed Interest Rate Decision": [30, 150]
+  "FOMC Press Conference": [5, 120]
+category_b_window: [5, 20]
+category_b:
+  - "Retail Sales m/m"
+  - "Core Retail Sales m/m"
+  - "PPI m/m"
+  - "GDP q/q"
+  - "GDP Sales q/q"
+  - "ISM Manufacturing PMI"
+  - "ISM Manufacturing Prices Paid"
+  - "ISM Non-Manufacturing PMI"
+  - "ISM Non-Manufacturing Prices Paid"
+  - "ADP Nonfarm Employment Change"
+  - "Initial Jobless Claims"
+  - "Philadelphia Fed Manufacturing Index"
+  - "Core PCE Price Index m/m"
+  - "Core PCE Price Index y/y"
+  - "Durable Goods Orders m/m"
+  - "Fed Chair Powell Speech"
+  - "Fed Chair Powell Testimony"
+  - "Fed Chair Yellen Speech"
+  - "Fed Chair Yellen Testimony"

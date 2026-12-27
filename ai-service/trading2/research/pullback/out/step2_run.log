@@ -1,0 +1,148 @@
+raw signals {'PULLBACK': 93054, 'IMPULSE': 48552, 'PREVBAR': 44421, 'LEVEL': 37940, 'DAYEXT': 27377, 'STRETCH_CONT': 25180, 'STRETCH': 25180, 'USDLEAD': 23306, 'COMPRESS': 18883, 'REJECT': 18395, 'PB_RESUME': 5100, 'RETEST_HOLD': 938} (26s)
+simulated: fam 365,699 control 291,598 ref1 1,818,663 (80s)
+features done (88s)
+  model PB_RESUME rows 5,047 (93s)
+  model RETEST_HOLD rows 920 (93s)
+  model STRETCH_CONT rows 24,923 (113s)
+  model PULLBACK rows 92,344 (156s)
+  model LEVEL rows 37,699 (179s)
+  model DAYEXT rows 27,247 (198s)
+  model COMPRESS rows 18,861 (215s)
+  model IMPULSE rows 47,999 (242s)
+  model PREVBAR rows 44,244 (269s)
+  model REJECT rows 18,292 (284s)
+  model STRETCH rows 25,033 (304s)
+  model USDLEAD rows 23,090 (322s)
+  model CONTROL rows 291,598 (433s)
+rows without a base (dropped from stats): 0 of 657,297
+D:\trading2\research\pullback\step2_model.py:227: RuntimeWarning: Mean of empty slice
+  row.update({"buy%": (sp.side == 1).mean() * 100, "ASIA%": (ses == "ASIA").mean() * 100,
+D:\trading_senior\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+D:\trading_senior\.venv\Lib\site-packages\numpy\lib\_function_base_impl.py:3023: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+D:\trading_senior\.venv\Lib\site-packages\numpy\lib\_function_base_impl.py:3024: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+D:\trading2\research\pullback\step2_model.py:227: RuntimeWarning: Mean of empty slice
+  row.update({"buy%": (sp.side == 1).mean() * 100, "ASIA%": (ses == "ASIA").mean() * 100,
+D:\trading_senior\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+D:\trading_senior\.venv\Lib\site-packages\numpy\lib\_function_base_impl.py:3023: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+D:\trading_senior\.venv\Lib\site-packages\numpy\lib\_function_base_impl.py:3024: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+D:\trading2\research\pullback\step2_model.py:239: RuntimeWarning: invalid value encountered in scalar divide
+  est = fd[:, 0].sum() / fd[:, 1].sum() - cd[:, 0].sum() / cd[:, 1].sum()
+=== step 2 model 2026-12-10 04:56:44.090161  plan 39645801794cfffd (matches frozen)
+bars 2016-06-01 00:00:00+00:00 .. 2026-06-30 20:59:00+00:00
+
+--- table (hit/base/ex in % points; ex = hit minus same-month same-side random base; R per trade)
+                             all/day  sel/day  hit raw  ex raw  hit sel    base  ex sel  R net  R gross  cost R    buy%   ASIA%  corr gold  corr LEVELS  R no top10%d
+family       period    side                                                                                                                                          
+PB_RESUME    2019-23   buy     0.973    0.069   18.008  -2.517   31.461  20.876  10.585 -0.104    0.086   0.162     NaN     NaN        NaN          NaN           NaN
+                       sell    0.978    0.122   22.918   0.856   33.544  22.788  10.757 -0.073    0.150   0.147     NaN     NaN        NaN          NaN           NaN
+                       all     1.950    0.191   20.469  -0.826   32.794  22.099  10.695 -0.084    0.127   0.152  36.032  52.227     -0.022       -0.014        -0.281
+             2024-26/6 buy     1.025    0.129   23.333  -1.471   28.916  25.756   3.160 -0.214   -0.159   0.048     NaN     NaN        NaN          NaN           NaN
+                       sell    0.949    0.148   28.151   3.395   41.053  24.980  16.073  0.158    0.217   0.043     NaN     NaN        NaN          NaN           NaN
+                       all     1.974    0.276   25.649   0.868   35.393  25.341  10.052 -0.016    0.042   0.045  46.629  52.809     -0.029       -0.021        -0.191
+RETEST_HOLD  2019-23   buy     0.156    0.000   22.886  -2.530      NaN     NaN     NaN    NaN      NaN     NaN     NaN     NaN        NaN          NaN           NaN
+                       sell    0.167    0.000   22.326  -3.548      NaN     NaN     NaN    NaN      NaN     NaN     NaN     NaN        NaN          NaN           NaN
+                       all     0.322    0.000   22.596  -3.056      NaN     NaN     NaN    NaN      NaN     NaN     NaN     NaN        NaN          NaN           NaN
+             2024-26/6 buy     0.216    0.000   23.022  -6.983      NaN     NaN     NaN    NaN      NaN     NaN     NaN     NaN        NaN          NaN           NaN
+                       sell    0.179    0.000   33.043   2.712      NaN     NaN     NaN    NaN      NaN     NaN     NaN     NaN        NaN          NaN           NaN
+                       all     0.394    0.000   27.559  -2.594      NaN     NaN     NaN    NaN      NaN     NaN     NaN     NaN        NaN          NaN           NaN
+STRETCH_CONT 2019-23   buy     5.047    0.551   28.387   2.563   26.442  26.532  -0.090 -0.313   -0.040   0.188     NaN     NaN        NaN          NaN           NaN
+                       sell    4.838    0.526   27.544   0.087   31.075  28.129   2.946 -0.214   -0.046   0.179     NaN     NaN        NaN          NaN           NaN
+                       all     9.884    1.078   27.974   1.351   28.705  27.312   1.393 -0.265   -0.043   0.184  51.151  46.187     -0.029       -0.042        -0.488
+             2024-26/6 buy     5.081    0.728   34.474   2.481   36.461  32.497   3.963 -0.050    0.019   0.060     NaN     NaN        NaN          NaN           NaN
+                       sell    4.149    0.537   34.469   3.335   34.971  31.231   3.740 -0.104   -0.058   0.061     NaN     NaN        NaN          NaN           NaN
+                       all     9.230    1.266   34.472   2.865   35.828  31.960   3.869 -0.073   -0.014   0.060  57.546  50.920      0.049        0.035        -0.280
+PULLBACK     2019-23   buy    18.044    1.445   15.157   0.468   25.215  14.668  10.547 -0.062    0.069   0.112     NaN     NaN        NaN          NaN           NaN
+                       sell   17.423    2.323   16.845   1.422   26.760  15.507  11.253 -0.095    0.029   0.107     NaN     NaN        NaN          NaN           NaN
+                       all    35.467    3.768   15.986   0.936   26.167  15.186  10.982 -0.082    0.044   0.109  38.346  15.820     -0.085        0.134        -0.270
+             2024-26/6 buy    19.382    1.739   17.401   0.115   27.054  17.853   9.200  0.070    0.110   0.031     NaN     NaN        NaN          NaN           NaN
+                       sell   17.042    2.744   19.289   2.054   27.165  18.233   8.931 -0.044   -0.011   0.028     NaN     NaN        NaN          NaN           NaN
+                       all    36.424    4.483   18.285   1.022   27.122  18.086   9.036  0.000    0.036   0.029  38.795  26.983     -0.155        0.050        -0.174
+LEVEL        2019-23   buy     7.105    0.732   17.796   3.273   29.449  14.784  14.665 -0.050    0.072   0.107     NaN     NaN        NaN          NaN           NaN
+                       sell    7.037    0.786   18.143   2.683   29.093  15.462  13.631 -0.137   -0.015   0.104     NaN     NaN        NaN          NaN           NaN
+                       all    14.142    1.518   17.969   2.980   29.265  15.135  14.129 -0.095    0.027   0.105  48.212  13.534      0.033        0.119        -0.261
+             2024-26/6 buy     8.359    0.915   21.252   4.605   33.447  16.758  16.689  0.093    0.131   0.032     NaN     NaN        NaN          NaN           NaN
+                       sell    8.199    1.123   20.795   3.681   34.025  17.286  16.739 -0.000    0.031   0.027     NaN     NaN        NaN          NaN           NaN
+                       all    16.557    2.037   21.026   4.148   33.765  17.049  16.716  0.042    0.076   0.029  44.893  30.869     -0.094        0.079        -0.141
+DAYEXT       2019-23   buy     5.767    0.592   15.296   0.385   29.058  15.271  13.787 -0.015    0.121   0.107     NaN     NaN        NaN          NaN           NaN
+                       sell    4.947    0.554   15.907   0.401   30.210  15.947  14.262 -0.090   -0.008   0.101     NaN     NaN        NaN          NaN           NaN
+                       all    10.714    1.147   15.578   0.392   29.615  15.598  14.017 -0.051    0.059   0.104  51.657  17.850     -0.002        0.124        -0.267
+             2024-26/6 buy     6.505    0.759   19.360   2.026   30.266  17.447  12.819  0.106    0.156   0.033     NaN     NaN        NaN          NaN           NaN
+                       sell    4.502    0.585   21.766   4.524   34.218  17.907  16.310  0.034    0.071   0.028     NaN     NaN        NaN          NaN           NaN
+                       all    11.006    1.345   20.344   3.048   31.986  17.647  14.339  0.075    0.119   0.031  56.467  36.143     -0.023        0.069        -0.117
+COMPRESS     2019-23   buy     3.684    0.358   12.184  -1.860   20.996  14.102   6.893 -0.054    0.051   0.103     NaN     NaN        NaN          NaN           NaN
+                       sell    3.653    0.459   12.967  -2.080   20.777  15.391   5.386 -0.133   -0.019   0.106     NaN     NaN        NaN          NaN           NaN
+                       all     7.336    0.817   12.574  -1.969   20.873  14.826   6.047 -0.098    0.011   0.105  43.833  58.729     -0.057        0.098        -0.280
+             2024-26/6 buy     3.607    0.469   15.583  -1.454   22.185  17.282   4.903 -0.001    0.035   0.029     NaN     NaN        NaN          NaN           NaN
+                       sell    3.405    0.394   16.051  -0.839   22.835  17.241   5.593 -0.092   -0.044   0.027     NaN     NaN        NaN          NaN           NaN
+                       all     7.012    0.863   15.810  -1.155   22.482  17.264   5.218 -0.043   -0.001   0.028  54.317  53.957     -0.024        0.055        -0.205
+IMPULSE      2019-23   buy     9.536    0.865   17.111   2.617   27.599  14.813  12.785 -0.065    0.074   0.108     NaN     NaN        NaN          NaN           NaN
+                       sell    9.463    1.105   17.891   2.509   27.228  15.518  11.710 -0.127   -0.001   0.103     NaN     NaN        NaN          NaN           NaN
+                       all    18.999    1.970   17.500   2.563   27.391  15.208  12.182 -0.100    0.032   0.106  43.920  16.372     -0.043        0.168        -0.266
+             2024-26/6 buy     8.741    0.992   20.910   4.296   27.856  16.788  11.068 -0.007    0.039   0.032     NaN     NaN        NaN          NaN           NaN
+                       sell    8.871    1.278   21.967   4.846   31.956  17.736  14.220 -0.018    0.011   0.027     NaN     NaN        NaN          NaN           NaN
+                       all    17.612    2.270   21.442   4.573   30.164  17.322  12.842 -0.013    0.023   0.029  43.707  30.643     -0.179        0.044        -0.192
+PREVBAR      2019-23   buy     8.703    0.729   14.848   0.524   25.186  14.628  10.558 -0.064    0.089   0.105     NaN     NaN        NaN          NaN           NaN
+                       sell    8.336    1.072   16.684   0.961   24.078  15.832   8.246 -0.132   -0.015   0.103     NaN     NaN        NaN          NaN           NaN
+                       all    17.039    1.802   15.746   0.738   24.527  15.345   9.182 -0.104    0.027   0.104  40.491  21.988     -0.023        0.107        -0.268
+             2024-26/6 buy     9.233    0.868   18.264   0.872   28.623  17.544  11.078  0.090    0.117   0.031     NaN     NaN        NaN          NaN           NaN
+                       sell    8.230    1.244   19.302   2.012   27.091  17.544   9.547 -0.072   -0.038   0.029     NaN     NaN        NaN          NaN           NaN
+                       all    17.463    2.112   18.753   1.410   27.721  17.544  10.177 -0.005    0.026   0.030  41.103  26.985     -0.186        0.076        -0.157
+REJECT       2019-23   buy     3.535    0.384   17.303   2.728   25.455  14.661  10.793 -0.140   -0.015   0.105     NaN     NaN        NaN          NaN           NaN
+                       sell    3.417    0.400   16.924   1.703   24.806  14.952   9.854 -0.158   -0.032   0.103     NaN     NaN        NaN          NaN           NaN
+                       all     6.952    0.784   17.116   2.224   25.124  14.809  10.314 -0.149   -0.024   0.104  48.961  13.056      0.010        0.034        -0.302
+             2024-26/6 buy     3.950    0.480   21.187   4.204   34.304  16.771  17.533  0.064    0.106   0.027     NaN     NaN        NaN          NaN           NaN
+                       sell    4.005    0.441   20.434   2.923   34.507  17.986  16.521  0.057    0.089   0.029     NaN     NaN        NaN          NaN           NaN
+                       all     7.955    0.921   20.808   3.559   34.401  17.353  17.049  0.060    0.098   0.028  52.108  29.848      0.016       -0.039        -0.098
+STRETCH      2019-23   buy     4.864    0.558   15.907   1.523   24.722  13.730  10.992 -0.042    0.067   0.099     NaN     NaN        NaN          NaN           NaN
+                       sell    5.068    0.561   14.867  -0.032   24.171  14.651   9.520 -0.065    0.038   0.104     NaN     NaN        NaN          NaN           NaN
+                       all     9.932    1.119   15.376   0.730   24.446  14.192  10.254 -0.054    0.053   0.102  49.861  13.296     -0.006        0.019        -0.223
+             2024-26/6 buy     4.161    0.404   17.201   0.785   26.154  15.471  10.682 -0.017    0.027   0.030     NaN     NaN        NaN          NaN           NaN
+                       sell    5.096    0.424   16.240  -0.573   19.414  16.263   3.150 -0.184   -0.138   0.036     NaN     NaN        NaN          NaN           NaN
+                       all     9.258    0.828   16.672   0.037   22.702  15.877   6.825 -0.103   -0.057   0.033  48.780  33.021     -0.055       -0.002        -0.271
+USDLEAD      2019-23   buy     4.512    0.387   18.402   3.986   23.046  14.345   8.701 -0.131   -0.009   0.108     NaN     NaN        NaN          NaN           NaN
+                       sell    4.612    0.604   20.084   4.596   25.160  15.653   9.508 -0.124   -0.005   0.104     NaN     NaN        NaN          NaN           NaN
+                       all     9.124    0.991   19.252   4.295   24.335  15.142   9.193 -0.127   -0.006   0.106  39.045   7.825     -0.079        0.041        -0.292
+             2024-26/6 buy     4.624    0.298   18.200   0.765   23.958  16.807   7.152 -0.076   -0.030   0.033     NaN     NaN        NaN          NaN           NaN
+                       sell    4.887    0.579   19.256   2.492   30.027  16.821  13.206 -0.027    0.008   0.031     NaN     NaN        NaN          NaN           NaN
+                       all     9.511    0.877   18.743   1.653   27.965  16.816  11.149 -0.044   -0.005   0.032  33.982  16.460     -0.135        0.058        -0.235
+CONTROL      2019-23   buy    56.506    4.969   15.472  -0.000   26.833  15.599  11.234 -0.154    0.016   0.142     NaN     NaN        NaN          NaN           NaN
+                       sell   56.392    7.004   16.349   0.000   26.386  16.433   9.953 -0.158   -0.015   0.133     NaN     NaN        NaN          NaN           NaN
+                       all   112.898   11.973   15.910   0.000   26.572  16.087  10.484 -0.156   -0.002   0.137  41.502  25.329     -0.073        0.102        -0.281
+             2024-26/6 buy    57.814    5.453   17.606  -0.000   30.752  17.836  12.916 -0.005    0.048   0.045     NaN     NaN        NaN          NaN           NaN
+                       sell   58.118    7.191   18.505  -0.000   31.095  18.763  12.332 -0.037    0.011   0.042     NaN     NaN        NaN          NaN           NaN
+                       all   115.932   12.644   18.057  -0.000   30.947  18.363  12.584 -0.023    0.027   0.043  43.129  36.080     -0.121        0.039        -0.152
+
+--- calibration: excess hit (pts) by score decile, 2019-26/6
+                 D1    D2    D3    D4    D5    D6    D7    D8     D9    D10
+PB_RESUME     -9.76 -8.14 -7.23 -3.61 -2.68  2.51  1.36  5.08   8.20  11.69
+STRETCH_CONT  -3.24 -2.88  0.29  1.06  2.94  3.34  3.51  7.25   2.72   3.33
+PULLBACK     -10.44 -6.47 -3.08 -0.50  0.65  3.18  4.27  5.10   6.82  10.12
+LEVEL         -7.54 -3.34 -1.39  1.66  2.55  4.73  5.11  6.96  10.05  15.32
+DAYEXT        -8.71 -7.29 -5.48 -1.67  1.13  3.16  2.91  6.71   7.53  14.64
+COMPRESS     -11.13 -7.54 -7.21 -1.49 -1.17  0.20 -0.52  3.42   2.86   5.51
+IMPULSE       -6.37 -3.40 -1.11  1.71  3.11  5.15  5.44  6.60   7.75  13.13
+PREVBAR       -9.26 -5.05 -3.79 -0.20  1.49  2.16  2.65  5.22   6.65   9.78
+REJECT        -7.66 -2.32 -0.56  0.27  1.36  3.45  6.03  5.35   6.78  14.41
+STRETCH       -7.26 -5.19 -2.64 -2.63 -0.32  1.40  0.91  4.08   7.69   9.05
+USDLEAD       -5.20  0.47  0.70  2.23  2.59  3.49  5.84  4.48   8.94  10.38
+CONTROL      -12.30 -7.94 -4.56 -2.03  0.16  1.68  2.79  4.79   6.06  11.35
+
+--- gate (STEP2_PLAN 7)
+PB_RESUME     cells ex>0 [True, True, True, True] | fam-CONTROL edge -0.78 pts 95% CI [-5.73, +4.07] | net R 24-26 -0.016 | gross R 19-23 +0.127 -> FAIL
+RETEST_HOLD   cells ex>0 [False, False, False, False] | fam-CONTROL edge +nan pts 95% CI [-12.14, -10.27] | net R 24-26 +nan | gross R 19-23 +nan -> FAIL
+STRETCH_CONT  cells ex>0 [False, True, True, True] | fam-CONTROL edge -8.90 pts 95% CI [-11.05, -6.58] | net R 24-26 -0.073 | gross R 19-23 -0.043 -> FAIL
+PULLBACK      cells ex>0 [True, True, True, True] | fam-CONTROL edge -0.95 pts 95% CI [-2.31, +0.46] | net R 24-26 +0.000 | gross R 19-23 +0.044 -> FAIL
+LEVEL         cells ex>0 [True, True, True, True] | fam-CONTROL edge +3.96 pts 95% CI [+2.03, +5.90] | net R 24-26 +0.042 | gross R 19-23 +0.027 -> PASS
+DAYEXT        cells ex>0 [True, True, True, True] | fam-CONTROL edge +2.93 pts 95% CI [+0.82, +5.05] | net R 24-26 +0.075 | gross R 19-23 +0.059 -> PASS
+COMPRESS      cells ex>0 [True, True, True, True] | fam-CONTROL edge -5.45 pts 95% CI [-7.57, -3.28] | net R 24-26 -0.043 | gross R 19-23 +0.011 -> FAIL
+IMPULSE       cells ex>0 [True, True, True, True] | fam-CONTROL edge +1.21 pts 95% CI [-0.40, +2.90] | net R 24-26 -0.013 | gross R 19-23 +0.032 -> FAIL
+PREVBAR       cells ex>0 [True, True, True, True] | fam-CONTROL edge -1.66 pts 95% CI [-3.27, -0.01] | net R 24-26 -0.005 | gross R 19-23 +0.027 -> FAIL
+REJECT        cells ex>0 [True, True, True, True] | fam-CONTROL edge +1.59 pts 95% CI [-0.76, +3.86] | net R 24-26 +0.060 | gross R 19-23 -0.024 -> FAIL
+STRETCH       cells ex>0 [True, True, True, True] | fam-CONTROL edge -1.88 pts 95% CI [-4.12, +0.41] | net R 24-26 -0.103 | gross R 19-23 +0.053 -> FAIL
+USDLEAD       cells ex>0 [True, True, True, True] | fam-CONTROL edge -1.42 pts 95% CI [-3.48, +0.77] | net R 24-26 -0.044 | gross R 19-23 -0.006 -> FAIL

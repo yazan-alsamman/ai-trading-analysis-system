@@ -1,0 +1,35 @@
+=== Family weights check 2026-12-08 16:46:20.541905  plan a3340a35bfe400b0 (matches frozen)
+book trades 1523 (HOLDOUT group: 0 unmatched, 222 ambiguous minute/side keys in candidates)
+
+--- OLD 2020-23 ---
+    sharpe    total  max_dd  ret/dd  R_per_risk  pos_mo%  trades  mean_mult  k_ASIA   k_H4   k_PD   k_PW  k_ROUND
+W0   1.658  223.570 -19.299  11.584       0.217   56.250   748.0      1.000   1.000  1.000  1.000  1.000    1.000
+W1   1.737  227.324 -17.846  12.738       0.237   54.167   748.0      0.936   1.000  0.954  0.984  1.000    0.694
+W2   1.569  233.186 -25.698   9.074       0.246   58.333   748.0      0.926   1.462  0.780  1.048  1.343    0.730
+W3   1.468  163.611 -16.788   9.746       0.228   60.417   748.0      0.709   0.804  0.449  1.443  1.013    1.297
+
+--- RECENT 2024-26H1 ---
+    sharpe    total  max_dd  ret/dd  R_per_risk  pos_mo%  trades  mean_mult  k_ASIA   k_H4   k_PD   k_PW  k_ROUND
+W0   1.425  121.603 -26.667   4.560       0.146   60.000   615.0      1.000   1.000  1.000  1.000  1.000    1.000
+W1   1.234   88.260 -22.594   3.906       0.149   66.667   615.0      0.719   1.000  0.539  0.848  0.739    0.899
+W2   1.466  126.885 -25.876   4.904       0.159   60.000   615.0      0.974   1.454  0.670  1.291  0.935    1.267
+W3   1.726  101.978 -15.218   6.701       0.184   63.333   615.0      0.677   0.883  0.425  1.447  1.156    0.841
+
+--- HOLDOUT 2026-07..11-05 (info) ---
+    sharpe   total  max_dd  ret/dd  R_per_risk  pos_mo%  trades  mean_mult  k_ASIA   k_H4   k_PD  k_PW  k_ROUND
+W0   1.299  13.296  -8.431   1.577       0.132     60.0    67.0      1.000   1.000  1.000  1.000   1.0    1.000
+W1   1.299  13.296  -8.431   1.577       0.132     60.0    67.0      1.000   1.000  1.000  1.000   1.0    1.000
+W2   1.166  12.469  -9.029   1.381       0.118     60.0    67.0      1.049   0.867  1.122  0.988   1.0    0.930
+W3   0.895   5.283  -4.986   1.060       0.091     60.0    67.0      0.585   0.974  0.446  1.980   1.0    0.681
+
+placebo (shuffled family labels, 200 reps) Sharpe 50% / 95%:
+  W1: OLD 2020-23 1.59 / 1.70; RECENT 2024-26H1 1.30 / 1.60
+  W2: OLD 2020-23 1.59 / 1.73; RECENT 2024-26H1 1.37 / 1.70
+  W3: OLD 2020-23 1.53 / 1.76; RECENT 2024-26H1 1.27 / 1.60
+
+success rule (both periods): Sharpe >= W0 + 0.3; Sharpe > placebo 95%; ret/dd >= W0
+  W1: OLD 2020-23 FPP; RECENT 2024-26H1 FFF  => fail
+  W2: OLD 2020-23 FFF; RECENT 2024-26H1 FFP  => fail
+  W3: OLD 2020-23 FFF; RECENT 2024-26H1 PPP  => fail
+
+=> no rule passes: family-weights topic closed

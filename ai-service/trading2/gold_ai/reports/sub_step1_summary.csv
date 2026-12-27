@@ -1,0 +1,29 @@
+engine,families,DEV_entries,per_day,raw_DEV_sharpe(sum of families),members
+E01,2,191958,163.79,-2.596,"MODEL:fix_am_follow, T_SWARM:TIMEGRID"
+E02,12,188432,160.78,-2.895,"LEVELS:break_ASIA, LEVELS:break_H4, LEVELS:break_PD, LEVELS:break_ROUND, MODEL:lvl_d5, T_SWARM:COMPRESS, T_SWARM:DAYEXT, T_SWARM:IMPULSE, T_SWARM:LEVEL, T_SWARM:NEAR-INV, T_SWARM:PULLBACK, T_TREND:all"
+E03,6,40268,34.36,-0.352,"MODEL:down_streak_trend, MODEL:drop_from_high_trend, MODEL:failed_break_trend, MODEL:rsi2_m15_trend, MODEL:rsi_m5_30_h4, MODEL:zscore_dip_trend"
+E04,1,6002,5.12,-1.567,T_SWARM:SESSION
+E05,1,5995,5.12,-2.206,ZONES:zone_bounce
+E06,1,5512,4.7,-2.07,MODEL:spx_haven
+E07,1,4801,4.1,-1.268,MODEL:silver_gap
+E08,1,4404,3.76,-1.781,ZONES:zone_break
+E09,1,4321,3.69,-1.602,MODEL:vwap_dip_trend
+E10,1,3845,3.28,-0.769,MODEL:m15_impulse_fade
+E11,1,3774,3.22,-0.41,MODEL:m15_impulse_follow
+E12,1,3668,3.13,-0.806,MODEL:autocorr_switch
+E13,1,3262,2.78,-1.261,MODEL:jpy_haven
+E14,3,2795,2.38,-0.262,"MODEL:tsmom, MODEL:x_extreme_10d, MODEL:x_extreme_20d"
+E15,2,2303,1.97,-0.52,"MODEL:asia_break, MODEL:lvl_asia"
+E16,1,1949,1.66,-0.102,MODEL:vwap_pullback
+E17,1,1574,1.34,-0.866,MODEL:orb_london
+E18,2,1358,1.16,0.595,"COMP:composite_macd, MODEL:composite_macd"
+E19,1,1132,0.97,-0.598,MODEL:orb_ny
+E20,2,1103,0.94,0.905,"$50:r50_retouch, MODEL:r50_retouch"
+E21,1,865,0.74,0.358,LEVELS:break_PW
+E22,1,831,0.71,-0.33,MODEL:rsi_dip_trend
+E23,1,723,0.62,-0.556,MODEL:pd_sweep
+E24,1,681,0.58,0.017,MODEL:lvl_pivot
+E25,1,601,0.51,0.236,MODEL:lvl_pd
+E26,1,434,0.37,0.436,MODEL:fix_pm_follow
+E27,1,417,0.36,0.454,MODEL:lvl_r50
+E28,1,266,0.23,-0.298,MODEL:lvl_pw

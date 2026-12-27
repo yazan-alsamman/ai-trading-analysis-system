@@ -1,0 +1,7 @@
+[1] full rebuild: cands saved 198295 new 198295 identical True
+[1] features max |diff| 0.0e+00
+[1] predictions 2026-05..11: max |dpred| 0.0e+00
+[1] MODEL trades 2026-05..11 ref vs rebuilt: 822 vs 822 | both 822 only-1st 0 only-2nd 0 | max |dr| 0.0e+00 | sumR +2.48 vs +2.48
+[2] pseudo-forward 2026-10-06..11-05, REF vs runner: 154 vs 151 | both 141 only-1st 13 only-2nd 10 | max |dr| 0.0e+00 | sumR +30.13 vs +29.54
+[2] new-day candidates 1846 (saved 1846), family label differs (tie order) 63
+[3] cut 2026-10-20, trades 2026-10-06..10-18, full vs cut: 64 vs 64 | both 64 only-1st 0 only-2nd 0 | max |dr| 0.0e+00 | sumR -12.20 vs -12.20

@@ -1,0 +1,79 @@
+fingerprints: all match
+[pseudo] MODEL chain (90s)
+D:\trading2\gold_ai\experiments\fwd_run.py:140: FutureWarning: Logical ops (and, or, xor) between Pandas objects and dtype-less sequences (e.g. list, tuple) are deprecated and will raise in a future version. Wrap the object in a Series, Index, or np.array before operating instead.
+  r5 = r5[(r5["t"] > hist) & [x not in keyM for x in zip(r5["m"], r5["side"])]]
+D:\trading2\gold_ai\experiments\fwd_run.py:151: FutureWarning: Logical ops (and, or, xor) between Pandas objects and dtype-less sequences (e.g. list, tuple) are deprecated and will raise in a future version. Wrap the object in a Series, Index, or np.array before operating instead.
+  c = c[(c["t"] > hist) & [x not in keyM for x in zip(c["m"], c["side"])]]
+[pseudo] REF engines: {'MODEL': 151, '$50': 62, 'ZONES': 53, 'LEVELS': 22, 'COMP': 31, 'T_LEVELS': 19, 'T_TREND': 158, 'T_SWARM': 241} (124s)
+sources 16464 (18s)
+universe: trades 1782711, candidates 1782711 (new 16089) (460s)
+C:\Users\LENOVO\Desktop\ai_model\.venv\Lib\site-packages\xgboost\core.py:751: UserWarning: [03:23:40] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\common\error_msg.cc:62: Falling back to prediction using DMatrix due to mismatched devices. This might lead to higher memory usage and slower performance. XGBoost is running on: cuda:0, while the input data is on: cpu.
+Potential solutions:
+- Use a data structure that matches the device ordinal in the booster.
+- Set the device for booster before call to inplace_predict.
+
+This warning will only be shown once.
+
+  return func(**kwargs)
+LEVELS:break_ASIA q0.2|src_none scored
+LEVELS:break_H4 q0.1|src_none scored
+LEVELS:break_PD q0.1|src_none scored
+LEVELS:break_PW q0.2|src_none scored
+LEVELS:break_ROUND q0.2|A125_none scored
+MODEL:down_streak_trend q0.05|src_none scored
+MODEL:drop_from_high_trend q0.02|src_tp2 scored
+MODEL:failed_break_trend q0.05|A075_none scored
+MODEL:m15_impulse_follow q0.05|A125_none scored
+MODEL:orb_london q0.1|src_none scored
+MODEL:orb_ny q0.4|src_tp2 scored
+MODEL:pd_sweep q0.4|src_none scored
+MODEL:r50_retouch q0.1|A075_none scored
+MODEL:rsi2_m15_trend q0.1|src_none scored
+MODEL:spx_haven q0.02|A075_tp2 scored
+MODEL:tsmom q0.1|src_none scored
+MODEL:vwap_dip_trend q0.05|src_none scored
+MODEL:zscore_dip_trend q0.1|src_tp2 scored
+T_SWARM:COMPRESS q0.02|A125_none scored
+T_SWARM:DAYEXT q0.02|A075_none scored
+T_SWARM:IMPULSE q0.1|src_none scored
+T_SWARM:LEVEL q0.02|src_none scored
+T_SWARM:NEAR-INV q0.05|A125_none scored
+T_SWARM:PULLBACK q0.1|src_none scored
+T_SWARM:SESSION q0.1|A075_none scored
+T_SWARM:TIMEGRID q0.05|src_none scored
+T_TREND:all q0.1|src_none scored
+ZONES:zone_bounce q0.1|A125_none scored
+ZONES:zone_break q0.05|A075_none scored
+book (852s)
+[pseudo] ADAPT (976s)
+AMEND7 scores 2026-10
+AMEND7 scores 2026-11
+[pseudo] AMEND7 (1072s)
+[pseudo] K3 (1072s)
+FORWARD scorecard (pseudo): new days 2026-10-06 .. 2026-11-05
+fingerprints: all match
+
+                                                         book  days  sharpe  total  win_days%   maxDD  maxDD/vol_d  trades/day  R/trade
+                                            REF (BOOK5+TRIAD)  23.0   0.218  3.408     34.783 -50.594       -4.694      31.174    0.031
+                              AMEND7: REF + 3 engines (s=0.2)  23.0   0.163  0.214     34.783  -4.165       -4.592         NaN      NaN
+                                      AMEND7: 3 engines alone  23.0  -0.665 -1.503     29.412  -5.725       -3.671       1.478   -0.014
+                                                        ADAPT  23.0   0.617 21.571     30.435 -86.639       -3.593      48.130   -0.019
+                                                           K3  23.0   0.039  0.333     35.000 -23.761       -4.048       4.043    0.004
+            K3 luck: random same count median (beats K3 8/20)   NaN  -0.104    NaN        NaN     NaN          NaN         NaN      NaN
+  AMEND7 luck: 3 random-inside median (beats 3 engines 14/20)   NaN   0.323    NaN        NaN     NaN          NaN         NaN      NaN
+AMEND7 luck: REF + 3 random-inside median (beats REF+3 12/20)   NaN   0.231    NaN        NaN     NaN          NaN         NaN      NaN
+
+pseudo-forward vs the saved research books:
+REF MODEL   : 154 vs 151 | both 141 only-saved 13 only-runner 10 | max |dr| 0.0e+00 | sum R +30.13 vs +29.54
+REF $50     : 62 vs 62 | both 61 only-saved 1 only-runner 1 | max |dr| 0.0e+00 | sum R +5.02 vs +5.56
+REF ZONES   : 53 vs 53 | both 53 only-saved 0 only-runner 0 | max |dr| 2.2e-16 | sum R -6.95 vs -6.95
+REF LEVELS  : 22 vs 22 | both 22 only-saved 0 only-runner 0 | max |dr| 0.0e+00 | sum R +2.01 vs +2.01
+REF COMP    : 32 vs 31 | both 31 only-saved 1 only-runner 0 | max |dr| 0.0e+00 | sum R -7.65 vs -7.41
+REF T_LEVELS: 19 vs 19 | both 19 only-saved 0 only-runner 0 | max |dr| 0.0e+00 | sum R +6.66 vs +6.66
+REF T_TREND : 312 vs 158 | both 156 only-saved 156 only-runner 2 | max |dr| 0.0e+00 | sum R +15.74 vs -15.17
+REF T_SWARM : 241 vs 241 | both 241 only-saved 0 only-runner 0 | max |dr| 0.0e+00 | sum R -12.48 vs -12.48
+REF daily 2026-10-06..11-05: sum saved +2.05 runner +3.41, corr 0.999
+AMEND7 3-engine selections: 33 vs 34 | both 32 only-saved 1 only-runner 2 | max |dr| 0.0e+00 | sum R +0.54 vs -0.47
+AMEND7 history-row scores re-trained: worst |diff| 0.0e+00
+ADAPT trades: 1092 vs 1107 | both 1075 only-saved 17 only-runner 32 | max |dr| 0.0e+00 | sum R -21.26 vs -21.31 | sum wR +21.95 vs +21.57
+K3 entries: 95 vs 94 | both 91 only-saved 4 only-runner 3 | max |dr| 5.4e-02 | sum R -2.50 vs -0.67

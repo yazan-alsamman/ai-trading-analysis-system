@@ -1,0 +1,85 @@
+levels ok 12s
+H1 A own-thr done 19s
+H1 A LEVELS-thr (info) done 19s
+H1 B retrained done 19s
+RND A own-thr done 24s
+RND A LEVELS-thr (info) done 24s
+RND B retrained done 24s
+=== event placebo 2026-12-09 20:03:57.319075  plan 9c024b8072b57ff6 (matches frozen)
+LEVELS candidates 45703
+REPRO LEVELS yearly models vs trial-11 scores: OK
+LEVELS reference (t11 book): 2019-23 n 841 meanR 0.192, 2024-26/6 n 615 meanR 0.141
+
+##### events H1: raw 61805, trades 59076 (21.8/day)
+--- H1 | A own-thr  (selected pre-cap 5.41%)
+                             n  meanR    win%   sumRw  sharpe  corr_LEVELS  sharpe_LEVELS  sharpe_LEVELS+arm
+period    days                                                                                              
+2019-23   all days        1181  0.019  46.994  10.567   0.065        0.468          1.686              1.013
+          LEVELS days      773  0.050  49.288  37.646     NaN          NaN            NaN                NaN
+          no-LEVELS days   408 -0.041  42.647 -27.079     NaN          NaN            NaN                NaN
+2024-26/6 all days         776  0.086  51.418  95.843   0.932        0.649          1.434              1.275
+          LEVELS days      614  0.086  52.280  75.933     NaN          NaN            NaN                NaN
+          no-LEVELS days   162  0.087  48.148  19.910     NaN          NaN            NaN                NaN
+--- H1 | A LEVELS-thr (info)  (selected pre-cap 2.72%)
+                            n  meanR    win%   sumRw  sharpe  corr_LEVELS  sharpe_LEVELS  sharpe_LEVELS+arm
+period    days                                                                                             
+2019-23   all days        394  0.013  47.462  21.389   0.243        0.301          1.686              1.423
+          LEVELS days     327  0.025  49.541  19.982     NaN          NaN            NaN                NaN
+          no-LEVELS days   67 -0.046  37.313   1.407     NaN          NaN            NaN                NaN
+2024-26/6 all days        582  0.038  50.515  29.215   0.421        0.676          1.434              1.067
+          LEVELS days     508  0.040  50.394  27.439     NaN          NaN            NaN                NaN
+          no-LEVELS days   74  0.024  51.351   1.776     NaN          NaN            NaN                NaN
+--- H1 | B retrained  (selected pre-cap 4.68%)
+                            n  meanR    win%    sumRw  sharpe  corr_LEVELS  sharpe_LEVELS  sharpe_LEVELS+arm
+period    days                                                                                              
+2019-23   all days        954  0.009  44.235   30.086   0.184        0.336          1.686              1.133
+          LEVELS days     571  0.022  46.410   27.711     NaN          NaN            NaN                NaN
+          no-LEVELS days  383 -0.011  40.992    2.375     NaN          NaN            NaN                NaN
+2024-26/6 all days        641  0.121  48.674  110.954   1.136        0.417          1.434              1.512
+          LEVELS days     473  0.152  50.317  102.060     NaN          NaN            NaN                NaN
+          no-LEVELS days  168  0.035  44.048    8.895     NaN          NaN            NaN                NaN
+
+##### events RND: raw 44870, trades 44544 (16.5/day)
+--- RND | A own-thr  (selected pre-cap 5.54%)
+                            n  meanR    win%    sumRw  sharpe  corr_LEVELS  sharpe_LEVELS  sharpe_LEVELS+arm
+period    days                                                                                              
+2019-23   all days        886  0.026  45.372   55.742   0.414        0.506          1.686              1.271
+          LEVELS days     576  0.062  49.306   72.204     NaN          NaN            NaN                NaN
+          no-LEVELS days  310 -0.040  38.065  -16.463     NaN          NaN            NaN                NaN
+2024-26/6 all days        657  0.165  52.968  153.220   1.552        0.630          1.434              1.657
+          LEVELS days     531  0.194  54.237  143.089     NaN          NaN            NaN                NaN
+          no-LEVELS days  126  0.043  47.619   10.131     NaN          NaN            NaN                NaN
+--- RND | A LEVELS-thr (info)  (selected pre-cap 2.18%)
+                            n  meanR    win%   sumRw  sharpe  corr_LEVELS  sharpe_LEVELS  sharpe_LEVELS+arm
+period    days                                                                                             
+2019-23   all days        180  0.205  54.444  56.146   0.888        0.506          1.686              1.633
+          LEVELS days     155  0.267  58.710  60.388     NaN          NaN            NaN                NaN
+          no-LEVELS days   25 -0.180  28.000  -4.243     NaN          NaN            NaN                NaN
+2024-26/6 all days        408  0.154  54.657  93.860   1.342        0.656          1.434              1.529
+          LEVELS days     384  0.165  54.688  94.307     NaN          NaN            NaN                NaN
+          no-LEVELS days   24 -0.019  54.167  -0.447     NaN          NaN            NaN                NaN
+--- RND | B retrained  (selected pre-cap 5.05%)
+                            n  meanR    win%    sumRw  sharpe  corr_LEVELS  sharpe_LEVELS  sharpe_LEVELS+arm
+period    days                                                                                              
+2019-23   all days        720  0.152  49.861  151.314   1.016        0.354          1.686              1.656
+          LEVELS days     427  0.159  54.098   94.815     NaN          NaN            NaN                NaN
+          no-LEVELS days  293  0.141  43.686   56.499     NaN          NaN            NaN                NaN
+2024-26/6 all days        622  0.184  55.305  177.376   2.026        0.353          1.434              2.109
+          LEVELS days     443  0.226  55.982  152.517     NaN          NaN            NaN                NaN
+          no-LEVELS days  179  0.079  53.631   24.859     NaN          NaN            NaN                NaN
+
+##### arm C twins: real trades 1456, without any eligible twin minute (dropped) 23, eligible minutes per trade median 56
+2019-23: n 833 days 418 | real meanR 0.197  twin meanR 0.093  paired diff +0.104  95% CI [+0.048, +0.157] (half-width 0.054) -> adds
+   by side: short n 327 diff +0.071, long n 506 diff +0.125
+   by group: ASIA n 132 diff +0.119, H4 n 509 diff +0.070, PD n 70 diff +0.060, PW n 34 diff +0.393, ROUND n 88 diff +0.203
+2024-26/6: n 600 days 263 | real meanR 0.126  twin meanR 0.148  paired diff -0.023  95% CI [-0.093, +0.049] (half-width 0.071) -> inconclusive
+   by side: short n 190 diff -0.007, long n 410 diff -0.030
+   by group: ASIA n 81 diff +0.103, H4 n 307 diff -0.075, PD n 32 diff +0.193, PW n 22 diff +0.030, ROUND n 158 diff -0.035
+
+##### decision (EVENT_PLAN section 6)
+  context H1 A own-thr: {'2019-23': 'fail', '2024-26/6': 'fail'}
+  context H1 B retrained: {'2019-23': 'fail', '2024-26/6': 'fail'}
+  context RND A own-thr: {'2019-23': 'fail', '2024-26/6': 'fail'}
+  context RND B retrained: {'2019-23': 'fail', '2024-26/6': 'fail'}
+  level timing (arm C): {'2019-23': 'adds', '2024-26/6': 'inconclusive'} -> inconclusive
+=> other combination (context transfers: False, level: inconclusive) -> record as is, no trial

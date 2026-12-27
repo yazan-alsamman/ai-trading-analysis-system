@@ -1,0 +1,42 @@
+agreement engines: 18
+LEVELS:break_ROUND 1014 62s
+MODEL:zscore_dip_trend 693 70s
+MODEL:drop_from_high_trend 303 69s
+MODEL:failed_break_trend 495 65s
+LEVELS:break_H4 847 68s
+T_SWARM:LEVEL 842 81s
+MODEL:silver_gap 645 64s
+T_SWARM:NEAR-INV 2589 121s
+LEVELS:break_PD 1052 58s
+MODEL:spx_haven 385 65s
+MODEL:vwap_dip_trend 586 66s
+ZONES:zone_bounce 406 67s
+T_SWARM:IMPULSE 1291 83s
+MODEL:autocorr_switch 521 65s
+T_SWARM:COMPRESS 1167 76s
+MODEL:down_streak_trend 943 66s
+MODEL:tsmom 1346 63s
+MODEL:rsi2_m15_trend 759 62s
+== REF trades on TEST: agreed vs not
+           trades  agreed_%  R_agreed  R_not
+src                                         
+$50        1099.0    28.207     0.055  0.048
+COMP        364.0    23.077     0.452  0.144
+LEVELS      337.0    38.279     0.250  0.144
+MODEL      2122.0    36.428     0.338 -0.024
+T_LEVELS    313.0    35.783     0.428  0.181
+T_SWARM    3528.0    35.346     0.658  0.165
+T_TREND    2188.0    32.770     0.406  0.146
+ZONES       569.0    34.446     0.202  0.053
+ALL       10520.0    33.916     0.434  0.104
+2025-07..12 R agreed 0.622 | R not 0.037
+2026-01..11 R agreed 0.272 | R not 0.141
+
+== books on TEST
+                            book  TEST_sharpe  win_days%  win_months%  maxDD/vol  top10_days%  trades/day
+                        REF full        3.674     49.573       94.118     -0.490       37.311        29.8
+          REF agreed only (w=15)        3.526     45.307       88.235     -0.221       50.883        10.1
+luck median (random, same count)        3.999        NaN          NaN        NaN          NaN         NaN
+agreed book beats 0/20 random; luck range 3.58..4.37
+2025-07..12 REF full 3.748 | REF agreed 4.175
+2026-01..11 REF full 3.621 | REF agreed 3.081

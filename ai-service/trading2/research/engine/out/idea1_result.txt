@@ -1,0 +1,26 @@
+=== Idea 1: no P2 against an open P1 trade (IDEA1_SPEC.md)
+base engine live P2 trades by relation to P1:
+                               n  mean_R    win%  sum_pnl
+OLD    opposite P1 open     69.0   0.153  36.232    5.267
+       same-side P1 open   181.0   0.261  46.961   23.591
+       no P1 open         1529.0  -0.130  32.767  -99.678
+RECENT opposite P1 open     86.0  -0.072  37.209   -3.098
+       same-side P1 open   159.0   0.065  48.428    5.140
+       no P1 open         1460.0   0.166  40.822  121.153
+picks dropped by the rule: 374 of 11991
+RECENT:
+                       trades/day  P2/day    win%  mean_R  total_R  total_R_cost2(P2)  Sharpe  max_dd  ret/dd  pos_days%  pos_weeks%  pos_months%  giveback_med  bigdays_gb>50%  max_open_risk  P2_mean_R  P2_win%  P2_total  P2_asia%  P2_london%  P2_ny%  corr_SWARM  corr_TREND
+BASE                        3.602   2.648  44.569   0.143  244.798            208.836   1.953 -31.774   7.704     47.589      52.381         70.0         1.141           12.50            8.5      0.145   41.349   123.195    39.883      24.282  35.836       0.371       0.291
+NO-OPPOSITE                 3.520   2.565  44.729   0.145  242.333            210.674   1.915 -28.555   8.487     47.727      53.175         70.0         1.043           20.00            8.5      0.146   41.465   120.730    41.465      22.821  35.714       0.349       0.260
+BASE (no kill)              4.320   3.365  43.278   0.147  283.048            233.908   1.981 -25.559  11.074     44.956      52.672         70.0         1.097           20.69            8.5      0.149   40.378   161.445    41.209      23.673  35.118       0.421       0.410
+NO-OPPOSITE (no kill)       4.175   3.220  43.511   0.155  287.087            239.682   1.992 -24.874  11.542     45.310      51.145         70.0         0.808           20.69            8.5      0.160   40.550   165.483    42.044      22.758  35.198       0.412       0.403
+OLD:
+                       trades/day  P2/day    win%  mean_R  total_R  total_R_cost2(P2)  Sharpe  max_dd  ret/dd  pos_days%  pos_weeks%  pos_months%  giveback_med  bigdays_gb>50%  max_open_risk  P2_mean_R  P2_win%  P2_total  P2_asia%  P2_london%  P2_ny%  corr_SWARM  corr_TREND
+BASE                        2.031   1.379  40.458   0.008  198.696            114.384   0.951 -42.265   4.701     42.708      46.809       51.667         0.061          35.294            8.5     -0.080   34.345   -70.819    36.706      24.115  39.179       0.362       0.315
+NO-OPPOSITE                 1.903   1.251  40.896   0.022  215.869            139.912   1.052 -36.068   5.985     44.785      48.729       53.333         0.205          30.303            8.0     -0.066   34.387   -53.646    37.980      22.986  39.033       0.371       0.283
+BASE (no kill)              4.075   3.423  37.436  -0.023  128.490           -141.939   0.456 -74.047   1.735     38.989      45.211       51.667        -0.113          35.714           10.0     -0.064   34.398  -141.025    37.613      24.275  38.111       0.450       0.430
+NO-OPPOSITE (no kill)       3.967   3.315  37.444  -0.024  127.080           -134.178   0.452 -89.896   1.414     39.260      45.977       50.000         0.091          32.143           10.0     -0.067   34.308  -142.435    37.862      23.877  38.260       0.448       0.411
+
+(a) opposite trades mean R < 0 in OLD and RECENT: False
+(b) RECENT Sharpe 1.915 >= base 1.953 - 0.05: True
+=> keep base engine

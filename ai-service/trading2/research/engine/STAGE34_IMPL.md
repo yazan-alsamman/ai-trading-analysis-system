@@ -1,0 +1,62 @@
+# Stages 3 and 4: implementation choices (written 2026-12-08 BEFORE the run)
+
+- **Plan:** `research/BUILD_PLAN.md` v1.2 (sha 03b5fba4…).
+- **Code:** `research/engine/stage34.py`.
+- **Outputs:**
+  - `out/s3_meta.parquet`
+  - `out/s34_trades_<variant>.parquet`
+  - `out/s34_result.txt`
+- **Fixed from stage 2:** S0 + A0, session thresholds (5/day), per-session caps (v1.2), live P2 kill, and the P1 book.
+- **Metrics and rule 0:** same code as stage 2 (`stage2.py`).
+- **Both stages run in one script.** The stage-3 decision is applied mechanically before stage 4 starts.
+
+## Stage 3: meta-model (one alternative)
+- **Rows:** every (minute, side) that has at least one real P2 family row.
+- **Features:**
+  - `p_<FAMILY>` for the 7 P2 families (NaN when that family is absent);
+  - `pmax` and `nfam`;
+  - `side`;
+  - the trial-10 consensus columns (`same30`, `opp30`, `fams_same30`, `fams_opp30`);
+  - `intra5.CTX`, recomputed from bars exactly as in stage 1.
+- **Label:** the net H4 R clipped to [−1.5, 4], the same label as the P2 models. The plan does not name one, so the P2 label is kept.
+- **Training:**
+  - One LGBMRegressor (`tsr` PARAMS, seed 0), monthly 2019-01 .. 2026-06.
+  - Training rows have a signal in the previous 12 months and an H4 exit before the month; at least 1000 rows.
+- **Use:**
+  - The meta score replaces the best-family score.
+  - Best side per minute; the family = the family with the highest p at that (minute, side), used by A1 and E2 only.
+  - Then the same session thresholds, caps and kill.
+- **Kept only if**, on the full engine in RECENT 2024-01..2026-06:
+  - mean R per trade ≥ the stage-2 winner's + 0.02; **and**
+  - Sharpe > the stage-2 winner's.
+- **Otherwise** stage 4 uses the stage-2 picks.
+
+## Stage 4: P2 exits (E1 is the default)
+- **Common to every exit:**
+  - The same picks.
+  - SL 1 × H1 ATR(24); entry at the next M1 open.
+  - "Forced" = the E1 exit (16:55 NY, or 5 min before the next USD high-importance release).
+  - Re-simulated at COST and STRESS.
+  - Caps and the kill are re-run with each exit's own exit times and pnl.
+- **E0:** half closes at +1.5R; the rest goes to the forced exit (`partial_r` 1.5, `partial_frac` 0.5).
+- **E1:** no TP, to the forced exit. The re-simulation must match the stage-1 `r_e1`; this is a check.
+- **E2:**
+  - One LGBMClassifier per P2 family (seed 0), monthly 2019-01..2026-06.
+  - Training window: the previous 12 months, with an E1 exit before the month; at least 1000 rows and at least 20 positives.
+  - Label: the trade's E1 MFE ≥ 3R (`mfe_e1` from stage 1). Features: the P2 features (CTX + side + with_trigger + cost_r + consensus).
+  - A pick whose prediction is below the median of its family's out-of-sample predictions over the previous 12 months (all rows of that family) uses the E3 outcome; otherwise E1.
+  - For a meta pick, the family is the one with the highest p.
+- **E3:** full TP at +1R for every trade, otherwise as E1.
+- **E4:** a trade closes at the open of the next minute when an opposite signal appears after its entry.
+  - **(a)** Opposite P2 signal: an opposite-side pick (after thresholds, before caps) with another opposite-side pick of a *different* family within the 30 minutes up to it.
+    - It is known at the pick's signal close, so the close is at that time.
+  - **(b)** Opposite P1 signal: a P1 book trade on the opposite side.
+    - The P1 book is used as "P1 picks", since the trial-11 book is the selected and capped P1.
+    - The close is at that P1 trade's entry time.
+  - The exit is the earliest of these, the forced exit and the stop.
+  - The opposite trades themselves open by the normal rules, since they are picks.
+- **E5:** no TP; max 4 h after the signal close, or earlier if forced. This is the stage-1 H4 outcome.
+- **Choice:** rule 0 with default E1.
+  - An alternative replaces E1 only if it passes the filter, its Sharpe ≥ E1's + 0.3, and it is higher in both halves.
+  - Within 10% Sharpe of each other: the higher win rate.
+- **Also reported:** every exit with the kill off (info), and the median of the 6 exits.

@@ -1,0 +1,12 @@
+--- SPEC9 defaults: 2123 selected candidates -> 343 trades in 1.2s; final balance 9,322; halted True
+blocked: {'halted': 1215, 'scale_in_not_be': 512, 'news_window': 37, 'forbidden_hours': 16}
+win% 45.2  exp_r -0.020  pf 0.93  max_dd_r -16.4
+trades/day: {'zero_trade_days%': np.float64(75.65), 'trades/day': np.float64(0.89), 'tpd_p90': np.float64(3.0), 'tpd_max': np.int64(15)}
+--- SPEC9 without the DD halt: 2123 selected candidates -> 832 trades in 2.0s; final balance 8,236; halted False
+blocked: {'scale_in_not_be': 1228, 'news_window': 37, 'forbidden_hours': 16, 'daily_loss': 10}
+win% 45.1  exp_r -0.023  pf 0.93  max_dd_r -37.3
+trades/day: {'zero_trade_days%': np.float64(46.89), 'trades/day': np.float64(2.16), 'tpd_p90': np.float64(6.0), 'tpd_max': np.int64(23)}
+--- no caps: 2123 selected candidates -> 2070 trades in 2.0s; final balance 4,514; halted False
+blocked: {'news_window': 37, 'forbidden_hours': 16}
+win% 44.3  exp_r -0.034  pf 0.89  max_dd_r -93.5
+trades/day: {'zero_trade_days%': np.float64(46.89), 'trades/day': np.float64(5.36), 'tpd_p90': np.float64(15.0), 'tpd_max': np.int64(66)}

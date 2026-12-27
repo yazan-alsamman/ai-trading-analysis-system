@@ -1,0 +1,4 @@
+REF daily vs unified_reference_daily: max |diff| 0.0e+00
+AMEND7 Sharpe 2024-01..2025-06 1.2482 (saved 1.2482), 2025-07..2026-11 3.8049 (saved 3.8049)
+K3 DEV: Sharpe 1.0994 (saved 1.0994), R/trade 0.1035 (saved 0.1035), trades/day 2.1956 (saved 2.1544)
+K3 TEST(info): Sharpe 2.4678 (saved 2.4678), R/trade 0.2576 (saved 0.2576), trades/day 4.7309 (saved 4.6884)

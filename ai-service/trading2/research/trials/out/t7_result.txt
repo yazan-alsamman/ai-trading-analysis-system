@@ -1,0 +1,76 @@
+=== Trial 7 run 2026-12-07 16:07:40.915145  prereg 34eb9473af11361f (matches frozen)
+SPX bars 2016-01-04 07:00:00+00:00 .. 2026-06-30 20:59:00+00:00 (3,295,598); spread median 0.95 pts
+filled breaks 2018+: 39,112; median stop 15.4 pts -> cost A ~0.098R, commission B adds 0.195R per trade
+all breaks without model, mean r: A -0.1175, B -0.3292
+
+######## scenario A (no commission)
+                  trades   days  R_per_risk  total_R  max_dd_R  worst_day_R  flat_avg_r     pf    win%  t_day  pos_days%  R_wo_top10%days  pos_months%  top20days_share
+ALL 2019-26H1     1782.0  801.0      -0.029  -67.341  -123.654      -11.852      -0.027  0.932  45.455 -0.867     43.945         -496.230       45.556           -3.128
+OLD 2019-23       1395.0  596.0      -0.035  -66.554  -123.654      -11.852      -0.031  0.923  45.663 -0.934     44.295         -400.739       50.000           -2.969
+RECENT 2024-26H1   387.0  205.0      -0.002   -0.788   -46.685       -6.151      -0.012  0.967  44.703 -0.026     42.927          -95.491       36.667         -117.194
+cost x2 R/risk ALL -0.136
+placebo R/risk ALL: median -0.1261 p95 -0.0869 p99 -0.0770
+by year:
+  entry_time     2019     2020     2021     2022     2023     2024     2025    2026
+  trades      278.000  535.000  212.000  208.000  162.000  145.000  163.000  79.000
+  R_per_risk    0.009   -0.051   -0.029   -0.157    0.098   -0.110   -0.039   0.274
+  total_R       3.265  -40.315   -7.767  -42.128   20.392  -19.683   -7.649  26.545
+corr with CORE daily +0.047, monthly -0.070; CORE losing months 29: SPX -12.2R, positive in 48%
+books:
+                       active_days  total_R  max_dd_R  ret/dd  t_day  pos_days%  R_wo_top10%days  pos_months%  daily_SR_ann
+CORE           ALL           795.0  278.444   -13.663  20.380  4.526     50.566         -109.617       67.778         1.622
+               OLD           490.0  176.847   -13.663  12.944  3.925     50.204          -51.145       68.333         1.719
+               RECENT        305.0  101.597   -12.231   8.307  2.421     51.148          -57.616       66.667         1.508
+CORE + 0.5 SPX ALL          1289.0  244.773   -24.951   9.810  3.283     47.479         -329.086       61.111         1.184
+               OLD           871.0  143.570   -24.951   5.754  2.448     46.958         -231.602       60.000         1.081
+               RECENT        418.0  101.203   -14.453   7.002  2.197     48.565          -99.100       63.333         1.372
+CORE + 1.0 SPX ALL          1289.0  211.103   -47.489   4.445  2.079     46.703         -549.373       56.667         0.750
+               OLD           871.0  110.294   -47.489   2.323  1.285     46.269         -415.258       55.000         0.568
+               RECENT        418.0  100.809   -33.080   3.047  1.856     47.608         -136.549       60.000         1.160
+SPX alone      ALL           800.0  -67.341  -122.839  -0.548 -0.867     44.000         -493.852       45.556        -0.313
+               OLD           596.0  -66.554  -122.839  -0.542 -0.934     44.295         -400.739       50.000        -0.413
+               RECENT        204.0   -0.788   -46.685  -0.017 -0.026     43.137          -95.491       36.667        -0.016
+criteria:
+  [F] S1 SPX >0 OLD&RECENT, t>=2, > placebo p95
+  [F] S2 cost x2 > 0
+  [P] S3 corr daily & monthly <= 0.10
+  [F] S4 combined ret/dd > CORE & pos months >= CORE (OLD, RECENT)
+  [F] S5 combined pos months >= 70% & R w/o top10% days > 0 (ALL, RECENT)
+  => scenario A: FAIL
+
+######## scenario B (commission $1.5/lot/side)
+                  trades   days  R_per_risk  total_R  max_dd_R  worst_day_R  flat_avg_r     pf    win%  t_day  pos_days%  R_wo_top10%days  pos_months%  top20days_share
+ALL 2019-26H1     1782.0  801.0      -0.208 -490.601  -513.968      -13.114      -0.208  0.587  37.991 -6.204     33.333         -863.964       24.444           -0.403
+OLD 2019-23       1395.0  596.0      -0.224 -423.873  -447.343      -13.114      -0.223  0.570  37.921 -5.845     32.886         -711.182       20.000           -0.429
+RECENT 2024-26H1   387.0  205.0      -0.142  -66.728   -98.738       -7.969      -0.151  0.658  38.243 -2.135     34.634         -152.281       33.333           -1.252
+cost x2 R/risk ALL -0.495
+placebo R/risk ALL: median -0.3411 p95 -0.3017 p99 -0.2931
+by year:
+  entry_time     2019     2020     2021     2022     2023     2024     2025    2026
+  trades      278.000  535.000  212.000  208.000  162.000  145.000  163.000  79.000
+  R_per_risk   -0.295   -0.209   -0.218   -0.271   -0.109   -0.292   -0.161   0.173
+  total_R    -105.219 -163.816  -59.362  -72.798  -22.678  -52.204  -31.259  16.735
+corr with CORE daily +0.049, monthly -0.027; CORE losing months 29: SPX -144.2R, positive in 21%
+books:
+                       active_days  total_R  max_dd_R  ret/dd  t_day  pos_days%  R_wo_top10%days  pos_months%  daily_SR_ann
+CORE           ALL           795.0  278.444   -13.663  20.380  4.526     50.566         -109.617       67.778         1.622
+               OLD           490.0  176.847   -13.663  12.944  3.925     50.204          -51.145       68.333         1.719
+               RECENT        305.0  101.597   -12.231   8.307  2.421     51.148          -57.616       66.667         1.508
+CORE + 0.5 SPX ALL          1289.0   33.143   -92.839   0.357  0.439     41.505         -518.427       47.778         0.159
+               OLD           871.0  -35.089   -92.839  -0.378 -0.590     39.839         -390.167       40.000        -0.261
+               RECENT        418.0   68.233   -29.210   2.336  1.474     44.976         -129.254       63.333         0.922
+CORE + 1.0 SPX ALL          1289.0 -212.157  -291.090  -0.729 -2.047     40.497         -917.767       38.889        -0.739
+               OLD           871.0 -247.026  -285.858  -0.864 -2.815     39.150         -726.183       28.333        -1.243
+               RECENT        418.0   34.869   -62.252   0.560  0.636     43.301         -193.299       60.000         0.398
+SPX alone      ALL           801.0 -490.601  -513.968  -0.955 -6.204     33.333         -863.964       24.444        -2.209
+               OLD           596.0 -423.873  -447.343  -0.948 -5.845     32.886         -711.182       20.000        -2.546
+               RECENT        205.0  -66.728   -98.738  -0.676 -2.135     34.634         -152.281       33.333        -1.328
+criteria:
+  [F] S1 SPX >0 OLD&RECENT, t>=2, > placebo p95
+  [F] S2 cost x2 > 0
+  [P] S3 corr daily & monthly <= 0.10
+  [F] S4 combined ret/dd > CORE & pos months >= CORE (OLD, RECENT)
+  [F] S5 combined pos months >= 70% & R w/o top10% days > 0 (ALL, RECENT)
+  => scenario B: FAIL
+
+=== VERDICT trial 7: A (no commission) FAIL | B ($1.5/side) FAIL   (total 71s)

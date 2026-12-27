@@ -1,0 +1,40 @@
+                             test                           set  period      IC     sd  IC>0 months  top20 lift
+ceiling (CV by weeks, 3 shuffles)                   v1 features 2024-26  0.0191 0.0079          NaN         NaN
+ceiling (CV by weeks, 3 shuffles)                    v1 + setup 2024-26  0.0218 0.0135          NaN         NaN
+ceiling (CV by weeks, 3 shuffles) v1 + setup SHUFFLED (placebo) 2024-26  0.0139 0.0102          NaN         NaN
+ceiling (CV by weeks, 3 shuffles)                   v1 features 2018-23  0.0505 0.0021          NaN         NaN
+ceiling (CV by weeks, 3 shuffles)                    v1 + setup 2018-23  0.0532 0.0005          NaN         NaN
+ceiling (CV by weeks, 3 shuffles) v1 + setup SHUFFLED (placebo) 2018-23  0.0502 0.0040          NaN         NaN
+                 walk-forward W12                   v1 features 2024-26 -0.0007    NaN       0.4857      0.0181
+                 walk-forward W12                   v1 features 2018-23  0.0348    NaN       0.6250      0.0331
+                 walk-forward W12                    v1 + setup 2024-26  0.0008    NaN       0.4857      0.0109
+                 walk-forward W12                    v1 + setup 2018-23  0.0422    NaN       0.6389      0.0472
+
+setup features alone (monthly Spearman IC vs trade R):
+              feature  IC 2018-23  IC 2024-26  same sign, both |IC|>0.01
+min_since_ext_against     -0.0024      0.0507                      False
+              tv15_60     -0.0368     -0.0397                       True
+          z10_imp_min     -0.0344     -0.0277                       True
+             tv15_rel      0.0031      0.0261                      False
+       z5_speed_ratio     -0.0025     -0.0138                      False
+          rsi14_m15_s     -0.0099      0.0133                      False
+      z10_speed_ratio     -0.0130     -0.0130                       True
+               z5_imp     -0.0041      0.0128                      False
+          z5_pb_depth      0.0098     -0.0122                      False
+                z60_s      0.0015      0.0121                      False
+           z5_imp_min     -0.0132     -0.0097                      False
+           rsi14_m5_s     -0.0068      0.0092                      False
+      m5_wick_against      0.0016      0.0082                      False
+              z10_imp      0.0082      0.0066                      False
+           z10_pb_min      0.0102     -0.0050                      False
+            z10_in_pb      0.0130      0.0048                      False
+         z10_pb_depth      0.0139     -0.0047                      False
+    min_since_ext_for      0.0293      0.0042                      False
+            z5_pb_min      0.0124      0.0022                      False
+          m5_wick_for     -0.0061      0.0022                      False
+            m5_body_s     -0.0080      0.0022                      False
+          m1_wick_for      0.0002      0.0021                      False
+            m1_body_s     -0.0047     -0.0016                      False
+             z5_in_pb      0.0058     -0.0014                      False
+          streak_m5_s     -0.0027      0.0010                      False
+           rsi2_m15_s     -0.0045      0.0004                      False

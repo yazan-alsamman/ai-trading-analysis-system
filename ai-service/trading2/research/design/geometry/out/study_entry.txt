@@ -1,0 +1,13 @@
+   cost  entry   subset  fill_rate   win    exp  market_win_same_cands  market_exp_same_cands
+   zero market      all      1.000 0.561 -0.002                  0.561                 -0.002
+   zero market floor_ok      1.000 0.557 -0.003                  0.557                 -0.003
+   zero  limit      all      0.761 0.555 -0.012                  0.493                 -0.120
+   zero  limit floor_ok      0.685 0.547 -0.021                  0.450                 -0.186
+   zero   stop      all      0.518 0.568  0.011                  0.714                  0.262
+   zero   stop floor_ok      0.610 0.567  0.014                  0.693                  0.230
+profile market      all      1.000 0.511 -0.118                  0.511                 -0.118
+profile market floor_ok      1.000 0.541 -0.043                  0.541                 -0.043
+profile  limit      all      0.711 0.504 -0.132                  0.423                 -0.267
+profile  limit floor_ok      0.663 0.530 -0.061                  0.425                 -0.238
+profile   stop      all      0.566 0.519 -0.105                  0.652                  0.116
+profile   stop floor_ok      0.629 0.552 -0.024                  0.672                  0.178

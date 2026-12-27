@@ -1,0 +1,78 @@
+=== Trial 10 run 2026-12-07 18:34:28.757870  prereg 81e20fb17c5fdc9a (matches frozen)
+rows per family (2019+): family, CONTROL     450152, PULLBACK    143508, IMPULSE      73366, PREVBAR      69428, LEVEL        58996, DAYEXT       42426, STRETCH      38178, USDLEAD      36174, COMPRESS     29876, REJECT       28738
+
+--- books ---
+                        trades  active_days  total_R  max_dd_R  ret/dd  t_day  pos_days%  R_wo_top10%days  pos_months%  daily_SR_ann  R_per_risk  R_per_risk_x2cost  trades/day
+MAIN book               1305.0        444.0   69.646   -23.112   3.013  1.772     45.721         -115.707       63.333         1.108       0.107              0.066       2.026
+CONTROL book             676.0        211.0    0.065   -26.895   0.002  0.002     43.602          -85.058       60.000         0.001       0.000             -0.055       1.050
+MAIN no switch          1305.0        444.0   69.646   -23.112   3.013  1.772     45.721         -115.707       63.333         1.108       0.107              0.066       2.026
+INFO 2019-23             675.0        237.0  -34.145   -55.298  -0.617 -1.469     39.241         -106.835       13.333        -0.648      -0.101             -0.164       0.523
+INFO 2019-23 no switch  2479.0        827.0 -143.820  -156.839  -0.917 -3.090     39.178         -405.625       31.667        -1.363      -0.116             -0.222       1.922
+kill switch: days off in MAIN 0.0%, in INFO 69.4%
+by year (MAIN book rules):
+day        2020     2021     2022     2023     2024    2025     2026
+trades  233.000  148.000  117.000  177.000  570.000  562.00  173.000
+R         0.022   -0.252   -0.081   -0.151    0.028    0.16    0.194
+total     2.599  -18.623   -4.725  -13.396    7.953   44.91   16.784
+
+placebo MAIN R/risk: median -0.0115 p95 +0.0177
+
+corr daily with LEVELS +0.027, with CORE +0.062
+MAIN period books:
+          trades  active_days  total_R  max_dd_R  ret/dd  t_day  pos_days%  R_wo_top10%days  pos_months%  daily_SR_ann
+CORE         NaN        305.0  101.597   -12.231   8.307  2.421     51.148          -57.616       66.667         1.508
+COMBINED     NaN        527.0  171.243   -21.806   7.853  2.886     46.679         -127.654       70.000         1.803
+ENGINE       NaN        444.0   69.646   -23.112   3.013  1.772     45.721         -115.707       63.333         1.108
+
+MAIN book by family (info):
+            n      R  share
+family                     
+COMPRESS   55 -0.130  0.042
+DAYEXT    146  0.030  0.112
+IMPULSE   240  0.060  0.184
+LEVEL     237  0.121  0.182
+PREVBAR   112  0.083  0.086
+PULLBACK  304  0.122  0.233
+REJECT     55  0.242  0.042
+STRETCH    69  0.200  0.053
+USDLEAD    87  0.292  0.067
+calibration, real r by decile of prediction (MAIN, info):
+p12           0      1      2      3      4      5      6      7      8      9
+COMPRESS  0.010 -0.006 -0.023 -0.021 -0.039  0.013 -0.019  0.042  0.011  0.006
+CONTROL  -0.063 -0.027 -0.014  0.002  0.012  0.032 -0.044 -0.016  0.021 -0.037
+DAYEXT   -0.097 -0.096 -0.067 -0.073 -0.040 -0.037 -0.025 -0.007  0.016  0.126
+IMPULSE  -0.025 -0.079 -0.074 -0.040  0.003  0.009 -0.007  0.052  0.024  0.088
+LEVEL    -0.028 -0.064 -0.026 -0.085 -0.032 -0.033 -0.007  0.028  0.041  0.076
+PREVBAR  -0.023 -0.050 -0.042 -0.054 -0.060 -0.033 -0.018 -0.008  0.044  0.094
+PULLBACK -0.061 -0.043 -0.080 -0.035 -0.011 -0.018  0.015 -0.001  0.007  0.089
+REJECT   -0.014 -0.023 -0.053 -0.064 -0.031 -0.017  0.018  0.011  0.025  0.034
+STRETCH  -0.047 -0.080  0.012  0.048 -0.011 -0.046 -0.046 -0.049  0.001  0.138
+USDLEAD  -0.043 -0.055 -0.055 -0.031 -0.007 -0.038 -0.037 -0.040  0.002  0.182
+
+learned second stage (info):
+      trades  active_days  total_R  max_dd_R  ret/dd  t_day  pos_days%  R_wo_top10%days  pos_months%  daily_SR_ann  R_per_risk  R_per_risk_x2cost  trades/day
+MAIN   601.0        187.0   29.737   -21.198   1.403  1.084     45.455          -51.930       56.667         0.678       0.099              0.050       0.933
+INFO   267.0         78.0   12.438   -15.080   0.825  0.764     44.872          -16.564       18.333         0.338       0.093              0.023       0.207
+
+sensitivity (MAIN, info): window months x picks/day
+      trades  R_per_risk  t_day  total_R  pos_months%
+6  3   871.0       0.026  0.370   11.287       53.333
+   5  1209.0      -0.002 -0.042   -1.441       46.667
+   8  1610.0      -0.003 -0.060   -2.450       53.333
+12 3   950.0       0.138  1.960   65.365       66.667
+   5  1305.0       0.107  1.772   69.646       63.333
+   8  1735.0       0.096  1.883   82.933       60.000
+18 3   990.0       0.061  0.888   30.128       60.000
+   5  1337.0       0.073  1.277   49.048       63.333
+   8  1817.0       0.033  0.698   30.429       60.000
+
+criteria (MAIN 2024-01 .. 2026-06):
+  [F] G1 R/risk > 0 and day t >= 2
+  [P] G2 R/risk >= CONTROL + 0.03
+  [P] G3 R/risk > placebo p95
+  [P] G4 cost x2 R/risk > 0
+  [P] G5 daily corr with LEVELS <= 0.30
+  [F] G6 COMBINED pos months >= CORE and ret/dd higher
+our bar on COMBINED (info): pos months 70% (>=70), R w/o top10% days -127.7 (>0)
+
+=== VERDICT trial 10: FAIL   (total 768s)

@@ -1,0 +1,102 @@
+=== Trial 5 run 2026-12-07 15:46:05.510188  prereg 3b6ed0b1d27617ba (matches frozen)
+new features (2019+ breaks):       touch240  touch_day  held  cross_day  rng30  rng120  dwell60  room_behind
+  mean      7.55      13.47  4.62       2.66   1.01    1.69    14.31         1.09
+  50%       4.00       6.00  5.24       1.00   0.81    1.42    10.00         0.82
+  max     145.00     220.00  9.22      69.00  13.86   14.27    60.00         5.00
+
+A2 gain importance % (2026 model): new features total 13.4%
+  prev_day_ret       12.1
+  slope_h4            6.7
+  day_move            5.2
+  h1_vs_d1_atr        5.0
+  vol_regime          4.8
+  trend_h4            4.5
+  pos_in_prev_day     4.4
+  mins                4.3
+  m1_vs_h1_atr        4.0
+  tickvol_rel         3.6
+  room                3.4
+  day_range_rel       3.4
+  room_behind         3.0
+  mom_15              2.9
+  spread_rel          2.8
+  mom_240             2.7
+  held                2.6
+  trend_h1            2.4
+  side                2.3
+  break_body          2.3
+  mom_60              2.3
+  dow                 2.1
+  rng30               2.0
+  break_strength      2.0
+  touch_day           1.8
+  rng120              1.8
+  hour                1.7
+  breaks_before       1.5
+  touch240            1.2
+  dwell60             0.7
+  cross_day           0.3
+  group               0.1
+
+--- A0 old/yearly ---
+                  trades   days  R_per_risk  total_R  max_dd_R  worst_day_R  flat_avg_r     pf    win%  t_day  pos_days%  R_wo_top10%days  pos_months%  top20days_share  days_cov%
+ALL 2019-26H1      804.0  395.0       0.232  248.482   -16.745       -6.485       0.213  1.673  56.095  4.183     55.190          -30.766       60.674            0.767     20.424
+OLD 2019-23        412.0  220.0       0.287  156.833   -12.568       -5.129       0.277  1.903  57.282  3.638     54.545            1.287       57.627            0.942     17.054
+RECENT 2024-26H1   392.0  175.0       0.175   91.649   -16.745       -6.485       0.146  1.447  54.847  2.239     56.000          -31.828       66.667            1.415     27.174
+cost x2 R/risk: ALL 2019-26H1 +0.185, OLD 2019-23 +0.211, RECENT 2024-26H1 +0.158
+placebo R/risk ALL: median -0.0176 p95 +0.0508 p99 +0.0633
+skipped days: 1539, best-scored break of each skipped day mean r -0.0587
+by year:
+  entry_time    2019    2020    2021     2022     2023     2024     2025    2026
+  trades      68.000  65.000  61.000  104.000  114.000  129.000  172.000  91.000
+  R_per_risk   0.364   0.167   0.518    0.244    0.230    0.168    0.121   0.289
+  total_R     30.902  13.896  41.460   34.450   36.125   31.196   26.643  33.810
+
+--- A2 new/yearly ---
+                  trades   days  R_per_risk  total_R  max_dd_R  worst_day_R  flat_avg_r     pf    win%  t_day  pos_days%  R_wo_top10%days  pos_months%  top20days_share  days_cov%
+ALL 2019-26H1      863.0  432.0       0.223  257.401   -14.337       -7.075       0.216  1.665  54.809  4.037     53.241          -52.496       64.368            0.760     22.337
+OLD 2019-23        454.0  243.0       0.271  167.012   -12.739       -7.075       0.265  1.814  56.167  3.552     53.086          -11.208       61.404            0.943     18.837
+RECENT 2024-26H1   409.0  189.0       0.168   90.389   -14.337       -6.019       0.161  1.499  53.301  2.096     53.439          -41.288       70.000            1.497     29.348
+cost x2 R/risk: ALL 2019-26H1 +0.176, OLD 2019-23 +0.198, RECENT 2024-26H1 +0.151
+placebo R/risk ALL: median -0.0267 p95 +0.0489 p99 +0.0818
+skipped days: 1502, best-scored break of each skipped day mean r -0.0251
+by year:
+  entry_time    2019    2020    2021     2022    2023     2024     2025     2026
+  trades      78.000  76.000  67.000  134.000  99.000  129.000  151.000  129.000
+  R_per_risk   0.279   0.262   0.319    0.268   0.247    0.155    0.178    0.171
+  total_R     26.211  26.471  28.740   48.585  37.006   29.246   35.521   25.622
+
+--- A1 old/monthly ---
+                  trades   days  R_per_risk  total_R  max_dd_R  worst_day_R  flat_avg_r     pf    win%  t_day  pos_days%  R_wo_top10%days  pos_months%  top20days_share  days_cov%
+ALL 2019-26H1     1108.0  537.0       0.191  288.648   -25.599       -7.665       0.154  1.439  53.159  3.850     51.210         -102.686       57.778            0.778     27.766
+OLD 2019-23        596.0  314.0       0.261  216.219   -15.501       -7.665       0.206  1.594  54.530  3.674     51.592          -28.008       58.333            0.858     24.341
+RECENT 2024-26H1   512.0  223.0       0.106   72.428   -25.599       -7.080       0.094  1.263  51.562  1.561     50.673          -76.791       56.667            1.914     34.627
+cost x2 R/risk: ALL 2019-26H1 +0.141, OLD 2019-23 +0.184, RECENT 2024-26H1 +0.089
+placebo R/risk ALL: median -0.0237 p95 +0.0342 p99 +0.0666
+skipped days: 1397, best-scored break of each skipped day mean r -0.0114
+by year:
+  entry_time     2019     2020     2021     2022     2023     2024     2025     2026
+  trades      114.000  105.000  102.000  142.000  133.000  157.000  226.000  129.000
+  R_per_risk    0.144    0.378    0.441    0.195    0.219    0.160    0.060    0.114
+  total_R      21.431   51.797   58.662   40.583   43.746   36.411   17.752   18.265
+
+--- A3 new/monthly ---
+                  trades   days  R_per_risk  total_R  max_dd_R  worst_day_R  flat_avg_r     pf    win%  t_day  pos_days%  R_wo_top10%days  pos_months%  top20days_share  days_cov%
+ALL 2019-26H1     1202.0  597.0       0.204  332.417   -19.280       -7.665       0.171  1.498  53.161  4.244     51.089          -94.601       63.333            0.701     30.869
+OLD 2019-23        646.0  349.0       0.233  205.558   -18.807       -7.665       0.190  1.538  53.560  3.499     50.716          -45.429       63.333            0.894     27.054
+RECENT 2024-26H1   556.0  248.0       0.171  126.859   -19.280       -6.547       0.149  1.449  52.698  2.444     51.613          -49.172       63.333            1.229     38.509
+cost x2 R/risk: ALL 2019-26H1 +0.149, OLD 2019-23 +0.149, RECENT 2024-26H1 +0.149
+placebo R/risk ALL: median -0.0234 p95 +0.0231 p99 +0.0404
+skipped days: 1337, best-scored break of each skipped day mean r -0.0252
+by year:
+  entry_time     2019     2020     2021     2022     2023     2024     2025     2026
+  trades      113.000  118.000  126.000  156.000  133.000  161.000  237.000  158.000
+  R_per_risk    0.091    0.319    0.334    0.241    0.175    0.224    0.128    0.176
+  total_R      13.504   50.726   53.828   53.117   34.383   53.115   39.862   33.882
+
+criteria (arms A1..A3; P3 compares with A0):
+  A1 old/monthly: [F] P1 [P] P2 [F] P3 [P] P4 [P] P5 [P] P6 => FAIL
+  A2 new/yearly: [F] P1 [P] P2 [F] P3 [P] P4 [P] P5 [P] P6 => FAIL
+  A3 new/monthly: [F] P1 [P] P2 [F] P3 [P] P4 [P] P5 [P] P6 => FAIL
+
+=== VERDICT trial 5: FAIL   (total 206s)

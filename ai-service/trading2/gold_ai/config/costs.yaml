@@ -1,0 +1,15 @@
+# Execution-cost model. Sources: research/DATA_NOTES.md, research/regime/REGIME_FINDINGS.md.
+# Account: FxPro Raw (confirmed by the owner 2026-12-10).
+point: 0.01                 # price step, USD per ounce
+contract_oz: 100            # ounces per lot
+commission_lot_rt: 7.0      # USD per lot, entry + exit (3.5 per side)
+spread_source: recorded     # each M1 bar's own Raw spread column (likely the minute's minimum)
+spread_zero_fill: ffill     # spread 0 = recording gap: use the last real spread
+safety_pts: 2.0             # added to every bar spread (measured intra-minute gap ~2 pts median)
+slippage_entry_pts: 0.0     # market entries at next bar open
+slippage_stop_pts: 0.0      # stops: gap rule (fill at bar open if it gaps through) is applied in the simulator
+max_spread_pts: 60.0        # no new entry above this (bar spread + safety)
+stress_multiplier: 2.0      # mandatory stress test: every cost component x2
+forbidden_entry_server: ["23:00", "01:00"]   # [start, end) wraps midnight
+forced_exit_server: "23:45"                  # intraday only (owner decision); Friday 23:30
+forced_exit_friday_server: "23:30"

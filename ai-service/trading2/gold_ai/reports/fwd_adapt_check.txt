@@ -1,0 +1,5 @@
+[1] stage-0 source rows 2026-10-06..11-05: saved 16464 new 16464 | {'both': 16401, 'left_only': 63, 'right_only': 63} | max |dr_e0| 0.0e+00
+    differing rows by engine: {('left_only', 'MODEL'): 63, ('right_only', 'MODEL'): 63, ('both', 'MODEL'): 0}
+[2] features of the history rows 2026-09-01..10-05 rebuilt on history + new: max |diff| 4.8e-07
+[3] monthly scores of history rows (2026-10-01..05) re-trained: worst |diff| 0.0e+00 over 28 engine-combos
+[4] ADAPT trades 2026-10-06..11-05 saved vs runner: 1092 vs 1107 | {'both': 1075, 'right_only': 32, 'left_only': 17} | max |dr| 0.0e+00 max |dw| 4.8e-02 | sum wR +21.95 vs +21.57

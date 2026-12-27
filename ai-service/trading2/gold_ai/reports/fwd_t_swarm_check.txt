@@ -1,0 +1,2 @@
+[1] full rebuild to 2026-11-05 vs stored ARM F book: 1842 vs 1842 | both 1842 only-1st 0 only-2nd 0 | max |dr| 0.0e+00 | sum +547.41 vs +547.41  (148s)
+[2] bars cut 2026-10-06, trades before 10-05, full vs cut: 1570 vs 1570 | both 1570 only-1st 0 only-2nd 0 | max |dr| 0.0e+00 | sum +580.99 vs +580.99  (293s)
