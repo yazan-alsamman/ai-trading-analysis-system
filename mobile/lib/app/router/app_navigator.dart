@@ -135,6 +135,28 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.coachSession(sessionId));
   }
 
+  /// MOBILE-TRADER-REPORT: "صفقاتي" من كرت "تحليل صفقاتي" بتبويب Signals
+  Future<void> pushMyTrades() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.myTrades);
+  }
+
+  /// شاشة التحليل (الملف بـ `pendingReportUploadProvider`). true = "اختر ملفًا آخر".
+  Future<bool?> pushTraderAnalysis() async {
+    if (!_claimPush()) return null;
+    return _router.push<bool>(AppRoutes.traderAnalysis);
+  }
+
+  /// تقرير محفوظ من القائمة
+  Future<void> pushTraderReport(String reportId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.traderReport(reportId));
+  }
+
+  /// بعد التحليل: التقرير محل شاشة التحليل (الرجوع بيوصل لـ "صفقاتي")
+  void replaceTraderReport(String reportId, {bool fresh = false}) =>
+      _router.pushReplacement(AppRoutes.traderReport(reportId, fresh: fresh));
+
   /// "جرّب مرة تانية": الجلسة الجديدة محل المنتهية
   void replaceCoachSession(String sessionId) => _router.pushReplacement(AppRoutes.coachSession(sessionId));
 

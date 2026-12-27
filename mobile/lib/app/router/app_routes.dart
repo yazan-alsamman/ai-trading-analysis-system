@@ -101,6 +101,13 @@ abstract final class AppRoutes {
   static const String coach = '$signals/coach';
   static String coachSession(String sessionId) => '$coach/${_segment(sessionId)}';
 
+  /// MOBILE-TRADER-REPORT: "صفقاتي" (التقارير المحفوظة)، التحليل، وتقرير محفوظ
+  /// (`?fresh=1` = انحفظ هلق بعد التحليل)
+  static const String myTrades = '$signals/my-trades';
+  static const String traderAnalysis = '$myTrades/analyse';
+  static String traderReport(String reportId, {bool fresh = false}) =>
+      '$myTrades/${_segment(reportId)}${fresh ? '?fresh=1' : ''}';
+
   /// R7c: مختبر الاستراتيجيات (استراتيجيات الخادم الجاهزة) ونتيجة اختبار منه
   static const String strategyLab = '$signals/strategy-lab';
   static String backtestResult(String backtestId) => '$strategyLab/backtests/${_segment(backtestId)}';

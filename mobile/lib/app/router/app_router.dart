@@ -40,6 +40,9 @@ import '../../features/risk/views/risk_limits_screen.dart';
 import '../../features/settings/views/settings_screen.dart';
 import '../../features/signals/views/ai_setup_detail_screen.dart';
 import '../../features/signals/views/signals_screen.dart';
+import '../../features/trader_report/views/my_trades_screen.dart';
+import '../../features/trader_report/views/trader_analysis_screen.dart';
+import '../../features/trader_report/views/trader_report_screen.dart';
 import '../../core/database/user_cache_guard.dart';
 import '../../models/user_model.dart';
 import '../shell/app_shell.dart';
@@ -178,6 +181,21 @@ List<RouteBase> _routes({required bool debugTools}) => [
                       GoRoute(
                         path: ':sessionId',
                         builder: (context, state) => CoachSessionScreen(sessionId: state.pathParameters['sessionId']!),
+                      ),
+                    ],
+                  ),
+                  // MOBILE-TRADER-REPORT: "صفقاتي" → التحليل / تقرير محفوظ ('analyse' قبل ':reportId')
+                  GoRoute(
+                    path: 'my-trades',
+                    builder: (context, state) => const MyTradesScreen(),
+                    routes: [
+                      GoRoute(path: 'analyse', builder: (context, state) => const TraderAnalysisScreen()),
+                      GoRoute(
+                        path: ':reportId',
+                        builder: (context, state) => TraderReportScreen(
+                          reportId: state.pathParameters['reportId']!,
+                          fresh: state.uri.queryParameters['fresh'] == '1',
+                        ),
                       ),
                     ],
                   ),
