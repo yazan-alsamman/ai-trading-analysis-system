@@ -17,8 +17,8 @@ Start with `README_AR.md` (map, results, what is live and what is not) and
 - **The follow-up file `GOLD_M1_202611060100_202612160305.csv` is sealed** until the verdict at
   the end of March 2027 (`gold_ai/plans/FORWARD_SEAL.md`). Never open it for anything else.
 - `forward_sandbox/ai-service`: byte-identical to `ai-service/app` (checked file by file).
-- `forward_sandbox/trading_senior` and `ref_inputs/`: the separate TRIAD project
-  (`D:\trading_senior`), not imported.
+- `forward_sandbox/trading_senior` and `ref_inputs/`: copies from the separate TRIAD project
+  (`D:\trading_senior`). TRIAD itself is imported in `ai-service/triad`.
 - `mql5/Experts/RefReplay.ex5` (compiled binary; rebuild from the `.mq5`).
 
 ## Running it
