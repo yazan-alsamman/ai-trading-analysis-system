@@ -36,9 +36,13 @@ info:
     \ Numbers are null unless `status` is `ok`; the\n  backend keeps the first `ok` of each day. Unknown\
     \ `status`/`level` values are stored with a\n  warning; a malformed block is dropped with a warning,\
     \ never failing the answer.\n- Responses may carry fields this document does not list (the backend\
-    \ ignores them).\n- 422: the request does not match the contract (never retried). 5xx, timeouts and\
-    \ connection\n  errors are retried by the backend with the same body. A model is registered but not\n\
-    \  loaded: 200 with `status: model_unavailable` (nothing is stored).\n"
+    \ ignores them).\n- `/v1/trader/evaluate` (docs/ai-contract.md section 15): the Trader Scoring Engine,\
+    \ outside\n  the versioned contract above. One MT5 History Report in (multipart, field `file`), its\
+    \ report\n  JSON out, always gzip-compressed. The backend forwards a user's upload unchanged, always\
+    \ with\n  `lang=ar&narrative=auto`, once (never retried after it was sent), and stores nothing.\n\
+    - 422: the request does not match the contract (never retried). 5xx, timeouts and connection\n  errors\
+    \ are retried by the backend with the same body. A model is registered but not\n  loaded: 200 with\
+    \ `status: model_unavailable` (nothing is stored).\n"
 servers:
 - url: http://ai-service:8001
   description: inside the compose network
@@ -808,6 +812,85 @@ paths:
                     template_used: false
         '422': *id002
         5XX: *id003
+  /v1/trader/evaluate:
+    post:
+      operationId: trader_evaluate
+      summary: 'Trader Scoring Engine: score one MT5 History Report (nothing is stored)'
+      parameters:
+      - name: lang
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - en
+          - ar
+          default: en
+        description: Language of the narrative (the backend always sends ar)
+      - name: narrative
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - auto
+          - template
+          default: auto
+        description: 'auto: the language model when GEMINI_API_KEY is set, else the template (the backend
+          always sends auto)'
+      - name: X-Request-ID
+        in: header
+        required: false
+        description: the backend's request id (for logs)
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: MT5 History Report, .html, .htm or .xlsx
+      responses:
+        '200':
+          description: 'The report JSON (schema v3), gzip-compressed (Content-Encoding: gzip, Cache-Control:
+            no-store)'
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: invalid_request
+          content: &id004
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: object
+                    properties:
+                      reason:
+                        type: string
+                      message:
+                        type: string
+        '413':
+          description: limit_exceeded
+          content: *id004
+        '422':
+          description: unsupported_file
+          content: *id004
+        '500':
+          description: internal_error
+          content: *id004
+        '503':
+          description: time_budget_exceeded
+          content: *id004
   /health:
     get:
       operationId: health

@@ -134,6 +134,16 @@ services:
     cpu_shares: 512
     mem_limit: 512m  # B7: models and features in memory (approved; was 256m)
     cpus: 0.5
+    # trader report evaluation (docs/ai-contract.md section 15): names only, values from .env
+    # (empty: candles off, template narrative). Not env_file: ai-service gets no other secret.
+    # No published port: only the backend reaches it, on the compose network
+    environment:
+      TRADER_PRICE_SOURCE: ${TRADER_PRICE_SOURCE:-}
+      TRADER_CANDLES_BASE_URL: ${TRADER_CANDLES_BASE_URL:-}
+      TRADER_CANDLES_API_KEY: ${TRADER_CANDLES_API_KEY:-}
+      TRADER_CANDLES_INSTRUMENT_ID: ${TRADER_CANDLES_INSTRUMENT_ID:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
 
   # Headline sentiment classifier (docs/news-nlp.md, PREREG_SENTIMENT §11): the frozen F2 FinBERT
   # in ONNX on CPU. The weights are only on the server (never in the image or the repository),

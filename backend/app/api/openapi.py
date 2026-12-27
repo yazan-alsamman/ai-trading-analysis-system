@@ -88,6 +88,8 @@ TAG_DESCRIPTIONS = {
     "calendar": "Economic calendar: point-in-time events (market:read); history import "
     "and live refresh (admin).",
     "chat": "Expert chat (REST; live delivery on the WebSocket, see asyncapi.yaml).",
+    "trader": "Trader report evaluation: upload an MT5 History Report, get the Trader "
+    "Scoring Engine's report (gzip JSON). Stateless: nothing is stored.",
     "triad": "TRIAD gold engine (demo forward test, advisory only): the engine pushes its "
     "events (X-API-Key with triad:write, admin keys only); logged-in users read them "
     "(admins only when TRIAD_READS_FOR_ALL_USERS=false).",

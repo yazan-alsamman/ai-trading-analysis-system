@@ -1,0 +1,21 @@
+{
+  "schema_version": 3,
+  "fake": true,
+  "note": "Synthetic answer of the fake ai-service (tools/fake_ai_service), not a real trader. The real engine's report (ai-service/app/trader) has many more fields.",
+  "account": {"currency": "USD", "trades": 42, "period": {"from": "2026-01-05", "to": "2026-03-27"}},
+  "trader_type": {
+    "status": "classified",
+    "label": "Intraday",
+    "top_type": "intraday",
+    "top_probability": 0.71,
+    "unclear": false
+  },
+  "rule_score": {"status": "ok", "value": 64, "grade": "C"},
+  "outcome_score": {"status": "withheld", "reason": "prices_unavailable", "value": null},
+  "final_score": {"status": "withheld", "value": null, "band": null, "grade": null},
+  "narrative": {
+    "lang": "ar",
+    "mode": "template",
+    "text": "تقرير تجريبي من الخدمة الوهمية: ليس تحليلاً حقيقياً وليس نصيحة مالية."
+  }
+}
