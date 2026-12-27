@@ -3689,7 +3689,7 @@ class AppLocalizations {
       'trFallbackTimeout': 'تأخّر النموذج اللغوي، فاستُخدم قالب ثابت.',
       'trFallbackError': 'لم يكن النموذج اللغوي متاحًا، فاستُخدم قالب ثابت.',
       'trFallbackRejected': 'لم يجتز نص النموذج اللغوي الفحوص، فاستُخدم قالب ثابت.',
-      'trNarrativeDisclosure': 'يكتب هذا الشرح خدمة نماذج لغوية خارجية، ولا تُرسل إليها أي معرّفات للحساب.',
+      'trNarrativeDisclosure': 'كُتب هذا الشرح بواسطة خدمة نماذج لغوية خارجية، ولا تُرسل إليها أي معرّفات للحساب.',
       'trWhatIfTitle': 'ماذا لو',
       'trNetChange': 'صافي النتيجة {after} بدلًا من {before}',
       'trTradesAffected': '{n} صفقة متأثرة',
