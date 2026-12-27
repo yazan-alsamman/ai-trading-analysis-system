@@ -21,12 +21,15 @@ def test_offline_aggregates_count_groups_rules_and_reasons():
 
 
 def test_the_equality_check_needs_the_e8a2_mapper(tmp_path):
-    old = tmp_path / "report_v3_old.py"
-    old.write_text('ENGINE_VERSION = "trader-eval/0.6.2"\n', encoding="utf-8")
+    # two file names: rewriting one file with a same-size text in the same second can leave a stale
+    # .pyc that Python still accepts (mtime in whole seconds + size), as seen on the Linux CI runner
+    wrong = tmp_path / "report_v3_wrong.py"
+    wrong.write_text('ENGINE_VERSION = "trader-eval/0.6.2"\n', encoding="utf-8")
     with pytest.raises(AssertionError):
-        e6.load_old(str(old))
-    old.write_text('ENGINE_VERSION = "trader-eval/0.6.3"\n', encoding="utf-8")
-    assert e6.load_old(str(old)).ENGINE_VERSION == "trader-eval/0.6.3"
+        e6.load_old(str(wrong))
+    right = tmp_path / "report_v3_right.py"
+    right.write_text('ENGINE_VERSION = "trader-eval/0.6.3"\n', encoding="utf-8")
+    assert e6.load_old(str(right)).ENGINE_VERSION == "trader-eval/0.6.3"
 
 
 def test_the_offline_sample_is_fixed():
