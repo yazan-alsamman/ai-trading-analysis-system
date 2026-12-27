@@ -149,7 +149,7 @@ class _ScoreCard extends StatelessWidget {
           finalScore.hasBand ? l10n.trBand(scoreText(u, finalScore.bandLow!), scoreText(u, finalScore.bandHigh!)) : l10n.trNoBand,
           style: context.textTheme.bodySmall,
         ),
-        Text(report.lowConfidence ? l10n.trConfidenceLow : l10n.trConfidenceFull, style: context.textTheme.bodySmall),
+        Text(report.lowConfidence ? lowConfidenceText(l10n) : l10n.trConfidenceFull, style: context.textTheme.bodySmall),
       ];
     } else {
       gauge = _Gauge(value: null, caption: l10n.trFinalScore, color: c.fg3, spoken: l10n.trNoScore);
@@ -344,7 +344,7 @@ class _TypeCardState extends State<_TypeCard> {
     final t = widget.type;
 
     if (!t.isClassified) {
-      return _Section(title: l10n.trTypeTitle, children: [Text(l10n.trTypeInsufficient, style: context.textTheme.bodyMedium)]);
+      return _Section(title: l10n.trTypeTitle, children: [Text(typeInsufficientText(l10n), style: context.textTheme.bodyMedium)]);
     }
     final name = t.unclear ? l10n.trTypeMixed : traderTypeName(l10n, t.topType ?? t.label);
     final sorted = [
@@ -451,7 +451,7 @@ class _WeakPointsCard extends StatelessWidget {
     final weak = report.weakPoints;
     if (items.isEmpty) {
       return _Section(title: l10n.trWeakTitle, children: [
-        Text(weak.status == 'assessed' ? l10n.trWeakNone : l10n.trWeakNotAssessed, style: context.textTheme.bodyMedium),
+        Text(weak.status == 'assessed' ? l10n.trWeakNone : weakNotAssessedText(l10n), style: context.textTheme.bodyMedium),
       ]);
     }
     return Column(

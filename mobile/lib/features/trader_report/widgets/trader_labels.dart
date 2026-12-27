@@ -215,3 +215,12 @@ String summaryScoreText(AppLocalizations l10n, {double? score, String? grade, re
 
 /// الحد الأدنى للصفقات بالنص
 String minTradesText(AppLocalizations l10n) => l10n.trNotScoredBody(UnitText(l10n).iso('$kTraderMinTrades'));
+
+/// "ثقة منخفضة: أقل من 30…" (الرقم من [kTraderLowConfidenceBelow])
+String lowConfidenceText(AppLocalizations l10n) => l10n.trConfidenceLow(UnitText(l10n).iso('$kTraderLowConfidenceBelow'));
+
+/// نمط المتداول بدو [kTraderMinTrades] صفقة على الأقل
+String typeInsufficientText(AppLocalizations l10n) => l10n.trTypeInsufficient(UnitText(l10n).iso('$kTraderMinTrades'));
+
+/// نقاط الضعف بدها [kTraderMinTrades] صفقة على الأقل
+String weakNotAssessedText(AppLocalizations l10n) => l10n.trWeakNotAssessed(UnitText(l10n).iso('$kTraderMinTrades'));

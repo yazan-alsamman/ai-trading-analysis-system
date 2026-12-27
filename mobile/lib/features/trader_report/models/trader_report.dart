@@ -15,10 +15,14 @@ import '../../../core/data/json.dart';
 // المفاتيح (أنماط المتداول، advice_key، الأسباب) بتضل نص المحرّك هون؛
 // الترجمة للعربي بـ widgets/trader_labels.dart (مفتاح مش معروف = نص عام).
 
-/// أقل عدد صفقات مغلقة لدرجة (`[minimum] no_score_below` بالمحرّك)
+/// أقل عدد صفقات مغلقة بالمحرّك (التقرير ما بيبعت الحد، فهون رقم واحد بس):
+/// - الدرجة: `[minimum] no_score_below` (config/score_v3.toml)
+/// - نمط المتداول: `MIN_TRADES` (classifier.py)
+/// - نقاط الضعف و"ماذا لو": `MIN_HISTORY` (weak_points.py)
+/// الثلاثة 10 هلق؛ اختبار بيقارنهم بالمحرّك (trader_report_engine_numbers_test).
 const int kTraderMinTrades = 10;
 
-/// تحت هالعدد الثقة منخفضة (`low_confidence_below`)
+/// تحت هالعدد الثقة منخفضة (`[minimum] low_confidence_below`, config/score_v3.toml)
 const int kTraderLowConfidenceBelow = 30;
 
 /// الأنماط التمانية بترتيب المحرّك (`trader_type.probabilities`)

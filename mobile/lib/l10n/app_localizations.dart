@@ -1709,7 +1709,7 @@ class AppLocalizations {
       'trRuleScoreSpoken': '{score} out of 100',
       'trBand': 'Confidence band {low} to {high}',
       'trNoBand': 'No confidence band for this history',
-      'trConfidenceLow': 'Low confidence: fewer than 30 closed trades',
+      'trConfidenceLow': 'Low confidence: fewer than {n} closed trades',
       'trConfidenceFull': 'Full confidence',
       'trWithheldTitle': 'Final score withheld',
       'trWithheldBody': 'Price data was missing for part of this history, so the outcome and final scores aren\'t given. The rule score is still valid.',
@@ -1729,7 +1729,7 @@ class AppLocalizations {
       'trUnclearLow': 'No type has a high enough probability.',
       'trUnclearOod': 'This history is unlike the histories the model learned from.',
       'trUnclearOther': 'The type isn\'t clear for this history.',
-      'trTypeInsufficient': 'The trader type needs at least 10 closed trades.',
+      'trTypeInsufficient': 'The trader type needs at least {n} closed trades.',
       'trTypeNoPrices': 'Estimated without price features.',
       'trStyleChange': 'Your recent trades look more like {recent} than your earlier ones ({early}).',
       'trTypeNote': 'Estimated by a model trained on simulated traders.',
@@ -1739,7 +1739,7 @@ class AppLocalizations {
       'trTypeOther': 'Other type',
       'trWeakTitle': 'Weak points',
       'trWeakNone': 'No weak point passed the tests for this history.',
-      'trWeakNotAssessed': 'Weak points need at least 10 closed trades.',
+      'trWeakNotAssessed': 'Weak points need at least {n} closed trades.',
       'trWeakOther': 'A pattern in your trades',
       'trEvidenceTrades': '{n} trades',
       'trEvidenceNet': 'net {amount}',
@@ -3627,13 +3627,13 @@ class AppLocalizations {
       'trRuleScoreSpoken': '{score} من 100',
       'trBand': 'نطاق الثقة من {low} إلى {high}',
       'trNoBand': 'لا يوجد نطاق ثقة لهذا السجل',
-      'trConfidenceLow': 'ثقة منخفضة: أقل من 30 صفقة مغلقة',
+      'trConfidenceLow': 'ثقة منخفضة: أقل من {n} من الصفقات المغلقة',
       'trConfidenceFull': 'ثقة كاملة',
       'trWithheldTitle': 'الدرجة النهائية محجوبة',
       'trWithheldBody': 'كانت بيانات الأسعار ناقصة لجزء من هذا السجل، لذلك لا تُعطى درجة النتائج ولا الدرجة النهائية. تبقى درجة القواعد صالحة.',
       'trPriceCoverage': 'الصفقات التي لها بيانات أسعار: {pct}',
       'trNotScoredTitle': 'الصفقات غير كافية لإعطاء درجة',
-      'trNotScoredBody': 'تحتاج الدرجة إلى {n} صفقات ذهب مغلقة على الأقل في التقرير.',
+      'trNotScoredBody': 'تحتاج الدرجة إلى ما لا يقل عن {n} من صفقات الذهب المغلقة في التقرير.',
       'trNotScoredOther': 'تعذّر حساب درجة نهائية لهذا السجل.',
       'trRuleScoreLine': 'درجة القواعد {score}',
       'trOutcomeScoreLine': 'درجة النتائج {score}',
@@ -3647,17 +3647,17 @@ class AppLocalizations {
       'trUnclearLow': 'لا يوجد نمط باحتمال مرتفع بما يكفي.',
       'trUnclearOod': 'هذا السجل لا يشبه السجلات التي تعلّم منها النموذج.',
       'trUnclearOther': 'النمط غير واضح لهذا السجل.',
-      'trTypeInsufficient': 'يحتاج تحديد نمط التداول إلى 10 صفقات مغلقة على الأقل.',
-      'trTypeNoPrices': 'قُدّر النمط دون خصائص الأسعار.',
+      'trTypeInsufficient': 'يحتاج تحديد نمط التداول إلى ما لا يقل عن {n} من الصفقات المغلقة.',
+      'trTypeNoPrices': 'قُدِّر النمط دون الاستفادة من بيانات الأسعار.',
       'trStyleChange': 'تبدو صفقاتك الأخيرة أقرب إلى {recent} من صفقاتك السابقة ({early}).',
-      'trTypeNote': 'يقدّره نموذج دُرّب على متداولين محاكين.',
+      'trTypeNote': 'يُقدَّر النمط بنموذج دُرِّب على متداولين افتراضيين.',
       'trShowTypes': 'عرض الأنماط الثمانية',
       'trHideTypes': 'إخفاء الأنماط',
       'trTypeMixed': 'ملف مختلط',
       'trTypeOther': 'نمط آخر',
       'trWeakTitle': 'نقاط الضعف',
       'trWeakNone': 'لم تجتز أي نقطة ضعف الاختبارات في هذا السجل.',
-      'trWeakNotAssessed': 'تحتاج نقاط الضعف إلى 10 صفقات مغلقة على الأقل.',
+      'trWeakNotAssessed': 'تحتاج نقاط الضعف إلى ما لا يقل عن {n} من الصفقات المغلقة.',
       'trWeakOther': 'نمط في صفقاتك',
       'trEvidenceTrades': '{n} صفقة',
       'trEvidenceNet': 'الصافي {amount}',
@@ -3667,18 +3667,18 @@ class AppLocalizations {
       'trSkipTitle': 'من دون هذه الصفقات (تقدير بأثر رجعي)',
       'trBalanceChange': 'الرصيد النهائي {after} بدلًا من {before}',
       'trDrawdownChange': 'أكبر تراجع {after} بدلًا من {before}',
-      'trSkipProfitable': 'كانت هذه الصفقات رابحة إجمالًا، فتركها لا يفيد.',
+      'trSkipProfitable': 'كانت هذه الصفقات رابحة إجمالًا، فتركها لن يفيد.',
       'trSkipNoBalance': 'لم يُحسب: لا يوجد رصيد ابتدائي في التقرير.',
-      'trHindsightNote': 'تقديرات الصفقات المختارة تُحسب بعد وقوعها، لذلك تبالغ في المكسب.',
+      'trHindsightNote': 'تقديرات الصفقات المختارة تُحسب بعد وقوعها، لذلك قد تبالغ في تقدير المكسب.',
       'trDetectorStatus': '{detector}: {status}',
       'trValidated': 'مُتحقَّق منه',
       'trValidatedCaveat': 'مُتحقَّق منه مع تحفّظ',
       'trExperimental': 'تجريبي',
       'trValidationOther': 'حالة التحقق غير معروفة',
       'trCaveatLowRecall': 'قد يفوّت بعض الحالات',
-      'trCaveatFalsePositives': 'قد يشير إلى بعض الحالات خطأً',
+      'trCaveatFalsePositives': 'قد يُنبّه أحيانًا إلى حالات غير صحيحة',
       'trCaveatNotValidated': 'لم يُتحقَّق منه بعد',
-      'trCaveatOther': 'اقرأه بحذر',
+      'trCaveatOther': 'يُنصح بقراءته بحذر',
       'trDetectorOther': 'فحص نمط',
       'trPossibleSign': 'علامة محتملة وليست نتيجة مؤكدة.',
       'trSessionOther': 'إحدى جلسات التداول',
@@ -3695,7 +3695,7 @@ class AppLocalizations {
       'trTradesAffected': '{n} صفقة متأثرة',
       'trWhatIfTooFew': 'لم يُحسب: الصفقات قليلة جدًا.',
       'trWhatIfUnavailable': 'غير متاح لهذا السجل.',
-      'trWhatIfNote': 'تقديرات مع افتراض بقاء صفقاتك الأخرى كما هي.',
+      'trWhatIfNote': 'هذه تقديرات تفترض بقاء صفقاتك الأخرى كما هي.',
       'trWarningsTitle': 'عن البيانات',
       'trNoWarnings': 'لم يُعثر على مشكلات في البيانات.',
       'trOtherSymbols': 'لم تُحلَّل {n} من الصفقات لأنها على أدوات غير {symbol}.',
@@ -5602,7 +5602,7 @@ class AppLocalizations {
   String trRuleScoreSpoken(String score) => _f('trRuleScoreSpoken', {'score': score});
   String trBand(String low, String high) => _f('trBand', {'low': low, 'high': high});
   String get trNoBand => _v('trNoBand');
-  String get trConfidenceLow => _v('trConfidenceLow');
+  String trConfidenceLow(String n) => _f('trConfidenceLow', {'n': n});
   String get trConfidenceFull => _v('trConfidenceFull');
   String get trWithheldTitle => _v('trWithheldTitle');
   String get trWithheldBody => _v('trWithheldBody');
@@ -5622,7 +5622,7 @@ class AppLocalizations {
   String get trUnclearLow => _v('trUnclearLow');
   String get trUnclearOod => _v('trUnclearOod');
   String get trUnclearOther => _v('trUnclearOther');
-  String get trTypeInsufficient => _v('trTypeInsufficient');
+  String trTypeInsufficient(String n) => _f('trTypeInsufficient', {'n': n});
   String get trTypeNoPrices => _v('trTypeNoPrices');
   String trStyleChange(String recent, String early) => _f('trStyleChange', {'recent': recent, 'early': early});
   String get trTypeNote => _v('trTypeNote');
@@ -5632,7 +5632,7 @@ class AppLocalizations {
   String get trTypeOther => _v('trTypeOther');
   String get trWeakTitle => _v('trWeakTitle');
   String get trWeakNone => _v('trWeakNone');
-  String get trWeakNotAssessed => _v('trWeakNotAssessed');
+  String trWeakNotAssessed(String n) => _f('trWeakNotAssessed', {'n': n});
   String get trWeakOther => _v('trWeakOther');
   String trEvidenceTrades(String n) => _f('trEvidenceTrades', {'n': n});
   String trEvidenceNet(String amount) => _f('trEvidenceNet', {'amount': amount});
