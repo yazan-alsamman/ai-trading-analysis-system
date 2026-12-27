@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from app.trader.classifier import CLASSES
+from tests.trader.conftest import no_private_dir_name
 from tools.trader_synth import e4a_figures as ef
 from tools.trader_synth import reporting
 
@@ -70,4 +71,4 @@ def test_notebooks_03_and_04_ran_top_to_bottom_without_error():
     assert "'train': 0, 'validation': 0} differing cells" in p04
     for name in ("03_unsupervised_check.ipynb", "04_classifier.ipynb"):
         text = (NOTEBOOKS / name).read_text(encoding="utf-8")
-        assert "<private-dir>" not in text and "\\\\Users\\\\" not in text  # no local paths
+        assert no_private_dir_name(text) and "\\\\Users\\\\" not in text  # no local paths

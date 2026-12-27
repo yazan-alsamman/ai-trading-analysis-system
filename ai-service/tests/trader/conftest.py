@@ -32,6 +32,16 @@ def fixture_bytes(name: str) -> bytes:
     return (FIXTURES / name).read_bytes()
 
 
+def no_private_dir_name(text: str) -> bool:
+    """True if the private folder's name (the basename of TRADER_ANALYSIS_PRIVATE_DIR, read at run
+    time and never written in the repository) is not in ``text``; True when it is unset."""
+    import os
+
+    folder = os.environ.get("TRADER_ANALYSIS_PRIVATE_DIR", "").strip()
+    name = Path(folder).name if folder else ""
+    return not name or name not in text
+
+
 @pytest.fixture(scope="session")
 def html():
     return parse_report(fixture_bytes("scenario_fxpro_demo.html"))

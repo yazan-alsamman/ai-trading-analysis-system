@@ -36,12 +36,18 @@ from app.trader.engine.config import file_hash
 ROOT = Path(__file__).resolve().parents[2]
 PREREG_E8A_PATH = ROOT / "tools" / "trader_synth" / "config" / "preregistration_E8a.toml"
 PREREG_E8A_SHA256 = "c7e5d32eb9ad052c2a5327b9391aa5e90f4ac968a5cd7c5219bf5e68b56d4408"
+# 2026-12-27, before the branch was published: the private file and folder names in the
+# pre-registration were replaced by placeholders (<real-trader-file>, <demo-persona-file>). That
+# is the only change; PREREG_E8A_SHA256 stays the registered hash (opening record, E8a2,
+# aggregates) and the file now hashes to the value below.
+PREREG_E8A_REDACTED_SHA256 = "ece6e10da4b27e137c3a6d356a4cc3f781001065ea1ffd4baa4bff162a2262af"
 PREREG_ID = "E8a-final-test-v1"
 FREEZE_DOC = ROOT / "docs" / "trader" / "freeze_E8.md"
 FREEZE_MANIFEST_SHA256 = "c032904abece2e94ca3dfc5a4e6890333514bbaadc680da863ca078eb488f990"
 AGGREGATES = ROOT / "docs" / "trader" / "results" / "E8a_aggregates.json"
-REAL_FILE = "<real-trader-file>.xlsx"
-REVENGE_FILE = "<demo-persona-file>.html.html"
+# File names only, resolved inside TRADER_ANALYSIS_PRIVATE_DIR; never written in the repository.
+REAL_FILE_ENV = "TRADER_REAL_TRADER_FILE"
+REVENGE_FILE_ENV = "TRADER_DEMO_PERSONA_FILE"
 SPLITS = ("validation", "test")
 MIN_TRADES = 10
 BLEND_STYLE_MIN = 60
@@ -75,9 +81,21 @@ def load_prereg(path: Path = PREREG_E8A_PATH) -> dict:
     import tomllib
 
     raw = path.read_bytes()
-    if file_hash(raw) != PREREG_E8A_SHA256:
+    if file_hash(raw) != PREREG_E8A_REDACTED_SHA256:
         raise SystemExit("preregistration_E8a.toml changed: its hash is not the registered one.")
     return tomllib.loads(raw.decode("utf-8"))
+
+
+def private_file_name(env: str) -> str:
+    """The private file's name from ``env`` (a file name, not a path); a clear error if unset."""
+    import os
+
+    name = os.environ.get(env, "").strip()
+    if not name:
+        raise SystemExit(f"set {env} to the file's name inside TRADER_ANALYSIS_PRIVATE_DIR")
+    if Path(name).name != name:
+        raise SystemExit(f"{env} must be a file name only, not a path")
+    return name
 
 
 def commit() -> str:
@@ -659,8 +677,9 @@ def cmd_reports(private: Path) -> dict:
     hour = load_engine_config(CONFIG_DIR / "score_v3.toml").features["weekend_probe_hour"]
     out_dir = results_dir(private)
     result = {"commit": commit()}
-    for name, file, parse in (("real_trader", REAL_FILE, map_export),
-                              ("revenge", REVENGE_FILE,
+    real_file, revenge_file = private_file_name(REAL_FILE_ENV), private_file_name(REVENGE_FILE_ENV)
+    for name, file, parse in (("real_trader", real_file, map_export),
+                              ("revenge", revenge_file,
                                lambda b: parse_report(b, config.upload))):  # fmt: skip
         failed = None
         try:

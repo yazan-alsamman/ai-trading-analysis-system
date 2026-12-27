@@ -176,6 +176,8 @@ With the private data (real trader, FxPro candles, golden snapshots):
 
 ```powershell
 $env:TRADER_ANALYSIS_PRIVATE_DIR = 'C:\path\to\<private-dir>'
+$env:TRADER_REAL_TRADER_FILE = '<real-trader-file>.xlsx'      # file names only, inside that folder;
+$env:TRADER_DEMO_PERSONA_FILE = '<demo-persona-file>.html.html' # never written in the repository
 ```
 
 ```powershell

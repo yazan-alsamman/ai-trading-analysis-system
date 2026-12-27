@@ -18,6 +18,7 @@ import pytest
 from app.trader.engine import evaluate
 from app.trader.engine.config import file_hash
 from app.trader.ledger.config import load_config
+from tests.trader.conftest import no_private_dir_name
 from tools.trader_synth import generator as g
 from tools.trader_synth.prices import SplitPrices, _ny_open_mask, to_minute, to_time
 
@@ -389,7 +390,7 @@ def test_the_committed_manifest_matches_the_preregistration():
         assert c["pure"] == 8 * PREREG["counts"]["pure_per_archetype"][split]
         assert c["blend"] == 28 * PREREG["counts"]["blends_per_pair"][split]
     text = found[-1].read_text(encoding="utf-8")
-    assert "<private-dir>" not in text and "Users" not in text
+    assert no_private_dir_name(text) and "Users" not in text
 
 
 @pytest.mark.real_trader

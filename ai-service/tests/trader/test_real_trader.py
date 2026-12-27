@@ -17,13 +17,15 @@ from tests.trader.synthetic import CONFIG
 from tools.trader_synth.portal_export import map_export
 
 pytestmark = pytest.mark.real_trader
-FILE = "<real-trader-file>.xlsx"
+# the file's name only (never written in the repository), inside TRADER_ANALYSIS_PRIVATE_DIR
+FILE_ENV = "TRADER_REAL_TRADER_FILE"
 
 
 class Private:
     def __init__(self) -> None:
         folder = os.environ.get("TRADER_ANALYSIS_PRIVATE_DIR")
-        path = Path(folder, FILE) if folder else None
+        name = os.environ.get(FILE_ENV, "").strip()
+        path = Path(folder, Path(name).name) if folder and name else None
         if path is None or not path.is_file():
             pytest.skip("the private export is not on this machine")
         failed = None

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from tests.trader.conftest import no_private_dir_name
 from tools.trader_synth import e3b_figures as eb
 from tools.trader_synth import reporting
 from tools.trader_synth.calibrate_detectors import DETECTORS
@@ -72,7 +73,7 @@ def test_notebook_02_ran_top_to_bottom_without_error():
     assert "agrees on 8624" in printed and "agrees on 1844" in printed
     assert "training metrics of the shipped score_v3 equal the selection: True" in printed
     text = NOTEBOOK.read_text(encoding="utf-8")
-    assert "<private-dir>" not in text and "\\\\Users\\\\" not in text  # no local paths
+    assert no_private_dir_name(text) and "\\\\Users\\\\" not in text  # no local paths
 
 
 # step E3c: figure readability only; no number, value or configuration changed

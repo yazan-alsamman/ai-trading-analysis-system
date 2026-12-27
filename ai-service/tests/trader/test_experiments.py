@@ -80,7 +80,12 @@ def test_preregistration_hashes_match_the_registry_and_the_files():
             continue
         path, sha = reg[row["preregistration"]]
         assert row["preregistration_sha256"] == sha
-        if row["preregistration"] not in ("E6-narrative-v1",):  # v1.1 replaced that file
+        if row["preregistration"] == "E8a-final-test-v1":  # private names redacted (e8.py)
+            from tools.trader_synth import e8
+
+            assert sha == e8.PREREG_E8A_SHA256
+            assert file_hash((X.ROOT / path).read_bytes()) == e8.PREREG_E8A_REDACTED_SHA256, path
+        elif row["preregistration"] not in ("E6-narrative-v1",):  # v1.1 replaced that file
             assert file_hash((X.ROOT / path).read_bytes()) == sha, path
 
 

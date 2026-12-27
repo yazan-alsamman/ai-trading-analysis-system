@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from tests.trader.conftest import no_private_dir_name
 from tools.trader_synth import e3a3_figures as e33
 from tools.trader_synth import reporting
 
@@ -83,4 +84,4 @@ def test_notebook_01c_ran_top_to_bottom_without_error():
     assert "MISSING" not in printed and "Traceback" not in printed
     assert printed.count("produced  E3a3/") == len(REQUIRED)
     text = NOTEBOOK.read_text(encoding="utf-8")
-    assert "<private-dir>" not in text and "\\\\Users\\\\" not in text  # no local paths
+    assert no_private_dir_name(text) and "\\\\Users\\\\" not in text  # no local paths
