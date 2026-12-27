@@ -1,0 +1,2 @@
+Share of validation traders with a model-explanation weak point and with no weak point at all, by archetype, E5c vs E5d (CSV: also the mean number of reported weak points).
+E3a3 validation split, traders with 10 or more closed trades, through the route's run-time path (frozen score_v3, detectors and Layer B); E5c (c <= -0.25 log-odds) and E5d (descriptive groups excluded, c < 0 and >= 5 Score_B points) selections computed in the same pass; nothing fitted.

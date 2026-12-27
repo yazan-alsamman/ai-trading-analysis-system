@@ -1,0 +1,2 @@
+Shortcut check: multinomial logistic regression on start year, account size, target length, regime, sizing mode and session preference; fit on training, macro F1 0.162 on validation (pure traders).
+Pre-registered threshold 0.20 (chance 0.125); below: each variable alone, and the actual length and duration (secondary, not the criterion).

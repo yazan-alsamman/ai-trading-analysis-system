@@ -1,0 +1,16 @@
+{
+ "method": "none",
+ "classes": [
+  "conservative",
+  "disciplined",
+  "aggressive",
+  "gambler",
+  "revenge",
+  "martingale",
+  "overtrader",
+  "novice"
+ ],
+ "description": "no calibrator: the raw LightGBM probabilities",
+ "floor": "0.005, app.trader.classifier.floor_probabilities, after this step",
+ "not_served": true
+}

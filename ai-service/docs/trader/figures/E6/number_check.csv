@@ -1,0 +1,5 @@
+group,histories,passed,pass_rate,scored,withheld,not_scored
+"with prices, en",200,200,1.0,199,0,1
+"with prices, ar",200,200,1.0,199,0,1
+"without prices, en",200,200,1.0,0,199,1
+"without prices, ar",200,200,1.0,0,199,1

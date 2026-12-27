@@ -1,0 +1,163 @@
+# Pre-registration of step T3: one notebook per model or method, each shown from data to test,
+# for every chosen option and every alternative it was compared with, ending with ONE evaluation
+# on a NEW third test set.
+#
+# Committed alone, BEFORE any trader of the third test set is generated and before any variant is
+# evaluated on it. Every decision of the project is LOCKED and stays exactly as it is, whatever
+# the results: this step only reports. The served engine is not changed: nothing under
+# ai-service/app/, no frozen file (the five freeze manifests of docs/trader/freeze_E8.md), no
+# existing results file, dataset, notebook or data loader changes. The original test split
+# (dataset e3a3-b39bbd64962b, opened once) and the fresh test (dataset q2b-3fd556d23a7b, opened
+# once) are NOT opened or evaluated again; their saved numbers are only quoted.
+#
+# Disclosed, seen before this file was written: every earlier result (CV, validation, the original
+# test, the calibration comparison and the fresh test). Checked before this file was written,
+# without generating any trader (aggregates only): the pinned price export has M1 bars in every
+# month of 2024-07 to 2025-06 (28,000 to 32,000 a month); the export's clock periods cover the
+# period; the engine's economic calendar (v2026.12.22-1, 2016-01-19 to 2026-12-31) holds 12 to 15
+# events in every month of it; generator v1.3 and its pipeline already generated the original
+# test split over this exact period, so no change to the generator or to app/ is needed.
+
+[preregistration]
+id = "T3-comparisons-v1"
+date = "2026-12-26"
+purpose = "at the committee's request, show each chosen option and each alternative it was compared with through to a test set; all decisions are locked and none changes"
+parents = [
+  "E3a3-dataset-v1 (preregistration_E3a3.toml): the generator pipeline and the counts",
+  "E3b-detectors-v1 (preregistration_E3b.toml): detector thresholds",
+  "E4a-classifier-v1 (preregistration_E4a.toml): classifiers, k-means check, calibration, unclear rule, ablation",
+  "E4b-final-v1 (preregistration_E4b.toml): the 0.005 floor, Layer B and its LightGBM comparison",
+  "E4c-corrections-v1 (preregistration_E4c.toml): the Layer B intercept offset",
+  "Q2-calibration-comparison-v1 (preregistration_Q2.toml): the sigmoid calibration",
+]
+
+# --- the third test set -------------------------------------------------------------------------
+[generator]
+config = "tools/trader_synth/config/generator_v1_3.toml"
+config_sha256 = "1d58b2176ec471b6d27f8c927dcfc904ba6601408c0d1e628724ac18ff576c57"
+code = "tools/trader_synth/generator.py, quota.py and build_dataset.py (run_candidate, run_one) as committed; no change to the generator or to app/"
+pipeline = "as E3a3-dataset-v1 (preregistration_E3a3.toml, SHA-256 91976a40...ad137): candidates (factor 1.6), quota selection, strata, regime and label rules, score_v2 features in the stored tables; only the split's name and seed differ from the original test split"
+helper = "tools/trader_synth/t3.py (new, for this step only) drives it with its own price cache (TRADER_ANALYSIS_PRIVATE_DIR/synthetic/cache_t3/), so no existing cache or dataset is touched; it changes no existing behaviour"
+
+[split]
+name = "test3"
+start = "2024-07-01"                 # the same period as the original test split
+end = "2025-06-30"
+seed = 20261226                      # set by the owner; never changed, never retried with another value
+trader_ids = "test3-<index, 5 digits>"
+seed_rule = "numpy.random.SeedSequence([20261226, candidate index]) -> PCG64, as E3a3"
+history_end_latest = "2024-12-31 (split end minus 6 months); the 6-month future window ends by 2025-06-30"
+
+[prices]
+file = "GOLD_M1_201601190100_202612241233.csv"
+sha256 = "65645162a960076fe0360cc849d4b4b2eae681c9b661730235bbcbdb2219167c"
+reader = "the engine's pinned reader (app/trader/config/price_export.toml), which checks the SHA-256; bars of the split period only"
+regime_thresholds = "from the TRAINING price period (2016-01-19 to 2022-12-31) as in E3a3; recomputed and required to equal the E3a3 manifest's values, else stop"
+
+[counts]
+# the original test split (E3a3 [counts] test; e3a3 manifest counts.test)
+pure_per_archetype = 150
+blends_per_pair = 23
+pure = 1200
+blends = 644
+total = 1844
+blend_weight = [0.3, 0.7]
+classifiable = "traders with 10+ history trades; not fixed in advance; reported"
+
+[dataset]
+id = "t3-<first 12 hex of SHA-256(generator SHA-256 + this file's SHA-256)>, build_dataset.dataset_id"
+storage = "TRADER_ANALYSIS_PRIVATE_DIR/synthetic/<id>/ only (Parquet, manifest.json); e3a3-b39bbd64962b and q2b-3fd556d23a7b are never written; the committed copy holds hashes and counts only (docs/trader/datasets/<id>/manifest.json)"
+restart = "if generation stops part way it is rerun with the same seed and configuration; nothing is evaluated until it is complete"
+checks = "before evaluation: no trader id shared with any earlier dataset (e3a, e3a2, e3a3 train and validation through the normal loader, e4d, q2b; the e3a3 test ids follow the rule 'test-<index>', which no 'test3-' id matches, so the test split is not read for this); the seed not used by any earlier dataset; every history trade opens and closes, and every future window ends, inside 2024-07-01 to 2025-06-30; counts per archetype and the pure / blend mix equal [counts]; the stored files match the manifest"
+
+[opening]
+log = "tools/trader_synth/experimental/t3/test3_opening.log (new): UTC time, commit and this file's SHA-256, written once by the reading helper before it returns any third-test data; it refuses if the log already holds an entry. The E8a opening log and the fresh-test opening log are not touched and keep exactly one entry each."
+reader = "a new function in tools/trader_synth/t3.py, used by notebook comparisons/01 only; the existing loaders are not changed and still refuse test splits"
+
+# --- training and evaluation --------------------------------------------------------------------
+[evaluate]
+notebook = "tools/trader_synth/notebooks/comparisons/01_third_test_evaluation.ipynb"
+training = "each variant is trained in memory exactly as in its original experiment (same data, splits, folds, seeds, grids, row weights; nothing re-tuned, nothing chosen on the third test set); no served or frozen artifact is written"
+proofs = "each retrained variant is checked against its saved original where one exists: the saved model (predictions within 1e-9, or chosen settings equal) or a saved metric (within 1e-6, or within the rounding of the saved value)"
+once = "after every proof passes, all variants are evaluated once, together, on the third test set, through the opening helper; the evaluation cells are then tagged 'sealed' and a guard cell at the top of the sealed chain stops with a clear message if they are run again"
+chain = "per third-test trader: history rebuilt from the stored trades with the split's prices (generator.history_from_trades), app.trader.engine.evaluate with score_v3 (the frozen engine, as the original test), the served detectors and the served models; the detector candidates of [variants.e] on the same derived history"
+population = "classifiable traders (10+ history trades) for every model; pure traders for macro F1, per-class metrics, confusion and k-means; blends for top-2 match"
+outputs = "per-trader predictions: TRADER_ANALYSIS_PRIVATE_DIR/synthetic/<id>/evaluation/ only; aggregates only (including confusion counts and the curve points the figures need): docs/trader/results/T3_comparisons.json, checked by q2.check_aggregates"
+no_tests_of_significance = "no significance test is run; every difference is reported as it comes out, with the number of traders"
+
+[variants.a]
+name = "k-means (unsupervised check)"
+original = "E4a [unsupervised]: k = 8, n_init 10, seed 41005, on the pure traders of the E4a fitting part, inputs median-imputed, clipped to the 1st / 99th percentiles and standardised (fitted on those traders)"
+test = "third-test pure traders transformed with the preprocessing fitted on the training traders and assigned to the nearest fitted cluster (KMeans.predict); no refit on test data"
+metrics = "adjusted Rand index against the archetype and the cluster x archetype table (training and third test), shown beside the chosen classifier's macro F1 (pure traders) on the same split, with the note that the two measures differ (ARI scores a grouping without labels; macro F1 scores named predictions)"
+proof = "training ARI, silhouette and cluster table against the saved E4a cluster table"
+
+[variants.b]
+name = "classifier family"
+rows = [
+  "LightGBM (chosen): num_leaves 31, min_child_samples 60, feature_fraction 0.7, refit on the fitting part with the mean of the folds' best iterations (111), no calibration",
+  "random forest: its best CV configuration, refit on the fitting part, no calibration",
+  "logistic regression: its best CV configuration, refit on the fitting part, no calibration",
+  "LightGBM with the 14 detector outputs as inputs (E4a [ablation]): the chosen configuration, CV on the same folds for its rounds, refit on the fitting part, compared without calibration like the other rows",
+  "extra row, LightGBM as served: the chosen LightGBM with the saved isotonic calibrators, the 0.005 floor and the unclear rule (top probability < 0.40 or out of distribution)",
+]
+comparison = "the first four rows WITHOUT calibration, exactly as in the original comparison (E4a validation of the three families); the served row is shown apart"
+cv = "the saved CV log loss of each family's best configuration (and the ablation's), reproduced in the CV cells where the notebook time allows"
+metrics = "macro F1 (pure, top class); per-class precision, recall and F1 (pure); weighted soft-label log loss; Brier (sum over classes of squared error against the label mass); top-label ECE (10 equal-width bins); blend top-2 match; the confusion matrix (counts); for the served row also coverage and confident accuracy (pure and blend)"
+proof = "random forest and logistic regression against the saved private models (validation probabilities within 1e-9); LightGBM against the served model file; the ablation against its saved private model; the validation metrics against the saved E4a run"
+
+[variants.c]
+name = "calibration of the chosen LightGBM"
+rows = [
+  "isotonic (chosen): per class one-vs-rest, row weights, fitted on the E4a calibration hold-out (E4a [calibration])",
+  "sigmoid: per class on logit(p), row weights, on the same hold-out (the method of the earlier calibration comparison, q2.fit_sigmoid)",
+  "none: the raw LightGBM probabilities",
+]
+floor = "each variant renormalised and then floored at 0.005 (app.trader.classifier.floor_probabilities), as in the earlier comparison"
+metrics = "weighted log loss, Brier, top-label ECE, per-class ECE (10 equal-width bins, and their mean), coverage and confident accuracy (pure and blend) with the served out-of-distribution rule and the 0.40 threshold, macro F1 (pure)"
+proof = "the isotonic calibrators against the saved ones; validation metrics of all three against the saved calibration comparison"
+
+[variants.d]
+name = "outcome model (Layer B)"
+rows = [
+  "logistic regression (chosen), as served: C chosen by CV (E4b), refit on the fitting part, with the registered +0.638 log-odds offset (E4c)",
+  "LightGBM binary, exactly as in its original comparison (E4b [comparison]): 8 configurations, the same 5 folds, the best refit on the fitting part with the mean of its folds' best iterations",
+  "reference row: the same logistic regression without the offset, the basis on which the original comparison was made (E4b, before the offset existed)",
+]
+offset = "the October 2023 offset was fitted for the logistic model only (E4c, on validation traders ending on or after 2023-10-01) and is applied to every served prediction; every third-test history lies after 2023-10-01, so it applies to every third-test trader for the logistic model. It was never fitted or applied for the LightGBM comparison, which is evaluated as in E4b, without it. An offset leaves AUC unchanged and moves mean predicted P(good) against the observed share."
+metrics = "n, observed share good, mean predicted P(good), AUC, Brier, log loss, the calibration curve (10 equal-mass bins, as E4b) and ROC points"
+population = "classifiable third-test traders; the price guard as served (app.trader.price_guard.check): traders it would withhold are counted and left out of the Layer B metrics"
+proof = "the logistic coefficients against the served model file; the offset refitted on the validation traders against the served value; CV log losses and validation metrics of both models against the saved E4b run"
+
+[variants.e]
+name = "detector thresholds"
+rows = [
+  "capped (chosen): per detector in the registered order, the highest F1 among candidates with a false-alarm rate of at most 5% on training (E3b [selection]); these are the score_v3 values",
+  "uncapped: the same rule, order, tie-break and tilt dependency (tilt takes the burst values chosen for overtrading by the same rule) with no cap on the false-alarm rate (calibrate_detectors.select with fpr_max = 1.0, so every candidate is eligible)",
+]
+selection = "both on the TRAINING split only, from the saved training grid (e3b train_candidate_flags and train_truth); nothing is re-run on training"
+validation = "the uncapped settings are run once on the validation traders (the same engine run also checks that the rebuilt validation table equals the stored one); the capped validation flags are the stored score_v3 ones"
+metrics = "precision, recall, F1, false-alarm rate and the counts (tp, fp, fn, tn) per detector against generator truth (E3b [truth], blends by the >= 0.5 weight rule), on every trader of the split (a detector that does not run counts as not flagged)"
+proof = "the capped choice against the saved selection; the capped flags computed from the candidate settings against the served score_v3 flags on every third-test trader"
+
+[variants.f]
+name = "style change and weak points"
+rule = "compared only if the alternative already exists in the code AND a ground truth exists on the third test set; otherwise 'not compared' with the reason; no new method is built now"
+style_change = "not compared: no alternative rule exists in the code (E4e fixed the rule without trying alternatives), and the third test set has no trader who changes style (the generator's drift traders exist only in the robustness set)"
+weak_points = "not compared: the earlier rule set (E5, kept frozen in weak_points_e5.py) exists, but weak points have no ground truth on the third test set (planted behaviours exist only in the robustness set); the move to the current rules followed the design documents, not a measured comparison"
+
+# --- reporting ----------------------------------------------------------------------------------
+[reporting]
+rule = "every number is shown as it comes out; where an alternative is better on a metric this is stated plainly; the chosen option stays chosen, with its original reason"
+reasons = [
+  "classifier: LightGBM by the registered CV rule (no baseline lower by more than one standard error)",
+  "calibration: isotonic was the registered method; the later comparison's rule named 'none' as a candidate, the fresh test was run, and the owner kept isotonic",
+  "outcome model: logistic regression by decision 76, nearly as accurate as LightGBM and explainable through its coefficients",
+  "detector thresholds: the 5% false-alarm cap, because a false flag names a behaviour the trader does not have",
+  "k-means: a sanity check of the features, never a candidate for the served type",
+]
+original_test = "for the chosen options, the original test's saved numbers (docs/trader/results/E8a_aggregates.json) are shown beside the third test as the official result where they were saved; where a number was not saved this is said"
+notebooks = "tools/trader_synth/notebooks/comparisons/: 00_overview and 01 to 14, committee style; 02 to 14 read the third-test numbers from T3_comparisons.json and never re-evaluate; each under 5 MB and 10 minutes (a longer step keeps its saved number and says so)"
+
+[decision]
+rule = "none: no result of T3 changes any model, threshold, calibration, offset, rule or served file"

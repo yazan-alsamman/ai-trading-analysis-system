@@ -1,0 +1,14 @@
+{
+ "preregistration": "Q2-calibration-comparison-v1",
+ "preregistration_sha256": "b72dbe7aca768fbbbeb11ed801d416cb182411fb56b5e6e68e9ad1d2fde6ab12",
+ "candidate": "none",
+ "served": false,
+ "status": "not adopted; kept as the record",
+ "files": {
+  "calibrator_none.json": "4734c2c9df2dd032f5c225adc487f2171d744d7fa699a94f89c523808cbda843"
+ },
+ "dataset": "e3a3-b39bbd64962b",
+ "hold_out_traders": 1704,
+ "validation_log_loss_with_floor": 0.7070593427300352,
+ "isotonic_validation_log_loss_with_floor": 0.7154054311855103
+}

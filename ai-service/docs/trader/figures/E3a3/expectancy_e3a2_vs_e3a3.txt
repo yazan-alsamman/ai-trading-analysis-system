@@ -1,0 +1,2 @@
+History expectancy (engine R) of pure training traders per archetype: E3a2 (generator v1.2) and E3a3 (v1.3), with the guide Edge range as mapped in the generator (green).
+Boxes: quartiles, whiskers 1.5 IQR. Positive share and the below-10% flag per archetype and dataset in the CSV.

@@ -1,0 +1,138 @@
+# Pre-registration of step E5: weak points and what-if (the guide's weak-points section and the
+# Amendment 4 decisions on weak points; where they differ the decisions apply; the rules below are
+# the step brief's, fixed here). Weak points NEVER change the score, the type, the band or the
+# grade. No model, threshold, cap, calibration, offset, band rule or style-change rule is fitted
+# or changed in this step, whatever the results.
+#
+# Frozen and hashed BEFORE weak points are computed on any data; its SHA-256 (LF line ends) is in
+# docs/trader/registry.md. Disclosed, seen before this file was written: every result of steps
+# E3a3 to E4e, validation included. Every number and mapping below is fixed here and never tuned.
+# THE TEST SPLIT IS NOT READ. The E4d robustness set is read as stored (manifest hash verified).
+
+[preregistration]
+id = "E5-weak-points-v1"
+date = "2026-12-23"
+score_config_sha256 = "20631ebaa7863ce809762a30a2e73952b0d8efdfc37e52adf9a676e7f985565e"
+classifier_runtime_sha256 = "48ebe245892faf54bf9d91c3d10bb891c0131cc33e05abe132fd91f40af8472b"
+layer_b_runtime_sha256 = "af787d371088e5cfbb3fb8f8d0150a34da37d3d78597248f2c16ff1c34f0c96c"
+e4e_preregistration_sha256 = "3d71a746c88404c12108515f8d91e7be12cf14fed8df244c0b004c0d6689934a"
+robustness_dataset = "e4d-4df167cf6716"
+robustness_manifest_sha256 = "41fc963fe80f94116bb7813211e567beb133cbef40b5d238ab06304343a924a1"
+engine_version = "trader-eval/0.6"
+not_yet_available = ["narrative"]
+source = "the guide and Amendment 4 are not in the repository; the rules are the step brief's, which applies the Amendment 4 decisions where they differ from the guide"
+
+# --- A1: candidate segments, from the trader's own closed trades only ------------------------------
+# A segment is a set of trades; its "rest" is every other trade for which the segment is defined.
+# "History clock" = the report's own clock (open_time); "UTC" = open_utc.
+[segments]
+session = "session:<name> for each of the engine's five sessions (asia, london, london_new_york_overlap, new_york, late), from features.session_of on the UTC entry with the score_v3 [features.sessions] table (London and New York on their own local clocks with daylight saving); trades without a UTC entry are in neither the segment nor its rest"
+hour_block = "hour_block:<a>-<b> for the six 4-hour blocks of the entry hour on the history clock: 00-04, 04-08, 08-12, 12-16, 16-20, 20-24 (a <= hour < b)"
+weekday = "weekday:<mon..sun> of the entry date on the history clock"
+direction = "direction:long (buy) and direction:short (sell)"
+after_loss = "after_loss_15m: the last trade closed at or before the entry (the engine's Sequence.previous_close) was a loss (net < 0) and the entry is at most 15 minutes after that close"
+news = "news_15m: a High release of the score_v3 news_series within +/-15 minutes of the UTC entry (the news_entry_rate definition); defined only on entries inside the calendar's coverage with a UTC time"
+hold = "hold:scalper (hold < 15 min), hold:intraday (15 <= hold < 1440 min), hold:swing (hold >= 1440 min): the engine's style buckets applied to each trade's own holding time"
+volume = "volume:above_median (volume > the median volume of all the trader's trades) and volume:at_or_below_median"
+day_after_big_loss = "day_after_big_loss: daily net P&L by close date (history clock); among losing days, the 90th percentile (numpy linear) of the loss sizes; a big-loss day has a loss strictly larger than it; the segment is the trades opened on the trader's next entry date after a big-loss day"
+friday_close = "friday_close: held through the weekend (features.held_over_weekend with score_v3 weekend_probe_hour = 12)"
+no_initial_stop = "no_initial_stop: no stop with the opening order (Trade.stop_at_entry is False); trades whose opening order is unknown are in neither the segment nor its rest"
+hour_block_edges = [0, 4, 8, 12, 16, 20, 24]
+hold_edges_minutes = [15, 1440]
+after_loss_minutes = 15
+news_window_minutes = 15
+big_loss_percentile = 90
+
+# --- A2: eligibility -------------------------------------------------------------------------------
+[eligibility]
+min_segment_trades = 10
+min_segment_share = 0.05          # of all the trader's closed trades
+min_rest_trades = 10
+min_history_for_segments = 30     # fewer: no segment weak points, reason "too_few_trades"
+min_history_for_weak_points = 10  # detector and Layer A weak points apply from 10 trades
+
+# --- A3: the test per segment ------------------------------------------------------------------------
+[test]
+unit = "net P&L per trade in account currency (Trade.net_pnl: profit + commission + swap), for every trade"
+statistic = "segment mean minus rest mean"
+permutations = 2000
+config_seed = 20261225
+segment_seed = "the first 8 bytes of SHA-256('<config_seed>:<segment id>') as a big-endian unsigned integer, seeding numpy default_rng"
+permutation = "each permutation draws the segment's trade count of positions uniformly without replacement from all the trades the segment is defined on (argpartition of uniforms)"
+p_value = "two-sided: (1 + number of permutations with |statistic| >= |observed| - 1e-12) / (2000 + 1)"
+multiple_testing = "Benjamini-Hochberg across all eligible segments of the trader, q = 0.10"
+candidate = "BH-rejected AND segment mean below the rest mean"
+significant_before_bh = "raw p <= 0.10 AND segment mean below the rest mean (reported in the evaluation only)"
+
+# --- A4: stability ---------------------------------------------------------------------------------
+[stability]
+halves = "the E4e halves: trades in the engine's order, the first floor(n/2) early, the rest recent"
+rule = "a candidate is kept only if its mean is below its rest's mean in BOTH halves, each half with >= 5 segment trades and >= 5 rest trades; otherwise dropped with reason 'not_stable'"
+min_half_trades = 5
+
+# --- A5: money impact ------------------------------------------------------------------------------
+[impact]
+formula = "(segment mean - rest mean) x segment trade count, account currency: money given up compared with the trader's other trades; also as a share of the starting balance (null when unknown); the segment's own total net P&L is reported"
+ranking = "money weak points (segment and detector) by impact, most money given up first (ascending), ties by id; at most 5 reported, the number not shown is reported"
+max_reported = 5
+
+# --- A6: detector weak points ----------------------------------------------------------------------
+[detectors]
+names = ["revenge", "martingale", "grid", "overtrading", "tilt", "no_stop", "stop_moved_away"]
+weak_point = "a flagged detector becomes a weak point with its trade ids, the impact of those trades (A5 formula against the trader's other trades) and its validation status (the report's VALIDATION_STATUS: experimental and with-caveat statuses carried)"
+overlap = "|A intersect B| / min(|A|, |B|) of two trade-id sets (0 when either is empty)"
+merge_at = 0.5
+tilt = "tilt (experimental) is never shown alone: it is kept only when its overlap with a flagged revenge, martingale or overtrading set is >= 0.5"
+detector_merge = "flagged detectors joined by overlap >= 0.5 (transitively) form one weak point listing every detector and the union of trade ids; title 'emotional burst after losses' when revenge or tilt is in it, otherwise the detector names joined with ' + '"
+segment_merge = "a kept segment weak point with overlap >= 0.5 to a detector weak point joins it (the one with the highest overlap, ties by id): the weak point is the detector's (its trade ids and impact) carrying the segment's statistics"
+no_trade_ids = "a flagged detector without trade ids has no impact (null) and is ranked after those with an impact"
+
+# --- A7: Layer A weak points (listed apart from the money weak points) -----------------------------
+[rule_score_weak_points]
+rule = "the scored features with the most points lost (cap lines excluded), at most 3, each with >= 5 points lost, with value, anchors and points lost"
+max_reported = 3
+min_points_lost = 5.0
+skip = "a feature is skipped when a reported money weak point (among the at most 5) contains a mapped segment or detector"
+[rule_score_weak_points.mapping]
+no_sl_rate = ["segment:no_initial_stop", "detector:no_stop"]
+weekend_hold_rate = ["segment:friday_close"]
+news_entry_rate = ["segment:news_15m"]
+size_after_loss = ["detector:martingale"]
+martingale_index = ["detector:martingale"]
+tilt_score = ["detector:tilt"]
+pnl_after_loss = ["segment:after_loss_15m", "detector:revenge"]
+reentry_gap_after_loss = ["segment:after_loss_15m", "detector:revenge"]
+same_side_reentry = ["segment:after_loss_15m", "detector:revenge"]
+trades_per_day_cv = ["detector:overtrading"]
+loss_beyond_sl_rate = ["detector:stop_moved_away"]
+risk_cv = ["segment:volume:above_median"]
+
+# --- A8: what-if (hindsight estimate) --------------------------------------------------------------
+[what_if]
+label = "hindsight_estimate = true: removing trades chosen after the fact overstates the gain"
+skip = "only for a weak point whose trades have a negative total net P&L: the final balance (starting balance + cash flows + net of the remaining trades) and the maximum drawdown (the engine's max_drawdown definition, balances recomputed on the history without those trades) before and after; otherwise null with reason 'trades_profitable'; null with reason 'no_balance' when the starting balance is unknown"
+size_cap = "for the volume:above_median weak point only: every trade's volume capped at the trader's median volume rounded down to the 0.01 lot step (at least 0.01); P&L, commission and swap scaled by the volume ratio; final balance and maximum drawdown before and after; marked approximation = true"
+report = "summary numbers only (final balance before / after, maximum drawdown before / after), never the curve"
+no_simulation = "no price simulation and no new trades"
+
+# --- A9: evaluation (once, after implementation, descriptive) ----------------------------------------
+[evaluation]
+interval = "Wilson 95% (z = 1.959964)"
+planted_source = "the stored E4d robustness set; per-trade h codes are stored, so eligibility is computed"
+match = "a match is a REPORTED money weak point (among the at most 5) containing the listed segments or detectors"
+[evaluation.behaviours]
+H2 = { touched_codes = ["H2"], matches = ["detector:revenge", "detector:tilt", "segment:after_loss_15m"] }
+H3 = { touched_codes = ["H3o", "H3m"], matches = ["segment:no_initial_stop", "detector:no_stop", "detector:stop_moved_away"] }
+H4 = { touched_codes = ["H4o"], matches = ["segment:session:*", "segment:hour_block:*"] }
+H6 = { touched_codes = ["H6f"], matches = ["segment:friday_close"] }
+[evaluation.rules]
+eligible = "a heavy variant counts for a behaviour when it has >= 30 trades, its touched trades are >= 10 and >= 5% of its trades, and >= 10 trades are untouched (A2)"
+drift = "heavy variants that drifted to a second archetype are left out (their later trades follow another archetype's base behaviour)"
+recall = "share of eligible heavy variants with a match"
+false_rate = "share of the same variants' clean twins with a match"
+groups = ["careful types (conservative, disciplined)", "all archetypes"]
+validation = "E3a3 validation traders with >= 10 trades: money weak points per trader by archetype (pure by archetype, blends as one group), share with none; segment funnel (eligible, below rest, significant before BH, after BH, after stability) and the share dropped by BH and by the stability rule"
+
+[expectations]
+e1 = "careful types: false rate on clean twins <= 10% for each behaviour (H2, H3, H4, H6)"
+e2 = "careful types: recall on heavy higher than the false rate for each behaviour"

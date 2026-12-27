@@ -1,0 +1,2 @@
+Layer B on validation: ROC (left) and precision-recall (right) of P(good) for the logistic regression (blue, the committed model) and the LightGBM comparison (orange, reported only).
+Dataset e3a3-b39bbd64962b: Layer B fitted on the E4a fitting part (6,813 training traders), C chosen by 5-fold CV stratified by label and archetype (seed 42002); validation split (1,818 traders with 10+ trades), evaluated once, no recalibration. Curves interpolated on 101 points.

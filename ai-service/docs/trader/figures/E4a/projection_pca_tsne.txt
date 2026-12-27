@@ -1,0 +1,2 @@
+PCA (left) and t-SNE (right) projections of the classifier inputs of the pure traders of the fitting part, coloured by true archetype; no label is used to build them.
+Dataset e3a3-b39bbd64962b, training split minus the 20% calibration hold-out (seed 41001); inputs imputed, clipped and standardised; t-SNE seed 41004. CSV: per archetype centroid, quartiles and a 12 x 12 histogram (aggregates only).

@@ -1,0 +1,588 @@
+# Trader Report Scoring Engine: the written explanation (narrative), version 1.1 (step E6, after the
+# test). Decision 79, guide section 10, Component 3; docs/trader/narrative.md explains every part.
+# Version 1 was fixed and hashed before any language-model call; version 1.1 (step E6b, after the
+# test) changes only the time limits of [llm]. Both SHA-256 values (LF line ends) are in
+# docs/trader/registry.md. The narrative changes no score, type, band, grade, weak point, what-if
+# or guard output.
+
+[narrative]
+id = "narrative_v1.1"
+languages = ["en", "ar"]
+default_language = "en"
+engine_version = "trader-eval/0.7"
+
+# --- A2 structure and A3 thresholds ------------------------------------------------------------------
+[thresholds]
+min_trades = 10              # under this: no score (the report's own rule)
+low_confidence_below = 30    # 10-29 closed trades: low confidence (rule_score.confidence "low")
+strength_axis_min = 80.0     # a Layer A axis with a sub-score at or above this is a strength
+family_top_below = 0.60      # similar types are described as a family when the top type is below
+max_strengths = 3
+max_weaknesses = 3
+max_actions = 3
+max_points_lost = 5          # Layer A features with the most points lost, in the payload
+
+[families]
+cautious = ["conservative", "disciplined"]
+unplanned = ["novice", "gambler"]
+
+# Detectors whose validation status is exactly this may be named as strengths when they did not fire
+[strengths]
+detector_status = "validated"
+
+# --- A1 payload rounding ------------------------------------------------------------------------------
+[rounding]
+score = 1          # rule, outcome, final scores, band, axis scores
+points = 1         # points lost, outcome-score points of model weak points
+percent = 1        # shares and drawdowns, written as percentages
+probability = 0    # type probabilities, written as whole percentages
+money = 0          # money amounts, in the account currency
+
+# The two decided what-if rules (decision 78, weak_points.py): their parameters enter the payload so
+# that the advice "risk a fixed 1%" and "wait 30 minutes" cites payload numbers
+[what_if_params.fixed_1pct_risk]
+risk_pct = 1
+[what_if_params.no_trade_30min_after_loss]
+minutes = 30
+
+# --- A6 number check -------------------------------------------------------------------------------
+[check]
+# A number written with d decimals matches a payload number x when |t - x| <= 0.5 * 10^-d + tolerance
+# (so 30.76 may be written 30.76, 30.8 or 31). Signs are ignored (a loss may be written "lost 110").
+# A payload number with |x| <= 1 may also be written as a percentage (x * 100), and a payload
+# number whose key ends in "_pct" may also be written as a fraction (x / 100).
+tolerance = 1e-6
+eastern_digits_rejected = true
+
+[check.forbidden]
+# Case-insensitive; entries starting with "re:" are regular expressions, the rest are substrings
+en = [
+  're:\bbuy\b', 're:\bbuying\b', 're:\bsell\b', 're:\bselling\b', "go long", "go short",
+  "will rise", "will fall", "will go up", "will go down", "will drop", "price will",
+  "price target", "guarantee", "risk-free", "risk free", "sure profit", "certain profit",
+  "you will make", "you will earn", "you will profit", "open a position now", "enter now",
+  "you are a ", "you're a ", "you are lazy", "you are reckless", "you are greedy",
+  "you are careless", "you are bad", "financial advice:",
+]
+ar = [
+  "اشتر", "بع الذهب", "شراء الذهب", "بيع الذهب", "سيرتفع", "سينخفض", "سيصعد", "سيهبط",
+  "سعر مستهدف", "مضمون", "ربح مؤكد", "أرباح مؤكدة", "بدون مخاطر", "ستربح", "ستحقق أرباحا",
+  "أنت مقامر", "أنت شخص", "أنت متهور", "أنت طماع", "أنت كسول", "افتح صفقة الآن",
+]
+# Only when the outcome is withheld (no final score, band or grade may be stated)
+withheld_en = ["grade", "confidence band", "final score is", "final score of", "your final score"]
+withheld_ar = ["التقدير", "نطاق الثقة", "الدرجة النهائية هي", "درجتك النهائية"]
+
+[check.what_if_mentions]
+# A text that contains one of these mentions a what-if and must carry an estimate phrase
+en = ["what-if", "what if", "would have", "would be", "instead of"]
+ar = ["لكان", "لكانت", "بدلا من", "بدلًا من", "سيكون", "ستكون"]
+
+# --- A5 language-model call ------------------------------------------------------------------------
+[llm]
+temperature = 0.0
+max_output_tokens = 2048     # the text is about 250-350 words; thinking is billed as output too
+# E6b amendment (after the test): the diagnostic call took 11.8 s against 10 s a call. The route
+# budget is 60 s and the 878-trade analysis about 20 s, so a 30 s total keeps the worst case near 50 s.
+timeout_seconds = 20.0       # per call (v1: 10)
+max_calls = 2                # first attempt and one regeneration
+total_seconds = 30.0         # language-model budget per request (v1: 20)
+regenerate_min_left_seconds = 10.0  # the regeneration only if this much of the budget is left
+min_budget_left_seconds = 30.0  # no call when less than this is left of the report's time budget (v1: 25)
+model_env = "TRADER_NARRATIVE_MODEL"   # names another model; else the team's default
+
+# --- A3 and A8 fixed wording -------------------------------------------------------------------------
+[text.en]
+heading_summary = "Summary"
+heading_strengths = "Strengths"
+heading_weaknesses = "Weaknesses"
+heading_actions = "Actions"
+final = "Your final score is {final}, grade {grade}."
+band = "The confidence band runs from {low} to {high}."
+no_band = "No confidence band could be computed for this history."
+parts = "It combines a rule score of {rule} and an outcome score of {outcome}."
+history = "This is based on {trades} closed trades over {days} days."
+low_confidence = "With only {trades} closed trades, confidence in these results is low."
+withheld = "The outcome and final scores are not available because price data was missing for this history."
+withheld_rule = "Your rule score is {rule}."
+under_min = "No score is given: this history has {trades} closed trades, and a score needs at least {min_trades}."
+type_one = "Your trading looks most like the {t1} type ({p1}%)."
+type_family_cautious = "Your trading shows a cautious style, closer to {t1}."
+type_family_unplanned = "Your trading shows an unplanned style, closer to {t1}."
+type_mixed = "Your trading profile is mixed: the closest types are {t1} ({p1}%) and {t2} ({p2}%)."
+type_insufficient = "The trader type needs at least {min_trades} closed trades."
+type_no_prices = "The type was estimated without price features."
+style_change = "Your recent trades look more like {recent} than your earlier ones ({early})."
+strength_axis = "{axis}: {score} on the rule score."
+strength_detector = "No sign of {label} was found."
+no_strengths = "No clear strength stands out in this history."
+weakness_money = "{label}: {trades} trades with a net result of {net} {currency} ({share}% of the starting balance)."
+weakness_skip = "Without these trades the final balance would have been {after} instead of {before}; this is a hindsight estimate that overstates the gain."
+weakness_model = "{label}: this lowers your outcome score by about {points} points compared with the average training trader."
+weakness_money_no_share = "{label}: {trades} trades with a net result of {net} {currency}."
+possible_sign = "This is a possible sign, not a certain finding."
+no_weaknesses = "No weak point passed the tests for this history."
+weaknesses_not_assessed = "Weak points need at least {min_trades} closed trades."
+action_whatif = "{advice} This is an estimate; other trades assumed unchanged: the largest drawdown would have been {after}% instead of {before}%."
+no_actions = "No specific action is suggested for this history."
+closing = "The models behind this report were trained on simulated traders, and this is not financial advice."
+hindsight_phrase = "hindsight estimate that overstates the gain"
+estimate_phrase = "estimate; other trades assumed unchanged"
+disclosure = "This explanation is written by an external language-model service. No account identifiers are sent to it."
+
+[text.ar]
+heading_summary = "الملخص"
+heading_strengths = "نقاط القوة"
+heading_weaknesses = "نقاط الضعف"
+heading_actions = "الإجراءات المقترحة"
+final = "درجتك النهائية {final}، بتقدير {grade}."
+band = "يمتد نطاق الثقة من {low} إلى {high}."
+no_band = "تعذر حساب نطاق الثقة لهذا السجل."
+parts = "وهي تجمع بين درجة القواعد {rule} ودرجة النتائج {outcome}."
+history = "يستند ذلك إلى {trades} صفقة مغلقة خلال {days} يوما."
+low_confidence = "مع {trades} صفقة مغلقة فقط، تبقى الثقة في هذه النتائج منخفضة."
+withheld = "درجة النتائج والدرجة النهائية غير متاحتين لأن بيانات الأسعار كانت مفقودة لهذا السجل."
+withheld_rule = "درجة القواعد لديك {rule}."
+under_min = "لا تُعطى درجة: يضم هذا السجل {trades} صفقة مغلقة، والدرجة تحتاج إلى {min_trades} صفقات على الأقل."
+type_one = "أقرب نمط إلى تداولك هو النمط {t1} ({p1}%)."
+type_family_cautious = "يظهر تداولك أسلوبا حذرا، أقرب إلى النمط {t1}."
+type_family_unplanned = "يظهر تداولك أسلوبا غير مخطط، أقرب إلى النمط {t1}."
+type_mixed = "ملف تداولك مختلط: أقرب نمطين هما {t1} ({p1}%) و{t2} ({p2}%)."
+type_insufficient = "يحتاج تحديد نمط التداول إلى {min_trades} صفقات مغلقة على الأقل."
+type_no_prices = "قُدّر النمط دون خصائص الأسعار."
+style_change = "تبدو صفقاتك الأخيرة أقرب إلى النمط {recent} من صفقاتك السابقة ({early})."
+strength_axis = "{axis}: {score} في درجة القواعد."
+strength_detector = "لم تظهر أي علامة على {label}."
+no_strengths = "لا تبرز نقطة قوة واضحة في هذا السجل."
+weakness_money = "{label}: {trades} صفقة بصافي نتيجة {net} {currency} ({share}% من الرصيد الابتدائي)."
+weakness_skip = "من دون هذه الصفقات لكان الرصيد النهائي {after} بدلا من {before}؛ وهذا تقدير بأثر رجعي يبالغ في المكسب."
+weakness_model = "{label}: يخفض هذا درجة النتائج لديك بنحو {points} نقطة مقارنة بمتوسط متداولي التدريب."
+weakness_money_no_share = "{label}: {trades} صفقة بصافي نتيجة {net} {currency}."
+possible_sign = "هذه علامة محتملة وليست نتيجة مؤكدة."
+no_weaknesses = "لم تجتز أي نقطة ضعف الاختبارات في هذا السجل."
+weaknesses_not_assessed = "تحتاج نقاط الضعف إلى {min_trades} صفقات مغلقة على الأقل."
+action_whatif = "{advice} وهذا تقدير مع افتراض بقاء الصفقات الأخرى كما هي: كان أكبر تراجع سيبلغ {after}% بدلا من {before}%."
+no_actions = "لا يُقترح إجراء محدد لهذا السجل."
+closing = "دُرّبت النماذج التي يقوم عليها هذا التقرير على متداولين محاكين، وهذا ليس نصيحة مالية."
+hindsight_phrase = "تقدير بأثر رجعي يبالغ في المكسب"
+estimate_phrase = "تقدير مع افتراض بقاء الصفقات الأخرى كما هي"
+disclosure = "يكتب هذا الشرح خدمة نماذج لغوية خارجية، ولا تُرسل إليها أي معرّفات للحساب."
+
+# --- names ---------------------------------------------------------------------------------------
+# Type names; "check" lists the words the type-name check looks for (whole words, case ignored;
+# in Arabic after removing a leading article or attached preposition).
+[types.conservative]
+en = "conservative"
+ar = "المحافظ"
+check_en = ["conservative"]
+check_ar = ["محافظ"]
+[types.disciplined]
+en = "disciplined"
+ar = "المنضبط"
+check_en = ["disciplined"]
+check_ar = ["منضبط", "منضبطة"]
+[types.aggressive]
+en = "aggressive"
+ar = "العدواني"
+check_en = ["aggressive"]
+check_ar = ["عدواني", "عدوانية"]
+[types.gambler]
+en = "gambler"
+ar = "المقامر"
+check_en = ["gambler", "gamblers"]
+check_ar = ["مقامر", "مقامرة"]
+[types.revenge]
+en = "revenge"
+ar = "الانتقامي"
+check_en = ["revenge"]
+check_ar = ["انتقامي", "انتقامية", "انتقام"]
+[types.martingale]
+en = "martingale"
+ar = "المضاعف"
+check_en = ["martingale"]
+check_ar = ["مضاعف", "مارتينغال"]
+[types.overtrader]
+en = "overtrader"
+ar = "المفرط في التداول"
+check_en = ["overtrader", "overtraders"]
+check_ar = ["مفرط"]
+[types.novice]
+en = "novice"
+ar = "المبتدئ"
+check_en = ["novice", "novices"]
+check_ar = ["مبتدئ", "مبتدئة"]
+
+[axes.en]
+risk = "Risk management"
+discipline = "Discipline"
+psychology = "Trading psychology"
+entry_quality = "Entry quality"
+performance = "Performance and edge"
+[axes.ar]
+risk = "إدارة المخاطر"
+discipline = "الانضباط"
+psychology = "الجانب النفسي في التداول"
+entry_quality = "جودة الدخول"
+performance = "الأداء والأفضلية"
+
+[sessions.en]
+asia = "the Asia session"
+london = "the London session"
+london_new_york_overlap = "the London and New York overlap"
+new_york = "the New York session"
+late = "the late session"
+[sessions.ar]
+asia = "جلسة آسيا"
+london = "جلسة لندن"
+london_new_york_overlap = "فترة تداخل لندن ونيويورك"
+new_york = "جلسة نيويورك"
+late = "الجلسة المتأخرة"
+
+[weekdays.en]
+mon = "Monday"
+tue = "Tuesday"
+wed = "Wednesday"
+thu = "Thursday"
+fri = "Friday"
+sat = "Saturday"
+sun = "Sunday"
+[weekdays.ar]
+mon = "الاثنين"
+tue = "الثلاثاء"
+wed = "الأربعاء"
+thu = "الخميس"
+fri = "الجمعة"
+sat = "السبت"
+sun = "الأحد"
+
+# Detector names as strengths ("No sign of ... was found"), for detectors that did not fire
+[detectors.en]
+revenge = "bursts of rushed trading after losses"
+martingale = "raising size after losses"
+grid = "grid-style stacking of positions"
+overtrading = "trading far more often than usual"
+tilt = "emotional trading after a run of losses"
+no_stop = "trading without a stop loss"
+stop_moved_away = "moving the stop loss further away"
+[detectors.ar]
+revenge = "اندفاعات تداول متسرعة بعد الخسائر"
+martingale = "رفع حجم الصفقات بعد الخسائر"
+grid = "تكديس الصفقات على شكل شبكة"
+overtrading = "التداول بوتيرة تفوق المعتاد كثيرا"
+tilt = "التداول الانفعالي بعد سلسلة خسائر"
+no_stop = "التداول من دون وقف خسارة"
+stop_moved_away = "إبعاد وقف الخسارة بعد فتح الصفقة"
+
+# --- A2 advice: one entry per advice_key ------------------------------------------------------------
+# label = the weak point's name; advice = the action. {session}, {weekday}, {risk_pct} and {minutes}
+# are filled from the payload. Advice for rule_<feature> and model_<feature> keys is in [features].
+[advice.seg_session]
+label_en = "Trades in {session}"
+label_ar = "الصفقات في {session}"
+en = "Review your trades in {session} and consider trading less in that session."
+ar = "راجع صفقاتك في {session} وفكر في تقليل التداول خلالها."
+[advice.seg_weekday]
+label_en = "Trades on {weekday}"
+label_ar = "صفقات يوم {weekday}"
+en = "Review your trades on {weekday} and consider trading less on that day."
+ar = "راجع صفقاتك يوم {weekday} وفكر في تقليل التداول في ذلك اليوم."
+[advice.seg_direction_long]
+label_en = "Long trades"
+label_ar = "صفقات الشراء"
+en = "Review your long trades on their own and check that they follow your trading plan."
+ar = "راجع صفقات الشراء لديك على حدة وتحقق من أنها تتبع خطة تداولك."
+[advice.seg_direction_short]
+label_en = "Short trades"
+label_ar = "صفقات البيع"
+en = "Review your short trades on their own and check that they follow your trading plan."
+ar = "راجع صفقات البيع لديك على حدة وتحقق من أنها تتبع خطة تداولك."
+[advice.seg_after_loss]
+label_en = "Trades opened soon after a loss"
+label_ar = "الصفقات المفتوحة بعد خسارة بوقت قصير"
+en = "Take a break after a loss before opening the next trade."
+ar = "خذ استراحة بعد الخسارة قبل فتح الصفقة التالية."
+[advice.seg_news]
+label_en = "Trades opened around news releases"
+label_ar = "الصفقات المفتوحة حول صدور الأخبار"
+en = "Avoid opening trades in the minutes around major news releases."
+ar = "تجنب فتح الصفقات في الدقائق المحيطة بصدور الأخبار المهمة."
+[advice.seg_trend_aligned]
+label_en = "Trades with the recent trend"
+label_ar = "الصفقات مع الاتجاه الأخير"
+en = "Review the timing of your trades that follow the recent trend."
+ar = "راجع توقيت صفقاتك التي تسير مع الاتجاه الأخير."
+[advice.seg_trend_counter]
+label_en = "Trades against the recent trend"
+label_ar = "الصفقات عكس الاتجاه الأخير"
+en = "Be more selective with trades against the recent trend."
+ar = "كن أكثر انتقائية في الصفقات التي تسير عكس الاتجاه الأخير."
+[advice.seg_hold_scalper]
+label_en = "Very short trades"
+label_ar = "الصفقات القصيرة جدا"
+en = "Review your very short trades; costs weigh more heavily on them."
+ar = "راجع صفقاتك القصيرة جدا؛ فالتكاليف تثقل عليها أكثر."
+[advice.seg_hold_intraday]
+label_en = "Trades held within the day"
+label_ar = "الصفقات المحتفظ بها خلال اليوم"
+en = "Review your trades held within the day and check your exit plan for them."
+ar = "راجع صفقاتك المحتفظ بها خلال اليوم وتحقق من خطة الخروج منها."
+[advice.seg_hold_swing]
+label_en = "Trades held over several days"
+label_ar = "الصفقات المحتفظ بها عدة أيام"
+en = "Review the trades you hold for several days, including their overnight costs."
+ar = "راجع الصفقات التي تحتفظ بها عدة أيام، بما في ذلك تكاليف إبقائها ليلا."
+[advice.seg_volume_above_median]
+label_en = "Trades larger than your usual size"
+label_ar = "الصفقات الأكبر من حجمك المعتاد"
+en = "Keep your trade size close to your usual size."
+ar = "حافظ على حجم صفقاتك قريبا من حجمك المعتاد."
+[advice.seg_volume_at_or_below_median]
+label_en = "Trades at or below your usual size"
+label_ar = "الصفقات بحجمك المعتاد أو أقل"
+en = "Review your smaller trades and check that they follow your trading plan."
+ar = "راجع صفقاتك الأصغر وتحقق من أنها تتبع خطة تداولك."
+[advice.seg_day_after_large_loss]
+label_en = "Trades on the day after a large loss"
+label_ar = "الصفقات في اليوم التالي لخسارة كبيرة"
+en = "After a large loss, trade less on the next day or take the day off."
+ar = "بعد خسارة كبيرة، قلل التداول في اليوم التالي أو خذ ذلك اليوم استراحة."
+[advice.seg_weekend_hold]
+label_en = "Trades held over the weekend"
+label_ar = "الصفقات المحتفظ بها خلال عطلة نهاية الأسبوع"
+en = "Decide in advance whether to hold trades over the weekend."
+ar = "قرر مسبقا ما إذا كنت ستحتفظ بالصفقات خلال عطلة نهاية الأسبوع."
+[advice.seg_with_initial_stop]
+label_en = "Trades with an initial stop loss"
+label_ar = "الصفقات ذات وقف الخسارة الأولي"
+en = "Review where you place your stop loss so that it is not too tight for normal moves."
+ar = "راجع موضع وقف الخسارة لديك حتى لا يكون ضيقا جدا على الحركة المعتادة."
+[advice.seg_no_initial_stop]
+label_en = "Trades without an initial stop loss"
+label_ar = "الصفقات من دون وقف خسارة أولي"
+en = "Place a stop loss on every trade when you open it."
+ar = "ضع وقف خسارة لكل صفقة عند فتحها."
+[advice.det_emotional_burst]
+label_en = "Bursts of rushed trading after losses"
+label_ar = "اندفاعات تداول متسرعة بعد الخسائر"
+en = "After a loss, pause before the next trade and keep to your usual size."
+ar = "بعد الخسارة، توقف قليلا قبل الصفقة التالية والتزم بحجمك المعتاد."
+[advice.det_martingale]
+label_en = "Raising size after losses"
+label_ar = "رفع حجم الصفقات بعد الخسائر"
+en = "Do not increase your trade size to recover earlier losses."
+ar = "لا ترفع حجم صفقاتك لتعويض خسائر سابقة."
+[advice.det_grid]
+label_en = "Grid-style stacking of positions"
+label_ar = "تكديس الصفقات على شكل شبكة"
+en = "Avoid adding positions at fixed steps while earlier ones are losing."
+ar = "تجنب إضافة صفقات على خطوات ثابتة بينما الصفقات السابقة خاسرة."
+[advice.det_overtrading]
+label_en = "Trading far more often than usual"
+label_ar = "التداول بوتيرة تفوق المعتاد كثيرا"
+en = "Set a daily limit on the number of trades and keep to it."
+ar = "ضع حدا يوميا لعدد الصفقات والتزم به."
+[advice.det_no_stop]
+label_en = "Trading without a stop loss"
+label_ar = "التداول من دون وقف خسارة"
+en = "Place a stop loss on every trade when you open it."
+ar = "ضع وقف خسارة لكل صفقة عند فتحها."
+[advice.det_stop_moved_away]
+label_en = "Moving the stop loss further away"
+label_ar = "إبعاد وقف الخسارة بعد فتح الصفقة"
+en = "Do not move your stop loss further away once a trade is open."
+ar = "لا تبعد وقف الخسارة بعد فتح الصفقة."
+[advice.whatif_fixed_1pct_risk]
+label_en = "A fixed {risk_pct}% risk per trade"
+label_ar = "مخاطرة ثابتة بنسبة {risk_pct}% لكل صفقة"
+en = "Risk a fixed {risk_pct}% of your balance on each trade."
+ar = "خاطر بنسبة ثابتة قدرها {risk_pct}% من رصيدك في كل صفقة."
+[advice.whatif_no_trade_30min_after_loss]
+label_en = "No new trade within {minutes} minutes after a loss"
+label_ar = "عدم فتح صفقة جديدة خلال {minutes} دقيقة بعد الخسارة"
+en = "Wait {minutes} minutes after a loss before opening a new trade."
+ar = "انتظر {minutes} دقيقة بعد الخسارة قبل فتح صفقة جديدة."
+
+# Layer A features: rule_<feature> (the Layer A list) and model_<feature> (model explanations)
+[features.no_sl_rate]
+label_en = "Trades without a stop loss"
+label_ar = "الصفقات من دون وقف خسارة"
+en = "Place a stop loss on every trade when you open it."
+ar = "ضع وقف خسارة لكل صفقة عند فتحها."
+[features.risk_pct_median]
+label_en = "Risk on a typical trade"
+label_ar = "المخاطرة في الصفقة المعتادة"
+en = "Lower the share of your balance you risk on a typical trade."
+ar = "خفض نسبة رصيدك التي تخاطر بها في الصفقة المعتادة."
+[features.risk_pct_p95]
+label_en = "Risk on your largest trades"
+label_ar = "المخاطرة في أكبر صفقاتك"
+en = "Keep your largest trades within the same risk limit as the rest."
+ar = "أبق أكبر صفقاتك ضمن حد المخاطرة نفسه الذي تلتزم به في بقية الصفقات."
+[features.max_loss_pct]
+label_en = "Largest single loss"
+label_ar = "أكبر خسارة في صفقة واحدة"
+en = "Set a limit on the most you can lose in one trade and keep to it."
+ar = "ضع حدا لأقصى ما يمكن أن تخسره في صفقة واحدة والتزم به."
+[features.loss_beyond_sl_rate]
+label_en = "Losses beyond the planned stop loss"
+label_ar = "خسائر تتجاوز وقف الخسارة المخطط"
+en = "Check why some losses went beyond the planned stop loss and remove the cause."
+ar = "تحقق من سبب تجاوز بعض الخسائر وقف الخسارة المخطط وعالج السبب."
+[features.max_drawdown]
+label_en = "Largest drawdown"
+label_ar = "أكبر تراجع في الرصيد"
+en = "Lower the risk per trade so that losing streaks cut less deeply into your balance."
+ar = "خفض المخاطرة لكل صفقة حتى لا تقتطع سلاسل الخسائر جزءا كبيرا من رصيدك."
+[features.exposure_peak]
+label_en = "Peak open exposure"
+label_ar = "ذروة الانكشاف المفتوح"
+en = "Limit how many positions and how much volume you hold open at the same time."
+ar = "حدد عدد الصفقات وحجمها الذي تبقيه مفتوحا في الوقت نفسه."
+[features.leverage_used_p95]
+label_en = "Leverage on your largest positions"
+label_ar = "الرافعة المالية في أكبر صفقاتك"
+en = "Use less leverage on your largest positions."
+ar = "استخدم رافعة مالية أقل في أكبر صفقاتك."
+[features.risk_cv]
+label_en = "Uneven risk from trade to trade"
+label_ar = "تفاوت المخاطرة من صفقة إلى أخرى"
+en = "Keep the risk per trade more consistent from one trade to the next."
+ar = "اجعل المخاطرة لكل صفقة أكثر ثباتا من صفقة إلى أخرى."
+[features.trades_per_day_cv]
+label_en = "Uneven number of trades per day"
+label_ar = "تفاوت عدد الصفقات اليومية"
+en = "Keep the number of trades per day more even and avoid very busy days."
+ar = "اجعل عدد صفقاتك اليومية أكثر انتظاما وتجنب الأيام المزدحمة جدا."
+[features.disposition_ratio]
+label_en = "Holding losers longer than winners"
+label_ar = "الاحتفاظ بالصفقات الخاسرة أطول من الرابحة"
+en = "Do not hold losing trades longer than winning ones; follow your exit plan for both."
+ar = "لا تحتفظ بالصفقات الخاسرة أطول من الرابحة، والتزم بخطة الخروج في الحالتين."
+[features.hour_entropy]
+label_en = "Trading at scattered hours"
+label_ar = "التداول في ساعات متفرقة"
+en = "Trade at planned times of day rather than at scattered hours."
+ar = "تداول في أوقات مخططة من اليوم بدلا من الساعات المتفرقة."
+[features.early_close_rate]
+label_en = "Closing trades early"
+label_ar = "إغلاق الصفقات مبكرا"
+en = "Let trades reach their planned exit instead of closing them early."
+ar = "اترك الصفقات تصل إلى نقطة الخروج المخططة بدلا من إغلاقها مبكرا."
+[features.weekend_hold_rate]
+label_en = "Holding trades over the weekend"
+label_ar = "الاحتفاظ بالصفقات خلال عطلة نهاية الأسبوع"
+en = "Decide in advance whether to hold trades over the weekend."
+ar = "قرر مسبقا ما إذا كنت ستحتفظ بالصفقات خلال عطلة نهاية الأسبوع."
+[features.size_after_loss]
+label_en = "Larger size after a loss"
+label_ar = "حجم أكبر بعد الخسارة"
+en = "Keep your trade size the same after a loss."
+ar = "حافظ على حجم صفقتك نفسه بعد الخسارة."
+[features.reentry_gap_after_loss]
+label_en = "Quick re-entry after a loss"
+label_ar = "العودة السريعة إلى التداول بعد الخسارة"
+en = "Take a break after a loss before opening the next trade."
+ar = "خذ استراحة بعد الخسارة قبل فتح الصفقة التالية."
+[features.martingale_index]
+label_en = "Raising size to recover losses"
+label_ar = "رفع الحجم لتعويض الخسائر"
+en = "Do not increase your trade size to recover earlier losses."
+ar = "لا ترفع حجم صفقاتك لتعويض خسائر سابقة."
+[features.tilt_score]
+label_en = "Signs of emotional trading after losses"
+label_ar = "علامات التداول الانفعالي بعد الخسائر"
+en = "Pause after a run of losses so that emotions do not drive the next trades."
+ar = "توقف بعد سلسلة من الخسائر حتى لا تقود الانفعالات صفقاتك التالية."
+[features.overconfidence]
+label_en = "Larger size after a run of wins"
+label_ar = "حجم أكبر بعد سلسلة أرباح"
+en = "Do not raise your size after a run of wins."
+ar = "لا ترفع حجم صفقاتك بعد سلسلة من الأرباح."
+[features.pnl_after_loss]
+label_en = "Results of trades taken after a loss"
+label_ar = "نتائج الصفقات بعد الخسارة"
+en = "Apply your usual entry rules to the trades you take after a loss."
+ar = "طبق قواعد الدخول المعتادة على الصفقات التي تفتحها بعد الخسارة."
+[features.same_side_reentry]
+label_en = "Reopening the same direction after a loss"
+label_ar = "إعادة الدخول في الاتجاه نفسه بعد الخسارة"
+en = "Do not reopen a trade in the same direction straight after a loss; check your plan first."
+ar = "لا تعد فتح صفقة في الاتجاه نفسه مباشرة بعد الخسارة؛ راجع خطتك أولا."
+[features.mae_r]
+label_en = "How far trades move against you"
+label_ar = "مدى تحرك الصفقات ضدك"
+en = "Check that your stop loss placement matches how far your trades usually move against you."
+ar = "تحقق من أن موضع وقف الخسارة يناسب المدى الذي تتحركه صفقاتك ضدك عادة."
+[features.entry_efficiency]
+label_en = "Entry timing"
+label_ar = "توقيت الدخول"
+en = "Plan your entries in advance rather than entering after the move has started."
+ar = "خطط لنقاط دخولك مسبقا بدلا من الدخول بعد بدء الحركة."
+[features.exit_efficiency]
+label_en = "Exit timing"
+label_ar = "توقيت الخروج"
+en = "Plan your exits in advance and follow them."
+ar = "خطط لنقاط خروجك مسبقا والتزم بها."
+[features.news_entry_rate]
+label_en = "Entries around news releases"
+label_ar = "الدخول حول صدور الأخبار"
+en = "Avoid opening trades in the minutes around major news releases."
+ar = "تجنب فتح الصفقات في الدقائق المحيطة بصدور الأخبار المهمة."
+[features.spread_cost_r]
+label_en = "Spread cost against your stop"
+label_ar = "تكلفة فرق السعر مقارنة بوقف الخسارة"
+en = "Trade when costs are small compared with your stop and target."
+ar = "تداول عندما تكون التكاليف صغيرة مقارنة بوقف الخسارة والهدف."
+[features.chase_rate]
+label_en = "Entering after a sharp move"
+label_ar = "الدخول بعد حركة حادة"
+en = "Avoid entering after a sharp move has already happened."
+ar = "تجنب الدخول بعد وقوع حركة حادة بالفعل."
+[features.profit_factor]
+label_en = "Losses outweighing wins"
+label_ar = "خسائر تفوق الأرباح"
+en = "Review your losing trades, which together outweigh your winning ones."
+ar = "راجع صفقاتك الخاسرة التي تفوق في مجموعها صفقاتك الرابحة."
+[features.expectancy_r]
+label_en = "Average result per trade against the risk taken"
+label_ar = "متوسط نتيجة الصفقة مقارنة بالمخاطرة"
+en = "Review your trading plan: on average a trade loses compared with the risk taken."
+ar = "راجع خطة تداولك: فالصفقة تخسر في المتوسط مقارنة بالمخاطرة المتخذة."
+[features.sharpe_trade]
+label_en = "Uneven results from trade to trade"
+label_ar = "تفاوت النتائج من صفقة إلى أخرى"
+en = "Aim for steadier results from one trade to the next."
+ar = "اسع إلى نتائج أكثر ثباتا من صفقة إلى أخرى."
+[features.skill_vs_random]
+label_en = "Entries compared with random timing"
+label_ar = "الدخول مقارنة بالتوقيت العشوائي"
+en = "Check whether your entries do better than random timing and review your entry rules."
+ar = "تحقق مما إذا كانت نقاط دخولك أفضل من التوقيت العشوائي وراجع قواعد الدخول."
+
+# --- A5 prompt ----------------------------------------------------------------------------------------
+[prompt]
+id = "trader_narrative_v1"
+system = """You write the written explanation of a trading-behaviour report for one trader.
+You receive a JSON object with "language", "facts" (numbers from the report) and "outline"
+(the items to write about, already chosen, with their labels, advice and required sentences).
+Rules:
+1. Write in the language named by "language": English, or Modern Standard Arabic. Write every
+   number with Western digits 0-9.
+2. Use exactly four sections, in this order, each starting with its heading alone on a line, as
+   given in outline.headings: summary, strengths, weaknesses, actions.
+3. Use only numbers that appear in "facts" or "outline". You may round them. Never compute,
+   invent or estimate a number. Never write dates, times, prices or trade numbers.
+4. In the summary, cover the scores and the trader type as described in outline.summary. Copy
+   every sentence in outline.required_sentences word for word.
+5. Strengths: the items in outline.strengths, or say plainly that none stands out.
+   Weaknesses: the items in outline.weaknesses, in that order. Actions: the items in
+   outline.actions, in that order. Do not add other items.
+6. Describe the trading, never the person. Findings marked "possible_sign" are possible signs,
+   not facts. Never name a trader type that is not in facts.trader_type.
+7. Never predict the direction of the market or a price, never advise buying, selling, opening
+   or closing a position, and never promise a profit.
+8. End with the closing sentence given in outline.required_sentences.
+9. Answer as JSON {"text": "..."}, the whole explanation in "text", sections separated by a
+   blank line, items as lines starting with "- "."""
+regenerate = """Your previous text was rejected for these reasons: {reasons}. Write the whole
+explanation again from the same JSON, following every rule."""

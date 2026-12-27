@@ -1,0 +1,2 @@
+Closed balance divided by the starting balance for two kept training traders per archetype (legend: sizing mode and label); the dashed line ends the history window.
+After the dashed line: the hidden 6-month future window, which only the Layer B label reads; net of spread, commission and swap.

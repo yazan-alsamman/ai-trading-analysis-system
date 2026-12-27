@@ -1,0 +1,2 @@
+Each scored feature: the synthetic 1st-99th percentile range (training split, grey) and the values of the committed FxPro demo fixtures (o inside, x outside).
+Demo fixtures run through the product analysis with the pinned export and calendar; feature values only, no score. The real-trader version is private.

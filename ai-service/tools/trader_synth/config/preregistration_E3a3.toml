@@ -1,0 +1,132 @@
+# Pre-registration of step E3a3: generator v1.3 and a regenerated dataset
+# (decisions 73, 74, 82, 83; E3a3 brief).
+#
+# Frozen and hashed BEFORE any trader of this dataset is generated; its SHA-256 (LF line ends) is
+# in docs/trader/registry.md. No trader is generated before it (no new skill pilot). The only
+# change from E3a2 is generator v1.3's skill rule (never below 0, novice exactly 0), justified by
+# the guide's definition. Disclosed: the E3a2 validation and test aggregates were seen (including
+# the overtrader test P(good) 0.80); no change is based on them and no model has been trained. The
+# E3a2 dataset (e3a2-ff9044b95252, generator v1.2) is kept unchanged as a record. Everything else
+# is as E3a2-dataset-v1 (preregistration_E3a2.toml), including the pipeline and the counts.
+
+[preregistration]
+id = "E3a3-dataset-v1"
+date = "2026-12-23"
+generator = "tools/trader_synth/config/generator_v1_3.toml"
+generator_sha256 = "1d58b2176ec471b6d27f8c927dcfc904ba6601408c0d1e628724ac18ff576c57"
+previous = "E3a2-dataset-v1 (preregistration_E3a2.toml), dataset e3a2-ff9044b95252"
+score_config = "score_v2"       # features and detectors: the engine as shipped (trader-eval/0.3)
+prices = "the pinned FxPro GOLD M1 export (app/trader/config/price_export.toml), cleaned by the engine's reader"
+calendar = "the engine's default economic calendar (v2026.12.22-1)"
+
+# --- splits: the same periods as E3a and E3a2, new seeds ----------------------------------------------------
+[splits.train]
+start = "2016-01-19"
+end = "2022-12-31"
+seed = 73301
+[splits.validation]
+start = "2023-01-01"
+end = "2024-06-30"
+seed = 73302
+[splits.test]
+start = "2024-07-01"
+end = "2025-06-30"
+seed = 73303
+
+[seeds]
+rule = "numpy.random.SeedSequence([split_seed, candidate index]) -> PCG64; a kept trader keeps its candidate index"
+
+# --- counts: as E3a ---------------------------------------------------------------------------------
+[counts]
+archetypes = ["conservative", "disciplined", "aggressive", "gambler", "revenge", "martingale",
+              "overtrader", "novice"]
+pure_per_archetype = { train = 700, validation = 150, test = 150 }
+blends_per_pair = { train = 108, validation = 23, test = 23 }
+totals = { train = 8624, validation = 1844, test = 1844 }
+blend_weight = [0.3, 0.7]
+pair_order_within_blend = "first archetype of the pair gets weight w"
+
+# --- candidates and quota selection (B7) ------------------------------------------------------------
+[selection]
+candidate_factor = 1.6          # ceil(1.6 x the needed count) candidates per archetype / pair
+candidate_order = "index 0..: pure candidates archetype by archetype, then blend candidates pair by pair (itertools.combinations)"
+planned_strata = "as E3a: target = index mod 4, year = (index div 4) mod years, planned regime = (index div (4 x years)) mod 6, within each archetype or pair"
+reads = ["candidate", "group", "target", "regime", "year"]   # never the label, the future window or a feature
+rule = "per group, greedy: take the (target, realised regime) cell with the fewest kept so far among cells with candidates left (ties: fewest kept of its target, then of its regime, then cell sort order); inside it the candidate whose start year is least kept so far in the group (ties: lower index); until the group's count"
+module = "tools/trader_synth/quota.py"
+
+[strata]
+history_targets = [20, 50, 100, 300]
+year = "calendar year (UTC) of the history window's first trade"
+start_choice = "a start day in the planned year, at least 30 days after the split's start, preferring days whose expected end day (start + target / (trades_per_day x 5/7) days) has the planned trailing regime"
+latest_history_end = "split end minus 6 months"
+
+[regime]
+# B6: every trader has a regime, very fast traders included.
+window_trading_days = 20
+trading_day = "a server-clock day (Monday to Friday) with bars; its close is its last M1 close"
+measured_at = "the server day of the history's last trade (its close); the 20 trading days ending there, past prices only"
+trend_statistic = "log(last close / first close) / (std of daily log returns x sqrt(20))"
+trend_rule = "up if > t_high, down if < t_low, else range"
+volatility_statistic = "std of daily log returns x sqrt(252)"
+volatility_rule = "high if > v_mid, else low"
+thresholds = "terciles of the trend statistic and the median volatility over every 20-trading-day window of the TRAINING price period, fixed for every split; recorded in the manifest"
+
+# --- label ------------------------------------------------------------------------------------------
+[label]
+rule = "as E3a: good = 1 if over the 6-month future window the closed-balance drawdown stayed <= 30% and the net return was > 0 (net of spread, commission and swap); blown (<= 10% of the starting balance) = 0; blown in the history window = 0"
+sensitivity_spread = "the same traders re-simulated with a constant spread of 0.26 (score_v2 reference spread); reported only"
+sensitivity_swap = "the same traders re-simulated with swap set to 0; reported only (the label keeps the swap)"
+
+# --- checks -----------------------------------------------------------------------------------------
+[shortcut_check]
+# On pure traders: fit on the training split, evaluate on validation.
+model = "multinomial logistic regression (scikit-learn, lbfgs, default C = 1.0, max_iter = 2000), standardised inputs"
+variables = ["start year (one-hot)", "log10 account size", "target history length (one-hot)",
+             "trend regime (one-hot)", "volatility regime (one-hot)", "sizing mode (one-hot)",
+             "session preference: primary session (one-hot) and narrow window (0/1)"]
+secondary = "the same plus the ACTUAL history length and the history duration in days (reported, not the criterion)"
+metric = "macro F1 over the 8 archetypes"
+threshold = 0.20                # above it: STOP and report which variable leaks
+
+[outcome_balance]
+report_below = 0.05
+report_above = 0.95
+
+[skill_vs_random]
+# E3a3 brief: per archetype, the share of traders whose skill_vs_random (percentile of the net
+# result among direction-flipped copies) falls below the random baseline's 5th percentile.
+report_below = 0.05
+population = "pure training traders with skill_vs_random measured"
+
+[edge]
+positive_share = "share of pure training traders per archetype with history expectancy (engine R) > 0"
+flag_below = 0.10
+
+[coverage]
+features = "every scored feature of score_v2"
+synthetic_range = "1st to 99th percentile over the training split (pure and blended)"
+compare = "demo fixtures (committed); the real trader only under TRADER_ANALYSIS_PRIVATE_DIR"
+
+[run]
+pilot = 100                     # first 100 training candidates, timed (with features); then the full set
+processes = "all logical CPUs"
+storage = "TRADER_ANALYSIS_PRIVATE_DIR/synthetic/<dataset_id>/ (Parquet) with manifest.json; only the manifest and aggregate figures and CSVs are committed"
+
+[figures]
+step = "E3a3"
+notebook = "tools/trader_synth/notebooks/01c_generator_v1_3_check.ipynb"
+required = [
+  "counts_heatmap", "blend_pairs", "parameter_distributions", "feature_boxplots",
+  "equity_samples", "history_length", "unavailable_share", "shortcut_check", "p_good",
+  "feature_coverage", "detector_flags",
+  "regime_balance",            # realised regime before and after quota selection
+  "skill_edge",                # skill and history expectancy per archetype, guide Edge range marked
+  "sizing_modes",              # sizing mode share per archetype; risk_cv by sizing mode
+  "direction",                 # long/short share per archetype; P(good) by direction
+  "cost_breakdown",            # spread, commission, swap per archetype as a share of gross P&L
+  "p_good_sensitivity",        # P(good) per split with reference-spread and zero-swap; by training year
+  "coverage_e3a2_vs_e3a3",     # demo fixtures against both datasets' ranges
+  "skill_vs_random",           # per archetype, E3a2 vs E3a3, demo fixtures overlaid (real trader private)
+  "expectancy_e3a2_vs_e3a3",   # history expectancy per archetype with the Edge range, E3a2 vs E3a3
+]

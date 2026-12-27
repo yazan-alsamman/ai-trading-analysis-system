@@ -1,0 +1,2 @@
+Per detector: F1 and false-positive rate of every pre-registered candidate on the synthetic training split (8,624 traders), against the ground truth from the generator parameters; circle = chosen.
+Rule: the highest F1 among candidates with FPR <= 0.05 (red line), ties to the stricter; tilt uses the burst values chosen for overtrading. Grids with many candidates: index axis, top labels = the first parameter, values per index in the CSV (label, short_label).

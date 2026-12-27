@@ -1,0 +1,2 @@
+Segment funnel on the validation split: eligible segments, below the rest, significant before Benjamini-Hochberg (raw p <= 0.10), after BH at q = 0.10, and kept by the stability rule; shares dropped by BH and by stability.
+E3a3 validation split, traders with 10 or more closed trades, through the route's run-time path (frozen score_v3 and detectors); weak points of preregistration E5-weak-points-v1; nothing fitted.

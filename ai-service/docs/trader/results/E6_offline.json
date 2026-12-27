@@ -1,0 +1,181 @@
+{
+ "step": "E6",
+ "sample_seed": 60006,
+ "traders": 200,
+ "split": "validation",
+ "groups": {
+  "without_prices_ar": {
+   "histories": 200,
+   "passed": 200,
+   "pass_rate": 1.0,
+   "status": {
+    "not_scored": 1,
+    "withheld": 199
+   },
+   "words": {
+    "median": 150.0,
+    "p5": 100.0,
+    "p95": 199.0,
+    "max": 236
+   },
+   "chars_median": 818.0,
+   "rules": {
+    "A2.action_advice": 78,
+    "A2.action_whatif": 164,
+    "A2.no_actions": 29,
+    "A2.no_strengths": 1,
+    "A2.no_weaknesses": 121,
+    "A2.strength_axis": 175,
+    "A2.strength_detector": 120,
+    "A2.weakness_detector": 70,
+    "A2.weakness_segment": 11,
+    "A2.weaknesses_not_assessed": 1,
+    "A3.closing": 200,
+    "A3.family_cautious": 4,
+    "A3.family_unplanned": 7,
+    "A3.hindsight": 78,
+    "A3.low_confidence": 72,
+    "A3.mixed": 11,
+    "A3.possible_sign": 52,
+    "A3.style_change": 3,
+    "A3.type_insufficient": 1,
+    "A3.type_no_prices": 199,
+    "A3.type_one": 177,
+    "A3.under_min": 1,
+    "A3.whatif_estimate": 164,
+    "A3.withheld": 199
+   }
+  },
+  "without_prices_en": {
+   "histories": 200,
+   "passed": 200,
+   "pass_rate": 1.0,
+   "status": {
+    "not_scored": 1,
+    "withheld": 199
+   },
+   "words": {
+    "median": 163.0,
+    "p5": 111.0,
+    "p95": 228.2,
+    "max": 290
+   },
+   "chars_median": 939.0,
+   "rules": {
+    "A2.action_advice": 78,
+    "A2.action_whatif": 164,
+    "A2.no_actions": 29,
+    "A2.no_strengths": 1,
+    "A2.no_weaknesses": 121,
+    "A2.strength_axis": 175,
+    "A2.strength_detector": 120,
+    "A2.weakness_detector": 70,
+    "A2.weakness_segment": 11,
+    "A2.weaknesses_not_assessed": 1,
+    "A3.closing": 200,
+    "A3.family_cautious": 4,
+    "A3.family_unplanned": 7,
+    "A3.hindsight": 78,
+    "A3.low_confidence": 72,
+    "A3.mixed": 11,
+    "A3.possible_sign": 52,
+    "A3.style_change": 3,
+    "A3.type_insufficient": 1,
+    "A3.type_no_prices": 199,
+    "A3.type_one": 177,
+    "A3.under_min": 1,
+    "A3.whatif_estimate": 164,
+    "A3.withheld": 199
+   }
+  },
+  "with_prices_ar": {
+   "histories": 200,
+   "passed": 200,
+   "pass_rate": 1.0,
+   "status": {
+    "not_scored": 1,
+    "scored": 199
+   },
+   "words": {
+    "median": 165.0,
+    "p5": 106.8,
+    "p95": 197.1,
+    "max": 235
+   },
+   "chars_median": 897.5,
+   "rules": {
+    "A2.action_advice": 137,
+    "A2.action_whatif": 140,
+    "A2.no_actions": 20,
+    "A2.no_strengths": 7,
+    "A2.no_weaknesses": 62,
+    "A2.strength_axis": 158,
+    "A2.strength_detector": 132,
+    "A2.weakness_detector": 70,
+    "A2.weakness_model": 87,
+    "A2.weakness_segment": 12,
+    "A2.weaknesses_not_assessed": 1,
+    "A3.band": 187,
+    "A3.closing": 200,
+    "A3.family_cautious": 4,
+    "A3.family_unplanned": 6,
+    "A3.hindsight": 79,
+    "A3.low_confidence": 72,
+    "A3.mixed": 9,
+    "A3.no_band": 12,
+    "A3.possible_sign": 52,
+    "A3.style_change": 2,
+    "A3.type_insufficient": 1,
+    "A3.type_one": 180,
+    "A3.under_min": 1,
+    "A3.whatif_estimate": 140
+   }
+  },
+  "with_prices_en": {
+   "histories": 200,
+   "passed": 200,
+   "pass_rate": 1.0,
+   "status": {
+    "not_scored": 1,
+    "scored": 199
+   },
+   "words": {
+    "median": 187.0,
+    "p5": 119.9,
+    "p95": 231.0,
+    "max": 290
+   },
+   "chars_median": 1061.0,
+   "rules": {
+    "A2.action_advice": 137,
+    "A2.action_whatif": 140,
+    "A2.no_actions": 20,
+    "A2.no_strengths": 7,
+    "A2.no_weaknesses": 62,
+    "A2.strength_axis": 158,
+    "A2.strength_detector": 132,
+    "A2.weakness_detector": 70,
+    "A2.weakness_model": 87,
+    "A2.weakness_segment": 12,
+    "A2.weaknesses_not_assessed": 1,
+    "A3.band": 187,
+    "A3.closing": 200,
+    "A3.family_cautious": 4,
+    "A3.family_unplanned": 6,
+    "A3.hindsight": 79,
+    "A3.low_confidence": 72,
+    "A3.mixed": 9,
+    "A3.no_band": 12,
+    "A3.possible_sign": 52,
+    "A3.style_change": 2,
+    "A3.type_insufficient": 1,
+    "A3.type_one": 180,
+    "A3.under_min": 1,
+    "A3.whatif_estimate": 140
+   }
+  }
+ },
+ "rules_not_reached": [],
+ "reasons": {},
+ "seconds": 159.5
+}

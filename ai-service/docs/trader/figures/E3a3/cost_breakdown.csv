@@ -1,0 +1,10 @@
+archetype,traders,spread_share,commission_share,swap_share,net_over_gross
+conservative,700,0.2367,0.0581,0.1002,0.5061
+disciplined,700,0.247,0.0613,0.0363,0.64
+aggressive,700,0.175,0.0441,0.0112,0.7688
+gambler,700,0.1599,0.0417,0.0837,0.6688
+revenge,700,0.2999,0.0731,0.0058,0.6154
+martingale,700,0.3108,0.0794,0.1052,-0.3932
+overtrader,700,1.3073,0.3338,0.0,-0.6553
+novice,700,0.783,0.1933,0.0787,-1.4684
+all,5600,0.212,0.0535,0.0418,0.637

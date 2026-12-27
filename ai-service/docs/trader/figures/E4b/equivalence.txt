@@ -1,0 +1,2 @@
+The run-time models in pure numpy against the libraries they were exported from: the largest absolute difference per output on every training and validation trader, and whether the unclear and out-of-distribution decisions are identical.
+Classifier: LightGBM 4.7.0 and scikit-learn 1.10.0 (E4a files unchanged); Layer B: scikit-learn 1.10.0. Tolerance 1e-9 (part 0 of step E4b).

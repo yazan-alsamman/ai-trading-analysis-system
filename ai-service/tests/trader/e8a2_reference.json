@@ -1,0 +1,3186 @@
+{
+ "planted": {
+  "trader_type": {
+   "status": "classified",
+   "reason": null,
+   "label": "overtrader",
+   "top_type": "overtrader",
+   "top_probability": 0.732367,
+   "unclear": false,
+   "unclear_reasons": [],
+   "probabilities": {
+    "conservative": 0.061088,
+    "disciplined": 0.062286,
+    "aggressive": 0.012956,
+    "gambler": 0.024622,
+    "revenge": 0.008932,
+    "martingale": 0.084286,
+    "overtrader": 0.732367,
+    "novice": 0.013463
+   },
+   "model": {
+    "id": "trader-type-v1",
+    "runtime_sha256": "48ebe245892faf54bf9d91c3d10bb891c0131cc33e05abe132fd91f40af8472b",
+    "floor": 0.005
+   },
+   "style_change": {
+    "status": "not_assessed",
+    "reason": "too_few_trades",
+    "early": null,
+    "recent": null
+   }
+  },
+  "scores": {
+   "rule_score": {
+    "label": "Layer A: the rule-based part of the score, not the final score",
+    "config": {
+     "version": "score_v3",
+     "sha256": "20631ebaa7863ce809762a30a2e73952b0d8efdfc37e52adf9a676e7f985565e"
+    },
+    "status": "scored",
+    "reason": null,
+    "confidence": "full",
+    "trades": 40,
+    "total": 87.97,
+    "total_before_caps": 87.97,
+    "axes": {
+     "risk": {
+      "score": 100.0,
+      "weight": 30,
+      "effective_weight": 0.3,
+      "features": {
+       "no_sl_rate": 100.0,
+       "risk_pct_median": 100.0,
+       "risk_pct_p95": 100.0,
+       "max_loss_pct": 100.0,
+       "loss_beyond_sl_rate": 100.0,
+       "max_drawdown": 100.0,
+       "exposure_peak": 100.0,
+       "leverage_used_p95": 100.0
+      },
+      "reason": null
+     },
+     "discipline": {
+      "score": 96.61,
+      "weight": 20,
+      "effective_weight": 0.2,
+      "features": {
+       "risk_cv": 100.0,
+       "disposition_ratio": 100.0,
+       "hour_entropy": 86.42,
+       "weekend_hold_rate": 100.0
+      },
+      "reason": null
+     },
+     "psychology": {
+      "score": 100.0,
+      "weight": 20,
+      "effective_weight": 0.2,
+      "features": {
+       "size_after_loss": 100.0,
+       "reentry_gap_after_loss": 100.0,
+       "martingale_index": 100.0
+      },
+      "reason": null
+     },
+     "entry_quality": {
+      "score": 100.0,
+      "weight": 15,
+      "effective_weight": 0.15,
+      "features": {
+       "spread_cost_r": 100.0
+      },
+      "reason": null
+     },
+     "performance": {
+      "score": 24.32,
+      "weight": 15,
+      "effective_weight": 0.15,
+      "features": {
+       "profit_factor": 6.67,
+       "expectancy_r": 40.0,
+       "sharpe_trade": 0.63,
+       "skill_vs_random": 50.0
+      },
+      "reason": null
+     }
+    },
+    "caps_applied": [],
+    "points_lost": [
+     {
+      "feature": "sharpe_trade",
+      "axis": "performance",
+      "points": 0.63,
+      "effective_weight": 0.0375,
+      "points_lost": 3.73
+     },
+     {
+      "feature": "profit_factor",
+      "axis": "performance",
+      "points": 6.67,
+      "effective_weight": 0.0375,
+      "points_lost": 3.5
+     },
+     {
+      "feature": "expectancy_r",
+      "axis": "performance",
+      "points": 40.0,
+      "effective_weight": 0.0375,
+      "points_lost": 2.25
+     },
+     {
+      "feature": "skill_vs_random",
+      "axis": "performance",
+      "points": 50.0,
+      "effective_weight": 0.0375,
+      "points_lost": 1.88
+     },
+     {
+      "feature": "hour_entropy",
+      "axis": "discipline",
+      "points": 86.42,
+      "effective_weight": 0.05,
+      "points_lost": 0.68
+     },
+     {
+      "feature": "disposition_ratio",
+      "axis": "discipline",
+      "points": 100.0,
+      "effective_weight": 0.05,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "exposure_peak",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "leverage_used_p95",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "loss_beyond_sl_rate",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "martingale_index",
+      "axis": "psychology",
+      "points": 100.0,
+      "effective_weight": 0.0667,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "max_drawdown",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "max_loss_pct",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "no_sl_rate",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "reentry_gap_after_loss",
+      "axis": "psychology",
+      "points": 100.0,
+      "effective_weight": 0.0667,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "risk_cv",
+      "axis": "discipline",
+      "points": 100.0,
+      "effective_weight": 0.05,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "risk_pct_median",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "risk_pct_p95",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "size_after_loss",
+      "axis": "psychology",
+      "points": 100.0,
+      "effective_weight": 0.0667,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "spread_cost_r",
+      "axis": "entry_quality",
+      "points": 100.0,
+      "effective_weight": 0.15,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "weekend_hold_rate",
+      "axis": "discipline",
+      "points": 100.0,
+      "effective_weight": 0.05,
+      "points_lost": 0.0
+     }
+    ]
+   },
+   "outcome_score": {
+    "label": "Layer B: 100 x the modelled probability of a good outcome over 6 months",
+    "status": "scored",
+    "reason": null,
+    "value": 96.12,
+    "p_good": 0.961217,
+    "target": "good = over the next 6 months the closed-balance drawdown stays at or below 30% and the net return is above 0; a blown account is not good (synthetic outcomes, generator v1.3)",
+    "model": {
+     "id": "layer-b-v1.1",
+     "runtime_sha256": "af787d371088e5cfbb3fb8f8d0150a34da37d3d78597248f2c16ff1c34f0c96c"
+    },
+    "contributions": {
+     "unit": "log-odds",
+     "intercept": -2.271495,
+     "offset": 0.638238,
+     "logit": 3.210219,
+     "groups": [
+      {
+       "group": "style",
+       "contribution": -0.70704,
+       "delta": 1.9276
+      },
+      {
+       "group": "tilt_score",
+       "contribution": -0.464869,
+       "delta": 1.4062
+      },
+      {
+       "group": "exposure_peak",
+       "contribution": -0.240433,
+       "delta": 0.8034
+      },
+      {
+       "group": "martingale_index",
+       "contribution": -0.200232,
+       "delta": 0.6813
+      },
+      {
+       "group": "sharpe_trade",
+       "contribution": -0.184882,
+       "delta": 0.6334
+      },
+      {
+       "group": "breakeven_wr",
+       "contribution": -0.163746,
+       "delta": 0.5664
+      },
+      {
+       "group": "trades_per_day_mean",
+       "contribution": -0.153634,
+       "delta": 0.5339
+      },
+      {
+       "group": "trades_per_day_cv",
+       "contribution": -0.141612,
+       "delta": 0.4948
+      },
+      {
+       "group": "trades_per_day_max",
+       "contribution": -0.126051,
+       "delta": 0.4435
+      },
+      {
+       "group": "pnl_after_loss",
+       "contribution": -0.124441,
+       "delta": 0.4382
+      },
+      {
+       "group": "reentry_gap_after_loss",
+       "contribution": -0.114032,
+       "delta": 0.4034
+      },
+      {
+       "group": "realised_payoff",
+       "contribution": -0.101522,
+       "delta": 0.3612
+      },
+      {
+       "group": "early_close_rate",
+       "contribution": -0.084239,
+       "delta": 0.3021
+      },
+      {
+       "group": "median_hold_minutes",
+       "contribution": -0.083181,
+       "delta": 0.2985
+      },
+      {
+       "group": "news_entry_rate",
+       "contribution": -0.046246,
+       "delta": 0.1688
+      },
+      {
+       "group": "max_loss_pct",
+       "contribution": -0.024798,
+       "delta": 0.0914
+      },
+      {
+       "group": "long_share",
+       "contribution": -0.00215,
+       "delta": 0.008
+      },
+      {
+       "group": "trend_alignment",
+       "contribution": 0.000568,
+       "delta": -0.0021
+      },
+      {
+       "group": "expectancy_r",
+       "contribution": 0.001584,
+       "delta": -0.0059
+      },
+      {
+       "group": "mfe_r",
+       "contribution": 0.005537,
+       "delta": -0.0207
+      },
+      {
+       "group": "overconfidence",
+       "contribution": 0.00915,
+       "delta": -0.0343
+      },
+      {
+       "group": "loss_beyond_sl_rate",
+       "contribution": 0.012013,
+       "delta": -0.045
+      },
+      {
+       "group": "planned_rr_median",
+       "contribution": 0.014422,
+       "delta": -0.0541
+      },
+      {
+       "group": "hour_entropy",
+       "contribution": 0.016236,
+       "delta": -0.061
+      },
+      {
+       "group": "mae_r",
+       "contribution": 0.018344,
+       "delta": -0.069
+      },
+      {
+       "group": "weekend_hold_rate",
+       "contribution": 0.018767,
+       "delta": -0.0706
+      },
+      {
+       "group": "tp_hit_rate",
+       "contribution": 0.023702,
+       "delta": -0.0893
+      },
+      {
+       "group": "spread_cost_r",
+       "contribution": 0.095911,
+       "delta": -0.3738
+      },
+      {
+       "group": "profit_factor",
+       "contribution": 0.102471,
+       "delta": -0.4006
+      },
+      {
+       "group": "main_session",
+       "contribution": 0.103237,
+       "delta": -0.4037
+      },
+      {
+       "group": "same_side_reentry",
+       "contribution": 0.108023,
+       "delta": -0.4234
+      },
+      {
+       "group": "disposition_ratio",
+       "contribution": 0.116984,
+       "delta": -0.4604
+      },
+      {
+       "group": "size_after_loss",
+       "contribution": 0.123363,
+       "delta": -0.487
+      },
+      {
+       "group": "entry_efficiency",
+       "contribution": 0.126848,
+       "delta": -0.5015
+      },
+      {
+       "group": "win_rate",
+       "contribution": 0.139591,
+       "delta": -0.5552
+      },
+      {
+       "group": "risk_cv",
+       "contribution": 0.181882,
+       "delta": -0.7379
+      },
+      {
+       "group": "return_concentration",
+       "contribution": 0.2107,
+       "delta": -0.8665
+      },
+      {
+       "group": "risk_pct_median",
+       "contribution": 0.34068,
+       "delta": -1.4897
+      },
+      {
+       "group": "risk_pct_p95",
+       "contribution": 0.390593,
+       "delta": -1.749
+      },
+      {
+       "group": "exit_efficiency",
+       "contribution": 0.552419,
+       "delta": -2.6727
+      },
+      {
+       "group": "max_drawdown",
+       "contribution": 0.605307,
+       "delta": -3.004
+      },
+      {
+       "group": "no_sl_rate",
+       "contribution": 0.696234,
+       "delta": -3.6101
+      },
+      {
+       "group": "leverage_used_p95",
+       "contribution": 0.866113,
+       "delta": -4.8752
+      },
+      {
+       "group": "chase_rate",
+       "contribution": 2.925906,
+       "delta": -39.0614
+      }
+     ]
+    }
+   },
+   "final_score": {
+    "label": "Final score: 0.5 x Layer A + 0.5 x Layer B",
+    "status": "scored",
+    "reason": null,
+    "value": 92.05,
+    "weights": {
+     "rule_score": 0.5,
+     "outcome_score": 0.5
+    },
+    "band": {
+     "low": 73.27,
+     "high": 73.27,
+     "percentiles": [
+      5,
+      95
+     ],
+     "resamples": 50,
+     "used": 50,
+     "seed": 20261224,
+     "method": "day-block bootstrap of the closed trades (days drawn from all trading days)",
+     "reason": null
+    },
+    "grade": "A",
+    "grade_scale": [
+     {
+      "grade": "A",
+      "from": 80.0
+     },
+     {
+      "grade": "B",
+      "from": 65.0
+     },
+     {
+      "grade": "C",
+      "from": 50.0
+     },
+     {
+      "grade": "D",
+      "from": 35.0
+     },
+     {
+      "grade": "E",
+      "from": null
+     }
+    ]
+   },
+   "confidence": "full"
+  },
+  "weak_points": {
+   "status": "assessed",
+   "reason": null,
+   "starting_balance": 10000.0,
+   "segments": {
+    "status": "tested",
+    "reason": null,
+    "eligible": 2,
+    "below_rest": 1,
+    "significant_before_bh": 1,
+    "significant_after_bh": 1,
+    "kept": 1,
+    "kept_after_large_rule": 1,
+    "dropped_not_stable": [],
+    "r_excluded": 0
+   },
+   "items": [
+    {
+     "id": "segment:direction:short",
+     "kind": "segment",
+     "tier": "behavioural",
+     "advice_key": "seg_direction_short",
+     "title": "Short trades",
+     "detectors": [],
+     "evidence": {
+      "trades": 20,
+      "trade_ids": [
+       "0",
+       "2",
+       "4",
+       "6",
+       "8",
+       "10",
+       "12",
+       "14",
+       "16",
+       "18",
+       "20",
+       "22",
+       "24",
+       "26",
+       "28",
+       "30",
+       "32",
+       "34",
+       "36",
+       "38"
+      ],
+      "net_pnl": -120.0,
+      "net_pnl_share_of_start": -0.012,
+      "mean_r": -0.6,
+      "rest_mean_r": 0.4,
+      "relative_money": -200.0,
+      "final_balance_without": 10080.0,
+      "segments": [
+       {
+        "segment": "direction:short",
+        "title": "Short trades",
+        "trades": 20,
+        "rest_trades": 20,
+        "mean_r": -0.6,
+        "rest_mean_r": 0.4,
+        "p_value": 0.001,
+        "p_adjusted": 0.001,
+        "net_pnl": -120.0
+       }
+      ]
+     },
+     "validation_status": [],
+     "what_if": {
+      "hindsight_estimate": true,
+      "skip": {
+       "final_balance_before": 9960.0,
+       "final_balance_after": 10080.0,
+       "max_drawdown_before": 0.0044,
+       "max_drawdown_after": 0.0
+      },
+      "skip_reason": null,
+      "size_cap": null
+     }
+    }
+   ],
+   "not_shown": 0,
+   "dropped_below_large_rule": [],
+   "rule_score": [],
+   "note": "A weak point's own what-if is a hindsight estimate: its trades were chosen after the fact, so removing them overstates the gain. No prices were simulated and no new trades were added."
+  },
+  "what_if": [
+   {
+    "rule": "fixed_1pct_risk",
+    "advice_key": "whatif_fixed_1pct_risk",
+    "status": "computed",
+    "reason": null,
+    "trades_affected": 40,
+    "net_pnl_before": -40.0,
+    "net_pnl_after": -400.0,
+    "max_drawdown_before": 0.0044,
+    "max_drawdown_after": 0.044,
+    "approximation": true,
+    "note": "estimate: other trades assumed unchanged",
+    "trades_unchanged_no_risk": 0
+   },
+   {
+    "rule": "no_trade_30min_after_loss",
+    "advice_key": "whatif_no_trade_30min_after_loss",
+    "status": "computed",
+    "reason": null,
+    "trades_affected": 0,
+    "net_pnl_before": -40.0,
+    "net_pnl_after": -40.0,
+    "max_drawdown_before": 0.0044,
+    "max_drawdown_after": 0.0044,
+    "approximation": false,
+    "note": "estimate: other trades assumed unchanged"
+   }
+  ]
+ },
+ "planted_large_balance": {
+  "trader_type": {
+   "status": "classified",
+   "reason": null,
+   "label": "overtrader",
+   "top_type": "overtrader",
+   "top_probability": 0.732367,
+   "unclear": false,
+   "unclear_reasons": [],
+   "probabilities": {
+    "conservative": 0.061088,
+    "disciplined": 0.062286,
+    "aggressive": 0.012956,
+    "gambler": 0.024622,
+    "revenge": 0.008932,
+    "martingale": 0.084286,
+    "overtrader": 0.732367,
+    "novice": 0.013463
+   },
+   "model": {
+    "id": "trader-type-v1",
+    "runtime_sha256": "48ebe245892faf54bf9d91c3d10bb891c0131cc33e05abe132fd91f40af8472b",
+    "floor": 0.005
+   },
+   "style_change": {
+    "status": "not_assessed",
+    "reason": "too_few_trades",
+    "early": null,
+    "recent": null
+   }
+  },
+  "scores": {
+   "rule_score": {
+    "label": "Layer A: the rule-based part of the score, not the final score",
+    "config": {
+     "version": "score_v3",
+     "sha256": "20631ebaa7863ce809762a30a2e73952b0d8efdfc37e52adf9a676e7f985565e"
+    },
+    "status": "scored",
+    "reason": null,
+    "confidence": "full",
+    "trades": 40,
+    "total": 87.97,
+    "total_before_caps": 87.97,
+    "axes": {
+     "risk": {
+      "score": 100.0,
+      "weight": 30,
+      "effective_weight": 0.3,
+      "features": {
+       "no_sl_rate": 100.0,
+       "risk_pct_median": 100.0,
+       "risk_pct_p95": 100.0,
+       "max_loss_pct": 100.0,
+       "loss_beyond_sl_rate": 100.0,
+       "max_drawdown": 100.0,
+       "exposure_peak": 100.0,
+       "leverage_used_p95": 100.0
+      },
+      "reason": null
+     },
+     "discipline": {
+      "score": 96.61,
+      "weight": 20,
+      "effective_weight": 0.2,
+      "features": {
+       "risk_cv": 100.0,
+       "disposition_ratio": 100.0,
+       "hour_entropy": 86.42,
+       "weekend_hold_rate": 100.0
+      },
+      "reason": null
+     },
+     "psychology": {
+      "score": 100.0,
+      "weight": 20,
+      "effective_weight": 0.2,
+      "features": {
+       "size_after_loss": 100.0,
+       "reentry_gap_after_loss": 100.0,
+       "martingale_index": 100.0
+      },
+      "reason": null
+     },
+     "entry_quality": {
+      "score": 100.0,
+      "weight": 15,
+      "effective_weight": 0.15,
+      "features": {
+       "spread_cost_r": 100.0
+      },
+      "reason": null
+     },
+     "performance": {
+      "score": 24.32,
+      "weight": 15,
+      "effective_weight": 0.15,
+      "features": {
+       "profit_factor": 6.67,
+       "expectancy_r": 40.0,
+       "sharpe_trade": 0.63,
+       "skill_vs_random": 50.0
+      },
+      "reason": null
+     }
+    },
+    "caps_applied": [],
+    "points_lost": [
+     {
+      "feature": "sharpe_trade",
+      "axis": "performance",
+      "points": 0.63,
+      "effective_weight": 0.0375,
+      "points_lost": 3.73
+     },
+     {
+      "feature": "profit_factor",
+      "axis": "performance",
+      "points": 6.67,
+      "effective_weight": 0.0375,
+      "points_lost": 3.5
+     },
+     {
+      "feature": "expectancy_r",
+      "axis": "performance",
+      "points": 40.0,
+      "effective_weight": 0.0375,
+      "points_lost": 2.25
+     },
+     {
+      "feature": "skill_vs_random",
+      "axis": "performance",
+      "points": 50.0,
+      "effective_weight": 0.0375,
+      "points_lost": 1.88
+     },
+     {
+      "feature": "hour_entropy",
+      "axis": "discipline",
+      "points": 86.42,
+      "effective_weight": 0.05,
+      "points_lost": 0.68
+     },
+     {
+      "feature": "disposition_ratio",
+      "axis": "discipline",
+      "points": 100.0,
+      "effective_weight": 0.05,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "exposure_peak",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "leverage_used_p95",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "loss_beyond_sl_rate",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "martingale_index",
+      "axis": "psychology",
+      "points": 100.0,
+      "effective_weight": 0.0667,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "max_drawdown",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "max_loss_pct",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "no_sl_rate",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "reentry_gap_after_loss",
+      "axis": "psychology",
+      "points": 100.0,
+      "effective_weight": 0.0667,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "risk_cv",
+      "axis": "discipline",
+      "points": 100.0,
+      "effective_weight": 0.05,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "risk_pct_median",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "risk_pct_p95",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "size_after_loss",
+      "axis": "psychology",
+      "points": 100.0,
+      "effective_weight": 0.0667,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "spread_cost_r",
+      "axis": "entry_quality",
+      "points": 100.0,
+      "effective_weight": 0.15,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "weekend_hold_rate",
+      "axis": "discipline",
+      "points": 100.0,
+      "effective_weight": 0.05,
+      "points_lost": 0.0
+     }
+    ]
+   },
+   "outcome_score": {
+    "label": "Layer B: 100 x the modelled probability of a good outcome over 6 months",
+    "status": "scored",
+    "reason": null,
+    "value": 96.12,
+    "p_good": 0.961217,
+    "target": "good = over the next 6 months the closed-balance drawdown stays at or below 30% and the net return is above 0; a blown account is not good (synthetic outcomes, generator v1.3)",
+    "model": {
+     "id": "layer-b-v1.1",
+     "runtime_sha256": "af787d371088e5cfbb3fb8f8d0150a34da37d3d78597248f2c16ff1c34f0c96c"
+    },
+    "contributions": {
+     "unit": "log-odds",
+     "intercept": -2.271495,
+     "offset": 0.638238,
+     "logit": 3.210219,
+     "groups": [
+      {
+       "group": "style",
+       "contribution": -0.70704,
+       "delta": 1.9276
+      },
+      {
+       "group": "tilt_score",
+       "contribution": -0.464869,
+       "delta": 1.4062
+      },
+      {
+       "group": "exposure_peak",
+       "contribution": -0.240433,
+       "delta": 0.8034
+      },
+      {
+       "group": "martingale_index",
+       "contribution": -0.200232,
+       "delta": 0.6813
+      },
+      {
+       "group": "sharpe_trade",
+       "contribution": -0.184882,
+       "delta": 0.6334
+      },
+      {
+       "group": "breakeven_wr",
+       "contribution": -0.163746,
+       "delta": 0.5664
+      },
+      {
+       "group": "trades_per_day_mean",
+       "contribution": -0.153634,
+       "delta": 0.5339
+      },
+      {
+       "group": "trades_per_day_cv",
+       "contribution": -0.141612,
+       "delta": 0.4948
+      },
+      {
+       "group": "trades_per_day_max",
+       "contribution": -0.126051,
+       "delta": 0.4435
+      },
+      {
+       "group": "pnl_after_loss",
+       "contribution": -0.124441,
+       "delta": 0.4382
+      },
+      {
+       "group": "reentry_gap_after_loss",
+       "contribution": -0.114032,
+       "delta": 0.4034
+      },
+      {
+       "group": "realised_payoff",
+       "contribution": -0.101522,
+       "delta": 0.3612
+      },
+      {
+       "group": "early_close_rate",
+       "contribution": -0.084239,
+       "delta": 0.3021
+      },
+      {
+       "group": "median_hold_minutes",
+       "contribution": -0.083181,
+       "delta": 0.2985
+      },
+      {
+       "group": "news_entry_rate",
+       "contribution": -0.046246,
+       "delta": 0.1688
+      },
+      {
+       "group": "max_loss_pct",
+       "contribution": -0.024798,
+       "delta": 0.0914
+      },
+      {
+       "group": "long_share",
+       "contribution": -0.00215,
+       "delta": 0.008
+      },
+      {
+       "group": "trend_alignment",
+       "contribution": 0.000568,
+       "delta": -0.0021
+      },
+      {
+       "group": "expectancy_r",
+       "contribution": 0.001584,
+       "delta": -0.0059
+      },
+      {
+       "group": "mfe_r",
+       "contribution": 0.005537,
+       "delta": -0.0207
+      },
+      {
+       "group": "overconfidence",
+       "contribution": 0.00915,
+       "delta": -0.0343
+      },
+      {
+       "group": "loss_beyond_sl_rate",
+       "contribution": 0.012013,
+       "delta": -0.045
+      },
+      {
+       "group": "planned_rr_median",
+       "contribution": 0.014422,
+       "delta": -0.0541
+      },
+      {
+       "group": "hour_entropy",
+       "contribution": 0.016236,
+       "delta": -0.061
+      },
+      {
+       "group": "mae_r",
+       "contribution": 0.018344,
+       "delta": -0.069
+      },
+      {
+       "group": "weekend_hold_rate",
+       "contribution": 0.018767,
+       "delta": -0.0706
+      },
+      {
+       "group": "tp_hit_rate",
+       "contribution": 0.023702,
+       "delta": -0.0893
+      },
+      {
+       "group": "spread_cost_r",
+       "contribution": 0.095911,
+       "delta": -0.3738
+      },
+      {
+       "group": "profit_factor",
+       "contribution": 0.102471,
+       "delta": -0.4006
+      },
+      {
+       "group": "main_session",
+       "contribution": 0.103237,
+       "delta": -0.4037
+      },
+      {
+       "group": "same_side_reentry",
+       "contribution": 0.108023,
+       "delta": -0.4234
+      },
+      {
+       "group": "disposition_ratio",
+       "contribution": 0.116984,
+       "delta": -0.4604
+      },
+      {
+       "group": "size_after_loss",
+       "contribution": 0.123363,
+       "delta": -0.487
+      },
+      {
+       "group": "entry_efficiency",
+       "contribution": 0.126848,
+       "delta": -0.5015
+      },
+      {
+       "group": "win_rate",
+       "contribution": 0.139591,
+       "delta": -0.5552
+      },
+      {
+       "group": "risk_cv",
+       "contribution": 0.181882,
+       "delta": -0.7379
+      },
+      {
+       "group": "return_concentration",
+       "contribution": 0.2107,
+       "delta": -0.8665
+      },
+      {
+       "group": "risk_pct_median",
+       "contribution": 0.34068,
+       "delta": -1.4897
+      },
+      {
+       "group": "risk_pct_p95",
+       "contribution": 0.390593,
+       "delta": -1.749
+      },
+      {
+       "group": "exit_efficiency",
+       "contribution": 0.552419,
+       "delta": -2.6727
+      },
+      {
+       "group": "max_drawdown",
+       "contribution": 0.605307,
+       "delta": -3.004
+      },
+      {
+       "group": "no_sl_rate",
+       "contribution": 0.696234,
+       "delta": -3.6101
+      },
+      {
+       "group": "leverage_used_p95",
+       "contribution": 0.866113,
+       "delta": -4.8752
+      },
+      {
+       "group": "chase_rate",
+       "contribution": 2.925906,
+       "delta": -39.0614
+      }
+     ]
+    }
+   },
+   "final_score": {
+    "label": "Final score: 0.5 x Layer A + 0.5 x Layer B",
+    "status": "scored",
+    "reason": null,
+    "value": 92.05,
+    "weights": {
+     "rule_score": 0.5,
+     "outcome_score": 0.5
+    },
+    "band": {
+     "low": 73.27,
+     "high": 73.27,
+     "percentiles": [
+      5,
+      95
+     ],
+     "resamples": 50,
+     "used": 50,
+     "seed": 20261224,
+     "method": "day-block bootstrap of the closed trades (days drawn from all trading days)",
+     "reason": null
+    },
+    "grade": "A",
+    "grade_scale": [
+     {
+      "grade": "A",
+      "from": 80.0
+     },
+     {
+      "grade": "B",
+      "from": 65.0
+     },
+     {
+      "grade": "C",
+      "from": 50.0
+     },
+     {
+      "grade": "D",
+      "from": 35.0
+     },
+     {
+      "grade": "E",
+      "from": null
+     }
+    ]
+   },
+   "confidence": "full"
+  },
+  "weak_points": {
+   "status": "assessed",
+   "reason": null,
+   "starting_balance": 100000.0,
+   "segments": {
+    "status": "tested",
+    "reason": null,
+    "eligible": 2,
+    "below_rest": 1,
+    "significant_before_bh": 1,
+    "significant_after_bh": 1,
+    "kept": 1,
+    "kept_after_large_rule": 0,
+    "dropped_not_stable": [],
+    "r_excluded": 0
+   },
+   "items": [],
+   "not_shown": 0,
+   "dropped_below_large_rule": [
+    "segment:direction:short"
+   ],
+   "rule_score": [],
+   "note": "A weak point's own what-if is a hindsight estimate: its trades were chosen after the fact, so removing them overstates the gain. No prices were simulated and no new trades were added."
+  },
+  "what_if": [
+   {
+    "rule": "fixed_1pct_risk",
+    "advice_key": "whatif_fixed_1pct_risk",
+    "status": "computed",
+    "reason": null,
+    "trades_affected": 40,
+    "net_pnl_before": -40.0,
+    "net_pnl_after": -3972.0,
+    "max_drawdown_before": 0.0004,
+    "max_drawdown_after": 0.0436,
+    "approximation": true,
+    "note": "estimate: other trades assumed unchanged",
+    "trades_unchanged_no_risk": 0
+   },
+   {
+    "rule": "no_trade_30min_after_loss",
+    "advice_key": "whatif_no_trade_30min_after_loss",
+    "status": "computed",
+    "reason": null,
+    "trades_affected": 0,
+    "net_pnl_before": -40.0,
+    "net_pnl_after": -40.0,
+    "max_drawdown_before": 0.0004,
+    "max_drawdown_after": 0.0004,
+    "approximation": false,
+    "note": "estimate: other trades assumed unchanged"
+   }
+  ]
+ },
+ "bursts": {
+  "trader_type": {
+   "status": "classified",
+   "reason": null,
+   "label": "Mixed / unclear profile",
+   "top_type": "revenge",
+   "top_probability": 0.815567,
+   "unclear": true,
+   "unclear_reasons": [
+    "out_of_distribution"
+   ],
+   "probabilities": {
+    "conservative": 0.04487,
+    "disciplined": 0.033978,
+    "aggressive": 0.020846,
+    "gambler": 0.009779,
+    "revenge": 0.815567,
+    "martingale": 0.02576,
+    "overtrader": 0.032802,
+    "novice": 0.016398
+   },
+   "model": {
+    "id": "trader-type-v1",
+    "runtime_sha256": "48ebe245892faf54bf9d91c3d10bb891c0131cc33e05abe132fd91f40af8472b",
+    "floor": 0.005
+   },
+   "style_change": {
+    "status": "not_detected",
+    "reason": "half_unclear",
+    "early": {
+     "top_type": "revenge",
+     "top_probability": 0.867829
+    },
+    "recent": {
+     "top_type": "revenge",
+     "top_probability": 0.870952
+    }
+   }
+  },
+  "scores": {
+   "rule_score": {
+    "label": "Layer A: the rule-based part of the score, not the final score",
+    "config": {
+     "version": "score_v3",
+     "sha256": "20631ebaa7863ce809762a30a2e73952b0d8efdfc37e52adf9a676e7f985565e"
+    },
+    "status": "scored",
+    "reason": null,
+    "confidence": "full",
+    "trades": 120,
+    "total": 75.77,
+    "total_before_caps": 75.77,
+    "axes": {
+     "risk": {
+      "score": 93.75,
+      "weight": 30,
+      "effective_weight": 0.3,
+      "features": {
+       "no_sl_rate": 50.0,
+       "risk_pct_median": 100.0,
+       "risk_pct_p95": 100.0,
+       "max_loss_pct": 100.0,
+       "loss_beyond_sl_rate": 100.0,
+       "max_drawdown": 100.0,
+       "exposure_peak": 100.0,
+       "leverage_used_p95": 100.0
+      },
+      "reason": null
+     },
+     "discipline": {
+      "score": 89.86,
+      "weight": 20,
+      "effective_weight": 0.2,
+      "features": {
+       "risk_cv": 49.28,
+       "trades_per_day_cv": 100.0,
+       "disposition_ratio": 100.0,
+       "hour_entropy": 100.0,
+       "weekend_hold_rate": 100.0
+      },
+      "reason": null
+     },
+     "psychology": {
+      "score": 20.0,
+      "weight": 20,
+      "effective_weight": 0.2,
+      "features": {
+       "size_after_loss": 0.0,
+       "reentry_gap_after_loss": 0.0,
+       "martingale_index": 0.0,
+       "pnl_after_loss": 100.0,
+       "same_side_reentry": 0.0
+      },
+      "reason": null
+     },
+     "entry_quality": {
+      "score": 100.0,
+      "weight": 15,
+      "effective_weight": 0.15,
+      "features": {
+       "spread_cost_r": 100.0
+      },
+      "reason": null
+     },
+     "performance": {
+      "score": 71.15,
+      "weight": 15,
+      "effective_weight": 0.15,
+      "features": {
+       "profit_factor": 100.0,
+       "expectancy_r": 61.11,
+       "sharpe_trade": 73.5,
+       "skill_vs_random": 50.0
+      },
+      "reason": null
+     }
+    },
+    "caps_applied": [],
+    "points_lost": [
+     {
+      "feature": "martingale_index",
+      "axis": "psychology",
+      "points": 0.0,
+      "effective_weight": 0.04,
+      "points_lost": 4.0
+     },
+     {
+      "feature": "reentry_gap_after_loss",
+      "axis": "psychology",
+      "points": 0.0,
+      "effective_weight": 0.04,
+      "points_lost": 4.0
+     },
+     {
+      "feature": "same_side_reentry",
+      "axis": "psychology",
+      "points": 0.0,
+      "effective_weight": 0.04,
+      "points_lost": 4.0
+     },
+     {
+      "feature": "size_after_loss",
+      "axis": "psychology",
+      "points": 0.0,
+      "effective_weight": 0.04,
+      "points_lost": 4.0
+     },
+     {
+      "feature": "risk_cv",
+      "axis": "discipline",
+      "points": 49.28,
+      "effective_weight": 0.04,
+      "points_lost": 2.03
+     },
+     {
+      "feature": "no_sl_rate",
+      "axis": "risk",
+      "points": 50.0,
+      "effective_weight": 0.0375,
+      "points_lost": 1.88
+     },
+     {
+      "feature": "skill_vs_random",
+      "axis": "performance",
+      "points": 50.0,
+      "effective_weight": 0.0375,
+      "points_lost": 1.88
+     },
+     {
+      "feature": "expectancy_r",
+      "axis": "performance",
+      "points": 61.11,
+      "effective_weight": 0.0375,
+      "points_lost": 1.46
+     },
+     {
+      "feature": "sharpe_trade",
+      "axis": "performance",
+      "points": 73.5,
+      "effective_weight": 0.0375,
+      "points_lost": 0.99
+     },
+     {
+      "feature": "disposition_ratio",
+      "axis": "discipline",
+      "points": 100.0,
+      "effective_weight": 0.04,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "exposure_peak",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "hour_entropy",
+      "axis": "discipline",
+      "points": 100.0,
+      "effective_weight": 0.04,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "leverage_used_p95",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "loss_beyond_sl_rate",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "max_drawdown",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "max_loss_pct",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "pnl_after_loss",
+      "axis": "psychology",
+      "points": 100.0,
+      "effective_weight": 0.04,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "profit_factor",
+      "axis": "performance",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "risk_pct_median",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "risk_pct_p95",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "spread_cost_r",
+      "axis": "entry_quality",
+      "points": 100.0,
+      "effective_weight": 0.15,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "trades_per_day_cv",
+      "axis": "discipline",
+      "points": 100.0,
+      "effective_weight": 0.04,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "weekend_hold_rate",
+      "axis": "discipline",
+      "points": 100.0,
+      "effective_weight": 0.04,
+      "points_lost": 0.0
+     }
+    ]
+   },
+   "outcome_score": {
+    "label": "Layer B: 100 x the modelled probability of a good outcome over 6 months",
+    "status": "scored",
+    "reason": null,
+    "value": 99.27,
+    "p_good": 0.992728,
+    "target": "good = over the next 6 months the closed-balance drawdown stays at or below 30% and the net return is above 0; a blown account is not good (synthetic outcomes, generator v1.3)",
+    "model": {
+     "id": "layer-b-v1.1",
+     "runtime_sha256": "af787d371088e5cfbb3fb8f8d0150a34da37d3d78597248f2c16ff1c34f0c96c"
+    },
+    "contributions": {
+     "unit": "log-odds",
+     "intercept": -2.271495,
+     "offset": 0.638238,
+     "logit": 4.916465,
+     "groups": [
+      {
+       "group": "style",
+       "contribution": -0.70704,
+       "delta": 0.3673
+      },
+      {
+       "group": "tilt_score",
+       "contribution": -0.464869,
+       "delta": 0.2691
+      },
+      {
+       "group": "trades_per_day_cv",
+       "contribution": -0.332808,
+       "delta": 0.2048
+      },
+      {
+       "group": "exposure_peak",
+       "contribution": -0.238953,
+       "delta": 0.1537
+      },
+      {
+       "group": "same_side_reentry",
+       "contribution": -0.200663,
+       "delta": 0.1314
+      },
+      {
+       "group": "profit_factor",
+       "contribution": -0.11222,
+       "delta": 0.0767
+      },
+      {
+       "group": "reentry_gap_after_loss",
+       "contribution": -0.107497,
+       "delta": 0.0736
+      },
+      {
+       "group": "early_close_rate",
+       "contribution": -0.084239,
+       "delta": 0.0584
+      },
+      {
+       "group": "median_hold_minutes",
+       "contribution": -0.081937,
+       "delta": 0.0568
+      },
+      {
+       "group": "news_entry_rate",
+       "contribution": -0.046246,
+       "delta": 0.0326
+      },
+      {
+       "group": "realised_payoff",
+       "contribution": -0.035783,
+       "delta": 0.0254
+      },
+      {
+       "group": "max_loss_pct",
+       "contribution": -0.024798,
+       "delta": 0.0177
+      },
+      {
+       "group": "expectancy_r",
+       "contribution": -0.002402,
+       "delta": 0.0017
+      },
+      {
+       "group": "trend_alignment",
+       "contribution": 0.000568,
+       "delta": -0.0004
+      },
+      {
+       "group": "mfe_r",
+       "contribution": 0.005537,
+       "delta": -0.004
+      },
+      {
+       "group": "breakeven_wr",
+       "contribution": 0.006537,
+       "delta": -0.0047
+      },
+      {
+       "group": "overconfidence",
+       "contribution": 0.00915,
+       "delta": -0.0066
+      },
+      {
+       "group": "loss_beyond_sl_rate",
+       "contribution": 0.012013,
+       "delta": -0.0087
+      },
+      {
+       "group": "planned_rr_median",
+       "contribution": 0.014422,
+       "delta": -0.0105
+      },
+      {
+       "group": "mae_r",
+       "contribution": 0.018344,
+       "delta": -0.0134
+      },
+      {
+       "group": "weekend_hold_rate",
+       "contribution": 0.018767,
+       "delta": -0.0137
+      },
+      {
+       "group": "tp_hit_rate",
+       "contribution": 0.023702,
+       "delta": -0.0173
+      },
+      {
+       "group": "risk_cv",
+       "contribution": 0.036258,
+       "delta": -0.0266
+      },
+      {
+       "group": "pnl_after_loss",
+       "contribution": 0.074602,
+       "delta": -0.0559
+      },
+      {
+       "group": "size_after_loss",
+       "contribution": 0.084568,
+       "delta": -0.0637
+      },
+      {
+       "group": "trades_per_day_mean",
+       "contribution": 0.094603,
+       "delta": -0.0716
+      },
+      {
+       "group": "spread_cost_r",
+       "contribution": 0.095911,
+       "delta": -0.0726
+      },
+      {
+       "group": "main_session",
+       "contribution": 0.103237,
+       "delta": -0.0784
+      },
+      {
+       "group": "long_share",
+       "contribution": 0.108493,
+       "delta": -0.0827
+      },
+      {
+       "group": "trades_per_day_max",
+       "contribution": 0.11427,
+       "delta": -0.0873
+      },
+      {
+       "group": "disposition_ratio",
+       "contribution": 0.116984,
+       "delta": -0.0895
+      },
+      {
+       "group": "entry_efficiency",
+       "contribution": 0.126848,
+       "delta": -0.0975
+      },
+      {
+       "group": "hour_entropy",
+       "contribution": 0.154069,
+       "delta": -0.1201
+      },
+      {
+       "group": "sharpe_trade",
+       "contribution": 0.179498,
+       "delta": -0.1417
+      },
+      {
+       "group": "return_concentration",
+       "contribution": 0.2107,
+       "delta": -0.169
+      },
+      {
+       "group": "risk_pct_median",
+       "contribution": 0.33504,
+       "delta": -0.2865
+      },
+      {
+       "group": "martingale_index",
+       "contribution": 0.376652,
+       "delta": -0.3291
+      },
+      {
+       "group": "risk_pct_p95",
+       "contribution": 0.378561,
+       "delta": -0.3311
+      },
+      {
+       "group": "no_sl_rate",
+       "contribution": 0.430889,
+       "delta": -0.3873
+      },
+      {
+       "group": "exit_efficiency",
+       "contribution": 0.552419,
+       "delta": -0.5295
+      },
+      {
+       "group": "max_drawdown",
+       "contribution": 0.605307,
+       "delta": -0.5969
+      },
+      {
+       "group": "leverage_used_p95",
+       "contribution": 0.849399,
+       "delta": -0.9567
+      },
+      {
+       "group": "win_rate",
+       "contribution": 0.925923,
+       "delta": -1.0882
+      },
+      {
+       "group": "chase_rate",
+       "contribution": 2.925906,
+       "delta": -11.2926
+      }
+     ]
+    }
+   },
+   "final_score": {
+    "label": "Final score: 0.5 x Layer A + 0.5 x Layer B",
+    "status": "scored",
+    "reason": null,
+    "value": 87.52,
+    "weights": {
+     "rule_score": 0.5,
+     "outcome_score": 0.5
+    },
+    "band": {
+     "low": 80.02,
+     "high": 83.12,
+     "percentiles": [
+      5,
+      95
+     ],
+     "resamples": 50,
+     "used": 50,
+     "seed": 20261224,
+     "method": "day-block bootstrap of the closed trades (days drawn from the same weekday)",
+     "reason": null
+    },
+    "grade": "A",
+    "grade_scale": [
+     {
+      "grade": "A",
+      "from": 80.0
+     },
+     {
+      "grade": "B",
+      "from": 65.0
+     },
+     {
+      "grade": "C",
+      "from": 50.0
+     },
+     {
+      "grade": "D",
+      "from": 35.0
+     },
+     {
+      "grade": "E",
+      "from": null
+     }
+    ]
+   },
+   "confidence": "full"
+  },
+  "weak_points": {
+   "status": "assessed",
+   "reason": null,
+   "starting_balance": 5000.0,
+   "segments": {
+    "status": "tested",
+    "reason": null,
+    "eligible": 12,
+    "below_rest": 7,
+    "significant_before_bh": 1,
+    "significant_after_bh": 1,
+    "kept": 1,
+    "kept_after_large_rule": 1,
+    "dropped_not_stable": [],
+    "r_excluded": 0
+   },
+   "items": [
+    {
+     "id": "segment:volume:at_or_below_median",
+     "kind": "segment",
+     "tier": "behavioural",
+     "advice_key": "seg_volume_at_or_below_median",
+     "title": "Trades at or below your usual size",
+     "detectors": [],
+     "evidence": {
+      "trades": 90,
+      "trade_ids": [
+       "0",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "8",
+       "9",
+       "11",
+       "12",
+       "14",
+       "15",
+       "16",
+       "17",
+       "18",
+       "20",
+       "21",
+       "23",
+       "24",
+       "26",
+       "27",
+       "28",
+       "29",
+       "30",
+       "32",
+       "33",
+       "35",
+       "36",
+       "38",
+       "39",
+       "40",
+       "41",
+       "42",
+       "44",
+       "45",
+       "47",
+       "48",
+       "50",
+       "51",
+       "52",
+       "53",
+       "54",
+       "56",
+       "57",
+       "59",
+       "60",
+       "62",
+       "63",
+       "64",
+       "65",
+       "66",
+       "68",
+       "69",
+       "71",
+       "72",
+       "74",
+       "75",
+       "76",
+       "77",
+       "78",
+       "80",
+       "81",
+       "83",
+       "84",
+       "86",
+       "87",
+       "88",
+       "89",
+       "90",
+       "92",
+       "93",
+       "95",
+       "96",
+       "98",
+       "99",
+       "100",
+       "101",
+       "102",
+       "104",
+       "105",
+       "107",
+       "108",
+       "110",
+       "111",
+       "112",
+       "113",
+       "114",
+       "116",
+       "117",
+       "119"
+      ],
+      "net_pnl": -110.0,
+      "net_pnl_share_of_start": -0.022,
+      "mean_r": -0.1222,
+      "rest_mean_r": 0.6333,
+      "relative_money": -1460.0,
+      "final_balance_without": 7450.0,
+      "segments": [
+       {
+        "segment": "volume:at_or_below_median",
+        "title": "Trades at or below your usual size",
+        "trades": 90,
+        "rest_trades": 30,
+        "mean_r": -0.1222,
+        "rest_mean_r": 0.6333,
+        "p_value": 0.001,
+        "p_adjusted": 0.004,
+        "net_pnl": -110.0
+       }
+      ]
+     },
+     "validation_status": [],
+     "what_if": {
+      "hindsight_estimate": true,
+      "skip": {
+       "final_balance_before": 7340.0,
+       "final_balance_after": 7450.0,
+       "max_drawdown_before": 0.0018,
+       "max_drawdown_after": 0.0
+      },
+      "skip_reason": null,
+      "size_cap": null
+     }
+    }
+   ],
+   "not_shown": 0,
+   "dropped_below_large_rule": [],
+   "rule_score": [],
+   "note": "A weak point's own what-if is a hindsight estimate: its trades were chosen after the fact, so removing them overstates the gain. No prices were simulated and no new trades were added."
+  },
+  "what_if": [
+   {
+    "rule": "fixed_1pct_risk",
+    "advice_key": "whatif_fixed_1pct_risk",
+    "status": "computed",
+    "reason": null,
+    "trades_affected": 120,
+    "net_pnl_before": 340.0,
+    "net_pnl_after": 485.0,
+    "max_drawdown_before": 0.0018,
+    "max_drawdown_after": 0.009,
+    "approximation": true,
+    "note": "estimate: other trades assumed unchanged",
+    "trades_unchanged_no_risk": 0
+   },
+   {
+    "rule": "no_trade_30min_after_loss",
+    "advice_key": "whatif_no_trade_30min_after_loss",
+    "status": "computed",
+    "reason": null,
+    "trades_affected": 30,
+    "net_pnl_before": 340.0,
+    "net_pnl_after": -110.0,
+    "max_drawdown_before": 0.0018,
+    "max_drawdown_after": 0.0195,
+    "approximation": false,
+    "note": "estimate: other trades assumed unchanged"
+   }
+  ]
+ },
+ "short": {
+  "trader_type": {
+   "status": "classified",
+   "reason": null,
+   "label": "overtrader",
+   "top_type": "overtrader",
+   "top_probability": 0.772819,
+   "unclear": false,
+   "unclear_reasons": [],
+   "probabilities": {
+    "conservative": 0.053447,
+    "disciplined": 0.0384,
+    "aggressive": 0.01332,
+    "gambler": 0.025313,
+    "revenge": 0.004989,
+    "martingale": 0.073179,
+    "overtrader": 0.772819,
+    "novice": 0.018532
+   },
+   "model": {
+    "id": "trader-type-v1",
+    "runtime_sha256": "48ebe245892faf54bf9d91c3d10bb891c0131cc33e05abe132fd91f40af8472b",
+    "floor": 0.005
+   },
+   "style_change": {
+    "status": "not_assessed",
+    "reason": "too_few_trades",
+    "early": null,
+    "recent": null
+   }
+  },
+  "scores": {
+   "rule_score": {
+    "label": "Layer A: the rule-based part of the score, not the final score",
+    "config": {
+     "version": "score_v3",
+     "sha256": "20631ebaa7863ce809762a30a2e73952b0d8efdfc37e52adf9a676e7f985565e"
+    },
+    "status": "scored",
+    "reason": null,
+    "confidence": "low",
+    "trades": 12,
+    "total": 85.22,
+    "total_before_caps": 85.22,
+    "axes": {
+     "risk": {
+      "score": 100.0,
+      "weight": 30,
+      "effective_weight": 0.3,
+      "features": {
+       "no_sl_rate": 100.0,
+       "risk_pct_median": 100.0,
+       "risk_pct_p95": 100.0,
+       "max_loss_pct": 100.0,
+       "max_drawdown": 100.0,
+       "exposure_peak": 100.0,
+       "leverage_used_p95": 100.0
+      },
+      "reason": null
+     },
+     "discipline": {
+      "score": 84.84,
+      "weight": 20,
+      "effective_weight": 0.2,
+      "features": {
+       "risk_cv": 100.0,
+       "hour_entropy": 54.53,
+       "weekend_hold_rate": 100.0
+      },
+      "reason": null
+     },
+     "psychology": {
+      "score": 100.0,
+      "weight": 20,
+      "effective_weight": 0.2,
+      "features": {
+       "martingale_index": 100.0
+      },
+      "reason": null
+     },
+     "entry_quality": {
+      "score": 100.0,
+      "weight": 15,
+      "effective_weight": 0.15,
+      "features": {
+       "spread_cost_r": 100.0
+      },
+      "reason": null
+     },
+     "performance": {
+      "score": 21.67,
+      "weight": 15,
+      "effective_weight": 0.15,
+      "features": {
+       "profit_factor": 0.0,
+       "expectancy_r": 36.67,
+       "sharpe_trade": 0.0,
+       "skill_vs_random": 50.0
+      },
+      "reason": null
+     }
+    },
+    "caps_applied": [],
+    "points_lost": [
+     {
+      "feature": "profit_factor",
+      "axis": "performance",
+      "points": 0.0,
+      "effective_weight": 0.0375,
+      "points_lost": 3.75
+     },
+     {
+      "feature": "sharpe_trade",
+      "axis": "performance",
+      "points": 0.0,
+      "effective_weight": 0.0375,
+      "points_lost": 3.75
+     },
+     {
+      "feature": "hour_entropy",
+      "axis": "discipline",
+      "points": 54.53,
+      "effective_weight": 0.0667,
+      "points_lost": 3.03
+     },
+     {
+      "feature": "expectancy_r",
+      "axis": "performance",
+      "points": 36.67,
+      "effective_weight": 0.0375,
+      "points_lost": 2.37
+     },
+     {
+      "feature": "skill_vs_random",
+      "axis": "performance",
+      "points": 50.0,
+      "effective_weight": 0.0375,
+      "points_lost": 1.88
+     },
+     {
+      "feature": "exposure_peak",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0429,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "leverage_used_p95",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0429,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "martingale_index",
+      "axis": "psychology",
+      "points": 100.0,
+      "effective_weight": 0.2,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "max_drawdown",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0429,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "max_loss_pct",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0429,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "no_sl_rate",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0429,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "risk_cv",
+      "axis": "discipline",
+      "points": 100.0,
+      "effective_weight": 0.0667,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "risk_pct_median",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0429,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "risk_pct_p95",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.0429,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "spread_cost_r",
+      "axis": "entry_quality",
+      "points": 100.0,
+      "effective_weight": 0.15,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "weekend_hold_rate",
+      "axis": "discipline",
+      "points": 100.0,
+      "effective_weight": 0.0667,
+      "points_lost": 0.0
+     }
+    ]
+   },
+   "outcome_score": {
+    "label": "Layer B: 100 x the modelled probability of a good outcome over 6 months",
+    "status": "scored",
+    "reason": null,
+    "value": 80.88,
+    "p_good": 0.808815,
+    "target": "good = over the next 6 months the closed-balance drawdown stays at or below 30% and the net return is above 0; a blown account is not good (synthetic outcomes, generator v1.3)",
+    "model": {
+     "id": "layer-b-v1.1",
+     "runtime_sha256": "af787d371088e5cfbb3fb8f8d0150a34da37d3d78597248f2c16ff1c34f0c96c"
+    },
+    "contributions": {
+     "unit": "log-odds",
+     "intercept": -2.271495,
+     "offset": 0.638238,
+     "logit": 1.442329,
+     "groups": [
+      {
+       "group": "style",
+       "contribution": -0.70704,
+       "delta": 8.6795
+      },
+      {
+       "group": "win_rate",
+       "contribution": -0.646742,
+       "delta": 8.1021
+      },
+      {
+       "group": "sharpe_trade",
+       "contribution": -0.615071,
+       "delta": 7.7878
+      },
+      {
+       "group": "tilt_score",
+       "contribution": -0.464869,
+       "delta": 6.1889
+      },
+      {
+       "group": "disposition_ratio",
+       "contribution": -0.316475,
+       "delta": 4.4245
+      },
+      {
+       "group": "size_after_loss",
+       "contribution": -0.251778,
+       "delta": 3.5949
+      },
+      {
+       "group": "exposure_peak",
+       "contribution": -0.240433,
+       "delta": 3.4455
+      },
+      {
+       "group": "martingale_index",
+       "contribution": -0.200232,
+       "delta": 2.9068
+      },
+      {
+       "group": "breakeven_wr",
+       "contribution": -0.163746,
+       "delta": 2.4051
+      },
+      {
+       "group": "trades_per_day_mean",
+       "contribution": -0.153634,
+       "delta": 2.2638
+      },
+      {
+       "group": "trades_per_day_cv",
+       "contribution": -0.141612,
+       "delta": 2.0947
+      },
+      {
+       "group": "trades_per_day_max",
+       "contribution": -0.126051,
+       "delta": 1.8738
+      },
+      {
+       "group": "pnl_after_loss",
+       "contribution": -0.124441,
+       "delta": 1.8508
+      },
+      {
+       "group": "realised_payoff",
+       "contribution": -0.101522,
+       "delta": 1.5209
+      },
+      {
+       "group": "early_close_rate",
+       "contribution": -0.084239,
+       "delta": 1.2689
+      },
+      {
+       "group": "median_hold_minutes",
+       "contribution": -0.083181,
+       "delta": 1.2533
+      },
+      {
+       "group": "main_session",
+       "contribution": -0.055742,
+       "delta": 0.8472
+      },
+      {
+       "group": "news_entry_rate",
+       "contribution": -0.046246,
+       "delta": 0.7049
+      },
+      {
+       "group": "hour_entropy",
+       "contribution": -0.040743,
+       "delta": 0.6221
+      },
+      {
+       "group": "loss_beyond_sl_rate",
+       "contribution": -0.030312,
+       "delta": 0.4643
+      },
+      {
+       "group": "max_loss_pct",
+       "contribution": -0.024798,
+       "delta": 0.3805
+      },
+      {
+       "group": "trend_alignment",
+       "contribution": 0.000568,
+       "delta": -0.0088
+      },
+      {
+       "group": "expectancy_r",
+       "contribution": 0.002382,
+       "delta": -0.0369
+      },
+      {
+       "group": "mfe_r",
+       "contribution": 0.005537,
+       "delta": -0.0858
+      },
+      {
+       "group": "overconfidence",
+       "contribution": 0.00915,
+       "delta": -0.1419
+      },
+      {
+       "group": "planned_rr_median",
+       "contribution": 0.014422,
+       "delta": -0.224
+      },
+      {
+       "group": "mae_r",
+       "contribution": 0.018344,
+       "delta": -0.2853
+      },
+      {
+       "group": "weekend_hold_rate",
+       "contribution": 0.018767,
+       "delta": -0.2919
+      },
+      {
+       "group": "tp_hit_rate",
+       "contribution": 0.023702,
+       "delta": -0.3692
+      },
+      {
+       "group": "spread_cost_r",
+       "contribution": 0.095911,
+       "delta": -1.5272
+      },
+      {
+       "group": "same_side_reentry",
+       "contribution": 0.108023,
+       "delta": -1.7263
+      },
+      {
+       "group": "long_share",
+       "contribution": 0.108493,
+       "delta": -1.7341
+      },
+      {
+       "group": "entry_efficiency",
+       "contribution": 0.126848,
+       "delta": -2.0386
+      },
+      {
+       "group": "profit_factor",
+       "contribution": 0.158478,
+       "delta": -2.571
+      },
+      {
+       "group": "risk_cv",
+       "contribution": 0.181882,
+       "delta": -2.9712
+      },
+      {
+       "group": "return_concentration",
+       "contribution": 0.186361,
+       "delta": -3.0484
+      },
+      {
+       "group": "reentry_gap_after_loss",
+       "contribution": 0.258376,
+       "delta": -4.3157
+      },
+      {
+       "group": "risk_pct_median",
+       "contribution": 0.34068,
+       "delta": -5.8246
+      },
+      {
+       "group": "risk_pct_p95",
+       "contribution": 0.390593,
+       "delta": -6.7707
+      },
+      {
+       "group": "exit_efficiency",
+       "contribution": 0.552419,
+       "delta": -9.9943
+      },
+      {
+       "group": "max_drawdown",
+       "contribution": 0.605307,
+       "delta": -11.0977
+      },
+      {
+       "group": "no_sl_rate",
+       "contribution": 0.696234,
+       "delta": -13.0488
+      },
+      {
+       "group": "leverage_used_p95",
+       "contribution": 0.866113,
+       "delta": -16.8619
+      },
+      {
+       "group": "chase_rate",
+       "contribution": 2.925906,
+       "delta": -62.3927
+      }
+     ]
+    }
+   },
+   "final_score": {
+    "label": "Final score: 0.5 x Layer A + 0.5 x Layer B",
+    "status": "scored",
+    "reason": null,
+    "value": 83.05,
+    "weights": {
+     "rule_score": 0.5,
+     "outcome_score": 0.5
+    },
+    "band": {
+     "low": 58.08,
+     "high": 65.07,
+     "percentiles": [
+      5,
+      95
+     ],
+     "resamples": 50,
+     "used": 38,
+     "seed": 20261224,
+     "method": "day-block bootstrap of the closed trades (days drawn from all trading days)",
+     "reason": null
+    },
+    "grade": "A",
+    "grade_scale": [
+     {
+      "grade": "A",
+      "from": 80.0
+     },
+     {
+      "grade": "B",
+      "from": 65.0
+     },
+     {
+      "grade": "C",
+      "from": 50.0
+     },
+     {
+      "grade": "D",
+      "from": 35.0
+     },
+     {
+      "grade": "E",
+      "from": null
+     }
+    ]
+   },
+   "confidence": "low"
+  },
+  "weak_points": {
+   "status": "assessed",
+   "reason": null,
+   "starting_balance": 10000.0,
+   "segments": {
+    "status": "not_tested",
+    "reason": "too_few_trades",
+    "eligible": 0,
+    "below_rest": 0,
+    "significant_before_bh": 0,
+    "significant_after_bh": 0,
+    "kept": 0,
+    "kept_after_large_rule": 0,
+    "dropped_not_stable": [],
+    "r_excluded": 0
+   },
+   "items": [
+    {
+     "id": "model:sharpe_trade",
+     "kind": "model",
+     "tier": "model",
+     "advice_key": "model_sharpe_trade",
+     "title": "sharpe_trade lowers your outcome score compared with the average training trader",
+     "detectors": [],
+     "evidence": {
+      "group": "sharpe_trade",
+      "contribution_log_odds": -0.6151,
+      "outcome_score_points": 7.79,
+      "value": -0.5416
+     },
+     "validation_status": [],
+     "what_if": null
+    },
+    {
+     "id": "model:tilt_score",
+     "kind": "model",
+     "tier": "model",
+     "advice_key": "model_tilt_score",
+     "title": "tilt_score lowers your outcome score compared with the average training trader",
+     "detectors": [],
+     "evidence": {
+      "group": "tilt_score",
+      "contribution_log_odds": -0.4649,
+      "outcome_score_points": 6.19,
+      "value": null
+     },
+     "validation_status": [],
+     "what_if": null
+    }
+   ],
+   "not_shown": 0,
+   "dropped_below_large_rule": [],
+   "rule_score": [],
+   "note": "A weak point's own what-if is a hindsight estimate: its trades were chosen after the fact, so removing them overstates the gain. No prices were simulated and no new trades were added."
+  },
+  "what_if": [
+   {
+    "rule": "fixed_1pct_risk",
+    "advice_key": "whatif_fixed_1pct_risk",
+    "status": "computed",
+    "reason": null,
+    "trades_affected": 12,
+    "net_pnl_before": -16.0,
+    "net_pnl_after": -160.0,
+    "max_drawdown_before": 0.0018,
+    "max_drawdown_after": 0.018,
+    "approximation": true,
+    "note": "estimate: other trades assumed unchanged",
+    "trades_unchanged_no_risk": 0
+   },
+   {
+    "rule": "no_trade_30min_after_loss",
+    "advice_key": "whatif_no_trade_30min_after_loss",
+    "status": "computed",
+    "reason": null,
+    "trades_affected": 0,
+    "net_pnl_before": -16.0,
+    "net_pnl_after": -16.0,
+    "max_drawdown_before": 0.0018,
+    "max_drawdown_after": 0.0018,
+    "approximation": false,
+    "note": "estimate: other trades assumed unchanged"
+   }
+  ]
+ },
+ "no_balance": {
+  "trader_type": {
+   "status": "classified",
+   "reason": null,
+   "label": "Mixed / unclear profile",
+   "top_type": "revenge",
+   "top_probability": 0.684993,
+   "unclear": true,
+   "unclear_reasons": [
+    "out_of_distribution"
+   ],
+   "probabilities": {
+    "conservative": 0.046894,
+    "disciplined": 0.028672,
+    "aggressive": 0.01759,
+    "gambler": 0.030366,
+    "revenge": 0.684993,
+    "martingale": 0.085591,
+    "overtrader": 0.074542,
+    "novice": 0.031352
+   },
+   "model": {
+    "id": "trader-type-v1",
+    "runtime_sha256": "48ebe245892faf54bf9d91c3d10bb891c0131cc33e05abe132fd91f40af8472b",
+    "floor": 0.005
+   },
+   "style_change": {
+    "status": "not_detected",
+    "reason": "half_unclear",
+    "early": {
+     "top_type": "revenge",
+     "top_probability": 0.810278
+    },
+    "recent": {
+     "top_type": "revenge",
+     "top_probability": 0.810278
+    }
+   }
+  },
+  "scores": {
+   "rule_score": {
+    "label": "Layer A: the rule-based part of the score, not the final score",
+    "config": {
+     "version": "score_v3",
+     "sha256": "20631ebaa7863ce809762a30a2e73952b0d8efdfc37e52adf9a676e7f985565e"
+    },
+    "status": "scored",
+    "reason": null,
+    "confidence": "full",
+    "trades": 120,
+    "total": 72.17,
+    "total_before_caps": 72.17,
+    "axes": {
+     "risk": {
+      "score": 75.0,
+      "weight": 30,
+      "effective_weight": 0.3,
+      "features": {
+       "no_sl_rate": 50.0,
+       "loss_beyond_sl_rate": 100.0
+      },
+      "reason": null
+     },
+     "discipline": {
+      "score": 100.0,
+      "weight": 20,
+      "effective_weight": 0.2,
+      "features": {
+       "trades_per_day_cv": 100.0,
+       "disposition_ratio": 100.0,
+       "hour_entropy": 100.0,
+       "weekend_hold_rate": 100.0
+      },
+      "reason": null
+     },
+     "psychology": {
+      "score": 20.0,
+      "weight": 20,
+      "effective_weight": 0.2,
+      "features": {
+       "size_after_loss": 0.0,
+       "reentry_gap_after_loss": 0.0,
+       "martingale_index": 0.0,
+       "pnl_after_loss": 100.0,
+       "same_side_reentry": 0.0
+      },
+      "reason": null
+     },
+     "entry_quality": {
+      "score": 100.0,
+      "weight": 15,
+      "effective_weight": 0.15,
+      "features": {
+       "spread_cost_r": 100.0
+      },
+      "reason": null
+     },
+     "performance": {
+      "score": 71.15,
+      "weight": 15,
+      "effective_weight": 0.15,
+      "features": {
+       "profit_factor": 100.0,
+       "expectancy_r": 61.11,
+       "sharpe_trade": 73.5,
+       "skill_vs_random": 50.0
+      },
+      "reason": null
+     }
+    },
+    "caps_applied": [],
+    "points_lost": [
+     {
+      "feature": "no_sl_rate",
+      "axis": "risk",
+      "points": 50.0,
+      "effective_weight": 0.15,
+      "points_lost": 7.5
+     },
+     {
+      "feature": "martingale_index",
+      "axis": "psychology",
+      "points": 0.0,
+      "effective_weight": 0.04,
+      "points_lost": 4.0
+     },
+     {
+      "feature": "reentry_gap_after_loss",
+      "axis": "psychology",
+      "points": 0.0,
+      "effective_weight": 0.04,
+      "points_lost": 4.0
+     },
+     {
+      "feature": "same_side_reentry",
+      "axis": "psychology",
+      "points": 0.0,
+      "effective_weight": 0.04,
+      "points_lost": 4.0
+     },
+     {
+      "feature": "size_after_loss",
+      "axis": "psychology",
+      "points": 0.0,
+      "effective_weight": 0.04,
+      "points_lost": 4.0
+     },
+     {
+      "feature": "skill_vs_random",
+      "axis": "performance",
+      "points": 50.0,
+      "effective_weight": 0.0375,
+      "points_lost": 1.88
+     },
+     {
+      "feature": "expectancy_r",
+      "axis": "performance",
+      "points": 61.11,
+      "effective_weight": 0.0375,
+      "points_lost": 1.46
+     },
+     {
+      "feature": "sharpe_trade",
+      "axis": "performance",
+      "points": 73.5,
+      "effective_weight": 0.0375,
+      "points_lost": 0.99
+     },
+     {
+      "feature": "disposition_ratio",
+      "axis": "discipline",
+      "points": 100.0,
+      "effective_weight": 0.05,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "hour_entropy",
+      "axis": "discipline",
+      "points": 100.0,
+      "effective_weight": 0.05,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "loss_beyond_sl_rate",
+      "axis": "risk",
+      "points": 100.0,
+      "effective_weight": 0.15,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "pnl_after_loss",
+      "axis": "psychology",
+      "points": 100.0,
+      "effective_weight": 0.04,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "profit_factor",
+      "axis": "performance",
+      "points": 100.0,
+      "effective_weight": 0.0375,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "spread_cost_r",
+      "axis": "entry_quality",
+      "points": 100.0,
+      "effective_weight": 0.15,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "trades_per_day_cv",
+      "axis": "discipline",
+      "points": 100.0,
+      "effective_weight": 0.05,
+      "points_lost": 0.0
+     },
+     {
+      "feature": "weekend_hold_rate",
+      "axis": "discipline",
+      "points": 100.0,
+      "effective_weight": 0.05,
+      "points_lost": 0.0
+     }
+    ]
+   },
+   "outcome_score": {
+    "label": "Layer B: 100 x the modelled probability of a good outcome over 6 months",
+    "status": "scored",
+    "reason": null,
+    "value": 97.43,
+    "p_good": 0.974298,
+    "target": "good = over the next 6 months the closed-balance drawdown stays at or below 30% and the net return is above 0; a blown account is not good (synthetic outcomes, generator v1.3)",
+    "model": {
+     "id": "layer-b-v1.1",
+     "runtime_sha256": "af787d371088e5cfbb3fb8f8d0150a34da37d3d78597248f2c16ff1c34f0c96c"
+    },
+    "contributions": {
+     "unit": "log-odds",
+     "intercept": -2.271495,
+     "offset": 0.638238,
+     "logit": 3.635136,
+     "groups": [
+      {
+       "group": "style",
+       "contribution": -0.70704,
+       "delta": 1.2861
+      },
+      {
+       "group": "tilt_score",
+       "contribution": -0.464869,
+       "delta": 0.94
+      },
+      {
+       "group": "trades_per_day_cv",
+       "contribution": -0.332808,
+       "delta": 0.7141
+      },
+      {
+       "group": "same_side_reentry",
+       "contribution": -0.200663,
+       "delta": 0.4574
+      },
+      {
+       "group": "exposure_peak",
+       "contribution": -0.150154,
+       "delta": 0.3504
+      },
+      {
+       "group": "profit_factor",
+       "contribution": -0.11222,
+       "delta": 0.2666
+      },
+      {
+       "group": "reentry_gap_after_loss",
+       "contribution": -0.107497,
+       "delta": 0.2559
+      },
+      {
+       "group": "risk_cv",
+       "contribution": -0.094524,
+       "delta": 0.2264
+      },
+      {
+       "group": "early_close_rate",
+       "contribution": -0.084239,
+       "delta": 0.2027
+      },
+      {
+       "group": "median_hold_minutes",
+       "contribution": -0.081937,
+       "delta": 0.1974
+      },
+      {
+       "group": "news_entry_rate",
+       "contribution": -0.046246,
+       "delta": 0.1133
+      },
+      {
+       "group": "realised_payoff",
+       "contribution": -0.035783,
+       "delta": 0.0881
+      },
+      {
+       "group": "max_loss_pct",
+       "contribution": -0.016681,
+       "delta": 0.0414
+      },
+      {
+       "group": "expectancy_r",
+       "contribution": -0.002402,
+       "delta": 0.006
+      },
+      {
+       "group": "trend_alignment",
+       "contribution": 0.000568,
+       "delta": -0.0014
+      },
+      {
+       "group": "mfe_r",
+       "contribution": 0.005537,
+       "delta": -0.0139
+      },
+      {
+       "group": "breakeven_wr",
+       "contribution": 0.006537,
+       "delta": -0.0164
+      },
+      {
+       "group": "risk_pct_median",
+       "contribution": 0.007775,
+       "delta": -0.0195
+      },
+      {
+       "group": "overconfidence",
+       "contribution": 0.00915,
+       "delta": -0.023
+      },
+      {
+       "group": "loss_beyond_sl_rate",
+       "contribution": 0.012013,
+       "delta": -0.0303
+      },
+      {
+       "group": "planned_rr_median",
+       "contribution": 0.014422,
+       "delta": -0.0364
+      },
+      {
+       "group": "mae_r",
+       "contribution": 0.018344,
+       "delta": -0.0463
+      },
+      {
+       "group": "weekend_hold_rate",
+       "contribution": 0.018767,
+       "delta": -0.0474
+      },
+      {
+       "group": "tp_hit_rate",
+       "contribution": 0.023702,
+       "delta": -0.06
+      },
+      {
+       "group": "risk_pct_p95",
+       "contribution": 0.071543,
+       "delta": -0.1854
+      },
+      {
+       "group": "pnl_after_loss",
+       "contribution": 0.074602,
+       "delta": -0.1936
+      },
+      {
+       "group": "size_after_loss",
+       "contribution": 0.084568,
+       "delta": -0.2205
+      },
+      {
+       "group": "trades_per_day_mean",
+       "contribution": 0.094603,
+       "delta": -0.2478
+      },
+      {
+       "group": "spread_cost_r",
+       "contribution": 0.095911,
+       "delta": -0.2514
+      },
+      {
+       "group": "main_session",
+       "contribution": 0.103237,
+       "delta": -0.2716
+      },
+      {
+       "group": "long_share",
+       "contribution": 0.108493,
+       "delta": -0.2861
+      },
+      {
+       "group": "trades_per_day_max",
+       "contribution": 0.11427,
+       "delta": -0.3022
+      },
+      {
+       "group": "disposition_ratio",
+       "contribution": 0.116984,
+       "delta": -0.3098
+      },
+      {
+       "group": "entry_efficiency",
+       "contribution": 0.126848,
+       "delta": -0.3375
+      },
+      {
+       "group": "hour_entropy",
+       "contribution": 0.154069,
+       "delta": -0.4153
+      },
+      {
+       "group": "sharpe_trade",
+       "contribution": 0.179498,
+       "delta": -0.4899
+      },
+      {
+       "group": "return_concentration",
+       "contribution": 0.2107,
+       "delta": -0.5838
+      },
+      {
+       "group": "max_drawdown",
+       "contribution": 0.306461,
+       "delta": -0.8898
+      },
+      {
+       "group": "martingale_index",
+       "contribution": 0.376652,
+       "delta": -1.1321
+      },
+      {
+       "group": "no_sl_rate",
+       "contribution": 0.430889,
+       "delta": -1.3304
+      },
+      {
+       "group": "leverage_used_p95",
+       "contribution": 0.535065,
+       "delta": -1.7402
+      },
+      {
+       "group": "exit_efficiency",
+       "contribution": 0.552419,
+       "delta": -1.8124
+      },
+      {
+       "group": "win_rate",
+       "contribution": 0.925923,
+       "delta": -3.673
+      },
+      {
+       "group": "chase_rate",
+       "contribution": 2.925906,
+       "delta": -30.4067
+      }
+     ]
+    }
+   },
+   "final_score": {
+    "label": "Final score: 0.5 x Layer A + 0.5 x Layer B",
+    "status": "scored",
+    "reason": null,
+    "value": 84.8,
+    "weights": {
+     "rule_score": 0.5,
+     "outcome_score": 0.5
+    },
+    "band": {
+     "low": 68.14,
+     "high": 73.61,
+     "percentiles": [
+      5,
+      95
+     ],
+     "resamples": 50,
+     "used": 50,
+     "seed": 20261224,
+     "method": "day-block bootstrap of the closed trades (days drawn from the same weekday)",
+     "reason": null
+    },
+    "grade": "A",
+    "grade_scale": [
+     {
+      "grade": "A",
+      "from": 80.0
+     },
+     {
+      "grade": "B",
+      "from": 65.0
+     },
+     {
+      "grade": "C",
+      "from": 50.0
+     },
+     {
+      "grade": "D",
+      "from": 35.0
+     },
+     {
+      "grade": "E",
+      "from": null
+     }
+    ]
+   },
+   "confidence": "full"
+  },
+  "weak_points": {
+   "status": "assessed",
+   "reason": null,
+   "starting_balance": null,
+   "segments": {
+    "status": "tested",
+    "reason": null,
+    "eligible": 12,
+    "below_rest": 7,
+    "significant_before_bh": 1,
+    "significant_after_bh": 1,
+    "kept": 1,
+    "kept_after_large_rule": 0,
+    "dropped_not_stable": [],
+    "r_excluded": 0
+   },
+   "items": [],
+   "not_shown": 0,
+   "dropped_below_large_rule": [
+    "segment:volume:at_or_below_median"
+   ],
+   "rule_score": [
+    {
+     "feature": "no_sl_rate",
+     "advice_key": "rule_no_sl_rate",
+     "value": 0.15,
+     "anchors": [
+      [
+       0.0,
+       100
+      ],
+      [
+       0.15,
+       50
+      ],
+      [
+       0.5,
+       0
+      ]
+     ],
+     "points_lost": 7.5
+    }
+   ],
+   "note": "A weak point's own what-if is a hindsight estimate: its trades were chosen after the fact, so removing them overstates the gain. No prices were simulated and no new trades were added."
+  },
+  "what_if": [
+   {
+    "rule": "fixed_1pct_risk",
+    "advice_key": "whatif_fixed_1pct_risk",
+    "status": "not_available",
+    "reason": "no_balance",
+    "trades_affected": null,
+    "net_pnl_before": null,
+    "net_pnl_after": null,
+    "max_drawdown_before": null,
+    "max_drawdown_after": null,
+    "approximation": true,
+    "note": "estimate: other trades assumed unchanged",
+    "trades_unchanged_no_risk": null
+   },
+   {
+    "rule": "no_trade_30min_after_loss",
+    "advice_key": "whatif_no_trade_30min_after_loss",
+    "status": "not_available",
+    "reason": "no_balance",
+    "trades_affected": null,
+    "net_pnl_before": null,
+    "net_pnl_after": null,
+    "max_drawdown_before": null,
+    "max_drawdown_after": null,
+    "approximation": false,
+    "note": "estimate: other trades assumed unchanged"
+   }
+  ]
+ }
+}

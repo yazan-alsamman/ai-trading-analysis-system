@@ -1,0 +1,2 @@
+Share of pure traders whose actual history reached its target length, by split, archetype and target (actual = min(target, trades that fit)).
+Slow archetypes cannot reach 300 trades in the short validation and test periods; the CSV holds actual-length quantiles.

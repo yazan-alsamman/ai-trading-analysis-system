@@ -1,0 +1,58 @@
+{
+  "dataset_id": "e3a-22100375c9d9",
+  "generator": "tools/trader_synth/config/generator_v1_1.toml",
+  "generator_version": "generator_v1.1",
+  "generator_sha256": "67da4df7dff515b95dab81eae83faccedc25581737d3636de3c0be7a6fccabcb",
+  "preregistration": "tools/trader_synth/config/preregistration_E3.toml",
+  "preregistration_sha256": "d31e7605a2cb621f88fe8e263f3d85d0a09ae4be954fecc3fb57d9ba82d659c5",
+  "score_config": "score_v2",
+  "score_config_sha256": "1f1828380880525641d07ea5f3106e790b15456152d585a969f2a3554366dfcf",
+  "seeds": {
+    "train": 73001,
+    "validation": 73002,
+    "test": 73003
+  },
+  "seed_rule": "numpy.random.SeedSequence([split_seed, index]) -> PCG64",
+  "regime_thresholds": {
+    "t_low": -0.1935860758720342,
+    "t_high": 0.6766030717384798,
+    "v_mid": 0.1147432483298505,
+    "windows": 8057
+  },
+  "counts": {
+    "train": {
+      "traders": 8624,
+      "pure": 5600,
+      "blend": 3024,
+      "history_trades": 761460,
+      "wall_seconds": 3294.6
+    },
+    "validation": {
+      "traders": 1844,
+      "pure": 1200,
+      "blend": 644,
+      "history_trades": 157400,
+      "wall_seconds": 278.1
+    },
+    "test": {
+      "traders": 1844,
+      "pure": 1200,
+      "blend": 644,
+      "history_trades": 149995,
+      "wall_seconds": 254.6
+    }
+  },
+  "files": {
+    "train_traders.parquet": "89503177fd7003ad3b0d538af674583962a921a8b3861408e082fe415e2cfdaa",
+    "train_features.parquet": "a0661d594f774f278122819e79ea3a116569796b5664f30645b9f4802a68cde3",
+    "train_trades.parquet": "d60f7d37c81475c427566ea45bab4e331d0a7665aa7014bd36a3c08e128c8e91",
+    "validation_traders.parquet": "8be3d99b444bb533796c186cb8b1ebce12c873c33f0e773526e6a3b8dd3cfcad",
+    "validation_features.parquet": "6d1284efc54faa68fc020ebda3425e20becdea6f4c904de8d9688e9eff92c966",
+    "validation_trades.parquet": "06b40e3f1967fb4c3bf63e318a03a5159f7b6b72f7fdb6f6b0942dbfcaed269c",
+    "test_traders.parquet": "8d8656026beda724f7ef80c8d0a1a47ad67fc84c4f3dd3a839089974708b41ab",
+    "test_features.parquet": "d962fcde40ba4fec7d1eea36774721a6119e6a68731039f14015ffa638944a9b",
+    "test_trades.parquet": "718bc6ddb58ff9898cce60f850573b22e1cebc6a700d054caff431120b18e34d"
+  },
+  "processes": 12,
+  "wall_seconds": 3827.3
+}

@@ -1,0 +1,17 @@
+split,archetype,n,mean_predicted,observed
+validation,conservative,222,0.7106,0.6577
+validation,disciplined,229,0.7049,0.7555
+validation,aggressive,239,0.6076,0.6109
+validation,gambler,218,0.1229,0.1284
+validation,revenge,221,0.5026,0.5113
+validation,martingale,230,0.2883,0.1913
+validation,overtrader,234,0.2591,0.2564
+validation,novice,225,0.1267,0.0489
+test,conservative,228,0.7396,0.7149
+test,disciplined,229,0.7918,0.8603
+test,aggressive,228,0.7565,0.7237
+test,gambler,213,0.1971,0.2817
+test,revenge,227,0.6379,0.6432
+test,martingale,219,0.3608,0.274
+test,overtrader,226,0.5476,0.8053
+test,novice,230,0.1707,0.0783
