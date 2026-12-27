@@ -663,7 +663,9 @@ class _WarningsCard extends StatelessWidget {
             [for (final s in w.insufficientBySource.keys) evidenceSourceText(l10n, s)].join(l10n.trListSeparator),
           ),
         ),
-      if (w.balanceMismatch) _IconLine(icon: Icons.account_balance_wallet_outlined, color: c.warning, text: l10n.trBalanceMismatch),
+      // نفس الملاحظة مرة وحدة: إذا المحرّك بعت رمز balance_mismatch، سطره (بلون شدّته) بيكفي
+      if (w.balanceMismatch && !w.issues.any((i) => i.code == 'balance_mismatch'))
+        _IconLine(icon: Icons.account_balance_wallet_outlined, color: c.warning, text: l10n.trBalanceMismatch),
       for (final issue in w.issues) _IconLine(icon: Icons.info_outline_rounded, color: severityColor(c, issue.severity), text: issueText(l10n, issue.code)),
     ];
     return _Section(

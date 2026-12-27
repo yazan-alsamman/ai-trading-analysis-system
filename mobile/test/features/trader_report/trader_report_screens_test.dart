@@ -354,6 +354,29 @@ void main() {
       expect(find.text(l10n.trUnclearOod), findsOneWidget);
     });
 
+    // الرصيد: status = mismatch + رمز balance_mismatch = نفس الملاحظة، سطر واحد بس
+    for (final withCode in [true, false]) {
+      testWidgets('balance mismatch shows once on About the data (issue code $withCode)', (tester) async {
+        final l10n = _l10n('en');
+        final json = _asset('trader_report.json');
+        final quality = json['data_quality']! as Map<String, Object?>;
+        quality['balance_chain'] = {'status': 'mismatch', 'ok': false};
+        if (withCode) {
+          quality['issues'] = [
+            ...(quality['issues']! as List),
+            {'code': 'balance_mismatch', 'severity': 'warning', 'section': 'deals', 'row': 3, 'message': 'synthetic'},
+            {'code': 'balance_mismatch', 'severity': 'warning', 'section': 'deals', 'row': 9, 'message': 'synthetic'},
+          ];
+        }
+        final s = _store();
+        final id = await saved(s.repo, TraderReport.fromJson(json)!);
+        await _pump(tester, TraderReportScreen(reportId: id), db: s.db, height: 6000);
+        expect(l10n.trBalanceMismatch, l10n.engineText('tr.issue.balance_mismatch'));
+        expect(find.text(l10n.trBalanceMismatch), findsOneWidget);
+        expect(find.text(l10n.engineText('tr.issue.contract_size_disagreement')!), findsOneWidget);
+      });
+    }
+
     testWidgets('a deleted report: not found', (tester) async {
       final l10n = _l10n('en');
       await _pump(tester, const TraderReportScreen(reportId: 'gone'));
