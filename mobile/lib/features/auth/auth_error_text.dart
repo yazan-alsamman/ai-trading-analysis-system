@@ -11,23 +11,31 @@ import '../../l10n/app_localizations.dart';
 //   القفل بعد محاولات فاشلة كتير → "حاول بعد {الوقت}" من Retry-After.
 // - register: 409 = البريد مستعمل.
 // - password: 400 = الحالية غلط.
+// - loginCode (دخول بكود واتساب): 401 = الكود مش صالح؛ 429 = "حاول بعد"؛ 503 (الخدمة
+//   مطفية بالخادم) = رسالة هادية بتدلّ على الدخول بالبريد وكلمة السر.
 // - 403 = حساب معطّل، 422 = حقول (كلمة السر / البريد / الاسم)، رمز معروف
 //   (`detail.code`) = نصّه المترجم، ما في نت = authOffline.
 // ما في نص إنجليزي من السيرفر لمستخدم عربي إلا لرمز مش معروف (apiErrorText).
 
-enum AuthAction { login, register, password, profile, phone }
+enum AuthAction { login, register, password, profile, phone, loginCode }
 
 String authErrorText(AppLocalizations l10n, Object? error, AuthAction action) {
   if (error is! ApiException) return _generic(l10n, action);
   if (error.isOffline) return l10n.authOffline;
 
   final code = error.code;
+  if (action == AuthAction.loginCode &&
+      (code == 'otp_not_configured' || code == 'otp_unavailable' || error.statusCode == 503)) {
+    return l10n.otpLoginUnavailable;
+  }
   if (code != null) {
     final known = apiErrorCodeText(l10n, code);
     if (known != null) return known;
   }
 
   switch (error.kind) {
+    case ApiErrorKind.unauthorized when action == AuthAction.loginCode:
+      return l10n.apiErrInvalidCode;
     case ApiErrorKind.unauthorized when action == AuthAction.login:
       return l10n.authErrWrongCredentials;
     case ApiErrorKind.conflict when action == AuthAction.register:
@@ -40,7 +48,7 @@ String authErrorText(AppLocalizations l10n, Object? error, AuthAction action) {
       return _fieldText(l10n, error.fieldErrors);
     case ApiErrorKind.rateLimited:
       final wait = error.retryAfter;
-      if (action == AuthAction.login || action == AuthAction.register) {
+      if (action == AuthAction.login || action == AuthAction.register || action == AuthAction.loginCode) {
         return wait == null || wait.inSeconds <= 0
             ? l10n.authErrTooManyAttemptsLater
             : l10n.authErrTooManyAttempts(waitText(l10n, wait));
@@ -71,7 +79,7 @@ String _fieldText(AppLocalizations l10n, Map<String, String> fields) {
 }
 
 String _generic(AppLocalizations l10n, AuthAction action) => switch (action) {
-      AuthAction.login => l10n.loginFailed,
+      AuthAction.login || AuthAction.loginCode => l10n.loginFailed,
       AuthAction.register => l10n.registerFailed,
       AuthAction.password => l10n.couldNotUpdatePassword,
       AuthAction.profile => l10n.couldNotSaveChanges,

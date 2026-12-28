@@ -75,6 +75,16 @@ extension AppNavigator on BuildContext {
   Future<void> pushRegistration({bool replace = false}) =>
       replace ? _router.pushReplacement<void>(AppRoutes.registration) : _router.push<void>(AppRoutes.registration);
 
+  /// "الدخول بكود واتساب" من Log in (خطوة الرقم)
+  Future<void> pushLoginWithCode() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.loginWithCode);
+  }
+
+  /// خطوة الكود بعد ما انبعت ([resendIn] ثواني لإعادة الإرسال)
+  Future<void> pushOtpLogin({required String phone, int? resendIn}) =>
+      _router.push<void>(AppRoutes.otpLogin(phone, resendIn: resendIn));
+
   /// من Create account للتحقق من البريد
   Future<void> pushOtpVerification({required String phone, bool fromSettings = false}) =>
       _router.push<void>(AppRoutes.otp(phone, fromSettings: fromSettings));

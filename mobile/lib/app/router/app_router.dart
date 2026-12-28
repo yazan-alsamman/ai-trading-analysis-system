@@ -8,6 +8,8 @@ import '../../dev/design_system_screen.dart';
 import '../../features/assistant/views/assistant_screen.dart';
 import '../../features/assistant/views/chart_analysis_screen.dart';
 import '../../features/auth/auth_state.dart';
+import '../../features/auth/view_models/auth_view_models.dart' show OtpPurpose;
+import '../../features/auth/views/login_code_screen.dart';
 import '../../features/auth/views/login_screen.dart';
 import '../../features/auth/views/otp_screen.dart';
 import '../../features/auth/views/register_screen.dart';
@@ -132,13 +134,24 @@ List<RouteBase> _routes({required bool debugTools}) => [
       ),
       GoRoute(path: AppRoutes.login, pageBuilder: (context, state) => _authPage(state, const LoginScreen())),
       GoRoute(
+        path: AppRoutes.loginWithCode,
+        pageBuilder: (context, state) => _authPage(state, const LoginCodeScreen()),
+      ),
+      GoRoute(
         path: AppRoutes.otpVerification,
         pageBuilder: (context, state) {
           final phone = state.uri.queryParameters['phone'];
           if (phone == null || phone.isEmpty) return _unknownPage(state);
+          final query = state.uri.queryParameters;
+          final login = query['purpose'] == 'login';
           return _authPage(
             state,
-            OtpVerificationScreen(phone: phone, fromSettings: state.uri.queryParameters['from'] == 'settings'),
+            OtpVerificationScreen(
+              phone: phone,
+              fromSettings: query['from'] == 'settings',
+              purpose: login ? OtpPurpose.login : OtpPurpose.verifyPhone,
+              sentResendIn: login ? int.tryParse(query['resend'] ?? '') : null,
+            ),
           );
         },
       ),

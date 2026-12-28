@@ -20,6 +20,9 @@ abstract final class AppRoutes {
   static const String registration = '/register';
   static const String login = '/login';
 
+  /// الدخول بكود واتساب: خطوة الرقم (بعدها [otp] بـ `purpose=login`)
+  static const String loginWithCode = '/login/code';
+
   /// التحقق من البريد - `?email=`
   static const String otpVerification = '/otp';
 
@@ -28,10 +31,18 @@ abstract final class AppRoutes {
   static const String designSystem = '/dev/design-system';
 
   /// الشاشات المفتوحة بدون جلسة - أي مسار تاني محمي بالـ auth guard
-  static const Set<String> publicRoutes = {splash, welcome, registration, login, otpVerification, designSystem};
+  static const Set<String> publicRoutes = {
+    splash,
+    welcome,
+    registration,
+    login,
+    loginWithCode,
+    otpVerification,
+    designSystem,
+  };
 
   /// شاشات ما إلها معنى مع جلسة: المسجّل دخوله بيتحوّل منها للرئيسية
-  static const Set<String> signedOutOnly = {welcome, login, registration};
+  static const Set<String> signedOutOnly = {welcome, login, loginWithCode, registration};
 
   // ── التبويبات (كل واحد فرع بالـ shell) ─────────────────────
   static const String home = '/home';
@@ -64,6 +75,10 @@ abstract final class AppRoutes {
   /// R3: التحقق من رقم واتساب ([fromSettings] = من Password & security، الإنهاء = رجوع)
   static String otp(String phone, {bool fromSettings = false}) =>
       '$otpVerification?phone=${Uri.encodeQueryComponent(phone)}${fromSettings ? '&from=settings' : ''}';
+
+  /// كود الدخول بواتساب: `purpose=login`، و`resend` = ثواني إعادة الإرسال إذا الكود انبعت
+  static String otpLogin(String phone, {int? resendIn}) =>
+      '$otpVerification?phone=${Uri.encodeQueryComponent(phone)}&purpose=login${resendIn == null ? '' : '&resend=$resendIn'}';
 
   /// G2: شاشة الأداة انحذفت (الـ Home هو شاشة الذهب). أي مسار قديم ليها
   /// (`/<tab>/market/<symbol>`، `/market/...`: رابط، إشعار قديم) → `/home`، ولا

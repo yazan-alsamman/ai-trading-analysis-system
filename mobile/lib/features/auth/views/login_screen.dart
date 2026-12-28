@@ -117,6 +117,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ],
           ),
         ),
+        const SizedBox(height: AppSpacing.md),
+        // بديل كلمة السر لرقم واتساب متحقَّق منه (الخطوة التانية = شاشة الكود)
+        AppButton.secondary(
+          label: l10n.loginWithCode,
+          icon: Icons.chat_outlined,
+          expand: true,
+          onPressed: form.submitting ? null : () => context.pushLoginWithCode(),
+        ),
         const SizedBox(height: AppSpacing.sm),
         AuthSwitchRow(
           question: l10n.noAccount,
