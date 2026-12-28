@@ -23,6 +23,7 @@ import 'package:trading_app/core/database/user_cache_guard.dart';
 import 'package:trading_app/core/network/latency_interceptor.dart';
 import 'package:trading_app/core/storage/preferences_provider.dart';
 import 'package:trading_app/features/auth/auth_state.dart';
+import 'package:trading_app/features/calendar/data/caching_calendar_repository.dart';
 import 'package:trading_app/features/markets/data/market_cache.dart';
 import 'package:trading_app/features/markets/data/market_providers.dart';
 import '../../helpers/fake_market.dart';
@@ -120,7 +121,10 @@ void main() {
       expect(quotes.value.single.price, 2045.5);
       expect(quotes.updatedAt, kTestNow);
       expect((await market.readCandles('real:XAU/USD', Timeframe.h1))!.value.single.close, 2045.5);
-      expect(await db.run((d) async => (await d.customSelect('PRAGMA user_version').getSingle()).data.values.first), 2);
+      // MOBILE-CALENDAR: الترحيل لقدّام لآخر نسخة (3: + جدول التقويم)
+      expect(await db.run((d) async => (await d.customSelect('PRAGMA user_version').getSingle()).data.values.first), 3);
+      await CalendarCache(db).save('events:x', const {'start': 'x'}, kTestNow);
+      expect(await CalendarCache(db).read('events:x'), isNotNull);
 
       // الجداول الجديدة موجودة وشغّالة
       final articles = await FakeNewsRepository(clock: () => kTestNow).firstPage(languageCode: 'en');

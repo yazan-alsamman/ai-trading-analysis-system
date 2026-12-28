@@ -1967,6 +1967,79 @@ class AppLocalizations {
       'tr.issue.section_unreadable': 'A section of the report couldn\'t be read.',
       'tr.issue.summary_bars_removed': 'Some summary price bars were removed from the price data.',
       'tr.issue.unknown_section': 'The report has a section that wasn\'t recognised.',
+      // MOBILE-CALENDAR: التقويم الاقتصادي
+      'calTitle': 'Economic calendar',
+      'calHomeHint': 'Key US data releases that can move gold',
+      'calHomeNext': 'Next: {title} · {when}',
+      'calHomeNoneThisWeek': 'No high-impact US releases in the next 7 days',
+      'calOpenHint': 'Opens the economic calendar',
+      'calFilters': 'Filters',
+      'calJumpToday': 'Go to today',
+      'calToday': 'Today',
+      'calTomorrow': 'Tomorrow',
+      'calYesterday': 'Yesterday',
+      'calDayHeader': '{weekday}, {date}',
+      'calNothingToday': 'Nothing scheduled today',
+      'calTimesLocal': 'Times are shown in your phone’s time zone.',
+      'calDates': 'Dates',
+      'calThisWeek': 'This week',
+      'calNextWeek': 'Next week',
+      'calCustomRange': 'Custom dates',
+      'calRange': '{start} – {end}',
+      'calRangeTooLong': 'Pick 31 days or fewer.',
+      'calImpact': 'Impact',
+      'calImpactHigh': 'High',
+      'calImpactMedium': 'Medium',
+      'calImpactLow': 'Low',
+      'calImpactHoliday': 'Holiday',
+      'calImpactSpoken': '{level} impact',
+      'calImpactAll': 'All impact levels',
+      'calImpactPickOne': 'Keep at least one impact level.',
+      'calCurrency': 'Currency',
+      'calCurrencyUsd': 'USD',
+      'calCurrencyAll': 'All currencies',
+      'calApply': 'Apply',
+      'calReset': 'Reset',
+      'calAllDay': 'All day',
+      'calTentative': 'Tentative',
+      'calNoTime': 'Time not set',
+      'calActual': 'Actual',
+      'calForecast': 'Forecast',
+      'calPrevious': 'Previous',
+      'calActualValue': 'Actual {value}',
+      'calForecastValue': 'Forecast {value}',
+      'calPreviousValue': 'Previous {value}',
+      'calNoValue': '—',
+      'calNotPublished': 'Not published yet',
+      'calAboveForecast': 'Above forecast',
+      'calBelowForecast': 'Below forecast',
+      'calInLine': 'In line with forecast',
+      'calOutcomeNote': 'Compared by number only. Whether this is good or bad depends on the indicator.',
+      'calEmptyTitle': 'No events in this range',
+      'calEmptyBody': 'Try another week, or add more impact levels or currencies.',
+      'calChangeFilters': 'Change filters',
+      'calLoadError': 'The calendar couldn’t be loaded.',
+      'calOfflineNoCache': 'Connect to the internet to load the calendar. It will then be saved on this phone for offline use.',
+      'calUnavailableTitle': 'The calendar is paused',
+      'calUnavailableBody': 'The economic calendar is turned off on the server right now. Check back later.',
+      'calErrSession': 'Your session ended. Sign in again.',
+      'calErrForbidden': 'Your account can’t open the calendar.',
+      'calErrRange': 'The server couldn’t use these dates. Pick 31 days or fewer.',
+      'calErrConflict': 'The calendar changed while loading. Try again.',
+      'calNotFoundTitle': 'Event not found',
+      'calNotFoundBody': 'It may have been removed from the calendar.',
+      'calEventTitle': 'Release details',
+      'calHistoryTitle': 'Update history',
+      'calHistoryHint': 'Each change the source made to this release, newest first.',
+      'calLatest': 'Latest',
+      'calUpdatedAt': 'Updated {time}',
+      'calChartTitle': 'Actual values',
+      'calChartHigh': 'High {value}',
+      'calChartLow': 'Low {value}',
+      'calChartSpoken': 'Actual values from {first} to {last}, {count} updates.',
+      'calRefreshOffline': 'You’re offline. The calendar will update when you reconnect.',
+      'calRefreshFailed': 'Couldn’t refresh the calendar.',
+      'calOpenEventHint': 'Opens the release details',
     },
     'ar': {
       // Common
@@ -3891,6 +3964,79 @@ class AppLocalizations {
       'tr.issue.section_unreadable': 'تعذّرت قراءة قسم من التقرير.',
       'tr.issue.summary_bars_removed': 'أُزيلت بعض الشموع التجميعية من بيانات الأسعار.',
       'tr.issue.unknown_section': 'يحتوي التقرير على قسم غير معروف.',
+      // MOBILE-CALENDAR: التقويم الاقتصادي
+      'calTitle': 'التقويم الاقتصادي',
+      'calHomeHint': 'أهم البيانات الأمريكية التي قد تحرّك الذهب',
+      'calHomeNext': 'التالي: {title} · {when}',
+      'calHomeNoneThisWeek': 'لا بيانات أمريكية مرتفعة الأثر خلال الأيام السبعة القادمة',
+      'calOpenHint': 'يفتح التقويم الاقتصادي',
+      'calFilters': 'التصفية',
+      'calJumpToday': 'انتقل إلى اليوم',
+      'calToday': 'اليوم',
+      'calTomorrow': 'غدًا',
+      'calYesterday': 'أمس',
+      'calDayHeader': '{weekday}، {date}',
+      'calNothingToday': 'لا أحداث مجدولة اليوم',
+      'calTimesLocal': 'الأوقات معروضة بتوقيت هاتفك.',
+      'calDates': 'التواريخ',
+      'calThisWeek': 'هذا الأسبوع',
+      'calNextWeek': 'الأسبوع القادم',
+      'calCustomRange': 'تواريخ مخصّصة',
+      'calRange': '{start} – {end}',
+      'calRangeTooLong': 'اختر مدة لا تزيد على 31 يومًا.',
+      'calImpact': 'الأثر',
+      'calImpactHigh': 'مرتفع',
+      'calImpactMedium': 'متوسط',
+      'calImpactLow': 'منخفض',
+      'calImpactHoliday': 'عطلة',
+      'calImpactSpoken': 'أثر {level}',
+      'calImpactAll': 'كل مستويات الأثر',
+      'calImpactPickOne': 'أبقِ مستوى أثر واحدًا على الأقل.',
+      'calCurrency': 'العملة',
+      'calCurrencyUsd': 'الدولار الأمريكي',
+      'calCurrencyAll': 'كل العملات',
+      'calApply': 'تطبيق',
+      'calReset': 'إعادة الضبط',
+      'calAllDay': 'طوال اليوم',
+      'calTentative': 'موعد غير مؤكد',
+      'calNoTime': 'الموعد غير محدد',
+      'calActual': 'الفعلي',
+      'calForecast': 'المتوقع',
+      'calPrevious': 'السابق',
+      'calActualValue': 'الفعلي {value}',
+      'calForecastValue': 'المتوقع {value}',
+      'calPreviousValue': 'السابق {value}',
+      'calNoValue': '—',
+      'calNotPublished': 'لم يُنشر بعد',
+      'calAboveForecast': 'أعلى من المتوقع',
+      'calBelowForecast': 'أدنى من المتوقع',
+      'calInLine': 'مطابق للمتوقع',
+      'calOutcomeNote': 'المقارنة بالأرقام فقط، وتقدير إن كانت النتيجة جيدة أو سيئة يعتمد على المؤشر.',
+      'calEmptyTitle': 'لا أحداث في هذه الفترة',
+      'calEmptyBody': 'جرّب أسبوعًا آخر، أو أضف مستويات أثر أو عملات أخرى.',
+      'calChangeFilters': 'تغيير التصفية',
+      'calLoadError': 'تعذّر تحميل التقويم.',
+      'calOfflineNoCache': 'اتصل بالإنترنت لتحميل التقويم، وسيُحفظ بعدها على هذا الهاتف لتصفّحه دون اتصال.',
+      'calUnavailableTitle': 'التقويم متوقف مؤقتًا',
+      'calUnavailableBody': 'التقويم الاقتصادي متوقف على الخادم حاليًا. عُد إليه لاحقًا.',
+      'calErrSession': 'انتهت جلستك. سجّل الدخول مجددًا.',
+      'calErrForbidden': 'لا يمكن لحسابك فتح التقويم.',
+      'calErrRange': 'تعذّر على الخادم استخدام هذه التواريخ. اختر مدة لا تزيد على 31 يومًا.',
+      'calErrConflict': 'تغيّر التقويم أثناء التحميل. حاول مجددًا.',
+      'calNotFoundTitle': 'الحدث غير موجود',
+      'calNotFoundBody': 'ربما أُزيل من التقويم.',
+      'calEventTitle': 'تفاصيل الحدث',
+      'calHistoryTitle': 'سجل التحديثات',
+      'calHistoryHint': 'كل تعديل أجراه المصدر على هذا الحدث، الأحدث أولًا.',
+      'calLatest': 'الأحدث',
+      'calUpdatedAt': 'حُدّث {time}',
+      'calChartTitle': 'القيم الفعلية',
+      'calChartHigh': 'الأعلى {value}',
+      'calChartLow': 'الأدنى {value}',
+      'calChartSpoken': 'القيم الفعلية من {first} إلى {last}، وعدد التحديثات {count}.',
+      'calRefreshOffline': 'أنت غير متصل. سيتحدّث التقويم عند عودة الاتصال.',
+      'calRefreshFailed': 'تعذّر تحديث التقويم.',
+      'calOpenEventHint': 'يفتح تفاصيل الحدث',
     },
   };
 
@@ -5707,6 +5853,80 @@ class AppLocalizations {
   String trEngineLine(String version) => _f('trEngineLine', {'version': version});
   String unitMegabytes(String n) => _f('unitMegabytes', {'n': n});
   String unitSeconds(String n) => _f('unitSeconds', {'n': n});
+
+  // MOBILE-CALENDAR
+  String get calTitle => _v('calTitle');
+  String get calHomeHint => _v('calHomeHint');
+  String calHomeNext({required String title, required String when}) => _f('calHomeNext', {'title': title, 'when': when});
+  String get calHomeNoneThisWeek => _v('calHomeNoneThisWeek');
+  String get calOpenHint => _v('calOpenHint');
+  String get calFilters => _v('calFilters');
+  String get calJumpToday => _v('calJumpToday');
+  String get calToday => _v('calToday');
+  String get calTomorrow => _v('calTomorrow');
+  String get calYesterday => _v('calYesterday');
+  String calDayHeader({required String weekday, required String date}) => _f('calDayHeader', {'weekday': weekday, 'date': date});
+  String get calNothingToday => _v('calNothingToday');
+  String get calTimesLocal => _v('calTimesLocal');
+  String get calDates => _v('calDates');
+  String get calThisWeek => _v('calThisWeek');
+  String get calNextWeek => _v('calNextWeek');
+  String get calCustomRange => _v('calCustomRange');
+  String calRange({required String start, required String end}) => _f('calRange', {'start': start, 'end': end});
+  String get calRangeTooLong => _v('calRangeTooLong');
+  String get calImpact => _v('calImpact');
+  String get calImpactHigh => _v('calImpactHigh');
+  String get calImpactMedium => _v('calImpactMedium');
+  String get calImpactLow => _v('calImpactLow');
+  String get calImpactHoliday => _v('calImpactHoliday');
+  String calImpactSpoken(String level) => _f('calImpactSpoken', {'level': level});
+  String get calImpactAll => _v('calImpactAll');
+  String get calImpactPickOne => _v('calImpactPickOne');
+  String get calCurrency => _v('calCurrency');
+  String get calCurrencyUsd => _v('calCurrencyUsd');
+  String get calCurrencyAll => _v('calCurrencyAll');
+  String get calApply => _v('calApply');
+  String get calReset => _v('calReset');
+  String get calAllDay => _v('calAllDay');
+  String get calTentative => _v('calTentative');
+  String get calNoTime => _v('calNoTime');
+  String get calActual => _v('calActual');
+  String get calForecast => _v('calForecast');
+  String get calPrevious => _v('calPrevious');
+  String calActualValue(String value) => _f('calActualValue', {'value': value});
+  String calForecastValue(String value) => _f('calForecastValue', {'value': value});
+  String calPreviousValue(String value) => _f('calPreviousValue', {'value': value});
+  String get calNoValue => _v('calNoValue');
+  String get calNotPublished => _v('calNotPublished');
+  String get calAboveForecast => _v('calAboveForecast');
+  String get calBelowForecast => _v('calBelowForecast');
+  String get calInLine => _v('calInLine');
+  String get calOutcomeNote => _v('calOutcomeNote');
+  String get calEmptyTitle => _v('calEmptyTitle');
+  String get calEmptyBody => _v('calEmptyBody');
+  String get calChangeFilters => _v('calChangeFilters');
+  String get calLoadError => _v('calLoadError');
+  String get calOfflineNoCache => _v('calOfflineNoCache');
+  String get calUnavailableTitle => _v('calUnavailableTitle');
+  String get calUnavailableBody => _v('calUnavailableBody');
+  String get calErrSession => _v('calErrSession');
+  String get calErrForbidden => _v('calErrForbidden');
+  String get calErrRange => _v('calErrRange');
+  String get calErrConflict => _v('calErrConflict');
+  String get calNotFoundTitle => _v('calNotFoundTitle');
+  String get calNotFoundBody => _v('calNotFoundBody');
+  String get calEventTitle => _v('calEventTitle');
+  String get calHistoryTitle => _v('calHistoryTitle');
+  String get calHistoryHint => _v('calHistoryHint');
+  String get calLatest => _v('calLatest');
+  String calUpdatedAt(String time) => _f('calUpdatedAt', {'time': time});
+  String get calChartTitle => _v('calChartTitle');
+  String calChartHigh(String value) => _f('calChartHigh', {'value': value});
+  String calChartLow(String value) => _f('calChartLow', {'value': value});
+  String calChartSpoken({required String first, required String last, required String count}) => _f('calChartSpoken', {'first': first, 'last': last, 'count': count});
+  String get calRefreshOffline => _v('calRefreshOffline');
+  String get calRefreshFailed => _v('calRefreshFailed');
+  String get calOpenEventHint => _v('calOpenEventHint');
 
   /// MOBILE-TRADER-REPORT: نص مفتاح من محرّك تقرير المتداول (`tr.<مجموعة>.<مفتاح>`)
   /// مع متغيّراته؛ null = مفتاح مش معروف (المتّصل بيعرض نص عام، ولا مرة المفتاح).
