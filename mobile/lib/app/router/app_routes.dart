@@ -134,8 +134,12 @@ abstract final class AppRoutes {
   /// MOBILE-07: «استراتيجياتي المفعّلة» و«إشارات استراتيجياتي» (`?signal=` = الإشارة
   /// من الإشعار، بتتميّز بالقائمة)
   static const String activeStrategies = '$strategyLab/active';
-  static String strategySignals({String? signalId}) =>
-      '$strategyLab/signals${signalId == null ? '' : '?signal=${Uri.encodeQueryComponent(signalId)}'}';
+  /// MOBILE-08: [fromRecommendations] = من كرت «مقترحات لك» (`&from=reco`: نص التمييز)
+  static String strategySignals({String? signalId, bool fromRecommendations = false}) =>
+      '$strategyLab/signals${signalId == null ? '' : '?signal=${Uri.encodeQueryComponent(signalId)}${fromRecommendations ? '&from=reco' : ''}'}';
+
+  /// MOBILE-08: «مقترحات لك» كاملة (من قسمها بتبويب Signals)
+  static const String recommendations = '$signals/for-you';
 
   static const String notifications = '$home/notifications';
 

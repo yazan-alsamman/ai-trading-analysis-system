@@ -15,13 +15,23 @@ import 'strategy_signals_text.dart';
 /// MOBILE-07: إشارة حية وحدة: الاستراتيجية، الاتجاه، الإطار، الوقت (توقيت الجهاز)،
 /// السعر، وخطتها إذا في (الدخول / الوقف / الأهداف، الحجم، المخاطرة، R:R).
 class LiveSignalCard extends ConsumerWidget {
-  const LiveSignalCard({super.key, required this.signal, this.plan, this.highlighted = false, this.plansFailed = false});
+  const LiveSignalCard({
+    super.key,
+    required this.signal,
+    this.plan,
+    this.highlighted = false,
+    this.highlightLabel,
+    this.plansFailed = false,
+  });
 
   final LiveSignal signal;
   final SignalPlan? plan;
 
   /// الإشارة يلي فتحها الإشعار
   final bool highlighted;
+
+  /// MOBILE-08: نص التمييز (null = "من الإشعار")
+  final String? highlightLabel;
 
   /// الخطط ما انحمّلت (ما منقول "ما في خطة" وهي ممكن موجودة)
   final bool plansFailed;
@@ -45,7 +55,7 @@ class LiveSignalCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (highlighted) ...[
-            Text(l10n.ssFromNotification, style: text.labelSmall!.copyWith(color: c.accent)),
+            Text(highlightLabel ?? l10n.ssFromNotification, style: text.labelSmall!.copyWith(color: c.accent)),
             const SizedBox(height: AppSpacing.xxs),
           ],
           Semantics(
