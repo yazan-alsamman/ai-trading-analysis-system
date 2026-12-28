@@ -2062,8 +2062,6 @@ class AppLocalizations {
       'volHistoryEmpty': 'No previous days yet.',
       'volChartTitle': 'Typical expected range by day',
       'volChartSpoken': 'Typical expected range from {first} to {last}, over {count} days.',
-      'volChartHigh': 'High {v}',
-      'volChartLow': 'Low {v}',
       'volEstimateNote': 'A statistical estimate of how far gold may move today, not a forecast of its direction. Not financial advice.',
       'volCalculatedAt': 'Calculated at {time}',
       'volHomeError': 'Couldn\'t load today\'s forecast.',
@@ -2085,6 +2083,13 @@ class AppLocalizations {
       'volRefreshFailed': 'Couldn\'t refresh. Showing the last forecast.',
       'volOpenHint': 'Opens details and previous days',
       'volNoValue': '—',
+      'volHowToRead': 'How to read this?',
+      'volWindowNextDay': 'Trading day: {start} until {end} (next day)',
+      'volTypicalExplain': 'Typical = the middle estimate: about half of similar days move less than it, and half move more.',
+      'volLevelExplain': 'The activity level sums up how large today\'s expected range is.',
+      'volFixedExplain': 'The estimate is fixed for the whole trading day and does not change as the price moves.',
+      'volHowMade': 'It is calculated once at the start of the trading day from gold\'s recent price behaviour and the day\'s scheduled economic releases.',
+      'volChartHint': 'Tap the chart to see a day\'s value.',
       'calRefreshOffline': 'You’re offline. The calendar will update when you reconnect.',
       'calRefreshFailed': 'Couldn’t refresh the calendar.',
       'calOpenEventHint': 'Opens the release details',
@@ -4107,8 +4112,6 @@ class AppLocalizations {
       'volHistoryEmpty': 'لا توجد أيام سابقة بعد.',
       'volChartTitle': 'المدى المتوقع المعتاد حسب اليوم',
       'volChartSpoken': 'المدى المتوقع المعتاد من {first} إلى {last}، وعدد الأيام {count}.',
-      'volChartHigh': 'الأعلى {v}',
-      'volChartLow': 'الأدنى {v}',
       'volEstimateNote': 'تقدير إحصائي لمدى حركة الذهب المحتملة اليوم، وليس توقعًا لاتجاهها. ليس نصيحة مالية.',
       'volCalculatedAt': 'حُسب الساعة {time}',
       'volHomeError': 'تعذّر تحميل توقع اليوم.',
@@ -4130,6 +4133,13 @@ class AppLocalizations {
       'volRefreshFailed': 'تعذّر التحديث. يُعرض آخر توقع.',
       'volOpenHint': 'يفتح التفاصيل والأيام السابقة',
       'volNoValue': '—',
+      'volHowToRead': 'كيف أقرأ هذا؟',
+      'volWindowNextDay': 'يوم التداول: من {start} حتى {end} بعد منتصف الليل',
+      'volTypicalExplain': 'المعتاد = التقدير الأوسط: نحو نصف الأيام المشابهة يتحرك أقل منه، والنصف الآخر أكثر.',
+      'volLevelExplain': 'مستوى النشاط يلخّص حجم المدى المتوقع لهذا اليوم.',
+      'volFixedExplain': 'التقدير ثابت طوال يوم التداول ولا يتغيّر مع حركة السعر.',
+      'volHowMade': 'يُحسب مرة واحدة في بداية يوم التداول، اعتمادًا على سلوك سعر الذهب في الفترة الأخيرة وعلى البيانات الاقتصادية المجدولة لليوم.',
+      'volChartHint': 'اضغط على الرسم لعرض قيمة أي يوم.',
       'calRefreshOffline': 'أنت غير متصل. سيتحدّث التقويم عند عودة الاتصال.',
       'calRefreshFailed': 'تعذّر تحديث التقويم.',
       'calOpenEventHint': 'يفتح تفاصيل الحدث',
@@ -6050,8 +6060,6 @@ class AppLocalizations {
   String get volHistoryEmpty => _v('volHistoryEmpty');
   String get volChartTitle => _v('volChartTitle');
   String volChartSpoken({required String first, required String last, required String count}) => _f('volChartSpoken', {'first': first, 'last': last, 'count': count});
-  String volChartHigh(String v) => _f('volChartHigh', {'v': v});
-  String volChartLow(String v) => _f('volChartLow', {'v': v});
   String get volEstimateNote => _v('volEstimateNote');
   String volCalculatedAt(String time) => _f('volCalculatedAt', {'time': time});
   String get volHomeError => _v('volHomeError');
@@ -6073,6 +6081,13 @@ class AppLocalizations {
   String get volRefreshFailed => _v('volRefreshFailed');
   String get volOpenHint => _v('volOpenHint');
   String get volNoValue => _v('volNoValue');
+  String get volHowToRead => _v('volHowToRead');
+  String volWindowNextDay({required String start, required String end}) => _f('volWindowNextDay', {'start': start, 'end': end});
+  String get volTypicalExplain => _v('volTypicalExplain');
+  String get volLevelExplain => _v('volLevelExplain');
+  String get volFixedExplain => _v('volFixedExplain');
+  String get volHowMade => _v('volHowMade');
+  String get volChartHint => _v('volChartHint');
 
   /// MOBILE-TRADER-REPORT: نص مفتاح من محرّك تقرير المتداول (`tr.<مجموعة>.<مفتاح>`)
   /// مع متغيّراته؛ null = مفتاح مش معروف (المتّصل بيعرض نص عام، ولا مرة المفتاح).

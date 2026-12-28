@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:trading_app/core/format/unit_text.dart';
 import 'package:trading_app/core/network/api_exception.dart';
+import 'package:trading_app/core/theme/theme_context.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/core/widgets/feedback_states.dart';
 import 'package:trading_app/core/widgets/not_advice_notice.dart';
@@ -72,6 +74,7 @@ Future<void> _scrollThrough(WidgetTester tester) async {
     await tester.pump();
     expect(tester.takeException(), isNull);
   }
+  await tester.pumpAndSettle();
 }
 
 String _plain(String s) => stripBidiIsolates(s);
@@ -91,6 +94,10 @@ void main() {
       expect(calendar.top, greaterThanOrEqualTo(card.bottom - 1));
       expect(find.text('Normal'), findsOneWidget);
       expect(find.text(en.volHomeAbout('37 USD')), findsOneWidget);
+      // نفس عائلة أرقام البطل (أصغر درجة: الكرت مضغوط)
+      final number = tester.widget<Text>(find.text(en.volHomeAbout('37 USD')));
+      expect(number.style!.fontFamily, tester.element(find.byType(ExpectedMoveCard)).type.numLarge.fontFamily);
+      expect(number.style!.fontSize, tester.element(find.byType(ExpectedMoveCard)).type.numLarge.fontSize);
       expect(find.text(en.volBandLine(low: '24 USD', high: '57 USD')), findsOneWidget);
       expect(find.byType(MoveBandBar), findsOneWidget);
 
@@ -172,7 +179,8 @@ void main() {
   });
 
   group('detail screen', () {
-    testWidgets('today: numbers, cost regime, news, notes, history with chart', (tester) async {
+    testWidgets('today: hero, window row, cost regime, news, history with chart; one disclaimer at the end',
+        (tester) async {
       await _pump(
         tester,
         const VolatilityScreen(),
@@ -185,23 +193,118 @@ void main() {
           days: volatilityDays(5),
         ),
       );
-      expect(find.text(en.volHomeAbout('37 USD')), findsOneWidget);
+      // البطل: المستوى + "≈ 37 USD today" بأكبر رقم (numHero)، الشريط وتسمياته
+      final hero = tester.widget<Text>(find.text(en.volHomeAbout('37 USD')));
+      final context = tester.element(find.byType(VolatilityScreen));
+      expect(hero.style!.fontSize, context.type.numHero.fontSize);
+      expect(find.text('Normal'), findsWidgets);
+      expect(find.byType(MoveBandBar), findsOneWidget);
+      expect(find.byType(MoveBandLegend), findsOneWidget);
       for (final v in ['24 USD', '37 USD', '57 USD']) {
         expect(find.text(v), findsWidgets);
       }
       expect(find.text(en.volLower), findsOneWidget);
+      expect(find.text(en.volTypical), findsOneWidget);
       expect(find.text(en.volUpper), findsOneWidget);
       expect(find.text(en.volPctOfPrice('0.9%')), findsOneWidget);
+      // الشرح مش بالشاشة (بالـ sheet)
+      expect(find.text(en.volRangeNote), findsNothing);
+      expect(find.text(en.volBandExplain), findsNothing);
+      expect(find.text(en.volFixedExplain), findsNothing);
+      expect(find.textContaining('Calculated at'), findsOneWidget);
       expect(find.text(en.volCostRegime), findsOneWidget);
       expect(find.text('Low cost'), findsOneWidget);
       expect(find.text('CPI m/m'), findsOneWidget);
       expect(find.text(en.volNewsTop), findsOneWidget);
-      expect(find.textContaining(en.volFixedForDay), findsOneWidget);
-      expect(find.text(en.volEstimateNote), findsOneWidget);
-      expect(find.byType(NotAdviceNotice), findsOneWidget);
       await tester.scrollUntilVisible(find.byType(VolatilityHistoryChart), 200, scrollable: find.byType(Scrollable).last);
       expect(find.text(en.volChartTitle), findsOneWidget);
       await _scrollThrough(tester);
+      // كتلة وحدة بالآخر
+      expect(find.byType(NotAdviceNotice), findsOneWidget);
+      expect(find.text(en.volEstimateNote), findsOneWidget);
+      final notice = tester.getRect(find.byType(NotAdviceNotice));
+      final lastRow = tester.getRect(find.textContaining('Oct 16').last);
+      expect(notice.top, greaterThan(lastRow.bottom), reason: 'the disclaimer sits after the history');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('"How to read this?" opens the sheet with every explanation; close returns', (tester) async {
+      await _pump(tester, const VolatilityScreen());
+      await tester.tap(find.text(en.volHowToRead));
+      await tester.pumpAndSettle();
+      for (final text in [en.volRangeNote, en.volTypicalExplain, en.volBandExplain, en.volLevelExplain, en.volFixedExplain, en.volHowMade]) {
+        expect(find.text(text), findsOneWidget);
+      }
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(find.text(en.volRangeNote), findsNothing);
+    });
+
+    testWidgets('trading-day window: same day vs after midnight (en + ar)', (tester) async {
+      final day = DateTime.utc(2026, 12, 29); // 02:00 نيويورك = 07:00 UTC، 16:45 = 21:45 UTC
+      String? sameDay, nextDayEn, nextDayAr;
+      DateTime Function(DateTime) zone(int h) => (utc) => DateTime(utc.year, utc.month, utc.day, utc.hour + h, utc.minute);
+      for (final locale in ['en', 'ar']) {
+        await _pump(
+          tester,
+          Builder(builder: (context) {
+            if (locale == 'en') {
+              sameDay = volWindowText(context, day, toLocal: zone(0));
+              nextDayEn = volWindowText(context, day, toLocal: zone(3));
+            } else {
+              nextDayAr = volWindowText(context, day, toLocal: zone(3));
+            }
+            return const SizedBox();
+          }),
+          locale: locale,
+        );
+      }
+      expect(sameDay, isNot(contains('next day')));
+      expect(sameDay, contains('9:45'));
+      // UTC+3: من 10:00 ص حتى 12:45 ص بعد منتصف الليل
+      expect(nextDayEn, contains('10:00'));
+      expect(nextDayEn, contains('12:45'));
+      expect(nextDayEn, contains('(next day)'));
+      expect(nextDayAr, contains('بعد منتصف الليل'));
+      expect(nextDayAr, contains('12:45'));
+      expect(RegExp('[\u0660-\u0669]').hasMatch(nextDayAr!), isFalse);
+      expect(volWindowCrossesMidnight(DateTime(2026, 12, 29, 23), DateTime(2026, 12, 30, 0, 45)), isTrue);
+      expect(volWindowCrossesMidnight(DateTime(2026, 12, 29, 9), DateTime(2026, 12, 29, 21)), isFalse);
+    });
+
+    testWidgets('chart labels and readout use Western digits (Arabic); tap/drag is wired to a readout', (tester) async {
+      await _pump(tester, const VolatilityScreen(), locale: 'ar', repo: FakeVolatilityRepository(today: volatilityDayJson(), days: volatilityDays(8)));
+      final context = tester.element(find.byType(VolatilityScreen));
+      final indic = RegExp('[\u0660-\u0669\u06F0-\u06F9]');
+      expect(indic.hasMatch(VolatilityHistoryChart.dateLabel(context, DateTime(2026, 10, 21))), isFalse);
+      expect(VolatilityHistoryChart.dateLabel(context, DateTime(2026, 10, 21)), contains('21'));
+      expect(VolatilityHistoryChart.valueLabel(1234), '1,234');
+      await tester.scrollUntilVisible(find.byType(VolatilityHistoryChart), 200, scrollable: find.byType(Scrollable).last);
+      await tester.pumpAndSettle();
+      // الضغط / السحب مربوط (نفس قراءة رسم السعر)؛ Syncfusion ما بيرسم الـ trackball
+      // ببيئة الاختبار، فمنفحص الإعداد + مربع القراءة نفسه
+      final chart = tester.widget<SfCartesianChart>(find.byType(SfCartesianChart));
+      expect(chart.trackballBehavior!.enable, isTrue);
+      expect(chart.trackballBehavior!.activationMode, ActivationMode.singleTap);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(await testScope(
+        TestApp(
+          home: Scaffold(
+            body: Center(
+              child: VolatilityChartReadout(point: (time: DateTime(2026, 10, 21), value: 36.71), textDirection: TextDirection.rtl),
+            ),
+          ),
+        ),
+        locale: 'ar',
+      ));
+      await tester.pumpAndSettle();
+      final texts = [
+        for (final t in tester.widgetList<Text>(find.descendant(of: find.byType(VolatilityChartReadout), matching: find.byType(Text))))
+          stripBidiIsolates(t.data ?? ''),
+      ];
+      expect(texts.any((t) => t.contains('21')), isTrue);
+      expect(texts.any((t) => t.contains('37 دولار')), isTrue);
+      expect(texts.any(indic.hasMatch), isFalse);
       expect(tester.takeException(), isNull);
     });
 
@@ -213,6 +316,9 @@ void main() {
       );
       expect(find.text(en.volCostRegime), findsNothing);
       expect(find.text(en.volNewsEmpty), findsOneWidget);
+      // حالة فاضية صغيرة: أيقونة صغيرة + سطر (مش جملة لحالها)
+      expect(find.byIcon(Icons.event_available_outlined), findsOneWidget);
+      expect(find.byType(EmptyState), findsNothing);
       expect(find.byType(VolatilityHistoryChart), findsNothing);
       expect(find.text(en.volHistoryTitle), findsOneWidget);
     });
@@ -240,7 +346,7 @@ void main() {
       await _scrollThrough(tester);
       expect(find.text(en.volMoreFailed), findsNothing);
       // آخر يوم (الأقدم) ظاهر
-      expect(find.textContaining('Sep 6'), findsOneWidget);
+      expect(find.textContaining('Sep 6'), findsWidgets);
     });
 
     testWidgets('503: calm "unavailable", no error state', (tester) async {

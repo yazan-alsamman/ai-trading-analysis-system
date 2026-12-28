@@ -4,6 +4,7 @@ import '../../../core/format/unit_text.dart';
 import '../../../core/network/api_error_text.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/feedback_states.dart';
+import '../../../core/widgets/stat_tiles.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../calendar/widgets/calendar_labels.dart';
 import '../../coach/widgets/coach_format.dart' show CoachPill;
@@ -52,11 +53,25 @@ String volPendingText(BuildContext context, VolatilityPending pending) {
   };
 }
 
-/// "يوم التداول: من 09:00 إلى 23:45 بتوقيتك"
-String volWindowText(BuildContext context, DateTime day) => AppLocalizations.of(context)!.volWindowLine(
-      start: calendarClock(context, volatilityWindowOpens(day)),
-      end: calendarClock(context, volatilityWindowCloses(day)),
-    );
+/// "يوم التداول: من 09:00 إلى 23:45 بتوقيتك"؛ لما النهاية بيوم تاني بتوقيت
+/// الهاتف: "من 10:00 ص حتى 12:45 ص بعد منتصف الليل" / "until 12:45 AM (next day)".
+/// [toLocal] للاختبارات (منطقة زمنية ثابتة).
+String volWindowText(BuildContext context, DateTime day, {DateTime Function(DateTime utc)? toLocal}) {
+  final l10n = AppLocalizations.of(context)!;
+  final local = toLocal ?? (DateTime utc) => utc.toLocal();
+  final opens = local(volatilityWindowOpens(day)), closes = local(volatilityWindowCloses(day));
+  String clock(DateTime wall) => westernDigits(MaterialLocalizations.of(context).formatTimeOfDay(
+        TimeOfDay.fromDateTime(wall),
+        alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+      ));
+  return volWindowCrossesMidnight(opens, closes)
+      ? l10n.volWindowNextDay(start: clock(opens), end: clock(closes))
+      : l10n.volWindowLine(start: clock(opens), end: clock(closes));
+}
+
+/// النهاية بيوم محلي بعد يوم البداية؟
+bool volWindowCrossesMidnight(DateTime opens, DateTime closes) =>
+    DateTime(closes.year, closes.month, closes.day).isAfter(DateTime(opens.year, opens.month, opens.day));
 
 /// يوم التداول كتاريخ محلي (نفس السنة / الشهر / اليوم) للعرض
 DateTime volDisplayDay(DateTime day) => DateTime(day.year, day.month, day.day);
@@ -213,5 +228,137 @@ class VolatilityFailureView extends StatelessWidget {
         ),
       _ => ErrorState(message: text, onRetry: failure.canRetry ? onRetry : null),
     };
+  }
+}
+
+/// الخط كبير (فوق حد مربعات الأرقام): التسميات تحت الشريط بتصير سطور
+bool volLargeText(BuildContext context) => MediaQuery.textScalerOf(context).scale(1) > StatTiles.largeTextScale;
+
+/// تسميات الشريط: الأدنى / المعتاد / الأعلى مع قيمها. بالحجم العادي تحت أطراف
+/// الشريط (من اليسار متل الشريط)؛ بالخط الكبير سطر لكل قيمة.
+class MoveBandLegend extends StatelessWidget {
+  const MoveBandLegend({super.key, required this.range});
+
+  final Quantiles range;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final unit = UnitText(l10n);
+    final c = context.colors;
+    String value(double? v) => v == null ? l10n.volNoValue : volAmount(unit, v);
+    final items = [
+      (l10n.volLower, value(range.p20)),
+      (l10n.volTypical, value(range.p50)),
+      (l10n.volUpper, value(range.p80)),
+    ];
+    final label = context.textTheme.labelSmall!.copyWith(color: c.fg2);
+    final number = context.type.num;
+    final dir = Directionality.of(context);
+
+    final Widget body;
+    if (volLargeText(context)) {
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (name, v) in items)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xxs),
+              child: Wrap(
+                spacing: AppSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [Text(name, style: label), Text(v, style: number)],
+              ),
+            ),
+        ],
+      );
+    } else {
+      // نفس اتجاه الشريط (الأدنى يسار)، والنص جوّا كل خانة بلغة التطبيق
+      Widget cell(int i, CrossAxisAlignment align, TextAlign text) => Expanded(
+            child: Column(
+              crossAxisAlignment: align,
+              children: [
+                Text(items[i].$1, style: label, textAlign: text, textDirection: dir),
+                Text(items[i].$2, style: number, textAlign: text, textDirection: dir),
+              ],
+            ),
+          );
+      body = Directionality(
+        textDirection: TextDirection.ltr,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            cell(0, CrossAxisAlignment.start, TextAlign.left),
+            cell(1, CrossAxisAlignment.center, TextAlign.center),
+            cell(2, CrossAxisAlignment.end, TextAlign.right),
+          ],
+        ),
+      );
+    }
+    return Semantics(
+      container: true,
+      label: stripBidiIsolates([for (final (name, v) in items) '$name: $v'].join(', ')),
+      excludeSemantics: true,
+      child: body,
+    );
+  }
+}
+
+/// "كيف أقرأ هذا؟": كل الشرح بـ sheet (الشاشة أرقام بس). نفس شكل sheets التطبيق.
+Future<void> showVolatilityHelpSheet(BuildContext context) => showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      sheetAnimationStyle: context.reduceMotion ? AnimationStyle.noAnimation : null,
+      builder: (_) => const VolatilityHelpSheet(),
+    );
+
+class VolatilityHelpSheet extends StatelessWidget {
+  const VolatilityHelpSheet({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final c = context.colors;
+    Widget line(IconData icon, String text) => Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeSemantics(child: Icon(icon, size: AppSizes.iconMd, color: c.fg2)),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: Text(text, style: context.textTheme.bodyMedium)),
+            ],
+          ),
+        );
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Semantics(header: true, child: Text(l10n.volHowToRead, style: context.textTheme.titleMedium))),
+              IconButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                onPressed: () => Navigator.of(context).pop(),
+                style: IconButton.styleFrom(minimumSize: const Size.square(AppSizes.minTap)),
+                icon: const Icon(Icons.close_rounded),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          line(Icons.straighten_rounded, l10n.volRangeNote),
+          line(Icons.align_horizontal_center_rounded, l10n.volTypicalExplain),
+          line(Icons.width_normal_outlined, l10n.volBandExplain),
+          line(Icons.speed_outlined, l10n.volLevelExplain),
+          line(Icons.lock_clock_outlined, l10n.volFixedExplain),
+          line(Icons.auto_awesome_outlined, l10n.volHowMade),
+        ],
+      ),
+    );
   }
 }

@@ -40,10 +40,14 @@ class ExpectedMoveCard extends ConsumerWidget {
       final band = volBandText(context, day.rangeUsd);
       final usd = day.rangeUsd;
       content = [
-        if (headline != null) Text(headline, style: context.textTheme.titleMedium),
-        if (usd != null && usd.hasBand) ...[
+        if (headline != null) ...[
           const SizedBox(height: AppSpacing.xxs),
+          Text(headline, style: context.type.numLarge),
+        ],
+        if (usd != null && usd.hasBand) ...[
+          const SizedBox(height: AppSpacing.xs),
           MoveBandBar(range: usd),
+          const SizedBox(height: AppSpacing.xxs),
         ],
         if (band != null) Text(band, style: small.copyWith(color: c.fg2)),
       ];

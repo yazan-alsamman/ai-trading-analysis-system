@@ -9,7 +9,6 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/not_advice_notice.dart';
 import '../../../core/widgets/page_header.dart';
-import '../../../core/widgets/stat_tiles.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../calendar/widgets/calendar_labels.dart';
 import '../../coach/widgets/coach_format.dart' show CoachPill;
@@ -19,9 +18,11 @@ import '../view_models/volatility_view_models.dart';
 import '../widgets/volatility_history_chart.dart';
 import '../widgets/volatility_parts.dart';
 
-/// MOBILE-VOLATILITY: تفاصيل حركة اليوم (من كرت الـ Home): أرقام اليوم (الأدنى /
-/// المعتاد / الأعلى)، تكاليف التداول لما موجودة، أخبار اليوم، ملاحظة "تقدير
-/// إحصائي، مش نصيحة"، وسجل الأيام (صفحات) مع رسم المدى الوسيط. السحب للتحديث.
+/// MOBILE-VOLATILITY: تفاصيل حركة اليوم (من كرت الـ Home). نفس لغة تقرير المدرّب
+/// وتقرير المتداول: كرت بطل (المستوى، "≈ X اليوم" بأكبر رقم، الشريط مع الأدنى /
+/// المعتاد / الأعلى، نسبة السعر بهدوء، "كيف أقرأ هذا؟")، بعدين أقسام بكروت: نافذة
+/// اليوم بتوقيت الهاتف، تكاليف التداول، أخبار اليوم، السجل (رسم + صفوف بصفحات)،
+/// وبالآخر كتلة وحدة "تقدير إحصائي، مش نصيحة". الشرح كله بالـ sheet. السحب للتحديث.
 class VolatilityScreen extends ConsumerWidget {
   const VolatilityScreen({super.key});
 
@@ -58,12 +59,39 @@ class VolatilityScreen extends ConsumerWidget {
     final history = ref.watch(volatilityHistoryProvider);
     final historyVm = ref.read(volatilityHistoryProvider.notifier);
     final c = context.colors;
+    const sectionGap = SizedBox(height: AppSpacing.section);
+    const cardGap = SizedBox(height: AppSpacing.md);
 
     final value = today.valueOrNull;
     final List<Widget> head = [
-      if (value is VolatilityReady) SavedDataStatus(updatedAt: value.savedAt),
-      if (value is VolatilityReady) ..._readySections(context, value.value)
-      else if (value is VolatilityPending)
+      if (value is VolatilityReady) ...[
+        SavedDataStatus(updatedAt: value.savedAt),
+        _HeroCard(day: value.value),
+        cardGap,
+        _WindowCard(day: value.value),
+        if (value.value.costRegime?.stateLabel case final label?) ...[
+          cardGap,
+          _CostCard(state: value.value.costRegime!.state, label: label),
+        ],
+        sectionGap,
+        _SectionTitle(l10n.volNewsTitle),
+        const SizedBox(height: AppSpacing.sm),
+        if (value.value.news.isEmpty)
+          const _NewsEmpty()
+        else
+          AppCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, news) in value.value.news.indexed) ...[
+                  if (i > 0) Divider(height: AppSizes.hairline, thickness: AppSizes.hairline, color: c.hairline),
+                  _NewsRow(news: news),
+                ],
+              ],
+            ),
+          ),
+      ] else if (value is VolatilityPending)
         _PendingCard(pending: value)
       else if (today.hasError && !today.isLoading)
         VolatilityFailureView(error: today.error!, onRetry: () => ref.invalidate(volatilityTodayProvider))
@@ -72,17 +100,13 @@ class VolatilityScreen extends ConsumerWidget {
           child: Column(
             children: [
               Skeleton(height: AppSpacing.huge * 3, radius: AppRadii.card),
-              SizedBox(height: AppSpacing.lg),
-              Skeleton(height: AppSpacing.huge * 2, radius: AppRadii.card),
+              SizedBox(height: AppSpacing.md),
+              Skeleton(height: AppSpacing.huge, radius: AppRadii.card),
             ],
           ),
         ),
-      const SizedBox(height: AppSpacing.lg),
-      Text(l10n.volEstimateNote, style: context.textTheme.bodySmall!.copyWith(color: c.fg2)),
-      const SizedBox(height: AppSpacing.xs),
-      const NotAdviceNotice(),
-      const SizedBox(height: AppSpacing.xl),
-      Semantics(header: true, child: Text(l10n.volHistoryTitle, style: context.textTheme.titleMedium)),
+      sectionGap,
+      _SectionTitle(l10n.volHistoryTitle),
       const SizedBox(height: AppSpacing.sm),
     ];
 
@@ -93,7 +117,7 @@ class VolatilityScreen extends ConsumerWidget {
           ? VolatilityFailureView(error: history.error!, onRetry: () => ref.invalidate(volatilityHistoryProvider))
           : const LoadingRegion(child: Skeleton(height: AppSpacing.huge * 2, radius: AppRadii.card)));
     } else if (items.isEmpty) {
-      head.add(Text(l10n.volHistoryEmpty, style: context.textTheme.bodyMedium!.copyWith(color: c.fg2)));
+      head.add(_InlineEmpty(icon: Icons.history_rounded, text: l10n.volHistoryEmpty));
     } else {
       final points = volatilityChartPoints(items);
       if (VolatilityHistoryChart.visible(points)) {
@@ -103,6 +127,7 @@ class VolatilityScreen extends ConsumerWidget {
       }
     }
     final footer = data != null && (data.hasMore || data.loadingMore || data.moreFailed);
+    final rows = items.length + (footer ? 1 : 0);
 
     return Scaffold(
       body: SafeArea(
@@ -118,10 +143,12 @@ class VolatilityScreen extends ConsumerWidget {
                 child: ListView.builder(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xxl),
-                  itemCount: head.length + items.length + (footer ? 1 : 0),
+                  // + كتلة "تقدير إحصائي / مش نصيحة" بالآخر
+                  itemCount: head.length + rows + 1,
                   itemBuilder: (context, i) {
                     if (i < head.length) return head[i];
                     final index = i - head.length;
+                    if (index == rows) return const _Disclaimer();
                     if (index >= items.length) {
                       return _MoreFooter(failed: data!.moreFailed, onRetry: historyVm.retryMore);
                     }
@@ -144,62 +171,23 @@ class VolatilityScreen extends ConsumerWidget {
       ),
     );
   }
-
-  List<Widget> _readySections(BuildContext context, VolatilityDay day) {
-    final l10n = AppLocalizations.of(context)!;
-    final c = context.colors;
-    final costLabel = day.costRegime?.stateLabel;
-    return [
-      _TodayCard(day: day),
-      if (costLabel != null) ...[
-        const SizedBox(height: AppSpacing.sm),
-        AppCard(
-          semanticLabel: '${l10n.volCostRegime}: ${costLabel.of(Localizations.localeOf(context).languageCode)}',
-          child: ExcludeSemantics(
-            child: Row(
-              children: [
-                Icon(Icons.receipt_long_outlined, size: AppSizes.iconMd, color: c.fg2),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(child: Text(l10n.volCostRegime, style: context.textTheme.bodyMedium)),
-                const SizedBox(width: AppSpacing.xs),
-                Flexible(
-                  child: Text(
-                    costLabel.of(Localizations.localeOf(context).languageCode),
-                    style: context.textTheme.labelLarge,
-                    textAlign: TextAlign.end,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-      const SizedBox(height: AppSpacing.lg),
-      Semantics(header: true, child: Text(l10n.volNewsTitle, style: context.textTheme.titleMedium)),
-      const SizedBox(height: AppSpacing.sm),
-      if (day.news.isEmpty)
-        Text(l10n.volNewsEmpty, style: context.textTheme.bodyMedium!.copyWith(color: c.fg2))
-      else
-        AppCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (i, news) in day.news.indexed) ...[
-                if (i > 0) Divider(height: AppSizes.hairline, thickness: AppSizes.hairline, color: c.hairline),
-                _NewsRow(news: news),
-              ],
-            ],
-          ),
-        ),
-    ];
-  }
 }
 
-/// أرقام اليوم: المستوى، "≈ X اليوم"، الشريط، الأدنى / المعتاد / الأعلى، النسبة،
-/// الشرح، نافذة اليوم بتوقيت الهاتف، "ثابت طوال اليوم"
-class _TodayCard extends StatelessWidget {
-  const _TodayCard({required this.day});
+/// عنوان قسم (نفس باقي الشاشات)
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) =>
+      Semantics(header: true, child: Text(text, style: context.textTheme.titleMedium));
+}
+
+/// كرت البطل: اليوم + المستوى، "≈ X دولار اليوم" (أكبر رقم بالشاشة)، الشريط
+/// وتسمياته، نسبة السعر بهدوء، "كيف أقرأ هذا؟"
+class _HeroCard extends StatelessWidget {
+  const _HeroCard({required this.day});
 
   final VolatilityDay day;
 
@@ -211,14 +199,6 @@ class _TodayCard extends StatelessWidget {
     final headline = volHeadline(context, day);
     final usd = day.rangeUsd;
     final pct = day.medianPct;
-    final secondary = context.textTheme.bodySmall!.copyWith(color: c.fg2);
-
-    StatTileData tile(IconData icon, String label, double? v) => StatTileData(
-          icon: icon,
-          label: label,
-          value: v == null ? l10n.volNoValue : volAmount(unit, v),
-          spoken: stripBidiIsolates('$label: ${v == null ? l10n.volNoValue : volAmount(unit, v)}'),
-        );
 
     return AppCard(
       highlight: true,
@@ -230,43 +210,35 @@ class _TodayCard extends StatelessWidget {
             runSpacing: AppSpacing.xxs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(calendarDayWithDate(context, volDisplayDay(day.day)), style: context.textTheme.labelLarge),
+              Text(calendarDayWithDate(context, volDisplayDay(day.day)), style: context.textTheme.labelLarge!.copyWith(color: c.fg2)),
               if (day.levelLabel case final level?) VolLevelChip(level),
             ],
           ),
           if (headline != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(headline, style: context.textTheme.titleLarge),
-          ],
-          if (usd != null && usd.medianOrBand) ...[
             const SizedBox(height: AppSpacing.sm),
-            Semantics(
-              label: volBandSpoken(context, usd),
-              child: MoveBandBar(range: usd),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            StatTiles(tiles: [
-              tile(Icons.south_rounded, l10n.volLower, usd.p20),
-              tile(Icons.horizontal_rule_rounded, l10n.volTypical, usd.p50),
-              tile(Icons.north_rounded, l10n.volUpper, usd.p80),
-            ]),
-            const SizedBox(height: AppSpacing.xs),
-            Text(l10n.volBandExplain, style: secondary),
+            Text(headline, style: context.type.numHero),
           ],
-          if (pct != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(l10n.volPctOfPrice(unit.percent(pct)), style: context.textTheme.bodyMedium),
+          if (usd != null && (usd.hasBand || usd.p50 != null)) ...[
+            const SizedBox(height: AppSpacing.md),
+            if (usd.hasBand) ...[
+              MoveBandBar(range: usd),
+              const SizedBox(height: AppSpacing.xs),
+            ],
+            MoveBandLegend(range: usd),
+          ],
+          if (pct != null && day.medianUsd != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(l10n.volPctOfPrice(unit.percent(pct)), style: context.textTheme.bodySmall!.copyWith(color: c.fg2)),
           ],
           const SizedBox(height: AppSpacing.xs),
-          Text(l10n.volRangeNote, style: secondary),
-          const SizedBox(height: AppSpacing.sm),
-          Text(volWindowText(context, day.day), style: secondary),
-          Text(
-            [
-              l10n.volFixedForDay,
-              if (day.createdAt case final at?) l10n.volCalculatedAt(calendarClock(context, at)),
-            ].join(' · '),
-            style: secondary,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppButton.ghost(
+              label: l10n.volHowToRead,
+              icon: Icons.help_outline_rounded,
+              compact: true,
+              onPressed: () => showVolatilityHelpSheet(context),
+            ),
           ),
         ],
       ),
@@ -274,9 +246,131 @@ class _TodayCard extends StatelessWidget {
   }
 }
 
-extension on Quantiles {
-  /// في شي يستاهل يتعرض كأرقام (الحدّين أو الوسيط)
-  bool get medianOrBand => hasBand || p50 != null;
+/// نافذة يوم التداول بتوقيت الهاتف ("… بعد منتصف الليل" لما تعبر نص الليل) +
+/// "حُسب الساعة …" صغير
+class _WindowCard extends StatelessWidget {
+  const _WindowCard({required this.day});
+
+  final VolatilityDay day;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final c = context.colors;
+    return MergeSemantics(
+      child: AppCard(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ExcludeSemantics(child: Icon(Icons.schedule_rounded, size: AppSizes.iconMd, color: c.fg2)),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(volWindowText(context, day.day), style: context.textTheme.bodyMedium),
+                  if (day.createdAt case final at?)
+                    Text(l10n.volCalculatedAt(calendarClock(context, at)), style: context.textTheme.bodySmall!.copyWith(color: c.fg2)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// تكاليف التداول: العنوان فوق، `state_label` تحته شارة بلون دلالي
+class _CostCard extends StatelessWidget {
+  const _CostCard({required this.state, required this.label});
+
+  final String? state;
+  final LocalizedLabel label;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final c = context.colors;
+    final color = switch (state) {
+      'low_cost' => c.info,
+      'high_cost' => c.warning,
+      _ => c.fg2,
+    };
+    return MergeSemantics(
+      child: AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                ExcludeSemantics(child: Icon(Icons.receipt_long_outlined, size: AppSizes.iconMd, color: c.fg2)),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(child: Text(l10n.volCostRegime, style: context.textTheme.titleSmall)),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            CoachPill(text: label.of(Localizations.localeOf(context).languageCode), color: color),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// حالة فاضية صغيرة بقسم (أيقونة صغيرة + سطر)
+class _InlineEmpty extends StatelessWidget {
+  const _InlineEmpty({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return MergeSemantics(
+      child: AppCard(
+        child: Row(
+          children: [
+            ExcludeSemantics(child: Icon(icon, size: AppSizes.iconMd, color: c.fg3)),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(child: Text(text, style: context.textTheme.bodyMedium!.copyWith(color: c.fg2))),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NewsEmpty extends StatelessWidget {
+  const _NewsEmpty();
+
+  @override
+  Widget build(BuildContext context) =>
+      _InlineEmpty(icon: Icons.event_available_outlined, text: AppLocalizations.of(context)!.volNewsEmpty);
+}
+
+/// كتلة وحدة بالآخر: جملة "تقدير إحصائي" فوق `NotAdviceNotice`
+class _Disclaimer extends StatelessWidget {
+  const _Disclaimer();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.section),
+      child: MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(AppLocalizations.of(context)!.volEstimateNote, style: context.textTheme.bodySmall!.copyWith(color: c.fg2)),
+            const SizedBox(height: AppSpacing.xs),
+            const NotAdviceNotice(),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// اليوم لسّا ما إلو قيمة: سطر هادي حسب السبب
@@ -307,7 +401,7 @@ class _PendingCard extends StatelessWidget {
   }
 }
 
-/// خبر من أخبار اليوم: الوقت (توقيت الهاتف) + العنوان + "رئيسي"
+/// خبر من أخبار اليوم: الوقت (توقيت الهاتف) + "رئيسي" بسطر، العنوان تحته
 class _NewsRow extends StatelessWidget {
   const _NewsRow({required this.news});
 
@@ -345,7 +439,7 @@ class _NewsRow extends StatelessWidget {
   }
 }
 
-/// يوم بالسجل: التاريخ + المستوى + "≈ X · غالبًا بين … و…"
+/// يوم بالسجل: التاريخ بطرف، والمستوى + "≈ X" (نفس رقم البطل) بالطرف التاني
 class _HistoryRow extends StatelessWidget {
   const _HistoryRow({required this.day});
 
@@ -353,31 +447,35 @@ class _HistoryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final date = calendarDayWithDate(context, volDisplayDay(day.day));
     final level = volLevelText(context, day.levelLabel);
-    final headline = volHeadlineFor(context, day), band = volBandText(context, day.rangeUsd);
-    final lines = [if (headline != null) headline, if (band != null) band];
+    final headline = volHeadlineFor(context, day);
+    final band = volBandText(context, day.rangeUsd);
     return AppCard(
-      semanticLabel: stripBidiIsolates([date, if (level != null) level, ...lines].join(', ')),
+      semanticLabel: stripBidiIsolates([
+        date,
+        if (level != null) level,
+        if (headline != null) headline,
+        if (band != null) band,
+      ].join(', ')),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
       child: ExcludeSemantics(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.xxs,
           children: [
+            Text(date, style: context.textTheme.labelLarge),
             Wrap(
               spacing: AppSpacing.xs,
               runSpacing: AppSpacing.xxs,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(date, style: context.textTheme.labelLarge),
                 if (day.levelLabel case final label?) VolLevelChip(label),
+                if (headline != null) Text(headline, style: context.type.num),
               ],
             ),
-            if (lines.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.xxs),
-              Text(UnitText.join(lines), style: context.textTheme.bodySmall!.copyWith(color: c.fg2)),
-            ],
           ],
         ),
       ),
