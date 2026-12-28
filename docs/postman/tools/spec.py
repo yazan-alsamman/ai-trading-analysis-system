@@ -1422,6 +1422,119 @@ FOLDERS: list[Folder] = [
                     ),
                 ],
             ),
+            Folder(
+                "Signal BS Detector",
+                "Paste a trade signal from a Telegram channel (Arabic, English or mixed) and get "
+                "a credibility check (`docs/signal-detector.md`): a score out of 100, a verdict, "
+                "red flags and an explanation in Arabic and English. Educational, **not financial "
+                "advice**.\n\n"
+                "* JWT only and **stateless**: nothing is stored.\n"
+                "* The AI model only copies the signal's fields out of the text. Its answer is "
+                "used only when every price and hype phrase in it is written in the message; "
+                "otherwise (model off, busy, out of quota, invalid or invented values) the "
+                "built-in rule parser reads it, so the endpoint always answers.\n"
+                "* The score is plain arithmetic (7 rules taken off 100) on the XAU/USD scale "
+                "1.00 USD = 100 points.\n"
+                "* Recorded against `docs/postman/tools/fake_gemini.py` (no key, no paid call).",
+                [
+                    Req(
+                        "signal_detector",
+                        "Check a trade signal",
+                        "POST",
+                        "/ai/signal-detector",
+                        "`{text, live_price?}`: `text` is the signal as pasted (1–800 "
+                        "characters); `live_price` is the XAU/USD price the entry is compared "
+                        "with (default: the platform's latest XAU/USD 1-minute close; with none, "
+                        "the stale-entry rule is skipped).\n\n"
+                        "* `extraction`: `symbol` (`XAUUSD` for every gold alias), `direction` "
+                        "(`BUY`, `SELL`, `UNKNOWN`), `entry_price` or `entry_zone` "
+                        "(`[low, high]`), `stop_loss`, `take_profits`, "
+                        "`has_open_or_trailing_sl`, `hype_phrases` (as written), "
+                        "`is_pure_advertisement`.\n"
+                        "* `metrics`: `entry_reference` and `entry_source` (`entry`, `zone`, "
+                        "`live`), `sl_points`, `tp1_points`, `risk_reward_ratio`, "
+                        "`risk_reward_formatted`, `live_price`, `live_price_deviation` (USD, "
+                        "positive: the entry is above the market) and "
+                        "`live_price_deviation_points`.\n"
+                        "* `flags`: each with `code` (`MISSING_STOP_LOSS`, `INVERTED_LEVELS`, "
+                        "`RR_TRAP`, `WIDE_STOP_LOSS`, `STALE_ENTRY`, `HYPE_PHRASE`, "
+                        "`PURE_ADVERTISEMENT`, `NO_DIRECTION`, `NO_TAKE_PROFIT`, "
+                        "`ENTRY_FROM_LIVE_PRICE`), `severity` (`critical`, `high`, `warning`, "
+                        "`info`), `penalty` (points taken off), `title` and the text in `en` and "
+                        "`ar`.\n"
+                        "* `credibility_score` 0–100 and `verdict`: `PROFESSIONAL_SETUP` (75 and "
+                        "up), `HIGH_RISK_CAUTION` (45–74), `LIKELY_BS_TRAP` (under 45); "
+                        "`explanation` in `en` and `ar`; `disclaimer`.\n"
+                        "* `meta`: `method` (`model` or `rules`), `model`, `note` (why the rules "
+                        "read it), `live_price_source` (`request`, `market` or null) and "
+                        "`live_price_at`.\n\n"
+                        "Asking the model takes one unit of the assistant's daily quota (**AI "
+                        "Assistant Chat → Assistant quota**); with none left the rules still "
+                        "answer. 422 for empty text, more than 800 characters, or "
+                        "`live_price` <= 0.",
+                        body={
+                            "text": "🔥 GOLD BUY NOW @ 4120\nSL: 4105\nTP1: 4126\nTP2: 4135\n"
+                            "مضمونة 100% 🚀 VIP",
+                            "live_price": 4121.5,
+                        },
+                        cost=3,
+                        variants=[
+                            Variant(
+                                "200 Read by the rules (model answer refused)",
+                                200,
+                                body={"text": "Gold sell 4140-4145\nSL 4152\nTP 4130"},
+                            ),
+                            Variant("422 Empty text", 422, body={"text": "   "}),
+                        ],
+                    ),
+                ],
+            ),
+            Folder(
+                "Trader Report Evaluation",
+                "Upload a MetaTrader 5 History Report and get the Trader Scoring Engine's "
+                "evaluation of your trading back (`docs/ai-contract.md`, section 15). The "
+                "backend only forwards the file to ai-service and passes its report back "
+                "unchanged. Not financial advice (the report says so).\n\n"
+                "* JWT only and **stateless**: neither the file nor the report is stored.\n"
+                "* Recorded against ai-service's own engine run locally, on "
+                "`samples/mt5_report_sample.xlsx` (a synthetic FxPro demo account, no candle "
+                "source, template narrative). Without ai-service the request answers 503 "
+                "`trader_unavailable` (the tests accept it).",
+                [
+                    Req(
+                        "trader_evaluate",
+                        "Evaluate MT5 History Report",
+                        "POST",
+                        "/me/trader/evaluate",
+                        "Multipart upload with one field, `file`: the MT5 History Report as "
+                        "`.html`, `.htm` or `.xlsx` (MT5 → History → Report), at most 20 MB. "
+                        "Answered synchronously, in up to about 90 s, so clients wait that "
+                        "long.\n\n"
+                        "* The answer is the engine's report JSON (schema v3) exactly as it sent "
+                        "it, with the narrative in Arabic, always gzip-compressed "
+                        "(`Content-Encoding: gzip`, `Cache-Control: no-store`; HTTP clients and "
+                        "Postman decompress it). Query parameters are ignored.\n"
+                        "* At most `TRADER_MAX_CONCURRENT` (2) reports at a time per API worker: "
+                        "429 `busy` with `Retry-After` (no queue).\n"
+                        "* Errors (`detail.code`): 400 `invalid_request` (not multipart, or no "
+                        "single `file` field); 413 `file_too_large`; 422 `unsupported_file` (not "
+                        "a readable MT5 History Report); 502 `analysis_failed`; 503 "
+                        "`not_configured` (switched off with `TRADER_EVALUATE_ENABLED=false`), "
+                        "`analysis_timeout` or `trader_unavailable` (ai-service unreachable or "
+                        "too slow).",
+                        files=[
+                            (
+                                "file",
+                                "samples/mt5_report_sample.xlsx",
+                                "MT5 History Report: .html, .htm or .xlsx, at most 20 MB",
+                            )
+                        ],
+                        expect=[200, 503],
+                        cost=5,
+                        variants=[Variant("503 Engine unreachable", 503)],
+                    ),
+                ],
+            ),
         ],
     ),
     Folder(
