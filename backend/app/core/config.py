@@ -303,6 +303,14 @@ class Settings(BaseSettings):
     chart_reader_enabled: bool = False
     chart_reader_url: str = "http://chart-reader:8004"
     chart_reader_timeout_seconds: float = 10.0
+    # Trader report evaluation (docs/ai-contract.md#15-trader-report-evaluation): an MT5 History
+    # Report forwarded as it is to ai-service's /v1/trader/evaluate and its gzip JSON answer
+    # passed back. Stateless: nothing is stored. One attempt (a second only when the connection
+    # could not be opened); max bytes = the file, plus 64 KB of multipart overhead on top
+    trader_evaluate_enabled: bool = True
+    ai_trader_timeout_seconds: float = 90
+    trader_report_max_bytes: int = 20_000_000
+    trader_max_concurrent: int = 2  # per API worker (each holds the report in memory); more: 429
     # WhatsApp OTP codes via LightOTP (docs/otp.md, https://lightotp.com/en/docs/otp-messages).
     # LIGHTOTP_TOKEN is the API key from the LightOTP dashboard, sent as X-Api-Key (server .env
     # or the GitHub secret of the same name, never in git); empty: phone verification and

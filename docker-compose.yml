@@ -163,6 +163,15 @@ services:
     build: ./ai-service
     ports:
       - "8001:8001"
+    # trader report evaluation (docs/ai-contract.md section 15): names only, values from .env
+    # (empty: candles off, template narrative). Not env_file: ai-service gets no other secret
+    environment:
+      TRADER_PRICE_SOURCE: ${TRADER_PRICE_SOURCE:-}
+      TRADER_CANDLES_BASE_URL: ${TRADER_CANDLES_BASE_URL:-}
+      TRADER_CANDLES_API_KEY: ${TRADER_CANDLES_API_KEY:-}
+      TRADER_CANDLES_INSTRUMENT_ID: ${TRADER_CANDLES_INSTRUMENT_ID:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
 
   # Headline sentiment classifier (docs/news-nlp.md). Put an exported model in
   # ./news-nlp/model (git-ignored) or it answers 503; the backend needs NEWS_NLP_ENABLED=true.
