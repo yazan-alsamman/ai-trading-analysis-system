@@ -79,6 +79,24 @@ Future<void> _scrollThrough(WidgetTester tester) async {
 
 String _plain(String s) => stripBidiIsolates(s);
 
+/// "≈ 37" بخط الأرقام بس، والكلمات ("USD today" / "دولار اليوم") بخط النص العادي
+void _expectSplit(WidgetTester tester, String plain, {required TextStyle number, required TextStyle words}) {
+  final text = tester.widget<Text>(find.text(plain));
+  final root = text.textSpan! as TextSpan;
+  expect(root.style!.fontFamily, words.fontFamily, reason: 'words use the text style');
+  expect(root.style!.fontSize, words.fontSize);
+  final spans = root.children!.cast<TextSpan>();
+  final numeric = spans.where((s) => s.style != null).toList();
+  expect(numeric, hasLength(1), reason: 'only the number has its own style');
+  expect(numeric.single.text, contains('≈'));
+  expect(numeric.single.text, contains('37'));
+  expect(numeric.single.style!.fontFamily, number.fontFamily);
+  expect(numeric.single.style!.fontSize, number.fontSize);
+  final wordText = spans.where((s) => s.style == null).map((s) => s.text!).join();
+  expect(RegExp(r'[0-9]').hasMatch(wordText), isFalse, reason: 'no digits in the word part: "$wordText"');
+  expect(wordText.trim(), isNotEmpty);
+}
+
 void main() {
   final en = _l10n('en');
   final ar = _l10n('ar');
@@ -95,9 +113,8 @@ void main() {
       expect(find.text('Normal'), findsOneWidget);
       expect(find.text(en.volHomeAbout('37 USD')), findsOneWidget);
       // نفس عائلة أرقام البطل (أصغر درجة: الكرت مضغوط)
-      final number = tester.widget<Text>(find.text(en.volHomeAbout('37 USD')));
-      expect(number.style!.fontFamily, tester.element(find.byType(ExpectedMoveCard)).type.numLarge.fontFamily);
-      expect(number.style!.fontSize, tester.element(find.byType(ExpectedMoveCard)).type.numLarge.fontSize);
+      final cardContext = tester.element(find.byType(ExpectedMoveCard));
+      _expectSplit(tester, en.volHomeAbout('37 USD'), number: cardContext.type.numLarge, words: cardContext.textTheme.titleSmall!);
       expect(find.text(en.volBandLine(low: '24 USD', high: '57 USD')), findsOneWidget);
       expect(find.byType(MoveBandBar), findsOneWidget);
 
@@ -194,9 +211,8 @@ void main() {
         ),
       );
       // البطل: المستوى + "≈ 37 USD today" بأكبر رقم (numHero)، الشريط وتسمياته
-      final hero = tester.widget<Text>(find.text(en.volHomeAbout('37 USD')));
       final context = tester.element(find.byType(VolatilityScreen));
-      expect(hero.style!.fontSize, context.type.numHero.fontSize);
+      _expectSplit(tester, en.volHomeAbout('37 USD'), number: context.type.numHero, words: context.textTheme.titleMedium!);
       expect(find.text('Normal'), findsWidgets);
       expect(find.byType(MoveBandBar), findsOneWidget);
       expect(find.byType(MoveBandLegend), findsOneWidget);
@@ -225,6 +241,29 @@ void main() {
       final notice = tester.getRect(find.byType(NotAdviceNotice));
       final lastRow = tester.getRect(find.textContaining('Oct 16').last);
       expect(notice.top, greaterThan(lastRow.bottom), reason: 'the disclaimer sits after the history');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Arabic: "≈ 37" in the number font, "دولار اليوم" in the text font (hero, legend, rows)', (tester) async {
+      await _pump(tester, const VolatilityScreen(), locale: 'ar');
+      final context = tester.element(find.byType(VolatilityScreen));
+      final heroText = stripBidiIsolates(ar.volHomeAbout(ar.unitUsd('37')));
+      final hero = tester.widgetList<Text>(find.byType(Text)).firstWhere(
+            (t) => t.textSpan != null && stripBidiIsolates(t.textSpan!.toPlainText()) == heroText,
+          );
+      final spans = (hero.textSpan! as TextSpan).children!.cast<TextSpan>();
+      expect(spans.where((s) => s.style != null).single.style!.fontFamily, context.type.numHero.fontFamily);
+      expect(spans.where((s) => s.style == null).map((s) => s.text).join(), contains('دولار اليوم'));
+      // الأسطورة تحت الشريط: الأرقام بخطها والكلمة "دولار" بخط النص
+      final legend = tester.widgetList<Text>(find.descendant(of: find.byType(MoveBandLegend), matching: find.byType(Text)))
+          .where((t) => t.textSpan != null)
+          .toList();
+      expect(legend, hasLength(3));
+      for (final t in legend) {
+        final parts = (t.textSpan! as TextSpan).children!.cast<TextSpan>();
+        expect(parts.where((s) => s.style != null).single.style!.fontFamily, context.type.num.fontFamily);
+        expect(parts.where((s) => s.style == null).map((s) => s.text).join(), contains('دولار'));
+      }
       expect(tester.takeException(), isNull);
     });
 
@@ -305,7 +344,7 @@ void main() {
       await tester.pumpAndSettle();
       final texts = [
         for (final t in tester.widgetList<Text>(find.descendant(of: find.byType(VolatilityChartReadout), matching: find.byType(Text))))
-          stripBidiIsolates(t.data ?? ''),
+          stripBidiIsolates(t.data ?? t.textSpan?.toPlainText() ?? ''),
       ];
       expect(texts.any((t) => t.contains('21')), isTrue);
       expect(texts.any((t) => t.contains('37 دولار')), isTrue);

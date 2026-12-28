@@ -196,7 +196,7 @@ class _HeroCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final c = context.colors;
     final unit = UnitText(l10n);
-    final headline = volHeadline(context, day);
+    final headline = volHeadlineParts(context, day);
     final usd = day.rangeUsd;
     final pct = day.medianPct;
 
@@ -216,7 +216,7 @@ class _HeroCard extends StatelessWidget {
           ),
           if (headline != null) ...[
             const SizedBox(height: AppSpacing.sm),
-            Text(headline, style: context.type.numHero),
+            VolPhraseText(headline, numberStyle: context.type.numHero, textStyle: context.textTheme.titleMedium!),
           ],
           if (usd != null && (usd.hasBand || usd.p50 != null)) ...[
             const SizedBox(height: AppSpacing.md),
@@ -451,11 +451,12 @@ class _HistoryRow extends StatelessWidget {
     final level = volLevelText(context, day.levelLabel);
     final headline = volHeadlineFor(context, day);
     final band = volBandText(context, day.rangeUsd);
+    final c = context.colors;
     return AppCard(
       semanticLabel: stripBidiIsolates([
         date,
         if (level != null) level,
-        if (headline != null) headline,
+        if (headline != null) headline.text,
         if (band != null) band,
       ].join(', ')),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
@@ -473,7 +474,8 @@ class _HistoryRow extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 if (day.levelLabel case final label?) VolLevelChip(label),
-                if (headline != null) Text(headline, style: context.type.num),
+                if (headline != null)
+                  VolPhraseText(headline, numberStyle: context.type.num, textStyle: context.textTheme.bodySmall!.copyWith(color: c.fg)),
               ],
             ),
           ],
@@ -484,10 +486,10 @@ class _HistoryRow extends StatelessWidget {
 }
 
 /// "≈ X" بلا "اليوم" للسجل (الوسيط بالدولار، وإلا بالنسبة)
-String? volHeadlineFor(BuildContext context, VolatilityDay day) {
+VolPhrase? volHeadlineFor(BuildContext context, VolatilityDay day) {
   final unit = UnitText(AppLocalizations.of(context)!);
-  if (day.medianUsd case final usd?) return '≈ ${volAmount(unit, usd)}';
-  if (day.medianPct case final pct?) return '≈ ${unit.percent(pct)}';
+  if (day.medianUsd case final usd?) return volApproxAmount(unit, usd);
+  if (day.medianPct case final pct?) return (text: '≈ ${unit.percent(pct)}', number: unit.percent(pct));
   return null;
 }
 

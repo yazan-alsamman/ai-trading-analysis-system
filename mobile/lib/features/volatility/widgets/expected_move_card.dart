@@ -36,13 +36,13 @@ class ExpectedMoveCard extends ConsumerWidget {
     if (value is VolatilityReady) {
       final day = value.value;
       level = day.levelLabel;
-      final headline = volHeadline(context, day);
+      final headline = volHeadlineParts(context, day);
       final band = volBandText(context, day.rangeUsd);
       final usd = day.rangeUsd;
       content = [
         if (headline != null) ...[
           const SizedBox(height: AppSpacing.xxs),
-          Text(headline, style: context.type.numLarge),
+          VolPhraseText(headline, numberStyle: context.type.numLarge, textStyle: context.textTheme.titleSmall!),
         ],
         if (usd != null && usd.hasBand) ...[
           const SizedBox(height: AppSpacing.xs),
@@ -55,7 +55,7 @@ class ExpectedMoveCard extends ConsumerWidget {
       final bandSpoken = volBandSpoken(context, usd);
       spoken = [
         if (levelText != null) l10n.volLevelSpoken(levelText),
-        if (headline != null) headline,
+        if (headline != null) headline.text,
         if (bandSpoken != null) bandSpoken,
       ].join('. ');
     } else if (value is VolatilityPending) {

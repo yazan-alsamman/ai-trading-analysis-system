@@ -164,7 +164,11 @@ class VolatilityChartReadout extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(calendarShortDate(context, point.time), style: context.textTheme.labelSmall),
-              Text('≈ ${volAmount(unit, point.value)}', style: context.type.numSmall.copyWith(color: c.fg)),
+              VolPhraseText(
+                volApproxAmount(unit, point.value),
+                numberStyle: context.type.numSmall.copyWith(color: c.fg),
+                textStyle: context.textTheme.labelSmall!.copyWith(color: c.fg),
+              ),
             ],
           ),
         ),

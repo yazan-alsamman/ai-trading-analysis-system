@@ -22,13 +22,67 @@ String volAmount(UnitText unit, double usd) => unit.money(usd, 'USD', decimals: 
 String? volLevelText(BuildContext context, LocalizedLabel? label) =>
     label?.of(Localizations.localeOf(context).languageCode);
 
+/// الرقم لحاله بنفس صياغة [volAmount] ("37"، معزول بالعربي)
+String volNumber(UnitText unit, double usd) => unit.number(usd, decimals: usd >= 10 ? 0 : 1);
+
+/// جملة فيها رقم: النص كامل (من قالب الترجمة الوحيد) + الرقم جوّاه، حتى نرسم
+/// "≈ الرقم" بخط الأرقام والكلمات ("دولار اليوم") بخط النص العادي
+typedef VolPhrase = ({String text, String number});
+
 /// "≈ 37 دولار اليوم" (الوسيط بالدولار، وإلا بالنسبة)؛ null = ولا رقم
-String? volHeadline(BuildContext context, VolatilityDay day) {
+VolPhrase? volHeadlineParts(BuildContext context, VolatilityDay day) {
   final l10n = AppLocalizations.of(context)!;
   final unit = UnitText(l10n);
-  if (day.medianUsd case final usd?) return l10n.volHomeAbout(volAmount(unit, usd));
-  if (day.medianPct case final pct?) return l10n.volHomeAbout(unit.percent(pct));
+  if (day.medianUsd case final usd?) return (text: l10n.volHomeAbout(volAmount(unit, usd)), number: volNumber(unit, usd));
+  if (day.medianPct case final pct?) return (text: l10n.volHomeAbout(unit.percent(pct)), number: unit.percent(pct));
   return null;
+}
+
+/// نفس [volHeadlineParts] كنص (للقارئ الصوتي)
+String? volHeadline(BuildContext context, VolatilityDay day) => volHeadlineParts(context, day)?.text;
+
+/// "≈ 37 دولار" (المبلغ لحاله)
+VolPhrase volApproxAmount(UnitText unit, double usd) => (text: '≈ ${volAmount(unit, usd)}', number: volNumber(unit, usd));
+
+/// المبلغ بلا "≈" ("37 دولار")
+VolPhrase volAmountParts(UnitText unit, double usd) => (text: volAmount(unit, usd), number: volNumber(unit, usd));
+
+/// قبل الرقم / الرقم (مع "≈" إذا قبله مباشرة) / بعده. الرقم مش موجود = كلّه نص.
+({String before, String number, String after}) splitVolPhrase(VolPhrase phrase) {
+  final i = phrase.number.isEmpty ? -1 : phrase.text.indexOf(phrase.number);
+  if (i < 0) return (before: phrase.text, number: '', after: '');
+  var start = i;
+  final approx = phrase.text.lastIndexOf('≈', i);
+  if (approx >= 0 && phrase.text.substring(approx + 1, i).trim().isEmpty) start = approx;
+  final end = i + phrase.number.length;
+  return (before: phrase.text.substring(0, start), number: phrase.text.substring(start, end), after: phrase.text.substring(end));
+}
+
+/// "≈ 37" بخط الأرقام و"دولار اليوم" بخط النص العادي، بفقرة وحدة (نفس السطر
+/// الأساسي وترتيب RTL الصحيح)
+class VolPhraseText extends StatelessWidget {
+  const VolPhraseText(this.phrase, {super.key, required this.numberStyle, required this.textStyle, this.textAlign});
+
+  final VolPhrase phrase;
+  final TextStyle numberStyle;
+  final TextStyle textStyle;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = splitVolPhrase(phrase);
+    return Text.rich(
+      TextSpan(
+        style: textStyle,
+        children: [
+          if (parts.before.isNotEmpty) TextSpan(text: parts.before),
+          if (parts.number.isNotEmpty) TextSpan(text: parts.number, style: numberStyle),
+          if (parts.after.isNotEmpty) TextSpan(text: parts.after),
+        ],
+      ),
+      textAlign: textAlign,
+    );
+  }
 }
 
 /// "غالبًا بين 24 و57 دولار" (p20 – p80 بالدولار)؛ null = ما في حدّين
@@ -253,7 +307,7 @@ class MoveBandLegend extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final unit = UnitText(l10n);
     final c = context.colors;
-    String value(double? v) => v == null ? l10n.volNoValue : volAmount(unit, v);
+    VolPhrase value(double? v) => v == null ? (text: l10n.volNoValue, number: '') : volAmountParts(unit, v);
     final items = [
       (l10n.volLower, value(range.p20)),
       (l10n.volTypical, value(range.p50)),
@@ -261,6 +315,7 @@ class MoveBandLegend extends StatelessWidget {
     ];
     final label = context.textTheme.labelSmall!.copyWith(color: c.fg2);
     final number = context.type.num;
+    final word = context.textTheme.bodyMedium!;
     final dir = Directionality.of(context);
 
     final Widget body;
@@ -274,7 +329,7 @@ class MoveBandLegend extends StatelessWidget {
               child: Wrap(
                 spacing: AppSpacing.xs,
                 crossAxisAlignment: WrapCrossAlignment.center,
-                children: [Text(name, style: label), Text(v, style: number)],
+                children: [Text(name, style: label), VolPhraseText(v, numberStyle: number, textStyle: word)],
               ),
             ),
         ],
@@ -286,7 +341,10 @@ class MoveBandLegend extends StatelessWidget {
               crossAxisAlignment: align,
               children: [
                 Text(items[i].$1, style: label, textAlign: text, textDirection: dir),
-                Text(items[i].$2, style: number, textAlign: text, textDirection: dir),
+                Directionality(
+                  textDirection: dir,
+                  child: VolPhraseText(items[i].$2, numberStyle: number, textStyle: word, textAlign: text),
+                ),
               ],
             ),
           );
@@ -304,7 +362,7 @@ class MoveBandLegend extends StatelessWidget {
     }
     return Semantics(
       container: true,
-      label: stripBidiIsolates([for (final (name, v) in items) '$name: $v'].join(', ')),
+      label: stripBidiIsolates([for (final (name, v) in items) '$name: ${v.text}'].join(', ')),
       excludeSemantics: true,
       child: body,
     );
