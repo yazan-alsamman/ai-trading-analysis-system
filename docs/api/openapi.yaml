@@ -3268,7 +3268,13 @@ paths:
 
         ``not_ready`` until ai-service holds the 2026 coverage. A cluster is ``provisional`` before
 
-        t0 - 1m and ``hidden_coverage`` when its lead''s 2026 coverage is outside 45-65%.'
+        its release minute (the hour before it is not complete yet), ``ok`` from then on, and
+
+        ``hidden_coverage`` when its lead''s 2026 coverage is outside 45-65%. It stays in the answer
+
+        for one hour after the release with ``released: true`` and its final numbers. ``label_ar``
+
+        is the Arabic label.'
       operationId: ai_news_pre_release_ranges
       responses:
         '200':
@@ -22000,6 +22006,10 @@ components:
         status:
           type: string
           title: Status
+        released:
+          type: boolean
+          title: Released
+          default: false
         range_usd_q20:
           anyOf:
           - type: number
@@ -22045,6 +22055,10 @@ components:
         label:
           type: string
           title: Label
+        label_ar:
+          type: string
+          title: Label Ar
+          default: ''
         clusters:
           items:
             $ref: '#/components/schemas/PreReleaseCluster'
