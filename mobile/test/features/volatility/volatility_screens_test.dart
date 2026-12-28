@@ -265,8 +265,13 @@ void main() {
       expect(nextDayEn, contains('10:00'));
       expect(nextDayEn, contains('12:45'));
       expect(nextDayEn, contains('(next day)'));
+      // "من 10:00 ص حتى 12:45 بعد منتصف الليل": "ص" للبداية بس، ولا "ص" / "م" بعد 12:45
       expect(nextDayAr, contains('بعد منتصف الليل'));
-      expect(nextDayAr, contains('12:45'));
+      expect(nextDayAr, contains('10:00 ص'));
+      expect(nextDayAr, matches(RegExp(r'حتى \S*12:45\S* بعد منتصف الليل')));
+      expect(nextDayAr, isNot(contains('12:45 ص')));
+      expect(nextDayEn, contains('12:45 AM (next day)'));
+      expect(withoutDayPeriod('12:45 ص'), '12:45');
       expect(RegExp('[\u0660-\u0669]').hasMatch(nextDayAr!), isFalse);
       expect(volWindowCrossesMidnight(DateTime(2026, 12, 29, 23), DateTime(2026, 12, 30, 0, 45)), isTrue);
       expect(volWindowCrossesMidnight(DateTime(2026, 12, 29, 9), DateTime(2026, 12, 29, 21)), isFalse);

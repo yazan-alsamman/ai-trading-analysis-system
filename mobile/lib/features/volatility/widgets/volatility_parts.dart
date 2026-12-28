@@ -64,10 +64,17 @@ String volWindowText(BuildContext context, DateTime day, {DateTime Function(Date
         TimeOfDay.fromDateTime(wall),
         alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
       ));
-  return volWindowCrossesMidnight(opens, closes)
-      ? l10n.volWindowNextDay(start: clock(opens), end: clock(closes))
-      : l10n.volWindowLine(start: clock(opens), end: clock(closes));
+  if (!volWindowCrossesMidnight(opens, closes)) {
+    return l10n.volWindowLine(start: clock(opens), end: clock(closes));
+  }
+  // بالعربي "بعد منتصف الليل" بتغني عن "ص": "حتى 12:45 بعد منتصف الليل"
+  // (الإنجليزي بيضل "until 12:45 AM (next day)")
+  final end = Localizations.localeOf(context).languageCode == 'ar' ? withoutDayPeriod(clock(closes)) : clock(closes);
+  return l10n.volWindowNextDay(start: clock(opens), end: end);
 }
+
+/// ساعة عربية بلا "ص" / "م" ("12:45 ص" → "12:45")
+String withoutDayPeriod(String clock) => clock.replaceAll(RegExp('[\u0635\u0645]'), '').trim();
 
 /// النهاية بيوم محلي بعد يوم البداية؟
 bool volWindowCrossesMidnight(DateTime opens, DateTime closes) =>
