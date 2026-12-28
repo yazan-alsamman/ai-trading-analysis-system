@@ -35423,7 +35423,7 @@
                 },
                 {
                   "key": "RateLimit-Remaining",
-                  "value": "9"
+                  "value": "5"
                 },
                 {
                   "key": "RateLimit-Reset",
@@ -35431,11 +35431,11 @@
                 },
                 {
                   "key": "X-Request-Id",
-                  "value": "ff7cb2e715044371a01247df6d37ccd8"
+                  "value": "8be43897814f4959a32eff7c6cd93c5d"
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"code\": \"8b1P1kovXU9LxEt1\",\n    \"deep_link\": \"https://t.me/fake_capture_bot?start=8b1P1kovXU9LxEt1\",\n    \"bot_username\": \"fake_capture_bot\",\n    \"expires_in\": 600\n}"
+              "body": "{\n    \"code\": \"MYde59hUKeZ7s_VD\",\n    \"deep_link\": \"https://t.me/fake_bot?start=MYde59hUKeZ7s_VD\",\n    \"bot_username\": \"fake_bot\",\n    \"expires_in\": 600\n}"
             }
           ]
         },
