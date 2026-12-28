@@ -1759,7 +1759,7 @@
     "ratelimit-reset": "29",
     "x-request-id": "37c81a545d234297964407e2fded69db"
    },
-   "body": "{\n    \"status\": \"disabled\",\n    \"version\": null,\n    \"label\": \"Size estimate of the 60-minute range after the release; no direction (baseline B2).\",\n    \"clusters\": []\n}",
+   "body": "{\n    \"status\": \"disabled\",\n    \"version\": null,\n    \"label\": \"Size estimate of the 60-minute range after the release; no direction (baseline B2).\",\n    \"label_ar\": \"تقدير لحجم مدى حركة الذهب (بين أعلى وأدنى سعر) خلال الساعة التي تلي صدور الخبر، دون أي اتجاه (خط أساس وصفي B2).\",\n    \"clusters\": []\n}",
    "variant": null
   }
  ],
