@@ -20043,6 +20043,77 @@
         ]
       }
     },
+    "/api/v1/ai/signal-detector": {
+      "post": {
+        "tags": [
+          "signal-detector"
+        ],
+        "summary": "Detect",
+        "description": "Audit a trade signal pasted from a Telegram channel (Arabic, English or mixed): a\ncredibility score out of 100, a verdict, red flags and an explanation in Arabic and English.\n\nThe AI model only copies the signal's fields out of the text; its answer is used only when\nevery price and hype phrase in it is written in the text. Otherwise (model off, busy, out of\nquota, invalid or invented values) the deterministic rule parser reads it (`meta.method` =\n`rules`, `meta.note` says why). The score is pure arithmetic, 7 rules from 100, on the XAU/USD\nscale 1.00 USD = 100 points. Without `live_price` the latest XAU/USD price on the platform is\nused. One unit of the assistant's daily quota when the model is asked (`GET /ai/chat/quota`);\nwith none left the rules still answer. Nothing is stored. Educational, not financial\nadvice.",
+        "operationId": "signal_detector_detect",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignalDetectorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignalDetectorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "empty text, more than 800 characters, or live_price <= 0"
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed: role, API-key scope, or the resource's rules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded (Retry-After header)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-rate-limit-cost": 3,
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ]
+      }
+    },
     "/api/v1/me/paper/account": {
       "get": {
         "tags": [
@@ -25823,6 +25894,24 @@
           "finished_at"
         ],
         "title": "BacktestSummary"
+      },
+      "Bilingual": {
+        "properties": {
+          "en": {
+            "type": "string",
+            "title": "En"
+          },
+          "ar": {
+            "type": "string",
+            "title": "Ar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "en",
+          "ar"
+        ],
+        "title": "Bilingual"
       },
       "Body_analyse_chart_image_api_v1_analysis_chart_image_post": {
         "properties": {
@@ -37587,6 +37676,462 @@
         ],
         "title": "SharedWorkspaceRead",
         "description": "A shared workspace as other users see it: no workspace or user ids."
+      },
+      "SignalDetectorMeta": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "model",
+              "rules"
+            ],
+            "title": "Method",
+            "description": "who read the message: the AI model (its answer passed the schema and the grounding check) or the deterministic rule parser"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model",
+            "description": "the model asked, when one was"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "why the rules read the message instead of the model"
+          },
+          "live_price_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "request",
+                  "market"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Live Price Source",
+            "description": "`request`: the live_price sent; `market`: the platform's latest XAU/USD 1-minute close; null: no live price (the stale-entry rule is skipped)"
+          },
+          "live_price_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Live Price At",
+            "description": "the time of that candle (market only)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "model",
+          "note",
+          "live_price_source",
+          "live_price_at"
+        ],
+        "title": "SignalDetectorMeta"
+      },
+      "SignalDetectorRequest": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 800,
+            "minLength": 1,
+            "title": "Text",
+            "description": "the trade signal as pasted (Arabic, English or mixed), at most 800 characters",
+            "examples": [
+              "XAUUSD BUY @ 4120\nSL: 4118\nTP1: 4126"
+            ]
+          },
+          "live_price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Live Price",
+            "description": "the live XAU/USD price the entry is compared with; default: the latest 1-minute close of XAU/USD on the platform",
+            "examples": [
+              null
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "SignalDetectorRequest"
+      },
+      "SignalDetectorResponse": {
+        "properties": {
+          "extraction": {
+            "$ref": "#/components/schemas/SignalExtractionRead"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/SignalMetricsRead"
+          },
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/SignalFlagRead"
+            },
+            "type": "array",
+            "title": "Flags"
+          },
+          "credibility_score": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Credibility Score"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "PROFESSIONAL_SETUP",
+              "HIGH_RISK_CAUTION",
+              "LIKELY_BS_TRAP"
+            ],
+            "title": "Verdict",
+            "description": "PROFESSIONAL_SETUP >= 75, HIGH_RISK_CAUTION 45..74, LIKELY_BS_TRAP < 45"
+          },
+          "explanation": {
+            "$ref": "#/components/schemas/Bilingual"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/SignalDetectorMeta"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "extraction",
+          "metrics",
+          "flags",
+          "credibility_score",
+          "verdict",
+          "explanation",
+          "meta",
+          "disclaimer"
+        ],
+        "title": "SignalDetectorResponse"
+      },
+      "SignalExtractionRead": {
+        "properties": {
+          "symbol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symbol",
+            "description": "`XAUUSD` for every gold alias"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "BUY",
+              "SELL",
+              "UNKNOWN"
+            ],
+            "title": "Direction"
+          },
+          "entry_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Price"
+          },
+          "entry_zone": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Zone",
+            "description": "[low, high]"
+          },
+          "stop_loss": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Loss"
+          },
+          "take_profits": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Take Profits"
+          },
+          "has_open_or_trailing_sl": {
+            "type": "boolean",
+            "title": "Has Open Or Trailing Sl"
+          },
+          "hype_phrases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hype Phrases",
+            "description": "exactly as written in the message"
+          },
+          "is_pure_advertisement": {
+            "type": "boolean",
+            "title": "Is Pure Advertisement"
+          }
+        },
+        "type": "object",
+        "required": [
+          "symbol",
+          "direction",
+          "entry_price",
+          "entry_zone",
+          "stop_loss",
+          "take_profits",
+          "has_open_or_trailing_sl",
+          "hype_phrases",
+          "is_pure_advertisement"
+        ],
+        "title": "SignalExtractionRead"
+      },
+      "SignalFlagRead": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "MISSING_STOP_LOSS",
+              "INVERTED_LEVELS",
+              "RR_TRAP",
+              "WIDE_STOP_LOSS",
+              "STALE_ENTRY",
+              "HYPE_PHRASE",
+              "PURE_ADVERTISEMENT",
+              "NO_DIRECTION",
+              "NO_TAKE_PROFIT",
+              "ENTRY_FROM_LIVE_PRICE"
+            ],
+            "title": "Code"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "warning",
+              "info"
+            ],
+            "title": "Severity"
+          },
+          "penalty": {
+            "type": "integer",
+            "title": "Penalty",
+            "description": "points taken off the score (0 for information flags)"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Bilingual"
+          },
+          "en": {
+            "type": "string",
+            "title": "En"
+          },
+          "ar": {
+            "type": "string",
+            "title": "Ar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "severity",
+          "penalty",
+          "title",
+          "en",
+          "ar"
+        ],
+        "title": "SignalFlagRead"
+      },
+      "SignalMetricsRead": {
+        "properties": {
+          "entry_reference": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Reference",
+            "description": "the price distances are measured from: the entry, the middle of the entry zone, or the live price"
+          },
+          "entry_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "entry",
+                  "zone",
+                  "live"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Source"
+          },
+          "sl_points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sl Points",
+            "description": "|entry - stop loss| in points (1.00 USD = 100)"
+          },
+          "tp1_points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tp1 Points",
+            "description": "|entry - first target| in points"
+          },
+          "risk_reward_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Reward Ratio",
+            "description": "tp1_points / sl_points; null when missing or the levels are inverted"
+          },
+          "risk_reward_formatted": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Reward Formatted",
+            "examples": [
+              "1 : 3.00"
+            ]
+          },
+          "live_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Live Price"
+          },
+          "live_price_deviation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Live Price Deviation",
+            "description": "entry reference - live price, USD (positive: the entry is above the market)"
+          },
+          "live_price_deviation_points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Live Price Deviation Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entry_reference",
+          "entry_source",
+          "sl_points",
+          "tp1_points",
+          "risk_reward_ratio",
+          "risk_reward_formatted",
+          "live_price",
+          "live_price_deviation",
+          "live_price_deviation_points"
+        ],
+        "title": "SignalMetricsRead"
       },
       "SignalOutcomeRead": {
         "properties": {
