@@ -2011,6 +2011,8 @@ class AppLocalizations {
       'calPreviousValue': 'Previous {value}',
       'calNoValue': '—',
       'calNotPublished': 'Not published yet',
+      'calNotReleasedYet': 'Not released yet',
+      'calNoFigures': 'This event has no figures (e.g. speeches, minutes)',
       'calAboveForecast': 'Above forecast',
       'calBelowForecast': 'Below forecast',
       'calInLine': 'In line with forecast',
@@ -4073,6 +4075,8 @@ class AppLocalizations {
       'calPreviousValue': 'السابق {value}',
       'calNoValue': '—',
       'calNotPublished': 'لم يُنشر بعد',
+      'calNotReleasedYet': 'لم يصدر بعد',
+      'calNoFigures': 'هذا الحدث لا يتضمّن أرقامًا (مثل الخطابات والمحاضر)',
       'calAboveForecast': 'أعلى من المتوقع',
       'calBelowForecast': 'أدنى من المتوقع',
       'calInLine': 'مطابق للمتوقع',
@@ -6028,6 +6032,8 @@ class AppLocalizations {
   String calPreviousValue(String value) => _f('calPreviousValue', {'value': value});
   String get calNoValue => _v('calNoValue');
   String get calNotPublished => _v('calNotPublished');
+  String get calNotReleasedYet => _v('calNotReleasedYet');
+  String get calNoFigures => _v('calNoFigures');
   String get calAboveForecast => _v('calAboveForecast');
   String get calBelowForecast => _v('calBelowForecast');
   String get calInLine => _v('calInLine');
