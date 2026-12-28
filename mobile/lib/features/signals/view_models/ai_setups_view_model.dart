@@ -12,6 +12,7 @@ import '../../markets/models/instrument_catalog.dart';
 import '../../risk/view_models/risk_profile_providers.dart';
 import '../data/ai_setups_repository.dart';
 import '../models/ai_setup.dart';
+import '../models/ai_setup_stats.dart';
 
 // ═══════════════════════════════════════════════════════════
 // R7a: حالة الـ AI setups (Signals، شاشة الأداة، Home، التفاصيل)
@@ -278,6 +279,35 @@ class AiKnownSetups extends Notifier<Map<String, AiSetup>> {
 }
 
 final aiKnownSetupsProvider = NotifierProvider<AiKnownSetups, Map<String, AiSetup>>(AiKnownSetups.new);
+
+// ── الأداء (إحصاءات الخادم) ───────────────────────────────────
+
+/// فترة "AI performance" لأداة (30 / 90 يوم / الكل). بتضل طول الجلسة، لكل حساب.
+class AiStatsPeriodNotifier extends FamilyNotifier<AiStatsPeriod, String> {
+  @override
+  AiStatsPeriod build(String symbol) {
+    ref.watch(cacheOwnerProvider);
+    return AiStatsPeriod.all;
+  }
+
+  void select(AiStatsPeriod period) => state = period;
+}
+
+final aiStatsPeriodProvider =
+    NotifierProvider.family<AiStatsPeriodNotifier, AiStatsPeriod, String>(AiStatsPeriodNotifier.new);
+
+/// `GET /predictions/stats` لأداة بالفترة المختارة (null = الأداة مش محلولة).
+/// تغيير الفترة = طلب جديد (القيمة القديمة بتضل ظاهرة لحد ما يوصل).
+final aiSetupStatsProvider = FutureProvider.autoDispose.family<AiSetupStats?, String>((ref, symbol) async {
+  ref.watch(cacheOwnerProvider);
+  final period = ref.watch(aiStatsPeriodProvider(symbol));
+  final repo = ref.watch(aiSetupsRepositoryProvider);
+  final id = await ref.watch(aiInstrumentIdProvider(symbol).future);
+  if (id == null) return null;
+  // ساعة التطبيق مرة وحدة (مش watch: ولا طلب جديد كل دقيقة)
+  final now = ref.read(clockProvider).valueOrNull ?? DateTime.now();
+  return repo.stats(instrumentId: id, from: period.fromAt(now));
+});
 
 // ── التفاصيل ─────────────────────────────────────────────────
 

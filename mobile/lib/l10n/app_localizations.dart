@@ -1060,6 +1060,23 @@ class AppLocalizations {
       'aiStatStop': 'Hit stop',
       'aiStatAvgR': 'Average R',
       'aiStatAvgRSpoken': 'Average R, {value}',
+      'aiPeriodLabel': 'Period',
+      'aiPeriod30d': '30 days',
+      'aiPeriod90d': '90 days',
+      'aiPeriodAll': 'All',
+      'aiStatHitRate': 'Hit rate',
+      'aiHitRateSpoken': 'Hit rate, {value}',
+      'aiHitRateLower': 'At least {value} with {confidence} confidence',
+      'aiHitRateNone': 'No setup has reached its target or stop yet.',
+      'aiHitRateHelp': 'What does this mean?',
+      'aiHitRateHelpTitle': 'How to read the hit rate',
+      'aiHitRateHelpRate': 'The hit rate is the share of setups that reached the target before the stop. Expired setups are not counted in it.',
+      'aiHitRateHelpLower': 'With few setups, the real rate can be lower than the one shown. "At least" is the lowest rate that still fits these results with {confidence} confidence (the Wilson lower bound).',
+      'aiHitRateHelpSample': 'The more setups close, the closer this floor gets to the hit rate. With fewer than {count} setups that reached the target or stop, the results are marked "Small sample".',
+      'aiHitRateHelpServer': 'Every number is computed on the server from all resolved AI setups in the chosen period, not only the setups listed below.',
+      'aiStatsEmpty': 'No AI setups in this period.',
+      'aiStatsError': 'Couldn’t load AI performance.',
+      'aiStatsUnavailable': 'AI performance isn’t available on the server right now. Please try again later.',
       'aiPastSetupSpoken': 'Past setup',
       'aiSetupOpened': 'Opened {time}',
       'aiSetupClosed': 'Closed {time}',
@@ -3181,6 +3198,23 @@ class AppLocalizations {
       'aiStatStop': 'بلغت الوقف',
       'aiStatAvgR': 'متوسط R',
       'aiStatAvgRSpoken': 'متوسط R، {value}',
+      'aiPeriodLabel': 'الفترة',
+      'aiPeriod30d': '30 يومًا',
+      'aiPeriod90d': '90 يومًا',
+      'aiPeriodAll': 'الكل',
+      'aiStatHitRate': 'نسبة الإصابة',
+      'aiHitRateSpoken': 'نسبة الإصابة، {value}',
+      'aiHitRateLower': 'لا تقل عن {value} بثقة {confidence}',
+      'aiHitRateNone': 'لم تبلغ أي فرصة هدفها أو وقفها بعد.',
+      'aiHitRateHelp': 'ماذا يعني هذا؟',
+      'aiHitRateHelpTitle': 'كيف تُقرأ نسبة الإصابة',
+      'aiHitRateHelpRate': 'نسبة الإصابة هي حصة الفرص التي بلغت الهدف قبل الوقف. ولا تُحتسب فيها الفرص التي انتهت صلاحيتها.',
+      'aiHitRateHelpLower': 'عندما تكون الفرص قليلة، قد تكون النسبة الحقيقية أقل من النسبة المعروضة. وعبارة «لا تقل عن» تعني أدنى نسبة تتوافق مع هذه النتائج بثقة {confidence} (الحد الأدنى لمجال ويلسون).',
+      'aiHitRateHelpSample': 'كلما أُغلقت فرص أكثر، اقترب هذا الحد الأدنى من نسبة الإصابة. وإذا كانت الفرص التي بلغت الهدف أو الوقف أقل من {count}، تظهر النتائج بعلامة «عيّنة صغيرة».',
+      'aiHitRateHelpServer': 'تُحسب كل الأرقام على الخادم من جميع فرص الذكاء الاصطناعي المحسومة في الفترة المختارة، لا من الفرص المعروضة أدناه فقط.',
+      'aiStatsEmpty': 'لا توجد فرص ذكاء اصطناعي في هذه الفترة.',
+      'aiStatsError': 'تعذّر تحميل أداء الذكاء الاصطناعي.',
+      'aiStatsUnavailable': 'أداء الذكاء الاصطناعي غير متاح على الخادم حاليًا. يُرجى المحاولة لاحقًا.',
       'aiPastSetupSpoken': 'فرصة سابقة',
       'aiSetupOpened': 'فُتحت {time}',
       'aiSetupClosed': 'أُغلقت {time}',
@@ -5407,6 +5441,24 @@ class AppLocalizations {
   String get aiStatStop => _v('aiStatStop');
   String get aiStatAvgR => _v('aiStatAvgR');
   String aiStatAvgRSpoken(String value) => _f('aiStatAvgRSpoken', {'value': value});
+  String get aiPeriodLabel => _v('aiPeriodLabel');
+  String get aiPeriod30d => _v('aiPeriod30d');
+  String get aiPeriod90d => _v('aiPeriod90d');
+  String get aiPeriodAll => _v('aiPeriodAll');
+  String get aiStatHitRate => _v('aiStatHitRate');
+  String aiHitRateSpoken(String value) => _f('aiHitRateSpoken', {'value': value});
+  String aiHitRateLower(String value, String confidence) =>
+      _f('aiHitRateLower', {'value': value, 'confidence': confidence});
+  String get aiHitRateNone => _v('aiHitRateNone');
+  String get aiHitRateHelp => _v('aiHitRateHelp');
+  String get aiHitRateHelpTitle => _v('aiHitRateHelpTitle');
+  String get aiHitRateHelpRate => _v('aiHitRateHelpRate');
+  String aiHitRateHelpLower(String confidence) => _f('aiHitRateHelpLower', {'confidence': confidence});
+  String aiHitRateHelpSample(String count) => _f('aiHitRateHelpSample', {'count': count});
+  String get aiHitRateHelpServer => _v('aiHitRateHelpServer');
+  String get aiStatsEmpty => _v('aiStatsEmpty');
+  String get aiStatsError => _v('aiStatsError');
+  String get aiStatsUnavailable => _v('aiStatsUnavailable');
   String get aiPastSetupSpoken => _v('aiPastSetupSpoken');
   String aiSetupOpened(String time) => _f('aiSetupOpened', {'time': time});
   String aiSetupClosed(String time) => _f('aiSetupClosed', {'time': time});

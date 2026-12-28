@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/app_navigator.dart';
 import '../../../core/data/network_status.dart';
+import '../../../core/format/unit_text.dart';
+import '../../../core/network/api_error_text.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
@@ -13,6 +15,7 @@ import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/headings.dart';
 import '../../../core/widgets/motion.dart';
 import '../../../core/widgets/price_flash.dart';
+import '../../../core/widgets/segment_label.dart';
 import '../../../core/widgets/stat_tiles.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../ai_trades/widgets/ai_trades_link.dart';
@@ -22,13 +25,15 @@ import '../../markets/data/market_status.dart';
 import '../../markets/widgets/gold_price_status.dart';
 import '../../markets/widgets/market_status_pill.dart';
 import '../../strategy_lab/widgets/strategy_lab_card.dart';
+import '../models/ai_setup_stats.dart';
 import '../view_models/ai_setups_view_model.dart';
+import 'ai_hit_rate_help_sheet.dart';
 import 'ai_setup_widgets.dart';
 
 // ═══════════════════════════════════════════════════════════
 // R7a2: تبويب Signals = بيانات حقيقية بس (قرار المستخدم 2026-12-12). لكل أداة
 // حقيقية (الذهب اليوم): كرت الرأس (السعر الحي + الشارة + المتابعة)، الـ setup
-// الحالي، "AI performance" من التاريخ المحمّل بس، و"Past setups" (كروت lazy +
+// الحالي، "AI performance" من إحصاءات الخادم (MOBILE-AI-STATS)، و"Past setups" (كروت lazy +
 // "Show more"). كل قسم بيتحمّل ويفشل لحاله.
 // ═══════════════════════════════════════════════════════════
 
@@ -47,6 +52,8 @@ class AiSetupsSection extends ConsumerWidget {
       for (final s in symbols) ...[
         if (ref.exists(aiSetupHistoryViewModelProvider(s)))
           ref.read(aiSetupHistoryViewModelProvider(s).notifier).refresh().catchError((Object _) {}),
+        if (ref.exists(aiSetupStatsProvider(s)))
+          ref.refresh(aiSetupStatsProvider(s).future).then((_) {}).catchError((Object _) {}),
       ],
     ]);
     for (final s in symbols) {
@@ -440,7 +447,9 @@ class _EmptyCurrent extends StatelessWidget {
 
 // ── الأداء ───────────────────────────────────────────────────
 
-/// "AI performance": لحد 4 مربعات بنفس الطول من التاريخ المحمّل بس. مخفي بلا تاريخ.
+/// "AI performance" من إحصاءات الخادم (`/predictions/stats`، كل النتائج المحلولة):
+/// اختيار الفترة، 4 مربعات بنفس الطول، نسبة الإصابة مع حدّ الثقة 95% (وشرحه)،
+/// و"Small sample" بعدد الخادم. كل حالة بقسمها (تحميل، فاضي، خطأ + إعادة، 503 هادي).
 class _Performance extends ConsumerWidget {
   const _Performance({super.key, required this.symbol});
 
@@ -448,12 +457,35 @@ class _Performance extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
     final l10n = AppLocalizations.of(context)!;
-    final items = ref.watch(aiSetupHistoryViewModelProvider(symbol)).valueOrNull?.items;
-    if (items == null || items.isEmpty) return const SizedBox.shrink();
-    final summary = ref.watch(aiSetupHistoryViewModelProvider(symbol)).value!.summary;
-    final avg = summary.averageR;
+    final stats = ref.watch(aiSetupStatsProvider(symbol));
+    final period = ref.watch(aiStatsPeriodProvider(symbol));
+    // الأداة مش محلولة، أو ولا setup بكل التاريخ: ولا قسم (متل قبل). فترة أقصر
+    // فاضية = ملاحظة هادية تحت الاختيار.
+    if (stats.hasValue && !stats.isLoading) {
+      final value = stats.value;
+      if (value == null || (value.isEmpty && period == AiStatsPeriod.all)) return const SizedBox.shrink();
+    }
+    void retry() => ref.invalidate(aiSetupStatsProvider(symbol));
+
+    final Widget body;
+    if (stats.valueOrNull case final value?) {
+      body = value.isEmpty ? _Note(icon: Icons.history_rounded, text: l10n.aiStatsEmpty) : _PerformanceBody(stats: value);
+    } else if (stats.hasError && !stats.isLoading) {
+      final error = stats.error;
+      body = error is ApiException && error.kind == ApiErrorKind.server && error.statusCode == 503
+          ? _Note(icon: Icons.cloud_off_rounded, text: l10n.aiStatsUnavailable)
+          : _InlineError(
+              message: error is ApiException && error.isOffline
+                  ? l10n.apiErrOffline
+                  : error is ApiException && (error.kind == ApiErrorKind.rateLimited || error.code != null)
+                      ? apiErrorText(l10n, error)
+                      : l10n.aiStatsError,
+              onRetry: retry,
+            );
+    } else {
+      body = const LoadingRegion(child: Skeleton(height: AppSpacing.huge * 3, radius: AppRadii.card));
+    }
 
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.lg),
@@ -461,52 +493,174 @@ class _Performance extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _SectionTitle(l10n.aiPerformanceTitle),
-          StatTiles(
-            perRow: 2,
-            tiles: [
+          _PeriodSelector(symbol: symbol),
+          const SizedBox(height: AppSpacing.sm),
+          // فترة جديدة عم تتحمّل فوق القيم القديمة
+          if (stats.isLoading && stats.hasValue) ...[
+            const LinearProgressIndicator(),
+            const SizedBox(height: AppSpacing.xs),
+          ],
+          body,
+        ],
+      ),
+    );
+  }
+}
+
+/// 30 يوم / 90 يوم / الكل (بيغيّر `from` بس)
+class _PeriodSelector extends ConsumerWidget {
+  const _PeriodSelector({required this.symbol});
+
+  final String symbol;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final period = ref.watch(aiStatsPeriodProvider(symbol));
+    String label(AiStatsPeriod p) => switch (p) {
+          AiStatsPeriod.days30 => l10n.aiPeriod30d,
+          AiStatsPeriod.days90 => l10n.aiPeriod90d,
+          AiStatsPeriod.all => l10n.aiPeriodAll,
+        };
+    return Semantics(
+      container: true,
+      label: l10n.aiPeriodLabel,
+      child: SizedBox(
+        width: double.infinity,
+        child: SegmentedButton<AiStatsPeriod>(
+          segments: [
+            for (final p in AiStatsPeriod.values)
+              ButtonSegment(value: p, label: SegmentLabel(label(p))),
+          ],
+          selected: {period},
+          showSelectedIcon: false,
+          onSelectionChanged: (v) => ref.read(aiStatsPeriodProvider(symbol).notifier).select(v.first),
+        ),
+      ),
+    );
+  }
+}
+
+class _PerformanceBody extends StatelessWidget {
+  const _PerformanceBody({required this.stats});
+
+  final AiSetupStats stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l10n = AppLocalizations.of(context)!;
+    final avg = stats.averageR;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        StatTiles(
+          perRow: 2,
+          tiles: [
+            StatTileData(
+              icon: Icons.auto_awesome_outlined,
+              value: '${stats.total}',
+              label: l10n.aiStatSetups,
+              spoken: stats.total == 1 ? l10n.aiSummarySetupOne : l10n.aiSummarySetups('${stats.total}'),
+            ),
+            StatTileData(
+              icon: Icons.check_rounded,
+              value: '${stats.targetHits}',
+              label: l10n.aiStatTarget,
+              spoken: l10n.aiSummaryTarget('${stats.targetHits}'),
+            ),
+            StatTileData(
+              icon: Icons.close_rounded,
+              value: '${stats.stopHits}',
+              label: l10n.aiStatStop,
+              spoken: l10n.aiSummaryStop('${stats.stopHits}'),
+            ),
+            if (avg != null)
               StatTileData(
-                icon: Icons.auto_awesome_outlined,
-                value: '${summary.total}',
-                label: l10n.aiStatSetups,
-                spoken: summary.total == 1 ? l10n.aiSummarySetupOne : l10n.aiSummarySetups('${summary.total}'),
+                icon: Icons.functions_rounded,
+                value: aiSignedR(avg),
+                label: l10n.aiStatAvgR,
+                spoken: l10n.aiStatAvgRSpoken(aiSignedRLabel(l10n, avg)),
+                valueColor: avg > 0 ? c.up : (avg < 0 ? c.down : null),
               ),
-              StatTileData(
-                icon: Icons.check_rounded,
-                value: '${summary.targetHits}',
-                label: l10n.aiStatTarget,
-                spoken: l10n.aiSummaryTarget('${summary.targetHits}'),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        _HitRateCard(stats: stats),
+        const SizedBox(height: AppSpacing.xs),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xxs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(l10n.aiPastNote, style: context.textTheme.labelSmall!.copyWith(color: c.fg3)),
+            if (stats.isSmallSample)
+              AiTagBadge(
+                icon: Icons.info_outline_rounded,
+                label: l10n.aiSmallSample,
+                fg: c.warning,
+                bg: c.warningSoft,
               ),
-              StatTileData(
-                icon: Icons.close_rounded,
-                value: '${summary.stopHits}',
-                label: l10n.aiStatStop,
-                spoken: l10n.aiSummaryStop('${summary.stopHits}'),
-              ),
-              if (avg != null)
-                StatTileData(
-                  icon: Icons.functions_rounded,
-                  value: aiSignedR(avg),
-                  label: l10n.aiStatAvgR,
-                  spoken: l10n.aiStatAvgRSpoken(aiSignedRLabel(l10n, avg)),
-                  valueColor: avg > 0 ? c.up : (avg < 0 ? c.down : null),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// نسبة الإصابة (رقم بخط الأرقام) + "لا تقل عن X% بثقة 95%" (نص عادي) + زر الشرح
+class _HitRateCard extends StatelessWidget {
+  const _HitRateCard({required this.stats});
+
+  final AiSetupStats stats;
+
+  static String _pct(UnitText unit, double ratio) => unit.percent((ratio * 100).roundToDouble());
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l10n = AppLocalizations.of(context)!;
+    final unit = UnitText(l10n);
+    final rate = stats.hitRate;
+    final lower = stats.hitRateLower;
+    final lowerText = lower == null ? null : l10n.aiHitRateLower(_pct(unit, lower), unit.percent(95));
+    final rateText = rate == null ? null : _pct(unit, rate);
+
+    return AppCard(
+      padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.md, AppSpacing.xs, AppSpacing.xxs, AppSpacing.md),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Semantics(
+              container: true,
+              label: [
+                if (rateText != null) l10n.aiHitRateSpoken(rateText) else l10n.aiStatHitRate,
+                lowerText ?? l10n.aiHitRateNone,
+              ].map(stripBidiIsolates).join(', '),
+              excludeSemantics: true,
+              child: Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.aiStatHitRate, style: context.textTheme.labelMedium!.copyWith(color: c.fg2)),
+                    const SizedBox(height: AppSpacing.xxs),
+                    if (rateText != null) ...[
+                      Text(rateText, style: context.type.numLarge),
+                      const SizedBox(height: AppSpacing.xxs),
+                    ],
+                    Text(lowerText ?? l10n.aiHitRateNone, style: context.textTheme.bodySmall!.copyWith(color: c.fg2)),
+                  ],
                 ),
-            ],
+              ),
+            ),
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xxs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(l10n.aiPastNote, style: context.textTheme.labelSmall!.copyWith(color: c.fg3)),
-              if (summary.isSmallSample)
-                AiTagBadge(
-                  icon: Icons.info_outline_rounded,
-                  label: l10n.aiSmallSample,
-                  fg: c.warning,
-                  bg: c.warningSoft,
-                ),
-            ],
+          IconButton(
+            tooltip: l10n.aiHitRateHelp,
+            onPressed: () => showAiHitRateHelpSheet(context),
+            style: IconButton.styleFrom(minimumSize: const Size.square(AppSizes.minTap)),
+            icon: Icon(Icons.help_outline_rounded, color: c.fg2),
           ),
         ],
       ),

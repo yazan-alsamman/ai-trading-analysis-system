@@ -7,10 +7,12 @@ import '../../../core/data/json.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/api_providers.dart';
+import '../../../core/network/api_time.dart';
 import '../../../core/network/realtime_client.dart';
 import '../../../core/widgets/direction_badge.dart';
 import 'prediction_read.dart';
 import '../models/ai_setup.dart';
+import '../models/ai_setup_stats.dart';
 
 // ═══════════════════════════════════════════════════════════
 // R7a: AiSetupsRepository - AI setups حقيقية (الأدوات الحقيقية بس، الذهب اليوم)
@@ -20,6 +22,8 @@ import '../models/ai_setup.dart';
 // docs/predictions.md، docs/ai-contract.md، docs/api/asyncapi.yaml):
 // - التاريخ: `GET /predictions?source=ai&instrument_id=&limit=&offset=` → `{items, total}`
 //   (الأحدث أول؛ limit ≤ 200). الـ id = `ai:<setup_id>` → الربط مع الـ setup مباشر.
+// - الأداء: `GET /predictions/stats?source=ai&instrument_id=&from=` (نفس فلاتر القائمة)
+//   → `PredictionStats` (كل النتائج المحلولة، مش بس الصفحة المحمّلة).
 // - setup واحد: `GET /predictions/ai:<setup_id>` → + `ai {state, entry, sl, tp, grade,
 //   ev_r, valid_until, ...}` (404 = مش موجود / مش إلك).
 // - الحالي: إشعارات `GET /me/notifications?type=ai_setup` (الأحدث لكل setup_id)، و
@@ -71,6 +75,9 @@ abstract interface class AiSetupsRepository {
   /// setups سابقة لأداة (الأحدث أول)
   Future<AiSetupHistoryPage> history({required String instrumentId, int offset = 0, int limit = 20});
 
+  /// إحصاءات الخادم لنفس setups التاريخ ([from] = بداية الفترة، null = كل التاريخ)
+  Future<AiSetupStats> stats({required String instrumentId, DateTime? from});
+
   /// آخر حالة لكل setup من إشعارات `ai_setup` (الأحدث أول)
   Future<List<AiSetup>> fromNotifications({int limit = 50});
 
@@ -119,6 +126,20 @@ final class ApiAiSetupsRepository implements AiSetupsRepository {
             total: json.integer('total') ?? offset + list.length,
             nextOffset: offset + list.length,
           );
+        },
+      );
+
+  @override
+  Future<AiSetupStats> stats({required String instrumentId, DateTime? from}) => _client.get<AiSetupStats>(
+        '/predictions/stats',
+        query: {'source': 'ai', 'instrument_id': instrumentId, if (from != null) 'from': toIsoUtc(from)},
+        decode: (raw) {
+          final json = Json.from(raw);
+          final stats = json == null ? null : AiSetupStats.fromJson(json);
+          if (stats == null) {
+            throw const ApiException(ApiErrorKind.server, message: 'Prediction stats response not readable');
+          }
+          return stats;
         },
       );
 
