@@ -40,6 +40,7 @@ it is until Fadi replaces it.
 | `POST /v1/size` | `SizeRequest` | `SizeResponse` | `AI_SIZE_TIMEOUT_SECONDS` = 5 |
 | `POST /v1/explain` | `ExplainRequest` | `ExplainResponse` | `AI_EXPLAIN_TIMEOUT_SECONDS` = 30 (final after Fadi's P7) |
 | `GET /health` | – | `{"status": "ok", "versions": {...}}` | – |
+| `POST /v1/trader/evaluate` | multipart `file` (MT5 History Report) | the report JSON, gzip | `AI_TRADER_TIMEOUT_SECONDS` = 90, one attempt ([section 15](#15-trader-report-evaluation)) |
 
 General rules:
 
@@ -454,7 +455,10 @@ in `ai-service/` and **never** in the production compose (`infra/deploy/docker-c
   reports the null model too), `same_at`, `examples`, `model_unavailable`, `abstain` (`ok`
   with one abstention and no setup), `backwards`, `422`,
   `503`, `404`; `size` = `404` (default), `ok`, `503`; `explain` = `404` (default),
-  `verified`, `template`, `unverified`, `503`. `GET /_fake/requests` lists what it received;
+  `verified`, `template`, `unverified`, `503`; `trader` = `ok` (default: the synthetic report
+  `ai-service-examples/trader/evaluate-response.json`, gzip-compressed with
+  `Content-Encoding: gzip` like the real engine), `400`, `413`, `422`, `503`, `500` (section 15).
+  `GET /_fake/requests` lists what it received;
   `POST /_fake/reset` starts again. Gzip request bodies are accepted.
 - The backend tests use it in-process (`tests/test_ai_evaluate.py`, `tests/test_ai_explain.py`).
 - The end-to-end suite runs it on the compose network (`backend/tests_e2e/test_09_ai_evaluate.py`,
@@ -649,3 +653,69 @@ farthest medium events go first.
 [docs/deployment.md, "تشغيل gold_levels على السيرفر"](deployment.md#تشغيل-gold_levels-على-السيرفر):
 add `gold_levels` to `AI_PROFILES` after Fadi deploys his side, and recreate only `worker`
 and `beat`.
+
+## 15. Trader report evaluation
+
+A logged-in user uploads an MT5 History Report and gets the Trader Scoring Engine's report
+(ai-service `app/trader/`, Fadi's; its route is `ai-service/app/trader/api.py`). The backend is a
+**stateless forwarder**: no table, no migration, no Redis key, no file.
+
+```
+POST /api/v1/me/trader/evaluate        (tag trader; JWT only, every role; API keys: 403)
+Content-Type: multipart/form-data      one field "file": .html, .htm or .xlsx, at most 20 MB
+  -> backend: auth, checks, one slot   (backend/app/api/v1/trader.py)
+  -> POST {AI_SERVICE_URL}/v1/trader/evaluate?lang=ar&narrative=auto   (the body unchanged)
+  <- 200 application/json, Content-Encoding: gzip, Cache-Control: no-store (the engine's bytes)
+```
+
+- **Body**: streamed into memory with a cap of `TRADER_REPORT_MAX_BYTES` (20,000,000) + 64 KB
+  of multipart overhead: a `Content-Length` above it is refused at once, a body that grows past
+  it is cut off while reading; ai-service is not called. There is no `UploadFile` and no
+  `request.form()` (Starlette spools a file over 1 MB to a temporary file). The body is
+  forwarded byte for byte with its `Content-Type` and the request's `X-Request-ID`, and dropped
+  after the call.
+- **Query**: whatever the client sends is ignored; the backend always sends `lang=ar` and
+  `narrative=auto` (the language model when ai-service has `GEMINI_API_KEY`, else the template).
+- **Answer**: the engine's gzip bytes are read raw (never decoded) and returned unchanged; HTTP
+  clients decompress them. No middleware compresses or decodes responses (tested through the
+  real app).
+- **One attempt** (`AIServiceClient.trader_evaluate`, not `_call`): no retry on a timeout or on
+  any answer, because the engine may already be working on the report. One more attempt only
+  after `httpx.ConnectError` (no connection: nothing was sent). The timeout covers the whole
+  exchange: `AI_TRADER_TIMEOUT_SECONDS` = 90 (Nginx waits 120 s).
+- **Concurrency**: `TRADER_MAX_CONCURRENT` = 2 reports in flight per API worker (each holds up
+  to ~20 MB); no free slot at once: 429 `busy` + `Retry-After: 10` (no queue). The route also
+  costs `RATE_LIMIT_EXPENSIVE_COST` in the identity rate limit, like chart analysis.
+- **Logs**: path, request id, status, latency and byte counts only; an unexpected failure logs
+  its exception type, never its message. Never the file, the narrative or the report.
+- **Off**: `TRADER_EVALUATE_ENABLED=false` answers 503 `not_configured`.
+
+Errors use the chart analysis shape, `{"detail": {"code", "message"}}`, and never carry the
+engine's detail or anything from the file:
+
+| Situation | Answer | `code` |
+|---|---|---|
+| switched off | 503 | `not_configured` |
+| not `multipart/form-data` | 400 | `invalid_request` |
+| over the cap (`Content-Length` or while reading) | 413 | `file_too_large` |
+| every slot of this worker taken | 429 (`Retry-After`) | `busy` |
+| engine 400 (`invalid_request`: no single `file` field, ...) | 400 | `invalid_request` |
+| engine 413 (`limit_exceeded`: an upload-safety limit) | 413 | `file_too_large` |
+| engine 422 (`unsupported_file`) | 422 | `unsupported_file` |
+| engine 503 (`time_budget_exceeded`) | 503 | `analysis_timeout` |
+| engine 500, any other status, or an unexpected failure | 502 | `analysis_failed` |
+| ai-service timed out or unreachable | 503 | `trader_unavailable` |
+
+Nginx (both `infra/nginx/trading-site.inc` and the host's `infra/host-nginx/triad.blog.conf`):
+an exact `location = /api/v1/me/trader/evaluate` with `client_max_body_size 21m`,
+`proxy_read_timeout 120s`, `proxy_send_timeout 120s`, `proxy_request_buffering off` and
+`proxy_max_temp_file_size 0`, so neither proxy writes the report to a temporary file.
+
+ai-service gets `TRADER_PRICE_SOURCE`, `TRADER_CANDLES_BASE_URL`, `TRADER_CANDLES_API_KEY`,
+`TRADER_CANDLES_INSTRUMENT_ID`, `GEMINI_API_KEY` and `GEMINI_MODEL` from the compose `.env` (an
+explicit list in both compose files, empty by default: no candles, template narrative). Its port
+8001 is published only by the development compose; production publishes none.
+
+The path is listed in `docs/api/ai-service.openapi.yaml` beside the trading contract but is not
+part of its version (the report schema is the engine's own). Tests:
+`backend/tests/test_trader_api.py` (no database, no Redis).

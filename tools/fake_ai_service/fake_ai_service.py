@@ -25,7 +25,11 @@ driven with ``POST /_fake/mode`` to return what a test needs:
   ``ok`` when ``bar_close_ts`` is inside 02:00-16:45 New York of a weekday,
   ``outside_window`` otherwise), ``off`` (no field, as before 0.3.0), ``ok``,
   ``outside_window``, ``insufficient_history``, ``not_supported``, ``unknown_level`` (``ok``
-  with the level ``extreme``), ``malformed`` (a number that is not one).
+  with the level ``extreme``), ``malformed`` (a number that is not one);
+- ``trader`` (``POST /v1/trader/evaluate``, docs/ai-contract.md section 15): ``ok`` (default:
+  the synthetic report ``trader/evaluate-response.json``, gzip-compressed with
+  ``Content-Encoding: gzip`` like the real engine), ``400``, ``413``, ``422``, ``503``, ``500``
+  (the engine's refusals, ``{"detail": {"reason", "message"}}``). Only the body size is recorded.
 
 Deterministic: the same evaluate body always gets the same response bytes (Fadi, point 16).
 Request bodies may be gzip-compressed (``Content-Encoding: gzip``). ``GET /_fake/requests``
@@ -60,7 +64,21 @@ EXAMPLES = (
 VERSIONS = {"strategy": "fake-1.0.0", "model": "fake-model-1", "features": "fake-f1"}
 RULES_ONLY_VERSIONS = {**VERSIONS, "model": None}  # v1: the rules alone (contract 0.2.1)
 MODEL_SCORES = ("probability", "ev_r", "ev_r_lower", "grade")
-DEFAULT_MODES = {"evaluate": "lifecycle", "size": "404", "explain": "404", "volatility": "auto"}
+DEFAULT_MODES = {
+    "evaluate": "lifecycle",
+    "size": "404",
+    "explain": "404",
+    "volatility": "auto",
+    "trader": "ok",
+}
+# the engine's refusals (ai-service/app/trader/api.py): status -> reason
+TRADER_REFUSALS = {
+    "400": "invalid_request",
+    "413": "limit_exceeded",
+    "422": "unsupported_file",
+    "503": "time_budget_exceeded",
+    "500": "internal_error",
+}
 NEW_YORK = ZoneInfo("America/New_York")
 
 app = FastAPI(title="fake ai-service (dev/CI only)", version="0.3.0")
@@ -436,6 +454,26 @@ async def explain(request: Request) -> Response:
     if mode == "template":
         text = f"Template: buy at {body['setup']['entry']}"
     return JSONResponse({"text": text, "verified": flags[0], "template_used": flags[1]})
+
+
+@app.post("/v1/trader/evaluate")
+async def trader_evaluate(request: Request) -> Response:
+    """The Trader Scoring Engine's route: a multipart upload in, a gzip JSON report out. The
+    upload is not parsed or kept (only its size is recorded)."""
+    raw = await request.body()
+    _record("/v1/trader/evaluate", request, raw)
+    mode = STATE.modes["trader"]
+    if mode in TRADER_REFUSALS:
+        detail = {"reason": TRADER_REFUSALS[mode], "message": "fake refusal"}
+        return JSONResponse(
+            {"detail": detail}, status_code=int(mode), headers={"Cache-Control": "no-store"}
+        )
+    report = (EXAMPLES / "trader" / "evaluate-response.json").read_bytes()
+    return Response(
+        gzip.compress(report, mtime=0),
+        media_type="application/json",
+        headers={"Content-Encoding": "gzip", "Cache-Control": "no-store"},
+    )
 
 
 @app.post("/_fake/mode")

@@ -8,7 +8,9 @@ from the backend, so the api-contract CI job runs it with just pydantic and PyYA
 example payloads of docs/api/ai-service-examples/ are embedded, so they cannot drift either.
 Version 0.2.0 applies Fadi's answers (docs/ai-contract.md); 0.2.1 accepts ``ok`` without a model;
 0.2.2 adds ``InstrumentSpec.cost_per_unit``; 0.3.0 adds the ``gold_levels`` profile (exits without a
-target, ``sl_moved``) and the daily ``volatility`` block.
+target, ``sl_moved``) and the daily ``volatility`` block. ``/v1/trader/evaluate`` (the Trader
+Scoring Engine, docs/ai-contract.md section 15) is listed beside them; it is not part of the
+versioned trading contract (its report schema is the engine's own).
 """
 
 from __future__ import annotations
@@ -84,6 +86,10 @@ backend/app/ai/contract.py by backend/scripts/ai_contract.py (do not edit by han
   backend keeps the first `ok` of each day. Unknown `status`/`level` values are stored with a
   warning; a malformed block is dropped with a warning, never failing the answer.
 - Responses may carry fields this document does not list (the backend ignores them).
+- `/v1/trader/evaluate` (docs/ai-contract.md section 15): the Trader Scoring Engine, outside
+  the versioned contract above. One MT5 History Report in (multipart, field `file`), its report
+  JSON out, always gzip-compressed. The backend forwards a user's upload unchanged, always with
+  `lang=ar&narrative=auto`, once (never retried after it was sent), and stores nothing.
 - 422: the request does not match the contract (never retried). 5xx, timeouts and connection
   errors are retried by the backend with the same body. A model is registered but not
   loaded: 200 with `status: model_unavailable` (nothing is stored).
@@ -137,6 +143,85 @@ def operation(op_id: str, summary: str, request, response, req_ex, resp_ex) -> d
     }
 
 
+TRADER_REFUSAL = {
+    "description": "{detail: {reason, message}}",
+    "content": {
+        "application/json": {
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "detail": {
+                        "type": "object",
+                        "properties": {
+                            "reason": {"type": "string"},
+                            "message": {"type": "string"},
+                        },
+                    }
+                },
+            }
+        }
+    },
+}
+TRADER = {
+    "post": {
+        "operationId": "trader_evaluate",
+        "summary": "Trader Scoring Engine: score one MT5 History Report (nothing is stored)",
+        "parameters": [
+            {
+                "name": "lang",
+                "in": "query",
+                "required": False,
+                "schema": {"type": "string", "enum": ["en", "ar"], "default": "en"},
+                "description": "Language of the narrative (the backend always sends ar)",
+            },
+            {
+                "name": "narrative",
+                "in": "query",
+                "required": False,
+                "schema": {"type": "string", "enum": ["auto", "template"], "default": "auto"},
+                "description": "auto: the language model when GEMINI_API_KEY is set, else the "
+                "template (the backend always sends auto)",
+            },
+            {
+                **REQUEST_ID,
+                "schema": {"type": "string"},
+                "description": "the backend's request id (for logs)",
+            },
+        ],
+        "requestBody": {
+            "required": True,
+            "content": {
+                "multipart/form-data": {
+                    "schema": {
+                        "type": "object",
+                        "required": ["file"],
+                        "properties": {
+                            "file": {
+                                "type": "string",
+                                "format": "binary",
+                                "description": "MT5 History Report, .html, .htm or .xlsx",
+                            }
+                        },
+                    }
+                }
+            },
+        },
+        "responses": {
+            "200": {
+                "description": "The report JSON (schema v3), gzip-compressed "
+                "(Content-Encoding: gzip, Cache-Control: no-store)",
+                "content": {"application/json": {"schema": {"type": "object"}}},
+            },
+            "400": {**TRADER_REFUSAL, "description": "invalid_request"},
+            "413": {**TRADER_REFUSAL, "description": "limit_exceeded"},
+            "422": {**TRADER_REFUSAL, "description": "unsupported_file"},
+            "500": {**TRADER_REFUSAL, "description": "internal_error"},
+            "503": {**TRADER_REFUSAL, "description": "time_budget_exceeded"},
+        },
+    }
+}
+
+
 def build() -> dict[str, Any]:
     _, schema = models_json_schema(
         [(model, "validation") for model in MODELS],
@@ -180,6 +265,7 @@ def build() -> dict[str, Any]:
                 {"arabic": "explain-request"},
                 {"arabic": "explain-response"},
             ),
+            "/v1/trader/evaluate": TRADER,
             "/health": {
                 "get": {
                     "operationId": "health",

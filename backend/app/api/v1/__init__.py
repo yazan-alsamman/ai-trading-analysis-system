@@ -35,6 +35,7 @@ from app.api.v1 import (
     sim,
     strategies,
     subscriptions,
+    trader,
     triad,
     users,
     workspaces,
@@ -83,6 +84,7 @@ limited_router.include_router(predictions.router)
 limited_router.include_router(predictions.admin_router)
 limited_router.include_router(recommendations.router)
 limited_router.include_router(chart_analysis.router)
+limited_router.include_router(trader.router)
 limited_router.include_router(ai_chat.router)
 limited_router.include_router(signal_detector.router)
 limited_router.include_router(paper.router)

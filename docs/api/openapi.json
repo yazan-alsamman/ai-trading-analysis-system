@@ -19805,6 +19805,110 @@
         ]
       }
     },
+    "/api/v1/me/trader/evaluate": {
+      "post": {
+        "tags": [
+          "trader"
+        ],
+        "summary": "Evaluate Trader Report",
+        "description": "Evaluate one MT5 History Report (multipart field ``file``: .html, .htm or .xlsx, at most\n20 MB) and return the Trader Scoring Engine's report, synchronously (up to about 90 s).\nThe answer is the engine's JSON exactly as it sent it, gzip-compressed\n(``Content-Encoding: gzip``; HTTP clients decompress it), with the narrative in Arabic.\n**Nothing is stored**: not the file, not the report. Query parameters are ignored.",
+        "operationId": "trader_evaluate_trader_report",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "MT5 History Report: .html, .htm or .xlsx, at most 20 MB"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The report JSON (schema v3), always gzip-compressed: `Content-Encoding: gzip`, `Cache-Control: no-store`",
+            "headers": {
+              "Content-Encoding": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "gzip"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request (not multipart/form-data, or no single `file` field)"
+          },
+          "413": {
+            "description": "file_too_large (over 20 MB, or an upload-safety limit of the engine)"
+          },
+          "422": {
+            "description": "unsupported_file (not a readable MT5 History Report)"
+          },
+          "429": {
+            "description": "busy: every analysis slot of this server is taken (Retry-After)"
+          },
+          "502": {
+            "description": "analysis_failed (the engine failed on this report)"
+          },
+          "503": {
+            "description": "not_configured (switched off), analysis_timeout (the engine's time budget), trader_unavailable (ai-service unreachable or too slow)"
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed: role, API-key scope, or the resource's rules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-rate-limit-cost": 5,
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ]
+      }
+    },
     "/api/v1/ai/chat": {
       "post": {
         "tags": [
@@ -42767,6 +42871,10 @@
     {
       "name": "chat",
       "description": "Expert chat (REST; live delivery on the WebSocket, see asyncapi.yaml)."
+    },
+    {
+      "name": "trader",
+      "description": "Trader report evaluation: upload an MT5 History Report, get the Trader Scoring Engine's report (gzip JSON). Stateless: nothing is stored."
     },
     {
       "name": "triad",

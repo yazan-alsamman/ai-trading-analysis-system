@@ -11,6 +11,10 @@
   evaluate request carries ~3,000 bars).
 - ``AI_REQUEST_GZIP``: the body is sent gzip-compressed (``Content-Encoding: gzip``). Off by
   default: ai-service does not decompress request bodies yet (docs/ai-contract.md).
+- ``trader_evaluate`` is the exception to all of the above (docs/ai-contract.md, section 15):
+  the uploaded body is forwarded as it is, with one attempt (a second only when the connection
+  could not be opened, so the engine never saw the report) and the engine's gzip answer is read
+  raw, never decoded. Logged: path, request id, status, latency and byte counts only.
 """
 
 from __future__ import annotations
@@ -21,6 +25,7 @@ import json
 import logging
 import random
 import time
+from dataclasses import dataclass
 from typing import Any, TypeVar
 
 import httpx
@@ -40,6 +45,22 @@ logger = logging.getLogger(__name__)
 
 R = TypeVar("R", bound=BaseModel)
 BACKOFF_SECONDS = 0.5  # first retry after ~0.5 s, then ~1 s (plus up to 50 % jitter)
+TRADER_PATH = "/v1/trader/evaluate"
+# the backend always asks for the Arabic narrative, the language model when ai-service has a
+# key (else its template); a client's own query parameters are never forwarded
+TRADER_QUERY = {"lang": "ar", "narrative": "auto"}
+TRADER_ATTEMPTS = 2  # the second only after a connection error before anything was sent
+
+
+@dataclass(frozen=True, slots=True)
+class TraderAnswer:
+    """ai-service's answer to ``/v1/trader/evaluate``: the status and, for a 200 only, the raw
+    body bytes (still gzip-compressed) and the content headers."""
+
+    status: int
+    body: bytes = b""
+    content_type: str | None = None
+    content_encoding: str | None = None
 
 
 class AIServiceError(Exception):
@@ -136,6 +157,85 @@ class AIServiceClient:
             PreReleaseResponse,
             request_id,
             get_settings().ai_news_pre_release_timeout_seconds,
+        )
+
+    async def trader_evaluate(
+        self, body: bytes, content_type: str, request_id: str
+    ) -> TraderAnswer:
+        """Forward one MT5 History Report upload (the multipart body exactly as received, with
+        its ``Content-Type``) to ``/v1/trader/evaluate?lang=ar&narrative=auto``.
+
+        Not ``_call``: one attempt, no retry on a timeout or any answer (the engine may already
+        be working on it); a second attempt only after ``httpx.ConnectError`` (no connection,
+        so nothing was sent). A 200 body is read raw: the engine's gzip bytes, never decoded.
+        For any other status only the status is returned. Timeouts and transport errors raise
+        ``AIUnavailableError``; anything unexpected ``AIServiceError`` (its type is logged,
+        never its message: it could quote the report)."""
+        timeout = get_settings().ai_trader_timeout_seconds
+        headers = {
+            "Content-Type": content_type,
+            "X-Request-ID": request_id,
+            "Accept-Encoding": "gzip",
+        }
+        error = ""
+        for attempt in range(1, TRADER_ATTEMPTS + 1):
+            started = time.perf_counter()
+            answer: TraderAnswer | None = None
+            try:
+                answer = await self._trader_attempt(body, headers, timeout)
+            except httpx.ConnectError:
+                error = "connection error (ConnectError)"
+            except (httpx.TimeoutException, TimeoutError):
+                error = "timeout"
+            except httpx.TransportError as exc:
+                error = f"connection error ({type(exc).__name__})"
+            except Exception as exc:
+                logger.error(
+                    "ai-service %s request_id=%s failed: %s",
+                    TRADER_PATH,
+                    request_id,
+                    type(exc).__name__,
+                )
+                raise AIServiceError(f"ai-service {TRADER_PATH} failed") from None
+            logger.info(
+                "ai-service %s request_id=%s attempt=%d/%d status=%s latency_ms=%.0f "
+                "sent_bytes=%d received_bytes=%d",
+                TRADER_PATH,
+                request_id,
+                attempt,
+                TRADER_ATTEMPTS,
+                answer.status if answer is not None else error,
+                (time.perf_counter() - started) * 1000,
+                len(body),
+                len(answer.body) if answer is not None else 0,
+            )
+            if answer is not None:
+                return answer
+            if not error.endswith("(ConnectError)"):
+                break  # sent, or maybe sent: never twice
+        raise AIUnavailableError(
+            f"ai-service {TRADER_PATH} unavailable: {error}", attempts=attempt, last_error=error
+        )
+
+    async def _trader_attempt(
+        self, body: bytes, headers: dict[str, str], timeout: float
+    ) -> TraderAnswer:
+        request = self._client.build_request(
+            "POST", TRADER_PATH, params=TRADER_QUERY, content=body, headers=headers, timeout=timeout
+        )
+        async with asyncio.timeout(timeout):  # the whole exchange, not only each read
+            response = await self._client.send(request, stream=True)
+            try:
+                if response.status_code != 200:
+                    return TraderAnswer(response.status_code)
+                chunks = [chunk async for chunk in response.aiter_raw()]  # raw: still gzip
+            finally:
+                await response.aclose()
+        return TraderAnswer(
+            200,
+            b"".join(chunks),
+            response.headers.get("content-type"),
+            response.headers.get("content-encoding"),
         )
 
     @staticmethod
