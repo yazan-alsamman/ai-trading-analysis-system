@@ -44,6 +44,8 @@ final class AppNotification {
     this.type,
     this.conversationId,
     this.setupId,
+    this.positionId,
+    this.orderId,
   });
 
   final String id;
@@ -66,6 +68,11 @@ final class AppNotification {
   /// R7a: `data.setup_id` (نوع `ai_setup`): الضغط بيفتح تفاصيل الـ setup
   final String? setupId;
 
+  /// MOBILE-PAPER: `data.position_id` / `data.order_id` (نوع `paper_trade`): الضغط
+  /// بيفتح الصفقة / الأمر بحساب التدريب
+  final String? positionId;
+  final String? orderId;
+
   bool get isRead => readAt != null;
 
   AppNotification withRead(bool read, {DateTime? at}) => AppNotification(
@@ -79,5 +86,7 @@ final class AppNotification {
         type: type,
         conversationId: conversationId,
         setupId: setupId,
+        positionId: positionId,
+        orderId: orderId,
       );
 }

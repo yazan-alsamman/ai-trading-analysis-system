@@ -28,6 +28,8 @@ import '../../markets/view_models/market_view_model.dart';
 import '../../markets/widgets/gold_chart.dart';
 import '../../markets/widgets/price_chart.dart';
 import '../../notifications/view_models/notifications_view_model.dart';
+import '../../paper/view_models/paper_view_models.dart';
+import '../../paper/widgets/paper_order_ticket.dart';
 import '../view_models/home_view_model.dart';
 import '../widgets/ai_setup_line.dart';
 import '../widgets/gold_header_card.dart';
@@ -164,12 +166,28 @@ class HomeScreen extends ConsumerWidget {
     );
 
     return Scaffold(
+      // MOBILE-PAPER: زر "أمر تدريبي" صغير جنب "Set alert" (نفس المكان المحجوز تحت
+      // الرسم: الرسم ما بيصغر وترتيب الكروت ما بيتغيّر)
       floatingActionButton: !alertsAvailable
           ? null
-          : FloatingActionButton.extended(
-              onPressed: () => setAlertAndConfirm(context, instrument: instrument),
-              icon: const Icon(Icons.add_alert_outlined),
-              label: Text(l10n.setAlert),
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (ref.watch(paperAvailableProvider).valueOrNull ?? false) ...[
+                  FloatingActionButton(
+                    heroTag: 'paper-order',
+                    tooltip: l10n.paperHomeOrder,
+                    onPressed: () => showPaperOrderTicketFromHome(context, ref),
+                    child: const Icon(Icons.swap_vert_rounded),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                ],
+                FloatingActionButton.extended(
+                  onPressed: () => setAlertAndConfirm(context, instrument: instrument),
+                  icon: const Icon(Icons.add_alert_outlined),
+                  label: Text(l10n.setAlert),
+                ),
+              ],
             ),
       body: RefreshIndicator(
         onRefresh: () => _refresh(context, ref),

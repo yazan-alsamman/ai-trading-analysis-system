@@ -29,6 +29,7 @@ import '../../features/help/views/legal_screen.dart';
 import '../../features/home/views/home_screen.dart';
 import '../../features/coach/views/coach_screen.dart';
 import '../../features/coach/views/coach_session_screen.dart';
+import '../../features/paper/views/paper_screen.dart';
 import '../../features/strategy_lab/views/backtest_result_screen.dart';
 import '../../features/strategy_lab/views/custom_strategy_editor_screen.dart';
 import '../../features/strategy_lab/views/strategy_lab_screen.dart';
@@ -212,6 +213,14 @@ List<RouteBase> _routes({required bool debugTools}) => [
                         builder: (context, state) => CoachSessionScreen(sessionId: state.pathParameters['sessionId']!),
                       ),
                     ],
+                  ),
+                  // MOBILE-PAPER: حساب التدريب (+ صفقة / أمر من إشعار)
+                  GoRoute(
+                    path: 'paper',
+                    builder: (context, state) => PaperScreen(
+                      focusPositionId: state.uri.queryParameters['position'],
+                      focusOrderId: state.uri.queryParameters['order'],
+                    ),
                   ),
                   // MOBILE-TRADER-REPORT: "صفقاتي" → التحليل / تقرير محفوظ ('analyse' قبل ':reportId')
                   GoRoute(

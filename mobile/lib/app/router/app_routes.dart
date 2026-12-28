@@ -123,6 +123,17 @@ abstract final class AppRoutes {
   static String traderReport(String reportId, {bool fresh = false}) =>
       '$myTrades/${_segment(reportId)}${fresh ? '?fresh=1' : ''}';
 
+  /// MOBILE-PAPER: حساب التدريب (`?position=` / `?order=` = إشعار `paper_trade`:
+  /// الشاشة بتفتح الصفقة / الأمر)
+  static const String paper = '$signals/paper';
+  static String paperFocus({String? positionId, String? orderId}) => Uri(
+        path: paper,
+        queryParameters: {
+          if (positionId != null) 'position': positionId,
+          if (orderId != null) 'order': orderId,
+        },
+      ).toString();
+
   /// R7c: مختبر الاستراتيجيات (استراتيجيات الخادم الجاهزة) ونتيجة اختبار منه
   static const String strategyLab = '$signals/strategy-lab';
   static String backtestResult(String backtestId) => '$strategyLab/backtests/${_segment(backtestId)}';

@@ -31,6 +31,8 @@ final class NotificationDto {
     final symbol = _symbol(data);
     final conversation = data?.string('conversation_id')?.trim();
     final setup = data?.string('setup_id')?.trim();
+    final position = data?.string('position_id')?.trim();
+    final order = data?.string('order_id')?.trim();
     return AppNotification(
       id: id,
       kind: kind,
@@ -42,6 +44,8 @@ final class NotificationDto {
       type: type,
       conversationId: conversation == null || conversation.isEmpty ? null : conversation,
       setupId: setup == null || setup.isEmpty ? null : setup,
+      positionId: position == null || position.isEmpty ? null : position,
+      orderId: order == null || order.isEmpty ? null : order,
     );
   }
 

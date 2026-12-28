@@ -145,6 +145,14 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.coachSession(sessionId));
   }
 
+  /// MOBILE-PAPER: حساب التدريب (Signals، Profile)، أو صفقة / أمر منه (إشعار `paper_trade`)
+  Future<void> pushPaper({String? positionId, String? orderId}) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(
+      positionId == null && orderId == null ? AppRoutes.paper : AppRoutes.paperFocus(positionId: positionId, orderId: orderId),
+    );
+  }
+
   /// MOBILE-TRADER-REPORT: "صفقاتي" من كرت "تحليل صفقاتي" بتبويب Signals
   Future<void> pushMyTrades() async {
     if (!_claimPush()) return;
