@@ -228,6 +228,8 @@ void main() {
       expect(find.text(en.volBandExplain), findsNothing);
       expect(find.text(en.volFixedExplain), findsNothing);
       expect(find.textContaining('Calculated at'), findsOneWidget);
+      expect(find.textContaining('and fixed for the whole day'), findsOneWidget);
+      expect(ar.volCalculatedAt('11:05'), 'حُسب هذا التوقع الساعة 11:05 ويبقى ثابتًا طوال اليوم');
       expect(find.text(en.volCostRegime), findsOneWidget);
       expect(find.text('Low cost'), findsOneWidget);
       expect(find.text('CPI m/m'), findsOneWidget);
