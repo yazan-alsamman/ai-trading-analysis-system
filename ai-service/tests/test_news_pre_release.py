@@ -111,6 +111,26 @@ def test_provisional_before_t0_and_hidden_coverage(monkeypatch):
     assert pr.pre_release(_req(T0, [low]), params).clusters == []
 
 
+def test_cluster_stays_for_the_hour_after_release_with_final_numbers(monkeypatch):
+    monkeypatch.setenv("NEWS_B2_ENABLED", "true")
+    params = _params(_train(), _cov())
+    at_t0 = pr.pre_release(_req(T0, [NFP]), params)
+    (c0,) = at_t0.clusters
+    assert c0.status == "ok" and c0.released
+    later = pr.pre_release(_req(T0 + timedelta(minutes=59), [NFP], n=130), params)
+    (c1,) = later.clusters
+    assert c1.status == "ok" and c1.released
+    assert (c1.range_usd_q20, c1.range_usd_q50, c1.range_usd_q80) == (
+        c0.range_usd_q20,
+        c0.range_usd_q50,
+        c0.range_usd_q80,
+    )
+    assert pr.pre_release(_req(T0 + timedelta(minutes=60), [NFP]), params).clusters == []
+    early = pr.pre_release(_req(T0 - timedelta(minutes=20), [NFP]), params)
+    assert not early.clusters[0].released
+    assert later.label_ar and at_t0.label
+
+
 def test_endpoint_is_disabled_by_default(monkeypatch):
     monkeypatch.delenv("NEWS_B2_ENABLED", raising=False)
     body = json.loads(_req(T0, [NFP]).model_dump_json())

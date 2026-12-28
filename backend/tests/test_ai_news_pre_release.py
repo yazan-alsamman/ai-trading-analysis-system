@@ -51,7 +51,7 @@ async def test_off_by_default(client, trader_headers) -> None:
     assert (await client.get(URL)).status_code == 401
     r = await client.get(URL, headers=trader_headers)
     assert r.status_code == 200 and r.json()["status"] == "disabled"
-    assert r.json()["clusters"] == []
+    assert r.json()["clusters"] == [] and r.json()["label_ar"]
 
 
 async def test_sends_usd_high_events_and_last_bars(
@@ -77,7 +77,7 @@ async def test_sends_usd_high_events_and_last_bars(
             volume=1.0,
             source="fxpro_ctrader",
         )
-        for k in range(1, 100)
+        for k in range(1, 160)
     )
     soon = now + timedelta(hours=2)
     session.add_all(
@@ -87,6 +87,8 @@ async def test_sends_usd_high_events_and_last_bars(
             _event("pmi", "Chicago PMI", "medium", soon),
             _event("eur", "German Prelim CPI m/m", "high", soon, currency="EUR"),
             _event("late", "CPI m/m", "high", now + timedelta(hours=30)),
+            _event("recent", "Core CPI m/m", "high", now - timedelta(minutes=30)),
+            _event("old", "ISM Manufacturing PMI", "high", now - timedelta(minutes=90)),
         ]
     )
     await session.commit()
@@ -95,6 +97,7 @@ async def test_sends_usd_high_events_and_last_bars(
     assert r.status_code == 200 and r.json()["status"] == "not_ready"
     (body,) = SEEN
     assert sorted(e["title"] for e in body["events"]) == [
+        "Core CPI m/m",
         "Non-Farm Employment Change",
         "Unemployment Rate",
     ]
