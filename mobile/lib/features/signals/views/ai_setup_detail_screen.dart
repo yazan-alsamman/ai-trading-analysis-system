@@ -16,6 +16,7 @@ import '../../../core/widgets/headings.dart';
 import '../../../core/widgets/not_advice_notice.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../ai_trades/widgets/ai_take_section.dart';
 import '../../markets/data/caching_market_data_repository.dart';
 import '../../markets/data/market_providers.dart';
 import '../../markets/models/market_models.dart';
@@ -175,6 +176,8 @@ class _Body extends ConsumerWidget {
       if (explanation.isLoading) const _ExplanationLoading(),
       if (explanation.valueOrNull case final text?) _ExplanationCard(text: text),
       if (sizeView is! SetupSizeHidden) _SizeCard(setupId: setup.setupId, view: sizeView),
+      // MOBILE-AI-TRADES: "I took this trade" (حالي) / "In your journal" (مأخود)
+      if (AiTakeSection.isShown(ref, setup, live: current)) AiTakeSection(setup: setup, live: current),
       if (!current && (setup.outcome != null || setup.realizedR != null || setup.resolvedAt != null))
         _OutcomeCard(setup: setup),
       const _MadeByNote(),

@@ -161,6 +161,13 @@ class _TradingGroup extends ConsumerWidget {
           subtitle: _riskSubtitle(l10n, ref.watch(riskProfileProvider)),
           onTap: context.pushRiskLimits,
         ),
+        // MOBILE-AI-TRADES: سجل فرص الذكاء الاصطناعي يلي أخدها المستخدم
+        SettingsTile(
+          icon: Icons.menu_book_outlined,
+          title: l10n.aiTrTitle,
+          subtitle: l10n.aiTrProfileHint,
+          onTap: context.pushAiTrades,
+        ),
         SettingsTile(
           icon: Icons.notifications_none_rounded,
           title: l10n.notificationPreferences,

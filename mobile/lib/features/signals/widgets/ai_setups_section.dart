@@ -15,6 +15,7 @@ import '../../../core/widgets/motion.dart';
 import '../../../core/widgets/price_flash.dart';
 import '../../../core/widgets/stat_tiles.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../ai_trades/widgets/ai_trades_link.dart';
 import '../../markets/data/instrument_resolver.dart';
 import '../../markets/data/market_providers.dart';
 import '../../markets/data/market_status.dart';
@@ -86,6 +87,11 @@ class AiSetupsSection extends ConsumerWidget {
           SliverToBoxAdapter(child: AiInstrumentHeaderCard(key: ValueKey('ai-header-$symbol'), symbol: symbol)),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
           SliverToBoxAdapter(child: _CurrentSetup(key: ValueKey('ai-current-$symbol'), symbol: symbol)),
+          // MOBILE-AI-TRADES: رابط صغير لسجل الصفقات المأخوذة (مش كرت جديد)
+          if (i == 0)
+            const SliverToBoxAdapter(
+              child: Padding(padding: EdgeInsets.only(top: AppSpacing.xxs), child: AiTradesLink()),
+            ),
           SliverToBoxAdapter(child: _Performance(key: ValueKey('ai-performance-$symbol'), symbol: symbol)),
           // R7c: "Strategy lab" مباشرة تحت "AI performance" (قواعد ثابتة، مش AI)
           if (i == 0) const SliverToBoxAdapter(child: StrategyLabSection(key: ValueKey('strategy-lab'))),

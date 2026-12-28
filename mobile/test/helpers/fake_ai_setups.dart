@@ -167,6 +167,67 @@ Map<String, Object?> aiSetupFrame({
       'transition': {'setup_id': setupId, 'from': from, 'to': to, 'at': isoZ(at ?? kTestNow), 'reason': null, 'realized_r': null},
     };
 
+/// `TakeRead` (B10 "I took this trade")
+Map<String, Object?> aiTakeJson({
+  required String setupId,
+  double? lots = 0.25,
+  double? riskAmount = 112.5,
+  double? entryPrice,
+  DateTime? takenAt,
+  DateTime? closedAt,
+  double? realizedR,
+  double? pnl,
+  String? closeReason,
+}) =>
+    {
+      'setup_id': setupId,
+      'taken_at': isoZ(takenAt ?? kTestNow),
+      'lots': lots,
+      'risk_amount': riskAmount,
+      'entry_price': entryPrice,
+      'closed_at': closedAt == null ? null : isoZ(closedAt),
+      'realized_r': realizedR,
+      'pnl': pnl,
+      'close_reason': closeReason,
+    };
+
+/// `AITradeRead` = the take + the setup now (state, prices, exit)
+Map<String, Object?> aiTradeJson({
+  required String setupId,
+  String state = 'ACTIVE',
+  String direction = 'buy',
+  double? entry = 2400.5,
+  double? sl = 2396.0,
+  double? tp = 2407.25,
+  double? lots = 0.25,
+  DateTime? takenAt,
+  DateTime? closedAt,
+  double? realizedR,
+  double? pnl,
+  String instrumentId = kTestGoldId,
+}) =>
+    {
+      ...aiTakeJson(
+        setupId: setupId,
+        lots: lots,
+        takenAt: takenAt,
+        closedAt: closedAt,
+        realizedR: realizedR,
+        pnl: pnl,
+        closeReason: closedAt == null ? null : (realizedR != null && realizedR > 0 ? 'tp_hit' : 'sl_hit'),
+      ),
+      'instrument_id': instrumentId,
+      'profile': 'intraday',
+      'direction': direction,
+      'state': state,
+      'entry': entry,
+      'sl': sl,
+      'tp': tp,
+      'exit_type': null,
+      'exit_reason': null,
+      'exit_label': null,
+    };
+
 /// An in-memory server for the AI setup routes. [fail] answers first (null = normal).
 final class FakeAiSetupsServer {
   FakeAiSetupsServer({
@@ -176,10 +237,17 @@ final class FakeAiSetupsServer {
     Map<String, Map<String, Object?>>? details,
     this.sizeReply,
     this.explanation,
+    Map<String, String>? setupStates,
+    Map<String, Map<String, Object?>>? takes,
+    List<Map<String, Object?>>? trades,
+    this.tradesReply,
   })  : predictions = predictions ?? [],
         notifications = notifications ?? [],
         follows = follows ?? {},
-        details = details ?? {} {
+        details = details ?? {},
+        setupStates = setupStates ?? {},
+        takes = takes ?? {},
+        trades = trades ?? [] {
     adapter = FakeApiAdapter(_handle);
   }
 
@@ -198,6 +266,16 @@ final class FakeAiSetupsServer {
 
   /// Holds the next follow PUT / DELETE until completed (optimistic UI checks)
   Completer<void>? holdFollow;
+
+  /// B10: setup_id → state for take / untake (default ARMED)
+  final Map<String, String> setupStates;
+
+  /// B10: setup_id → `TakeRead` (the user's takes)
+  final Map<String, Map<String, Object?>> takes;
+
+  /// B10: `GET /me/ai/trades` items, newest first ([tradesReply] answers first)
+  final List<Map<String, Object?>> trades;
+  FakeReply? tradesReply;
 
   List<RequestOptions> sent(String method, String pathEnd) => [
         for (final r in adapter.requests)
@@ -238,6 +316,43 @@ final class FakeAiSetupsServer {
       if (o.method == 'DELETE') {
         return follows.remove(id) ? const FakeReply(204) : const FakeReply(404, {'detail': 'Not followed'});
       }
+    }
+    if (path.endsWith('/take')) {
+      final id = path.split('/ai/setups/').last.split('/take').first;
+      final state = setupStates[id] ?? 'ARMED';
+      if (o.method == 'POST') {
+        if (takes[id] case final existing?) return FakeReply(200, existing);
+        if (state != 'ARMED' && state != 'ACTIVE') {
+          return FakeReply(409, {'detail': 'a $state setup cannot be taken (ARMED or ACTIVE)'});
+        }
+        final body = o.data is Map ? o.data as Map : const {};
+        final take = aiTakeJson(
+          setupId: id,
+          lots: (body['lots'] as num?)?.toDouble() ?? 0.25,
+          entryPrice: (body['entry_price'] as num?)?.toDouble(),
+        );
+        takes[id] = take;
+        return FakeReply(201, take);
+      }
+      if (o.method == 'DELETE') {
+        if (!takes.containsKey(id)) return const FakeReply(404, {'detail': 'You have not taken this setup'});
+        if (const {'CLOSED', 'EXPIRED', 'INVALIDATED'}.contains(state)) {
+          return FakeReply(409, {'detail': 'the setup is $state: its take is final'});
+        }
+        takes.remove(id);
+        return const FakeReply(204);
+      }
+    }
+    if (o.method == 'GET' && path.endsWith('/me/ai/trades')) {
+      if (tradesReply case final reply?) return reply;
+      final offset = int.tryParse(q['offset'] ?? '') ?? 0;
+      final limit = int.tryParse(q['limit'] ?? '') ?? 50;
+      return FakeReply(200, {
+        'items': trades.skip(offset).take(limit).toList(),
+        'total': trades.length,
+        'limit': limit,
+        'offset': offset,
+      });
     }
     if (path.endsWith('/size')) {
       return sizeReply ?? const FakeReply(409, {'detail': 'The setup has no prices'});

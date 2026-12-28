@@ -123,6 +123,14 @@ abstract final class AppRoutes {
   static String traderReport(String reportId, {bool fresh = false}) =>
       '$myTrades/${_segment(reportId)}${fresh ? '?fresh=1' : ''}';
 
+  /// MOBILE-AI-TRADES: "صفقات الذكاء الاصطناعي التي أخذتها" - من Signals (رابط تحت
+  /// الفرصة الحالية) أو من Profile، جوّا التبويب نفسه. تفاصيل setup منها = تحتها
+  /// (`.../ai-trades/ai-setup/:id`) حتى الرجوع يرجع للقائمة.
+  static String aiTrades({ShellTab tab = ShellTab.signals}) =>
+      tab == ShellTab.profile ? '$profile/ai-trades' : '$signals/ai-trades';
+  static String aiTradeSetup(String setupId, {ShellTab tab = ShellTab.signals}) =>
+      '${aiTrades(tab: tab)}/ai-setup/${_segment(setupId)}';
+
   /// R7c: مختبر الاستراتيجيات (استراتيجيات الخادم الجاهزة) ونتيجة اختبار منه
   static const String strategyLab = '$signals/strategy-lab';
   static String backtestResult(String backtestId) => '$strategyLab/backtests/${_segment(backtestId)}';

@@ -407,21 +407,23 @@ void main() {
   // ── Profile "Trading" group ─────────────────────────────────────
 
   group('Profile → Trading', () {
-    testWidgets('one "Trading" group with Risk limits + Notification preferences, after the identity card',
+    testWidgets('one "Trading" group with Risk limits + AI trades I took + Notification preferences, after the identity card',
         (tester) async {
       await _openProfile(tester, risk: FakeRiskProfileServer());
       final group = find.byWidgetPredicate((w) => w is SettingsGroup && w.title == 'Trading');
       expect(group, findsOneWidget);
       final rows = find.descendant(of: group, matching: find.byType(SettingsTile));
-      expect(rows, findsNWidgets(2));
+      expect(rows, findsNWidgets(3));
       expect(tester.widget<SettingsTile>(rows.at(0)).title, 'Risk limits');
-      expect(tester.widget<SettingsTile>(rows.at(1)).title, 'Notification preferences');
+      // MOBILE-AI-TRADES: سجل صفقات الذكاء الاصطناعي المأخوذة
+      expect(tester.widget<SettingsTile>(rows.at(1)).title, 'AI trades I took');
+      expect(tester.widget<SettingsTile>(rows.at(2)).title, 'Notification preferences');
       // ولا نسخة تانية بالتبويب
       expect(find.text('Risk limits'), findsOneWidget);
       expect(find.text('Notification preferences'), findsOneWidget);
       // باقي الصفوف بنفس الترتيب
       double y(String t) => tester.getTopLeft(find.text(t)).dy;
-      final order = ['Risk limits', 'Notification preferences', 'Password & security', 'Settings', 'Help & about', 'Log out'];
+      final order = ['Risk limits', 'AI trades I took', 'Notification preferences', 'Password & security', 'Settings', 'Help & about', 'Log out'];
       for (var i = 1; i < order.length; i++) {
         expect(y(order[i - 1]), lessThan(y(order[i])), reason: order[i]);
       }

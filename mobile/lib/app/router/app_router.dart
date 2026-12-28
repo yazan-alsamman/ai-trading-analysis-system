@@ -27,6 +27,7 @@ import '../../features/community/views/expert_detail_screen.dart';
 import '../../features/help/views/help_about_screen.dart';
 import '../../features/help/views/legal_screen.dart';
 import '../../features/home/views/home_screen.dart';
+import '../../features/ai_trades/views/ai_trades_screen.dart';
 import '../../features/coach/views/coach_screen.dart';
 import '../../features/coach/views/coach_session_screen.dart';
 import '../../features/strategy_lab/views/backtest_result_screen.dart';
@@ -213,6 +214,7 @@ List<RouteBase> _routes({required bool debugTools}) => [
                       ),
                     ],
                   ),
+                  _aiTradesRoute(),
                   // MOBILE-TRADER-REPORT: "صفقاتي" → التحليل / تقرير محفوظ ('analyse' قبل ':reportId')
                   GoRoute(
                     path: 'my-trades',
@@ -317,6 +319,7 @@ List<RouteBase> _routes({required bool debugTools}) => [
                   _expertDashboardRoute(),
                   // R9: مجموعة "Trading" بـ Profile (USER DECISION 2026-12-13)
                   GoRoute(path: 'risk-limits', builder: (context, state) => const RiskLimitsScreen()),
+                  _aiTradesRoute(),
                   GoRoute(
                     path: 'notifications',
                     builder: (context, state) => const NotificationPreferencesScreen(),
@@ -366,6 +369,14 @@ GoRoute _expertDashboardRoute() => GoRoute(
           ),
         ),
       ],
+    );
+
+/// MOBILE-AI-TRADES: "صفقات الذكاء الاصطناعي التي أخذتها" (`ai-trades`) بفرعي Signals /
+/// Profile، وتفاصيل setup منها تحتها
+GoRoute _aiTradesRoute() => GoRoute(
+      path: 'ai-trades',
+      builder: (context, state) => const AiTradesScreen(),
+      routes: [_aiSetupRoute()],
     );
 
 /// R7a: تفاصيل AI setup (`ai-setup/:id`) بفروع Home / Signals / Assistant / Community

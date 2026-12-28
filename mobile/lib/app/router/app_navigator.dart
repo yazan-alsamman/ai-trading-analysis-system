@@ -151,6 +151,18 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.myTrades);
   }
 
+  /// MOBILE-AI-TRADES: "صفقات الذكاء الاصطناعي التي أخذتها" (Signals أو Profile)
+  Future<void> pushAiTrades() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.aiTrades(tab: _currentTab));
+  }
+
+  /// تفاصيل setup من "صفقات الذكاء الاصطناعي التي أخذتها" (تحت القائمة بنفس التبويب)
+  Future<void> pushAiTradeSetup(String setupId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.aiTradeSetup(setupId, tab: _currentTab));
+  }
+
   /// شاشة التحليل (الملف بـ `pendingReportUploadProvider`). true = "اختر ملفًا آخر".
   Future<bool?> pushTraderAnalysis() async {
     if (!_claimPush()) return null;
