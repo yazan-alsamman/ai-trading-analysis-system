@@ -172,6 +172,8 @@ services:
       TRADER_CANDLES_INSTRUMENT_ID: ${TRADER_CANDLES_INSTRUMENT_ID:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-}
+      # B2 range before USD releases (ai-service/docs/news): off unless "true"
+      NEWS_B2_ENABLED: ${NEWS_B2_ENABLED:-false}
 
   # Headline sentiment classifier (docs/news-nlp.md). Put an exported model in
   # ./news-nlp/model (git-ignored) or it answers 503; the backend needs NEWS_NLP_ENABLED=true.

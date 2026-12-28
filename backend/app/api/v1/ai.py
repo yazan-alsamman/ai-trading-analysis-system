@@ -257,11 +257,18 @@ async def news_pre_release_ranges(_: CurrentUser, session: SessionDep):
     next ``AI_NEWS_PRE_RELEASE_HOURS``: a size estimate with no direction (baseline B2, not a
     model that passed). ``status: disabled`` unless ``AI_NEWS_PRE_RELEASE_ENABLED``;
     ``not_ready`` until ai-service holds the 2026 coverage. A cluster is ``provisional`` before
-    t0 - 1m and ``hidden_coverage`` when its lead's 2026 coverage is outside 45-65%."""
+    its release minute (the hour before it is not complete yet), ``ok`` from then on, and
+    ``hidden_coverage`` when its lead's 2026 coverage is outside 45-65%. It stays in the answer
+    for one hour after the release with ``released: true`` and its final numbers. ``label_ar``
+    is the Arabic label."""
     label = "Size estimate of the 60-minute range after the release; no direction (baseline B2)."
+    label_ar = (
+        "تقدير لحجم مدى حركة الذهب (بين أعلى وأدنى سعر) خلال الساعة التي تلي صدور الخبر، "
+        "دون أي اتجاه (خط أساس وصفي B2)."
+    )
     if not get_settings().ai_news_pre_release_enabled:
         return news_pre_release.PreReleaseResponse(
-            status="disabled", version=None, label=label, clusters=[]
+            status="disabled", version=None, label=label, label_ar=label_ar, clusters=[]
         )
     try:
         found = await news_pre_release.fetch(session, datetime.now(UTC))
