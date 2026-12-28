@@ -416,10 +416,10 @@ void main() {
           expect(tester.takeException(), isNull);
           await _tap(tester, _takeButton);
           expect(tester.takeException(), isNull);
-          expect(find.text(locale == 'ar' ? 'احفظها في سجلي' : 'Save to my journal'), findsOneWidget);
-          await _tap(tester, find.text(locale == 'ar' ? 'احفظها في سجلي' : 'Save to my journal'));
+          expect(find.text(locale == 'ar' ? 'حفظ في السجل' : 'Save to my journal'), findsOneWidget);
+          await _tap(tester, find.text(locale == 'ar' ? 'حفظ في السجل' : 'Save to my journal'));
           expect(tester.takeException(), isNull);
-          expect(find.text(locale == 'ar' ? 'مسجّلة في سجلك: أخذتَ هذه الصفقة' : 'In your journal: you took this trade'),
+          expect(find.text(locale == 'ar' ? 'مسجّلة في سجلك: تم تسجيل أخذ هذه الصفقة' : 'In your journal: you took this trade'),
               findsOneWidget);
         });
       }

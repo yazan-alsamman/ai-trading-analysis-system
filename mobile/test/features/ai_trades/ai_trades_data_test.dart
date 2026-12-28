@@ -259,7 +259,7 @@ void main() {
       expect(aiTradesFailureText(ar, const AiTradesFailure(AiTradesFailureKind.conflict), AiTradesAction.take),
           'لم يعد بالإمكان تسجيل هذه الفرصة، فهي لم تعد جاهزة أو نشطة.');
       expect(aiTradesFailureText(ar, const AiTradesFailure(AiTradesFailureKind.offline), AiTradesAction.take),
-          'أنت غير متصل. اتصل بالإنترنت وحاول مجددًا.');
+          'لا يوجد اتصال بالإنترنت. يُرجى المحاولة مجددًا بعد الاتصال.');
     });
   });
 
