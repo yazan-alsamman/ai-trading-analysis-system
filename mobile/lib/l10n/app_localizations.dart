@@ -2037,6 +2037,54 @@ class AppLocalizations {
       'calChartHigh': 'High {value}',
       'calChartLow': 'Low {value}',
       'calChartSpoken': 'Actual values from {first} to {last}, {count} updates.',
+      // MOBILE-VOLATILITY
+      'volTitle': 'Today\'s expected move',
+      'volHomeAbout': '≈ {amount} today',
+      'volBandLine': 'Usually {low} – {high}',
+      'volBandSpoken': 'Usually between {low} and {high}, typical {mid}',
+      'volPctOfPrice': '≈ {pct} of the price',
+      'volPendingBeforeWindow': 'Today\'s forecast appears after {time} your time.',
+      'volPendingWeekend': 'Gold is closed for the weekend. The next forecast appears {day} after {time} your time.',
+      'volPendingNotReceived': 'Today\'s forecast hasn\'t arrived yet. It will show here as soon as it\'s ready.',
+      'volFixedForDay': 'Fixed for the whole trading day',
+      'volWindowLine': 'Trading day: {start} – {end} your time',
+      'volLevelSpoken': 'Expected activity: {level}',
+      'volLower': 'Lower',
+      'volTypical': 'Typical',
+      'volUpper': 'Upper',
+      'volBandExplain': 'On about 6 days in 10, gold\'s range for the day falls between the lower and upper values.',
+      'volRangeNote': 'Range = the distance between the day\'s high and low.',
+      'volCostRegime': 'Trading costs (last 20 days)',
+      'volNewsTitle': 'Today\'s key releases',
+      'volNewsTop': 'Key',
+      'volNewsEmpty': 'No major releases listed for today.',
+      'volHistoryTitle': 'Previous days',
+      'volHistoryEmpty': 'No previous days yet.',
+      'volChartTitle': 'Typical expected range by day',
+      'volChartSpoken': 'Typical expected range from {first} to {last}, over {count} days.',
+      'volChartHigh': 'High {v}',
+      'volChartLow': 'Low {v}',
+      'volEstimateNote': 'A statistical estimate of how far gold may move today, not a forecast of its direction. Not financial advice.',
+      'volCalculatedAt': 'Calculated at {time}',
+      'volHomeError': 'Couldn\'t load today\'s forecast.',
+      'volHomeOffline': 'Shows when you\'re back online.',
+      'volHomeUnavailable': 'Not available right now.',
+      'volUnavailableTitle': 'Expected move unavailable',
+      'volUnavailableBody': 'This feature is turned off on the server right now. Please try again later.',
+      'volOfflineNoCache': 'Today\'s expected move will load when you\'re back online.',
+      'volLoadError': 'Couldn\'t load the expected move.',
+      'volErrSession': 'Your session has ended. Please log in again.',
+      'volErrForbidden': 'Your account can\'t view this right now.',
+      'volNotFoundTitle': 'Gold isn\'t available',
+      'volNotFoundBody': 'The server doesn\'t recognise this instrument right now.',
+      'volErrConflict': 'Something changed on the server. Please try again.',
+      'volErrInvalid': 'The request was rejected. Please try again later.',
+      'volMoreFailed': 'Couldn\'t load more days.',
+      'volLoadingMore': 'Loading more days',
+      'volRefreshOffline': 'You\'re offline. Showing the saved forecast.',
+      'volRefreshFailed': 'Couldn\'t refresh. Showing the last forecast.',
+      'volOpenHint': 'Opens details and previous days',
+      'volNoValue': '—',
       'calRefreshOffline': 'You’re offline. The calendar will update when you reconnect.',
       'calRefreshFailed': 'Couldn’t refresh the calendar.',
       'calOpenEventHint': 'Opens the release details',
@@ -4034,6 +4082,54 @@ class AppLocalizations {
       'calChartHigh': 'الأعلى {value}',
       'calChartLow': 'الأدنى {value}',
       'calChartSpoken': 'القيم الفعلية من {first} إلى {last}، وعدد التحديثات {count}.',
+      // MOBILE-VOLATILITY
+      'volTitle': 'حركة الذهب المتوقعة اليوم',
+      'volHomeAbout': '≈ {amount} اليوم',
+      'volBandLine': 'غالبًا بين {low} و{high}',
+      'volBandSpoken': 'غالبًا بين {low} و{high}، والمعتاد {mid}',
+      'volPctOfPrice': '≈ {pct} من السعر',
+      'volPendingBeforeWindow': 'يظهر توقع اليوم بعد الساعة {time} بتوقيتك.',
+      'volPendingWeekend': 'سوق الذهب مغلق في عطلة نهاية الأسبوع. يظهر التوقع التالي يوم {day} بعد الساعة {time} بتوقيتك.',
+      'volPendingNotReceived': 'لم يصل توقع اليوم بعد، وسيظهر هنا فور جاهزيته.',
+      'volFixedForDay': 'ثابت طوال يوم التداول',
+      'volWindowLine': 'يوم التداول: من {start} إلى {end} بتوقيتك',
+      'volLevelSpoken': 'النشاط المتوقع: {level}',
+      'volLower': 'الأدنى',
+      'volTypical': 'المعتاد',
+      'volUpper': 'الأعلى',
+      'volBandExplain': 'في نحو 6 أيام من كل 10، يقع مدى حركة الذهب خلال اليوم بين القيمتين الأدنى والأعلى.',
+      'volRangeNote': 'المدى = الفرق بين أعلى سعر وأدنى سعر خلال اليوم.',
+      'volCostRegime': 'تكاليف التداول (آخر 20 يومًا)',
+      'volNewsTitle': 'أهم البيانات الاقتصادية اليوم',
+      'volNewsTop': 'رئيسي',
+      'volNewsEmpty': 'لا توجد بيانات رئيسية مُدرجة لليوم.',
+      'volHistoryTitle': 'الأيام السابقة',
+      'volHistoryEmpty': 'لا توجد أيام سابقة بعد.',
+      'volChartTitle': 'المدى المتوقع المعتاد حسب اليوم',
+      'volChartSpoken': 'المدى المتوقع المعتاد من {first} إلى {last}، وعدد الأيام {count}.',
+      'volChartHigh': 'الأعلى {v}',
+      'volChartLow': 'الأدنى {v}',
+      'volEstimateNote': 'تقدير إحصائي لمدى حركة الذهب المحتملة اليوم، وليس توقعًا لاتجاهها. ليس نصيحة مالية.',
+      'volCalculatedAt': 'حُسب الساعة {time}',
+      'volHomeError': 'تعذّر تحميل توقع اليوم.',
+      'volHomeOffline': 'يظهر عند عودة الاتصال.',
+      'volHomeUnavailable': 'غير متاح حاليًا.',
+      'volUnavailableTitle': 'توقع الحركة غير متاح',
+      'volUnavailableBody': 'هذه الميزة متوقفة على الخادم حاليًا. حاول مجددًا لاحقًا.',
+      'volOfflineNoCache': 'سيُحمَّل توقع اليوم عند عودة الاتصال.',
+      'volLoadError': 'تعذّر تحميل توقع الحركة.',
+      'volErrSession': 'انتهت جلستك. يُرجى تسجيل الدخول مجددًا.',
+      'volErrForbidden': 'لا يمكن لحسابك عرض هذه البيانات حاليًا.',
+      'volNotFoundTitle': 'الذهب غير متاح',
+      'volNotFoundBody': 'الخادم لا يتعرّف على هذه الأداة حاليًا.',
+      'volErrConflict': 'تغيّر شيء على الخادم. حاول مجددًا.',
+      'volErrInvalid': 'رُفض الطلب. حاول مجددًا لاحقًا.',
+      'volMoreFailed': 'تعذّر تحميل المزيد من الأيام.',
+      'volLoadingMore': 'جارٍ تحميل المزيد من الأيام',
+      'volRefreshOffline': 'أنت غير متصل. يُعرض التوقع المحفوظ.',
+      'volRefreshFailed': 'تعذّر التحديث. يُعرض آخر توقع.',
+      'volOpenHint': 'يفتح التفاصيل والأيام السابقة',
+      'volNoValue': '—',
       'calRefreshOffline': 'أنت غير متصل. سيتحدّث التقويم عند عودة الاتصال.',
       'calRefreshFailed': 'تعذّر تحديث التقويم.',
       'calOpenEventHint': 'يفتح تفاصيل الحدث',
@@ -5927,6 +6023,56 @@ class AppLocalizations {
   String get calRefreshOffline => _v('calRefreshOffline');
   String get calRefreshFailed => _v('calRefreshFailed');
   String get calOpenEventHint => _v('calOpenEventHint');
+
+
+  // MOBILE-VOLATILITY
+  String get volTitle => _v('volTitle');
+  String volHomeAbout(String amount) => _f('volHomeAbout', {'amount': amount});
+  String volBandLine({required String low, required String high}) => _f('volBandLine', {'low': low, 'high': high});
+  String volBandSpoken({required String low, required String high, required String mid}) => _f('volBandSpoken', {'low': low, 'high': high, 'mid': mid});
+  String volPctOfPrice(String pct) => _f('volPctOfPrice', {'pct': pct});
+  String volPendingBeforeWindow(String time) => _f('volPendingBeforeWindow', {'time': time});
+  String volPendingWeekend({required String day, required String time}) => _f('volPendingWeekend', {'day': day, 'time': time});
+  String get volPendingNotReceived => _v('volPendingNotReceived');
+  String get volFixedForDay => _v('volFixedForDay');
+  String volWindowLine({required String start, required String end}) => _f('volWindowLine', {'start': start, 'end': end});
+  String volLevelSpoken(String level) => _f('volLevelSpoken', {'level': level});
+  String get volLower => _v('volLower');
+  String get volTypical => _v('volTypical');
+  String get volUpper => _v('volUpper');
+  String get volBandExplain => _v('volBandExplain');
+  String get volRangeNote => _v('volRangeNote');
+  String get volCostRegime => _v('volCostRegime');
+  String get volNewsTitle => _v('volNewsTitle');
+  String get volNewsTop => _v('volNewsTop');
+  String get volNewsEmpty => _v('volNewsEmpty');
+  String get volHistoryTitle => _v('volHistoryTitle');
+  String get volHistoryEmpty => _v('volHistoryEmpty');
+  String get volChartTitle => _v('volChartTitle');
+  String volChartSpoken({required String first, required String last, required String count}) => _f('volChartSpoken', {'first': first, 'last': last, 'count': count});
+  String volChartHigh(String v) => _f('volChartHigh', {'v': v});
+  String volChartLow(String v) => _f('volChartLow', {'v': v});
+  String get volEstimateNote => _v('volEstimateNote');
+  String volCalculatedAt(String time) => _f('volCalculatedAt', {'time': time});
+  String get volHomeError => _v('volHomeError');
+  String get volHomeOffline => _v('volHomeOffline');
+  String get volHomeUnavailable => _v('volHomeUnavailable');
+  String get volUnavailableTitle => _v('volUnavailableTitle');
+  String get volUnavailableBody => _v('volUnavailableBody');
+  String get volOfflineNoCache => _v('volOfflineNoCache');
+  String get volLoadError => _v('volLoadError');
+  String get volErrSession => _v('volErrSession');
+  String get volErrForbidden => _v('volErrForbidden');
+  String get volNotFoundTitle => _v('volNotFoundTitle');
+  String get volNotFoundBody => _v('volNotFoundBody');
+  String get volErrConflict => _v('volErrConflict');
+  String get volErrInvalid => _v('volErrInvalid');
+  String get volMoreFailed => _v('volMoreFailed');
+  String get volLoadingMore => _v('volLoadingMore');
+  String get volRefreshOffline => _v('volRefreshOffline');
+  String get volRefreshFailed => _v('volRefreshFailed');
+  String get volOpenHint => _v('volOpenHint');
+  String get volNoValue => _v('volNoValue');
 
   /// MOBILE-TRADER-REPORT: نص مفتاح من محرّك تقرير المتداول (`tr.<مجموعة>.<مفتاح>`)
   /// مع متغيّراته؛ null = مفتاح مش معروف (المتّصل بيعرض نص عام، ولا مرة المفتاح).

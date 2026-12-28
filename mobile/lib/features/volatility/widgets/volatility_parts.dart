@@ -1,0 +1,217 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/format/unit_text.dart';
+import '../../../core/network/api_error_text.dart';
+import '../../../core/theme/theme_context.dart';
+import '../../../core/widgets/feedback_states.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../calendar/widgets/calendar_labels.dart';
+import '../../coach/widgets/coach_format.dart' show CoachPill;
+import '../models/volatility_failure.dart';
+import '../models/volatility_models.dart';
+
+// ═══════════════════════════════════════════════════════════
+// أجزاء مشتركة بين كرت الـ Home وشاشة التفاصيل
+// ═══════════════════════════════════════════════════════════
+
+/// مبلغ المدى بالدولار ("37 USD" / "37 دولار"): بلا كسور من 10 وطالع
+String volAmount(UnitText unit, double usd) => unit.money(usd, 'USD', decimals: usd >= 10 ? 0 : 1);
+
+/// تسمية المستوى بلغة التطبيق متل ما بعتها الخادم (ولا مرة منترجم `level`)
+String? volLevelText(BuildContext context, LocalizedLabel? label) =>
+    label?.of(Localizations.localeOf(context).languageCode);
+
+/// "≈ 37 دولار اليوم" (الوسيط بالدولار، وإلا بالنسبة)؛ null = ولا رقم
+String? volHeadline(BuildContext context, VolatilityDay day) {
+  final l10n = AppLocalizations.of(context)!;
+  final unit = UnitText(l10n);
+  if (day.medianUsd case final usd?) return l10n.volHomeAbout(volAmount(unit, usd));
+  if (day.medianPct case final pct?) return l10n.volHomeAbout(unit.percent(pct));
+  return null;
+}
+
+/// "غالبًا بين 24 و57 دولار" (p20 – p80 بالدولار)؛ null = ما في حدّين
+String? volBandText(BuildContext context, Quantiles? usd) {
+  if (usd == null || !usd.hasBand) return null;
+  final l10n = AppLocalizations.of(context)!;
+  final unit = UnitText(l10n);
+  return l10n.volBandLine(low: volAmount(unit, usd.p20!), high: volAmount(unit, usd.p80!));
+}
+
+/// سطر الانتظار حسب السبب (الوقت محسوب من 02:00 نيويورك بتوقيت الهاتف)
+String volPendingText(BuildContext context, VolatilityPending pending) {
+  final l10n = AppLocalizations.of(context)!;
+  final at = pending.expectedAt;
+  return switch (pending.reason) {
+    PendingReason.beforeWindow when at != null => l10n.volPendingBeforeWindow(calendarClock(context, at)),
+    PendingReason.weekend when at != null => l10n.volPendingWeekend(
+        day: l10n.weekdayName(at.toLocal().weekday),
+        time: calendarClock(context, at),
+      ),
+    _ => l10n.volPendingNotReceived,
+  };
+}
+
+/// "يوم التداول: من 09:00 إلى 23:45 بتوقيتك"
+String volWindowText(BuildContext context, DateTime day) => AppLocalizations.of(context)!.volWindowLine(
+      start: calendarClock(context, volatilityWindowOpens(day)),
+      end: calendarClock(context, volatilityWindowCloses(day)),
+    );
+
+/// يوم التداول كتاريخ محلي (نفس السنة / الشهر / اليوم) للعرض
+DateTime volDisplayDay(DateTime day) => DateTime(day.year, day.month, day.day);
+
+/// شارة المستوى (بنفسجي = ناتج نموذج، نفس شكل باقي الشارات)
+class VolLevelChip extends StatelessWidget {
+  const VolLevelChip(this.label, {super.key});
+
+  final LocalizedLabel label;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = volLevelText(context, label)!;
+    return Semantics(
+      label: AppLocalizations.of(context)!.volLevelSpoken(text),
+      excludeSemantics: true,
+      child: CoachPill(text: text, color: context.colors.forecast),
+    );
+  }
+}
+
+/// شريط p20 – p80 مع علامة p50 (المحور دايمًا من اليسار متل باقي الرسوم).
+/// السلّم من 0 لـ p80 + ربعه. للزينة بس: النص جنبه بيقول الأرقام.
+class MoveBandBar extends StatelessWidget {
+  const MoveBandBar({super.key, required this.range});
+
+  final Quantiles range;
+
+  /// سماكة الشريط وطول العلامة
+  static const double track = AppSpacing.xs;
+  static const double marker = AppSpacing.md;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!range.hasBand || range.p80! <= 0) return const SizedBox.shrink();
+    final c = context.colors;
+    final max = range.p80! * 1.25;
+    return ExcludeSemantics(
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: SizedBox(
+          height: marker,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final w = constraints.maxWidth;
+              double x(double v) => (v / max).clamp(0.0, 1.0) * w;
+              final mid = range.p50;
+              return Stack(
+                alignment: Alignment.centerLeft,
+                children: [
+                  Container(
+                    height: track,
+                    decoration: BoxDecoration(color: c.inset, borderRadius: AppRadii.pillAll),
+                  ),
+                  Positioned(
+                    left: x(range.p20!),
+                    width: (x(range.p80!) - x(range.p20!)).clamp(track, w),
+                    child: Container(
+                      height: track,
+                      decoration: BoxDecoration(color: c.forecastSoft, borderRadius: AppRadii.pillAll, border: Border.all(color: c.forecast)),
+                    ),
+                  ),
+                  if (mid != null)
+                    Positioned(
+                      left: (x(mid) - AppSpacing.xxs / 2).clamp(0.0, w - AppSpacing.xxs),
+                      width: AppSpacing.xxs,
+                      top: 0,
+                      bottom: 0,
+                      child: DecoratedBox(decoration: BoxDecoration(color: c.forecast, borderRadius: AppRadii.pillAll)),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// نص منطوق لشريط المدى ("غالبًا بين … و…، والمعتاد …")
+String? volBandSpoken(BuildContext context, Quantiles? usd) {
+  if (usd == null || !usd.hasBand) return null;
+  final l10n = AppLocalizations.of(context)!;
+  final unit = UnitText(l10n);
+  final mid = usd.p50;
+  return stripBidiIsolates(l10n.volBandSpoken(
+    low: volAmount(unit, usd.p20!),
+    high: volAmount(unit, usd.p80!),
+    mid: mid == null ? l10n.volNoValue : volAmount(unit, mid),
+  ));
+}
+
+/// النص المعروض لخطأ (رمز الخادم المعروف أولًا)
+String volFailureText(AppLocalizations l10n, VolatilityFailure failure) {
+  if (failure.code case final code?) {
+    if (apiErrorCodeText(l10n, code) case final known?) return known;
+  }
+  return switch (failure.kind) {
+    VolatilityFailureKind.offline => l10n.volOfflineNoCache,
+    VolatilityFailureKind.timeout => l10n.apiErrTimeout,
+    VolatilityFailureKind.sessionEnded => l10n.volErrSession,
+    VolatilityFailureKind.forbidden => l10n.volErrForbidden,
+    VolatilityFailureKind.notFound => l10n.volNotFoundBody,
+    VolatilityFailureKind.conflict => l10n.volErrConflict,
+    VolatilityFailureKind.invalid => l10n.volErrInvalid,
+    VolatilityFailureKind.rateLimited => switch (failure.retryAfter) {
+        final wait? when wait.inSeconds > 0 => l10n.apiErrRateLimitedIn(wait.inSeconds),
+        _ => l10n.apiErrRateLimited,
+      },
+    VolatilityFailureKind.unavailable => l10n.volUnavailableBody,
+    VolatilityFailureKind.generic => l10n.volLoadError,
+  };
+}
+
+/// سطر الخطأ القصير بكرت الـ Home (التفاصيل بالشاشة)
+String volHomeFailureText(AppLocalizations l10n, Object error) => switch (volatilityFailureFrom(error).kind) {
+      VolatilityFailureKind.offline => l10n.volHomeOffline,
+      VolatilityFailureKind.unavailable => l10n.volHomeUnavailable,
+      _ => l10n.volHomeError,
+    };
+
+/// حالة الخطأ بالشاشة: offline و503 و404 هادية (ولا مرة أحمر)، الباقي
+/// ErrorState مع "حاول مجددًا" لما في معنى
+class VolatilityFailureView extends StatelessWidget {
+  const VolatilityFailureView({super.key, required this.error, required this.onRetry});
+
+  final Object error;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final failure = volatilityFailureFrom(error);
+    final text = volFailureText(l10n, failure);
+    return switch (failure.kind) {
+      VolatilityFailureKind.offline => EmptyState(
+          illustrated: true,
+          icon: Icons.cloud_off_outlined,
+          title: l10n.offlineBannerTitle,
+          message: text,
+        ),
+      VolatilityFailureKind.unavailable => EmptyState(
+          icon: Icons.speed_outlined,
+          title: l10n.volUnavailableTitle,
+          message: text,
+          actionLabel: l10n.tryAgain,
+          onAction: onRetry,
+        ),
+      VolatilityFailureKind.notFound => EmptyState(
+          icon: Icons.speed_outlined,
+          title: l10n.volNotFoundTitle,
+          message: text,
+        ),
+      _ => ErrorState(message: text, onRetry: failure.canRetry ? onRetry : null),
+    };
+  }
+}

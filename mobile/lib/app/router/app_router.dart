@@ -7,6 +7,7 @@ import '../../core/theme/theme_context.dart';
 import '../../dev/design_system_screen.dart';
 import '../../features/calendar/views/calendar_event_screen.dart';
 import '../../features/calendar/views/calendar_screen.dart';
+import '../../features/volatility/views/volatility_screen.dart';
 import '../../features/assistant/views/assistant_screen.dart';
 import '../../features/assistant/views/chart_analysis_screen.dart';
 import '../../features/auth/auth_state.dart';
@@ -179,6 +180,8 @@ List<RouteBase> _routes({required bool debugTools}) => [
                 routes: [
                   _aiSetupRoute(),
                   GoRoute(path: 'notifications', builder: (context, state) => const NotificationsScreen()),
+                  // MOBILE-VOLATILITY: حركة الذهب المتوقعة اليوم
+                  GoRoute(path: 'volatility', builder: (context, state) => const VolatilityScreen()),
                   // MOBILE-CALENDAR: التقويم → تفاصيل حدث
                   GoRoute(
                     path: 'calendar',

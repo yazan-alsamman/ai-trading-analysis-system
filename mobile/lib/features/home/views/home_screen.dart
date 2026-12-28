@@ -16,6 +16,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../alerts/view_models/alerts_view_model.dart';
 import '../../calendar/view_models/calendar_view_models.dart';
 import '../../calendar/widgets/calendar_home_card.dart';
+import '../../volatility/view_models/volatility_view_models.dart';
+import '../../volatility/widgets/expected_move_card.dart';
 import '../../alerts/widgets/set_alert_sheet.dart';
 import '../../markets/data/caching_market_data_repository.dart';
 import '../../markets/data/market_providers.dart';
@@ -33,6 +35,7 @@ import '../widgets/gold_header_card.dart';
 /// لما في setup حالي)، والرسم مفتوح مباشرة (نوع + مؤشرات + أطر + مستويات)
 /// بياخد الارتفاع الباقي، وزر "Set alert" العائم. ما في شاشة أداة منفصلة.
 /// MOBILE-CALENDAR: كرت التقويم الاقتصادي تحت الرسم مباشرة (الرسم ما بيصغر).
+/// MOBILE-VOLATILITY: كرت "حركة الذهب المتوقعة اليوم" بين الرسم والتقويم.
 /// تبويب أساسي: ما في سهم رجوع. السحب للتحديث بيعيد تحميل السعر والرسم.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -53,6 +56,8 @@ class HomeScreen extends ConsumerWidget {
     }
     // كرت التقويم بيتحدّث مع السحب كمان (خطأه ما بيوقّف تحديث الذهب)
     ref.invalidate(calendarNextEventProvider);
+    // كرت الحركة المتوقعة: اسأل الخادم (خطأه ما بيوقّف تحديث الذهب)
+    ref.read(volatilityTodayProvider.notifier).refresh().ignore();
     try {
       await ref.read(homeGoldViewModelProvider.notifier).refresh();
     } catch (_) {
@@ -140,10 +145,16 @@ class HomeScreen extends ConsumerWidget {
                   bottomReserve: alertsAvailable ? fabReserve : AppSpacing.lg,
                 ),
               ),
-              // MOBILE-CALENDAR: المدخل الوحيد للتقويم الاقتصادي، ملاصق لرسم الذهب
+              // MOBILE-VOLATILITY (تحت الرسم مباشرة) ثم MOBILE-CALENDAR: الرسم ما بيصغر،
+              // والكرتين بيطلعوا تحت الحافة والصفحة بتنزل لهن
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(gutter, 0, gutter, alertsAvailable ? fabReserve : AppSpacing.lg),
-                sliver: const SliverToBoxAdapter(child: CalendarHomeCard()),
+                sliver: const SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [ExpectedMoveCard(), CalendarHomeCard()],
+                  ),
+                ),
               ),
             ],
     );

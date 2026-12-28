@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:trading_app/features/calendar/data/calendar_repository.dart';
 import 'package:trading_app/features/calendar/view_models/calendar_view_models.dart';
+import 'package:trading_app/features/volatility/data/volatility_repository.dart';
 import 'package:trading_app/features/coach/data/coach_repository.dart';
 import 'package:trading_app/app/router/app_router.dart';
 import 'package:trading_app/app/router/app_routes.dart';
@@ -52,6 +53,7 @@ import 'package:trading_app/providers/locale_provider.dart';
 import 'fake_ai_setups.dart';
 import 'fake_alerts.dart';
 import 'fake_calendar.dart';
+import 'fake_volatility.dart';
 import 'fake_api.dart';
 import 'fake_instrument_resolver.dart';
 import 'fake_market.dart';
@@ -252,6 +254,9 @@ Future<ProviderScope> testScope(
       // MOBILE-CALENDAR: تقويم فاضي بالذاكرة على نفس الوقت الثابت (كرت الـ Home، ولا مرة الشبكة)
       calendarRepositoryProvider.overrideWith((ref) => FakeCalendarRepository()),
       calendarClockProvider.overrideWithValue(() => kTestNow),
+      // MOBILE-VOLATILITY: "ما وصل لسّا" بالذاكرة على نفس الوقت الثابت (ولا مرة الشبكة)
+      volatilitySourceRepositoryProvider.overrideWith((ref) => FakeVolatilityRepository()),
+      volatilityClockProvider.overrideWithValue(() => kTestNow),
       ...overrides,
     ],
     child: child,
