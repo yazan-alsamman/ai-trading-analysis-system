@@ -31,6 +31,7 @@ final class NotificationDto {
     final symbol = _symbol(data);
     final conversation = data?.string('conversation_id')?.trim();
     final setup = data?.string('setup_id')?.trim();
+    final signal = (data?.object('signal')?.string('id') ?? data?.string('signal_id'))?.trim();
     return AppNotification(
       id: id,
       kind: kind,
@@ -42,6 +43,7 @@ final class NotificationDto {
       type: type,
       conversationId: conversation == null || conversation.isEmpty ? null : conversation,
       setupId: setup == null || setup.isEmpty ? null : setup,
+      signalId: signal == null || signal.isEmpty ? null : signal,
     );
   }
 

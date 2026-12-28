@@ -32,6 +32,8 @@ import '../../features/coach/views/coach_session_screen.dart';
 import '../../features/strategy_lab/views/backtest_result_screen.dart';
 import '../../features/strategy_lab/views/custom_strategy_editor_screen.dart';
 import '../../features/strategy_lab/views/strategy_lab_screen.dart';
+import '../../features/strategy_signals/views/active_strategies_screen.dart';
+import '../../features/strategy_signals/views/strategy_signals_screen.dart';
 import '../../features/news/views/article_reader_screen.dart';
 import '../../features/news/views/news_detail_screen.dart';
 import '../../features/notifications/widgets/notifications_live_scope.dart';
@@ -243,6 +245,15 @@ List<RouteBase> _routes({required bool debugTools}) => [
                       GoRoute(
                         path: 'custom/:strategyId/edit',
                         builder: (context, state) => CustomStrategyEditorScreen(strategyId: state.pathParameters['strategyId']!),
+                      ),
+                      // MOBILE-07: التفعيلات وإشاراتها
+                      GoRoute(
+                        path: 'active',
+                        builder: (context, state) => const ActiveStrategiesScreen(),
+                      ),
+                      GoRoute(
+                        path: 'signals',
+                        builder: (context, state) => StrategySignalsScreen(highlightSignalId: state.uri.queryParameters['signal']),
                       ),
                     ],
                   ),

@@ -2105,6 +2105,78 @@ class AppLocalizations {
       'calRefreshOffline': 'You’re offline. The calendar will update when you reconnect.',
       'calRefreshFailed': 'Couldn’t refresh the calendar.',
       'calOpenEventHint': 'Opens the release details',
+      'ssLiveTitle': 'Live signals',
+      'ssActivateIntro': 'Once activated, new signals from this strategy on gold reach you as soon as a candle closes with a signal.',
+      'ssActivate': 'Activate on this chart',
+      'ssStatusActive': 'Active',
+      'ssStatusPaused': 'Paused',
+      'ssReceiveSwitch': 'Receive live signals',
+      'ssPausedHelp': 'Paused: no new signals until it is turned back on.',
+      'ssNotifySwitch': 'Notifications',
+      'ssNotifyHelp': 'A notification for every new signal.',
+      'ssMyActive': 'My active strategies',
+      'ssMySignals': 'My strategy signals',
+      'ssOpenActiveHint': 'Opens My active strategies',
+      'ssOpenSignalsHint': 'Opens My strategy signals',
+      'ssSheetTitle': 'Activate for live signals',
+      'ssSheetStrategy': 'Strategy: {name}',
+      'ssSheetName': 'Name (optional)',
+      'ssSheetNameHelp': 'Shown in My active strategies.',
+      'ssSheetNotify': 'Notify me of new signals',
+      'ssSheetConfirm': 'Activate',
+      'ssSheetNote': 'Signals are rule-based analysis for practice. No trade is placed.',
+      'ssSheetOffline': 'Activation needs a connection.',
+      'ssActivated': 'Activated. New signals will appear in My strategy signals.',
+      'ssErrDuplicate': 'This strategy is already active with these settings on this timeframe.',
+      'ssErrLimit': 'The limit is 20 activations. Delete one to add another.',
+      'ssErrInvalid': 'This strategy can’t run on this market right now.',
+      'ssErrOffline': 'You’re offline. Nothing was changed.',
+      'ssErrSession': 'Your session ended. Please sign in again.',
+      'ssErrForbidden': 'This account can’t use live signals.',
+      'ssErrNotFound': 'This activation no longer exists.',
+      'ssErrAction': 'Couldn’t save the change. Please try again.',
+      'ssUnavailableTitle': 'Live signals are off for now',
+      'ssUnavailableBody': 'This feature is turned off on the server. Please check again later.',
+      'ssActiveLoadError': 'Couldn’t load your active strategies.',
+      'ssSignalsLoadError': 'Couldn’t load the signals.',
+      'ssOfflineBody': 'Connect to the internet to see the latest.',
+      'ssActiveEmptyTitle': 'No active strategies yet',
+      'ssActiveEmptyBody': 'In the Strategy lab, choose a strategy, then use “Activate on this chart”.',
+      'ssSignalsEmptyTitle': 'No signals yet',
+      'ssSignalsEmptyBody': 'New signals from active strategies appear here when a candle closes with a signal.',
+      'ssRename': 'Rename',
+      'ssDelete': 'Delete',
+      'ssMoreOptions': 'More options',
+      'ssRenameHelp': 'Leave empty to use the strategy name.',
+      'ssNameTooLong': 'Use 100 characters or fewer.',
+      'ssDeleted': 'Activation deleted.',
+      'ssRestored': 'Activation restored.',
+      'ssRestoreFailed': 'Couldn’t restore the activation.',
+      'ssPausedDone': 'Paused. No new signals until it is turned back on.',
+      'ssResumedDone': 'Live signals are on again.',
+      'ssRefreshFailed': 'Couldn’t refresh.',
+      'ssRefreshOffline': 'You’re offline. The list will update when you reconnect.',
+      'ssMoreError': 'Couldn’t load more.',
+      'ssShowMore': 'Show more',
+      'ssSignalsIntro': 'Signals from active strategies on gold, each with a trade plan sized for the declared account. Practice only: nothing is sent to a broker.',
+      'ssPlanTitle': 'Trade plan',
+      'ssNoPlan': 'No trade plan for this signal.',
+      'ssPlansFailed': 'Trade plans couldn’t load. Pull down to refresh.',
+      'ssTargetN': 'Target {n}',
+      'ssLots': 'Lots',
+      'ssQuantity': 'Quantity',
+      'ssRisk': 'Risk',
+      'ssRiskPct': 'Risk {pct}',
+      'ssPrice': 'Price',
+      'ssSizedFor': 'Sized for a {amount} account · practice only',
+      'ssInvalidStop': 'No usable stop for this signal.',
+      'ssInvalidStopSide': 'The stop is on the wrong side of the entry.',
+      'ssInvalidAtr': 'Not enough price history to size this signal.',
+      'ssInvalidEquity': 'An account size is needed in the risk limits to get a size.',
+      'ssInvalidMinSize': 'The size is below the minimum lot at this risk.',
+      'ssInvalidOther': 'This plan is not usable as it is.',
+      'ssNotFromLink': 'The signal from the notification isn’t in the latest list.',
+      'ssFromNotification': 'From the notification',
     },
     'ar': {
       // Common
@@ -4167,6 +4239,78 @@ class AppLocalizations {
       'calRefreshOffline': 'أنت غير متصل. سيتحدّث التقويم عند عودة الاتصال.',
       'calRefreshFailed': 'تعذّر تحديث التقويم.',
       'calOpenEventHint': 'يفتح تفاصيل الحدث',
+      'ssLiveTitle': 'الإشارات الحية',
+      'ssActivateIntro': 'بعد التفعيل تصل الإشارات الجديدة لهذه الاستراتيجية على الذهب فور إغلاق شمعة فيها إشارة.',
+      'ssActivate': 'التفعيل على هذا الرسم البياني',
+      'ssStatusActive': 'مفعّلة',
+      'ssStatusPaused': 'متوقفة مؤقتًا',
+      'ssReceiveSwitch': 'استلام الإشارات الحية',
+      'ssPausedHelp': 'متوقفة مؤقتًا: لن تصل إشارات جديدة حتى إعادة التشغيل.',
+      'ssNotifySwitch': 'الإشعارات',
+      'ssNotifyHelp': 'إشعار عند كل إشارة جديدة.',
+      'ssMyActive': 'استراتيجياتي المفعّلة',
+      'ssMySignals': 'إشارات استراتيجياتي',
+      'ssOpenActiveHint': 'يفتح «استراتيجياتي المفعّلة»',
+      'ssOpenSignalsHint': 'يفتح «إشارات استراتيجياتي»',
+      'ssSheetTitle': 'التفعيل للإشارات الحية',
+      'ssSheetStrategy': 'الاستراتيجية: {name}',
+      'ssSheetName': 'الاسم (اختياري)',
+      'ssSheetNameHelp': 'يظهر في «استراتيجياتي المفعّلة».',
+      'ssSheetNotify': 'إشعار عند كل إشارة جديدة',
+      'ssSheetConfirm': 'تفعيل',
+      'ssSheetNote': 'الإشارات تحليل قائم على قواعد للتدريب فقط، ولا تُنفَّذ أي صفقة.',
+      'ssSheetOffline': 'يتطلّب التفعيل اتصالًا بالإنترنت.',
+      'ssActivated': 'تم التفعيل. ستظهر الإشارات الجديدة في «إشارات استراتيجياتي».',
+      'ssErrDuplicate': 'هذه الاستراتيجية مفعّلة مسبقًا بالإعدادات نفسها على هذا الإطار.',
+      'ssErrLimit': 'الحد الأقصى 20 تفعيلًا. يُرجى حذف تفعيل لإضافة آخر.',
+      'ssErrInvalid': 'لا يمكن تشغيل هذه الاستراتيجية على هذا السوق حاليًا.',
+      'ssErrOffline': 'لا يوجد اتصال. لم يتغيّر شيء.',
+      'ssErrSession': 'انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.',
+      'ssErrForbidden': 'هذا الحساب لا يملك صلاحية استخدام الإشارات الحية.',
+      'ssErrNotFound': 'هذا التفعيل لم يعد موجودًا.',
+      'ssErrAction': 'تعذّر حفظ التغيير. يُرجى المحاولة مجددًا.',
+      'ssUnavailableTitle': 'الإشارات الحية متوقفة حاليًا',
+      'ssUnavailableBody': 'هذه الميزة متوقفة على الخادم حاليًا. يُرجى المحاولة لاحقًا.',
+      'ssActiveLoadError': 'تعذّر تحميل الاستراتيجيات المفعّلة.',
+      'ssSignalsLoadError': 'تعذّر تحميل الإشارات.',
+      'ssOfflineBody': 'يُرجى الاتصال بالإنترنت لعرض أحدث البيانات.',
+      'ssActiveEmptyTitle': 'لا توجد استراتيجيات مفعّلة بعد',
+      'ssActiveEmptyBody': 'من مختبر الاستراتيجيات، يُرجى اختيار استراتيجية ثم «التفعيل على هذا الرسم البياني».',
+      'ssSignalsEmptyTitle': 'لا توجد إشارات بعد',
+      'ssSignalsEmptyBody': 'تظهر هنا الإشارات الجديدة للاستراتيجيات المفعّلة عند إغلاق شمعة فيها إشارة.',
+      'ssRename': 'إعادة التسمية',
+      'ssDelete': 'حذف',
+      'ssMoreOptions': 'خيارات أخرى',
+      'ssRenameHelp': 'يُترك فارغًا لاستخدام اسم الاستراتيجية.',
+      'ssNameTooLong': 'يُرجى ألا يتجاوز الاسم 100 حرف.',
+      'ssDeleted': 'تم حذف التفعيل.',
+      'ssRestored': 'تمت استعادة التفعيل.',
+      'ssRestoreFailed': 'تعذّرت استعادة التفعيل.',
+      'ssPausedDone': 'تم الإيقاف المؤقت. لن تصل إشارات جديدة حتى إعادة التشغيل.',
+      'ssResumedDone': 'عادت الإشارات الحية للعمل.',
+      'ssRefreshFailed': 'تعذّر التحديث.',
+      'ssRefreshOffline': 'لا يوجد اتصال. ستُحدَّث القائمة عند عودة الاتصال.',
+      'ssMoreError': 'تعذّر تحميل المزيد.',
+      'ssShowMore': 'عرض المزيد',
+      'ssSignalsIntro': 'إشارات الاستراتيجيات المفعّلة على الذهب، ولكل إشارة خطة صفقة محسوبة على حجم الحساب المُعلَن. للتدريب فقط، ولا يُرسَل شيء إلى أي وسيط.',
+      'ssPlanTitle': 'خطة الصفقة',
+      'ssNoPlan': 'لا توجد خطة صفقة لهذه الإشارة.',
+      'ssPlansFailed': 'تعذّر تحميل خطط الصفقات. يُرجى السحب للأسفل للتحديث.',
+      'ssTargetN': 'الهدف {n}',
+      'ssLots': 'اللوت',
+      'ssQuantity': 'الكمية',
+      'ssRisk': 'المخاطرة',
+      'ssRiskPct': 'المخاطرة {pct}',
+      'ssPrice': 'السعر',
+      'ssSizedFor': 'محسوبة لحساب بقيمة {amount} · للتدريب فقط',
+      'ssInvalidStop': 'لا يوجد وقف خسارة صالح لهذه الإشارة.',
+      'ssInvalidStopSide': 'وقف الخسارة في الجهة الخطأ من سعر الدخول.',
+      'ssInvalidAtr': 'لا يوجد تاريخ أسعار كافٍ لحساب حجم هذه الإشارة.',
+      'ssInvalidEquity': 'يلزم تحديد حجم الحساب في حدود المخاطرة للحصول على الحجم.',
+      'ssInvalidMinSize': 'الحجم أقل من الحد الأدنى للوت عند هذه المخاطرة.',
+      'ssInvalidOther': 'هذه الخطة غير صالحة للاستخدام كما هي.',
+      'ssNotFromLink': 'الإشارة الواردة في الإشعار غير موجودة في أحدث القائمة.',
+      'ssFromNotification': 'من الإشعار',
     },
   };
 
@@ -6125,6 +6269,80 @@ class AppLocalizations {
   String get preRelDirectionExplain => _v('preRelDirectionExplain');
   String get preRelProvisionalExplain => _v('preRelProvisionalExplain');
   String get preRelServerLabel => _v('preRelServerLabel');
+
+  // MOBILE-07: تفعيل الاستراتيجيات + إشاراتها + خطط الصفقات
+  String get ssLiveTitle => _v('ssLiveTitle');
+  String get ssActivateIntro => _v('ssActivateIntro');
+  String get ssActivate => _v('ssActivate');
+  String get ssStatusActive => _v('ssStatusActive');
+  String get ssStatusPaused => _v('ssStatusPaused');
+  String get ssReceiveSwitch => _v('ssReceiveSwitch');
+  String get ssPausedHelp => _v('ssPausedHelp');
+  String get ssNotifySwitch => _v('ssNotifySwitch');
+  String get ssNotifyHelp => _v('ssNotifyHelp');
+  String get ssMyActive => _v('ssMyActive');
+  String get ssMySignals => _v('ssMySignals');
+  String get ssOpenActiveHint => _v('ssOpenActiveHint');
+  String get ssOpenSignalsHint => _v('ssOpenSignalsHint');
+  String get ssSheetTitle => _v('ssSheetTitle');
+  String ssSheetStrategy(String name) => _f('ssSheetStrategy', {'name': name});
+  String get ssSheetName => _v('ssSheetName');
+  String get ssSheetNameHelp => _v('ssSheetNameHelp');
+  String get ssSheetNotify => _v('ssSheetNotify');
+  String get ssSheetConfirm => _v('ssSheetConfirm');
+  String get ssSheetNote => _v('ssSheetNote');
+  String get ssSheetOffline => _v('ssSheetOffline');
+  String get ssActivated => _v('ssActivated');
+  String get ssErrDuplicate => _v('ssErrDuplicate');
+  String get ssErrLimit => _v('ssErrLimit');
+  String get ssErrInvalid => _v('ssErrInvalid');
+  String get ssErrOffline => _v('ssErrOffline');
+  String get ssErrSession => _v('ssErrSession');
+  String get ssErrForbidden => _v('ssErrForbidden');
+  String get ssErrNotFound => _v('ssErrNotFound');
+  String get ssErrAction => _v('ssErrAction');
+  String get ssUnavailableTitle => _v('ssUnavailableTitle');
+  String get ssUnavailableBody => _v('ssUnavailableBody');
+  String get ssActiveLoadError => _v('ssActiveLoadError');
+  String get ssSignalsLoadError => _v('ssSignalsLoadError');
+  String get ssOfflineBody => _v('ssOfflineBody');
+  String get ssActiveEmptyTitle => _v('ssActiveEmptyTitle');
+  String get ssActiveEmptyBody => _v('ssActiveEmptyBody');
+  String get ssSignalsEmptyTitle => _v('ssSignalsEmptyTitle');
+  String get ssSignalsEmptyBody => _v('ssSignalsEmptyBody');
+  String get ssRename => _v('ssRename');
+  String get ssDelete => _v('ssDelete');
+  String get ssMoreOptions => _v('ssMoreOptions');
+  String get ssRenameHelp => _v('ssRenameHelp');
+  String get ssNameTooLong => _v('ssNameTooLong');
+  String get ssDeleted => _v('ssDeleted');
+  String get ssRestored => _v('ssRestored');
+  String get ssRestoreFailed => _v('ssRestoreFailed');
+  String get ssPausedDone => _v('ssPausedDone');
+  String get ssResumedDone => _v('ssResumedDone');
+  String get ssRefreshFailed => _v('ssRefreshFailed');
+  String get ssRefreshOffline => _v('ssRefreshOffline');
+  String get ssMoreError => _v('ssMoreError');
+  String get ssShowMore => _v('ssShowMore');
+  String get ssSignalsIntro => _v('ssSignalsIntro');
+  String get ssPlanTitle => _v('ssPlanTitle');
+  String get ssNoPlan => _v('ssNoPlan');
+  String get ssPlansFailed => _v('ssPlansFailed');
+  String ssTargetN(String n) => _f('ssTargetN', {'n': n});
+  String get ssLots => _v('ssLots');
+  String get ssQuantity => _v('ssQuantity');
+  String get ssRisk => _v('ssRisk');
+  String ssRiskPct(String pct) => _f('ssRiskPct', {'pct': pct});
+  String get ssPrice => _v('ssPrice');
+  String ssSizedFor(String amount) => _f('ssSizedFor', {'amount': amount});
+  String get ssInvalidStop => _v('ssInvalidStop');
+  String get ssInvalidStopSide => _v('ssInvalidStopSide');
+  String get ssInvalidAtr => _v('ssInvalidAtr');
+  String get ssInvalidEquity => _v('ssInvalidEquity');
+  String get ssInvalidMinSize => _v('ssInvalidMinSize');
+  String get ssInvalidOther => _v('ssInvalidOther');
+  String get ssNotFromLink => _v('ssNotFromLink');
+  String get ssFromNotification => _v('ssFromNotification');
 
   /// MOBILE-TRADER-REPORT: نص مفتاح من محرّك تقرير المتداول (`tr.<مجموعة>.<مفتاح>`)
   /// مع متغيّراته؛ null = مفتاح مش معروف (المتّصل بيعرض نص عام، ولا مرة المفتاح).
