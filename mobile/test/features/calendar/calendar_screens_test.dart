@@ -320,6 +320,76 @@ void main() {
     });
   });
 
+  group('dates in Arabic: weekday once, Western digits only', () {
+    final indic = RegExp('[\u0660-\u0669\u06F0-\u06F9]');
+
+    /// كل النصوص الظاهرة (Text و RichText)
+    List<String> shownTexts(WidgetTester tester) => [
+          for (final w in tester.widgetList<RichText>(find.byType(RichText))) w.text.toPlainText(),
+        ];
+
+    void expectWesternDigits(WidgetTester tester) {
+      final bad = shownTexts(tester).where(indic.hasMatch).toList();
+      expect(bad, isEmpty, reason: 'Arabic-Indic digits found: $bad');
+    }
+
+    // الاثنين 26 تشرين الأول 2026، 12:30 UTC (نفس اليوم المحلي بأغلب المناطق)
+    final monday = DateTime.utc(2026, 10, 26, 12, 30);
+    final repo = FakeCalendarRepository(
+      rows: [..._week(), calendarEventJson(key: 'pmi', title: 'ISM Services PMI', at: monday)],
+      histories: {
+        'pmi': [
+          calendarEventJson(key: 'pmi', title: 'ISM Services PMI', at: monday, forecast: '51.2', fetchedAt: DateTime.utc(2026, 10, 14, 9)),
+          calendarEventJson(key: 'pmi', title: 'ISM Services PMI', at: monday, forecast: '51.5', fetchedAt: DateTime.utc(2026, 10, 19, 9)),
+        ],
+      },
+    );
+
+    testWidgets('detail date line shows the weekday once and Western digits', (tester) async {
+      await _pump(tester, const CalendarEventScreen(eventKey: 'pmi'), repo: repo, locale: 'ar');
+      final weekday = ar.weekdayName(DateTime.monday);
+      final lines = shownTexts(tester).where((t) => t.contains(weekday)).toList();
+      expect(lines, isNotEmpty);
+      for (final line in lines) {
+        expect(weekday.allMatches(line).length, 1, reason: 'weekday repeated in "$line"');
+        expect(line, contains('26'));
+      }
+      // سجل التحديثات: "حُدّث 14 أكتوبر …" بأرقام لاتينية
+      expect(shownTexts(tester).any((t) => t.contains('14')), isTrue);
+      expectWesternDigits(tester);
+    });
+
+    testWidgets('list rows and day headers use Western digits', (tester) async {
+      await _pump(tester, const CalendarScreen(), repo: repo, locale: 'ar');
+      expect(shownTexts(tester).any((t) => t.contains('${ar.calYesterday}، 20')), isTrue);
+      await _scrollThrough(tester);
+      expectWesternDigits(tester);
+
+      // فترة مخصّصة: تسمية الفترة بأرقام لاتينية كمان
+      await tester.tap(find.byTooltip(ar.calFilters));
+      await tester.pumpAndSettle();
+      expectWesternDigits(tester);
+    });
+
+    testWidgets('Home card uses Western digits', (tester) async {
+      await tester.pumpWidget(const SizedBox());
+      usePhoneSize(tester, height: 1200);
+      await tester.pumpWidget(await testScope(
+        const TestApp(),
+        locale: 'ar',
+        overrides: [calendarRepositoryProvider.overrideWithValue(repo)],
+      ));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byType(CalendarHomeCard));
+      await tester.pumpAndSettle();
+      final card = tester.widgetList<RichText>(find.descendant(of: find.byType(CalendarHomeCard), matching: find.byType(RichText)))
+          .map((w) => w.text.toPlainText())
+          .join(' ');
+      expect(card, contains('Unemployment Claims'));
+      expect(indic.hasMatch(card), isFalse, reason: card);
+    });
+  });
+
   group('Arabic, dark, text scale 2', () {
     for (final (locale, theme) in [('ar', 'dark'), ('en', 'dark'), ('ar', 'light')]) {
       testWidgets('$locale / $theme: list, sheet and details render without overflow', (tester) async {

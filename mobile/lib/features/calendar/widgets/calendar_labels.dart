@@ -45,11 +45,38 @@ class ImpactChip extends StatelessWidget {
   }
 }
 
-/// ساعة محلية بصيغة الهاتف (12 / 24)
-String calendarClock(BuildContext context, DateTime utc) => MaterialLocalizations.of(context).formatTimeOfDay(
+/// الأرقام دايمًا لاتينية بالتطبيق (متل Formatters): MaterialLocalizations
+/// بالعربي بيكتب التاريخ بأرقام هندية (٢٨)، فمنرجّعها 0–9. أسماء الأشهر بتضل
+/// من لغة الهاتف.
+String westernDigits(String text) => text.replaceAllMapped(
+      RegExp('[\u0660-\u0669\u06F0-\u06F9]'),
+      (m) {
+        final code = m[0]!.codeUnitAt(0);
+        return String.fromCharCode(0x30 + code - (code >= 0x06F0 ? 0x06F0 : 0x0660));
+      },
+    );
+
+/// ساعة محلية بصيغة الهاتف (12 / 24)، بأرقام لاتينية
+String calendarClock(BuildContext context, DateTime utc) => westernDigits(MaterialLocalizations.of(context).formatTimeOfDay(
       TimeOfDay.fromDateTime(utc.toLocal()),
       alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-    );
+    ));
+
+/// يوم وشهر بأرقام لاتينية ("28 ديسمبر" / "Dec 28")
+String calendarShortDate(BuildContext context, DateTime day) =>
+    westernDigits(MaterialLocalizations.of(context).formatShortMonthDay(day));
+
+/// اليوم مرة وحدة + التاريخ: "الاثنين، 28 ديسمبر" / "Monday, Dec 28"
+String calendarDayWithDate(BuildContext context, DateTime day) =>
+    AppLocalizations.of(context)!.calDayHeader(weekday: AppLocalizations.of(context)!.weekdayName(day.weekday), date: calendarShortDate(context, day));
+
+/// "حُدّث …" بسجل التحديثات: الساعة بنفس اليوم، وإلا التاريخ + الساعة (بأرقام لاتينية)
+String calendarUpdatedAt(BuildContext context, DateTime utc, DateTime now) {
+  final local = utc.toLocal(), today = now.toLocal();
+  final sameDay = local.year == today.year && local.month == today.month && local.day == today.day;
+  final clock = calendarClock(context, utc);
+  return sameDay ? clock : '${calendarShortDate(context, local)} $clock';
+}
 
 /// الوقت المحلي، أو تسمية المصدر للحدث بلا وقت دقيق
 String eventTimeText(BuildContext context, EconomicEvent event) {
@@ -70,7 +97,7 @@ String eventTimeText(BuildContext context, EconomicEvent event) {
 String dayTitle(BuildContext context, DateTime day, DateTime today) {
   final l10n = AppLocalizations.of(context)!;
   final diff = DateTime.utc(day.year, day.month, day.day).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
-  final date = MaterialLocalizations.of(context).formatShortMonthDay(day);
+  final date = calendarShortDate(context, day);
   final name = switch (diff) {
     0 => l10n.calToday,
     1 => l10n.calTomorrow,
@@ -80,13 +107,10 @@ String dayTitle(BuildContext context, DateTime day, DateTime today) {
   return l10n.calDayHeader(weekday: name, date: date);
 }
 
-/// تاريخ ووقت كاملين (التفاصيل، سطر "حُدّث")
-String eventDateTime(BuildContext context, EconomicEvent event) {
-  final day = event.displayDay();
-  final date = MaterialLocalizations.of(context).formatMediumDate(day);
-  final l10n = AppLocalizations.of(context)!;
-  return UnitText.join([l10n.weekdayName(day.weekday), date, eventTimeText(context, event)]);
-}
+/// موعد الحدث (التفاصيل، سجل التحديثات): "الاثنين، 28 ديسمبر · 5:30 م" - اليوم
+/// مرة وحدة، والأرقام لاتينية
+String eventDateTime(BuildContext context, EconomicEvent event) =>
+    UnitText.join([calendarDayWithDate(context, event.displayDay()), eventTimeText(context, event)]);
 
 /// "الفعلي 0.3%"، "المتوقع 0.2%"، "السابق 0.4%" (الموجود بس؛ الرقم معزول بالعربي)
 List<String> figureTexts(AppLocalizations l10n, EconomicEvent event) {

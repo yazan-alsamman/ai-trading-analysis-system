@@ -9,7 +9,6 @@ import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../core/widgets/stat_tiles.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../markets/widgets/last_updated_line.dart';
 import '../../markets/widgets/saved_data_status.dart';
 import '../models/calendar_models.dart';
 import '../view_models/calendar_view_models.dart';
@@ -199,7 +198,7 @@ class _VersionRow extends ConsumerWidget {
     final c = context.colors;
     final l10n = AppLocalizations.of(context)!;
     final now = ref.read(calendarClockProvider)();
-    final when = l10n.calUpdatedAt(LastUpdatedLine.format(context, version.fetchedAt, now));
+    final when = l10n.calUpdatedAt(calendarUpdatedAt(context, version.fetchedAt, now));
     final figures = figureTexts(l10n, version);
     final schedule = eventDateTime(context, version);
     return Semantics(

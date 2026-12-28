@@ -27,12 +27,11 @@ Future<void> showCalendarFilterSheet(BuildContext context) {
 /// تسمية الفترة الحالية ("هذا الأسبوع"، أو "1 كانون الأول – 15 كانون الأول")
 String rangeLabel(BuildContext context, CalendarFilter filter) {
   final l10n = AppLocalizations.of(context)!;
-  final ml = MaterialLocalizations.of(context);
   return switch (filter.range) {
     CalendarRange.thisWeek => l10n.calThisWeek,
     CalendarRange.nextWeek => l10n.calNextWeek,
     CalendarRange.custom when filter.customStart != null && filter.customEnd != null =>
-      l10n.calRange(start: ml.formatShortMonthDay(filter.customStart!), end: ml.formatShortMonthDay(filter.customEnd!)),
+      l10n.calRange(start: calendarShortDate(context, filter.customStart!), end: calendarShortDate(context, filter.customEnd!)),
     CalendarRange.custom => l10n.calCustomRange,
   };
 }

@@ -5,6 +5,7 @@ import '../../../core/format/unit_text.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../strategy_lab/widgets/strategy_lab_widgets.dart' show EquityPainter;
+import 'calendar_labels.dart';
 
 /// رسم صغير للقيم الفعلية المحلّلة (نفس رسّام منحنى رأس المال بمختبر
 /// الاستراتيجيات: خط محايد + الأعلى والأدنى معلّمين). بيطلع بس مع [minPoints]
@@ -38,7 +39,7 @@ class ReleaseChart extends StatelessWidget {
       if (p.value < low) low = p.value;
       if (p.value > high) high = p.value;
     }
-    String when(DateTime t) => MaterialLocalizations.of(context).formatShortMonthDay(t.toLocal());
+    String when(DateTime t) => calendarShortDate(context, t.toLocal());
 
     return Semantics(
       container: true,
