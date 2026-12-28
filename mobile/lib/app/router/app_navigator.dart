@@ -233,6 +233,12 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.calendar);
   }
 
+  /// MOBILE-VOLATILITY: حركة الذهب المتوقعة اليوم + السجل (كرت الـ Home)
+  Future<void> pushVolatility() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.volatility);
+  }
+
   /// تفاصيل حدث (من القائمة)
   Future<void> pushCalendarEvent(String eventKey) async {
     if (!_claimPush()) return;

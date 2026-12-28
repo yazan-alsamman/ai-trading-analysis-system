@@ -237,6 +237,17 @@ DateTime _wallTime(String tz, DateTime utc) => switch (tz) {
       _ => utc,
     };
 
+/// MOBILE-VOLATILITY: [utc] as New York wall time (a UTC `DateTime` holding the wall fields).
+DateTime newYorkWallTime(DateTime utc) => _wallTime('America/New_York', utc.toUtc());
+
+/// MOBILE-VOLATILITY: the UTC instant of [hour]:[minute] New York wall time on
+/// [day] (year / month / day only).
+DateTime newYorkToUtc(DateTime day, int hour, [int minute = 0]) {
+  final wall = DateTime.utc(day.year, day.month, day.day, hour, minute);
+  final standard = wall.add(const Duration(hours: 5));
+  return _usEasternDst(standard) ? wall.add(const Duration(hours: 4)) : standard;
+}
+
 /// US Eastern daylight time (since 2007): second Sunday of March 02:00 EST
 /// (07:00 UTC) to the first Sunday of November 02:00 EDT (06:00 UTC).
 bool _usEasternDst(DateTime utc) {

@@ -137,6 +137,9 @@ abstract final class AppRoutes {
   static const String calendar = '$home/calendar';
   static String calendarEvent(String eventKey) => '$calendar/${_segment(eventKey)}';
 
+  /// MOBILE-VOLATILITY: حركة الذهب المتوقعة اليوم (من كرت الـ Home)
+  static const String volatility = '$home/volatility';
+
   static String newsDetail(String articleId) => '$community/news/${_segment(articleId)}';
 
   /// N1: قارئ المقال الأصلي (شاشة كاملة على الجذر، فوق صفحة الخبر)
