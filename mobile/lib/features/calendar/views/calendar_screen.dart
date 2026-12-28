@@ -9,6 +9,10 @@ import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../markets/widgets/saved_data_status.dart';
+import '../../pre_release/data/pre_release_repository.dart';
+import '../../pre_release/models/pre_release_models.dart';
+import '../../pre_release/view_models/pre_release_view_model.dart';
+import '../../pre_release/widgets/pre_release_calendar_line.dart';
 import '../models/calendar_models.dart';
 import '../view_models/calendar_view_models.dart';
 import '../widgets/calendar_event_row.dart';
@@ -56,6 +60,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         ..showSnackBar(SnackBar(content: Text(l10n.calRefreshOffline)));
       return;
     }
+    refreshPreRelease(ref);
     try {
       final fresh = ref.refresh(calendarEventsProvider.future);
       await fresh;
@@ -77,6 +82,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final today = _today();
     final window = filter.window(ref.read(calendarClockProvider)());
     final showsToday = !today.isBefore(window.start) && today.isBefore(window.end);
+
+    // MOBILE-PRE-RELEASE: مدى الذهب على سطر الخبر (نفس الدقيقة والعنوان)؛ مطفي = ولا شي
+    final ranges = watchPreRelease(context, ref);
+    final rangesNow = ref.watch(preReleaseClockProvider)().toUtc();
+    PreReleaseCluster? rangeOf(EconomicEvent e) =>
+        ranges?.matching(scheduledAt: e.scheduledAt, title: e.title, now: rangesNow);
 
     final week = events.valueOrNull;
     if (week != null && showsToday && !identical(_anchoredFor, week)) {
@@ -151,9 +162,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 key: day.day == today ? _todayKey : null,
                 day: day,
                 today: today,
+                rangeOf: rangeOf,
               ),
               top: AppSpacing.sm,
             ),
+          if (week.events.any((e) => rangeOf(e) != null))
+            sliverPadded(const PreReleaseCalendarNote(), top: AppSpacing.lg),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xxl)),
         ];
       },
@@ -253,10 +267,11 @@ class _FilterSummary extends ConsumerWidget {
 
 /// يوم: العنوان (اليوم / غدًا / الاثنين، 28 ك1) + كرت فيه أحداثه
 class _DaySection extends StatelessWidget {
-  const _DaySection({super.key, required this.day, required this.today});
+  const _DaySection({super.key, required this.day, required this.today, required this.rangeOf});
 
   final CalendarDay day;
   final DateTime today;
+  final PreReleaseCluster? Function(EconomicEvent event) rangeOf;
 
   @override
   Widget build(BuildContext context) {
@@ -289,7 +304,11 @@ class _DaySection extends StatelessWidget {
                   children: [
                     for (final (i, event) in day.events.indexed) ...[
                       if (i > 0) Divider(height: AppSizes.hairline, thickness: AppSizes.hairline, color: c.hairline),
-                      CalendarEventRow(event: event, onTap: () => context.pushCalendarEvent(event.eventKey)),
+                      CalendarEventRow(
+                        event: event,
+                        preRelease: rangeOf(event),
+                        onTap: () => context.pushCalendarEvent(event.eventKey),
+                      ),
                     ],
                   ],
                 ),

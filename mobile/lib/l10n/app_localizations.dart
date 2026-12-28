@@ -2090,6 +2090,18 @@ class AppLocalizations {
       'volFixedExplain': 'The estimate is fixed for the whole trading day and does not change as the price moves.',
       'volHowMade': 'It is calculated once at the start of the trading day from gold\'s recent price behaviour and the day\'s scheduled economic releases.',
       'volChartHint': 'Tap the chart to see a day\'s value.',
+      // MOBILE-PRE-RELEASE
+      'preRelTitle': 'Expected gold move after the news',
+      'preRelWhen': '{event} at {time}',
+      'preRelRange': 'Gold usually moves {low}–{high} in the hour after (typical {mid}).',
+      'preRelNoDirection': 'No direction.',
+      'preRelProvisional': 'May change until the release.',
+      'preRelTogether': 'Released together:\n{events}',
+      'preRelRangeExplain': 'Move = the distance between gold\'s highest and lowest price in the hour after the release.',
+      'preRelBandExplain': 'In about 6 out of 10 similar releases, the move falls between the lower and upper values.',
+      'preRelDirectionExplain': 'This estimates the size of gold\'s move only. It does not say whether the price will rise or fall.',
+      'preRelProvisionalExplain': 'The estimate follows gold\'s latest price movement, so it may change until the release.',
+      'preRelServerLabel': 'Estimate description',
       'calRefreshOffline': 'You’re offline. The calendar will update when you reconnect.',
       'calRefreshFailed': 'Couldn’t refresh the calendar.',
       'calOpenEventHint': 'Opens the release details',
@@ -4140,6 +4152,18 @@ class AppLocalizations {
       'volFixedExplain': 'التقدير ثابت طوال يوم التداول ولا يتغيّر مع حركة السعر.',
       'volHowMade': 'يُحسب مرة واحدة في بداية يوم التداول، اعتمادًا على سلوك سعر الذهب في الفترة الأخيرة وعلى البيانات الاقتصادية المجدولة لليوم.',
       'volChartHint': 'اضغط على الرسم لعرض قيمة أي يوم.',
+      // MOBILE-PRE-RELEASE
+      'preRelTitle': 'حركة الذهب المتوقعة بعد الخبر',
+      'preRelWhen': '{event} الساعة {time}',
+      'preRelRange': 'يتحرك الذهب عادةً بين {low} و{high} خلال الساعة التالية للخبر (المعتاد {mid}).',
+      'preRelNoDirection': 'دون تحديد الاتجاه.',
+      'preRelProvisional': 'قد يتغيّر التقدير حتى صدور الخبر.',
+      'preRelTogether': 'أخبار تصدر في الوقت نفسه:\n{events}',
+      'preRelRangeExplain': 'الحركة = الفرق بين أعلى سعر وأدنى سعر للذهب خلال الساعة التالية للخبر.',
+      'preRelBandExplain': 'في نحو 6 من كل 10 أخبار مشابهة، تقع الحركة بين القيمتين الأدنى والأعلى.',
+      'preRelDirectionExplain': 'هذا تقدير لحجم حركة الذهب فقط، ولا يحدد ما إذا كان السعر سيرتفع أو سينخفض.',
+      'preRelProvisionalExplain': 'يعتمد التقدير على أحدث حركة لسعر الذهب، لذلك قد يتغيّر حتى صدور الخبر.',
+      'preRelServerLabel': 'وصف التقدير (بالإنجليزية)',
       'calRefreshOffline': 'أنت غير متصل. سيتحدّث التقويم عند عودة الاتصال.',
       'calRefreshFailed': 'تعذّر تحديث التقويم.',
       'calOpenEventHint': 'يفتح تفاصيل الحدث',
@@ -6088,6 +6112,19 @@ class AppLocalizations {
   String get volFixedExplain => _v('volFixedExplain');
   String get volHowMade => _v('volHowMade');
   String get volChartHint => _v('volChartHint');
+
+  // MOBILE-PRE-RELEASE
+  String get preRelTitle => _v('preRelTitle');
+  String preRelWhen({required String event, required String time}) => _f('preRelWhen', {'event': event, 'time': time});
+  String preRelRange({required String low, required String high, required String mid}) => _f('preRelRange', {'low': low, 'high': high, 'mid': mid});
+  String get preRelNoDirection => _v('preRelNoDirection');
+  String get preRelProvisional => _v('preRelProvisional');
+  String preRelTogether(String events) => _f('preRelTogether', {'events': events});
+  String get preRelRangeExplain => _v('preRelRangeExplain');
+  String get preRelBandExplain => _v('preRelBandExplain');
+  String get preRelDirectionExplain => _v('preRelDirectionExplain');
+  String get preRelProvisionalExplain => _v('preRelProvisionalExplain');
+  String get preRelServerLabel => _v('preRelServerLabel');
 
   /// MOBILE-TRADER-REPORT: نص مفتاح من محرّك تقرير المتداول (`tr.<مجموعة>.<مفتاح>`)
   /// مع متغيّراته؛ null = مفتاح مش معروف (المتّصل بيعرض نص عام، ولا مرة المفتاح).

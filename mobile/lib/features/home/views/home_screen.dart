@@ -16,6 +16,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../alerts/view_models/alerts_view_model.dart';
 import '../../calendar/view_models/calendar_view_models.dart';
 import '../../calendar/widgets/calendar_home_card.dart';
+import '../../pre_release/view_models/pre_release_view_model.dart';
+import '../../pre_release/widgets/pre_release_banner.dart';
 import '../../volatility/view_models/volatility_view_models.dart';
 import '../../volatility/widgets/expected_move_card.dart';
 import '../../alerts/widgets/set_alert_sheet.dart';
@@ -36,6 +38,7 @@ import '../widgets/gold_header_card.dart';
 /// بياخد الارتفاع الباقي، وزر "Set alert" العائم. ما في شاشة أداة منفصلة.
 /// MOBILE-CALENDAR: كرت التقويم الاقتصادي تحت الرسم مباشرة (الرسم ما بيصغر).
 /// MOBILE-VOLATILITY: كرت "حركة الذهب المتوقعة اليوم" بين الرسم والتقويم.
+/// MOBILE-PRE-RELEASE: تنبيه قبل خبر دولار قوي فوق الكرتين (مخفي = بلا مسافة).
 /// تبويب أساسي: ما في سهم رجوع. السحب للتحديث بيعيد تحميل السعر والرسم.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -58,6 +61,7 @@ class HomeScreen extends ConsumerWidget {
     ref.invalidate(calendarNextEventProvider);
     // كرت الحركة المتوقعة: اسأل الخادم (خطأه ما بيوقّف تحديث الذهب)
     ref.read(volatilityTodayProvider.notifier).refresh().ignore();
+    refreshPreRelease(ref);
     try {
       await ref.read(homeGoldViewModelProvider.notifier).refresh();
     } catch (_) {
@@ -146,13 +150,13 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
               // MOBILE-VOLATILITY (تحت الرسم مباشرة) ثم MOBILE-CALENDAR: الرسم ما بيصغر،
-              // والكرتين بيطلعوا تحت الحافة والصفحة بتنزل لهن
+              // والكرتين بيطلعوا تحت الحافة والصفحة بتنزل لهن. تنبيه الخبر القريب قبلهن
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(gutter, 0, gutter, alertsAvailable ? fabReserve : AppSpacing.lg),
                 sliver: const SliverToBoxAdapter(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [ExpectedMoveCard(), CalendarHomeCard()],
+                    children: [PreReleaseBanner(), ExpectedMoveCard(), CalendarHomeCard()],
                   ),
                 ),
               ),
