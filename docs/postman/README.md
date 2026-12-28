@@ -75,7 +75,10 @@ through `--working-dir docs/postman`; in the Postman app, pick the file again in
 **Body → form-data** tab (or set Postman's working directory to this folder). **Market Data →
 Chart Image Analysis → Analyse chart image** uploads [`samples/chart_sample.png`](samples/chart_sample.png)
 the same way. Chart analysis answers 503 `not_configured` on a server without `GEMINI_API_KEY` (Production
-has one), and each new analysis takes one unit of your daily quota.
+has one), and each new analysis takes one unit of your daily quota. **Market Data → Trader Report
+Evaluation → Evaluate MT5 History Report** uploads [`samples/mt5_report_sample.xlsx`](samples/mt5_report_sample.xlsx)
+(a synthetic FxPro demo account) the same way; it answers 503 `trader_unavailable` when ai-service
+is not running.
 
 Once HTTPS is live on `triad.blog` (`docs/https.md`), set the Production
 environment's `base_url` to `https://triad.blog` and `ws_url` to
