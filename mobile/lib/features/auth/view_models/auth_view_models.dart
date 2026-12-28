@@ -64,6 +64,19 @@ final authFormViewModelProvider = AutoDisposeNotifierProvider<AuthFormViewModel,
 
 // ── WhatsApp OTP ──────────────────────────────────────────
 
+/// شو بيعمل الكود: يتحقق من رقم عالحساب الحالي، أو يدخّل بدون كلمة سر
+enum OtpPurpose {
+  /// `POST /users/me/phone` + `/users/me/phone/verify` (داخل)
+  verifyPhone,
+
+  /// `POST /auth/otp/request` + `/auth/otp/login` (طالع)
+  login,
+}
+
+/// مفتاح شاشة الكود: الرقم (E.164) + الغرض. [sentResendIn] = الكود انبعت من
+/// قبل (خطوة الرقم بالدخول بكود): الشاشة ما بتطلب كود تاني وبتبلّش العدّاد منو.
+typedef OtpTarget = ({String phone, OtpPurpose purpose, int? sentResendIn});
+
 enum OtpStep {
   /// عم نطلب الرمز من الخادم
   sending,
@@ -74,7 +87,7 @@ enum OtpStep {
   /// عم نتحقق من الرمز
   verifying,
 
-  /// الرقم انحفظ عالحساب
+  /// الرقم انحفظ عالحساب (verifyPhone) أو المستخدم فات (login)
   verified,
 }
 
@@ -90,7 +103,7 @@ final class OtpState {
   /// في رمز انبعت لهالرقم؟ (false = الطلب فشل: رقم غلط، الخدمة واقفة...)
   final bool codeSent;
 
-  /// آخر فشل (طلب الرمز أو التحقق) - الشاشة بتترجمه، و"Skip for now" دايمًا موجود
+  /// آخر فشل (طلب الرمز أو التحقق) - الشاشة بتترجمه
   final Object? error;
 
   OtpState copyWith({OtpStep? step, int? resendIn, bool? codeSent, Object? error, bool clearError = false}) => OtpState(
@@ -101,16 +114,23 @@ final class OtpState {
       );
 }
 
-/// ViewModel التحقق من رقم واتساب (D0 7، R3) لرقم واحد (E.164):
-/// [send] بيطلب الرمز (`POST /users/me/phone`)، [verify] بيتحقق منه
-/// (`/users/me/phone/verify`). ولا خطوة بتسكّر على المستخدم: الأخطاء بتطلع
-/// كرسالة، و"Skip for now" بالشاشة دايمًا شغّال.
-class OtpViewModel extends AutoDisposeFamilyNotifier<OtpState, String> {
+/// ViewModel كود واتساب لرقم واحد (E.164)، لغرضين ([OtpPurpose]):
+/// - verifyPhone (D0 7، R3): [send] = `POST /users/me/phone`، [verify] =
+///   `/users/me/phone/verify`. ولا خطوة بتسكّر على المستخدم: "Skip for now" دايمًا.
+/// - login: [send] = `POST /auth/otp/request`، [verify] = `/auth/otp/login` عبر
+///   AuthController (نفس حفظ الجلسة تبع الدخول بكلمة السر).
+class OtpViewModel extends AutoDisposeFamilyNotifier<OtpState, OtpTarget> {
   static const int codeLength = 5;
   static const int defaultResendSeconds = 60;
 
   @override
-  OtpState build(String phone) => const OtpState();
+  OtpState build(OtpTarget target) {
+    final sent = target.sentResendIn;
+    return sent == null ? const OtpState() : OtpState(step: OtpStep.entering, codeSent: true, resendIn: sent);
+  }
+
+  /// الشاشة لازم تطلب كود أول ما تنفتح؟ (لا إذا خطوة الرقم بعتته)
+  bool get needsFirstSend => arg.sentResendIn == null;
 
   /// ثانية مرّت (الشاشة بتنادي هاد من مؤقتها)
   void tick() {
@@ -127,8 +147,12 @@ class OtpViewModel extends AutoDisposeFamilyNotifier<OtpState, String> {
       return false;
     }
     state = state.copyWith(step: OtpStep.sending, clearError: true);
+    final auth = ref.read(authControllerProvider);
     try {
-      final sent = await ref.read(authControllerProvider).requestPhoneCode(arg);
+      final sent = await switch (arg.purpose) {
+        OtpPurpose.verifyPhone => auth.requestPhoneCode(arg.phone),
+        OtpPurpose.login => auth.requestLoginCode(arg.phone),
+      };
       state = OtpState(step: OtpStep.entering, codeSent: true, resendIn: sent.resendIn.inSeconds);
       return true;
     } catch (error) {
@@ -148,9 +172,25 @@ class OtpViewModel extends AutoDisposeFamilyNotifier<OtpState, String> {
   /// false = الرمز ناقص، في تحقق جاري، أو الرمز غلط (الخطأ بالحالة)
   Future<bool> verify(String code) async {
     if (state.step != OtpStep.entering || !isComplete(code)) return false;
+    if (ref.read(networkStatusProvider) == NetworkStatus.offline) {
+      state = state.copyWith(error: const ApiException(ApiErrorKind.network));
+      return false;
+    }
     state = state.copyWith(step: OtpStep.verifying, clearError: true);
+    final auth = ref.read(authControllerProvider);
     try {
-      await ref.read(authControllerProvider).verifyPhone(phoneE164: arg, code: code);
+      switch (arg.purpose) {
+        case OtpPurpose.verifyPhone:
+          await auth.verifyPhone(phoneE164: arg.phone, code: code);
+        case OtpPurpose.login:
+          // _signIn ما بيرمي: النتيجة بالحالة تبع المتحكّم
+          await auth.loginWithCode(phoneE164: arg.phone, code: code);
+          if (auth.status != AuthStatus.success) {
+            final failure = auth.lastError ?? StateError('login with code failed');
+            auth.clearError();
+            throw failure;
+          }
+      }
       state = state.copyWith(step: OtpStep.verified);
       return true;
     } catch (error) {
@@ -163,4 +203,67 @@ class OtpViewModel extends AutoDisposeFamilyNotifier<OtpState, String> {
 }
 
 final otpViewModelProvider =
-    AutoDisposeNotifierProviderFamily<OtpViewModel, OtpState, String>(OtpViewModel.new);
+    AutoDisposeNotifierProviderFamily<OtpViewModel, OtpState, OtpTarget>(OtpViewModel.new);
+
+// ── Sign in with a WhatsApp code: خطوة الرقم ──────────────
+
+@immutable
+final class LoginCodeRequestState {
+  const LoginCodeRequestState({this.sending = false, this.error, this.waitSeconds = 0});
+
+  final bool sending;
+
+  /// آخر فشل لطلب الكود (الشاشة بتترجمه)
+  final Object? error;
+
+  /// 429: كم ثانية باقي لحد ما ينفع نطلب من جديد (من Retry-After)
+  final int waitSeconds;
+}
+
+/// ViewModel خطوة الرقم بـ "الدخول بكود واتساب": بيطلب الكود
+/// (`POST /auth/otp/request`) وبيرجّع كم ثانية لإعادة الإرسال (null = ما انبعت).
+/// `otp_resend_wait` = في كود انبعت لهالرقم من شوي: منكمّل لخطوة الكود
+/// بعدّاد Retry-After. الخادم بيعطي نفس الجواب لرقم ما إلو حساب.
+class LoginCodeRequestViewModel extends AutoDisposeNotifier<LoginCodeRequestState> {
+  @override
+  LoginCodeRequestState build() => const LoginCodeRequestState();
+
+  /// ثانية مرّت (مؤقت الشاشة)
+  void tick() {
+    if (state.waitSeconds > 0) {
+      state = LoginCodeRequestState(error: state.error, waitSeconds: state.waitSeconds - 1);
+    }
+  }
+
+  /// المستخدم عدّل الرقم: منخفي الرسالة (العدّاد بيضل: الخادم بيعدّ لكل IP)
+  void clearFailure() {
+    if (state.error != null && !state.sending) state = LoginCodeRequestState(waitSeconds: state.waitSeconds);
+  }
+
+  /// [phoneE164] منظّف. النتيجة = ثواني إعادة الإرسال لخطوة الكود، null = ما في كود.
+  Future<int?> request(String phoneE164) async {
+    if (state.sending || state.waitSeconds > 0) return null;
+    if (ref.read(networkStatusProvider) == NetworkStatus.offline) {
+      state = const LoginCodeRequestState(error: ApiException(ApiErrorKind.network));
+      return null;
+    }
+    state = const LoginCodeRequestState(sending: true);
+    try {
+      final sent = await ref.read(authControllerProvider).requestLoginCode(phoneE164);
+      state = const LoginCodeRequestState();
+      return sent.resendIn.inSeconds;
+    } catch (error) {
+      final wait = error is ApiException ? error.retryAfter?.inSeconds ?? 0 : 0;
+      if (error is ApiException && error.code == 'otp_resend_wait') {
+        state = const LoginCodeRequestState();
+        return wait > 0 ? wait : OtpViewModel.defaultResendSeconds;
+      }
+      final rateLimited = error is ApiException && error.kind == ApiErrorKind.rateLimited;
+      state = LoginCodeRequestState(error: error, waitSeconds: rateLimited ? wait : 0);
+      return null;
+    }
+  }
+}
+
+final loginCodeRequestViewModelProvider =
+    AutoDisposeNotifierProvider<LoginCodeRequestViewModel, LoginCodeRequestState>(LoginCodeRequestViewModel.new);

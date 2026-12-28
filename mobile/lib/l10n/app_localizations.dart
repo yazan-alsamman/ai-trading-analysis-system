@@ -1106,6 +1106,17 @@ class AppLocalizations {
       'otpSending': 'Sending the code on WhatsApp…',
       'otpNotSent': 'The code wasn’t sent.',
       'otpSkipNote': 'You can verify it later in Password & security.',
+      'loginWithCode': 'Sign in with a WhatsApp code',
+      'loginCodeTitle': 'Sign in with WhatsApp',
+      'loginCodeSubtitle': 'We’ll send a 5-digit code to the WhatsApp number verified on your account.',
+      'loginCodePhoneLabel': 'WhatsApp number',
+      'loginCodeSend': 'Send code',
+      'loginCodeSendIn': 'Send code in {time}',
+      'loginCodeUsePassword': 'Use email and password',
+      'otpLoginCodeTitle': 'Enter your sign-in code',
+      'otpLoginChangeNumber': 'Change number',
+      'otpLoginNote': 'The code arrives on WhatsApp only if this number is verified on an account.',
+      'otpLoginUnavailable': 'Sign-in with a WhatsApp code isn’t available right now. Log in with your email and password.',
       'whatsappTitle': 'WhatsApp number',
       'whatsappIntro': 'Optional. A verified number lets the app send you codes on WhatsApp.',
       'whatsappNotAdded': 'Not added',
@@ -3019,6 +3030,17 @@ class AppLocalizations {
       'otpSending': 'جارٍ إرسال الرمز عبر واتساب…',
       'otpNotSent': 'لم يُرسَل الرمز.',
       'otpSkipNote': 'يمكنك التحقق منه لاحقًا من كلمة المرور والأمان.',
+      'loginWithCode': 'الدخول برمز واتساب',
+      'loginCodeTitle': 'الدخول عبر واتساب',
+      'loginCodeSubtitle': 'سنرسل رمزًا من 5 أرقام إلى رقم واتساب الموثّق في حسابك.',
+      'loginCodePhoneLabel': 'رقم واتساب',
+      'loginCodeSend': 'إرسال الرمز',
+      'loginCodeSendIn': 'إرسال الرمز بعد {time}',
+      'loginCodeUsePassword': 'الدخول بالبريد الإلكتروني وكلمة المرور',
+      'otpLoginCodeTitle': 'أدخل رمز الدخول',
+      'otpLoginChangeNumber': 'تغيير الرقم',
+      'otpLoginNote': 'لا يصل الرمز عبر واتساب إلا إذا كان هذا الرقم موثّقًا في حساب.',
+      'otpLoginUnavailable': 'الدخول برمز واتساب غير متاح الآن. سجّل الدخول بالبريد الإلكتروني وكلمة المرور.',
       'whatsappTitle': 'رقم واتساب',
       'whatsappIntro': 'اختياري. الرقم الموثّق يتيح للتطبيق إرسال الرموز إليك عبر واتساب.',
       'whatsappNotAdded': 'غير مضاف',
@@ -4659,6 +4681,17 @@ class AppLocalizations {
   String get phoneLabel => _v('phoneLabel');
   String get phoneHelper => _v('phoneHelper');
   String get phoneInvalid => _v('phoneInvalid');
+  String get loginWithCode => _v('loginWithCode');
+  String get loginCodeTitle => _v('loginCodeTitle');
+  String get loginCodeSubtitle => _v('loginCodeSubtitle');
+  String get loginCodePhoneLabel => _v('loginCodePhoneLabel');
+  String get loginCodeSend => _v('loginCodeSend');
+  String loginCodeSendIn(String time) => _f('loginCodeSendIn', {'time': time});
+  String get loginCodeUsePassword => _v('loginCodeUsePassword');
+  String get otpLoginCodeTitle => _v('otpLoginCodeTitle');
+  String get otpLoginChangeNumber => _v('otpLoginChangeNumber');
+  String get otpLoginNote => _v('otpLoginNote');
+  String get otpLoginUnavailable => _v('otpLoginUnavailable');
   String get otpSkip => _v('otpSkip');
   String get otpSending => _v('otpSending');
   String get otpNotSent => _v('otpNotSent');
