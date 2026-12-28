@@ -237,6 +237,16 @@ void main() {
       expect(_event(calendarEventJson(actualValue: 1)).outcome, isNull);
     });
 
+    test('isUpcoming: after now, or untimed from today; hasFigures', () {
+      final now = DateTime.utc(2026, 10, 21, 14, 5);
+      expect(_event(calendarEventJson(at: DateTime.utc(2026, 10, 21, 15))).isUpcoming(now), isTrue);
+      expect(_event(calendarEventJson(at: DateTime.utc(2026, 10, 21, 12))).isUpcoming(now), isFalse);
+      expect(_event(calendarEventJson(noTime: true, day: '2026-10-21')).isUpcoming(now, _zone(0)), isTrue);
+      expect(_event(calendarEventJson(noTime: true, day: '2026-10-20')).isUpcoming(now, _zone(0)), isFalse);
+      expect(_event(calendarEventJson()).hasFigures, isFalse);
+      expect(_event(calendarEventJson(previous: '1%')).hasFigures, isTrue);
+    });
+
     test('toJson round-trips through fromJson', () {
       final e = _event(calendarEventJson(noTime: true, timeLabel: 'All Day', actual: '1.2K', actualValue: 1200));
       final back = EconomicEvent.fromJson(Json(e.toJson()))!;

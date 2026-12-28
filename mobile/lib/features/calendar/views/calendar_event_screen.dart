@@ -131,23 +131,30 @@ class CalendarEventScreen extends ConsumerWidget {
 }
 
 /// آخر نسخة: العنوان، العملة + الأثر، الموعد، والأرقام التلاتة
-class _LatestCard extends StatelessWidget {
+class _LatestCard extends ConsumerWidget {
   const _LatestCard({required this.event});
 
   final EconomicEvent event;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final l10n = AppLocalizations.of(context)!;
     final unit = UnitText(l10n);
     final outcome = event.outcome;
+    // الفعلي فاضي والحدث لسّا جاي: "لم يصدر بعد" بدل "—"
+    final pending = !event.isReleased && event.isUpcoming(ref.read(calendarClockProvider)());
 
-    StatTileData tile(IconData icon, String label, String? value) => StatTileData(
+    StatTileData tile(IconData icon, String label, String? value, {bool upcoming = false}) => StatTileData(
           icon: icon,
           label: label,
-          value: value == null ? l10n.calNoValue : unit.iso(value),
-          spoken: '$label: ${value ?? l10n.calNotPublished}',
+          value: value != null
+              ? unit.iso(value)
+              : upcoming
+                  ? l10n.calNotReleasedYet
+                  : l10n.calNoValue,
+          valueColor: value == null && upcoming ? c.fg2 : null,
+          spoken: '$label: ${value ?? (upcoming ? l10n.calNotReleasedYet : l10n.calNotPublished)}',
         );
 
     return AppCard(
@@ -169,11 +176,15 @@ class _LatestCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(eventDateTime(context, event), style: context.textTheme.bodyMedium),
           const SizedBox(height: AppSpacing.md),
-          StatTiles(tiles: [
-            tile(Icons.flag_outlined, l10n.calActual, event.actual),
-            tile(Icons.insights_outlined, l10n.calForecast, event.forecast),
-            tile(Icons.history_rounded, l10n.calPrevious, event.previous),
-          ]),
+          // خطابات ومحاضر: ولا رقم أبدًا → سطر هادي بدل تلات "—"
+          if (!event.hasFigures)
+            Text(l10n.calNoFigures, style: context.textTheme.bodyMedium!.copyWith(color: c.fg2))
+          else
+            StatTiles(tiles: [
+              tile(Icons.flag_outlined, l10n.calActual, event.actual, upcoming: pending),
+              tile(Icons.insights_outlined, l10n.calForecast, event.forecast),
+              tile(Icons.history_rounded, l10n.calPrevious, event.previous),
+            ]),
           if (outcome != null) ...[
             const SizedBox(height: AppSpacing.sm),
             OutcomeTag(outcome),

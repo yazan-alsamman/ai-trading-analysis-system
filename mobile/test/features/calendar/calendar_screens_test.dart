@@ -265,13 +265,14 @@ void main() {
       expect(find.text(en.tryAgain), findsNothing);
     });
 
-    testWidgets('no time: shows the source label, values "not published" for screen readers', (tester) async {
+    testWidgets('no time and no figures: source label + the "no figures" line', (tester) async {
       final repo = FakeCalendarRepository(rows: [
         calendarEventJson(key: 'nfp', title: 'Non-Farm Employment Change', noTime: true, timeLabel: 'Tentative'),
       ]);
       await _pump(tester, const CalendarEventScreen(eventKey: 'nfp'), repo: repo);
       expect(find.textContaining(en.calTentative), findsWidgets);
-      expect(find.text(en.calNoValue), findsNWidgets(3));
+      expect(find.text(en.calNoValue), findsNothing);
+      expect(find.text(en.calNoFigures), findsOneWidget);
       expect(find.byType(ReleaseChart), findsNothing);
     });
   });
@@ -317,6 +318,61 @@ void main() {
       await tester.ensureVisible(find.byType(CalendarHomeCard));
       expect(find.text(en.calHomeHint), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('figures: speeches and upcoming releases', () {
+    // kTestNow = الأربعاء 21 تشرين الأول 14:05 UTC
+    final speech = calendarEventJson(key: 'speech', title: 'Fed Chair Powell Speaks', at: DateTime.utc(2026, 10, 21, 12, 30));
+    final upcoming = calendarEventJson(
+        key: 'nfp', title: 'Non-Farm Employment Change', at: DateTime.utc(2026, 10, 22, 12, 30), forecast: '180K', previous: '150K');
+    final missed = calendarEventJson(key: 'old', title: 'Core PCE m/m', at: DateTime.utc(2026, 10, 20, 12, 30), forecast: '0.2%');
+    FakeCalendarRepository repo() => FakeCalendarRepository(rows: [speech, upcoming, missed]);
+
+    for (final (locale, large) in [('en', false), ('ar', false), ('en', true), ('ar', true)]) {
+      final l10n = _l10n(locale);
+      final tag = '$locale${large ? ', text ×2' : ''}';
+
+      testWidgets('$tag: no figures at all → one quiet line, no "—" tiles', (tester) async {
+        if (large) useLargeText(tester);
+        await _pump(tester, const CalendarEventScreen(eventKey: 'speech'), repo: repo(), locale: locale);
+        expect(find.text(l10n.calNoFigures), findsOneWidget);
+        expect(find.text(l10n.calNoValue), findsNothing);
+        expect(find.text(l10n.calActual), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('$tag: upcoming with forecast → tiles kept, "not released yet" under Actual', (tester) async {
+        if (large) useLargeText(tester);
+        await _pump(tester, const CalendarEventScreen(eventKey: 'nfp'), repo: repo(), locale: locale);
+        expect(find.text(l10n.calNotReleasedYet), findsOneWidget);
+        expect(find.text(l10n.calNoValue), findsNothing);
+        expect(find.text(l10n.calActual), findsOneWidget);
+        expect(find.text(l10n.calNoFigures), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('$tag: list row of a speech has no figures line', (tester) async {
+        if (large) useLargeText(tester);
+        await _pump(tester, const CalendarScreen(), repo: repo(), locale: locale);
+        final row = find.ancestor(of: find.text('Fed Chair Powell Speaks'), matching: find.byType(CalendarEventRow));
+        final texts = tester
+            .widgetList<RichText>(find.descendant(of: row, matching: find.byType(RichText)))
+            .map((w) => w.text.toPlainText())
+            .join(' | ');
+        for (final word in [l10n.calActual, l10n.calForecast, l10n.calPrevious]) {
+          expect(texts.contains(word), isFalse, reason: texts);
+        }
+        // الحدث الجاي: المتوقع والسابق بس
+        expect(find.textContaining(l10n.calForecastValue('')), findsWidgets);
+        await _scrollThrough(tester);
+      });
+    }
+
+    testWidgets('past release without actual keeps "—" (not "not released yet")', (tester) async {
+      await _pump(tester, const CalendarEventScreen(eventKey: 'old'), repo: repo());
+      expect(find.text(en.calNoValue), findsNWidgets(2));
+      expect(find.text(en.calNotReleasedYet), findsNothing);
     });
   });
 
