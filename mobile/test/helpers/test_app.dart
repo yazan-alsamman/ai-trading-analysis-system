@@ -12,6 +12,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trading_app/features/calendar/data/calendar_repository.dart';
 import 'package:trading_app/features/calendar/view_models/calendar_view_models.dart';
 import 'package:trading_app/features/pre_release/data/pre_release_repository.dart';
+import 'package:trading_app/features/triad/data/triad_repository.dart';
+import 'package:trading_app/features/triad/view_models/triad_view_models.dart';
 import 'package:trading_app/features/volatility/data/volatility_repository.dart';
 import 'package:trading_app/features/coach/data/coach_repository.dart';
 import 'package:trading_app/app/router/app_router.dart';
@@ -55,6 +57,7 @@ import 'fake_ai_setups.dart';
 import 'fake_alerts.dart';
 import 'fake_calendar.dart';
 import 'fake_pre_release.dart';
+import 'fake_triad.dart';
 import 'fake_volatility.dart';
 import 'fake_api.dart';
 import 'fake_instrument_resolver.dart';
@@ -262,6 +265,9 @@ Future<ProviderScope> testScope(
       // MOBILE-PRE-RELEASE: مطفية عالخادم (الوضع الافتراضي)
       preReleaseRepositoryProvider.overrideWith((ref) => FakePreReleaseRepository()),
       preReleaseClockProvider.overrideWithValue(() => kTestNow),
+      // MOBILE-TRIAD: القراءات للأدمن بس (403) → قسم Signals مخفي، ولا مرة الشبكة
+      triadRepositoryProvider.overrideWith((ref) => FakeTriadRepository.forbidden()),
+      triadClockProvider.overrideWithValue(() => kTestNow),
       ...overrides,
     ],
     child: child,

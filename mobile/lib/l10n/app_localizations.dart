@@ -2037,6 +2037,92 @@ class AppLocalizations {
       'calChartHigh': 'High {value}',
       'calChartLow': 'Low {value}',
       'calChartSpoken': 'Actual values from {first} to {last}, {count} updates.',
+      // MOBILE-TRIAD
+      'triadTitle': 'TRIAD',
+      'triadLinkTitle': 'TRIAD demo trades',
+      'triadLinkHint': 'Open and closed trades of the TRIAD engine on a demo account',
+      'triadOpenHint': 'Opens TRIAD\'s open and closed trades',
+      'triadLive': 'Live',
+      'triadOpenCount': '{count} open',
+      'triadStaleSince': 'No update since {time}',
+      'triadWaiting': 'Waiting for the first update',
+      'triadOff': 'Not available right now',
+      'triadStatusUnknown': 'Couldn\'t check the service status',
+      'triadTabOpen': 'Open',
+      'triadTabClosed': 'Closed',
+      'triadSourceDemo': 'Demo account',
+      'triadSourcePaper': 'Paper',
+      'triadSourceAll': 'All',
+      'triadSourceTitle': 'Results source',
+      'triadSourceDemoHelp': 'Orders filled on an MT5 demo account. No real money is used.',
+      'triadSourcePaperHelp': 'Virtual results tracked by the LEVELS model, including books that never reach the demo account.',
+      'triadSourceAllHelp': 'Demo account and paper results together. Each trade shows its source.',
+      'triadSummaryTitle': 'Track record',
+      'triadTrades': 'Trades',
+      'triadWinsLosses': 'Won / lost',
+      'triadTotalR': 'Total R',
+      'triadMeanR': 'Average R',
+      'triadProfitDemo': 'Demo account profit',
+      'triadNoValue': '—',
+      'triadStateSignalled': 'Signal',
+      'triadStateOpen': 'Trade open',
+      'triadStateExpired': 'Expired',
+      'triadStateClosed': 'Closed',
+      'triadStateSkipped': 'Not taken',
+      'triadEntry': 'Entry',
+      'triadSignalPrice': 'Signal price',
+      'triadStop': 'Stop',
+      'triadTarget': 'Target',
+      'triadNoTargetNote': 'No fixed target: the trade closes at the time stop.',
+      'triadTimeLeft': 'Time stop in {time}',
+      'triadUnderMinute': 'less than a minute',
+      'triadTimeStopPassed': 'Time stop passed',
+      'triadSignalAt': 'Signal {time}',
+      'triadClosedAtLine': 'Closed {time}',
+      'triadExitStop': 'Stop hit',
+      'triadExitTarget': 'Target hit',
+      'triadExitTime': 'Time stop',
+      'triadExitEa': 'Closed by the Expert Advisor',
+      'triadExitManual': 'Closed manually',
+      'triadExitStopOut': 'Broker stop-out',
+      'triadRUnknown': 'R unknown',
+      'triadRLabel': 'R (risk multiple)',
+      'triadSetupTitle': 'TRIAD trade',
+      'triadSetupOpenHint': 'Opens the trade details',
+      'triadLevels': 'Levels',
+      'triadTimeline': 'Timeline',
+      'triadSignalLabel': 'Signal',
+      'triadOpenedLabel': 'Opened',
+      'triadClosedLabel': 'Closed',
+      'triadTimeStopLabel': 'Time stop',
+      'triadResult': 'Result',
+      'triadExitPrice': 'Exit price',
+      'triadExitReason': 'Reason',
+      'triadSize': 'Size',
+      'triadCosts': 'Costs (demo)',
+      'triadPaperResult': 'Paper result',
+      'triadSkippedReason': 'Why it wasn\'t taken',
+      'triadBrainSpoken': 'Model {name}',
+      'triadAdvisory': 'TRIAD trades run on a demo account (paper trading): no real money is used. Past results don\'t predict future results.',
+      'triadOpenEmptyTitle': 'No open trades',
+      'triadOpenEmptyBody': 'New TRIAD signals will appear here.',
+      'triadClosedEmptyTitle': 'No closed trades yet',
+      'triadClosedEmptyBody': 'Closed trades from this source will appear here.',
+      'triadOffTitle': 'TRIAD isn\'t available',
+      'triadOffBody': 'The service is turned off on the server right now. Please check back later.',
+      'triadLoadError': 'Couldn\'t load TRIAD trades.',
+      'triadOfflineBody': 'TRIAD trades will load when the connection is back.',
+      'triadErrSession': 'Your session has ended. Please log in again.',
+      'triadForbiddenTitle': 'Not available for this account',
+      'triadForbiddenBody': 'TRIAD trades are limited to some accounts right now.',
+      'triadNotFoundTitle': 'This trade isn\'t available',
+      'triadNotFoundBody': 'It may have been removed.',
+      'triadErrConflict': 'Something changed on the server. Please try again.',
+      'triadErrInvalid': 'The request was rejected. Please try again later.',
+      'triadMoreFailed': 'Couldn\'t load more trades.',
+      'triadLoadingMore': 'Loading more trades',
+      'triadRefreshOffline': 'No internet connection.',
+      'triadRefreshFailed': 'Couldn\'t refresh.',
       // MOBILE-VOLATILITY
       'volTitle': 'Today\'s expected move',
       'volHomeAbout': '≈ {amount} today',
@@ -4099,6 +4185,92 @@ class AppLocalizations {
       'calChartHigh': 'الأعلى {value}',
       'calChartLow': 'الأدنى {value}',
       'calChartSpoken': 'القيم الفعلية من {first} إلى {last}، وعدد التحديثات {count}.',
+      // MOBILE-TRIAD
+      'triadTitle': 'TRIAD',
+      'triadLinkTitle': 'صفقات TRIAD التجريبية',
+      'triadLinkHint': 'الصفقات المفتوحة والمغلقة لمحرك TRIAD على حساب تجريبي',
+      'triadOpenHint': 'يفتح صفقات TRIAD المفتوحة والمغلقة',
+      'triadLive': 'يعمل الآن',
+      'triadOpenCount': 'المفتوحة: {count}',
+      'triadStaleSince': 'لم يصل تحديث منذ {time}',
+      'triadWaiting': 'بانتظار أول تحديث',
+      'triadOff': 'غير متاح حاليًا',
+      'triadStatusUnknown': 'تعذّر التحقق من حالة الخدمة',
+      'triadTabOpen': 'المفتوحة',
+      'triadTabClosed': 'المغلقة',
+      'triadSourceDemo': 'حساب تجريبي',
+      'triadSourcePaper': 'تداول ورقي',
+      'triadSourceAll': 'الكل',
+      'triadSourceTitle': 'مصدر النتائج',
+      'triadSourceDemoHelp': 'أوامر نُفِّذت على حساب MT5 تجريبي، دون استخدام أي أموال حقيقية.',
+      'triadSourcePaperHelp': 'نتائج افتراضية يتتبّعها نموذج LEVELS، ومنها دفاتر لا تصل إلى الحساب التجريبي.',
+      'triadSourceAllHelp': 'نتائج الحساب التجريبي والتداول الورقي معًا، مع ذكر مصدر كل صفقة.',
+      'triadSummaryTitle': 'سجل النتائج',
+      'triadTrades': 'الصفقات',
+      'triadWinsLosses': 'رابحة / خاسرة',
+      'triadTotalR': 'مجموع R',
+      'triadMeanR': 'متوسط R',
+      'triadProfitDemo': 'ربح الحساب التجريبي',
+      'triadNoValue': '—',
+      'triadStateSignalled': 'إشارة',
+      'triadStateOpen': 'صفقة مفتوحة',
+      'triadStateExpired': 'منتهية',
+      'triadStateClosed': 'مغلقة',
+      'triadStateSkipped': 'لم تُنفَّذ',
+      'triadEntry': 'الدخول',
+      'triadSignalPrice': 'سعر الإشارة',
+      'triadStop': 'وقف الخسارة',
+      'triadTarget': 'الهدف',
+      'triadNoTargetNote': 'لا يوجد هدف ثابت: تُغلق الصفقة عند انتهاء وقتها.',
+      'triadTimeLeft': 'تُغلق بالوقت خلال {time}',
+      'triadUnderMinute': 'أقل من دقيقة',
+      'triadTimeStopPassed': 'انتهى وقت الإشارة',
+      'triadSignalAt': 'الإشارة: {time}',
+      'triadClosedAtLine': 'أُغلقت: {time}',
+      'triadExitStop': 'ضُرب وقف الخسارة',
+      'triadExitTarget': 'تحقق الهدف',
+      'triadExitTime': 'إغلاق بانتهاء الوقت',
+      'triadExitEa': 'أغلقها المستشار الآلي',
+      'triadExitManual': 'أُغلقت يدويًا',
+      'triadExitStopOut': 'إغلاق قسري من الوسيط',
+      'triadRUnknown': 'R غير معروف',
+      'triadRLabel': 'R (مضاعف المخاطرة)',
+      'triadSetupTitle': 'صفقة TRIAD',
+      'triadSetupOpenHint': 'يفتح تفاصيل الصفقة',
+      'triadLevels': 'المستويات',
+      'triadTimeline': 'التسلسل الزمني',
+      'triadSignalLabel': 'الإشارة',
+      'triadOpenedLabel': 'فُتحت',
+      'triadClosedLabel': 'أُغلقت',
+      'triadTimeStopLabel': 'انتهاء الوقت',
+      'triadResult': 'النتيجة',
+      'triadExitPrice': 'سعر الخروج',
+      'triadExitReason': 'السبب',
+      'triadSize': 'الحجم',
+      'triadCosts': 'التكاليف (تجريبي)',
+      'triadPaperResult': 'نتيجة التداول الورقي',
+      'triadSkippedReason': 'سبب عدم التنفيذ',
+      'triadBrainSpoken': 'النموذج {name}',
+      'triadAdvisory': 'تُنفَّذ صفقات TRIAD على حساب تجريبي (تداول ورقي) دون استخدام أي أموال حقيقية، ولا تدل النتائج السابقة على النتائج المستقبلية.',
+      'triadOpenEmptyTitle': 'لا توجد صفقات مفتوحة',
+      'triadOpenEmptyBody': 'ستظهر إشارات TRIAD الجديدة هنا.',
+      'triadClosedEmptyTitle': 'لا توجد صفقات مغلقة بعد',
+      'triadClosedEmptyBody': 'ستظهر هنا الصفقات المغلقة من هذا المصدر.',
+      'triadOffTitle': 'TRIAD غير متاح حاليًا',
+      'triadOffBody': 'الخدمة متوقفة على الخادم حاليًا. يُرجى المحاولة لاحقًا.',
+      'triadLoadError': 'تعذّر تحميل صفقات TRIAD.',
+      'triadOfflineBody': 'ستُحمَّل صفقات TRIAD عند عودة الاتصال.',
+      'triadErrSession': 'انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.',
+      'triadForbiddenTitle': 'غير متاح لهذا الحساب',
+      'triadForbiddenBody': 'صفقات TRIAD متاحة لبعض الحسابات فقط حاليًا.',
+      'triadNotFoundTitle': 'هذه الصفقة غير متاحة',
+      'triadNotFoundBody': 'ربما حُذفت.',
+      'triadErrConflict': 'تغيّر شيء على الخادم. يُرجى المحاولة مجددًا.',
+      'triadErrInvalid': 'رُفض الطلب. يُرجى المحاولة لاحقًا.',
+      'triadMoreFailed': 'تعذّر تحميل المزيد من الصفقات.',
+      'triadLoadingMore': 'جارٍ تحميل المزيد من الصفقات',
+      'triadRefreshOffline': 'لا يوجد اتصال بالإنترنت.',
+      'triadRefreshFailed': 'تعذّر التحديث.',
       // MOBILE-VOLATILITY
       'volTitle': 'حركة الذهب المتوقعة اليوم',
       'volHomeAbout': '≈ {amount} اليوم',
@@ -6059,6 +6231,92 @@ class AppLocalizations {
   String get calOpenEventHint => _v('calOpenEventHint');
 
 
+  // MOBILE-TRIAD
+  String get triadTitle => _v('triadTitle');
+  String get triadLinkTitle => _v('triadLinkTitle');
+  String get triadLinkHint => _v('triadLinkHint');
+  String get triadOpenHint => _v('triadOpenHint');
+  String get triadLive => _v('triadLive');
+  String triadOpenCount(String count) => _f('triadOpenCount', {'count': count});
+  String triadStaleSince(String time) => _f('triadStaleSince', {'time': time});
+  String get triadWaiting => _v('triadWaiting');
+  String get triadOff => _v('triadOff');
+  String get triadStatusUnknown => _v('triadStatusUnknown');
+  String get triadTabOpen => _v('triadTabOpen');
+  String get triadTabClosed => _v('triadTabClosed');
+  String get triadSourceDemo => _v('triadSourceDemo');
+  String get triadSourcePaper => _v('triadSourcePaper');
+  String get triadSourceAll => _v('triadSourceAll');
+  String get triadSourceTitle => _v('triadSourceTitle');
+  String get triadSourceDemoHelp => _v('triadSourceDemoHelp');
+  String get triadSourcePaperHelp => _v('triadSourcePaperHelp');
+  String get triadSourceAllHelp => _v('triadSourceAllHelp');
+  String get triadSummaryTitle => _v('triadSummaryTitle');
+  String get triadTrades => _v('triadTrades');
+  String get triadWinsLosses => _v('triadWinsLosses');
+  String get triadTotalR => _v('triadTotalR');
+  String get triadMeanR => _v('triadMeanR');
+  String get triadProfitDemo => _v('triadProfitDemo');
+  String get triadNoValue => _v('triadNoValue');
+  String get triadStateSignalled => _v('triadStateSignalled');
+  String get triadStateOpen => _v('triadStateOpen');
+  String get triadStateExpired => _v('triadStateExpired');
+  String get triadStateClosed => _v('triadStateClosed');
+  String get triadStateSkipped => _v('triadStateSkipped');
+  String get triadEntry => _v('triadEntry');
+  String get triadSignalPrice => _v('triadSignalPrice');
+  String get triadStop => _v('triadStop');
+  String get triadTarget => _v('triadTarget');
+  String get triadNoTargetNote => _v('triadNoTargetNote');
+  String triadTimeLeft(String time) => _f('triadTimeLeft', {'time': time});
+  String get triadUnderMinute => _v('triadUnderMinute');
+  String get triadTimeStopPassed => _v('triadTimeStopPassed');
+  String triadSignalAt(String time) => _f('triadSignalAt', {'time': time});
+  String triadClosedAtLine(String time) => _f('triadClosedAtLine', {'time': time});
+  String get triadExitStop => _v('triadExitStop');
+  String get triadExitTarget => _v('triadExitTarget');
+  String get triadExitTime => _v('triadExitTime');
+  String get triadExitEa => _v('triadExitEa');
+  String get triadExitManual => _v('triadExitManual');
+  String get triadExitStopOut => _v('triadExitStopOut');
+  String get triadRUnknown => _v('triadRUnknown');
+  String get triadRLabel => _v('triadRLabel');
+  String get triadSetupTitle => _v('triadSetupTitle');
+  String get triadSetupOpenHint => _v('triadSetupOpenHint');
+  String get triadLevels => _v('triadLevels');
+  String get triadTimeline => _v('triadTimeline');
+  String get triadSignalLabel => _v('triadSignalLabel');
+  String get triadOpenedLabel => _v('triadOpenedLabel');
+  String get triadClosedLabel => _v('triadClosedLabel');
+  String get triadTimeStopLabel => _v('triadTimeStopLabel');
+  String get triadResult => _v('triadResult');
+  String get triadExitPrice => _v('triadExitPrice');
+  String get triadExitReason => _v('triadExitReason');
+  String get triadSize => _v('triadSize');
+  String get triadCosts => _v('triadCosts');
+  String get triadPaperResult => _v('triadPaperResult');
+  String get triadSkippedReason => _v('triadSkippedReason');
+  String triadBrainSpoken(String name) => _f('triadBrainSpoken', {'name': name});
+  String get triadAdvisory => _v('triadAdvisory');
+  String get triadOpenEmptyTitle => _v('triadOpenEmptyTitle');
+  String get triadOpenEmptyBody => _v('triadOpenEmptyBody');
+  String get triadClosedEmptyTitle => _v('triadClosedEmptyTitle');
+  String get triadClosedEmptyBody => _v('triadClosedEmptyBody');
+  String get triadOffTitle => _v('triadOffTitle');
+  String get triadOffBody => _v('triadOffBody');
+  String get triadLoadError => _v('triadLoadError');
+  String get triadOfflineBody => _v('triadOfflineBody');
+  String get triadErrSession => _v('triadErrSession');
+  String get triadForbiddenTitle => _v('triadForbiddenTitle');
+  String get triadForbiddenBody => _v('triadForbiddenBody');
+  String get triadNotFoundTitle => _v('triadNotFoundTitle');
+  String get triadNotFoundBody => _v('triadNotFoundBody');
+  String get triadErrConflict => _v('triadErrConflict');
+  String get triadErrInvalid => _v('triadErrInvalid');
+  String get triadMoreFailed => _v('triadMoreFailed');
+  String get triadLoadingMore => _v('triadLoadingMore');
+  String get triadRefreshOffline => _v('triadRefreshOffline');
+  String get triadRefreshFailed => _v('triadRefreshFailed');
   // MOBILE-VOLATILITY
   String get volTitle => _v('volTitle');
   String volHomeAbout(String amount) => _f('volHomeAbout', {'amount': amount});

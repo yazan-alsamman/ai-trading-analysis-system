@@ -145,6 +145,18 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.coachSession(sessionId));
   }
 
+  /// MOBILE-TRIAD: صفقات TRIAD من قسمها بتبويب Signals
+  Future<void> pushTriad() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.triad);
+  }
+
+  /// MOBILE-TRIAD: تفاصيل صفقة TRIAD
+  Future<void> pushTriadSetup(String setupId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.triadSetup(setupId));
+  }
+
   /// MOBILE-TRADER-REPORT: "صفقاتي" من كرت "تحليل صفقاتي" بتبويب Signals
   Future<void> pushMyTrades() async {
     if (!_claimPush()) return;
