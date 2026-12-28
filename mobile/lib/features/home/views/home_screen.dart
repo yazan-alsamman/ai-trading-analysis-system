@@ -14,6 +14,8 @@ import '../../../core/widgets/low_data_suggestion.dart';
 import '../../../core/widgets/whole_word_title.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../alerts/view_models/alerts_view_model.dart';
+import '../../calendar/view_models/calendar_view_models.dart';
+import '../../calendar/widgets/calendar_home_card.dart';
 import '../../alerts/widgets/set_alert_sheet.dart';
 import '../../markets/data/caching_market_data_repository.dart';
 import '../../markets/data/market_providers.dart';
@@ -30,6 +32,7 @@ import '../widgets/gold_header_card.dart';
 /// من فوق لتحت بس: كرت الذهب (السعر + 24س + حالة السوق)، سطر الـ AI setup (بس
 /// لما في setup حالي)، والرسم مفتوح مباشرة (نوع + مؤشرات + أطر + مستويات)
 /// بياخد الارتفاع الباقي، وزر "Set alert" العائم. ما في شاشة أداة منفصلة.
+/// MOBILE-CALENDAR: كرت التقويم الاقتصادي تحت الرسم مباشرة (الرسم ما بيصغر).
 /// تبويب أساسي: ما في سهم رجوع. السحب للتحديث بيعيد تحميل السعر والرسم.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -48,6 +51,8 @@ class HomeScreen extends ConsumerWidget {
         ..showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.marketRefreshOffline)));
       return;
     }
+    // كرت التقويم بيتحدّث مع السحب كمان (خطأه ما بيوقّف تحديث الذهب)
+    ref.invalidate(calendarNextEventProvider);
     try {
       await ref.read(homeGoldViewModelProvider.notifier).refresh();
     } catch (_) {
@@ -126,12 +131,19 @@ class HomeScreen extends ConsumerWidget {
                 top: AppSpacing.xs,
               ),
               padded(ChartControls(symbol: gold.symbol), top: AppSpacing.lg),
+              // الرسم بيضل ياخد الارتفاع الباقي متل قبل (نفس الحجز تحته)؛ كرت
+              // التقويم بيطلع تحته مباشرة (بيبيّن طرفه فوق الحافة) والصفحة بتنزل له
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.sm, gutter, alertsAvailable ? fabReserve : AppSpacing.lg),
+                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.sm, gutter, 0),
                 sliver: _ChartFill(
                   instrument: gold,
                   bottomReserve: alertsAvailable ? fabReserve : AppSpacing.lg,
                 ),
+              ),
+              // MOBILE-CALENDAR: المدخل الوحيد للتقويم الاقتصادي، ملاصق لرسم الذهب
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(gutter, 0, gutter, alertsAvailable ? fabReserve : AppSpacing.lg),
+                sliver: const SliverToBoxAdapter(child: CalendarHomeCard()),
               ),
             ],
     );

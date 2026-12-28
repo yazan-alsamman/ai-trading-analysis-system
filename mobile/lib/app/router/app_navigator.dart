@@ -227,6 +227,18 @@ extension AppNavigator on BuildContext {
 
   Future<void> pushNotifications() => _router.push<void>(AppRoutes.notifications);
 
+  /// MOBILE-CALENDAR: التقويم الاقتصادي (كرت الـ Home)
+  Future<void> pushCalendar() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.calendar);
+  }
+
+  /// تفاصيل حدث (من القائمة)
+  Future<void> pushCalendarEvent(String eventKey) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.calendarEvent(eventKey));
+  }
+
   /// R10a: ضغطة إشعار هاتف بلا شاشة إلها → صندوق الإشعارات (تبويب Home، فوق جذره)
   void goToNotifications() => _router.go(AppRoutes.notifications);
 

@@ -133,6 +133,10 @@ abstract final class AppRoutes {
 
   static const String notifications = '$home/notifications';
 
+  /// MOBILE-CALENDAR: التقويم الاقتصادي (من كرت الـ Home) وتفاصيل حدث منه
+  static const String calendar = '$home/calendar';
+  static String calendarEvent(String eventKey) => '$calendar/${_segment(eventKey)}';
+
   static String newsDetail(String articleId) => '$community/news/${_segment(articleId)}';
 
   /// N1: قارئ المقال الأصلي (شاشة كاملة على الجذر، فوق صفحة الخبر)
