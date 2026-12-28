@@ -90,6 +90,7 @@ final class ApiClient {
 
   /// `multipart/form-data` ([fields] نصوص، [files] ملفات). [timeout] بيغيّر
   /// مهلة الإرسال والاستلام لهالطلب بس (مثلًا [longRequestTimeout]).
+  /// [onSendProgress]: تقدّم الرفع (MOBILE-TRADER-REPORT: "جارٍ الرفع" ← "جارٍ التحليل").
   Future<T> multipart<T>(
     String path, {
     Map<String, Object?> fields = const {},
@@ -99,6 +100,7 @@ final class ApiClient {
     required JsonDecoder<T> decode,
     Options? options,
     CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
   }) {
     final form = FormData();
     for (final entry in fields.entries) {
@@ -120,7 +122,10 @@ final class ApiClient {
       sendTimeout: timeout ?? base.sendTimeout,
       receiveTimeout: timeout ?? base.receiveTimeout,
     );
-    return _send(() => dio.request<Object?>(path, data: form, options: opts, cancelToken: cancelToken), decode);
+    return _send(
+      () => dio.request<Object?>(path, data: form, options: opts, cancelToken: cancelToken, onSendProgress: onSendProgress),
+      decode,
+    );
   }
 
   Future<T> _send<T>(Future<Response<Object?>> Function() request, JsonDecoder<T> decode) async {

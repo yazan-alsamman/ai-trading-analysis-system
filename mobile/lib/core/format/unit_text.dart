@@ -110,6 +110,12 @@ class UnitText {
   /// Y2: "7 days" / "7 أيام"
   String days(int n) => l10n.unitDays(iso(Formatters.grouped(n.toDouble(), decimals: 0)));
 
+  /// MOBILE-TRADER-REPORT: "1.2 MB" / "1.2 ميغابايت" (خانة عشرية وحدة بالأكتر)
+  String megabytes(double mb) => l10n.unitMegabytes(iso(Formatters.trimZeros(mb.toStringAsFixed(1))));
+
+  /// MOBILE-TRADER-REPORT: "10 seconds" / "10 ثانية"
+  String seconds(int n) => l10n.unitSeconds(iso(Formatters.grouped(n.toDouble(), decimals: 0)));
+
   /// عبارات مكتملة بـ " · " (كل عبارة بتضل كاملة)
   static String join(Iterable<String> phrases) => phrases.where((p) => p.isNotEmpty).join(kPhraseSeparator);
 }
