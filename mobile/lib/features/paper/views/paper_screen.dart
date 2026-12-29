@@ -281,7 +281,8 @@ class _PaperScreenState extends ConsumerState<PaperScreen> {
   }
 }
 
-/// كرت البطل: الحقوق (أكبر رقم) + "دولار افتراضي"، العائد وربح اليوم
+/// كرت البطل: الحقوق (أكبر رقم) + "USD" (متل المربعات؛ "افتراضي" بالملاحظة فوق)،
+/// العائد وربح اليوم
 class _HeroCard extends StatelessWidget {
   const _HeroCard({required this.account, required this.live});
 
@@ -295,11 +296,11 @@ class _HeroCard extends StatelessWidget {
     final c = context.colors;
     final spoken = [
       l10n.paperEquity,
-      stripBidiIsolates(unit.money(live.equity, account.currency)),
+      stripBidiIsolates(paperMoney(unit, live.equity, account.currency)),
       l10n.paperReturn,
       stripBidiIsolates(unit.signedPercent(live.returnPct)),
       l10n.paperToday,
-      stripBidiIsolates(unit.money(live.todayPnl, account.currency, signed: true)),
+      stripBidiIsolates(paperMoney(unit, live.todayPnl, account.currency, signed: true)),
     ].join(', ');
     return Semantics(
       container: true,
@@ -317,7 +318,7 @@ class _HeroCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.xs),
-            PaperAmount(number: paperGrouped(live.equity), word: l10n.paperVirtualUsd),
+            PaperAmount(number: paperGrouped(live.equity), word: paperCurrencyCode(account.currency)),
             const SizedBox(height: AppSpacing.sm),
             Wrap(
               spacing: AppSpacing.lg,

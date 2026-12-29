@@ -96,6 +96,135 @@ int paperPrecisionFor(WidgetRef ref, PaperInstrumentRef? instrument) {
   return (price: position.currentPrice, pnl: position.unrealizedPnl);
 }
 
+/// "1:100" لشريحة / سطر: بلا علامات عزل (الـ Text نفسه LTR). علامات العزل
+/// بخط الأرقام كانت بتنقص قياس العرض والشريحة بتقص آخر حرف ("1:10").
+String paperLeverageText(AppLocalizations l10n, int leverage) => l10n.unitLeverage('$leverage');
+
+/// رمز العملة اللاتيني لجانب رقم كبير ("USD")
+String paperCurrencyCode(String currency) => UnitText.currencyCode(currency);
+
+// ── الأوراق (bottom sheets) ──────────────────────────────────
+
+/// كل أوراق الميزة: فوق شريط التنقّل السفلي (الـ navigator الجذري)، تحت الـ
+/// safe area، والإطار [PaperSheetFrame] بيرفعها فوق الكيبورد
+Future<T?> showPaperSheet<T>(BuildContext context, WidgetBuilder builder) => showModalBottomSheet<T>(
+      context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      sheetAnimationStyle: context.reduceMotion ? AnimationStyle.noAnimation : null,
+      builder: builder,
+    );
+
+/// رأس الورقة: عنوان + «إلغاء» ظاهر (نفس رأس أوراق التطبيق: عنوان ممتد + فعل
+/// 48 dp على الطرف)
+class PaperSheetHeader extends StatelessWidget {
+  const PaperSheetHeader({super.key, required this.title, this.closeLabel, this.onClose});
+
+  final String title;
+
+  /// الافتراضي «إلغاء»؛ ورقة عرض بس (بلا إدخال) بتمرّر «إغلاق»
+  final String? closeLabel;
+
+  /// الافتراضي يسكّر الورقة؛ null = معطّل وقت الإرسال
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: Semantics(header: true, child: Text(title, style: context.textTheme.titleMedium)),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        TextButton(
+          key: const ValueKey('paper-sheet-close'),
+          onPressed: onClose,
+          style: TextButton.styleFrom(minimumSize: const Size.square(AppSizes.minTap)),
+          child: Text(closeLabel ?? l10n.cancel),
+        ),
+      ],
+    );
+  }
+}
+
+/// إطار الورقة: الرأس فوق، المحتوى بيتمرّر بالنص، والأفعال [actions] مثبّتة تحت
+/// (ظاهرة دايمًا، حتى مع الكيبورد: الإطار كله فوق الـ view insets)
+class PaperSheetFrame extends StatelessWidget {
+  const PaperSheetFrame({
+    super.key,
+    required this.title,
+    required this.body,
+    this.actions = const [],
+    this.closeLabel,
+    this.closeEnabled = true,
+  });
+
+  final String title;
+  final Widget body;
+  final List<Widget> actions;
+  final String? closeLabel;
+  final bool closeEnabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: PaperSheetHeader(
+                title: title,
+                closeLabel: closeLabel,
+                onClose: closeEnabled ? () => Navigator.of(context).pop() : null,
+              ),
+            ),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.xs,
+                  AppSpacing.lg,
+                  actions.isEmpty ? AppSpacing.lg : AppSpacing.sm,
+                ),
+                child: body,
+              ),
+            ),
+            if (actions.isNotEmpty)
+              DecoratedBox(
+                decoration: BoxDecoration(border: Border(top: BorderSide(color: context.colors.hairline))),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.md),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < actions.length; i++) ...[
+                        if (i > 0) const SizedBox(height: AppSpacing.xs),
+                        actions[i],
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 // ── المكوّنات ────────────────────────────────────────────────
 
 /// "أموال افتراضية للتدريب فقط" (لون المحاكاة، سطر واحد بأعلى الشاشة والتذكرة)

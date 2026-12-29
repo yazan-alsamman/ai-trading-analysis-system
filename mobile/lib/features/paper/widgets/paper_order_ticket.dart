@@ -28,12 +28,7 @@ Future<bool> showPaperOrderTicket(
   required Future<PaperOrder> Function(PaperOrderDraft draft) place,
   PaperAccount? account,
 }) async {
-  final order = await showModalBottomSheet<PaperOrder>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    builder: (context) => _Ticket(place: place, account: account),
-  );
+  final order = await showPaperSheet<PaperOrder>(context, (context) => _Ticket(place: place, account: account));
   if (order == null || !context.mounted) return false;
   final l10n = AppLocalizations.of(context)!;
   ScaffoldMessenger.of(context)
@@ -96,16 +91,13 @@ class _TicketState extends ConsumerState<_Ticket> {
 
   String _issueText(AppLocalizations l10n, UnitText unit, PaperTicketIssue issue, PaperLotRules rules) => switch (issue) {
         PaperTicketIssue.lotsMissing => l10n.paperErrLotsMissing,
-        PaperTicketIssue.lotsOutOfRange =>
-          l10n.paperErrLotsRange(min: unit.lotsValue(rules.min), max: unit.lotsValue(rules.max)),
+        PaperTicketIssue.lotsOutOfRange => l10n.paperErrLotsRange(min: unit.lotsValue(rules.min), max: unit.lotsValue(rules.max)),
         PaperTicketIssue.lotsStep => l10n.paperErrLotsStep(unit.lotsValue(rules.step)),
         PaperTicketIssue.priceMissing => l10n.paperErrPriceMissing,
         PaperTicketIssue.priceWrongSide => _ruleText(l10n),
         PaperTicketIssue.noPrice => l10n.paperErrNoLivePrice,
-        PaperTicketIssue.stopLossWrongSide =>
-          _side == PaperSide.buy ? l10n.paperErrStopBelow : l10n.paperErrStopAbove,
-        PaperTicketIssue.takeProfitWrongSide =>
-          _side == PaperSide.buy ? l10n.paperErrTargetAbove : l10n.paperErrTargetBelow,
+        PaperTicketIssue.stopLossWrongSide => _side == PaperSide.buy ? l10n.paperErrStopBelow : l10n.paperErrStopAbove,
+        PaperTicketIssue.takeProfitWrongSide => _side == PaperSide.buy ? l10n.paperErrTargetAbove : l10n.paperErrTargetBelow,
       };
 
   /// قاعدة الجهة للحد / الإيقاف بكلمات ("حد الشراء تحت السعر الحالي")
@@ -167,9 +159,8 @@ class _TicketState extends ConsumerState<_Ticket> {
             reference: reference,
           );
     final entry = _type.pending ? price : reference;
-    final margin = account == null
-        ? null
-        : paperMarginPreview(spec: gold?.spec, entry: entry, lots: lots, leverage: account.leverage);
+    final margin =
+        account == null ? null : paperMarginPreview(spec: gold?.spec, entry: entry, lots: lots, leverage: account.leverage);
     final short = margin != null && account != null && margin > account.freeMargin;
     final draft = gold == null || lots == null
         ? null
@@ -183,132 +174,140 @@ class _TicketState extends ConsumerState<_Ticket> {
             takeProfit: target,
           );
 
-    final Widget body = _review && draft != null
-        ? _Confirm(
-            draft: draft,
-            symbol: gold!.symbol,
-            precision: precision,
-            entry: entry,
-            margin: margin,
-            currency: currency,
-            sending: _sending,
-            onBack: () => setState(() => _review = false),
-            onConfirm: () => _send(draft),
-          )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l10n.paperTicketTitle, style: context.textTheme.titleMedium),
-              const SizedBox(height: AppSpacing.xs),
-              const PaperVirtualNote(),
-              const SizedBox(height: AppSpacing.md),
-              SegmentedButton<PaperSide>(
-                segments: [
-                  ButtonSegment(value: PaperSide.buy, label: Text(l10n.paperBuy), icon: const Icon(Icons.north_east_rounded)),
-                  ButtonSegment(value: PaperSide.sell, label: Text(l10n.paperSell), icon: const Icon(Icons.south_east_rounded)),
-                ],
-                selected: {_side},
-                showSelectedIcon: false,
-                onSelectionChanged: (v) => setState(() => _side = v.first),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              SegmentedButton<PaperOrderType>(
-                segments: [
-                  for (final t in PaperOrderType.values) ButtonSegment(value: t, label: Text(paperTypeLabel(l10n, t))),
-                ],
-                selected: {_type},
-                showSelectedIcon: false,
-                onSelectionChanged: (v) => setState(() => _type = v.first),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                reference == null
-                    ? l10n.paperNoLivePrice
-                    : l10n.paperCurrentPrice(paperPrice(unit, reference, precision)),
-                style: context.textTheme.bodySmall!.copyWith(color: c.fg2),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              _LotsField(
-                controller: _lots,
-                rules: rules,
-                onChanged: () => setState(() {}),
-              ),
-              if (_type.pending) ...[
-                const SizedBox(height: AppSpacing.sm),
-                AppTextField(
-                  label: l10n.paperPrice,
-                  controller: _price,
-                  helper: _ruleText(l10n),
-                  errorText: _tried && (issue == PaperTicketIssue.priceMissing || issue == PaperTicketIssue.priceWrongSide)
-                      ? _issueText(l10n, unit, issue!, rules)
-                      : null,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ],
-              const SizedBox(height: AppSpacing.sm),
-              AppTextField(
-                label: l10n.paperStopLossOptional,
-                controller: _stop,
-                errorText: _tried && issue == PaperTicketIssue.stopLossWrongSide ? _issueText(l10n, unit, issue!, rules) : null,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                onChanged: (_) => setState(() {}),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppTextField(
-                label: l10n.paperTakeProfitOptional,
-                controller: _target,
-                errorText: _tried && issue == PaperTicketIssue.takeProfitWrongSide ? _issueText(l10n, unit, issue!, rules) : null,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                onChanged: (_) => setState(() {}),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              if (margin != null)
-                Text(
-                  l10n.paperMarginPreview(
-                    margin: unit.money(margin, currency),
-                    free: unit.money(account!.freeMargin, currency),
-                  ),
-                  style: context.textTheme.bodySmall!.copyWith(color: short ? c.danger : c.fg2),
-                ),
-              if (short) Text(l10n.paperErrInsufficientMargin, style: context.textTheme.bodySmall!.copyWith(color: c.danger)),
-              if (_tried && issue != null && _inlineFieldless(issue)) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Text(_issueText(l10n, unit, issue, rules), style: context.textTheme.bodySmall!.copyWith(color: c.danger)),
-              ],
-              if (_error != null) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Semantics(
-                  liveRegion: true,
-                  child: Text(_error!, style: context.textTheme.bodySmall!.copyWith(color: c.danger)),
-                ),
-              ],
-              const SizedBox(height: AppSpacing.md),
-              AppButton(
-                label: l10n.paperReview,
-                expand: true,
-                onPressed: () {
-                  if (issue != null || draft == null) {
-                    setState(() => _tried = true);
-                    return;
-                  }
-                  setState(() {
-                    _error = null;
-                    _review = true;
-                  });
-                },
-              ),
-            ],
-          );
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
-          child: body,
+    if (_review && draft != null) {
+      return PaperSheetFrame(
+        title: l10n.paperConfirmTitle,
+        closeEnabled: !_sending,
+        body: _Confirm(
+          draft: draft,
+          symbol: gold!.symbol,
+          precision: precision,
+          entry: entry,
+          margin: margin,
+          currency: currency,
         ),
+        actions: [
+          AppButton(
+            label: draft.side == PaperSide.buy ? l10n.paperConfirmBuy : l10n.paperConfirmSell,
+            loading: _sending,
+            onPressed: _sending ? null : () => _send(draft),
+            expand: true,
+          ),
+          AppButton.ghost(
+            label: l10n.paperEdit,
+            onPressed: _sending ? null : () => setState(() => _review = false),
+            expand: true,
+          ),
+        ],
+      );
+    }
+
+    return PaperSheetFrame(
+      title: l10n.paperTicketTitle,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const PaperVirtualNote(),
+          const SizedBox(height: AppSpacing.md),
+          SegmentedButton<PaperSide>(
+            segments: [
+              ButtonSegment(value: PaperSide.buy, label: Text(l10n.paperBuy), icon: const Icon(Icons.north_east_rounded)),
+              ButtonSegment(value: PaperSide.sell, label: Text(l10n.paperSell), icon: const Icon(Icons.south_east_rounded)),
+            ],
+            selected: {_side},
+            showSelectedIcon: false,
+            onSelectionChanged: (v) => setState(() => _side = v.first),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SegmentedButton<PaperOrderType>(
+            segments: [
+              for (final t in PaperOrderType.values) ButtonSegment(value: t, label: Text(paperTypeLabel(l10n, t))),
+            ],
+            selected: {_type},
+            showSelectedIcon: false,
+            onSelectionChanged: (v) => setState(() => _type = v.first),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            reference == null ? l10n.paperNoLivePrice : l10n.paperCurrentPrice(paperPrice(unit, reference, precision)),
+            style: context.textTheme.bodySmall!.copyWith(color: c.fg2),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          _LotsField(
+            controller: _lots,
+            rules: rules,
+            onChanged: () => setState(() {}),
+          ),
+          if (_type.pending) ...[
+            const SizedBox(height: AppSpacing.sm),
+            AppTextField(
+              label: l10n.paperPrice,
+              controller: _price,
+              helper: _ruleText(l10n),
+              errorText: _tried && (issue == PaperTicketIssue.priceMissing || issue == PaperTicketIssue.priceWrongSide)
+                  ? _issueText(l10n, unit, issue!, rules)
+                  : null,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.sm),
+          AppTextField(
+            label: l10n.paperStopLossOptional,
+            controller: _stop,
+            errorText: _tried && issue == PaperTicketIssue.stopLossWrongSide ? _issueText(l10n, unit, issue!, rules) : null,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          AppTextField(
+            label: l10n.paperTakeProfitOptional,
+            controller: _target,
+            errorText: _tried && issue == PaperTicketIssue.takeProfitWrongSide ? _issueText(l10n, unit, issue!, rules) : null,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (margin != null)
+            Text(
+              l10n.paperMarginPreview(
+                margin: paperMoney(unit, margin, currency),
+                free: paperMoney(unit, account!.freeMargin, currency),
+              ),
+              style: context.textTheme.bodySmall!.copyWith(color: short ? c.danger : c.fg2),
+            ),
+          if (short) Text(l10n.paperErrInsufficientMargin, style: context.textTheme.bodySmall!.copyWith(color: c.danger)),
+          if (_tried && issue != null && _inlineFieldless(issue)) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(_issueText(l10n, unit, issue, rules), style: context.textTheme.bodySmall!.copyWith(color: c.danger)),
+          ],
+          if (_error != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Semantics(
+              liveRegion: true,
+              child: Text(_error!, style: context.textTheme.bodySmall!.copyWith(color: c.danger)),
+            ),
+          ],
+        ],
       ),
+      actions: [
+        AppButton(
+          key: const ValueKey('paper-ticket-review'),
+          label: l10n.paperReview,
+          expand: true,
+          onPressed: () {
+            if (issue != null || draft == null) {
+              setState(() => _tried = true);
+              return;
+            }
+            FocusScope.of(context).unfocus();
+            setState(() {
+              _error = null;
+              _review = true;
+            });
+          },
+        ),
+      ],
     );
   }
 
@@ -385,7 +384,8 @@ class _LotsField extends StatelessWidget {
   }
 }
 
-/// خطوة التأكيد: ملخّص الأمر + "أموال افتراضية، ما في وسيط" + تأكيد / تعديل
+/// خطوة التأكيد: ملخّص الأمر + "أموال افتراضية، ما في وسيط" (تأكيد / تعديل
+/// مثبّتين تحت بالإطار)
 class _Confirm extends StatelessWidget {
   const _Confirm({
     required this.draft,
@@ -394,9 +394,6 @@ class _Confirm extends StatelessWidget {
     required this.entry,
     required this.margin,
     required this.currency,
-    required this.sending,
-    required this.onBack,
-    required this.onConfirm,
   });
 
   final PaperOrderDraft draft;
@@ -405,9 +402,6 @@ class _Confirm extends StatelessWidget {
   final double? entry;
   final double? margin;
   final String currency;
-  final bool sending;
-  final VoidCallback onBack;
-  final VoidCallback onConfirm;
 
   @override
   Widget build(BuildContext context) {
@@ -417,8 +411,6 @@ class _Confirm extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.paperConfirmTitle, style: context.textTheme.titleMedium),
-        const SizedBox(height: AppSpacing.sm),
         PaperVirtualNote(text: l10n.paperConfirmVirtual),
         const SizedBox(height: AppSpacing.md),
         PaperDetailLine(label: l10n.paperInstrument, value: unit.symbol(symbol)),
@@ -436,15 +428,6 @@ class _Confirm extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(l10n.paperMarketFillNote, style: context.textTheme.bodySmall),
         ],
-        const SizedBox(height: AppSpacing.md),
-        AppButton(
-          label: draft.side == PaperSide.buy ? l10n.paperConfirmBuy : l10n.paperConfirmSell,
-          loading: sending,
-          onPressed: sending ? null : onConfirm,
-          expand: true,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        AppButton.ghost(label: l10n.paperEdit, onPressed: sending ? null : onBack, expand: true),
       ],
     );
   }

@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:trading_app/app/router/navigator_key.dart';
 import 'package:trading_app/core/format/unit_text.dart';
 import 'package:trading_app/core/network/api_exception.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
@@ -15,6 +17,7 @@ import 'package:trading_app/features/paper/data/paper_repository.dart';
 import 'package:trading_app/features/paper/models/paper_models.dart';
 import 'package:trading_app/features/paper/views/paper_screen.dart';
 import 'package:trading_app/features/paper/widgets/paper_parts.dart';
+import 'package:trading_app/features/paper/widgets/paper_sheets.dart';
 import 'package:trading_app/features/signals/views/signals_screen.dart';
 import 'package:trading_app/l10n/app_localizations.dart';
 
@@ -52,6 +55,7 @@ Future<FakePaperServer> _pump(
   WidgetTester tester, {
   FakePaperServer? server,
   Widget? home,
+  String? route,
   String locale = 'en',
   String theme = 'light',
   double height = 1400,
@@ -61,7 +65,7 @@ Future<FakePaperServer> _pump(
   await tester.pumpWidget(const SizedBox());
   usePhoneSize(tester, height: height);
   await tester.pumpWidget(await testScope(
-    TestApp(home: home ?? const PaperScreen()),
+    route != null ? TestApp(initialRoute: route) : TestApp(home: home ?? const PaperScreen()),
     locale: locale,
     prefs: {themeModeStorageKey: theme},
     overrides: [paperRepositoryProvider.overrideWithValue(s), ...overrides],
@@ -74,6 +78,7 @@ double _goldPrice(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(PaperScreen))).read(quoteProvider('XAU/USD'))!.price;
 
 Future<void> _openTicket(WidgetTester tester, AppLocalizations l10n) async {
+  await scrollTo(tester, find.text(l10n.paperNewOrder));
   await tester.tap(find.text(l10n.paperNewOrder));
   await tester.pumpAndSettle();
 }
@@ -95,7 +100,9 @@ void main() {
         expect(find.text(l10n.paperTitle), findsOneWidget);
         expect(find.text(l10n.paperVirtualNote), findsOneWidget);
         expect(find.text(l10n.paperVirtualPill), findsOneWidget);
-        expect(find.text(l10n.paperVirtualUsd), findsOneWidget);
+        // نفس الرمز بالبطل والمربعات: "USD"؛ "افتراضي" بملاحظة وحدة فوق بس
+        expect(find.text('USD'), findsOneWidget, reason: 'hero word = the same code as the tiles');
+        expect(find.textContaining(locale == 'ar' ? 'دولار افتراضي' : 'virtual USD'), findsNothing);
         expect(find.text('10,100'), findsOneWidget, reason: 'equity, big number alone in the numeric font');
         expect(find.text(l10n.paperBalance), findsOneWidget);
         expect(find.text(l10n.paperFreeMargin), findsOneWidget);
@@ -471,5 +478,174 @@ void main() {
       expect(find.byTooltip(en.paperHomeOrder), findsNothing);
       expect(find.text(en.setAlert), findsOneWidget);
     });
+  });
+  // ── بعد تجربة الهاتف: الأوراق فوق شريط التنقّل، الزر مثبّت، «إلغاء»، الرافعة، العملة
+  group('phone-test fixes', () {
+    const close = ValueKey('paper-sheet-close');
+    const review = ValueKey('paper-ticket-review');
+
+    /// الزر كامل ضمن الشاشة، فوق [bottom]، والضغطة بتوصله هو (مش لشريط التنقّل)
+    void expectReachable(WidgetTester tester, Finder finder, {required double bottom}) {
+      final rect = tester.getRect(finder);
+      expect(rect.top, greaterThanOrEqualTo(0));
+      expect(rect.bottom, lessThanOrEqualTo(bottom + 0.01));
+      expect(finder.hitTestable(), findsOneWidget);
+    }
+
+    for (final locale in ['en', 'ar']) {
+      testWidgets('ticket over the bottom nav bar: «Review order» visible and tappable without scrolling ($locale)',
+          (tester) async {
+        final l10n = _l10n(locale);
+        await _pump(tester, route: '/signals/paper', locale: locale, height: 812);
+        expect(find.byType(NavigationBar), findsOneWidget, reason: 'the shell nav bar is on screen');
+        await _openTicket(tester, l10n);
+        // فوق الشريط: على الـ navigator الجذري، والشريط ما بيستقبل ضغطة وهي مفتوحة
+        expect(Navigator.of(tester.element(find.byKey(review))), same(appNavigatorKey.currentState));
+        expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+        expectReachable(tester, find.byKey(review), bottom: 812);
+        expect(find.byKey(close), findsOneWidget);
+        expect(find.text(l10n.cancel), findsWidgets);
+        await tester.tap(find.byKey(review));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.paperConfirmTitle), findsOneWidget);
+        expectReachable(tester, find.text(l10n.paperConfirmBuy), bottom: 812);
+        expect(find.byKey(close), findsOneWidget, reason: 'close also on the review step');
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('keyboard open: the pinned button stays above it and tappable', (tester) async {
+      await _pump(tester, route: '/signals/paper', height: 812);
+      await _openTicket(tester, en);
+      await tester.tap(find.descendant(of: find.widgetWithText(AppTextField, en.paperLots), matching: find.byType(TextField)));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 320);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+      expectReachable(tester, find.byKey(review), bottom: 812 - 320);
+      expectReachable(tester, find.byKey(close), bottom: 812 - 320);
+      await tester.tap(find.byKey(review));
+      await tester.pumpAndSettle();
+      expect(find.text(en.paperConfirmTitle), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('keyboard open at text scale 2.0 (ar): button still reachable, no overflow', (tester) async {
+      useLargeText(tester);
+      await _pump(tester, route: '/signals/paper', locale: 'ar', height: 812);
+      await _openTicket(tester, ar);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 320);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+      expectReachable(tester, find.byKey(review), bottom: 812 - 320);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('every sheet has a visible close action that closes it', (tester) async {
+      final closeLabel = const DefaultMaterialLocalizations().closeButtonLabel;
+      await _pump(tester, route: '/signals/paper', height: 1400);
+
+      Future<void> closeSheet(String label, Finder sheetMarker) async {
+        expect(sheetMarker, findsWidgets);
+        final button = find.byKey(close);
+        expect(Navigator.of(tester.element(button)), same(appNavigatorKey.currentState), reason: 'root navigator');
+        expectReachable(tester, button, bottom: 1400);
+        expect(find.descendant(of: button, matching: find.text(label)), findsOneWidget);
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(button, findsNothing);
+      }
+
+      // التذكرة (خطوة الإدخال وخطوة المراجعة)
+      await _openTicket(tester, en);
+      await closeSheet(en.cancel, find.text(en.paperTicketTitle));
+      await _openTicket(tester, en);
+      await tester.tap(find.byKey(review));
+      await tester.pumpAndSettle();
+      await closeSheet(en.cancel, find.text(en.paperConfirmTitle));
+      // صفقة مفتوحة (وقف / هدف + سكّر)
+      await tester.tap(find.textContaining(en.paperEntryAt('2400.00')));
+      await tester.pumpAndSettle();
+      await closeSheet(en.cancel, find.text(en.paperEditLevels));
+      // أمر معلّق: «Close» (مش «Cancel» جنب «Cancel order»)
+      await tester.tap(find.text(en.paperTabPending('1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining(en.paperTypeLimit));
+      await tester.pumpAndSettle();
+      await closeSheet(closeLabel, find.text(en.paperCancelOrder));
+      // صفقة مسكّرة (عرض بس)
+      await tester.tap(find.text(en.paperTabHistory));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining(en.paperReasonTakeProfit));
+      await tester.pumpAndSettle();
+      await closeSheet(closeLabel, find.text(en.paperClosedBy));
+      // الإعدادات (الرافعة + إعادة الضبط)
+      await tester.tap(find.byTooltip(en.paperSettings));
+      await tester.pumpAndSettle();
+      expectReachable(tester, find.text(en.paperReset).last, bottom: 1400);
+      await closeSheet(en.cancel, find.text(en.paperLeverage));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('confirm dialogs (close position, reset) open above the nav bar with Cancel', (tester) async {
+      await _pump(tester, route: '/signals/paper', height: 1400);
+      await tester.tap(find.textContaining(en.paperEntryAt('2400.00')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(en.paperClosePosition));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expectReachable(tester, find.descendant(of: find.byType(AlertDialog), matching: find.text(en.cancel)), bottom: 1400);
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text(en.cancel)));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text(en.paperEditLevels), findsOneWidget, reason: 'cancel keeps the sheet');
+    });
+
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('leverage chips show the whole ratio, LTR, in RTL at text scale $scale', (tester) async {
+        if (scale != 1.0) useLargeText(tester, scale: scale);
+        await _pump(tester, server: _server(empty: true), locale: 'ar');
+        await tester.tap(find.byTooltip(ar.paperSettings));
+        await tester.pumpAndSettle();
+        for (final v in kPaperLeverages) {
+          final chip = find.byKey(ValueKey('paper-leverage-$v'));
+          expect(chip, findsOneWidget);
+          final label = find.descendant(of: chip, matching: find.text('1:$v'));
+          expect(label, findsOneWidget, reason: 'plain "1:$v" (no isolate marks in the numeric font)');
+          final paragraph = tester.renderObject<RenderParagraph>(find.descendant(of: label, matching: find.byType(RichText)));
+          expect(paragraph.textDirection, TextDirection.ltr);
+          expect(paragraph.didExceedMaxLines, isFalse);
+          expect(paragraph.size.width, greaterThanOrEqualTo(paragraph.getMaxIntrinsicWidth(double.infinity) - 0.01),
+              reason: '1:$v is not clipped');
+          final rect = tester.getRect(chip);
+          expect(rect.left, greaterThanOrEqualTo(0));
+          expect(rect.right, lessThanOrEqualTo(375));
+          // التسمية جوّا الشريحة بالكامل
+          final text = tester.getRect(label);
+          expect(text.left, greaterThanOrEqualTo(rect.left));
+          expect(text.right, lessThanOrEqualTo(rect.right));
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    for (final locale in ['en', 'ar']) {
+      testWidgets('currency: USD on hero, tiles, ticket and review; one virtual note on top ($locale)', (tester) async {
+        final l10n = _l10n(locale);
+        await _pump(tester, locale: locale);
+        expect(find.text(l10n.paperVirtualNote), findsOneWidget);
+        expect(find.text('USD'), findsOneWidget, reason: 'hero');
+        expect(find.textContaining('10,000 USD'), findsWidgets, reason: 'balance tile');
+        await _openTicket(tester, l10n);
+        final preview = find.textContaining('≈');
+        expect(preview, findsOneWidget);
+        final previewText = tester.widget<Text>(preview).data!;
+        expect(previewText, contains('USD'));
+        if (locale == 'ar') expect(previewText, isNot(contains('دولار')));
+        await tester.tap(find.byKey(review));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('USD'), findsWidgets, reason: 'margin on the review step');
+        expect(find.textContaining(locale == 'ar' ? 'دولار افتراضي' : 'virtual USD'), findsNothing);
+      });
+    }
   });
 }

@@ -20,7 +20,9 @@ double? _parse(TextEditingController c) {
 Future<bool> paperConfirm(BuildContext context, {required String title, required String body, required String action}) async =>
     await showDialog<bool>(
       context: context,
+      useRootNavigator: true,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(title),
         content: Text(body),
         actions: [
@@ -35,20 +37,7 @@ void _snack(ScaffoldMessengerState messenger, String text) => messenger
   ..hideCurrentSnackBar()
   ..showSnackBar(SnackBar(content: Text(text)));
 
-Future<T?> _sheet<T>(BuildContext context, Widget child) => showModalBottomSheet<T>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
-            child: child,
-          ),
-        ),
-      ),
-    );
+Future<T?> _sheet<T>(BuildContext context, Widget child) => showPaperSheet<T>(context, (_) => child);
 
 // ── صفقة ─────────────────────────────────────────────────────
 
@@ -112,7 +101,8 @@ class _PositionSheetState extends ConsumerState<_PositionSheet> {
 
   Future<void> _close() async {
     final l10n = AppLocalizations.of(context)!;
-    final ok = await paperConfirm(context, title: l10n.paperCloseTitle, body: l10n.paperCloseBody, action: l10n.paperClosePosition);
+    final ok =
+        await paperConfirm(context, title: l10n.paperCloseTitle, body: l10n.paperCloseBody, action: l10n.paperClosePosition);
     if (!ok || !mounted) return;
     await _run((vm) => vm.closePosition(widget.position.id), l10n.paperClosed);
   }
@@ -129,60 +119,14 @@ class _PositionSheetState extends ConsumerState<_PositionSheet> {
     final live = paperLiveValues(ref, p, portfolio?.fetchedAt ?? DateTime.now().toUtc());
     String price(double? v) => v == null ? l10n.paperNone : paperPrice(unit, v, precision);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          UnitText.join([paperSideLabel(l10n, p.side), unit.lots(p.lots), if (p.instrument != null) unit.symbol(p.instrument!.symbol)]),
-          style: context.textTheme.titleMedium,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        PaperDetailLine(label: l10n.paperEntry, value: price(p.entryPrice)),
+    return PaperSheetFrame(
+      title: UnitText.join(
+          [paperSideLabel(l10n, p.side), unit.lots(p.lots), if (p.instrument != null) unit.symbol(p.instrument!.symbol)]),
+      // المسكّرة عرض بس: «إغلاق»؛ المفتوحة فيها إدخال: «إلغاء»
+      closeLabel: p.open ? null : MaterialLocalizations.of(context).closeButtonLabel,
+      closeEnabled: !_busy,
+      actions: [
         if (p.open) ...[
-          PaperDetailLine(label: l10n.paperCurrent, value: price(live.price), numeric: live.price != null),
-          PaperDetailLine(
-            label: l10n.paperOpenPnl,
-            value: live.pnl == null ? l10n.paperNone : paperMoney(unit, live.pnl!, currency, signed: true),
-            valueColor: paperPnlColor(context, live.pnl),
-            numeric: live.pnl != null,
-          ),
-          PaperDetailLine(label: l10n.paperMargin, value: paperMoney(unit, p.margin, currency)),
-          PaperDetailLine(label: l10n.paperOpenedAt, value: paperDateTime(context, p.openedAt)),
-          const SizedBox(height: AppSpacing.md),
-          Text(l10n.paperEditLevels, style: context.textTheme.labelLarge),
-          const SizedBox(height: AppSpacing.xxs),
-          Text(l10n.paperLevelsHint, style: context.textTheme.bodySmall),
-          const SizedBox(height: AppSpacing.sm),
-          AppTextField(
-            label: l10n.paperStopLoss,
-            controller: _stop,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          AppTextField(
-            label: l10n.paperTakeProfit,
-            controller: _target,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          ),
-        ] else ...[
-          PaperDetailLine(label: l10n.paperExit, value: price(p.closePrice), numeric: p.closePrice != null),
-          PaperDetailLine(
-            label: l10n.paperResult,
-            value: p.pnl == null ? l10n.paperNone : paperMoney(unit, p.pnl!, currency, signed: true),
-            valueColor: paperPnlColor(context, p.pnl),
-            numeric: p.pnl != null,
-          ),
-          PaperDetailLine(label: l10n.paperCost, value: paperMoney(unit, p.cost, currency)),
-          PaperDetailLine(label: l10n.paperClosedBy, value: paperCloseReasonLabel(l10n, p.closeReason), numeric: false),
-          PaperDetailLine(label: l10n.paperOpenedAt, value: paperDateTime(context, p.openedAt)),
-          if (p.closedAt != null) PaperDetailLine(label: l10n.paperClosedAt, value: paperDateTime(context, p.closedAt!)),
-        ],
-        if (_error != null) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Semantics(liveRegion: true, child: Text(_error!, style: context.textTheme.bodySmall!.copyWith(color: c.danger))),
-        ],
-        if (p.open) ...[
-          const SizedBox(height: AppSpacing.md),
           AppButton(
             label: l10n.paperSaveLevels,
             loading: _busy,
@@ -194,10 +138,58 @@ class _PositionSheetState extends ConsumerState<_PositionSheet> {
                       l10n.paperLevelsSaved,
                     ),
           ),
-          const SizedBox(height: AppSpacing.xs),
           AppButton.secondary(label: l10n.paperClosePosition, expand: true, onPressed: _busy ? null : _close),
         ],
       ],
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PaperDetailLine(label: l10n.paperEntry, value: price(p.entryPrice)),
+          if (p.open) ...[
+            PaperDetailLine(label: l10n.paperCurrent, value: price(live.price), numeric: live.price != null),
+            PaperDetailLine(
+              label: l10n.paperOpenPnl,
+              value: live.pnl == null ? l10n.paperNone : paperMoney(unit, live.pnl!, currency, signed: true),
+              valueColor: paperPnlColor(context, live.pnl),
+              numeric: live.pnl != null,
+            ),
+            PaperDetailLine(label: l10n.paperMargin, value: paperMoney(unit, p.margin, currency)),
+            PaperDetailLine(label: l10n.paperOpenedAt, value: paperDateTime(context, p.openedAt)),
+            const SizedBox(height: AppSpacing.md),
+            Text(l10n.paperEditLevels, style: context.textTheme.labelLarge),
+            const SizedBox(height: AppSpacing.xxs),
+            Text(l10n.paperLevelsHint, style: context.textTheme.bodySmall),
+            const SizedBox(height: AppSpacing.sm),
+            AppTextField(
+              label: l10n.paperStopLoss,
+              controller: _stop,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            AppTextField(
+              label: l10n.paperTakeProfit,
+              controller: _target,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            ),
+          ] else ...[
+            PaperDetailLine(label: l10n.paperExit, value: price(p.closePrice), numeric: p.closePrice != null),
+            PaperDetailLine(
+              label: l10n.paperResult,
+              value: p.pnl == null ? l10n.paperNone : paperMoney(unit, p.pnl!, currency, signed: true),
+              valueColor: paperPnlColor(context, p.pnl),
+              numeric: p.pnl != null,
+            ),
+            PaperDetailLine(label: l10n.paperCost, value: paperMoney(unit, p.cost, currency)),
+            PaperDetailLine(label: l10n.paperClosedBy, value: paperCloseReasonLabel(l10n, p.closeReason), numeric: false),
+            PaperDetailLine(label: l10n.paperOpenedAt, value: paperDateTime(context, p.openedAt)),
+            if (p.closedAt != null) PaperDetailLine(label: l10n.paperClosedAt, value: paperDateTime(context, p.closedAt!)),
+          ],
+          if (_error != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Semantics(liveRegion: true, child: Text(_error!, style: context.textTheme.bodySmall!.copyWith(color: c.danger))),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -222,7 +214,8 @@ class _OrderSheetState extends ConsumerState<_OrderSheet> {
 
   Future<void> _cancel() async {
     final l10n = AppLocalizations.of(context)!;
-    final ok = await paperConfirm(context, title: l10n.paperCancelTitle, body: l10n.paperCancelBody, action: l10n.paperCancelOrder);
+    final ok =
+        await paperConfirm(context, title: l10n.paperCancelTitle, body: l10n.paperCancelBody, action: l10n.paperCancelOrder);
     if (!ok || !mounted) return;
     setState(() {
       _busy = true;
@@ -250,35 +243,39 @@ class _OrderSheetState extends ConsumerState<_OrderSheet> {
     final o = widget.order;
     final precision = paperPrecisionFor(ref, o.instrument);
     String price(double? v) => v == null ? l10n.paperNone : paperPrice(unit, v, precision);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(UnitText.join([paperOrderKind(l10n, o.side, o.type), unit.lots(o.lots)]), style: context.textTheme.titleMedium),
-        const SizedBox(height: AppSpacing.sm),
-        PaperDetailLine(label: l10n.paperStatus, value: paperStatusLabel(l10n, o.status), numeric: false),
-        if (o.status == PaperOrderStatus.rejected)
-          PaperDetailLine(label: l10n.paperRejectReason, value: paperRejectText(l10n, o.rejectReason), numeric: false),
-        if (o.type.pending) PaperDetailLine(label: l10n.paperPrice, value: price(o.price)),
-        if (o.fillPrice != null) PaperDetailLine(label: l10n.paperFillPrice, value: price(o.fillPrice)),
-        PaperDetailLine(label: l10n.paperStopLoss, value: price(o.stopLoss), numeric: o.stopLoss != null),
-        PaperDetailLine(label: l10n.paperTakeProfit, value: price(o.takeProfit), numeric: o.takeProfit != null),
-        PaperDetailLine(label: l10n.paperPlacedAt, value: paperDateTime(context, o.createdAt)),
-        if (o.status == PaperOrderStatus.pending) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Text(l10n.paperPendingHint, style: context.textTheme.bodySmall),
-        ],
-        if (_error != null) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Semantics(
-            liveRegion: true,
-            child: Text(_error!, style: context.textTheme.bodySmall!.copyWith(color: context.colors.danger)),
-          ),
-        ],
-        if (o.status == PaperOrderStatus.pending) ...[
-          const SizedBox(height: AppSpacing.md),
+    return PaperSheetFrame(
+      title: UnitText.join([paperOrderKind(l10n, o.side, o.type), unit.lots(o.lots)]),
+      // ورقة عرض: «إغلاق» (مش «إلغاء» جنب «إلغاء الأمر»)
+      closeLabel: MaterialLocalizations.of(context).closeButtonLabel,
+      closeEnabled: !_busy,
+      actions: [
+        if (o.status == PaperOrderStatus.pending)
           AppButton.secondary(label: l10n.paperCancelOrder, loading: _busy, expand: true, onPressed: _busy ? null : _cancel),
-        ],
       ],
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PaperDetailLine(label: l10n.paperStatus, value: paperStatusLabel(l10n, o.status), numeric: false),
+          if (o.status == PaperOrderStatus.rejected)
+            PaperDetailLine(label: l10n.paperRejectReason, value: paperRejectText(l10n, o.rejectReason), numeric: false),
+          if (o.type.pending) PaperDetailLine(label: l10n.paperPrice, value: price(o.price)),
+          if (o.fillPrice != null) PaperDetailLine(label: l10n.paperFillPrice, value: price(o.fillPrice)),
+          PaperDetailLine(label: l10n.paperStopLoss, value: price(o.stopLoss), numeric: o.stopLoss != null),
+          PaperDetailLine(label: l10n.paperTakeProfit, value: price(o.takeProfit), numeric: o.takeProfit != null),
+          PaperDetailLine(label: l10n.paperPlacedAt, value: paperDateTime(context, o.createdAt)),
+          if (o.status == PaperOrderStatus.pending) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(l10n.paperPendingHint, style: context.textTheme.bodySmall),
+          ],
+          if (_error != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Semantics(
+              liveRegion: true,
+              child: Text(_error!, style: context.textTheme.bodySmall!.copyWith(color: context.colors.danger)),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -348,57 +345,67 @@ class _SettingsSheetState extends ConsumerState<_SettingsSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final unit = UnitText(l10n);
     final c = context.colors;
     final account = ref.watch(paperPortfolioProvider).valueOrNull?.account;
-    if (account == null) return const SizedBox.shrink();
+    if (account == null) return PaperSheetFrame(title: l10n.paperSettings, body: const SizedBox.shrink());
     _balance ??= TextEditingController(text: UnitText.lotsNumber(account.initialBalance));
     final locked = !account.canChangeLeverage;
     final options = {...kPaperLeverages, account.leverage}.toList()..sort();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(l10n.paperSettings, style: context.textTheme.titleMedium),
-        const SizedBox(height: AppSpacing.md),
-        Text(l10n.paperLeverage, style: context.textTheme.labelLarge),
-        const SizedBox(height: AppSpacing.xxs),
-        Text(locked ? l10n.paperLeverageLocked : l10n.paperLeverageHint, style: context.textTheme.bodySmall),
-        const SizedBox(height: AppSpacing.sm),
-        Wrap(
-          spacing: AppSpacing.xs,
-          runSpacing: AppSpacing.xs,
-          children: [
-            for (final v in options)
-              ChoiceChip(
-                label: Text(unit.leverage(v.toDouble()), style: context.type.numSmall),
-                selected: v == account.leverage,
-                showCheckmark: false,
-                materialTapTargetSize: MaterialTapTargetSize.padded,
-                onSelected: locked || _busy || v == account.leverage
-                    ? null
-                    : (_) => _run((vm) => vm.setLeverage(v), l10n.paperLeverageSaved),
-              ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xl),
-        Text(l10n.paperResetSection, style: context.textTheme.labelLarge),
-        const SizedBox(height: AppSpacing.xxs),
-        Text(l10n.paperResetHint, style: context.textTheme.bodySmall),
-        const SizedBox(height: AppSpacing.sm),
-        AppTextField(
-          label: l10n.paperStartBalance,
-          controller: _balance,
-          helper: l10n.paperStartBalanceHelp,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        ),
-        if (_error != null) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Semantics(liveRegion: true, child: Text(_error!, style: context.textTheme.bodySmall!.copyWith(color: c.danger))),
-        ],
-        const SizedBox(height: AppSpacing.md),
+    return PaperSheetFrame(
+      title: l10n.paperSettings,
+      closeEnabled: !_busy,
+      actions: [
         AppButton.secondary(label: l10n.paperReset, loading: _busy, expand: true, onPressed: _busy ? null : _reset),
       ],
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.paperLeverage, style: context.textTheme.labelLarge),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(locked ? l10n.paperLeverageLocked : l10n.paperLeverageHint, style: context.textTheme.bodySmall),
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              for (final v in options)
+                ChoiceChip(
+                  key: ValueKey('paper-leverage-$v'),
+                  // بلا علامات عزل: الـ Text نفسه LTR، فالشريحة بتقيس "1:100" كاملة
+                  label: Text(
+                    paperLeverageText(l10n, v),
+                    style: context.type.numSmall,
+                    textDirection: TextDirection.ltr,
+                    softWrap: false,
+                    overflow: TextOverflow.visible,
+                  ),
+                  selected: v == account.leverage,
+                  showCheckmark: false,
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  onSelected: locked || _busy || v == account.leverage
+                      ? null
+                      : (_) => _run((vm) => vm.setLeverage(v), l10n.paperLeverageSaved),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          Text(l10n.paperResetSection, style: context.textTheme.labelLarge),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(l10n.paperResetHint, style: context.textTheme.bodySmall),
+          const SizedBox(height: AppSpacing.sm),
+          AppTextField(
+            label: l10n.paperStartBalance,
+            controller: _balance,
+            helper: l10n.paperStartBalanceHelp,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Semantics(liveRegion: true, child: Text(_error!, style: context.textTheme.bodySmall!.copyWith(color: c.danger))),
+          ],
+        ],
+      ),
     );
   }
 }

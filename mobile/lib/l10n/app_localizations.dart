@@ -2109,9 +2109,8 @@ class AppLocalizations {
       'paperTitle': 'Practice account',
       'paperLinkHint': 'Practise on live gold prices with virtual dollars',
       'paperOpen': 'Practice account, opens your virtual portfolio',
-      'paperVirtualNote': 'Virtual dollars for practice only. No real money is used and no order is sent to any broker.',
+      'paperVirtualNote': 'Balances are in virtual US dollars (USD) for practice only. No real money is used and no order is sent to any broker.',
       'paperVirtualPill': 'Virtual · Practice',
-      'paperVirtualUsd': 'virtual USD',
       'paperEquity': 'Equity',
       'paperReturn': 'Return',
       'paperToday': 'Today',
@@ -2215,7 +2214,7 @@ class AppLocalizations {
       'paperLeverageSaved': 'Leverage changed.',
       'paperResetSection': 'Reset account',
       'paperResetHint': 'Deletes every practice order and trade and starts again with a new virtual balance.',
-      'paperStartBalance': 'Starting balance (virtual USD)',
+      'paperStartBalance': 'Starting balance (USD)',
       'paperStartBalanceHelp': 'From 100 to 10,000,000',
       'paperReset': 'Reset account',
       'paperResetTitle': 'Reset the practice account?',
@@ -4323,9 +4322,8 @@ class AppLocalizations {
       'paperTitle': 'حساب التدريب',
       'paperLinkHint': 'تدرّب على أسعار الذهب الحية بدولارات افتراضية',
       'paperOpen': 'حساب التدريب، يفتح محفظتك الافتراضية',
-      'paperVirtualNote': 'دولارات افتراضية للتدريب فقط. لا تُستخدم أموال حقيقية ولا يُرسل أي أمر إلى أي وسيط.',
+      'paperVirtualNote': 'الأرصدة بدولارات افتراضية (USD) للتدريب فقط. لا تُستخدم أموال حقيقية، ولا يُرسَل أي أمر إلى أي وسيط.',
       'paperVirtualPill': 'افتراضي · تدريب',
-      'paperVirtualUsd': 'دولار افتراضي',
       'paperEquity': 'الرصيد مع الأرباح المفتوحة',
       'paperReturn': 'العائد',
       'paperToday': 'اليوم',
@@ -4429,7 +4427,7 @@ class AppLocalizations {
       'paperLeverageSaved': 'غُيّرت الرافعة المالية.',
       'paperResetSection': 'إعادة ضبط الحساب',
       'paperResetHint': 'يحذف كل الأوامر والصفقات التدريبية ويبدأ من جديد برصيد افتراضي جديد.',
-      'paperStartBalance': 'الرصيد الابتدائي (دولار افتراضي)',
+      'paperStartBalance': 'الرصيد الابتدائي (USD)',
       'paperStartBalanceHelp': 'من 100 إلى 10,000,000',
       'paperReset': 'إعادة ضبط الحساب',
       'paperResetTitle': 'إعادة ضبط حساب التدريب؟',
@@ -6368,7 +6366,6 @@ class AppLocalizations {
   String get paperOpen => _v('paperOpen');
   String get paperVirtualNote => _v('paperVirtualNote');
   String get paperVirtualPill => _v('paperVirtualPill');
-  String get paperVirtualUsd => _v('paperVirtualUsd');
   String get paperEquity => _v('paperEquity');
   String get paperReturn => _v('paperReturn');
   String get paperToday => _v('paperToday');
