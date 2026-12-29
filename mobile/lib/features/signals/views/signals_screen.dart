@@ -13,6 +13,7 @@ import '../../strategy_lab/widgets/strategy_lab_card.dart';
 import '../../trader_report/data/trader_report_repository.dart';
 import '../../trader_report/widgets/trader_report_link.dart';
 import '../widgets/ai_setups_section.dart';
+import '../../paper/widgets/paper_parts.dart';
 
 /// MOBILE-08: «مقترحات لك» بعد الـ AI setups.
 /// تبويب "Signals" = بيانات حقيقية بس (R7a2؛ G1: التطبيق ذهب بس): الـ AI setups
@@ -64,6 +65,8 @@ class SignalsScreen extends ConsumerWidget {
                   padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, 0),
                   sliver: const SliverToBoxAdapter(child: CoachLink()),
                 ),
+              // MOBILE-PAPER: حساب التدريب، تحت كرت المدرّب مباشرة وبنفس شكله
+              const PracticeAccountSliver(),
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(gutter, AppSpacing.lg, gutter, AppSpacing.xxl),
                 sliver: const SliverToBoxAdapter(child: NotAdviceNotice()),

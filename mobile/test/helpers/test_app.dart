@@ -56,6 +56,8 @@ import 'fake_alerts.dart';
 import 'fake_calendar.dart';
 import 'fake_pre_release.dart';
 import 'fake_volatility.dart';
+import 'fake_paper.dart';
+import 'package:trading_app/features/paper/data/paper_repository.dart';
 import 'fake_api.dart';
 import 'fake_instrument_resolver.dart';
 import 'fake_market.dart';
@@ -260,6 +262,9 @@ Future<ProviderScope> testScope(
       // MOBILE-VOLATILITY: "ما وصل لسّا" بالذاكرة على نفس الوقت الثابت (ولا مرة الشبكة)
       volatilitySourceRepositoryProvider.overrideWith((ref) => FakeVolatilityRepository()),
       volatilityClockProvider.overrideWithValue(() => kTestNow),
+      // MOBILE-PAPER: حساب التدريب مطفي عالخادم افتراضيًا (المداخل مخفية، ولا مرة الشبكة)
+      paperRepositoryProvider.overrideWith((ref) => FakePaperServer.off()),
+      paperClockProvider.overrideWithValue(() => kTestNow),
       // MOBILE-PRE-RELEASE: مطفية عالخادم (الوضع الافتراضي)
       preReleaseRepositoryProvider.overrideWith((ref) => FakePreReleaseRepository()),
       preReleaseClockProvider.overrideWithValue(() => kTestNow),

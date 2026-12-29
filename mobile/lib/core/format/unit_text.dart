@@ -57,10 +57,11 @@ class UnitText {
   }
 
   /// مبلغ برمز العملة لمربع صغير قيمته LTR: "−52.15 USD" / "−52.15 USD"
-  String moneyCode(double amount, String currency, {int decimals = 2, bool signed = false}) {
-    final code = _isUsd(currency) ? 'USD' : currency.trim().toUpperCase();
-    return iso(l10n.unitMoney(_amount(amount, decimals, signed), code));
-  }
+  String moneyCode(double amount, String currency, {int decimals = 2, bool signed = false}) =>
+      iso(l10n.unitMoney(_amount(amount, decimals, signed), currencyCode(currency)));
+
+  /// رمز العملة اللاتيني ("USD"؛ USDT / USDC = USD)
+  static String currencyCode(String currency) => _isUsd(currency) ? 'USD' : currency.trim().toUpperCase();
 
   /// اسم العملة جوّا جملة ("in USD" / "بعملة الدولار")
   String currencyName(String currency) => _isUsd(currency) ? l10n.unitUsdName : iso(currency.trim().toUpperCase());

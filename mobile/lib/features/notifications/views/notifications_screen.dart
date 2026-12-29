@@ -211,6 +211,8 @@ class _Inbox extends ConsumerWidget {
       conversationId: notification.conversationId,
       setupId: notification.setupId,
       signalId: notification.signalId,
+      positionId: notification.positionId,
+      orderId: notification.orderId,
       goldSymbol: notification.symbol != null && catalogInstrument(notification.symbol!) != null,
     );
     openNotificationTarget(context, ref, target).ignore();

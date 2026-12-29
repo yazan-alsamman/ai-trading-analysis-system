@@ -10,6 +10,7 @@ import '../models/push_message.dart';
 /// - [AiSetupTarget] → تفاصيل الـ setup (R7a)
 /// - [StrategySignalTarget] → «إشارات استراتيجياتي» مع تمييز الإشارة (MOBILE-07)
 /// - [ChatTarget] → المحادثة إذا لسّا إلك (`GET /conversations/{id}`، R6c)
+/// - [PaperTradeTarget] → حساب التدريب على الصفقة / الأمر (MOBILE-PAPER)
 /// - [GoldTarget] → تبويب Home (شاشة الذهب، G2)
 /// - [InboxTarget] → من الصندوق: ولا شي (بس مقروء)؛ من Push ([fromPush]):
 ///   صندوق الإشعارات. محادثة ما بتنفتح من Push → الصندوق كمان.
@@ -27,6 +28,8 @@ Future<void> openNotificationTarget(
     case ChatTarget(:final conversationId):
       final opened = await _openChat(context, ref, conversationId);
       if (!opened && fromPush && context.mounted) context.goToNotifications();
+    case PaperTradeTarget(:final positionId, :final orderId):
+      await context.pushPaper(positionId: positionId, orderId: orderId);
     case GoldTarget():
       context.goToGold();
     case InboxTarget():

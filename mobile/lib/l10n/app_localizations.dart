@@ -2303,6 +2303,157 @@ class AppLocalizations {
       'recoFitOpen': 'Opens it in the Strategy lab',
       'recoFromForYou': 'From “For you”',
       'recoSignalNotInList': 'That signal isn’t in the latest list.',
+      // MOBILE-PAPER
+      'paperTitle': 'Practice account',
+      'paperLinkHint': 'Practise on live gold prices with virtual dollars',
+      'paperOpen': 'Practice account, opens your virtual portfolio',
+      'paperVirtualNote': 'Balances are in virtual US dollars (USD) for practice only. No real money is used and no order is sent to any broker.',
+      'paperVirtualPill': 'Virtual · Practice',
+      'paperEquity': 'Equity',
+      'paperReturn': 'Return',
+      'paperToday': 'Today',
+      'paperBalance': 'Balance',
+      'paperOpenPnl': 'Open P/L',
+      'paperRealizedPnl': 'Realized P/L',
+      'paperMarginUsed': 'Margin used',
+      'paperFreeMargin': 'Free margin',
+      'paperMarginLevel': 'Margin level',
+      'paperNewOrder': 'New practice order',
+      'paperHomeOrder': 'Practice order (virtual money)',
+      'paperTabOpen': 'Open ({count})',
+      'paperTabPending': 'Pending ({count})',
+      'paperTabHistory': 'History',
+      'paperOpenEmpty': 'No open practice trades. Place a practice order to start.',
+      'paperPendingEmpty': 'No pending orders.',
+      'paperHistoryEmpty': 'No closed trades yet.',
+      'paperMoreFailed': 'Couldn\'t load more trades.',
+      'paperLoadingMore': 'Loading more trades',
+      'paperRefreshOffline': 'You\'re offline. The account will update when you reconnect.',
+      'paperRefreshFailed': 'Couldn\'t refresh the practice account.',
+      'paperLoadFailed': 'Couldn\'t load the practice account.',
+      'paperOfflineBody': 'The practice account will load when you reconnect.',
+      'paperUnavailableTitle': 'Practice account is unavailable',
+      'paperUnavailableBody': 'The practice account is turned off on the server for now. Please try again later.',
+      'paperFocusMissing': 'This practice trade is no longer available.',
+      'paperBuy': 'Buy',
+      'paperSell': 'Sell',
+      'paperTypeMarket': 'Market',
+      'paperTypeLimit': 'Limit',
+      'paperTypeStop': 'Stop',
+      'paperStatusPending': 'Pending',
+      'paperStatusFilled': 'Filled',
+      'paperStatusCancelled': 'Cancelled',
+      'paperStatusRejected': 'Rejected',
+      'paperReasonManual': 'Closed manually',
+      'paperReasonStopLoss': 'Stop loss reached',
+      'paperReasonTakeProfit': 'Take profit reached',
+      'paperReasonReset': 'Closed by account reset',
+      'paperTicketTitle': 'Practice order',
+      'paperCurrentPrice': 'Current price {price}',
+      'paperNoLivePrice': 'No live price right now (the market may be closed).',
+      'paperLots': 'Lots',
+      'paperLotsLess': 'Decrease lots',
+      'paperLotsMore': 'Increase lots',
+      'paperLotsRules': 'Min {min} · step {step} · max {max}',
+      'paperPrice': 'Order price',
+      'paperStopLoss': 'Stop loss',
+      'paperTakeProfit': 'Take profit',
+      'paperStopLossOptional': 'Stop loss (optional)',
+      'paperTakeProfitOptional': 'Take profit (optional)',
+      'paperRuleLimitBuy': 'A buy limit must be below the current price.',
+      'paperRuleLimitSell': 'A sell limit must be above the current price.',
+      'paperRuleStopBuy': 'A buy stop must be above the current price.',
+      'paperRuleStopSell': 'A sell stop must be below the current price.',
+      'paperMarginPreview': 'Required margin ≈ {margin} · free margin {free}',
+      'paperReview': 'Review order',
+      'paperConfirmTitle': 'Confirm practice order',
+      'paperConfirmVirtual': 'This is a practice order with virtual money. No real money is used and nothing is sent to a broker.',
+      'paperInstrument': 'Instrument',
+      'paperOrder': 'Order',
+      'paperApproxEntry': 'Approximate entry',
+      'paperMarginRequired': 'Required margin',
+      'paperMarketFillNote': 'A market order fills at the latest price, which may differ slightly from the one shown.',
+      'paperConfirmBuy': 'Place practice buy',
+      'paperConfirmSell': 'Place practice sell',
+      'paperEdit': 'Edit order',
+      'paperNone': '—',
+      'paperOrderFilled': 'Practice order filled. The position is open.',
+      'paperOrderPlaced': 'Practice order placed. It waits for its price.',
+      'paperEntry': 'Entry',
+      'paperCurrent': 'Current price',
+      'paperExit': 'Exit',
+      'paperResult': 'Result',
+      'paperCost': 'Trading cost',
+      'paperClosedBy': 'Closed by',
+      'paperMargin': 'Margin',
+      'paperOpenedAt': 'Opened',
+      'paperClosedAt': 'Closed',
+      'paperPlacedAt': 'Placed',
+      'paperEditLevels': 'Stop loss and take profit',
+      'paperLevelsHint': 'Leave a field empty to remove it.',
+      'paperSaveLevels': 'Save levels',
+      'paperLevelsSaved': 'Levels saved.',
+      'paperClosePosition': 'Close trade',
+      'paperCloseTitle': 'Close this practice trade?',
+      'paperCloseBody': 'It closes at the latest price. The result is virtual.',
+      'paperClosed': 'Practice trade closed.',
+      'paperStatus': 'Status',
+      'paperRejectReason': 'Reason',
+      'paperFillPrice': 'Fill price',
+      'paperPendingHint': 'It fills when the price reaches the order price (checked every minute).',
+      'paperCancelOrder': 'Cancel order',
+      'paperCancelTitle': 'Cancel this order?',
+      'paperCancelBody': 'The pending practice order will be removed.',
+      'paperCancelled': 'Order cancelled.',
+      'paperSettings': 'Account settings',
+      'paperLeverage': 'Leverage',
+      'paperLeverageHint': 'Applies to new practice trades.',
+      'paperLeverageLocked': 'Can be changed only when no trade is open.',
+      'paperLeverageSaved': 'Leverage changed.',
+      'paperResetSection': 'Reset account',
+      'paperResetHint': 'Deletes every practice order and trade and starts again with a new virtual balance.',
+      'paperStartBalance': 'Starting balance (USD)',
+      'paperStartBalanceHelp': 'From 100 to 10,000,000',
+      'paperReset': 'Reset account',
+      'paperResetTitle': 'Reset the practice account?',
+      'paperResetBody': 'All practice orders, trades and history will be deleted. This can\'t be undone.',
+      'paperResetDone': 'Practice account reset.',
+      'paperErrBalanceRange': 'The starting balance must be between 100 and 10,000,000.',
+      'paperErrLotsMissing': 'Please enter the lots.',
+      'paperErrLotsRange': 'Lots must be between {min} and {max}.',
+      'paperErrLotsStep': 'Lots must be a multiple of {step}.',
+      'paperErrPriceMissing': 'Please enter the order price.',
+      'paperErrNoLivePrice': 'There is no live price now. A limit or stop order can be placed instead.',
+      'paperErrStopBelow': 'For a buy, the stop loss must be below the entry.',
+      'paperErrStopAbove': 'For a sell, the stop loss must be above the entry.',
+      'paperErrTargetAbove': 'For a buy, the take profit must be above the entry.',
+      'paperErrTargetBelow': 'For a sell, the take profit must be below the entry.',
+      'paperErrMarketClosed': 'There is no live price now (the market is closed). A limit or stop order can be placed instead.',
+      'paperErrNoPrice': 'This instrument has no price data yet.',
+      'paperErrTooManyPositions': 'The limit of open practice trades has been reached.',
+      'paperErrTooManyOrders': 'The limit of pending practice orders has been reached.',
+      'paperErrInvalidLots': 'This lot size is not allowed for the instrument.',
+      'paperErrInvalidPrice': 'The order price is on the wrong side of the current price.',
+      'paperErrInvalidStopLoss': 'The stop loss is on the wrong side of the entry.',
+      'paperErrInvalidTakeProfit': 'The take profit is on the wrong side of the entry.',
+      'paperErrInsufficientMargin': 'Not enough free virtual margin. Lower the lots or raise the leverage.',
+      'paperErrNotTradable': 'This instrument can\'t be used in the practice account.',
+      'paperErrNotPending': 'This order is no longer pending.',
+      'paperErrNotOpen': 'This trade is already closed.',
+      'paperErrInvalidLeverage': 'This leverage is not allowed.',
+      'paperErrSession': 'Your session has ended. Please log in again.',
+      'paperErrForbidden': 'This account can\'t use the practice account.',
+      'paperErrNotFound': 'This practice trade or order no longer exists.',
+      'paperErrConflict': 'Something changed on the server. Please refresh and try again.',
+      'paperErrRejected': 'The server rejected the request. Please check the values.',
+      'paperEntryAt': 'Entry {price}',
+      'paperNowAt': 'Now {price}',
+      'paperSlAt': 'SL {price}',
+      'paperTpAt': 'TP {price}',
+      'paperAtPrice': 'at {price}',
+      'paperEntryExit': '{entry} → {exit}',
+      'paperOpenPnlSpoken': 'open P/L {value}',
+      'paperResultSpoken': 'result {value}',
     },
     'ar': {
       // Common
@@ -4563,6 +4714,157 @@ class AppLocalizations {
       'recoFitOpen': 'تُفتح في مختبر الاستراتيجيات',
       'recoFromForYou': 'من «مقترحات لك»',
       'recoSignalNotInList': 'هذه الإشارة غير موجودة في أحدث قائمة.',
+      // MOBILE-PAPER
+      'paperTitle': 'حساب التدريب',
+      'paperLinkHint': 'تدرّب على أسعار الذهب الحية بدولارات افتراضية',
+      'paperOpen': 'حساب التدريب، يفتح محفظتك الافتراضية',
+      'paperVirtualNote': 'الأرصدة بدولارات افتراضية (USD) للتدريب فقط. لا تُستخدم أموال حقيقية، ولا يُرسَل أي أمر إلى أي وسيط.',
+      'paperVirtualPill': 'افتراضي · تدريب',
+      'paperEquity': 'الرصيد مع الأرباح المفتوحة',
+      'paperReturn': 'العائد',
+      'paperToday': 'اليوم',
+      'paperBalance': 'الرصيد',
+      'paperOpenPnl': 'الربح المفتوح',
+      'paperRealizedPnl': 'الربح المحقّق',
+      'paperMarginUsed': 'الهامش المستخدم',
+      'paperFreeMargin': 'الهامش المتاح',
+      'paperMarginLevel': 'مستوى الهامش',
+      'paperNewOrder': 'أمر تدريبي جديد',
+      'paperHomeOrder': 'أمر تدريبي (أموال افتراضية)',
+      'paperTabOpen': 'المفتوحة ({count})',
+      'paperTabPending': 'المعلّقة ({count})',
+      'paperTabHistory': 'السجل',
+      'paperOpenEmpty': 'لا توجد صفقات تدريبية مفتوحة. يمكن البدء بأمر تدريبي جديد.',
+      'paperPendingEmpty': 'لا توجد أوامر معلّقة.',
+      'paperHistoryEmpty': 'لا توجد صفقات مغلقة بعد.',
+      'paperMoreFailed': 'تعذّر تحميل المزيد من الصفقات.',
+      'paperLoadingMore': 'جارٍ تحميل المزيد من الصفقات',
+      'paperRefreshOffline': 'لا يوجد اتصال. سيُحدَّث الحساب عند عودة الاتصال.',
+      'paperRefreshFailed': 'تعذّر تحديث حساب التدريب.',
+      'paperLoadFailed': 'تعذّر تحميل حساب التدريب.',
+      'paperOfflineBody': 'سيُحمَّل حساب التدريب عند عودة الاتصال.',
+      'paperUnavailableTitle': 'حساب التدريب غير متاح حاليًا',
+      'paperUnavailableBody': 'حساب التدريب متوقف على الخادم حاليًا. يُرجى المحاولة لاحقًا.',
+      'paperFocusMissing': 'لم تعد هذه الصفقة التدريبية متاحة.',
+      'paperBuy': 'شراء',
+      'paperSell': 'بيع',
+      'paperTypeMarket': 'بسعر السوق',
+      'paperTypeLimit': 'محدد السعر',
+      'paperTypeStop': 'إيقاف',
+      'paperStatusPending': 'معلّق',
+      'paperStatusFilled': 'منفَّذ',
+      'paperStatusCancelled': 'ملغى',
+      'paperStatusRejected': 'مرفوض',
+      'paperReasonManual': 'أُغلقت يدويًا',
+      'paperReasonStopLoss': 'بلغت وقف الخسارة',
+      'paperReasonTakeProfit': 'بلغت جني الربح',
+      'paperReasonReset': 'أُغلقت بإعادة ضبط الحساب',
+      'paperTicketTitle': 'أمر تدريبي',
+      'paperCurrentPrice': 'السعر الحالي {price}',
+      'paperNoLivePrice': 'لا يوجد سعر حي الآن (قد تكون السوق مغلقة).',
+      'paperLots': 'اللوتات',
+      'paperLotsLess': 'إنقاص اللوتات',
+      'paperLotsMore': 'زيادة اللوتات',
+      'paperLotsRules': 'الحد الأدنى {min} · الخطوة {step} · الحد الأعلى {max}',
+      'paperPrice': 'سعر الأمر',
+      'paperStopLoss': 'وقف الخسارة',
+      'paperTakeProfit': 'جني الربح',
+      'paperStopLossOptional': 'وقف الخسارة (اختياري)',
+      'paperTakeProfitOptional': 'جني الربح (اختياري)',
+      'paperRuleLimitBuy': 'يجب أن يكون سعر أمر الشراء المحدد أقل من السعر الحالي.',
+      'paperRuleLimitSell': 'يجب أن يكون سعر أمر البيع المحدد أعلى من السعر الحالي.',
+      'paperRuleStopBuy': 'يجب أن يكون سعر أمر الشراء بالإيقاف أعلى من السعر الحالي.',
+      'paperRuleStopSell': 'يجب أن يكون سعر أمر البيع بالإيقاف أقل من السعر الحالي.',
+      'paperMarginPreview': 'الهامش المطلوب ≈ {margin} · الهامش المتاح {free}',
+      'paperReview': 'مراجعة الأمر',
+      'paperConfirmTitle': 'تأكيد الأمر التدريبي',
+      'paperConfirmVirtual': 'هذا أمر تدريبي بأموال افتراضية. لا تُستخدم أموال حقيقية ولا يُرسل أي شيء إلى وسيط.',
+      'paperInstrument': 'الأداة',
+      'paperOrder': 'الأمر',
+      'paperApproxEntry': 'سعر الدخول التقريبي',
+      'paperMarginRequired': 'الهامش المطلوب',
+      'paperMarketFillNote': 'يُنفَّذ أمر السوق بآخر سعر، وقد يختلف قليلًا عن السعر المعروض.',
+      'paperConfirmBuy': 'تنفيذ شراء تدريبي',
+      'paperConfirmSell': 'تنفيذ بيع تدريبي',
+      'paperEdit': 'تعديل الأمر',
+      'paperNone': '—',
+      'paperOrderFilled': 'نُفِّذ الأمر التدريبي وفُتحت الصفقة.',
+      'paperOrderPlaced': 'أُضيف الأمر التدريبي وهو بانتظار بلوغ سعره.',
+      'paperEntry': 'الدخول',
+      'paperCurrent': 'السعر الحالي',
+      'paperExit': 'الخروج',
+      'paperResult': 'النتيجة',
+      'paperCost': 'تكلفة التداول',
+      'paperClosedBy': 'سبب الإغلاق',
+      'paperMargin': 'الهامش',
+      'paperOpenedAt': 'وقت الفتح',
+      'paperClosedAt': 'وقت الإغلاق',
+      'paperPlacedAt': 'وقت الإضافة',
+      'paperEditLevels': 'وقف الخسارة وجني الربح',
+      'paperLevelsHint': 'يُترك الحقل فارغًا لإزالته.',
+      'paperSaveLevels': 'حفظ المستويات',
+      'paperLevelsSaved': 'حُفظت المستويات.',
+      'paperClosePosition': 'إغلاق الصفقة',
+      'paperCloseTitle': 'إغلاق هذه الصفقة التدريبية؟',
+      'paperCloseBody': 'تُغلق بآخر سعر، والنتيجة افتراضية.',
+      'paperClosed': 'أُغلقت الصفقة التدريبية.',
+      'paperStatus': 'الحالة',
+      'paperRejectReason': 'السبب',
+      'paperFillPrice': 'سعر التنفيذ',
+      'paperPendingHint': 'يُنفَّذ عند بلوغ السعر سعرَ الأمر (يُفحص كل دقيقة).',
+      'paperCancelOrder': 'إلغاء الأمر',
+      'paperCancelTitle': 'إلغاء هذا الأمر؟',
+      'paperCancelBody': 'سيُحذف الأمر التدريبي المعلّق.',
+      'paperCancelled': 'أُلغي الأمر.',
+      'paperSettings': 'إعدادات الحساب',
+      'paperLeverage': 'الرافعة المالية',
+      'paperLeverageHint': 'تُطبَّق على الصفقات التدريبية الجديدة.',
+      'paperLeverageLocked': 'لا يمكن تغييرها إلا عند عدم وجود صفقات مفتوحة.',
+      'paperLeverageSaved': 'غُيّرت الرافعة المالية.',
+      'paperResetSection': 'إعادة ضبط الحساب',
+      'paperResetHint': 'يحذف كل الأوامر والصفقات التدريبية ويبدأ من جديد برصيد افتراضي جديد.',
+      'paperStartBalance': 'الرصيد الابتدائي (USD)',
+      'paperStartBalanceHelp': 'من 100 إلى 10,000,000',
+      'paperReset': 'إعادة ضبط الحساب',
+      'paperResetTitle': 'إعادة ضبط حساب التدريب؟',
+      'paperResetBody': 'ستُحذف كل الأوامر والصفقات التدريبية وسجلها، ولا يمكن التراجع عن ذلك.',
+      'paperResetDone': 'أُعيد ضبط حساب التدريب.',
+      'paperErrBalanceRange': 'يجب أن يكون الرصيد الابتدائي بين 100 و10,000,000.',
+      'paperErrLotsMissing': 'يُرجى إدخال اللوتات.',
+      'paperErrLotsRange': 'يجب أن تكون اللوتات بين {min} و{max}.',
+      'paperErrLotsStep': 'يجب أن تكون اللوتات من مضاعفات {step}.',
+      'paperErrPriceMissing': 'يُرجى إدخال سعر الأمر.',
+      'paperErrNoLivePrice': 'لا يوجد سعر حي الآن. يمكن استخدام أمر محدد السعر أو أمر إيقاف بدلًا من ذلك.',
+      'paperErrStopBelow': 'في الشراء، يجب أن يكون وقف الخسارة أقل من سعر الدخول.',
+      'paperErrStopAbove': 'في البيع، يجب أن يكون وقف الخسارة أعلى من سعر الدخول.',
+      'paperErrTargetAbove': 'في الشراء، يجب أن يكون جني الربح أعلى من سعر الدخول.',
+      'paperErrTargetBelow': 'في البيع، يجب أن يكون جني الربح أقل من سعر الدخول.',
+      'paperErrMarketClosed': 'لا يوجد سعر حي الآن (السوق مغلقة). يمكن استخدام أمر محدد السعر أو أمر إيقاف بدلًا من ذلك.',
+      'paperErrNoPrice': 'لا تتوفر بيانات أسعار لهذه الأداة بعد.',
+      'paperErrTooManyPositions': 'بُلغ الحد الأعلى للصفقات التدريبية المفتوحة.',
+      'paperErrTooManyOrders': 'بُلغ الحد الأعلى للأوامر التدريبية المعلّقة.',
+      'paperErrInvalidLots': 'حجم اللوتات هذا غير مسموح لهذه الأداة.',
+      'paperErrInvalidPrice': 'سعر الأمر في الجهة الخطأ من السعر الحالي.',
+      'paperErrInvalidStopLoss': 'وقف الخسارة في الجهة الخطأ من سعر الدخول.',
+      'paperErrInvalidTakeProfit': 'جني الربح في الجهة الخطأ من سعر الدخول.',
+      'paperErrInsufficientMargin': 'الهامش الافتراضي المتاح غير كافٍ. يُرجى تقليل اللوتات أو رفع الرافعة المالية.',
+      'paperErrNotTradable': 'لا يمكن استخدام هذه الأداة في حساب التدريب.',
+      'paperErrNotPending': 'لم يعد هذا الأمر معلّقًا.',
+      'paperErrNotOpen': 'هذه الصفقة مغلقة بالفعل.',
+      'paperErrInvalidLeverage': 'هذه الرافعة المالية غير مسموحة.',
+      'paperErrSession': 'انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.',
+      'paperErrForbidden': 'لا يتيح هذا الحساب استخدام حساب التدريب.',
+      'paperErrNotFound': 'لم تعد هذه الصفقة أو هذا الأمر التدريبي موجودًا.',
+      'paperErrConflict': 'تغيّر شيء على الخادم. يُرجى التحديث والمحاولة مجددًا.',
+      'paperErrRejected': 'رفض الخادم الطلب. يُرجى مراجعة القيم.',
+      'paperEntryAt': 'الدخول {price}',
+      'paperNowAt': 'الآن {price}',
+      'paperSlAt': 'الوقف {price}',
+      'paperTpAt': 'الهدف {price}',
+      'paperAtPrice': 'عند {price}',
+      'paperEntryExit': '{entry} ← {exit}',
+      'paperOpenPnlSpoken': 'الربح المفتوح {value}',
+      'paperResultSpoken': 'النتيجة {value}',
     },
   };
 
@@ -6473,6 +6775,158 @@ class AppLocalizations {
   String get calRefreshOffline => _v('calRefreshOffline');
   String get calRefreshFailed => _v('calRefreshFailed');
   String get calOpenEventHint => _v('calOpenEventHint');
+
+  // MOBILE-PAPER
+  String get paperTitle => _v('paperTitle');
+  String get paperLinkHint => _v('paperLinkHint');
+  String get paperOpen => _v('paperOpen');
+  String get paperVirtualNote => _v('paperVirtualNote');
+  String get paperVirtualPill => _v('paperVirtualPill');
+  String get paperEquity => _v('paperEquity');
+  String get paperReturn => _v('paperReturn');
+  String get paperToday => _v('paperToday');
+  String get paperBalance => _v('paperBalance');
+  String get paperOpenPnl => _v('paperOpenPnl');
+  String get paperRealizedPnl => _v('paperRealizedPnl');
+  String get paperMarginUsed => _v('paperMarginUsed');
+  String get paperFreeMargin => _v('paperFreeMargin');
+  String get paperMarginLevel => _v('paperMarginLevel');
+  String get paperNewOrder => _v('paperNewOrder');
+  String get paperHomeOrder => _v('paperHomeOrder');
+  String paperTabOpen(String count) => _f('paperTabOpen', {'count': count});
+  String paperTabPending(String count) => _f('paperTabPending', {'count': count});
+  String get paperTabHistory => _v('paperTabHistory');
+  String get paperOpenEmpty => _v('paperOpenEmpty');
+  String get paperPendingEmpty => _v('paperPendingEmpty');
+  String get paperHistoryEmpty => _v('paperHistoryEmpty');
+  String get paperMoreFailed => _v('paperMoreFailed');
+  String get paperLoadingMore => _v('paperLoadingMore');
+  String get paperRefreshOffline => _v('paperRefreshOffline');
+  String get paperRefreshFailed => _v('paperRefreshFailed');
+  String get paperLoadFailed => _v('paperLoadFailed');
+  String get paperOfflineBody => _v('paperOfflineBody');
+  String get paperUnavailableTitle => _v('paperUnavailableTitle');
+  String get paperUnavailableBody => _v('paperUnavailableBody');
+  String get paperFocusMissing => _v('paperFocusMissing');
+  String get paperBuy => _v('paperBuy');
+  String get paperSell => _v('paperSell');
+  String get paperTypeMarket => _v('paperTypeMarket');
+  String get paperTypeLimit => _v('paperTypeLimit');
+  String get paperTypeStop => _v('paperTypeStop');
+  String get paperStatusPending => _v('paperStatusPending');
+  String get paperStatusFilled => _v('paperStatusFilled');
+  String get paperStatusCancelled => _v('paperStatusCancelled');
+  String get paperStatusRejected => _v('paperStatusRejected');
+  String get paperReasonManual => _v('paperReasonManual');
+  String get paperReasonStopLoss => _v('paperReasonStopLoss');
+  String get paperReasonTakeProfit => _v('paperReasonTakeProfit');
+  String get paperReasonReset => _v('paperReasonReset');
+  String get paperTicketTitle => _v('paperTicketTitle');
+  String paperCurrentPrice(String price) => _f('paperCurrentPrice', {'price': price});
+  String get paperNoLivePrice => _v('paperNoLivePrice');
+  String get paperLots => _v('paperLots');
+  String get paperLotsLess => _v('paperLotsLess');
+  String get paperLotsMore => _v('paperLotsMore');
+  String paperLotsRules({required String min, required String step, required String max}) => _f('paperLotsRules', {'min': min, 'step': step, 'max': max});
+  String get paperPrice => _v('paperPrice');
+  String get paperStopLoss => _v('paperStopLoss');
+  String get paperTakeProfit => _v('paperTakeProfit');
+  String get paperStopLossOptional => _v('paperStopLossOptional');
+  String get paperTakeProfitOptional => _v('paperTakeProfitOptional');
+  String get paperRuleLimitBuy => _v('paperRuleLimitBuy');
+  String get paperRuleLimitSell => _v('paperRuleLimitSell');
+  String get paperRuleStopBuy => _v('paperRuleStopBuy');
+  String get paperRuleStopSell => _v('paperRuleStopSell');
+  String paperMarginPreview({required String margin, required String free}) => _f('paperMarginPreview', {'margin': margin, 'free': free});
+  String get paperReview => _v('paperReview');
+  String get paperConfirmTitle => _v('paperConfirmTitle');
+  String get paperConfirmVirtual => _v('paperConfirmVirtual');
+  String get paperInstrument => _v('paperInstrument');
+  String get paperOrder => _v('paperOrder');
+  String get paperApproxEntry => _v('paperApproxEntry');
+  String get paperMarginRequired => _v('paperMarginRequired');
+  String get paperMarketFillNote => _v('paperMarketFillNote');
+  String get paperConfirmBuy => _v('paperConfirmBuy');
+  String get paperConfirmSell => _v('paperConfirmSell');
+  String get paperEdit => _v('paperEdit');
+  String get paperNone => _v('paperNone');
+  String get paperOrderFilled => _v('paperOrderFilled');
+  String get paperOrderPlaced => _v('paperOrderPlaced');
+  String get paperEntry => _v('paperEntry');
+  String get paperCurrent => _v('paperCurrent');
+  String get paperExit => _v('paperExit');
+  String get paperResult => _v('paperResult');
+  String get paperCost => _v('paperCost');
+  String get paperClosedBy => _v('paperClosedBy');
+  String get paperMargin => _v('paperMargin');
+  String get paperOpenedAt => _v('paperOpenedAt');
+  String get paperClosedAt => _v('paperClosedAt');
+  String get paperPlacedAt => _v('paperPlacedAt');
+  String get paperEditLevels => _v('paperEditLevels');
+  String get paperLevelsHint => _v('paperLevelsHint');
+  String get paperSaveLevels => _v('paperSaveLevels');
+  String get paperLevelsSaved => _v('paperLevelsSaved');
+  String get paperClosePosition => _v('paperClosePosition');
+  String get paperCloseTitle => _v('paperCloseTitle');
+  String get paperCloseBody => _v('paperCloseBody');
+  String get paperClosed => _v('paperClosed');
+  String get paperStatus => _v('paperStatus');
+  String get paperRejectReason => _v('paperRejectReason');
+  String get paperFillPrice => _v('paperFillPrice');
+  String get paperPendingHint => _v('paperPendingHint');
+  String get paperCancelOrder => _v('paperCancelOrder');
+  String get paperCancelTitle => _v('paperCancelTitle');
+  String get paperCancelBody => _v('paperCancelBody');
+  String get paperCancelled => _v('paperCancelled');
+  String get paperSettings => _v('paperSettings');
+  String get paperLeverage => _v('paperLeverage');
+  String get paperLeverageHint => _v('paperLeverageHint');
+  String get paperLeverageLocked => _v('paperLeverageLocked');
+  String get paperLeverageSaved => _v('paperLeverageSaved');
+  String get paperResetSection => _v('paperResetSection');
+  String get paperResetHint => _v('paperResetHint');
+  String get paperStartBalance => _v('paperStartBalance');
+  String get paperStartBalanceHelp => _v('paperStartBalanceHelp');
+  String get paperReset => _v('paperReset');
+  String get paperResetTitle => _v('paperResetTitle');
+  String get paperResetBody => _v('paperResetBody');
+  String get paperResetDone => _v('paperResetDone');
+  String get paperErrBalanceRange => _v('paperErrBalanceRange');
+  String get paperErrLotsMissing => _v('paperErrLotsMissing');
+  String paperErrLotsRange({required String min, required String max}) => _f('paperErrLotsRange', {'min': min, 'max': max});
+  String paperErrLotsStep(String step) => _f('paperErrLotsStep', {'step': step});
+  String get paperErrPriceMissing => _v('paperErrPriceMissing');
+  String get paperErrNoLivePrice => _v('paperErrNoLivePrice');
+  String get paperErrStopBelow => _v('paperErrStopBelow');
+  String get paperErrStopAbove => _v('paperErrStopAbove');
+  String get paperErrTargetAbove => _v('paperErrTargetAbove');
+  String get paperErrTargetBelow => _v('paperErrTargetBelow');
+  String get paperErrMarketClosed => _v('paperErrMarketClosed');
+  String get paperErrNoPrice => _v('paperErrNoPrice');
+  String get paperErrTooManyPositions => _v('paperErrTooManyPositions');
+  String get paperErrTooManyOrders => _v('paperErrTooManyOrders');
+  String get paperErrInvalidLots => _v('paperErrInvalidLots');
+  String get paperErrInvalidPrice => _v('paperErrInvalidPrice');
+  String get paperErrInvalidStopLoss => _v('paperErrInvalidStopLoss');
+  String get paperErrInvalidTakeProfit => _v('paperErrInvalidTakeProfit');
+  String get paperErrInsufficientMargin => _v('paperErrInsufficientMargin');
+  String get paperErrNotTradable => _v('paperErrNotTradable');
+  String get paperErrNotPending => _v('paperErrNotPending');
+  String get paperErrNotOpen => _v('paperErrNotOpen');
+  String get paperErrInvalidLeverage => _v('paperErrInvalidLeverage');
+  String get paperErrSession => _v('paperErrSession');
+  String get paperErrForbidden => _v('paperErrForbidden');
+  String get paperErrNotFound => _v('paperErrNotFound');
+  String get paperErrConflict => _v('paperErrConflict');
+  String get paperErrRejected => _v('paperErrRejected');
+  String paperEntryAt(String price) => _f('paperEntryAt', {'price': price});
+  String paperNowAt(String price) => _f('paperNowAt', {'price': price});
+  String paperSlAt(String price) => _f('paperSlAt', {'price': price});
+  String paperTpAt(String price) => _f('paperTpAt', {'price': price});
+  String paperAtPrice(String price) => _f('paperAtPrice', {'price': price});
+  String paperEntryExit({required String entry, required String exit}) => _f('paperEntryExit', {'entry': entry, 'exit': exit});
+  String paperOpenPnlSpoken(String value) => _f('paperOpenPnlSpoken', {'value': value});
+  String paperResultSpoken(String value) => _f('paperResultSpoken', {'value': value});
 
 
   // MOBILE-VOLATILITY

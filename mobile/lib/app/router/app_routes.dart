@@ -130,6 +130,16 @@ abstract final class AppRoutes {
       tab == ShellTab.profile ? '$profile/ai-trades' : '$signals/ai-trades';
   static String aiTradeSetup(String setupId, {ShellTab tab = ShellTab.signals}) =>
       '${aiTrades(tab: tab)}/ai-setup/${_segment(setupId)}';
+  /// MOBILE-PAPER: حساب التدريب (`?position=` / `?order=` = إشعار `paper_trade`:
+  /// الشاشة بتفتح الصفقة / الأمر)
+  static const String paper = '$signals/paper';
+  static String paperFocus({String? positionId, String? orderId}) => Uri(
+        path: paper,
+        queryParameters: {
+          if (positionId != null) 'position': positionId,
+          if (orderId != null) 'order': orderId,
+        },
+      ).toString();
 
   /// R7c: مختبر الاستراتيجيات (استراتيجيات الخادم الجاهزة) ونتيجة اختبار منه
   static const String strategyLab = '$signals/strategy-lab';

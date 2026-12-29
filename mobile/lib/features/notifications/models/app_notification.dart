@@ -45,6 +45,8 @@ final class AppNotification {
     this.conversationId,
     this.setupId,
     this.signalId,
+    this.positionId,
+    this.orderId,
   });
 
   final String id;
@@ -70,6 +72,10 @@ final class AppNotification {
   /// MOBILE-07: `data.signal.id` / `data.signal_id` (نوع `signal`): الضغط بيفتح
   /// «إشارات استراتيجياتي» مع تمييز الإشارة
   final String? signalId;
+  /// MOBILE-PAPER: `data.position_id` / `data.order_id` (نوع `paper_trade`): الضغط
+  /// بيفتح الصفقة / الأمر بحساب التدريب
+  final String? positionId;
+  final String? orderId;
 
   bool get isRead => readAt != null;
 
@@ -85,5 +91,7 @@ final class AppNotification {
         conversationId: conversationId,
         setupId: setupId,
         signalId: signalId,
+        positionId: positionId,
+        orderId: orderId,
       );
 }
