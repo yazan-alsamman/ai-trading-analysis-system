@@ -24,7 +24,6 @@ import '../../markets/data/market_providers.dart';
 import '../../markets/data/market_status.dart';
 import '../../markets/widgets/gold_price_status.dart';
 import '../../markets/widgets/market_status_pill.dart';
-import '../../strategy_lab/widgets/strategy_lab_card.dart';
 import '../models/ai_setup_stats.dart';
 import '../view_models/ai_setups_view_model.dart';
 import 'ai_hit_rate_help_sheet.dart';
@@ -39,8 +38,14 @@ import 'ai_setup_widgets.dart';
 
 /// الأقسام كـ sliver (جوّا CustomScrollView تبع التبويب). `aiSetups` مطفي أو
 /// ولا أداة حقيقية = حالة فاضية هادية (ولا setup محاكى أبدًا).
+///
+/// [afterPerformance]: slivers التبويب اللي بتيجي مباشرة بعد "AI performance" وقبل
+/// "Past setups" (بالـ Signals: «مقترحات لك» ثم Strategy lab). بالحالات الفاضية /
+/// التحميل / الخطأ بتطلع تحت الحالة، حتى ما تختفي.
 class AiSetupsSection extends ConsumerWidget {
-  const AiSetupsSection({super.key});
+  const AiSetupsSection({super.key, this.afterPerformance = const []});
+
+  final List<Widget> afterPerformance;
 
   /// السحب للتحديث: الحالي + التاريخ + المتابعة (فشل قسم بيضل بقسمه)
   static Future<void> refresh(WidgetRef ref) async {
@@ -72,20 +77,23 @@ class AiSetupsSection extends ConsumerWidget {
     }
     if (symbols.isEmpty) {
       final resolved = ref.watch(resolvedInstrumentsProvider);
+      final Widget state;
       if (resolved.isLoading && !resolved.hasValue) {
-        return const SliverToBoxAdapter(
+        state = const SliverToBoxAdapter(
           child: LoadingRegion(child: Skeleton(height: AppSpacing.huge * 3, radius: AppRadii.heroCard)),
         );
-      }
-      if (resolved.hasError && !resolved.hasValue) {
-        return SliverToBoxAdapter(
+      } else if (resolved.hasError && !resolved.hasValue) {
+        state = SliverToBoxAdapter(
           child: _InlineError(
             message: l10n.aiSetupsLoadError,
             onRetry: () => ref.invalidate(resolvedInstrumentsProvider),
           ),
         );
+      } else {
+        state = const SliverToBoxAdapter(child: _Unavailable());
       }
-      return const SliverToBoxAdapter(child: _Unavailable());
+      if (afterPerformance.isEmpty) return state;
+      return SliverMainAxisGroup(slivers: [state, ...afterPerformance]);
     }
     return SliverMainAxisGroup(
       slivers: [
@@ -100,8 +108,8 @@ class AiSetupsSection extends ConsumerWidget {
               child: Padding(padding: EdgeInsets.only(top: AppSpacing.xxs), child: AiTradesLink()),
             ),
           SliverToBoxAdapter(child: _Performance(key: ValueKey('ai-performance-$symbol'), symbol: symbol)),
-          // R7c: "Strategy lab" مباشرة تحت "AI performance" (قواعد ثابتة، مش AI)
-          if (i == 0) const SliverToBoxAdapter(child: StrategyLabSection(key: ValueKey('strategy-lab'))),
+          // بعد "AI performance" مباشرة: اللي بيمرّقه التبويب (مرة وحدة، مع أول أداة)
+          if (i == 0) ...afterPerformance,
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
           SliverToBoxAdapter(child: _SectionTitle(l10n.aiPastTitle)),
           _PastSetups(key: ValueKey('ai-past-$symbol'), symbol: symbol),

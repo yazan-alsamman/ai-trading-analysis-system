@@ -19,6 +19,7 @@ import 'package:trading_app/core/widgets/not_advice_notice.dart';
 import 'package:trading_app/features/markets/data/market_status.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
 import 'package:trading_app/features/markets/widgets/price_chart.dart';
+import 'package:trading_app/features/recommendations/widgets/recommendations_section.dart';
 import 'package:trading_app/features/strategy_lab/data/strategy_lab_repository.dart';
 import 'package:trading_app/features/strategy_lab/models/strategy_lab_models.dart';
 import 'package:trading_app/features/strategy_lab/view_models/strategy_lab_providers.dart';
@@ -478,6 +479,10 @@ void main() {
       final lab = tester.getTopLeft(_eyebrow('Strategy lab')).dy;
       final pastTitle = tester.getTopLeft(_eyebrow('Past setups')).dy;
       expect(perf < lab && lab < pastTitle, isTrue);
+      // «مقترحات لك» between AI performance and the lab; one lab entry in the tab
+      final reco = tester.getTopLeft(find.byType(RecommendationsSection, skipOffstage: false)).dy;
+      expect(perf < reco && reco < lab, isTrue);
+      expect(find.byType(StrategyLabSection), findsOneWidget);
       expect(find.text('Rule-based · not AI'), findsOneWidget);
       expect(find.text('Moving average crossover (EMA 9 / 21)'), findsOneWidget);
       expect(find.text('Buy'), findsOneWidget);

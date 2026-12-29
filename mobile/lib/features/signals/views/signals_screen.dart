@@ -17,10 +17,10 @@ import '../../triad/widgets/triad_section.dart';
 import '../widgets/ai_setups_section.dart';
 import '../../paper/widgets/paper_parts.dart';
 
-/// MOBILE-08: «مقترحات لك» بعد الـ AI setups.
-/// تبويب "Signals" = بيانات حقيقية بس (R7a2؛ G1: التطبيق ذهب بس): الـ AI setups
-/// تبع الذهب (كرت الرأس، الحالي، الأداء، السابقة) + كرت المدرّب. السحب للتحديث
-/// بيحدّث الأقسام.
+/// تبويب "Signals" = بيانات حقيقية بس (R7a2؛ G1: التطبيق ذهب بس). الترتيب: كرت
+/// الذهب ← الـ setup الحالي ← AI performance ← «مقترحات لك» (MOBILE-08) ← Strategy
+/// lab (R7c، مدخل واحد بس) ← Past setups ← «تحليل صفقاتي» ← المدرّب ← حساب التدريب
+/// ← TRIAD ← تنبيه "مش نصيحة". السحب للتحديث بيحدّث الأقسام.
 class SignalsScreen extends ConsumerWidget {
   const SignalsScreen({super.key});
 
@@ -57,12 +57,16 @@ class SignalsScreen extends ConsumerWidget {
                 ),
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
-                sliver: const AiSetupsSection(),
-              ),
-              // MOBILE-08: «مقترحات لك» مباشرة بعد قسم الـ AI setups
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.lg, gutter, 0),
-                sliver: const SliverToBoxAdapter(child: RecommendationsSection()),
+                sliver: const AiSetupsSection(
+                  afterPerformance: [
+                    // MOBILE-08: «مقترحات لك» مباشرة بعد "AI performance" وقبل Strategy lab
+                    SliverToBoxAdapter(
+                      child: Padding(padding: EdgeInsets.only(top: AppSpacing.lg), child: RecommendationsSection()),
+                    ),
+                    // R7c: "Strategy lab" (قواعد ثابتة، مش AI) قبل "Past setups"
+                    SliverToBoxAdapter(child: StrategyLabSection(key: ValueKey('strategy-lab'))),
+                  ],
+                ),
               ),
               if (traderReportOn)
                 SliverPadding(

@@ -44,19 +44,21 @@ class TriadSetupScreen extends ConsumerWidget {
             lots: setup.lots,
           ),
         ],
+        // الورقي جنب التجريبي: العنوان بيقول المصدر، فبلا شارة وبلا تكرار
         if (setup.paper case final paper? when setup.resultSource == TriadResultSource.demoAccount) ...[
           gap,
-          _ResultCard(title: l10n.triadPaperResult, result: paper, source: TriadResultSource.paper),
+          _ResultCard(title: l10n.triadPaperResult, result: paper, showR: true),
         ],
         if (setup.result == null && setup.lots != null) ...[
           gap,
-          AppCard(child: _InfoRow(label: l10n.triadSize, value: UnitText(l10n).lots(setup.lots!))),
+          AppCard(child: _InfoRow(label: l10n.triadSize, value: triadKeepTogether(UnitText(l10n).lots(setup.lots!)), kind: _ValueKind.mixed)),
         ],
         if (setup.skippedReason case final reason? when setup.state == TriadState.skipped) ...[
           gap,
-          AppCard(child: _InfoRow(label: l10n.triadSkippedReason, value: reason, numeric: false)),
+          AppCard(child: _InfoRow(label: l10n.triadSkippedReason, value: reason, kind: _ValueKind.text)),
         ],
-        const TriadDisclaimer(),
+        // مصدر هالصفقة بس ("حساب تجريبي" أو "تداول ورقي") مع جملة شو معناه
+        TriadDisclaimer(source: setup.resultSource),
       ];
     } else if (async.hasError && !async.isLoading) {
       body = [TriadFailureView(error: async.error!, onRetry: () => ref.invalidate(triadSetupProvider(setupId)))];
@@ -111,13 +113,17 @@ class TriadSetupScreen extends ConsumerWidget {
   }
 }
 
-/// سطر: التسمية بطرف، والقيمة بالطرف التاني (الأرقام بخط الأرقام، الكلمات بخط النص)
+/// نوع القيمة: [number] رقم / سعر / نسبة صافي (LTR بخط الأرقام)؛ [mixed] رقم +
+/// كلمة أو تاريخ (باتجاه السطر، الأرقام بخط الأرقام والكلمات بخط النص)؛ [text] كلمات
+enum _ValueKind { number, mixed, text }
+
+/// سطر: التسمية بطرف، والقيمة بالطرف التاني
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value, this.numeric = true, this.trailing});
+  const _InfoRow({required this.label, required this.value, this.kind = _ValueKind.number, this.trailing});
 
   final String label;
   final String value;
-  final bool numeric;
+  final _ValueKind kind;
 
   /// بدل [value] (مثلًا R ملوّن)
   final Widget? trailing;
@@ -136,11 +142,11 @@ class _InfoRow extends StatelessWidget {
           children: [
             Text(label, style: context.textTheme.bodyMedium!.copyWith(color: c.fg2)),
             trailing ??
-                Text(
-                  numeric ? stripBidiIsolates(value) : value,
-                  textDirection: numeric ? TextDirection.ltr : null,
-                  style: numeric ? context.type.num : context.textTheme.bodyMedium,
-                ),
+                switch (kind) {
+                  _ValueKind.number => Text(stripBidiIsolates(value), textDirection: TextDirection.ltr, style: context.type.num),
+                  _ValueKind.mixed => TriadMixedText(value, style: context.textTheme.bodyLarge!),
+                  _ValueKind.text => Text(value, style: context.textTheme.bodyMedium),
+                },
           ],
         ),
       ),
@@ -186,7 +192,6 @@ class _HeroCard extends ConsumerWidget {
               TriadBrainChip(setup.brain),
               if (setup.side case final side?) DirectionBadge(triadDirection(side)),
               TriadStatePill(setup),
-              if (setup.resultSource case final source? when closed) TriadSourcePill(source),
             ],
           ),
           if (closed) ...[
@@ -205,7 +210,7 @@ class _HeroCard extends ConsumerWidget {
             const SizedBox(height: AppSpacing.xs),
             Semantics(
               liveRegion: true,
-              child: Text(triadTimeLeftText(l10n, setup.exitUtc!, now), style: context.textTheme.bodyMedium),
+              child: TriadMixedText(triadTimeLeftText(l10n, setup.exitUtc!, now), style: context.textTheme.bodyMedium!),
             ),
           ],
         ],
@@ -236,20 +241,23 @@ class _TimelineCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _CardTitle(l10n.triadTimeline),
-          for (final (label, time) in rows) _InfoRow(label: label, value: time),
+          for (final (label, time) in rows) _InfoRow(label: label, value: time, kind: _ValueKind.mixed),
         ],
       ),
     );
   }
 }
 
+/// النتيجة. الرئيسية: R والسبب بالكرت الرئيسي فوق (مش مكررين هون)، والشارة
+/// بتقول مصدرها. الورقي ([showR]): R والسبب تبعه هو، والعنوان بيقول المصدر.
 class _ResultCard extends StatelessWidget {
-  const _ResultCard({required this.title, required this.result, this.source, this.lots});
+  const _ResultCard({required this.title, required this.result, this.source, this.lots, this.showR = false});
 
   final String title;
   final TriadResult result;
   final TriadResultSource? source;
   final double? lots;
+  final bool showR;
 
   @override
   Widget build(BuildContext context) {
@@ -271,14 +279,17 @@ class _ResultCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          _InfoRow(label: l10n.triadRLabel, value: '', trailing: TriadRText(result.r)),
-          if (reason != null) _InfoRow(label: l10n.triadExitReason, value: reason, numeric: false),
+          if (showR) ...[
+            _InfoRow(label: l10n.triadRLabel, value: '', trailing: TriadRText(result.r)),
+            if (reason != null) _InfoRow(label: l10n.triadExitReason, value: reason, kind: _ValueKind.text),
+          ],
           if (result.exitPrice case final p?) _InfoRow(label: l10n.triadExitPrice, value: triadPrice(p)),
-          if (lots case final v?) _InfoRow(label: l10n.triadSize, value: unit.lots(v)),
+          if (lots case final v?) _InfoRow(label: l10n.triadSize, value: triadKeepTogether(unit.lots(v)), kind: _ValueKind.mixed),
           // مبالغ الحساب التجريبي بس (افتراضية، مش أموال حقيقية)
           if (result.profitUsd case final p? when demo)
-            _InfoRow(label: l10n.triadProfitDemo, value: unit.moneyCode(p, 'USD', signed: true)),
-          if (result.costsUsd case final v? when demo) _InfoRow(label: l10n.triadCosts, value: unit.moneyCode(v, 'USD')),
+            _InfoRow(label: l10n.triadProfitDemo, value: triadKeepTogether(unit.moneyCode(p, 'USD', signed: true)), kind: _ValueKind.mixed),
+          if (result.costsUsd case final v? when demo)
+            _InfoRow(label: l10n.triadCosts, value: triadKeepTogether(unit.moneyCode(v, 'USD')), kind: _ValueKind.mixed),
         ],
       ),
     );

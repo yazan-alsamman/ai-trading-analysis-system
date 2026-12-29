@@ -233,20 +233,30 @@ void main() {
       expect(find.text(_en.recoSizeNow), findsNothing);
     });
 
-    testWidgets('order: right after the whole AI setups part (gold card, Strategy lab inside it, past setups), '
-        'before the coach link and the notice', (tester) async {
+    testWidgets('order: gold card → AI performance → «مقترحات لك» → Strategy lab (one entry) → past setups '
+        '→ coach link → notice', (tester) async {
       await _pump(tester, AppRoutes.signals, _full(), ai: _aiWithPrices());
       final gold = await _top(tester, find.text(_en.aiFollowGold));
+      // the AI performance block, by its key: no stats in this fake, so it is there with zero height (not scrolled to)
+      final perfBlock = find.byWidgetPredicate(
+        (w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('ai-performance-'),
+        skipOffstage: false,
+      );
+      expect(perfBlock, findsOneWidget);
+      final perf =
+          tester.getTopLeft(perfBlock).dy + tester.state<ScrollableState>(find.byType(Scrollable).first).position.pixels;
+      final reco = await _top(tester, find.byKey(const ValueKey('reco-section')));
       final lab = await _top(tester, find.byType(StrategyLabSection));
       final past = await _top(tester, find.text(_en.aiPastTitle.toUpperCase()));
-      final reco = await _top(tester, find.byKey(const ValueKey('reco-section')));
       final coach = await _top(tester, find.byType(CoachLink));
       final notice = await _top(tester, find.byType(NotAdviceNotice));
-      expect(gold, lessThan(lab));
+      expect(gold, lessThan(perf));
+      expect(perf, lessThan(reco));
+      expect(reco, lessThan(lab));
       expect(lab, lessThan(past));
-      expect(past, lessThan(reco));
-      expect(reco, lessThan(coach));
+      expect(past, lessThan(coach));
       expect(coach, lessThan(notice));
+      expect(find.byType(StrategyLabSection), findsOneWidget);
     });
 
     testWidgets('empty: one compact row (no big card, no section title, no extra links) → the full screen',
