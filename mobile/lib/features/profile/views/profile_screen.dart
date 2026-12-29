@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../paper/view_models/paper_view_models.dart';
 import '../../../app/router/app_navigator.dart';
 import '../../../app/shell/widgets/back_to_home_button.dart';
 import '../../../core/theme/theme_context.dart';
@@ -174,6 +175,14 @@ class _TradingGroup extends ConsumerWidget {
           subtitle: l10n.chooseAlerts,
           onTap: context.pushNotificationPreferences,
         ),
+        // MOBILE-PAPER: حساب التدريب (مخفي بس لما الخادم يقول مطفي)
+        if (ref.watch(paperAvailableProvider).valueOrNull ?? false)
+          SettingsTile(
+            icon: Icons.account_balance_wallet_outlined,
+            title: l10n.paperTitle,
+            subtitle: l10n.paperLinkHint,
+            onTap: context.pushPaper,
+          ),
       ],
     );
   }

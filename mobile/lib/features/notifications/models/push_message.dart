@@ -72,6 +72,19 @@ final class AiSetupTarget extends NotificationTarget {
   int get hashCode => setupId.hashCode;
 }
 
+/// MOBILE-07: `signal` (إشارة استراتيجية مفعّلة) → «إشارات استراتيجياتي» مع تمييزها
+final class StrategySignalTarget extends NotificationTarget {
+  const StrategySignalTarget(this.signalId);
+
+  final String signalId;
+
+  @override
+  bool operator ==(Object other) => other is StrategySignalTarget && other.signalId == signalId;
+
+  @override
+  int get hashCode => Object.hash('signal', signalId);
+}
+
 /// `chat_message` → المحادثة (إذا لسّا إلك)
 final class ChatTarget extends NotificationTarget {
   const ChatTarget(this.conversationId);
@@ -83,6 +96,21 @@ final class ChatTarget extends NotificationTarget {
 
   @override
   int get hashCode => conversationId.hashCode;
+}
+
+/// MOBILE-PAPER: `paper_trade` (تنفيذ / رفض / وقف / هدف) → حساب التدريب، على
+/// الصفقة ([positionId]) أو الأمر ([orderId]) إذا معروفين
+final class PaperTradeTarget extends NotificationTarget {
+  const PaperTradeTarget({this.positionId, this.orderId});
+
+  final String? positionId;
+  final String? orderId;
+
+  @override
+  bool operator ==(Object other) => other is PaperTradeTarget && other.positionId == positionId && other.orderId == orderId;
+
+  @override
+  int get hashCode => Object.hash(positionId, orderId);
 }
 
 /// تنبيه سعر (أو أداة من الكتالوج) → Home (شاشة الذهب، G2)
@@ -118,20 +146,26 @@ final class InboxTarget extends NotificationTarget {
   int get hashCode => 1;
 }
 
-/// القاعدة الوحدة للصندوق والـ Push (R6a / R6c / R7a / G2):
-/// `chat_message` + محادثة → المحادثة؛ `ai_setup` + setup → التفاصيل؛ أداة
+/// القاعدة الوحدة للصندوق والـ Push (R6a / R6c / R7a / G2 / MOBILE-07):
+/// `chat_message` + محادثة → المحادثة؛ `ai_setup` + setup → التفاصيل؛
+/// `signal` + إشارة → «إشارات استراتيجياتي»؛ أداة
 /// بالكتالوج ([goldSymbol]، متل تنبيه سعر الذهب) → Home؛ غير هيك → [InboxTarget].
 NotificationTarget notificationTarget({
   String? type,
   String? conversationId,
   String? setupId,
+  String? signalId,
+  String? positionId,
+  String? orderId,
   bool goldSymbol = false,
 }) {
+  if (type == 'paper_trade') return PaperTradeTarget(positionId: positionId, orderId: orderId);
   if (type == 'chat_message' || type == 'chat') {
     return conversationId == null ? const InboxTarget() : ChatTarget(conversationId);
   }
   if (type == 'ai_setup' && setupId != null) return AiSetupTarget(setupId);
   if (type == 'apex_signal') return const ApexTarget();
+  if (type == 'signal' && signalId != null) return StrategySignalTarget(signalId);
   if (goldSymbol) return const GoldTarget();
   return const InboxTarget();
 }
@@ -145,11 +179,16 @@ NotificationTarget pushTarget(PushMessage message) {
     'apex' || 'apex_signal' => const ApexTarget(),
     'chat' => notificationTarget(type: 'chat_message', conversationId: data['conversation_id']),
     'price_alert' => const GoldTarget(),
+    'signal' => notificationTarget(type: 'signal', signalId: data['signal_id']),
+    'paper_trade' => PaperTradeTarget(positionId: data['position_id'], orderId: data['order_id']),
     // تنبيه سعر من Push = الذهب (التطبيق ذهب بس، G1؛ الـ payload ما فيه رمز)
     null => notificationTarget(
         type: message.type,
         conversationId: data['conversation_id'],
         setupId: data['setup_id'],
+        signalId: data['signal_id'],
+        positionId: data['position_id'],
+        orderId: data['order_id'],
         goldSymbol: message.type == 'price_alert',
       ),
     _ => const InboxTarget(),

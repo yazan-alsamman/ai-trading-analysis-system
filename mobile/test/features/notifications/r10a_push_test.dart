@@ -191,7 +191,8 @@ void main() {
         {'notification_id': 'n', 'type': 'chat_message', 'screen': 'chat', 'conversation_id': 'c1'}: const ChatTarget('c1'),
         {'notification_id': 'n', 'type': 'price_alert', 'screen': 'price_alert', 'alert_id': 'a1', 'instrument_id': 'g'}:
             const GoldTarget(),
-        {'notification_id': 'n', 'type': 'signal', 'screen': 'signal', 'signal_id': 's'}: const InboxTarget(),
+        // MOBILE-07: إشارة استراتيجية مفعّلة → «إشارات استراتيجياتي»
+        {'notification_id': 'n', 'type': 'signal', 'screen': 'signal', 'signal_id': 's'}: const StrategySignalTarget('s'),
         {'notification_id': 'n', 'type': 'backtest_completed', 'screen': 'backtest', 'backtest_id': 'b'}: const InboxTarget(),
         {'notification_id': 'n', 'type': 'security', 'screen': 'security'}: const InboxTarget(),
         {'notification_id': 'n', 'type': 'system', 'screen': 'notifications'}: const InboxTarget(),

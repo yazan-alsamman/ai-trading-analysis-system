@@ -204,3 +204,14 @@ PositionSizeEstimate? estimatePositionSize({
 
 /// للعرض: أقرب رقم بعدد خانات الـ tick (مسافة الوقف)
 int tickDecimals(double? tick) => tick == null ? 2 : math.max(0, _decimals(tick));
+
+/// MOBILE-PAPER: اللوتات على أقرب مضاعف لـ [step] (نفس تقريب الحجم فوق: بلا
+/// كسور عائمة متل 0.30000000000000004)
+double roundLotsToStep(double lots, double step) =>
+    double.parse(((lots / step).roundToDouble() * step).toStringAsFixed(_decimals(step)));
+
+/// MOBILE-PAPER: [lots] مضاعف لـ [step]؟ (نفس سماحية الخادم `check_lots`: 1e-6)
+bool isLotStepMultiple(double lots, double step) {
+  final steps = lots / step;
+  return (steps - steps.roundToDouble()).abs() <= 1e-6;
+}

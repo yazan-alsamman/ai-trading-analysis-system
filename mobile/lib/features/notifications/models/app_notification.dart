@@ -44,6 +44,9 @@ final class AppNotification {
     this.type,
     this.conversationId,
     this.setupId,
+    this.signalId,
+    this.positionId,
+    this.orderId,
   });
 
   final String id;
@@ -66,6 +69,14 @@ final class AppNotification {
   /// R7a: `data.setup_id` (نوع `ai_setup`): الضغط بيفتح تفاصيل الـ setup
   final String? setupId;
 
+  /// MOBILE-07: `data.signal.id` / `data.signal_id` (نوع `signal`): الضغط بيفتح
+  /// «إشارات استراتيجياتي» مع تمييز الإشارة
+  final String? signalId;
+  /// MOBILE-PAPER: `data.position_id` / `data.order_id` (نوع `paper_trade`): الضغط
+  /// بيفتح الصفقة / الأمر بحساب التدريب
+  final String? positionId;
+  final String? orderId;
+
   bool get isRead => readAt != null;
 
   AppNotification withRead(bool read, {DateTime? at}) => AppNotification(
@@ -79,5 +90,8 @@ final class AppNotification {
         type: type,
         conversationId: conversationId,
         setupId: setupId,
+        signalId: signalId,
+        positionId: positionId,
+        orderId: orderId,
       );
 }
