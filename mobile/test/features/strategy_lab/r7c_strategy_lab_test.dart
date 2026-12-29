@@ -535,8 +535,10 @@ void main() {
 
     testWidgets('"Open strategy lab" opens the lab', (tester) async {
       await _pump(tester, AppRoutes.signals, repo: _repoWithBuy());
-      await scrollTo(tester, find.text('Open strategy lab'));
-      await tester.tap(find.text('Open strategy lab'));
+      // MOBILE-08: the empty «For you» card has its own "Open strategy lab" too
+      final open = find.descendant(of: find.byType(StrategyLabSection), matching: find.text('Open strategy lab'));
+      await scrollTo(tester, open);
+      await tester.tap(open);
       await tester.pumpAndSettle();
       expect(find.byType(StrategyLabScreen), findsOneWidget);
     });

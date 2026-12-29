@@ -2255,6 +2255,54 @@ class AppLocalizations {
       'ssInvalidOther': 'This plan is not usable as it is.',
       'ssNotFromLink': 'The signal from the notification isn’t in the latest list.',
       'ssFromNotification': 'From the notification',
+      // MOBILE-08: Recommendations («For you»)
+      'recoTitle': 'For you',
+      'recoSeeAll': 'See all ({count})',
+      'recoIntro': 'Ranked from the gold AI setups you follow and the strategies you activated. The score orders what to look at first, from past results only: it is not a forecast or a probability, and past hit rates can change.',
+      'recoNoneTitle': 'No suggestions right now',
+      'recoNoneHintFollowOff': 'Turn on gold setup alerts first',
+      'recoNoneHintFollowOn': 'No gold opportunity is ready yet',
+      'recoNoneHintGeneric': 'See how suggestions appear',
+      'recoNoneOpen': 'Opens For you, with how suggestions appear',
+      'recoRetry': 'Retry',
+      'recoEmptyFollowOff': 'To get suggestions, turn on “{follow}” on the gold card in the {tab} tab.',
+      'recoEmptyFollowOn': 'There are no gold opportunities right now. Suggestions will appear here as soon as one is ready.',
+      'recoEmptyNoStrategy': 'Activating a strategy in the Strategy lab with “{activate}” adds suggestions too.',
+      'recoSourceStrategy': 'Active strategy',
+      'recoScore': 'Score',
+      'recoScoreSpoken': 'Score {value} out of 100',
+      'recoTrack': 'Won {won} of {total} · at least {pct}',
+      'recoTrackNone': 'No track record on this market yet',
+      'recoReasonsTitle': 'Why this score',
+      'recoReasonTrack': 'Track record: {won} of {total} hit ({pct}), 95% lower bound {lower}',
+      'recoReasonPrior': 'Not enough history yet ({n} of {min} decided): neutral score 0.5',
+      'recoReasonFresh': 'On the last closed candle',
+      'recoReasonAge': 'Candles since it appeared: {bars} (×{factor})',
+      'recoReasonRisk': 'Risk profile complete: +{bonus}',
+      'recoReasonRiskNone': 'Risk profile uses defaults: no bonus',
+      'recoNoPlanStored': 'No trade plan stored for this signal.',
+      'recoNotSized': 'Not sized yet for the declared account.',
+      'recoSizeNow': 'Calculate size',
+      'recoSizeFailed': 'Couldn’t calculate the size.',
+      'recoSizeNeedsLimits': 'Risk limits are needed to get a size.',
+      'recoSetLimits': 'Set risk limits',
+      'recoOpenSignal': 'Opens the signal and its trade plan',
+      'recoLoadError': 'Couldn’t load suggestions.',
+      'recoUnavailableTitle': 'Suggestions are off for now',
+      'recoErrForbidden': 'This account can’t see suggestions.',
+      'recoErrNotFound': 'This market isn’t available.',
+      'recoErrInvalid': 'The server couldn’t use this request.',
+      'recoFitTitle': 'Strategies that fit now',
+      'recoFitIntro': 'Gold · ranked by the lower bound of each strategy’s past hit rate on this timeframe.',
+      'recoFitInsufficient': 'Not enough history yet',
+      'recoFitActive': 'Active here',
+      'recoFitBacktest': 'Last backtest here: {ret}',
+      'recoFitRank': 'Rank {n}',
+      'recoFitEmpty': 'No strategies to compare on this timeframe yet.',
+      'recoFitLoadError': 'Couldn’t load the strategy ranking.',
+      'recoFitOpen': 'Opens it in the Strategy lab',
+      'recoFromForYou': 'From “For you”',
+      'recoSignalNotInList': 'That signal isn’t in the latest list.',
     },
     'ar': {
       // Common
@@ -4467,6 +4515,54 @@ class AppLocalizations {
       'ssInvalidOther': 'هذه الخطة غير صالحة للاستخدام كما هي.',
       'ssNotFromLink': 'الإشارة الواردة في الإشعار غير موجودة في أحدث القائمة.',
       'ssFromNotification': 'من الإشعار',
+      // MOBILE-08: المقترحات («مقترحات لك»)
+      'recoTitle': 'مقترحات لك',
+      'recoSeeAll': 'عرض الكل ({count})',
+      'recoIntro': 'مرتّبة من فرص الذهب المتابَعة والاستراتيجيات المفعّلة في الحساب. تحدّد الدرجة ما يُستحسن النظر إليه أولًا بناءً على نتائج سابقة فقط، فهي ليست توقعًا ولا احتمالًا، وقد تتغيّر نسب الإصابة السابقة.',
+      'recoNoneTitle': 'لا توجد مقترحات الآن',
+      'recoNoneHintFollowOff': 'يُرجى تشغيل تنبيه فرص الذهب',
+      'recoNoneHintFollowOn': 'لا توجد فرصة جاهزة على الذهب حاليًا',
+      'recoNoneHintGeneric': 'طريقة ظهور المقترحات',
+      'recoNoneOpen': 'يفتح «مقترحات لك» مع شرح طريقة ظهورها',
+      'recoRetry': 'إعادة المحاولة',
+      'recoEmptyFollowOff': 'لتلقّي المقترحات، يُرجى تشغيل «{follow}» في بطاقة الذهب ضمن تبويب {tab}.',
+      'recoEmptyFollowOn': 'لا توجد فرص على الذهب حاليًا، وستظهر المقترحات هنا فور جاهزية فرصة جديدة.',
+      'recoEmptyNoStrategy': 'يمكن أيضًا الحصول على مقترحات بتفعيل استراتيجية من مختبر الاستراتيجيات عبر «{activate}».',
+      'recoSourceStrategy': 'استراتيجية مفعّلة',
+      'recoScore': 'الدرجة',
+      'recoScoreSpoken': 'الدرجة {value} من 100',
+      'recoTrack': 'أصابت {won} من {total} · {pct} على الأقل',
+      'recoTrackNone': 'لا يوجد سجل نتائج على هذا السوق بعد',
+      'recoReasonsTitle': 'سبب هذه الدرجة',
+      'recoReasonTrack': 'السجل: أصابت {won} من {total} ({pct})، والحد الأدنى بثقة 95% هو {lower}',
+      'recoReasonPrior': 'السجل غير كافٍ بعد ({n} من {min} محسومة): درجة محايدة 0.5',
+      'recoReasonFresh': 'على آخر شمعة مغلقة',
+      'recoReasonAge': 'الشموع منذ ظهورها: {bars} (×{factor})',
+      'recoReasonRisk': 'ملف المخاطرة مكتمل: +{bonus}',
+      'recoReasonRiskNone': 'ملف المخاطرة يستخدم القيم الافتراضية: دون إضافة',
+      'recoNoPlanStored': 'لا توجد خطة صفقة محفوظة لهذه الإشارة.',
+      'recoNotSized': 'لم يُحسب حجم الصفقة للحساب المعلن بعد.',
+      'recoSizeNow': 'حساب الحجم',
+      'recoSizeFailed': 'تعذّر حساب الحجم.',
+      'recoSizeNeedsLimits': 'يلزم ضبط حدود المخاطرة للحصول على الحجم.',
+      'recoSetLimits': 'ضبط حدود المخاطرة',
+      'recoOpenSignal': 'يفتح الإشارة وخطة صفقتها',
+      'recoLoadError': 'تعذّر تحميل المقترحات.',
+      'recoUnavailableTitle': 'المقترحات متوقفة حاليًا',
+      'recoErrForbidden': 'لا يملك هذا الحساب صلاحية عرض المقترحات.',
+      'recoErrNotFound': 'هذا السوق غير متاح.',
+      'recoErrInvalid': 'تعذّر على الخادم استخدام هذا الطلب.',
+      'recoFitTitle': 'استراتيجيات تناسب السوق الآن',
+      'recoFitIntro': 'الذهب · مرتّبة حسب الحد الأدنى لنسبة إصابة كل استراتيجية سابقًا على هذا الإطار.',
+      'recoFitInsufficient': 'السجل غير كافٍ بعد',
+      'recoFitActive': 'مفعّلة هنا',
+      'recoFitBacktest': 'آخر اختبار هنا: {ret}',
+      'recoFitRank': 'المرتبة {n}',
+      'recoFitEmpty': 'لا توجد استراتيجيات للمقارنة على هذا الإطار بعد.',
+      'recoFitLoadError': 'تعذّر تحميل ترتيب الاستراتيجيات.',
+      'recoFitOpen': 'تُفتح في مختبر الاستراتيجيات',
+      'recoFromForYou': 'من «مقترحات لك»',
+      'recoSignalNotInList': 'هذه الإشارة غير موجودة في أحدث قائمة.',
     },
   };
 
@@ -6578,6 +6674,55 @@ class AppLocalizations {
   String get ssInvalidOther => _v('ssInvalidOther');
   String get ssNotFromLink => _v('ssNotFromLink');
   String get ssFromNotification => _v('ssFromNotification');
+
+  // MOBILE-08: Recommendations
+  String get recoTitle => _v('recoTitle');
+  String recoSeeAll(String count) => _f('recoSeeAll', {'count': count});
+  String get recoIntro => _v('recoIntro');
+  String get recoNoneTitle => _v('recoNoneTitle');
+  String get recoNoneHintFollowOff => _v('recoNoneHintFollowOff');
+  String get recoNoneHintFollowOn => _v('recoNoneHintFollowOn');
+  String get recoNoneHintGeneric => _v('recoNoneHintGeneric');
+  String get recoNoneOpen => _v('recoNoneOpen');
+  String get recoRetry => _v('recoRetry');
+  String recoEmptyFollowOff(String follow, String tab) => _f('recoEmptyFollowOff', {'follow': follow, 'tab': tab});
+  String get recoEmptyFollowOn => _v('recoEmptyFollowOn');
+  String recoEmptyNoStrategy(String activate) => _f('recoEmptyNoStrategy', {'activate': activate});
+  String get recoSourceStrategy => _v('recoSourceStrategy');
+  String get recoScore => _v('recoScore');
+  String recoScoreSpoken(String value) => _f('recoScoreSpoken', {'value': value});
+  String recoTrack(String won, String total, String pct) => _f('recoTrack', {'won': won, 'total': total, 'pct': pct});
+  String get recoTrackNone => _v('recoTrackNone');
+  String get recoReasonsTitle => _v('recoReasonsTitle');
+  String recoReasonTrack(String won, String total, String pct, String lower) => _f('recoReasonTrack', {'won': won, 'total': total, 'pct': pct, 'lower': lower});
+  String recoReasonPrior(String n, String min) => _f('recoReasonPrior', {'n': n, 'min': min});
+  String get recoReasonFresh => _v('recoReasonFresh');
+  String recoReasonAge(String bars, String factor) => _f('recoReasonAge', {'bars': bars, 'factor': factor});
+  String recoReasonRisk(String bonus) => _f('recoReasonRisk', {'bonus': bonus});
+  String get recoReasonRiskNone => _v('recoReasonRiskNone');
+  String get recoNoPlanStored => _v('recoNoPlanStored');
+  String get recoNotSized => _v('recoNotSized');
+  String get recoSizeNow => _v('recoSizeNow');
+  String get recoSizeFailed => _v('recoSizeFailed');
+  String get recoSizeNeedsLimits => _v('recoSizeNeedsLimits');
+  String get recoSetLimits => _v('recoSetLimits');
+  String get recoOpenSignal => _v('recoOpenSignal');
+  String get recoLoadError => _v('recoLoadError');
+  String get recoUnavailableTitle => _v('recoUnavailableTitle');
+  String get recoErrForbidden => _v('recoErrForbidden');
+  String get recoErrNotFound => _v('recoErrNotFound');
+  String get recoErrInvalid => _v('recoErrInvalid');
+  String get recoFitTitle => _v('recoFitTitle');
+  String get recoFitIntro => _v('recoFitIntro');
+  String get recoFitInsufficient => _v('recoFitInsufficient');
+  String get recoFitActive => _v('recoFitActive');
+  String recoFitBacktest(String ret) => _f('recoFitBacktest', {'ret': ret});
+  String recoFitRank(String n) => _f('recoFitRank', {'n': n});
+  String get recoFitEmpty => _v('recoFitEmpty');
+  String get recoFitLoadError => _v('recoFitLoadError');
+  String get recoFitOpen => _v('recoFitOpen');
+  String get recoFromForYou => _v('recoFromForYou');
+  String get recoSignalNotInList => _v('recoSignalNotInList');
 
   /// MOBILE-TRADER-REPORT: نص مفتاح من محرّك تقرير المتداول (`tr.<مجموعة>.<مفتاح>`)
   /// مع متغيّراته؛ null = مفتاح مش معروف (المتّصل بيعرض نص عام، ولا مرة المفتاح).

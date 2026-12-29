@@ -18,9 +18,12 @@ import '../widgets/strategy_signals_text.dart';
 /// صفحات 20 + "عرض المزيد")، ولكل وحدة خطتها إذا في. [highlightSignalId] = الإشارة
 /// من الإشعار (`screen = signal`): بتتميّز وبتنعرض إذا بأول صفحة.
 class StrategySignalsScreen extends ConsumerStatefulWidget {
-  const StrategySignalsScreen({super.key, this.highlightSignalId});
+  const StrategySignalsScreen({super.key, this.highlightSignalId, this.fromRecommendations = false});
 
   final String? highlightSignalId;
+
+  /// MOBILE-08: الإشارة من كرت «مقترحات لك» (مش من إشعار): نص التمييز بيتغيّر
+  final bool fromRecommendations;
 
   @override
   ConsumerState<StrategySignalsScreen> createState() => _StrategySignalsScreenState();
@@ -119,7 +122,7 @@ class _StrategySignalsScreenState extends ConsumerState<StrategySignalsScreen> {
                 SliverPadding(
                   padding: EdgeInsets.fromLTRB(gutter, AppSpacing.sm, gutter, 0),
                   sliver: SliverToBoxAdapter(
-                    child: Text(l10n.ssNotFromLink, style: context.textTheme.bodySmall!.copyWith(color: c.fg2)),
+                    child: Text(widget.fromRecommendations ? l10n.recoSignalNotInList : l10n.ssNotFromLink, style: context.textTheme.bodySmall!.copyWith(color: c.fg2)),
                   ),
                 ),
               if (state.plansFailed && state.items.isNotEmpty)
@@ -161,6 +164,7 @@ class _StrategySignalsScreenState extends ConsumerState<StrategySignalsScreen> {
                             signal: s,
                             plan: state.planFor(s.id),
                             highlighted: mark,
+                            highlightLabel: widget.fromRecommendations ? l10n.recoFromForYou : null,
                             plansFailed: state.plansFailed,
                           ),
                         ),

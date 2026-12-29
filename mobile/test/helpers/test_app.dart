@@ -79,6 +79,7 @@ import 'fake_push.dart';
 import 'package:trading_app/core/web/web_view_health.dart';
 import 'fake_assistant.dart';
 import 'fake_coach.dart';
+import 'fake_recommendations.dart';
 import 'package:trading_app/features/assistant/data/assistant_repository.dart';
 import 'package:trading_app/features/assistant/data/chart_analysis_repository.dart';
 import 'package:trading_app/features/assistant/data/chart_image_picker.dart';
@@ -262,6 +263,8 @@ Future<ProviderScope> testScope(
       // MOBILE-PRE-RELEASE: مطفية عالخادم (الوضع الافتراضي)
       preReleaseRepositoryProvider.overrideWith((ref) => FakePreReleaseRepository()),
       preReleaseClockProvider.overrideWithValue(() => kTestNow),
+      // MOBILE-08: «مقترحات لك» فاضية بالذاكرة (قسم Signals = كرت الشرح، ولا مرة الشبكة)
+      ...recommendationsOverrides(FakeRecommendationsServer()),
       ...overrides,
     ],
     child: child,

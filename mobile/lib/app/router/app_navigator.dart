@@ -139,10 +139,17 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.activeStrategies);
   }
 
-  /// MOBILE-07: «إشارات استراتيجياتي» (من المختبر / من «استراتيجياتي المفعّلة»)
-  Future<void> pushStrategySignals() async {
+  /// MOBILE-07: «إشارات استراتيجياتي» (من المختبر / من «استراتيجياتي المفعّلة»).
+  /// MOBILE-08: [signalId] = الإشارة من كرت «مقترحات لك» (بتتميّز متل الإشعار).
+  Future<void> pushStrategySignals({String? signalId}) async {
     if (!_claimPush()) return;
-    await _router.push<void>(AppRoutes.strategySignals());
+    await _router.push<void>(AppRoutes.strategySignals(signalId: signalId, fromRecommendations: signalId != null));
+  }
+
+  /// MOBILE-08: «مقترحات لك» كاملة (من قسمها بتبويب Signals)
+  Future<void> pushRecommendations() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.recommendations);
   }
 
   /// MOBILE-07: إشعار `signal` (`screen = signal`): تبويب Signals → المختبر →

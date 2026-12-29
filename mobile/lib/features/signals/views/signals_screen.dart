@@ -8,11 +8,13 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/not_advice_notice.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../coach/data/coach_repository.dart';
+import '../../recommendations/widgets/recommendations_section.dart';
 import '../../strategy_lab/widgets/strategy_lab_card.dart';
 import '../../trader_report/data/trader_report_repository.dart';
 import '../../trader_report/widgets/trader_report_link.dart';
 import '../widgets/ai_setups_section.dart';
 
+/// MOBILE-08: «مقترحات لك» بعد الـ AI setups.
 /// تبويب "Signals" = بيانات حقيقية بس (R7a2؛ G1: التطبيق ذهب بس): الـ AI setups
 /// تبع الذهب (كرت الرأس، الحالي، الأداء، السابقة) + كرت المدرّب. السحب للتحديث
 /// بيحدّث الأقسام.
@@ -36,7 +38,7 @@ class SignalsScreen extends ConsumerWidget {
           onRefresh: () {
             ref.invalidate(coachScenariosProvider);
             StrategyLabSection.refresh(ref);
-            return AiSetupsSection.refresh(ref);
+            return Future.wait([AiSetupsSection.refresh(ref), RecommendationsSection.refresh(ref)]);
           },
           color: context.colors.accent,
           child: CustomScrollView(
@@ -46,6 +48,11 @@ class SignalsScreen extends ConsumerWidget {
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
                 sliver: const AiSetupsSection(),
+              ),
+              // MOBILE-08: «مقترحات لك» مباشرة بعد قسم الـ AI setups
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.lg, gutter, 0),
+                sliver: const SliverToBoxAdapter(child: RecommendationsSection()),
               ),
               if (traderReportOn)
                 SliverPadding(
