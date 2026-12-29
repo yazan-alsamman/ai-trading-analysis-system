@@ -70,6 +70,11 @@ class Settings(BaseSettings):
     # has no model and every grade is null, so it is off: every follower gets the alert. Turn
     # it on only when ai-service returns grades
     ai_grades_enabled: bool = False
+    # B2 before USD releases (ai-service /v1/news/pre-release; PREREG_NEWS_REVISED Addendum 2):
+    # off until Fadi's decision after the single read of the 2026 cTrader test
+    ai_news_pre_release_enabled: bool = False
+    ai_news_pre_release_hours: int = 24
+    ai_news_pre_release_timeout_seconds: float = 5.0
     # Prediction tracking (Y16, docs/predictions.md): each buy/sell signal is resolved after
     # PREDICTION_HORIZON_BARS closed bars of its timeframe (the value is stored on each row); the
     # predictions.resolve_signals task runs every PREDICTION_RESOLVE_INTERVAL_SECONDS and

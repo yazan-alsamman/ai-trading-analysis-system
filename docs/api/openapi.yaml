@@ -3129,6 +3129,57 @@ paths:
                 $ref: '#/components/schemas/Error'
       security:
       - BearerJWT: []
+  /api/v1/ai/news/pre-release:
+    get:
+      tags:
+      - ai
+      summary: News Pre Release Ranges
+      description: 'Gold''s expected 60-minute range (20-80, dollars) after each USD high-impact release
+        of the
+
+        next ``AI_NEWS_PRE_RELEASE_HOURS``: a size estimate with no direction (baseline B2, not a
+
+        model that passed). ``status: disabled`` unless ``AI_NEWS_PRE_RELEASE_ENABLED``;
+
+        ``not_ready`` until ai-service holds the 2026 coverage. A cluster is ``provisional`` before
+
+        t0 - 1m and ``hidden_coverage`` when its lead''s 2026 coverage is outside 45-65%.'
+      operationId: ai_news_pre_release_ranges
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreReleaseResponse'
+        '503':
+          description: ai-service unavailable or answered outside the contract
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found (or not visible to you)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
   /api/v1/admin/api-keys:
     get:
       tags:
@@ -14458,6 +14509,7 @@ components:
       properties:
         image:
           type: string
+          format: binary
           contentMediaType: application/octet-stream
           title: Image
           description: PNG, JPEG or WebP, at most 5 MB, >= 200x200
@@ -19810,6 +19862,82 @@ components:
       - followers
       - subscribers
       title: PostVisibility
+    PreReleaseCluster:
+      properties:
+        scheduled_at:
+          type: string
+          format: date-time
+          title: Scheduled At
+        events:
+          items:
+            type: string
+          type: array
+          title: Events
+        lead:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Lead
+        status:
+          type: string
+          title: Status
+        range_usd_q20:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Range Usd Q20
+        range_usd_q50:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Range Usd Q50
+        range_usd_q80:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Range Usd Q80
+        coverage_2026:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Coverage 2026
+        reference_price:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Reference Price
+      type: object
+      required:
+      - scheduled_at
+      - events
+      - lead
+      - status
+      title: PreReleaseCluster
+    PreReleaseResponse:
+      properties:
+        status:
+          type: string
+          title: Status
+        version:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Version
+        label:
+          type: string
+          title: Label
+        clusters:
+          items:
+            $ref: '#/components/schemas/PreReleaseCluster'
+          type: array
+          title: Clusters
+      type: object
+      required:
+      - status
+      - version
+      - label
+      - clusters
+      title: PreReleaseResponse
     PredictionDetail:
       properties:
         id:

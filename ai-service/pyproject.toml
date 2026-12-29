@@ -51,9 +51,19 @@ include = ["app*"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# Archived research notebooks: kept as run (their looks are disclosed in TRIALS.md); not linted.
+extend-exclude = ["notebooks"]
+
+[tool.ruff.format]
+# Frozen research code: reformatting would change ai-service/app/research after the news
+# freeze (news_final.code_identity refuses the read then).
+exclude = ["app/research/sentiment/qwen.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"tools/research/finbert_validation_fit.py" = ["E402", "E501"]  # a one-off research script
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

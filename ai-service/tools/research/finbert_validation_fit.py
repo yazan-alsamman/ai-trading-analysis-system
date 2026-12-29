@@ -18,7 +18,12 @@ for overlay in (".finbert-cuda", ".finbert-transformers"):
 import numpy as np
 import pandas as pd
 import torch
-from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup, set_seed
+from transformers import (
+    AutoModelForSequenceClassification,
+    AutoTokenizer,
+    get_linear_schedule_with_warmup,
+    set_seed,
+)
 
 from app.research.sentiment import baselines as b
 from app.research.sentiment.data import load_config
@@ -32,12 +37,18 @@ SOURCE = DATA / "model-cache" / b.FINBERT_REVISION
 
 
 def fingerprint(frame):
-    return hashlib.sha256(frame[["row_id", "headline", "label"]].to_csv(index=False).encode()).hexdigest()
+    return hashlib.sha256(
+        frame[["row_id", "headline", "label"]].to_csv(index=False).encode()
+    ).hexdigest()
 
 
 def run():
     train, validation = b.load_development(load_config())
-    assert train.row_id.is_unique and validation.row_id.is_unique and set(train.row_id).isdisjoint(validation.row_id)
+    assert (
+        train.row_id.is_unique
+        and validation.row_id.is_unique
+        and set(train.row_id).isdisjoint(validation.row_id)
+    )
     with (SOURCE / "model.safetensors").open("rb") as f:
         assert hashlib.file_digest(f, "sha256").hexdigest() == b.FINBERT_SHA256
     tokenizer = AutoTokenizer.from_pretrained(SOURCE, local_files_only=True)
@@ -57,7 +68,9 @@ def run():
     def batch_inputs(inputs, indices):
         seqs = [inputs[i] for i in indices]
         width = max(map(len, seqs))
-        input_ids = torch.tensor([s + [tokenizer.pad_token_id] * (width-len(s)) for s in seqs], device=device)
+        input_ids = torch.tensor(
+            [s + [tokenizer.pad_token_id] * (width - len(s)) for s in seqs], device=device
+        )
         return {"input_ids": input_ids, "attention_mask": input_ids.ne(tokenizer.pad_token_id)}
 
     def predict(model):
@@ -71,9 +84,14 @@ def run():
         return predictions
 
     OUT.mkdir(exist_ok=True)
-    signature = dict(train=fingerprint(train), validation=fingerprint(validation), checkpoint=b.FINBERT_SHA256,
-                     script=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), torch=str(torch.__version__),
-                     device=str(device))
+    signature = dict(
+        train=fingerprint(train),
+        validation=fingerprint(validation),
+        checkpoint=b.FINBERT_SHA256,
+        script=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        torch=str(torch.__version__),
+        device=str(device),
+    )
     print(f"{device}: train={len(train)} validation={len(validation)}", flush=True)
 
     def trial(rate, seed):
@@ -85,26 +103,30 @@ def run():
             if saved["signature"] == signature:
                 return saved
         set_seed(seed)
-        model = AutoModelForSequenceClassification.from_pretrained(SOURCE, local_files_only=True).to(device)
+        model = AutoModelForSequenceClassification.from_pretrained(
+            SOURCE, local_files_only=True
+        ).to(device)
         optimizer = torch.optim.AdamW(model.parameters(), lr=rate, weight_decay=0.01, foreach=False)
         steps = math.ceil(len(train) / BATCH) * EPOCHS
         schedule = get_linear_schedule_with_warmup(optimizer, math.ceil(0.1 * steps), steps)
         scaler = torch.amp.GradScaler(device.type, enabled=use_amp, init_scale=1024)
         rng = np.random.default_rng(seed)
         history = []
-        best = -1.
-        for epoch in range(1, EPOCHS+1):
+        best = -1.0
+        for epoch in range(1, EPOCHS + 1):
             model.train()
             order = rng.permutation(len(train))
             for start in range(0, len(order), BATCH):
-                ix = order[start:start+BATCH]
+                ix = order[start : start + BATCH]
                 optimizer.zero_grad(set_to_none=True)
                 with torch.autocast(device_type=device.type, enabled=use_amp):
                     logits = model(**batch_inputs(x_train, ix)).logits
-                    loss = torch.nn.functional.cross_entropy(logits, targets[ix.tolist()], weight=weights)
+                    loss = torch.nn.functional.cross_entropy(
+                        logits, targets[ix.tolist()], weight=weights
+                    )
                 scaler.scale(loss).backward()
                 scaler.unscale_(optimizer)
-                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.)
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
                 scale = scaler.get_scale()
                 scaler.step(optimizer)
                 scaler.update()
@@ -119,25 +141,35 @@ def run():
             best, best_epoch = score, epoch
             model.save_pretrained(folder)
             tokenizer.save_pretrained(folder)
-            pd.DataFrame({"row_id":validation.row_id,"label":validation.label,"prediction":predictions}).to_csv(
-                folder / "validation.csv",index=False)
-        result = dict(rate=rate,seed=seed,best_epoch=best_epoch,macro_f1=best,history=history,signature=signature)
+            pd.DataFrame(
+                {"row_id": validation.row_id, "label": validation.label, "prediction": predictions}
+            ).to_csv(folder / "validation.csv", index=False)
+        result = dict(
+            rate=rate,
+            seed=seed,
+            best_epoch=best_epoch,
+            macro_f1=best,
+            history=history,
+            signature=signature,
+        )
         tmp = result_file.with_suffix(".tmp")
         tmp.write_text(json.dumps(result))
-        os.replace(tmp,result_file)
+        os.replace(tmp, result_file)
         return result
 
-    def fit(rate,seed):
-        result = trial(rate,seed)
+    def fit(rate, seed):
+        result = trial(rate, seed)
         gc.collect()
         if use_amp:
             torch.cuda.empty_cache()
         return result
 
-    grid = [fit(rate,SEEDS[0]) for rate in RATES]
-    rate = max(grid,key=lambda r:r["macro_f1"])["rate"]
-    final = [fit(rate,seed) for seed in SEEDS]
-    (OUT / "selection.json").write_text(json.dumps(dict(grid=grid,final=final,rate=rate),indent=2))
+    grid = [fit(rate, SEEDS[0]) for rate in RATES]
+    rate = max(grid, key=lambda r: r["macro_f1"])["rate"]
+    final = [fit(rate, seed) for seed in SEEDS]
+    (OUT / "selection.json").write_text(
+        json.dumps(dict(grid=grid, final=final, rate=rate), indent=2)
+    )
 
 
 if __name__ == "__main__":

@@ -46,6 +46,7 @@ def test_trial_hashes_must_match(tmp_path):
 
 
 def test_refuses_a_second_read(tmp_path):
+    pytest.importorskip("torch")  # ho.run imports torch before the check; CI has no torch
     cfg = replace(load_config(), root=tmp_path)
     (tmp_path / "heldout").mkdir()
     (tmp_path / "heldout" / "s1_result.json").write_text(json.dumps({}))

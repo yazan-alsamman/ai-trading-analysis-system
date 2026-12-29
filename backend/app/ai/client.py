@@ -127,6 +127,17 @@ class AIServiceClient:
             timeout if timeout is not None else get_settings().ai_explain_timeout_seconds,
         )
 
+    async def news_pre_release(self, req: BaseModel, request_id: str) -> Any:
+        from app.ai.news_pre_release import PreReleaseResponse
+
+        return await self._call(
+            "/v1/news/pre-release",
+            req,
+            PreReleaseResponse,
+            request_id,
+            get_settings().ai_news_pre_release_timeout_seconds,
+        )
+
     @staticmethod
     def encode(req: BaseModel) -> bytes:
         """The JSON body of a request, exactly as sent (before any compression)."""

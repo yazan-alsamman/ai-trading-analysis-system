@@ -10,8 +10,10 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, HTTPException, Path, Query, Response, status
 from sqlalchemy import func, select
 
-from app.ai import explain, follows, sizing, takes, volatility
+from app.ai import explain, follows, news_pre_release, sizing, takes, volatility
+from app.ai.client import AIServiceError
 from app.api.deps import CurrentUser, SessionDep, SignalsReader
+from app.core.config import get_settings
 from app.models.ai import AIVolatilityDaily
 from app.models.instrument import Instrument
 from app.schemas.ai import (
@@ -240,3 +242,31 @@ async def volatility_history(
         limit=limit,
         offset=offset,
     )
+
+
+# --- B2 before USD releases (PREREG_NEWS_REVISED Addendum 2), off by default --------------------
+
+
+@router.get(
+    "/ai/news/pre-release",
+    response_model=news_pre_release.PreReleaseResponse,
+    responses={503: {"description": "ai-service unavailable or answered outside the contract"}},
+)
+async def news_pre_release_ranges(_: CurrentUser, session: SessionDep):
+    """Gold's expected 60-minute range (20-80, dollars) after each USD high-impact release of the
+    next ``AI_NEWS_PRE_RELEASE_HOURS``: a size estimate with no direction (baseline B2, not a
+    model that passed). ``status: disabled`` unless ``AI_NEWS_PRE_RELEASE_ENABLED``;
+    ``not_ready`` until ai-service holds the 2026 coverage. A cluster is ``provisional`` before
+    t0 - 1m and ``hidden_coverage`` when its lead's 2026 coverage is outside 45-65%."""
+    label = "Size estimate of the 60-minute range after the release; no direction (baseline B2)."
+    if not get_settings().ai_news_pre_release_enabled:
+        return news_pre_release.PreReleaseResponse(
+            status="disabled", version=None, label=label, clusters=[]
+        )
+    try:
+        found = await news_pre_release.fetch(session, datetime.now(UTC))
+    except AIServiceError as exc:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from None
+    if found is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Instrument not found")
+    return found

@@ -1,0 +1,1124 @@
+{
+  "registration": "docs/news/PREREG_E7_FINAL.md",
+  "freeze_commit": "6576e22475c95ae33c0d2677adb36df25ac495fb",
+  "code_commit": "6576e22475c95ae33c0d2677adb36df25ac495fb",
+  "D": "2026-11-10",
+  "bars_source": {
+    "file": "ctrader_xauusd_2026.csv",
+    "sha256": "fa53826b867494233fd3b297343a6ef4e341a052b39b3c135224da7c54d3e4ad",
+    "rows": 297019
+  },
+  "bid_bar_check": {
+    "source": "fxpro_ctrader",
+    "bars": 297019,
+    "first": "2026-01-11 23:00:00+00:00",
+    "last": "2026-11-11 01:59:00+00:00",
+    "price_side": "bid, taken from the backend code and not measured from the export (backend/app/feeds/ctrader/candles.py builds live bars on the bid; cTrader history trend bars are bid bars)",
+    "spread_missing_share": 0.9436601698881216,
+    "spread_rule_applied": true,
+    "capture": {
+      "live_share_by_spread": 0.05633983011187837,
+      "backfilled_share_by_spread": 0.9436601698881216,
+      "rule": "the live builder writes a spread and keep_live never overwrites it; history trend bars carry none",
+      "received_within_5_min_share": 0.056360030839777926,
+      "received_lag_median_s": 11716875.72991,
+      "live_share_by_month": {
+        "2026-01": 0.0,
+        "2026-02": 0.0,
+        "2026-03": 0.0,
+        "2026-04": 0.0,
+        "2026-05": 0.0,
+        "2026-06": 0.0,
+        "2026-07": 0.0,
+        "2026-08": 0.0,
+        "2026-09": 0.0,
+        "2026-10": 0.228,
+        "2026-11": 1.0
+      }
+    }
+  },
+  "clusters": {
+    "usable_y60": 224,
+    "part2": 176,
+    "sparse_days": 0
+  },
+  "part1": {
+    "mean_loss": {
+      "E1_QL": 0.13200502002267492,
+      "E7_QL": 0.13306747588025122,
+      "B2": 0.149847269062553
+    },
+    "F1": {
+      "difference": -0.016779793182301772,
+      "p_one_sided": 0.0064993500649935,
+      "ci95": [
+        -0.02949424959229627,
+        -0.003656953757561737
+      ],
+      "p_holm": 0.012998700129987,
+      "passes": true,
+      "verdict": "passes"
+    },
+    "F2": {
+      "difference": 0.0010624558575763055,
+      "p_one_sided": 0.8716128387161284,
+      "ci95": [
+        -0.0007247003072058458,
+        0.002990833608301087
+      ],
+      "p_holm": 0.8716128387161284,
+      "passes": false,
+      "verdict": "inconclusive (non-pass, MDE above effect)"
+    },
+    "E1_QL_minus_B2_reported": {
+      "difference": -0.01784224903987808,
+      "p_one_sided": 0.0012998700129987,
+      "ci95": [
+        -0.029361677330565356,
+        -0.006149103330605745
+      ]
+    },
+    "loss_by_month": {
+      "2026-01": {
+        "E1_QL": 0.11783,
+        "E7_QL": 0.11901,
+        "B2": 0.15206
+      },
+      "2026-02": {
+        "E1_QL": 0.11014,
+        "E7_QL": 0.11382,
+        "B2": 0.14132
+      },
+      "2026-03": {
+        "E1_QL": 0.14445,
+        "E7_QL": 0.14519,
+        "B2": 0.15365
+      },
+      "2026-04": {
+        "E1_QL": 0.11354,
+        "E7_QL": 0.12145,
+        "B2": 0.11384
+      },
+      "2026-05": {
+        "E1_QL": 0.12355,
+        "E7_QL": 0.12569,
+        "B2": 0.13613
+      },
+      "2026-06": {
+        "E1_QL": 0.18561,
+        "E7_QL": 0.18533,
+        "B2": 0.21753
+      },
+      "2026-07": {
+        "E1_QL": 0.12365,
+        "E7_QL": 0.12165,
+        "B2": 0.14068
+      },
+      "2026-08": {
+        "E1_QL": 0.12216,
+        "E7_QL": 0.12243,
+        "B2": 0.1412
+      },
+      "2026-09": {
+        "E1_QL": 0.14425,
+        "E7_QL": 0.14019,
+        "B2": 0.16584
+      },
+      "2026-10": {
+        "E1_QL": 0.14016,
+        "E7_QL": 0.14012,
+        "B2": 0.14658
+      },
+      "2026-11": {
+        "E1_QL": 0.11499,
+        "E7_QL": 0.11937,
+        "B2": 0.12717
+      }
+    },
+    "loss_by_lead": {
+      "10-Year Note Auction": {
+        "E1_QL": 0.10116,
+        "E7_QL": 0.10472,
+        "B2": 0.19775
+      },
+      "30-Year Bond Auction": {
+        "E1_QL": 0.15619,
+        "E7_QL": 0.15452,
+        "B2": 0.23615
+      },
+      "ADP Nonfarm Employment Change": {
+        "E1_QL": 0.11743,
+        "E7_QL": 0.12115,
+        "B2": 0.07949
+      },
+      "CB Consumer Confidence Index": {
+        "E1_QL": 0.08624,
+        "E7_QL": 0.0861,
+        "B2": 0.09928
+      },
+      "Core CPI m/m": {
+        "E1_QL": 0.20715,
+        "E7_QL": 0.20204,
+        "B2": 0.22755
+      },
+      "Core PCE Price Index m/m": {
+        "E1_QL": 0.14533,
+        "E7_QL": 0.15101,
+        "B2": 0.17531
+      },
+      "Durable Goods Orders m/m": {
+        "E1_QL": 0.1034,
+        "E7_QL": 0.11676,
+        "B2": 0.09267
+      },
+      "EIA Crude Oil Stocks Change": {
+        "E1_QL": 0.12547,
+        "E7_QL": 0.12407,
+        "B2": 0.1426
+      },
+      "Existing Home Sales": {
+        "E1_QL": 0.12416,
+        "E7_QL": 0.13037,
+        "B2": 0.1223
+      },
+      "FOMC Press Conference": {
+        "E1_QL": 0.17084,
+        "E7_QL": 0.16113,
+        "B2": 0.08924
+      },
+      "Fed Chair Powell Speech": {
+        "E1_QL": 0.16434,
+        "E7_QL": 0.14682,
+        "B2": 0.079
+      },
+      "Fed Interest Rate Decision": {
+        "E1_QL": 0.1334,
+        "E7_QL": 0.13396,
+        "B2": 0.18142
+      },
+      "GDP q/q": {
+        "E1_QL": 0.11886,
+        "E7_QL": 0.14609,
+        "B2": 0.08414
+      },
+      "ISM Manufacturing PMI": {
+        "E1_QL": 0.14649,
+        "E7_QL": 0.15916,
+        "B2": 0.17492
+      },
+      "ISM Non-Manufacturing PMI": {
+        "E1_QL": 0.08234,
+        "E7_QL": 0.08783,
+        "B2": 0.0834
+      },
+      "Initial Jobless Claims": {
+        "E1_QL": 0.12481,
+        "E7_QL": 0.12447,
+        "B2": 0.13144
+      },
+      "JOLTS Job Openings": {
+        "E1_QL": 0.14401,
+        "E7_QL": 0.1419,
+        "B2": 0.17721
+      },
+      "MNI Chicago Business Barometer": {
+        "E1_QL": 0.1311,
+        "E7_QL": 0.13626,
+        "B2": 0.14388
+      },
+      "New Home Sales": {
+        "E1_QL": 0.18901,
+        "E7_QL": 0.18406,
+        "B2": 0.24916
+      },
+      "Nonfarm Payrolls": {
+        "E1_QL": 0.14246,
+        "E7_QL": 0.14326,
+        "B2": 0.13972
+      },
+      "PPI m/m": {
+        "E1_QL": 0.11644,
+        "E7_QL": 0.11958,
+        "B2": 0.1861
+      },
+      "Retail Sales m/m": {
+        "E1_QL": 0.11538,
+        "E7_QL": 0.11829,
+        "B2": 0.12493
+      }
+    },
+    "coverage": {
+      "E1_QL": {
+        "overall": 0.6026785714285714,
+        "by_lead": {
+          "10-Year Note Auction": {
+            "mean": 0.6364,
+            "size": 11
+          },
+          "30-Year Bond Auction": {
+            "mean": 0.9,
+            "size": 10
+          },
+          "ADP Nonfarm Employment Change": {
+            "mean": 0.375,
+            "size": 8
+          },
+          "CB Consumer Confidence Index": {
+            "mean": 0.9,
+            "size": 10
+          },
+          "Core CPI m/m": {
+            "mean": 0.5455,
+            "size": 11
+          },
+          "Core PCE Price Index m/m": {
+            "mean": 0.6364,
+            "size": 11
+          },
+          "Durable Goods Orders m/m": {
+            "mean": 0.5714,
+            "size": 7
+          },
+          "EIA Crude Oil Stocks Change": {
+            "mean": 0.4884,
+            "size": 43
+          },
+          "Existing Home Sales": {
+            "mean": 0.6667,
+            "size": 9
+          },
+          "FOMC Press Conference": {
+            "mean": 0.5714,
+            "size": 7
+          },
+          "Fed Chair Powell Speech": {
+            "mean": 1.0,
+            "size": 2
+          },
+          "Fed Interest Rate Decision": {
+            "mean": 0.7143,
+            "size": 7
+          },
+          "GDP q/q": {
+            "mean": 0.0,
+            "size": 1
+          },
+          "ISM Manufacturing PMI": {
+            "mean": 0.5,
+            "size": 8
+          },
+          "ISM Non-Manufacturing PMI": {
+            "mean": 1.0,
+            "size": 4
+          },
+          "Initial Jobless Claims": {
+            "mean": 0.6875,
+            "size": 32
+          },
+          "JOLTS Job Openings": {
+            "mean": 0.6,
+            "size": 5
+          },
+          "MNI Chicago Business Barometer": {
+            "mean": 0.4286,
+            "size": 7
+          },
+          "New Home Sales": {
+            "mean": 0.3333,
+            "size": 6
+          },
+          "Nonfarm Payrolls": {
+            "mean": 0.5556,
+            "size": 9
+          },
+          "PPI m/m": {
+            "mean": 0.6667,
+            "size": 6
+          },
+          "Retail Sales m/m": {
+            "mean": 0.5,
+            "size": 10
+          }
+        },
+        "by_month": {
+          "2026-01": 0.6111,
+          "2026-02": 0.6522,
+          "2026-03": 0.6087,
+          "2026-04": 0.6957,
+          "2026-05": 0.7,
+          "2026-06": 0.4762,
+          "2026-07": 0.5652,
+          "2026-08": 0.6,
+          "2026-09": 0.5833,
+          "2026-10": 0.5238,
+          "2026-11": 0.625
+        }
+      },
+      "E7_QL": {
+        "overall": 0.5669642857142857,
+        "by_lead": {
+          "10-Year Note Auction": {
+            "mean": 0.6364,
+            "size": 11
+          },
+          "30-Year Bond Auction": {
+            "mean": 0.7,
+            "size": 10
+          },
+          "ADP Nonfarm Employment Change": {
+            "mean": 0.375,
+            "size": 8
+          },
+          "CB Consumer Confidence Index": {
+            "mean": 1.0,
+            "size": 10
+          },
+          "Core CPI m/m": {
+            "mean": 0.5455,
+            "size": 11
+          },
+          "Core PCE Price Index m/m": {
+            "mean": 0.4545,
+            "size": 11
+          },
+          "Durable Goods Orders m/m": {
+            "mean": 0.4286,
+            "size": 7
+          },
+          "EIA Crude Oil Stocks Change": {
+            "mean": 0.4884,
+            "size": 43
+          },
+          "Existing Home Sales": {
+            "mean": 0.4444,
+            "size": 9
+          },
+          "FOMC Press Conference": {
+            "mean": 0.7143,
+            "size": 7
+          },
+          "Fed Chair Powell Speech": {
+            "mean": 1.0,
+            "size": 2
+          },
+          "Fed Interest Rate Decision": {
+            "mean": 0.5714,
+            "size": 7
+          },
+          "GDP q/q": {
+            "mean": 0.0,
+            "size": 1
+          },
+          "ISM Manufacturing PMI": {
+            "mean": 0.375,
+            "size": 8
+          },
+          "ISM Non-Manufacturing PMI": {
+            "mean": 1.0,
+            "size": 4
+          },
+          "Initial Jobless Claims": {
+            "mean": 0.6562,
+            "size": 32
+          },
+          "JOLTS Job Openings": {
+            "mean": 0.4,
+            "size": 5
+          },
+          "MNI Chicago Business Barometer": {
+            "mean": 0.4286,
+            "size": 7
+          },
+          "New Home Sales": {
+            "mean": 0.3333,
+            "size": 6
+          },
+          "Nonfarm Payrolls": {
+            "mean": 0.5556,
+            "size": 9
+          },
+          "PPI m/m": {
+            "mean": 0.6667,
+            "size": 6
+          },
+          "Retail Sales m/m": {
+            "mean": 0.6,
+            "size": 10
+          }
+        },
+        "by_month": {
+          "2026-01": 0.6111,
+          "2026-02": 0.6087,
+          "2026-03": 0.5652,
+          "2026-04": 0.5217,
+          "2026-05": 0.65,
+          "2026-06": 0.4286,
+          "2026-07": 0.5652,
+          "2026-08": 0.55,
+          "2026-09": 0.5417,
+          "2026-10": 0.619,
+          "2026-11": 0.625
+        }
+      },
+      "B2": {
+        "overall": 0.6071428571428571,
+        "by_lead": {
+          "10-Year Note Auction": {
+            "mean": 0.3636,
+            "size": 11
+          },
+          "30-Year Bond Auction": {
+            "mean": 0.3,
+            "size": 10
+          },
+          "ADP Nonfarm Employment Change": {
+            "mean": 0.875,
+            "size": 8
+          },
+          "CB Consumer Confidence Index": {
+            "mean": 0.8,
+            "size": 10
+          },
+          "Core CPI m/m": {
+            "mean": 0.5455,
+            "size": 11
+          },
+          "Core PCE Price Index m/m": {
+            "mean": 0.5455,
+            "size": 11
+          },
+          "Durable Goods Orders m/m": {
+            "mean": 0.8571,
+            "size": 7
+          },
+          "EIA Crude Oil Stocks Change": {
+            "mean": 0.4884,
+            "size": 43
+          },
+          "Existing Home Sales": {
+            "mean": 0.6667,
+            "size": 9
+          },
+          "FOMC Press Conference": {
+            "mean": 0.8571,
+            "size": 7
+          },
+          "Fed Chair Powell Speech": {
+            "mean": 1.0,
+            "size": 2
+          },
+          "Fed Interest Rate Decision": {
+            "mean": 0.4286,
+            "size": 7
+          },
+          "GDP q/q": {
+            "mean": 1.0,
+            "size": 1
+          },
+          "ISM Manufacturing PMI": {
+            "mean": 0.5,
+            "size": 8
+          },
+          "ISM Non-Manufacturing PMI": {
+            "mean": 1.0,
+            "size": 4
+          },
+          "Initial Jobless Claims": {
+            "mean": 0.6875,
+            "size": 32
+          },
+          "JOLTS Job Openings": {
+            "mean": 0.6,
+            "size": 5
+          },
+          "MNI Chicago Business Barometer": {
+            "mean": 0.7143,
+            "size": 7
+          },
+          "New Home Sales": {
+            "mean": 0.5,
+            "size": 6
+          },
+          "Nonfarm Payrolls": {
+            "mean": 0.6667,
+            "size": 9
+          },
+          "PPI m/m": {
+            "mean": 0.5,
+            "size": 6
+          },
+          "Retail Sales m/m": {
+            "mean": 0.7,
+            "size": 10
+          }
+        },
+        "by_month": {
+          "2026-01": 0.5,
+          "2026-02": 0.6522,
+          "2026-03": 0.6522,
+          "2026-04": 0.7391,
+          "2026-05": 0.75,
+          "2026-06": 0.381,
+          "2026-07": 0.6087,
+          "2026-08": 0.55,
+          "2026-09": 0.7083,
+          "2026-10": 0.4762,
+          "2026-11": 0.625
+        }
+      }
+    }
+  },
+  "part2": {
+    "mean_loss": {
+      "B_QL": 0.1225067358394214,
+      "C_QL": 0.11320737307718068,
+      "BC": 0.15114089068525682
+    },
+    "F3": {
+      "difference": -0.009299362762240727,
+      "p_one_sided": 0.00019998000199980003,
+      "ci95": [
+        -0.014470080713585232,
+        -0.0041399887328461065
+      ],
+      "p_holm": 0.00039996000399960006,
+      "passes": true,
+      "verdict": "passes"
+    },
+    "F4": {
+      "difference": -0.03793351760807614,
+      "p_one_sided": 0.0008999100089991,
+      "ci95": [
+        -0.0634741866295828,
+        -0.014109814968529205
+      ],
+      "p_holm": 0.0008999100089991,
+      "passes": true,
+      "verdict": "passes"
+    },
+    "loss_by_month": {
+      "2026-01": {
+        "B_QL": 0.11889,
+        "C_QL": 0.11355,
+        "BC": 0.16952
+      },
+      "2026-02": {
+        "B_QL": 0.10878,
+        "C_QL": 0.09011,
+        "BC": 0.13321
+      },
+      "2026-03": {
+        "B_QL": 0.1431,
+        "C_QL": 0.12997,
+        "BC": 0.24675
+      },
+      "2026-04": {
+        "B_QL": 0.13754,
+        "C_QL": 0.13079,
+        "BC": 0.15426
+      },
+      "2026-05": {
+        "B_QL": 0.12759,
+        "C_QL": 0.12068,
+        "BC": 0.14862
+      },
+      "2026-06": {
+        "B_QL": 0.15695,
+        "C_QL": 0.14305,
+        "BC": 0.20704
+      },
+      "2026-07": {
+        "B_QL": 0.10711,
+        "C_QL": 0.10991,
+        "BC": 0.1471
+      },
+      "2026-08": {
+        "B_QL": 0.11477,
+        "C_QL": 0.11763,
+        "BC": 0.14324
+      },
+      "2026-09": {
+        "B_QL": 0.11789,
+        "C_QL": 0.0958,
+        "BC": 0.1136
+      },
+      "2026-10": {
+        "B_QL": 0.09666,
+        "C_QL": 0.08826,
+        "BC": 0.0823
+      },
+      "2026-11": {
+        "B_QL": 0.11599,
+        "C_QL": 0.11148,
+        "BC": 0.08418
+      }
+    },
+    "loss_by_lead": {
+      "ADP Nonfarm Employment Change": {
+        "B_QL": 0.0824,
+        "C_QL": 0.06483,
+        "BC": 0.10932
+      },
+      "CB Consumer Confidence Index": {
+        "B_QL": 0.08952,
+        "C_QL": 0.09728,
+        "BC": 0.1398
+      },
+      "Core CPI m/m": {
+        "B_QL": 0.1337,
+        "C_QL": 0.12285,
+        "BC": 0.1107
+      },
+      "Core PCE Price Index m/m": {
+        "B_QL": 0.13925,
+        "C_QL": 0.11071,
+        "BC": 0.13034
+      },
+      "Durable Goods Orders m/m": {
+        "B_QL": 0.10281,
+        "C_QL": 0.08617,
+        "BC": 0.10474
+      },
+      "EIA Crude Oil Stocks Change": {
+        "B_QL": 0.12442,
+        "C_QL": 0.11868,
+        "BC": 0.17567
+      },
+      "Existing Home Sales": {
+        "B_QL": 0.11812,
+        "C_QL": 0.11801,
+        "BC": 0.12661
+      },
+      "GDP q/q": {
+        "B_QL": 0.09113,
+        "C_QL": 0.07336,
+        "BC": 0.04667
+      },
+      "ISM Manufacturing PMI": {
+        "B_QL": 0.16132,
+        "C_QL": 0.13163,
+        "BC": 0.16445
+      },
+      "ISM Non-Manufacturing PMI": {
+        "B_QL": 0.06431,
+        "C_QL": 0.05923,
+        "BC": 0.07745
+      },
+      "Initial Jobless Claims": {
+        "B_QL": 0.12036,
+        "C_QL": 0.11101,
+        "BC": 0.15786
+      },
+      "JOLTS Job Openings": {
+        "B_QL": 0.13927,
+        "C_QL": 0.13458,
+        "BC": 0.19137
+      },
+      "New Home Sales": {
+        "B_QL": 0.18088,
+        "C_QL": 0.14752,
+        "BC": 0.22764
+      },
+      "Nonfarm Payrolls": {
+        "B_QL": 0.14257,
+        "C_QL": 0.14565,
+        "BC": 0.11985
+      },
+      "PPI m/m": {
+        "B_QL": 0.09546,
+        "C_QL": 0.09577,
+        "BC": 0.21858
+      },
+      "Retail Sales m/m": {
+        "B_QL": 0.10932,
+        "C_QL": 0.10362,
+        "BC": 0.12679
+      }
+    },
+    "coverage": {
+      "B_QL": {
+        "overall": 0.5511363636363636,
+        "by_lead": {
+          "ADP Nonfarm Employment Change": {
+            "mean": 0.6667,
+            "size": 6
+          },
+          "CB Consumer Confidence Index": {
+            "mean": 0.6,
+            "size": 10
+          },
+          "Core CPI m/m": {
+            "mean": 0.6364,
+            "size": 11
+          },
+          "Core PCE Price Index m/m": {
+            "mean": 0.4545,
+            "size": 11
+          },
+          "Durable Goods Orders m/m": {
+            "mean": 0.4286,
+            "size": 7
+          },
+          "EIA Crude Oil Stocks Change": {
+            "mean": 0.4651,
+            "size": 43
+          },
+          "Existing Home Sales": {
+            "mean": 0.7778,
+            "size": 9
+          },
+          "GDP q/q": {
+            "mean": 1.0,
+            "size": 1
+          },
+          "ISM Manufacturing PMI": {
+            "mean": 0.375,
+            "size": 8
+          },
+          "ISM Non-Manufacturing PMI": {
+            "mean": 1.0,
+            "size": 3
+          },
+          "Initial Jobless Claims": {
+            "mean": 0.6129,
+            "size": 31
+          },
+          "JOLTS Job Openings": {
+            "mean": 0.8,
+            "size": 5
+          },
+          "New Home Sales": {
+            "mean": 0.3333,
+            "size": 6
+          },
+          "Nonfarm Payrolls": {
+            "mean": 0.4444,
+            "size": 9
+          },
+          "PPI m/m": {
+            "mean": 0.6667,
+            "size": 6
+          },
+          "Retail Sales m/m": {
+            "mean": 0.5,
+            "size": 10
+          }
+        },
+        "by_month": {
+          "2026-01": 0.4615,
+          "2026-02": 0.55,
+          "2026-03": 0.6111,
+          "2026-04": 0.5,
+          "2026-05": 0.6471,
+          "2026-06": 0.3333,
+          "2026-07": 0.5625,
+          "2026-08": 0.5882,
+          "2026-09": 0.5,
+          "2026-10": 0.6875,
+          "2026-11": 0.6667
+        }
+      },
+      "C_QL": {
+        "overall": 0.5909090909090909,
+        "by_lead": {
+          "ADP Nonfarm Employment Change": {
+            "mean": 0.8333,
+            "size": 6
+          },
+          "CB Consumer Confidence Index": {
+            "mean": 0.6,
+            "size": 10
+          },
+          "Core CPI m/m": {
+            "mean": 0.4545,
+            "size": 11
+          },
+          "Core PCE Price Index m/m": {
+            "mean": 0.4545,
+            "size": 11
+          },
+          "Durable Goods Orders m/m": {
+            "mean": 0.7143,
+            "size": 7
+          },
+          "EIA Crude Oil Stocks Change": {
+            "mean": 0.6279,
+            "size": 43
+          },
+          "Existing Home Sales": {
+            "mean": 0.7778,
+            "size": 9
+          },
+          "GDP q/q": {
+            "mean": 1.0,
+            "size": 1
+          },
+          "ISM Manufacturing PMI": {
+            "mean": 0.375,
+            "size": 8
+          },
+          "ISM Non-Manufacturing PMI": {
+            "mean": 1.0,
+            "size": 3
+          },
+          "Initial Jobless Claims": {
+            "mean": 0.5484,
+            "size": 31
+          },
+          "JOLTS Job Openings": {
+            "mean": 0.8,
+            "size": 5
+          },
+          "New Home Sales": {
+            "mean": 0.3333,
+            "size": 6
+          },
+          "Nonfarm Payrolls": {
+            "mean": 0.3333,
+            "size": 9
+          },
+          "PPI m/m": {
+            "mean": 0.6667,
+            "size": 6
+          },
+          "Retail Sales m/m": {
+            "mean": 0.7,
+            "size": 10
+          }
+        },
+        "by_month": {
+          "2026-01": 0.4615,
+          "2026-02": 0.75,
+          "2026-03": 0.6111,
+          "2026-04": 0.5,
+          "2026-05": 0.7647,
+          "2026-06": 0.4667,
+          "2026-07": 0.5,
+          "2026-08": 0.4118,
+          "2026-09": 0.65,
+          "2026-10": 0.6875,
+          "2026-11": 0.6667
+        }
+      },
+      "BC": {
+        "overall": 0.5852272727272727,
+        "by_lead": {
+          "ADP Nonfarm Employment Change": {
+            "mean": 0.6667,
+            "size": 6
+          },
+          "CB Consumer Confidence Index": {
+            "mean": 0.4,
+            "size": 10
+          },
+          "Core CPI m/m": {
+            "mean": 0.7273,
+            "size": 11
+          },
+          "Core PCE Price Index m/m": {
+            "mean": 0.7273,
+            "size": 11
+          },
+          "Durable Goods Orders m/m": {
+            "mean": 0.5714,
+            "size": 7
+          },
+          "EIA Crude Oil Stocks Change": {
+            "mean": 0.4651,
+            "size": 43
+          },
+          "Existing Home Sales": {
+            "mean": 0.6667,
+            "size": 9
+          },
+          "GDP q/q": {
+            "mean": 1.0,
+            "size": 1
+          },
+          "ISM Manufacturing PMI": {
+            "mean": 0.5,
+            "size": 8
+          },
+          "ISM Non-Manufacturing PMI": {
+            "mean": 1.0,
+            "size": 3
+          },
+          "Initial Jobless Claims": {
+            "mean": 0.6129,
+            "size": 31
+          },
+          "JOLTS Job Openings": {
+            "mean": 0.6,
+            "size": 5
+          },
+          "New Home Sales": {
+            "mean": 0.3333,
+            "size": 6
+          },
+          "Nonfarm Payrolls": {
+            "mean": 0.6667,
+            "size": 9
+          },
+          "PPI m/m": {
+            "mean": 0.5,
+            "size": 6
+          },
+          "Retail Sales m/m": {
+            "mean": 0.8,
+            "size": 10
+          }
+        },
+        "by_month": {
+          "2026-01": 0.6154,
+          "2026-02": 0.65,
+          "2026-03": 0.2222,
+          "2026-04": 0.4444,
+          "2026-05": 0.5294,
+          "2026-06": 0.5333,
+          "2026-07": 0.625,
+          "2026-08": 0.6471,
+          "2026-09": 0.65,
+          "2026-10": 0.875,
+          "2026-11": 0.8333
+        }
+      }
+    },
+    "band_dollars_display": {
+      "Nonfarm Payrolls": {
+        "clusters": 9,
+        "median_width_usd": 20.319688499941424
+      },
+      "Core CPI m/m": {
+        "clusters": 11,
+        "median_width_usd": 19.012125631197836
+      }
+    }
+  },
+  "b2_display": {
+    "coverage": {
+      "overall": 0.6071428571428571,
+      "by_lead": {
+        "10-Year Note Auction": {
+          "mean": 0.3636,
+          "size": 11
+        },
+        "30-Year Bond Auction": {
+          "mean": 0.3,
+          "size": 10
+        },
+        "ADP Nonfarm Employment Change": {
+          "mean": 0.875,
+          "size": 8
+        },
+        "CB Consumer Confidence Index": {
+          "mean": 0.8,
+          "size": 10
+        },
+        "Core CPI m/m": {
+          "mean": 0.5455,
+          "size": 11
+        },
+        "Core PCE Price Index m/m": {
+          "mean": 0.5455,
+          "size": 11
+        },
+        "Durable Goods Orders m/m": {
+          "mean": 0.8571,
+          "size": 7
+        },
+        "EIA Crude Oil Stocks Change": {
+          "mean": 0.4884,
+          "size": 43
+        },
+        "Existing Home Sales": {
+          "mean": 0.6667,
+          "size": 9
+        },
+        "FOMC Press Conference": {
+          "mean": 0.8571,
+          "size": 7
+        },
+        "Fed Chair Powell Speech": {
+          "mean": 1.0,
+          "size": 2
+        },
+        "Fed Interest Rate Decision": {
+          "mean": 0.4286,
+          "size": 7
+        },
+        "GDP q/q": {
+          "mean": 1.0,
+          "size": 1
+        },
+        "ISM Manufacturing PMI": {
+          "mean": 0.5,
+          "size": 8
+        },
+        "ISM Non-Manufacturing PMI": {
+          "mean": 1.0,
+          "size": 4
+        },
+        "Initial Jobless Claims": {
+          "mean": 0.6875,
+          "size": 32
+        },
+        "JOLTS Job Openings": {
+          "mean": 0.6,
+          "size": 5
+        },
+        "MNI Chicago Business Barometer": {
+          "mean": 0.7143,
+          "size": 7
+        },
+        "New Home Sales": {
+          "mean": 0.5,
+          "size": 6
+        },
+        "Nonfarm Payrolls": {
+          "mean": 0.6667,
+          "size": 9
+        },
+        "PPI m/m": {
+          "mean": 0.5,
+          "size": 6
+        },
+        "Retail Sales m/m": {
+          "mean": 0.7,
+          "size": 10
+        }
+      },
+      "by_month": {
+        "2026-01": 0.5,
+        "2026-02": 0.6522,
+        "2026-03": 0.6522,
+        "2026-04": 0.7391,
+        "2026-05": 0.75,
+        "2026-06": 0.381,
+        "2026-07": 0.6087,
+        "2026-08": 0.55,
+        "2026-09": 0.7083,
+        "2026-10": 0.4762,
+        "2026-11": 0.625
+      }
+    },
+    "leads_outside_45_65": [
+      "10-Year Note Auction",
+      "30-Year Bond Auction",
+      "ADP Nonfarm Employment Change",
+      "CB Consumer Confidence Index",
+      "Durable Goods Orders m/m",
+      "Existing Home Sales",
+      "FOMC Press Conference",
+      "Fed Chair Powell Speech",
+      "Fed Interest Rate Decision",
+      "GDP q/q",
+      "ISM Non-Manufacturing PMI",
+      "Initial Jobless Claims",
+      "MNI Chicago Business Barometer",
+      "Nonfarm Payrolls",
+      "Retail Sales m/m"
+    ],
+    "frozen_fingerprint": "1d18ab52a2d370b4cd579eeac94788b87bb8df46c0450275af795057a4fb5205"
+  },
+  "serving": "nothing is served without a separate decision from Fadi (\u00a710, P2.6, P2.7)"
+}
