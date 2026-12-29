@@ -93,6 +93,38 @@ String triadTimeLeftText(AppLocalizations l10n, DateTime exitUtc, DateTime now) 
 /// وقت محلي بأرقام لاتينية: الساعة لنفس اليوم، وإلا التاريخ + الساعة
 String triadTime(BuildContext context, DateTime utc, DateTime now) => calendarUpdatedAt(context, utc, now);
 
+/// مسافة ما بتنكسر: الرقم ووحدته ("−14.48 R" / "+34.08 USD") بسطر واحد دايمًا
+const String kNbsp = '\u00A0';
+
+String triadKeepTogether(String text) => text.replaceAll(' ', kNbsp);
+
+/// رقم (مع إشارة / فواصل / ساعة) جوّا نص مختلط
+final RegExp _numToken = RegExp(r'[+\-−]?\d[\d,.:]*');
+
+/// نص مختلط (تاريخ "22 ديسمبر 4:36 ص"، "0.1 لوت"، "الإشارة: 12:20"): بيمشي
+/// باتجاه السطر (RTL بالعربي، ولا مرة LTR مفروض)، الأرقام بخط الأرقام والكلمات
+/// بخط النص. [style] = نمط الكلمات؛ الأرقام بنفس الحجم واللون من `context.type.num`.
+class TriadMixedText extends StatelessWidget {
+  const TriadMixedText(this.text, {super.key, required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final numStyle = context.type.num.copyWith(fontSize: style.fontSize, height: style.height, color: style.color);
+    final spans = <TextSpan>[];
+    var last = 0;
+    for (final m in _numToken.allMatches(text)) {
+      if (m.start > last) spans.add(TextSpan(text: text.substring(last, m.start)));
+      spans.add(TextSpan(text: m[0], style: numStyle));
+      last = m.end;
+    }
+    if (last < text.length) spans.add(TextSpan(text: text.substring(last)));
+    return Text.rich(TextSpan(style: style, children: spans), semanticsLabel: stripBidiIsolates(text));
+  }
+}
+
 // ── الحالة ───────────────────────────────────────────────────
 
 /// سطر الحالة ("يعمل الآن · المفتوحة: 2" / "لم يصل تحديث منذ …") + لونه وأيقونته
@@ -141,7 +173,7 @@ class TriadStatusText extends ConsumerWidget {
             ExcludeSemantics(child: Icon(line.icon, size: AppSizes.iconSm, color: line.color)),
             const SizedBox(width: AppSpacing.xxs),
             Flexible(
-              child: Text(line.text, style: context.textTheme.bodySmall!.copyWith(color: c.fg2)),
+              child: TriadMixedText(line.text, style: context.textTheme.bodySmall!.copyWith(color: c.fg2)),
             ),
           ],
         ),
@@ -212,7 +244,7 @@ class TriadRText extends StatelessWidget {
       label: aiSignedRLabel(AppLocalizations.of(context)!, value),
       excludeSemantics: true,
       child: Text(
-        aiSignedR(value),
+        triadKeepTogether(aiSignedR(value)),
         textDirection: TextDirection.ltr,
         style: (large ? context.type.numLarge : context.type.num).copyWith(color: color),
       ),
@@ -342,7 +374,7 @@ class TriadOpenCard extends ConsumerWidget {
             TriadLevelsRow(setup: setup),
             if (timeLeft != null || signalAt != null) ...[
               const SizedBox(height: AppSpacing.xs),
-              Text(
+              TriadMixedText(
                 UnitText.join([if (timeLeft != null) timeLeft, if (signalAt != null) signalAt]),
                 style: context.textTheme.bodySmall!.copyWith(color: c.fg2),
               ),
@@ -389,7 +421,10 @@ class TriadClosedRow extends ConsumerWidget {
             _CardHead(setup: setup, trailing: [if (source != null) TriadSourcePill(source), TriadRText(r)]),
             if (reason != null || closedAt != null) ...[
               const SizedBox(height: AppSpacing.xxs),
-              Text(UnitText.join([if (reason != null) reason, if (closedAt != null) closedAt]), style: context.textTheme.bodySmall!.copyWith(color: c.fg2)),
+              TriadMixedText(
+                UnitText.join([if (reason != null) reason, if (closedAt != null) closedAt]),
+                style: context.textTheme.bodySmall!.copyWith(color: c.fg2),
+              ),
             ],
           ],
         ),
@@ -462,9 +497,19 @@ class TriadFailureView extends StatelessWidget {
   }
 }
 
-/// كتلة وحدة بالآخر: "حساب تجريبي، ولا أموال حقيقية" فوق `NotAdviceNotice`
+/// المصدر بجملة: شو معنى "حساب تجريبي" / "تداول ورقي" لهالصفقة؛ null = الجملة العامة
+String triadNoteText(AppLocalizations l10n, TriadResultSource? source) => switch (source) {
+      TriadResultSource.demoAccount => l10n.triadNoteDemo,
+      TriadResultSource.paper => l10n.triadNotePaper,
+      null => l10n.triadAdvisory,
+    };
+
+/// كتلة وحدة بالآخر: "حساب تجريبي، ولا أموال حقيقية" فوق `NotAdviceNotice`.
+/// بالتفاصيل [source] = مصدر هالصفقة بس (مش التنين مع بعض).
 class TriadDisclaimer extends StatelessWidget {
-  const TriadDisclaimer({super.key});
+  const TriadDisclaimer({super.key, this.source});
+
+  final TriadResultSource? source;
 
   @override
   Widget build(BuildContext context) {
@@ -475,7 +520,7 @@ class TriadDisclaimer extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(AppLocalizations.of(context)!.triadAdvisory, style: context.textTheme.bodySmall!.copyWith(color: c.fg2)),
+            Text(triadNoteText(AppLocalizations.of(context)!, source), style: context.textTheme.bodySmall!.copyWith(color: c.fg2)),
             const SizedBox(height: AppSpacing.xs),
             const NotAdviceNotice(),
           ],

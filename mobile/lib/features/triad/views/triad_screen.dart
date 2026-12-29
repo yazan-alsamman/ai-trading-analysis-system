@@ -152,7 +152,7 @@ class _TriadListView extends ConsumerWidget {
     } else {
       if (_isClosed) {
         head
-          ..add(_SummaryCard(summary: data.summary ?? TriadSummary.empty))
+          ..add(_SummaryCard(summary: data.summary ?? TriadSummary.empty, source: list))
           ..add(const SizedBox(height: AppSpacing.md));
       }
       if (items.isEmpty) {
@@ -240,11 +240,16 @@ class _SourcePicker extends ConsumerWidget {
   }
 }
 
-/// سجل النتائج: الصفقات، رابحة / خاسرة، مجموع R، متوسط R، ربح الحساب التجريبي
+/// سجل النتائج: الصفقات، رابحة / خاسرة، مجموع R، متوسط R، وربح الحساب التجريبي
+/// (بس مع "حساب تجريبي" و"الكل"؛ بالتداول الورقي ما في ربح بالدولار، فمخفي بدل 0).
+/// صفّين من مربعين + الربح بصف لحالو، والرقم مع وحدته ما بينكسر (المربع بيطول).
 class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({required this.summary});
+  const _SummaryCard({required this.summary, required this.source});
 
   final TriadSummary summary;
+  final TriadList source;
+
+  bool get _showProfit => source == TriadList.demoAccount || source == TriadList.all;
 
   @override
   Widget build(BuildContext context) {
@@ -253,7 +258,7 @@ class _SummaryCard extends StatelessWidget {
     final unit = UnitText(l10n);
     Color? signColor(double v) => v > 0 ? c.up : (v < 0 ? c.down : null);
     final mean = summary.meanR;
-    final wl = '${summary.wins} / ${summary.losses}';
+    final wl = triadKeepTogether('${summary.wins} / ${summary.losses}');
     final profit = unit.moneyCode(summary.profitUsd, 'USD', signed: true);
     final tiles = [
       StatTileData(
@@ -266,30 +271,31 @@ class _SummaryCard extends StatelessWidget {
         icon: Icons.balance_rounded,
         value: wl,
         label: l10n.triadWinsLosses,
-        spoken: '${l10n.triadWinsLosses}: $wl',
+        spoken: '${l10n.triadWinsLosses}: ${summary.wins} / ${summary.losses}',
       ),
       StatTileData(
         icon: Icons.functions_rounded,
-        value: aiSignedR(summary.totalR),
+        value: triadKeepTogether(aiSignedR(summary.totalR)),
         label: l10n.triadTotalR,
         spoken: '${l10n.triadTotalR}: ${aiSignedRLabel(l10n, summary.totalR)}',
         valueColor: signColor(summary.totalR),
       ),
       StatTileData(
         icon: Icons.show_chart_rounded,
-        value: mean == null ? l10n.triadNoValue : aiSignedR(mean),
+        value: mean == null ? l10n.triadNoValue : triadKeepTogether(aiSignedR(mean)),
         label: l10n.triadMeanR,
         spoken: '${l10n.triadMeanR}: ${mean == null ? l10n.triadNoValue : aiSignedRLabel(l10n, mean)}',
         valueColor: mean == null ? null : signColor(mean),
       ),
       // ربح الحساب التجريبي بس (مبلغ افتراضي، مش أموال حقيقية)
-      StatTileData(
-        icon: Icons.science_outlined,
-        value: stripBidiIsolates(profit),
-        label: l10n.triadProfitDemo,
-        spoken: stripBidiIsolates('${l10n.triadProfitDemo}: $profit'),
-        valueColor: signColor(summary.profitUsd),
-      ),
+      if (_showProfit)
+        StatTileData(
+          icon: Icons.science_outlined,
+          value: triadKeepTogether(stripBidiIsolates(profit)),
+          label: l10n.triadProfitDemo,
+          spoken: stripBidiIsolates('${l10n.triadProfitDemo}: $profit'),
+          valueColor: signColor(summary.profitUsd),
+        ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -298,7 +304,11 @@ class _SummaryCard extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         StatTiles(tiles: tiles.sublist(0, 2), perRow: 2),
         const SizedBox(height: AppSpacing.sm),
-        StatTiles(tiles: tiles.sublist(2)),
+        StatTiles(tiles: tiles.sublist(2, 4), perRow: 2),
+        if (tiles.length > 4) ...[
+          const SizedBox(height: AppSpacing.sm),
+          StatTiles(tiles: tiles.sublist(4), perRow: 1),
+        ],
       ],
     );
   }

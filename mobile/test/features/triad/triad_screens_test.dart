@@ -22,6 +22,9 @@ import '../../helpers/test_app.dart';
 
 AppLocalizations _l10n(String code) => AppLocalizations(Locale(code));
 
+/// الرقم مع وحدته بمسافة ما بتنكسر (متل الشاشة)
+String _nb(String text) => text.replaceAll(' ', kNbsp);
+
 Future<FakeTriadRepository> _pump(
   WidgetTester tester,
   Widget home, {
@@ -194,20 +197,20 @@ void main() {
       expect(find.text(en.triadSourceDemoHelp), findsOneWidget);
       expect(find.text(en.triadSummaryTitle), findsOneWidget);
       expect(find.text('3'), findsOneWidget);
-      expect(find.text('2 / 1'), findsOneWidget);
-      expect(find.text('+1.60 R'), findsOneWidget);
-      expect(find.text('+0.53 R'), findsOneWidget);
-      expect(find.text('+101.5 USD'), findsOneWidget);
+      expect(find.text(_nb('2 / 1')), findsOneWidget);
+      expect(find.text(_nb('+1.60 R')), findsOneWidget);
+      expect(find.text(_nb('+0.53 R')), findsOneWidget);
+      expect(find.text(_nb('+101.5 USD')), findsOneWidget);
       expect(find.text(en.triadProfitDemo), findsOneWidget);
-      expect(find.text('+1.30 R'), findsOneWidget);
-      expect(find.text('−1.00 R'), findsOneWidget);
+      expect(find.text(_nb('+1.30 R')), findsOneWidget);
+      expect(find.text(_nb('−1.00 R')), findsOneWidget);
       expect(find.textContaining(en.triadExitStop), findsOneWidget);
 
       await tester.tap(find.widgetWithText(ChoiceChip, en.triadSourcePaper));
       await tester.pumpAndSettle();
       expect(repo.closedSources.last, 'paper');
       expect(find.text(en.triadSourcePaperHelp), findsOneWidget);
-      expect(find.text('+0.80 R'), findsOneWidget);
+      expect(find.text(_nb('+0.80 R')), findsOneWidget);
 
       await tester.tap(find.widgetWithText(ChoiceChip, en.triadSourceAll));
       await tester.pumpAndSettle();
@@ -233,9 +236,10 @@ void main() {
       expect(repo.setupIds, ['c1']);
       expect(find.text(en.triadResult), findsOneWidget);
       expect(find.text(en.triadPaperResult), findsOneWidget);
-      expect(find.text('+1.30 R'), findsNWidgets(2));
-      expect(find.text('+1.20 R'), findsOneWidget);
-      expect(find.text('+83 USD'), findsOneWidget);
+      // R والسبب بالكرت الرئيسي بس (مش مكررين بكرت النتيجة)، والورقي إلو R تبعه
+      expect(find.text(_nb('+1.30 R')), findsOneWidget);
+      expect(find.text(_nb('+1.20 R')), findsOneWidget);
+      expect(find.text(_nb('+83 USD')), findsOneWidget);
       expect(find.text(en.triadProfitDemo), findsOneWidget);
       expect(find.text(en.triadTimeline), findsOneWidget);
       await _scrollThrough(tester);
