@@ -202,6 +202,7 @@ export const endpoints = {
   ai: {
     chat: '/ai/chat', // POST {messages, language?, instrument_id?, triad_setup_id?, triad_at?} → reply (Gemini, docs/ai-chat.md)
     chatQuota: '/ai/chat/quota',
+    signalDetector: '/ai/signal-detector', // POST {text, live_price?} → SignalDetectorResponse (docs/signal-detector.md)
     predictions: '/predictions', // Page<PredictionRead> ?source=ai|strategy (docs/predictions.md)
     volatilityToday: '/ai/volatility/today', // ?instrument_id → today's expected move
     recommendations: '/me/recommendations', // [RecommendationRead] (docs/recommendations.md)

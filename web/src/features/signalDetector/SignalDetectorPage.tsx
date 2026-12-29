@@ -1,6 +1,6 @@
 import { AlertTriangle, CheckCircle2, Info, Radio, ScanSearch, ShieldAlert } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
-import { useServices } from '@/app/contexts';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { usePreferences, useServices } from '@/app/contexts';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Field, FormError, Textarea } from '@/components/ui/Form';
@@ -8,7 +8,6 @@ import { Page, PageHeader, Panel } from '@/components/ui/Panel';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { EmptyState } from '@/components/ui/StateViews';
 import {
-  auditSignal,
   PIPS_PER_USD,
   POINTS_PER_USD,
   RULES,
@@ -23,8 +22,9 @@ import {
 import { useLiveQuotes } from '@/hooks/useMarketData';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { cn } from '@/lib/cn';
-import { userMessage } from '@/services/errors';
-import type { SignalExtractionResult } from '@/services/types';
+import { formatDateTime, formatNumber, formatPrice, timeZoneLabel } from '@/lib/format';
+import { isAbort, isApiError, userMessage } from '@/services/errors';
+import type { SignalAuditResult, SignalDetectorMeta } from '@/services/types';
 
 type Lang = 'en' | 'ar';
 
@@ -60,6 +60,12 @@ const T = {
     disclaimer: 'Educational risk analysis only, not financial advice.',
     points: 'pts',
     na: 'Not available',
+    readByModel: 'Read by the model',
+    readByRules: 'Read by rules',
+    priceSourceLabel: 'Live price source',
+    priceSourceMarket: 'platform market',
+    priceSourceRequest: 'request',
+    priceSourceNone: 'none (stale-entry check skipped)',
   },
   ar: {
     result: 'نتيجة التدقيق',
@@ -79,20 +85,38 @@ const T = {
     disclaimer: 'تحليل تعليمي للمخاطر فقط وليس نصيحة مالية.',
     points: 'نقطة',
     na: 'غير متاح',
+    readByModel: 'قُرئت بواسطة النموذج',
+    readByRules: 'قُرئت بالقواعد',
+    priceSourceLabel: 'مصدر السعر الحي',
+    priceSourceMarket: 'سوق المنصة',
+    priceSourceRequest: 'مُرسل مع الطلب',
+    priceSourceNone: 'غير متاح (تم تخطي فحص قدم السعر)',
   },
 } as const;
 
-const fmt = (v: number, digits = 2) => v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+function errorForDisplay(err: unknown): string {
+  if (isApiError(err) && err.kind === 'validation') {
+    const fieldMsg = err.fieldErrors.text?.[0] ?? err.fieldErrors.live_price?.[0];
+    if (fieldMsg) return fieldMsg;
+    const detail = err.data?.detail;
+    if (typeof detail === 'object' && detail !== null && 'message' in detail && typeof detail.message === 'string') {
+      return detail.message;
+    }
+  }
+  return userMessage(err);
+}
 
 /**
  * Signal BS detector (كشف التوصيات الوهمية والمضللة):
  * Paste a Telegram signal and audit its risk arithmetic against live XAU/USD.
- * Stage 1 (extraction) is handled by the service (LLM + Zod + grounding in api mode,
- * deterministic parser in demo mode); Stage 2 (audit) is pure TypeScript arithmetic.
+ * In `api` mode, `POST /api/v1/ai/signal-detector` runs extraction, grounding, fallback,
+ * live XAU/USD lookup, and the 7-rule audit on the server; in `demo` mode the TypeScript
+ * parser and audit engine run locally.
  */
 export function SignalDetectorPage() {
   usePageTitle('Signal BS Detector');
   const services = useServices();
+  const { timeZone } = usePreferences();
   const { quotes, status: quoteStatus } = useLiveQuotes();
   const live = quotes.get('XAUUSD')?.price ?? null;
   // Quick-test presets are anchored to the live XAU/USD price so stale-entry checks stay accurate.
@@ -102,22 +126,33 @@ export function SignalDetectorPage() {
   const [lang, setLang] = useState<Lang>('en');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<{ read: SignalExtractionResult; audit: SignalAudit } | null>(null);
+  const [result, setResult] = useState<SignalAuditResult | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
   const trimmed = text.trim();
   const tooLong = trimmed.length > SIGNAL_MAX_CHARS;
+
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   const analyse = async (message: string) => {
     const m = message.trim();
     if (!m || m.length > SIGNAL_MAX_CHARS) return;
+    abortRef.current?.abort();
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
     setBusy(true);
     setError(null);
     try {
-      const read = await services.signalDetector.extract(m);
-      setResult({ read, audit: auditSignal(read.extraction, live) });
+      // In api mode, pass livePrice: null so the backend uses its latest XAU/USD candle
+      // (and skips gold comparison for non-gold symbols). Demo mode uses the local feed price.
+      const res = await services.signalDetector.audit(m, {
+        signal: ctrl.signal,
+        livePrice: services.signalDetector.reader === 'rules' ? live : null,
+      });
+      if (!ctrl.signal.aborted) setResult(res);
     } catch (e) {
-      setError(userMessage(e));
+      if (!isAbort(e)) setError(errorForDisplay(e));
     } finally {
-      setBusy(false);
+      if (!ctrl.signal.aborted) setBusy(false);
     }
   };
 
@@ -137,7 +172,13 @@ export function SignalDetectorPage() {
       <div className="grid gap-5 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <Panel
           title="Check a signal"
-          meta={<span>{services.signalDetector.reader === 'model' ? 'LLM extraction (Zod + grounded) · deterministic audit' : 'Deterministic rule extraction · demo mode'}</span>}
+          meta={
+            <span>
+              {services.signalDetector.reader === 'model'
+                ? 'Backend endpoint · LLM extraction (grounded) + deterministic audit'
+                : 'Deterministic rule extraction · demo mode'}
+            </span>
+          }
         >
           <form
             className="flex flex-col gap-3"
@@ -148,7 +189,7 @@ export function SignalDetectorPage() {
           >
             <Field
               label="Signal message"
-              hint={`Arabic, English or both, up to ${SIGNAL_MAX_CHARS} characters. Not stored.`}
+              hint={`Arabic, English or both, up to ${SIGNAL_MAX_CHARS} characters (${trimmed.length}/${SIGNAL_MAX_CHARS}). Not stored.`}
               error={tooLong ? `Keep it under ${SIGNAL_MAX_CHARS} characters.` : undefined}
             >
               {({ id, describedBy, invalid }) => (
@@ -184,13 +225,13 @@ export function SignalDetectorPage() {
               <Badge tone={live !== null ? 'accent' : 'neutral'}>
                 <Radio className="size-3" aria-hidden />
                 {live !== null ? (
-                  <bdi dir="ltr">Live XAU/USD: {fmt(live)}</bdi>
+                  <bdi dir="ltr">Live XAU/USD: {formatPrice(live, 2)}</bdi>
                 ) : (
                   'Live XAU/USD: loading…'
                 )}
               </Badge>
               <span>
-                Entries &gt; {RULES.staleEntryAboveUsd}.00 USD ({RULES.staleEntryAbovePoints.toLocaleString('en-US')} pts) away are flagged.
+                Entries &gt; {RULES.staleEntryAboveUsd}.00 USD ({formatNumber(RULES.staleEntryAbovePoints, 0)} pts) away are flagged.
               </span>
             </div>
           </form>
@@ -211,7 +252,7 @@ export function SignalDetectorPage() {
           }
         >
           {result ? (
-            <Result read={result.read} audit={result.audit} lang={lang} />
+            <Result result={result} lang={lang} timeZone={timeZone} />
           ) : (
             <EmptyState icon={ScanSearch} title="No signal audited yet" description="Paste a Telegram signal or click a quick-test preset to run the audit." />
           )}
@@ -222,7 +263,21 @@ export function SignalDetectorPage() {
   );
 }
 
-function Result({ read, audit, lang }: { read: SignalExtractionResult; audit: SignalAudit; lang: Lang }) {
+function formatLivePriceSource(meta: SignalDetectorMeta, lang: Lang, timeZone: string): string {
+  const t = T[lang];
+  if (meta.livePriceSource === 'market') {
+    if (meta.livePriceAt !== null) {
+      const when = `${formatDateTime(meta.livePriceAt, timeZone)} ${timeZoneLabel(timeZone, meta.livePriceAt)}`;
+      return `${t.priceSourceMarket} (${when})`;
+    }
+    return t.priceSourceMarket;
+  }
+  if (meta.livePriceSource === 'request') return t.priceSourceRequest;
+  return t.priceSourceNone;
+}
+
+function Result({ result, lang, timeZone }: { result: SignalAuditResult; lang: Lang; timeZone: string }) {
+  const { audit, meta, disclaimer } = result;
   const t = T[lang];
   const v = VERDICT_STYLE[audit.verdict];
   const Icon = v.icon;
@@ -230,6 +285,13 @@ function Result({ read, audit, lang }: { read: SignalExtractionResult; audit: Si
   const e = audit.extraction;
   const scoreId = useId();
   const isStale = m.livePriceDeviation !== null && Math.abs(m.livePriceDeviation) > RULES.staleEntryAboveUsd;
+  const methodLabel =
+    meta.method === 'model'
+      ? meta.model
+        ? `${t.readByModel} (${meta.model})`
+        : t.readByModel
+      : t.readByRules;
+  const priceSourceText = formatLivePriceSource(meta, lang, timeZone);
 
   return (
     <div lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} className="flex flex-col gap-5">
@@ -266,8 +328,8 @@ function Result({ read, audit, lang }: { read: SignalExtractionResult; audit: Si
               <Radio className="size-3" aria-hidden />
               <span>{t.livePill}:</span>
               <bdi dir="ltr" className="num">
-                {fmt(m.livePrice)}
-                {m.livePriceDeviation !== null ? ` (${m.livePriceDeviation > 0 ? '+' : ''}${fmt(m.livePriceDeviation)} USD)` : ''}
+                {formatPrice(m.livePrice, 2)}
+                {m.livePriceDeviation !== null ? ` (${m.livePriceDeviation > 0 ? '+' : ''}${formatPrice(m.livePriceDeviation, 2)} USD)` : ''}
               </bdi>
             </Badge>
           )}
@@ -277,14 +339,14 @@ function Result({ read, audit, lang }: { read: SignalExtractionResult; audit: Si
       <RiskRewardBar audit={audit} lang={lang} />
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Metric label={t.sl} value={m.slPoints !== null ? `${fmt(m.slPoints, 0)} ${t.points}` : t.na} />
-        <Metric label={t.tp1} value={m.tp1Points !== null ? `${fmt(m.tp1Points, 0)} ${t.points}` : t.na} />
+        <Metric label={t.sl} value={m.slPoints !== null ? `${formatNumber(m.slPoints, 0)} ${t.points}` : t.na} />
+        <Metric label={t.tp1} value={m.tp1Points !== null ? `${formatNumber(m.tp1Points, 0)} ${t.points}` : t.na} />
         <Metric label={t.ratio} value={m.riskRewardFormatted !== null ? <bdi dir="ltr">{m.riskRewardFormatted}</bdi> : t.na} />
         <Metric
           label={t.deviation}
           value={
             m.livePriceDeviation !== null ? (
-              <bdi dir="ltr">{`${m.livePriceDeviation > 0 ? '+' : ''}${fmt(m.livePriceDeviation)} USD`}</bdi>
+              <bdi dir="ltr">{`${m.livePriceDeviation > 0 ? '+' : ''}${formatPrice(m.livePriceDeviation, 2)} USD`}</bdi>
             ) : (
               t.na
             )
@@ -326,9 +388,24 @@ function Result({ read, audit, lang }: { read: SignalExtractionResult; audit: Si
         <p className="text-sm leading-relaxed text-fg-2">{audit.explanation[lang]}</p>
       </section>
 
+      <div className="flex flex-col gap-1 text-xs text-fg-3">
+        <p>
+          <span>{methodLabel}</span>
+          {' · '}
+          <span>
+            {t.priceSourceLabel}: <bdi dir="auto">{priceSourceText}</bdi>
+          </span>
+        </p>
+        {meta.note && (
+          <p dir="auto" className="text-fg-2">
+            {meta.note}
+          </p>
+        )}
+      </div>
+
       <p className="flex items-center gap-2 rounded-md border border-line bg-inset px-3 py-2 text-xs text-fg-2">
         <Info className="size-3.5 shrink-0 text-fg-3" aria-hidden />
-        <span>{t.disclaimer}</span>
+        <span>{lang === 'en' && disclaimer ? disclaimer : t.disclaimer}</span>
       </p>
 
       <details className="rounded-md border border-line px-3 py-2 text-sm" dir="ltr" lang="en">
@@ -339,19 +416,24 @@ function Result({ read, audit, lang }: { read: SignalExtractionResult; audit: Si
           <dt>Direction</dt>
           <dd>{e.direction}</dd>
           <dt>Entry</dt>
-          <dd className="num">{e.entry_price !== null ? fmt(e.entry_price) : e.entry_zone ? `${fmt(e.entry_zone[0])} to ${fmt(e.entry_zone[1])}` : '–'}</dd>
+          <dd className="num">
+            {e.entry_price !== null
+              ? formatPrice(e.entry_price, 2)
+              : e.entry_zone
+                ? `${formatPrice(e.entry_zone[0], 2)} to ${formatPrice(e.entry_zone[1], 2)}`
+                : '–'}
+          </dd>
           <dt>Stop loss</dt>
-          <dd className="num">{e.stop_loss !== null ? fmt(e.stop_loss) : e.has_open_or_trailing_sl ? 'open or trailing' : '–'}</dd>
+          <dd className="num">{e.stop_loss !== null ? formatPrice(e.stop_loss, 2) : e.has_open_or_trailing_sl ? 'open or trailing' : '–'}</dd>
           <dt>Targets</dt>
-          <dd className="num">{e.take_profits.length ? e.take_profits.map((x) => fmt(x)).join(', ') : '–'}</dd>
+          <dd className="num">{e.take_profits.length ? e.take_profits.map((x) => formatPrice(x, 2)).join(', ') : '–'}</dd>
           <dt>Hype wording</dt>
           <dd dir="auto">{e.hype_phrases.length ? e.hype_phrases.join(', ') : '–'}</dd>
           <dt>Pure advertisement</dt>
           <dd>{e.is_pure_advertisement ? 'yes' : 'no'}</dd>
         </dl>
         <p className="mt-2 text-xs text-fg-3">
-          {read.method === 'model' ? `Read by the AI model (${read.model ?? 'model'}); validated by Zod and grounded in the message.` : 'Read by the built-in rule parser.'}
-          {read.note ? ` ${read.note}` : ''} Scale: 1.00 USD = {POINTS_PER_USD} points ({PIPS_PER_USD} pips).
+          Scale: 1.00 USD = {POINTS_PER_USD} points ({PIPS_PER_USD} pips).
         </p>
       </details>
     </div>
@@ -394,7 +476,7 @@ function RiskRewardBar({ audit, lang }: { audit: SignalAudit; lang: Lang }) {
             <div className={cn('h-full rounded-full', r.value > 0 && 'min-w-1', r.cls)} style={{ width: `${(r.value / max) * 100}%` }} />
           </div>
           <span className="num text-end text-fg">
-            {fmt(r.value, 0)} {t.points}
+            {formatNumber(r.value, 0)} {t.points}
           </span>
         </div>
       ))}
@@ -408,12 +490,12 @@ function RulesTable() {
     ['Inverted levels (SL or TP on wrong side of entry)', `-${RULES.invertedLevels}`],
     ['Poor risk-to-reward trap (ratio below 1 : 1.00)', `-${RULES.rrTrap}`],
     [`Artificially wide stop loss (> ${RULES.wideStopLossAbovePoints} points / 5.00 USD)`, `-${RULES.wideStopLoss}`],
-    [`Stale entry (> ${RULES.staleEntryAboveUsd}.00 USD / ${RULES.staleEntryAbovePoints.toLocaleString('en-US')} pts from live XAU/USD)`, `-${RULES.staleEntry}`],
+    [`Stale entry (> ${RULES.staleEntryAboveUsd}.00 USD / ${formatNumber(RULES.staleEntryAbovePoints, 0)} pts from live XAU/USD)`, `-${RULES.staleEntry}`],
     [`Each hype or scam phrase (capped at -${RULES.hypePhraseMax})`, `-${RULES.hypePhrase}`],
     ['Pure promotional advertisement', `-${RULES.pureAdvertisement}`],
   ];
   return (
-    <Panel title="How the score is computed" meta={<span>Starts at 100 · pure TypeScript rules · no AI math</span>}>
+    <Panel title="How the score is computed" meta={<span>Starts at 100 · pure deterministic rules · no AI math</span>}>
       <div className="flex flex-col gap-3 text-sm text-fg-2">
         <table className="w-full max-w-2xl text-start">
           <caption className="sr-only">Audit rules and point deductions</caption>
