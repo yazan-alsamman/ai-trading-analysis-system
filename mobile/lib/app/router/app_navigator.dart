@@ -133,6 +133,29 @@ extension AppNavigator on BuildContext {
     await _router.push<Object?>(strategyId == null ? AppRoutes.customStrategyNew : AppRoutes.customStrategyEdit(strategyId));
   }
 
+  /// MOBILE-07: «استراتيجياتي المفعّلة» (من المختبر)
+  Future<void> pushActiveStrategies() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.activeStrategies);
+  }
+
+  /// MOBILE-07: «إشارات استراتيجياتي» (من المختبر / من «استراتيجياتي المفعّلة»).
+  /// MOBILE-08: [signalId] = الإشارة من كرت «مقترحات لك» (بتتميّز متل الإشعار).
+  Future<void> pushStrategySignals({String? signalId}) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.strategySignals(signalId: signalId, fromRecommendations: signalId != null));
+  }
+
+  /// MOBILE-08: «مقترحات لك» كاملة (من قسمها بتبويب Signals)
+  Future<void> pushRecommendations() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.recommendations);
+  }
+
+  /// MOBILE-07: إشعار `signal` (`screen = signal`): تبويب Signals → المختبر →
+  /// الإشارات، مع تمييز [signalId]. من أي تبويب أو من شاشة فوق الـ shell.
+  void goToStrategySignal(String signalId) => _router.go(AppRoutes.strategySignals(signalId: signalId));
+
   /// المدرّب التدريبي من تبويب Signals
   Future<void> pushCoach() async {
     if (!_claimPush()) return;
@@ -143,6 +166,26 @@ extension AppNavigator on BuildContext {
   Future<void> pushCoachSession(String sessionId) async {
     if (!_claimPush()) return;
     await _router.push<void>(AppRoutes.coachSession(sessionId));
+  }
+
+  /// MOBILE-PAPER: حساب التدريب (Signals، Profile)، أو صفقة / أمر منه (إشعار `paper_trade`)
+  Future<void> pushPaper({String? positionId, String? orderId}) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(
+      positionId == null && orderId == null ? AppRoutes.paper : AppRoutes.paperFocus(positionId: positionId, orderId: orderId),
+    );
+  }
+
+  /// MOBILE-TRIAD: صفقات TRIAD من قسمها بتبويب Signals
+  Future<void> pushTriad() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.triad);
+  }
+
+  /// MOBILE-TRIAD: تفاصيل صفقة TRIAD
+  Future<void> pushTriadSetup(String setupId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.triadSetup(setupId));
   }
 
   /// MOBILE-TRADER-REPORT: "صفقاتي" من كرت "تحليل صفقاتي" بتبويب Signals

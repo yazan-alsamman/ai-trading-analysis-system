@@ -12,6 +12,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trading_app/features/calendar/data/calendar_repository.dart';
 import 'package:trading_app/features/calendar/view_models/calendar_view_models.dart';
 import 'package:trading_app/features/pre_release/data/pre_release_repository.dart';
+import 'package:trading_app/features/triad/data/triad_repository.dart';
+import 'package:trading_app/features/triad/view_models/triad_view_models.dart';
 import 'package:trading_app/features/volatility/data/volatility_repository.dart';
 import 'package:trading_app/features/coach/data/coach_repository.dart';
 import 'package:trading_app/app/router/app_router.dart';
@@ -55,7 +57,10 @@ import 'fake_ai_setups.dart';
 import 'fake_alerts.dart';
 import 'fake_calendar.dart';
 import 'fake_pre_release.dart';
+import 'fake_triad.dart';
 import 'fake_volatility.dart';
+import 'fake_paper.dart';
+import 'package:trading_app/features/paper/data/paper_repository.dart';
 import 'fake_api.dart';
 import 'fake_instrument_resolver.dart';
 import 'fake_market.dart';
@@ -79,6 +84,7 @@ import 'fake_push.dart';
 import 'package:trading_app/core/web/web_view_health.dart';
 import 'fake_assistant.dart';
 import 'fake_coach.dart';
+import 'fake_recommendations.dart';
 import 'package:trading_app/features/assistant/data/assistant_repository.dart';
 import 'package:trading_app/features/assistant/data/chart_analysis_repository.dart';
 import 'package:trading_app/features/assistant/data/chart_image_picker.dart';
@@ -259,9 +265,17 @@ Future<ProviderScope> testScope(
       // MOBILE-VOLATILITY: "ما وصل لسّا" بالذاكرة على نفس الوقت الثابت (ولا مرة الشبكة)
       volatilitySourceRepositoryProvider.overrideWith((ref) => FakeVolatilityRepository()),
       volatilityClockProvider.overrideWithValue(() => kTestNow),
+      // MOBILE-PAPER: حساب التدريب مطفي عالخادم افتراضيًا (المداخل مخفية، ولا مرة الشبكة)
+      paperRepositoryProvider.overrideWith((ref) => FakePaperServer.off()),
+      paperClockProvider.overrideWithValue(() => kTestNow),
       // MOBILE-PRE-RELEASE: مطفية عالخادم (الوضع الافتراضي)
       preReleaseRepositoryProvider.overrideWith((ref) => FakePreReleaseRepository()),
       preReleaseClockProvider.overrideWithValue(() => kTestNow),
+      // MOBILE-08: «مقترحات لك» فاضية بالذاكرة (قسم Signals = كرت الشرح، ولا مرة الشبكة)
+      ...recommendationsOverrides(FakeRecommendationsServer()),
+      // MOBILE-TRIAD: القراءات للأدمن بس (403) → قسم Signals مخفي، ولا مرة الشبكة
+      triadRepositoryProvider.overrideWith((ref) => FakeTriadRepository.forbidden()),
+      triadClockProvider.overrideWithValue(() => kTestNow),
       ...overrides,
     ],
     child: child,

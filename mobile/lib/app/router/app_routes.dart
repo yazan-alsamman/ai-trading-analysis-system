@@ -116,6 +116,10 @@ abstract final class AppRoutes {
   static const String coach = '$signals/coach';
   static String coachSession(String sessionId) => '$coach/${_segment(sessionId)}';
 
+  /// MOBILE-TRIAD: صفقات TRIAD (حساب تجريبي) وصفقة وحدة منها
+  static const String triad = '$signals/triad';
+  static String triadSetup(String setupId) => '$triad/${_segment(setupId)}';
+
   /// MOBILE-TRADER-REPORT: "صفقاتي" (التقارير المحفوظة)، التحليل، وتقرير محفوظ
   /// (`?fresh=1` = انحفظ هلق بعد التحليل)
   static const String myTrades = '$signals/my-trades';
@@ -130,6 +134,16 @@ abstract final class AppRoutes {
       tab == ShellTab.profile ? '$profile/ai-trades' : '$signals/ai-trades';
   static String aiTradeSetup(String setupId, {ShellTab tab = ShellTab.signals}) =>
       '${aiTrades(tab: tab)}/ai-setup/${_segment(setupId)}';
+  /// MOBILE-PAPER: حساب التدريب (`?position=` / `?order=` = إشعار `paper_trade`:
+  /// الشاشة بتفتح الصفقة / الأمر)
+  static const String paper = '$signals/paper';
+  static String paperFocus({String? positionId, String? orderId}) => Uri(
+        path: paper,
+        queryParameters: {
+          if (positionId != null) 'position': positionId,
+          if (orderId != null) 'order': orderId,
+        },
+      ).toString();
 
   /// R7c: مختبر الاستراتيجيات (استراتيجيات الخادم الجاهزة) ونتيجة اختبار منه
   static const String strategyLab = '$signals/strategy-lab';
@@ -138,6 +152,16 @@ abstract final class AppRoutes {
   /// R7d: إنشاء استراتيجية / تعديل قواعد استراتيجية للمستخدم
   static const String customStrategyNew = '$strategyLab/custom/new';
   static String customStrategyEdit(String strategyId) => '$strategyLab/custom/${_segment(strategyId)}/edit';
+
+  /// MOBILE-07: «استراتيجياتي المفعّلة» و«إشارات استراتيجياتي» (`?signal=` = الإشارة
+  /// من الإشعار، بتتميّز بالقائمة)
+  static const String activeStrategies = '$strategyLab/active';
+  /// MOBILE-08: [fromRecommendations] = من كرت «مقترحات لك» (`&from=reco`: نص التمييز)
+  static String strategySignals({String? signalId, bool fromRecommendations = false}) =>
+      '$strategyLab/signals${signalId == null ? '' : '?signal=${Uri.encodeQueryComponent(signalId)}${fromRecommendations ? '&from=reco' : ''}'}';
+
+  /// MOBILE-08: «مقترحات لك» كاملة (من قسمها بتبويب Signals)
+  static const String recommendations = '$signals/for-you';
 
   static const String notifications = '$home/notifications';
 

@@ -2056,6 +2056,92 @@ class AppLocalizations {
       'calChartHigh': 'High {value}',
       'calChartLow': 'Low {value}',
       'calChartSpoken': 'Actual values from {first} to {last}, {count} updates.',
+      // MOBILE-TRIAD
+      'triadTitle': 'TRIAD',
+      'triadLinkTitle': 'TRIAD demo trades',
+      'triadLinkHint': 'Open and closed trades of the TRIAD engine on a demo account',
+      'triadOpenHint': 'Opens TRIAD\'s open and closed trades',
+      'triadLive': 'Live',
+      'triadOpenCount': '{count} open',
+      'triadStaleSince': 'No update since {time}',
+      'triadWaiting': 'Waiting for the first update',
+      'triadOff': 'Not available right now',
+      'triadStatusUnknown': 'Couldn\'t check the service status',
+      'triadTabOpen': 'Open',
+      'triadTabClosed': 'Closed',
+      'triadSourceDemo': 'Demo account',
+      'triadSourcePaper': 'Paper',
+      'triadSourceAll': 'All',
+      'triadSourceTitle': 'Results source',
+      'triadSourceDemoHelp': 'Orders filled on an MT5 demo account. No real money is used.',
+      'triadSourcePaperHelp': 'Virtual results tracked by the LEVELS model, including books that never reach the demo account.',
+      'triadSourceAllHelp': 'Demo account and paper results together. Each trade shows its source.',
+      'triadSummaryTitle': 'Track record',
+      'triadTrades': 'Trades',
+      'triadWinsLosses': 'Won / lost',
+      'triadTotalR': 'Total R',
+      'triadMeanR': 'Average R',
+      'triadProfitDemo': 'Demo account profit',
+      'triadNoValue': '—',
+      'triadStateSignalled': 'Signal',
+      'triadStateOpen': 'Trade open',
+      'triadStateExpired': 'Expired',
+      'triadStateClosed': 'Closed',
+      'triadStateSkipped': 'Not taken',
+      'triadEntry': 'Entry',
+      'triadSignalPrice': 'Signal price',
+      'triadStop': 'Stop',
+      'triadTarget': 'Target',
+      'triadNoTargetNote': 'No fixed target: the trade closes at the time stop.',
+      'triadTimeLeft': 'Time stop in {time}',
+      'triadUnderMinute': 'less than a minute',
+      'triadTimeStopPassed': 'Time stop passed',
+      'triadSignalAt': 'Signal {time}',
+      'triadClosedAtLine': 'Closed {time}',
+      'triadExitStop': 'Stop hit',
+      'triadExitTarget': 'Target hit',
+      'triadExitTime': 'Time stop',
+      'triadExitEa': 'Closed by the Expert Advisor',
+      'triadExitManual': 'Closed manually',
+      'triadExitStopOut': 'Broker stop-out',
+      'triadRUnknown': 'R unknown',
+      'triadRLabel': 'R (risk multiple)',
+      'triadSetupTitle': 'TRIAD trade',
+      'triadSetupOpenHint': 'Opens the trade details',
+      'triadLevels': 'Levels',
+      'triadTimeline': 'Timeline',
+      'triadSignalLabel': 'Signal',
+      'triadOpenedLabel': 'Opened',
+      'triadClosedLabel': 'Closed',
+      'triadTimeStopLabel': 'Time stop',
+      'triadResult': 'Result',
+      'triadExitPrice': 'Exit price',
+      'triadExitReason': 'Reason',
+      'triadSize': 'Size',
+      'triadCosts': 'Costs (demo)',
+      'triadPaperResult': 'Paper result',
+      'triadSkippedReason': 'Why it wasn\'t taken',
+      'triadBrainSpoken': 'Model {name}',
+      'triadAdvisory': 'TRIAD trades run on a demo account (paper trading): no real money is used. Past results don\'t predict future results.',
+      'triadOpenEmptyTitle': 'No open trades',
+      'triadOpenEmptyBody': 'New TRIAD signals will appear here.',
+      'triadClosedEmptyTitle': 'No closed trades yet',
+      'triadClosedEmptyBody': 'Closed trades from this source will appear here.',
+      'triadOffTitle': 'TRIAD isn\'t available',
+      'triadOffBody': 'The service is turned off on the server right now. Please check back later.',
+      'triadLoadError': 'Couldn\'t load TRIAD trades.',
+      'triadOfflineBody': 'TRIAD trades will load when the connection is back.',
+      'triadErrSession': 'Your session has ended. Please log in again.',
+      'triadForbiddenTitle': 'Not available for this account',
+      'triadForbiddenBody': 'TRIAD trades are limited to some accounts right now.',
+      'triadNotFoundTitle': 'This trade isn\'t available',
+      'triadNotFoundBody': 'It may have been removed.',
+      'triadErrConflict': 'Something changed on the server. Please try again.',
+      'triadErrInvalid': 'The request was rejected. Please try again later.',
+      'triadMoreFailed': 'Couldn\'t load more trades.',
+      'triadLoadingMore': 'Loading more trades',
+      'triadRefreshOffline': 'No internet connection.',
+      'triadRefreshFailed': 'Couldn\'t refresh.',
       // MOBILE-VOLATILITY
       'volTitle': 'Today\'s expected move',
       'volHomeAbout': '≈ {amount} today',
@@ -2183,6 +2269,277 @@ class AppLocalizations {
       'aiTrResultPending': 'The result shows when the setup ends.',
       'aiTrNoResult': 'Ended without a recorded result.',
       'aiTrRowSpoken': 'AI trade',
+      'ssLiveTitle': 'Live signals',
+      'ssActivateIntro': 'Once activated, new signals from this strategy on gold reach you as soon as a candle closes with a signal.',
+      'ssActivate': 'Activate on this chart',
+      'ssStatusActive': 'Active',
+      'ssStatusPaused': 'Paused',
+      'ssReceiveSwitch': 'Receive live signals',
+      'ssPausedHelp': 'Paused: no new signals until it is turned back on.',
+      'ssNotifySwitch': 'Notifications',
+      'ssNotifyHelp': 'A notification for every new signal.',
+      'ssMyActive': 'My active strategies',
+      'ssMySignals': 'My strategy signals',
+      'ssOpenActiveHint': 'Opens My active strategies',
+      'ssOpenSignalsHint': 'Opens My strategy signals',
+      'ssSheetTitle': 'Activate for live signals',
+      'ssSheetStrategy': 'Strategy: {name}',
+      'ssSheetName': 'Name (optional)',
+      'ssSheetNameHelp': 'Shown in My active strategies.',
+      'ssSheetNotify': 'Notify me of new signals',
+      'ssSheetConfirm': 'Activate',
+      'ssSheetNote': 'Signals are rule-based analysis for practice. No trade is placed.',
+      'ssSheetOffline': 'Activation needs a connection.',
+      'ssActivated': 'Activated. New signals will appear in My strategy signals.',
+      'ssErrDuplicate': 'This strategy is already active with these settings on this timeframe.',
+      'ssErrLimit': 'The limit is 20 activations. Delete one to add another.',
+      'ssErrInvalid': 'This strategy can’t run on this market right now.',
+      'ssErrOffline': 'You’re offline. Nothing was changed.',
+      'ssErrSession': 'Your session ended. Please sign in again.',
+      'ssErrForbidden': 'This account can’t use live signals.',
+      'ssErrNotFound': 'This activation no longer exists.',
+      'ssErrAction': 'Couldn’t save the change. Please try again.',
+      'ssUnavailableTitle': 'Live signals are off for now',
+      'ssUnavailableBody': 'This feature is turned off on the server. Please check again later.',
+      'ssActiveLoadError': 'Couldn’t load your active strategies.',
+      'ssSignalsLoadError': 'Couldn’t load the signals.',
+      'ssOfflineBody': 'Connect to the internet to see the latest.',
+      'ssActiveEmptyTitle': 'No active strategies yet',
+      'ssActiveEmptyBody': 'In the Strategy lab, choose a strategy, then use “Activate on this chart”.',
+      'ssSignalsEmptyTitle': 'No signals yet',
+      'ssSignalsEmptyBody': 'New signals from active strategies appear here when a candle closes with a signal.',
+      'ssRename': 'Rename',
+      'ssDelete': 'Delete',
+      'ssMoreOptions': 'More options',
+      'ssRenameHelp': 'Leave empty to use the strategy name.',
+      'ssNameTooLong': 'Use 100 characters or fewer.',
+      'ssDeleted': 'Activation deleted.',
+      'ssRestored': 'Activation restored.',
+      'ssRestoreFailed': 'Couldn’t restore the activation.',
+      'ssPausedDone': 'Paused. No new signals until it is turned back on.',
+      'ssResumedDone': 'Live signals are on again.',
+      'ssRefreshFailed': 'Couldn’t refresh.',
+      'ssRefreshOffline': 'You’re offline. The list will update when you reconnect.',
+      'ssMoreError': 'Couldn’t load more.',
+      'ssShowMore': 'Show more',
+      'ssSignalsIntro': 'Signals from active strategies on gold, each with a trade plan sized for the declared account. Practice only: nothing is sent to a broker.',
+      'ssPlanTitle': 'Trade plan',
+      'ssNoPlan': 'No trade plan for this signal.',
+      'ssPlansFailed': 'Trade plans couldn’t load. Pull down to refresh.',
+      'ssTargetN': 'Target {n}',
+      'ssLots': 'Lots',
+      'ssQuantity': 'Quantity',
+      'ssRisk': 'Risk',
+      'ssRiskPct': 'Risk {pct}',
+      'ssPrice': 'Price',
+      'ssSizedFor': 'Sized for a {amount} account · practice only',
+      'ssInvalidStop': 'No usable stop for this signal.',
+      'ssInvalidStopSide': 'The stop is on the wrong side of the entry.',
+      'ssInvalidAtr': 'Not enough price history to size this signal.',
+      'ssInvalidEquity': 'An account size is needed in the risk limits to get a size.',
+      'ssInvalidMinSize': 'The size is below the minimum lot at this risk.',
+      'ssInvalidOther': 'This plan is not usable as it is.',
+      'ssNotFromLink': 'The signal from the notification isn’t in the latest list.',
+      'ssFromNotification': 'From the notification',
+      // MOBILE-08: Recommendations («For you»)
+      'recoTitle': 'For you',
+      'recoSeeAll': 'See all ({count})',
+      'recoIntro': 'Ranked from the gold AI setups you follow and the strategies you activated. The score orders what to look at first, from past results only: it is not a forecast or a probability, and past hit rates can change.',
+      'recoNoneTitle': 'No suggestions right now',
+      'recoNoneHintFollowOff': 'Turn on gold setup alerts first',
+      'recoNoneHintFollowOn': 'No gold opportunity is ready yet',
+      'recoNoneHintGeneric': 'See how suggestions appear',
+      'recoNoneOpen': 'Opens For you, with how suggestions appear',
+      'recoRetry': 'Retry',
+      'recoEmptyFollowOff': 'To get suggestions, turn on “{follow}” on the gold card in the {tab} tab.',
+      'recoEmptyFollowOn': 'There are no gold opportunities right now. Suggestions will appear here as soon as one is ready.',
+      'recoEmptyNoStrategy': 'Activating a strategy in the Strategy lab with “{activate}” adds suggestions too.',
+      'recoSourceStrategy': 'Active strategy',
+      'recoScore': 'Score',
+      'recoScoreSpoken': 'Score {value} out of 100',
+      'recoTrack': 'Won {won} of {total} · at least {pct}',
+      'recoTrackNone': 'No track record on this market yet',
+      'recoReasonsTitle': 'Why this score',
+      'recoReasonTrack': 'Track record: {won} of {total} hit ({pct}), 95% lower bound {lower}',
+      'recoReasonPrior': 'Not enough history yet ({n} of {min} decided): neutral score 0.5',
+      'recoReasonFresh': 'On the last closed candle',
+      'recoReasonAge': 'Candles since it appeared: {bars} (×{factor})',
+      'recoReasonRisk': 'Risk profile complete: +{bonus}',
+      'recoReasonRiskNone': 'Risk profile uses defaults: no bonus',
+      'recoNoPlanStored': 'No trade plan stored for this signal.',
+      'recoNotSized': 'Not sized yet for the declared account.',
+      'recoSizeNow': 'Calculate size',
+      'recoSizeFailed': 'Couldn’t calculate the size.',
+      'recoSizeNeedsLimits': 'Risk limits are needed to get a size.',
+      'recoSetLimits': 'Set risk limits',
+      'recoOpenSignal': 'Opens the signal and its trade plan',
+      'recoLoadError': 'Couldn’t load suggestions.',
+      'recoUnavailableTitle': 'Suggestions are off for now',
+      'recoErrForbidden': 'This account can’t see suggestions.',
+      'recoErrNotFound': 'This market isn’t available.',
+      'recoErrInvalid': 'The server couldn’t use this request.',
+      'recoFitTitle': 'Strategies that fit now',
+      'recoFitIntro': 'Gold · ranked by the lower bound of each strategy’s past hit rate on this timeframe.',
+      'recoFitInsufficient': 'Not enough history yet',
+      'recoFitActive': 'Active here',
+      'recoFitBacktest': 'Last backtest here: {ret}',
+      'recoFitRank': 'Rank {n}',
+      'recoFitEmpty': 'No strategies to compare on this timeframe yet.',
+      'recoFitLoadError': 'Couldn’t load the strategy ranking.',
+      'recoFitOpen': 'Opens it in the Strategy lab',
+      'recoFromForYou': 'From “For you”',
+      'recoSignalNotInList': 'That signal isn’t in the latest list.',
+      // MOBILE-PAPER
+      'paperTitle': 'Practice account',
+      'paperLinkHint': 'Practise on live gold prices with virtual dollars',
+      'paperOpen': 'Practice account, opens your virtual portfolio',
+      'paperVirtualNote': 'Balances are in virtual US dollars (USD) for practice only. No real money is used and no order is sent to any broker.',
+      'paperVirtualPill': 'Virtual · Practice',
+      'paperEquity': 'Equity',
+      'paperReturn': 'Return',
+      'paperToday': 'Today',
+      'paperBalance': 'Balance',
+      'paperOpenPnl': 'Open P/L',
+      'paperRealizedPnl': 'Realized P/L',
+      'paperMarginUsed': 'Margin used',
+      'paperFreeMargin': 'Free margin',
+      'paperMarginLevel': 'Margin level',
+      'paperNewOrder': 'New practice order',
+      'paperHomeOrder': 'Practice order (virtual money)',
+      'paperTabOpen': 'Open ({count})',
+      'paperTabPending': 'Pending ({count})',
+      'paperTabHistory': 'History',
+      'paperOpenEmpty': 'No open practice trades. Place a practice order to start.',
+      'paperPendingEmpty': 'No pending orders.',
+      'paperHistoryEmpty': 'No closed trades yet.',
+      'paperMoreFailed': 'Couldn\'t load more trades.',
+      'paperLoadingMore': 'Loading more trades',
+      'paperRefreshOffline': 'You\'re offline. The account will update when you reconnect.',
+      'paperRefreshFailed': 'Couldn\'t refresh the practice account.',
+      'paperLoadFailed': 'Couldn\'t load the practice account.',
+      'paperOfflineBody': 'The practice account will load when you reconnect.',
+      'paperUnavailableTitle': 'Practice account is unavailable',
+      'paperUnavailableBody': 'The practice account is turned off on the server for now. Please try again later.',
+      'paperFocusMissing': 'This practice trade is no longer available.',
+      'paperBuy': 'Buy',
+      'paperSell': 'Sell',
+      'paperTypeMarket': 'Market',
+      'paperTypeLimit': 'Limit',
+      'paperTypeStop': 'Stop',
+      'paperStatusPending': 'Pending',
+      'paperStatusFilled': 'Filled',
+      'paperStatusCancelled': 'Cancelled',
+      'paperStatusRejected': 'Rejected',
+      'paperReasonManual': 'Closed manually',
+      'paperReasonStopLoss': 'Stop loss reached',
+      'paperReasonTakeProfit': 'Take profit reached',
+      'paperReasonReset': 'Closed by account reset',
+      'paperTicketTitle': 'Practice order',
+      'paperCurrentPrice': 'Current price {price}',
+      'paperNoLivePrice': 'No live price right now (the market may be closed).',
+      'paperLots': 'Lots',
+      'paperLotsLess': 'Decrease lots',
+      'paperLotsMore': 'Increase lots',
+      'paperLotsRules': 'Min {min} · step {step} · max {max}',
+      'paperPrice': 'Order price',
+      'paperStopLoss': 'Stop loss',
+      'paperTakeProfit': 'Take profit',
+      'paperStopLossOptional': 'Stop loss (optional)',
+      'paperTakeProfitOptional': 'Take profit (optional)',
+      'paperRuleLimitBuy': 'A buy limit must be below the current price.',
+      'paperRuleLimitSell': 'A sell limit must be above the current price.',
+      'paperRuleStopBuy': 'A buy stop must be above the current price.',
+      'paperRuleStopSell': 'A sell stop must be below the current price.',
+      'paperMarginPreview': 'Required margin ≈ {margin} · free margin {free}',
+      'paperReview': 'Review order',
+      'paperConfirmTitle': 'Confirm practice order',
+      'paperConfirmVirtual': 'This is a practice order with virtual money. No real money is used and nothing is sent to a broker.',
+      'paperInstrument': 'Instrument',
+      'paperOrder': 'Order',
+      'paperApproxEntry': 'Approximate entry',
+      'paperMarginRequired': 'Required margin',
+      'paperMarketFillNote': 'A market order fills at the latest price, which may differ slightly from the one shown.',
+      'paperConfirmBuy': 'Place practice buy',
+      'paperConfirmSell': 'Place practice sell',
+      'paperEdit': 'Edit order',
+      'paperNone': '—',
+      'paperOrderFilled': 'Practice order filled. The position is open.',
+      'paperOrderPlaced': 'Practice order placed. It waits for its price.',
+      'paperEntry': 'Entry',
+      'paperCurrent': 'Current price',
+      'paperExit': 'Exit',
+      'paperResult': 'Result',
+      'paperCost': 'Trading cost',
+      'paperClosedBy': 'Closed by',
+      'paperMargin': 'Margin',
+      'paperOpenedAt': 'Opened',
+      'paperClosedAt': 'Closed',
+      'paperPlacedAt': 'Placed',
+      'paperEditLevels': 'Stop loss and take profit',
+      'paperLevelsHint': 'Leave a field empty to remove it.',
+      'paperSaveLevels': 'Save levels',
+      'paperLevelsSaved': 'Levels saved.',
+      'paperClosePosition': 'Close trade',
+      'paperCloseTitle': 'Close this practice trade?',
+      'paperCloseBody': 'It closes at the latest price. The result is virtual.',
+      'paperClosed': 'Practice trade closed.',
+      'paperStatus': 'Status',
+      'paperRejectReason': 'Reason',
+      'paperFillPrice': 'Fill price',
+      'paperPendingHint': 'It fills when the price reaches the order price (checked every minute).',
+      'paperCancelOrder': 'Cancel order',
+      'paperCancelTitle': 'Cancel this order?',
+      'paperCancelBody': 'The pending practice order will be removed.',
+      'paperCancelled': 'Order cancelled.',
+      'paperSettings': 'Account settings',
+      'paperLeverage': 'Leverage',
+      'paperLeverageHint': 'Applies to new practice trades.',
+      'paperLeverageLocked': 'Can be changed only when no trade is open.',
+      'paperLeverageSaved': 'Leverage changed.',
+      'paperResetSection': 'Reset account',
+      'paperResetHint': 'Deletes every practice order and trade and starts again with a new virtual balance.',
+      'paperStartBalance': 'Starting balance (USD)',
+      'paperStartBalanceHelp': 'From 100 to 10,000,000',
+      'paperReset': 'Reset account',
+      'paperResetTitle': 'Reset the practice account?',
+      'paperResetBody': 'All practice orders, trades and history will be deleted. This can\'t be undone.',
+      'paperResetDone': 'Practice account reset.',
+      'paperErrBalanceRange': 'The starting balance must be between 100 and 10,000,000.',
+      'paperErrLotsMissing': 'Please enter the lots.',
+      'paperErrLotsRange': 'Lots must be between {min} and {max}.',
+      'paperErrLotsStep': 'Lots must be a multiple of {step}.',
+      'paperErrPriceMissing': 'Please enter the order price.',
+      'paperErrNoLivePrice': 'There is no live price now. A limit or stop order can be placed instead.',
+      'paperErrStopBelow': 'For a buy, the stop loss must be below the entry.',
+      'paperErrStopAbove': 'For a sell, the stop loss must be above the entry.',
+      'paperErrTargetAbove': 'For a buy, the take profit must be above the entry.',
+      'paperErrTargetBelow': 'For a sell, the take profit must be below the entry.',
+      'paperErrMarketClosed': 'There is no live price now (the market is closed). A limit or stop order can be placed instead.',
+      'paperErrNoPrice': 'This instrument has no price data yet.',
+      'paperErrTooManyPositions': 'The limit of open practice trades has been reached.',
+      'paperErrTooManyOrders': 'The limit of pending practice orders has been reached.',
+      'paperErrInvalidLots': 'This lot size is not allowed for the instrument.',
+      'paperErrInvalidPrice': 'The order price is on the wrong side of the current price.',
+      'paperErrInvalidStopLoss': 'The stop loss is on the wrong side of the entry.',
+      'paperErrInvalidTakeProfit': 'The take profit is on the wrong side of the entry.',
+      'paperErrInsufficientMargin': 'Not enough free virtual margin. Lower the lots or raise the leverage.',
+      'paperErrNotTradable': 'This instrument can\'t be used in the practice account.',
+      'paperErrNotPending': 'This order is no longer pending.',
+      'paperErrNotOpen': 'This trade is already closed.',
+      'paperErrInvalidLeverage': 'This leverage is not allowed.',
+      'paperErrSession': 'Your session has ended. Please log in again.',
+      'paperErrForbidden': 'This account can\'t use the practice account.',
+      'paperErrNotFound': 'This practice trade or order no longer exists.',
+      'paperErrConflict': 'Something changed on the server. Please refresh and try again.',
+      'paperErrRejected': 'The server rejected the request. Please check the values.',
+      'paperEntryAt': 'Entry {price}',
+      'paperNowAt': 'Now {price}',
+      'paperSlAt': 'SL {price}',
+      'paperTpAt': 'TP {price}',
+      'paperAtPrice': 'at {price}',
+      'paperEntryExit': '{entry} → {exit}',
+      'paperOpenPnlSpoken': 'open P/L {value}',
+      'paperResultSpoken': 'result {value}',
     },
     'ar': {
       // Common
@@ -4196,6 +4553,92 @@ class AppLocalizations {
       'calChartHigh': 'الأعلى {value}',
       'calChartLow': 'الأدنى {value}',
       'calChartSpoken': 'القيم الفعلية من {first} إلى {last}، وعدد التحديثات {count}.',
+      // MOBILE-TRIAD
+      'triadTitle': 'TRIAD',
+      'triadLinkTitle': 'صفقات TRIAD التجريبية',
+      'triadLinkHint': 'الصفقات المفتوحة والمغلقة لمحرك TRIAD على حساب تجريبي',
+      'triadOpenHint': 'يفتح صفقات TRIAD المفتوحة والمغلقة',
+      'triadLive': 'يعمل الآن',
+      'triadOpenCount': 'المفتوحة: {count}',
+      'triadStaleSince': 'لم يصل تحديث منذ {time}',
+      'triadWaiting': 'بانتظار أول تحديث',
+      'triadOff': 'غير متاح حاليًا',
+      'triadStatusUnknown': 'تعذّر التحقق من حالة الخدمة',
+      'triadTabOpen': 'المفتوحة',
+      'triadTabClosed': 'المغلقة',
+      'triadSourceDemo': 'حساب تجريبي',
+      'triadSourcePaper': 'تداول ورقي',
+      'triadSourceAll': 'الكل',
+      'triadSourceTitle': 'مصدر النتائج',
+      'triadSourceDemoHelp': 'أوامر نُفِّذت على حساب MT5 تجريبي، دون استخدام أي أموال حقيقية.',
+      'triadSourcePaperHelp': 'نتائج افتراضية يتتبّعها نموذج LEVELS، ومنها دفاتر لا تصل إلى الحساب التجريبي.',
+      'triadSourceAllHelp': 'نتائج الحساب التجريبي والتداول الورقي معًا، مع ذكر مصدر كل صفقة.',
+      'triadSummaryTitle': 'سجل النتائج',
+      'triadTrades': 'الصفقات',
+      'triadWinsLosses': 'رابحة / خاسرة',
+      'triadTotalR': 'مجموع R',
+      'triadMeanR': 'متوسط R',
+      'triadProfitDemo': 'ربح الحساب التجريبي',
+      'triadNoValue': '—',
+      'triadStateSignalled': 'إشارة',
+      'triadStateOpen': 'صفقة مفتوحة',
+      'triadStateExpired': 'منتهية',
+      'triadStateClosed': 'مغلقة',
+      'triadStateSkipped': 'لم تُنفَّذ',
+      'triadEntry': 'الدخول',
+      'triadSignalPrice': 'سعر الإشارة',
+      'triadStop': 'وقف الخسارة',
+      'triadTarget': 'الهدف',
+      'triadNoTargetNote': 'لا يوجد هدف ثابت: تُغلق الصفقة عند انتهاء وقتها.',
+      'triadTimeLeft': 'تُغلق بالوقت خلال {time}',
+      'triadUnderMinute': 'أقل من دقيقة',
+      'triadTimeStopPassed': 'انتهى وقت الإشارة',
+      'triadSignalAt': 'الإشارة: {time}',
+      'triadClosedAtLine': 'أُغلقت: {time}',
+      'triadExitStop': 'ضُرب وقف الخسارة',
+      'triadExitTarget': 'تحقق الهدف',
+      'triadExitTime': 'إغلاق بانتهاء الوقت',
+      'triadExitEa': 'أغلقها المستشار الآلي',
+      'triadExitManual': 'أُغلقت يدويًا',
+      'triadExitStopOut': 'إغلاق قسري من الوسيط',
+      'triadRUnknown': 'R غير معروف',
+      'triadRLabel': 'R (مضاعف المخاطرة)',
+      'triadSetupTitle': 'صفقة TRIAD',
+      'triadSetupOpenHint': 'يفتح تفاصيل الصفقة',
+      'triadLevels': 'المستويات',
+      'triadTimeline': 'التسلسل الزمني',
+      'triadSignalLabel': 'الإشارة',
+      'triadOpenedLabel': 'فُتحت',
+      'triadClosedLabel': 'أُغلقت',
+      'triadTimeStopLabel': 'انتهاء الوقت',
+      'triadResult': 'النتيجة',
+      'triadExitPrice': 'سعر الخروج',
+      'triadExitReason': 'السبب',
+      'triadSize': 'الحجم',
+      'triadCosts': 'التكاليف (تجريبي)',
+      'triadPaperResult': 'نتيجة التداول الورقي',
+      'triadSkippedReason': 'سبب عدم التنفيذ',
+      'triadBrainSpoken': 'النموذج {name}',
+      'triadAdvisory': 'تُنفَّذ صفقات TRIAD على حساب تجريبي (تداول ورقي) دون استخدام أي أموال حقيقية، ولا تدل النتائج السابقة على النتائج المستقبلية.',
+      'triadOpenEmptyTitle': 'لا توجد صفقات مفتوحة',
+      'triadOpenEmptyBody': 'ستظهر إشارات TRIAD الجديدة هنا.',
+      'triadClosedEmptyTitle': 'لا توجد صفقات مغلقة بعد',
+      'triadClosedEmptyBody': 'ستظهر هنا الصفقات المغلقة من هذا المصدر.',
+      'triadOffTitle': 'TRIAD غير متاح حاليًا',
+      'triadOffBody': 'الخدمة متوقفة على الخادم حاليًا. يُرجى المحاولة لاحقًا.',
+      'triadLoadError': 'تعذّر تحميل صفقات TRIAD.',
+      'triadOfflineBody': 'ستُحمَّل صفقات TRIAD عند عودة الاتصال.',
+      'triadErrSession': 'انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.',
+      'triadForbiddenTitle': 'غير متاح لهذا الحساب',
+      'triadForbiddenBody': 'صفقات TRIAD متاحة لبعض الحسابات فقط حاليًا.',
+      'triadNotFoundTitle': 'هذه الصفقة غير متاحة',
+      'triadNotFoundBody': 'ربما حُذفت.',
+      'triadErrConflict': 'تغيّر شيء على الخادم. يُرجى المحاولة مجددًا.',
+      'triadErrInvalid': 'رُفض الطلب. يُرجى المحاولة لاحقًا.',
+      'triadMoreFailed': 'تعذّر تحميل المزيد من الصفقات.',
+      'triadLoadingMore': 'جارٍ تحميل المزيد من الصفقات',
+      'triadRefreshOffline': 'لا يوجد اتصال بالإنترنت.',
+      'triadRefreshFailed': 'تعذّر التحديث.',
       // MOBILE-VOLATILITY
       'volTitle': 'حركة الذهب المتوقعة اليوم',
       'volHomeAbout': '≈ {amount} اليوم',
@@ -4323,6 +4766,277 @@ class AppLocalizations {
       'aiTrResultPending': 'تظهر النتيجة عند انتهاء الفرصة.',
       'aiTrNoResult': 'انتهت دون نتيجة مسجّلة.',
       'aiTrRowSpoken': 'صفقة ذكاء اصطناعي',
+      'ssLiveTitle': 'الإشارات الحية',
+      'ssActivateIntro': 'بعد التفعيل تصل الإشارات الجديدة لهذه الاستراتيجية على الذهب فور إغلاق شمعة فيها إشارة.',
+      'ssActivate': 'التفعيل على هذا الرسم البياني',
+      'ssStatusActive': 'مفعّلة',
+      'ssStatusPaused': 'متوقفة مؤقتًا',
+      'ssReceiveSwitch': 'استلام الإشارات الحية',
+      'ssPausedHelp': 'متوقفة مؤقتًا: لن تصل إشارات جديدة حتى إعادة التشغيل.',
+      'ssNotifySwitch': 'الإشعارات',
+      'ssNotifyHelp': 'إشعار عند كل إشارة جديدة.',
+      'ssMyActive': 'استراتيجياتي المفعّلة',
+      'ssMySignals': 'إشارات استراتيجياتي',
+      'ssOpenActiveHint': 'يفتح «استراتيجياتي المفعّلة»',
+      'ssOpenSignalsHint': 'يفتح «إشارات استراتيجياتي»',
+      'ssSheetTitle': 'التفعيل للإشارات الحية',
+      'ssSheetStrategy': 'الاستراتيجية: {name}',
+      'ssSheetName': 'الاسم (اختياري)',
+      'ssSheetNameHelp': 'يظهر في «استراتيجياتي المفعّلة».',
+      'ssSheetNotify': 'إشعار عند كل إشارة جديدة',
+      'ssSheetConfirm': 'تفعيل',
+      'ssSheetNote': 'الإشارات تحليل قائم على قواعد للتدريب فقط، ولا تُنفَّذ أي صفقة.',
+      'ssSheetOffline': 'يتطلّب التفعيل اتصالًا بالإنترنت.',
+      'ssActivated': 'تم التفعيل. ستظهر الإشارات الجديدة في «إشارات استراتيجياتي».',
+      'ssErrDuplicate': 'هذه الاستراتيجية مفعّلة مسبقًا بالإعدادات نفسها على هذا الإطار.',
+      'ssErrLimit': 'الحد الأقصى 20 تفعيلًا. يُرجى حذف تفعيل لإضافة آخر.',
+      'ssErrInvalid': 'لا يمكن تشغيل هذه الاستراتيجية على هذا السوق حاليًا.',
+      'ssErrOffline': 'لا يوجد اتصال. لم يتغيّر شيء.',
+      'ssErrSession': 'انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.',
+      'ssErrForbidden': 'هذا الحساب لا يملك صلاحية استخدام الإشارات الحية.',
+      'ssErrNotFound': 'هذا التفعيل لم يعد موجودًا.',
+      'ssErrAction': 'تعذّر حفظ التغيير. يُرجى المحاولة مجددًا.',
+      'ssUnavailableTitle': 'الإشارات الحية متوقفة حاليًا',
+      'ssUnavailableBody': 'هذه الميزة متوقفة على الخادم حاليًا. يُرجى المحاولة لاحقًا.',
+      'ssActiveLoadError': 'تعذّر تحميل الاستراتيجيات المفعّلة.',
+      'ssSignalsLoadError': 'تعذّر تحميل الإشارات.',
+      'ssOfflineBody': 'يُرجى الاتصال بالإنترنت لعرض أحدث البيانات.',
+      'ssActiveEmptyTitle': 'لا توجد استراتيجيات مفعّلة بعد',
+      'ssActiveEmptyBody': 'من مختبر الاستراتيجيات، يُرجى اختيار استراتيجية ثم «التفعيل على هذا الرسم البياني».',
+      'ssSignalsEmptyTitle': 'لا توجد إشارات بعد',
+      'ssSignalsEmptyBody': 'تظهر هنا الإشارات الجديدة للاستراتيجيات المفعّلة عند إغلاق شمعة فيها إشارة.',
+      'ssRename': 'إعادة التسمية',
+      'ssDelete': 'حذف',
+      'ssMoreOptions': 'خيارات أخرى',
+      'ssRenameHelp': 'يُترك فارغًا لاستخدام اسم الاستراتيجية.',
+      'ssNameTooLong': 'يُرجى ألا يتجاوز الاسم 100 حرف.',
+      'ssDeleted': 'تم حذف التفعيل.',
+      'ssRestored': 'تمت استعادة التفعيل.',
+      'ssRestoreFailed': 'تعذّرت استعادة التفعيل.',
+      'ssPausedDone': 'تم الإيقاف المؤقت. لن تصل إشارات جديدة حتى إعادة التشغيل.',
+      'ssResumedDone': 'عادت الإشارات الحية للعمل.',
+      'ssRefreshFailed': 'تعذّر التحديث.',
+      'ssRefreshOffline': 'لا يوجد اتصال. ستُحدَّث القائمة عند عودة الاتصال.',
+      'ssMoreError': 'تعذّر تحميل المزيد.',
+      'ssShowMore': 'عرض المزيد',
+      'ssSignalsIntro': 'إشارات الاستراتيجيات المفعّلة على الذهب، ولكل إشارة خطة صفقة محسوبة على حجم الحساب المُعلَن. للتدريب فقط، ولا يُرسَل شيء إلى أي وسيط.',
+      'ssPlanTitle': 'خطة الصفقة',
+      'ssNoPlan': 'لا توجد خطة صفقة لهذه الإشارة.',
+      'ssPlansFailed': 'تعذّر تحميل خطط الصفقات. يُرجى السحب للأسفل للتحديث.',
+      'ssTargetN': 'الهدف {n}',
+      'ssLots': 'اللوت',
+      'ssQuantity': 'الكمية',
+      'ssRisk': 'المخاطرة',
+      'ssRiskPct': 'المخاطرة {pct}',
+      'ssPrice': 'السعر',
+      'ssSizedFor': 'محسوبة لحساب بقيمة {amount} · للتدريب فقط',
+      'ssInvalidStop': 'لا يوجد وقف خسارة صالح لهذه الإشارة.',
+      'ssInvalidStopSide': 'وقف الخسارة في الجهة الخطأ من سعر الدخول.',
+      'ssInvalidAtr': 'لا يوجد تاريخ أسعار كافٍ لحساب حجم هذه الإشارة.',
+      'ssInvalidEquity': 'يلزم تحديد حجم الحساب في حدود المخاطرة للحصول على الحجم.',
+      'ssInvalidMinSize': 'الحجم أقل من الحد الأدنى للوت عند هذه المخاطرة.',
+      'ssInvalidOther': 'هذه الخطة غير صالحة للاستخدام كما هي.',
+      'ssNotFromLink': 'الإشارة الواردة في الإشعار غير موجودة في أحدث القائمة.',
+      'ssFromNotification': 'من الإشعار',
+      // MOBILE-08: المقترحات («مقترحات لك»)
+      'recoTitle': 'مقترحات لك',
+      'recoSeeAll': 'عرض الكل ({count})',
+      'recoIntro': 'مرتّبة من فرص الذهب المتابَعة والاستراتيجيات المفعّلة في الحساب. تحدّد الدرجة ما يُستحسن النظر إليه أولًا بناءً على نتائج سابقة فقط، فهي ليست توقعًا ولا احتمالًا، وقد تتغيّر نسب الإصابة السابقة.',
+      'recoNoneTitle': 'لا توجد مقترحات الآن',
+      'recoNoneHintFollowOff': 'يُرجى تشغيل تنبيه فرص الذهب',
+      'recoNoneHintFollowOn': 'لا توجد فرصة جاهزة على الذهب حاليًا',
+      'recoNoneHintGeneric': 'طريقة ظهور المقترحات',
+      'recoNoneOpen': 'يفتح «مقترحات لك» مع شرح طريقة ظهورها',
+      'recoRetry': 'إعادة المحاولة',
+      'recoEmptyFollowOff': 'لتلقّي المقترحات، يُرجى تشغيل «{follow}» في بطاقة الذهب ضمن تبويب {tab}.',
+      'recoEmptyFollowOn': 'لا توجد فرص على الذهب حاليًا، وستظهر المقترحات هنا فور جاهزية فرصة جديدة.',
+      'recoEmptyNoStrategy': 'يمكن أيضًا الحصول على مقترحات بتفعيل استراتيجية من مختبر الاستراتيجيات عبر «{activate}».',
+      'recoSourceStrategy': 'استراتيجية مفعّلة',
+      'recoScore': 'الدرجة',
+      'recoScoreSpoken': 'الدرجة {value} من 100',
+      'recoTrack': 'أصابت {won} من {total} · {pct} على الأقل',
+      'recoTrackNone': 'لا يوجد سجل نتائج على هذا السوق بعد',
+      'recoReasonsTitle': 'سبب هذه الدرجة',
+      'recoReasonTrack': 'السجل: أصابت {won} من {total} ({pct})، والحد الأدنى بثقة 95% هو {lower}',
+      'recoReasonPrior': 'السجل غير كافٍ بعد ({n} من {min} محسومة): درجة محايدة 0.5',
+      'recoReasonFresh': 'على آخر شمعة مغلقة',
+      'recoReasonAge': 'الشموع منذ ظهورها: {bars} (×{factor})',
+      'recoReasonRisk': 'ملف المخاطرة مكتمل: +{bonus}',
+      'recoReasonRiskNone': 'ملف المخاطرة يستخدم القيم الافتراضية: دون إضافة',
+      'recoNoPlanStored': 'لا توجد خطة صفقة محفوظة لهذه الإشارة.',
+      'recoNotSized': 'لم يُحسب حجم الصفقة للحساب المعلن بعد.',
+      'recoSizeNow': 'حساب الحجم',
+      'recoSizeFailed': 'تعذّر حساب الحجم.',
+      'recoSizeNeedsLimits': 'يلزم ضبط حدود المخاطرة للحصول على الحجم.',
+      'recoSetLimits': 'ضبط حدود المخاطرة',
+      'recoOpenSignal': 'يفتح الإشارة وخطة صفقتها',
+      'recoLoadError': 'تعذّر تحميل المقترحات.',
+      'recoUnavailableTitle': 'المقترحات متوقفة حاليًا',
+      'recoErrForbidden': 'لا يملك هذا الحساب صلاحية عرض المقترحات.',
+      'recoErrNotFound': 'هذا السوق غير متاح.',
+      'recoErrInvalid': 'تعذّر على الخادم استخدام هذا الطلب.',
+      'recoFitTitle': 'استراتيجيات تناسب السوق الآن',
+      'recoFitIntro': 'الذهب · مرتّبة حسب الحد الأدنى لنسبة إصابة كل استراتيجية سابقًا على هذا الإطار.',
+      'recoFitInsufficient': 'السجل غير كافٍ بعد',
+      'recoFitActive': 'مفعّلة هنا',
+      'recoFitBacktest': 'آخر اختبار هنا: {ret}',
+      'recoFitRank': 'المرتبة {n}',
+      'recoFitEmpty': 'لا توجد استراتيجيات للمقارنة على هذا الإطار بعد.',
+      'recoFitLoadError': 'تعذّر تحميل ترتيب الاستراتيجيات.',
+      'recoFitOpen': 'تُفتح في مختبر الاستراتيجيات',
+      'recoFromForYou': 'من «مقترحات لك»',
+      'recoSignalNotInList': 'هذه الإشارة غير موجودة في أحدث قائمة.',
+      // MOBILE-PAPER
+      'paperTitle': 'حساب التدريب',
+      'paperLinkHint': 'تدرّب على أسعار الذهب الحية بدولارات افتراضية',
+      'paperOpen': 'حساب التدريب، يفتح محفظتك الافتراضية',
+      'paperVirtualNote': 'الأرصدة بدولارات افتراضية (USD) للتدريب فقط. لا تُستخدم أموال حقيقية، ولا يُرسَل أي أمر إلى أي وسيط.',
+      'paperVirtualPill': 'افتراضي · تدريب',
+      'paperEquity': 'الرصيد مع الأرباح المفتوحة',
+      'paperReturn': 'العائد',
+      'paperToday': 'اليوم',
+      'paperBalance': 'الرصيد',
+      'paperOpenPnl': 'الربح المفتوح',
+      'paperRealizedPnl': 'الربح المحقّق',
+      'paperMarginUsed': 'الهامش المستخدم',
+      'paperFreeMargin': 'الهامش المتاح',
+      'paperMarginLevel': 'مستوى الهامش',
+      'paperNewOrder': 'أمر تدريبي جديد',
+      'paperHomeOrder': 'أمر تدريبي (أموال افتراضية)',
+      'paperTabOpen': 'المفتوحة ({count})',
+      'paperTabPending': 'المعلّقة ({count})',
+      'paperTabHistory': 'السجل',
+      'paperOpenEmpty': 'لا توجد صفقات تدريبية مفتوحة. يمكن البدء بأمر تدريبي جديد.',
+      'paperPendingEmpty': 'لا توجد أوامر معلّقة.',
+      'paperHistoryEmpty': 'لا توجد صفقات مغلقة بعد.',
+      'paperMoreFailed': 'تعذّر تحميل المزيد من الصفقات.',
+      'paperLoadingMore': 'جارٍ تحميل المزيد من الصفقات',
+      'paperRefreshOffline': 'لا يوجد اتصال. سيُحدَّث الحساب عند عودة الاتصال.',
+      'paperRefreshFailed': 'تعذّر تحديث حساب التدريب.',
+      'paperLoadFailed': 'تعذّر تحميل حساب التدريب.',
+      'paperOfflineBody': 'سيُحمَّل حساب التدريب عند عودة الاتصال.',
+      'paperUnavailableTitle': 'حساب التدريب غير متاح حاليًا',
+      'paperUnavailableBody': 'حساب التدريب متوقف على الخادم حاليًا. يُرجى المحاولة لاحقًا.',
+      'paperFocusMissing': 'لم تعد هذه الصفقة التدريبية متاحة.',
+      'paperBuy': 'شراء',
+      'paperSell': 'بيع',
+      'paperTypeMarket': 'بسعر السوق',
+      'paperTypeLimit': 'محدد السعر',
+      'paperTypeStop': 'إيقاف',
+      'paperStatusPending': 'معلّق',
+      'paperStatusFilled': 'منفَّذ',
+      'paperStatusCancelled': 'ملغى',
+      'paperStatusRejected': 'مرفوض',
+      'paperReasonManual': 'أُغلقت يدويًا',
+      'paperReasonStopLoss': 'بلغت وقف الخسارة',
+      'paperReasonTakeProfit': 'بلغت جني الربح',
+      'paperReasonReset': 'أُغلقت بإعادة ضبط الحساب',
+      'paperTicketTitle': 'أمر تدريبي',
+      'paperCurrentPrice': 'السعر الحالي {price}',
+      'paperNoLivePrice': 'لا يوجد سعر حي الآن (قد تكون السوق مغلقة).',
+      'paperLots': 'اللوتات',
+      'paperLotsLess': 'إنقاص اللوتات',
+      'paperLotsMore': 'زيادة اللوتات',
+      'paperLotsRules': 'الحد الأدنى {min} · الخطوة {step} · الحد الأعلى {max}',
+      'paperPrice': 'سعر الأمر',
+      'paperStopLoss': 'وقف الخسارة',
+      'paperTakeProfit': 'جني الربح',
+      'paperStopLossOptional': 'وقف الخسارة (اختياري)',
+      'paperTakeProfitOptional': 'جني الربح (اختياري)',
+      'paperRuleLimitBuy': 'يجب أن يكون سعر أمر الشراء المحدد أقل من السعر الحالي.',
+      'paperRuleLimitSell': 'يجب أن يكون سعر أمر البيع المحدد أعلى من السعر الحالي.',
+      'paperRuleStopBuy': 'يجب أن يكون سعر أمر الشراء بالإيقاف أعلى من السعر الحالي.',
+      'paperRuleStopSell': 'يجب أن يكون سعر أمر البيع بالإيقاف أقل من السعر الحالي.',
+      'paperMarginPreview': 'الهامش المطلوب ≈ {margin} · الهامش المتاح {free}',
+      'paperReview': 'مراجعة الأمر',
+      'paperConfirmTitle': 'تأكيد الأمر التدريبي',
+      'paperConfirmVirtual': 'هذا أمر تدريبي بأموال افتراضية. لا تُستخدم أموال حقيقية ولا يُرسل أي شيء إلى وسيط.',
+      'paperInstrument': 'الأداة',
+      'paperOrder': 'الأمر',
+      'paperApproxEntry': 'سعر الدخول التقريبي',
+      'paperMarginRequired': 'الهامش المطلوب',
+      'paperMarketFillNote': 'يُنفَّذ أمر السوق بآخر سعر، وقد يختلف قليلًا عن السعر المعروض.',
+      'paperConfirmBuy': 'تنفيذ شراء تدريبي',
+      'paperConfirmSell': 'تنفيذ بيع تدريبي',
+      'paperEdit': 'تعديل الأمر',
+      'paperNone': '—',
+      'paperOrderFilled': 'نُفِّذ الأمر التدريبي وفُتحت الصفقة.',
+      'paperOrderPlaced': 'أُضيف الأمر التدريبي وهو بانتظار بلوغ سعره.',
+      'paperEntry': 'الدخول',
+      'paperCurrent': 'السعر الحالي',
+      'paperExit': 'الخروج',
+      'paperResult': 'النتيجة',
+      'paperCost': 'تكلفة التداول',
+      'paperClosedBy': 'سبب الإغلاق',
+      'paperMargin': 'الهامش',
+      'paperOpenedAt': 'وقت الفتح',
+      'paperClosedAt': 'وقت الإغلاق',
+      'paperPlacedAt': 'وقت الإضافة',
+      'paperEditLevels': 'وقف الخسارة وجني الربح',
+      'paperLevelsHint': 'يُترك الحقل فارغًا لإزالته.',
+      'paperSaveLevels': 'حفظ المستويات',
+      'paperLevelsSaved': 'حُفظت المستويات.',
+      'paperClosePosition': 'إغلاق الصفقة',
+      'paperCloseTitle': 'إغلاق هذه الصفقة التدريبية؟',
+      'paperCloseBody': 'تُغلق بآخر سعر، والنتيجة افتراضية.',
+      'paperClosed': 'أُغلقت الصفقة التدريبية.',
+      'paperStatus': 'الحالة',
+      'paperRejectReason': 'السبب',
+      'paperFillPrice': 'سعر التنفيذ',
+      'paperPendingHint': 'يُنفَّذ عند بلوغ السعر سعرَ الأمر (يُفحص كل دقيقة).',
+      'paperCancelOrder': 'إلغاء الأمر',
+      'paperCancelTitle': 'إلغاء هذا الأمر؟',
+      'paperCancelBody': 'سيُحذف الأمر التدريبي المعلّق.',
+      'paperCancelled': 'أُلغي الأمر.',
+      'paperSettings': 'إعدادات الحساب',
+      'paperLeverage': 'الرافعة المالية',
+      'paperLeverageHint': 'تُطبَّق على الصفقات التدريبية الجديدة.',
+      'paperLeverageLocked': 'لا يمكن تغييرها إلا عند عدم وجود صفقات مفتوحة.',
+      'paperLeverageSaved': 'غُيّرت الرافعة المالية.',
+      'paperResetSection': 'إعادة ضبط الحساب',
+      'paperResetHint': 'يحذف كل الأوامر والصفقات التدريبية ويبدأ من جديد برصيد افتراضي جديد.',
+      'paperStartBalance': 'الرصيد الابتدائي (USD)',
+      'paperStartBalanceHelp': 'من 100 إلى 10,000,000',
+      'paperReset': 'إعادة ضبط الحساب',
+      'paperResetTitle': 'إعادة ضبط حساب التدريب؟',
+      'paperResetBody': 'ستُحذف كل الأوامر والصفقات التدريبية وسجلها، ولا يمكن التراجع عن ذلك.',
+      'paperResetDone': 'أُعيد ضبط حساب التدريب.',
+      'paperErrBalanceRange': 'يجب أن يكون الرصيد الابتدائي بين 100 و10,000,000.',
+      'paperErrLotsMissing': 'يُرجى إدخال اللوتات.',
+      'paperErrLotsRange': 'يجب أن تكون اللوتات بين {min} و{max}.',
+      'paperErrLotsStep': 'يجب أن تكون اللوتات من مضاعفات {step}.',
+      'paperErrPriceMissing': 'يُرجى إدخال سعر الأمر.',
+      'paperErrNoLivePrice': 'لا يوجد سعر حي الآن. يمكن استخدام أمر محدد السعر أو أمر إيقاف بدلًا من ذلك.',
+      'paperErrStopBelow': 'في الشراء، يجب أن يكون وقف الخسارة أقل من سعر الدخول.',
+      'paperErrStopAbove': 'في البيع، يجب أن يكون وقف الخسارة أعلى من سعر الدخول.',
+      'paperErrTargetAbove': 'في الشراء، يجب أن يكون جني الربح أعلى من سعر الدخول.',
+      'paperErrTargetBelow': 'في البيع، يجب أن يكون جني الربح أقل من سعر الدخول.',
+      'paperErrMarketClosed': 'لا يوجد سعر حي الآن (السوق مغلقة). يمكن استخدام أمر محدد السعر أو أمر إيقاف بدلًا من ذلك.',
+      'paperErrNoPrice': 'لا تتوفر بيانات أسعار لهذه الأداة بعد.',
+      'paperErrTooManyPositions': 'بُلغ الحد الأعلى للصفقات التدريبية المفتوحة.',
+      'paperErrTooManyOrders': 'بُلغ الحد الأعلى للأوامر التدريبية المعلّقة.',
+      'paperErrInvalidLots': 'حجم اللوتات هذا غير مسموح لهذه الأداة.',
+      'paperErrInvalidPrice': 'سعر الأمر في الجهة الخطأ من السعر الحالي.',
+      'paperErrInvalidStopLoss': 'وقف الخسارة في الجهة الخطأ من سعر الدخول.',
+      'paperErrInvalidTakeProfit': 'جني الربح في الجهة الخطأ من سعر الدخول.',
+      'paperErrInsufficientMargin': 'الهامش الافتراضي المتاح غير كافٍ. يُرجى تقليل اللوتات أو رفع الرافعة المالية.',
+      'paperErrNotTradable': 'لا يمكن استخدام هذه الأداة في حساب التدريب.',
+      'paperErrNotPending': 'لم يعد هذا الأمر معلّقًا.',
+      'paperErrNotOpen': 'هذه الصفقة مغلقة بالفعل.',
+      'paperErrInvalidLeverage': 'هذه الرافعة المالية غير مسموحة.',
+      'paperErrSession': 'انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.',
+      'paperErrForbidden': 'لا يتيح هذا الحساب استخدام حساب التدريب.',
+      'paperErrNotFound': 'لم تعد هذه الصفقة أو هذا الأمر التدريبي موجودًا.',
+      'paperErrConflict': 'تغيّر شيء على الخادم. يُرجى التحديث والمحاولة مجددًا.',
+      'paperErrRejected': 'رفض الخادم الطلب. يُرجى مراجعة القيم.',
+      'paperEntryAt': 'الدخول {price}',
+      'paperNowAt': 'الآن {price}',
+      'paperSlAt': 'الوقف {price}',
+      'paperTpAt': 'الهدف {price}',
+      'paperAtPrice': 'عند {price}',
+      'paperEntryExit': '{entry} ← {exit}',
+      'paperOpenPnlSpoken': 'الربح المفتوح {value}',
+      'paperResultSpoken': 'النتيجة {value}',
     },
   };
 
@@ -6234,7 +6948,245 @@ class AppLocalizations {
   String get calRefreshFailed => _v('calRefreshFailed');
   String get calOpenEventHint => _v('calOpenEventHint');
 
+  // MOBILE-PAPER
+  String get paperTitle => _v('paperTitle');
+  String get paperLinkHint => _v('paperLinkHint');
+  String get paperOpen => _v('paperOpen');
+  String get paperVirtualNote => _v('paperVirtualNote');
+  String get paperVirtualPill => _v('paperVirtualPill');
+  String get paperEquity => _v('paperEquity');
+  String get paperReturn => _v('paperReturn');
+  String get paperToday => _v('paperToday');
+  String get paperBalance => _v('paperBalance');
+  String get paperOpenPnl => _v('paperOpenPnl');
+  String get paperRealizedPnl => _v('paperRealizedPnl');
+  String get paperMarginUsed => _v('paperMarginUsed');
+  String get paperFreeMargin => _v('paperFreeMargin');
+  String get paperMarginLevel => _v('paperMarginLevel');
+  String get paperNewOrder => _v('paperNewOrder');
+  String get paperHomeOrder => _v('paperHomeOrder');
+  String paperTabOpen(String count) => _f('paperTabOpen', {'count': count});
+  String paperTabPending(String count) => _f('paperTabPending', {'count': count});
+  String get paperTabHistory => _v('paperTabHistory');
+  String get paperOpenEmpty => _v('paperOpenEmpty');
+  String get paperPendingEmpty => _v('paperPendingEmpty');
+  String get paperHistoryEmpty => _v('paperHistoryEmpty');
+  String get paperMoreFailed => _v('paperMoreFailed');
+  String get paperLoadingMore => _v('paperLoadingMore');
+  String get paperRefreshOffline => _v('paperRefreshOffline');
+  String get paperRefreshFailed => _v('paperRefreshFailed');
+  String get paperLoadFailed => _v('paperLoadFailed');
+  String get paperOfflineBody => _v('paperOfflineBody');
+  String get paperUnavailableTitle => _v('paperUnavailableTitle');
+  String get paperUnavailableBody => _v('paperUnavailableBody');
+  String get paperFocusMissing => _v('paperFocusMissing');
+  String get paperBuy => _v('paperBuy');
+  String get paperSell => _v('paperSell');
+  String get paperTypeMarket => _v('paperTypeMarket');
+  String get paperTypeLimit => _v('paperTypeLimit');
+  String get paperTypeStop => _v('paperTypeStop');
+  String get paperStatusPending => _v('paperStatusPending');
+  String get paperStatusFilled => _v('paperStatusFilled');
+  String get paperStatusCancelled => _v('paperStatusCancelled');
+  String get paperStatusRejected => _v('paperStatusRejected');
+  String get paperReasonManual => _v('paperReasonManual');
+  String get paperReasonStopLoss => _v('paperReasonStopLoss');
+  String get paperReasonTakeProfit => _v('paperReasonTakeProfit');
+  String get paperReasonReset => _v('paperReasonReset');
+  String get paperTicketTitle => _v('paperTicketTitle');
+  String paperCurrentPrice(String price) => _f('paperCurrentPrice', {'price': price});
+  String get paperNoLivePrice => _v('paperNoLivePrice');
+  String get paperLots => _v('paperLots');
+  String get paperLotsLess => _v('paperLotsLess');
+  String get paperLotsMore => _v('paperLotsMore');
+  String paperLotsRules({required String min, required String step, required String max}) => _f('paperLotsRules', {'min': min, 'step': step, 'max': max});
+  String get paperPrice => _v('paperPrice');
+  String get paperStopLoss => _v('paperStopLoss');
+  String get paperTakeProfit => _v('paperTakeProfit');
+  String get paperStopLossOptional => _v('paperStopLossOptional');
+  String get paperTakeProfitOptional => _v('paperTakeProfitOptional');
+  String get paperRuleLimitBuy => _v('paperRuleLimitBuy');
+  String get paperRuleLimitSell => _v('paperRuleLimitSell');
+  String get paperRuleStopBuy => _v('paperRuleStopBuy');
+  String get paperRuleStopSell => _v('paperRuleStopSell');
+  String paperMarginPreview({required String margin, required String free}) => _f('paperMarginPreview', {'margin': margin, 'free': free});
+  String get paperReview => _v('paperReview');
+  String get paperConfirmTitle => _v('paperConfirmTitle');
+  String get paperConfirmVirtual => _v('paperConfirmVirtual');
+  String get paperInstrument => _v('paperInstrument');
+  String get paperOrder => _v('paperOrder');
+  String get paperApproxEntry => _v('paperApproxEntry');
+  String get paperMarginRequired => _v('paperMarginRequired');
+  String get paperMarketFillNote => _v('paperMarketFillNote');
+  String get paperConfirmBuy => _v('paperConfirmBuy');
+  String get paperConfirmSell => _v('paperConfirmSell');
+  String get paperEdit => _v('paperEdit');
+  String get paperNone => _v('paperNone');
+  String get paperOrderFilled => _v('paperOrderFilled');
+  String get paperOrderPlaced => _v('paperOrderPlaced');
+  String get paperEntry => _v('paperEntry');
+  String get paperCurrent => _v('paperCurrent');
+  String get paperExit => _v('paperExit');
+  String get paperResult => _v('paperResult');
+  String get paperCost => _v('paperCost');
+  String get paperClosedBy => _v('paperClosedBy');
+  String get paperMargin => _v('paperMargin');
+  String get paperOpenedAt => _v('paperOpenedAt');
+  String get paperClosedAt => _v('paperClosedAt');
+  String get paperPlacedAt => _v('paperPlacedAt');
+  String get paperEditLevels => _v('paperEditLevels');
+  String get paperLevelsHint => _v('paperLevelsHint');
+  String get paperSaveLevels => _v('paperSaveLevels');
+  String get paperLevelsSaved => _v('paperLevelsSaved');
+  String get paperClosePosition => _v('paperClosePosition');
+  String get paperCloseTitle => _v('paperCloseTitle');
+  String get paperCloseBody => _v('paperCloseBody');
+  String get paperClosed => _v('paperClosed');
+  String get paperStatus => _v('paperStatus');
+  String get paperRejectReason => _v('paperRejectReason');
+  String get paperFillPrice => _v('paperFillPrice');
+  String get paperPendingHint => _v('paperPendingHint');
+  String get paperCancelOrder => _v('paperCancelOrder');
+  String get paperCancelTitle => _v('paperCancelTitle');
+  String get paperCancelBody => _v('paperCancelBody');
+  String get paperCancelled => _v('paperCancelled');
+  String get paperSettings => _v('paperSettings');
+  String get paperLeverage => _v('paperLeverage');
+  String get paperLeverageHint => _v('paperLeverageHint');
+  String get paperLeverageLocked => _v('paperLeverageLocked');
+  String get paperLeverageSaved => _v('paperLeverageSaved');
+  String get paperResetSection => _v('paperResetSection');
+  String get paperResetHint => _v('paperResetHint');
+  String get paperStartBalance => _v('paperStartBalance');
+  String get paperStartBalanceHelp => _v('paperStartBalanceHelp');
+  String get paperReset => _v('paperReset');
+  String get paperResetTitle => _v('paperResetTitle');
+  String get paperResetBody => _v('paperResetBody');
+  String get paperResetDone => _v('paperResetDone');
+  String get paperErrBalanceRange => _v('paperErrBalanceRange');
+  String get paperErrLotsMissing => _v('paperErrLotsMissing');
+  String paperErrLotsRange({required String min, required String max}) => _f('paperErrLotsRange', {'min': min, 'max': max});
+  String paperErrLotsStep(String step) => _f('paperErrLotsStep', {'step': step});
+  String get paperErrPriceMissing => _v('paperErrPriceMissing');
+  String get paperErrNoLivePrice => _v('paperErrNoLivePrice');
+  String get paperErrStopBelow => _v('paperErrStopBelow');
+  String get paperErrStopAbove => _v('paperErrStopAbove');
+  String get paperErrTargetAbove => _v('paperErrTargetAbove');
+  String get paperErrTargetBelow => _v('paperErrTargetBelow');
+  String get paperErrMarketClosed => _v('paperErrMarketClosed');
+  String get paperErrNoPrice => _v('paperErrNoPrice');
+  String get paperErrTooManyPositions => _v('paperErrTooManyPositions');
+  String get paperErrTooManyOrders => _v('paperErrTooManyOrders');
+  String get paperErrInvalidLots => _v('paperErrInvalidLots');
+  String get paperErrInvalidPrice => _v('paperErrInvalidPrice');
+  String get paperErrInvalidStopLoss => _v('paperErrInvalidStopLoss');
+  String get paperErrInvalidTakeProfit => _v('paperErrInvalidTakeProfit');
+  String get paperErrInsufficientMargin => _v('paperErrInsufficientMargin');
+  String get paperErrNotTradable => _v('paperErrNotTradable');
+  String get paperErrNotPending => _v('paperErrNotPending');
+  String get paperErrNotOpen => _v('paperErrNotOpen');
+  String get paperErrInvalidLeverage => _v('paperErrInvalidLeverage');
+  String get paperErrSession => _v('paperErrSession');
+  String get paperErrForbidden => _v('paperErrForbidden');
+  String get paperErrNotFound => _v('paperErrNotFound');
+  String get paperErrConflict => _v('paperErrConflict');
+  String get paperErrRejected => _v('paperErrRejected');
+  String paperEntryAt(String price) => _f('paperEntryAt', {'price': price});
+  String paperNowAt(String price) => _f('paperNowAt', {'price': price});
+  String paperSlAt(String price) => _f('paperSlAt', {'price': price});
+  String paperTpAt(String price) => _f('paperTpAt', {'price': price});
+  String paperAtPrice(String price) => _f('paperAtPrice', {'price': price});
+  String paperEntryExit({required String entry, required String exit}) => _f('paperEntryExit', {'entry': entry, 'exit': exit});
+  String paperOpenPnlSpoken(String value) => _f('paperOpenPnlSpoken', {'value': value});
+  String paperResultSpoken(String value) => _f('paperResultSpoken', {'value': value});
 
+
+  // MOBILE-TRIAD
+  String get triadTitle => _v('triadTitle');
+  String get triadLinkTitle => _v('triadLinkTitle');
+  String get triadLinkHint => _v('triadLinkHint');
+  String get triadOpenHint => _v('triadOpenHint');
+  String get triadLive => _v('triadLive');
+  String triadOpenCount(String count) => _f('triadOpenCount', {'count': count});
+  String triadStaleSince(String time) => _f('triadStaleSince', {'time': time});
+  String get triadWaiting => _v('triadWaiting');
+  String get triadOff => _v('triadOff');
+  String get triadStatusUnknown => _v('triadStatusUnknown');
+  String get triadTabOpen => _v('triadTabOpen');
+  String get triadTabClosed => _v('triadTabClosed');
+  String get triadSourceDemo => _v('triadSourceDemo');
+  String get triadSourcePaper => _v('triadSourcePaper');
+  String get triadSourceAll => _v('triadSourceAll');
+  String get triadSourceTitle => _v('triadSourceTitle');
+  String get triadSourceDemoHelp => _v('triadSourceDemoHelp');
+  String get triadSourcePaperHelp => _v('triadSourcePaperHelp');
+  String get triadSourceAllHelp => _v('triadSourceAllHelp');
+  String get triadSummaryTitle => _v('triadSummaryTitle');
+  String get triadTrades => _v('triadTrades');
+  String get triadWinsLosses => _v('triadWinsLosses');
+  String get triadTotalR => _v('triadTotalR');
+  String get triadMeanR => _v('triadMeanR');
+  String get triadProfitDemo => _v('triadProfitDemo');
+  String get triadNoValue => _v('triadNoValue');
+  String get triadStateSignalled => _v('triadStateSignalled');
+  String get triadStateOpen => _v('triadStateOpen');
+  String get triadStateExpired => _v('triadStateExpired');
+  String get triadStateClosed => _v('triadStateClosed');
+  String get triadStateSkipped => _v('triadStateSkipped');
+  String get triadEntry => _v('triadEntry');
+  String get triadSignalPrice => _v('triadSignalPrice');
+  String get triadStop => _v('triadStop');
+  String get triadTarget => _v('triadTarget');
+  String get triadNoTargetNote => _v('triadNoTargetNote');
+  String triadTimeLeft(String time) => _f('triadTimeLeft', {'time': time});
+  String get triadUnderMinute => _v('triadUnderMinute');
+  String get triadTimeStopPassed => _v('triadTimeStopPassed');
+  String triadSignalAt(String time) => _f('triadSignalAt', {'time': time});
+  String triadClosedAtLine(String time) => _f('triadClosedAtLine', {'time': time});
+  String get triadExitStop => _v('triadExitStop');
+  String get triadExitTarget => _v('triadExitTarget');
+  String get triadExitTime => _v('triadExitTime');
+  String get triadExitEa => _v('triadExitEa');
+  String get triadExitManual => _v('triadExitManual');
+  String get triadExitStopOut => _v('triadExitStopOut');
+  String get triadRUnknown => _v('triadRUnknown');
+  String get triadRLabel => _v('triadRLabel');
+  String get triadSetupTitle => _v('triadSetupTitle');
+  String get triadSetupOpenHint => _v('triadSetupOpenHint');
+  String get triadLevels => _v('triadLevels');
+  String get triadTimeline => _v('triadTimeline');
+  String get triadSignalLabel => _v('triadSignalLabel');
+  String get triadOpenedLabel => _v('triadOpenedLabel');
+  String get triadClosedLabel => _v('triadClosedLabel');
+  String get triadTimeStopLabel => _v('triadTimeStopLabel');
+  String get triadResult => _v('triadResult');
+  String get triadExitPrice => _v('triadExitPrice');
+  String get triadExitReason => _v('triadExitReason');
+  String get triadSize => _v('triadSize');
+  String get triadCosts => _v('triadCosts');
+  String get triadPaperResult => _v('triadPaperResult');
+  String get triadSkippedReason => _v('triadSkippedReason');
+  String triadBrainSpoken(String name) => _f('triadBrainSpoken', {'name': name});
+  String get triadAdvisory => _v('triadAdvisory');
+  String get triadOpenEmptyTitle => _v('triadOpenEmptyTitle');
+  String get triadOpenEmptyBody => _v('triadOpenEmptyBody');
+  String get triadClosedEmptyTitle => _v('triadClosedEmptyTitle');
+  String get triadClosedEmptyBody => _v('triadClosedEmptyBody');
+  String get triadOffTitle => _v('triadOffTitle');
+  String get triadOffBody => _v('triadOffBody');
+  String get triadLoadError => _v('triadLoadError');
+  String get triadOfflineBody => _v('triadOfflineBody');
+  String get triadErrSession => _v('triadErrSession');
+  String get triadForbiddenTitle => _v('triadForbiddenTitle');
+  String get triadForbiddenBody => _v('triadForbiddenBody');
+  String get triadNotFoundTitle => _v('triadNotFoundTitle');
+  String get triadNotFoundBody => _v('triadNotFoundBody');
+  String get triadErrConflict => _v('triadErrConflict');
+  String get triadErrInvalid => _v('triadErrInvalid');
+  String get triadMoreFailed => _v('triadMoreFailed');
+  String get triadLoadingMore => _v('triadLoadingMore');
+  String get triadRefreshOffline => _v('triadRefreshOffline');
+  String get triadRefreshFailed => _v('triadRefreshFailed');
   // MOBILE-VOLATILITY
   String get volTitle => _v('volTitle');
   String volHomeAbout(String amount) => _f('volHomeAbout', {'amount': amount});
@@ -6361,6 +7313,128 @@ class AppLocalizations {
   String get aiTrResultPending => _v('aiTrResultPending');
   String get aiTrNoResult => _v('aiTrNoResult');
   String get aiTrRowSpoken => _v('aiTrRowSpoken');
+  // MOBILE-07: تفعيل الاستراتيجيات + إشاراتها + خطط الصفقات
+  String get ssLiveTitle => _v('ssLiveTitle');
+  String get ssActivateIntro => _v('ssActivateIntro');
+  String get ssActivate => _v('ssActivate');
+  String get ssStatusActive => _v('ssStatusActive');
+  String get ssStatusPaused => _v('ssStatusPaused');
+  String get ssReceiveSwitch => _v('ssReceiveSwitch');
+  String get ssPausedHelp => _v('ssPausedHelp');
+  String get ssNotifySwitch => _v('ssNotifySwitch');
+  String get ssNotifyHelp => _v('ssNotifyHelp');
+  String get ssMyActive => _v('ssMyActive');
+  String get ssMySignals => _v('ssMySignals');
+  String get ssOpenActiveHint => _v('ssOpenActiveHint');
+  String get ssOpenSignalsHint => _v('ssOpenSignalsHint');
+  String get ssSheetTitle => _v('ssSheetTitle');
+  String ssSheetStrategy(String name) => _f('ssSheetStrategy', {'name': name});
+  String get ssSheetName => _v('ssSheetName');
+  String get ssSheetNameHelp => _v('ssSheetNameHelp');
+  String get ssSheetNotify => _v('ssSheetNotify');
+  String get ssSheetConfirm => _v('ssSheetConfirm');
+  String get ssSheetNote => _v('ssSheetNote');
+  String get ssSheetOffline => _v('ssSheetOffline');
+  String get ssActivated => _v('ssActivated');
+  String get ssErrDuplicate => _v('ssErrDuplicate');
+  String get ssErrLimit => _v('ssErrLimit');
+  String get ssErrInvalid => _v('ssErrInvalid');
+  String get ssErrOffline => _v('ssErrOffline');
+  String get ssErrSession => _v('ssErrSession');
+  String get ssErrForbidden => _v('ssErrForbidden');
+  String get ssErrNotFound => _v('ssErrNotFound');
+  String get ssErrAction => _v('ssErrAction');
+  String get ssUnavailableTitle => _v('ssUnavailableTitle');
+  String get ssUnavailableBody => _v('ssUnavailableBody');
+  String get ssActiveLoadError => _v('ssActiveLoadError');
+  String get ssSignalsLoadError => _v('ssSignalsLoadError');
+  String get ssOfflineBody => _v('ssOfflineBody');
+  String get ssActiveEmptyTitle => _v('ssActiveEmptyTitle');
+  String get ssActiveEmptyBody => _v('ssActiveEmptyBody');
+  String get ssSignalsEmptyTitle => _v('ssSignalsEmptyTitle');
+  String get ssSignalsEmptyBody => _v('ssSignalsEmptyBody');
+  String get ssRename => _v('ssRename');
+  String get ssDelete => _v('ssDelete');
+  String get ssMoreOptions => _v('ssMoreOptions');
+  String get ssRenameHelp => _v('ssRenameHelp');
+  String get ssNameTooLong => _v('ssNameTooLong');
+  String get ssDeleted => _v('ssDeleted');
+  String get ssRestored => _v('ssRestored');
+  String get ssRestoreFailed => _v('ssRestoreFailed');
+  String get ssPausedDone => _v('ssPausedDone');
+  String get ssResumedDone => _v('ssResumedDone');
+  String get ssRefreshFailed => _v('ssRefreshFailed');
+  String get ssRefreshOffline => _v('ssRefreshOffline');
+  String get ssMoreError => _v('ssMoreError');
+  String get ssShowMore => _v('ssShowMore');
+  String get ssSignalsIntro => _v('ssSignalsIntro');
+  String get ssPlanTitle => _v('ssPlanTitle');
+  String get ssNoPlan => _v('ssNoPlan');
+  String get ssPlansFailed => _v('ssPlansFailed');
+  String ssTargetN(String n) => _f('ssTargetN', {'n': n});
+  String get ssLots => _v('ssLots');
+  String get ssQuantity => _v('ssQuantity');
+  String get ssRisk => _v('ssRisk');
+  String ssRiskPct(String pct) => _f('ssRiskPct', {'pct': pct});
+  String get ssPrice => _v('ssPrice');
+  String ssSizedFor(String amount) => _f('ssSizedFor', {'amount': amount});
+  String get ssInvalidStop => _v('ssInvalidStop');
+  String get ssInvalidStopSide => _v('ssInvalidStopSide');
+  String get ssInvalidAtr => _v('ssInvalidAtr');
+  String get ssInvalidEquity => _v('ssInvalidEquity');
+  String get ssInvalidMinSize => _v('ssInvalidMinSize');
+  String get ssInvalidOther => _v('ssInvalidOther');
+  String get ssNotFromLink => _v('ssNotFromLink');
+  String get ssFromNotification => _v('ssFromNotification');
+
+  // MOBILE-08: Recommendations
+  String get recoTitle => _v('recoTitle');
+  String recoSeeAll(String count) => _f('recoSeeAll', {'count': count});
+  String get recoIntro => _v('recoIntro');
+  String get recoNoneTitle => _v('recoNoneTitle');
+  String get recoNoneHintFollowOff => _v('recoNoneHintFollowOff');
+  String get recoNoneHintFollowOn => _v('recoNoneHintFollowOn');
+  String get recoNoneHintGeneric => _v('recoNoneHintGeneric');
+  String get recoNoneOpen => _v('recoNoneOpen');
+  String get recoRetry => _v('recoRetry');
+  String recoEmptyFollowOff(String follow, String tab) => _f('recoEmptyFollowOff', {'follow': follow, 'tab': tab});
+  String get recoEmptyFollowOn => _v('recoEmptyFollowOn');
+  String recoEmptyNoStrategy(String activate) => _f('recoEmptyNoStrategy', {'activate': activate});
+  String get recoSourceStrategy => _v('recoSourceStrategy');
+  String get recoScore => _v('recoScore');
+  String recoScoreSpoken(String value) => _f('recoScoreSpoken', {'value': value});
+  String recoTrack(String won, String total, String pct) => _f('recoTrack', {'won': won, 'total': total, 'pct': pct});
+  String get recoTrackNone => _v('recoTrackNone');
+  String get recoReasonsTitle => _v('recoReasonsTitle');
+  String recoReasonTrack(String won, String total, String pct, String lower) => _f('recoReasonTrack', {'won': won, 'total': total, 'pct': pct, 'lower': lower});
+  String recoReasonPrior(String n, String min) => _f('recoReasonPrior', {'n': n, 'min': min});
+  String get recoReasonFresh => _v('recoReasonFresh');
+  String recoReasonAge(String bars, String factor) => _f('recoReasonAge', {'bars': bars, 'factor': factor});
+  String recoReasonRisk(String bonus) => _f('recoReasonRisk', {'bonus': bonus});
+  String get recoReasonRiskNone => _v('recoReasonRiskNone');
+  String get recoNoPlanStored => _v('recoNoPlanStored');
+  String get recoNotSized => _v('recoNotSized');
+  String get recoSizeNow => _v('recoSizeNow');
+  String get recoSizeFailed => _v('recoSizeFailed');
+  String get recoSizeNeedsLimits => _v('recoSizeNeedsLimits');
+  String get recoSetLimits => _v('recoSetLimits');
+  String get recoOpenSignal => _v('recoOpenSignal');
+  String get recoLoadError => _v('recoLoadError');
+  String get recoUnavailableTitle => _v('recoUnavailableTitle');
+  String get recoErrForbidden => _v('recoErrForbidden');
+  String get recoErrNotFound => _v('recoErrNotFound');
+  String get recoErrInvalid => _v('recoErrInvalid');
+  String get recoFitTitle => _v('recoFitTitle');
+  String get recoFitIntro => _v('recoFitIntro');
+  String get recoFitInsufficient => _v('recoFitInsufficient');
+  String get recoFitActive => _v('recoFitActive');
+  String recoFitBacktest(String ret) => _f('recoFitBacktest', {'ret': ret});
+  String recoFitRank(String n) => _f('recoFitRank', {'n': n});
+  String get recoFitEmpty => _v('recoFitEmpty');
+  String get recoFitLoadError => _v('recoFitLoadError');
+  String get recoFitOpen => _v('recoFitOpen');
+  String get recoFromForYou => _v('recoFromForYou');
+  String get recoSignalNotInList => _v('recoSignalNotInList');
 
   /// MOBILE-TRADER-REPORT: نص مفتاح من محرّك تقرير المتداول (`tr.<مجموعة>.<مفتاح>`)
   /// مع متغيّراته؛ null = مفتاح مش معروف (المتّصل بيعرض نص عام، ولا مرة المفتاح).

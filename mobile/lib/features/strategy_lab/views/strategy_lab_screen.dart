@@ -18,6 +18,7 @@ import '../../markets/data/market_status.dart';
 import '../../markets/models/market_models.dart';
 import '../../markets/view_models/market_view_model.dart';
 import '../../markets/widgets/price_chart.dart';
+import '../../strategy_signals/widgets/live_activation_section.dart';
 import '../data/strategy_lab_repository.dart';
 import '../models/custom_strategy_models.dart';
 import '../models/strategy_lab_models.dart';
@@ -399,6 +400,19 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
         ),
         if (paramsOk) _signalChart(context, gold, selected, visible),
       ],
+      // ── MOBILE-07: الإشارات الحية (تفعيل الإعداد المعروض على الذهب) ──
+      _box(LabSectionTitle(l10n.ssLiveTitle), top: AppSpacing.lg),
+      _box(
+        LiveActivationSection(
+          strategyKey: strategy.key,
+          strategyName: custom?.name ?? strategyDisplayName(l10n, strategy, selected.values),
+          instrumentId: gold.id,
+          timeframe: selected.timeframe,
+          params: selected.requestParams,
+          enabled: paramsOk,
+        ),
+        top: 0,
+      ),
       // ── الاختبار ──
       _box(LabSectionTitle(l10n.labBacktest), top: AppSpacing.lg),
       _box(

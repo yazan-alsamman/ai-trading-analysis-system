@@ -30,9 +30,15 @@ import '../../features/home/views/home_screen.dart';
 import '../../features/ai_trades/views/ai_trades_screen.dart';
 import '../../features/coach/views/coach_screen.dart';
 import '../../features/coach/views/coach_session_screen.dart';
+import '../../features/paper/views/paper_screen.dart';
+import '../../features/triad/views/triad_screen.dart';
+import '../../features/triad/views/triad_setup_screen.dart';
 import '../../features/strategy_lab/views/backtest_result_screen.dart';
 import '../../features/strategy_lab/views/custom_strategy_editor_screen.dart';
 import '../../features/strategy_lab/views/strategy_lab_screen.dart';
+import '../../features/strategy_signals/views/active_strategies_screen.dart';
+import '../../features/recommendations/views/recommendations_screen.dart';
+import '../../features/strategy_signals/views/strategy_signals_screen.dart';
 import '../../features/news/views/article_reader_screen.dart';
 import '../../features/news/views/news_detail_screen.dart';
 import '../../features/notifications/widgets/notifications_live_scope.dart';
@@ -215,6 +221,25 @@ List<RouteBase> _routes({required bool debugTools}) => [
                     ],
                   ),
                   _aiTradesRoute(),
+                  // MOBILE-PAPER: حساب التدريب (+ صفقة / أمر من إشعار)
+                  GoRoute(
+                    path: 'paper',
+                    builder: (context, state) => PaperScreen(
+                      focusPositionId: state.uri.queryParameters['position'],
+                      focusOrderId: state.uri.queryParameters['order'],
+                    ),
+                  ),
+                  // MOBILE-TRIAD: صفقات TRIAD (المفتوحة / المغلقة) → صفقة وحدة
+                  GoRoute(
+                    path: 'triad',
+                    builder: (context, state) => const TriadScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':setupId',
+                        builder: (context, state) => TriadSetupScreen(setupId: state.pathParameters['setupId']!),
+                      ),
+                    ],
+                  ),
                   // MOBILE-TRADER-REPORT: "صفقاتي" → التحليل / تقرير محفوظ ('analyse' قبل ':reportId')
                   GoRoute(
                     path: 'my-trades',
@@ -246,8 +271,22 @@ List<RouteBase> _routes({required bool debugTools}) => [
                         path: 'custom/:strategyId/edit',
                         builder: (context, state) => CustomStrategyEditorScreen(strategyId: state.pathParameters['strategyId']!),
                       ),
+                      // MOBILE-07: التفعيلات وإشاراتها
+                      GoRoute(
+                        path: 'active',
+                        builder: (context, state) => const ActiveStrategiesScreen(),
+                      ),
+                      GoRoute(
+                        path: 'signals',
+                        builder: (context, state) => StrategySignalsScreen(
+                          highlightSignalId: state.uri.queryParameters['signal'],
+                          fromRecommendations: state.uri.queryParameters['from'] == 'reco',
+                        ),
+                      ),
                     ],
                   ),
+                  // MOBILE-08: «مقترحات لك» كاملة + «استراتيجيات تناسب السوق الآن»
+                  GoRoute(path: 'for-you', builder: (context, state) => const RecommendationsScreen()),
                   _aiSetupRoute(),
                 ],
               ),
