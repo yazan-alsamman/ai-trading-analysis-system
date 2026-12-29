@@ -15,8 +15,70 @@ from collections import deque
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import numpy as np
+
+DEFAULT_MT5_SERVER_TZ = "Europe/Athens"
+
+
+def _eu_dst_offset_from_server(srv_s: int) -> int:
+    """Pure-Python fallback for Europe/Athens (+2h EET winter, +3h EEST summer) matching MQL5."""
+    dt = datetime.fromtimestamp(int(srv_s), tz=UTC)
+    if dt.month < 3 or dt.month > 10:
+        return 7200
+    if 3 < dt.month < 10:
+        return 10800
+    w_end = datetime(dt.year, dt.month, 31, tzinfo=UTC).weekday()
+    last_sun = 31 - ((w_end + 1) % 7)
+    if dt.month == 3:
+        return 10800 if (dt.day > last_sun or (dt.day == last_sun and dt.hour >= 3)) else 7200
+    return 10800 if (dt.day < last_sun or (dt.day == last_sun and dt.hour < 4)) else 7200
+
+
+def _eu_dst_offset_from_utc(utc_s: int) -> int:
+    """Pure-Python Europe/Athens offset given true UTC seconds (switches 01:00 UTC last Sun)."""
+    dt = datetime.fromtimestamp(int(utc_s), tz=UTC)
+    if dt.month < 3 or dt.month > 10:
+        return 7200
+    if 3 < dt.month < 10:
+        return 10800
+    w_end = datetime(dt.year, dt.month, 31, tzinfo=UTC).weekday()
+    last_sun = 31 - ((w_end + 1) % 7)
+    if dt.month == 3:
+        return 10800 if (dt.day > last_sun or (dt.day == last_sun and dt.hour >= 1)) else 7200
+    return 10800 if (dt.day < last_sun or (dt.day == last_sun and dt.hour < 1)) else 7200
+
+
+def mt5_server_to_utc(srv_s: int, tz_name: str = DEFAULT_MT5_SERVER_TZ) -> int:
+    """Convert an MT5 broker server epoch timestamp (FxPro = Europe/Athens) into true Unix UTC.
+
+    MT5 encodes broker wall-clock timestamps as UTC-epoch integers (e.g. ``10:00`` Athens winter
+    is returned as ``10:00Z``). Calling this in one central place eliminates EET/EEST (+2/+3h)
+    session drift, deal-lookup misses, and signal/trade correlation offsets.
+    """
+    ts = int(srv_s)
+    if not tz_name or tz_name.upper() in ("UTC", "GMT", "ETC/UTC"):
+        return ts
+    try:
+        tz = ZoneInfo(tz_name)
+    except ZoneInfoNotFoundError:
+        return ts - _eu_dst_offset_from_server(ts)
+    naive = datetime.fromtimestamp(ts, tz=UTC).replace(tzinfo=None)
+    return int(naive.replace(tzinfo=tz).timestamp())
+
+
+def utc_to_mt5_server(utc_s: int, tz_name: str = DEFAULT_MT5_SERVER_TZ) -> int:
+    """Convert true Unix UTC seconds into MT5 broker server epoch seconds (for history queries)."""
+    ts = int(utc_s)
+    if not tz_name or tz_name.upper() in ("UTC", "GMT", "ETC/UTC"):
+        return ts
+    try:
+        tz = ZoneInfo(tz_name)
+    except ZoneInfoNotFoundError:
+        return ts + _eu_dst_offset_from_utc(ts)
+    local = datetime.fromtimestamp(ts, tz=UTC).astimezone(tz)
+    return int(local.replace(tzinfo=UTC).timestamp())
 
 
 @dataclass(frozen=True)
@@ -158,6 +220,8 @@ class CrossDailyStats:
     dvol: float
     r1d: float
     r5d: float
+    last_close: float = float("nan")
+    prev_close: float = float("nan")
 
 
 def compute_asset_daily_stats(d1_bars: list[tuple[float, float, float]]) -> CrossDailyStats | None:
@@ -185,6 +249,8 @@ def compute_asset_daily_stats(d1_bars: list[tuple[float, float, float]]) -> Cros
         dvol=vol_ema,
         r1d=((c1 / c2) - 1.0) / vol_ema,
         r5d=((c1 / c6) - 1.0) / vol_ema,
+        last_close=c1,
+        prev_close=c2,
     )
 
 
@@ -213,7 +279,23 @@ def build_cross_snapshot_from_prices(
     sn.gold_int_r1d = g_st.r1d + usd1
     sn.gold_int_r5d = g_st.r5d + usd5
     sn.iscore = 0.5 * sn.gold_int_r1d + 0.25 * sn.gold_int_r5d
-    sn.gsr_r1d = gsr_r1d
+    if math.isfinite(gsr_r1d):
+        sn.gsr_r1d = gsr_r1d
+    else:
+        xag_st = daily_stats["XAGUSD"]
+        if (
+            math.isfinite(g_st.last_close)
+            and math.isfinite(g_st.prev_close)
+            and math.isfinite(xag_st.last_close)
+            and math.isfinite(xag_st.prev_close)
+            and xag_st.last_close > 0.0
+            and xag_st.prev_close > 0.0
+            and g_st.prev_close > 0.0
+        ):
+            gsr_dv = (synth_dvols or {}).get("GSR", math.hypot(g_st.dvol, xag_st.dvol))
+            if gsr_dv > 1e-6:
+                r1 = (g_st.last_close / xag_st.last_close) / (g_st.prev_close / xag_st.prev_close)
+                sn.gsr_r1d = (r1 - 1.0) / gsr_dv
 
     def _ret(sym: str, lag_idx: int) -> float:
         st = daily_stats.get(sym)
@@ -336,11 +418,12 @@ class IncrementalAssetState:
     exec_sp_ring: deque[float] = field(default_factory=lambda: deque(maxlen=20))
     exec_sp_20d_mean: float = 20.0
 
-    # Completed D1 indicators (cached from D1 feed or NY day rolls)
+    # Completed D1 indicators (cached from D1 feed and refreshed on every NY day roll)
     daily_valid: bool = False
     datr: float = 0.0
     d_ema20: float = 0.0
     ret_5d: float = 0.0
+    d_close_ring: deque[float] = field(default_factory=lambda: deque(maxlen=10))
 
     # NY Session Day, Week, Asia, SGE, H4-block, 5d/10d/20d rings
     ny_day_key: int = -1
@@ -529,6 +612,9 @@ class IncrementalAssetState:
         self.datr = datr
         self.d_ema20 = ema20
         self.ret_5d = (d1_bars[-1][3] - d1_bars[-6][3]) / datr
+        self.d_close_ring.clear()
+        for _, _, _, c_val in d1_bars[-10:]:
+            self.d_close_ring.append(float(c_val))
         self.daily_valid = True
 
         if self.ny_d_cnt < 20:
@@ -552,6 +638,32 @@ class IncrementalAssetState:
                 self.pwh = max(x[1] for x in d1_bars[-5:])
                 self.pwl = min(x[2] for x in d1_bars[-5:])
                 self.has_pw = True
+
+    def bootstrap_h1(self, h1_bars: list[tuple[int, float, float, float]]) -> None:
+        """Warm up H1 ATR24, EMA20, EMA50, vol baseline, and Squeeze/Box from closed H1 bars.
+
+        Each tuple is ``(utc_s, high, low, close)`` strictly prior to the M1 replay window.
+        """
+        for ts, h, low, c in h1_bars:
+            self.h1_bucket = int(ts) // 3600
+            self.h1_h = float(h)
+            self.h1_l = float(low)
+            self.h1_c = float(c)
+            self._finalize_h1()
+        self.h1_has = False
+
+    def bootstrap_h4(self, h4_bars: list[tuple[int, float, float, float]]) -> None:
+        """Warm up H4 EMA20/EMA50 over ~60 trading days so restarts never flip H4 trend.
+
+        Each tuple is ``(utc_s, high, low, close)`` strictly prior to the M1 replay window.
+        """
+        for ts, h, low, c in h4_bars:
+            self.h4_bucket = int(ts) // 14400
+            self.h4_h = float(h)
+            self.h4_l = float(low)
+            self.h4_c = float(c)
+            self._finalize_h4()
+        self.h4_has = False
 
     def _recompute_day_rings(self) -> None:
         kr = len(self.ny_rng_ring)
@@ -793,15 +905,18 @@ class IncrementalAssetState:
                 self.ny_d1_atr = (
                     (self.ny_d1_atr + (dtr - self.ny_d1_atr) / 14.0) if self.ny_d_cnt > 0 else dtr
                 )
-                if not self.daily_valid:
-                    self.datr = self.ny_d1_atr
-                    self.d_ema20 = (
-                        self.ny_d_c
-                        if self.ny_d_cnt == 0
-                        else ((2.0 / 21.0) * self.ny_d_c + (19.0 / 21.0) * self.d_ema20)
-                    )
-                    if self.ny_d_cnt >= 14:
-                        self.daily_valid = True
+                # Always keep DATR, D1 EMA20, and 5-day return fresh across multi-month uptime!
+                self.datr = self.ny_d1_atr
+                self.d_ema20 = (
+                    self.ny_d_c
+                    if (self.ny_d_cnt == 0 or self.d_ema20 <= 0.0)
+                    else ((2.0 / 21.0) * self.ny_d_c + (19.0 / 21.0) * self.d_ema20)
+                )
+                self.d_close_ring.append(self.ny_d_c)
+                if len(self.d_close_ring) >= 6 and self.datr > 1e-9:
+                    self.ret_5d = (self.d_close_ring[-1] - self.d_close_ring[-6]) / self.datr
+                if self.ny_d_cnt >= 14:
+                    self.daily_valid = True
 
                 self.pdh = self.ny_d_h
                 self.pdl = self.ny_d_l

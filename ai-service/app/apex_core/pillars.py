@@ -11,9 +11,10 @@ Every detected signal includes:
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 
@@ -57,12 +58,14 @@ class DetectedSignal:
     sl_taper_applied: bool
     tp_price: float | None
     partial_tp1_price: float | None
-    percentile_score: float
+    percentile_score: float | None
     threshold: float
     conviction_mult: float
     rp25_weight: float
     shap: ShapExplanation
     multi_tp: MultiTpPlan
+    score_kind: Literal["ai_percentile", "rule"] = "ai_percentile"
+    engine_version: str = "5.06.0"
     context: dict[str, Any] = field(default_factory=dict)
 
     def to_event_data(self) -> dict[str, Any]:
@@ -81,6 +84,8 @@ class DetectedSignal:
             "tp_price": self.tp_price,
             "partial_tp1_price": self.partial_tp1_price,
             "percentile_score": self.percentile_score,
+            "score_kind": self.score_kind,
+            "engine_version": self.engine_version,
             "threshold": self.threshold,
             "conviction_mult": self.conviction_mult,
             "rp25_weight": self.rp25_weight,
@@ -122,6 +127,7 @@ class GoldApexV506Engine:
         use_opt_exits: bool = True,
         smart_relax_p03_p07: bool = True,
         p03_eod_runner: bool = True,
+        news_utc_s: list[int] | set[int] | None = None,
     ) -> None:
         self.bundle = bundle or get_model_bundle()
         self.cal: dict[str, CausalCalibrationBuffer] = self.bundle.make_calibration_buffers()
@@ -129,12 +135,29 @@ class GoldApexV506Engine:
         self.use_opt_exits = use_opt_exits
         self.smart_relax = smart_relax_p03_p07
         self.p03_eod_runner = p03_eod_runner
+        self.news_utc_s: list[int] = sorted(int(t) for t in (news_utc_s or []))
+        if not self.news_utc_s:
+            news_path = self.bundle.models_dir / "news_utc.json"
+            if news_path.exists():
+                try:
+                    loaded = json.loads(news_path.read_text(encoding="utf-8"))
+                    if isinstance(loaded, list):
+                        self.news_utc_s = sorted(int(t) for t in loaded)
+                except Exception:  # noqa: BLE001
+                    self.news_utc_s = []
 
-        # Per-day & stateful deduplication trackers matching GOLD_APEX_v5_06_LIVE_EA.mq5
+        # Per-day & stateful deduplication + EA execution gate trackers
         self._reset_day_flags()
         self.kelt_prev_st: int = 0
         self.swarm_prev_score: int = 0
         self.dedup: dict[str, int] = {}
+        self.pillar_last_ts: dict[str, int] = {}
+        self.recent_same_side: list[tuple[int, int]] = []
+        self._current_bar_spread_pts: float = 0.0
+
+    def set_news_events(self, events_utc_s: list[int] | set[int]) -> None:
+        """Load high-impact USD macro news timestamps (Unix UTC seconds) for 5m blackout."""
+        self.news_utc_s = sorted(int(t) for t in events_utc_s)
 
     def _reset_day_flags(self) -> None:
         self.p7_used: list[bool] = [False] * 8
@@ -152,6 +175,70 @@ class GoldApexV506Engine:
         self.r50_levels: dict[float, bool] = {}  # level -> armed
         self.r100_levels: dict[float, bool] = {}
         self.swarm_prev_score = 0
+        self.pillar_day_counts: dict[str, int] = {}
+        self.day_trade_count: int = 0
+
+    def _is_news_blackout(self, utc_s: int, window_s: int = 300) -> bool:
+        """Return True if a scheduled high-impact news release is within ``[0, window_s]`` ahead."""
+        if not self.news_utc_s:
+            return False
+        for ts in self.news_utc_s:
+            delta = ts - utc_s
+            if 0 <= delta <= window_s:
+                return True
+            if delta > window_s:
+                break
+        return False
+
+    def _passes_ea_execution_gates(
+        self, pillar_id: str, side: int, clk: NyClock
+    ) -> tuple[bool, int]:
+        """Mirror GOLD_APEX_v5_06_LIVE_EA.mq5 execution gates before publishing a signal.
+
+        Enforces:
+        1. Hard panic spread cap (``max_spread_pts`` = 75pt)
+        2. Dynamic 20-day relative spread guard (``max_rel_spread_mult`` = 1.75x)
+        3. 5-minute pre-news blackout for ``news_sensitive`` pillars
+        4. Per-pillar daily trade limit (``spec.max_day``) and cooldown (``spec.cooldown_min``)
+        5. Portfolio daily trade cap (``max_daily_trades`` = 25) & 15m same-side cluster cap (4)
+        """
+        spec = ALL_PILLARS[pillar_id]
+        sp = self._current_bar_spread_pts
+        max_sp = float(V506_LIVE_DEFAULTS["max_spread_pts"])
+        if max_sp > 0.0 and sp > max_sp:
+            return False, 0
+
+        rel_mult = float(V506_LIVE_DEFAULTS["max_rel_spread_mult"])
+        if (
+            rel_mult > 0.0
+            and len(self.state.exec_sp_ring) >= 5
+            and self.state.exec_sp_20d_mean > 0.0
+            and sp > rel_mult * self.state.exec_sp_20d_mean
+        ):
+            return False, 0
+
+        if spec.news_sensitive and self._is_news_blackout(clk.utc_s, window_s=300):
+            return False, 0
+
+        if self.pillar_day_counts.get(pillar_id, 0) >= spec.max_day:
+            return False, 0
+
+        last_ts = self.pillar_last_ts.get(pillar_id, -(10**12))
+        if (clk.utc_s - last_ts) < spec.cooldown_min * 60:
+            return False, 0
+
+        if self.day_trade_count >= int(V506_LIVE_DEFAULTS["max_daily_trades"]):
+            return False, 0
+
+        # Prune 15m same-side cluster history and check cap
+        self.recent_same_side = [
+            (ts, s) for ts, s in self.recent_same_side if 0 <= (clk.utc_s - ts) <= 900
+        ]
+        cluster_rank = sum(1 for _, s in self.recent_same_side if s == side)
+        if cluster_rank >= len(V506_LIVE_DEFAULTS["cluster_weights"]):
+            return False, cluster_rank
+
+        return True, cluster_rank
 
     def _check_dedup(self, key: str, utc_s: int, gap_s: int) -> bool:
         prev = self.dedup.get(key, -(10**12))
@@ -170,17 +257,28 @@ class GoldApexV506Engine:
         sl_dist: float,
         tp_dist: float,
         partial_tp1_dist: float,
-        pct_score: float,
+        pct_score: float | None,
         threshold: float,
         conv_mult: float,
         shap: ShapExplanation,
         cross: CrossAssetSnapshot,
+        score_kind: Literal["ai_percentile", "rule"] = "ai_percentile",
     ) -> DetectedSignal | None:
         spec = ALL_PILLARS[pillar_id]
         sym = SYMBOL_SPECS["XAUUSD"]
         sl_pct = (sl_dist / entry_px) * 100.0 if entry_px > 0 else 0.0
         if sl_pct > V506_LIVE_DEFAULTS["max_sl_pct_price"]:
             return None
+
+        gates_ok, cluster_rank = self._passes_ea_execution_gates(pillar_id, side, clk)
+        if not gates_ok:
+            return None
+
+        # Record accepted signal against EA execution gates
+        self.pillar_day_counts[pillar_id] = self.pillar_day_counts.get(pillar_id, 0) + 1
+        self.pillar_last_ts[pillar_id] = clk.utc_s
+        self.day_trade_count += 1
+        self.recent_same_side.append((clk.utc_s, side))
 
         tapered = sl_pct > V506_LIVE_DEFAULTS["sl_taper_start_pct"]
         direction: Direction = "buy" if side > 0 else "sell"
@@ -218,6 +316,10 @@ class GoldApexV506Engine:
             structural_levels=levels,
             datr=self.state.datr if self.state.datr > 0 else None,
         )
+        ctx = self.state.context_summary(cross)
+        ctx["cluster_rank"] = cluster_rank
+        ctx["score_kind"] = score_kind
+        ctx["spread_pts"] = round(self._current_bar_spread_pts, 1)
 
         return DetectedSignal(
             setup_id=_make_setup_id("XAUUSD", pillar_id, direction, clk.utc_s),
@@ -233,13 +335,15 @@ class GoldApexV506Engine:
             sl_taper_applied=tapered,
             tp_price=tp_px,
             partial_tp1_price=part_px,
-            percentile_score=round(pct_score, 4),
+            percentile_score=round(pct_score, 4) if pct_score is not None else None,
+            score_kind=score_kind,
+            engine_version=self.bundle.version,
             threshold=round(threshold, 4),
             conviction_mult=round(conv_mult, 2),
             rp25_weight=spec.rp25_weight_2026,
             shap=shap,
             multi_tp=multi_tp,
-            context=self.state.context_summary(cross),
+            context=ctx,
         )
 
     def _score_single(self, head: str, x_vec: np.ndarray, record: bool = True) -> float:
@@ -258,6 +362,7 @@ class GoldApexV506Engine:
         allow_signals: bool = True,
     ) -> list[DetectedSignal]:
         """Consume ONE closed M1 bar and emit any triggered GOLD APEX v5.06 signals."""
+        self._current_bar_spread_pts = float(bar.spread_pts)
         clk, rolled, m5_end, m15_end, h1_end = self.state.update(bar)
         if rolled:
             for buf in self.cal.values():
@@ -506,11 +611,12 @@ class GoldApexV506Engine:
                     sl_dist=sld,
                     tp_dist=0.0,
                     partial_tp1_dist=sld * part_tp1_mult,
-                    pct_score=0.80,
+                    pct_score=None,
                     threshold=0.0,
                     conv_mult=1.0,
                     shap=shap,
                     cross=cross,
+                    score_kind="rule",
                 )
                 if sig:
                     signals.append(sig)
@@ -1039,11 +1145,12 @@ class GoldApexV506Engine:
                         sl_dist=sld,
                         tp_dist=0.0,
                         partial_tp1_dist=sld * part_tp1_mult,
-                        pct_score=0.85,
+                        pct_score=None,
                         threshold=0.0,
                         conv_mult=1.0,
                         shap=shap,
                         cross=cross,
+                        score_kind="rule",
                     )
                     if sig:
                         signals.append(sig)
@@ -1101,11 +1208,12 @@ class GoldApexV506Engine:
                             sl_dist=sld,
                             tp_dist=0.0,
                             partial_tp1_dist=0.0,
-                            pct_score=0.82,
+                            pct_score=None,
                             threshold=0.0,
                             conv_mult=1.0,
                             shap=shap,
                             cross=cross,
+                            score_kind="rule",
                         )
                         if sig:
                             signals.append(sig)
@@ -1148,11 +1256,12 @@ class GoldApexV506Engine:
                     sl_dist=sld,
                     tp_dist=sld * 1.60,
                     partial_tp1_dist=0.0,
-                    pct_score=min(0.95, 0.65 + abs(cross.iscore) * 0.2),
+                    pct_score=None,
                     threshold=0.50,
                     conv_mult=1.0,
                     shap=shap,
                     cross=cross,
+                    score_kind="rule",
                 )
                 if sig:
                     signals.append(sig)
@@ -1270,11 +1379,12 @@ class GoldApexV506Engine:
                     sl_dist=sld,
                     tp_dist=0.0,
                     partial_tp1_dist=0.0,
-                    pct_score=0.82,
+                    pct_score=None,
                     threshold=0.0,
                     conv_mult=1.0,
                     shap=shap,
                     cross=cross,
+                    score_kind="rule",
                 )
                 if sig:
                     signals.append(sig)
@@ -1303,12 +1413,15 @@ class MultiAssetCompanionEngine:
         self.state = IncrementalAssetState(symbol=self.symbol)
         self.u_done = False
         self.d_done = False
+        self.day_count = 0
+        self.last_sig_ts = -(10**12)
 
     def step(self, bar: M1Bar, *, allow_signals: bool = True) -> list[DetectedSignal]:
         clk, rolled, _, _, _ = self.state.update(bar)
         if rolled:
             self.u_done = False
             self.d_done = False
+            self.day_count = 0
         if not allow_signals or len(self.state.m1_hist) < 2:
             return []
 
@@ -1378,6 +1491,18 @@ class MultiAssetCompanionEngine:
             return []
 
         sld = max(spec.sl_h1_mult * a, spec.sl_datr_floor * st.datr)
+        # Companion execution gates: spread cap, max_day, cooldown
+        if self.day_count >= spec.max_day:
+            return []
+        if (clk.utc_s - self.last_sig_ts) < spec.cooldown_min * 60:
+            return []
+        if self.symbol == "USDJPY" and bar.spread_pts > 35.0:
+            return []
+        if self.symbol != "USDJPY" and sld > 0.0 and (bar.spread_pts * sym_spec.point) / sld > 0.15:
+            return []
+        self.day_count += 1
+        self.last_sig_ts = clk.utc_s
+
         direction: Direction = "buy" if sd > 0 else "sell"
         sl_px = round(c - sld if sd > 0 else c + sld, sym_spec.digits)
         shap = explain_rule_evidence(pillar_id=self.pillar_id, checks=checks)
@@ -1390,6 +1515,9 @@ class MultiAssetCompanionEngine:
             sl_dist=sld,
             datr=st.datr,
         )
+        ctx = st.context_summary(None)
+        ctx["score_kind"] = "rule"
+        ctx["spread_pts"] = round(float(bar.spread_pts), 1)
         return [
             DetectedSignal(
                 setup_id=_make_setup_id(self.symbol, self.pillar_id, direction, clk.utc_s),
@@ -1405,13 +1533,14 @@ class MultiAssetCompanionEngine:
                 sl_taper_applied=False,
                 tp_price=None,
                 partial_tp1_price=None,
-                percentile_score=0.80,
+                percentile_score=None,
+                score_kind="rule",
                 threshold=0.0,
                 conviction_mult=1.0,
                 rp25_weight=1.0,
                 shap=shap,
                 multi_tp=multi_tp,
-                context=st.context_summary(None),
+                context=ctx,
             )
         ]
 

@@ -474,16 +474,25 @@ def _apex_signal(data: dict[str, Any], lang: str) -> tuple[str, str]:
         grade_key = f"apex.grade.{grade_raw}"
         grade_txt = t(lang, grade_key) if grade_key in TEXTS["en"] else grade_raw
         pct_score = data.get("percentile_score")
-        pct_txt = num(float(pct_score) * 100.0, 0) if pct_score is not None else "n/a"
-        lines.append(
-            t(
-                lang,
-                "apex.fit_line",
-                score=fit.get("fit_score", 0),
-                grade=grade_txt,
-                pct=pct_txt,
+        if pct_score is not None:
+            lines.append(
+                t(
+                    lang,
+                    "apex.fit_line",
+                    score=fit.get("fit_score", 0),
+                    grade=grade_txt,
+                    pct=num(float(pct_score) * 100.0, 0),
+                )
             )
-        )
+        else:
+            lines.append(
+                t(
+                    lang,
+                    "apex.fit_line_rule",
+                    score=fit.get("fit_score", 0),
+                    grade=grade_txt,
+                )
+            )
 
     lines.append(
         t(

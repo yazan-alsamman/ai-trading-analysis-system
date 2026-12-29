@@ -52,7 +52,8 @@ class ApexVpsRunner:
         self.pusher = pusher
         self.symbols = symbols or active_symbols()
         self.engines = build_active_engines(self.symbols)
-        self.watcher = PositionLifecycleWatcher()
+        watcher_state = outbox.path.with_name(f"{outbox.path.stem}_watcher_state.json")
+        self.watcher = PositionLifecycleWatcher(state_path=watcher_state)
         self.radar_interval_s = radar_interval_s
         self.heartbeat_interval_s = heartbeat_interval_s
         self._last_bar_ts: dict[str, int] = {}
@@ -66,7 +67,14 @@ class ApexVpsRunner:
         for sym, eng in self.engines.items():
             d1 = self.reader.fetch_closed_d1(sym, 120)
             eng.state.bootstrap_d1(d1)
-            m1 = self.reader.fetch_closed_m1(sym, 1800)
+            m1 = self.reader.fetch_closed_m1(sym, 2880)
+            first_m1_utc = m1[0].utc_s if m1 else int(time.time())
+            # Warm up ~60 trading days of H4 (360 bars) and ~25 days of H1 (600 bars)
+            # strictly prior to the M1 replay start so H4 EMA20/EMA50 never flip on restarts!
+            h4 = [b for b in self.reader.fetch_closed_h4(sym, 360) if b[0] < first_m1_utc]
+            h1 = [b for b in self.reader.fetch_closed_h1(sym, 600) if b[0] < first_m1_utc]
+            eng.state.bootstrap_h4(h4)
+            eng.state.bootstrap_h1(h1)
             cross = self.reader.fetch_cross_snapshot(m1) if sym == "XAUUSD" else None
             for b in m1:
                 if isinstance(eng, GoldApexV506Engine):
@@ -119,7 +127,12 @@ class ApexVpsRunner:
         # 2) Poll open MT5 positions & closed deals -> open-trade lifecycle updates
         open_pos = self.reader.fetch_open_positions()
         out_deals = self.reader.fetch_recent_out_deals(now_utc - 3600)
-        for ev in self.watcher.poll(open_pos, out_deals, now_utc):
+        for ev in self.watcher.poll(
+            open_pos,
+            out_deals,
+            now_utc,
+            position_deals_fetcher=self.reader.fetch_position_out_deals,
+        ):
             self.outbox.append(
                 make_event(
                     event_type=ev["event_type"],
@@ -217,7 +230,10 @@ def main() -> None:
     reader: Mt5ReaderProtocol = (
         MockMt5Reader()
         if args.mock_mt5
-        else LiveMt5Reader(terminal_path=os.environ.get("MT5_TERMINAL_PATH") or None)
+        else LiveMt5Reader(
+            terminal_path=os.environ.get("MT5_TERMINAL_PATH") or None,
+            server_tz=os.environ.get("MT5_SERVER_TZ") or "Europe/Athens",
+        )
     )
     outbox = JsonlOutbox(Path(args.outbox))
     backend_url = os.environ.get("APEX_BACKEND_URL", "").strip()

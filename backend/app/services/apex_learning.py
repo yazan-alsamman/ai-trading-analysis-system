@@ -25,6 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.apex import ApexModelChallenger, ApexPillarHealth, ApexSetup
 from app.models.user import User
+from app.services import apex_ai_client
 from app.services.apex_risk import PILLAR_META
 
 # Institutional gate thresholds (mirrored identically with ai-service/app/apex_core/retraining.py)
@@ -39,12 +40,16 @@ GATE_THRESHOLDS = {
 }
 
 # Self-Learning CUSUM & Bayesian Edge parameters
-BASELINE_MU_R = 0.08  # expected positive expectancy per trade
-CUSUM_SLACK_K = 0.12  # allowance before accumulating negative drift
+# Monte-Carlo calibrated for 2R/1R asymmetric payouts so a healthy +0.15R pillar triggers
+# Shadow in < 2.5% of 60-trade windows (well below the 5% false-positive ceiling), while a
+# truly broken negative-edge pillar still triggers Auto-Shadow promptly.
+BASELINE_MU_R = 0.0  # neutral reference for negative-edge drift detection
+CUSUM_SLACK_K = 0.25  # slack allowance so normal 2R/1R losing streaks don't false-alarm
 PRIOR_MU = 0.06  # weakly informative prior on mean R
 PRIOR_SD = 0.35
 DEFAULT_OBS_SD = 1.15
-MIN_SAMPLE_FOR_PENALTY = 8
+MIN_SAMPLE_FOR_SLIPPAGE = 12
+MIN_SAMPLE_FOR_PENALTY = 15
 WINDOW_MAX_TRADES = 60
 
 
@@ -110,24 +115,37 @@ def compute_pillar_health_metrics(
     cusum_score = round(cusum, 3)
 
     # Safe decision tiers (bounded to [0.0, 1.0])
-    if n < MIN_SAMPLE_FOR_PENALTY:
+    # Calibrated against 2R/1R variance (< 5% false-positive Shadow on healthy +0.15R pillars)
+    if n < MIN_SAMPLE_FOR_SLIPPAGE:
         st, weight = "healthy", 1.0
         note = f"Warm-up window ({n}/{MIN_SAMPLE_FOR_PENALTY} closed trades) — monitoring only."
-    elif cusum_score >= 4.5 or (n >= 15 and bayes_prob < 0.15):
+    elif n < MIN_SAMPLE_FOR_PENALTY:
+        if avg_slip > 45.0:
+            st, weight = "dampened", 0.5
+            note = (
+                f"Risk dampened to 0.5x due to severe slippage ({avg_slip:.1f}pt over {n} trades)."
+            )
+        elif avg_slip > 32.0:
+            st, weight = "watch", 0.8
+            note = f"Elevated slippage watch ({avg_slip:.1f}pt over {n} trades)."
+        else:
+            st, weight = "healthy", 1.0
+            note = f"Warm-up window ({n}/{MIN_SAMPLE_FOR_PENALTY} closed trades) — monitoring only."
+    elif cusum_score >= 9.0 or (n >= 25 and bayes_prob < 0.05):
         st, weight = "shadow", 0.0
         note = (
             f"Auto-Shadow triggered (CUSUM={cusum_score:.2f}, Bayesian Edge={bayes_prob:.1%}, "
             f"PF={live_pf:.2f})."
         )
-    elif cusum_score >= 2.8 or (
-        n >= 12 and (bayes_prob < 0.30 or live_pf < 0.90 or avg_slip > 45.0)
+    elif (
+        cusum_score >= 6.0 or (n >= 20 and (bayes_prob < 0.15 or live_pf < 0.85)) or avg_slip > 45.0
     ):
         st, weight = "dampened", 0.5
         note = (
             f"Risk dampened to 0.5x (CUSUM={cusum_score:.2f}, PF={live_pf:.2f}, "
             f"Slippage={avg_slip:.1f}pt)."
         )
-    elif cusum_score >= 1.8 or live_pf < 1.05 or avg_slip > 32.0:
+    elif cusum_score >= 4.0 or live_pf < 1.00 or avg_slip > 32.0:
         st, weight = "watch", 0.8
         note = f"Elevated drift watch (CUSUM={cusum_score:.2f}, PF={live_pf:.2f})."
     else:
@@ -345,6 +363,13 @@ async def promote_challenger(
     row.status = "promoted"
     row.approved_by = admin.id
     row.promoted_at = now
+    reload_info = await apex_ai_client.reload_models(models_dir=row.models_dir_path)
+    if reload_info is not None:
+        row.wf_metrics = {
+            **(row.wf_metrics or {}),
+            "runtime_reloaded": True,
+            "active_runtime_version": reload_info.get("version"),
+        }
     await session.commit()
     await session.refresh(row)
     return row
@@ -363,6 +388,13 @@ async def rollback_challenger(
         )
     row.status = "rolled_back"
     row.approved_by = admin.id
+    reload_info = await apex_ai_client.reload_models(models_dir=None)
+    if reload_info is not None:
+        row.wf_metrics = {
+            **(row.wf_metrics or {}),
+            "runtime_reloaded": True,
+            "rolled_back_to_version": reload_info.get("version"),
+        }
     await session.commit()
     await session.refresh(row)
     return row

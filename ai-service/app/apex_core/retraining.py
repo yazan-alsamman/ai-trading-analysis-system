@@ -270,13 +270,36 @@ def package_challenger_bundle(
     version_id: str,
     train_cutoff_utc: str,
     boosters: dict[str, lgb.Booster] | None = None,
+    source_models_dir: Path | None = None,
     out_root: Path | None = None,
+    allow_clone_current: bool = False,
 ) -> dict[str, Any]:
     """Write a self-contained versioned Challenger bundle (``.txt`` boosters + synced ``.mqh`` +
-    ``manifest.json``) without touching the active Champion ``models/`` directory."""
+    ``manifest.json``) without touching the active Champion ``models/`` directory.
+
+    Requires genuinely trained ``boosters`` or ``source_models_dir`` containing trained LightGBM
+    ``.txt`` files; never silently clones the active Champion unless ``allow_clone_current=True``
+    is passed explicitly (for dry-run packaging tests only).
+    """
     if boosters is None:
-        bundle = get_model_bundle()
-        boosters = bundle.boosters
+        if source_models_dir is not None:
+            src = Path(source_models_dir)
+            if not src.exists():
+                raise FileNotFoundError(f"source_models_dir not found: {src}")
+            loaded: dict[str, lgb.Booster] = {}
+            for txt in sorted(src.glob("*.txt")):
+                loaded[txt.stem] = lgb.Booster(model_file=str(txt))
+            if not loaded:
+                raise ValueError(f"No trained LightGBM .txt boosters found in {src}")
+            boosters = loaded
+        elif allow_clone_current:
+            bundle = get_model_bundle()
+            boosters = bundle.boosters
+        else:
+            raise ValueError(
+                "Refusing to package a Challenger by cloning active v5.06 models. "
+                "Provide newly trained `boosters` or `source_models_dir`."
+            )
 
     root = Path(out_root or CHALLENGERS_ROOT) / version_id
     root.mkdir(parents=True, exist_ok=True)
@@ -292,6 +315,7 @@ def package_challenger_bundle(
     )
 
     manifest = {
+        "version": version_id,
         "version_id": version_id,
         "train_cutoff_utc": train_cutoff_utc,
         "created_at_utc": datetime.now(UTC).isoformat(),
