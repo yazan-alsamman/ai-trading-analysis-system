@@ -1,7 +1,7 @@
 """Read-only MetaTrader 5 market & trade-lifecycle watcher + Mock reader for offline testing.
 
 IMPORTANT: This module NEVER calls ``order_send`` or modifies MT5 state. All trade execution
-belongs exclusively to the compiled MQL5 EAs (``GOLD_APEX_v5_06_LIVE_EA.ex5``, etc.).
+belongs exclusively to the compiled MQL5 EAs (``TRIAD_v2_LIVE_EA.ex5``, etc.).
 """
 
 from __future__ import annotations

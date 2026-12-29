@@ -41,6 +41,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { useResource } from '@/hooks/useResource';
 import { formatDateTime, formatNumber } from '@/lib/format';
 import { userMessage } from '@/services/errors';
+import { ExperimentalNotice } from './ExperimentalNotice';
 
 type ApexTab = 'live' | 'radar' | 'dna' | 'builder';
 
@@ -507,6 +508,8 @@ export function ApexLivePage() {
             </div>
           }
         />
+
+        <ExperimentalNotice lang={lang} />
 
         {/* Top KPI Strip */}
         {ov && (

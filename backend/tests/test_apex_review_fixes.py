@@ -17,7 +17,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
-from sqlalchemy import JSON, Table, Text, event
+from sqlalchemy import JSON, Table, Text, event, select
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
@@ -337,3 +337,124 @@ async def test_promote_and_rollback_invoke_runtime_model_reload(
     rolled = await apex_learning.rollback_challenger(review_session, admin, ch.id)
     assert reload_calls == ["/models/v5.07.0-live", None]
     assert rolled.wf_metrics.get("rolled_back_to_version") == "5.06.0"
+
+
+def _ev(eid: str, kind: str, setup_id: str, ts: datetime, **data: Any) -> ApexEventIn:
+    return ApexEventIn(
+        event_id=eid,
+        type=kind,
+        symbol="XAUUSD",
+        pillar="P03_Round50_AI",
+        setup_id=setup_id,
+        ts_utc=int(ts.timestamp()),
+        data={"direction": "buy", "entry_price": 4400.0, "sl": 4390.0, "sl_dist": 10.0, **data},
+    )
+
+
+@pytest.fixture
+async def alerts(review_session: AsyncSession, monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """One entitled user; returns the event kinds that produced a user alert."""
+    monkeypatch.setenv("AI_SERVICE_URL", "")
+    get_settings.cache_clear()
+    review_session.add(
+        User(
+            id=uuid.uuid4(),
+            email="alerts@apex.test",
+            full_name="alerts",
+            hashed_password="x",
+            role=UserRole.admin,
+            is_active=True,
+        )
+    )
+    await review_session.flush()
+    sent: list[str] = []
+
+    async def _prepare(_s: Any, _r: Any, items: Any) -> notif_service.Prepared:
+        sent.extend(i.data["event_kind"] for i in items)
+        return notif_service.Prepared(notifications=[])
+
+    monkeypatch.setattr(notif_service, "prepare", _prepare)
+    return sent
+
+
+@pytest.mark.asyncio
+async def test_old_entry_events_are_stored_but_not_alerted(
+    review_session: AsyncSession, alerts: list[str]
+) -> None:
+    now = datetime.now(UTC)
+    s, r = review_session, _DummyRedis()
+    await apex_service.ingest_events(
+        s,
+        r,
+        [
+            _ev("stale_sig_1", "signal_detected", "old", now - timedelta(minutes=6)),
+            _ev("fresh_sig_1", "signal_detected", "new", now - timedelta(minutes=1)),
+        ],
+    )
+    old, new = await s.get(ApexSetup, "old"), await s.get(ApexSetup, "new")
+    assert old is not None and old.state == "expired"
+    assert new is not None and new.state == "signalled"
+    assert alerts == ["signal_detected"]
+
+    # An old open is recorded silently, but its close is still reported
+    await apex_service.ingest_events(
+        s,
+        r,
+        [_ev("stale_open_1", "trade_opened", "mt5_1", now - timedelta(hours=2), ticket=1)],
+    )
+    assert alerts == ["signal_detected"]
+    await apex_service.ingest_events(
+        s, r, [_ev("late_close_1", "trade_closed", "mt5_1", now, ticket=1, realized_r=1.0)]
+    )
+    assert alerts == ["signal_detected", "trade_closed"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("trade_kind", ["trade_opened", "trade_updated"])
+@pytest.mark.parametrize("signal_first", [True, False])
+async def test_ea_ticket_links_signal_and_trade_into_one_setup(
+    review_session: AsyncSession, alerts: list[str], trade_kind: str, signal_first: bool
+) -> None:
+    """Plain and pyramid trades end as ONE open setup, whichever event arrives first."""
+    now = datetime.now(UTC)
+    s, r = review_session, _DummyRedis()
+    signal = _ev(
+        "tick_signal", "signal_detected", "triad2_7", now, percentile_score=0.9,
+        context={"ea_ticket": 7},
+    )  # fmt: skip
+    trade = _ev(
+        "tick_trade", trade_kind, "mt5_7", now, ticket=7, entry_price=4400.2,
+        update_kind="be_pyramid_added" if trade_kind == "trade_updated" else "opened",
+    )  # fmt: skip
+    for ev in (signal, trade) if signal_first else (trade, signal):
+        await apex_service.ingest_events(s, r, [ev])
+    await apex_service._expire_stale_signals(s, now + timedelta(minutes=20))
+
+    rows = list(await s.scalars(select(ApexSetup)))
+    assert len(rows) == 1
+    assert rows[0].state == "open"
+    assert rows[0].context["mt5_ticket"] == 7
+    assert rows[0].percentile_score == pytest.approx(0.9)
+    assert rows[0].entry_price == pytest.approx(4400.2)
+    if signal_first:
+        assert rows[0].slippage_pts == pytest.approx(20.0, abs=0.01)
+    assert len([a for a in alerts if a in ("signal_detected", "trade_opened")]) <= 1
+
+
+@pytest.mark.asyncio
+async def test_signal_with_its_own_ticket_is_not_taken_by_another_trade(
+    review_session: AsyncSession, alerts: list[str]
+) -> None:
+    now = datetime.now(UTC)
+    s, r = review_session, _DummyRedis()
+    await apex_service.ingest_events(
+        s,
+        r,
+        [
+            _ev("own_signal_7", "signal_detected", "sig7", now, context={"ea_ticket": 7}),
+            _ev("other_open_8", "trade_opened", "mt5_8", now, ticket=8),
+        ],
+    )
+    sig, other = await s.get(ApexSetup, "sig7"), await s.get(ApexSetup, "mt5_8")
+    assert sig is not None and sig.state == "signalled"
+    assert other is not None and other.state == "open"

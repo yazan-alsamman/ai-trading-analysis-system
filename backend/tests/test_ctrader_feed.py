@@ -231,6 +231,17 @@ async def _bars(factory, instrument: Instrument) -> list[Candle]:
         return list(rows.all())
 
 
+def _steps(bars: list[Candle], start: datetime, live_from: datetime) -> set[timedelta]:
+    """The steps between the bars from ``start`` to the first live bar at or after ``live_from``:
+    the minutes the backfill must join. Later minutes are left out: on this clock a minute is one
+    real second, so a busy machine can stall through one, and a minute without a quote has no
+    bar by design."""
+    end = next(b.ts for b in bars if b.spread is not None and b.ts >= live_from)
+    joined = [b.ts for b in bars if start <= b.ts <= end]
+    assert len(joined) >= 2
+    return {b - a for a, b in zip(joined, joined[1:], strict=False)}
+
+
 async def _live_bars(factory, instrument) -> int:
     return sum(1 for c in await _bars(factory, instrument) if c.spread is not None)
 
@@ -259,8 +270,7 @@ async def test_session_streams_bars_and_backfills_the_gap(
     assert len(backfilled) >= 1400  # a day of M1 (the mock answers 1000 per request: hasMore)
     assert all(b.source == "fxpro_ctrader" for b in bars)
     # one bar per minute, no hole between the backfill and the live bars
-    steps = {(b.ts - a.ts) for a, b in zip(bars, bars[1:], strict=False)}
-    assert steps == {timedelta(minutes=1)}
+    assert _steps(bars, bars[0].ts, bars[0].ts) == {timedelta(minutes=1)}
     assert all(0.1 < b.spread < 0.4 for b in live)  # the mock's ask - bid
     status = await store.read_status(redis_client)
     assert status["state"] in ("streaming", "stopped") and status["last_bar"]["spread"]
@@ -279,8 +289,10 @@ async def test_reconnect_reauthorises_resubscribes_and_backfills(
     try:
         await _wait(lambda: _enough_live(factory, linked["instrument"], 2), timeout=20)
         before = len(fake.received)
+        stored = (await _bars(factory, linked["instrument"]))[-1].ts
         fake.drop()
         await _wait(lambda: feed.sessions >= 2, timeout=20)
+        reconnected = clock.now().replace(second=0, microsecond=0)
         await _wait(lambda: _enough_live(factory, linked["instrument"], 5), timeout=30)
     finally:
         stop.set()
@@ -289,8 +301,8 @@ async def test_reconnect_reauthorises_resubscribes_and_backfills(
     assert [t for t in after if t in (2100, 2102, 2127)][:3] == [2100, 2102, 2127]
     assert 2137 in after  # the gap since the last stored bar was fetched
     bars = await _bars(factory, linked["instrument"])
-    steps = {(b.ts - a.ts) for a, b in zip(bars, bars[1:], strict=False)}
-    assert steps == {timedelta(minutes=1)}  # no hole across the drop
+    # no hole across the drop
+    assert _steps(bars, stored, reconnected) == {timedelta(minutes=1)}
     assert (await store.read_status(redis_client))["reconnects_24h"] >= 1
 
 

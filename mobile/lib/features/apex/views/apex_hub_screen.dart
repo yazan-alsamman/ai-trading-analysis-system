@@ -10,6 +10,7 @@ import '../../../core/widgets/segment_label.dart';
 import '../data/apex_repository.dart';
 import '../models/apex_models.dart';
 import '../view_models/apex_providers.dart';
+import '../widgets/experimental_notice.dart';
 
 enum _ApexTab { signals, radar, dna }
 
@@ -57,6 +58,10 @@ class _ApexHubScreenState extends ConsumerState<ApexHubScreen> {
                   onPressed: _refreshAll,
                 ),
               ],
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xs),
+              child: ApexExperimentalNotice(arabic: ar),
             ),
             if (overview != null)
               Padding(

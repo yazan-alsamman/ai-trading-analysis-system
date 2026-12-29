@@ -71,7 +71,7 @@ class ApexVpsRunner:
         )
         tailer_state = outbox.path.with_name(f"{outbox.path.stem}_decision_tailer.json")
         self.decision_tailer: EaDecisionTailer | None = (
-            EaDecisionTailer(decision_log_path, state_path=tailer_state)
+            EaDecisionTailer(decision_log_path, state_path=tailer_state, start_at_end_if_new=True)
             if decision_log_path is not None
             else None
         )

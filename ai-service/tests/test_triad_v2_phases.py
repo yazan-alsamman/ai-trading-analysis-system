@@ -17,7 +17,11 @@ from pathlib import Path
 
 import pytest
 
-from apex_vps.decision_tailer import EaDecisionTailer
+from apex_vps.decision_tailer import (
+    EaDecisionTailer,
+    build_signal_event_from_ea_decision,
+    parse_decision_line,
+)
 from apex_vps.mt5_reader import MockMt5Reader
 from apex_vps.outbox import JsonlOutbox
 from apex_vps.run_apex_vps import ApexVpsRunner
@@ -27,6 +31,7 @@ from app.apex_core.config import (
     FAMILY_EQ_WEIGHTS_2026,
     PILLAR_FAMILY_MAP,
 )
+from app.apex_core.features import IncrementalAssetState
 
 
 def _write_jsonl(path: Path, records: list[dict], *, append: bool = True) -> None:
@@ -250,3 +255,100 @@ def test_phase2_phase3_family_mapping_and_graduation_archive_integrity() -> None
         "InpMaxOpenPerFamily",
     ):
         assert marker in ea_src
+
+
+def _accepted(i: int, **over: object) -> dict:
+    return {
+        "decision_id": f"n_{i}",
+        "decision": "ACCEPTED",
+        "symbol": "GOLD",
+        "pillar": "P03_Round50_AI",
+        "direction": "buy",
+        "utc_s": 1775160000 + i * 60,
+        "entry_price": 3650.0,
+        "sl_price": 3630.0,
+        "sl_dist": 20.0,
+        "score_kind": "ai_percentile",
+        "percentile_score": 0.9,
+        "threshold": 0.45,
+        "ticket": 500 + i,
+        **over,
+    }
+
+
+def test_first_start_skips_old_decisions_and_forwards_new_ones(tmp_path: Path) -> None:
+    """The first ever start must not replay the EA's history as fresh signals."""
+    log = tmp_path / "dec.jsonl"
+    state = tmp_path / "state.json"
+    _write_jsonl(log, [_accepted(i) for i in range(3)])
+    t = EaDecisionTailer(log, state_path=state, start_at_end_if_new=True)
+    assert t.poll() == []
+    _write_jsonl(log, [_accepted(3)])
+    assert [r.decision_id for r in t.poll()] == ["n_3"]
+    # A later restart continues from the cursor: what was written while down is not lost
+    _write_jsonl(log, [_accepted(4)])
+    t2 = EaDecisionTailer(log, state_path=state, start_at_end_if_new=True)
+    assert [r.decision_id for r in t2.poll()] == ["n_4"]
+
+
+def test_first_start_before_the_log_exists_keeps_the_first_decision(tmp_path: Path) -> None:
+    log = tmp_path / "dec.jsonl"
+    state = tmp_path / "state.json"
+    EaDecisionTailer(log, state_path=state, start_at_end_if_new=True)
+    _write_jsonl(log, [_accepted(0)])
+    t = EaDecisionTailer(log, state_path=state, start_at_end_if_new=True)
+    assert [r.decision_id for r in t.poll()] == ["n_0"]
+
+
+def test_appending_to_a_short_log_is_not_a_rotation(tmp_path: Path) -> None:
+    """A log under 256 bytes that grows must not be read again from the start."""
+    log = tmp_path / "dec.jsonl"
+    log.write_text('{"decision": "x"}\n', encoding="utf-8")
+    t = EaDecisionTailer(log, state_path=tmp_path / "s.json", start_at_end_if_new=True)
+    size = log.stat().st_size
+    _write_jsonl(log, [_accepted(0)])
+    assert [r.decision_id for r in t.poll()] == ["n_0"]
+    assert t.offset == log.stat().st_size > size
+    assert t.head_len == 256
+
+
+def test_p03_explanation_uses_target_distance_not_price(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The ``tp1_r`` input behind the P03 explanation equals the one the engine scores with."""
+    runner = ApexVpsRunner(
+        reader=MockMt5Reader(base_price=3620.0),
+        outbox=JsonlOutbox(tmp_path / "o.jsonl"),
+        signal_source="mirror",
+    )
+    runner.bootstrap()
+    eng = runner.engines["XAUUSD"]
+    st = eng.state
+    seen: list[float] = []
+    orig = type(st).build_22f_vector
+
+    def spy(self: object, **kw: object) -> object:
+        seen.append(float(kw["tp1_dist"]))  # type: ignore[arg-type]
+        return orig(self, **kw)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(type(st), "build_22f_vector", spy)
+    c = st.m1_hist[-1].close
+    # partial_tp1_price is a PRICE; it must never reach the feature as a distance
+    rec = parse_decision_line(json.dumps(_accepted(0, partial_tp1_price=c + 24.0, entry_price=c)))
+    assert rec is not None
+    build_signal_event_from_ea_decision(rec, state=st, bundle=eng.bundle)
+    assert len(seen) == 1
+    assert 20.0 <= seen[0] <= 60.0
+
+
+def test_round50_tp1_dist_levels() -> None:
+    st = IncrementalAssetState(symbol="XAUUSD")
+    st.ny_d_h, st.ny_d_l = 4410.0, 4380.0
+    st.pdh, st.pdl, st.has_pd = 4435.0, 4350.0, True
+    # Buy from 4405, stop 10: day high (5 away) is too close, prior-day high is 30 away
+    assert st.round50_tp1_dist(side=1, close=4405.0, sl_dist=10.0, rem_room=50.0) == 30.0
+    # Capped by the remaining day room, never below the stop
+    assert st.round50_tp1_dist(side=1, close=4405.0, sl_dist=10.0, rem_room=18.0) == 18.0
+    assert st.round50_tp1_dist(side=1, close=4405.0, sl_dist=10.0, rem_room=0.0) == 10.0
+    # Sell: day low is 25 away
+    assert st.round50_tp1_dist(side=-1, close=4405.0, sl_dist=10.0, rem_room=50.0) == 25.0

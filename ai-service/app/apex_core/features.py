@@ -1217,6 +1217,30 @@ class IncrementalAssetState:
             return True
         return self.morn_eff >= min_eff
 
+    def round50_tp1_dist(
+        self, *, side: int, close: float, sl_dist: float, rem_room: float
+    ) -> float:
+        """``tp1_dist`` input of ``P03_Round50_AI``, as in ``EvaluatePillar5`` of the EA.
+
+        Distance to the nearest level at least one stop away (day extreme, prior-day extreme,
+        next two $50 levels, VWAP), capped by the day's remaining room, never below the stop.
+        """
+        c = close
+        up = side > 0
+        r50_u = math.ceil(c / 50.0) * 50.0
+        r50_d = math.floor(c / 50.0) * 50.0
+        vw = self.vwap if self.vwap > 0.0 else c
+        cands = [
+            (self.ny_d_h - c) if up else (c - self.ny_d_l),
+            ((self.pdh - c) if up else (c - self.pdl)) if self.has_pd else -1.0,
+            (r50_u - c) if up else (c - r50_d),
+            (r50_u + 50.0 - c) if up else (c - (r50_d - 50.0)),
+            (vw - c) if up else (c - vw),
+        ]
+        valid = [x for x in cands if x >= sl_dist]
+        d_min = min(valid) if valid else sl_dist * 3.0
+        return max(sl_dist, min(d_min, max(rem_room, sl_dist)))
+
     def build_22f_vector(
         self,
         *,

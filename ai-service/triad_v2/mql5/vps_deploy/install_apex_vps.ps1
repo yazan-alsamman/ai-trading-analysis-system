@@ -45,6 +45,9 @@ param(
     [string]$OutboxPath = "C:\apex-live\state\apex_outbox.jsonl",
 
     [Parameter(Mandatory = $false)]
+    [string]$DecisionLogPath = (Join-Path $env:APPDATA "MetaQuotes\Terminal\Common\Files\triad_v2_decisions.jsonl"),
+
+    [Parameter(Mandatory = $false)]
     [switch]$SkipMockTest,
 
     [Parameter(Mandatory = $false)]
@@ -120,6 +123,9 @@ try {
         "APEX_API_KEY=$ApiKey",
         "APEX_ACTIVE_SYMBOLS=$ActiveSymbols",
         "MT5_TERMINAL_PATH=$Mt5TerminalPath",
+        "MT5_SERVER_TZ=Europe/Athens",
+        "APEX_SIGNAL_SOURCE=ea_decision_log",
+        "APEX_DECISION_LOG_PATH=$DecisionLogPath",
         "APEX_OUTBOX_PATH=$OutboxPath",
         "APEX_LOG_LEVEL=INFO"
     ) -join "`r`n"
@@ -131,8 +137,17 @@ try {
     $env:APEX_API_KEY = $ApiKey
     $env:APEX_ACTIVE_SYMBOLS = $ActiveSymbols
     $env:MT5_TERMINAL_PATH = $Mt5TerminalPath
+    $env:MT5_SERVER_TZ = "Europe/Athens"
+    $env:APEX_SIGNAL_SOURCE = "ea_decision_log"
+    $env:APEX_DECISION_LOG_PATH = $DecisionLogPath
     $env:APEX_OUTBOX_PATH = $OutboxPath
     $env:APEX_LOG_LEVEL = "INFO"
+
+    if (Test-Path $DecisionLogPath) {
+        Write-Host "[OK] EA decision log found: $DecisionLogPath" -ForegroundColor Green
+    } else {
+        Write-Warning "No decision log yet at $DecisionLogPath. Attach TRIAD_v2_LIVE_EA (not GOLD_APEX_v5_06_LIVE_EA) with InpWriteDecisionLog=true; no signals are published without it."
+    }
 
     # 7. Backend reachability check
     Write-Host "[STEP] Checking $BackendUrl/api/v1/health/ready ..." -ForegroundColor Yellow

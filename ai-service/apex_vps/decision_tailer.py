@@ -32,6 +32,8 @@ from app.apex_core.shap_explainer import explain_rule_evidence, explain_tree_sha
 
 logger = logging.getLogger("apex_vps.decision_tailer")
 
+_HEAD_BYTES = 256  # leading bytes fingerprinted to detect log rotation
+
 
 @dataclass(frozen=True)
 class EaDecisionRecord:
@@ -171,23 +173,32 @@ class EaDecisionTailer:
         self.state_path = state_path
         self.offset: int = 0
         self.head_hash: str = ""
+        self.head_len: int = 0
         self.seen_ids: list[str] = []
         self._seen_set: set[str] = set()
         self.rejected_counts: dict[str, int] = {}
         self.accepted_count: int = 0
 
         loaded = self._load_state()
-        if not loaded and start_at_end_if_new and self.log_path.exists():
-            self.offset = self.log_path.stat().st_size
-            self.head_hash = self._read_head_hash()
+        if not loaded and start_at_end_if_new:
+            # First ever start: skip decisions already in the log. If the log does not exist yet
+            # the cursor is saved at 0, so everything the EA writes from now on is forwarded.
+            if self.log_path.exists():
+                self.offset = self.log_path.stat().st_size
+                self._remember_head()
             self._save_state()
 
-    def _read_head_hash(self) -> str:
-        if not self.log_path.exists():
+    def _read_head_hash(self, length: int) -> str:
+        if length <= 0 or not self.log_path.exists():
             return ""
         with self.log_path.open("rb") as fh:
-            head = fh.read(256)
+            head = fh.read(length)
         return hashlib.sha1(head).hexdigest() if head else ""
+
+    def _remember_head(self) -> None:
+        """Fingerprint only bytes already in the file, so appending never looks like a rotation."""
+        self.head_len = min(_HEAD_BYTES, self.log_path.stat().st_size)
+        self.head_hash = self._read_head_hash(self.head_len)
 
     def _load_state(self) -> bool:
         if self.state_path is None or not self.state_path.exists():
@@ -196,6 +207,7 @@ class EaDecisionTailer:
             payload = json.loads(self.state_path.read_text(encoding="utf-8"))
             self.offset = int(payload.get("offset", 0))
             self.head_hash = str(payload.get("head_hash", ""))
+            self.head_len = int(payload.get("head_len", _HEAD_BYTES))
             self.seen_ids = [str(x) for x in payload.get("seen_ids", [])][-4000:]
             self._seen_set = set(self.seen_ids)
             self.rejected_counts = {
@@ -215,6 +227,7 @@ class EaDecisionTailer:
         payload = {
             "offset": self.offset,
             "head_hash": self.head_hash,
+            "head_len": self.head_len,
             "seen_ids": self.seen_ids[-4000:],
             "rejected_counts": self.rejected_counts,
             "accepted_count": self.accepted_count,
@@ -228,9 +241,8 @@ class EaDecisionTailer:
             return []
 
         size = self.log_path.stat().st_size
-        cur_head = self._read_head_hash()
         rotated = (size < self.offset) or (
-            bool(self.head_hash) and bool(cur_head) and cur_head != self.head_hash
+            bool(self.head_hash) and self._read_head_hash(self.head_len) != self.head_hash
         )
         if rotated:
             logger.info(
@@ -241,7 +253,7 @@ class EaDecisionTailer:
             self.offset = 0
         if size == self.offset:
             return []
-        self.head_hash = cur_head
+        self._remember_head()
 
         records: list[EaDecisionRecord] = []
         with self.log_path.open("rb") as fh:
@@ -340,7 +352,12 @@ def build_signal_event_from_ea_decision(
                     clk=clk,
                     sl_dist=rec.sl_dist,
                     rem_room=rem_room,
-                    tp1_dist=max(rec.sl_dist, rec.partial_tp1_price or rec.sl_dist),
+                    tp1_dist=state.round50_tp1_dist(
+                        side=side,
+                        close=state.m1_hist[-1].close,
+                        sl_dist=rec.sl_dist,
+                        rem_room=rem_room,
+                    ),
                     cross=snap_cross,
                 )
             elif spec.feature_set == "36f":
