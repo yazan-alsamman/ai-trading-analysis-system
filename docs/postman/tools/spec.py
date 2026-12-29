@@ -4770,7 +4770,8 @@ FOLDERS: list[Folder] = [
                 "/apex/setups/open",
                 "Signalled and open setups, newest first: `setup_id`, `symbol`, `pillar` (with "
                 "`pillar_title_en` / `_ar`), `direction`, `state` (`signalled`, `open`, "
-                "`partial_be`, `trailing`), `entry_price`, `initial_sl`, `current_sl`, "
+                "`partial_be`, `trailing`; a signal the EA has not filled within 15 minutes becomes "
+                "`expired` and leaves this list), `entry_price`, `initial_sl`, `current_sl`, "
                 "`tp_price`, `partial_tp1_price`, `multi_tp`, `percentile_score`, `threshold`, "
                 "`shap_why`, `explanation_ar` / `_en`, `updates` (timeline) and your "
                 "`personal_plan`: `fit_score` (0–100) and `fit_grade` (`excellent`, `good`, "
@@ -5006,7 +5007,9 @@ FOLDERS: list[Folder] = [
                 "The Self-Learning Pillar Health Monitor, one row per pillar: `window_trades`, "
                 "`live_pf`, `live_avg_r`, `cusum_score`, `bayesian_edge_prob`, "
                 "`avg_slippage_pts`, `status` (`healthy`, `watch`, `dampened`, `shadow`), "
-                "`suggested_weight` and any manual `override_weight` / `override_status`. "
+                "`suggested_weight` and any manual `override_weight` / `override_status`. Under "
+                "15 closed trades a pillar is in warm-up: only severe slippage changes its "
+                "status. "
                 "Recomputed daily at 22:15 UTC by the worker.",
                 auth="admin",
             ),
@@ -5086,8 +5089,10 @@ FOLDERS: list[Folder] = [
                 "POST",
                 "/admin/apex/challengers/:apex_challenger_id/promote",
                 "Human-in-the-loop approval: a `passed_gates` Challenger becomes `promoted` (the "
-                "one promoted before is marked `rolled_back`). 409 for any other status; 404 for "
-                "an unknown id. The VPS still needs the exported `.mqh` compiled into its EA.",
+                "one promoted before is marked `rolled_back`). When ai-service hot-swaps its model "
+                "bundle, `wf_metrics` adds `runtime_reloaded` and `active_runtime_version`. 409 "
+                "for any other status; 404 for an unknown id. The VPS still needs the exported "
+                "`.mqh` compiled into its EA.",
                 auth="admin",
                 path_vars={
                     "apex_challenger_id": (
@@ -5104,7 +5109,9 @@ FOLDERS: list[Folder] = [
                 "POST",
                 "/admin/apex/challengers/:apex_challenger_id/rollback",
                 "Rolls a `promoted` Challenger back to the frozen Champion (v5.06.0): status "
-                "`rolled_back`. 409 when it is not the promoted one.",
+                "`rolled_back`; when ai-service reloads the baseline, `wf_metrics` adds "
+                "`runtime_reloaded` and `rolled_back_to_version`. 409 when it is not the promoted "
+                "one.",
                 auth="admin",
                 path_vars={
                     "apex_challenger_id": (
