@@ -116,6 +116,10 @@ abstract final class AppRoutes {
   static const String coach = '$signals/coach';
   static String coachSession(String sessionId) => '$coach/${_segment(sessionId)}';
 
+  /// MOBILE-TRIAD: صفقات TRIAD (حساب تجريبي) وصفقة وحدة منها
+  static const String triad = '$signals/triad';
+  static String triadSetup(String setupId) => '$triad/${_segment(setupId)}';
+
   /// MOBILE-TRADER-REPORT: "صفقاتي" (التقارير المحفوظة)، التحليل، وتقرير محفوظ
   /// (`?fresh=1` = انحفظ هلق بعد التحليل)
   static const String myTrades = '$signals/my-trades';

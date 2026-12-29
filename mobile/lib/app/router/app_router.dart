@@ -31,6 +31,8 @@ import '../../features/ai_trades/views/ai_trades_screen.dart';
 import '../../features/coach/views/coach_screen.dart';
 import '../../features/coach/views/coach_session_screen.dart';
 import '../../features/paper/views/paper_screen.dart';
+import '../../features/triad/views/triad_screen.dart';
+import '../../features/triad/views/triad_setup_screen.dart';
 import '../../features/strategy_lab/views/backtest_result_screen.dart';
 import '../../features/strategy_lab/views/custom_strategy_editor_screen.dart';
 import '../../features/strategy_lab/views/strategy_lab_screen.dart';
@@ -226,6 +228,17 @@ List<RouteBase> _routes({required bool debugTools}) => [
                       focusPositionId: state.uri.queryParameters['position'],
                       focusOrderId: state.uri.queryParameters['order'],
                     ),
+                  ),
+                  // MOBILE-TRIAD: صفقات TRIAD (المفتوحة / المغلقة) → صفقة وحدة
+                  GoRoute(
+                    path: 'triad',
+                    builder: (context, state) => const TriadScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':setupId',
+                        builder: (context, state) => TriadSetupScreen(setupId: state.pathParameters['setupId']!),
+                      ),
+                    ],
                   ),
                   // MOBILE-TRADER-REPORT: "صفقاتي" → التحليل / تقرير محفوظ ('analyse' قبل ':reportId')
                   GoRoute(

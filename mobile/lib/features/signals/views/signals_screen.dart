@@ -12,6 +12,7 @@ import '../../recommendations/widgets/recommendations_section.dart';
 import '../../strategy_lab/widgets/strategy_lab_card.dart';
 import '../../trader_report/data/trader_report_repository.dart';
 import '../../trader_report/widgets/trader_report_link.dart';
+import '../../triad/widgets/triad_section.dart';
 import '../widgets/ai_setups_section.dart';
 import '../../paper/widgets/paper_parts.dart';
 
@@ -67,6 +68,8 @@ class SignalsScreen extends ConsumerWidget {
                 ),
               // MOBILE-PAPER: حساب التدريب، تحت كرت المدرّب مباشرة وبنفس شكله
               const PracticeAccountSliver(),
+              // MOBILE-TRIAD: صفقات TRIAD (حساب تجريبي)، مخفي لما `/triad/status` يرد 403
+              const TriadSection(),
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(gutter, AppSpacing.lg, gutter, AppSpacing.xxl),
                 sliver: const SliverToBoxAdapter(child: NotAdviceNotice()),
