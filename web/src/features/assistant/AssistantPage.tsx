@@ -1,7 +1,7 @@
-import { AlertTriangle, Ban, CheckCircle2, RotateCw } from 'lucide-react';
+import { AlertTriangle, Ban, CheckCircle2, RotateCw, Sparkles } from 'lucide-react';
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router';
-import { usePreferences } from '@/app/contexts';
+import { usePreferences, useServices } from '@/app/contexts';
 import { Button } from '@/components/ui/Button';
 import { Field, Select } from '@/components/ui/Form';
 import { PageHeader } from '@/components/ui/Panel';
@@ -9,6 +9,7 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { INSTRUMENTS, isInstrumentSymbol, type InstrumentSymbol } from '@/domain/instruments';
 import { isTimeframe, TIMEFRAMES } from '@/domain/market';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useResource } from '@/hooks/useResource';
 import { AssistantPanel } from './AssistantPanel';
 import { useAssistantContext, useShareRisk } from './useAssistantContext';
 
@@ -23,8 +24,16 @@ const CANNOT = ['See news, the economic calendar or order books', 'Predict price
 
 export function AssistantPage() {
   usePageTitle('Assistant');
+  const services = useServices();
   const { activeWorkspace, timeZone } = usePreferences();
   const [params, setParams] = useSearchParams();
+  const apexSuggestions = useResource(
+    'apex:chat:suggestions',
+    (signal) =>
+      services.source === 'api'
+        ? services.apex.chatSuggestions({ symbol: 'XAUUSD' }, { signal })
+        : Promise.resolve(null),
+  );
   const sym = params.get('symbol') ?? '';
   const tf = params.get('tf') ?? '';
   const symbol: InstrumentSymbol = isInstrumentSymbol(sym) ? sym : activeWorkspace.symbol;
@@ -112,6 +121,26 @@ export function AssistantPage() {
               </div>
             )}
           </div>
+          {apexSuggestions.data && apexSuggestions.data.suggestions.length > 0 && (
+            <div className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4">
+              <p className="eyebrow flex items-center gap-1.5">
+                <Sparkles aria-hidden className="size-3.5 text-accent" />
+                GOLD APEX Live Prompts
+              </p>
+              <div className="flex flex-col gap-1.5">
+                {apexSuggestions.data.suggestions.map((s) => (
+                  <button
+                    key={s.label}
+                    type="button"
+                    onClick={() => set({ q: s.prompt })}
+                    className="rounded-lg border border-line bg-inset px-2.5 py-2 text-left text-xs text-fg-2 transition-colors hover:border-accent hover:text-fg"
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="rounded-xl border border-line bg-surface p-4">
             <p className="eyebrow mb-2.5">It can</p>
             <ul className="flex flex-col gap-1.5 text-sm text-fg-2">

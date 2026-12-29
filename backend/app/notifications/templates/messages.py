@@ -126,6 +126,36 @@ TEXTS: dict[str, dict[str, str]] = {
         "ai_setup.prices_no_tp": "Entry {entry} · Stop {sl}",
         "ai_setup.scores_no_tp": "Probability {probability}%",
         "ai_setup.scores_no_model_no_tp": "Probability n/a",
+        # GOLD APEX v5.06+ personalized alerts & open-trade updates
+        "apex.signal.title": "GOLD APEX · {side} {symbol} ({pillar})",
+        "apex.opened.title": "APEX Trade Opened · {side} {symbol} ({pillar})",
+        "apex.tp1.title": "APEX TP1 Partial + Breakeven · {symbol} ({pillar})",
+        "apex.trail.title": "APEX Stop Trailed · {symbol} ({pillar})",
+        "apex.pyramid.title": "APEX BE Pyramid Added · {side} {symbol} ({pillar})",
+        "apex.closed.title": "APEX Closed · {side} {symbol} ({r}R)",
+        "apex.fit_line": "Fit Score: {score}/100 ({grade}) · AI Score {pct}%",
+        "apex.grade.excellent": "Excellent Match",
+        "apex.grade.good": "Good Match",
+        "apex.grade.caution": "Caution",
+        "apex.grade.skip": "Skip Recommended",
+        "apex.prices": "Entry {entry} · Stop {sl} (Width ${sl_dist}, {sl_pct}%)",
+        "apex.taper_note": "Soft-SL Taper active (0.65x wide-stop protection)",
+        "apex.personal_lot": "Your Optimal Size: {lots} lots · Risk ${risk_usd} ({risk_pct}%)",
+        "apex.personal_skip": "Personal Risk Guard: SKIP (0.00 lots)",
+        "apex.tp_header": "Multi-TP Choices (Recommended: {rec}):",
+        "apex.tp_line": "• {label}: TP1 {tp1} (+{tp1_r}R){tp2_part}",
+        "apex.why_header": "Why this trade:",
+        "apex.warning_line": "⚠ {warning}",
+        "apex.tp1_body": ("Locked {pct}% profit · Stop moved to {sl} ({be_text}) · Price {price}"),
+        "apex.be_yes": "Breakeven protected",
+        "apex.be_no": "Stop updated",
+        "apex.trail_body": (
+            "Trailing stop moved to {sl} (Locked {locked_r}R) · Current price {price}"
+        ),
+        "apex.pyramid_body": (
+            "Secondary entry added at {entry} · Stop {sl} (primary trade protected at BE)"
+        ),
+        "apex.closed_body": ("Exit {exit_price} (Entry {entry}) · Result {r}R · Reason: {reason}"),
         # experts, subscriptions, chat (Y19)
         "content_hidden.message.title": "Your chat message was hidden by moderation",
         "interval.month": "month",
@@ -285,6 +315,40 @@ TEXTS: dict[str, dict[str, str]] = {
         "ai_setup.prices_no_tp": "الدخول {entry} · الوقف {sl}",
         "ai_setup.scores_no_tp": "الاحتمال {probability}%",
         "ai_setup.scores_no_model_no_tp": "الاحتمال غير متاح",
+        # تنبيهات GOLD APEX v5.06+ المخصصة وتحديثات الصفقات المفتوحة
+        "apex.signal.title": "GOLD APEX · {side} {symbol} ({pillar})",
+        "apex.opened.title": "صفقة APEX مفتوحة · {side} {symbol} ({pillar})",
+        "apex.tp1.title": "جني جزئي + تعادل APEX · {symbol} ({pillar})",
+        "apex.trail.title": "تحريك الوقف المتحرك APEX · {symbol} ({pillar})",
+        "apex.pyramid.title": "تعزيز بعد التعادل APEX · {side} {symbol} ({pillar})",
+        "apex.closed.title": "إغلاق صفقة APEX · {side} {symbol} ({r}R)",
+        "apex.fit_line": "توافق الصفقة مع ملفك: {score}/100 ({grade}) · ثقة AI {pct}%",
+        "apex.grade.excellent": "توافق ممتاز",
+        "apex.grade.good": "توافق جيد",
+        "apex.grade.caution": "انتبه للمخاطرة",
+        "apex.grade.skip": "يُنصح بالتخطي",
+        "apex.prices": "الدخول {entry} · الوقف {sl} (المسافة ${sl_dist}، {sl_pct}%)",
+        "apex.taper_note": "تفعيل Soft-SL Taper تلقائياً (تخفيف 0.65x للستوب الواسع)",
+        "apex.personal_lot": "اللوت الأمثل لحسابك: {lots} لوت · مخاطرة ${risk_usd} ({risk_pct}%)",
+        "apex.personal_skip": "حماية المخاطرة لحسابك: يُنصح بالتخطي (0.00 لوت)",
+        "apex.tp_header": "خيارات الأهداف (الموصى به لك: {rec}):",
+        "apex.tp_line": "• {label}: هدف أول {tp1} (+{tp1_r}R){tp2_part}",
+        "apex.why_header": "لماذا هذه الصفقة؟",
+        "apex.warning_line": "⚠ {warning}",
+        "apex.tp1_body": (
+            "تم جني {pct}% من الصفقة · تحرّك الوقف إلى {sl} ({be_text}) · السعر {price}"
+        ),
+        "apex.be_yes": "محمي عند التعادل",
+        "apex.be_no": "تحديث الوقف",
+        "apex.trail_body": (
+            "تحرّك الوقف المتحرك إلى {sl} (ربح مقفول {locked_r}R) · السعر الحالي {price}"
+        ),
+        "apex.pyramid_body": (
+            "تمت إضافة دخول تعزيزي عند {entry} · الوقف {sl} (الصفقة الأولى محمية عند التعادل)"
+        ),
+        "apex.closed_body": (
+            "سعر الإغلاق {exit_price} (الدخول {entry}) · النتيجة {r}R · السبب: {reason}"
+        ),
         "content_hidden.message.title": "تم إخفاء رسالتك في المحادثة من قبل الإشراف",
         "interval.month": "شهر",
         "interval.year": "سنة",

@@ -9,6 +9,7 @@ import '../../../core/format/text_direction.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/motion.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../apex/view_models/apex_providers.dart';
 import '../models/assistant_models.dart';
 import '../view_models/assistant_view_model.dart';
 import '../view_models/chart_quota_view_model.dart';
@@ -128,6 +129,8 @@ class _EmptyState extends ConsumerWidget {
     final symbol = ref.watch(assistantViewModelProvider.select((s) => s.contextSymbol));
     final offline = ref.watch(networkStatusProvider) == NetworkStatus.offline;
     final noQuestionsLeft = ref.watch(chatQuotaNowProvider)?.reached ?? false;
+    final lang = Localizations.localeOf(context).languageCode == 'ar' ? 'ar' : 'en';
+    final apexSuggestions = ref.watch(apexChatSuggestionsProvider(lang)).valueOrNull ?? const [];
     final suggestions = [
       (Icons.trending_up_rounded, symbol == null ? l10n.asstSuggestMovingGeneral : l10n.asstSuggestMoving(symbol)),
       (Icons.event_outlined, l10n.asstSuggestEvents),
@@ -196,6 +199,31 @@ class _EmptyState extends ConsumerWidget {
                 ],
               ),
             ),
+          ),
+        ],
+        if (apexSuggestions.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            lang == 'ar' ? 'أسئلة GOLD APEX الحية' : 'GOLD APEX Live Prompts',
+            style: text.labelLarge!.copyWith(color: c.accent),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              for (final item in apexSuggestions)
+                ActionChip(
+                  avatar: Icon(Icons.auto_awesome_outlined, size: AppSizes.iconSm, color: c.accent),
+                  label: Text(item.label),
+                  onPressed: offline || noQuestionsLeft
+                      ? null
+                      : () {
+                          AppHaptics.selection();
+                          ref.read(assistantViewModelProvider.notifier).send(item.prompt);
+                        },
+                ),
+            ],
           ),
         ],
       ],

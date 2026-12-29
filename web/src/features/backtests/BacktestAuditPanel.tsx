@@ -1,0 +1,117 @@
+import { AlertTriangle, ShieldCheck, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { useServices, useToast } from '@/app/contexts';
+import { Badge, type BadgeTone } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Panel, Stat } from '@/components/ui/Panel';
+import type { BacktestAudit } from '@/domain/apex';
+import { formatNumber } from '@/lib/format';
+import { userMessage } from '@/services/errors';
+
+const VERDICT_TONE: Record<BacktestAudit['verdict'], BadgeTone> = {
+  robust: 'up',
+  moderate: 'warning',
+  high_risk: 'danger',
+};
+
+/**
+ * Institutional Strategy Audit & GOLD APEX v5.06 Benchmark panel mounted inside BacktestDetailPage.
+ */
+export function BacktestAuditPanel({ backtestId }: { backtestId: string }) {
+  const services = useServices();
+  const { notify } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [audit, setAudit] = useState<BacktestAudit | null>(null);
+
+  const runAudit = async () => {
+    setLoading(true);
+    try {
+      setAudit(await services.apex.auditBacktest(backtestId));
+    } catch (e) {
+      notify(userMessage(e), 'danger');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Panel
+      title="Strategy Audit & GOLD APEX Benchmark"
+      meta={<span>Statistical t-stat, overfitting risk, FxPro 40pt cost erosion & v5.06 benchmark</span>}
+      actions={
+        <Button size="sm" icon={Sparkles} loading={loading} onClick={runAudit}>
+          {audit ? 'Re-run Audit' : 'Audit Strategy'}
+        </Button>
+      }
+    >
+      {!audit ? (
+        <p className="text-sm text-fg-2">
+          Run an institutional audit to test statistical significance (t-stat / p-value), overfitting risk, realistic FxPro spread erosion, and compare side-by-side with GOLD APEX v5.06.
+        </p>
+      ) : (
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone={VERDICT_TONE[audit.verdict]}>
+              <ShieldCheck className="size-3" />
+              Verdict: {audit.verdict.replace('_', ' ')}
+            </Badge>
+            <Badge tone={audit.overfitting_risk_score >= 65 ? 'danger' : audit.overfitting_risk_score >= 40 ? 'warning' : 'up'}>
+              Overfitting Risk: {audit.overfitting_risk_score}/100
+            </Badge>
+          </div>
+
+          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <Stat
+              label="t-stat / p-value"
+              value={
+                <span className="num">
+                  {formatNumber(Number(audit.statistics.t_stat ?? 0), 2)} (p=
+                  {formatNumber(Number(audit.statistics.p_value ?? 1), 3)})
+                </span>
+              }
+            />
+            <Stat
+              label="FxPro 40pt Stress PF"
+              value={<span className="num">{formatNumber(Number(audit.fxpro_cost_audit.stress_profit_factor ?? 0), 2)}</span>}
+            />
+            <Stat
+              label="Top-3 Profit Share"
+              value={<span className="num">{formatNumber(Number(audit.statistics.top3_profit_share_pct ?? 0), 1)}%</span>}
+            />
+            <Stat
+              label="vs GOLD APEX v5.06 PF"
+              value={
+                <span className="num">
+                  {Number(audit.apex_benchmark.pf_delta ?? 0) >= 0 ? '+' : ''}
+                  {formatNumber(Number(audit.apex_benchmark.pf_delta ?? 0), 2)} (ref 1.36)
+                </span>
+              }
+            />
+          </dl>
+
+          <div className="grid gap-3 md:grid-cols-2">
+            <div dir="rtl" className="rounded-lg border border-line bg-inset p-3 text-sm text-fg-2">
+              <p className="mb-1 text-xs font-semibold text-fg">التقييم بالعربية</p>
+              <p>{audit.summary_ar}</p>
+            </div>
+            <div className="rounded-lg border border-line bg-inset p-3 text-sm text-fg-2">
+              <p className="mb-1 text-xs font-semibold text-fg">English Audit Summary</p>
+              <p>{audit.summary_en}</p>
+            </div>
+          </div>
+
+          {audit.flags_en.length > 0 && (
+            <ul className="flex flex-col gap-1.5 text-xs text-fg-2">
+              {audit.flags_en.map((f) => (
+                <li key={f} className="flex items-start gap-1.5">
+                  <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-warning" />
+                  <span>{f}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </Panel>
+  );
+}

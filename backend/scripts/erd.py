@@ -111,6 +111,18 @@ DOMAINS: list[tuple[str, str, list[str]]] = [
         "TRIAD engine events (demo forward test, admins only)",
         ["triad_events", "triad_explain"],
     ),
+    (
+        "apex",
+        "GOLD APEX v5.06+ live platform (events, setups, radar, trader DNA, self-learning)",
+        [
+            "apex_events",
+            "apex_setups",
+            "apex_radar_snapshots",
+            "apex_trader_profiles",
+            "apex_pillar_health",
+            "apex_model_challengers",
+        ],
+    ),
     ("workspaces", "Workspaces", ["workspaces"]),
     (
         "notifications",

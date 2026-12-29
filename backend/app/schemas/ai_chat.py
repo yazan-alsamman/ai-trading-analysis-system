@@ -2,7 +2,7 @@
 
 import uuid
 from datetime import datetime
-from typing import Literal, Self
+from typing import Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -45,6 +45,27 @@ class AIChatRequest(_Strict):
         description="a minute (UTC) the question is about: every TRIAD signal or near miss "
         "within one minute of it is added to the context",
     )
+    apex_setup_id: str | None = Field(
+        default=None,
+        max_length=200,
+        pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+        description="a GOLD APEX setup to focus on (adds TreeSHAP, Multi-TP, updates & your "
+        "personal lot plan when entitled)",
+    )
+    apex_symbol: str | None = Field(
+        default=None,
+        max_length=24,
+        description="GOLD APEX symbol for live setups, Radar & What-If context (default XAUUSD)",
+    )
+    what_if_price: float | None = Field(
+        default=None,
+        gt=0.0,
+        description="optional hypothetical close price to evaluate live GOLD APEX What-If rules",
+    )
+    include_apex_context: bool = Field(
+        default=True,
+        description="attach live GOLD APEX setups, Near-Miss Radar & Trader DNA profile to context",
+    )
 
     @model_validator(mode="after")
     def _last_is_user(self) -> Self:
@@ -77,3 +98,21 @@ class AIChatResponse(BaseModel):
     usage: AIChatUsage
     quota: AIChatQuota
     disclaimer: str
+    apex_context: dict[str, Any] | None = Field(
+        default=None,
+        description="compact metadata of attached GOLD APEX live setups, Radar & What-If state",
+    )
+
+
+class AIChatSuggestion(BaseModel):
+    label: str
+    prompt: str
+    apex_setup_id: str | None = None
+    what_if_price: float | None = None
+
+
+class AIChatSuggestionsResponse(BaseModel):
+    symbol: str
+    language: Literal["ar", "en"]
+    entitled: bool
+    suggestions: list[AIChatSuggestion]

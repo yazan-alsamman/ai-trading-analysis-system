@@ -12,6 +12,7 @@ from app.api.v1 import (
     admin_system,
     ai,
     ai_chat,
+    apex,
     api_keys,
     auth,
     backtests,
@@ -91,6 +92,8 @@ limited_router.include_router(paper.router)
 limited_router.include_router(sim.router)
 limited_router.include_router(triad.router)
 limited_router.include_router(triad.admin_router)
+limited_router.include_router(apex.router)
+limited_router.include_router(apex.admin_router)
 
 api_router = APIRouter()
 api_router.include_router(health.router)

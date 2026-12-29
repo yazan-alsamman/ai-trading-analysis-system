@@ -12,6 +12,14 @@ from app.models.ai import (
     AISetupTake,
     AIVolatilityDaily,
 )
+from app.models.apex import (
+    ApexEvent,
+    ApexModelChallenger,
+    ApexPillarHealth,
+    ApexRadarSnapshot,
+    ApexSetup,
+    ApexTraderProfile,
+)
 from app.models.api_key import ApiKey, Scope
 from app.models.backtest import Backtest, BacktestStatus, BacktestTrade
 from app.models.candle import Candle, Timeframe
@@ -166,4 +174,10 @@ __all__ = [
     "SimSession",
     "TriadEvent",
     "TriadExplain",
+    "ApexEvent",
+    "ApexModelChallenger",
+    "ApexPillarHealth",
+    "ApexRadarSnapshot",
+    "ApexSetup",
+    "ApexTraderProfile",
 ]

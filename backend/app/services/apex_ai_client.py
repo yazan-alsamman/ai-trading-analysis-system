@@ -1,0 +1,250 @@
+"""Async HTTP client for ``ai-service`` GOLD APEX endpoints (``/v1/apex/*``) with safe fallback.
+
+Every call enforces ``settings.apex_ai_timeout_seconds`` and gracefully falls back to verified
+deterministic AR/EN templates or precomputed radar grids so a brief ``ai-service`` restart never
+stalls VPS ingestion, Telegram delivery, or user queries.
+"""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+import httpx
+
+from app.core.config import get_settings
+from app.services.apex_risk import PILLAR_META, canonical_symbol
+
+logger = logging.getLogger(__name__)
+
+
+def _fallback_explanation(
+    *,
+    symbol: str,
+    pillar: str,
+    direction: str,
+    entry_price: float,
+    sl_price: float,
+    sl_dist: float,
+    percentile_score: float | None,
+    shap_why: dict[str, Any] | None,
+    lang: str,
+) -> str:
+    meta = PILLAR_META.get(pillar)
+    top_pos = (shap_why or {}).get("top_positive") or []
+    top_neg = (shap_why or {}).get("top_negative") or []
+    pct_txt = f"{percentile_score * 100:.0f}%" if percentile_score is not None else "n/a"
+
+    if lang == "ar":
+        side = "شراء" if direction == "buy" else "بيع"
+        title = meta.title_ar if meta else pillar
+        parts = [
+            f"إشارة {side} من ركيزة {title} على {symbol} عند {entry_price:.2f} "
+            f"(وقف {sl_price:.2f} بمسافة {sl_dist:.2f}$، درجة AI {pct_txt})."
+        ]
+        if top_pos:
+            drivers = "، ".join(
+                f"{f.get('label_ar') or f.get('feature')} ({f.get('contribution', 0):+.2f})"
+                for f in top_pos[:3]
+            )
+            parts.append(f"أبرز العوامل الداعمة: {drivers}.")
+        if top_neg:
+            risks = "، ".join(
+                f"{f.get('label_ar') or f.get('feature')} ({f.get('contribution', 0):+.2f})"
+                for f in top_neg[:2]
+            )
+            parts.append(f"عوامل الحذر: {risks}.")
+        return " ".join(parts)
+
+    side_en = "BUY" if direction == "buy" else "SELL"
+    title_en = meta.title_en if meta else pillar
+    parts_en = [
+        f"{side_en} setup from {title_en} on {symbol} at {entry_price:.2f} "
+        f"(stop {sl_price:.2f}, width ${sl_dist:.2f}, AI percentile {pct_txt})."
+    ]
+    if top_pos:
+        drivers_en = ", ".join(
+            f"{f.get('label_en') or f.get('feature')} ({f.get('contribution', 0):+.2f})"
+            for f in top_pos[:3]
+        )
+        parts_en.append(f"Top positive drivers: {drivers_en}.")
+    if top_neg:
+        risks_en = ", ".join(
+            f"{f.get('label_en') or f.get('feature')} ({f.get('contribution', 0):+.2f})"
+            for f in top_neg[:2]
+        )
+        parts_en.append(f"Watch factors: {risks_en}.")
+    return " ".join(parts_en)
+
+
+async def explain_setup(
+    *,
+    symbol: str,
+    pillar: str,
+    direction: str,
+    entry_price: float,
+    sl_price: float,
+    sl_dist: float,
+    percentile_score: float | None,
+    threshold: float | None,
+    shap_why: dict[str, Any] | None,
+    multi_tp: dict[str, Any] | None,
+    langs: tuple[str, ...] = ("ar", "en"),
+) -> dict[str, str]:
+    """Request verified AR/EN explanations from ``ai-service /v1/apex/explain`` with fallback."""
+    settings = get_settings()
+    base = settings.ai_service_url.rstrip("/")
+    results: dict[str, str] = {}
+
+    for lang in langs:
+        fallback = _fallback_explanation(
+            symbol=symbol,
+            pillar=pillar,
+            direction=direction,
+            entry_price=entry_price,
+            sl_price=sl_price,
+            sl_dist=sl_dist,
+            percentile_score=percentile_score,
+            shap_why=shap_why,
+            lang=lang,
+        )
+        if not base or not shap_why or not multi_tp:
+            results[lang] = fallback
+            continue
+
+        payload = {
+            "symbol": canonical_symbol(symbol),
+            "pillar": pillar,
+            "direction": direction,
+            "entry_price": entry_price,
+            "sl_price": sl_price,
+            "percentile_score": percentile_score if percentile_score is not None else 0.75,
+            "threshold": threshold if threshold is not None else 0.65,
+            "shap": shap_why,
+            "multi_tp": multi_tp,
+            "lang": lang,
+        }
+        try:
+            async with httpx.AsyncClient(timeout=settings.apex_ai_timeout_seconds) as client:
+                resp = await client.post(f"{base}/v1/apex/explain", json=payload)
+            if resp.status_code == 200:
+                body = resp.json()
+                text_out = str(body.get("text") or "").strip()
+                results[lang] = text_out or fallback
+            else:
+                results[lang] = fallback
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("apex_ai_client.explain_setup(%s) fallback: %s", lang, exc)
+            results[lang] = fallback
+
+    return results
+
+
+async def simulate_what_if(
+    *,
+    symbol: str,
+    hypothetical_close: float,
+    hypothetical_high: float | None,
+    hypothetical_low: float | None,
+    radar_data: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Call ``ai-service /v1/apex/what-if`` or fall back cleanly to the latest radar grid."""
+    settings = get_settings()
+    base = settings.ai_service_url.rstrip("/")
+    canon = canonical_symbol(symbol)
+    ref_close = (
+        float(radar_data["close_price"])
+        if radar_data and radar_data.get("close_price") is not None
+        else None
+    )
+    delta_usd = round(hypothetical_close - ref_close, 2) if ref_close is not None else 0.0
+
+    if base and radar_data:
+        payload = {
+            "symbol": canon,
+            "hypothetical_close": hypothetical_close,
+            "hypothetical_high": hypothetical_high,
+            "hypothetical_low": hypothetical_low,
+            "radar_snapshot": radar_data,
+        }
+        try:
+            async with httpx.AsyncClient(timeout=settings.apex_ai_timeout_seconds) as client:
+                resp = await client.post(f"{base}/v1/apex/what-if", json=payload)
+            if resp.status_code == 200:
+                data = resp.json()
+                return {
+                    "symbol": canon,
+                    "hypothetical_close": hypothetical_close,
+                    "reference_close": ref_close,
+                    "delta_usd": delta_usd,
+                    "scenarios": data.get("scenarios") or [],
+                    "summary_ar": data.get("summary_ar") or "",
+                    "summary_en": data.get("summary_en") or "",
+                }
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("apex_ai_client.simulate_what_if fallback: %s", exc)
+
+    # Local fallback using the latest radar snapshot's precomputed near_misses & what_if_grid
+    scenarios: list[dict[str, Any]] = []
+    if radar_data:
+        for item in radar_data.get("what_if_grid") or []:
+            px = item.get("hypothetical_close")
+            if px is not None and abs(float(px) - hypothetical_close) <= max(
+                abs(hypothetical_close) * 0.015, 25.0
+            ):
+                scenarios.append(item)
+        if not scenarios:
+            for nm in (radar_data.get("near_misses") or [])[:5]:
+                trig = nm.get("trigger_price")
+                dist = (
+                    round(float(trig) - hypothetical_close, 2)
+                    if trig is not None
+                    else nm.get("distance_usd")
+                )
+                would_trigger = trig is not None and (
+                    (nm.get("direction") == "buy" and hypothetical_close >= float(trig))
+                    or (nm.get("direction") == "sell" and hypothetical_close <= float(trig))
+                )
+                scenarios.append(
+                    {
+                        "pillar": nm.get("pillar"),
+                        "direction": nm.get("direction"),
+                        "hypothetical_close": hypothetical_close,
+                        "trigger_price": trig,
+                        "distance_usd": dist,
+                        "would_trigger": bool(would_trigger),
+                        "note_ar": nm.get("condition_ar") or "",
+                        "note_en": nm.get("condition_en") or "",
+                    }
+                )
+
+    triggered = [s for s in scenarios if s.get("would_trigger")]
+    if triggered:
+        pillars_txt = ", ".join(str(s.get("pillar")) for s in triggered[:4])
+        summary_ar = (
+            f"عند إغلاق افتراضي {hypothetical_close:.2f} على {canon}، ستقترب أو تتفعّل "
+            f"شروط الركائز: {pillars_txt}."
+        )
+        summary_en = (
+            f"At a hypothetical close of {hypothetical_close:.2f} on {canon}, trigger conditions "
+            f"would activate for: {pillars_txt}."
+        )
+    else:
+        summary_ar = (
+            f"عند إغلاق افتراضي {hypothetical_close:.2f} على {canon}، لا توجد ركيزة تتفعّل فوراً "
+            "بناءً على آخر لقطة رادار متاحة."
+        )
+        summary_en = (
+            f"At a hypothetical close of {hypothetical_close:.2f} on {canon}, no pillar triggers "
+            "immediately based on the latest radar snapshot."
+        )
+
+    return {
+        "symbol": canon,
+        "hypothetical_close": hypothetical_close,
+        "reference_close": ref_close,
+        "delta_usd": delta_usd,
+        "scenarios": scenarios,
+        "summary_ar": summary_ar,
+        "summary_en": summary_en,
+    }

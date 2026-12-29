@@ -7,6 +7,7 @@ import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/not_advice_notice.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../apex/view_models/apex_providers.dart';
 import '../../coach/data/coach_repository.dart';
 import '../../strategy_lab/widgets/strategy_lab_card.dart';
 import '../../trader_report/data/trader_report_repository.dart';
@@ -25,6 +26,7 @@ class SignalsScreen extends ConsumerWidget {
     final gutter = AppSpacing.gutter(context);
     // C1: كرت المدرّب بس لما الخادم يقول الميزة شغّالة (مطفية / مش معروفة = مخفي)
     final coachOn = ref.watch(coachAvailableProvider).valueOrNull ?? false;
+    final apexOn = ref.watch(apexAvailableProvider).valueOrNull ?? false;
     // MOBILE-TRADER-REPORT: TRADER_REPORT_ENABLED أو نسخة debug (مخفي بالـ release لحد ما يشتغل المسار)
     final traderReportOn = ref.watch(traderReportEnabledProvider);
 
@@ -34,6 +36,7 @@ class SignalsScreen extends ConsumerWidget {
         child: RefreshIndicator(
           // فشل قسم بيضل بقسمه (رسالته + Try again)، فما في snackbar هون
           onRefresh: () {
+            ref.invalidate(apexOverviewProvider);
             ref.invalidate(coachScenariosProvider);
             StrategyLabSection.refresh(ref);
             return AiSetupsSection.refresh(ref);
@@ -43,6 +46,11 @@ class SignalsScreen extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverToBoxAdapter(child: TabHeader(title: l10n.navSignals)),
+              if (apexOn)
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
+                  sliver: const SliverToBoxAdapter(child: _ApexHubLink()),
+                ),
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
                 sliver: const AiSetupsSection(),
@@ -95,6 +103,44 @@ class CoachLink extends StatelessWidget {
             ),
           ),
           ExcludeSemantics(child: Icon(Icons.chevron_right_rounded, size: AppSizes.iconMd, color: c.fg3)),
+        ],
+      ),
+    );
+  }
+}
+
+/// مدخل GOLD APEX v5.06 — الإشارات الحية، اللوت الشخصي، Multi-TP، والرادار
+class _ApexHubLink extends StatelessWidget {
+  const _ApexHubLink();
+
+  @override
+  Widget build(BuildContext context) {
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final c = context.colors;
+    return AppCard(
+      highlight: true,
+      onTap: context.pushApex,
+      semanticLabel: 'GOLD APEX v5.06',
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      child: Row(
+        children: [
+          ExcludeSemantics(child: Icon(Icons.auto_awesome_outlined, size: AppSizes.iconMd, color: c.accent)),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('GOLD APEX v5.06', style: context.textTheme.titleSmall),
+                Text(
+                  ar
+                      ? 'إشارات حية · اللوت الشخصي · Multi-TP · رادار What-If'
+                      : 'Live Signals · Personal Lot · Multi-TP · What-If Radar',
+                  style: context.textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          ExcludeSemantics(child: Icon(Icons.chevron_right_rounded, size: AppSizes.iconMd, color: c.accent)),
         ],
       ),
     );

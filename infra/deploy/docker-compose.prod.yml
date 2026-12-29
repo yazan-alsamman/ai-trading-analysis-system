@@ -146,6 +146,8 @@ services:
       GEMINI_MODEL: ${GEMINI_MODEL:-}
       # B2 range before USD releases (ai-service/docs/news): off unless "true"
       NEWS_B2_ENABLED: ${NEWS_B2_ENABLED:-false}
+      # GOLD APEX v5.06+ active symbols (multi-asset ready; defaults to XAUUSD)
+      APEX_ACTIVE_SYMBOLS: ${APEX_ACTIVE_SYMBOLS:-XAUUSD}
 
   # Headline sentiment classifier (docs/news-nlp.md, PREREG_SENTIMENT §11): the frozen F2 FinBERT
   # in ONNX on CPU. The weights are only on the server (never in the image or the repository),

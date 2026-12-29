@@ -14,6 +14,7 @@ const TABS = [
   { to: '/admin/content', label: 'Content' },
   { to: '/admin/market-data', label: 'Market data' },
   { to: '/admin/ai', label: 'AI engine' },
+  { to: '/admin/apex', label: 'GOLD APEX' },
   { to: '/admin/payments', label: 'Payments' },
   { to: '/admin/access', label: 'API access' },
 ] as const;

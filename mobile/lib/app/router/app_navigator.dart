@@ -133,6 +133,12 @@ extension AppNavigator on BuildContext {
     await _router.push<Object?>(strategyId == null ? AppRoutes.customStrategyNew : AppRoutes.customStrategyEdit(strategyId));
   }
 
+  /// GOLD APEX v5.06 — مركز الإشارات الحية والرادار وملف المتداول
+  Future<void> pushApex() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.apex);
+  }
+
   /// المدرّب التدريبي من تبويب Signals
   Future<void> pushCoach() async {
     if (!_claimPush()) return;

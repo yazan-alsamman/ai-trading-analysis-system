@@ -39,6 +39,8 @@ DEFAULT_MATRIX: dict[str, dict[str, bool]] = {
     # B11
     NotificationType.ai_setup: {"telegram": True, "email": False, "push": True},
     NotificationType.paper_trade: {"telegram": False, "email": False, "push": True},
+    # GOLD APEX v5.06+ (migration 0032)
+    NotificationType.apex_signal: {"telegram": True, "email": False, "push": True},
 }
 # Events that never leave the app (no matrix entry, cannot be switched on): likes are batched
 # into one inbox row per post and day ("N people liked your post").

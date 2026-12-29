@@ -52,6 +52,8 @@ class NotificationType(StrEnum):
     ai_setup = "ai_setup"
     # paper trading (migration 0026): a pending order filled or rejected, SL/TP hit
     paper_trade = "paper_trade"
+    # GOLD APEX v5.06+ (migration 0032): personalized live signals and open-trade updates
+    apex_signal = "apex_signal"
 
 
 class Severity(StrEnum):
