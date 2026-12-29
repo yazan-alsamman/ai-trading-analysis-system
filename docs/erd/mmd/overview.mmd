@@ -58,6 +58,15 @@ flowchart LR
         triad_events[triad_events]
         triad_explain[triad_explain]
     end
+    subgraph domain_apex["GOLD APEX v5.06+ live platform (events, setups, radar, trader DNA, self-learning)"]
+        direction TB
+        apex_events[apex_events]
+        apex_setups[apex_setups]
+        apex_radar_snapshots[apex_radar_snapshots]
+        apex_trader_profiles[apex_trader_profiles]
+        apex_pillar_health[apex_pillar_health]
+        apex_model_challengers[apex_model_challengers]
+    end
     subgraph domain_workspaces["Workspaces"]
         direction TB
         workspaces[workspaces]
@@ -105,6 +114,8 @@ flowchart LR
     ai_setup_takes -.-> users
     ai_setups --> instruments
     ai_volatility_daily --> instruments
+    apex_model_challengers -.-> users
+    apex_trader_profiles -.-> users
     api_keys -.-> users
     backtest_trades --> backtests
     backtests --> instruments

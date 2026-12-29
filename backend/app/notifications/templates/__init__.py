@@ -408,6 +408,155 @@ def _paper_trade(data: dict[str, Any], lang: str) -> tuple[str, str]:
     return title, f"{body}\n{t(lang, 'paper.note')}"
 
 
+def _apex_signal(data: dict[str, Any], lang: str) -> tuple[str, str]:
+    """Personalized GOLD APEX v5.06+ signal or live open-trade lifecycle alert."""
+    kind = str(data.get("event_kind") or "signal_detected")
+    symbol = str(data.get("symbol") or "XAUUSD")
+    pillar = str(data.get("pillar_label") or data.get("pillar") or "APEX")
+    side = t(lang, f"side.{data.get('direction', 'buy')}")
+    digits = int(data.get("price_digits") if data.get("price_digits") is not None else 2)
+
+    if kind == "tp1_partial_closed":
+        be_key = "apex.be_yes" if data.get("be_protected") else "apex.be_no"
+        title = t(lang, "apex.tp1.title", symbol=symbol, pillar=pillar)
+        body = t(
+            lang,
+            "apex.tp1_body",
+            pct=num(data.get("closed_pct"), 0),
+            sl=num(data.get("new_sl"), digits),
+            be_text=t(lang, be_key),
+            price=num(data.get("current_price"), digits),
+        )
+        return title, body
+
+    if kind == "sl_trailed":
+        title = t(lang, "apex.trail.title", symbol=symbol, pillar=pillar)
+        body = t(
+            lang,
+            "apex.trail_body",
+            sl=num(data.get("new_sl"), digits),
+            locked_r=_signed(data.get("locked_r"), 2),
+            price=num(data.get("current_price"), digits),
+        )
+        return title, body
+
+    if kind == "be_pyramid_added":
+        title = t(lang, "apex.pyramid.title", side=side, symbol=symbol, pillar=pillar)
+        body = t(
+            lang,
+            "apex.pyramid_body",
+            entry=num(data.get("entry_price"), digits),
+            sl=num(data.get("sl_price"), digits),
+        )
+        return title, body
+
+    if kind == "trade_closed":
+        r_str = _signed(data.get("realized_r"), 2)
+        title = t(lang, "apex.closed.title", side=side, symbol=symbol, r=r_str)
+        body = t(
+            lang,
+            "apex.closed_body",
+            exit_price=num(data.get("exit_price"), digits),
+            entry=num(data.get("entry_price"), digits),
+            r=r_str,
+            reason=str(data.get("exit_reason") or "closed"),
+        )
+        return title, body
+
+    # signal_detected or trade_opened: full personalized plan + Multi-TP + TreeSHAP/Explanation
+    title_key = "apex.opened.title" if kind == "trade_opened" else "apex.signal.title"
+    title = t(lang, title_key, side=side, symbol=symbol, pillar=pillar)
+
+    lines: list[str] = []
+    fit = data.get("personal_plan") or {}
+    if fit:
+        grade_raw = str(fit.get("fit_grade") or "good")
+        grade_key = f"apex.grade.{grade_raw}"
+        grade_txt = t(lang, grade_key) if grade_key in TEXTS["en"] else grade_raw
+        pct_score = data.get("percentile_score")
+        pct_txt = num(float(pct_score) * 100.0, 0) if pct_score is not None else "n/a"
+        lines.append(
+            t(
+                lang,
+                "apex.fit_line",
+                score=fit.get("fit_score", 0),
+                grade=grade_txt,
+                pct=pct_txt,
+            )
+        )
+
+    lines.append(
+        t(
+            lang,
+            "apex.prices",
+            entry=num(data.get("entry_price"), digits),
+            sl=num(data.get("sl_price"), digits),
+            sl_dist=num(data.get("sl_dist"), 2),
+            sl_pct=num(fit.get("sl_pct_price") if fit else data.get("sl_pct_price"), 2),
+        )
+    )
+    if data.get("sl_taper_applied") or (fit and fit.get("sl_taper_applied")):
+        lines.append(t(lang, "apex.taper_note"))
+
+    if fit:
+        rec_lots = float(fit.get("recommended_lots") or 0.0)
+        if rec_lots > 0:
+            lines.append(
+                t(
+                    lang,
+                    "apex.personal_lot",
+                    lots=num(rec_lots, 2),
+                    risk_usd=num(fit.get("effective_risk_usd"), 2),
+                    risk_pct=num(fit.get("effective_risk_pct"), 2),
+                )
+            )
+        else:
+            lines.append(t(lang, "apex.personal_skip"))
+
+    multi_tp = data.get("multi_tp") or {}
+    options = multi_tp.get("options") or {}
+    if options:
+        rec_choice = (fit or {}).get("recommended_tp_choice") or multi_tp.get(
+            "official_choice", "balanced"
+        )
+        rec_opt = options.get(rec_choice) or {}
+        rec_label = rec_opt.get("label_ar" if lang == "ar" else "label_en") or str(rec_choice)
+        lines.append(t(lang, "apex.tp_header", rec=rec_label))
+        for key_name in ("conservative", "balanced", "runner"):
+            opt = options.get(key_name)
+            if not opt:
+                continue
+            label = opt.get("label_ar" if lang == "ar" else "label_en") or key_name
+            tp2_px = opt.get("tp2_price")
+            tp2_r = opt.get("tp2_r")
+            tp2_part = (
+                f" · TP2 {num(tp2_px, digits)} (+{num(tp2_r, 1)}R)"
+                if tp2_px is not None and tp2_r is not None
+                else ""
+            )
+            lines.append(
+                t(
+                    lang,
+                    "apex.tp_line",
+                    label=label,
+                    tp1=num(opt.get("tp1_price"), digits),
+                    tp1_r=num(opt.get("tp1_r"), 1),
+                    tp2_part=tp2_part,
+                )
+            )
+
+    expl = data.get("explanation_ar") if lang == "ar" else data.get("explanation_en")
+    if expl:
+        lines.append(t(lang, "apex.why_header"))
+        lines.append(excerpt(str(expl), 280))
+
+    warn_key = "warnings_ar" if lang == "ar" else "warnings_en"
+    for w in ((fit or {}).get(warn_key) or [])[:2]:
+        lines.append(t(lang, "apex.warning_line", warning=str(w)))
+
+    return title, "\n".join(lines)
+
+
 SOCIAL_RENDERERS = {
     "new_post": _new_post,
     "comment_reply": _comment_reply,
@@ -416,6 +565,7 @@ SOCIAL_RENDERERS = {
     "price_alert": _price_alert,
     "ai_setup": _ai_setup,
     "paper_trade": _paper_trade,
+    "apex_signal": _apex_signal,
 }
 
 
@@ -561,6 +711,13 @@ def deep_link(event: str, data: dict[str, Any], notification_id: str) -> dict[st
             screen="price_alert",
             alert_id=str(data.get("alert_id", "")),
             instrument_id=str((data.get("instrument") or {}).get("id", "")),
+        )
+    elif event == "apex_signal":
+        out.update(
+            screen="apex_signal",
+            setup_id=str(data.get("setup_id", "")),
+            event_kind=str(data.get("event_kind", "signal_detected")),
+            symbol=str(data.get("symbol", "XAUUSD")),
         )
     else:
         out.update(screen="notifications")

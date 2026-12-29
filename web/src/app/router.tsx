@@ -37,6 +37,7 @@ const ExpertDetailPage = lazy(() => import('@/features/community/ExpertDetailPag
 const CheckoutReturnPage = lazy(() => import('@/features/subscriptions/CheckoutReturnPage').then((m) => ({ default: m.CheckoutReturnPage })));
 const ExpertStudioPage = lazy(() => import('@/features/expertStudio/ExpertStudioPage').then((m) => ({ default: m.ExpertStudioPage })));
 const AISetupsPage = lazy(() => import('@/features/aiSetups/AISetupsPage').then((m) => ({ default: m.AISetupsPage })));
+const ApexLivePage = lazy(() => import('@/features/apex/ApexLivePage').then((m) => ({ default: m.ApexLivePage })));
 const CoachPage = lazy(() => import('@/features/coach/CoachPage').then((m) => ({ default: m.CoachPage })));
 const CoachSessionPage = lazy(() => import('@/features/coach/CoachSessionPage').then((m) => ({ default: m.CoachSessionPage })));
 const AIInsightsPage = lazy(() => import('@/features/aiInsights/AIInsightsPage').then((m) => ({ default: m.AIInsightsPage })));
@@ -50,6 +51,7 @@ const AdminModerationPage = lazy(() => import('@/features/admin/AdminModerationP
 const AdminContentPage = lazy(() => import('@/features/admin/AdminContentPage').then((m) => ({ default: m.AdminContentPage })));
 const AdminMarketDataPage = lazy(() => import('@/features/admin/AdminMarketDataPage').then((m) => ({ default: m.AdminMarketDataPage })));
 const AdminAIEnginePage = lazy(() => import('@/features/admin/AdminAIEnginePage').then((m) => ({ default: m.AdminAIEnginePage })));
+const AdminApexPage = lazy(() => import('@/features/admin/AdminApexPage').then((m) => ({ default: m.AdminApexPage })));
 const AdminPaymentsPage = lazy(() => import('@/features/admin/AdminPaymentsPage').then((m) => ({ default: m.AdminPaymentsPage })));
 const AdminAccessPage = lazy(() => import('@/features/admin/AdminAccessPage').then((m) => ({ default: m.AdminAccessPage })));
 const SharedWorkspacePage = lazy(() => import('@/features/workspace/SharedWorkspacePage').then((m) => ({ default: m.SharedWorkspacePage })));
@@ -97,6 +99,7 @@ export const router = createBrowserRouter([
       { path: '/signals', element: page(<SignalsPage />) },
       { path: '/alerts', element: page(<AlertsPage />) },
       { path: '/insights', element: page(<InsightsPage />) },
+      { path: '/apex', element: page(<ApexLivePage />) },
       { path: '/ai-setups', element: page(<AISetupsPage />) },
       { path: '/ai-insights', element: page(<AIInsightsPage />) },
       { path: '/news-sentiment', element: page(<NewsSentimentPage />) },
@@ -135,6 +138,7 @@ export const router = createBrowserRouter([
           { path: 'content', element: page(<AdminContentPage />) },
           { path: 'market-data', element: page(<AdminMarketDataPage />) },
           { path: 'ai', element: page(<AdminAIEnginePage />) },
+          { path: 'apex', element: page(<AdminApexPage />) },
           { path: 'payments', element: page(<AdminPaymentsPage />) },
           { path: 'access', element: page(<AdminAccessPage />) },
         ],

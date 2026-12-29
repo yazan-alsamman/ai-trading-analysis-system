@@ -112,6 +112,9 @@ abstract final class AppRoutes {
   /// R7b: نتيجة تحليل صورة الشارت (تبويب Assistant بس)
   static String chartAnalysis(String analysisId) => '$assistant/chart-analysis/${_segment(analysisId)}';
 
+  /// GOLD APEX v5.06 — الإشارات الحية، الرادار، ملف المتداول وباني الاستراتيجيات
+  static const String apex = '$signals/apex';
+
   /// المدرّب التدريبي (سيناريوهات تاريخية) وجلسة وحدة منه
   static const String coach = '$signals/coach';
   static String coachSession(String sessionId) => '$coach/${_segment(sessionId)}';

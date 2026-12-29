@@ -9,6 +9,23 @@ import type { PredictionRecord } from '@/domain/predictions';
 import type { StrategySignal } from '@/domain/strategySignals';
 import type { LoginInput, RegisterInput, Session, User } from '@/domain/user';
 import type { ChartAnalysis, ChartAnalysisInput, DailyQuota, HeadlineClassification, Recommendation, TriadBoard, TriadExplanation, VolatilityToday } from '@/domain/aiInsights';
+import type {
+  ApexChallenger,
+  ApexChatSuggestionsResponse,
+  ApexClosedPage,
+  ApexDirection,
+  ApexOpenPage,
+  ApexOverview,
+  ApexPillarHealth,
+  ApexRadar,
+  ApexRiskPreview,
+  ApexSetup,
+  ApexTraderProfile,
+  ApexTraderProfileUpdate,
+  ApexWhatIfResult,
+  BacktestAudit,
+  StrategyFromTextResult,
+} from '@/domain/apex';
 import type { AIExplanation, AIFollow, AIGrade, AISetup, AISetupEvent, AISetupInstrument, AISetupSize, AITake, AITrade } from '@/domain/aiSetups';
 import type { ApiKey, ApiKeyInput, ApiKeyScope, ApiKeyUsageDay } from '@/domain/apiKeys';
 import type { CalendarEvent, CalendarQuery, CalendarResult } from '@/domain/calendar';
@@ -533,6 +550,40 @@ export interface SignalDetectorService {
   audit(text: string, options?: CallOptions & { livePrice?: number | null }): Promise<SignalAuditResult>;
 }
 
+export interface ApexService {
+  overview(options?: CallOptions): Promise<ApexOverview>;
+  openSetups(query?: { symbol?: string; pillar?: string; limit?: number; offset?: number }, options?: CallOptions): Promise<ApexOpenPage>;
+  closedSetups(query?: { symbol?: string; pillar?: string; limit?: number; offset?: number }, options?: CallOptions): Promise<ApexClosedPage>;
+  setup(setupId: string, options?: CallOptions): Promise<ApexSetup>;
+  radar(symbol?: string, options?: CallOptions): Promise<ApexRadar>;
+  whatIf(input: { symbol: string; hypothetical_close: number; hypothetical_high?: number | null; hypothetical_low?: number | null }, options?: CallOptions): Promise<ApexWhatIfResult>;
+  getTraderProfile(options?: CallOptions): Promise<ApexTraderProfile>;
+  saveTraderProfile(input: ApexTraderProfileUpdate): Promise<ApexTraderProfile>;
+  riskPreview(input: {
+    symbol: string;
+    pillar: string;
+    direction: ApexDirection;
+    entry_price: number;
+    sl_price: number;
+    conviction_mult?: number;
+    account_size?: number | null;
+    risk_pct?: number | null;
+    leverage?: number | null;
+  }): Promise<ApexRiskPreview>;
+  chatSuggestions(query?: { symbol?: string; language?: 'ar' | 'en' }, options?: CallOptions): Promise<ApexChatSuggestionsResponse>;
+  auditBacktest(backtestId: string): Promise<BacktestAudit>;
+  strategyFromText(input: { prompt: string; name?: string | null; save?: boolean }): Promise<StrategyFromTextResult>;
+  adminPillarHealth(options?: CallOptions): Promise<ApexPillarHealth[]>;
+  adminEvaluateHealth(): Promise<ApexPillarHealth[]>;
+  adminOverrideHealth(
+    pillar: string,
+    input: { override_weight: number | null; override_status: 'healthy' | 'watch' | 'dampened' | 'shadow' | null; notes: string | null },
+  ): Promise<ApexPillarHealth>;
+  adminChallengers(options?: CallOptions): Promise<ApexChallenger[]>;
+  adminPromoteChallenger(challengerId: string): Promise<ApexChallenger>;
+  adminRollbackChallenger(challengerId: string): Promise<ApexChallenger>;
+}
+
 export interface Services {
   source: DataSource;
   market: MarketDataService;
@@ -561,4 +612,5 @@ export interface Services {
   marketContext: MarketContextService;
   admin: AdminService;
   signalDetector: SignalDetectorService;
+  apex: ApexService;
 }

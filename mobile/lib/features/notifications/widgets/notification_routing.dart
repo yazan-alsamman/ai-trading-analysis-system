@@ -25,6 +25,8 @@ Future<void> openNotificationTarget(
       await context.pushAiSetup(setupId);
     case StrategySignalTarget(:final signalId):
       context.goToStrategySignal(signalId);
+    case ApexTarget():
+      await context.pushApex();
     case ChatTarget(:final conversationId):
       final opened = await _openChat(context, ref, conversationId);
       if (!opened && fromPush && context.mounted) context.goToNotifications();

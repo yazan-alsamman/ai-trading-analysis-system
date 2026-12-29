@@ -14,6 +14,7 @@ POST /v1/news/pre-release  B2's 60-minute range before USD releases (flag NEWS_B
 from fastapi import FastAPI, HTTPException
 
 from app.agent.explain import explain
+from app.apex_core.router import router as apex_router
 from app.check.models import (
     StrategyReviewRequest,
     StrategyReviewResponse,
@@ -42,6 +43,7 @@ from app.scoring.size import UnknownSetup, size
 from app.trader.api import router as trader_router
 
 app = FastAPI(title="AI Trading Inference Service", version=SERVICE_VERSION)
+app.include_router(apex_router)
 app.include_router(trader_router)  # POST /v1/trader/evaluate (app/trader/api.py)
 
 

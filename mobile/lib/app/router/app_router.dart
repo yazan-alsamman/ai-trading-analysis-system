@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/debug_tools.dart';
 import '../../core/theme/theme_context.dart';
 import '../../dev/design_system_screen.dart';
+import '../../features/apex/views/apex_hub_screen.dart';
 import '../../features/calendar/views/calendar_event_screen.dart';
 import '../../features/calendar/views/calendar_screen.dart';
 import '../../features/volatility/views/volatility_screen.dart';
@@ -210,6 +211,10 @@ List<RouteBase> _routes({required bool debugTools}) => [
                 path: AppRoutes.signals,
                 builder: (context, state) => const SignalsScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'apex',
+                    builder: (context, state) => const ApexHubScreen(),
+                  ),
                   GoRoute(
                     path: 'coach',
                     builder: (context, state) => const CoachScreen(),

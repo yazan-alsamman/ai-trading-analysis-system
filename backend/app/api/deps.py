@@ -166,6 +166,23 @@ async def get_triad_writer(
 TriadWriter = Annotated[Principal, Depends(get_triad_writer)]
 
 
+async def get_apex_writer(
+    principal: Annotated[Principal, Depends(require_scope(Scope.apex_write))],
+) -> Principal:
+    """The GOLD APEX VPS push: only an API key (``X-API-Key``) with ``apex:write``, owned by an
+    admin account; a login JWT is refused."""
+    if principal.api_key is None:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, "Use an API key with apex:write in the X-API-Key header"
+        )
+    if principal.user.role != UserRole.admin:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "apex:write needs an admin account")
+    return principal
+
+
+ApexWriter = Annotated[Principal, Depends(get_apex_writer)]
+
+
 async def deny_api_keys(request: Request) -> None:
     """For routers without user auth (/auth/*): refuse requests that carry an API key."""
     if request.headers.get(API_KEY_HEADER) is not None:

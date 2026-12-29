@@ -1,13 +1,21 @@
 """AI assistant chat (docs/ai-chat.md). JWT only."""
 
-from fastapi import APIRouter
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, Query
 
 from app.api.deps import CurrentUser, SessionDep
 from app.api.limits import COST_KEY
 from app.assistant import chat
 from app.core.config import get_settings
 from app.core.redis import get_redis
-from app.schemas.ai_chat import AIChatQuota, AIChatRequest, AIChatResponse
+from app.schemas.ai_chat import (
+    AIChatQuota,
+    AIChatRequest,
+    AIChatResponse,
+    AIChatSuggestionsResponse,
+)
+from app.services import apex_chat_context
 from app.vision.service import default_language
 
 router = APIRouter(prefix="/ai/chat", tags=["ai-chat"])
@@ -39,8 +47,21 @@ async def ask(data: AIChatRequest, user: CurrentUser, session: SessionDep):
     triad = None
     if data.triad_setup_id is not None or data.triad_at is not None:
         triad = chat.TriadQuestion(setup_id=data.triad_setup_id, at=data.triad_at)
+    apex = chat.ApexQuestion(
+        setup_id=data.apex_setup_id,
+        symbol=data.apex_symbol,
+        what_if_price=data.what_if_price,
+        include_context=data.include_apex_context,
+    )
     return await chat.answer(
-        session, get_redis(), user, messages, language, data.instrument_id, triad=triad
+        session,
+        get_redis(),
+        user,
+        messages,
+        language,
+        data.instrument_id,
+        triad=triad,
+        apex=apex,
     )
 
 
@@ -48,3 +69,16 @@ async def ask(data: AIChatRequest, user: CurrentUser, session: SessionDep):
 async def ask_quota(user: CurrentUser):
     """Questions left today (UTC day)."""
     return await chat.quota(get_redis(), user)
+
+
+@router.get("/suggestions", response_model=AIChatSuggestionsResponse)
+async def chat_suggestions(
+    user: CurrentUser,
+    session: SessionDep,
+    symbol: Annotated[str, Query(max_length=24)] = "XAUUSD",
+    language: Literal["ar", "en"] | None = None,
+) -> AIChatSuggestionsResponse:
+    """Contextual quick-prompt chips grounded in live GOLD APEX setups & Near-Miss Radar."""
+    lang = language or await default_language(session, user)
+    data = await apex_chat_context.get_chat_suggestions(session, user, symbol=symbol, language=lang)
+    return AIChatSuggestionsResponse(**data)
