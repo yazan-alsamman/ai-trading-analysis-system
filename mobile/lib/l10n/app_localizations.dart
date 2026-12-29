@@ -2107,6 +2107,65 @@ class AppLocalizations {
       'calRefreshOffline': 'You’re offline. The calendar will update when you reconnect.',
       'calRefreshFailed': 'Couldn’t refresh the calendar.',
       'calOpenEventHint': 'Opens the release details',
+      // MOBILE-AI-TRADES
+      'aiTrTitle': 'AI trades I took',
+      'aiTrOpenHint': 'Opens your journal of AI trades you took',
+      'aiTrProfileHint': 'Your journal of AI setups you took, with results',
+      'aiTrIntro': 'Your personal journal of the AI setups you took, with each result. Nothing here is sent to a broker.',
+      'aiTrTake': 'I took this trade',
+      'aiTrTakeHint': 'Saves it to your personal journal in the app only. Nothing is sent to a broker.',
+      'aiTrTakenTitle': 'In your journal: you took this trade',
+      'aiTrTakenFinal': 'This setup has ended, so its journal record is final.',
+      'aiTrUndoHint': 'Removes it from your journal',
+      'aiTrLots': 'Size (lots)',
+      'aiTrYourEntry': 'Your entry',
+      'aiTrSheetIntro': 'Record the trade in your journal to follow its result.',
+      'aiTrLotsHelper': 'Suggested from your risk limits: {lots}',
+      'aiTrEntryLabel': 'Entry price (optional)',
+      'aiTrEntryHelper': 'Leave it empty to use the setup’s entry: {price}',
+      'aiTrLotsInvalid': 'Enter a size above 0.',
+      'aiTrEntryInvalid': 'Enter a price above 0, or leave it empty.',
+      'aiTrSave': 'Save to my journal',
+      'aiTrJournalNote': 'A personal journal only. Nothing is sent to a broker and no real order is placed.',
+      'aiTrSaved': 'Saved to your journal.',
+      'aiTrAlreadySaved': 'It was already in your journal.',
+      'aiTrRemoved': 'Removed from your journal.',
+      'aiTrWasNotSaved': 'It wasn’t in your journal.',
+      'aiTrErrOffline': 'You’re offline. Connect to the internet and try again.',
+      'aiTrErrTakeConflict': 'This setup can’t be recorded any more: it is no longer armed or active.',
+      'aiTrErrUndoConflict': 'This setup has ended, so its record is final and can’t be undone.',
+      'aiTrErrNotFound': 'This setup wasn’t found.',
+      'aiTrErrSession': 'Your session ended. Sign in again.',
+      'aiTrErrForbidden': 'Your account can’t use AI trades.',
+      'aiTrErrInvalid': 'The server couldn’t use these values. Check the size and price.',
+      'aiTrErrConflict': 'Something changed on the server. Try again.',
+      'aiTrErrAction': 'Couldn’t save the change. Try again.',
+      'aiTrUnavailableTitle': 'AI trades are paused',
+      'aiTrUnavailableBody': 'This feature is turned off on the server right now. Try again later.',
+      'aiTrOfflineBody': 'Connect to the internet to see your AI trades.',
+      'aiTrLoadError': 'Your AI trades couldn’t be loaded.',
+      'aiTrMoreError': 'Couldn’t load more trades.',
+      'aiTrRefreshFailed': 'Couldn’t refresh. Showing the last list.',
+      'aiTrRefreshOffline': 'You’re offline. Showing the last list.',
+      'aiTrEmptyTitle': 'No AI trades yet',
+      'aiTrEmptyBody': 'When you take an AI setup, open it and tap “I took this trade”. It will show here with its result.',
+      'aiTrSummaryTitle': 'Summary',
+      'aiTrStatTrades': 'Trades',
+      'aiTrStatWins': 'Wins',
+      'aiTrStatLosses': 'Losses',
+      'aiTrStatTotalR': 'Total R',
+      'aiTrSpokenTrades': 'Trades: {count}',
+      'aiTrSpokenWins': 'Wins: {count}',
+      'aiTrSpokenLosses': 'Losses: {count}',
+      'aiTrSpokenTotalR': 'Total R: {value}',
+      'aiTrSummaryLoaded': 'Worked out on this phone from the loaded trades only ({count} of {total}).',
+      'aiTrSummaryAll': 'Worked out on this phone from all your trades.',
+      'aiTrSummaryClosedOnly': 'Wins, losses and total R count ended trades only.',
+      'aiTrTakenAt': 'Taken {time}',
+      'aiTrPnl': 'Profit / loss',
+      'aiTrResultPending': 'The result shows when the setup ends.',
+      'aiTrNoResult': 'Ended without a recorded result.',
+      'aiTrRowSpoken': 'AI trade',
     },
     'ar': {
       // Common
@@ -4171,6 +4230,65 @@ class AppLocalizations {
       'calRefreshOffline': 'أنت غير متصل. سيتحدّث التقويم عند عودة الاتصال.',
       'calRefreshFailed': 'تعذّر تحديث التقويم.',
       'calOpenEventHint': 'يفتح تفاصيل الحدث',
+      // MOBILE-AI-TRADES
+      'aiTrTitle': 'صفقات الذكاء الاصطناعي التي أخذتها',
+      'aiTrOpenHint': 'يفتح سجل صفقات الذكاء الاصطناعي المأخوذة',
+      'aiTrProfileHint': 'سجل فرص الذكاء الاصطناعي المأخوذة ونتائجها',
+      'aiTrIntro': 'سجلك الشخصي لفرص الذكاء الاصطناعي المسجّلة كصفقات مأخوذة، مع نتيجة كل منها. لا يُرسَل شيء من هنا إلى أي وسيط.',
+      'aiTrTake': 'أخذتُ هذه الصفقة',
+      'aiTrTakeHint': 'تُحفظ في سجلك الشخصي داخل التطبيق فقط، ولا يُرسَل شيء إلى أي وسيط.',
+      'aiTrTakenTitle': 'مسجّلة في سجلك: تم تسجيل أخذ هذه الصفقة',
+      'aiTrTakenFinal': 'انتهت هذه الفرصة، لذا أصبح تسجيلها في سجلك نهائيًا.',
+      'aiTrUndoHint': 'يزيلها من سجلك',
+      'aiTrLots': 'الحجم (لوت)',
+      'aiTrYourEntry': 'سعر دخولك',
+      'aiTrSheetIntro': 'يُسجَّل أخذ الصفقة في سجلك لمتابعة نتيجتها.',
+      'aiTrLotsHelper': 'الحجم المقترح حسب حدود المخاطرة: {lots}',
+      'aiTrEntryLabel': 'سعر الدخول (اختياري)',
+      'aiTrEntryHelper': 'عند ترك الحقل فارغًا يُعتمد سعر الدخول في الفرصة: {price}',
+      'aiTrLotsInvalid': 'يجب أن يكون الحجم أكبر من 0.',
+      'aiTrEntryInvalid': 'يجب أن يكون السعر أكبر من 0، أو يُترك الحقل فارغًا.',
+      'aiTrSave': 'حفظ في السجل',
+      'aiTrJournalNote': 'سجل شخصي فقط: لا يُرسَل شيء إلى أي وسيط، ولا يُفتح أي أمر حقيقي.',
+      'aiTrSaved': 'حُفظت في سجلك.',
+      'aiTrAlreadySaved': 'كانت مسجّلة في سجلك من قبل.',
+      'aiTrRemoved': 'أُزيلت من سجلك.',
+      'aiTrWasNotSaved': 'لم تكن مسجّلة في سجلك.',
+      'aiTrErrOffline': 'لا يوجد اتصال بالإنترنت. يُرجى المحاولة مجددًا بعد الاتصال.',
+      'aiTrErrTakeConflict': 'لم يعد بالإمكان تسجيل هذه الفرصة، فهي لم تعد جاهزة أو نشطة.',
+      'aiTrErrUndoConflict': 'انتهت هذه الفرصة، لذا أصبح تسجيلها نهائيًا ولا يمكن التراجع عنه.',
+      'aiTrErrNotFound': 'لم يُعثر على هذه الفرصة.',
+      'aiTrErrSession': 'انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.',
+      'aiTrErrForbidden': 'لا يمكن لحسابك استخدام صفقات الذكاء الاصطناعي.',
+      'aiTrErrInvalid': 'تعذّر على الخادم استخدام هذه القيم. يُرجى التحقق من الحجم والسعر.',
+      'aiTrErrConflict': 'تغيّر شيء على الخادم. يُرجى المحاولة مجددًا.',
+      'aiTrErrAction': 'تعذّر حفظ التغيير. يُرجى المحاولة مجددًا.',
+      'aiTrUnavailableTitle': 'صفقات الذكاء الاصطناعي متوقفة مؤقتًا',
+      'aiTrUnavailableBody': 'هذه الميزة متوقفة على الخادم حاليًا. يُرجى المحاولة لاحقًا.',
+      'aiTrOfflineBody': 'يلزم الاتصال بالإنترنت لعرض صفقات الذكاء الاصطناعي المأخوذة.',
+      'aiTrLoadError': 'تعذّر تحميل صفقات الذكاء الاصطناعي المأخوذة.',
+      'aiTrMoreError': 'تعذّر تحميل المزيد من الصفقات.',
+      'aiTrRefreshFailed': 'تعذّر التحديث. تُعرض آخر قائمة.',
+      'aiTrRefreshOffline': 'لا يوجد اتصال بالإنترنت. تُعرض آخر قائمة.',
+      'aiTrEmptyTitle': 'لا توجد صفقات بعد',
+      'aiTrEmptyBody': 'عند أخذ فرصة من فرص الذكاء الاصطناعي، يكفي فتحها والضغط على «أخذتُ هذه الصفقة» لتظهر هنا مع نتيجتها.',
+      'aiTrSummaryTitle': 'الملخّص',
+      'aiTrStatTrades': 'الصفقات',
+      'aiTrStatWins': 'الرابحة',
+      'aiTrStatLosses': 'الخاسرة',
+      'aiTrStatTotalR': 'مجموع R',
+      'aiTrSpokenTrades': 'عدد الصفقات: {count}',
+      'aiTrSpokenWins': 'الرابحة: {count}',
+      'aiTrSpokenLosses': 'الخاسرة: {count}',
+      'aiTrSpokenTotalR': 'مجموع R: {value}',
+      'aiTrSummaryLoaded': 'محسوب على هذا الهاتف من الصفقات المحمّلة فقط ({count} من أصل {total}).',
+      'aiTrSummaryAll': 'محسوب على هذا الهاتف من كل صفقاتك.',
+      'aiTrSummaryClosedOnly': 'الرابحة والخاسرة ومجموع R تشمل الصفقات المنتهية فقط.',
+      'aiTrTakenAt': 'أُخذت {time}',
+      'aiTrPnl': 'الربح / الخسارة',
+      'aiTrResultPending': 'تظهر النتيجة عند انتهاء الفرصة.',
+      'aiTrNoResult': 'انتهت دون نتيجة مسجّلة.',
+      'aiTrRowSpoken': 'صفقة ذكاء اصطناعي',
     },
   };
 
@@ -6131,6 +6249,66 @@ class AppLocalizations {
   String get preRelDirectionExplain => _v('preRelDirectionExplain');
   String get preRelProvisionalExplain => _v('preRelProvisionalExplain');
   String get preRelServerLabel => _v('preRelServerLabel');
+
+  // MOBILE-AI-TRADES
+  String get aiTrTitle => _v('aiTrTitle');
+  String get aiTrOpenHint => _v('aiTrOpenHint');
+  String get aiTrProfileHint => _v('aiTrProfileHint');
+  String get aiTrIntro => _v('aiTrIntro');
+  String get aiTrTake => _v('aiTrTake');
+  String get aiTrTakeHint => _v('aiTrTakeHint');
+  String get aiTrTakenTitle => _v('aiTrTakenTitle');
+  String get aiTrTakenFinal => _v('aiTrTakenFinal');
+  String get aiTrUndoHint => _v('aiTrUndoHint');
+  String get aiTrLots => _v('aiTrLots');
+  String get aiTrYourEntry => _v('aiTrYourEntry');
+  String get aiTrSheetIntro => _v('aiTrSheetIntro');
+  String aiTrLotsHelper(String lots) => _f('aiTrLotsHelper', {'lots': lots});
+  String get aiTrEntryLabel => _v('aiTrEntryLabel');
+  String aiTrEntryHelper(String price) => _f('aiTrEntryHelper', {'price': price});
+  String get aiTrLotsInvalid => _v('aiTrLotsInvalid');
+  String get aiTrEntryInvalid => _v('aiTrEntryInvalid');
+  String get aiTrSave => _v('aiTrSave');
+  String get aiTrJournalNote => _v('aiTrJournalNote');
+  String get aiTrSaved => _v('aiTrSaved');
+  String get aiTrAlreadySaved => _v('aiTrAlreadySaved');
+  String get aiTrRemoved => _v('aiTrRemoved');
+  String get aiTrWasNotSaved => _v('aiTrWasNotSaved');
+  String get aiTrErrOffline => _v('aiTrErrOffline');
+  String get aiTrErrTakeConflict => _v('aiTrErrTakeConflict');
+  String get aiTrErrUndoConflict => _v('aiTrErrUndoConflict');
+  String get aiTrErrNotFound => _v('aiTrErrNotFound');
+  String get aiTrErrSession => _v('aiTrErrSession');
+  String get aiTrErrForbidden => _v('aiTrErrForbidden');
+  String get aiTrErrInvalid => _v('aiTrErrInvalid');
+  String get aiTrErrConflict => _v('aiTrErrConflict');
+  String get aiTrErrAction => _v('aiTrErrAction');
+  String get aiTrUnavailableTitle => _v('aiTrUnavailableTitle');
+  String get aiTrUnavailableBody => _v('aiTrUnavailableBody');
+  String get aiTrOfflineBody => _v('aiTrOfflineBody');
+  String get aiTrLoadError => _v('aiTrLoadError');
+  String get aiTrMoreError => _v('aiTrMoreError');
+  String get aiTrRefreshFailed => _v('aiTrRefreshFailed');
+  String get aiTrRefreshOffline => _v('aiTrRefreshOffline');
+  String get aiTrEmptyTitle => _v('aiTrEmptyTitle');
+  String get aiTrEmptyBody => _v('aiTrEmptyBody');
+  String get aiTrSummaryTitle => _v('aiTrSummaryTitle');
+  String get aiTrStatTrades => _v('aiTrStatTrades');
+  String get aiTrStatWins => _v('aiTrStatWins');
+  String get aiTrStatLosses => _v('aiTrStatLosses');
+  String get aiTrStatTotalR => _v('aiTrStatTotalR');
+  String aiTrSpokenTrades(String count) => _f('aiTrSpokenTrades', {'count': count});
+  String aiTrSpokenWins(String count) => _f('aiTrSpokenWins', {'count': count});
+  String aiTrSpokenLosses(String count) => _f('aiTrSpokenLosses', {'count': count});
+  String aiTrSpokenTotalR(String value) => _f('aiTrSpokenTotalR', {'value': value});
+  String aiTrSummaryLoaded({required String count, required String total}) => _f('aiTrSummaryLoaded', {'count': count, 'total': total});
+  String get aiTrSummaryAll => _v('aiTrSummaryAll');
+  String get aiTrSummaryClosedOnly => _v('aiTrSummaryClosedOnly');
+  String aiTrTakenAt(String time) => _f('aiTrTakenAt', {'time': time});
+  String get aiTrPnl => _v('aiTrPnl');
+  String get aiTrResultPending => _v('aiTrResultPending');
+  String get aiTrNoResult => _v('aiTrNoResult');
+  String get aiTrRowSpoken => _v('aiTrRowSpoken');
 
   /// MOBILE-TRADER-REPORT: نص مفتاح من محرّك تقرير المتداول (`tr.<مجموعة>.<مفتاح>`)
   /// مع متغيّراته؛ null = مفتاح مش معروف (المتّصل بيعرض نص عام، ولا مرة المفتاح).

@@ -78,6 +78,17 @@ final class ApiClient {
   Future<T> post<T>(String path, {Object? body, Map<String, Object?>? query, required JsonDecoder<T> decode, Options? options}) =>
       _send(() => dio.post<Object?>(path, data: body, queryParameters: query, options: options), decode);
 
+  /// متل [post] + رمز الحالة (مثلًا 201 = انعمل هلق، 200 = كان موجود من قبل)
+  Future<({T data, int status})> postWithStatus<T>(String path, {Object? body, required JsonDecoder<T> decode}) async {
+    var status = 0;
+    final data = await _send(() async {
+      final response = await dio.post<Object?>(path, data: body);
+      status = response.statusCode ?? 0;
+      return response;
+    }, decode);
+    return (data: data, status: status);
+  }
+
   Future<T> put<T>(String path, {Object? body, required JsonDecoder<T> decode, Options? options}) =>
       _send(() => dio.put<Object?>(path, data: body, options: options), decode);
 

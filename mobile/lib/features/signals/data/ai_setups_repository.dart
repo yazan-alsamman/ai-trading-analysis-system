@@ -331,6 +331,7 @@ AiSetupSize? aiSetupSizeFromJson(Json? json) {
     source: json.string('source'),
     balance: json.object('inputs')?.number('balance'),
     riskPerTradePct: json.object('inputs')?.number('risk_per_trade_pct'),
+    taken: json.boolean('taken'),
   );
 }
 

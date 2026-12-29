@@ -74,6 +74,7 @@ final class AiSetupSize {
     this.source,
     this.balance,
     this.riskPerTradePct,
+    this.taken,
   });
 
   /// R9: الخادم ما قدر يحسب لأنو وصل حد الخسارة اليومي / التراجع (`warnings`)
@@ -97,6 +98,9 @@ final class AiSetupSize {
   /// R9: المدخلات يلي انحسب فيها (`inputs.balance`، `inputs.risk_per_trade_pct`)
   final double? balance;
   final double? riskPerTradePct;
+
+  /// `AISizeRead.taken`: المستخدم قال إنه أخد هالـ setup (null = ما وصل، متل `data.size` بالإشعار)
+  final bool? taken;
 
   bool get dailyLossReached => warnings.contains(dailyLossGuard);
   bool get drawdownReached => warnings.contains(drawdownGuard);
