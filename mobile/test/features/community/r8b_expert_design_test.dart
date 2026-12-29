@@ -95,6 +95,8 @@ Finder cardOf(String name) => find.ancestor(of: find.text(name), matching: find.
 Future<void> openLoadingCheckout(WidgetTester tester) async {
   await pumpCommunity(tester, height: 812);
   await openProfile(tester, kLinaId);
+  // Prompt 11: صف المتابعة تحت بطاقة الملف زحّ زر الخطة لتحت شوي
+  await scrollTo(tester, find.text('Subscribe · 29 USD / month'));
   await tester.tap(find.text('Subscribe · 29 USD / month'));
   await tester.pumpAndSettle();
   pages.autoFinish = false;

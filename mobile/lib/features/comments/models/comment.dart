@@ -23,10 +23,14 @@ final class Comment {
     this.parentId,
     this.hidden = false,
     this.edited = false,
+    this.authorId,
   }) : canDelete = canDelete ?? isOwn;
 
   final String id;
   final String author;
+
+  /// Prompt 11: `author.id` (الضغط عالاسم بيفتح ملفه العام؛ null = مش قابل للضغط)
+  final String? authorId;
   final String body;
   final DateTime createdAt;
 
@@ -59,6 +63,7 @@ final class Comment {
         parentId: parentId,
         hidden: hidden,
         edited: edited ?? this.edited,
+        authorId: authorId,
       );
 
   /// R6b: رد أبوه انحذف (المنشورات) → بينعرض لحاله كتعليق رئيسي
@@ -72,6 +77,7 @@ final class Comment {
         canEdit: canEdit,
         hidden: hidden,
         edited: edited,
+        authorId: authorId,
       );
 }
 
@@ -102,6 +108,7 @@ Comment? commentFromJson(Json json) {
     parentId: parentId == null || parentId.isEmpty || parentId == id ? null : parentId,
     hidden: hidden,
     edited: json.dateTime('edited_at') != null,
+    authorId: switch (author?.string('id')) { final id? when id.isNotEmpty => id, _ => null },
   );
 }
 

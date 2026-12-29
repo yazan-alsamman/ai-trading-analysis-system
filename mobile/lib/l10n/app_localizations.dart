@@ -2542,6 +2542,53 @@ class AppLocalizations {
       'paperEntryExit': '{entry} → {exit}',
       'paperOpenPnlSpoken': 'open P/L {value}',
       'paperResultSpoken': 'result {value}',
+      // Follows (mobile prompt 11)
+      'followFollow': 'Follow',
+      'followFollowing': 'Following',
+      'followFollowSpoken': 'Follow {name}',
+      'followFollowingSpoken': 'Following {name}. Tap to unfollow.',
+      'followUnfollowTitle': 'Unfollow?',
+      'followUnfollowBody': 'Posts {name} shares with followers only will no longer appear for you.',
+      'followUnfollowConfirm': 'Unfollow',
+      'followKeep': 'Keep following',
+      'followErrNotFollowable': 'Only analysts and experts can be followed.',
+      'followErrNotFound': 'This account is no longer available.',
+      'followErrForbidden': 'This action is not available for this account right now.',
+      'followErrSession': 'Your session ended. Please sign in again.',
+      'followErrOffline': 'No connection. Please try again when you are online.',
+      'followErrFailed': 'Following could not be updated. Please try again.',
+      'followUnavailableTitle': 'Following is paused',
+      'followUnavailableBody': 'This feature is turned off on the server for now. Please try again later.',
+      'followOfflineBody': 'Connect to the internet to see this.',
+      'followListFollowing': 'Following',
+      'followListFollowers': 'Followers',
+      'followCountSpoken': '{label}: {count}',
+      'followOpensList': 'Opens the list',
+      'followCountUnknown': '—',
+      'followFollowingEmptyTitle': 'You are not following anyone yet',
+      'followFollowingEmptyBody': 'Follow analysts and experts from their profiles to see them here.',
+      'followFollowersEmptyTitle': 'No followers yet',
+      'followFollowersEmptyBody': 'People who follow you appear here.',
+      'followSince': 'Since {date}',
+      'followListLoadError': 'The list could not be loaded.',
+      'followLoadMoreError': 'More could not be loaded.',
+      'followProfilePosts': 'Posts',
+      'followProfileFollowers': 'Followers',
+      'followJoined': 'Joined {date}',
+      'followOwnNote': 'This is how others see your profile.',
+      'followViewPlans': 'View expert plans',
+      'followViewPosts': 'View posts',
+      'followOpenProfile': 'Open the profile of {name}',
+      'followProfileLoadError': 'This profile could not be loaded.',
+      'followProfileGoneTitle': 'Profile not available',
+      'followProfileGoneBody': 'This account may have been removed or deactivated.',
+      'followPostsLocked': 'Posts shared with followers only appear after following.',
+      'followPostsLoadError': 'Posts could not be loaded.',
+      'postsScopeAll': 'All',
+      'postsScopeFollowing': 'Following',
+      'postsFollowingEmptyTitle': 'No posts from people you follow',
+      'postsFollowingEmptyBody': 'Follow analysts and experts from their profiles to see their posts here.',
+      'postsShowAll': 'Show all posts',
     },
     'ar': {
       // Common
@@ -5041,8 +5088,103 @@ class AppLocalizations {
       'paperEntryExit': '{entry} ← {exit}',
       'paperOpenPnlSpoken': 'الربح المفتوح {value}',
       'paperResultSpoken': 'النتيجة {value}',
+      // المتابعة (mobile prompt 11)
+      'followFollow': 'متابعة',
+      'followFollowing': 'تتم المتابعة',
+      'followFollowSpoken': 'متابعة {name}',
+      'followFollowingSpoken': 'تتم متابعة {name}. الضغط يلغي المتابعة.',
+      'followUnfollowTitle': 'إلغاء المتابعة؟',
+      'followUnfollowBody': 'لن تظهر بعد الآن منشورات {name} المخصّصة للمتابعين.',
+      'followUnfollowConfirm': 'إلغاء المتابعة',
+      'followKeep': 'الإبقاء على المتابعة',
+      'followErrNotFollowable': 'لا تتوفر المتابعة إلا للمحللين والخبراء.',
+      'followErrNotFound': 'هذا الحساب لم يعد متاحًا.',
+      'followErrForbidden': 'هذا الإجراء غير متاح لهذا الحساب حاليًا.',
+      'followErrSession': 'انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.',
+      'followErrOffline': 'لا يوجد اتصال. يُرجى المحاولة عند توفر الاتصال.',
+      'followErrFailed': 'تعذّر تحديث المتابعة. يُرجى المحاولة مجددًا.',
+      'followUnavailableTitle': 'المتابعة متوقفة مؤقتًا',
+      'followUnavailableBody': 'هذه الميزة متوقفة على الخادم حاليًا. يُرجى المحاولة لاحقًا.',
+      'followOfflineBody': 'يُرجى الاتصال بالإنترنت لعرض هذا المحتوى.',
+      'followListFollowing': 'أتابعهم',
+      'followListFollowers': 'يتابعونني',
+      'followCountSpoken': '{label}: {count}',
+      'followOpensList': 'يفتح القائمة',
+      'followCountUnknown': '—',
+      'followFollowingEmptyTitle': 'لا أحد في هذه القائمة بعد',
+      'followFollowingEmptyBody': 'عند متابعة محللين أو خبراء من ملفاتهم الشخصية تظهر حساباتهم هنا.',
+      'followFollowersEmptyTitle': 'لا يوجد متابعون بعد',
+      'followFollowersEmptyBody': 'يظهر هنا من يتابع حسابك.',
+      'followSince': 'منذ {date}',
+      'followListLoadError': 'تعذّر تحميل القائمة.',
+      'followLoadMoreError': 'تعذّر تحميل المزيد.',
+      'followProfilePosts': 'المنشورات',
+      'followProfileFollowers': 'المتابعون',
+      'followJoined': 'تاريخ الانضمام: {date}',
+      'followOwnNote': 'هكذا يظهر ملفك الشخصي للآخرين.',
+      'followViewPlans': 'عرض خطط الخبير',
+      'followViewPosts': 'عرض المنشورات',
+      'followOpenProfile': 'فتح الملف الشخصي لـ {name}',
+      'followProfileLoadError': 'تعذّر تحميل الملف الشخصي.',
+      'followProfileGoneTitle': 'الملف الشخصي غير متاح',
+      'followProfileGoneBody': 'ربما حُذف هذا الحساب أو أُوقف.',
+      'followPostsLocked': 'تظهر المنشورات المخصّصة للمتابعين بعد المتابعة.',
+      'followPostsLoadError': 'تعذّر تحميل المنشورات.',
+      'postsScopeAll': 'الكل',
+      'postsScopeFollowing': 'من أتابعهم',
+      'postsFollowingEmptyTitle': 'لا منشورات ممن أتابعهم بعد',
+      'postsFollowingEmptyBody': 'عند متابعة محللين أو خبراء من ملفاتهم الشخصية تظهر منشوراتهم هنا.',
+      'postsShowAll': 'عرض كل المنشورات',
     },
   };
+
+  // Follows (mobile prompt 11)
+  String get followFollow => _v('followFollow');
+  String get followFollowing => _v('followFollowing');
+  String followFollowSpoken(String name) => _f('followFollowSpoken', {'name': name});
+  String followFollowingSpoken(String name) => _f('followFollowingSpoken', {'name': name});
+  String get followUnfollowTitle => _v('followUnfollowTitle');
+  String followUnfollowBody(String name) => _f('followUnfollowBody', {'name': name});
+  String get followUnfollowConfirm => _v('followUnfollowConfirm');
+  String get followKeep => _v('followKeep');
+  String get followErrNotFollowable => _v('followErrNotFollowable');
+  String get followErrNotFound => _v('followErrNotFound');
+  String get followErrForbidden => _v('followErrForbidden');
+  String get followErrSession => _v('followErrSession');
+  String get followErrOffline => _v('followErrOffline');
+  String get followErrFailed => _v('followErrFailed');
+  String get followUnavailableTitle => _v('followUnavailableTitle');
+  String get followUnavailableBody => _v('followUnavailableBody');
+  String get followOfflineBody => _v('followOfflineBody');
+  String get followListFollowing => _v('followListFollowing');
+  String get followListFollowers => _v('followListFollowers');
+  String followCountSpoken(String label, String count) => _f('followCountSpoken', {'label': label, 'count': count});
+  String get followOpensList => _v('followOpensList');
+  String get followCountUnknown => _v('followCountUnknown');
+  String get followFollowingEmptyTitle => _v('followFollowingEmptyTitle');
+  String get followFollowingEmptyBody => _v('followFollowingEmptyBody');
+  String get followFollowersEmptyTitle => _v('followFollowersEmptyTitle');
+  String get followFollowersEmptyBody => _v('followFollowersEmptyBody');
+  String followSince(String date) => _f('followSince', {'date': date});
+  String get followListLoadError => _v('followListLoadError');
+  String get followLoadMoreError => _v('followLoadMoreError');
+  String get followProfilePosts => _v('followProfilePosts');
+  String get followProfileFollowers => _v('followProfileFollowers');
+  String followJoined(String date) => _f('followJoined', {'date': date});
+  String get followOwnNote => _v('followOwnNote');
+  String get followViewPlans => _v('followViewPlans');
+  String get followViewPosts => _v('followViewPosts');
+  String followOpenProfile(String name) => _f('followOpenProfile', {'name': name});
+  String get followProfileLoadError => _v('followProfileLoadError');
+  String get followProfileGoneTitle => _v('followProfileGoneTitle');
+  String get followProfileGoneBody => _v('followProfileGoneBody');
+  String get followPostsLocked => _v('followPostsLocked');
+  String get followPostsLoadError => _v('followPostsLoadError');
+  String get postsScopeAll => _v('postsScopeAll');
+  String get postsScopeFollowing => _v('postsScopeFollowing');
+  String get postsFollowingEmptyTitle => _v('postsFollowingEmptyTitle');
+  String get postsFollowingEmptyBody => _v('postsFollowingEmptyBody');
+  String get postsShowAll => _v('postsShowAll');
 
   String _v(String key) {
     return _values[locale.languageCode]?[key] ?? _values['en']![key] ?? key;

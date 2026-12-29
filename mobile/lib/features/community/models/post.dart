@@ -105,6 +105,17 @@ String plainPostText(String markdown) {
       .trim();
 }
 
+/// نطاق الـ feed (`GET /posts?scope=`): الكل، أو يلي بتتابعهم بس (المتابعة مجانية،
+/// مش اشتراك الخبراء)
+enum PostsScope {
+  all('all'),
+  following('following');
+
+  const PostsScope(this.api);
+
+  final String api;
+}
+
 /// شو بينشر: كل الناس (`public`)، أو مشتركي الخبير بس (`subscribers`، D6 4: الخبير بس)
 enum PostVisibility {
   public('public'),

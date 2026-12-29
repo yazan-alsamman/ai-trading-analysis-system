@@ -179,6 +179,14 @@ abstract final class AppRoutes {
 
   /// N1: قارئ المقال الأصلي (شاشة كاملة على الجذر، فوق صفحة الخبر)
   static String newsReader(String articleId) => '${newsDetail(articleId)}/read';
+  /// Prompt 11: ملف عام لأي شخص (من كاتب منشور / تعليق، ملف خبير، قائمة متابعة).
+  /// بتبويب حسابي لما ينفتح من هناك، وإلا بتبويب المجتمع.
+  static String userProfile(String userId, {ShellTab tab = ShellTab.community}) =>
+      '${AppRoutes.tab(tab == ShellTab.profile ? ShellTab.profile : ShellTab.community)}/users/${_segment(userId)}';
+
+  /// Prompt 11: "أتابعهم" (`following`) / "يتابعونني" (`followers`) من تبويب حسابي
+  static String followList(String kind) => '$profile/follows/${_segment(kind)}';
+
   /// R8: ملف خبير (الخطط، الاشتراك)
   static String expertDetail(String expertId) => '$community/experts/${_segment(expertId)}';
 
