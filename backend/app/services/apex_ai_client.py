@@ -38,9 +38,10 @@ def _fallback_explanation(
     if lang == "ar":
         side = "شراء" if direction == "buy" else "بيع"
         title = meta.title_ar if meta else pillar
+        score_txt = f"مئين AI {pct_txt}" if percentile_score is not None else "قاعدة نقية (بدون AI)"
         parts = [
             f"إشارة {side} من ركيزة {title} على {symbol} عند {entry_price:.2f} "
-            f"(وقف {sl_price:.2f} بمسافة {sl_dist:.2f}$، درجة AI {pct_txt})."
+            f"(وقف {sl_price:.2f} بمسافة {sl_dist:.2f}$، {score_txt})."
         ]
         if top_pos:
             drivers = "، ".join(
@@ -58,9 +59,12 @@ def _fallback_explanation(
 
     side_en = "BUY" if direction == "buy" else "SELL"
     title_en = meta.title_en if meta else pillar
+    score_txt_en = (
+        f"AI percentile {pct_txt}" if percentile_score is not None else "Pure Rule (no AI)"
+    )
     parts_en = [
         f"{side_en} setup from {title_en} on {symbol} at {entry_price:.2f} "
-        f"(stop {sl_price:.2f}, width ${sl_dist:.2f}, AI percentile {pct_txt})."
+        f"(stop {sl_price:.2f}, width ${sl_dist:.2f}, {score_txt_en})."
     ]
     if top_pos:
         drivers_en = ", ".join(
@@ -113,13 +117,16 @@ async def explain_setup(
             continue
 
         payload = {
-            "symbol": canonical_symbol(symbol),
-            "pillar": pillar,
-            "direction": direction,
-            "entry_price": entry_price,
-            "sl_price": sl_price,
-            "percentile_score": percentile_score if percentile_score is not None else 0.75,
-            "threshold": threshold if threshold is not None else 0.65,
+            "setup": {
+                "symbol": canonical_symbol(symbol),
+                "pillar": pillar,
+                "direction": direction,
+                "entry_price": entry_price,
+                "sl_price": sl_price,
+                "sl_dist": sl_dist,
+                "percentile_score": percentile_score,
+                "threshold": threshold,
+            },
             "shap": shap_why,
             "multi_tp": multi_tp,
             "lang": lang,
@@ -248,3 +255,25 @@ async def simulate_what_if(
         "summary_ar": summary_ar,
         "summary_en": summary_en,
     }
+
+
+async def reload_models(models_dir: str | None = None) -> dict[str, Any] | None:
+    """Ask ``ai-service /v1/apex/models/reload`` to hot-swap the active LightGBM bundle."""
+    settings = get_settings()
+    base = settings.ai_service_url.rstrip("/")
+    if not base:
+        return None
+    try:
+        async with httpx.AsyncClient(timeout=settings.apex_ai_timeout_seconds) as client:
+            resp = await client.post(
+                f"{base}/v1/apex/models/reload",
+                json={"models_dir": models_dir},
+            )
+        if resp.status_code == 200:
+            return dict(resp.json())
+        logger.warning(
+            "apex_ai_client.reload_models failed: HTTP %s %s", resp.status_code, resp.text
+        )
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("apex_ai_client.reload_models error: %s", exc)
+    return None

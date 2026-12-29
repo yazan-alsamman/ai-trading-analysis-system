@@ -386,11 +386,26 @@ def test_vps_lifecycle_watcher_outbox_and_mock_runner(tmp_path: Path) -> None:
     p_tiny = LivePosition(**{**p_open.__dict__, "sl": 3577.5})
     assert watcher.poll([p_tiny], [], 1775000060) == []
 
-    # TP1 partial close (0.10 -> 0.07) + move SL to BE (3600.12)
+    # TP1 partial close (0.10 -> 0.07) + move SL to BE (3600.12) with actual partial OUT deal
+    deal_partial = ClosedDeal(
+        deal_ticket=9000,
+        position_id=1001,
+        symbol="XAUUSD",
+        magic=5117,
+        pillar="P17_Turtle20d",
+        direction="buy",
+        volume=0.03,
+        price=3630.0,
+        profit=90.0,
+        commission=-0.3,
+        swap=0.0,
+        utc_s=1775000295,
+        reason="ea_exit",
+    )
     p_part = LivePosition(
         **{**p_open.__dict__, "volume": 0.07, "sl": 3600.12, "current_price": 3630.0}
     )
-    evs2 = watcher.poll([p_part], [], 1775000300)
+    evs2 = watcher.poll([p_part], [deal_partial], 1775000300)
     assert len(evs2) == 1
     assert evs2[0]["event_type"] == "trade_updated"
     assert evs2[0]["data"]["update_kind"] == "tp1_partial_closed"
@@ -403,7 +418,7 @@ def test_vps_lifecycle_watcher_outbox_and_mock_runner(tmp_path: Path) -> None:
     assert len(evs3) == 1 and evs3[0]["data"]["update_kind"] == "sl_trailed"
     assert evs3[0]["data"]["locked_r"] == pytest.approx(0.60, abs=0.02)
 
-    # Full close deal -> emits trade_closed
+    # Full close deal -> emits trade_closed with weighted R across BOTH legs + commissions
     deal_close = ClosedDeal(
         deal_ticket=9001,
         position_id=1001,
@@ -421,7 +436,10 @@ def test_vps_lifecycle_watcher_outbox_and_mock_runner(tmp_path: Path) -> None:
     )
     evs4 = watcher.poll([], [deal_close], 1775003605)
     assert len(evs4) == 1 and evs4[0]["event_type"] == "trade_closed"
-    assert evs4[0]["data"]["realized_r"] == pytest.approx(2.0, abs=0.01)
+    # Init risk = 0.10 * 100 * $25 = $250; Net PnL = (90 - 0.3) + (350 - 0.7) = $439 -> +1.756R
+    assert evs4[0]["data"]["realized_r"] == pytest.approx(1.756, abs=0.005)
+    assert evs4[0]["data"]["net_pnl_usd"] == pytest.approx(439.0, abs=0.01)
+    assert evs4[0]["data"]["out_deals_count"] == 2
 
     # 2) Outbox + Pusher: 500 backoff, 422 quarantine, and 200 drain!
     outbox = JsonlOutbox(tmp_path / "outbox.jsonl")

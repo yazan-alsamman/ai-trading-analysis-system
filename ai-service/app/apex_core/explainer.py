@@ -80,7 +80,7 @@ def build_template_explanation(
         parts.append(head + ".")
 
         if shap is not None:
-            if shap.method == "tree_shap":
+            if shap.method == "tree_shap" and shap.percentile_score is not None:
                 pct_100 = round(shap.percentile_score * 100.0, 1)
                 thr_100 = round(shap.threshold * 100.0, 1)
                 top_txt = "، ".join(f.label_ar for f in shap.top_for[:3])
@@ -93,7 +93,9 @@ def build_template_explanation(
             else:
                 passed = [f.label_ar for f in shap.top_for[:3]]
                 if passed:
-                    parts.append("شروط القاعدة النقية المتحققة: " + "، ".join(passed) + ".")
+                    parts.append(
+                        "شروط القاعدة النقية (بدون AI) المتحققة: " + "، ".join(passed) + "."
+                    )
 
         if multi_tp is not None:
             bal = multi_tp.options["balanced"]
@@ -117,7 +119,7 @@ def build_template_explanation(
         parts.append(head + ".")
 
         if shap is not None:
-            if shap.method == "tree_shap":
+            if shap.method == "tree_shap" and shap.percentile_score is not None:
                 pct_100 = round(shap.percentile_score * 100.0, 1)
                 thr_100 = round(shap.threshold * 100.0, 1)
                 top_txt = ", ".join(f.label_en for f in shap.top_for[:3])
@@ -130,7 +132,9 @@ def build_template_explanation(
             else:
                 passed = [f.label_en for f in shap.top_for[:3]]
                 if passed:
-                    parts.append("Verified pure-rule triggers: " + ", ".join(passed) + ".")
+                    parts.append(
+                        "Verified pure-rule triggers (no AI model): " + ", ".join(passed) + "."
+                    )
 
         if multi_tp is not None:
             bal = multi_tp.options["balanced"]
@@ -163,12 +167,10 @@ def build_template_explanation(
     sources: list[Any] = [setup, text, derived_facts]
     if shap is not None:
         sources.append(shap.model_dump(mode="json"))
-        sources.append(
-            {
-                "pct_100": round(shap.percentile_score * 100.0, 1),
-                "thr_100": round(shap.threshold * 100.0, 1),
-            }
-        )
+        shap_pct_views: dict[str, float] = {"thr_100": round(shap.threshold * 100.0, 1)}
+        if shap.percentile_score is not None:
+            shap_pct_views["pct_100"] = round(shap.percentile_score * 100.0, 1)
+        sources.append(shap_pct_views)
     if multi_tp is not None:
         sources.append(multi_tp.model_dump(mode="json"))
     if risk_fit is not None:

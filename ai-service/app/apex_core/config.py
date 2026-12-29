@@ -35,6 +35,9 @@ class PillarSpec:
     partial_trail_r: float
     sl_h1_mult: float
     sl_datr_floor: float
+    # Frequency-parity multiplier (1 / N^0.25) computed STRICTLY on 2020-2025 (<= 2025-12-31)
+    # trade counts ONLY — zero 2026 data and zero PF/PnL optimization. Named ``*_2026`` because
+    # these frozen weights are deployed for the 2026 OOS / live trading year.
     rp25_weight_2026: float
     max_conc: int
     max_day: int

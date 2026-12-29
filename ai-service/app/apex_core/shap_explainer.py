@@ -99,6 +99,7 @@ def explain_tree_shap(
 
     return ShapExplanation(
         method="tree_shap",
+        score_kind="ai_percentile",
         model_heads=list(spec.heads),
         base_value=round(avg_base, 6),
         raw_score=round(avg_raw, 6),
@@ -115,9 +116,12 @@ def explain_rule_evidence(
     *,
     pillar_id: str,
     checks: list[dict[str, Any]],
-    confidence_proxy: float = 0.80,
 ) -> ShapExplanation:
-    """Build structured deterministic Rule Evidence for zero-ML pillars (P01/P02/P06/P17/P19/MA)."""
+    """Build structured deterministic Rule Evidence for zero-ML pillars (P01/P02/P06/P17/P19/MA).
+
+    Pure-rule pillars report ``score_kind='rule'`` and ``percentile_score=None`` (never a fake
+    hardcoded AI confidence percentage).
+    """
     pos_factors: list[ShapFactor] = []
     neg_factors: list[ShapFactor] = []
     for chk in checks:
@@ -138,10 +142,11 @@ def explain_rule_evidence(
 
     return ShapExplanation(
         method="rule_evidence",
+        score_kind="rule",
         model_heads=[],
         base_value=0.0,
-        raw_score=round(confidence_proxy, 4),
-        percentile_score=round(confidence_proxy, 4),
+        raw_score=0.0,
+        percentile_score=None,
         threshold=0.0,
         additivity_error=0.0,
         top_for=pos_factors[:5],

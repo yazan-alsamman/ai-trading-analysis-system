@@ -27,7 +27,7 @@ ApexEventType = Literal[
     "heartbeat",
 ]
 ApexDirection = Literal["buy", "sell"]
-ApexSetupState = Literal["signalled", "open", "partial_be", "trailing", "closed"]
+ApexSetupState = Literal["signalled", "open", "partial_be", "trailing", "closed", "expired"]
 TraderStyle = Literal["scalp", "intraday_balanced", "selective_trend"]
 TpPreference = Literal["conservative", "balanced", "runner"]
 RiskTolerance = Literal["low", "medium", "high"]
