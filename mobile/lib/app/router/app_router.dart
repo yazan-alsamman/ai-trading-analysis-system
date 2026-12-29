@@ -6,9 +6,14 @@ import '../../core/debug_tools.dart';
 import '../../core/theme/theme_context.dart';
 import '../../dev/design_system_screen.dart';
 import '../../features/apex/views/apex_hub_screen.dart';
+import '../../features/calendar/views/calendar_event_screen.dart';
+import '../../features/calendar/views/calendar_screen.dart';
+import '../../features/volatility/views/volatility_screen.dart';
 import '../../features/assistant/views/assistant_screen.dart';
 import '../../features/assistant/views/chart_analysis_screen.dart';
 import '../../features/auth/auth_state.dart';
+import '../../features/auth/view_models/auth_view_models.dart' show OtpPurpose;
+import '../../features/auth/views/login_code_screen.dart';
 import '../../features/auth/views/login_screen.dart';
 import '../../features/auth/views/otp_screen.dart';
 import '../../features/auth/views/register_screen.dart';
@@ -41,6 +46,9 @@ import '../../features/risk/views/risk_limits_screen.dart';
 import '../../features/settings/views/settings_screen.dart';
 import '../../features/signals/views/ai_setup_detail_screen.dart';
 import '../../features/signals/views/signals_screen.dart';
+import '../../features/trader_report/views/my_trades_screen.dart';
+import '../../features/trader_report/views/trader_analysis_screen.dart';
+import '../../features/trader_report/views/trader_report_screen.dart';
 import '../../core/database/user_cache_guard.dart';
 import '../../models/user_model.dart';
 import '../shell/app_shell.dart';
@@ -130,13 +138,24 @@ List<RouteBase> _routes({required bool debugTools}) => [
       ),
       GoRoute(path: AppRoutes.login, pageBuilder: (context, state) => _authPage(state, const LoginScreen())),
       GoRoute(
+        path: AppRoutes.loginWithCode,
+        pageBuilder: (context, state) => _authPage(state, const LoginCodeScreen()),
+      ),
+      GoRoute(
         path: AppRoutes.otpVerification,
         pageBuilder: (context, state) {
           final phone = state.uri.queryParameters['phone'];
           if (phone == null || phone.isEmpty) return _unknownPage(state);
+          final query = state.uri.queryParameters;
+          final login = query['purpose'] == 'login';
           return _authPage(
             state,
-            OtpVerificationScreen(phone: phone, fromSettings: state.uri.queryParameters['from'] == 'settings'),
+            OtpVerificationScreen(
+              phone: phone,
+              fromSettings: query['from'] == 'settings',
+              purpose: login ? OtpPurpose.login : OtpPurpose.verifyPhone,
+              sentResendIn: login ? int.tryParse(query['resend'] ?? '') : null,
+            ),
           );
         },
       ),
@@ -162,6 +181,19 @@ List<RouteBase> _routes({required bool debugTools}) => [
                 routes: [
                   _aiSetupRoute(),
                   GoRoute(path: 'notifications', builder: (context, state) => const NotificationsScreen()),
+                  // MOBILE-VOLATILITY: حركة الذهب المتوقعة اليوم
+                  GoRoute(path: 'volatility', builder: (context, state) => const VolatilityScreen()),
+                  // MOBILE-CALENDAR: التقويم → تفاصيل حدث
+                  GoRoute(
+                    path: 'calendar',
+                    builder: (context, state) => const CalendarScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':eventKey',
+                        builder: (context, state) => CalendarEventScreen(eventKey: state.pathParameters['eventKey']!),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ],
@@ -183,6 +215,21 @@ List<RouteBase> _routes({required bool debugTools}) => [
                       GoRoute(
                         path: ':sessionId',
                         builder: (context, state) => CoachSessionScreen(sessionId: state.pathParameters['sessionId']!),
+                      ),
+                    ],
+                  ),
+                  // MOBILE-TRADER-REPORT: "صفقاتي" → التحليل / تقرير محفوظ ('analyse' قبل ':reportId')
+                  GoRoute(
+                    path: 'my-trades',
+                    builder: (context, state) => const MyTradesScreen(),
+                    routes: [
+                      GoRoute(path: 'analyse', builder: (context, state) => const TraderAnalysisScreen()),
+                      GoRoute(
+                        path: ':reportId',
+                        builder: (context, state) => TraderReportScreen(
+                          reportId: state.pathParameters['reportId']!,
+                          fresh: state.uri.queryParameters['fresh'] == '1',
+                        ),
                       ),
                     ],
                   ),

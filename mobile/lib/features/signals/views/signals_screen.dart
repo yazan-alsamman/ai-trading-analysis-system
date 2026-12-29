@@ -10,6 +10,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../apex/view_models/apex_providers.dart';
 import '../../coach/data/coach_repository.dart';
 import '../../strategy_lab/widgets/strategy_lab_card.dart';
+import '../../trader_report/data/trader_report_repository.dart';
+import '../../trader_report/widgets/trader_report_link.dart';
 import '../widgets/ai_setups_section.dart';
 
 /// تبويب "Signals" = بيانات حقيقية بس (R7a2؛ G1: التطبيق ذهب بس): الـ AI setups
@@ -25,6 +27,8 @@ class SignalsScreen extends ConsumerWidget {
     // C1: كرت المدرّب بس لما الخادم يقول الميزة شغّالة (مطفية / مش معروفة = مخفي)
     final coachOn = ref.watch(coachAvailableProvider).valueOrNull ?? false;
     final apexOn = ref.watch(apexAvailableProvider).valueOrNull ?? false;
+    // MOBILE-TRADER-REPORT: TRADER_REPORT_ENABLED أو نسخة debug (مخفي بالـ release لحد ما يشتغل المسار)
+    final traderReportOn = ref.watch(traderReportEnabledProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -51,6 +55,11 @@ class SignalsScreen extends ConsumerWidget {
                 padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
                 sliver: const AiSetupsSection(),
               ),
+              if (traderReportOn)
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, 0),
+                  sliver: const SliverToBoxAdapter(child: TraderReportLink()),
+                ),
               if (coachOn)
                 SliverPadding(
                   padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, 0),

@@ -1,0 +1,9 @@
+archetype,traders,revenge_flag_rate,revenge_not_run,martingale_flag_rate,martingale_not_run,grid_flag_rate,grid_not_run,overtrading_flag_rate,overtrading_not_run,tilt_flag_rate,tilt_not_run,no_stop_flag_rate,no_stop_not_run,stop_moved_away_flag_rate,stop_moved_away_not_run
+conservative,700,0.0,60,0.0031,60,0.0,60,0.0016,60,0.0,60,0.1234,60,0.0235,61
+disciplined,700,0.0158,4,0.01,3,0.0,3,0.2611,3,0.0373,3,0.3027,3,0.0029,3
+aggressive,700,0.1693,3,0.0272,2,0.0802,2,0.5616,2,0.2063,2,0.5931,2,0.1218,2
+gambler,700,0.3997,102,0.0548,98,0.0897,98,0.4834,98,0.0947,98,0.6678,98,0.1931,120
+revenge,700,0.6576,2,0.2192,2,0.0487,2,0.6648,2,0.2794,2,0.6748,2,0.2063,2
+martingale,700,0.065,8,0.3376,4,0.8851,4,0.681,4,0.148,4,0.6207,4,0.0259,159
+overtrader,700,0.3188,13,0.1286,0,0.0,0,0.8171,0,0.47,0,0.2671,0,0.0,0
+novice,700,0.3803,19,0.1818,18,0.1628,18,0.5982,18,0.2229,18,0.7478,18,0.271,21

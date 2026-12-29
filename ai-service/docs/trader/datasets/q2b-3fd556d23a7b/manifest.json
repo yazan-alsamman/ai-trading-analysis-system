@@ -1,0 +1,48 @@
+{
+  "dataset_id": "q2b-3fd556d23a7b",
+  "generator": "tools/trader_synth/config/generator_v1_3.toml",
+  "generator_version": "generator_v1.3",
+  "generator_sha256": "1d58b2176ec471b6d27f8c927dcfc904ba6601408c0d1e628724ac18ff576c57",
+  "preregistration": "tools/trader_synth/config/preregistration_Q2b.toml",
+  "preregistration_sha256": "85f2fad515a2ef699f6e718eebf626b2ae931ddb6ea609a351658027c369e67b",
+  "pipeline_preregistration_sha256": "91976a40ed327c0e1d10ee2b32baf49cbb9d64e50481607278e693742f4ad137",
+  "score_config_sha256": "1f1828380880525641d07ea5f3106e790b15456152d585a969f2a3554366dfcf",
+  "seeds": {
+    "fresh": 20261224
+  },
+  "period": {
+    "fresh": [
+      "2025-07-01",
+      "2026-11-30"
+    ]
+  },
+  "regime_thresholds": {
+    "t_low": -0.33226478769167267,
+    "t_high": 0.5615243080594329,
+    "v_mid": 0.11842345135338411,
+    "windows": 1775,
+    "window_trading_days": 20
+  },
+  "candidates": {
+    "fresh": {
+      "candidates": 2956,
+      "kept": 1844
+    }
+  },
+  "counts": {
+    "fresh": {
+      "traders": 1844,
+      "pure": 1200,
+      "blend": 644,
+      "history_trades": 161704
+    }
+  },
+  "files": {
+    "fresh_candidates.parquet": "238c4a86a7a87444f0314ba89035dfc7ed006cadebbd2194f21b0f5290e1a628",
+    "fresh_traders.parquet": "4be4899d25fe4daccc0a4ac6b3c43a6d7ddd9ae2e69481e5f07ae84e225c5b02",
+    "fresh_features.parquet": "965c4e19edfd53833772794d592f8189429834f3fcd35befc7e6017a9c16dd3d",
+    "fresh_trades.parquet": "2abe696eb6f65582e686dd2de4d9011c5f152693e2a3ba5d1bf27724139a4568"
+  },
+  "processes": 12,
+  "wall_seconds": 614.3
+}

@@ -1,0 +1,2 @@
+The final score (0.5 x Layer A + 0.5 x 100 x P(good)) on validation per archetype (left; dotted lines: grade boundaries A 80, B 65, C 50, D 35) and the share of each grade (right).
+Dataset e3a3-b39bbd64962b: Layer B fitted on the E4a fitting part (6,813 training traders), C chosen by 5-fold CV stratified by label and archetype (seed 42002); validation split (1,818 traders with 10+ trades), evaluated once, no recalibration. Grades: the guide defines none, so the fallback scale of preregistration E4b-final-v1.

@@ -1,0 +1,202 @@
+{
+ "step": "Q2a",
+ "preregistration": "Q2-calibration-comparison-v1",
+ "preregistration_sha256": "b72dbe7aca768fbbbeb11ed801d416cb182411fb56b5e6e68e9ad1d2fde6ab12",
+ "preregistration_commit": "617634d",
+ "dataset": "e3a3-b39bbd64962b",
+ "split_decides": "validation",
+ "test_split_read": false,
+ "served_engine": "unchanged: LightGBM + isotonic + 0.005 floor",
+ "traders": {
+  "hold_out": 1704,
+  "validation": 1818,
+  "fitting_part": 6813
+ },
+ "reproducibility": {
+  "config": {
+   "num_leaves": 31,
+   "min_child_samples": 60,
+   "feature_fraction": 0.7
+  },
+  "rounds": 111,
+  "raw_max_diff_validation": 5.55112e-16,
+  "raw_max_diff_hold_out": 4.44089e-16,
+  "isotonic_max_diff_validation": 0.0,
+  "isotonic_max_diff_hold_out": 0.0,
+  "raw_within_1e-9": true,
+  "isotonic_within_1e-9": true
+ },
+ "sigmoid_parameters": {
+  "a": [
+   1.01212,
+   1.01941,
+   0.963792,
+   1.09837,
+   1.06513,
+   0.95954,
+   0.958324,
+   0.990151
+  ],
+  "b": [
+   0.0109463,
+   -0.0820434,
+   -0.0609391,
+   0.271122,
+   0.0370107,
+   0.0021283,
+   -0.234281,
+   0.114019
+  ]
+ },
+ "out_of_distribution": {
+  "hold_out": 20,
+  "validation": 22
+ },
+ "hold_out": {
+  "none": {
+   "log_loss": 0.702904,
+   "brier": 0.152977,
+   "ece_top": 0.0204713,
+   "ece_class_mean": 0.0101566,
+   "ece_class": {
+    "conservative": 0.00915238,
+    "disciplined": 0.00938003,
+    "aggressive": 0.00580959,
+    "gambler": 0.0152939,
+    "revenge": 0.00987563,
+    "martingale": 0.00929218,
+    "overtrader": 0.0125586,
+    "novice": 0.00989021
+   },
+   "macro_f1_pure": 0.954964,
+   "coverage": 0.945423,
+   "confident_accuracy_pure": 0.968254,
+   "confident_accuracy_blend": 0.92963
+  },
+  "isotonic": {
+   "log_loss": 0.673544,
+   "brier": 0.143986,
+   "ece_top": 0.0159113,
+   "ece_class_mean": 0.00699431,
+   "ece_class": {
+    "conservative": 0.00520813,
+    "disciplined": 0.00501366,
+    "aggressive": 0.00440765,
+    "gambler": 0.00838234,
+    "revenge": 0.00793184,
+    "martingale": 0.00824532,
+    "overtrader": 0.00918805,
+    "novice": 0.00757749
+   },
+   "macro_f1_pure": 0.958482,
+   "coverage": 0.954225,
+   "confident_accuracy_pure": 0.965645,
+   "confident_accuracy_blend": 0.936248
+  },
+  "sigmoid": {
+   "log_loss": 0.70049,
+   "brier": 0.152323,
+   "ece_top": 0.020516,
+   "ece_class_mean": 0.00855598,
+   "ece_class": {
+    "conservative": 0.00916818,
+    "disciplined": 0.00503617,
+    "aggressive": 0.00697664,
+    "gambler": 0.0118964,
+    "revenge": 0.00605583,
+    "martingale": 0.00946654,
+    "overtrader": 0.0129216,
+    "novice": 0.0069265
+   },
+   "macro_f1_pure": 0.952167,
+   "coverage": 0.948944,
+   "confident_accuracy_pure": 0.965485,
+   "confident_accuracy_blend": 0.930275
+  }
+ },
+ "validation": {
+  "none": {
+   "log_loss": 0.707059,
+   "brier": 0.158768,
+   "ece_top": 0.022194,
+   "ece_class_mean": 0.0101035,
+   "ece_class": {
+    "conservative": 0.00787785,
+    "disciplined": 0.0104785,
+    "aggressive": 0.00919516,
+    "gambler": 0.00810508,
+    "revenge": 0.0117486,
+    "martingale": 0.00789918,
+    "overtrader": 0.0135409,
+    "novice": 0.0119831
+   },
+   "macro_f1_pure": 0.942485,
+   "coverage": 0.944994,
+   "confident_accuracy_pure": 0.95122,
+   "confident_accuracy_blend": 0.931579
+  },
+  "isotonic": {
+   "log_loss": 0.715405,
+   "brier": 0.160278,
+   "ece_top": 0.0164789,
+   "ece_class_mean": 0.00955695,
+   "ece_class": {
+    "conservative": 0.00876547,
+    "disciplined": 0.0121621,
+    "aggressive": 0.0059842,
+    "gambler": 0.00783044,
+    "revenge": 0.00614139,
+    "martingale": 0.00821714,
+    "overtrader": 0.0133145,
+    "novice": 0.0140402
+   },
+   "macro_f1_pure": 0.941706,
+   "coverage": 0.951595,
+   "confident_accuracy_pure": 0.950478,
+   "confident_accuracy_blend": 0.939551
+  },
+  "sigmoid": {
+   "log_loss": 0.706985,
+   "brier": 0.158888,
+   "ece_top": 0.0187138,
+   "ece_class_mean": 0.0100421,
+   "ece_class": {
+    "conservative": 0.00826015,
+    "disciplined": 0.0133736,
+    "aggressive": 0.00898258,
+    "gambler": 0.00755891,
+    "revenge": 0.00884713,
+    "martingale": 0.0081659,
+    "overtrader": 0.0134401,
+    "novice": 0.0117086
+   },
+   "macro_f1_pure": 0.939283,
+   "coverage": 0.943894,
+   "confident_accuracy_pure": 0.951092,
+   "confident_accuracy_blend": 0.931699
+  }
+ },
+ "isotonic_floor_reproduces_0.715": true,
+ "rule": {
+  "gain_vs_isotonic": {
+   "none": 0.00834609,
+   "sigmoid": 0.0084205
+  },
+  "qualifying": [
+   "none",
+   "sigmoid"
+  ],
+  "candidate": "none",
+  "why": "both 'none' and 'sigmoid' qualify and are within 0.002 of each other; 'none' has fewer parameters"
+ },
+ "candidate_saved": {
+  "file": "calibrator_none.json",
+  "sha256": "4734c2c9df2dd032f5c225adc487f2171d744d7fa699a94f89c523808cbda843",
+  "folder": "tools/trader_synth/experimental/q2"
+ },
+ "figures": [
+  "docs/trader/figures/Q2/reliability_none.png",
+  "docs/trader/figures/Q2/reliability_isotonic.png",
+  "docs/trader/figures/Q2/reliability_sigmoid.png"
+ ]
+}

@@ -75,6 +75,16 @@ extension AppNavigator on BuildContext {
   Future<void> pushRegistration({bool replace = false}) =>
       replace ? _router.pushReplacement<void>(AppRoutes.registration) : _router.push<void>(AppRoutes.registration);
 
+  /// "الدخول بكود واتساب" من Log in (خطوة الرقم)
+  Future<void> pushLoginWithCode() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.loginWithCode);
+  }
+
+  /// خطوة الكود بعد ما انبعت ([resendIn] ثواني لإعادة الإرسال)
+  Future<void> pushOtpLogin({required String phone, int? resendIn}) =>
+      _router.push<void>(AppRoutes.otpLogin(phone, resendIn: resendIn));
+
   /// من Create account للتحقق من البريد
   Future<void> pushOtpVerification({required String phone, bool fromSettings = false}) =>
       _router.push<void>(AppRoutes.otp(phone, fromSettings: fromSettings));
@@ -141,6 +151,28 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.coachSession(sessionId));
   }
 
+  /// MOBILE-TRADER-REPORT: "صفقاتي" من كرت "تحليل صفقاتي" بتبويب Signals
+  Future<void> pushMyTrades() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.myTrades);
+  }
+
+  /// شاشة التحليل (الملف بـ `pendingReportUploadProvider`). true = "اختر ملفًا آخر".
+  Future<bool?> pushTraderAnalysis() async {
+    if (!_claimPush()) return null;
+    return _router.push<bool>(AppRoutes.traderAnalysis);
+  }
+
+  /// تقرير محفوظ من القائمة
+  Future<void> pushTraderReport(String reportId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.traderReport(reportId));
+  }
+
+  /// بعد التحليل: التقرير محل شاشة التحليل (الرجوع بيوصل لـ "صفقاتي")
+  void replaceTraderReport(String reportId, {bool fresh = false}) =>
+      _router.pushReplacement(AppRoutes.traderReport(reportId, fresh: fresh));
+
   /// "جرّب مرة تانية": الجلسة الجديدة محل المنتهية
   void replaceCoachSession(String sessionId) => _router.pushReplacement(AppRoutes.coachSession(sessionId));
 
@@ -200,6 +232,24 @@ extension AppNavigator on BuildContext {
   // ── Notifications / Profile ──────────────────────────────
 
   Future<void> pushNotifications() => _router.push<void>(AppRoutes.notifications);
+
+  /// MOBILE-CALENDAR: التقويم الاقتصادي (كرت الـ Home)
+  Future<void> pushCalendar() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.calendar);
+  }
+
+  /// MOBILE-VOLATILITY: حركة الذهب المتوقعة اليوم + السجل (كرت الـ Home)
+  Future<void> pushVolatility() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.volatility);
+  }
+
+  /// تفاصيل حدث (من القائمة)
+  Future<void> pushCalendarEvent(String eventKey) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.calendarEvent(eventKey));
+  }
 
   /// R10a: ضغطة إشعار هاتف بلا شاشة إلها → صندوق الإشعارات (تبويب Home، فوق جذره)
   void goToNotifications() => _router.go(AppRoutes.notifications);

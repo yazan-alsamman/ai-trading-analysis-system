@@ -1,0 +1,27 @@
+split,check,group,traders,macro_f1_pure,log_loss
+validation,start_year,2023,1818,0.9417,0.7154
+test,start_year,2024,1800,0.9339,0.7139
+validation,regime,down/high,242,0.9412,0.765
+validation,regime,down/low,344,0.9547,0.7042
+validation,regime,range/high,359,0.9578,0.6444
+validation,regime,range/low,322,0.9516,0.6848
+validation,regime,up/high,308,0.9202,0.7331
+validation,regime,up/low,243,0.9139,0.8049
+test,regime,down/high,491,0.9308,0.6677
+test,regime,range/high,496,0.9486,0.6778
+test,regime,up/high,403,0.9321,0.7515
+test,regime,up/low,410,0.9273,0.7759
+validation,account_size,"< 1,000",505,0.9424,0.7128
+validation,account_size,"1,000-4,999",543,0.9576,0.6673
+validation,account_size,"5,000-19,999",468,0.9337,0.7293
+validation,account_size,">= 20,000",302,0.9207,0.7849
+test,account_size,"< 1,000",510,0.9483,0.6964
+test,account_size,"1,000-4,999",541,0.9221,0.7398
+test,account_size,"5,000-19,999",472,0.9223,0.7332
+test,account_size,">= 20,000",277,0.9511,0.6625
+validation,sizing,erratic,342,0.8946,0.8122
+validation,sizing,fixed_lot,971,0.949,0.6986
+validation,sizing,percent,505,0.934,0.6821
+test,sizing,erratic,351,0.9078,0.7654
+test,sizing,fixed_lot,959,0.9396,0.702
+test,sizing,percent,490,0.9302,0.7003

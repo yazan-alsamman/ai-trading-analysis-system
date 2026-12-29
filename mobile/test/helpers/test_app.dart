@@ -9,6 +9,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:trading_app/features/calendar/data/calendar_repository.dart';
+import 'package:trading_app/features/calendar/view_models/calendar_view_models.dart';
+import 'package:trading_app/features/pre_release/data/pre_release_repository.dart';
+import 'package:trading_app/features/volatility/data/volatility_repository.dart';
 import 'package:trading_app/features/coach/data/coach_repository.dart';
 import 'package:trading_app/app/router/app_router.dart';
 import 'package:trading_app/app/router/app_routes.dart';
@@ -23,6 +27,7 @@ import 'package:trading_app/core/database/user_cache_guard.dart';
 import 'package:trading_app/core/network/connectivity_source.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/features/alerts/data/alerts_repository.dart';
+import 'package:trading_app/features/trader_report/data/trader_reports_database.dart';
 import 'package:trading_app/features/auth/auth_state.dart';
 import 'package:trading_app/features/auth/data/auth_api.dart';
 import 'package:trading_app/features/auth/data/session_store.dart';
@@ -48,6 +53,9 @@ import 'package:trading_app/providers/locale_provider.dart';
 
 import 'fake_ai_setups.dart';
 import 'fake_alerts.dart';
+import 'fake_calendar.dart';
+import 'fake_pre_release.dart';
+import 'fake_volatility.dart';
 import 'fake_api.dart';
 import 'fake_instrument_resolver.dart';
 import 'fake_market.dart';
@@ -188,6 +196,8 @@ Future<ProviderScope> testScope(
         ref.onDispose(holder.close);
         return holder;
       }),
+      // MOBILE-TRADER-REPORT: قاعدة تقارير المتداول بالذاكرة كمان (ولا ملف حقيقي)
+      traderReportsMemoryOverride(),
       ...fakeMarketOverrides(),
       // G1: كل شي حقيقي بالتطبيق؛ بالاختبارات الذهب محلول، والطلبات على خادم
       // بالذاكرة (AI setups فاضية، غير هيك 404) - ولا مرة الشبكة. بلا socket
@@ -243,6 +253,15 @@ Future<ProviderScope> testScope(
       // R9: حدود المخاطرة على خادم بالذاكرة (الافتراضي = "مش محدد"، ولا مرة الشبكة)
       // (اختبار بدو خادم معيّن: `riskServerOverride(server)` بـ overrides)
       riskProfileRepositoryProvider.overrideWith((ref) => ref.watch(testRiskServerProvider)),
+      // MOBILE-CALENDAR: تقويم فاضي بالذاكرة على نفس الوقت الثابت (كرت الـ Home، ولا مرة الشبكة)
+      calendarRepositoryProvider.overrideWith((ref) => FakeCalendarRepository()),
+      calendarClockProvider.overrideWithValue(() => kTestNow),
+      // MOBILE-VOLATILITY: "ما وصل لسّا" بالذاكرة على نفس الوقت الثابت (ولا مرة الشبكة)
+      volatilitySourceRepositoryProvider.overrideWith((ref) => FakeVolatilityRepository()),
+      volatilityClockProvider.overrideWithValue(() => kTestNow),
+      // MOBILE-PRE-RELEASE: مطفية عالخادم (الوضع الافتراضي)
+      preReleaseRepositoryProvider.overrideWith((ref) => FakePreReleaseRepository()),
+      preReleaseClockProvider.overrideWithValue(() => kTestNow),
       ...overrides,
     ],
     child: child,
@@ -339,6 +358,14 @@ class _RestoredSession extends SessionRestoreNotifier {
   @override
   bool build() => true;
 }
+
+/// MOBILE-TRADER-REPORT: قاعدة تقارير المتداول بالذاكرة (الملف الحقيقي بدو
+/// path_provider، مش موجود بالاختبارات) - لكل container بيشغّل userCacheGuardProvider
+Override traderReportsMemoryOverride() => traderReportsDatabaseProvider.overrideWith((ref) {
+      final db = TraderReportsDatabase.memory();
+      ref.onDispose(db.close);
+      return db;
+    });
 
 /// مسار الشاشة يلي بيمرّرها الاختبار بـ [TestApp.home] (بالـ navigator الجذر)
 const kTestHomePath = '/test-home';

@@ -2003,6 +2003,239 @@ class CachedNotificationsCompanion
   }
 }
 
+class $CachedCalendarTable extends CachedCalendar
+    with TableInfo<$CachedCalendarTable, CachedCalendarRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedCalendarTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+      'key', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _payloadMeta =
+      const VerificationMeta('payload');
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+      'payload', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _savedAtMeta =
+      const VerificationMeta('savedAt');
+  @override
+  late final GeneratedColumn<int> savedAt = GeneratedColumn<int>(
+      'saved_at', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [key, payload, savedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_calendar';
+  @override
+  VerificationContext validateIntegrity(Insertable<CachedCalendarRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+          _keyMeta, key.isAcceptableOrUnknown(data['key']!, _keyMeta));
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(_payloadMeta,
+          payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta));
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    if (data.containsKey('saved_at')) {
+      context.handle(_savedAtMeta,
+          savedAt.isAcceptableOrUnknown(data['saved_at']!, _savedAtMeta));
+    } else if (isInserting) {
+      context.missing(_savedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  CachedCalendarRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedCalendarRow(
+      key: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}key'])!,
+      payload: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}payload'])!,
+      savedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}saved_at'])!,
+    );
+  }
+
+  @override
+  $CachedCalendarTable createAlias(String alias) {
+    return $CachedCalendarTable(attachedDatabase, alias);
+  }
+}
+
+class CachedCalendarRow extends DataClass
+    implements Insertable<CachedCalendarRow> {
+  final String key;
+  final String payload;
+
+  /// ms UTC
+  final int savedAt;
+  const CachedCalendarRow(
+      {required this.key, required this.payload, required this.savedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['payload'] = Variable<String>(payload);
+    map['saved_at'] = Variable<int>(savedAt);
+    return map;
+  }
+
+  CachedCalendarCompanion toCompanion(bool nullToAbsent) {
+    return CachedCalendarCompanion(
+      key: Value(key),
+      payload: Value(payload),
+      savedAt: Value(savedAt),
+    );
+  }
+
+  factory CachedCalendarRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedCalendarRow(
+      key: serializer.fromJson<String>(json['key']),
+      payload: serializer.fromJson<String>(json['payload']),
+      savedAt: serializer.fromJson<int>(json['savedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'payload': serializer.toJson<String>(payload),
+      'savedAt': serializer.toJson<int>(savedAt),
+    };
+  }
+
+  CachedCalendarRow copyWith({String? key, String? payload, int? savedAt}) =>
+      CachedCalendarRow(
+        key: key ?? this.key,
+        payload: payload ?? this.payload,
+        savedAt: savedAt ?? this.savedAt,
+      );
+  CachedCalendarRow copyWithCompanion(CachedCalendarCompanion data) {
+    return CachedCalendarRow(
+      key: data.key.present ? data.key.value : this.key,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      savedAt: data.savedAt.present ? data.savedAt.value : this.savedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedCalendarRow(')
+          ..write('key: $key, ')
+          ..write('payload: $payload, ')
+          ..write('savedAt: $savedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, payload, savedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedCalendarRow &&
+          other.key == this.key &&
+          other.payload == this.payload &&
+          other.savedAt == this.savedAt);
+}
+
+class CachedCalendarCompanion extends UpdateCompanion<CachedCalendarRow> {
+  final Value<String> key;
+  final Value<String> payload;
+  final Value<int> savedAt;
+  final Value<int> rowid;
+  const CachedCalendarCompanion({
+    this.key = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.savedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedCalendarCompanion.insert({
+    required String key,
+    required String payload,
+    required int savedAt,
+    this.rowid = const Value.absent(),
+  })  : key = Value(key),
+        payload = Value(payload),
+        savedAt = Value(savedAt);
+  static Insertable<CachedCalendarRow> custom({
+    Expression<String>? key,
+    Expression<String>? payload,
+    Expression<int>? savedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (payload != null) 'payload': payload,
+      if (savedAt != null) 'saved_at': savedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedCalendarCompanion copyWith(
+      {Value<String>? key,
+      Value<String>? payload,
+      Value<int>? savedAt,
+      Value<int>? rowid}) {
+    return CachedCalendarCompanion(
+      key: key ?? this.key,
+      payload: payload ?? this.payload,
+      savedAt: savedAt ?? this.savedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (savedAt.present) {
+      map['saved_at'] = Variable<int>(savedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedCalendarCompanion(')
+          ..write('key: $key, ')
+          ..write('payload: $payload, ')
+          ..write('savedAt: $savedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2013,6 +2246,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CachedNewsTable cachedNews = $CachedNewsTable(this);
   late final $CachedNotificationsTable cachedNotifications =
       $CachedNotificationsTable(this);
+  late final $CachedCalendarTable cachedCalendar = $CachedCalendarTable(this);
   late final Index idxCachedCandlesSeries = Index('idx_cached_candles_series',
       'CREATE UNIQUE INDEX idx_cached_candles_series ON cached_candles (symbol, timeframe, open_time)');
   @override
@@ -2026,6 +2260,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         cachedSignals,
         cachedNews,
         cachedNotifications,
+        cachedCalendar,
         idxCachedCandlesSeries
       ];
 }
@@ -3123,6 +3358,150 @@ typedef $$CachedNotificationsTableProcessedTableManager = ProcessedTableManager<
     ),
     CachedNotificationRow,
     PrefetchHooks Function()>;
+typedef $$CachedCalendarTableCreateCompanionBuilder = CachedCalendarCompanion
+    Function({
+  required String key,
+  required String payload,
+  required int savedAt,
+  Value<int> rowid,
+});
+typedef $$CachedCalendarTableUpdateCompanionBuilder = CachedCalendarCompanion
+    Function({
+  Value<String> key,
+  Value<String> payload,
+  Value<int> savedAt,
+  Value<int> rowid,
+});
+
+class $$CachedCalendarTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedCalendarTable> {
+  $$CachedCalendarTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+      column: $table.key, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get payload => $composableBuilder(
+      column: $table.payload, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get savedAt => $composableBuilder(
+      column: $table.savedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$CachedCalendarTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedCalendarTable> {
+  $$CachedCalendarTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+      column: $table.key, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+      column: $table.payload, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get savedAt => $composableBuilder(
+      column: $table.savedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$CachedCalendarTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedCalendarTable> {
+  $$CachedCalendarTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<int> get savedAt =>
+      $composableBuilder(column: $table.savedAt, builder: (column) => column);
+}
+
+class $$CachedCalendarTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $CachedCalendarTable,
+    CachedCalendarRow,
+    $$CachedCalendarTableFilterComposer,
+    $$CachedCalendarTableOrderingComposer,
+    $$CachedCalendarTableAnnotationComposer,
+    $$CachedCalendarTableCreateCompanionBuilder,
+    $$CachedCalendarTableUpdateCompanionBuilder,
+    (
+      CachedCalendarRow,
+      BaseReferences<_$AppDatabase, $CachedCalendarTable, CachedCalendarRow>
+    ),
+    CachedCalendarRow,
+    PrefetchHooks Function()> {
+  $$CachedCalendarTableTableManager(
+      _$AppDatabase db, $CachedCalendarTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedCalendarTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedCalendarTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedCalendarTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> key = const Value.absent(),
+            Value<String> payload = const Value.absent(),
+            Value<int> savedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              CachedCalendarCompanion(
+            key: key,
+            payload: payload,
+            savedAt: savedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String key,
+            required String payload,
+            required int savedAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              CachedCalendarCompanion.insert(
+            key: key,
+            payload: payload,
+            savedAt: savedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$CachedCalendarTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $CachedCalendarTable,
+    CachedCalendarRow,
+    $$CachedCalendarTableFilterComposer,
+    $$CachedCalendarTableOrderingComposer,
+    $$CachedCalendarTableAnnotationComposer,
+    $$CachedCalendarTableCreateCompanionBuilder,
+    $$CachedCalendarTableUpdateCompanionBuilder,
+    (
+      CachedCalendarRow,
+      BaseReferences<_$AppDatabase, $CachedCalendarTable, CachedCalendarRow>
+    ),
+    CachedCalendarRow,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3139,4 +3518,6 @@ class $AppDatabaseManager {
       $$CachedNewsTableTableManager(_db, _db.cachedNews);
   $$CachedNotificationsTableTableManager get cachedNotifications =>
       $$CachedNotificationsTableTableManager(_db, _db.cachedNotifications);
+  $$CachedCalendarTableTableManager get cachedCalendar =>
+      $$CachedCalendarTableTableManager(_db, _db.cachedCalendar);
 }

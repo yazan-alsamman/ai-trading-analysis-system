@@ -16,6 +16,9 @@
 ---
 
 ## 1. خريطة الحزمة الأساسية
+
+> **ملاحظة:** هالخريطة بتوصف حزمة الـ zip الأصلية. جوّا الريبو، محتوى `trading2/` صار بـ `ai-service/trading2`، ومشروع TRIAD (‏`trading_senior`) صار بـ `ai-service/triad`. شو انضاف وشو لأ مكتوب بـ `IMPORT.md`.
+
 ```
 trading2_package/
 ├── README_AR.md                  ← هالملف

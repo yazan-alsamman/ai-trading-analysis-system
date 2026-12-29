@@ -1,0 +1,48 @@
+# Pre-registration of step E8a2: a guard for missing prices. A CHANGE AFTER THE TEST.
+#
+# Frozen and hashed BEFORE the guard is written; its SHA-256 (LF line ends) is in
+# docs/trader/registry.md. No model, threshold, cap, calibration, offset, band rule, weak-point
+# rule or what-if rule changes. The test split is not opened again (the E8 opening log keeps
+# exactly one entry).
+#
+# Why: step E8a showed that without prices Layer B still ranks traders almost as well (AUC 0.862
+# on test) but its probabilities are far too high (mean 0.842 predicted against 0.551 observed),
+# while the classifier holds (macro F1 0.921). A deployment without the price file would
+# therefore publish wrong outcome and final scores.
+
+[preregistration]
+id = "E8a2-price-guard-v1"
+date = "2026-12-24"
+after_the_test = true
+amends = "E8a-final-test-v1 (served report only; no frozen model or rule changes)"
+e8a_preregistration_sha256 = "c7e5d32eb9ad052c2a5327b9391aa5e90f4ac968a5cd7c5219bf5e68b56d4408"
+freeze_manifest_sha256 = "c032904abece2e94ca3dfc5a4e6890333514bbaadc680da863ca078eb488f990"
+engine_version_before = "trader-eval/0.6.2"
+engine_version_after = "trader-eval/0.6.3"
+
+# --- A1: coverage ----------------------------------------------------------------------------------
+[coverage]
+definition = "the share of a history's closed trades for which the engine computes per-trade price facts (evaluation.facts[trade_id].covered is true); 0 when there is no price source (no facts at all); undefined for a history with no closed trade"
+
+# --- A2: the guard ---------------------------------------------------------------------------------
+[guard]
+threshold = 0.90
+applies_when = "the history has 10 or more closed trades (Layer B would be used) and coverage is below 0.90 or the engine has no price source"
+withheld = [
+  "scores.outcome_score: status 'withheld', reason 'prices_unavailable', value and p_good null, contributions null, plus price_coverage",
+  "scores.final_score: status 'withheld', reason 'prices_unavailable', value, band and grade null, plus price_coverage",
+  "scores.confidence null",
+  "model-explanation weak points are not selected (Layer B is not passed to the weak-point analysis)",
+]
+shown_as_usual = ["rule score (Layer A)", "trader type, with a note that price features were unavailable", "detectors", "segment and detector weak points", "the Layer A weak-point list", "the what-if list"]
+short_histories = "under 10 closed trades nothing changes (the outcome is already not scored, reason 'fewer than 10 closed trades')"
+justification = "Layer B was fitted on near-full coverage: PART 0.2 measured coverage 1.0 for every trader (median, 1st and 5th percentiles and minimum all 1.0) on the training split (8,517 traders with 10+ trades) and on the validation split (1,818); 0% below 0.90. The real trader and the revenge persona: 1.0. Below 0.90 the inputs are outside what Layer B saw; E8a showed it is badly miscalibrated with no prices."
+validation_withheld_share = 0.0
+training_withheld_share = 0.0
+threshold_not_tuned = "0.90 is the value set in the brief; no other value is tried"
+
+# --- A3: nothing changes with prices ----------------------------------------------------------------
+[unchanged]
+rule = "with coverage >= 0.90 every output is byte-identical to E8a apart from engine.version and generated_at"
+check = "B2: fixed synthetic validation histories with coverage >= 0.90, the real trader and the revenge persona (private outputs compared in the private folder; only 'identical: yes/no' printed)"
+guard_check = "B3: the same synthetic histories with the price source removed get the withheld outcome (counts only)"

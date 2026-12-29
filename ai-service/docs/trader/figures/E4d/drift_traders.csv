@@ -1,0 +1,5 @@
+severity,drift_traders,top_two_contain_both,top_one_is_later,top_one_is_first,unclear_rate,switched_by_drawdown
+clean,0,,,,,
+light,0,,,,,
+medium,110,0.2909,0.3364,0.4909,0.1727,0.5182
+heavy,217,0.3364,0.318,0.4332,0.2581,0.5253

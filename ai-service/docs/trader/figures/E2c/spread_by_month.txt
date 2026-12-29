@@ -1,0 +1,2 @@
+Median and 90th percentile of the per-bar spread by month, 2016-01 to 2026-12, with the detected break (2023-10) and the reference-spread period marked.
+Data: pinned FxPro GOLD M1 export (aggregates only); reference period = training price period 2016-01-19 to 2022-12-31 (decision 74); no split or seed.

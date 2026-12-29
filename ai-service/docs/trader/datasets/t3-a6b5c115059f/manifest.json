@@ -1,0 +1,48 @@
+{
+  "dataset_id": "t3-a6b5c115059f",
+  "generator": "tools/trader_synth/config/generator_v1_3.toml",
+  "generator_version": "generator_v1.3",
+  "generator_sha256": "1d58b2176ec471b6d27f8c927dcfc904ba6601408c0d1e628724ac18ff576c57",
+  "preregistration": "tools/trader_synth/config/preregistration_T3.toml",
+  "preregistration_sha256": "69c7f29c5099b198c8203463ea61bf05bb5f8c190ff27b1b50edbc19da8169c6",
+  "pipeline_preregistration_sha256": "91976a40ed327c0e1d10ee2b32baf49cbb9d64e50481607278e693742f4ad137",
+  "score_config_sha256": "1f1828380880525641d07ea5f3106e790b15456152d585a969f2a3554366dfcf",
+  "seeds": {
+    "test3": 20261226
+  },
+  "period": {
+    "test3": [
+      "2024-07-01",
+      "2025-06-30"
+    ]
+  },
+  "regime_thresholds": {
+    "t_low": -0.33226478769167267,
+    "t_high": 0.5615243080594329,
+    "v_mid": 0.11842345135338411,
+    "windows": 1775,
+    "window_trading_days": 20
+  },
+  "candidates": {
+    "test3": {
+      "candidates": 2956,
+      "kept": 1844
+    }
+  },
+  "counts": {
+    "test3": {
+      "traders": 1844,
+      "pure": 1200,
+      "blend": 644,
+      "history_trades": 155054
+    }
+  },
+  "files": {
+    "test3_candidates.parquet": "d3849d697cca80824da0c68f835b78ded7ba602321e4274843b313547a462ac6",
+    "test3_traders.parquet": "8b178c81620c83ec3ef37a424ba52ddee4f49158119138bf5d8863a55f4aa406",
+    "test3_features.parquet": "9c0957c45aaf038bf0f4cd54d8aa90a6275ded8c3cc23629e1d158829de837dd",
+    "test3_trades.parquet": "68c142ed947af128a4e9fbb7551503598431c09eb75b1b2913c2833361d54cca"
+  },
+  "processes": 12,
+  "wall_seconds": 532.7
+}

@@ -1,0 +1,66 @@
+# Pre-registration of step E4e: a style-change check on the frozen trader-type classifier
+# (evaluation and reporting only) and a breakdown of Layer B's gap on the E4d robustness set.
+# NO model, threshold, cap, calibration, offset or band rule is fitted or changed in this step,
+# whatever the results; any change afterwards needs a new step and a new registration.
+#
+# Frozen and hashed BEFORE the check is computed on any data; its SHA-256 (LF line ends) is in
+# docs/trader/registry.md. Disclosed, seen before this file was written: every result of steps
+# E3a3 to E4d, validation included. The E4d drift result (a trader who switches archetype is
+# usually read as one style: both archetypes in the top two for about a third) was seen and
+# motivates this check. The rule below is fixed as written WITHOUT trying alternatives (no other
+# minimum, split, probability bar or pair list is computed or compared).
+# THE TEST SPLIT IS NOT READ. The E4d robustness set is read as stored (manifest hash verified);
+# nothing is regenerated.
+
+[preregistration]
+id = "E4e-style-change-v1"
+date = "2026-12-23"
+score_config_sha256 = "20631ebaa7863ce809762a30a2e73952b0d8efdfc37e52adf9a676e7f985565e"
+classifier_runtime_sha256 = "48ebe245892faf54bf9d91c3d10bb891c0131cc33e05abe132fd91f40af8472b"
+classifier_manifest_sha256 = "a904cdaa217cbdccc331d7133aefdfa74376d9cefdeb9a464e7416f3b8732b90"
+layer_b_runtime_sha256 = "af787d371088e5cfbb3fb8f8d0150a34da37d3d78597248f2c16ff1c34f0c96c"
+e4c_preregistration_sha256 = "e81b3080827a45a6233b8853064b69e49868334303e101cfec9e23dfd413713b"
+e4d_preregistration_sha256 = "2d1c6c897ffc6c29a237579cad584fc5cbaffc48f396aaab0329d42dd914e77b"
+robustness_dataset = "e4d-4df167cf6716"
+robustness_manifest_sha256 = "41fc963fe80f94116bb7813211e567beb133cbef40b5d238ab06304343a924a1"  # docs/trader/datasets/e4d-4df167cf6716/manifest.json, LF line ends
+engine_version = "trader-eval/0.5.2"
+frozen = "score_v3 with its detectors, the E4a classifier with the 0.005 floor, Layer B v1.1 with the E4c offset, the E4c band rule: loaded only from app/trader (hashes checked at load), never refitted"
+
+# --- A1: the style-change rule (frozen classifier only) ---------------------------------------------
+[rule]
+min_trades = 60                       # fewer closed trades: status "not_assessed", reason "too_few_trades"
+split = "the closed trades in the engine's order (entry time, then trade id) are split into an early half (the first floor(n/2)) and a recent half (the rest): equal counts, and the middle trade goes to the recent half when n is odd"
+half_history = "each half is a History with its own trades only; the starting balance, currency, contract size and the real cash flows are kept, and every trade of the other half enters as an 'adjustment' cash flow of its net result at its close time, so each trade keeps its real account balance (E_i) exactly as in the whole history"
+features = "the classifier's 44 engine features (42 numeric, style, main_session) of each half, computed by the same engine functions; the per-trade price facts (excursions, ATR, trend, chase, spread) and the news check are those of the whole history, reused as the bootstrap reuses them, and give the same values as evaluating each half on its own (tested)"
+classify = "the frozen classifier (pure numpy, 0.005 floor, unclear below 0.40 or out of distribution) on each half, with the half's trade count"
+top_probability_min = 0.5
+similar_pairs = [["conservative", "disciplined"], ["novice", "gambler"]]   # the two most frequent confusions in E4a, known before this step; unordered
+detected = "ALL hold: neither half is unclear (low_probability or out_of_distribution); both top probabilities >= 0.5; the two top types differ; the pair is not one of similar_pairs"
+not_detected_reasons = ["half_unclear", "top_below_0_5", "same_type", "similar_pair"]   # the first condition that fails, in this order
+unchanged = "the whole-history classifier output, Layer A, Layer B, the final score, its band and grade are not changed by the check (tested)"
+report = "trader_type.style_change: status (detected / not_detected / not_assessed), reason (null when detected; too_few_trades; or one of not_detected_reasons), early {top_type, top_probability}, recent {top_type, top_probability} (both null when not assessed); an optional field of schema v3, engine trader-eval/0.5.2"
+
+# --- A2: the evaluation (once, after implementation) ------------------------------------------------
+[evaluation]
+interval = "every rate with its count n and a Wilson 95% interval (z = 1.959964)"
+robustness_histories = "each stored E4d variant's history is rebuilt from its stored trades and its trader's drawn account size (the generator's Trader constructor on the stored seed, no trade simulated); the rebuild is accepted only if the engine reproduces the stored E4d classifier features of every variant assessed (checked, reported)"
+recall_population = "E4d drift traders (switched inside the history) at medium and heavy with >= 60 closed trades"
+recall_all = "detected / all of them"
+recall_non_similar = "detected / those whose [first, second] is not one of similar_pairs (the rule excludes those by design)"
+switch_position = "closes before the switch / history closed trades, in [0, 0.4), [0.4, 0.6), [0.6, 1]; recall in each, both definitions"
+order = "among detected drift traders: the share whose early top type is the first archetype AND whose recent top type is the later archetype"
+false_positive_robustness = "detected / E4d non-drift traders with >= 60 trades, per severity (clean, light, medium, heavy); a trader drawn for drift that never switched is non-drift"
+false_positive_validation = "detected / E3a3 validation traders with >= 60 trades, pure and blends reported separately (a blend is a stable mixture, not a change)"
+assessed_share = "traders with >= 60 closed trades / traders with >= 10, in every group"
+
+# --- A3: expectation, written before running (descriptive, triggers no change) ----------------------
+[expectations]
+e1 = "false-positive rate <= 10% on validation pure traders (point estimate)"
+
+# --- A4: Layer B gap breakdown (report only) --------------------------------------------------------
+[layer_b_gap]
+break_date = "2023-10-01"
+gap = "mean predicted P(good) minus observed share good, E4d robustness set, classifiable traders, per severity, split by the variant's own history end: before 2023-10-01 vs on or after"
+clean_part = "the clean twins' gap in each part (the known pre-break effect of the single E4c offset)"
+added = "each severity's gap minus the clean twins' gap in the same part: the share added by the human layer"
+final_score_effect = "Score_B = 100 x P(good) enters the final score with weight 0.5, so a gap g moves the mean final score by 50 x g points"

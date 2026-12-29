@@ -1,0 +1,8 @@
+step,segments,traders,share
+eligible segments,19253,1274,
+below the rest,9696,1274,
+significant before BH (p <= 0.10),1702,1274,
+significant after BH (q = 0.10),527,1274,
+kept after the stability rule,410,1274,
+share dropped by BH (of significant before BH),1175,1274,0.6903642773207991
+share dropped by the stability rule (of significant after BH),117,1274,0.222011385199241

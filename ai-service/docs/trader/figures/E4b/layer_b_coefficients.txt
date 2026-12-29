@@ -1,0 +1,2 @@
+Layer B's coefficients on the standardised inputs (inputs clipped at their 1st/99th percentiles, then standardised on the fitting part): the 25 largest in absolute value; green raises P(good), red lowers it.
+Dataset e3a3-b39bbd64962b: Layer B fitted on the E4a fitting part (6,813 training traders), C chosen by 5-fold CV stratified by label and archetype (seed 42002); validation split (1,818 traders with 10+ trades), evaluated once, no recalibration. CSV: all 94 coefficients. Coefficients of correlated inputs share their effect and are not causal.

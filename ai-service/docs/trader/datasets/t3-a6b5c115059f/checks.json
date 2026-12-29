@@ -1,0 +1,41 @@
+{
+ "dataset_id": "t3-a6b5c115059f",
+ "files_match_manifest": true,
+ "traders": 1844,
+ "history_trades": 155054,
+ "ids_all_test3": true,
+ "ids_unique": true,
+ "ids_shared_with_earlier": {
+  "e3a-22100375c9d9": 0,
+  "e3a2-ff9044b95252": 0,
+  "e3a3-b39bbd64962b": 0,
+  "e4d-4df167cf6716": 0,
+  "q2b-3fd556d23a7b": 0
+ },
+ "seed": 20261226,
+ "seed_used_by_an_earlier_dataset": false,
+ "seed_value_in_other_earlier_settings": true,
+ "trades_inside_period": true,
+ "first_trade_day": "2024-07-31",
+ "last_trade_day": "2024-12-31",
+ "history_start_min": "2024-07-31",
+ "history_end_max": "2025-01-01",
+ "future_end_max": "2025-07-01",
+ "future_inside_period": true,
+ "pure": 1200,
+ "blends": 644,
+ "pure_per_archetype": {
+  "aggressive": 150,
+  "conservative": 150,
+  "disciplined": 150,
+  "gambler": 150,
+  "martingale": 150,
+  "novice": 150,
+  "overtrader": 150,
+  "revenge": 150
+ },
+ "pure_per_archetype_ok": true,
+ "pairs": 28,
+ "blends_per_pair_ok": true,
+ "counts_ok": true
+}

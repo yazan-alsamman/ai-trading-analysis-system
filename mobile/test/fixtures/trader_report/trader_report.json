@@ -1,0 +1,125 @@
+{
+  "synthetic": "Debug-only mock for the mobile app (MockTraderReportRepository). Made-up values in the shape of the trader-eval/0.7 report; not a real trader.",
+  "header": {"report_schema_version": "3", "generated_at": "2026-12-20T10:00:00Z"},
+  "input_summary": {
+    "report_format": "html",
+    "language_profile": "en",
+    "broker_company": "Example Broker",
+    "server": "Example-Demo",
+    "period": {"first_deal": "2026-03-02", "last_deal": "2026-11-27", "basis": "deals"},
+    "currency": "USD",
+    "account_type": "demo",
+    "margin_mode": "hedging",
+    "account_masked": "****4821",
+    "counts": {"positions_closed": 148, "positions_open": 0, "orders": 300, "deals": 296, "balance_rows": 3, "working_orders": 0}
+  },
+  "data_quality": {
+    "issues": [
+      {"code": "contract_size_disagreement", "severity": "info", "section": "deals", "row": 12, "message": "synthetic"}
+    ],
+    "balance_chain": {"status": "matched", "ok": true},
+    "excluded": {"non_gold_positions": 6, "positions_not_evaluated": 0, "trades_without_resolved_offset": 0, "reasons": {}}
+  },
+  "rules": {"synthetic": true},
+  "daily_metrics": {"synthetic": true},
+  "profile": {"synthetic": true},
+  "trades": [{"position": "1"}, {"position": "2"}, {"position": "3"}],
+  "other_symbols": [{"position": "a"}, {"position": "b"}, {"position": "c"}, {"position": "d"}, {"position": "e"}, {"position": "f"}],
+  "candles": {"windows": [{"synthetic": true}]},
+  "insufficient_evidence": [
+    {"source": "context", "window": "all", "item": "news_entry", "status": "not_assessable", "needed": ["calendar"]},
+    {"source": "profile", "window": "overall", "item": "style: mfe_r", "status": "insufficient", "needed": ["candles"]}
+  ],
+  "features": {"synthetic": true},
+  "detectors": {},
+  "trader_type": {
+    "status": "classified",
+    "reason": null,
+    "label": "disciplined",
+    "top_type": "disciplined",
+    "top_probability": 0.64,
+    "unclear": false,
+    "unclear_reasons": [],
+    "probabilities": {
+      "conservative": 0.18, "disciplined": 0.64, "aggressive": 0.07, "gambler": 0.02,
+      "revenge": 0.03, "martingale": 0.01, "overtrader": 0.03, "novice": 0.02
+    },
+    "model": {"id": "synthetic", "runtime_sha256": "0", "floor": 0.4},
+    "style_change": {"status": "not_detected", "reason": "same_type", "early": {"top_type": "disciplined", "top_probability": 0.6}, "recent": {"top_type": "disciplined", "top_probability": 0.66}}
+  },
+  "scores": {
+    "rule_score": {
+      "label": "Layer A: the rule-based part of the score, not the final score",
+      "status": "scored", "reason": null, "confidence": "full", "trades": 148,
+      "total": 71.4, "total_before_caps": 71.4,
+      "axes": {
+        "risk": {"score": 78.0, "weight": 0.3, "effective_weight": 0.3, "features": {}, "reason": null},
+        "discipline": {"score": 82.5, "weight": 0.2, "effective_weight": 0.2, "features": {}, "reason": null},
+        "psychology": {"score": 61.0, "weight": 0.2, "effective_weight": 0.2, "features": {}, "reason": null},
+        "entry_quality": {"score": 64.0, "weight": 0.15, "effective_weight": 0.15, "features": {}, "reason": null},
+        "performance": {"score": 58.0, "weight": 0.15, "effective_weight": 0.15, "features": {}, "reason": null}
+      },
+      "caps_applied": [],
+      "points_lost": [{"feature": "pnl_after_loss", "axis": "psychology", "points": 40, "effective_weight": 0.05, "points_lost": 3.0}]
+    },
+    "outcome_score": {"label": "Layer B", "status": "scored", "reason": null, "value": 66.2, "p_good": 0.662, "target": "synthetic", "model": {"id": "synthetic", "runtime_sha256": "0"}, "contributions": null},
+    "final_score": {
+      "label": "final", "status": "scored", "reason": null, "value": 68.8,
+      "weights": {"rule_score": 0.5, "outcome_score": 0.5},
+      "band": {"low": 61.5, "high": 75.0, "percentiles": [5, 95], "resamples": 1000, "used": 1000, "seed": 1, "method": "synthetic", "reason": null},
+      "grade": "B",
+      "grade_scale": [{"grade": "A", "from": 80}, {"grade": "B", "from": 65}, {"grade": "C", "from": 50}, {"grade": "D", "from": 35}, {"grade": "E", "from": null}]
+    },
+    "confidence": null
+  },
+  "weak_points": {
+    "status": "assessed", "reason": null, "starting_balance": 10000,
+    "segments": {"status": "tested", "reason": null, "eligible": 20, "below_rest": 6, "significant_before_bh": 2, "significant_after_bh": 2, "kept": 2, "kept_after_large_rule": 2, "dropped_not_stable": [], "r_excluded": 0},
+    "items": [
+      {
+        "id": "segment:after_loss_15m", "kind": "segment", "tier": "behavioural", "advice_key": "seg_after_loss",
+        "title": "Trades opened soon after a loss", "detectors": ["revenge"],
+        "evidence": {"trades": 23, "trade_ids": ["1", "2", "3"], "net_pnl": -640.5, "net_pnl_share_of_start": -0.064, "mean_r": -0.42, "rest_mean_r": 0.11, "relative_money": null, "final_balance_without": 11890.0, "segments": []},
+        "validation_status": [{"detector": "revenge", "status": "validated with caveat", "caveat": "low recall"}],
+        "what_if": {"hindsight_estimate": true, "skip": {"final_balance_before": 11249.5, "final_balance_after": 11890.0, "max_drawdown_before": 0.124, "max_drawdown_after": 0.081}, "skip_reason": null, "size_cap": null}
+      },
+      {
+        "id": "segment:session:late", "kind": "segment", "tier": "calendar", "advice_key": "seg_session",
+        "title": "Trades in the late session", "detectors": [],
+        "evidence": {"trades": 17, "trade_ids": ["4", "5"], "net_pnl": -212.0, "net_pnl_share_of_start": -0.0212, "mean_r": -0.31, "rest_mean_r": 0.07, "relative_money": null, "final_balance_without": 11461.5, "segments": []},
+        "validation_status": [],
+        "what_if": {"hindsight_estimate": true, "skip": {"final_balance_before": 11249.5, "final_balance_after": 11461.5, "max_drawdown_before": 0.124, "max_drawdown_after": 0.117}, "skip_reason": null, "size_cap": null}
+      },
+      {
+        "id": "model:risk_cv", "kind": "model", "tier": "model", "advice_key": "model_risk_cv",
+        "title": "risk_cv lowers your outcome score", "detectors": [],
+        "evidence": {"group": "risk_cv", "contribution_log_odds": -0.31, "value": 0.62, "outcome_score_points": 6.4},
+        "validation_status": [],
+        "what_if": null
+      },
+      {
+        "id": "detector:grid", "kind": "detector", "tier": "behavioural", "advice_key": "det_grid",
+        "title": "Grid-style stacking", "detectors": ["grid"],
+        "evidence": {"trades": 15, "trade_ids": [], "net_pnl": -150.0, "net_pnl_share_of_start": -0.015, "mean_r": -0.2, "rest_mean_r": 0.05, "relative_money": null, "final_balance_without": 11399.5, "segments": []},
+        "validation_status": [{"detector": "grid", "status": "validated", "caveat": null}],
+        "what_if": {"hindsight_estimate": true, "skip": null, "skip_reason": "no_balance", "size_cap": null}
+      }
+    ],
+    "not_shown": 0, "dropped_below_large_rule": [], "rule_score": [], "note": "synthetic"
+  },
+  "what_if": [
+    {"rule": "fixed_1pct_risk", "advice_key": "whatif_fixed_1pct_risk", "status": "computed", "reason": null, "trades_affected": 148, "net_pnl_before": 1249.5, "net_pnl_after": 1580.0, "max_drawdown_before": 0.124, "max_drawdown_after": 0.071, "approximation": true, "note": "estimate: other trades assumed unchanged"},
+    {"rule": "no_trade_30min_after_loss", "advice_key": "whatif_no_trade_30min_after_loss", "status": "computed", "reason": null, "trades_affected": 19, "net_pnl_before": 1249.5, "net_pnl_after": 1730.0, "max_drawdown_before": 0.124, "max_drawdown_after": 0.09, "approximation": false, "note": "estimate: other trades assumed unchanged"}
+  ],
+  "narrative": {
+    "lang": "ar",
+    "text": "الملخص\nهذا تقرير تجريبي بقيم مصطنعة لاختبار الشاشة فقط، وليس تحليلًا لمتداول حقيقي.\n\nنقاط القوة\n- الانضباط: 82.5 في درجة القواعد.\n\nنقاط الضعف\n- الصفقات المفتوحة بعد خسارة بوقت قصير: 23 صفقة.\n\nالإجراءات المقترحة\n- خذ استراحة بعد الخسارة قبل فتح الصفقة التالية.\n\nهذا ليس نصيحة مالية.",
+    "source": "template",
+    "regenerated": false,
+    "check": {"passed": true, "reasons": []},
+    "fallback_reason": "template_only",
+    "model": null,
+    "disclosure": "يكتب هذا الشرح خدمة نماذج لغوية خارجية، ولا تُرسل إليها أي معرّفات للحساب."
+  },
+  "engine": {"version": "trader-eval/0.7", "not_yet_available": []}
+}

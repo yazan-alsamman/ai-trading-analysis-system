@@ -1,0 +1,448 @@
+{
+  "calendar_version": "2026.12.22-1",
+  "coverage_from": "2016-01-19",
+  "coverage_to": "2026-12-31",
+  "importance_included": [
+    "High",
+    "Medium"
+  ],
+  "built_at": "2026-12-22",
+  "row_count": 1177,
+  "checksum_sha256": "7616db220033aaa8add56d84c353466739b7f11eebe7b03a8f3e5dbfb7645d39",
+  "checksum_covers": "SHA-256 of the CSV file bytes exactly as shipped (UTF-8, CRLF line endings, header included)",
+  "columns": "the 15 columns of version 2026.12.18-1, then notice_date_local",
+  "event_codes": {
+    "High": {
+      "US_NFP": "Employment Situation (BLS)",
+      "US_CPI": "Consumer Price Index (BLS)",
+      "US_FOMC_STATEMENT": "FOMC statement (Federal Reserve Board)",
+      "US_FOMC_PRESSER": "FOMC press conference (Federal Reserve Board)",
+      "US_GDP_ADV": "GDP advance estimate (BEA); for 2025-Q3 the initial estimate that replaced it",
+      "US_PCE": "Personal Income and Outlays / PCE (BEA)"
+    },
+    "Medium": {
+      "US_PPI": "Producer Price Index (BLS)",
+      "US_JOLTS": "Job Openings and Labor Turnover Survey (BLS)",
+      "US_FOMC_MINUTES": "FOMC minutes (Federal Reserve Board)",
+      "US_GDP_2ND": "GDP second estimate (BEA)",
+      "US_GDP_3RD": "GDP third estimate (BEA); for 2025-Q3 the updated estimate",
+      "US_RETAIL_SALES": "Advance Monthly Sales for Retail and Food Services (Census Bureau)",
+      "US_JOBLESS_CLAIMS": "Unemployment insurance weekly claims (Department of Labor); reference_period is the week ending (Saturday) before the release"
+    }
+  },
+  "sources": [
+    {
+      "publisher": "BLS",
+      "urls": [
+        "https://www.bls.gov/schedule/2021/home.htm",
+        "https://www.bls.gov/schedule/2022/home.htm",
+        "https://www.bls.gov/schedule/2023/home.htm",
+        "https://www.bls.gov/schedule/2024/home.htm",
+        "https://www.bls.gov/schedule/2025/home.htm",
+        "https://www.bls.gov/schedule/2026/home.htm",
+        "https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",
+        "https://www.bls.gov/bls/092025-cpi-reschedule-notice.htm",
+        "https://www.bls.gov/bls/archived_sched.htm"
+      ],
+      "retrieved_on": "2026-12-18",
+      "terms": "US federal government statistical agency. The Important Web Site Notices page (/bls/website-policies.htm) and its Disclaimer and Accessibility pages were opened; their Copyright Information section was listed but not read in full. The data used are release dates and times only. The BLS site returns 403 to command-line requests, so every BLS page was read in the built-in browser."
+    },
+    {
+      "publisher": "Federal Reserve Board",
+      "urls": [
+        "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+        "https://www.federalreserve.gov/newsevents/pressreleases/monetary<YYYYMMDD>a.htm (each statement, 2021-2026)",
+        "https://www.federalreserve.gov/newsevents/<YYYY>-<month>.htm (monthly event calendars)"
+      ],
+      "retrieved_on": "2026-12-18",
+      "terms": "The Board's disclaimer page (/disclaimer.htm) states that the site's content is in the public domain unless marked otherwise and asks that the Board be cited as the source."
+    },
+    {
+      "publisher": "BEA",
+      "urls": [
+        "https://apps.bea.gov/scb/issues/2020/12-december/1220-news-releases-2021.htm",
+        "https://apps.bea.gov/scb/issues/2021/12-december/1221-news-releases-2022.htm",
+        "https://apps.bea.gov/scb/issues/2022/12-december/1222-news-releases-2023.htm",
+        "https://apps.bea.gov/scb/issues/2023/12-december/1223-news-releases-2024.htm",
+        "https://www.bea.gov/news/schedule/full-2025",
+        "https://www.bea.gov/news/schedule/full",
+        "https://apps.bea.gov/API/signup/release_dates.json",
+        "https://bea.gov/news/blog/2025-11-24/economic-release-schedule-updates",
+        "https://bea.gov/news/blog/2025-12-10/economic-release-schedule-updates",
+        "https://bea.gov/news/blog/2026-01-07/economic-release-schedule-updates-gdp-personal-income-and-outlays",
+        "https://www.bea.gov/news/blog/2026-01-15/economic-release-schedule-updates-gdp-personal-income-and-outlays",
+        "https://www.bea.gov/sites/default/files/<YYYY-MM>/<release file>.pdf (each release; its embargo line states the date and time)"
+      ],
+      "retrieved_on": "2026-12-18",
+      "terms": "US federal government statistical agency. The policies pages (/about/policies-and-information, /about/policies-and-information/data-dissemination, /open-data) were opened; no restriction on using release dates was found there."
+    },
+    {
+      "publisher": "Census Bureau",
+      "urls": [
+        "https://www.census.gov/economic-indicators/calendar-listview-2021.html",
+        "https://www.census.gov/economic-indicators/calendar-listview-2022.html",
+        "https://www.census.gov/economic-indicators/calendar-listview-2023.html",
+        "https://www.census.gov/economic-indicators/calendar-listview-2024.html",
+        "https://www.census.gov/economic-indicators/calendar-listview-2025.html",
+        "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+        "https://www.census.gov/economic-indicators/econcards/assets/pdf/censusreleaseglance_2025.pdf (opened, table layout not read reliably, not used)"
+      ],
+      "retrieved_on": "2026-12-18",
+      "terms": "US federal government statistical agency. The open-data policy page (/about/policies/open-gov/open-data.html) and the citation policy were opened; no restriction on using release dates was found there."
+    },
+    {
+      "publisher": "DOL",
+      "urls": [
+        "https://oui.doleta.gov/unemploy/claims_arch.asp",
+        "https://oui.doleta.gov/unemploy/archive.asp (the archive's list of weekly release files, 2021-2026)"
+      ],
+      "retrieved_on": "2026-12-18",
+      "terms": "US federal government agency. dol.gov and oui.doleta.gov return 403 to command-line requests, so the archive was read in the built-in browser. The department's site-policy page was not retrieved. The data used are release dates only."
+    }
+  ],
+  "change_log": [
+    "2026.12.18-1: first version, High-importance events only (NFP, CPI, FOMC statement and press conference, GDP advance, PCE) for Oct 2025 - Dec 2026, including the 2025 and 2026 lapse reschedules and cancellations",
+    "2026.12.18-2: coverage extended to 2021-06-01 .. 2026-12-31 and Medium events added (PPI, JOLTS, FOMC minutes, GDP second and third estimates, advance retail sales, weekly jobless claims). Schema addition: column notice_date_local (last column), the date the publisher announced a reschedule or cancellation, empty for rows that never changed. The 70 rows of 2026.12.18-1 keep identical values in all their original columns and ids E0001-E0070; only notice_date_local is filled for them where a dated notice exists.",
+    "2026.12.22-1: coverage extended back to 2016-01-19 for the six High events (NFP, CPI, FOMC statement and press conference, GDP advance, PCE), from official sources only (decision 16). The 888 rows of 2026.12.18-2 follow byte for byte, with their ids; the new rows are E2001 onwards. Medium events still start 2021-06-01 (importance_coverage)."
+  ],
+  "notice_date_local": {
+    "meaning": "the date of the earliest publisher notice found that states the new date (or the cancellation). An earlier notice saying only that an event 'will be rescheduled' is not represented. The time of day of a notice is not recorded.",
+    "unknown": {
+      "event_ids": [
+        "E0005",
+        "E0006",
+        "E0007",
+        "E0011",
+        "E0012",
+        "E0019",
+        "E0020",
+        "E0767",
+        "E0768",
+        "E0771",
+        "E0775",
+        "E0784",
+        "E0790",
+        "E0792",
+        "E0798",
+        "E0804"
+      ],
+      "reason": "The BLS page of revised release dates after the 2025 and 2026 lapses in appropriations lists previous and revised dates but no date for when each change was announced (the page as a whole was last modified 2026-02-12), and no per-release notice page was found other than the September 2025 CPI one. No notice date is guessed; the point-in-time query treats such a row conservatively (see Calendar.known_at)."
+    },
+    "sources_of_dates": {
+      "E0001": "BLS notice page 'September 2025 CPI Release Rescheduled', its last-modified date 2025-10-10",
+      "E0004, E0008": "BEA blog post of 2025-11-24",
+      "E0013": "BEA blog post of 2025-12-10",
+      "E0016, E0021, E0022": "BEA blog post of 2026-01-07",
+      "E0025, E0029": "BEA blog post of 2026-01-15"
+    }
+  },
+  "estimated_times": {
+    "note_prefix": "ESTIMATED TIME",
+    "rows": 353,
+    "by_code": {
+      "US_JOBLESS_CLAIMS": 284,
+      "US_FOMC_PRESSER": 64,
+      "US_FOMC_MINUTES": 5
+    },
+    "reason": "The time is not stated for that row by its source; the publisher's standard time was used and the row's note starts with ESTIMATED TIME. Weekly claims: the publisher's archive gives each release's date and its schedule page states 8:30 a.m. for every week; the header of each release file was not read. FOMC press conferences: the Fed's pages list the conference for every meeting but give its own time (2:30 p.m.) only on some monthly event calendars. FOMC minutes: the monthly calendar was missing or did not list the minutes for the rows below.",
+    "fomc_minutes_rows": [
+      "E0166",
+      "E0326",
+      "E0648",
+      "E0769",
+      "E0810"
+    ],
+    "version_1_rows": "Rows E0002-E0070 keep the notes of version 1, which call their FOMC times 'standard'. Checked in this version: the statement time of all 10 meetings is 2:00 p.m. in each press release; the press conference time of the 2025-10-29, 2025-12-10, 2026-03-18, 2026-06-17, 2026-07-29, 2026-09-16, 2026-10-28 and 2026-12-09 meetings is 2:30 p.m. on the Fed's monthly calendar. Not verified: the press conferences of 2026-01-28 (E0018) and 2026-04-29 (E0032)."
+  },
+  "verification": {
+    "bea_rows_checked_against_the_release_document": 112,
+    "bea_note": "For each BEA release up to 2026-12-18 the date and time were read from the embargo line of the release itself and agree with the schedule except where the row says otherwise. Rows for releases after 2026-12-18 and the BEA rows of version 1 come from BEA's schedule pages and notices.",
+    "fed_statements": "Each statement row's time was read from 'For release at' in its press release.",
+    "bls": "Dates and times come from the BLS yearly schedule pages, which are the final schedules; they were compared with the version 1 rows for NFP and CPI (all agree).",
+    "future_rows": [
+      "E0070",
+      "E0885",
+      "E0886",
+      "E0887",
+      "E0888"
+    ],
+    "rows_2016_2021": "Every new row was read from its source page: BLS embargo lines, 'For release at' in each FOMC statement, BEA 'EMBARGOED UNTIL RELEASE AT' lines (several Personal Income and Outlays releases were at 10:00 a.m.). After building, the date and time of every non-estimated row were checked again against its source page automatically. FOMC press conferences: the page of each conference was confirmed to exist; its time is estimated."
+  },
+  "point_in_time": "A rescheduled row's original time of day is assumed to be its own time_local, because the sources state original dates only; a cancelled row's is the usual time of its event code in this file. Rows that never changed are treated as known for the whole coverage, since the publishers issue their schedules well ahead.",
+  "known_gaps": [
+    "Weekly claims: no release is in the Department of Labor's archive for the seven weeks 2025-10-02 to 2025-11-13 (the 2025 lapse in appropriations); no row is written for them and no original dates are guessed.",
+    "GDP second estimate of 2025-Q3: BEA replaced the advance and second estimates by one initial estimate on 2025-12-23 (row E0013 of version 1) and states no original date for the second estimate; no US_GDP_2ND row exists for 2025-Q3. The cancelled advance estimate (E0004) and its replacement (E0013) share (US_GDP_ADV, 2025-Q3); they are kept as version 1 has them.",
+    "FOMC: the 2025-08-22 notation vote (statement at 10:00 a.m.) is not a meeting and has no row. The 2021-06-01 start excludes the minutes of the April 2021 meeting (released 2021-05-19).",
+    "Retail sales: for 7 releases (reference months 2025-09 to 2026-03) the Census calendar shows only the date after the 2025 and 2026 schedule changes; the original dates are not stated, so they are recorded as scheduled, with a note, not as rescheduled.",
+    "Reschedules before the BLS yearly pages were last modified (2021-2024) and before the Census calendar pages were retrieved are not visible: those sources give the final schedule only. The BEA yearly schedules of 2021-2024 (Survey of Current Business, December issues) agree with the actual releases for every release checked.",
+    "Notice dates: see notice_date_local above.",
+    "Jobless claims after 2026-12-17: 2026-12-23 (Wednesday, stated by the publisher) and 2026-12-31 (a regular Thursday, time estimated).",
+    "2016-01-19 to 2021-05-31: High events only; Medium events (PPI, JOLTS, FOMC minutes, GDP second and third estimates, retail sales, jobless claims) start 2021-06-01.",
+    "BLS and BEA 2016-2021: the dates are those of the releases themselves (BLS archived releases, BEA archived release pages). A reschedule is visible only where the publisher said so; BEA's yearly schedules for 2019-2021 (Survey of Current Business) were compared and agree, except where a row says otherwise. No yearly BEA schedule for 2016-2018 was found, and the BLS archives give final dates only.",
+    "FOMC press conferences 2016-2018 were held only at the March, June, September and December meetings; there are rows only for those. Their time is the standard 2:30 p.m. (ESTIMATED TIME), as for later rows.",
+    "The cancelled scheduled FOMC meeting of 2020-03-17/18 has cancelled rows for its statement and press conference (as every 2019-2021 meeting had one); no notice date: the Fed's pages do not date the cancellation.",
+    "Personal Income and Outlays for February 2019: personal income came in the report of 2019-03-29 (row of reference period 2019-01); the release of February outlays and PCE prices was not traced, so no row has reference period 2019-02."
+  ],
+  "importance_coverage": {
+    "High": "2016-01-19 to 2026-12-31",
+    "Medium": "2021-06-01 to 2026-12-31 (rows of version 2026.12.18-2 only; no Medium events were added before 2021-06-01)"
+  },
+  "sources_2016_2021": {
+    "retrieved_on": "2026-12-22",
+    "by_code_and_year": {
+      "US_NFP": {
+        "2016": [
+          "https://www.bls.gov/bls/news-release/empsit.htm (archive index)",
+          "https://www.bls.gov/news.release/archives/empsit_MMDD2016.htm (each release; source_url of its row)"
+        ],
+        "2017": [
+          "https://www.bls.gov/bls/news-release/empsit.htm (archive index)",
+          "https://www.bls.gov/news.release/archives/empsit_MMDD2017.htm (each release; source_url of its row)"
+        ],
+        "2018": [
+          "https://www.bls.gov/bls/news-release/empsit.htm (archive index)",
+          "https://www.bls.gov/news.release/archives/empsit_MMDD2018.htm (each release; source_url of its row)"
+        ],
+        "2019": [
+          "https://www.bls.gov/bls/news-release/empsit.htm (archive index)",
+          "https://www.bls.gov/news.release/archives/empsit_MMDD2019.htm (each release; source_url of its row)"
+        ],
+        "2020": [
+          "https://www.bls.gov/bls/news-release/empsit.htm (archive index)",
+          "https://www.bls.gov/news.release/archives/empsit_MMDD2020.htm (each release; source_url of its row)"
+        ],
+        "2021": [
+          "https://www.bls.gov/bls/news-release/empsit.htm (archive index)",
+          "https://www.bls.gov/news.release/archives/empsit_MMDD2021.htm (each release; source_url of its row)"
+        ]
+      },
+      "US_CPI": {
+        "2016": [
+          "https://www.bls.gov/bls/news-release/cpi.htm (archive index)",
+          "https://www.bls.gov/news.release/archives/cpi_MMDD2016.htm (each release; source_url of its row)"
+        ],
+        "2017": [
+          "https://www.bls.gov/bls/news-release/cpi.htm (archive index)",
+          "https://www.bls.gov/news.release/archives/cpi_MMDD2017.htm (each release; source_url of its row)"
+        ],
+        "2018": [
+          "https://www.bls.gov/bls/news-release/cpi.htm (archive index)",
+          "https://www.bls.gov/news.release/archives/cpi_MMDD2018.htm (each release; source_url of its row)"
+        ],
+        "2019": [
+          "https://www.bls.gov/bls/news-release/cpi.htm (archive index)",
+          "https://www.bls.gov/news.release/archives/cpi_MMDD2019.htm (each release; source_url of its row)"
+        ],
+        "2020": [
+          "https://www.bls.gov/bls/news-release/cpi.htm (archive index)",
+          "https://www.bls.gov/news.release/archives/cpi_MMDD2020.htm (each release; source_url of its row)"
+        ],
+        "2021": [
+          "https://www.bls.gov/bls/news-release/cpi.htm (archive index)",
+          "https://www.bls.gov/news.release/archives/cpi_MMDD2021.htm (each release; source_url of its row)"
+        ]
+      },
+      "US_FOMC_STATEMENT": {
+        "2016": [
+          "https://www.federalreserve.gov/monetarypolicy/fomchistorical2016.htm",
+          "https://www.federalreserve.gov/newsevents/pressreleases/monetary2016MMDDa.htm (each statement)"
+        ],
+        "2017": [
+          "https://www.federalreserve.gov/monetarypolicy/fomchistorical2017.htm",
+          "https://www.federalreserve.gov/newsevents/pressreleases/monetary2017MMDDa.htm (each statement)"
+        ],
+        "2018": [
+          "https://www.federalreserve.gov/monetarypolicy/fomchistorical2018.htm",
+          "https://www.federalreserve.gov/newsevents/pressreleases/monetary2018MMDDa.htm (each statement)"
+        ],
+        "2019": [
+          "https://www.federalreserve.gov/monetarypolicy/fomchistorical2019.htm",
+          "https://www.federalreserve.gov/newsevents/pressreleases/monetary2019MMDDa.htm (each statement)"
+        ],
+        "2020": [
+          "https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm",
+          "https://www.federalreserve.gov/newsevents/pressreleases/monetary2020MMDDa.htm (each statement)"
+        ],
+        "2021": [
+          "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+          "https://www.federalreserve.gov/newsevents/pressreleases/monetary2021MMDDa.htm (each statement)"
+        ]
+      },
+      "US_FOMC_PRESSER": {
+        "2016": [
+          "https://www.federalreserve.gov/monetarypolicy/fomchistorical2016.htm",
+          "https://www.federalreserve.gov/monetarypolicy/fomcpresconf2016MMDD.htm (each press conference held)"
+        ],
+        "2017": [
+          "https://www.federalreserve.gov/monetarypolicy/fomchistorical2017.htm",
+          "https://www.federalreserve.gov/monetarypolicy/fomcpresconf2017MMDD.htm (each press conference held)"
+        ],
+        "2018": [
+          "https://www.federalreserve.gov/monetarypolicy/fomchistorical2018.htm",
+          "https://www.federalreserve.gov/monetarypolicy/fomcpresconf2018MMDD.htm (each press conference held)"
+        ],
+        "2019": [
+          "https://www.federalreserve.gov/monetarypolicy/fomchistorical2019.htm",
+          "https://www.federalreserve.gov/monetarypolicy/fomcpresconf2019MMDD.htm (each press conference held)"
+        ],
+        "2020": [
+          "https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm",
+          "https://www.federalreserve.gov/monetarypolicy/fomcpresconf2020MMDD.htm (each press conference held)"
+        ],
+        "2021": [
+          "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+          "https://www.federalreserve.gov/monetarypolicy/fomcpresconf2021MMDD.htm (each press conference held)"
+        ]
+      },
+      "US_GDP_ADV": {
+        "2016": [
+          "https://www.bea.gov/news/archive?field_related_product_target_id=451 (year 2016; archive index)",
+          "https://www.bea.gov/news/2016/<release> (each release; source_url of its row)"
+        ],
+        "2017": [
+          "https://www.bea.gov/news/archive?field_related_product_target_id=451 (year 2017; archive index)",
+          "https://www.bea.gov/news/2017/<release> (each release; source_url of its row)"
+        ],
+        "2018": [
+          "https://www.bea.gov/news/archive?field_related_product_target_id=451 (year 2018; archive index)",
+          "https://www.bea.gov/news/2018/<release> (each release; source_url of its row)"
+        ],
+        "2019": [
+          "https://www.bea.gov/news/archive?field_related_product_target_id=451 (year 2019; archive index)",
+          "https://www.bea.gov/news/2019/<release> (each release; source_url of its row)",
+          "https://apps.bea.gov/scb/issues/2018/12-december/1218-news-releases-2019.htm (yearly schedule)",
+          "https://www.bea.gov/news/blog/2019-01-28/bea-economic-reports-delayed",
+          "https://www.bea.gov/news/blog/2019-02-06/new-dates-set-gdp-personal-income-and-international-trade"
+        ],
+        "2020": [
+          "https://www.bea.gov/news/archive?field_related_product_target_id=451 (year 2020; archive index)",
+          "https://www.bea.gov/news/2020/<release> (each release; source_url of its row)",
+          "https://apps.bea.gov/scb/issues/2019/12-december/1219-news-releases-2020.htm (yearly schedule)"
+        ],
+        "2021": [
+          "https://www.bea.gov/news/archive?field_related_product_target_id=451 (year 2021; archive index)",
+          "https://www.bea.gov/news/2021/<release> (each release; source_url of its row)",
+          "https://apps.bea.gov/scb/issues/2020/12-december/1220-news-releases-2021.htm (yearly schedule)"
+        ]
+      },
+      "US_PCE": {
+        "2016": [
+          "https://www.bea.gov/news/archive?field_related_product_target_id=476 (year 2016; archive index)",
+          "https://www.bea.gov/news/2016/<release> (each release; source_url of its row)"
+        ],
+        "2017": [
+          "https://www.bea.gov/news/archive?field_related_product_target_id=476 (year 2017; archive index)",
+          "https://www.bea.gov/news/2017/<release> (each release; source_url of its row)"
+        ],
+        "2018": [
+          "https://www.bea.gov/news/archive?field_related_product_target_id=476 (year 2018; archive index)",
+          "https://www.bea.gov/news/2018/<release> (each release; source_url of its row)"
+        ],
+        "2019": [
+          "https://www.bea.gov/news/archive?field_related_product_target_id=476 (year 2019; archive index)",
+          "https://www.bea.gov/news/2019/<release> (each release; source_url of its row)",
+          "https://apps.bea.gov/scb/issues/2018/12-december/1218-news-releases-2019.htm (yearly schedule)",
+          "https://www.bea.gov/news/blog/2019-01-28/bea-economic-reports-delayed",
+          "https://www.bea.gov/news/blog/2019-02-06/new-dates-set-gdp-personal-income-and-international-trade",
+          "https://www.bea.gov/news/blog/2019-02-28/new-date-set-january-consumer-spending"
+        ],
+        "2020": [
+          "https://www.bea.gov/news/archive?field_related_product_target_id=476 (year 2020; archive index)",
+          "https://www.bea.gov/news/2020/<release> (each release; source_url of its row)",
+          "https://apps.bea.gov/scb/issues/2019/12-december/1219-news-releases-2020.htm (yearly schedule)"
+        ],
+        "2021": [
+          "https://www.bea.gov/news/archive?field_related_product_target_id=476 (year 2021; archive index)",
+          "https://www.bea.gov/news/2021/<release> (each release; source_url of its row)",
+          "https://apps.bea.gov/scb/issues/2020/12-december/1220-news-releases-2021.htm (yearly schedule)"
+        ]
+      }
+    },
+    "note": "Only the publishers' own sites were used (BLS, Federal Reserve Board, BEA), read in the built-in browser. MMDD stands for the release's month and day; each row's source_url is the exact page its date and time were read from."
+  },
+  "excluded_unscheduled_fomc": [
+    {
+      "date": "2019-10-04",
+      "what": "unscheduled meeting (conference call); its statement was released 2019-10-11 at 11:00 a.m. EDT",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20191011a.htm"
+    },
+    {
+      "date": "2020-03-02",
+      "what": "unscheduled meeting; statement 2020-03-03 at 10:00 a.m. EST and a press conference that day",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20200303a.htm"
+    },
+    {
+      "date": "2020-03-15",
+      "what": "unscheduled meeting (Sunday); statement at 5:00 p.m. EDT and a press conference that evening",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20200315a.htm"
+    },
+    {
+      "date": "2020-03-19, 2020-03-23, 2020-03-31, 2020-08-27",
+      "what": "notation votes (press releases, not meetings)",
+      "source": "https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm"
+    }
+  ],
+  "rows_2016_2021": {
+    "rows": 289,
+    "ids": "E2001-E2289",
+    "events_by_code_and_year": {
+      "US_CPI": {
+        "2016": 12,
+        "2017": 12,
+        "2018": 12,
+        "2019": 12,
+        "2020": 12,
+        "2021": 5
+      },
+      "US_FOMC_STATEMENT": {
+        "2016": 8,
+        "2017": 8,
+        "2018": 8,
+        "2019": 8,
+        "2020": 7,
+        "2021": 3
+      },
+      "US_GDP_ADV": {
+        "2016": 4,
+        "2017": 4,
+        "2018": 4,
+        "2019": 4,
+        "2020": 4,
+        "2021": 2
+      },
+      "US_PCE": {
+        "2016": 12,
+        "2017": 12,
+        "2018": 12,
+        "2019": 11,
+        "2020": 12,
+        "2021": 5
+      },
+      "US_NFP": {
+        "2016": 11,
+        "2017": 12,
+        "2018": 12,
+        "2019": 12,
+        "2020": 12,
+        "2021": 5
+      },
+      "US_FOMC_PRESSER": {
+        "2016": 4,
+        "2017": 4,
+        "2018": 4,
+        "2019": 8,
+        "2020": 7,
+        "2021": 3
+      }
+    },
+    "cancelled": [
+      "E2222",
+      "E2223"
+    ],
+    "rescheduled": [
+      "E2162",
+      "E2163",
+      "E2168"
+    ]
+  }
+}

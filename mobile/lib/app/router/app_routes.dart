@@ -20,6 +20,9 @@ abstract final class AppRoutes {
   static const String registration = '/register';
   static const String login = '/login';
 
+  /// الدخول بكود واتساب: خطوة الرقم (بعدها [otp] بـ `purpose=login`)
+  static const String loginWithCode = '/login/code';
+
   /// التحقق من البريد - `?email=`
   static const String otpVerification = '/otp';
 
@@ -28,10 +31,18 @@ abstract final class AppRoutes {
   static const String designSystem = '/dev/design-system';
 
   /// الشاشات المفتوحة بدون جلسة - أي مسار تاني محمي بالـ auth guard
-  static const Set<String> publicRoutes = {splash, welcome, registration, login, otpVerification, designSystem};
+  static const Set<String> publicRoutes = {
+    splash,
+    welcome,
+    registration,
+    login,
+    loginWithCode,
+    otpVerification,
+    designSystem,
+  };
 
   /// شاشات ما إلها معنى مع جلسة: المسجّل دخوله بيتحوّل منها للرئيسية
-  static const Set<String> signedOutOnly = {welcome, login, registration};
+  static const Set<String> signedOutOnly = {welcome, login, loginWithCode, registration};
 
   // ── التبويبات (كل واحد فرع بالـ shell) ─────────────────────
   static const String home = '/home';
@@ -64,6 +75,10 @@ abstract final class AppRoutes {
   /// R3: التحقق من رقم واتساب ([fromSettings] = من Password & security، الإنهاء = رجوع)
   static String otp(String phone, {bool fromSettings = false}) =>
       '$otpVerification?phone=${Uri.encodeQueryComponent(phone)}${fromSettings ? '&from=settings' : ''}';
+
+  /// كود الدخول بواتساب: `purpose=login`، و`resend` = ثواني إعادة الإرسال إذا الكود انبعت
+  static String otpLogin(String phone, {int? resendIn}) =>
+      '$otpVerification?phone=${Uri.encodeQueryComponent(phone)}&purpose=login${resendIn == null ? '' : '&resend=$resendIn'}';
 
   /// G2: شاشة الأداة انحذفت (الـ Home هو شاشة الذهب). أي مسار قديم ليها
   /// (`/<tab>/market/<symbol>`، `/market/...`: رابط، إشعار قديم) → `/home`، ولا
@@ -104,6 +119,13 @@ abstract final class AppRoutes {
   static const String coach = '$signals/coach';
   static String coachSession(String sessionId) => '$coach/${_segment(sessionId)}';
 
+  /// MOBILE-TRADER-REPORT: "صفقاتي" (التقارير المحفوظة)، التحليل، وتقرير محفوظ
+  /// (`?fresh=1` = انحفظ هلق بعد التحليل)
+  static const String myTrades = '$signals/my-trades';
+  static const String traderAnalysis = '$myTrades/analyse';
+  static String traderReport(String reportId, {bool fresh = false}) =>
+      '$myTrades/${_segment(reportId)}${fresh ? '?fresh=1' : ''}';
+
   /// R7c: مختبر الاستراتيجيات (استراتيجيات الخادم الجاهزة) ونتيجة اختبار منه
   static const String strategyLab = '$signals/strategy-lab';
   static String backtestResult(String backtestId) => '$strategyLab/backtests/${_segment(backtestId)}';
@@ -113,6 +135,13 @@ abstract final class AppRoutes {
   static String customStrategyEdit(String strategyId) => '$strategyLab/custom/${_segment(strategyId)}/edit';
 
   static const String notifications = '$home/notifications';
+
+  /// MOBILE-CALENDAR: التقويم الاقتصادي (من كرت الـ Home) وتفاصيل حدث منه
+  static const String calendar = '$home/calendar';
+  static String calendarEvent(String eventKey) => '$calendar/${_segment(eventKey)}';
+
+  /// MOBILE-VOLATILITY: حركة الذهب المتوقعة اليوم (من كرت الـ Home)
+  static const String volatility = '$home/volatility';
 
   static String newsDetail(String articleId) => '$community/news/${_segment(articleId)}';
 

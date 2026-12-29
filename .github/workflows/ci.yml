@@ -59,7 +59,9 @@ jobs:
       - name: Dependency audit (pip-audit)
         run: |
           pip install pip-audit
-          pip-audit --skip-editable --progress-spinner off
+          # GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940): Pillow 13.0.0, ImageMath divide / modulo. No fixed
+          # release yet and nothing here uses ImageMath. Remove once Pillow ships a fix.
+          pip-audit --skip-editable --progress-spinner off --ignore-vuln GHSA-rr9w-vmjp-9cg9
       - name: Static security analysis (bandit; fails on high severity)
         run: |
           pip install bandit

@@ -137,16 +137,32 @@ class CachedNotifications extends Table {
   Set<Column> get primaryKey => {owner, language, id};
 }
 
+/// MOBILE-CALENDAR: آخر جواب تقويم اقتصادي لكل طلب ([key] = `events:<طلب>` أو
+/// `history:<event_key>`). [payload] = JSON بشكل الـ API. مش خاص بمستخدم.
+@DataClassName('CachedCalendarRow')
+class CachedCalendar extends Table {
+  TextColumn get key => text()();
+
+  TextColumn get payload => text()();
+
+  /// ms UTC
+  IntColumn get savedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
 /// مفاتيح [CacheMeta] الخاصة بمستخدم بتبلّش هيك (بتنمسح مع تسجيل الخروج)
 const String kUserMetaPrefix = 'user:';
 
-@DriftDatabase(tables: [CachedQuotes, CachedCandles, CacheMeta, CachedSignals, CachedNews, CachedNotifications])
+@DriftDatabase(tables: [CachedQuotes, CachedCandles, CacheMeta, CachedSignals, CachedNews, CachedNotifications, CachedCalendar])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   /// 1 = H5a (أسعار، شموع، meta). 2 = H5b (+ إشارات، أخبار، إشعارات).
+  /// 3 = MOBILE-CALENDAR (+ التقويم الاقتصادي).
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -159,6 +175,7 @@ class AppDatabase extends _$AppDatabase {
               await m.createTable(cachedNews);
               await m.createTable(cachedNotifications);
             }
+            if (from < 3) await m.createTable(cachedCalendar);
             return;
           }
           // نسخة مش معروفة (أو رجوع لنسخة أقدم): كاش، فمنبنيه من جديد

@@ -1,0 +1,2 @@
+Flag rate (%) of each detector per archetype, pure training traders: score_v2 provisional thresholds (grey, as stored by the dataset build) and score_v3 calibrated (blue).
+The archetype is not the ground truth (the generator parameters are; see generator.md); this shows where each version flags. Informational.

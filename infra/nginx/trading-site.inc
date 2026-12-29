@@ -67,6 +67,21 @@ location /api/v1/analysis/chart-image {
     proxy_pass $backend;
 }
 
+# trader report evaluation (docs/ai-contract.md section 15): an MT5 History Report up to 20 MB
+# (21m with the multipart overhead), forwarded to ai-service and analysed synchronously (the
+# backend waits up to 90 s). Streamed to the backend as it arrives, never buffered to a temp
+# file here (request or response): the report is not written anywhere. The proxy headers and
+# security headers are inherited from the server level, as for /api/.
+location = /api/v1/me/trader/evaluate {
+    proxy_http_version 1.1;
+    client_max_body_size 21m;
+    proxy_read_timeout 120s;
+    proxy_send_timeout 120s;
+    proxy_request_buffering off;
+    proxy_max_temp_file_size 0;
+    proxy_pass $backend;
+}
+
 # economic-calendar history upload (admin, CSV up to 50 MB, docs/economic-calendar.md):
 # buffered to disk here, then imported in batches by the backend (minutes, not seconds)
 location = /api/v1/admin/calendar/import {

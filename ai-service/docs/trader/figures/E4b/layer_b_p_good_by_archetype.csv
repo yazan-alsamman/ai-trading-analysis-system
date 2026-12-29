@@ -1,0 +1,9 @@
+by,model,group,n,base_rate,mean_p,auc,brier,log_loss
+archetype,logistic,conservative,222,0.6577,0.6234,0.7354,0.1897,0.5794
+archetype,logistic,disciplined,229,0.7555,0.6221,0.8663,0.1416,0.4315
+archetype,logistic,aggressive,239,0.6109,0.5221,0.8979,0.1337,0.4198
+archetype,logistic,gambler,218,0.1284,0.0852,0.8977,0.0861,0.2713
+archetype,logistic,revenge,221,0.5113,0.4176,0.831,0.1791,0.5778
+archetype,logistic,martingale,230,0.1913,0.1988,0.7032,0.1505,0.468
+archetype,logistic,overtrader,234,0.2564,0.1842,0.8014,0.1479,0.4833
+archetype,logistic,novice,225,0.0489,0.0868,0.8849,0.0416,0.1526

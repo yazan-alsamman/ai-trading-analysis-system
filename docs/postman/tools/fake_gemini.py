@@ -7,7 +7,10 @@ It answers ``generateContent`` with a fixed analysis of ``samples/chart_sample.p
 requested language, and ``is_chart: false`` for an image of one colour
 (``samples/not_a_chart.png``). A request without an image is the AI assistant chat
 (docs/ai-chat.md): it answers a fixed text in the language asked for (a TRIAD one when the
-prompt carries TRIAD context). It never sees a real key.
+prompt carries TRIAD context). A ``<message>`` without an image is the Signal BS Detector
+(docs/signal-detector.md): the capture's gold signal gets a grounded extraction, any other
+message one with an invented stop loss (so the backend falls back to its rules). It never sees
+a real key.
 
     python docs/postman/tools/fake_gemini.py [--port 8765]
 """
@@ -72,6 +75,34 @@ TRIAD_CHAT = {
 }
 
 
+# the Signal BS Detector's capture body (spec.py, signal_detector): every value is in the text
+SIGNAL = {
+    "symbol": "XAUUSD",
+    "direction": "BUY",
+    "entry_price": 4120,
+    "entry_zone": None,
+    "stop_loss": 4105,
+    "take_profits": [4126, 4135],
+    "has_open_or_trailing_sl": False,
+    "hype_phrases": ["مضمونة 100%", "VIP"],
+    "is_pure_advertisement": False,
+}
+
+
+def signal_extraction(text: str) -> dict:
+    if "@ 4120" in text:
+        return SIGNAL
+    # an invented stop loss: refused by the backend's grounding check
+    return {
+        **SIGNAL,
+        "direction": "SELL",
+        "entry_price": None,
+        "stop_loss": 4999,
+        "take_profits": [],
+        "hype_phrases": [],
+    }
+
+
 def analysis(language: str, is_chart: bool) -> dict:
     if not is_chart:
         return {"is_chart": False}
@@ -122,7 +153,9 @@ class Handler(BaseHTTPRequestHandler):
             )  # the SDK sends url-safe, unpadded
             pixels = Image.open(io.BytesIO(base64.urlsafe_b64decode(data))).convert("RGB")
             is_chart = any(lo != hi for lo, hi in pixels.getextrema())
-        if image is None:  # the assistant chat: plain text
+        if image is None and "<message>" in text:  # the Signal BS Detector
+            reply, tokens = json.dumps(signal_extraction(text), ensure_ascii=False), (640, 88)
+        elif image is None:  # the assistant chat: plain text
             chat_language = "ar" if "Answer language: Arabic" in text else "en"
             texts = TRIAD_CHAT if "TRIAD context." in text else CHAT
             reply, tokens = texts[chat_language], (1180, 96)

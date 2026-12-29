@@ -20,12 +20,26 @@ import '../widgets/auth_scaffold.dart';
 /// `resend_in` / Retry-After، وبعد النجاح خطوة تأكيد واضحة. ما بتسكّر على
 /// المستخدم أبدًا: الأخطاء بتطلع كرسالة و"Skip for now" دايمًا موجود.
 /// من Create account → الرئيسية؛ من Password & security ([fromSettings]) → رجوع.
+///
+/// [OtpPurpose.login] (الدخول بكود واتساب): نفس المربعات والعدّاد واللصق
+/// والإرسال التلقائي، بس الكود بيدخّل (`/auth/otp/login`) وبعدها الرئيسية
+/// والـ stack بيتفضّى (متل الدخول بكلمة السر). ما في "Skip": في "Change number".
 class OtpVerificationScreen extends ConsumerStatefulWidget {
-  const OtpVerificationScreen({super.key, required this.phone, this.fromSettings = false});
+  const OtpVerificationScreen({
+    super.key,
+    required this.phone,
+    this.fromSettings = false,
+    this.purpose = OtpPurpose.verifyPhone,
+    this.sentResendIn,
+  });
 
   /// E.164 (منظّف بـ Validators.normalizePhone)
   final String phone;
   final bool fromSettings;
+  final OtpPurpose purpose;
+
+  /// الكود انبعت من خطوة الرقم: ثواني إعادة الإرسال (null = الشاشة بتطلب كود)
+  final int? sentResendIn;
 
   @override
   ConsumerState<OtpVerificationScreen> createState() => _OtpVerificationScreenState();
@@ -37,14 +51,18 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
   Timer? _timer;
   bool _showIncomplete = false;
 
-  OtpViewModel get _vm => ref.read(otpViewModelProvider(widget.phone).notifier);
+  OtpTarget get _target => (phone: widget.phone, purpose: widget.purpose, sentResendIn: widget.sentResendIn);
+
+  OtpViewModel get _vm => ref.read(otpViewModelProvider(_target).notifier);
+
+  bool get _login => widget.purpose == OtpPurpose.login;
 
   @override
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _vm.tick());
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _vm.send();
+      if (mounted && _vm.needsFirstSend) _vm.send();
     });
   }
 
@@ -73,6 +91,12 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
     }
     FocusScope.of(context).unfocus();
     final ok = await _vm.verify(_code.text);
+    if (ok && _login && mounted) {
+      // نفس الدخول بكلمة السر: الرئيسية والـ stack بيتفضّى (تسجيل جهاز الإشعارات
+      // بيصير بالـ shell: PushRegistrationScope)
+      context.pushHomeAndClearStack();
+      return;
+    }
     if (!ok && mounted) {
       // رمز غلط أو منتهي: منفضّي المربعات (إعادة الإرسال بتضل متاحة)
       _code.clear();
@@ -93,8 +117,9 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final otp = ref.watch(otpViewModelProvider(widget.phone));
-    final verified = otp.step == OtpStep.verified;
+    final otp = ref.watch(otpViewModelProvider(_target));
+    // بالدخول ما في خطوة نجاح: الشاشة بتضل "عم يتحقق" لحد ما تطلع الرئيسية
+    final verified = otp.step == OtpStep.verified && !_login;
 
     return PopScope(
       // بعد التحقق ما في رجوع لشاشة الرمز - بس "Continue"
@@ -118,7 +143,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
   Widget _entry(BuildContext context, OtpState otp) {
     final l10n = AppLocalizations.of(context)!;
     final c = context.colors;
-    final verifying = otp.step == OtpStep.verifying;
+    final verifying = otp.step == OtpStep.verifying || otp.step == OtpStep.verified;
     final sending = otp.step == OtpStep.sending;
     final seconds = otp.resendIn;
     final time = '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
@@ -130,7 +155,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
       children: [
         AuthHeader(
           icon: Icons.chat_outlined,
-          title: l10n.otpTitle,
+          title: _login ? l10n.otpLoginCodeTitle : l10n.otpTitle,
           subtitle: l10n.otpBody,
           emphasis: widget.phone,
         ),
@@ -169,7 +194,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
               ],
               const SizedBox(height: AppSpacing.xl),
               AppButton(
-                label: l10n.otpVerify,
+                label: _login ? l10n.logIn : l10n.otpVerify,
                 expand: true,
                 loading: verifying,
                 onPressed: sending ? null : _verify,
@@ -193,22 +218,34 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                   child: Text(l10n.otpResend),
                 ),
         ),
-        // ولا مرة بيسكّر على المستخدم: التخطي دايمًا متاح
-        Center(
-          child: TextButton(
-            onPressed: verifying ? null : _leave,
-            style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTap, AppSizes.minTap)),
-            child: Text(l10n.otpSkip),
+        if (_login) ...[
+          // رقم غلط؟ رجوع لخطوة الرقم (الخادم ما بيقول إذا الرقم إلو حساب)
+          Center(
+            child: TextButton(
+              onPressed: verifying ? null : () => Navigator.of(context).maybePop(),
+              style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTap, AppSizes.minTap)),
+              child: Text(l10n.otpLoginChangeNumber),
+            ),
           ),
-        ),
-        Text(l10n.otpSkipNote, style: context.textTheme.bodySmall, textAlign: TextAlign.center),
+          Text(l10n.otpLoginNote, style: context.textTheme.bodySmall, textAlign: TextAlign.center),
+        ] else ...[
+          // ولا مرة بيسكّر على المستخدم: التخطي دايمًا متاح
+          Center(
+            child: TextButton(
+              onPressed: verifying ? null : _leave,
+              style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTap, AppSizes.minTap)),
+              child: Text(l10n.otpSkip),
+            ),
+          ),
+          Text(l10n.otpSkipNote, style: context.textTheme.bodySmall, textAlign: TextAlign.center),
+        ],
       ],
     );
   }
 
   /// الرسالة: "الرمز ما انبعت" + السبب إذا الطلب نفسه فشل
   String _errorText(AppLocalizations l10n, OtpState otp) {
-    final reason = authErrorText(l10n, otp.error, AuthAction.phone);
+    final reason = authErrorText(l10n, otp.error, _login ? AuthAction.loginCode : AuthAction.phone);
     final error = otp.error;
     final codeRequestFailed = !otp.codeSent && !(error is ApiException && error.code == 'invalid_code');
     return codeRequestFailed ? '${l10n.otpNotSent} $reason' : reason;

@@ -1,0 +1,2 @@
+Width of the final score bootstrap band on validation by history length under the E4b rule (grey, weekday-matched days only) and the E4c rule (blue, days pooled when a weekday has a single trading day, no band under 3 trading days): quartiles and median (left), share of traders with a band under 1 point (right).
+Validation, 1,818 traders, 500 resamples each. The E4c bands also use the offset-corrected Layer B, so the final scores differ slightly. CSV: also the share with a null band and the share resampled from pooled days.

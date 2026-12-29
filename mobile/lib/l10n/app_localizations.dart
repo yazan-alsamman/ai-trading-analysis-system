@@ -1106,6 +1106,17 @@ class AppLocalizations {
       'otpSending': 'Sending the code on WhatsApp…',
       'otpNotSent': 'The code wasn’t sent.',
       'otpSkipNote': 'You can verify it later in Password & security.',
+      'loginWithCode': 'Sign in with a WhatsApp code',
+      'loginCodeTitle': 'Sign in with WhatsApp',
+      'loginCodeSubtitle': 'We’ll send a 5-digit code to the WhatsApp number verified on your account.',
+      'loginCodePhoneLabel': 'WhatsApp number',
+      'loginCodeSend': 'Send code',
+      'loginCodeSendIn': 'Send code in {time}',
+      'loginCodeUsePassword': 'Use email and password',
+      'otpLoginCodeTitle': 'Enter your sign-in code',
+      'otpLoginChangeNumber': 'Change number',
+      'otpLoginNote': 'The code arrives on WhatsApp only if this number is verified on an account.',
+      'otpLoginUnavailable': 'Sign-in with a WhatsApp code isn’t available right now. Log in with your email and password.',
       'whatsappTitle': 'WhatsApp number',
       'whatsappIntro': 'Optional. A verified number lets the app send you codes on WhatsApp.',
       'whatsappNotAdded': 'Not added',
@@ -1624,6 +1635,476 @@ class AppLocalizations {
       'unitDays': '{n} days',
       'unitPricePerMonth': '{amount} / month',
       'unitPricePerYear': '{amount} / year',
+      // MOBILE-TRADER-REPORT l10n (engine labels from ai-service/app/trader/config/narrative_v1.toml)
+      'trTitle': 'Analyse my trades',
+      'trLinkHint': 'Upload your MT5 history report and see how you trade',
+      'trLinkOpen': 'Analyse my trades. Opens your saved reports',
+      'trListTitle': 'My trades',
+      'trListIntro': 'Upload the History report you export from MT5. We analyse your gold trades and show a trader report. Reports are saved on this phone only.',
+      'trNewAnalysis': 'Analyse a new report',
+      'trHowToExport': 'How to export the report from MT5',
+      'trSavedReports': 'Saved on this phone',
+      'trSwipeHint': 'Swipe a report to delete it.',
+      'trDeleteAction': 'Delete report',
+      'trDeleted': 'Report deleted',
+      'trEmptyTitle': 'No reports yet',
+      'trEmptyBody': 'Export your History report from MT5, then analyse it here.',
+      'trListError': 'Your saved reports couldn\'t be read.',
+      'trAnalysedOn': 'Analysed {date}',
+      'trWithheld': 'Withheld',
+      'trNoScore': 'No score',
+      'trGrade': 'Grade {grade}',
+      'trPeriod': '{from} – {to}',
+      'trPeriodUnknown': 'Period not known',
+      'trHelpTitle': 'Export your History report',
+      'trHelpIntro': 'The analysis needs the History report file from MetaTrader 5, as HTML or Excel (.xlsx).',
+      'trHelpDesktopTitle': 'On a computer (MT5 desktop)',
+      'trHelpDesktop1': 'Open the Toolbox (Ctrl+T) and choose the History tab.',
+      'trHelpDesktop2': 'Right-click the list and choose Positions.',
+      'trHelpDesktop3': 'Right-click again and pick the period, for example All History.',
+      'trHelpDesktop4': 'Right-click, choose Report, then HTML or Open XML (MS Office Excel 2007).',
+      'trHelpDesktop5': 'Save the file and send it to your phone, for example by email or cloud storage.',
+      'trHelpMobileTitle': 'On this phone',
+      'trHelpMobile1': 'The MT5 mobile app can\'t save this report as a file. Export it on a computer, or ask your broker for the History report file.',
+      'trHelpMobile2': 'Save the file in Files, Downloads or your cloud drive.',
+      'trHelpMobile3': 'Tap “Analyse a new report” and choose the file.',
+      'trHelpNote': 'Files up to {size}. Only gold trades are analysed. The file is not stored on our servers.',
+      'trFileWrongType': 'Choose an .html, .htm or .xlsx file exported from MT5.',
+      'trFileNotReport': 'This file doesn\'t look like an MT5 report.',
+      'trFileUnreadable': 'The file couldn\'t be read. Try again or choose another file.',
+      'trConfirmTitle': 'Analyse this report?',
+      'trConfirmNotStored': 'Your report is not stored on our servers.',
+      'trConfirmSavedHere': 'The result is saved on this phone only.',
+      'trConfirmGoldOnly': 'Only gold ({symbol}) is analysed.',
+      'trConfirmDuration': 'The analysis can take up to a minute.',
+      'trAnalyse': 'Analyse',
+      'trAnalysingTitle': 'Analysing',
+      'trStepUploading': 'Uploading…',
+      'trStepAnalysing': 'Analysing, this can take up to a minute',
+      'trAnalysingNote': 'You can cancel at any time. Nothing is saved until the report is ready.',
+      'trNoFileTitle': 'No file chosen',
+      'trPickAnother': 'Choose another file',
+      'trBackToList': 'Back to my trades',
+      'trSaveFailed': 'The report was analysed but couldn\'t be saved on this phone.',
+      'trErrTitle': 'Analysis failed',
+      'trErrFileTitle': 'This file can\'t be analysed',
+      'trErrOfflineTitle': 'You\'re offline',
+      'trErrUnavailableTitle': 'Analysis not available',
+      'trErrBusyTitle': 'Service busy',
+      'trErrNotConfigured': 'Trade analysis isn\'t available right now.',
+      'trErrInvalid': 'The upload wasn\'t accepted. Choose the file again.',
+      'trErrTooLarge': 'The file is too large. The limit is {size}.',
+      'trErrUnsupported': 'This isn\'t a readable MT5 History report (.html, .htm or .xlsx).',
+      'trErrBusy': 'Every analysis slot is busy. Try again shortly.',
+      'trErrBusyWait': 'Every analysis slot is busy. Try again in {time}.',
+      'trErrAnalysisTimeout': 'The analysis took too long. Try again later.',
+      'trErrFailed': 'The report couldn\'t be analysed.',
+      'trErrUnavailable': 'The analysis service can\'t be reached right now.',
+      'trErrSession': 'Your session ended. Sign in again.',
+      'trErrForbidden': 'Your account can\'t use this feature.',
+      'trErrOffline': 'Nothing was sent. Connect and try again.',
+      'trErrTimeout': 'The connection took too long.',
+      'trErrGeneric': 'Something went wrong.',
+      'trReportTitle': 'Trader report',
+      'trSavedNotice': 'Saved on this phone. You\'ll find it in My trades.',
+      'trReportMissingTitle': 'Report not found',
+      'trReportMissingBody': 'It may have been deleted from this phone.',
+      'trFinalScore': 'Final score',
+      'trRuleScore': 'Rule score',
+      'trFinalScoreSpoken': '{score} out of 100, grade {grade}',
+      'trRuleScoreSpoken': '{score} out of 100',
+      'trBand': 'Confidence band {low} to {high}',
+      'trNoBand': 'No confidence band for this history',
+      'trConfidenceLow': 'Low confidence: fewer than {n} closed trades',
+      'trConfidenceFull': 'Full confidence',
+      'trWithheldTitle': 'Final score withheld',
+      'trWithheldBody': 'Price data was missing for part of this history, so the outcome and final scores aren\'t given. The rule score is still valid.',
+      'trPriceCoverage': 'Trades with price data: {pct}',
+      'trNotScoredTitle': 'Not enough trades for a score',
+      'trNotScoredBody': 'A score needs at least {n} closed gold trades in the report.',
+      'trNotScoredOther': 'No final score could be computed for this history.',
+      'trRuleScoreLine': 'Rule score {score}',
+      'trOutcomeScoreLine': 'Outcome score {score}',
+      'trTradesCount': '{n} closed gold trades',
+      'trAxisUnavailable': 'Not available',
+      'trAxisOther': 'Other part of the score',
+      'trTypeTitle': 'Trader type',
+      'trTypeProbability': 'Probability {pct}',
+      'trTypeClosest': 'Closest: {type} ({pct})',
+      'trUnclear': 'Unclear',
+      'trUnclearLow': 'No type has a high enough probability.',
+      'trUnclearOod': 'This history is unlike the histories the model learned from.',
+      'trUnclearOther': 'The type isn\'t clear for this history.',
+      'trTypeInsufficient': 'The trader type needs at least {n} closed trades.',
+      'trTypeNoPrices': 'Estimated without price features.',
+      'trStyleChange': 'Your recent trades look more like {recent} than your earlier ones ({early}).',
+      'trTypeNote': 'Estimated by a model trained on simulated traders.',
+      'trShowTypes': 'Show all 8 types',
+      'trHideTypes': 'Hide the types',
+      'trTypeMixed': 'Mixed profile',
+      'trTypeOther': 'Other type',
+      'trWeakTitle': 'Weak points',
+      'trWeakNone': 'No weak point passed the tests for this history.',
+      'trWeakNotAssessed': 'Weak points need at least {n} closed trades.',
+      'trWeakOther': 'A pattern in your trades',
+      'trEvidenceTrades': '{n} trades',
+      'trEvidenceNet': 'net {amount}',
+      'trShareOfStart': '{pct} of the starting balance',
+      'trMeanR': 'Average {r} per trade, against {rest} for your other trades',
+      'trModelPoints': 'Lowers your outcome score by about {points} points compared with the average training trader.',
+      'trSkipTitle': 'Without these trades (hindsight estimate)',
+      'trBalanceChange': 'Final balance {after} instead of {before}',
+      'trDrawdownChange': 'Largest drawdown {after} instead of {before}',
+      'trSkipProfitable': 'These trades were profitable overall, so skipping them wouldn\'t help.',
+      'trSkipNoBalance': 'Not computed: the report has no starting balance.',
+      'trHindsightNote': 'Estimates for chosen trades are made after the fact, so they overstate the gain.',
+      'trDetectorStatus': '{detector}: {status}',
+      'trValidated': 'validated',
+      'trValidatedCaveat': 'validated with a caveat',
+      'trExperimental': 'experimental',
+      'trValidationOther': 'check status unknown',
+      'trCaveatLowRecall': 'may miss some cases',
+      'trCaveatFalsePositives': 'may flag some cases by mistake',
+      'trCaveatNotValidated': 'not validated yet',
+      'trCaveatOther': 'read with care',
+      'trDetectorOther': 'A pattern check',
+      'trPossibleSign': 'A possible sign, not a certain finding.',
+      'trSessionOther': 'one trading session',
+      'trWeekdayOther': 'one weekday',
+      'trNarrativeTitle': 'Explanation',
+      'trNarrativeByModel': 'Written by a language model from this report\'s numbers.',
+      'trNarrativeTemplate': 'Written from a fixed template using this report\'s numbers.',
+      'trFallbackTimeout': 'The language model took too long, so a fixed template was used.',
+      'trFallbackError': 'The language model wasn\'t available, so a fixed template was used.',
+      'trFallbackRejected': 'The language model\'s text didn\'t pass the checks, so a fixed template was used.',
+      'trNarrativeDisclosure': 'This explanation is written by an external language-model service. No account identifiers are sent to it.',
+      'trWhatIfTitle': 'What if',
+      'trNetChange': 'Net result {after} instead of {before}',
+      'trTradesAffected': '{n} trades affected',
+      'trWhatIfTooFew': 'Not computed: too few trades.',
+      'trWhatIfUnavailable': 'Not available for this history.',
+      'trWhatIfNote': 'Estimates: your other trades are assumed unchanged.',
+      'trWarningsTitle': 'About the data',
+      'trNoWarnings': 'No data problems were found.',
+      'trOtherSymbols': '{n} trades on instruments other than {symbol} were not analysed.',
+      'trInsufficientEvidence': '{n} items couldn\'t be assessed ({sources}).',
+      'trListSeparator': ', ',
+      'trSourceProfile': 'trading profile',
+      'trSourceRules': 'rules',
+      'trSourceContext': 'market context',
+      'trSourceOther': 'other',
+      'trBalanceMismatch': 'The report\'s balance doesn\'t exactly match the sum of its deals.',
+      'trIssueOther': 'A note about the report\'s data.',
+      'trAboutTitle': 'About this report',
+      'trPeriodLine': 'Period: {period}',
+      'trAccountLine': 'Account {account}',
+      'trSavedOnPhone': 'Saved on this phone only. The original file was not kept.',
+      'trEngineLine': 'Engine {version}',
+      'unitMegabytes': '{n} MB',
+      'unitSeconds': '{n} seconds',
+      'tr.type.conservative': 'Conservative',
+      'tr.type.disciplined': 'Disciplined',
+      'tr.type.aggressive': 'Aggressive',
+      'tr.type.gambler': 'Gambler',
+      'tr.type.revenge': 'Revenge',
+      'tr.type.martingale': 'Martingale',
+      'tr.type.overtrader': 'Overtrader',
+      'tr.type.novice': 'Novice',
+      'tr.axis.risk': 'Risk management',
+      'tr.axis.discipline': 'Discipline',
+      'tr.axis.psychology': 'Trading psychology',
+      'tr.axis.entry_quality': 'Entry quality',
+      'tr.axis.performance': 'Performance and edge',
+      'tr.session.asia': 'the Asia session',
+      'tr.session.london': 'the London session',
+      'tr.session.london_new_york_overlap': 'the London and New York overlap',
+      'tr.session.new_york': 'the New York session',
+      'tr.session.late': 'the late session',
+      'tr.weekday.mon': 'Monday',
+      'tr.weekday.tue': 'Tuesday',
+      'tr.weekday.wed': 'Wednesday',
+      'tr.weekday.thu': 'Thursday',
+      'tr.weekday.fri': 'Friday',
+      'tr.weekday.sat': 'Saturday',
+      'tr.weekday.sun': 'Sunday',
+      'tr.detector.revenge': 'Bursts of rushed trading after losses',
+      'tr.detector.martingale': 'Raising size after losses',
+      'tr.detector.grid': 'Grid-style stacking of positions',
+      'tr.detector.overtrading': 'Trading far more often than usual',
+      'tr.detector.tilt': 'Emotional trading after a run of losses',
+      'tr.detector.no_stop': 'Trading without a stop loss',
+      'tr.detector.stop_moved_away': 'Moving the stop loss further away',
+      'tr.label.seg_session': 'Trades in {session}',
+      'tr.advice.seg_session': 'Review your trades in {session} and consider trading less in that session.',
+      'tr.label.seg_weekday': 'Trades on {weekday}',
+      'tr.advice.seg_weekday': 'Review your trades on {weekday} and consider trading less on that day.',
+      'tr.label.seg_direction_long': 'Long trades',
+      'tr.advice.seg_direction_long': 'Review your long trades on their own and check that they follow your trading plan.',
+      'tr.label.seg_direction_short': 'Short trades',
+      'tr.advice.seg_direction_short': 'Review your short trades on their own and check that they follow your trading plan.',
+      'tr.label.seg_after_loss': 'Trades opened soon after a loss',
+      'tr.advice.seg_after_loss': 'Take a break after a loss before opening the next trade.',
+      'tr.label.seg_news': 'Trades opened around news releases',
+      'tr.advice.seg_news': 'Avoid opening trades in the minutes around major news releases.',
+      'tr.label.seg_trend_aligned': 'Trades with the recent trend',
+      'tr.advice.seg_trend_aligned': 'Review the timing of your trades that follow the recent trend.',
+      'tr.label.seg_trend_counter': 'Trades against the recent trend',
+      'tr.advice.seg_trend_counter': 'Be more selective with trades against the recent trend.',
+      'tr.label.seg_hold_scalper': 'Very short trades',
+      'tr.advice.seg_hold_scalper': 'Review your very short trades; costs weigh more heavily on them.',
+      'tr.label.seg_hold_intraday': 'Trades held within the day',
+      'tr.advice.seg_hold_intraday': 'Review your trades held within the day and check your exit plan for them.',
+      'tr.label.seg_hold_swing': 'Trades held over several days',
+      'tr.advice.seg_hold_swing': 'Review the trades you hold for several days, including their overnight costs.',
+      'tr.label.seg_volume_above_median': 'Trades larger than your usual size',
+      'tr.advice.seg_volume_above_median': 'Keep your trade size close to your usual size.',
+      'tr.label.seg_volume_at_or_below_median': 'Trades at or below your usual size',
+      'tr.advice.seg_volume_at_or_below_median': 'Review your smaller trades and check that they follow your trading plan.',
+      'tr.label.seg_day_after_large_loss': 'Trades on the day after a large loss',
+      'tr.advice.seg_day_after_large_loss': 'After a large loss, trade less on the next day or take the day off.',
+      'tr.label.seg_weekend_hold': 'Trades held over the weekend',
+      'tr.advice.seg_weekend_hold': 'Decide in advance whether to hold trades over the weekend.',
+      'tr.label.seg_with_initial_stop': 'Trades with an initial stop loss',
+      'tr.advice.seg_with_initial_stop': 'Review where you place your stop loss so that it is not too tight for normal moves.',
+      'tr.label.seg_no_initial_stop': 'Trades without an initial stop loss',
+      'tr.advice.seg_no_initial_stop': 'Place a stop loss on every trade when you open it.',
+      'tr.label.det_emotional_burst': 'Bursts of rushed trading after losses',
+      'tr.advice.det_emotional_burst': 'After a loss, pause before the next trade and keep to your usual size.',
+      'tr.label.det_martingale': 'Raising size after losses',
+      'tr.advice.det_martingale': 'Do not increase your trade size to recover earlier losses.',
+      'tr.label.det_grid': 'Grid-style stacking of positions',
+      'tr.advice.det_grid': 'Avoid adding positions at fixed steps while earlier ones are losing.',
+      'tr.label.det_overtrading': 'Trading far more often than usual',
+      'tr.advice.det_overtrading': 'Set a daily limit on the number of trades and keep to it.',
+      'tr.label.det_no_stop': 'Trading without a stop loss',
+      'tr.advice.det_no_stop': 'Place a stop loss on every trade when you open it.',
+      'tr.label.det_stop_moved_away': 'Moving the stop loss further away',
+      'tr.advice.det_stop_moved_away': 'Do not move your stop loss further away once a trade is open.',
+      'tr.label.whatif_fixed_1pct_risk': 'A fixed {risk_pct} risk per trade',
+      'tr.advice.whatif_fixed_1pct_risk': 'Risk a fixed {risk_pct} of your balance on each trade.',
+      'tr.label.whatif_no_trade_30min_after_loss': 'No new trade within {minutes} minutes after a loss',
+      'tr.advice.whatif_no_trade_30min_after_loss': 'Wait {minutes} minutes after a loss before opening a new trade.',
+      'tr.featureLabel.no_sl_rate': 'Trades without a stop loss',
+      'tr.featureAdvice.no_sl_rate': 'Place a stop loss on every trade when you open it.',
+      'tr.featureLabel.risk_pct_median': 'Risk on a typical trade',
+      'tr.featureAdvice.risk_pct_median': 'Lower the share of your balance you risk on a typical trade.',
+      'tr.featureLabel.risk_pct_p95': 'Risk on your largest trades',
+      'tr.featureAdvice.risk_pct_p95': 'Keep your largest trades within the same risk limit as the rest.',
+      'tr.featureLabel.max_loss_pct': 'Largest single loss',
+      'tr.featureAdvice.max_loss_pct': 'Set a limit on the most you can lose in one trade and keep to it.',
+      'tr.featureLabel.loss_beyond_sl_rate': 'Losses beyond the planned stop loss',
+      'tr.featureAdvice.loss_beyond_sl_rate': 'Check why some losses went beyond the planned stop loss and remove the cause.',
+      'tr.featureLabel.max_drawdown': 'Largest drawdown',
+      'tr.featureAdvice.max_drawdown': 'Lower the risk per trade so that losing streaks cut less deeply into your balance.',
+      'tr.featureLabel.exposure_peak': 'Peak open exposure',
+      'tr.featureAdvice.exposure_peak': 'Limit how many positions and how much volume you hold open at the same time.',
+      'tr.featureLabel.leverage_used_p95': 'Leverage on your largest positions',
+      'tr.featureAdvice.leverage_used_p95': 'Use less leverage on your largest positions.',
+      'tr.featureLabel.risk_cv': 'Uneven risk from trade to trade',
+      'tr.featureAdvice.risk_cv': 'Keep the risk per trade more consistent from one trade to the next.',
+      'tr.featureLabel.trades_per_day_cv': 'Uneven number of trades per day',
+      'tr.featureAdvice.trades_per_day_cv': 'Keep the number of trades per day more even and avoid very busy days.',
+      'tr.featureLabel.disposition_ratio': 'Holding losers longer than winners',
+      'tr.featureAdvice.disposition_ratio': 'Do not hold losing trades longer than winning ones; follow your exit plan for both.',
+      'tr.featureLabel.hour_entropy': 'Trading at scattered hours',
+      'tr.featureAdvice.hour_entropy': 'Trade at planned times of day rather than at scattered hours.',
+      'tr.featureLabel.early_close_rate': 'Closing trades early',
+      'tr.featureAdvice.early_close_rate': 'Let trades reach their planned exit instead of closing them early.',
+      'tr.featureLabel.weekend_hold_rate': 'Holding trades over the weekend',
+      'tr.featureAdvice.weekend_hold_rate': 'Decide in advance whether to hold trades over the weekend.',
+      'tr.featureLabel.size_after_loss': 'Larger size after a loss',
+      'tr.featureAdvice.size_after_loss': 'Keep your trade size the same after a loss.',
+      'tr.featureLabel.reentry_gap_after_loss': 'Quick re-entry after a loss',
+      'tr.featureAdvice.reentry_gap_after_loss': 'Take a break after a loss before opening the next trade.',
+      'tr.featureLabel.martingale_index': 'Raising size to recover losses',
+      'tr.featureAdvice.martingale_index': 'Do not increase your trade size to recover earlier losses.',
+      'tr.featureLabel.tilt_score': 'Signs of emotional trading after losses',
+      'tr.featureAdvice.tilt_score': 'Pause after a run of losses so that emotions do not drive the next trades.',
+      'tr.featureLabel.overconfidence': 'Larger size after a run of wins',
+      'tr.featureAdvice.overconfidence': 'Do not raise your size after a run of wins.',
+      'tr.featureLabel.pnl_after_loss': 'Results of trades taken after a loss',
+      'tr.featureAdvice.pnl_after_loss': 'Apply your usual entry rules to the trades you take after a loss.',
+      'tr.featureLabel.same_side_reentry': 'Reopening the same direction after a loss',
+      'tr.featureAdvice.same_side_reentry': 'Do not reopen a trade in the same direction straight after a loss; check your plan first.',
+      'tr.featureLabel.mae_r': 'How far trades move against you',
+      'tr.featureAdvice.mae_r': 'Check that your stop loss placement matches how far your trades usually move against you.',
+      'tr.featureLabel.entry_efficiency': 'Entry timing',
+      'tr.featureAdvice.entry_efficiency': 'Plan your entries in advance rather than entering after the move has started.',
+      'tr.featureLabel.exit_efficiency': 'Exit timing',
+      'tr.featureAdvice.exit_efficiency': 'Plan your exits in advance and follow them.',
+      'tr.featureLabel.news_entry_rate': 'Entries around news releases',
+      'tr.featureAdvice.news_entry_rate': 'Avoid opening trades in the minutes around major news releases.',
+      'tr.featureLabel.spread_cost_r': 'Spread cost against your stop',
+      'tr.featureAdvice.spread_cost_r': 'Trade when costs are small compared with your stop and target.',
+      'tr.featureLabel.chase_rate': 'Entering after a sharp move',
+      'tr.featureAdvice.chase_rate': 'Avoid entering after a sharp move has already happened.',
+      'tr.featureLabel.profit_factor': 'Losses outweighing wins',
+      'tr.featureAdvice.profit_factor': 'Review your losing trades, which together outweigh your winning ones.',
+      'tr.featureLabel.expectancy_r': 'Average result per trade against the risk taken',
+      'tr.featureAdvice.expectancy_r': 'Review your trading plan: on average a trade loses compared with the risk taken.',
+      'tr.featureLabel.sharpe_trade': 'Uneven results from trade to trade',
+      'tr.featureAdvice.sharpe_trade': 'Aim for steadier results from one trade to the next.',
+      'tr.featureLabel.skill_vs_random': 'Entries compared with random timing',
+      'tr.featureAdvice.skill_vs_random': 'Check whether your entries do better than random timing and review your entry rules.',
+      'tr.issue.balance_chain_not_applicable': 'The balance couldn\'t be checked for this report.',
+      'tr.issue.balance_mismatch': 'The report\'s balance doesn\'t exactly match the sum of its deals.',
+      'tr.issue.balance_summary_mismatch': 'The report\'s summary doesn\'t match its deals exactly.',
+      'tr.issue.candle_clock_change': 'The price data\'s clock changed during this period.',
+      'tr.issue.close_by_ambiguous': 'Some positions closed by an opposite position were unclear.',
+      'tr.issue.close_by_pair_mismatch': 'Some positions closed by an opposite position didn\'t match.',
+      'tr.issue.close_by_pair_not_checked': 'Some positions closed by an opposite position weren\'t checked.',
+      'tr.issue.contract_size_disagreement': 'The contract size differs between parts of the report.',
+      'tr.issue.contract_size_unusable': 'The contract size couldn\'t be read.',
+      'tr.issue.entry_deal_missing': 'Some positions have no opening deal in the report.',
+      'tr.issue.missing_cells': 'Some cells in the report are empty.',
+      'tr.issue.netting_account': 'This is a netting account; some checks are limited.',
+      'tr.issue.netting_reversal': 'Some positions were reversed on a netting account.',
+      'tr.issue.not_assessable_non_usd': 'Some values can\'t be assessed because the account isn\'t in US dollars.',
+      'tr.issue.open_positions_may_be_missing': 'Some open positions may be missing from the report.',
+      'tr.issue.opening_order_missing': 'Some positions have no opening order in the report.',
+      'tr.issue.position_not_evaluated': 'Some positions couldn\'t be evaluated.',
+      'tr.issue.profit_recompute_mismatch': 'Some profits in the report don\'t match a recomputation.',
+      'tr.issue.section_unreadable': 'A section of the report couldn\'t be read.',
+      'tr.issue.summary_bars_removed': 'Some summary price bars were removed from the price data.',
+      'tr.issue.unknown_section': 'The report has a section that wasn\'t recognised.',
+      // MOBILE-CALENDAR: التقويم الاقتصادي
+      'calTitle': 'Economic calendar',
+      'calHomeHint': 'Key US data releases that can move gold',
+      'calHomeNext': 'Next: {title} · {when}',
+      'calHomeNoneThisWeek': 'No high-impact US releases in the next 7 days',
+      'calOpenHint': 'Opens the economic calendar',
+      'calFilters': 'Filters',
+      'calJumpToday': 'Go to today',
+      'calToday': 'Today',
+      'calTomorrow': 'Tomorrow',
+      'calYesterday': 'Yesterday',
+      'calDayHeader': '{weekday}, {date}',
+      'calNothingToday': 'Nothing scheduled today',
+      'calTimesLocal': 'Times are shown in your phone’s time zone.',
+      'calDates': 'Dates',
+      'calThisWeek': 'This week',
+      'calNextWeek': 'Next week',
+      'calCustomRange': 'Custom dates',
+      'calRange': '{start} – {end}',
+      'calRangeTooLong': 'Pick 31 days or fewer.',
+      'calImpact': 'Impact',
+      'calImpactHigh': 'High',
+      'calImpactMedium': 'Medium',
+      'calImpactLow': 'Low',
+      'calImpactHoliday': 'Holiday',
+      'calImpactSpoken': '{level} impact',
+      'calImpactAll': 'All impact levels',
+      'calImpactPickOne': 'Keep at least one impact level.',
+      'calCurrency': 'Currency',
+      'calCurrencyUsd': 'USD',
+      'calCurrencyAll': 'All currencies',
+      'calApply': 'Apply',
+      'calReset': 'Reset',
+      'calAllDay': 'All day',
+      'calTentative': 'Tentative',
+      'calNoTime': 'Time not set',
+      'calActual': 'Actual',
+      'calForecast': 'Forecast',
+      'calPrevious': 'Previous',
+      'calActualValue': 'Actual {value}',
+      'calForecastValue': 'Forecast {value}',
+      'calPreviousValue': 'Previous {value}',
+      'calNoValue': '—',
+      'calNotPublished': 'Not published yet',
+      'calAboveForecast': 'Above forecast',
+      'calBelowForecast': 'Below forecast',
+      'calInLine': 'In line with forecast',
+      'calOutcomeNote': 'Compared by number only. Whether this is good or bad depends on the indicator.',
+      'calEmptyTitle': 'No events in this range',
+      'calEmptyBody': 'Try another week, or add more impact levels or currencies.',
+      'calChangeFilters': 'Change filters',
+      'calLoadError': 'The calendar couldn’t be loaded.',
+      'calOfflineNoCache': 'Connect to the internet to load the calendar. It will then be saved on this phone for offline use.',
+      'calUnavailableTitle': 'The calendar is paused',
+      'calUnavailableBody': 'The economic calendar is turned off on the server right now. Check back later.',
+      'calErrSession': 'Your session ended. Sign in again.',
+      'calErrForbidden': 'Your account can’t open the calendar.',
+      'calErrRange': 'The server couldn’t use these dates. Pick 31 days or fewer.',
+      'calErrConflict': 'The calendar changed while loading. Try again.',
+      'calNotFoundTitle': 'Event not found',
+      'calNotFoundBody': 'It may have been removed from the calendar.',
+      'calEventTitle': 'Release details',
+      'calHistoryTitle': 'Update history',
+      'calHistoryHint': 'Each change the source made to this release, newest first.',
+      'calLatest': 'Latest',
+      'calUpdatedAt': 'Updated {time}',
+      'calChartTitle': 'Actual values',
+      'calChartHigh': 'High {value}',
+      'calChartLow': 'Low {value}',
+      'calChartSpoken': 'Actual values from {first} to {last}, {count} updates.',
+      // MOBILE-VOLATILITY
+      'volTitle': 'Today\'s expected move',
+      'volHomeAbout': '≈ {amount} today',
+      'volBandLine': 'Usually {low} – {high}',
+      'volBandSpoken': 'Usually between {low} and {high}, typical {mid}',
+      'volPctOfPrice': '≈ {pct} of the price',
+      'volPendingBeforeWindow': 'Today\'s forecast appears after {time} your time.',
+      'volPendingWeekend': 'Gold is closed for the weekend. The next forecast appears {day} after {time} your time.',
+      'volPendingNotReceived': 'Today\'s forecast hasn\'t arrived yet. It will show here as soon as it\'s ready.',
+      'volFixedForDay': 'Fixed for the whole trading day',
+      'volWindowLine': 'Trading day: {start} – {end} your time',
+      'volLevelSpoken': 'Expected activity: {level}',
+      'volLower': 'Lower',
+      'volTypical': 'Typical',
+      'volUpper': 'Upper',
+      'volBandExplain': 'On about 6 days in 10, gold\'s range for the day falls between the lower and upper values.',
+      'volRangeNote': 'Range = the distance between the day\'s high and low.',
+      'volCostRegime': 'Trading costs (last 20 days)',
+      'volNewsTitle': 'Today\'s key releases',
+      'volNewsTop': 'Key',
+      'volNewsEmpty': 'No major releases listed for today.',
+      'volHistoryTitle': 'Previous days',
+      'volHistoryEmpty': 'No previous days yet.',
+      'volChartTitle': 'Typical expected range by day',
+      'volChartSpoken': 'Typical expected range from {first} to {last}, over {count} days.',
+      'volEstimateNote': 'A statistical estimate of how far gold may move today, not a forecast of its direction. Not financial advice.',
+      'volCalculatedAt': 'Calculated at {time} and fixed for the whole day',
+      'volHomeError': 'Couldn\'t load today\'s forecast.',
+      'volHomeOffline': 'Shows when you\'re back online.',
+      'volHomeUnavailable': 'Not available right now.',
+      'volUnavailableTitle': 'Expected move unavailable',
+      'volUnavailableBody': 'This feature is turned off on the server right now. Please try again later.',
+      'volOfflineNoCache': 'Today\'s expected move will load when you\'re back online.',
+      'volLoadError': 'Couldn\'t load the expected move.',
+      'volErrSession': 'Your session has ended. Please log in again.',
+      'volErrForbidden': 'Your account can\'t view this right now.',
+      'volNotFoundTitle': 'Gold isn\'t available',
+      'volNotFoundBody': 'The server doesn\'t recognise this instrument right now.',
+      'volErrConflict': 'Something changed on the server. Please try again.',
+      'volErrInvalid': 'The request was rejected. Please try again later.',
+      'volMoreFailed': 'Couldn\'t load more days.',
+      'volLoadingMore': 'Loading more days',
+      'volRefreshOffline': 'You\'re offline. Showing the saved forecast.',
+      'volRefreshFailed': 'Couldn\'t refresh. Showing the last forecast.',
+      'volOpenHint': 'Opens details and previous days',
+      'volNoValue': '—',
+      'volHowToRead': 'How to read this?',
+      'volWindowNextDay': 'Trading day: {start} until {end} (next day)',
+      'volTypicalExplain': 'Typical = the middle estimate: about half of similar days move less than it, and half move more.',
+      'volLevelExplain': 'The activity level sums up how large today\'s expected range is.',
+      'volFixedExplain': 'The estimate is fixed for the whole trading day and does not change as the price moves.',
+      'volHowMade': 'It is calculated once at the start of the trading day from gold\'s recent price behaviour and the day\'s scheduled economic releases.',
+      'volChartHint': 'Tap the chart to see a day\'s value.',
+      // MOBILE-PRE-RELEASE
+      'preRelTitle': 'Expected gold move after the news',
+      'preRelWhen': '{event} at {time}',
+      'preRelRange': 'Gold usually moves {low}–{high} in the hour after (typical {mid}).',
+      'preRelNoDirection': 'No direction.',
+      'preRelProvisional': 'May change until the release.',
+      'preRelTogether': 'Released together:\n{events}',
+      'preRelRangeExplain': 'Move = the distance between gold\'s highest and lowest price in the hour after the release.',
+      'preRelBandExplain': 'In about 6 out of 10 similar releases, the move falls between the lower and upper values.',
+      'preRelDirectionExplain': 'This estimates the size of gold\'s move only. It does not say whether the price will rise or fall.',
+      'preRelProvisionalExplain': 'The estimate follows gold\'s latest price movement, so it may change until the release.',
+      'preRelServerLabel': 'Estimate description',
+      'calRefreshOffline': 'You’re offline. The calendar will update when you reconnect.',
+      'calRefreshFailed': 'Couldn’t refresh the calendar.',
+      'calOpenEventHint': 'Opens the release details',
     },
     'ar': {
       // Common
@@ -2687,6 +3168,17 @@ class AppLocalizations {
       'otpSending': 'جارٍ إرسال الرمز عبر واتساب…',
       'otpNotSent': 'لم يُرسَل الرمز.',
       'otpSkipNote': 'يمكنك التحقق منه لاحقًا من كلمة المرور والأمان.',
+      'loginWithCode': 'الدخول برمز واتساب',
+      'loginCodeTitle': 'الدخول عبر واتساب',
+      'loginCodeSubtitle': 'سنرسل رمزًا من 5 أرقام إلى رقم واتساب الموثّق في حسابك.',
+      'loginCodePhoneLabel': 'رقم واتساب',
+      'loginCodeSend': 'إرسال الرمز',
+      'loginCodeSendIn': 'إرسال الرمز بعد {time}',
+      'loginCodeUsePassword': 'الدخول بالبريد الإلكتروني وكلمة المرور',
+      'otpLoginCodeTitle': 'أدخل رمز الدخول',
+      'otpLoginChangeNumber': 'تغيير الرقم',
+      'otpLoginNote': 'لا يصل الرمز عبر واتساب إلا إذا كان هذا الرقم موثّقًا في حساب.',
+      'otpLoginUnavailable': 'الدخول برمز واتساب غير متاح الآن. سجّل الدخول بالبريد الإلكتروني وكلمة المرور.',
       'whatsappTitle': 'رقم واتساب',
       'whatsappIntro': 'اختياري. الرقم الموثّق يتيح للتطبيق إرسال الرموز إليك عبر واتساب.',
       'whatsappNotAdded': 'غير مضاف',
@@ -3205,6 +3697,476 @@ class AppLocalizations {
       'unitDays': '{n} أيام',
       'unitPricePerMonth': '{amount} / شهر',
       'unitPricePerYear': '{amount} / سنة',
+      // MOBILE-TRADER-REPORT l10n (engine labels from ai-service/app/trader/config/narrative_v1.toml)
+      'trTitle': 'تحليل صفقاتي',
+      'trLinkHint': 'ارفع تقرير السجل من MT5 واعرف أسلوب تداولك',
+      'trLinkOpen': 'تحليل صفقاتي. يفتح تقاريرك المحفوظة',
+      'trListTitle': 'صفقاتي',
+      'trListIntro': 'ارفع تقرير السجل الذي تصدّره من MT5، فنحلّل صفقات الذهب ونعرض لك تقرير المتداول. تُحفظ التقارير على هذا الهاتف فقط.',
+      'trNewAnalysis': 'تحليل تقرير جديد',
+      'trHowToExport': 'كيف أصدّر التقرير من MT5',
+      'trSavedReports': 'محفوظة على هذا الهاتف',
+      'trSwipeHint': 'اسحب التقرير لحذفه.',
+      'trDeleteAction': 'حذف التقرير',
+      'trDeleted': 'حُذف التقرير',
+      'trEmptyTitle': 'لا توجد تقارير بعد',
+      'trEmptyBody': 'صدّر تقرير السجل من MT5 ثم حلّله هنا.',
+      'trListError': 'تعذّرت قراءة تقاريرك المحفوظة.',
+      'trAnalysedOn': 'حُلّل في {date}',
+      'trWithheld': 'محجوبة',
+      'trNoScore': 'بلا درجة',
+      'trGrade': 'التقدير {grade}',
+      'trPeriod': '{from} – {to}',
+      'trPeriodUnknown': 'الفترة غير معروفة',
+      'trHelpTitle': 'تصدير تقرير السجل',
+      'trHelpIntro': 'يحتاج التحليل إلى ملف تقرير السجل من ميتاتريدر 5، بصيغة HTML أو Excel (.xlsx).',
+      'trHelpDesktopTitle': 'على الكمبيوتر (MT5 لسطح المكتب)',
+      'trHelpDesktop1': 'افتح نافذة صندوق الأدوات (Ctrl+T) واختر تبويب السجل (History).',
+      'trHelpDesktop2': 'انقر بالزر الأيمن على القائمة واختر المراكز (Positions).',
+      'trHelpDesktop3': 'انقر بالزر الأيمن مرة أخرى واختر الفترة، مثل كل السجل (All History).',
+      'trHelpDesktop4': 'انقر بالزر الأيمن واختر التقرير (Report)، ثم HTML أو Open XML (MS Office Excel 2007).',
+      'trHelpDesktop5': 'احفظ الملف وانقله إلى هاتفك، مثلًا بالبريد أو التخزين السحابي.',
+      'trHelpMobileTitle': 'على هذا الهاتف',
+      'trHelpMobile1': 'تطبيق MT5 للهاتف لا يحفظ هذا التقرير كملف. صدّره من الكمبيوتر، أو اطلب ملف تقرير السجل من وسيطك.',
+      'trHelpMobile2': 'احفظ الملف في الملفات أو التنزيلات أو التخزين السحابي.',
+      'trHelpMobile3': 'اضغط «تحليل تقرير جديد» واختر الملف.',
+      'trHelpNote': 'الملفات حتى {size}. تُحلَّل صفقات الذهب فقط، ولا يُحفظ الملف على خوادمنا.',
+      'trFileWrongType': 'اختر ملف ‎.html أو ‎.htm أو ‎.xlsx مصدَّرًا من MT5.',
+      'trFileNotReport': 'لا يبدو هذا الملف تقريرًا من MT5.',
+      'trFileUnreadable': 'تعذّرت قراءة الملف. حاول مجددًا أو اختر ملفًا آخر.',
+      'trConfirmTitle': 'تحليل هذا التقرير؟',
+      'trConfirmNotStored': 'لا يُحفظ تقريرك على خوادمنا.',
+      'trConfirmSavedHere': 'تُحفظ النتيجة على هذا الهاتف فقط.',
+      'trConfirmGoldOnly': 'يُحلَّل الذهب فقط ({symbol}).',
+      'trConfirmDuration': 'قد يستغرق التحليل حتى دقيقة.',
+      'trAnalyse': 'تحليل',
+      'trAnalysingTitle': 'التحليل',
+      'trStepUploading': 'جارٍ الرفع…',
+      'trStepAnalysing': 'جارٍ التحليل، قد يستغرق حتى دقيقة',
+      'trAnalysingNote': 'يمكنك الإلغاء في أي وقت. لا يُحفظ شيء قبل أن يجهز التقرير.',
+      'trNoFileTitle': 'لم يُختر ملف',
+      'trPickAnother': 'اختر ملفًا آخر',
+      'trBackToList': 'العودة إلى صفقاتي',
+      'trSaveFailed': 'حُلّل التقرير لكن تعذّر حفظه على هذا الهاتف.',
+      'trErrTitle': 'تعذّر التحليل',
+      'trErrFileTitle': 'لا يمكن تحليل هذا الملف',
+      'trErrOfflineTitle': 'أنت غير متصل',
+      'trErrUnavailableTitle': 'التحليل غير متاح',
+      'trErrBusyTitle': 'الخدمة مشغولة',
+      'trErrNotConfigured': 'تحليل الصفقات غير متاح حاليًا.',
+      'trErrInvalid': 'لم يُقبل الرفع. اختر الملف مرة أخرى.',
+      'trErrTooLarge': 'الملف كبير جدًا. الحد الأقصى {size}.',
+      'trErrUnsupported': 'هذا ليس تقرير سجل MT5 قابلًا للقراءة (‎.html أو ‎.htm أو ‎.xlsx).',
+      'trErrBusy': 'كل مواقع التحليل مشغولة. حاول مجددًا بعد قليل.',
+      'trErrBusyWait': 'كل مواقع التحليل مشغولة. حاول مجددًا بعد {time}.',
+      'trErrAnalysisTimeout': 'استغرق التحليل وقتًا طويلًا. حاول مجددًا لاحقًا.',
+      'trErrFailed': 'تعذّر تحليل التقرير.',
+      'trErrUnavailable': 'تعذّر الوصول إلى خدمة التحليل حاليًا.',
+      'trErrSession': 'انتهت جلستك. سجّل الدخول مجددًا.',
+      'trErrForbidden': 'لا يمكن لحسابك استخدام هذه الميزة.',
+      'trErrOffline': 'لم يُرسل شيء. اتصل بالإنترنت وحاول مجددًا.',
+      'trErrTimeout': 'استغرق الاتصال وقتًا طويلًا.',
+      'trErrGeneric': 'حدث خطأ ما.',
+      'trReportTitle': 'تقرير المتداول',
+      'trSavedNotice': 'حُفظ على هذا الهاتف، وتجده في صفقاتي.',
+      'trReportMissingTitle': 'التقرير غير موجود',
+      'trReportMissingBody': 'ربما حُذف من هذا الهاتف.',
+      'trFinalScore': 'الدرجة النهائية',
+      'trRuleScore': 'درجة القواعد',
+      'trFinalScoreSpoken': '{score} من 100، التقدير {grade}',
+      'trRuleScoreSpoken': '{score} من 100',
+      'trBand': 'نطاق الثقة من {low} إلى {high}',
+      'trNoBand': 'لا يوجد نطاق ثقة لهذا السجل',
+      'trConfidenceLow': 'ثقة منخفضة: أقل من {n} من الصفقات المغلقة',
+      'trConfidenceFull': 'ثقة كاملة',
+      'trWithheldTitle': 'الدرجة النهائية محجوبة',
+      'trWithheldBody': 'كانت بيانات الأسعار ناقصة لجزء من هذا السجل، لذلك لا تُعطى درجة النتائج ولا الدرجة النهائية. تبقى درجة القواعد صالحة.',
+      'trPriceCoverage': 'الصفقات التي لها بيانات أسعار: {pct}',
+      'trNotScoredTitle': 'الصفقات غير كافية لإعطاء درجة',
+      'trNotScoredBody': 'تحتاج الدرجة إلى ما لا يقل عن {n} من صفقات الذهب المغلقة في التقرير.',
+      'trNotScoredOther': 'تعذّر حساب درجة نهائية لهذا السجل.',
+      'trRuleScoreLine': 'درجة القواعد {score}',
+      'trOutcomeScoreLine': 'درجة النتائج {score}',
+      'trTradesCount': '{n} صفقة ذهب مغلقة',
+      'trAxisUnavailable': 'غير متاح',
+      'trAxisOther': 'جزء آخر من الدرجة',
+      'trTypeTitle': 'نمط التداول',
+      'trTypeProbability': 'الاحتمال {pct}',
+      'trTypeClosest': 'الأقرب: {type} ({pct})',
+      'trUnclear': 'غير واضح',
+      'trUnclearLow': 'لا يوجد نمط باحتمال مرتفع بما يكفي.',
+      'trUnclearOod': 'هذا السجل لا يشبه السجلات التي تعلّم منها النموذج.',
+      'trUnclearOther': 'النمط غير واضح لهذا السجل.',
+      'trTypeInsufficient': 'يحتاج تحديد نمط التداول إلى ما لا يقل عن {n} من الصفقات المغلقة.',
+      'trTypeNoPrices': 'قُدِّر النمط دون الاستفادة من بيانات الأسعار.',
+      'trStyleChange': 'تبدو صفقاتك الأخيرة أقرب إلى {recent} من صفقاتك السابقة ({early}).',
+      'trTypeNote': 'يُقدَّر النمط بنموذج دُرِّب على متداولين افتراضيين.',
+      'trShowTypes': 'عرض الأنماط الثمانية',
+      'trHideTypes': 'إخفاء الأنماط',
+      'trTypeMixed': 'ملف مختلط',
+      'trTypeOther': 'نمط آخر',
+      'trWeakTitle': 'نقاط الضعف',
+      'trWeakNone': 'لم تجتز أي نقطة ضعف الاختبارات في هذا السجل.',
+      'trWeakNotAssessed': 'تحتاج نقاط الضعف إلى ما لا يقل عن {n} من الصفقات المغلقة.',
+      'trWeakOther': 'نمط في صفقاتك',
+      'trEvidenceTrades': '{n} صفقة',
+      'trEvidenceNet': 'الصافي {amount}',
+      'trShareOfStart': '{pct} من الرصيد الابتدائي',
+      'trMeanR': 'متوسط {r} للصفقة، مقابل {rest} لبقية صفقاتك',
+      'trModelPoints': 'يخفض درجة النتائج لديك بنحو {points} نقطة مقارنة بمتوسط متداولي التدريب.',
+      'trSkipTitle': 'من دون هذه الصفقات (تقدير بأثر رجعي)',
+      'trBalanceChange': 'الرصيد النهائي {after} بدلًا من {before}',
+      'trDrawdownChange': 'أكبر تراجع {after} بدلًا من {before}',
+      'trSkipProfitable': 'كانت هذه الصفقات رابحة إجمالًا، فتركها لن يفيد.',
+      'trSkipNoBalance': 'لم يُحسب: لا يوجد رصيد ابتدائي في التقرير.',
+      'trHindsightNote': 'تقديرات الصفقات المختارة تُحسب بعد وقوعها، لذلك قد تبالغ في تقدير المكسب.',
+      'trDetectorStatus': '{detector}: {status}',
+      'trValidated': 'مُتحقَّق منه',
+      'trValidatedCaveat': 'مُتحقَّق منه مع تحفّظ',
+      'trExperimental': 'تجريبي',
+      'trValidationOther': 'حالة التحقق غير معروفة',
+      'trCaveatLowRecall': 'قد يفوّت بعض الحالات',
+      'trCaveatFalsePositives': 'قد يُنبّه أحيانًا إلى حالات غير صحيحة',
+      'trCaveatNotValidated': 'لم يُتحقَّق منه بعد',
+      'trCaveatOther': 'يُنصح بقراءته بحذر',
+      'trDetectorOther': 'فحص نمط',
+      'trPossibleSign': 'علامة محتملة وليست نتيجة مؤكدة.',
+      'trSessionOther': 'إحدى جلسات التداول',
+      'trWeekdayOther': 'أحد أيام الأسبوع',
+      'trNarrativeTitle': 'الشرح',
+      'trNarrativeByModel': 'كتبه نموذج لغوي من أرقام هذا التقرير.',
+      'trNarrativeTemplate': 'كُتب من قالب ثابت بأرقام هذا التقرير.',
+      'trFallbackTimeout': 'تأخّر النموذج اللغوي، فاستُخدم قالب ثابت.',
+      'trFallbackError': 'لم يكن النموذج اللغوي متاحًا، فاستُخدم قالب ثابت.',
+      'trFallbackRejected': 'لم يجتز نص النموذج اللغوي الفحوص، فاستُخدم قالب ثابت.',
+      'trNarrativeDisclosure': 'كُتب هذا الشرح بواسطة خدمة نماذج لغوية خارجية، ولا تُرسل إليها أي معرّفات للحساب.',
+      'trWhatIfTitle': 'ماذا لو',
+      'trNetChange': 'صافي النتيجة {after} بدلًا من {before}',
+      'trTradesAffected': '{n} صفقة متأثرة',
+      'trWhatIfTooFew': 'لم يُحسب: الصفقات قليلة جدًا.',
+      'trWhatIfUnavailable': 'غير متاح لهذا السجل.',
+      'trWhatIfNote': 'هذه تقديرات تفترض بقاء صفقاتك الأخرى كما هي.',
+      'trWarningsTitle': 'عن البيانات',
+      'trNoWarnings': 'لم يُعثر على مشكلات في البيانات.',
+      'trOtherSymbols': 'لم تُحلَّل {n} من الصفقات لأنها على أدوات غير {symbol}.',
+      'trInsufficientEvidence': 'تعذّر تقييم {n} من العناصر ({sources}).',
+      'trListSeparator': '، ',
+      'trSourceProfile': 'نمط التداول',
+      'trSourceRules': 'القواعد',
+      'trSourceContext': 'سياق السوق',
+      'trSourceOther': 'أخرى',
+      'trBalanceMismatch': 'رصيد التقرير لا يتطابق تمامًا مع مجموع صفقاته.',
+      'trIssueOther': 'ملاحظة عن بيانات التقرير.',
+      'trAboutTitle': 'عن هذا التقرير',
+      'trPeriodLine': 'الفترة: {period}',
+      'trAccountLine': 'الحساب {account}',
+      'trSavedOnPhone': 'محفوظ على هذا الهاتف فقط، ولم يُحتفظ بالملف الأصلي.',
+      'trEngineLine': 'المحرّك {version}',
+      'unitMegabytes': '{n} ميغابايت',
+      'unitSeconds': '{n} ثانية',
+      'tr.type.conservative': 'المحافظ',
+      'tr.type.disciplined': 'المنضبط',
+      'tr.type.aggressive': 'العدواني',
+      'tr.type.gambler': 'المقامر',
+      'tr.type.revenge': 'الانتقامي',
+      'tr.type.martingale': 'المضاعف',
+      'tr.type.overtrader': 'المفرط في التداول',
+      'tr.type.novice': 'المبتدئ',
+      'tr.axis.risk': 'إدارة المخاطر',
+      'tr.axis.discipline': 'الانضباط',
+      'tr.axis.psychology': 'الجانب النفسي في التداول',
+      'tr.axis.entry_quality': 'جودة الدخول',
+      'tr.axis.performance': 'الأداء والأفضلية',
+      'tr.session.asia': 'جلسة آسيا',
+      'tr.session.london': 'جلسة لندن',
+      'tr.session.london_new_york_overlap': 'فترة تداخل لندن ونيويورك',
+      'tr.session.new_york': 'جلسة نيويورك',
+      'tr.session.late': 'الجلسة المتأخرة',
+      'tr.weekday.mon': 'الاثنين',
+      'tr.weekday.tue': 'الثلاثاء',
+      'tr.weekday.wed': 'الأربعاء',
+      'tr.weekday.thu': 'الخميس',
+      'tr.weekday.fri': 'الجمعة',
+      'tr.weekday.sat': 'السبت',
+      'tr.weekday.sun': 'الأحد',
+      'tr.detector.revenge': 'اندفاعات تداول متسرعة بعد الخسائر',
+      'tr.detector.martingale': 'رفع حجم الصفقات بعد الخسائر',
+      'tr.detector.grid': 'تكديس الصفقات على شكل شبكة',
+      'tr.detector.overtrading': 'التداول بوتيرة تفوق المعتاد كثيرا',
+      'tr.detector.tilt': 'التداول الانفعالي بعد سلسلة خسائر',
+      'tr.detector.no_stop': 'التداول من دون وقف خسارة',
+      'tr.detector.stop_moved_away': 'إبعاد وقف الخسارة بعد فتح الصفقة',
+      'tr.label.seg_session': 'الصفقات في {session}',
+      'tr.advice.seg_session': 'راجع صفقاتك في {session} وفكر في تقليل التداول خلالها.',
+      'tr.label.seg_weekday': 'صفقات يوم {weekday}',
+      'tr.advice.seg_weekday': 'راجع صفقاتك يوم {weekday} وفكر في تقليل التداول في ذلك اليوم.',
+      'tr.label.seg_direction_long': 'صفقات الشراء',
+      'tr.advice.seg_direction_long': 'راجع صفقات الشراء لديك على حدة وتحقق من أنها تتبع خطة تداولك.',
+      'tr.label.seg_direction_short': 'صفقات البيع',
+      'tr.advice.seg_direction_short': 'راجع صفقات البيع لديك على حدة وتحقق من أنها تتبع خطة تداولك.',
+      'tr.label.seg_after_loss': 'الصفقات المفتوحة بعد خسارة بوقت قصير',
+      'tr.advice.seg_after_loss': 'خذ استراحة بعد الخسارة قبل فتح الصفقة التالية.',
+      'tr.label.seg_news': 'الصفقات المفتوحة حول صدور الأخبار',
+      'tr.advice.seg_news': 'تجنب فتح الصفقات في الدقائق المحيطة بصدور الأخبار المهمة.',
+      'tr.label.seg_trend_aligned': 'الصفقات مع الاتجاه الأخير',
+      'tr.advice.seg_trend_aligned': 'راجع توقيت صفقاتك التي تسير مع الاتجاه الأخير.',
+      'tr.label.seg_trend_counter': 'الصفقات عكس الاتجاه الأخير',
+      'tr.advice.seg_trend_counter': 'كن أكثر انتقائية في الصفقات التي تسير عكس الاتجاه الأخير.',
+      'tr.label.seg_hold_scalper': 'الصفقات القصيرة جدا',
+      'tr.advice.seg_hold_scalper': 'راجع صفقاتك القصيرة جدا؛ فالتكاليف تثقل عليها أكثر.',
+      'tr.label.seg_hold_intraday': 'الصفقات المحتفظ بها خلال اليوم',
+      'tr.advice.seg_hold_intraday': 'راجع صفقاتك المحتفظ بها خلال اليوم وتحقق من خطة الخروج منها.',
+      'tr.label.seg_hold_swing': 'الصفقات المحتفظ بها عدة أيام',
+      'tr.advice.seg_hold_swing': 'راجع الصفقات التي تحتفظ بها عدة أيام، بما في ذلك تكاليف إبقائها ليلا.',
+      'tr.label.seg_volume_above_median': 'الصفقات الأكبر من حجمك المعتاد',
+      'tr.advice.seg_volume_above_median': 'حافظ على حجم صفقاتك قريبا من حجمك المعتاد.',
+      'tr.label.seg_volume_at_or_below_median': 'الصفقات بحجمك المعتاد أو أقل',
+      'tr.advice.seg_volume_at_or_below_median': 'راجع صفقاتك الأصغر وتحقق من أنها تتبع خطة تداولك.',
+      'tr.label.seg_day_after_large_loss': 'الصفقات في اليوم التالي لخسارة كبيرة',
+      'tr.advice.seg_day_after_large_loss': 'بعد خسارة كبيرة، قلل التداول في اليوم التالي أو خذ ذلك اليوم استراحة.',
+      'tr.label.seg_weekend_hold': 'الصفقات المحتفظ بها خلال عطلة نهاية الأسبوع',
+      'tr.advice.seg_weekend_hold': 'قرر مسبقا ما إذا كنت ستحتفظ بالصفقات خلال عطلة نهاية الأسبوع.',
+      'tr.label.seg_with_initial_stop': 'الصفقات ذات وقف الخسارة الأولي',
+      'tr.advice.seg_with_initial_stop': 'راجع موضع وقف الخسارة لديك حتى لا يكون ضيقا جدا على الحركة المعتادة.',
+      'tr.label.seg_no_initial_stop': 'الصفقات من دون وقف خسارة أولي',
+      'tr.advice.seg_no_initial_stop': 'ضع وقف خسارة لكل صفقة عند فتحها.',
+      'tr.label.det_emotional_burst': 'اندفاعات تداول متسرعة بعد الخسائر',
+      'tr.advice.det_emotional_burst': 'بعد الخسارة، توقف قليلا قبل الصفقة التالية والتزم بحجمك المعتاد.',
+      'tr.label.det_martingale': 'رفع حجم الصفقات بعد الخسائر',
+      'tr.advice.det_martingale': 'لا ترفع حجم صفقاتك لتعويض خسائر سابقة.',
+      'tr.label.det_grid': 'تكديس الصفقات على شكل شبكة',
+      'tr.advice.det_grid': 'تجنب إضافة صفقات على خطوات ثابتة بينما الصفقات السابقة خاسرة.',
+      'tr.label.det_overtrading': 'التداول بوتيرة تفوق المعتاد كثيرا',
+      'tr.advice.det_overtrading': 'ضع حدا يوميا لعدد الصفقات والتزم به.',
+      'tr.label.det_no_stop': 'التداول من دون وقف خسارة',
+      'tr.advice.det_no_stop': 'ضع وقف خسارة لكل صفقة عند فتحها.',
+      'tr.label.det_stop_moved_away': 'إبعاد وقف الخسارة بعد فتح الصفقة',
+      'tr.advice.det_stop_moved_away': 'لا تبعد وقف الخسارة بعد فتح الصفقة.',
+      'tr.label.whatif_fixed_1pct_risk': 'مخاطرة ثابتة بنسبة {risk_pct} لكل صفقة',
+      'tr.advice.whatif_fixed_1pct_risk': 'خاطر بنسبة ثابتة قدرها {risk_pct} من رصيدك في كل صفقة.',
+      'tr.label.whatif_no_trade_30min_after_loss': 'عدم فتح صفقة جديدة خلال {minutes} دقيقة بعد الخسارة',
+      'tr.advice.whatif_no_trade_30min_after_loss': 'انتظر {minutes} دقيقة بعد الخسارة قبل فتح صفقة جديدة.',
+      'tr.featureLabel.no_sl_rate': 'الصفقات من دون وقف خسارة',
+      'tr.featureAdvice.no_sl_rate': 'ضع وقف خسارة لكل صفقة عند فتحها.',
+      'tr.featureLabel.risk_pct_median': 'المخاطرة في الصفقة المعتادة',
+      'tr.featureAdvice.risk_pct_median': 'خفض نسبة رصيدك التي تخاطر بها في الصفقة المعتادة.',
+      'tr.featureLabel.risk_pct_p95': 'المخاطرة في أكبر صفقاتك',
+      'tr.featureAdvice.risk_pct_p95': 'أبق أكبر صفقاتك ضمن حد المخاطرة نفسه الذي تلتزم به في بقية الصفقات.',
+      'tr.featureLabel.max_loss_pct': 'أكبر خسارة في صفقة واحدة',
+      'tr.featureAdvice.max_loss_pct': 'ضع حدا لأقصى ما يمكن أن تخسره في صفقة واحدة والتزم به.',
+      'tr.featureLabel.loss_beyond_sl_rate': 'خسائر تتجاوز وقف الخسارة المخطط',
+      'tr.featureAdvice.loss_beyond_sl_rate': 'تحقق من سبب تجاوز بعض الخسائر وقف الخسارة المخطط وعالج السبب.',
+      'tr.featureLabel.max_drawdown': 'أكبر تراجع في الرصيد',
+      'tr.featureAdvice.max_drawdown': 'خفض المخاطرة لكل صفقة حتى لا تقتطع سلاسل الخسائر جزءا كبيرا من رصيدك.',
+      'tr.featureLabel.exposure_peak': 'ذروة الانكشاف المفتوح',
+      'tr.featureAdvice.exposure_peak': 'حدد عدد الصفقات وحجمها الذي تبقيه مفتوحا في الوقت نفسه.',
+      'tr.featureLabel.leverage_used_p95': 'الرافعة المالية في أكبر صفقاتك',
+      'tr.featureAdvice.leverage_used_p95': 'استخدم رافعة مالية أقل في أكبر صفقاتك.',
+      'tr.featureLabel.risk_cv': 'تفاوت المخاطرة من صفقة إلى أخرى',
+      'tr.featureAdvice.risk_cv': 'اجعل المخاطرة لكل صفقة أكثر ثباتا من صفقة إلى أخرى.',
+      'tr.featureLabel.trades_per_day_cv': 'تفاوت عدد الصفقات اليومية',
+      'tr.featureAdvice.trades_per_day_cv': 'اجعل عدد صفقاتك اليومية أكثر انتظاما وتجنب الأيام المزدحمة جدا.',
+      'tr.featureLabel.disposition_ratio': 'الاحتفاظ بالصفقات الخاسرة أطول من الرابحة',
+      'tr.featureAdvice.disposition_ratio': 'لا تحتفظ بالصفقات الخاسرة أطول من الرابحة، والتزم بخطة الخروج في الحالتين.',
+      'tr.featureLabel.hour_entropy': 'التداول في ساعات متفرقة',
+      'tr.featureAdvice.hour_entropy': 'تداول في أوقات مخططة من اليوم بدلا من الساعات المتفرقة.',
+      'tr.featureLabel.early_close_rate': 'إغلاق الصفقات مبكرا',
+      'tr.featureAdvice.early_close_rate': 'اترك الصفقات تصل إلى نقطة الخروج المخططة بدلا من إغلاقها مبكرا.',
+      'tr.featureLabel.weekend_hold_rate': 'الاحتفاظ بالصفقات خلال عطلة نهاية الأسبوع',
+      'tr.featureAdvice.weekend_hold_rate': 'قرر مسبقا ما إذا كنت ستحتفظ بالصفقات خلال عطلة نهاية الأسبوع.',
+      'tr.featureLabel.size_after_loss': 'حجم أكبر بعد الخسارة',
+      'tr.featureAdvice.size_after_loss': 'حافظ على حجم صفقتك نفسه بعد الخسارة.',
+      'tr.featureLabel.reentry_gap_after_loss': 'العودة السريعة إلى التداول بعد الخسارة',
+      'tr.featureAdvice.reentry_gap_after_loss': 'خذ استراحة بعد الخسارة قبل فتح الصفقة التالية.',
+      'tr.featureLabel.martingale_index': 'رفع الحجم لتعويض الخسائر',
+      'tr.featureAdvice.martingale_index': 'لا ترفع حجم صفقاتك لتعويض خسائر سابقة.',
+      'tr.featureLabel.tilt_score': 'علامات التداول الانفعالي بعد الخسائر',
+      'tr.featureAdvice.tilt_score': 'توقف بعد سلسلة من الخسائر حتى لا تقود الانفعالات صفقاتك التالية.',
+      'tr.featureLabel.overconfidence': 'حجم أكبر بعد سلسلة أرباح',
+      'tr.featureAdvice.overconfidence': 'لا ترفع حجم صفقاتك بعد سلسلة من الأرباح.',
+      'tr.featureLabel.pnl_after_loss': 'نتائج الصفقات بعد الخسارة',
+      'tr.featureAdvice.pnl_after_loss': 'طبق قواعد الدخول المعتادة على الصفقات التي تفتحها بعد الخسارة.',
+      'tr.featureLabel.same_side_reentry': 'إعادة الدخول في الاتجاه نفسه بعد الخسارة',
+      'tr.featureAdvice.same_side_reentry': 'لا تعد فتح صفقة في الاتجاه نفسه مباشرة بعد الخسارة؛ راجع خطتك أولا.',
+      'tr.featureLabel.mae_r': 'مدى تحرك الصفقات ضدك',
+      'tr.featureAdvice.mae_r': 'تحقق من أن موضع وقف الخسارة يناسب المدى الذي تتحركه صفقاتك ضدك عادة.',
+      'tr.featureLabel.entry_efficiency': 'توقيت الدخول',
+      'tr.featureAdvice.entry_efficiency': 'خطط لنقاط دخولك مسبقا بدلا من الدخول بعد بدء الحركة.',
+      'tr.featureLabel.exit_efficiency': 'توقيت الخروج',
+      'tr.featureAdvice.exit_efficiency': 'خطط لنقاط خروجك مسبقا والتزم بها.',
+      'tr.featureLabel.news_entry_rate': 'الدخول حول صدور الأخبار',
+      'tr.featureAdvice.news_entry_rate': 'تجنب فتح الصفقات في الدقائق المحيطة بصدور الأخبار المهمة.',
+      'tr.featureLabel.spread_cost_r': 'تكلفة فرق السعر مقارنة بوقف الخسارة',
+      'tr.featureAdvice.spread_cost_r': 'تداول عندما تكون التكاليف صغيرة مقارنة بوقف الخسارة والهدف.',
+      'tr.featureLabel.chase_rate': 'الدخول بعد حركة حادة',
+      'tr.featureAdvice.chase_rate': 'تجنب الدخول بعد وقوع حركة حادة بالفعل.',
+      'tr.featureLabel.profit_factor': 'خسائر تفوق الأرباح',
+      'tr.featureAdvice.profit_factor': 'راجع صفقاتك الخاسرة التي تفوق في مجموعها صفقاتك الرابحة.',
+      'tr.featureLabel.expectancy_r': 'متوسط نتيجة الصفقة مقارنة بالمخاطرة',
+      'tr.featureAdvice.expectancy_r': 'راجع خطة تداولك: فالصفقة تخسر في المتوسط مقارنة بالمخاطرة المتخذة.',
+      'tr.featureLabel.sharpe_trade': 'تفاوت النتائج من صفقة إلى أخرى',
+      'tr.featureAdvice.sharpe_trade': 'اسع إلى نتائج أكثر ثباتا من صفقة إلى أخرى.',
+      'tr.featureLabel.skill_vs_random': 'الدخول مقارنة بالتوقيت العشوائي',
+      'tr.featureAdvice.skill_vs_random': 'تحقق مما إذا كانت نقاط دخولك أفضل من التوقيت العشوائي وراجع قواعد الدخول.',
+      'tr.issue.balance_chain_not_applicable': 'تعذّر التحقق من الرصيد في هذا التقرير.',
+      'tr.issue.balance_mismatch': 'رصيد التقرير لا يتطابق تمامًا مع مجموع صفقاته.',
+      'tr.issue.balance_summary_mismatch': 'ملخّص التقرير لا يطابق صفقاته تمامًا.',
+      'tr.issue.candle_clock_change': 'تغيّر توقيت بيانات الأسعار خلال هذه الفترة.',
+      'tr.issue.close_by_ambiguous': 'بعض المراكز المغلقة بمركز معاكس غير واضحة.',
+      'tr.issue.close_by_pair_mismatch': 'بعض المراكز المغلقة بمركز معاكس لم تتطابق.',
+      'tr.issue.close_by_pair_not_checked': 'لم يُتحقَّق من بعض المراكز المغلقة بمركز معاكس.',
+      'tr.issue.contract_size_disagreement': 'حجم العقد مختلف بين أجزاء التقرير.',
+      'tr.issue.contract_size_unusable': 'تعذّرت قراءة حجم العقد.',
+      'tr.issue.entry_deal_missing': 'بعض المراكز بلا صفقة فتح في التقرير.',
+      'tr.issue.missing_cells': 'بعض خانات التقرير فارغة.',
+      'tr.issue.netting_account': 'هذا حساب من نوع Netting (صافي المراكز)، لذلك بعض الفحوص محدودة.',
+      'tr.issue.netting_reversal': 'انعكس اتجاه بعض المراكز في حساب من نوع Netting.',
+      'tr.issue.not_assessable_non_usd': 'تعذّر تقييم بعض القيم لأن الحساب ليس بالدولار.',
+      'tr.issue.open_positions_may_be_missing': 'قد تكون بعض المراكز المفتوحة غير موجودة في التقرير.',
+      'tr.issue.opening_order_missing': 'بعض المراكز بلا أمر فتح في التقرير.',
+      'tr.issue.position_not_evaluated': 'تعذّر تقييم بعض المراكز.',
+      'tr.issue.profit_recompute_mismatch': 'بعض الأرباح في التقرير لا تطابق إعادة الحساب.',
+      'tr.issue.section_unreadable': 'تعذّرت قراءة قسم من التقرير.',
+      'tr.issue.summary_bars_removed': 'أُزيلت بعض الشموع التجميعية من بيانات الأسعار.',
+      'tr.issue.unknown_section': 'يحتوي التقرير على قسم غير معروف.',
+      // MOBILE-CALENDAR: التقويم الاقتصادي
+      'calTitle': 'التقويم الاقتصادي',
+      'calHomeHint': 'أهم البيانات الأمريكية التي قد تحرّك الذهب',
+      'calHomeNext': 'التالي: {title} · {when}',
+      'calHomeNoneThisWeek': 'لا بيانات أمريكية مرتفعة الأثر خلال الأيام السبعة القادمة',
+      'calOpenHint': 'يفتح التقويم الاقتصادي',
+      'calFilters': 'التصفية',
+      'calJumpToday': 'انتقل إلى اليوم',
+      'calToday': 'اليوم',
+      'calTomorrow': 'غدًا',
+      'calYesterday': 'أمس',
+      'calDayHeader': '{weekday}، {date}',
+      'calNothingToday': 'لا أحداث مجدولة اليوم',
+      'calTimesLocal': 'الأوقات معروضة بتوقيت هاتفك.',
+      'calDates': 'التواريخ',
+      'calThisWeek': 'هذا الأسبوع',
+      'calNextWeek': 'الأسبوع القادم',
+      'calCustomRange': 'تواريخ مخصّصة',
+      'calRange': '{start} – {end}',
+      'calRangeTooLong': 'اختر مدة لا تزيد على 31 يومًا.',
+      'calImpact': 'الأثر',
+      'calImpactHigh': 'مرتفع',
+      'calImpactMedium': 'متوسط',
+      'calImpactLow': 'منخفض',
+      'calImpactHoliday': 'عطلة',
+      'calImpactSpoken': 'أثر {level}',
+      'calImpactAll': 'كل مستويات الأثر',
+      'calImpactPickOne': 'أبقِ مستوى أثر واحدًا على الأقل.',
+      'calCurrency': 'العملة',
+      'calCurrencyUsd': 'الدولار الأمريكي',
+      'calCurrencyAll': 'كل العملات',
+      'calApply': 'تطبيق',
+      'calReset': 'إعادة الضبط',
+      'calAllDay': 'طوال اليوم',
+      'calTentative': 'موعد غير مؤكد',
+      'calNoTime': 'الموعد غير محدد',
+      'calActual': 'الفعلي',
+      'calForecast': 'المتوقع',
+      'calPrevious': 'السابق',
+      'calActualValue': 'الفعلي {value}',
+      'calForecastValue': 'المتوقع {value}',
+      'calPreviousValue': 'السابق {value}',
+      'calNoValue': '—',
+      'calNotPublished': 'لم يُنشر بعد',
+      'calAboveForecast': 'أعلى من المتوقع',
+      'calBelowForecast': 'أدنى من المتوقع',
+      'calInLine': 'مطابق للمتوقع',
+      'calOutcomeNote': 'المقارنة بالأرقام فقط، وتقدير إن كانت النتيجة جيدة أو سيئة يعتمد على المؤشر.',
+      'calEmptyTitle': 'لا أحداث في هذه الفترة',
+      'calEmptyBody': 'جرّب أسبوعًا آخر، أو أضف مستويات أثر أو عملات أخرى.',
+      'calChangeFilters': 'تغيير التصفية',
+      'calLoadError': 'تعذّر تحميل التقويم.',
+      'calOfflineNoCache': 'اتصل بالإنترنت لتحميل التقويم، وسيُحفظ بعدها على هذا الهاتف لتصفّحه دون اتصال.',
+      'calUnavailableTitle': 'التقويم متوقف مؤقتًا',
+      'calUnavailableBody': 'التقويم الاقتصادي متوقف على الخادم حاليًا. عُد إليه لاحقًا.',
+      'calErrSession': 'انتهت جلستك. سجّل الدخول مجددًا.',
+      'calErrForbidden': 'لا يمكن لحسابك فتح التقويم.',
+      'calErrRange': 'تعذّر على الخادم استخدام هذه التواريخ. اختر مدة لا تزيد على 31 يومًا.',
+      'calErrConflict': 'تغيّر التقويم أثناء التحميل. حاول مجددًا.',
+      'calNotFoundTitle': 'الحدث غير موجود',
+      'calNotFoundBody': 'ربما أُزيل من التقويم.',
+      'calEventTitle': 'تفاصيل الحدث',
+      'calHistoryTitle': 'سجل التحديثات',
+      'calHistoryHint': 'كل تعديل أجراه المصدر على هذا الحدث، الأحدث أولًا.',
+      'calLatest': 'الأحدث',
+      'calUpdatedAt': 'حُدّث {time}',
+      'calChartTitle': 'القيم الفعلية',
+      'calChartHigh': 'الأعلى {value}',
+      'calChartLow': 'الأدنى {value}',
+      'calChartSpoken': 'القيم الفعلية من {first} إلى {last}، وعدد التحديثات {count}.',
+      // MOBILE-VOLATILITY
+      'volTitle': 'حركة الذهب المتوقعة اليوم',
+      'volHomeAbout': '≈ {amount} اليوم',
+      'volBandLine': 'غالبًا بين {low} و{high}',
+      'volBandSpoken': 'غالبًا بين {low} و{high}، والمعتاد {mid}',
+      'volPctOfPrice': '≈ {pct} من السعر',
+      'volPendingBeforeWindow': 'يظهر توقع اليوم بعد الساعة {time} بتوقيتك.',
+      'volPendingWeekend': 'سوق الذهب مغلق في عطلة نهاية الأسبوع. يظهر التوقع التالي يوم {day} بعد الساعة {time} بتوقيتك.',
+      'volPendingNotReceived': 'لم يصل توقع اليوم بعد، وسيظهر هنا فور جاهزيته.',
+      'volFixedForDay': 'ثابت طوال يوم التداول',
+      'volWindowLine': 'يوم التداول: من {start} إلى {end} بتوقيتك',
+      'volLevelSpoken': 'النشاط المتوقع: {level}',
+      'volLower': 'الأدنى',
+      'volTypical': 'المعتاد',
+      'volUpper': 'الأعلى',
+      'volBandExplain': 'في نحو 6 أيام من كل 10، يقع مدى حركة الذهب خلال اليوم بين القيمتين الأدنى والأعلى.',
+      'volRangeNote': 'المدى = الفرق بين أعلى سعر وأدنى سعر خلال اليوم.',
+      'volCostRegime': 'تكاليف التداول (آخر 20 يومًا)',
+      'volNewsTitle': 'أهم البيانات الاقتصادية اليوم',
+      'volNewsTop': 'رئيسي',
+      'volNewsEmpty': 'لا توجد بيانات رئيسية مُدرجة لليوم.',
+      'volHistoryTitle': 'الأيام السابقة',
+      'volHistoryEmpty': 'لا توجد أيام سابقة بعد.',
+      'volChartTitle': 'المدى المتوقع المعتاد حسب اليوم',
+      'volChartSpoken': 'المدى المتوقع المعتاد من {first} إلى {last}، وعدد الأيام {count}.',
+      'volEstimateNote': 'تقدير إحصائي لمدى حركة الذهب المحتملة اليوم، وليس توقعًا لاتجاهها. ليس نصيحة مالية.',
+      'volCalculatedAt': 'حُسب هذا التوقع الساعة {time} ويبقى ثابتًا طوال اليوم',
+      'volHomeError': 'تعذّر تحميل توقع اليوم.',
+      'volHomeOffline': 'يظهر عند عودة الاتصال.',
+      'volHomeUnavailable': 'غير متاح حاليًا.',
+      'volUnavailableTitle': 'توقع الحركة غير متاح',
+      'volUnavailableBody': 'هذه الميزة متوقفة على الخادم حاليًا. حاول مجددًا لاحقًا.',
+      'volOfflineNoCache': 'سيُحمَّل توقع اليوم عند عودة الاتصال.',
+      'volLoadError': 'تعذّر تحميل توقع الحركة.',
+      'volErrSession': 'انتهت جلستك. يُرجى تسجيل الدخول مجددًا.',
+      'volErrForbidden': 'لا يمكن لحسابك عرض هذه البيانات حاليًا.',
+      'volNotFoundTitle': 'الذهب غير متاح',
+      'volNotFoundBody': 'الخادم لا يتعرّف على هذه الأداة حاليًا.',
+      'volErrConflict': 'تغيّر شيء على الخادم. حاول مجددًا.',
+      'volErrInvalid': 'رُفض الطلب. حاول مجددًا لاحقًا.',
+      'volMoreFailed': 'تعذّر تحميل المزيد من الأيام.',
+      'volLoadingMore': 'جارٍ تحميل المزيد من الأيام',
+      'volRefreshOffline': 'أنت غير متصل. يُعرض التوقع المحفوظ.',
+      'volRefreshFailed': 'تعذّر التحديث. يُعرض آخر توقع.',
+      'volOpenHint': 'يفتح التفاصيل والأيام السابقة',
+      'volNoValue': '—',
+      'volHowToRead': 'كيف أقرأ هذا؟',
+      'volWindowNextDay': 'يوم التداول: من {start} حتى {end} بعد منتصف الليل',
+      'volTypicalExplain': 'المعتاد = التقدير الأوسط: نحو نصف الأيام المشابهة يتحرك أقل منه، والنصف الآخر أكثر.',
+      'volLevelExplain': 'مستوى النشاط يلخّص حجم المدى المتوقع لهذا اليوم.',
+      'volFixedExplain': 'التقدير ثابت طوال يوم التداول ولا يتغيّر مع حركة السعر.',
+      'volHowMade': 'يُحسب مرة واحدة في بداية يوم التداول، اعتمادًا على سلوك سعر الذهب في الفترة الأخيرة وعلى البيانات الاقتصادية المجدولة لليوم.',
+      'volChartHint': 'اضغط على الرسم لعرض قيمة أي يوم.',
+      // MOBILE-PRE-RELEASE
+      'preRelTitle': 'حركة الذهب المتوقعة بعد الخبر',
+      'preRelWhen': '{event} الساعة {time}',
+      'preRelRange': 'يتحرك الذهب عادةً بين {low} و{high} خلال الساعة التالية للخبر (المعتاد {mid}).',
+      'preRelNoDirection': 'دون تحديد الاتجاه.',
+      'preRelProvisional': 'قد يتغيّر التقدير حتى صدور الخبر.',
+      'preRelTogether': 'أخبار تصدر في الوقت نفسه:\n{events}',
+      'preRelRangeExplain': 'الحركة = الفرق بين أعلى سعر وأدنى سعر للذهب خلال الساعة التالية للخبر.',
+      'preRelBandExplain': 'في نحو 6 من كل 10 أخبار مشابهة، تقع الحركة بين القيمتين الأدنى والأعلى.',
+      'preRelDirectionExplain': 'هذا تقدير لحجم حركة الذهب فقط، ولا يحدد ما إذا كان السعر سيرتفع أو سينخفض.',
+      'preRelProvisionalExplain': 'يعتمد التقدير على أحدث حركة لسعر الذهب، لذلك قد يتغيّر حتى صدور الخبر.',
+      'preRelServerLabel': 'وصف التقدير (بالإنجليزية)',
+      'calRefreshOffline': 'أنت غير متصل. سيتحدّث التقويم عند عودة الاتصال.',
+      'calRefreshFailed': 'تعذّر تحديث التقويم.',
+      'calOpenEventHint': 'يفتح تفاصيل الحدث',
     },
   };
 
@@ -3995,6 +4957,17 @@ class AppLocalizations {
   String get phoneLabel => _v('phoneLabel');
   String get phoneHelper => _v('phoneHelper');
   String get phoneInvalid => _v('phoneInvalid');
+  String get loginWithCode => _v('loginWithCode');
+  String get loginCodeTitle => _v('loginCodeTitle');
+  String get loginCodeSubtitle => _v('loginCodeSubtitle');
+  String get loginCodePhoneLabel => _v('loginCodePhoneLabel');
+  String get loginCodeSend => _v('loginCodeSend');
+  String loginCodeSendIn(String time) => _f('loginCodeSendIn', {'time': time});
+  String get loginCodeUsePassword => _v('loginCodeUsePassword');
+  String get otpLoginCodeTitle => _v('otpLoginCodeTitle');
+  String get otpLoginChangeNumber => _v('otpLoginChangeNumber');
+  String get otpLoginNote => _v('otpLoginNote');
+  String get otpLoginUnavailable => _v('otpLoginUnavailable');
   String get otpSkip => _v('otpSkip');
   String get otpSending => _v('otpSending');
   String get otpNotSent => _v('otpNotSent');
@@ -4842,6 +5815,330 @@ class AppLocalizations {
   String unitDays(String n) => _f('unitDays', {'n': n});
   String unitPricePerMonth(String amount) => _f('unitPricePerMonth', {'amount': amount});
   String unitPricePerYear(String amount) => _f('unitPricePerYear', {'amount': amount});
+
+  // MOBILE-TRADER-REPORT: تحليل صفقاتي
+  String get trTitle => _v('trTitle');
+  String get trLinkHint => _v('trLinkHint');
+  String get trLinkOpen => _v('trLinkOpen');
+  String get trListTitle => _v('trListTitle');
+  String get trListIntro => _v('trListIntro');
+  String get trNewAnalysis => _v('trNewAnalysis');
+  String get trHowToExport => _v('trHowToExport');
+  String get trSavedReports => _v('trSavedReports');
+  String get trSwipeHint => _v('trSwipeHint');
+  String get trDeleteAction => _v('trDeleteAction');
+  String get trDeleted => _v('trDeleted');
+  String get trEmptyTitle => _v('trEmptyTitle');
+  String get trEmptyBody => _v('trEmptyBody');
+  String get trListError => _v('trListError');
+  String trAnalysedOn(String date) => _f('trAnalysedOn', {'date': date});
+  String get trWithheld => _v('trWithheld');
+  String get trNoScore => _v('trNoScore');
+  String trGrade(String grade) => _f('trGrade', {'grade': grade});
+  String trPeriod(String from_, String to) => _f('trPeriod', {'from': from_, 'to': to});
+  String get trPeriodUnknown => _v('trPeriodUnknown');
+  String get trHelpTitle => _v('trHelpTitle');
+  String get trHelpIntro => _v('trHelpIntro');
+  String get trHelpDesktopTitle => _v('trHelpDesktopTitle');
+  String get trHelpDesktop1 => _v('trHelpDesktop1');
+  String get trHelpDesktop2 => _v('trHelpDesktop2');
+  String get trHelpDesktop3 => _v('trHelpDesktop3');
+  String get trHelpDesktop4 => _v('trHelpDesktop4');
+  String get trHelpDesktop5 => _v('trHelpDesktop5');
+  String get trHelpMobileTitle => _v('trHelpMobileTitle');
+  String get trHelpMobile1 => _v('trHelpMobile1');
+  String get trHelpMobile2 => _v('trHelpMobile2');
+  String get trHelpMobile3 => _v('trHelpMobile3');
+  String trHelpNote(String size) => _f('trHelpNote', {'size': size});
+  String get trFileWrongType => _v('trFileWrongType');
+  String get trFileNotReport => _v('trFileNotReport');
+  String get trFileUnreadable => _v('trFileUnreadable');
+  String get trConfirmTitle => _v('trConfirmTitle');
+  String get trConfirmNotStored => _v('trConfirmNotStored');
+  String get trConfirmSavedHere => _v('trConfirmSavedHere');
+  String trConfirmGoldOnly(String symbol) => _f('trConfirmGoldOnly', {'symbol': symbol});
+  String get trConfirmDuration => _v('trConfirmDuration');
+  String get trAnalyse => _v('trAnalyse');
+  String get trAnalysingTitle => _v('trAnalysingTitle');
+  String get trStepUploading => _v('trStepUploading');
+  String get trStepAnalysing => _v('trStepAnalysing');
+  String get trAnalysingNote => _v('trAnalysingNote');
+  String get trNoFileTitle => _v('trNoFileTitle');
+  String get trPickAnother => _v('trPickAnother');
+  String get trBackToList => _v('trBackToList');
+  String get trSaveFailed => _v('trSaveFailed');
+  String get trErrTitle => _v('trErrTitle');
+  String get trErrFileTitle => _v('trErrFileTitle');
+  String get trErrOfflineTitle => _v('trErrOfflineTitle');
+  String get trErrUnavailableTitle => _v('trErrUnavailableTitle');
+  String get trErrBusyTitle => _v('trErrBusyTitle');
+  String get trErrNotConfigured => _v('trErrNotConfigured');
+  String get trErrInvalid => _v('trErrInvalid');
+  String trErrTooLarge(String size) => _f('trErrTooLarge', {'size': size});
+  String get trErrUnsupported => _v('trErrUnsupported');
+  String get trErrBusy => _v('trErrBusy');
+  String trErrBusyWait(String time) => _f('trErrBusyWait', {'time': time});
+  String get trErrAnalysisTimeout => _v('trErrAnalysisTimeout');
+  String get trErrFailed => _v('trErrFailed');
+  String get trErrUnavailable => _v('trErrUnavailable');
+  String get trErrSession => _v('trErrSession');
+  String get trErrForbidden => _v('trErrForbidden');
+  String get trErrOffline => _v('trErrOffline');
+  String get trErrTimeout => _v('trErrTimeout');
+  String get trErrGeneric => _v('trErrGeneric');
+  String get trReportTitle => _v('trReportTitle');
+  String get trSavedNotice => _v('trSavedNotice');
+  String get trReportMissingTitle => _v('trReportMissingTitle');
+  String get trReportMissingBody => _v('trReportMissingBody');
+  String get trFinalScore => _v('trFinalScore');
+  String get trRuleScore => _v('trRuleScore');
+  String trFinalScoreSpoken(String score, String grade) => _f('trFinalScoreSpoken', {'score': score, 'grade': grade});
+  String trRuleScoreSpoken(String score) => _f('trRuleScoreSpoken', {'score': score});
+  String trBand(String low, String high) => _f('trBand', {'low': low, 'high': high});
+  String get trNoBand => _v('trNoBand');
+  String trConfidenceLow(String n) => _f('trConfidenceLow', {'n': n});
+  String get trConfidenceFull => _v('trConfidenceFull');
+  String get trWithheldTitle => _v('trWithheldTitle');
+  String get trWithheldBody => _v('trWithheldBody');
+  String trPriceCoverage(String pct) => _f('trPriceCoverage', {'pct': pct});
+  String get trNotScoredTitle => _v('trNotScoredTitle');
+  String trNotScoredBody(String n) => _f('trNotScoredBody', {'n': n});
+  String get trNotScoredOther => _v('trNotScoredOther');
+  String trRuleScoreLine(String score) => _f('trRuleScoreLine', {'score': score});
+  String trOutcomeScoreLine(String score) => _f('trOutcomeScoreLine', {'score': score});
+  String trTradesCount(String n) => _f('trTradesCount', {'n': n});
+  String get trAxisUnavailable => _v('trAxisUnavailable');
+  String get trAxisOther => _v('trAxisOther');
+  String get trTypeTitle => _v('trTypeTitle');
+  String trTypeProbability(String pct) => _f('trTypeProbability', {'pct': pct});
+  String trTypeClosest(String type, String pct) => _f('trTypeClosest', {'type': type, 'pct': pct});
+  String get trUnclear => _v('trUnclear');
+  String get trUnclearLow => _v('trUnclearLow');
+  String get trUnclearOod => _v('trUnclearOod');
+  String get trUnclearOther => _v('trUnclearOther');
+  String trTypeInsufficient(String n) => _f('trTypeInsufficient', {'n': n});
+  String get trTypeNoPrices => _v('trTypeNoPrices');
+  String trStyleChange(String recent, String early) => _f('trStyleChange', {'recent': recent, 'early': early});
+  String get trTypeNote => _v('trTypeNote');
+  String get trShowTypes => _v('trShowTypes');
+  String get trHideTypes => _v('trHideTypes');
+  String get trTypeMixed => _v('trTypeMixed');
+  String get trTypeOther => _v('trTypeOther');
+  String get trWeakTitle => _v('trWeakTitle');
+  String get trWeakNone => _v('trWeakNone');
+  String trWeakNotAssessed(String n) => _f('trWeakNotAssessed', {'n': n});
+  String get trWeakOther => _v('trWeakOther');
+  String trEvidenceTrades(String n) => _f('trEvidenceTrades', {'n': n});
+  String trEvidenceNet(String amount) => _f('trEvidenceNet', {'amount': amount});
+  String trShareOfStart(String pct) => _f('trShareOfStart', {'pct': pct});
+  String trMeanR(String r, String rest) => _f('trMeanR', {'r': r, 'rest': rest});
+  String trModelPoints(String points) => _f('trModelPoints', {'points': points});
+  String get trSkipTitle => _v('trSkipTitle');
+  String trBalanceChange(String after, String before) => _f('trBalanceChange', {'after': after, 'before': before});
+  String trDrawdownChange(String after, String before) => _f('trDrawdownChange', {'after': after, 'before': before});
+  String get trSkipProfitable => _v('trSkipProfitable');
+  String get trSkipNoBalance => _v('trSkipNoBalance');
+  String get trHindsightNote => _v('trHindsightNote');
+  String trDetectorStatus(String detector, String status) => _f('trDetectorStatus', {'detector': detector, 'status': status});
+  String get trValidated => _v('trValidated');
+  String get trValidatedCaveat => _v('trValidatedCaveat');
+  String get trExperimental => _v('trExperimental');
+  String get trValidationOther => _v('trValidationOther');
+  String get trCaveatLowRecall => _v('trCaveatLowRecall');
+  String get trCaveatFalsePositives => _v('trCaveatFalsePositives');
+  String get trCaveatNotValidated => _v('trCaveatNotValidated');
+  String get trCaveatOther => _v('trCaveatOther');
+  String get trDetectorOther => _v('trDetectorOther');
+  String get trPossibleSign => _v('trPossibleSign');
+  String get trSessionOther => _v('trSessionOther');
+  String get trWeekdayOther => _v('trWeekdayOther');
+  String get trNarrativeTitle => _v('trNarrativeTitle');
+  String get trNarrativeByModel => _v('trNarrativeByModel');
+  String get trNarrativeTemplate => _v('trNarrativeTemplate');
+  String get trFallbackTimeout => _v('trFallbackTimeout');
+  String get trFallbackError => _v('trFallbackError');
+  String get trFallbackRejected => _v('trFallbackRejected');
+  String get trNarrativeDisclosure => _v('trNarrativeDisclosure');
+  String get trWhatIfTitle => _v('trWhatIfTitle');
+  String trNetChange(String after, String before) => _f('trNetChange', {'after': after, 'before': before});
+  String trTradesAffected(String n) => _f('trTradesAffected', {'n': n});
+  String get trWhatIfTooFew => _v('trWhatIfTooFew');
+  String get trWhatIfUnavailable => _v('trWhatIfUnavailable');
+  String get trWhatIfNote => _v('trWhatIfNote');
+  String get trWarningsTitle => _v('trWarningsTitle');
+  String get trNoWarnings => _v('trNoWarnings');
+  String trOtherSymbols(String n, String symbol) => _f('trOtherSymbols', {'n': n, 'symbol': symbol});
+  String trInsufficientEvidence(String n, String sources) => _f('trInsufficientEvidence', {'n': n, 'sources': sources});
+  String get trListSeparator => _v('trListSeparator');
+  String get trSourceProfile => _v('trSourceProfile');
+  String get trSourceRules => _v('trSourceRules');
+  String get trSourceContext => _v('trSourceContext');
+  String get trSourceOther => _v('trSourceOther');
+  String get trBalanceMismatch => _v('trBalanceMismatch');
+  String get trIssueOther => _v('trIssueOther');
+  String get trAboutTitle => _v('trAboutTitle');
+  String trPeriodLine(String period) => _f('trPeriodLine', {'period': period});
+  String trAccountLine(String account) => _f('trAccountLine', {'account': account});
+  String get trSavedOnPhone => _v('trSavedOnPhone');
+  String trEngineLine(String version) => _f('trEngineLine', {'version': version});
+  String unitMegabytes(String n) => _f('unitMegabytes', {'n': n});
+  String unitSeconds(String n) => _f('unitSeconds', {'n': n});
+
+  // MOBILE-CALENDAR
+  String get calTitle => _v('calTitle');
+  String get calHomeHint => _v('calHomeHint');
+  String calHomeNext({required String title, required String when}) => _f('calHomeNext', {'title': title, 'when': when});
+  String get calHomeNoneThisWeek => _v('calHomeNoneThisWeek');
+  String get calOpenHint => _v('calOpenHint');
+  String get calFilters => _v('calFilters');
+  String get calJumpToday => _v('calJumpToday');
+  String get calToday => _v('calToday');
+  String get calTomorrow => _v('calTomorrow');
+  String get calYesterday => _v('calYesterday');
+  String calDayHeader({required String weekday, required String date}) => _f('calDayHeader', {'weekday': weekday, 'date': date});
+  String get calNothingToday => _v('calNothingToday');
+  String get calTimesLocal => _v('calTimesLocal');
+  String get calDates => _v('calDates');
+  String get calThisWeek => _v('calThisWeek');
+  String get calNextWeek => _v('calNextWeek');
+  String get calCustomRange => _v('calCustomRange');
+  String calRange({required String start, required String end}) => _f('calRange', {'start': start, 'end': end});
+  String get calRangeTooLong => _v('calRangeTooLong');
+  String get calImpact => _v('calImpact');
+  String get calImpactHigh => _v('calImpactHigh');
+  String get calImpactMedium => _v('calImpactMedium');
+  String get calImpactLow => _v('calImpactLow');
+  String get calImpactHoliday => _v('calImpactHoliday');
+  String calImpactSpoken(String level) => _f('calImpactSpoken', {'level': level});
+  String get calImpactAll => _v('calImpactAll');
+  String get calImpactPickOne => _v('calImpactPickOne');
+  String get calCurrency => _v('calCurrency');
+  String get calCurrencyUsd => _v('calCurrencyUsd');
+  String get calCurrencyAll => _v('calCurrencyAll');
+  String get calApply => _v('calApply');
+  String get calReset => _v('calReset');
+  String get calAllDay => _v('calAllDay');
+  String get calTentative => _v('calTentative');
+  String get calNoTime => _v('calNoTime');
+  String get calActual => _v('calActual');
+  String get calForecast => _v('calForecast');
+  String get calPrevious => _v('calPrevious');
+  String calActualValue(String value) => _f('calActualValue', {'value': value});
+  String calForecastValue(String value) => _f('calForecastValue', {'value': value});
+  String calPreviousValue(String value) => _f('calPreviousValue', {'value': value});
+  String get calNoValue => _v('calNoValue');
+  String get calNotPublished => _v('calNotPublished');
+  String get calAboveForecast => _v('calAboveForecast');
+  String get calBelowForecast => _v('calBelowForecast');
+  String get calInLine => _v('calInLine');
+  String get calOutcomeNote => _v('calOutcomeNote');
+  String get calEmptyTitle => _v('calEmptyTitle');
+  String get calEmptyBody => _v('calEmptyBody');
+  String get calChangeFilters => _v('calChangeFilters');
+  String get calLoadError => _v('calLoadError');
+  String get calOfflineNoCache => _v('calOfflineNoCache');
+  String get calUnavailableTitle => _v('calUnavailableTitle');
+  String get calUnavailableBody => _v('calUnavailableBody');
+  String get calErrSession => _v('calErrSession');
+  String get calErrForbidden => _v('calErrForbidden');
+  String get calErrRange => _v('calErrRange');
+  String get calErrConflict => _v('calErrConflict');
+  String get calNotFoundTitle => _v('calNotFoundTitle');
+  String get calNotFoundBody => _v('calNotFoundBody');
+  String get calEventTitle => _v('calEventTitle');
+  String get calHistoryTitle => _v('calHistoryTitle');
+  String get calHistoryHint => _v('calHistoryHint');
+  String get calLatest => _v('calLatest');
+  String calUpdatedAt(String time) => _f('calUpdatedAt', {'time': time});
+  String get calChartTitle => _v('calChartTitle');
+  String calChartHigh(String value) => _f('calChartHigh', {'value': value});
+  String calChartLow(String value) => _f('calChartLow', {'value': value});
+  String calChartSpoken({required String first, required String last, required String count}) => _f('calChartSpoken', {'first': first, 'last': last, 'count': count});
+  String get calRefreshOffline => _v('calRefreshOffline');
+  String get calRefreshFailed => _v('calRefreshFailed');
+  String get calOpenEventHint => _v('calOpenEventHint');
+
+
+  // MOBILE-VOLATILITY
+  String get volTitle => _v('volTitle');
+  String volHomeAbout(String amount) => _f('volHomeAbout', {'amount': amount});
+  String volBandLine({required String low, required String high}) => _f('volBandLine', {'low': low, 'high': high});
+  String volBandSpoken({required String low, required String high, required String mid}) => _f('volBandSpoken', {'low': low, 'high': high, 'mid': mid});
+  String volPctOfPrice(String pct) => _f('volPctOfPrice', {'pct': pct});
+  String volPendingBeforeWindow(String time) => _f('volPendingBeforeWindow', {'time': time});
+  String volPendingWeekend({required String day, required String time}) => _f('volPendingWeekend', {'day': day, 'time': time});
+  String get volPendingNotReceived => _v('volPendingNotReceived');
+  String get volFixedForDay => _v('volFixedForDay');
+  String volWindowLine({required String start, required String end}) => _f('volWindowLine', {'start': start, 'end': end});
+  String volLevelSpoken(String level) => _f('volLevelSpoken', {'level': level});
+  String get volLower => _v('volLower');
+  String get volTypical => _v('volTypical');
+  String get volUpper => _v('volUpper');
+  String get volBandExplain => _v('volBandExplain');
+  String get volRangeNote => _v('volRangeNote');
+  String get volCostRegime => _v('volCostRegime');
+  String get volNewsTitle => _v('volNewsTitle');
+  String get volNewsTop => _v('volNewsTop');
+  String get volNewsEmpty => _v('volNewsEmpty');
+  String get volHistoryTitle => _v('volHistoryTitle');
+  String get volHistoryEmpty => _v('volHistoryEmpty');
+  String get volChartTitle => _v('volChartTitle');
+  String volChartSpoken({required String first, required String last, required String count}) => _f('volChartSpoken', {'first': first, 'last': last, 'count': count});
+  String get volEstimateNote => _v('volEstimateNote');
+  String volCalculatedAt(String time) => _f('volCalculatedAt', {'time': time});
+  String get volHomeError => _v('volHomeError');
+  String get volHomeOffline => _v('volHomeOffline');
+  String get volHomeUnavailable => _v('volHomeUnavailable');
+  String get volUnavailableTitle => _v('volUnavailableTitle');
+  String get volUnavailableBody => _v('volUnavailableBody');
+  String get volOfflineNoCache => _v('volOfflineNoCache');
+  String get volLoadError => _v('volLoadError');
+  String get volErrSession => _v('volErrSession');
+  String get volErrForbidden => _v('volErrForbidden');
+  String get volNotFoundTitle => _v('volNotFoundTitle');
+  String get volNotFoundBody => _v('volNotFoundBody');
+  String get volErrConflict => _v('volErrConflict');
+  String get volErrInvalid => _v('volErrInvalid');
+  String get volMoreFailed => _v('volMoreFailed');
+  String get volLoadingMore => _v('volLoadingMore');
+  String get volRefreshOffline => _v('volRefreshOffline');
+  String get volRefreshFailed => _v('volRefreshFailed');
+  String get volOpenHint => _v('volOpenHint');
+  String get volNoValue => _v('volNoValue');
+  String get volHowToRead => _v('volHowToRead');
+  String volWindowNextDay({required String start, required String end}) => _f('volWindowNextDay', {'start': start, 'end': end});
+  String get volTypicalExplain => _v('volTypicalExplain');
+  String get volLevelExplain => _v('volLevelExplain');
+  String get volFixedExplain => _v('volFixedExplain');
+  String get volHowMade => _v('volHowMade');
+  String get volChartHint => _v('volChartHint');
+
+  // MOBILE-PRE-RELEASE
+  String get preRelTitle => _v('preRelTitle');
+  String preRelWhen({required String event, required String time}) => _f('preRelWhen', {'event': event, 'time': time});
+  String preRelRange({required String low, required String high, required String mid}) => _f('preRelRange', {'low': low, 'high': high, 'mid': mid});
+  String get preRelNoDirection => _v('preRelNoDirection');
+  String get preRelProvisional => _v('preRelProvisional');
+  String preRelTogether(String events) => _f('preRelTogether', {'events': events});
+  String get preRelRangeExplain => _v('preRelRangeExplain');
+  String get preRelBandExplain => _v('preRelBandExplain');
+  String get preRelDirectionExplain => _v('preRelDirectionExplain');
+  String get preRelProvisionalExplain => _v('preRelProvisionalExplain');
+  String get preRelServerLabel => _v('preRelServerLabel');
+
+  /// MOBILE-TRADER-REPORT: نص مفتاح من محرّك تقرير المتداول (`tr.<مجموعة>.<مفتاح>`)
+  /// مع متغيّراته؛ null = مفتاح مش معروف (المتّصل بيعرض نص عام، ولا مرة المفتاح).
+  String? engineText(String key, [Map<String, String> args = const {}]) {
+    final text = _values[locale.languageCode]?[key] ?? _values['en']![key];
+    if (text == null) return null;
+    var result = text;
+    args.forEach((k, v) => result = result.replaceAll('{$k}', v));
+    return result;
+  }
+
+  /// للاختبارات: كل المفاتيح بلغة (تطابق الإنجليزي والعربي)
+  @visibleForTesting
+  static Set<String> keysFor(String languageCode) => _values[languageCode]?.keys.toSet() ?? const {};
 }
 
 class _AppLocalizationsDelegate

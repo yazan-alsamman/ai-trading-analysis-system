@@ -148,6 +148,38 @@ class FakeAuthApi implements AuthApi {
     return updated;
   }
 
+  /// الدخول بكود: رقم متحقَّق منه عند حساب (من [verifiedPhones] أو `phoneVerifiedAt`)
+  final Map<String, String> verifiedPhones = {};
+
+  /// يحط رقم متحقَّق منه على حساب موجود
+  void verifyPhoneOf(String email, String phoneE164) {
+    final key = email.trim().toLowerCase();
+    _update(accounts[key]!.user.copyWith(phoneE164: phoneE164, phoneVerifiedAt: DateTime.utc(2026, 12, 3)));
+    verifiedPhones[phoneE164] = key;
+  }
+
+  /// الأرقام يلي انطلبلها كود دخول (بالترتيب)
+  final List<String> loginCodeRequests = [];
+
+  @override
+  Future<OtpSent> requestLoginCode(String phoneE164) async {
+    await _step('requestLoginCode');
+    loginCodeRequests.add(phoneE164);
+    // نفس الجواب لرقم ما إلو حساب (الخادم ما بيكشف مين مسجّل)
+    return const OtpSent(expiresIn: Duration(minutes: 5), resendIn: Duration(seconds: 60));
+  }
+
+  @override
+  Future<LoginResult> loginWithCode({required String phoneE164, required String code}) async {
+    await _step('loginWithCode');
+    final key = verifiedPhones[phoneE164];
+    if (key == null || code != validCode) {
+      throw const ApiException(ApiErrorKind.validation, statusCode: 400, code: 'invalid_code', message: 'Wrong code');
+    }
+    signedInEmail = key;
+    return (tokens: _issue(), user: accounts[key]!.user);
+  }
+
   @override
   Future<void> removePhone() async {
     await _step('removePhone');

@@ -1,0 +1,2 @@
+Pure training traders: skill drawn per archetype (left) and realised history expectancy in engine R (right) with the guide Edge range as mapped in generator_v1.3 (green).
+Centres from the v1.2 training pilot (novice 0, skill exactly 0); a draw below 0 is clipped to 0. Positive share, share at skill 0 and the below-10% flag in the CSV.

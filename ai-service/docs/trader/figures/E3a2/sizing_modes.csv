@@ -1,0 +1,12 @@
+table,archetype,fixed_lot,percent,erratic,sizing,traders,p1,p5,p25,p50,p75,p95,p99
+share,conservative,0.5571,0.3186,0.1243,,,,,,,,,
+share,disciplined,0.5571,0.29,0.1529,,,,,,,,,
+share,aggressive,0.5371,0.3329,0.13,,,,,,,,,
+share,gambler,0.5214,0.3186,0.16,,,,,,,,,
+share,revenge,0.56,0.2914,0.1486,,,,,,,,,
+share,martingale,0.56,0.3014,0.1386,,,,,,,,,
+share,overtrader,0.5371,0.3214,0.1414,,,,,,,,,
+share,novice,0.3057,0.1514,0.5429,,,,,,,,,
+risk_cv,,,,,fixed_lot,3724,0.1564,0.2129,0.328,0.478,0.7293,1.3585,2.2943
+risk_cv,,,,,percent,2045,0.0847,0.1371,0.2871,0.4294,0.6966,1.2746,2.0898
+risk_cv,,,,,erratic,1409,0.3506,0.5445,0.8503,1.0363,1.231,1.8319,2.3375

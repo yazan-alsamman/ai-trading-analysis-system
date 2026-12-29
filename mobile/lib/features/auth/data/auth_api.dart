@@ -24,6 +24,10 @@ import '../../../models/user_model.dart';
 // - `POST /users/me/password` → 204 وكل الجلسات بتخلص (المتحكّم بيرجع يفوت).
 // - واتساب: `POST /users/me/phone` {phone} → 202 {expires_in, resend_in}،
 //   `POST /users/me/phone/verify` {phone, code} → UserRead، `DELETE /users/me/phone`.
+// - دخول بكود واتساب (بدون كلمة سر، لرقم متحقَّق منه): `POST /auth/otp/request`
+//   {phone} → 202 {expires_in, resend_in} (نفس الجواب لرقم مش مسجّل: ما منقول
+//   أبدًا "الرقم مش موجود")، `POST /auth/otp/login` {phone, code} → TokenPair
+//   متل `/auth/login`، بعدين `/users/me`.
 // الدور `analyst` ما إله مقابل بالتطبيق → trader (بدون صلاحيات زيادة).
 // الاختبارات بتبدّل [authApiProvider] بنسخة بالذاكرة (test/helpers/fake_auth_api.dart).
 
@@ -91,10 +95,33 @@ class AuthApi {
         decode: (_) {},
       );
 
-  Future<LoginResult> login({required String email, required String password}) async {
+  Future<LoginResult> login({required String email, required String password}) => _tokensThenUser(
+        '/auth/login',
+        {'email': email.trim(), 'password': password},
+      );
+
+  /// `POST /auth/otp/request` → كود دخول على واتساب (202). نفس الجواب لرقم ما إلو
+  /// حساب. أخطاء بـ `detail.code`: 422 `invalid_phone`، 429 `otp_resend_wait` /
+  /// `otp_too_many` / `otp_busy` (Retry-After)، 503 `otp_not_configured` / `otp_unavailable`.
+  Future<OtpSent> requestLoginCode(String phoneE164) => _client.post<OtpSent>(
+        '/auth/otp/request',
+        body: {'phone': phoneE164},
+        options: Options(extra: {AuthInterceptor.skipAuth: true}),
+        decode: _otpSentFromJson,
+      );
+
+  /// `POST /auth/otp/login` → TokenPair (متل [login]) بعدين `/users/me`.
+  /// 400 `invalid_code` = غلط / منتهي / محاولات كتير (لازم كود جديد).
+  Future<LoginResult> loginWithCode({required String phoneE164, required String code}) => _tokensThenUser(
+        '/auth/otp/login',
+        {'phone': phoneE164, 'code': code},
+      );
+
+  /// TokenPair من [path]، بعدين `GET /users/me` بنفس الـ access token (لسّا ما انحفظ)
+  Future<LoginResult> _tokensThenUser(String path, Map<String, Object?> body) async {
     final tokens = await _client.post<TokenPair>(
-      '/auth/login',
-      body: {'email': email.trim(), 'password': password},
+      path,
+      body: body,
       options: Options(extra: {AuthInterceptor.skipAuth: true}),
       decode: (json) {
         final pair = TokenPair.tryParse(json);
@@ -119,14 +146,17 @@ class AuthApi {
   Future<OtpSent> requestPhoneCode(String phoneE164) => _client.post<OtpSent>(
         '/users/me/phone',
         body: {'phone': phoneE164},
-        decode: (raw) {
-          final json = Json.from(raw);
-          return OtpSent(
-            expiresIn: Duration(seconds: json?.integer('expires_in') ?? 300),
-            resendIn: Duration(seconds: json?.integer('resend_in') ?? 60),
-          );
-        },
+        decode: _otpSentFromJson,
       );
+
+  /// `OtpSent` (الافتراضي = قواعد الخادم: 300 ث صلاحية، 60 ث بين كودين)
+  static OtpSent _otpSentFromJson(Object? raw) {
+    final json = Json.from(raw);
+    return OtpSent(
+      expiresIn: Duration(seconds: json?.integer('expires_in') ?? 300),
+      resendIn: Duration(seconds: json?.integer('resend_in') ?? 60),
+    );
+  }
 
   /// `POST /users/me/phone/verify` → المستخدم بالرقم المتحقَّق منه.
   /// 400 `invalid_code` = رمز غلط أو منتهي.

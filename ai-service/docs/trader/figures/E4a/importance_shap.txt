@@ -1,0 +1,2 @@
+Final model (LightGBM): gain importance (left) and mean absolute SHAP value per class (right, stacked) for the 20 inputs with the largest total mean |SHAP|.
+Dataset e3a3-b39bbd64962b: models fitted on the training split minus the 20% calibration hold-out (seed 41001), chosen by grouped stratified 5-fold CV (seed 41002); validation split (1,844 traders, 1,818 with 10+ trades), evaluated once after every choice. SHAP from LightGBM's built-in TreeSHAP (pred_contrib) on the validation inputs, before calibration.

@@ -109,6 +109,13 @@ final class AuthController extends ChangeNotifier {
   Future<void> login({required String email, required String password}) =>
       _signIn(() => _authApi().login(email: email, password: password));
 
+  /// دخول بكود واتساب: `/auth/otp/login` + `/users/me` (نفس حفظ الجلسة تبع [login])
+  Future<void> loginWithCode({required String phoneE164, required String code}) =>
+      _signIn(() => _authApi().loginWithCode(phoneE164: phoneE164, code: code));
+
+  /// كود دخول على واتساب (بدون جلسة). الأخطاء بتطلع للمتّصل.
+  Future<OtpSent> requestLoginCode(String phoneE164) => _authApi().requestLoginCode(phoneE164);
+
   Future<void> _signIn(Future<LoginResult> Function() request) async {
     _setLoading();
     try {

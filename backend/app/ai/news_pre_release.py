@@ -4,8 +4,9 @@ direction (PREREG_NEWS_REVISED.md Addendum 2, PREREG_E7_FINAL.md P2.7).
 
 Off unless ``AI_NEWS_PRE_RELEASE_ENABLED``; ai-service has its own flag and answers ``not_ready``
 until its frozen params carry the 2026 cTrader coverage (after the single read). The backend only
-gathers inputs: the calendar's USD high events of the next ``AI_NEWS_PRE_RELEASE_HOURS`` and the
-last 70 one-minute XAU/USD bars."""
+gathers inputs: the calendar's USD high events from one hour ago (a cluster stays shown for the hour
+after its release, ``released`` true) to ``AI_NEWS_PRE_RELEASE_HOURS`` ahead, and the last 130
+one-minute XAU/USD bars (the hour before t0 of a release up to an hour old)."""
 
 from __future__ import annotations
 
@@ -20,7 +21,8 @@ from app.core.config import get_settings
 from app.models.candle import Candle
 from app.models.instrument import Instrument
 
-BARS = 70  # the hour before t0 plus a margin
+SHOW_AFTER = timedelta(hours=1)  # ai-service keeps a cluster for the hour after its release
+BARS = 130  # the hour before t0 of a release up to SHOW_AFTER old, plus a margin
 
 
 class PreReleaseEvent(BaseModel):
@@ -47,6 +49,7 @@ class PreReleaseCluster(BaseModel):
     events: list[str]
     lead: str | None
     status: str  # ok | provisional | hidden_coverage | no_lead | no_bars
+    released: bool = False  # the release time has passed; numbers are the final ones
     range_usd_q20: float | None = None
     range_usd_q50: float | None = None
     range_usd_q80: float | None = None
@@ -58,6 +61,7 @@ class PreReleaseResponse(BaseModel):
     status: str  # ok | disabled | not_ready
     version: str | None
     label: str
+    label_ar: str = ""
     clusters: list[PreReleaseCluster]
 
 
@@ -67,7 +71,7 @@ async def build_request(
     hours = get_settings().ai_news_pre_release_hours
     events = await calendar.latest_as_of(
         session,
-        now - timedelta(minutes=1),
+        now - SHOW_AFTER,
         now + timedelta(hours=hours),
         currencies=["USD"],
         min_impact="high",
