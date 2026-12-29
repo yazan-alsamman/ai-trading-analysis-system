@@ -1,5 +1,5 @@
 import type { OpportunityAlertPreferences, PriceAlert, PriceAlertDraft } from '@/domain/alerts';
-import type { SignalExtraction } from '@/domain/signalDetector';
+import type { SignalAudit } from '@/domain/signalDetector';
 import type { AssistantContext, AssistantDescription, AssistantMessage, AssistantReply } from '@/domain/assistant';
 import type { ChatMessage, Comment, Expert, NewsItem, Post } from '@/domain/community';
 import type { InstrumentSymbol } from '@/domain/instruments';
@@ -504,21 +504,33 @@ export interface AdminService {
   activateModel(modelId: string): Promise<AIModel>;
 }
 
-/** How a pasted trade signal was read: by the AI model (checked against the message) or by the built-in rules. */
-export interface SignalExtractionResult {
-  extraction: SignalExtraction;
+/** Where the live price used in a signal audit came from. */
+export type SignalLivePriceSource = 'request' | 'market' | null;
+
+/** Metadata describing how a pasted signal was read and which live price was used. */
+export interface SignalDetectorMeta {
   method: 'model' | 'rules';
   /** The model that answered, when one was asked. */
   model: string | null;
-  /** Why the rules were used instead of the model's answer, when that happened. */
+  /** Why the rules were used instead of the model, or why no live price was compared. */
   note: string | null;
+  livePriceSource: SignalLivePriceSource;
+  /** UTC epoch ms of the platform candle when `livePriceSource === 'market'`. */
+  livePriceAt: number | null;
 }
 
-/** Signal BS detector: turns a pasted channel message into structured fields (the audit itself is pure, in the domain). */
+/** Full result returned by `SignalDetectorService.audit`. */
+export interface SignalAuditResult {
+  audit: SignalAudit;
+  meta: SignalDetectorMeta;
+  disclaimer: string;
+}
+
+/** Signal BS detector: audits a pasted channel message (backend endpoint in api mode, local TypeScript engine in demo mode). */
 export interface SignalDetectorService {
-  /** `model`: the AI model reads the message (one unit of the AI chat quota); `rules`: the built-in parser only. */
+  /** `model`: backend `/ai/signal-detector` (LLM extraction + server audit); `rules`: local TypeScript parser + audit. */
   readonly reader: 'model' | 'rules';
-  extract(text: string, options?: CallOptions): Promise<SignalExtractionResult>;
+  audit(text: string, options?: CallOptions & { livePrice?: number | null }): Promise<SignalAuditResult>;
 }
 
 export interface Services {
