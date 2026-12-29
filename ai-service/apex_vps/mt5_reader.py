@@ -6,19 +6,26 @@ belongs exclusively to the compiled MQL5 EAs (``GOLD_APEX_v5_06_LIVE_EA.ex5``, e
 
 from __future__ import annotations
 
+import json
 import logging
 import math
-from dataclasses import dataclass
+import os
+from collections.abc import Callable
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any, Protocol
 
 from app.apex_core.config import PILLAR_BY_MAGIC, SYMBOL_SPECS, canonical_symbol
 from app.apex_core.features import (
+    DEFAULT_MT5_SERVER_TZ,
     CrossAssetSnapshot,
     CrossDailyStats,
     M1Bar,
     build_cross_snapshot_from_prices,
     compute_asset_daily_stats,
+    mt5_server_to_utc,
+    utc_to_mt5_server,
 )
 
 logger = logging.getLogger(__name__)
@@ -73,12 +80,23 @@ class TrackedPositionState:
     init_sl_dist: float
     partial_emitted: bool = False
     be_emitted: bool = False
+    accum_net_pnl: float = 0.0
+    accum_weighted_px_r: float = 0.0
+    accum_closed_vol: float = 0.0
+    accum_commission_swap: float = 0.0
+    accum_deal_ids: list[int] = field(default_factory=list)
 
 
 class Mt5ReaderProtocol(Protocol):
     def connect(self) -> bool: ...
     def shutdown(self) -> None: ...
     def fetch_closed_m1(self, canonical_sym: str, count: int) -> list[M1Bar]: ...
+    def fetch_closed_h1(
+        self, canonical_sym: str, count: int
+    ) -> list[tuple[int, float, float, float]]: ...
+    def fetch_closed_h4(
+        self, canonical_sym: str, count: int
+    ) -> list[tuple[int, float, float, float]]: ...
     def fetch_closed_d1(
         self, canonical_sym: str, count: int
     ) -> list[tuple[float, float, float, float]]: ...
@@ -86,6 +104,7 @@ class Mt5ReaderProtocol(Protocol):
     def fetch_quote(self, canonical_sym: str) -> tuple[float, float, float]: ...
     def fetch_open_positions(self) -> list[LivePosition]: ...
     def fetch_recent_out_deals(self, since_utc_s: int) -> list[ClosedDeal]: ...
+    def fetch_position_out_deals(self, position_id: int) -> list[ClosedDeal]: ...
 
 
 class PositionLifecycleWatcher:
@@ -94,25 +113,104 @@ class PositionLifecycleWatcher:
     - ``trade_opened`` (including ``be_pyramid_added`` when same pillar already has an open trade)
     - ``trade_updated`` with ``update_kind='tp1_partial_closed'`` (volume dropped + SL moved to BE)
     - ``trade_updated`` with ``update_kind='sl_trailed'`` (SL improved ``>= 0.40R``)
-    - ``trade_closed`` (full exit with realized net PnL and realized R)
+    - ``trade_closed`` (full volume-weighted exit R & net PnL across ALL partial + final OUT deals,
+      including commission & swap, persisted atomically to disk across restarts)
     """
 
-    def __init__(self, trail_step_r: float = 0.40) -> None:
+    def __init__(
+        self,
+        trail_step_r: float = 0.40,
+        state_path: Path | None = None,
+    ) -> None:
         self.trail_step_r = trail_step_r
+        self.state_path = state_path
         self.tracked: dict[int, TrackedPositionState] = {}
         self.seen_deals: set[int] = set()
+        if self.state_path is not None:
+            self._load_state()
+
+    def _load_state(self) -> None:
+        if self.state_path is None or not self.state_path.exists():
+            return
+        try:
+            raw = json.loads(self.state_path.read_text(encoding="utf-8"))
+            self.seen_deals = {int(x) for x in raw.get("seen_deals", [])}
+            self.tracked = {}
+            for k, v in (raw.get("tracked") or {}).items():
+                self.tracked[int(k)] = TrackedPositionState(**v)
+        except Exception:  # noqa: BLE001 - corrupt state should never crash live sidecar
+            logger.exception(
+                "Failed loading watcher state from %s; starting fresh", self.state_path
+            )
+
+    def _save_state(self) -> None:
+        if self.state_path is None:
+            return
+        try:
+            self.state_path.parent.mkdir(parents=True, exist_ok=True)
+            # Keep seen_deals bounded to most recent 5,000 tickets
+            recent_seen = sorted(self.seen_deals)[-5000:]
+            payload = {
+                "tracked": {str(k): asdict(v) for k, v in self.tracked.items()},
+                "seen_deals": recent_seen,
+            }
+            tmp = self.state_path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+            tmp.replace(self.state_path)
+        except Exception:  # noqa: BLE001
+            logger.exception("Failed persisting watcher state to %s", self.state_path)
+
+    def _accumulate_deal(self, st: TrackedPositionState, d: ClosedDeal) -> None:
+        if d.deal_ticket in st.accum_deal_ids:
+            return
+        st.accum_deal_ids.append(d.deal_ticket)
+        self.seen_deals.add(d.deal_ticket)
+        sign = 1.0 if st.direction == "buy" else -1.0
+        st.accum_net_pnl += float(d.profit + d.commission + d.swap)
+        st.accum_commission_swap += float(d.commission + d.swap)
+        st.accum_closed_vol += float(d.volume)
+        if st.init_sl_dist > 1e-6:
+            st.accum_weighted_px_r += float(d.volume) * (
+                ((d.price - st.entry_price) * sign) / st.init_sl_dist
+            )
+
+    def _compute_realized_r(self, st: TrackedPositionState, last_exit_px: float) -> float:
+        spec = SYMBOL_SPECS.get(st.symbol, SYMBOL_SPECS["XAUUSD"])
+        init_risk_usd = st.init_volume * spec.contract_size * st.init_sl_dist
+        # Prefer exact broker net PnL (profit + commission + swap) / initial $ risk whenever present
+        if init_risk_usd > 1e-6 and (abs(st.accum_net_pnl) > 1e-6 or st.accum_deal_ids):
+            has_money = abs(st.accum_net_pnl) > 1e-6 or abs(st.accum_commission_swap) > 1e-6
+            if has_money:
+                return st.accum_net_pnl / init_risk_usd
+        # Fallback to exact volume-weighted price R across all partial + final exit legs
+        if st.accum_closed_vol > 1e-6 and st.init_volume > 1e-6:
+            denom_vol = max(st.init_volume, st.accum_closed_vol)
+            return st.accum_weighted_px_r / denom_vol
+        sign = 1.0 if st.direction == "buy" else -1.0
+        return (
+            ((last_exit_px - st.entry_price) * sign) / st.init_sl_dist
+            if st.init_sl_dist > 1e-6
+            else 0.0
+        )
 
     def poll(
         self,
         open_positions: list[LivePosition],
         recent_out_deals: list[ClosedDeal],
         now_utc_s: int,
+        *,
+        position_deals_fetcher: Callable[[int], list[ClosedDeal]] | None = None,
     ) -> list[dict[str, Any]]:
         events: list[dict[str, Any]] = []
+        state_dirty = False
         live_by_ticket = {p.ticket: p for p in open_positions}
         open_count_by_pillar: dict[str, int] = {}
         for p in open_positions:
             open_count_by_pillar[p.pillar] = open_count_by_pillar.get(p.pillar, 0) + 1
+
+        deals_by_pos: dict[int, list[ClosedDeal]] = {}
+        for d in recent_out_deals:
+            deals_by_pos.setdefault(d.position_id, []).append(d)
 
         # 1) New & updated open positions
         for tk, pos in live_by_ticket.items():
@@ -137,6 +235,7 @@ class PositionLifecycleWatcher:
                     init_sl_dist=sl_dist,
                 )
                 self.tracked[tk] = st
+                state_dirty = True
                 is_pyramid = open_count_by_pillar.get(pos.pillar, 0) > 1
                 events.append(
                     {
@@ -161,6 +260,12 @@ class PositionLifecycleWatcher:
                 )
                 continue
 
+            # Record any partial-close OUT deals while the position is still open
+            for pd_deal in deals_by_pos.get(tk, []):
+                if pd_deal.deal_ticket not in prev.accum_deal_ids:
+                    self._accumulate_deal(prev, pd_deal)
+                    state_dirty = True
+
             # Check partial close (volume reduction) + breakeven
             vol_dropped = pos.volume < prev.last_volume - 1e-6
             sl_at_be = (pos.direction == "buy" and pos.sl >= prev.entry_price - 0.01) or (
@@ -174,6 +279,7 @@ class PositionLifecycleWatcher:
                 )
                 prev.last_volume = pos.volume
                 prev.last_sl = pos.sl
+                state_dirty = True
                 events.append(
                     {
                         "event_type": "trade_updated",
@@ -202,6 +308,7 @@ class PositionLifecycleWatcher:
                 gain_r = gain / prev.init_sl_dist
                 if gain_r >= self.trail_step_r:
                     prev.last_sl = pos.sl
+                    state_dirty = True
                     locked_r = (
                         (pos.sl - prev.entry_price)
                         if pos.direction == "buy"
@@ -224,30 +331,34 @@ class PositionLifecycleWatcher:
                             },
                         }
                     )
-            prev.last_volume = pos.volume
+            if abs(prev.last_volume - pos.volume) > 1e-9:
+                prev.last_volume = pos.volume
+                state_dirty = True
 
         # 2) Closed positions (position disappeared from live_by_ticket)
-        deals_by_pos: dict[int, list[ClosedDeal]] = {}
-        for d in recent_out_deals:
-            if d.deal_ticket not in self.seen_deals:
-                deals_by_pos.setdefault(d.position_id, []).append(d)
-
         for tk in list(self.tracked.keys()):
             if tk in live_by_ticket:
                 continue
             prev = self.tracked.pop(tk)
-            pos_deals = deals_by_pos.get(tk, [])
+            state_dirty = True
+            # Prefer complete per-position history lookup (catches earlier partial closes too!)
+            pos_deals = list(deals_by_pos.get(tk, []))
+            if position_deals_fetcher is not None:
+                fetched = position_deals_fetcher(tk)
+                if fetched:
+                    known = {d.deal_ticket for d in pos_deals}
+                    for fd in fetched:
+                        if fd.deal_ticket not in known:
+                            pos_deals.append(fd)
+                            known.add(fd.deal_ticket)
+            pos_deals.sort(key=lambda d: (d.utc_s, d.deal_ticket))
             for d in pos_deals:
-                self.seen_deals.add(d.deal_ticket)
-            net_pnl = sum(d.profit + d.commission + d.swap for d in pos_deals)
+                self._accumulate_deal(prev, d)
+
+            net_pnl = prev.accum_net_pnl
             exit_px = pos_deals[-1].price if pos_deals else prev.entry_price
             reason = pos_deals[-1].reason if pos_deals else "closed"
-            sign = 1.0 if prev.direction == "buy" else -1.0
-            realized_r = (
-                ((exit_px - prev.entry_price) * sign) / prev.init_sl_dist
-                if prev.init_sl_dist > 1e-6
-                else 0.0
-            )
+            realized_r = self._compute_realized_r(prev, exit_px)
             events.append(
                 {
                     "event_type": "trade_closed",
@@ -265,9 +376,13 @@ class PositionLifecycleWatcher:
                         "realized_r": round(realized_r, 3),
                         "net_pnl_usd": round(net_pnl, 2),
                         "exit_reason": reason,
+                        "out_deals_count": len(prev.accum_deal_ids),
                     },
                 }
             )
+
+        if state_dirty:
+            self._save_state()
 
         return events
 
@@ -285,17 +400,25 @@ class LiveMt5Reader:
         "GBPUSD": ("GBPUSD",),
     }
 
-    def __init__(self, terminal_path: str | None = None) -> None:
+    def __init__(
+        self,
+        terminal_path: str | None = None,
+        server_tz: str | None = None,
+        mt5_module: Any | None = None,
+    ) -> None:
         self.terminal_path = terminal_path
-        self._mt5: Any = None
+        self.server_tz = server_tz or os.environ.get("MT5_SERVER_TZ", DEFAULT_MT5_SERVER_TZ).strip()
+        self._mt5: Any = mt5_module
         self._sym_map: dict[str, str] = {}
         self._daily_cache_day: int = -1
         self._daily_stats: dict[str, CrossDailyStats] = {}
 
     def connect(self) -> bool:
-        import MetaTrader5 as mt5  # type: ignore[import-not-found]
+        if self._mt5 is None:
+            import MetaTrader5 as mt5  # type: ignore[import-not-found]
 
-        self._mt5 = mt5
+            self._mt5 = mt5
+        mt5 = self._mt5
         ok = mt5.initialize(path=self.terminal_path) if self.terminal_path else mt5.initialize()
         if not ok:
             logger.error("MT5 initialize failed: %s", mt5.last_error())
@@ -309,6 +432,12 @@ class LiveMt5Reader:
     def shutdown(self) -> None:
         if self._mt5 is not None:
             self._mt5.shutdown()
+
+    def _to_utc(self, srv_s: int) -> int:
+        return mt5_server_to_utc(int(srv_s), self.server_tz)
+
+    def _to_srv(self, utc_s: int) -> int:
+        return utc_to_mt5_server(int(utc_s), self.server_tz)
 
     def _resolve(self, canon: str, aliases: tuple[str, ...]) -> str | None:
         mt5 = self._mt5
@@ -330,7 +459,7 @@ class LiveMt5Reader:
             return []
         return [
             M1Bar(
-                utc_s=int(r["time"]),
+                utc_s=self._to_utc(int(r["time"])),
                 open=float(r["open"]),
                 high=float(r["high"]),
                 low=float(r["low"]),
@@ -338,6 +467,32 @@ class LiveMt5Reader:
                 tick_volume=float(r["tick_volume"]),
                 spread_pts=float(r["spread"]),
             )
+            for r in rates
+        ]
+
+    def fetch_closed_h1(
+        self, canonical_sym: str, count: int = 600
+    ) -> list[tuple[int, float, float, float]]:
+        mt5 = self._mt5
+        sym = self._broker_sym(canonical_sym)
+        rates = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_H1, 1, count)
+        if rates is None or len(rates) == 0:
+            return []
+        return [
+            (self._to_utc(int(r["time"])), float(r["high"]), float(r["low"]), float(r["close"]))
+            for r in rates
+        ]
+
+    def fetch_closed_h4(
+        self, canonical_sym: str, count: int = 360
+    ) -> list[tuple[int, float, float, float]]:
+        mt5 = self._mt5
+        sym = self._broker_sym(canonical_sym)
+        rates = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_H4, 1, count)
+        if rates is None or len(rates) == 0:
+            return []
+        return [
+            (self._to_utc(int(r["time"])), float(r["high"]), float(r["low"]), float(r["close"]))
             for r in rates
         ]
 
@@ -412,19 +567,15 @@ class LiveMt5Reader:
                     sl=float(p.sl),
                     tp=float(p.tp),
                     profit=float(p.profit),
-                    open_utc_s=int(p.time),
+                    open_utc_s=self._to_utc(int(p.time)),
                     comment=str(p.comment or ""),
                 )
             )
         return out
 
-    def fetch_recent_out_deals(self, since_utc_s: int) -> list[ClosedDeal]:
-        mt5 = self._mt5
-        now = datetime.now(UTC)
-        start = datetime.fromtimestamp(since_utc_s, tz=UTC)
-        raw = mt5.history_deals_get(start, now) or []
+    def _parse_out_deals(self, raw: Any) -> list[ClosedDeal]:
         out: list[ClosedDeal] = []
-        for d in raw:
+        for d in raw or []:
             if int(d.entry) not in (1, 2, 3):  # OUT / INOUT / OUT_BY
                 continue
             spec = PILLAR_BY_MAGIC.get(int(d.magic))
@@ -444,11 +595,27 @@ class LiveMt5Reader:
                     profit=float(d.profit),
                     commission=float(d.commission),
                     swap=float(d.swap),
-                    utc_s=int(d.time),
+                    utc_s=self._to_utc(int(d.time)),
                     reason=reason_map.get(int(d.reason), "ea_exit"),
                 )
             )
         return out
+
+    def fetch_recent_out_deals(self, since_utc_s: int) -> list[ClosedDeal]:
+        """Query MT5 history using broker server wall-clock range (handles EET/EEST +2/+3h!)."""
+        mt5 = self._mt5
+        now_utc_s = int(datetime.now(UTC).timestamp())
+        # Pad +4h on upper bound so broker server clock ahead of UTC never misses fresh exits
+        start_srv = datetime.fromtimestamp(self._to_srv(since_utc_s), tz=UTC)
+        end_srv = datetime.fromtimestamp(self._to_srv(now_utc_s + 4 * 3600), tz=UTC)
+        raw = mt5.history_deals_get(start_srv, end_srv) or []
+        return self._parse_out_deals(raw)
+
+    def fetch_position_out_deals(self, position_id: int) -> list[ClosedDeal]:
+        """Fetch ALL exit deals for a specific MT5 position_id (catches earlier partials too!)."""
+        mt5 = self._mt5
+        raw = mt5.history_deals_get(position=int(position_id)) or []
+        return self._parse_out_deals(raw)
 
 
 class MockMt5Reader:
@@ -493,6 +660,30 @@ class MockMt5Reader:
     def fetch_closed_m1(self, canonical_sym: str, count: int = 300) -> list[M1Bar]:
         return self._bars[-count:]
 
+    def fetch_closed_h1(
+        self, canonical_sym: str, count: int = 600
+    ) -> list[tuple[int, float, float, float]]:
+        out: list[tuple[int, float, float, float]] = []
+        start_ts = self.start_utc_s - count * 3600
+        p = self.base_price - 50.0
+        for i in range(count):
+            c = p + 0.08 * math.sin(i / 6.0) + 0.04
+            out.append((start_ts + i * 3600, max(p, c) + 4.0, min(p, c) - 3.5, c))
+            p = c
+        return out
+
+    def fetch_closed_h4(
+        self, canonical_sym: str, count: int = 360
+    ) -> list[tuple[int, float, float, float]]:
+        out: list[tuple[int, float, float, float]] = []
+        start_ts = self.start_utc_s - count * 14400
+        p = self.base_price - 90.0
+        for i in range(count):
+            c = p + 0.25 + 0.4 * math.sin(i / 8.0)
+            out.append((start_ts + i * 14400, max(p, c) + 9.0, min(p, c) - 8.0, c))
+            p = c
+        return out
+
     def fetch_closed_d1(
         self, canonical_sym: str, count: int = 120
     ) -> list[tuple[float, float, float, float]]:
@@ -534,4 +725,7 @@ class MockMt5Reader:
         return []
 
     def fetch_recent_out_deals(self, since_utc_s: int) -> list[ClosedDeal]:
+        return []
+
+    def fetch_position_out_deals(self, position_id: int) -> list[ClosedDeal]:
         return []

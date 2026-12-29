@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -60,6 +61,11 @@ class ChallengerGateRequest(BaseModel):
 class ChallengerExportRequest(BaseModel):
     version_id: str = Field(min_length=2, max_length=64, pattern=r"^[A-Za-z0-9._-]+$")
     train_cutoff_utc: str = "2026-12-31T23:59:59Z"
+    source_models_dir: str | None = None
+
+
+class ModelReloadRequest(BaseModel):
+    models_dir: str | None = None
 
 
 @router.get("/health")
@@ -163,8 +169,30 @@ def apex_evaluate_gates(req: ChallengerGateRequest) -> dict[str, Any]:
 
 @router.post("/retrain/export-mqh")
 def apex_export_mqh(req: ChallengerExportRequest) -> dict[str, Any]:
-    """Package a synced Challenger bundle (LightGBM ``.txt`` + bit-exact ``.mqh`` header)."""
-    return package_challenger_bundle(
-        version_id=req.version_id,
-        train_cutoff_utc=req.train_cutoff_utc,
-    )
+    """Package a synced Challenger bundle from trained boosters in ``source_models_dir``."""
+    try:
+        return package_challenger_bundle(
+            version_id=req.version_id,
+            train_cutoff_utc=req.train_cutoff_utc,
+            source_models_dir=Path(req.source_models_dir) if req.source_models_dir else None,
+        )
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.post("/models/reload")
+def apex_reload_models(req: ModelReloadRequest) -> dict[str, Any]:
+    """Hot-reload active APEX LightGBM boosters from a promoted Challenger bundle (or default)."""
+    target_dir = Path(req.models_dir) if req.models_dir else None
+    try:
+        bundle = get_model_bundle(force_reload=True, models_dir=target_dir)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return {
+        "status": "reloaded",
+        "version": bundle.version,
+        "models_dir": str(bundle.models_dir),
+        "models_loaded": len(bundle.boosters),
+        "train_cutoff_utc": bundle.manifest.get("train_cutoff_utc")
+        or bundle.manifest.get("training_cutoff"),
+    }

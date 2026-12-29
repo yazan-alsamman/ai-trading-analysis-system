@@ -25,10 +25,11 @@ class ShapFactor(BaseModel):
 
 class ShapExplanation(BaseModel):
     method: Literal["tree_shap", "rule_evidence"]
+    score_kind: Literal["ai_percentile", "rule"] = "ai_percentile"
     model_heads: list[str] = Field(default_factory=list)
     base_value: float = 0.0
     raw_score: float = 0.0
-    percentile_score: float = 0.0
+    percentile_score: float | None = None
     threshold: float = 0.0
     additivity_error: float = 0.0
     top_for: list[ShapFactor] = Field(default_factory=list)

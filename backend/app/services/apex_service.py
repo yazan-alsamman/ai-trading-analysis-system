@@ -68,6 +68,46 @@ logger = logging.getLogger(__name__)
 
 OPEN_STATES = ("signalled", "open", "partial_be", "trailing")
 CORRELATION_WINDOW = timedelta(minutes=10)
+SIGNAL_EXPIRY_WINDOW = timedelta(minutes=15)
+
+
+def _setup_signal_ts(row: ApexSetup) -> datetime:
+    ctx = row.context or {}
+    raw = ctx.get("signal_ts")
+    if isinstance(raw, str):
+        try:
+            dt = datetime.fromisoformat(raw)
+            return dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt.astimezone(UTC)
+        except ValueError:
+            pass
+    ts = row.created_at
+    return ts.replace(tzinfo=UTC) if ts.tzinfo is None else ts.astimezone(UTC)
+
+
+async def _expire_stale_signals(session: AsyncSession, now: datetime | None = None) -> int:
+    """Transition unmatched ``signalled`` setups older than ``SIGNAL_EXPIRY_WINDOW`` to expired."""
+    ref = now or datetime.now(UTC)
+    if ref.tzinfo is None:
+        ref = ref.replace(tzinfo=UTC)
+    cutoff = ref - SIGNAL_EXPIRY_WINDOW
+    signalled_rows = list(
+        await session.scalars(select(ApexSetup).where(ApexSetup.state == "signalled"))
+    )
+    expired = 0
+    for row in signalled_rows:
+        ctx = row.context or {}
+        if ctx.get("mt5_ticket") is not None:
+            continue
+        if _setup_signal_ts(row) < cutoff:
+            row.state = "expired"
+            row.updates = [
+                *(row.updates or []),
+                {"kind": "signal_expired", "ts": ref.isoformat()},
+            ]
+            expired += 1
+    if expired:
+        await session.flush()
+    return expired
 
 
 def _is_postgres(session: AsyncSession) -> bool:
@@ -402,18 +442,16 @@ async def _find_setup_for_event(
             return row
 
     if correlate_recent_signal and pillar and direction:
-        cutoff = ts - CORRELATION_WINDOW
+        ev_ts = ts.replace(tzinfo=UTC) if ts.tzinfo is None else ts.astimezone(UTC)
         for row in recent_rows:
             ctx = row.context or {}
-            row_ts = row.created_at
-            if row_ts.tzinfo is None:
-                row_ts = row_ts.replace(tzinfo=UTC)
+            row_ts = _setup_signal_ts(row)
             if (
                 row.state == "signalled"
                 and row.pillar == pillar
                 and row.direction == direction
                 and ctx.get("mt5_ticket") is None
-                and row_ts >= cutoff
+                and abs(ev_ts - row_ts) <= CORRELATION_WINDOW
             ):
                 return row
     return None
@@ -586,7 +624,15 @@ async def ingest_events(
                     shap_why=shap_why,
                     explanation_ar=expls.get("ar"),
                     explanation_en=expls.get("en"),
-                    context=dict(d.get("context") or {}),
+                    context={
+                        **dict(d.get("context") or {}),
+                        "signal_ts": ev.ts.isoformat(),
+                        "signal_entry_price": entry,
+                        "score_kind": d.get(
+                            "score_kind",
+                            "rule" if pct_score is None else "ai_percentile",
+                        ),
+                    },
                     updates=[
                         {
                             "kind": "signal_detected",
@@ -686,19 +732,26 @@ async def ingest_events(
                 session.add(setup)
             else:
                 ctx = dict(setup.context or {})
+                signal_entry = float(ctx.get("signal_entry_price") or setup.entry_price or 0.0)
                 ctx["mt5_ticket"] = ticket
                 ctx["mt5_setup_id"] = setup_id
+                if signal_entry > 0:
+                    ctx.setdefault("signal_entry_price", signal_entry)
                 setup.context = ctx
                 setup.state = "open"
-                setup.entry_price = entry or setup.entry_price
+                if entry > 0:
+                    setup.entry_price = entry
                 if sl > 0:
                     setup.current_sl = sl
                 setup.opened_at = setup.opened_at or ev.ts
-                if d.get("entry_price") and setup.entry_price:
+                if entry > 0 and signal_entry > 0:
                     spec = SYMBOL_SPECS.get(sym, SYMBOL_SPECS["XAUUSD"])
-                    setup.slippage_pts = round(
-                        abs(entry - float(setup.entry_price)) / spec.point, 1
+                    adverse_diff = (
+                        (entry - signal_entry)
+                        if setup.direction == "buy"
+                        else (signal_entry - entry)
                     )
+                    setup.slippage_pts = round(adverse_diff / spec.point, 1)
                 setup.updates = [
                     *(setup.updates or []),
                     {
@@ -952,6 +1005,7 @@ async def ingest_events(
                 except Exception:  # noqa: BLE001 - never fail VPS event persistence on notif error
                     logger.exception("apex: prepare notifications failed for %d items", len(items))
 
+    await _expire_stale_signals(session)
     await session.commit()
 
     # 4. Post-commit dispatch: Personal Telegram / Push / user:{id} WS + apex:live WS broadcast
@@ -1040,6 +1094,8 @@ async def get_overview(session: AsyncSession, user: User) -> ApexOverview:
     settings = get_settings()
     entitled = await is_user_entitled(session, user)
     now = datetime.now(UTC)
+    if await _expire_stale_signals(session, now):
+        await session.commit()
 
     last_hb = await session.scalar(
         select(ApexEvent.ts)
@@ -1086,6 +1142,8 @@ async def list_open_setups(
     limit: int = 50,
     offset: int = 0,
 ) -> tuple[list[ApexSetupRead], int, bool]:
+    if await _expire_stale_signals(session):
+        await session.commit()
     entitled = await is_user_entitled(session, user)
     filters = [ApexSetup.state.in_(OPEN_STATES)]
     if symbol:

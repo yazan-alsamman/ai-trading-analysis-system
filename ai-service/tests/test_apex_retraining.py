@@ -41,6 +41,7 @@ def test_package_challenger_bundle_bit_exact_mqh_export(tmp_path: Path) -> None:
         version_id="v5.07.0-test",
         train_cutoff_utc="2026-12-31T23:59:59Z",
         out_root=tmp_path,
+        allow_clone_current=True,
     )
     assert res["models_count"] == 19
     assert res["worst_parity_err"] < 1e-8
