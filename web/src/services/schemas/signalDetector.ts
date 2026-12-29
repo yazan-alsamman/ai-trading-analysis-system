@@ -4,14 +4,43 @@ import {
   normalizeSignalSymbol,
   type ExtractedSignal,
   type SignalDirection,
+  type SignalFlagCode,
+  type SignalFlagSeverity,
+  type SignalVerdict,
 } from '@/domain/signalDetector';
 
 /**
- * Runtime Zod schemas for Stage 1 of the Signal BS Detector pipeline.
- * Validates LLM extraction JSON before it ever reaches the deterministic audit engine.
+ * Runtime Zod schemas for the Signal BS Detector (`POST /api/v1/ai/signal-detector`,
+ * `docs/signal-detector.md`).
  */
 
 export const SignalDirectionSchema: z.ZodType<SignalDirection> = z.enum(['BUY', 'SELL', 'UNKNOWN']);
+
+export const SignalVerdictSchema: z.ZodType<SignalVerdict> = z.enum([
+  'PROFESSIONAL_SETUP',
+  'HIGH_RISK_CAUTION',
+  'LIKELY_BS_TRAP',
+]);
+
+export const SignalFlagSeveritySchema: z.ZodType<SignalFlagSeverity> = z.enum([
+  'critical',
+  'high',
+  'warning',
+  'info',
+]);
+
+export const SignalFlagCodeSchema: z.ZodType<SignalFlagCode> = z.enum([
+  'MISSING_STOP_LOSS',
+  'INVERTED_LEVELS',
+  'RR_TRAP',
+  'WIDE_STOP_LOSS',
+  'STALE_ENTRY',
+  'HYPE_PHRASE',
+  'PURE_ADVERTISEMENT',
+  'NO_DIRECTION',
+  'NO_TAKE_PROFIT',
+  'ENTRY_FROM_LIVE_PRICE',
+]);
 
 const PositivePriceSchema = z.number().positive();
 
@@ -33,14 +62,70 @@ export const SignalExtractionSchema = ExtractedSignalSchema;
 export type ExtractedSignalInput = z.input<typeof ExtractedSignalSchema>;
 export type ExtractedSignalOutput = z.output<typeof ExtractedSignalSchema>;
 
+const BilingualSchema = z.object({
+  en: z.string(),
+  ar: z.string(),
+});
+
+const SignalExtractionReadSchema = z.object({
+  symbol: z.string().nullable(),
+  direction: SignalDirectionSchema,
+  entry_price: z.number().nullable(),
+  entry_zone: z.tuple([z.number(), z.number()]).nullable(),
+  stop_loss: z.number().nullable(),
+  take_profits: z.array(z.number()),
+  has_open_or_trailing_sl: z.boolean(),
+  hype_phrases: z.array(z.string()),
+  is_pure_advertisement: z.boolean(),
+}) satisfies z.ZodType<ExtractedSignal>;
+
+const SignalMetricsReadSchema = z.object({
+  entry_reference: z.number().nullable(),
+  entry_source: z.enum(['entry', 'zone', 'live']).nullable(),
+  sl_points: z.number().nullable(),
+  tp1_points: z.number().nullable(),
+  risk_reward_ratio: z.number().nullable(),
+  risk_reward_formatted: z.string().nullable(),
+  live_price: z.number().nullable(),
+  live_price_deviation: z.number().nullable(),
+  live_price_deviation_points: z.number().nullable(),
+});
+
+const SignalFlagReadSchema = z.object({
+  code: SignalFlagCodeSchema,
+  severity: SignalFlagSeveritySchema,
+  penalty: z.number().int(),
+  title: BilingualSchema,
+  en: z.string(),
+  ar: z.string(),
+});
+
+const SignalDetectorMetaSchema = z.object({
+  method: z.enum(['model', 'rules']),
+  model: z.string().nullable(),
+  note: z.string().nullable(),
+  live_price_source: z.enum(['request', 'market']).nullable(),
+  live_price_at: z.string().nullable(),
+});
+
+/** Full response contract of `POST /api/v1/ai/signal-detector` (`backend/app/schemas/signal_detector.py`). */
+export const SignalDetectorResponseSchema = z.object({
+  extraction: SignalExtractionReadSchema,
+  metrics: SignalMetricsReadSchema,
+  flags: z.array(SignalFlagReadSchema),
+  credibility_score: z.number().int().min(0).max(100),
+  verdict: SignalVerdictSchema,
+  explanation: BilingualSchema,
+  meta: SignalDetectorMetaSchema,
+  disclaimer: z.string(),
+});
+
+export type SignalDetectorResponseDto = z.infer<typeof SignalDetectorResponseSchema>;
+
 export type ModelReplyResult = { ok: true; extraction: ExtractedSignal } | { ok: false; reason: string };
 
 /**
- * Parses and grounds the model's JSON reply against the original pasted message:
- *  1. Extracts the JSON object (with or without markdown code fences).
- *  2. Validates strictly against `ExtractedSignalSchema` (normalizing Gold/الذهب to "XAUUSD").
- *  3. Verifies every returned price and hype phrase actually appears in the raw message.
- * Any failure rejects the answer so the caller falls back to the deterministic rule parser.
+ * Local reference helper matching the backend's `parse_model_reply` (kept for domain reference tests).
  */
 export function parseModelReply(reply: string, message: string): ModelReplyResult {
   const start = reply.indexOf('{');

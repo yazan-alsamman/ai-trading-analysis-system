@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { TokenPairSchema } from '../schemas';
+import { SignalDetectorResponseSchema } from '../schemas/signalDetector';
 import {
   ArticleRead,
   BackendCandleSeries,
@@ -61,6 +62,7 @@ describe('recorded backend responses parse with the client schemas', () => {
     ['experts_list', page(ExpertCard)],
     ['chat_open', ConversationRead],
     ['chat_history', MessagePage],
+    ['signal_detector', SignalDetectorResponseSchema],
   ] as const)('%s', (name, schema) => {
     const r = schema.safeParse(body(name));
     expect(r.success, r.success ? '' : JSON.stringify(r.error.issues.slice(0, 3))).toBe(true);

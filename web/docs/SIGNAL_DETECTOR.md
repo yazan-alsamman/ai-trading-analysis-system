@@ -2,19 +2,15 @@
 
 Route `/signal-detector` (sidebar: Research → Signal detector, shortcut `g v`). Works in `demo` and `api` mode.
 
-A user pastes a trade signal from a Telegram channel (Arabic, English, or mixed, up to 800 characters). The feature separates structured extraction from deterministic risk math so the AI model never invents or computes risk numbers. Educational risk analysis only, not financial advice.
+A user pastes a trade signal from a Telegram channel (Arabic, English, or mixed, up to 800 characters). Extraction is strictly separated from deterministic risk math so the AI model never invents or computes risk numbers. Educational risk analysis only, not financial advice.
 
-## 3-Stage Grounded Pipeline
+## Modes
 
-| Stage | Where | What |
+| Mode | Where | What |
 | --- | --- | --- |
-| 1. Extraction & Schema | `src/services/schemas/signalDetector.ts`, `src/services/api/signalDetectorApi.ts`, `src/services/demo/signalDetector.ts` | Turns messy text into `ExtractedSignal` (`symbol` normalized to `XAUUSD`, `direction`, `entry_price`, `entry_zone`, `stop_loss`, `take_profits`, `has_open_or_trailing_sl`, `hype_phrases`, `is_pure_advertisement`) validated by Zod and grounded against the raw text. |
-| 2. Deterministic Audit | `auditSignal` in `src/domain/signalDetector.ts` | Pure TypeScript arithmetic on `ExtractedSignal` and the live XAU/USD quote (`useLiveQuotes`). Zero React or network dependencies. |
-| 3. Bilingual UI | `src/features/signalDetector/SignalDetectorPage.tsx` | Score gauge (`0–100`), verdict badge, SL vs. TP1 bar, live XAU/USD pill, structured red-flag cards, and Arabic (`dir="rtl"`) / English (`dir="ltr"`) explanation. |
-
-**API mode**: calls the existing backend LLM endpoint `POST /api/v1/ai/chat` (one unit of daily chat quota). The reply is accepted only if it is valid JSON passing `ExtractedSignalSchema` **and** every price and hype phrase appears in the pasted message (`parseModelReply`). Any error or hallucination cleanly falls back to the deterministic rule parser (`extractSignal`).
-
-**Demo mode**: deterministic rule parser only, plus 4 quick-test presets anchored to the live XAU/USD quote.
+| `api` | `src/services/api/signalDetectorApi.ts`, `src/services/schemas/signalDetector.ts` | Single call to `POST /api/v1/ai/signal-detector` (`docs/signal-detector.md`). The backend performs LLM extraction, strict schema + grounding checks, fallback to its deterministic parser when needed, live XAU/USD lookup, and the 7-rule audit. The response is validated with `SignalDetectorResponseSchema` (Zod) and rendered with `meta.method`, `meta.note`, `meta.live_price_source`, and `meta.live_price_at`. |
+| `demo` | `src/services/demo/signalDetector.ts`, `src/domain/signalDetector.ts` | Local TypeScript deterministic rule parser and pure arithmetic audit against the simulated XAU/USD quote, plus 4 quick-test presets. |
+| UI | `src/features/signalDetector/SignalDetectorPage.tsx` | Score gauge (`0–100`), verdict badge, SL vs. TP1 bar, live XAU/USD pill, structured red-flag cards, method/price-source metadata, and Arabic (`dir="rtl"`) / English (`dir="ltr"`) explanation. |
 
 ## Scoring Rules (Starts at 100)
 
