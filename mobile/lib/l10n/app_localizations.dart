@@ -2073,7 +2073,7 @@ class AppLocalizations {
       'triadSourcePaper': 'Paper',
       'triadSourceAll': 'All',
       'triadSourceTitle': 'Results source',
-      'triadSourceDemoHelp': 'Orders filled on an MT5 demo account. No real money is used.',
+      'triadSourceDemoHelp': 'Orders filled on an MT5 demo account.',
       'triadSourcePaperHelp': 'Virtual results tracked by the LEVELS model, including books that never reach the demo account.',
       'triadSourceAllHelp': 'Demo account and paper results together. Each trade shows its source.',
       'triadSummaryTitle': 'Track record',
@@ -2122,7 +2122,9 @@ class AppLocalizations {
       'triadPaperResult': 'Paper result',
       'triadSkippedReason': 'Why it wasn\'t taken',
       'triadBrainSpoken': 'Model {name}',
-      'triadAdvisory': 'TRIAD trades run on a demo account (paper trading): no real money is used. Past results don\'t predict future results.',
+      'triadAdvisory': 'TRIAD trades are tracked on a demo account and as paper trades: no real money is used. Past results don\'t predict future results.',
+      'triadNoteDemo': 'Demo account: this trade was filled on an MT5 demo account, with no real money. Past results don\'t predict future results.',
+      'triadNotePaper': 'Paper trading: this result is virtual, tracked by TRIAD without placing any order. Past results don\'t predict future results.',
       'triadOpenEmptyTitle': 'No open trades',
       'triadOpenEmptyBody': 'New TRIAD signals will appear here.',
       'triadClosedEmptyTitle': 'No closed trades yet',
@@ -4570,7 +4572,7 @@ class AppLocalizations {
       'triadSourcePaper': 'تداول ورقي',
       'triadSourceAll': 'الكل',
       'triadSourceTitle': 'مصدر النتائج',
-      'triadSourceDemoHelp': 'أوامر نُفِّذت على حساب MT5 تجريبي، دون استخدام أي أموال حقيقية.',
+      'triadSourceDemoHelp': 'أوامر نُفِّذت على حساب MT5 تجريبي.',
       'triadSourcePaperHelp': 'نتائج افتراضية يتتبّعها نموذج LEVELS، ومنها دفاتر لا تصل إلى الحساب التجريبي.',
       'triadSourceAllHelp': 'نتائج الحساب التجريبي والتداول الورقي معًا، مع ذكر مصدر كل صفقة.',
       'triadSummaryTitle': 'سجل النتائج',
@@ -4619,7 +4621,9 @@ class AppLocalizations {
       'triadPaperResult': 'نتيجة التداول الورقي',
       'triadSkippedReason': 'سبب عدم التنفيذ',
       'triadBrainSpoken': 'النموذج {name}',
-      'triadAdvisory': 'تُنفَّذ صفقات TRIAD على حساب تجريبي (تداول ورقي) دون استخدام أي أموال حقيقية، ولا تدل النتائج السابقة على النتائج المستقبلية.',
+      'triadAdvisory': 'تُتابَع صفقات TRIAD على حساب تجريبي وبالتداول الورقي دون استخدام أي أموال حقيقية، ولا تدل النتائج السابقة على النتائج المستقبلية.',
+      'triadNoteDemo': 'حساب تجريبي: نُفِّذت هذه الصفقة على حساب MT5 تجريبي دون استخدام أي أموال حقيقية. ولا تدل النتائج السابقة على النتائج المستقبلية.',
+      'triadNotePaper': 'تداول ورقي: نتيجة هذه الصفقة افتراضية يتتبّعها TRIAD دون تنفيذ أي أمر. ولا تدل النتائج السابقة على النتائج المستقبلية.',
       'triadOpenEmptyTitle': 'لا توجد صفقات مفتوحة',
       'triadOpenEmptyBody': 'ستظهر إشارات TRIAD الجديدة هنا.',
       'triadClosedEmptyTitle': 'لا توجد صفقات مغلقة بعد',
@@ -7168,6 +7172,8 @@ class AppLocalizations {
   String get triadSkippedReason => _v('triadSkippedReason');
   String triadBrainSpoken(String name) => _f('triadBrainSpoken', {'name': name});
   String get triadAdvisory => _v('triadAdvisory');
+  String get triadNoteDemo => _v('triadNoteDemo');
+  String get triadNotePaper => _v('triadNotePaper');
   String get triadOpenEmptyTitle => _v('triadOpenEmptyTitle');
   String get triadOpenEmptyBody => _v('triadOpenEmptyBody');
   String get triadClosedEmptyTitle => _v('triadClosedEmptyTitle');

@@ -22,6 +22,7 @@ abstract final class AppFonts {
 
   static const List<String> sansFallback = [sansArabic];
   static const List<String> displayFallback = [displayArabic, sansArabic];
+  static const List<String> displayArabicFallback = [display, sansArabic];
 }
 
 abstract final class AppTypography {
@@ -48,12 +49,14 @@ abstract final class AppTypography {
         fontFeatures: _interFeatures,
       );
 
-  /// العناوين التحريرية: الخط العربي (Naskh) محتاج سطر أعلى من الـ serif
+  /// العناوين التحريرية: الخط العربي (Naskh) محتاج سطر أعلى من الـ serif.
+  /// بالعربي Naskh أول خط (فيه حروف لاتينية)، فكلمة لاتينية بعنوان عربي
+  /// ("TRIAD"، "MT5") بتطلع بنفس خط باقي العناوين، مش بالـ serif الإنجليزي.
   static TextStyle _display(double size, double height, Color color,
           {required bool arabic}) =>
       TextStyle(
-        fontFamily: AppFonts.display,
-        fontFamilyFallback: AppFonts.displayFallback,
+        fontFamily: arabic ? AppFonts.displayArabic : AppFonts.display,
+        fontFamilyFallback: arabic ? AppFonts.displayArabicFallback : AppFonts.displayFallback,
         fontSize: size,
         height: (arabic ? height * 1.3 : height) / size,
         fontWeight: FontWeight.w400,
