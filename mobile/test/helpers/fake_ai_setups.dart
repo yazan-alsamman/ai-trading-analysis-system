@@ -55,6 +55,59 @@ Map<String, Object?> predictionJson({
       'note': null,
     };
 
+/// `PredictionStats` as the server builds it from [items] (`generated_at >= from`)
+Map<String, Object?> predictionStatsFrom(List<Map<String, Object?>> items, {DateTime? from}) {
+  final rows = [
+    for (final p in items)
+      if (from == null || !DateTime.parse(p['generated_at']! as String).isBefore(from)) p,
+  ];
+  int count(String outcome) => rows.where((p) => p['outcome'] == outcome).length;
+  final tp = count('tp_hit'), sl = count('sl_hit'), expired = count('expired'), open = count('open');
+  final rs = [
+    for (final p in rows)
+      if ((p['outcome'] == 'tp_hit' || p['outcome'] == 'sl_hit') && p['realized_r'] != null) (p['realized_r']! as num).toDouble(),
+  ];
+  return predictionStatsJson(
+    total: rows.length,
+    open: open,
+    tp: tp,
+    sl: sl,
+    expired: expired,
+    meanR: rs.isEmpty ? null : rs.reduce((a, b) => a + b) / rs.length,
+  );
+}
+
+/// `PredictionStats` (backend/app/schemas/predictions.py)
+Map<String, Object?> predictionStatsJson({
+  int total = 0,
+  int open = 0,
+  int tp = 0,
+  int sl = 0,
+  int expired = 0,
+  int excluded = 0,
+  double? meanR,
+}) =>
+    {
+      'total': total,
+      'resolved': tp + sl + expired,
+      'open': open,
+      'hit_rate': tp + sl == 0 ? null : tp / (tp + sl),
+      'tp_hit_count': tp,
+      'sl_hit_count': sl,
+      'expired_count': expired,
+      'excluded_count': excluded,
+      'mean_realized_r': meanR,
+      'mean_return_pct': null,
+      'with_probability': 0,
+      'mean_predicted': null,
+      'brier_score': null,
+      'calibration': const [],
+      'by_strategy': [
+        if (total > 0)
+          {'source': 'ai', 'strategy_key': 'intraday', 'total': total, 'resolved': tp + sl + expired, 'hit_rate': tp + sl == 0 ? null : tp / (tp + sl)},
+      ],
+    };
+
 /// `PredictionDetail` = the item + `ai` (state and prices)
 Map<String, Object?> predictionDetailJson(
   Map<String, Object?> item, {
@@ -241,6 +294,7 @@ final class FakeAiSetupsServer {
     Map<String, Map<String, Object?>>? takes,
     List<Map<String, Object?>>? trades,
     this.tradesReply,
+    this.statsReply,
   })  : predictions = predictions ?? [],
         notifications = notifications ?? [],
         follows = follows ?? {},
@@ -277,6 +331,10 @@ final class FakeAiSetupsServer {
   final List<Map<String, Object?>> trades;
   FakeReply? tradesReply;
 
+  /// MOBILE-AI-STATS: `GET /predictions/stats` answer; null = computed from
+  /// [predictions] (with `from`), like the server
+  FakeReply? statsReply;
+
   List<RequestOptions> sent(String method, String pathEnd) => [
         for (final r in adapter.requests)
           if (r.method == method && Uri.decodeFull(r.uri.path).endsWith(pathEnd)) r,
@@ -291,6 +349,11 @@ final class FakeAiSetupsServer {
       final limit = int.tryParse(q['limit'] ?? '') ?? 50;
       final items = predictions.skip(offset).take(limit).toList();
       return FakeReply(200, {'items': items, 'total': predictions.length});
+    }
+    if (o.method == 'GET' && path.endsWith('/predictions/stats')) {
+      if (statsReply case final reply?) return reply;
+      final from = q['from'] == null ? null : DateTime.parse(q['from']!);
+      return FakeReply(200, predictionStatsFrom(predictions, from: from));
     }
     if (o.method == 'GET' && path.contains('/predictions/')) {
       final id = path.substring(path.indexOf('/predictions/') + '/predictions/'.length);

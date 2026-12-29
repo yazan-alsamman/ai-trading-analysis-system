@@ -253,7 +253,7 @@ void main() {
   // ── AI performance ──────────────────────────────────────────
 
   group('AI performance', () {
-    testWidgets('4 equal-height tiles from the loaded history, signed average R, captions', (tester) async {
+    testWidgets('4 equal-height tiles from the server stats, signed average R, captions', (tester) async {
       await _pump(tester, AppRoutes.signals, server: FakeAiSetupsServer(predictions: _pastThree()));
       expect(_eyebrow('AI performance'), findsOneWidget);
       final tiles = find.descendant(of: find.byType(StatTiles), matching: find.byType(AppCard));
