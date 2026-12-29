@@ -256,8 +256,8 @@ void main() {
         db: await savedCache(tester),
         height: 2400,
       );
-      await scrollTo(tester, find.text('Set alert'));
-      await tester.tap(find.text('Set alert'));
+      await scrollTo(tester, find.byTooltip('Set alert'));
+      await tester.tap(find.byTooltip('Set alert'));
       await tester.pumpAndSettle();
       await tester.enterText(find.widgetWithText(TextField, 'Target price'), '2500');
       await tester.pump();

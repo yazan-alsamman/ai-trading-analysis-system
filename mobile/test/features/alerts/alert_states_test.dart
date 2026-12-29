@@ -356,7 +356,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Alert history'), findsNothing, reason: 'Home shows no alert list');
 
-      await tester.tap(find.text('Set alert'));
+      await tester.tap(find.byTooltip('Set alert'));
       await tester.pumpAndSettle();
       expect(find.text('No expiry'), findsOneWidget);
       await tester.tap(find.text('1 week'));

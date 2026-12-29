@@ -137,7 +137,7 @@ void main() {
         expect(find.byType(ChartControls), findsOneWidget);
         expect(find.byType(PriceChart), findsOneWidget);
         expect(find.byType(SfCartesianChart), findsOneWidget);
-        expect(find.widgetWithText(FloatingActionButton, 'Set alert'), findsOneWidget);
+        expect(find.byTooltip('Set alert'), findsOneWidget);
         // G2: ما في قائمة، أخبار، منشورات، إجراءات سريعة، ولا سطر الجلسات
         expect(find.text('Watchlist'), findsNothing);
         expect(find.textContaining('London'), findsNothing);
@@ -161,8 +161,8 @@ void main() {
       final chart = tester.getRect(find.byType(PriceChart));
       expect(chart.height, greaterThan(HomeScreen.chartMinHeight));
       // ends just above the reserve for the floating button: no scroll needed
-      expect(chart.bottom, closeTo(812 - HomeScreen.fabReserve, 1));
-      final fab = tester.getRect(find.byType(FloatingActionButton));
+      expect(chart.bottom, closeTo(812 - HomeScreen.fabReserve(tester.element(find.byType(HomeScreen))), 1));
+      final fab = tester.getRect(find.byType(FloatingActionButton).first);
       expect(fab.top, greaterThanOrEqualTo(chart.bottom - 1), reason: 'the button never covers the chart');
     });
 
@@ -452,7 +452,7 @@ void main() {
   group('Set alert', () {
     testWidgets('validation, then create → confirmed, listed in Notifications → Alerts', (tester) async {
       await pumpHome(tester);
-      await tester.tap(find.text('Set alert'));
+      await tester.tap(find.byTooltip('Set alert'));
       await tester.pumpAndSettle();
       expect(find.byType(SetAlertSheet), findsOneWidget);
       expect(find.textContaining('Alert me when it rises to'), findsOneWidget);
@@ -475,7 +475,7 @@ void main() {
 
     Future<void> createAndOpenAlerts(WidgetTester tester) async {
       await pumpHome(tester, height: 1400);
-      await tester.tap(find.text('Set alert'));
+      await tester.tap(find.byTooltip('Set alert'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Create alert'));
       await tester.pumpAndSettle();
