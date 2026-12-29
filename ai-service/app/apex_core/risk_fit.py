@@ -140,8 +140,7 @@ def compute_risk_fit(profile: TraderProfileInput, setup: SetupSizingInput) -> Ri
             f"Soft-SL Taper إلى {taper_mult:.2f}x."
         )
         reasons_en.append(
-            f"Wide stop ({sl_pct_price:.2f}%) — Soft-SL Taper scaled risk "
-            f"to {taper_mult:.2f}x."
+            f"Wide stop ({sl_pct_price:.2f}%) — Soft-SL Taper scaled risk to {taper_mult:.2f}x."
         )
 
     # 2. $1K Micro-Account Guard (v5.06 1K Edition: $70 SL cap & 7.5% risk ceiling)

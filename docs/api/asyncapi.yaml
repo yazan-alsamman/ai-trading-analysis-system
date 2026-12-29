@@ -264,6 +264,7 @@ components:
             - news
             - chat
             - ai_setups
+            - apex
             title: Topic
             type: string
           instrument_id:
@@ -317,6 +318,7 @@ components:
             - news
             - chat
             - ai_setups
+            - apex
             title: Topic
             type: string
           instrument_id:
@@ -1166,6 +1168,7 @@ components:
       - new_subscriber
       - ai_setup
       - paper_trade
+      - apex_signal
       title: NotificationType
       type: string
     Severity:

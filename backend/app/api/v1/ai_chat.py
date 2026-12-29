@@ -80,7 +80,5 @@ async def chat_suggestions(
 ) -> AIChatSuggestionsResponse:
     """Contextual quick-prompt chips grounded in live GOLD APEX setups & Near-Miss Radar."""
     lang = language or await default_language(session, user)
-    data = await apex_chat_context.get_chat_suggestions(
-        session, user, symbol=symbol, language=lang
-    )
+    data = await apex_chat_context.get_chat_suggestions(session, user, symbol=symbol, language=lang)
     return AIChatSuggestionsResponse(**data)

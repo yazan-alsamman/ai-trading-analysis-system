@@ -166,9 +166,7 @@ def upgrade() -> None:
             server_default="intraday_balanced",
             nullable=False,
         ),
-        sa.Column(
-            "tp_preference", sa.String(length=24), server_default="balanced", nullable=False
-        ),
+        sa.Column("tp_preference", sa.String(length=24), server_default="balanced", nullable=False),
         sa.Column("risk_tolerance", sa.String(length=16), server_default="medium", nullable=False),
         sa.Column("risk_pct", sa.Double(), server_default=sa.text("0.5"), nullable=False),
         sa.Column(
@@ -210,9 +208,7 @@ def upgrade() -> None:
         sa.Column("live_pf", sa.Double(), nullable=True),
         sa.Column("live_avg_r", sa.Double(), nullable=True),
         sa.Column("cusum_score", sa.Double(), server_default=sa.text("0.0"), nullable=False),
-        sa.Column(
-            "bayesian_edge_prob", sa.Double(), server_default=sa.text("0.5"), nullable=False
-        ),
+        sa.Column("bayesian_edge_prob", sa.Double(), server_default=sa.text("0.5"), nullable=False),
         sa.Column("avg_slippage_pts", sa.Double(), server_default=sa.text("0.0"), nullable=False),
         sa.Column("status", sa.String(length=24), server_default="healthy", nullable=False),
         sa.Column("suggested_weight", sa.Double(), server_default=sa.text("1.0"), nullable=False),
@@ -230,9 +226,7 @@ def upgrade() -> None:
 
     op.create_table(
         "apex_model_challengers",
-        sa.Column(
-            "id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False
-        ),
+        sa.Column("id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False),
         sa.Column("version_id", sa.String(length=64), nullable=False),
         sa.Column("status", sa.String(length=24), server_default="training", nullable=False),
         sa.Column("train_cutoff_utc", sa.DateTime(timezone=True), nullable=False),

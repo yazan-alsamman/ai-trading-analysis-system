@@ -353,11 +353,7 @@ async def get_chat_suggestions(
         )
         for s in open_rows:
             pmeta = PILLAR_META.get(s.pillar)
-            title = (
-                (pmeta.title_ar if language == "ar" else pmeta.title_en)
-                if pmeta
-                else s.pillar
-            )
+            title = (pmeta.title_ar if language == "ar" else pmeta.title_en) if pmeta else s.pillar
             if language == "ar":
                 suggestions.append(
                     {

@@ -125,9 +125,7 @@ async def chat_session() -> AsyncIterator[AsyncSession]:
             if len(orig_table.primary_key) > 1:
                 pks = ", ".join(f'"{c.name}"' for c in orig_table.primary_key)
                 cols_sql.append(f"PRIMARY KEY ({pks})")
-            await conn.exec_driver_sql(
-                f'CREATE TABLE "{orig_table.name}" ({", ".join(cols_sql)})'
-            )
+            await conn.exec_driver_sql(f'CREATE TABLE "{orig_table.name}" ({", ".join(cols_sql)})')
 
     factory = async_sessionmaker(engine, expire_on_commit=False)
     async with factory() as session:

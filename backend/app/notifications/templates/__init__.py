@@ -520,9 +520,7 @@ def _apex_signal(data: dict[str, Any], lang: str) -> tuple[str, str]:
             "official_choice", "balanced"
         )
         rec_opt = options.get(rec_choice) or {}
-        rec_label = (
-            rec_opt.get("label_ar" if lang == "ar" else "label_en") or str(rec_choice)
-        )
+        rec_label = rec_opt.get("label_ar" if lang == "ar" else "label_en") or str(rec_choice)
         lines.append(t(lang, "apex.tp_header", rec=rec_label))
         for key_name in ("conservative", "balanced", "runner"):
             opt = options.get(key_name)

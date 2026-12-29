@@ -1069,6 +1069,188 @@ One call of TRIAD's ``POST /explain`` (triad-explain/0.1, TRIAD_EXPLAIN.md §6) 
 
 - `ix_triad_explain_created` (triad_explain.created_at)
 
+## GOLD APEX v5.06+ live platform (events, setups, radar, trader DNA, self-learning)
+
+### `apex_events`
+
+Idempotent raw event pushed by ``apex-live-service`` (``apex-push/1.0``).
+
+| Column | Type | Null | Default | Keys |
+|---|---|---|---|---|
+| `id` | bigint | no |  | PK |
+| `event_id` | varchar(200) | no |  | UK |
+| `schema` | varchar(32) | no |  |  |
+| `engine_version` | varchar(32) | no |  |  |
+| `type` | varchar(32) | no |  |  |
+| `symbol` | varchar(24) | no |  |  |
+| `pillar` | varchar(64) | yes |  |  |
+| `setup_id` | varchar(200) | yes |  |  |
+| `ts` | timestamp with time zone | no |  |  |
+| `data` | jsonb | no |  |  |
+| `received_at` | timestamp with time zone | no | `now()` |  |
+
+**Constraints**
+
+- PK `pk` (id)
+- UNIQUE (event_id)
+
+**Indexes**
+
+- `ix_apex_events_event_id` UNIQUE (apex_events.event_id)
+- `ix_apex_events_setup_ts` (apex_events.setup_id, apex_events.ts) WHERE `setup_id IS NOT NULL`
+- `ix_apex_events_symbol_ts` (apex_events.symbol, ts DESC)
+- `ix_apex_events_type_ts` (apex_events.type, ts DESC)
+
+### `apex_setups`
+
+Materialized live & historical GOLD APEX setup / trade lifecycle.
+
+| Column | Type | Null | Default | Keys |
+|---|---|---|---|---|
+| `setup_id` | varchar(200) | no |  | PK |
+| `symbol` | varchar(24) | no |  |  |
+| `pillar` | varchar(64) | no |  |  |
+| `magic` | integer | yes |  |  |
+| `direction` | varchar(8) | no |  |  |
+| `state` | varchar(24) | no |  |  |
+| `entry_price` | double precision | no |  |  |
+| `initial_sl` | double precision | no |  |  |
+| `current_sl` | double precision | no |  |  |
+| `sl_dist` | double precision | no |  |  |
+| `tp_price` | double precision | yes |  |  |
+| `partial_tp1_price` | double precision | yes |  |  |
+| `multi_tp` | jsonb | yes |  |  |
+| `percentile_score` | double precision | yes |  |  |
+| `threshold` | double precision | yes |  |  |
+| `conviction_mult` | double precision | no | `1.0` |  |
+| `sl_taper_applied` | boolean | no | `false` |  |
+| `shap_why` | jsonb | yes |  |  |
+| `explanation_ar` | text | yes |  |  |
+| `explanation_en` | text | yes |  |  |
+| `context` | jsonb | no | `'{}'::jsonb` |  |
+| `updates` | jsonb | no | `'[]'::jsonb` |  |
+| `realized_r` | double precision | yes |  |  |
+| `net_pnl_usd` | double precision | yes |  |  |
+| `slippage_pts` | double precision | yes |  |  |
+| `exit_price` | double precision | yes |  |  |
+| `exit_reason` | varchar(32) | yes |  |  |
+| `opened_at` | timestamp with time zone | yes |  |  |
+| `closed_at` | timestamp with time zone | yes |  |  |
+| `created_at` | timestamp with time zone | no | `now()` |  |
+| `updated_at` | timestamp with time zone | no | `now()` |  |
+
+**Constraints**
+
+- PK `pk` (setup_id)
+
+**Indexes**
+
+- `ix_apex_setups_closed_at` (closed_at DESC)
+- `ix_apex_setups_state_updated` (apex_setups.state, updated_at DESC)
+- `ix_apex_setups_symbol_pillar_state` (apex_setups.symbol, apex_setups.pillar, apex_setups.state)
+
+### `apex_radar_snapshots`
+
+Latest Near-Miss Radar & What-If grid pushed periodically per active symbol.
+
+| Column | Type | Null | Default | Keys |
+|---|---|---|---|---|
+| `id` | bigint | no |  | PK |
+| `symbol` | varchar(24) | no |  |  |
+| `ts` | timestamp with time zone | no |  |  |
+| `close_price` | double precision | no |  |  |
+| `data` | jsonb | no |  |  |
+| `created_at` | timestamp with time zone | no | `now()` |  |
+
+**Constraints**
+
+- PK `pk` (id)
+
+**Indexes**
+
+- `ix_apex_radar_symbol_ts` (apex_radar_snapshots.symbol, ts DESC)
+
+### `apex_trader_profiles`
+
+Trader DNA preferences used for Fit Score (0-100), optimal lot sizing, Multi-TP & alerts.
+
+| Column | Type | Null | Default | Keys |
+|---|---|---|---|---|
+| `user_id` | uuid | no |  | PK, FK |
+| `style` | varchar(32) | no | `intraday_balanced` |  |
+| `tp_preference` | varchar(24) | no | `balanced` |  |
+| `risk_tolerance` | varchar(16) | no | `medium` |  |
+| `risk_pct` | double precision | no | `0.5` |  |
+| `daily_loss_limit_pct` | double precision | no | `3.0` |  |
+| `max_net_dir_risk_pct` | double precision | no | `4.5` |  |
+| `max_sl_pct_accept` | double precision | no | `1.6` |  |
+| `notify_mode` | varchar(24) | no | `all` |  |
+| `notify_open_updates` | boolean | no | `true` |  |
+| `min_fit_score` | integer | no | `65` |  |
+| `preferred_pillars` | jsonb | no | `'[]'::jsonb` |  |
+| `onboarding_completed` | boolean | no | `false` |  |
+| `updated_at` | timestamp with time zone | no | `now()` |  |
+
+**Constraints**
+
+- PK `pk` (user_id)
+- FK (user_id) → users (id) ON DELETE CASCADE
+
+### `apex_pillar_health`
+
+Self-Learning Pillar Health Monitor state (CUSUM + Bayesian Edge + Slippage Drift).
+
+| Column | Type | Null | Default | Keys |
+|---|---|---|---|---|
+| `pillar` | varchar(64) | no |  | PK |
+| `symbol` | varchar(24) | no | `XAUUSD` |  |
+| `window_trades` | integer | no | `0` |  |
+| `live_pf` | double precision | yes |  |  |
+| `live_avg_r` | double precision | yes |  |  |
+| `cusum_score` | double precision | no | `0.0` |  |
+| `bayesian_edge_prob` | double precision | no | `0.5` |  |
+| `avg_slippage_pts` | double precision | no | `0.0` |  |
+| `status` | varchar(24) | no | `healthy` |  |
+| `suggested_weight` | double precision | no | `1.0` |  |
+| `override_weight` | double precision | yes |  |  |
+| `override_status` | varchar(24) | yes |  |  |
+| `notes` | text | yes |  |  |
+| `updated_at` | timestamp with time zone | no | `now()` |  |
+
+**Constraints**
+
+- PK `pk` (pillar)
+
+### `apex_model_challengers`
+
+Human-in-the-Loop Champion vs Challenger retraining run & promotion audit trail.
+
+| Column | Type | Null | Default | Keys |
+|---|---|---|---|---|
+| `id` | uuid | no | `gen_random_uuid()` | PK |
+| `version_id` | varchar(64) | no |  | UK |
+| `status` | varchar(24) | no | `training` |  |
+| `train_cutoff_utc` | timestamp with time zone | no |  |  |
+| `wf_metrics` | jsonb | no | `'{}'::jsonb` |  |
+| `stress_metrics` | jsonb | no | `'{}'::jsonb` |  |
+| `placebo_p` | double precision | yes |  |  |
+| `mqh_artifact_path` | varchar(500) | yes |  |  |
+| `models_dir_path` | varchar(500) | yes |  |  |
+| `approved_by` | uuid | yes |  | FK |
+| `promoted_at` | timestamp with time zone | yes |  |  |
+| `created_at` | timestamp with time zone | no | `now()` |  |
+
+**Constraints**
+
+- PK `pk` (id)
+- FK (approved_by) → users (id) ON DELETE SET NULL
+- UNIQUE (version_id)
+
+**Indexes**
+
+- `ix_apex_challengers_created` (created_at DESC)
+- `ix_apex_model_challengers_version_id` UNIQUE (apex_model_challengers.version_id)
+
 ## Workspaces
 
 ### `workspaces`
@@ -1115,7 +1297,7 @@ One event for one user: the inbox row and the source of every external delivery.
 |---|---|---|---|---|
 | `id` | uuid | no | `gen_random_uuid()` | PK |
 | `user_id` | uuid | no |  | FK |
-| `type` | enum notification_type (signal, backtest_completed, backtest_failed, security, system, new_post, comment_reply, post_liked, content_hidden, price_alert, chat_message, subscription_started, subscription_renewed, subscription_payment_failed, subscription_canceled, new_subscriber, ai_setup, paper_trade) | no |  |  |
+| `type` | enum notification_type (signal, backtest_completed, backtest_failed, security, system, new_post, comment_reply, post_liked, content_hidden, price_alert, chat_message, subscription_started, subscription_renewed, subscription_payment_failed, subscription_canceled, new_subscriber, ai_setup, paper_trade, apex_signal) | no |  |  |
 | `title` | varchar(200) | no |  |  |
 | `body` | text | no |  |  |
 | `data` | jsonb | no |  |  |

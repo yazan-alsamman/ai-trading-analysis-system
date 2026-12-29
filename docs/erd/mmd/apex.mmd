@@ -1,0 +1,104 @@
+erDiagram
+    apex_events {
+        bigint id PK
+        varchar event_id UK
+        varchar schema
+        varchar engine_version
+        varchar type
+        varchar symbol
+        varchar pillar
+        varchar setup_id
+        timestamptz ts
+        jsonb data
+        timestamptz received_at
+    }
+    apex_setups {
+        varchar setup_id PK
+        varchar symbol
+        varchar pillar
+        int magic
+        varchar direction
+        varchar state
+        double entry_price
+        double initial_sl
+        double current_sl
+        double sl_dist
+        double tp_price
+        double partial_tp1_price
+        jsonb multi_tp
+        double percentile_score
+        double threshold
+        double conviction_mult
+        bool sl_taper_applied
+        jsonb shap_why
+        text explanation_ar
+        text explanation_en
+        jsonb context
+        jsonb updates
+        double realized_r
+        double net_pnl_usd
+        double slippage_pts
+        double exit_price
+        varchar exit_reason
+        timestamptz opened_at
+        timestamptz closed_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    apex_radar_snapshots {
+        bigint id PK
+        varchar symbol
+        timestamptz ts
+        double close_price
+        jsonb data
+        timestamptz created_at
+    }
+    apex_trader_profiles {
+        uuid user_id PK, FK
+        varchar style
+        varchar tp_preference
+        varchar risk_tolerance
+        double risk_pct
+        double daily_loss_limit_pct
+        double max_net_dir_risk_pct
+        double max_sl_pct_accept
+        varchar notify_mode
+        bool notify_open_updates
+        int min_fit_score
+        jsonb preferred_pillars
+        bool onboarding_completed
+        timestamptz updated_at
+    }
+    apex_pillar_health {
+        varchar pillar PK
+        varchar symbol
+        int window_trades
+        double live_pf
+        double live_avg_r
+        double cusum_score
+        double bayesian_edge_prob
+        double avg_slippage_pts
+        varchar status
+        double suggested_weight
+        double override_weight
+        varchar override_status
+        text notes
+        timestamptz updated_at
+    }
+    apex_model_challengers {
+        uuid id PK
+        varchar version_id UK
+        varchar status
+        timestamptz train_cutoff_utc
+        jsonb wf_metrics
+        jsonb stress_metrics
+        double placebo_p
+        varchar mqh_artifact_path
+        varchar models_dir_path
+        uuid approved_by FK
+        timestamptz promoted_at
+        timestamptz created_at
+    }
+    users
+    apex_model_challengers }o--o| users : "approved_by"
+    apex_trader_profiles |o--|| users : "user_id"

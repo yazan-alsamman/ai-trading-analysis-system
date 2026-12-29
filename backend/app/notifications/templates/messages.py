@@ -146,9 +146,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "apex.tp_line": "• {label}: TP1 {tp1} (+{tp1_r}R){tp2_part}",
         "apex.why_header": "Why this trade:",
         "apex.warning_line": "⚠ {warning}",
-        "apex.tp1_body": (
-            "Locked {pct}% profit · Stop moved to {sl} ({be_text}) · Price {price}"
-        ),
+        "apex.tp1_body": ("Locked {pct}% profit · Stop moved to {sl} ({be_text}) · Price {price}"),
         "apex.be_yes": "Breakeven protected",
         "apex.be_no": "Stop updated",
         "apex.trail_body": (
@@ -157,9 +155,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "apex.pyramid_body": (
             "Secondary entry added at {entry} · Stop {sl} (primary trade protected at BE)"
         ),
-        "apex.closed_body": (
-            "Exit {exit_price} (Entry {entry}) · Result {r}R · Reason: {reason}"
-        ),
+        "apex.closed_body": ("Exit {exit_price} (Entry {entry}) · Result {r}R · Reason: {reason}"),
         # experts, subscriptions, chat (Y19)
         "content_hidden.message.title": "Your chat message was hidden by moderation",
         "interval.month": "month",

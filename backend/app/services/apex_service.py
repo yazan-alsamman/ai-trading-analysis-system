@@ -264,9 +264,7 @@ def _plan_for_setup(
     health_weight: float = 1.0,
 ) -> ApexPersonalPlan:
     bal = (
-        float(risk_row.account_size)
-        if risk_row is not None
-        else risk_service.DEFAULT_ACCOUNT_SIZE
+        float(risk_row.account_size) if risk_row is not None else risk_service.DEFAULT_ACCOUNT_SIZE
     )
     lev = float(risk_row.leverage) if (risk_row and risk_row.leverage is not None) else 100.0
     return compute_personal_plan(
@@ -1171,9 +1169,7 @@ async def list_closed_setups(
     return items, summary.trades, summary
 
 
-async def get_setup_detail(
-    session: AsyncSession, user: User, setup_id: str
-) -> ApexSetupRead:
+async def get_setup_detail(session: AsyncSession, user: User, setup_id: str) -> ApexSetupRead:
     setup = await session.get(ApexSetup, setup_id)
     if setup is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "APEX setup not found")
@@ -1252,9 +1248,7 @@ async def preview_risk(
     return ApexRiskPreviewOut(personal_plan=plan, multi_tp=multi_tp)
 
 
-async def run_what_if(
-    session: AsyncSession, user: User, data: ApexWhatIfIn
-) -> ApexWhatIfOut:
+async def run_what_if(session: AsyncSession, user: User, data: ApexWhatIfIn) -> ApexWhatIfOut:
     if not await is_user_entitled(session, user):
         raise HTTPException(
             status.HTTP_403_FORBIDDEN,
@@ -1312,7 +1306,5 @@ async def list_events(
 
 
 async def list_pillar_health(session: AsyncSession) -> list[ApexPillarHealth]:
-    rows = list(
-        await session.scalars(select(ApexPillarHealth).order_by(ApexPillarHealth.pillar))
-    )
+    rows = list(await session.scalars(select(ApexPillarHealth).order_by(ApexPillarHealth.pillar)))
     return rows

@@ -201,12 +201,9 @@ async def simulate_what_if(
                     if trig is not None
                     else nm.get("distance_usd")
                 )
-                would_trigger = (
-                    trig is not None
-                    and (
-                        (nm.get("direction") == "buy" and hypothetical_close >= float(trig))
-                        or (nm.get("direction") == "sell" and hypothetical_close <= float(trig))
-                    )
+                would_trigger = trig is not None and (
+                    (nm.get("direction") == "buy" and hypothetical_close >= float(trig))
+                    or (nm.get("direction") == "sell" and hypothetical_close <= float(trig))
                 )
                 scenarios.append(
                     {

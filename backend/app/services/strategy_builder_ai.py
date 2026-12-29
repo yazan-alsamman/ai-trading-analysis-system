@@ -285,9 +285,12 @@ async def build_strategy_from_text(
 
     final_name = (preferred_name or compiled["name"]).strip()[:60]
     norm_def = checked.definition or compiled["definition"]
-    def_hash = getattr(checked, "definition_hash", None) or hashlib.sha256(
-        json.dumps(norm_def, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    ).hexdigest()
+    def_hash = (
+        getattr(checked, "definition_hash", None)
+        or hashlib.sha256(
+            json.dumps(norm_def, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+    )
     return {
         "name": final_name,
         "description": compiled["description"],
