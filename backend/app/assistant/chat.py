@@ -38,7 +38,8 @@ from app.llm import hosted
 from app.models.candle import Timeframe
 from app.models.instrument import Instrument
 from app.models.user import User, UserRole
-from app.services import triad_why
+from app.services import apex_chat_context, triad_why
+from app.services.apex_chat_context import ApexQuestion
 
 logger = logging.getLogger(__name__)
 
@@ -303,6 +304,11 @@ async def build_context(
     language: str,
     instrument_id: uuid.UUID | None,
     triad: TriadQuestion | None = None,
+    *,
+    user: User | None = None,
+    apex: ApexQuestion | None = None,
+    last_user_message: str | None = None,
+    apex_meta_out: dict[str, Any] | None = None,
 ) -> str:
     instrument = await _instrument(session, instrument_id)
     parts = [
@@ -321,6 +327,20 @@ async def build_context(
                 lambda: triad_why.context_lines(session, setup_id=triad.setup_id, at=triad.at),
             )
         )
+    if user is not None and apex is not None and apex.include_context:
+
+        async def _apex_lines() -> list[str]:
+            lines, meta = await apex_chat_context.build_apex_chat_context(
+                session,
+                user,
+                question=apex,
+                last_user_message=last_user_message,
+            )
+            if meta is not None and apex_meta_out is not None:
+                apex_meta_out.update(meta)
+            return lines
+
+        builders.append(("apex", _apex_lines))
     for name, build in builders:
         try:
             # a savepoint: a failing query does not abort the other parts
@@ -540,12 +560,24 @@ async def answer(
     instrument_id: uuid.UUID | None,
     *,
     triad: TriadQuestion | None = None,
+    apex: ApexQuestion | None = None,
     client: Any = None,
 ) -> dict[str, Any]:
     require_enabled()
     if triad is not None and not triad_readable(user):
         triad = None  # TRIAD reads are for admins only (TRIAD_READS_FOR_ALL_USERS=false)
-    context = await build_context(session, language, instrument_id, triad)
+    last_msg = messages[-1]["content"] if messages else None
+    apex_meta: dict[str, Any] = {}
+    context = await build_context(
+        session,
+        language,
+        instrument_id,
+        triad,
+        user=user,
+        apex=apex,
+        last_user_message=last_msg,
+        apex_meta_out=apex_meta,
+    )
     key = await _take_quota(redis, user)
     try:
         result = await ask(messages, context, client=client)
@@ -569,6 +601,7 @@ async def answer(
         },
         "quota": await quota(redis, user),
         "disclaimer": DISCLAIMERS[language],
+        "apex_context": apex_meta or None,
     }
 
 

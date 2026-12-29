@@ -156,6 +156,12 @@ extension AppNavigator on BuildContext {
   /// الإشارات، مع تمييز [signalId]. من أي تبويب أو من شاشة فوق الـ shell.
   void goToStrategySignal(String signalId) => _router.go(AppRoutes.strategySignals(signalId: signalId));
 
+  /// GOLD APEX v5.06 — مركز الإشارات الحية والرادار وملف المتداول
+  Future<void> pushApex() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.apex);
+  }
+
   /// المدرّب التدريبي من تبويب Signals
   Future<void> pushCoach() async {
     if (!_claimPush()) return;

@@ -37,6 +37,7 @@ from app.realtime.hub import (
 from app.realtime.protocol import SubscribeMessage, TypingMessage, UnsubscribeMessage
 from app.realtime.topics import (
     ai_setups_topic,
+    apex_topic,
     candles_topic,
     chat_topic,
     is_private_signals,
@@ -46,7 +47,7 @@ from app.realtime.topics import (
     user_topic,
 )
 from app.schemas.market import CandleOut
-from app.services import api_key_service, market_service, strategy_resolver
+from app.services import apex_service, api_key_service, market_service, strategy_resolver
 
 logger = logging.getLogger(__name__)
 
@@ -480,6 +481,32 @@ async def _subscribe(
     if msg.topic == "chat":
         await _subscribe_chat(client, hub, session_factory, msg)
         return
+    if msg.topic == "apex":
+        if auth is not None:
+            async with session_factory() as session:
+                allowed = await apex_service.is_user_entitled(session, auth.user)
+            if not allowed:
+                client.send(
+                    protocol.error(
+                        protocol.FORBIDDEN,
+                        "Active signals subscription required for live GOLD APEX stream",
+                    )
+                )
+                return
+        topic = apex_topic()
+        if (
+            topic not in client.topics
+            and _counted_subscriptions(client) >= hub.config.max_subscriptions
+        ):
+            client.send(
+                protocol.error(
+                    protocol.TOO_MANY_SUBSCRIPTIONS,
+                    f"at most {hub.config.max_subscriptions} subscriptions per connection",
+                )
+            )
+            return
+        await _subscribe_plain(client, hub, topic)
+        return
     if (
         msg.topic == "ai_setups"
         and auth is not None
@@ -605,6 +632,8 @@ async def _typing(client: Client, msg: TypingMessage) -> None:
 
 
 def _market_topic(msg: SubscribeMessage | UnsubscribeMessage) -> str:
+    if msg.topic == "apex":
+        return apex_topic()
     if msg.topic == "chat":
         return chat_topic(msg.conversation_id)
     if msg.topic == "news":

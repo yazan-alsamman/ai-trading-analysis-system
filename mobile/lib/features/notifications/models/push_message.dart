@@ -124,6 +124,17 @@ final class GoldTarget extends NotificationTarget {
   int get hashCode => 0;
 }
 
+/// `apex_signal` → مركز GOLD APEX v5.06
+final class ApexTarget extends NotificationTarget {
+  const ApexTarget();
+
+  @override
+  bool operator ==(Object other) => other is ApexTarget;
+
+  @override
+  int get hashCode => 2;
+}
+
 /// ما في شاشة إلها: بالصندوق = بس مقروء؛ من Push = صندوق الإشعارات
 final class InboxTarget extends NotificationTarget {
   const InboxTarget();
@@ -154,6 +165,7 @@ NotificationTarget notificationTarget({
   }
   if (type == 'ai_setup' && setupId != null) return AiSetupTarget(setupId);
   if (type == 'signal' && signalId != null) return StrategySignalTarget(signalId);
+  if (type == 'apex_signal') return const ApexTarget();
   if (goldSymbol) return const GoldTarget();
   return const InboxTarget();
 }
@@ -164,6 +176,7 @@ NotificationTarget pushTarget(PushMessage message) {
   final data = message.data;
   return switch (message.screen) {
     'ai_setup' => notificationTarget(type: 'ai_setup', setupId: data['setup_id']),
+    'apex' || 'apex_signal' => const ApexTarget(),
     'chat' => notificationTarget(type: 'chat_message', conversationId: data['conversation_id']),
     'price_alert' => const GoldTarget(),
     'signal' => notificationTarget(type: 'signal', signalId: data['signal_id']),

@@ -24,9 +24,12 @@ from app.schemas.custom_strategies import (
     CustomStrategyUpdate,
     PublicCustomStrategy,
     SchemaResponse,
+    StrategyFromTextRequest,
+    StrategyFromTextResponse,
     ValidateResponse,
 )
 from app.services import custom_strategy_service as service
+from app.services import strategy_builder_ai
 
 router = APIRouter(prefix="/me/custom-strategies", tags=["custom-strategies"])
 public_router = APIRouter(prefix="/custom-strategies", tags=["custom-strategies"])
@@ -61,6 +64,43 @@ async def validate_definition(
     """Check a definition without saving it. Always 200: ``{valid, errors[], history}``, each
     error with the JSON path of the problem (``buy.all[2].right.params.length``)."""
     return await service.validate(session, user, payload)
+
+
+@public_router.post(
+    "/from-text",
+    response_model=StrategyFromTextResponse,
+    openapi_extra=VALIDATE_COST,
+)
+async def strategy_from_text(
+    data: StrategyFromTextRequest,
+    user: CurrentUser,
+    session: SessionDep,
+) -> StrategyFromTextResponse:
+    """AI Strategy Builder: compile an Arabic or English trading idea into a schema-validated
+    Builder JSON ready for 1-click Backtest (optionally saving it into your library)."""
+    result = await strategy_builder_ai.build_strategy_from_text(
+        data.prompt, preferred_name=data.name
+    )
+    saved_id = None
+    saved_key = None
+    if data.save:
+        row = await service.create(
+            session,
+            user,
+            CustomStrategyCreate(
+                name=result["name"],
+                description=result["description"],
+                kind=CustomStrategyKind.builder,
+                definition=result["definition"],
+            ),
+        )
+        saved_id = row.id
+        saved_key = f"custom:{row.id}"
+    return StrategyFromTextResponse(
+        **result,
+        saved_strategy_id=saved_id,
+        saved_strategy_key=saved_key,
+    )
 
 
 @public_router.get("/public", response_model=Page[PublicCustomStrategy])

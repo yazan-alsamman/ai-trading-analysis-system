@@ -5442,6 +5442,69 @@ paths:
       security:
       - BearerJWT: []
       - ApiKey: []
+  /api/v1/backtests/{backtest_id}/audit:
+    post:
+      tags:
+      - backtests
+      summary: Audit Backtest
+      description: 'Audit a completed backtest for statistical significance (t-stat/p-value), overfitting
+        risk,
+
+        FxPro realistic 22pt/40pt cost erosion, and side-by-side GOLD APEX v5.06 comparison.'
+      operationId: backtests_audit_backtest
+      parameters:
+      - name: backtest_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Backtest Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BacktestAuditResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found (or not visible to you)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict with the current state (version, duplicate, already done)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
   /api/v1/me/custom-strategies:
     get:
       tags:
@@ -5954,6 +6017,69 @@ paths:
                 $ref: '#/components/schemas/Error'
         '403':
           description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      x-rate-limit-cost: 2
+      security:
+      - BearerJWT: []
+  /api/v1/custom-strategies/from-text:
+    post:
+      tags:
+      - custom-strategies
+      summary: Strategy From Text
+      description: 'AI Strategy Builder: compile an Arabic or English trading idea into a schema-validated
+
+        Builder JSON ready for 1-click Backtest (optionally saving it into your library).'
+      operationId: custom_strategies_strategy_from_text
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StrategyFromTextRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StrategyFromTextResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/HTTPValidationError'
+                - $ref: '#/components/schemas/Error'
+        '400':
+          description: Bad request (a rule of the endpoint, see the message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict with the current state (version, duplicate, already done)
           content:
             application/json:
               schema:
@@ -12425,6 +12551,66 @@ paths:
                 $ref: '#/components/schemas/Error'
       security:
       - BearerJWT: []
+  /api/v1/ai/chat/suggestions:
+    get:
+      tags:
+      - ai-chat
+      summary: Chat Suggestions
+      description: Contextual quick-prompt chips grounded in live GOLD APEX setups & Near-Miss Radar.
+      operationId: ai_chat_chat_suggestions
+      parameters:
+      - name: symbol
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 24
+          default: XAUUSD
+          title: Symbol
+      - name: language
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - ar
+            - en
+            type: string
+          - type: 'null'
+          title: Language
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AIChatSuggestionsResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
   /api/v1/ai/signal-detector:
     post:
       tags:
@@ -14160,6 +14346,980 @@ paths:
                 $ref: '#/components/schemas/Error'
       security:
       - BearerJWT: []
+  /api/v1/apex/events:
+    post:
+      tags:
+      - apex
+      summary: Push Events
+      description: 'Ingest 1-500 ``apex-push/1.0`` events idempotently, materialize setups/radar, and
+        dispatch
+
+        personalized Telegram, Push, Inbox, and WebSocket notifications.'
+      operationId: apex_push_events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApexPushRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApexPushResult'
+        '503':
+          description: APEX_ENABLED=false
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+      - ApiKey: []
+  /api/v1/apex/overview:
+    get:
+      tags:
+      - apex
+      summary: Overview
+      description: Engine liveness, active symbols, subscription entitlement, and verified track record.
+      operationId: apex_overview
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApexOverview'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+  /api/v1/apex/setups/open:
+    get:
+      tags:
+      - apex
+      summary: Open Setups
+      description: 'Live open/signalled GOLD APEX setups with your personal Fit Score, optimal lot, Multi-TP,
+
+        TreeSHAP drivers, and timeline updates (redacted preview when subscription is required).'
+      operationId: apex_open_setups
+      parameters:
+      - name: symbol
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 24
+          - type: 'null'
+          title: Symbol
+      - name: pillar
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 64
+          - type: 'null'
+          title: Pillar
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApexOpenPage'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+  /api/v1/apex/setups/closed:
+    get:
+      tags:
+      - apex
+      summary: Closed Setups
+      description: Verified closed GOLD APEX track record with R-multiple and Profit Factor summary.
+      operationId: apex_closed_setups
+      parameters:
+      - name: symbol
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 24
+          - type: 'null'
+          title: Symbol
+      - name: pillar
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 64
+          - type: 'null'
+          title: Pillar
+      - name: since
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Since
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApexClosedPage'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+  /api/v1/apex/setups/{setup_id}:
+    get:
+      tags:
+      - apex
+      summary: Get Setup
+      description: Detailed view of one GOLD APEX setup including TreeSHAP, Multi-TP, updates & personal
+        lot.
+      operationId: apex_get_setup
+      parameters:
+      - name: setup_id
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 200
+          pattern: ^[A-Za-z0-9][A-Za-z0-9._:-]*$
+          title: Setup Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApexSetupRead'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found (or not visible to you)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+  /api/v1/apex/radar:
+    get:
+      tags:
+      - apex
+      summary: Get Radar
+      description: Latest Near-Miss Radar & live market context for an active symbol.
+      operationId: apex_get_radar
+      parameters:
+      - name: symbol
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 24
+          default: XAUUSD
+          title: Symbol
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApexRadarRead'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found (or not visible to you)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+  /api/v1/apex/trader-profile:
+    get:
+      tags:
+      - apex
+      summary: Get Trader Profile
+      description: Your Trader DNA profile combined with your base account balance & leverage.
+      operationId: apex_get_trader_profile
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApexTraderProfileRead'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+    put:
+      tags:
+      - apex
+      summary: Put Trader Profile
+      description: Save Trader DNA onboarding preferences (style, TP mode, risk limits, Telegram filter).
+      operationId: apex_put_trader_profile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApexTraderProfileIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApexTraderProfileRead'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+  /api/v1/apex/risk-preview:
+    post:
+      tags:
+      - apex
+      summary: Risk Preview
+      description: Preview personal Fit Score, optimal lot, $1K micro warnings, and 3 Multi-TP plans.
+      operationId: apex_risk_preview
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApexRiskPreviewIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApexRiskPreviewOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+  /api/v1/apex/what-if:
+    post:
+      tags:
+      - apex
+      summary: What If
+      description: 'Stateless What-If simulation: check which APEX pillars would trigger at a target price.'
+      operationId: apex_what_if
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApexWhatIfIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApexWhatIfOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+  /api/v1/admin/apex/events:
+    get:
+      tags:
+      - apex
+      summary: Admin List Events
+      description: Raw ``apex-push/1.0`` events as received from the VPS (admin only).
+      operationId: apex_admin_list_events
+      parameters:
+      - name: type
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - signal_detected
+            - trade_opened
+            - trade_updated
+            - trade_closed
+            - radar_snapshot
+            - heartbeat
+            type: string
+          - type: 'null'
+          title: Type
+      - name: symbol
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 24
+          - type: 'null'
+          title: Symbol
+      - name: setup_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          title: Setup Id
+      - name: since
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Since
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page_ApexEventRead_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+  /api/v1/admin/apex/health:
+    get:
+      tags:
+      - apex
+      summary: Admin Pillar Health
+      description: Self-Learning Pillar Health Monitor snapshot (admin only).
+      operationId: apex_admin_pillar_health
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/ApexPillarHealthRead'
+                type: array
+                title: Response Admin Pillar Health Api V1 Admin Apex Health Get
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+  /api/v1/admin/apex/health/evaluate:
+    post:
+      tags:
+      - apex
+      summary: Admin Evaluate Pillar Health
+      description: Run CUSUM + Bayesian Edge + Slippage Drift audit immediately across all pillars.
+      operationId: apex_admin_evaluate_pillar_health
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/ApexPillarHealthRead'
+                type: array
+                title: Response Admin Evaluate Pillar Health Api V1 Admin Apex Health Evaluate Post
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+  /api/v1/admin/apex/health/{pillar}:
+    put:
+      tags:
+      - apex
+      summary: Admin Override Pillar Health
+      description: Manually override a pillar's weight multiplier or Shadow status (null clears override).
+      operationId: apex_admin_override_pillar_health
+      parameters:
+      - name: pillar
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 64
+          pattern: ^[A-Za-z0-9][A-Za-z0-9._:-]*$
+          title: Pillar
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApexPillarOverrideIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApexPillarHealthRead'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found (or not visible to you)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+  /api/v1/admin/apex/challengers:
+    get:
+      tags:
+      - apex
+      summary: Admin List Challengers
+      description: List Champion-vs-Challenger retraining runs & promotion audit history.
+      operationId: apex_admin_list_challengers
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/ApexChallengerRead'
+                type: array
+                title: Response Admin List Challengers Api V1 Admin Apex Challengers Get
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+    post:
+      tags:
+      - apex
+      summary: Admin Register Challenger
+      description: Register and gate-check a new Challenger retraining run (e.g. v5.07 for 2027).
+      operationId: apex_admin_register_challenger
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApexChallengerCreateIn'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApexChallengerRead'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict with the current state (version, duplicate, already done)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+  /api/v1/admin/apex/challengers/{challenger_id}/promote:
+    post:
+      tags:
+      - apex
+      summary: Admin Promote Challenger
+      description: Human-in-the-Loop Approve & Promote a gate-passing Challenger model.
+      operationId: apex_admin_promote_challenger
+      parameters:
+      - name: challenger_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Challenger Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApexChallengerRead'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found (or not visible to you)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict with the current state (version, duplicate, already done)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
+  /api/v1/admin/apex/challengers/{challenger_id}/rollback:
+    post:
+      tags:
+      - apex
+      summary: Admin Rollback Challenger
+      description: Roll back an active promoted Challenger to the frozen baseline Champion (v5.06.0).
+      operationId: apex_admin_rollback_challenger
+      parameters:
+      - name: challenger_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Challenger Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApexChallengerRead'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not allowed: role, API-key scope, or the resource''s rules'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found (or not visible to you)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict with the current state (version, duplicate, already done)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded (Retry-After header)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - BearerJWT: []
 components:
   schemas:
     AIChatQuota:
@@ -14230,6 +15390,34 @@ components:
           title: Triad At
           description: 'a minute (UTC) the question is about: every TRIAD signal or near miss within one
             minute of it is added to the context'
+        apex_setup_id:
+          anyOf:
+          - type: string
+            maxLength: 200
+            pattern: ^[A-Za-z0-9][A-Za-z0-9._:-]*$
+          - type: 'null'
+          title: Apex Setup Id
+          description: a GOLD APEX setup to focus on (adds TreeSHAP, Multi-TP, updates & your personal
+            lot plan when entitled)
+        apex_symbol:
+          anyOf:
+          - type: string
+            maxLength: 24
+          - type: 'null'
+          title: Apex Symbol
+          description: GOLD APEX symbol for live setups, Radar & What-If context (default XAUUSD)
+        what_if_price:
+          anyOf:
+          - type: number
+            exclusiveMinimum: 0.0
+          - type: 'null'
+          title: What If Price
+          description: optional hypothetical close price to evaluate live GOLD APEX What-If rules
+        include_apex_context:
+          type: boolean
+          title: Include Apex Context
+          description: attach live GOLD APEX setups, Near-Miss Radar & Trader DNA profile to context
+          default: true
       additionalProperties: false
       type: object
       required:
@@ -14257,6 +15445,13 @@ components:
         disclaimer:
           type: string
           title: Disclaimer
+        apex_context:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Apex Context
+          description: compact metadata of attached GOLD APEX live setups, Radar & What-If state
       type: object
       required:
       - reply
@@ -14266,6 +15461,55 @@ components:
       - quota
       - disclaimer
       title: AIChatResponse
+    AIChatSuggestion:
+      properties:
+        label:
+          type: string
+          title: Label
+        prompt:
+          type: string
+          title: Prompt
+        apex_setup_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Apex Setup Id
+        what_if_price:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: What If Price
+      type: object
+      required:
+      - label
+      - prompt
+      title: AIChatSuggestion
+    AIChatSuggestionsResponse:
+      properties:
+        symbol:
+          type: string
+          title: Symbol
+        language:
+          type: string
+          enum:
+          - ar
+          - en
+          title: Language
+        entitled:
+          type: boolean
+          title: Entitled
+        suggestions:
+          items:
+            $ref: '#/components/schemas/AIChatSuggestion'
+          type: array
+          title: Suggestions
+      type: object
+      required:
+      - symbol
+      - language
+      - entitled
+      - suggestions
+      title: AIChatSuggestionsResponse
     AIChatUsage:
       properties:
         input_tokens:
@@ -15401,6 +16645,1190 @@ components:
       - once
       - every
       title: AlertRepeat
+    ApexChallengerCreateIn:
+      properties:
+        version_id:
+          type: string
+          maxLength: 64
+          minLength: 2
+          pattern: ^[A-Za-z0-9._-]+$
+          title: Version Id
+        train_cutoff_utc:
+          type: string
+          format: date-time
+          title: Train Cutoff Utc
+        wf_metrics:
+          additionalProperties: true
+          type: object
+          title: Wf Metrics
+        stress_metrics:
+          additionalProperties: true
+          type: object
+          title: Stress Metrics
+        placebo_p:
+          anyOf:
+          - type: number
+            maximum: 1.0
+            minimum: 0.0
+          - type: 'null'
+          title: Placebo P
+        max_parity_err:
+          type: number
+          minimum: 0.0
+          title: Max Parity Err
+          default: 0.0
+        mqh_artifact_path:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Mqh Artifact Path
+        models_dir_path:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Models Dir Path
+      additionalProperties: false
+      type: object
+      required:
+      - version_id
+      - train_cutoff_utc
+      - wf_metrics
+      - stress_metrics
+      title: ApexChallengerCreateIn
+    ApexChallengerRead:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        version_id:
+          type: string
+          title: Version Id
+        status:
+          type: string
+          title: Status
+        train_cutoff_utc:
+          type: string
+          format: date-time
+          title: Train Cutoff Utc
+        wf_metrics:
+          additionalProperties: true
+          type: object
+          title: Wf Metrics
+        stress_metrics:
+          additionalProperties: true
+          type: object
+          title: Stress Metrics
+        placebo_p:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Placebo P
+        mqh_artifact_path:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Mqh Artifact Path
+        models_dir_path:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Models Dir Path
+        approved_by:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Approved By
+        promoted_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Promoted At
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - version_id
+      - status
+      - train_cutoff_utc
+      - wf_metrics
+      - stress_metrics
+      - placebo_p
+      - mqh_artifact_path
+      - models_dir_path
+      - approved_by
+      - promoted_at
+      - created_at
+      title: ApexChallengerRead
+    ApexClosedPage:
+      properties:
+        advisory:
+          type: string
+          title: Advisory
+          default: GOLD APEX v5.06 analytical signals and personalized risk calculations are decision-support
+            tools only, not financial advice. Past performance does not guarantee future results.
+        items:
+          items:
+            $ref: '#/components/schemas/ApexSetupRead'
+          type: array
+          title: Items
+        total:
+          type: integer
+          title: Total
+        limit:
+          type: integer
+          title: Limit
+        offset:
+          type: integer
+          title: Offset
+        summary:
+          $ref: '#/components/schemas/ApexClosedSummary'
+      type: object
+      required:
+      - items
+      - total
+      - limit
+      - offset
+      - summary
+      title: ApexClosedPage
+    ApexClosedSummary:
+      properties:
+        trades:
+          type: integer
+          title: Trades
+        wins:
+          type: integer
+          title: Wins
+        losses:
+          type: integer
+          title: Losses
+        win_rate_pct:
+          type: number
+          title: Win Rate Pct
+        profit_factor:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Profit Factor
+        total_r:
+          type: number
+          title: Total R
+        mean_r:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Mean R
+        net_pnl_usd:
+          type: number
+          title: Net Pnl Usd
+      type: object
+      required:
+      - trades
+      - wins
+      - losses
+      - win_rate_pct
+      - total_r
+      - net_pnl_usd
+      title: ApexClosedSummary
+    ApexEventIn:
+      properties:
+        event_id:
+          type: string
+          maxLength: 200
+          minLength: 1
+          pattern: ^[A-Za-z0-9][A-Za-z0-9._:-]*$
+          title: Event Id
+        schema:
+          type: string
+          maxLength: 32
+          pattern: ^apex-push/1\.\d+$
+          title: Schema
+          default: apex-push/1.0
+        engine_version:
+          type: string
+          maxLength: 32
+          title: Engine Version
+          default: 5.06.0
+        type:
+          type: string
+          enum:
+          - signal_detected
+          - trade_opened
+          - trade_updated
+          - trade_closed
+          - radar_snapshot
+          - heartbeat
+          title: Type
+        symbol:
+          type: string
+          maxLength: 24
+          minLength: 1
+          title: Symbol
+        pillar:
+          anyOf:
+          - type: string
+            maxLength: 64
+          - type: 'null'
+          title: Pillar
+        setup_id:
+          anyOf:
+          - type: string
+            maxLength: 200
+            minLength: 1
+            pattern: ^[A-Za-z0-9][A-Za-z0-9._:-]*$
+          - type: 'null'
+          title: Setup Id
+        ts:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Ts
+        ts_iso:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Ts Iso
+        ts_utc:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Ts Utc
+        data:
+          additionalProperties: true
+          type: object
+          title: Data
+      additionalProperties: false
+      type: object
+      required:
+      - event_id
+      - type
+      - symbol
+      title: ApexEventIn
+      description: Canonical ``apex-push/1.0`` event pushed by Windows VPS ``apex-live-service``.
+    ApexEventRead:
+      properties:
+        id:
+          type: integer
+          title: Id
+        event_id:
+          type: string
+          title: Event Id
+        schema:
+          type: string
+          title: Schema
+        engine_version:
+          type: string
+          title: Engine Version
+        type:
+          type: string
+          title: Type
+        symbol:
+          type: string
+          title: Symbol
+        pillar:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Pillar
+        setup_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Setup Id
+        ts:
+          type: string
+          format: date-time
+          title: Ts
+        data:
+          additionalProperties: true
+          type: object
+          title: Data
+        received_at:
+          type: string
+          format: date-time
+          title: Received At
+      type: object
+      required:
+      - id
+      - event_id
+      - schema
+      - engine_version
+      - type
+      - symbol
+      - pillar
+      - setup_id
+      - ts
+      - data
+      - received_at
+      title: ApexEventRead
+    ApexOpenPage:
+      properties:
+        advisory:
+          type: string
+          title: Advisory
+          default: GOLD APEX v5.06 analytical signals and personalized risk calculations are decision-support
+            tools only, not financial advice. Past performance does not guarantee future results.
+        entitled:
+          type: boolean
+          title: Entitled
+        subscription_required:
+          type: boolean
+          title: Subscription Required
+        items:
+          items:
+            $ref: '#/components/schemas/ApexSetupRead'
+          type: array
+          title: Items
+        total:
+          type: integer
+          title: Total
+        limit:
+          type: integer
+          title: Limit
+        offset:
+          type: integer
+          title: Offset
+      type: object
+      required:
+      - entitled
+      - subscription_required
+      - items
+      - total
+      - limit
+      - offset
+      title: ApexOpenPage
+    ApexOverview:
+      properties:
+        enabled:
+          type: boolean
+          title: Enabled
+        advisory:
+          type: string
+          title: Advisory
+          default: GOLD APEX v5.06 analytical signals and personalized risk calculations are decision-support
+            tools only, not financial advice. Past performance does not guarantee future results.
+        engine_version:
+          type: string
+          title: Engine Version
+          default: 5.06.0
+        active_symbols:
+          items:
+            type: string
+          type: array
+          title: Active Symbols
+        entitled:
+          type: boolean
+          title: Entitled
+        subscription_required:
+          type: boolean
+          title: Subscription Required
+        heartbeat_stale:
+          type: boolean
+          title: Heartbeat Stale
+        last_heartbeat_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Heartbeat At
+        heartbeat_age_seconds:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Heartbeat Age Seconds
+        last_event_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Event At
+        open_setups_count:
+          type: integer
+          title: Open Setups Count
+        closed_summary:
+          $ref: '#/components/schemas/ApexClosedSummary'
+        onboarding_completed:
+          type: boolean
+          title: Onboarding Completed
+      type: object
+      required:
+      - enabled
+      - active_symbols
+      - entitled
+      - subscription_required
+      - heartbeat_stale
+      - open_setups_count
+      - closed_summary
+      - onboarding_completed
+      title: ApexOverview
+    ApexPersonalPlan:
+      properties:
+        fit_score:
+          type: integer
+          maximum: 100.0
+          minimum: 0.0
+          title: Fit Score
+        fit_grade:
+          type: string
+          enum:
+          - excellent
+          - good
+          - caution
+          - skip
+          title: Fit Grade
+        recommended_lots:
+          type: number
+          minimum: 0.0
+          title: Recommended Lots
+        effective_risk_usd:
+          type: number
+          minimum: 0.0
+          title: Effective Risk Usd
+        effective_risk_pct:
+          type: number
+          minimum: 0.0
+          title: Effective Risk Pct
+        sl_dist:
+          type: number
+          title: Sl Dist
+        sl_pct_price:
+          type: number
+          title: Sl Pct Price
+        is_micro_account:
+          type: boolean
+          title: Is Micro Account
+        micro_graduation_pct:
+          type: number
+          title: Micro Graduation Pct
+        sl_taper_applied:
+          type: boolean
+          title: Sl Taper Applied
+        sl_taper_mult:
+          type: number
+          title: Sl Taper Mult
+        margin_required_usd:
+          type: number
+          title: Margin Required Usd
+        margin_ok:
+          type: boolean
+          title: Margin Ok
+        recommended_tp_choice:
+          type: string
+          enum:
+          - conservative
+          - balanced
+          - runner
+          title: Recommended Tp Choice
+        warnings_ar:
+          items:
+            type: string
+          type: array
+          title: Warnings Ar
+        warnings_en:
+          items:
+            type: string
+          type: array
+          title: Warnings En
+        reasons_ar:
+          items:
+            type: string
+          type: array
+          title: Reasons Ar
+        reasons_en:
+          items:
+            type: string
+          type: array
+          title: Reasons En
+      type: object
+      required:
+      - fit_score
+      - fit_grade
+      - recommended_lots
+      - effective_risk_usd
+      - effective_risk_pct
+      - sl_dist
+      - sl_pct_price
+      - is_micro_account
+      - micro_graduation_pct
+      - sl_taper_applied
+      - sl_taper_mult
+      - margin_required_usd
+      - margin_ok
+      - recommended_tp_choice
+      title: ApexPersonalPlan
+      description: Personalized Risk Fit, optimal lot, and Multi-TP choice for the calling user.
+    ApexPillarHealthRead:
+      properties:
+        pillar:
+          type: string
+          title: Pillar
+        symbol:
+          type: string
+          title: Symbol
+        window_trades:
+          type: integer
+          title: Window Trades
+        live_pf:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Live Pf
+        live_avg_r:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Live Avg R
+        cusum_score:
+          type: number
+          title: Cusum Score
+        bayesian_edge_prob:
+          type: number
+          title: Bayesian Edge Prob
+        avg_slippage_pts:
+          type: number
+          title: Avg Slippage Pts
+        status:
+          type: string
+          title: Status
+        suggested_weight:
+          type: number
+          title: Suggested Weight
+        override_weight:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Override Weight
+        override_status:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Override Status
+        notes:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Notes
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      type: object
+      required:
+      - pillar
+      - symbol
+      - window_trades
+      - live_pf
+      - live_avg_r
+      - cusum_score
+      - bayesian_edge_prob
+      - avg_slippage_pts
+      - status
+      - suggested_weight
+      - override_weight
+      - override_status
+      - notes
+      - updated_at
+      title: ApexPillarHealthRead
+    ApexPillarOverrideIn:
+      properties:
+        override_weight:
+          anyOf:
+          - type: number
+            maximum: 1.5
+            minimum: 0.0
+          - type: 'null'
+          title: Override Weight
+        override_status:
+          anyOf:
+          - type: string
+            enum:
+            - healthy
+            - watch
+            - dampened
+            - shadow
+          - type: 'null'
+          title: Override Status
+        notes:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Notes
+      additionalProperties: false
+      type: object
+      title: ApexPillarOverrideIn
+    ApexPushRequest:
+      properties:
+        events:
+          items:
+            $ref: '#/components/schemas/ApexEventIn'
+          type: array
+          maxItems: 500
+          minItems: 1
+          title: Events
+      additionalProperties: false
+      type: object
+      required:
+      - events
+      title: ApexPushRequest
+    ApexPushResult:
+      properties:
+        accepted:
+          type: integer
+          title: Accepted
+        duplicates:
+          type: integer
+          title: Duplicates
+        setups_upserted:
+          type: integer
+          title: Setups Upserted
+        notifications_queued:
+          type: integer
+          title: Notifications Queued
+      type: object
+      required:
+      - accepted
+      - duplicates
+      - setups_upserted
+      - notifications_queued
+      title: ApexPushResult
+    ApexRadarRead:
+      properties:
+        symbol:
+          type: string
+          title: Symbol
+        ts:
+          type: string
+          format: date-time
+          title: Ts
+        close_price:
+          type: number
+          title: Close Price
+        data:
+          additionalProperties: true
+          type: object
+          title: Data
+      type: object
+      required:
+      - symbol
+      - ts
+      - close_price
+      - data
+      title: ApexRadarRead
+    ApexRiskPreviewIn:
+      properties:
+        symbol:
+          type: string
+          title: Symbol
+          default: XAUUSD
+        pillar:
+          type: string
+          title: Pillar
+          default: P03_Round50_AI
+        direction:
+          type: string
+          enum:
+          - buy
+          - sell
+          title: Direction
+          default: buy
+        entry_price:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Entry Price
+        sl_price:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Sl Price
+        conviction_mult:
+          type: number
+          maximum: 1.5
+          minimum: 0.5
+          title: Conviction Mult
+          default: 1.0
+        account_size:
+          anyOf:
+          - type: number
+            exclusiveMinimum: 0.0
+          - type: 'null'
+          title: Account Size
+        risk_pct:
+          anyOf:
+          - type: number
+            maximum: 5.0
+            minimum: 0.1
+          - type: 'null'
+          title: Risk Pct
+        leverage:
+          anyOf:
+          - type: number
+            maximum: 2000.0
+            minimum: 1.0
+          - type: 'null'
+          title: Leverage
+      additionalProperties: false
+      type: object
+      required:
+      - entry_price
+      - sl_price
+      title: ApexRiskPreviewIn
+    ApexRiskPreviewOut:
+      properties:
+        personal_plan:
+          $ref: '#/components/schemas/ApexPersonalPlan'
+        multi_tp:
+          additionalProperties: true
+          type: object
+          title: Multi Tp
+      type: object
+      required:
+      - personal_plan
+      - multi_tp
+      title: ApexRiskPreviewOut
+    ApexSetupRead:
+      properties:
+        advisory:
+          type: string
+          title: Advisory
+          default: GOLD APEX v5.06 analytical signals and personalized risk calculations are decision-support
+            tools only, not financial advice. Past performance does not guarantee future results.
+        setup_id:
+          type: string
+          title: Setup Id
+        symbol:
+          type: string
+          title: Symbol
+        pillar:
+          type: string
+          title: Pillar
+        pillar_title_en:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Pillar Title En
+        pillar_title_ar:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Pillar Title Ar
+        magic:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Magic
+        direction:
+          type: string
+          title: Direction
+        state:
+          type: string
+          title: State
+        locked:
+          type: boolean
+          title: Locked
+          description: True when live details are redacted because an active subscription is needed
+          default: false
+        entry_price:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Entry Price
+        initial_sl:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Initial Sl
+        current_sl:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Current Sl
+        sl_dist:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Sl Dist
+        tp_price:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Tp Price
+        partial_tp1_price:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Partial Tp1 Price
+        multi_tp:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Multi Tp
+        percentile_score:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Percentile Score
+        threshold:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Threshold
+        conviction_mult:
+          type: number
+          title: Conviction Mult
+          default: 1.0
+        sl_taper_applied:
+          type: boolean
+          title: Sl Taper Applied
+          default: false
+        shap_why:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Shap Why
+        explanation_ar:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Explanation Ar
+        explanation_en:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Explanation En
+        context:
+          additionalProperties: true
+          type: object
+          title: Context
+        updates:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Updates
+        realized_r:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Realized R
+        net_pnl_usd:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Net Pnl Usd
+        slippage_pts:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Slippage Pts
+        exit_price:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Exit Price
+        exit_reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Exit Reason
+        opened_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Opened At
+        closed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Closed At
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+        personal_plan:
+          anyOf:
+          - $ref: '#/components/schemas/ApexPersonalPlan'
+          - type: 'null'
+      type: object
+      required:
+      - setup_id
+      - symbol
+      - pillar
+      - direction
+      - state
+      - created_at
+      - updated_at
+      title: ApexSetupRead
+      description: Live or closed GOLD APEX setup with TreeSHAP, Multi-TP, timeline, and personal sizing.
+    ApexTraderProfileIn:
+      properties:
+        style:
+          type: string
+          enum:
+          - scalp
+          - intraday_balanced
+          - selective_trend
+          title: Style
+          default: intraday_balanced
+        tp_preference:
+          type: string
+          enum:
+          - conservative
+          - balanced
+          - runner
+          title: Tp Preference
+          default: balanced
+        risk_tolerance:
+          type: string
+          enum:
+          - low
+          - medium
+          - high
+          title: Risk Tolerance
+          default: medium
+        risk_pct:
+          type: number
+          maximum: 5.0
+          minimum: 0.1
+          title: Risk Pct
+          default: 0.5
+        daily_loss_limit_pct:
+          type: number
+          maximum: 20.0
+          minimum: 0.5
+          title: Daily Loss Limit Pct
+          default: 3.0
+        max_net_dir_risk_pct:
+          type: number
+          maximum: 25.0
+          minimum: 0.5
+          title: Max Net Dir Risk Pct
+          default: 4.5
+        max_sl_pct_accept:
+          type: number
+          maximum: 5.0
+          minimum: 0.3
+          title: Max Sl Pct Accept
+          default: 1.6
+        notify_mode:
+          type: string
+          enum:
+          - all
+          - matched_only
+          title: Notify Mode
+          default: all
+        notify_open_updates:
+          type: boolean
+          title: Notify Open Updates
+          default: true
+        min_fit_score:
+          type: integer
+          maximum: 100.0
+          minimum: 0.0
+          title: Min Fit Score
+          default: 65
+        preferred_pillars:
+          items:
+            type: string
+          type: array
+          maxItems: 25
+          title: Preferred Pillars
+        onboarding_completed:
+          type: boolean
+          title: Onboarding Completed
+          default: true
+        account_size:
+          anyOf:
+          - type: number
+            maximum: 100000000.0
+            exclusiveMinimum: 0.0
+          - type: 'null'
+          title: Account Size
+        leverage:
+          anyOf:
+          - type: number
+            maximum: 2000.0
+            minimum: 1.0
+          - type: 'null'
+          title: Leverage
+      additionalProperties: false
+      type: object
+      title: ApexTraderProfileIn
+    ApexTraderProfileRead:
+      properties:
+        style:
+          type: string
+          enum:
+          - scalp
+          - intraday_balanced
+          - selective_trend
+          title: Style
+        tp_preference:
+          type: string
+          enum:
+          - conservative
+          - balanced
+          - runner
+          title: Tp Preference
+        risk_tolerance:
+          type: string
+          enum:
+          - low
+          - medium
+          - high
+          title: Risk Tolerance
+        risk_pct:
+          type: number
+          title: Risk Pct
+        daily_loss_limit_pct:
+          type: number
+          title: Daily Loss Limit Pct
+        max_net_dir_risk_pct:
+          type: number
+          title: Max Net Dir Risk Pct
+        max_sl_pct_accept:
+          type: number
+          title: Max Sl Pct Accept
+        notify_mode:
+          type: string
+          enum:
+          - all
+          - matched_only
+          title: Notify Mode
+        notify_open_updates:
+          type: boolean
+          title: Notify Open Updates
+        min_fit_score:
+          type: integer
+          title: Min Fit Score
+        preferred_pillars:
+          items:
+            type: string
+          type: array
+          title: Preferred Pillars
+        onboarding_completed:
+          type: boolean
+          title: Onboarding Completed
+        account_size:
+          type: number
+          title: Account Size
+        quote_currency:
+          type: string
+          title: Quote Currency
+        leverage:
+          type: number
+          title: Leverage
+        is_micro_account:
+          type: boolean
+          title: Is Micro Account
+        micro_graduation_pct:
+          type: number
+          title: Micro Graduation Pct
+        updated_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Updated At
+      type: object
+      required:
+      - style
+      - tp_preference
+      - risk_tolerance
+      - risk_pct
+      - daily_loss_limit_pct
+      - max_net_dir_risk_pct
+      - max_sl_pct_accept
+      - notify_mode
+      - notify_open_updates
+      - min_fit_score
+      - preferred_pillars
+      - onboarding_completed
+      - account_size
+      - quote_currency
+      - leverage
+      - is_micro_account
+      - micro_graduation_pct
+      title: ApexTraderProfileRead
+    ApexWhatIfIn:
+      properties:
+        symbol:
+          type: string
+          title: Symbol
+          default: XAUUSD
+        hypothetical_close:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Hypothetical Close
+        hypothetical_high:
+          anyOf:
+          - type: number
+            exclusiveMinimum: 0.0
+          - type: 'null'
+          title: Hypothetical High
+        hypothetical_low:
+          anyOf:
+          - type: number
+            exclusiveMinimum: 0.0
+          - type: 'null'
+          title: Hypothetical Low
+      additionalProperties: false
+      type: object
+      required:
+      - hypothetical_close
+      title: ApexWhatIfIn
+    ApexWhatIfOut:
+      properties:
+        symbol:
+          type: string
+          title: Symbol
+        hypothetical_close:
+          type: number
+          title: Hypothetical Close
+        reference_close:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Reference Close
+        delta_usd:
+          type: number
+          title: Delta Usd
+          default: 0.0
+        scenarios:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Scenarios
+        summary_ar:
+          type: string
+          title: Summary Ar
+        summary_en:
+          type: string
+          title: Summary En
+      type: object
+      required:
+      - symbol
+      - hypothetical_close
+      - summary_ar
+      - summary_en
+      title: ApexWhatIfOut
     ApiKeyCreate:
       properties:
         name:
@@ -15781,6 +18209,69 @@ components:
       - id
       - status
       title: BacktestAccepted
+    BacktestAuditResponse:
+      properties:
+        backtest_id:
+          type: string
+          title: Backtest Id
+        symbol:
+          type: string
+          title: Symbol
+        verdict:
+          type: string
+          enum:
+          - robust
+          - moderate
+          - high_risk
+          title: Verdict
+        overfitting_risk_score:
+          type: integer
+          maximum: 100.0
+          minimum: 0.0
+          title: Overfitting Risk Score
+        statistics:
+          additionalProperties: true
+          type: object
+          title: Statistics
+        fxpro_cost_audit:
+          additionalProperties: true
+          type: object
+          title: Fxpro Cost Audit
+        apex_benchmark:
+          additionalProperties: true
+          type: object
+          title: Apex Benchmark
+        flags_ar:
+          items:
+            type: string
+          type: array
+          title: Flags Ar
+        flags_en:
+          items:
+            type: string
+          type: array
+          title: Flags En
+        summary_ar:
+          type: string
+          title: Summary Ar
+        summary_en:
+          type: string
+          title: Summary En
+      type: object
+      required:
+      - backtest_id
+      - symbol
+      - verdict
+      - overfitting_risk_score
+      - statistics
+      - fxpro_cost_audit
+      - apex_benchmark
+      - flags_ar
+      - flags_en
+      - summary_ar
+      - summary_en
+      title: BacktestAuditResponse
+      description: Institutional statistical audit, FxPro cost erosion, and GOLD APEX v5.06 comparison.
     BacktestBrief:
       properties:
         id:
@@ -20016,6 +22507,7 @@ components:
       - new_subscriber
       - ai_setup
       - paper_trade
+      - apex_signal
       title: NotificationType
     OtpLogin:
       properties:
@@ -20279,6 +22771,29 @@ components:
       - limit
       - offset
       title: Page[AdminSubscriptionRead]
+    Page_ApexEventRead_:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ApexEventRead'
+          type: array
+          title: Items
+        total:
+          type: integer
+          title: Total
+        limit:
+          type: integer
+          title: Limit
+        offset:
+          type: integer
+          title: Offset
+      type: object
+      required:
+      - items
+      - total
+      - limit
+      - offset
+      title: Page[ApexEventRead]
     Page_ArticleRead_:
       properties:
         items:
@@ -23687,6 +26202,7 @@ components:
       - news:read
       - news:write
       - triad:write
+      - apex:write
       title: Scope
       description: What an API key may read. The single source of truth for scope names.
     ScopeInfo:
@@ -25048,6 +27564,98 @@ components:
       required:
       - is_active
       title: StatusUpdate
+    StrategyFromTextRequest:
+      properties:
+        prompt:
+          type: string
+          maxLength: 1500
+          minLength: 5
+          title: Prompt
+        name:
+          anyOf:
+          - type: string
+            maxLength: 60
+            minLength: 1
+          - type: 'null'
+          title: Name
+        save:
+          type: boolean
+          title: Save
+          description: When true, saves the validated strategy immediately into your custom library
+          default: false
+      additionalProperties: false
+      type: object
+      required:
+      - prompt
+      title: StrategyFromTextRequest
+      description: Natural Arabic or English trading rule description compiled to a validated Builder
+        JSON.
+    StrategyFromTextResponse:
+      properties:
+        name:
+          type: string
+          title: Name
+        description:
+          type: string
+          title: Description
+        kind:
+          type: string
+          title: Kind
+        definition:
+          additionalProperties: true
+          type: object
+          title: Definition
+        valid:
+          type: boolean
+          title: Valid
+        history:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: History
+        definition_hash:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Definition Hash
+        compiler:
+          type: string
+          title: Compiler
+        explanation_ar:
+          type: string
+          title: Explanation Ar
+        explanation_en:
+          type: string
+          title: Explanation En
+        suggested_backtest_config:
+          additionalProperties: true
+          type: object
+          title: Suggested Backtest Config
+        saved_strategy_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Saved Strategy Id
+        saved_strategy_key:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Saved Strategy Key
+      type: object
+      required:
+      - name
+      - description
+      - kind
+      - definition
+      - valid
+      - history
+      - definition_hash
+      - compiler
+      - explanation_ar
+      - explanation_en
+      - suggested_backtest_config
+      title: StrategyFromTextResponse
     StrategyOverlay:
       properties:
         id:
@@ -27404,3 +30012,7 @@ tags:
 - name: triad
   description: 'TRIAD gold engine (demo forward test, advisory only): the engine pushes its events (X-API-Key
     with triad:write, admin keys only); logged-in users read them (admins only when TRIAD_READS_FOR_ALL_USERS=false).'
+- name: apex
+  description: 'GOLD APEX v5.06+ live platform vertical: Windows VPS pushes live signals, open-trade updates
+    and Radar snapshots (X-API-Key with apex:write); subscribers read personalized Fit Scores, optimal
+    lot sizing, Multi-TP plans, TreeSHAP explanations, Trader DNA profiles, and What-If simulations.'

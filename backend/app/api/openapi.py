@@ -93,6 +93,10 @@ TAG_DESCRIPTIONS = {
     "triad": "TRIAD gold engine (demo forward test, advisory only): the engine pushes its "
     "events (X-API-Key with triad:write, admin keys only); logged-in users read them "
     "(admins only when TRIAD_READS_FOR_ALL_USERS=false).",
+    "apex": "GOLD APEX v5.06+ live platform vertical: Windows VPS pushes live signals, "
+    "open-trade updates and Radar snapshots (X-API-Key with apex:write); subscribers read "
+    "personalized Fit Scores, optimal lot sizing, Multi-TP plans, TreeSHAP explanations, "
+    "Trader DNA profiles, and What-If simulations.",
 }
 STATUS_RE = re.compile(r"HTTP_(\d{3})_|status_code\s*=\s*(\d{3})")
 

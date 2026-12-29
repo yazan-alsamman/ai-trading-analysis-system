@@ -16,6 +16,7 @@ import { useResource } from '@/hooks/useResource';
 import { formatDateTime, formatNumber, formatPct, formatR } from '@/lib/format';
 import { userMessage } from '@/services/errors';
 import { backtestCurrency, formatAmount, formatMetric, formatWindow, isActiveStatus, useStrategyNames } from './backtestFormat';
+import { BacktestAuditPanel } from './BacktestAuditPanel';
 import { BacktestDisclaimer, ProgressBar, StatusBadge } from './backtestParts';
 
 const TRADES_PAGE = 50;
@@ -180,6 +181,7 @@ function Results({ backtest }: { backtest: BacktestResult }) {
       </Panel>
 
       <TradesPanel backtest={backtest} currency={currency} />
+      <BacktestAuditPanel backtestId={backtest.id} />
     </>
   );
 }

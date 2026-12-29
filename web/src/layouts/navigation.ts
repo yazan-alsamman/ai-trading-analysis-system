@@ -73,6 +73,14 @@ const AI_SETUPS: NavItem = {
   shortcut: 'g e',
   backendOnly: true,
 };
+const GOLD_APEX: NavItem = {
+  to: '/apex',
+  label: 'GOLD APEX v5.06',
+  icon: Sparkles,
+  description: 'Live 17-pillar GOLD APEX signals, Fit Score, Multi-TP, TreeSHAP, Near-Miss Radar, What-If & AI Strategy Builder',
+  shortcut: 'g z',
+  backendOnly: true,
+};
 const AI_INSIGHTS: NavItem = {
   to: '/ai-insights',
   label: 'AI insights',
@@ -109,7 +117,7 @@ const BACKTESTS: NavItem = { to: '/backtests', label: 'Backtests', icon: FlaskCo
 
 /** Primary navigation, grouped by the research workflow. */
 export const NAV_GROUPS: readonly NavGroup[] = [
-  { label: 'Research', items: [WORKSPACE, SIGNALS, AI_SETUPS, AI_INSIGHTS, NEWS_SENTIMENT, SIGNAL_DETECTOR, STRATEGIES, ASSISTANT] },
+  { label: 'Research', items: [GOLD_APEX, WORKSPACE, SIGNALS, AI_SETUPS, AI_INSIGHTS, NEWS_SENTIMENT, SIGNAL_DETECTOR, STRATEGIES, ASSISTANT] },
   { label: 'Risk & monitoring', items: [RISK, ALERTS] },
   { label: 'Review', items: [BACKTESTS, COACH, INSIGHTS] },
   { label: 'Market intelligence', items: [CALENDAR, COMMUNITY] },

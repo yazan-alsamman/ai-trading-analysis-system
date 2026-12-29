@@ -20,6 +20,7 @@ import type {
   CalendarService,
   CoachService,
   AdminService,
+  ApexService,
   MarketContextService,
   AssistantService,
   AuthService,
@@ -438,6 +439,30 @@ const demoCoach = (): CoachService => {
   };
 };
 
+const demoApex = (): ApexService => {
+  const no = backendOnly('GOLD APEX v5.06');
+  return {
+    overview: no,
+    openSetups: no,
+    closedSetups: no,
+    setup: no,
+    radar: no,
+    whatIf: no,
+    getTraderProfile: no,
+    saveTraderProfile: no,
+    riskPreview: no,
+    chatSuggestions: no,
+    auditBacktest: no,
+    strategyFromText: no,
+    adminPillarHealth: no,
+    adminEvaluateHealth: no,
+    adminOverrideHealth: no,
+    adminChallengers: no,
+    adminPromoteChallenger: no,
+    adminRollbackChallenger: no,
+  };
+};
+
 export function createDemoServices(getSession: () => Session | null): Services {
   const market = new DemoMarket();
   return {
@@ -468,5 +493,6 @@ export function createDemoServices(getSession: () => Session | null): Services {
     marketContext: demoMarketContext(),
     admin: demoAdmin(),
     signalDetector: demoSignalDetector(),
+    apex: demoApex(),
   };
 }

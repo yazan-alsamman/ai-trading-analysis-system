@@ -20,6 +20,9 @@ dependencies = [
   # app.main -> app.check.review -> app.research.decide (trade check, strategy review) and the
   # levels/discovery modules import scipy.stats; dev got it only through scikit-learn
   "scipy>=1.13",
+  # GOLD APEX v5.06 live TreeSHAP & scoring (19 compact LightGBM boosters, < 100 MB RAM)
+  "lightgbm>=4.5",
+  "httpx>=0.27",
 ]
 
 [project.optional-dependencies]
@@ -56,6 +59,7 @@ include = ["app*"]
 "app.config" = ["*.toml", "*.json"]
 "app.catalog" = ["descriptions/*.md"]
 "app.agent" = ["prompts/*.md"]
+"app.apex_core" = ["models/*.txt", "models/*.json"]
 "app.trader" = ["analysis/schema/*", "config/*", "data/calendar/*", "data/calendar/.gitattributes",
                 "models/*", "models/.gitattributes"]
 

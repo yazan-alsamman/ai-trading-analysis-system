@@ -54,6 +54,11 @@ def ai_setups_topic(instrument_id: uuid.UUID | str) -> str:
     return f"ai:setups:{instrument_id}"
 
 
+def apex_topic() -> str:
+    """GOLD APEX v5.06+ live setups, open-trade updates & radar stream."""
+    return "apex:live"
+
+
 def channel_for(topic: str) -> str:
     return CHANNEL_PREFIX + topic
 
