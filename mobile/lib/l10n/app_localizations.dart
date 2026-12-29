@@ -2181,8 +2181,15 @@ class AppLocalizations {
       'recoTitle': 'For you',
       'recoSeeAll': 'See all ({count})',
       'recoIntro': 'Ranked from the gold AI setups you follow and the strategies you activated. The score orders what to look at first, from past results only: it is not a forecast or a probability, and past hit rates can change.',
-      'recoEmptyTitle': 'No suggestions yet',
-      'recoEmptyBody': 'Suggestions come from two places: gold AI setups, once “{follow}” is on in this tab, and signals of strategies activated in the Strategy lab with “{activate}”.',
+      'recoNoneTitle': 'No suggestions right now',
+      'recoNoneHintFollowOff': 'Turn on gold setup alerts first',
+      'recoNoneHintFollowOn': 'No gold opportunity is ready yet',
+      'recoNoneHintGeneric': 'See how suggestions appear',
+      'recoNoneOpen': 'Opens For you, with how suggestions appear',
+      'recoRetry': 'Retry',
+      'recoEmptyFollowOff': 'To get suggestions, turn on “{follow}” on the gold card in the {tab} tab.',
+      'recoEmptyFollowOn': 'There are no gold opportunities right now. Suggestions will appear here as soon as one is ready.',
+      'recoEmptyNoStrategy': 'Activating a strategy in the Strategy lab with “{activate}” adds suggestions too.',
       'recoSourceStrategy': 'Active strategy',
       'recoScore': 'Score',
       'recoScoreSpoken': 'Score {value} out of 100',
@@ -4356,8 +4363,15 @@ class AppLocalizations {
       'recoTitle': 'مقترحات لك',
       'recoSeeAll': 'عرض الكل ({count})',
       'recoIntro': 'مرتّبة من فرص الذهب المتابَعة والاستراتيجيات المفعّلة في الحساب. تحدّد الدرجة ما يُستحسن النظر إليه أولًا بناءً على نتائج سابقة فقط، فهي ليست توقعًا ولا احتمالًا، وقد تتغيّر نسب الإصابة السابقة.',
-      'recoEmptyTitle': 'لا توجد مقترحات بعد',
-      'recoEmptyBody': 'تأتي المقترحات من مصدرين: فرص الذكاء الاصطناعي على الذهب بعد تشغيل «{follow}» في هذا التبويب، وإشارات الاستراتيجيات المفعّلة من مختبر الاستراتيجيات عبر «{activate}».',
+      'recoNoneTitle': 'لا توجد مقترحات الآن',
+      'recoNoneHintFollowOff': 'يُرجى تشغيل تنبيه فرص الذهب',
+      'recoNoneHintFollowOn': 'لا توجد فرصة جاهزة على الذهب حاليًا',
+      'recoNoneHintGeneric': 'طريقة ظهور المقترحات',
+      'recoNoneOpen': 'يفتح «مقترحات لك» مع شرح طريقة ظهورها',
+      'recoRetry': 'إعادة المحاولة',
+      'recoEmptyFollowOff': 'لتلقّي المقترحات، يُرجى تشغيل «{follow}» في بطاقة الذهب ضمن تبويب {tab}.',
+      'recoEmptyFollowOn': 'لا توجد فرص على الذهب حاليًا، وستظهر المقترحات هنا فور جاهزية فرصة جديدة.',
+      'recoEmptyNoStrategy': 'يمكن أيضًا الحصول على مقترحات بتفعيل استراتيجية من مختبر الاستراتيجيات عبر «{activate}».',
       'recoSourceStrategy': 'استراتيجية مفعّلة',
       'recoScore': 'الدرجة',
       'recoScoreSpoken': 'الدرجة {value} من 100',
@@ -6430,8 +6444,15 @@ class AppLocalizations {
   String get recoTitle => _v('recoTitle');
   String recoSeeAll(String count) => _f('recoSeeAll', {'count': count});
   String get recoIntro => _v('recoIntro');
-  String get recoEmptyTitle => _v('recoEmptyTitle');
-  String recoEmptyBody(String follow, String activate) => _f('recoEmptyBody', {'follow': follow, 'activate': activate});
+  String get recoNoneTitle => _v('recoNoneTitle');
+  String get recoNoneHintFollowOff => _v('recoNoneHintFollowOff');
+  String get recoNoneHintFollowOn => _v('recoNoneHintFollowOn');
+  String get recoNoneHintGeneric => _v('recoNoneHintGeneric');
+  String get recoNoneOpen => _v('recoNoneOpen');
+  String get recoRetry => _v('recoRetry');
+  String recoEmptyFollowOff(String follow, String tab) => _f('recoEmptyFollowOff', {'follow': follow, 'tab': tab});
+  String get recoEmptyFollowOn => _v('recoEmptyFollowOn');
+  String recoEmptyNoStrategy(String activate) => _f('recoEmptyNoStrategy', {'activate': activate});
   String get recoSourceStrategy => _v('recoSourceStrategy');
   String get recoScore => _v('recoScore');
   String recoScoreSpoken(String value) => _f('recoScoreSpoken', {'value': value});

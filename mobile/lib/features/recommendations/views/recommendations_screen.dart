@@ -48,7 +48,7 @@ class RecommendationsScreen extends ConsumerWidget {
         ),
       ),
       data: (all) => all.isEmpty
-          ? const SliverToBoxAdapter(child: RecommendationsEmptyCard(compact: false))
+          ? const SliverToBoxAdapter(child: RecommendationsEmptyCard())
           : SliverList.builder(
               itemCount: all.length,
               itemBuilder: (context, i) => Padding(

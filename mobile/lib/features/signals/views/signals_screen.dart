@@ -14,7 +14,7 @@ import '../../trader_report/data/trader_report_repository.dart';
 import '../../trader_report/widgets/trader_report_link.dart';
 import '../widgets/ai_setups_section.dart';
 
-/// MOBILE-08: «مقترحات لك» فوق الكل.
+/// MOBILE-08: «مقترحات لك» بعد الـ AI setups.
 /// تبويب "Signals" = بيانات حقيقية بس (R7a2؛ G1: التطبيق ذهب بس): الـ AI setups
 /// تبع الذهب (كرت الرأس، الحالي، الأداء، السابقة) + كرت المدرّب. السحب للتحديث
 /// بيحدّث الأقسام.
@@ -45,14 +45,14 @@ class SignalsScreen extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverToBoxAdapter(child: TabHeader(title: l10n.navSignals)),
-              // MOBILE-08: «مقترحات لك» أول شي (أعلى 3 + "عرض الكل")
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
-                sliver: const SliverToBoxAdapter(child: RecommendationsSection()),
+                sliver: const AiSetupsSection(),
               ),
+              // MOBILE-08: «مقترحات لك» مباشرة بعد قسم الـ AI setups
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(gutter, AppSpacing.lg, gutter, 0),
-                sliver: const AiSetupsSection(),
+                sliver: const SliverToBoxAdapter(child: RecommendationsSection()),
               ),
               if (traderReportOn)
                 SliverPadding(

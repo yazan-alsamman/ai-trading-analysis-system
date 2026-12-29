@@ -1,21 +1,28 @@
-// MOBILE-08: «مقترحات لك»: the section at the top of the Signals tab (top 3 +
-// "See all"), the full screen, both sources (strategy signal / AI setup),
+// MOBILE-08: «مقترحات لك»: the section right after the AI setups in the Signals
+// tab (top 3 + "See all"; empty / loading / error = one compact row), the full screen, both sources (strategy signal / AI setup),
 // not_sized_yet (+ "Calculate size"), the empty state, the error states, and the
 // "Strategies that fit now" block. EN + AR, light + dark, text scale 2.0. All on
 // in-memory servers (never the real network).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:trading_app/app/router/app_routes.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/core/widgets/not_advice_notice.dart';
+import 'package:trading_app/features/coach/data/coach_repository.dart';
 import 'package:trading_app/features/recommendations/views/recommendations_screen.dart';
 import 'package:trading_app/features/recommendations/widgets/recommendation_card.dart';
 import 'package:trading_app/features/strategy_lab/view_models/strategy_lab_providers.dart';
 import 'package:trading_app/features/strategy_lab/views/strategy_lab_screen.dart';
+import 'package:trading_app/features/strategy_lab/widgets/strategy_lab_card.dart';
 import 'package:trading_app/features/strategy_signals/views/strategy_signals_screen.dart';
+import 'package:trading_app/features/signals/views/signals_screen.dart';
 import 'package:trading_app/l10n/app_localizations.dart';
 
 import '../../helpers/fake_ai_setups.dart';
@@ -47,6 +54,7 @@ Future<void> _pump(
   double height = 2400,
   FakeAiSetupsServer? ai,
   FakeStrategySignalsServer? live,
+  bool settle = true,
 }) async {
   usePhoneSize(tester, height: height);
   await tester.pumpWidget(await testScope(
@@ -57,9 +65,51 @@ Future<void> _pump(
       ...aiSetupsOverrides(ai ?? FakeAiSetupsServer()),
       ...strategyLabOverrides(FakeStrategyLabRepository(), live: live),
       ...recommendationsOverrides(server),
+      // the coach link is on, so the tab's last link row is there for the order check
+      coachAvailableProvider.overrideWith((ref) async => true),
     ],
   ));
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+  }
+}
+
+/// the app's real fonts (as `test/a11y/screens_a11y_test.dart`), so line breaks are real
+Future<void> _loadAppFonts() async {
+  const families = {
+    'Inter': ['inter/Inter-Regular.ttf', 'inter/Inter-Medium.ttf', 'inter/Inter-SemiBold.ttf', 'inter/Inter-Bold.ttf'],
+    'IBMPlexSansArabic': [
+      'ibm_plex_sans_arabic/IBMPlexSansArabic-Regular.ttf',
+      'ibm_plex_sans_arabic/IBMPlexSansArabic-Medium.ttf',
+      'ibm_plex_sans_arabic/IBMPlexSansArabic-SemiBold.ttf',
+    ],
+    'NotoNaskhArabic': ['noto_naskh_arabic/NotoNaskhArabic.ttf'],
+  };
+  for (final entry in families.entries) {
+    final loader = FontLoader(entry.key);
+    for (final file in entry.value) {
+      loader.addFont(rootBundle.load('assets/fonts/$file'));
+    }
+    await loader.load();
+  }
+}
+
+/// [text] is drawn on a single line (normal text size, 375 px phone)
+void _expectOneLine(WidgetTester tester, String text) {
+  final paragraph = tester.renderObject<RenderParagraph>(find.text(text));
+  final painter = TextPainter(text: paragraph.text, textDirection: paragraph.textDirection, textScaler: paragraph.textScaler)
+    ..layout(maxWidth: paragraph.size.width);
+  addTearDown(painter.dispose);
+  expect(painter.computeLineMetrics().length, 1, reason: '"$text" wraps');
+}
+
+/// top edge of [finder] in the scrolled tab (scrolls it into view first)
+Future<double> _top(WidgetTester tester, Finder finder) async {
+  await scrollTo(tester, finder);
+  final scrollable = tester.state<ScrollableState>(find.byType(Scrollable).first);
+  return tester.getTopLeft(finder).dy + scrollable.position.pixels;
 }
 
 FakeRecommendationsServer _full() => FakeRecommendationsServer(
@@ -86,10 +136,13 @@ FakeAiSetupsServer _aiWithPrices({FakeReply? size}) => FakeAiSetupsServer(
     );
 
 void main() {
+  setUpAll(_loadAppFonts);
+
   group('Signals tab section', () {
-    testWidgets('at the top: the first 3 cards (compact) + "See all (4)" → the full screen with every card and the block',
+    testWidgets('the first 3 cards (compact) + "See all (4)" → the full screen with every card and the block',
         (tester) async {
       await _pump(tester, AppRoutes.signals, _full(), ai: _aiWithPrices());
+      await scrollTo(tester, find.byKey(const ValueKey('reco-see-all')));
       expect(find.text(_en.recoTitle.toUpperCase()), findsOneWidget);
       expect(find.byType(RecommendationCard), findsNWidgets(3));
       // compact: what it is, direction, score, track line; no levels / reasons / size
@@ -98,11 +151,6 @@ void main() {
       expect(find.text('2412.35'), findsNothing);
       expect(find.text(_en.recoReasonsTitle), findsNothing);
       expect(find.text(_en.recoNotSized), findsNothing);
-      // above the AI setups part of the tab
-      final reco = tester.getTopLeft(find.text(_en.recoTitle.toUpperCase())).dy;
-      final ai = tester.getTopLeft(find.text(_en.aiFollowGold)).dy;
-      expect(reco, lessThan(ai));
-
       await tester.tap(find.byKey(const ValueKey('reco-see-all')));
       await tester.pumpAndSettle();
       expect(find.byType(RecommendationsScreen), findsOneWidget);
@@ -185,16 +233,125 @@ void main() {
       expect(find.text(_en.recoSizeNow), findsNothing);
     });
 
-    testWidgets('empty: explains how to get suggestions (follow gold setups, activate strategies)', (tester) async {
+    testWidgets('order: right after the whole AI setups part (gold card, Strategy lab inside it, past setups), '
+        'before the coach link and the notice', (tester) async {
+      await _pump(tester, AppRoutes.signals, _full(), ai: _aiWithPrices());
+      final gold = await _top(tester, find.text(_en.aiFollowGold));
+      final lab = await _top(tester, find.byType(StrategyLabSection));
+      final past = await _top(tester, find.text(_en.aiPastTitle.toUpperCase()));
+      final reco = await _top(tester, find.byKey(const ValueKey('reco-section')));
+      final coach = await _top(tester, find.byType(CoachLink));
+      final notice = await _top(tester, find.byType(NotAdviceNotice));
+      expect(gold, lessThan(lab));
+      expect(lab, lessThan(past));
+      expect(past, lessThan(reco));
+      expect(reco, lessThan(coach));
+      expect(coach, lessThan(notice));
+    });
+
+    testWidgets('empty: one compact row (no big card, no section title, no extra links) → the full screen',
+        (tester) async {
       await _pump(tester, AppRoutes.signals, FakeRecommendationsServer());
-      expect(find.text(_en.recoEmptyTitle), findsOneWidget);
-      expect(find.text(_en.recoEmptyBody(_en.aiFollowGold, _en.ssActivate)), findsOneWidget);
-      expect(find.byKey(const ValueKey('reco-empty-fits')), findsOneWidget);
+      final row = find.byKey(const ValueKey('reco-compact-empty'));
+      await scrollTo(tester, row);
+      expect(row, findsOneWidget);
+      expect(find.text(_en.recoNoneTitle), findsOneWidget);
+      expect(find.byKey(const ValueKey('reco-empty')), findsNothing);
+      expect(find.text(_en.recoTitle.toUpperCase()), findsNothing);
       expect(find.byType(RecommendationCard), findsNothing);
-      await tester.tap(find.byKey(const ValueKey('reco-empty-fits')));
+      // no duplicate entries from this feature: the lab is reached from its own section only
+      expect(find.descendant(of: row, matching: find.text(_en.labOpen)), findsNothing);
+      expect(find.descendant(of: row, matching: find.text(_en.recoFitTitle)), findsNothing);
+      expect(find.text(_en.recoFitTitle), findsNothing);
+      expect(find.byType(SignalsScreen), findsOneWidget);
+      expect(find.text(_en.labOpen).evaluate().length, lessThanOrEqualTo(1));
+      expect(find.byKey(const ValueKey('reco-empty-lab')), findsNothing);
+
+      await tester.tap(row);
       await tester.pumpAndSettle();
       expect(find.byType(RecommendationsScreen), findsOneWidget);
-      expect(find.text(_en.recoEmptyTitle), findsOneWidget);
+      expect(find.byKey(const ValueKey('reco-empty')), findsOneWidget);
+    });
+
+    testWidgets('loading: a compact skeleton exactly as tall as the empty row', (tester) async {
+      await _pump(tester, AppRoutes.signals, FakeRecommendationsServer());
+      await scrollTo(tester, find.byKey(const ValueKey('reco-compact-empty')));
+      final emptyHeight = tester.getSize(find.byKey(const ValueKey('reco-compact-empty'))).height;
+
+      final pending = Completer<FakeReply>();
+      final server = FakeRecommendationsServer();
+      final handle = server.adapter.handler;
+      server.adapter.handler = (o) => o.uri.path.endsWith('/me/recommendations') ? pending.future : handle(o);
+      await tester.pumpWidget(const SizedBox());
+      await _pump(tester, AppRoutes.signals, server, settle: false);
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final loading = find.byKey(const ValueKey('reco-compact-loading'));
+      await scrollTo(tester, loading);
+      expect(tester.getSize(loading).height, emptyHeight);
+      pending.complete(const FakeReply(200, []));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('reco-compact-empty')), findsOneWidget);
+    });
+
+    testWidgets('gold alerts OFF: the row and the full screen ask to turn them on', (tester) async {
+      await _pump(tester, AppRoutes.signals, FakeRecommendationsServer());
+      await scrollTo(tester, find.byKey(const ValueKey('reco-compact-empty')));
+      expect(find.text(_en.recoNoneHintFollowOff), findsOneWidget);
+      _expectOneLine(tester, _en.recoNoneHintFollowOff);
+      expect(find.text(_en.recoNoneHintFollowOn), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('reco-compact-empty')));
+      await tester.pumpAndSettle();
+      expect(find.text(_en.recoEmptyFollowOff(_en.aiFollowGold, _en.navSignals)), findsOneWidget);
+      expect(find.text(_en.recoEmptyFollowOn), findsNothing);
+    });
+
+    testWidgets('gold alerts ON: no "turn it on"; says none is ready and they will appear', (tester) async {
+      await _pump(tester, AppRoutes.signals, FakeRecommendationsServer(), ai: FakeAiSetupsServer(follows: {kTestGoldId}));
+      await scrollTo(tester, find.byKey(const ValueKey('reco-compact-empty')));
+      expect(find.text(_en.recoNoneHintFollowOn), findsOneWidget);
+      expect(find.text(_en.recoNoneHintFollowOff), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('reco-compact-empty')));
+      await tester.pumpAndSettle();
+      expect(find.text(_en.recoEmptyFollowOn), findsOneWidget);
+      expect(find.textContaining(_en.aiFollowGold), findsNothing);
+    });
+
+    testWidgets('full screen: activating a strategy is mentioned (with the lab button) only when none is active',
+        (tester) async {
+      await _pump(tester, AppRoutes.recommendations, FakeRecommendationsServer());
+      expect(find.text(_en.recoEmptyNoStrategy(_en.ssActivate)), findsOneWidget);
+      expect(find.byKey(const ValueKey('reco-empty-lab')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('reco-empty-lab')));
+      await tester.pumpAndSettle();
+      expect(find.byType(StrategyLabScreen), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await _pump(
+        tester,
+        AppRoutes.recommendations,
+        FakeRecommendationsServer(),
+        live: FakeStrategySignalsServer(activations: [activationJson()]),
+      );
+      expect(find.byKey(const ValueKey('reco-empty')), findsOneWidget);
+      expect(find.text(_en.recoEmptyNoStrategy(_en.ssActivate)), findsNothing);
+      expect(find.byKey(const ValueKey('reco-empty-lab')), findsNothing);
+    });
+
+    testWidgets('Arabic: toggle ON / OFF wording', (tester) async {
+      await _pump(tester, AppRoutes.signals, FakeRecommendationsServer(), locale: 'ar');
+      await scrollTo(tester, find.byKey(const ValueKey('reco-compact-empty')));
+      expect(find.text(_ar.recoNoneTitle), findsOneWidget);
+      expect(find.text(_ar.recoNoneHintFollowOff), findsOneWidget);
+      _expectOneLine(tester, _ar.recoNoneHintFollowOff);
+      _expectOneLine(tester, _ar.recoNoneTitle);
+      await tester.pumpWidget(const SizedBox());
+      await _pump(tester, AppRoutes.signals, FakeRecommendationsServer(),
+          locale: 'ar', ai: FakeAiSetupsServer(follows: {kTestGoldId}));
+      await scrollTo(tester, find.byKey(const ValueKey('reco-compact-empty')));
+      expect(find.text(_ar.recoNoneHintFollowOn), findsOneWidget);
+      _expectOneLine(tester, _ar.recoNoneHintFollowOn);
     });
   });
 
@@ -202,6 +359,7 @@ void main() {
     Future<void> withReply(WidgetTester tester, FakeReply reply) async {
       final server = FakeRecommendationsServer()..fail = (o) => o.uri.path.endsWith('/me/recommendations') ? reply : null;
       await _pump(tester, AppRoutes.signals, server);
+      await scrollTo(tester, find.byKey(const ValueKey('reco-compact-error')));
     }
 
     testWidgets('503: calm "off for now", no danger icon', (tester) async {
@@ -213,7 +371,7 @@ void main() {
     testWidgets('403: our text, no retry', (tester) async {
       await withReply(tester, const FakeReply(403, {'detail': 'Forbidden'}));
       expect(find.text(_en.recoErrForbidden), findsOneWidget);
-      expect(find.text(_en.tryAgain), findsNothing);
+      expect(find.text(_en.recoRetry), findsNothing);
     });
 
     testWidgets('429: the wait from Retry-After', (tester) async {
@@ -225,10 +383,12 @@ void main() {
       final server = FakeRecommendationsServer(items: [strategyRecoJson()])
         ..fail = (o) => const FakeReply(500, {'detail': 'Boom'});
       await _pump(tester, AppRoutes.signals, server);
+      await scrollTo(tester, find.byKey(const ValueKey('reco-compact-error')));
       expect(find.text(_en.recoLoadError), findsOneWidget);
       server.fail = null;
-      await tester.tap(find.text(_en.tryAgain).first);
+      await tester.tap(find.byKey(const ValueKey('reco-retry')));
       await tester.pumpAndSettle();
+      await scrollTo(tester, find.byType(RecommendationCard));
       expect(find.byType(RecommendationCard), findsOneWidget);
     });
   });
@@ -275,12 +435,26 @@ void main() {
   });
 
   group('looks', () {
+    for (final locale in ['en', 'ar']) {
+      testWidgets('compact empty / error rows at text scale 2.0 ($locale): no overflow', (tester) async {
+        useLargeText(tester);
+        await _pump(tester, AppRoutes.signals, FakeRecommendationsServer(), locale: locale, height: 3200);
+        await scrollTo(tester, find.byKey(const ValueKey('reco-compact-empty')));
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+        final failing = FakeRecommendationsServer()..fail = (o) => const FakeReply(500, {'detail': 'Boom'});
+        await _pump(tester, AppRoutes.signals, failing, locale: locale, theme: 'dark', height: 3200);
+        await scrollTo(tester, find.byKey(const ValueKey('reco-retry')));
+        expect(tester.takeException(), isNull);
+      });
+    }
     for (final theme in ['light', 'dark']) {
       for (final locale in ['en', 'ar']) {
         testWidgets('tab + full screen, text scale 2.0 ($theme, $locale): no overflow, Western digits', (tester) async {
           useLargeText(tester);
           final l10n = locale == 'en' ? _en : _ar;
           await _pump(tester, AppRoutes.signals, _full(), locale: locale, theme: theme, height: 3200, ai: _aiWithPrices());
+          await scrollTo(tester, find.byKey(const ValueKey('reco-section')));
           expect(find.text(locale == 'en' ? l10n.recoTitle.toUpperCase() : l10n.recoTitle), findsOneWidget);
           expect(tester.takeException(), isNull);
           await scrollTo(tester, find.byKey(const ValueKey('reco-see-all')));

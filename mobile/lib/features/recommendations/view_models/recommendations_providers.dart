@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/user_cache_guard.dart';
 import '../../markets/data/instrument_resolver.dart';
 import '../../markets/models/market_models.dart';
+import '../../signals/view_models/ai_setups_view_model.dart';
 import '../../strategy_lab/view_models/strategy_lab_providers.dart';
+import '../../strategy_signals/view_models/strategy_activations_view_model.dart';
 import '../data/recommendations_repository.dart';
 import '../models/recommendation_models.dart';
 import '../models/recommendations_failure.dart';
@@ -20,6 +22,19 @@ final recommendationsProvider = FutureProvider.autoDispose<List<Recommendation>>
     throw recommendationsFailureFrom(error);
   }
 });
+
+/// نص الحالة الفاضية: «أعلمني بفرص الذهب الجديدة» شغّال؟ null = مش معروف (لسّا
+/// بيحمّل، فشل، أو ما في ذهب)، فما منقول للمستخدم يشغّله وهو شغّال.
+final recoFollowOnProvider = Provider.autoDispose<bool?>((ref) {
+  final symbols = ref.watch(aiSetupSymbolsProvider);
+  if (symbols.isEmpty) return null;
+  return ref.watch(aiFollowViewModelProvider(symbols.first)).valueOrNull;
+});
+
+/// في استراتيجية مفعّلة (شغّالة)؟ null = مش معروف (منذكر التفعيل بس لما منعرف إنو ما في).
+final recoHasActiveStrategyProvider = Provider.autoDispose<bool?>(
+  (ref) => ref.watch(strategyActivationsProvider).valueOrNull?.any((a) => a.isActive),
+);
 
 /// إطار كتلة «استراتيجيات تناسب السوق الآن» (بيبلّش بإطار المختبر)
 final strategyFitTimeframeProvider = StateProvider.autoDispose<Timeframe>(
