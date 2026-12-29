@@ -13,6 +13,39 @@ from typing import Literal
 ExitKind = Literal["fixed_tp", "partial_be_trail", "eod_runner", "trail_only"]
 ScoreKind = Literal["rule", "bin", "reg", "dual", "cons"]
 StyleTag = Literal["scalp", "intraday", "selective_trend"]
+FamilyId = Literal["F1_BREAKOUT", "F2_MAGNET", "F3_ASIA", "F4_FLOW", "F5_VOL"]
+
+# Senior Graduation Project Main Engine Branding (API paths remain /apex/* for stability)
+ENGINE_DISPLAY_NAME = "TRIAD v2 (GOLD APEX v5.06 Core)"
+
+# Phase-3 Orthogonal 5-Family Grouping & Causal DEV (2020-2025) Risk-Parity Weights
+PILLAR_FAMILY_MAP: dict[str, FamilyId] = {
+    "P05_StructLvl": "F1_BREAKOUT",
+    "P06_Ext10d_Trail": "F1_BREAKOUT",
+    "P16_Turtle5d_AI": "F1_BREAKOUT",
+    "P17_Turtle20d": "F1_BREAKOUT",
+    "P03_Round50_AI": "F2_MAGNET",
+    "P10_Round100_AI": "F2_MAGNET",
+    "P07_AsiaSGE_AI": "F3_ASIA",
+    "P11_NarrowAsia_AI": "F3_ASIA",
+    "P01_GlobalMacro": "F4_FLOW",
+    "P02_InstBO_L": "F4_FLOW",
+    "P04_MACD_MetaAI": "F4_FLOW",
+    "P08_DipH4_AI": "F4_FLOW",
+    "P09_Swarm_AI": "F4_FLOW",
+    "P15_VWAPRec_AI": "F4_FLOW",
+    "P12_VolSpike_AI": "F5_VOL",
+    "P14_H1Keltner_AI": "F5_VOL",
+    "P19_H1Squeeze": "F5_VOL",
+}
+
+FAMILY_EQ_WEIGHTS_2026: dict[FamilyId, float] = {
+    "F1_BREAKOUT": 0.920,
+    "F2_MAGNET": 1.135,
+    "F3_ASIA": 1.350,
+    "F4_FLOW": 0.785,
+    "F5_VOL": 1.125,
+}
 
 
 @dataclass(frozen=True)

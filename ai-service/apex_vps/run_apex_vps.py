@@ -18,7 +18,9 @@ import logging
 import os
 import time
 from pathlib import Path
+from typing import Literal
 
+from apex_vps.decision_tailer import EaDecisionTailer, build_signal_event_from_ea_decision
 from apex_vps.mt5_reader import (
     LiveMt5Reader,
     MockMt5Reader,
@@ -30,6 +32,8 @@ from app.apex_core.config import active_symbols
 from app.apex_core.features import utc_to_ny_clock
 from app.apex_core.pillars import GoldApexV506Engine, build_active_engines
 from app.apex_core.what_if import build_radar_snapshot
+
+SignalSource = Literal["ea_decision_log", "mirror"]
 
 logger = logging.getLogger("apex_vps")
 
@@ -46,6 +50,8 @@ class ApexVpsRunner:
         symbols: list[str] | None = None,
         radar_interval_s: int = 300,
         heartbeat_interval_s: int = 60,
+        decision_log_path: Path | None = None,
+        signal_source: SignalSource | None = None,
     ) -> None:
         self.reader = reader
         self.outbox = outbox
@@ -56,6 +62,19 @@ class ApexVpsRunner:
         self.watcher = PositionLifecycleWatcher(state_path=watcher_state)
         self.radar_interval_s = radar_interval_s
         self.heartbeat_interval_s = heartbeat_interval_s
+
+        # Phase-1 Single Source of Truth: when an EA decision JSONL log is configured (or
+        # signal_source='ea_decision_log'), Python NEVER publishes signals directly; it ONLY
+        # forwards verbatim ACCEPTED decisions emitted by TRIAD_v2_LIVE_EA.mq5!
+        self.signal_source: SignalSource = signal_source or (
+            "ea_decision_log" if decision_log_path is not None else "mirror"
+        )
+        tailer_state = outbox.path.with_name(f"{outbox.path.stem}_decision_tailer.json")
+        self.decision_tailer: EaDecisionTailer | None = (
+            EaDecisionTailer(decision_log_path, state_path=tailer_state)
+            if decision_log_path is not None
+            else None
+        )
         self._last_bar_ts: dict[str, int] = {}
         self._last_radar_ts: float = 0.0
         self._last_hb_ts: float = 0.0
@@ -97,6 +116,10 @@ class ApexVpsRunner:
         now_utc = int(now_wall)
 
         # 1) Check for new closed M1 bars per active symbol
+        # In Phase-1 'ea_decision_log' mode, Python updates feature/radar state ONLY
+        # (allow_signals=False) so ZERO signals are published without a matching EA decision!
+        allow_mirror_signals = self.signal_source == "mirror"
+        latest_cross = None
         for sym, eng in self.engines.items():
             m1 = self.reader.fetch_closed_m1(sym, 120)
             if not m1:
@@ -104,25 +127,56 @@ class ApexVpsRunner:
             last_seen = self._last_bar_ts.get(sym, 0)
             new_bars = [b for b in m1 if b.utc_s > last_seen]
             cross = self.reader.fetch_cross_snapshot(m1) if sym == "XAUUSD" else None
+            if sym == "XAUUSD":
+                latest_cross = cross
             for bar in new_bars:
                 sigs = (
-                    eng.step(bar, cross, allow_signals=True)
+                    eng.step(bar, cross, allow_signals=allow_mirror_signals)
                     if isinstance(eng, GoldApexV506Engine) and cross is not None
-                    else eng.step(bar, allow_signals=True)
+                    else eng.step(bar, allow_signals=allow_mirror_signals)
                 )
                 self._last_bar_ts[sym] = bar.utc_s
-                for sig in sigs:
-                    self.outbox.append(
-                        make_event(
-                            event_type="signal_detected",
-                            symbol=sig.symbol,
-                            pillar=sig.pillar,
-                            setup_id=sig.setup_id,
-                            ts_utc=sig.utc_s,
-                            data=sig.to_event_data(),
+                if allow_mirror_signals:
+                    for sig in sigs:
+                        self.outbox.append(
+                            make_event(
+                                event_type="signal_detected",
+                                symbol=sig.symbol,
+                                pillar=sig.pillar,
+                                setup_id=sig.setup_id,
+                                ts_utc=sig.utc_s,
+                                data=sig.to_event_data(),
+                            )
                         )
+                        enqueued += 1
+
+        # 1b) Phase-1 Authoritative EA Decision Log forwarding (single source of truth)
+        if self.signal_source == "ea_decision_log" and self.decision_tailer is not None:
+            for rec in self.decision_tailer.poll():
+                if rec.decision != "ACCEPTED":
+                    continue
+                eng_for_sym = self.engines.get(rec.symbol)
+                state_for_sym = eng_for_sym.state if eng_for_sym is not None else None
+                bundle_for_sym = (
+                    eng_for_sym.bundle if isinstance(eng_for_sym, GoldApexV506Engine) else None
+                )
+                ev_data = build_signal_event_from_ea_decision(
+                    rec,
+                    state=state_for_sym,
+                    cross=latest_cross if rec.symbol == "XAUUSD" else None,
+                    bundle=bundle_for_sym,
+                )
+                self.outbox.append(
+                    make_event(
+                        event_type="signal_detected",
+                        symbol=rec.symbol,
+                        pillar=rec.pillar,
+                        setup_id=ev_data["setup_id"],
+                        ts_utc=rec.utc_s or now_utc,
+                        data=ev_data,
                     )
-                    enqueued += 1
+                )
+                enqueued += 1
 
         # 2) Poll open MT5 positions & closed deals -> open-trade lifecycle updates
         open_pos = self.reader.fetch_open_positions()
@@ -174,16 +228,22 @@ class ApexVpsRunner:
 
         # 4) Periodic Heartbeat
         if force_heartbeat or (now_mono - self._last_hb_ts) >= self.heartbeat_interval_s:
+            hb_data: dict[str, object] = {
+                "engine_name": "TRIAD v2 (GOLD APEX v5.06 Core)",
+                "signal_source": self.signal_source,
+                "active_symbols": self.symbols,
+                "open_positions_count": len(open_pos),
+                "pending_outbox": len(self.outbox.pending_events()),
+            }
+            if self.decision_tailer is not None:
+                hb_data["ea_accepted_count"] = self.decision_tailer.accepted_count
+                hb_data["ea_rejected_counts"] = dict(self.decision_tailer.rejected_counts)
             self.outbox.append(
                 make_event(
                     event_type="heartbeat",
                     symbol=self.symbols[0],
                     ts_utc=now_utc,
-                    data={
-                        "active_symbols": self.symbols,
-                        "open_positions_count": len(open_pos),
-                        "pending_outbox": len(self.outbox.pending_events()),
-                    },
+                    data=hb_data,
                 )
             )
             enqueued += 1
@@ -219,6 +279,17 @@ def main() -> None:
         default=os.environ.get("APEX_OUTBOX_PATH", "./apex_outbox.jsonl"),
         help="Path to crash-safe JSONL outbox",
     )
+    parser.add_argument(
+        "--decision-log",
+        default=os.environ.get("APEX_DECISION_LOG_PATH", ""),
+        help="Phase-1 EA single-source JSONL decision log (triad_v2_decisions.jsonl)",
+    )
+    parser.add_argument(
+        "--signal-source",
+        choices=("ea_decision_log", "mirror"),
+        default=os.environ.get("APEX_SIGNAL_SOURCE", "").strip() or None,
+        help="Signal source: 'ea_decision_log' (Phase-1 production) or 'mirror' (offline/mock)",
+    )
     parser.add_argument("--poll-seconds", type=float, default=3.0)
     args = parser.parse_args()
 
@@ -243,8 +314,15 @@ def main() -> None:
         if backend_url and api_key
         else None
     )
+    dec_path = Path(args.decision_log) if str(args.decision_log).strip() else None
 
-    runner = ApexVpsRunner(reader=reader, outbox=outbox, pusher=pusher)
+    runner = ApexVpsRunner(
+        reader=reader,
+        outbox=outbox,
+        pusher=pusher,
+        decision_log_path=dec_path,
+        signal_source=args.signal_source,
+    )
     if args.once:
         n = runner.run_cycle(force_radar=True, force_heartbeat=True)
         logger.info(

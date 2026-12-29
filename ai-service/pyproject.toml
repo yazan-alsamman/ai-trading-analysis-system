@@ -69,8 +69,10 @@ target-version = "py312"
 # Archived research notebooks: kept as run (their looks are disclosed in TRIALS.md); not linted.
 # trading2: Fadi's gold engine research, imported with its history; frozen code (plans and
 # runners check fingerprints), Python 3.11, run from its own folder. Not linted here.
-# triad: the MT5 gold engine (from D:\trading_senior), Python 3.11, own environment. Not linted here.
-extend-exclude = ["notebooks", "trading2", "triad"]
+# triad: the historical TRIAD v1 MT5 gold engine (from D:\trading_senior), Python 3.11. Not linted here.
+# triad_v2: Senior Graduation Project main engine (GOLD APEX v5.06 Core) research & MQL5 archive,
+# Python 3.11, run from its own folder. Production runtime in app/apex_core/ & apex_vps/ IS linted.
+extend-exclude = ["notebooks", "trading2", "triad", "triad_v2"]
 
 [tool.ruff.format]
 # Frozen research code: reformatting would change ai-service/app/research after the news

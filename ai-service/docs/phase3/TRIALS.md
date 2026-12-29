@@ -247,3 +247,31 @@ came from its errors there (disclosed in the addendum, §1); those rows are vali
 | 2026-12-02 (`cf129f6`) | Split dates changed before any label: train end 2022-12-31 → 2019-12-31, validation V1 2020-2025 (was 2023-2025), after the multisource years were added; no label, model or price touched | Recorded at Fadi's request |
 | 2026-12-02 (this commit) | Fadi's second review of `075e8bf`: gold-dataset overlap rule (exact or Jaccard >= 0.8, all splits, before sampling, count to be reported here), served-seed comparison and bootstrap seed 20261203, test rows need both `published_at` and `fetched_at` after the approval time | Text only; nothing run |
 | 2026-12-02 (`edaed21`) | Gold-dataset overlap filter and samples (`prepare.py`, seed 20261202, no network), after approval at `c6e2b79`; gold dataset = HF `gold_news_kaggle` subset, 10,404 titles (2000-2019) | Removed as overlap: 11 (train: Reuters 2, multisource 9; none in V1 / V2); cross-split duplicates 0. Available train 45,019, V1 10,661, V2 361. Sampled train 4,000 (Reuters 2,252, multisource 1,518, twitter 230; gold-mention 72), V1 800 (multisource 645, Zenodo 155; gold-mention 10), V2 361 (gold-mention 10). SHA-256 train `38aa006595bfe5d9b08dfd63b2f1bcd83109b8b465e5401d3ec1bab980dc29c6`, V1 `30785228ee69eab0ce2db91cbdd4b054081adcebced0efd6b08666ae232b8307`, V2 `3000e50b3c5217c7986c67b5e3f99576bf6d37bedb1ca62648c7a83d4a32c10e`. Found: the twitter topic rows are undated and some are after 2019 (e.g. a 2022 NY Fed reading), so they can leak later text into train. Decided by Yazan 2026-12-02: kept in train as registered (§4) and disclosed; this can flatter V1 selection, not the forward test. Nothing labelled |
+
+---
+
+## Senior Graduation Project Main Engine Track: TRIAD v2 (GOLD APEX v1 -> v5.06 Core)
+
+**Owner decision (2026-12-29)**: **TRIAD v2** (`ai-service/triad_v2/`, built on the frozen GOLD APEX
+v5.06 17-pillar core) is designated the **primary engine** of the Senior Graduation Project. Earlier
+engines — **TRIAD v1** (`ai-service/triad/`) and **BOOK v1.1** (`ai-service/trading2/`, indexed in
+`ai-service/trading2/INDEX_EXPERIMENTS.md`) — are preserved as historical trials and comparative
+benchmarks.
+
+All model training, frequency-parity weights (`rp25_weight_2026`), and percentile calibration buffers
+(`calibration_2026.json`) for TRIAD v2 were frozen strictly at `<= 2025-12-31` before evaluating blind
+`2026` (`2026-01-01 -> 2026-12-29` on stitched FxPro M1 GOLD + 7 live cross-assets + calendar).
+
+| Trial Block | Date | Engine / Experiment | Trials Counted (`N`) | Report / Artifact | Key Result (DEV `2020–2025` WF & Blind `2026` OOS) | Verdict |
+| --- | --- | --- | ---: | --- | --- | --- |
+| T-TRIAD1 | 2026-11 / 12 | **TRIAD v1** (3-brain MT5 engine: `T_LEVELS`, `T_TREND`, `T_SWARM`) | 12 | `ai-service/triad/docs/TRIAD.md` | Shared `2020–2025` @ `$0.27`: `Sharpe 1.169`, `MaxDD 20.72%`, `Calmar 0.80`; `2026`: `Sharpe 3.079` | Preserved as historical trial |
+| T-BOOK11 | 2026-12 | **BOOK v1.1** (`MODEL, $50, ZONES, LEVELS, COMP` + combined `BookV11`) | 62 | `ai-service/trading2/INDEX_EXPERIMENTS.md` | Shared `2020–2025` @ `$0.27`: `Sharpe 1.462`, `MaxDD 15.27%`, `Calmar 1.36`; `2026` (design window `2023–26`): `Sharpe 3.787` | Preserved as historical trial |
+| T-APEX-v1..v4 | 2026-12 | GOLD APEX v1 -> v4.01 (9-champion core + Brain v2 36f dual-head WF) | 28 | `ai-service/triad_v2/docs/BUILDING_PATH.md` | Established causal 7-cross-asset + NY-clock core (`P01..P09`) with zero-DLL MQL5 LightGBM parity (`< 1e-10`) | Superseded by v5.06 |
+| T-APEX-v5.00..v5.06 | 2026-12 | **TRIAD v2 (GOLD APEX v5.06 Core)**: 17P + Brain v3 44f + Track-1 (`RP25`, Soft-SL Taper, RelSp `1.75x`, Roll60d Shield) + Track-2 (`T2-3` 30% partial@1.2R + trail) | 34 | `ai-service/triad_v2/README.md`, `reports/v5_history/` | **DEV WF (`2020–2025`)**: `PF027 1.377 / PF32 1.309 / PF40 1.253`, `SR027 2.358 / SR32 2.017 / SR40 1.689`, `MaxDD 14.30% / 16.17%`. Disabled `P13` (failed real ticks) & `P18` (v5.04 prune) | **Frozen Main Engine Champion** |
+| T-APEX-v6-Sprint | 2026-12-29 | 3-Sprint v6 Research Audit (22 hypotheses: exit tweaks, cross-asset filters, semi-annual & quarterly retraining) | 22 | `ai-service/triad_v2/docs/BUILDING_PATH.md` | All 22 tweaks & faster retraining (`Semi-Annual SR 1.95`, `Quarterly SR 2.22`) lost to frozen `v5.06` (`SR 2.50`) on blind `2026` | Rejected; frozen `v5.06` retained |
+| T-TRIAD2-P2 | 2026-12-29 | **Phase 2 Proof-of-Edge Suite** (frozen plan `PHASE2_PROOF_OF_EDGE_PLAN.md`: `$0.27` & `$0.40`, No Top-10 Days, 200-seed Matched-Hour Random, 12-pillar AI Ablation, Head-to-Head vs `BOOK v1.1` & `TRIAD v1`) | 5 | `ai-service/triad_v2/docs/PHASE2_PROOF_OF_EDGE_RESULT.md` | **Blind `2026` (1,614 trades)**: `PF027 1.352 / PF40 1.314`, `SR027 2.575 / SR40 2.337`, `MaxDD 8.61% / 8.89%`; **No Top-10 Days**: `+10.63%` (`$0.27`) / `+5.31%` (`$0.40`); **vs 200 Random Seeds**: `p = 0.005` (`200/200`) on BOTH DEV & `2026`; **AI Ablation**: `PF027 1.379 vs 1.095` (DEV), `1.307 vs 1.246` (`2026`) | **PASS (5/5 offline gates); live demo `>= 3m / 100t` active** |
+| T-TRIAD2-P3 | 2026-12-29 | **Phase 3 Family Simplification & LOO Audit** (frozen plan `PHASE3_FAMILY_SIMPLIFICATION_PLAN.md`: 5 families, 17-pillar LOO, 8 candidates DEV -> blind `2026`, NY-Open `$50` focus) | 8 | `ai-service/triad_v2/docs/PHASE3_FAMILY_SIMPLIFICATION_RESULT.md` | Naive DEV pruning (`PRUNED_11P`) overfit blind `2026` (`SR 2.116`, `DD 9.03%`). **5-Family Causal Risk-Parity (`FULL_17P + FAM_EQ_WT`)** beat baseline on BOTH DEV (`DD 16.17% -> 14.09%`, `Calmar 3.28 -> 3.46`) & blind `2026` (`DD 8.76% -> 8.40%`, `SR32 2.495 -> 2.635`, `Calmar 8.16 -> 8.53`). `$50` NY Open confirmed (`PF027 1.915` DEV, `1.586` `2026`) | **FAM_EQ_WT adopted as toggleable upgrade in `TRIAD_v2_LIVE_EA.mq5`** |
+
+Cumulative documented trials across the Senior Graduation Project (P3/P4 + Gold Commercial + Discovery +
+TRIAD v1 + BOOK v1.1 + TRIAD v2/APEX v1..v6 + Phases 2–3): **~231 distinct evaluated configurations**.
+

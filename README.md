@@ -245,4 +245,12 @@ docker compose exec backend python -m app.cli simulate-live --symbol BTC/USDT --
 
 الاختبارات تحتاج Redis أيضاً: `TEST_REDIS_URL` (الافتراضي `REDIS_URL` ثم `redis://localhost:6379/0`).
 
+## محرّك التداول الرئيسي في مشروع التخرج — TRIAD v2 (GOLD APEX v5.06 Core)
+
+المحرك الأساسي المعتمد للذهب (`XAUUSD`) في المنصة هو **TRIAD v2** (مبني على نواة GOLD APEX v5.06 ذات الـ 17 ركيزة متعامدة: 12 ركيزة LightGBM بـ TreeSHAP حي + 5 ركائز قواعد هيكلية نقية، مع تسجيل قرارات أحادي المصدر من الـ EA وحوكمة مخاطر مخصّصة لكل متداول):
+
+- الدليل الكامل ومسار البناء والأدلة العلمية (المرحلة 1–3) وكود MQL5: [ai-service/triad_v2/README.md](ai-service/triad_v2/README.md) و[ai-service/triad_v2/docs/BUILDING_PATH.md](ai-service/triad_v2/docs/BUILDING_PATH.md)
+- سجل التجارب الشامل: [ai-service/docs/phase3/TRIALS.md](ai-service/docs/phase3/TRIALS.md)
+- التجارب والمحركات التاريخية المحفوظة للمقارنة الأكاديمية: **TRIAD v1** في `ai-service/triad/` و**BOOK v1.1** في `ai-service/trading2/`.
+
 قواعد الفروع والـ PR في [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
