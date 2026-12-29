@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../../markets/models/instrument_catalog.dart';
 
 // ═══════════════════════════════════════════════════════════
 // GOLD APEX v5.06 — Mobile Domain Models (100% aligned with backend/app/schemas/apex.py)
@@ -716,7 +717,7 @@ final class BacktestAuditResult {
     final bench = _asMap(j['apex_benchmark']);
     return BacktestAuditResult(
       backtestId: _asString(j['backtest_id']),
-      symbol: _asString(j['symbol'], 'XAU/USD'),
+      symbol: _asString(j['symbol'], kGoldSymbol),
       verdict: _asString(j['verdict'], 'moderate'),
       overfittingRiskScore: _asInt(j['overfitting_risk_score']),
       tStat: _asDouble(stats['t_stat']),
