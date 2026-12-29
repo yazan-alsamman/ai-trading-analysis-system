@@ -532,6 +532,195 @@ TRIAD_HEARTBEAT = {
     "event_id": "triad-levels-heartbeat-postman",
 }
 
+
+def _apex(
+    type_: str, ts: str, data: dict, setup: str | None = None, pillar: str | None = None
+) -> dict[str, Any]:
+    """One ``apex-push/1.0`` event as the VPS sidecar sends it (docs/apex-v506-deployment.md)."""
+    event: dict[str, Any] = {
+        "event_id": f"{setup}-{type_}" if setup else f"apex-xau-{type_}-{ts[:16]}",
+        "schema": "apex-push/1.0",
+        "engine_version": "5.06.0",
+        "type": type_,
+        "symbol": "XAUUSD",
+    }
+    if pillar:
+        event["pillar"] = pillar
+    if setup:
+        event["setup_id"] = setup
+    event["ts"] = ts
+    event["data"] = data
+    return event
+
+
+APEX_OPEN = "apex-xau-p03-20261229T1342-buy"
+APEX_CLOSED = "apex-xau-p10-20261229T0915-sell"
+APEX_EVENTS = [
+    _apex(
+        "signal_detected",
+        "2026-12-29T09:15:00Z",
+        {
+            "direction": "sell",
+            "entry_price": 4140.0,
+            "sl": 4160.0,
+            "sl_dist": 20.0,
+            "tp_price": 4090.0,
+            "percentile_score": 0.81,
+            "threshold": 0.7,
+            "shap_why": {
+                "method": "treeshap",
+                "top_positive": [
+                    {
+                        "feature": "round100_reject",
+                        "label_en": "Rejection at the 4,100 round number",
+                        "label_ar": "رفض السعر عند الرقم المستدير 4100",
+                        "contribution": 0.31,
+                    }
+                ],
+                "top_negative": [],
+            },
+        },
+        APEX_CLOSED,
+        "P10_Round100_AI",
+    ),
+    _apex(
+        "trade_opened",
+        "2026-12-29T09:15:08Z",
+        {
+            "ticket": 778801,
+            "direction": "sell",
+            "entry_price": 4139.8,
+            "sl": 4160.0,
+            "sl_dist": 20.2,
+        },
+        APEX_CLOSED,
+        "P10_Round100_AI",
+    ),
+    _apex(
+        "trade_closed",
+        "2026-12-29T10:40:00Z",
+        {
+            "ticket": 778801,
+            "exit_price": 4099.8,
+            "exit_reason": "tp",
+            "realized_r": 1.98,
+            "net_pnl_usd": 396.0,
+            "slippage_pts": 6.0,
+        },
+        APEX_CLOSED,
+        "P10_Round100_AI",
+    ),
+    _apex(
+        "radar_snapshot",
+        "2026-12-29T13:40:00Z",
+        {
+            "close_price": 4118.2,
+            "near_misses": [
+                {
+                    "pillar": "P03_Round50_AI",
+                    "direction": "buy",
+                    "trigger_price": 4120.0,
+                    "distance_usd": 1.8,
+                    "condition_ar": "يحتاج إغلاق فوق 4120",
+                    "condition_en": "Needs a close above 4120",
+                },
+                {
+                    "pillar": "P05_StructLvl",
+                    "direction": "sell",
+                    "trigger_price": 4095.0,
+                    "distance_usd": 23.2,
+                    "condition_ar": "يحتاج كسر الدعم 4095",
+                    "condition_en": "Needs a break of the 4095 support",
+                },
+            ],
+        },
+    ),
+    _apex(
+        "signal_detected",
+        "2026-12-29T13:42:00Z",
+        {
+            "direction": "buy",
+            "entry_price": 4120.5,
+            "sl": 4095.5,
+            "sl_dist": 25.0,
+            "tp_price": 4183.0,
+            "percentile_score": 0.89,
+            "threshold": 0.72,
+            "shap_why": {
+                "method": "treeshap",
+                "top_positive": [
+                    {
+                        "feature": "d1_trend_z",
+                        "label_en": "Daily trend momentum",
+                        "label_ar": "زخم الاتجاه اليومي",
+                        "contribution": 0.42,
+                    },
+                    {
+                        "feature": "round50_break",
+                        "label_en": "Close above the 4,100 / 4,150 grid",
+                        "label_ar": "إغلاق فوق شبكة 4100 / 4150",
+                        "contribution": 0.18,
+                    },
+                ],
+                "top_negative": [
+                    {
+                        "feature": "h1_rsi",
+                        "label_en": "Hourly RSI already high",
+                        "label_ar": "مؤشر RSI على الساعة مرتفع",
+                        "contribution": -0.07,
+                    }
+                ],
+            },
+        },
+        APEX_OPEN,
+        "P03_Round50_AI",
+    ),
+    _apex(
+        "trade_opened",
+        "2026-12-29T13:42:10Z",
+        {
+            "ticket": 778899,
+            "direction": "buy",
+            "entry_price": 4120.6,
+            "sl": 4095.5,
+            "sl_dist": 25.1,
+        },
+        APEX_OPEN,
+        "P03_Round50_AI",
+    ),
+    _apex(
+        "trade_updated",
+        "2026-12-29T13:58:00Z",
+        {"ticket": 778899, "update_kind": "tp1_partial_closed", "new_sl": 4120.6},
+        APEX_OPEN,
+        "P03_Round50_AI",
+    ),
+]
+APEX_HEARTBEAT = {
+    **_apex(
+        "heartbeat",
+        "{{$isoTimestamp}}",
+        {"active_symbols": ["XAUUSD"], "open_positions_count": 1},
+    ),
+    "event_id": "apex-xau-heartbeat-{{$timestamp}}",
+}
+APEX_CHALLENGER_PASS = {
+    "version_id": "v5.07.0-postman-{{$timestamp}}",
+    "train_cutoff_utc": "2026-12-31T23:59:59Z",
+    "wf_metrics": {
+        "pf": 1.39,
+        "sharpe": 3.55,
+        "max_dd_pct": 9.8,
+        "fold_pfs": [1.18, 1.31, 1.42, 1.36],
+    },
+    "stress_metrics": {"pf_40pt": 1.23},
+    "placebo_p": 0.006,
+    "max_parity_err": 4.2e-11,
+    "mqh_artifact_path": "models_challengers/v5.07.0/apex_v5_models_v5_07_0.mqh",
+}
+SKIP_NO_APEX_CHALLENGER = """// No Challenger registered in this run: nothing to promote or roll back.
+if (!pm.variables.get("apex_challenger_id")) pm.execution.skipRequest();"""
+
 EXPERTS_TESTS = """// Another expert (to subscribe to and chat with); unset when there is none.
 if (json && pm.response.code === 200) {
     const me = pm.variables.get("user_id");
@@ -1374,7 +1563,10 @@ FOLDERS: list[Folder] = [
                         "`Retry-After`); 404 unknown `instrument_id`.\n\n"
                         "Optional `triad_setup_id` or `triad_at` add a TRIAD signal and its SHAP "
                         "factors to the context: see **TRIAD → Ask the assistant about a TRIAD "
-                        "signal**.",
+                        "signal**. GOLD APEX context (live setups, Radar and your Trader DNA) "
+                        "is attached by default (`include_apex_context`, true) and summarised "
+                        "in `apex_context`; `apex_setup_id`, `apex_symbol` and `what_if_price` "
+                        "focus it: see **GOLD APEX → Ask the assistant about an APEX setup**.",
                         body={
                             "messages": [{"role": "user", "content": "What moves gold today?"}],
                             "language": "en",
@@ -2306,6 +2498,36 @@ FOLDERS: list[Folder] = [
                 ],
             ),
             Req(
+                "custom_from_text",
+                "Build strategy from text (AI)",
+                "POST",
+                "/custom-strategies/from-text",
+                "AI Strategy Builder: `prompt` (5–1500 characters, Arabic or English, e.g. "
+                '"buy when RSI crosses under 30, sell above 70") is compiled into a Builder '
+                "definition that already passed **Validate definition**. The language model "
+                "refines it when `GEMINI_API_KEY` is set and its answer validates (`compiler`: "
+                "`llm_verified`), otherwise the built-in rule compiler does it (`deterministic`).\n\n"
+                "Answer: `name`, `description`, `kind` (`builder`), `definition`, `valid`, "
+                "`history`, `definition_hash`, `compiler`, `explanation_ar` / `_en` and a "
+                '`suggested_backtest_config` for **Queue backtest**. With `"save": true` '
+                "(optional `name`) it is also saved to your library: `saved_strategy_id` and "
+                "`saved_strategy_key` (`custom:<uuid>`; the per-role limit applies). Rate-limit "
+                "cost 2.",
+                body={"prompt": "شراء عند تقاطع RSI تحت 30 وبيع فوق 70", "save": False},
+                cost=2,
+                variants=[
+                    Variant(
+                        "200 English idea",
+                        200,
+                        body={
+                            "prompt": "Buy when EMA 20 crosses above EMA 50 and RSI is above 50",
+                            "save": False,
+                        },
+                    ),
+                    Variant("422 Prompt too short", 422, body={"prompt": "RSI"}),
+                ],
+            ),
+            Req(
                 "custom_create",
                 "Create custom strategy",
                 "POST",
@@ -2569,6 +2791,20 @@ FOLDERS: list[Folder] = [
                 path_vars={"backtest_id": ("{{backtest_id}}", "Backtest UUID")},
             ),
             Req(
+                "backtests_audit",
+                "Audit backtest",
+                "POST",
+                "/backtests/:backtest_id/audit",
+                "Audits one of your **completed** backtests (409 while it is queued, running or "
+                "failed; 404 for anyone else's): `verdict` (`robust`, `moderate`, `high_risk`), "
+                "`overfitting_risk_score` (0–100), `statistics` (t-stat, p-value and more), "
+                "`fxpro_cost_audit` (the result after realistic FxPro costs of 22 and 40 points), "
+                "`apex_benchmark` (side by side with GOLD APEX v5.06), `flags_ar` / `flags_en` "
+                "and a summary in Arabic and English. Nothing is stored.",
+                path_vars={"backtest_id": ("{{backtest_id}}", "Backtest UUID")},
+                expect=[200, 409],
+            ),
+            Req(
                 "backtests_create_2",
                 "Queue second backtest (for compare)",
                 "POST",
@@ -2824,7 +3060,9 @@ FOLDERS: list[Folder] = [
         "| `news:write` | the news ingestion API (**admins only**; the key stops working if its "
         "owner is no longer an admin) |\n"
         "| `triad:write` | `POST /triad/events`, the TRIAD engine's push (**admins only**, same "
-        "rule; see the **TRIAD** folder) |\n\n"
+        "rule; see the **TRIAD** folder) |\n"
+        "| `apex:write` | `POST /apex/events`, the GOLD APEX VPS push (**admins only**, same "
+        "rule; see the **GOLD APEX** folder) |\n\n"
         "Active keys per account: trader 2, analyst/expert 5, admin 10. Each key has its own "
         "rate-limit bucket.",
         [
@@ -2834,7 +3072,8 @@ FOLDERS: list[Folder] = [
                 "GET",
                 "/me/api-keys/scopes",
                 "Every scope with its description, `admin_only`, and `grantable` (whether you may "
-                "put it on a key: `news:write` and `triad:write` are for admins only). For the key "
+                "put it on a key: `news:write`, `triad:write` and `apex:write` are for admins only). For "
+                "the key "
                 "forms of the apps.",
             ),
             Req(
@@ -4395,6 +4634,495 @@ FOLDERS: list[Folder] = [
                 "Cleans up the key created above. The engine's pushes answer 401 from then on.",
                 auth="admin",
                 path_vars={"key_id": ("{{triad_key_id}}", "From Create TRIAD push key")},
+                expect=[204],
+            ),
+        ],
+    ),
+    Folder(
+        "GOLD APEX",
+        "GOLD APEX v5.06 is the live gold engine on the Windows VPS (`docs/apex-v506-deployment.md`, "
+        "contract `apex-push/1.0`): the MT5 EA trades and the `apex-live-service` sidecar pushes "
+        "its signals, trade updates, Near-Miss Radar snapshots and heartbeats here. Users read "
+        "them with a **personal plan** (Fit Score, lot size, Multi-TP) from their Trader DNA "
+        "profile. **Decision support only, not financial advice:** every read carries an "
+        "`advisory` text. Data flows one way: nothing is sent back to the VPS.\n\n"
+        "* **Push** (`POST /apex/events`): only an API key with `apex:write` in `X-API-Key`. "
+        "Only admins can put that scope on a key; a login token is refused. 503 while "
+        "`APEX_ENABLED=false`.\n"
+        "* **Reads** (`/apex/*`): a login. With `APEX_REQUIRE_SUBSCRIPTION=true` (the default) "
+        "the live details need an active subscription with the `signals_feed` perk (admins and "
+        "experts always pass): others get open setups with `locked: true` and no prices, and "
+        "403 on Radar and What-If. The closed track record is open to everyone.\n"
+        "* **Admin** (`/admin/apex/*`): raw events, the Pillar Health Monitor and the "
+        "Champion/Challenger model runs.\n"
+        "* Live frames on the `apex` WebSocket topic (see **Realtime (WebSocket)**).\n\n"
+        "This folder creates an `apex:write` key for the admin, pushes a demo batch (a P10 sell "
+        "closed at its target, a P03 buy still open after its first partial take-profit, a "
+        "Radar snapshot and a heartbeat), reads it back and revokes the key.",
+        [
+            Req(
+                "apex_key_create",
+                "Create APEX push key (admin)",
+                "POST",
+                "/me/api-keys",
+                "An admin creates the VPS key with **only** `apex:write`. Sent with the admin's "
+                "login. The full key is in this response only; it is saved as `apex_api_key` (and "
+                "its id as `apex_key_id`) for **Push APEX events**. On the VPS the key lives in "
+                "`apex_vps\\.env` (`APEX_API_KEY`), never in git.",
+                auth="admin",
+                body={
+                    "name": "apex vps (Postman) {{$timestamp}}",
+                    "scopes": ["apex:write"],
+                    "rate_limit_per_minute": 120,
+                },
+                expect=[201],
+                captures={"apex_key_id": "id", "apex_api_key": "key"},
+                variants=[Variant("403 apex:write on a non-admin's key", 403, auth="user")],
+            ),
+            Req(
+                "apex_push",
+                "Push APEX events",
+                "POST",
+                "/apex/events",
+                "Store 1–500 events idempotently on `event_id` (an event already stored is a "
+                "`duplicate` and changes nothing), update the setups and the Radar, and send the "
+                "personal notifications (inbox, push, Telegram, WebSocket) to entitled users. "
+                "Answer: `accepted`, `duplicates`, `setups_upserted`, `notifications_queued`.\n\n"
+                "Each event: `event_id`, `schema` (`apex-push/1.x`), `engine_version`, `type`, "
+                "`symbol` (broker suffixes and `/` are stripped), optional `pillar`, a time as "
+                "`ts` or `ts_iso` (ISO 8601; without a zone it is UTC) or `ts_utc` (unix seconds), "
+                "at most 5 minutes ahead, and `data` (at most 128 KB). `setup_id` is required for "
+                "`signal_detected`, `trade_opened`, `trade_updated` and `trade_closed`.\n\n"
+                "| `type` | `data` |\n|---|---|\n"
+                "| `signal_detected` | `direction`, `entry_price`, `sl`, `sl_dist`, `tp_price`, "
+                "`percentile_score`, `threshold`, `shap_why` (TreeSHAP drivers) |\n"
+                "| `trade_opened` | `ticket`, `direction`, `entry_price`, `sl`, `sl_dist` |\n"
+                "| `trade_updated` | `ticket`, `update_kind` (e.g. `tp1_partial_closed`), "
+                "`new_sl` |\n"
+                "| `trade_closed` | `ticket`, `exit_price`, `exit_reason`, `realized_r`, "
+                "`net_pnl_usd`, `slippage_pts` |\n"
+                "| `radar_snapshot` | `close_price`, `near_misses` (pillar, direction, "
+                "`trigger_price`, `distance_usd`, `condition_ar` / `condition_en`) |\n"
+                "| `heartbeat` | `active_symbols`, `open_positions_count` |\n\n"
+                "Keys that look like credentials (`account`, `login`, `password`, `token`, "
+                "`api_key`, …) are refused at any depth. One bad event answers **422 and stores "
+                "nothing**. 401: no key or an unknown, revoked key. 403: no `apex:write`, an "
+                "owner who is not an admin, or a login token. 429: more than "
+                "`APEX_PUSH_PER_MINUTE` (120) pushes a minute. 503: `APEX_ENABLED=false`.",
+                auth="none",
+                headers=[
+                    (
+                        "X-API-Key",
+                        "{{apex_api_key}}",
+                        "Key with `apex:write` from **Create APEX push key (admin)**",
+                    )
+                ],
+                body={"events": APEX_EVENTS + [APEX_HEARTBEAT]},
+                expect=[200, 403, 503],
+                variants=[
+                    Variant(
+                        "200 Same events again (duplicates)",
+                        200,
+                        body={"events": APEX_EVENTS},
+                    ),
+                    Variant(
+                        "422 Bad event (nothing stored)",
+                        422,
+                        body={
+                            "events": [
+                                APEX_EVENTS[0],
+                                {
+                                    **_apex(
+                                        "signal_detected",
+                                        "2026-12-29T14:05:00Z",
+                                        {"direction": "buy", "entry_price": 4125.0},
+                                        pillar="P03_Round50_AI",
+                                    ),
+                                },
+                            ]
+                        },
+                    ),
+                    Variant(
+                        "403 Login token instead of a key",
+                        403,
+                        auth="admin",
+                        headers={"X-API-Key": ""},
+                    ),
+                    Variant("401 No key", 401, headers={"X-API-Key": ""}),
+                ],
+            ),
+            Req(
+                "apex_overview",
+                "APEX overview",
+                "GET",
+                "/apex/overview",
+                "`enabled` (`APEX_ENABLED`), `engine_version`, `active_symbols` "
+                "(`APEX_ACTIVE_SYMBOLS`), your `entitled` and `subscription_required`, the "
+                "engine's liveness (`last_heartbeat_at`, `heartbeat_age_seconds`, "
+                "`heartbeat_stale` after `APEX_HEARTBEAT_STALE_SECONDS`, 180), `last_event_at`, "
+                "`open_setups_count`, the verified `closed_summary` and whether you finished the "
+                "Trader DNA onboarding (`onboarding_completed`).",
+            ),
+            Req(
+                "apex_setups_open",
+                "Open APEX setups",
+                "GET",
+                "/apex/setups/open",
+                "Signalled and open setups, newest first: `setup_id`, `symbol`, `pillar` (with "
+                "`pillar_title_en` / `_ar`), `direction`, `state` (`signalled`, `open`, "
+                "`partial_be`, `trailing`), `entry_price`, `initial_sl`, `current_sl`, "
+                "`tp_price`, `partial_tp1_price`, `multi_tp`, `percentile_score`, `threshold`, "
+                "`shap_why`, `explanation_ar` / `_en`, `updates` (timeline) and your "
+                "`personal_plan`: `fit_score` (0–100) and `fit_grade` (`excellent`, `good`, "
+                "`caution`, `skip`), `recommended_lots`, `effective_risk_usd` / `_pct`, margin, "
+                "micro-account taper and warnings in Arabic and English.\n\n"
+                "Without the entitlement each item has `locked: true` and no prices or plan "
+                "(`entitled: false`).",
+                query=[("limit", "20", "1–200 (default 50)"), ("offset", "0", "")],
+                optional_query=[
+                    ("symbol", "XAUUSD", ""),
+                    ("pillar", "P03_Round50_AI", ""),
+                ],
+            ),
+            Req(
+                "apex_setups_closed",
+                "Closed APEX trades",
+                "GET",
+                "/apex/setups/closed",
+                "The verified track record, newest first, open to every user: each trade with "
+                "`exit_price`, `exit_reason`, `realized_r`, `net_pnl_usd` and `slippage_pts`, and "
+                "a `summary` over every match (`trades`, `wins`, `losses`, `win_rate_pct`, "
+                "`profit_factor`, `total_r`, `mean_r`, `net_pnl_usd`).",
+                query=[("limit", "20", "1–200 (default 50)"), ("offset", "0", "")],
+                optional_query=[
+                    ("symbol", "XAUUSD", ""),
+                    ("pillar", "P10_Round100_AI", ""),
+                    ("since", "2026-12-01T00:00:00Z", "Closed at or after"),
+                ],
+            ),
+            Req(
+                "apex_setup_get",
+                "Get APEX setup",
+                "GET",
+                "/apex/setups/:apex_setup_id",
+                "One setup, same shape as in the lists, with its whole `updates` timeline and "
+                "your `personal_plan`.",
+                path_vars={
+                    "apex_setup_id": (APEX_OPEN, "`setup_id` as the engine sent it"),
+                },
+                variants=[
+                    Variant(
+                        "404 Setup not found",
+                        404,
+                        path_vars={"apex_setup_id": "apex-unknown-setup"},
+                    )
+                ],
+            ),
+            Req(
+                "apex_radar",
+                "Near-Miss Radar",
+                "GET",
+                "/apex/radar",
+                "The latest Radar snapshot for a symbol: `ts`, `close_price` and `data` (the "
+                "`near_misses`: pillars close to triggering, with the price and the condition "
+                "they wait for). Entitled users only (403 otherwise); 404 when no snapshot has "
+                "arrived for the symbol.",
+                query=[("symbol", "XAUUSD", "An active symbol (default XAUUSD)")],
+                expect=[200, 403],
+            ),
+            Req(
+                "apex_what_if",
+                "What-If simulation",
+                "POST",
+                "/apex/what-if",
+                "Stateless: which pillars would trigger if the price closed at "
+                "`hypothetical_close` (optional `hypothetical_high` / `_low`), checked against "
+                "the latest Radar. Answer: `reference_close`, `delta_usd`, `scenarios` and a "
+                "summary in Arabic and English. Entitled users only (403 otherwise).",
+                body={"symbol": "XAUUSD", "hypothetical_close": 4122.0},
+                expect=[200, 403],
+                variants=[
+                    Variant(
+                        "422 Price not positive",
+                        422,
+                        body={"symbol": "XAUUSD", "hypothetical_close": 0},
+                    )
+                ],
+            ),
+            Req(
+                "apex_profile_get",
+                "Get Trader DNA profile",
+                "GET",
+                "/apex/trader-profile",
+                "Your Trader DNA (created with defaults on first read) together with the account "
+                "size, currency and leverage of your risk profile: `style`, `tp_preference`, "
+                "`risk_tolerance`, `risk_pct`, the loss limits, `notify_mode`, "
+                "`min_fit_score`, `preferred_pillars`, `onboarding_completed`, and "
+                "`is_micro_account` / `micro_graduation_pct` for small accounts.",
+            ),
+            Req(
+                "apex_profile_put",
+                "Save Trader DNA profile",
+                "PUT",
+                "/apex/trader-profile",
+                "The onboarding wizard. Every field has a default: `style` (`scalp`, "
+                "`intraday_balanced`, `selective_trend`), `tp_preference` (`conservative`, "
+                "`balanced`, `runner`), `risk_tolerance` (`low`, `medium`, `high`), `risk_pct` "
+                "0.1–5, `daily_loss_limit_pct` 0.5–20, `max_net_dir_risk_pct` 0.5–25, "
+                "`max_sl_pct_accept` 0.3–5, `notify_mode` (`all` or `matched_only`: only setups "
+                "with a Fit Score of at least `min_fit_score`), `notify_open_updates`, "
+                "`preferred_pillars`. Optional `account_size` and `leverage` also update your "
+                "risk profile.",
+                body={
+                    "style": "intraday_balanced",
+                    "tp_preference": "balanced",
+                    "risk_tolerance": "medium",
+                    "risk_pct": 0.5,
+                    "daily_loss_limit_pct": 3.0,
+                    "max_net_dir_risk_pct": 4.5,
+                    "max_sl_pct_accept": 1.6,
+                    "notify_mode": "matched_only",
+                    "notify_open_updates": True,
+                    "min_fit_score": 60,
+                    "preferred_pillars": ["P03_Round50_AI", "P10_Round100_AI"],
+                    "onboarding_completed": True,
+                    "account_size": 5000,
+                    "leverage": 100,
+                },
+                variants=[
+                    Variant(
+                        "422 Risk per trade above 5%",
+                        422,
+                        body={"risk_pct": 8},
+                    )
+                ],
+            ),
+            Req(
+                "apex_risk_preview",
+                "Preview personal risk plan",
+                "POST",
+                "/apex/risk-preview",
+                "Your `personal_plan` (Fit Score, lots, risk in USD and %, margin, micro-account "
+                "warnings) and the three `multi_tp` plans for a hypothetical setup, without "
+                "saving anything. `account_size`, `risk_pct` and `leverage` override your "
+                "profile for this preview only.",
+                body={
+                    "symbol": "XAUUSD",
+                    "pillar": "P03_Round50_AI",
+                    "direction": "buy",
+                    "entry_price": 4120.5,
+                    "sl_price": 4095.5,
+                    "conviction_mult": 1.0,
+                },
+                variants=[
+                    Variant(
+                        "200 A $1,000 micro account",
+                        200,
+                        body={
+                            "symbol": "XAUUSD",
+                            "pillar": "P03_Round50_AI",
+                            "direction": "buy",
+                            "entry_price": 4120.5,
+                            "sl_price": 4095.5,
+                            "account_size": 1000,
+                            "risk_pct": 1.0,
+                            "leverage": 100,
+                        },
+                    )
+                ],
+            ),
+            Req(
+                "apex_chat_suggestions",
+                "Chat quick prompts",
+                "GET",
+                "/ai/chat/suggestions",
+                "Quick-prompt chips for **AI Assistant Chat**, built from the live APEX setups "
+                "and the Radar: each with a `label`, the `prompt` to send and, when it is about "
+                "a setup or a price, the `apex_setup_id` or `what_if_price` to send with it. "
+                "`language`: `ar` or `en` (default: your notification language).",
+                query=[("symbol", "XAUUSD", "Default XAUUSD")],
+                optional_query=[("language", "ar", "ar | en")],
+            ),
+            Req(
+                "apex_chat",
+                "Ask the assistant about an APEX setup",
+                "POST",
+                "/ai/chat",
+                "**AI Assistant Chat** with GOLD APEX context: `apex_setup_id` focuses on one "
+                "setup (its TreeSHAP drivers, Multi-TP, updates and your personal plan when "
+                "entitled), `apex_symbol` picks the symbol (default XAUUSD), `what_if_price` "
+                "adds a What-If check, and `include_apex_context` (default true) attaches the "
+                "live setups, the Radar and your Trader DNA. The answer adds `apex_context` "
+                "(what was attached). Same quota, errors and `disclaimer` as **Ask the "
+                "assistant**.",
+                body={
+                    "messages": [{"role": "user", "content": "Why did APEX buy gold at 13:42?"}],
+                    "language": "en",
+                    "apex_setup_id": APEX_OPEN,
+                },
+                expect=[200, 503],
+                cost=3,
+                variants=[
+                    Variant(
+                        "200 What if gold closes at 4,125?",
+                        200,
+                        body={
+                            "messages": [
+                                {"role": "user", "content": "ماذا يحدث لو أغلق الذهب عند 4125؟"}
+                            ],
+                            "language": "ar",
+                            "apex_symbol": "XAUUSD",
+                            "what_if_price": 4125.0,
+                        },
+                    )
+                ],
+            ),
+            Req(
+                "apex_admin_events",
+                "List APEX events (admin)",
+                "GET",
+                "/admin/apex/events",
+                "The raw events as received (plus `received_at`), newest first. Admins only.",
+                auth="admin",
+                query=[("limit", "20", "1–200 (default 50)"), ("offset", "0", "")],
+                optional_query=[
+                    (
+                        "type",
+                        "signal_detected",
+                        "signal_detected | trade_opened | trade_updated | trade_closed | "
+                        "radar_snapshot | heartbeat",
+                    ),
+                    ("symbol", "XAUUSD", ""),
+                    ("setup_id", APEX_OPEN, ""),
+                    ("since", "2026-12-01T00:00:00Z", "ts at or after"),
+                ],
+                variants=[Variant("403 Not an admin", 403, auth="user")],
+            ),
+            Req(
+                "apex_admin_health",
+                "Pillar health (admin)",
+                "GET",
+                "/admin/apex/health",
+                "The Self-Learning Pillar Health Monitor, one row per pillar: `window_trades`, "
+                "`live_pf`, `live_avg_r`, `cusum_score`, `bayesian_edge_prob`, "
+                "`avg_slippage_pts`, `status` (`healthy`, `watch`, `dampened`, `shadow`), "
+                "`suggested_weight` and any manual `override_weight` / `override_status`. "
+                "Recomputed daily at 22:15 UTC by the worker.",
+                auth="admin",
+            ),
+            Req(
+                "apex_admin_health_evaluate",
+                "Evaluate pillar health now (admin)",
+                "POST",
+                "/admin/apex/health/evaluate",
+                "Runs the CUSUM, Bayesian edge and slippage-drift audit over every pillar now "
+                "and answers the new rows.",
+                auth="admin",
+            ),
+            Req(
+                "apex_admin_health_override",
+                "Override pillar health (admin)",
+                "PUT",
+                "/admin/apex/health/:pillar",
+                "Sets a pillar's `override_weight` (0–1.5) and/or `override_status` (`healthy`, "
+                "`watch`, `dampened`, `shadow`) with `notes`; `null` clears an override. The "
+                "weight scales that pillar's personal lot sizes.",
+                auth="admin",
+                path_vars={"pillar": ("P10_Round100_AI", "Pillar id")},
+                body={
+                    "override_weight": 0.8,
+                    "override_status": "watch",
+                    "notes": "Slippage above plan this week (Postman demo).",
+                },
+                variants=[
+                    Variant(
+                        "200 Clear the override",
+                        200,
+                        body={"override_weight": None, "override_status": None, "notes": None},
+                    )
+                ],
+            ),
+            Req(
+                "apex_admin_challenger_create",
+                "Register Challenger model (admin)",
+                "POST",
+                "/admin/apex/challengers",
+                "Registers a retrained Challenger (e.g. v5.07 trained through 2026) and checks "
+                "its 7 gates: walk-forward PF ≥ 1.25, Sharpe ≥ 1.8, max drawdown ≤ 16%, every "
+                "fold PF ≥ 1.05, PF ≥ 1.15 with 40-point costs, placebo p < 0.05, and MQL5 tree "
+                "parity ≤ 1e-8. `status`: `passed_gates` or `failed_gates` (the checks are in "
+                "`wf_metrics.gate_checks`). 409 for a `version_id` that exists. Saves the id as "
+                "`apex_challenger_id`.",
+                auth="admin",
+                body=APEX_CHALLENGER_PASS,
+                expect=[201],
+                captures={"apex_challenger_id": "id"},
+                variants=[
+                    Variant(
+                        "201 Failed gates",
+                        201,
+                        body={
+                            **APEX_CHALLENGER_PASS,
+                            "version_id": "v5.07.0-weak-{{$timestamp}}",
+                            "wf_metrics": {"pf": 1.05, "sharpe": 1.1, "max_dd_pct": 22.0},
+                            "stress_metrics": {"pf_40pt": 0.94},
+                            "placebo_p": 0.21,
+                        },
+                    )
+                ],
+            ),
+            Req(
+                "apex_admin_challengers",
+                "List Challenger models (admin)",
+                "GET",
+                "/admin/apex/challengers",
+                "Every Challenger run, newest first, with its gate metrics, status (`passed_gates`, "
+                "`failed_gates`, `promoted`, `rolled_back`), `approved_by` and `promoted_at`.",
+                auth="admin",
+            ),
+            Req(
+                "apex_admin_challenger_promote",
+                "Promote Challenger (admin)",
+                "POST",
+                "/admin/apex/challengers/:apex_challenger_id/promote",
+                "Human-in-the-loop approval: a `passed_gates` Challenger becomes `promoted` (the "
+                "one promoted before is marked `rolled_back`). 409 for any other status; 404 for "
+                "an unknown id. The VPS still needs the exported `.mqh` compiled into its EA.",
+                auth="admin",
+                path_vars={
+                    "apex_challenger_id": (
+                        "{{apex_challenger_id}}",
+                        "From Register Challenger model",
+                    )
+                },
+                pre=SKIP_NO_APEX_CHALLENGER,
+                variants=[Variant("409 Already promoted", 409)],
+            ),
+            Req(
+                "apex_admin_challenger_rollback",
+                "Roll back Challenger (admin)",
+                "POST",
+                "/admin/apex/challengers/:apex_challenger_id/rollback",
+                "Rolls a `promoted` Challenger back to the frozen Champion (v5.06.0): status "
+                "`rolled_back`. 409 when it is not the promoted one.",
+                auth="admin",
+                path_vars={
+                    "apex_challenger_id": (
+                        "{{apex_challenger_id}}",
+                        "From Register Challenger model",
+                    )
+                },
+                pre=SKIP_NO_APEX_CHALLENGER,
+                variants=[Variant("409 Not promoted", 409)],
+            ),
+            Req(
+                "apex_key_revoke",
+                "Revoke APEX push key (admin)",
+                "DELETE",
+                "/me/api-keys/:key_id",
+                "Cleans up the key created above. The VPS pushes answer 401 from then on.",
+                auth="admin",
+                path_vars={"key_id": ("{{apex_key_id}}", "From Create APEX push key")},
                 expect=[204],
             ),
         ],
@@ -6086,6 +6814,7 @@ then **4401**. A topic the role or key scopes no longer allow is dropped with \
 {"op": "subscribe",   "topic": "news", "instrument_id": "{{instrument_id}}"}  # articles tagged with it
 {"op": "subscribe",   "topic": "chat", "conversation_id": "{{conversation_id}}"}  # participants and admins
 {"op": "subscribe",   "topic": "ai_setups", "instrument_id": "{{instrument_id}}"}  # AI setup state changes
+{"op": "subscribe",   "topic": "apex"}                                    # GOLD APEX live frames
 {"op": "typing",      "conversation_id": "{{conversation_id}}"}               # while the user types, ≤ 1 per 3 s
 {"op": "ping"}
 ```
@@ -6105,6 +6834,9 @@ then **4401**. A topic the role or key scopes no longer allow is dropped with \
 {"type": "chat_read",            "topic": "chat:<uuid>", "conversation_id": "<uuid>", "user_id": "<uuid>", "read_at": "…"}
 {"type": "chat_typing",          "topic": "chat:<uuid>", "conversation_id": "<uuid>", "user_id": "<uuid>"}
 {"type": "ai_setup",   "topic": "ai:setups:<uuid>", "setup": {"setup_id": "xauusd-intraday-2026-10-19T14:15:00Z-buy", "state": "ARMED", "direction": "buy", "entry": 2400.0, "sl": 2395.0, "tp": 2410.0, "grade": "B", "...": "..."}, "transition": {"setup_id": "…", "from": null, "to": "ARMED", "at": "2026-10-19T14:15:00Z", "reason": null, "realized_r": null}}
+{"type": "apex_setup",     "topic": "apex:live", "event_kind": "signal_detected", "setup_id": "apex-xau-p03-20261229T1342-buy", "symbol": "XAUUSD", "pillar": "P03_Round50_AI", "direction": "buy", "state": "signalled"}
+{"type": "apex_radar",     "topic": "apex:live", "symbol": "XAUUSD", "ts": "…", "close_price": 4118.2, "near_misses_count": 2}
+{"type": "apex_heartbeat", "topic": "apex:live", "symbol": "XAUUSD", "ts": "…", "engine_version": "5.06.0", "open_positions_count": 1}
 {"type": "pong"}
 {"type": "heartbeat"}
 {"type": "error", "code": "unknown_instrument", "message": "instrument not found"}
@@ -6113,6 +6845,10 @@ then **4401**. A topic the role or key scopes no longer allow is dropped with \
 
 `ai_setups` is open to whoever may read signals (otherwise `error` `forbidden`); no snapshot, \
 the REST API lists past setups.
+
+`apex` needs the GOLD APEX entitlement for a login (an active `signals_feed` subscription; admins \
+and experts always pass), otherwise `error` `forbidden`. Its frames carry no prices: read the \
+setup with **GOLD APEX → Get APEX setup**.
 
 A private custom strategy's signals reach only its owner and admins on `signals:<uuid>` (same \
 frame and topic); public and global strategies reach every subscriber.
