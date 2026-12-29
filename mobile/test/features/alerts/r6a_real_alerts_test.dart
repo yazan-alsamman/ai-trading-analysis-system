@@ -404,8 +404,8 @@ void main() {
         overrides: _realOverrides(server),
       ));
       await tester.pumpAndSettle();
-      expect(find.text('Set alert'), findsOneWidget);
-      await tester.tap(find.text('Set alert'));
+      expect(find.byTooltip('Set alert'), findsOneWidget);
+      await tester.tap(find.byTooltip('Set alert'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Create alert'));
       await tester.pumpAndSettle();

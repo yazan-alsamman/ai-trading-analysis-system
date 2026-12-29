@@ -57,10 +57,16 @@ String westernDigits(String text) => text.replaceAllMapped(
     );
 
 /// ساعة محلية بصيغة الهاتف (12 / 24)، بأرقام لاتينية
-String calendarClock(BuildContext context, DateTime utc) => westernDigits(MaterialLocalizations.of(context).formatTimeOfDay(
+String calendarClock(BuildContext context, DateTime utc) => keepClockTogether(westernDigits(MaterialLocalizations.of(context).formatTimeOfDay(
       TimeOfDay.fromDateTime(utc.toLocal()),
       alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-    ));
+    )));
+
+/// مسافة الساعة غير قابلة للكسر: "10:00 م" / "10:00 PM" ما بتنقسم على سطرين
+String keepClockTogether(String clock) => clock.replaceAll(RegExp(r'\s'), kClockSpace);
+
+/// مسافة غير قابلة للكسر (بين الرقم و "ص" / "م")
+const String kClockSpace = '\u00A0';
 
 /// يوم وشهر بأرقام لاتينية ("28 ديسمبر" / "Dec 28")
 String calendarShortDate(BuildContext context, DateTime day) =>

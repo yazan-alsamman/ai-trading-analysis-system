@@ -11,6 +11,7 @@ import '../../../core/widgets/atmosphere.dart';
 import '../../../core/widgets/brand_mark.dart';
 import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/low_data_suggestion.dart';
+import '../../../core/widgets/round_icon_fab.dart';
 import '../../../core/widgets/whole_word_title.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../alerts/view_models/alerts_view_model.dart';
@@ -48,8 +49,16 @@ class HomeScreen extends ConsumerWidget {
   /// أقل ارتفاع للرسم الرئيسي (خط كبير / شاشة قصيرة: الصفحة بتنزل)
   static const double chartMinHeight = 240;
 
-  /// مكان تحت الرسم لزر "Set alert" العائم (حتى ما يغطّي محور الأسعار)
-  static const double fabReserve = AppSizes.minTap + AppSpacing.xxl;
+  /// المسافة بين الزرّين العائمين
+  static const double fabGap = AppSpacing.sm;
+
+  /// فراغ صغير بين آخر محتوى وأعلى الأزرار العائمة
+  static const double fabClearance = AppSpacing.xs;
+
+  /// مكان تحت المحتوى للأزرار العائمة (ارتفاعها + هامشها + فراغ + الحافة الآمنة):
+  /// آخر كرت بيطلع كامل فوقها لما تنزل الصفحة، والرسم ما بيغطّي محوره زر
+  static double fabReserve(BuildContext context) =>
+      RoundIconFab.size + kFloatingActionButtonMargin + fabClearance + MediaQuery.paddingOf(context).bottom;
 
   Future<void> _refresh(BuildContext context, WidgetRef ref) async {
     // H5a: بدون اتصال (والكاش شغّال) ما في شي يتحدّث - منقول ليش بدل ما نفشل
@@ -82,6 +91,7 @@ class HomeScreen extends ConsumerWidget {
     final instrument = gold.valueOrNull;
     // R6a: التنبيهات على الخادم (بس لما الذهب محلول من الخادم)
     final alertsAvailable = instrument != null && ref.watch(alertsAvailableProvider(instrument.symbol));
+    final bottomReserve = alertsAvailable ? fabReserve(context) : AppSpacing.lg;
 
     Widget padded(Widget child, {double top = 0}) => SliverPadding(
           padding: EdgeInsets.fromLTRB(gutter, top, gutter, 0),
@@ -148,13 +158,13 @@ class HomeScreen extends ConsumerWidget {
                 padding: EdgeInsets.fromLTRB(gutter, AppSpacing.sm, gutter, 0),
                 sliver: _ChartFill(
                   instrument: gold,
-                  bottomReserve: alertsAvailable ? fabReserve : AppSpacing.lg,
+                  bottomReserve: bottomReserve,
                 ),
               ),
               // MOBILE-VOLATILITY (تحت الرسم مباشرة) ثم MOBILE-CALENDAR: الرسم ما بيصغر،
               // والكرتين بيطلعوا تحت الحافة والصفحة بتنزل لهن. تنبيه الخبر القريب قبلهن
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(gutter, 0, gutter, alertsAvailable ? fabReserve : AppSpacing.lg),
+                padding: EdgeInsets.fromLTRB(gutter, 0, gutter, bottomReserve),
                 sliver: const SliverToBoxAdapter(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -166,26 +176,27 @@ class HomeScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      // MOBILE-PAPER: زر "أمر تدريبي" صغير جنب "Set alert" (نفس المكان المحجوز تحت
-      // الرسم: الرسم ما بيصغر وترتيب الكروت ما بيتغيّر)
+      // MOBILE-PAPER + زر التنبيه: زرّين دائريين متطابقين بأيقونة بس (نفس شكل أدوات
+      // الرسم المختارة). "أمر تدريبي" بس لما الحساب التدريبي شغّال، متل قبل
       floatingActionButton: !alertsAvailable
           ? null
           : Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (ref.watch(paperAvailableProvider).valueOrNull ?? false) ...[
-                  FloatingActionButton(
+                  RoundIconFab(
                     heroTag: 'paper-order',
-                    tooltip: l10n.paperHomeOrder,
+                    icon: Icons.swap_vert_rounded,
+                    label: l10n.paperHomeOrder,
                     onPressed: () => showPaperOrderTicketFromHome(context, ref),
-                    child: const Icon(Icons.swap_vert_rounded),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: fabGap),
                 ],
-                FloatingActionButton.extended(
+                RoundIconFab(
+                  heroTag: 'set-alert',
+                  icon: Icons.add_alert_outlined,
+                  label: l10n.setAlert,
                   onPressed: () => setAlertAndConfirm(context, instrument: instrument),
-                  icon: const Icon(Icons.add_alert_outlined),
-                  label: Text(l10n.setAlert),
                 ),
               ],
             ),

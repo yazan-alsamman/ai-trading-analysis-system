@@ -114,10 +114,10 @@ String volWindowText(BuildContext context, DateTime day, {DateTime Function(Date
   final l10n = AppLocalizations.of(context)!;
   final local = toLocal ?? (DateTime utc) => utc.toLocal();
   final opens = local(volatilityWindowOpens(day)), closes = local(volatilityWindowCloses(day));
-  String clock(DateTime wall) => westernDigits(MaterialLocalizations.of(context).formatTimeOfDay(
+  String clock(DateTime wall) => keepClockTogether(westernDigits(MaterialLocalizations.of(context).formatTimeOfDay(
         TimeOfDay.fromDateTime(wall),
         alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-      ));
+      )));
   if (!volWindowCrossesMidnight(opens, closes)) {
     return l10n.volWindowLine(start: clock(opens), end: clock(closes));
   }

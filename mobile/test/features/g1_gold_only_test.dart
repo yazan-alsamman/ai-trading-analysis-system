@@ -119,8 +119,8 @@ void main() {
       usePhoneSize(tester, height: 2400);
       await tester.pumpWidget(await testScope(const TestApp(home: HomeScreen())));
       await settleMocks(tester);
-      await scrollTo(tester, find.text('Set alert'));
-      await tester.tap(find.text('Set alert'));
+      await scrollTo(tester, find.byTooltip('Set alert'));
+      await tester.tap(find.byTooltip('Set alert'));
       await tester.pumpAndSettle();
       expect(find.byType(DropdownButton<String>), findsNothing);
       expect(find.byType(DropdownMenu<String>), findsNothing);

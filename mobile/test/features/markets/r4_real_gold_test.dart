@@ -462,7 +462,7 @@ void main() {
       expect(find.text('Forecast'), findsNothing);
       expect(find.text('Request analysis'), findsNothing);
       // G1: alerts are always real (on the server) → Set alert on gold
-      expect(find.text('Set alert'), findsOneWidget);
+      expect(find.byTooltip('Set alert'), findsOneWidget);
       expect(tester.takeException(), isNull);
       semantics.dispose();
     });

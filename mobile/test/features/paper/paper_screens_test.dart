@@ -463,7 +463,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
       expect(find.byTooltip(en.paperHomeOrder), findsOneWidget);
-      expect(find.text(en.setAlert), findsOneWidget);
+      expect(find.byTooltip(en.setAlert), findsOneWidget);
       await tester.tap(find.byTooltip(en.paperHomeOrder));
       await tester.pumpAndSettle();
       expect(find.text(en.paperTicketTitle), findsOneWidget);
@@ -476,7 +476,7 @@ void main() {
       await tester.pumpWidget(await testScope(const TestApp()));
       await tester.pumpAndSettle();
       expect(find.byTooltip(en.paperHomeOrder), findsNothing);
-      expect(find.text(en.setAlert), findsOneWidget);
+      expect(find.byTooltip(en.setAlert), findsOneWidget);
     });
   });
   // ── بعد تجربة الهاتف: الأوراق فوق شريط التنقّل، الزر مثبّت، «إلغاء»، الرافعة، العملة
