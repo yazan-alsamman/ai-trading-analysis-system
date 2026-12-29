@@ -96,6 +96,14 @@ final class EconomicEvent {
   /// في شي من الفعلي / المتوقع / السابق؟
   bool get hasFigures => [actual, forecast, previous].any((v) => v != null && v.trim().isNotEmpty);
 
+  /// لسّا ما صدر؟ وقته بعد [now]، أو بلا وقت ويومه اليوم أو بعده ([toLocal] للاختبارات)
+  bool isUpcoming(DateTime now, [DateTime Function(DateTime utc)? toLocal]) {
+    final at = scheduledAt;
+    if (at != null) return at.isAfter(now);
+    final local = toLocal == null ? now.toLocal() : toLocal(now.toUtc());
+    return !displayDay(toLocal).isBefore(DateTime(local.year, local.month, local.day));
+  }
+
   /// فوق / تحت / مطابق للمتوقع - بس لما الرقمين المحلّلين موجودين
   ReleaseOutcome? get outcome {
     final a = actualValue, f = forecastValue;
