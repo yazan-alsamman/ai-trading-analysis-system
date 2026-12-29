@@ -7,6 +7,7 @@ import 'package:trading_app/features/strategy_lab/data/strategy_lab_repository.d
 import 'package:trading_app/features/strategy_lab/models/strategy_lab_models.dart';
 
 import 'fake_custom_strategies.dart';
+import 'fake_strategy_signals.dart';
 
 // R7c: مختبر الاستراتيجيات بالذاكرة (ولا شبكة): الكتالوج، الـ preview، الاختبارات
 // (حالات متتالية لكل سؤال)، الصفقات، الإلغاء، القائمة + الرصيد.
@@ -259,7 +260,15 @@ class FakeStrategyLabRepository implements StrategyLabRepository {
 }
 
 /// override المستودع (R7d: + استراتيجياتي بالذاكرة، فاضية افتراضيًا)
-List<Override> strategyLabOverrides(FakeStrategyLabRepository repo, {FakeCustomStrategiesRepository? custom}) => [
+/// MOBILE-07: [live] = خادم التفعيلات / الإشارات (افتراضيًا فاضي: قسم "الإشارات الحية"
+/// بالمختبر ما بيوصل للشبكة أبدًا)
+List<Override> strategyLabOverrides(
+  FakeStrategyLabRepository repo, {
+  FakeCustomStrategiesRepository? custom,
+  FakeStrategySignalsServer? live,
+}) =>
+    [
       strategyLabRepositoryProvider.overrideWithValue(repo),
       customStrategiesRepositoryProvider.overrideWithValue(custom ?? FakeCustomStrategiesRepository()),
+      ...strategySignalsOverrides(live ?? FakeStrategySignalsServer()),
     ];

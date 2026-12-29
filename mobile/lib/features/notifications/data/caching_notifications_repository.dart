@@ -26,6 +26,7 @@ Map<String, Object?> notificationToJson(AppNotification n) => {
         if (n.symbol != null) 'symbol': n.symbol,
         if (n.conversationId != null) 'conversation_id': n.conversationId,
         if (n.setupId != null) 'setup_id': n.setupId,
+        if (n.signalId != null) 'signal_id': n.signalId,
       },
       'created_at': n.createdAt.toUtc().toIso8601String(),
       'read_at': n.readAt?.toUtc().toIso8601String(),

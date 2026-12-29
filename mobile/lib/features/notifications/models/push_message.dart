@@ -72,6 +72,19 @@ final class AiSetupTarget extends NotificationTarget {
   int get hashCode => setupId.hashCode;
 }
 
+/// MOBILE-07: `signal` (إشارة استراتيجية مفعّلة) → «إشارات استراتيجياتي» مع تمييزها
+final class StrategySignalTarget extends NotificationTarget {
+  const StrategySignalTarget(this.signalId);
+
+  final String signalId;
+
+  @override
+  bool operator ==(Object other) => other is StrategySignalTarget && other.signalId == signalId;
+
+  @override
+  int get hashCode => Object.hash('signal', signalId);
+}
+
 /// `chat_message` → المحادثة (إذا لسّا إلك)
 final class ChatTarget extends NotificationTarget {
   const ChatTarget(this.conversationId);
@@ -107,19 +120,22 @@ final class InboxTarget extends NotificationTarget {
   int get hashCode => 1;
 }
 
-/// القاعدة الوحدة للصندوق والـ Push (R6a / R6c / R7a / G2):
-/// `chat_message` + محادثة → المحادثة؛ `ai_setup` + setup → التفاصيل؛ أداة
+/// القاعدة الوحدة للصندوق والـ Push (R6a / R6c / R7a / G2 / MOBILE-07):
+/// `chat_message` + محادثة → المحادثة؛ `ai_setup` + setup → التفاصيل؛
+/// `signal` + إشارة → «إشارات استراتيجياتي»؛ أداة
 /// بالكتالوج ([goldSymbol]، متل تنبيه سعر الذهب) → Home؛ غير هيك → [InboxTarget].
 NotificationTarget notificationTarget({
   String? type,
   String? conversationId,
   String? setupId,
+  String? signalId,
   bool goldSymbol = false,
 }) {
   if (type == 'chat_message' || type == 'chat') {
     return conversationId == null ? const InboxTarget() : ChatTarget(conversationId);
   }
   if (type == 'ai_setup' && setupId != null) return AiSetupTarget(setupId);
+  if (type == 'signal' && signalId != null) return StrategySignalTarget(signalId);
   if (goldSymbol) return const GoldTarget();
   return const InboxTarget();
 }
@@ -132,11 +148,13 @@ NotificationTarget pushTarget(PushMessage message) {
     'ai_setup' => notificationTarget(type: 'ai_setup', setupId: data['setup_id']),
     'chat' => notificationTarget(type: 'chat_message', conversationId: data['conversation_id']),
     'price_alert' => const GoldTarget(),
+    'signal' => notificationTarget(type: 'signal', signalId: data['signal_id']),
     // تنبيه سعر من Push = الذهب (التطبيق ذهب بس، G1؛ الـ payload ما فيه رمز)
     null => notificationTarget(
         type: message.type,
         conversationId: data['conversation_id'],
         setupId: data['setup_id'],
+        signalId: data['signal_id'],
         goldSymbol: message.type == 'price_alert',
       ),
     _ => const InboxTarget(),

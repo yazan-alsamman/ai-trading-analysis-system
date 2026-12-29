@@ -8,6 +8,7 @@ import '../models/push_message.dart';
 
 /// R10a: وين بتفتح ضغطة إشعار - نفس القاعدة لصف الصندوق ولإشعار الهاتف:
 /// - [AiSetupTarget] → تفاصيل الـ setup (R7a)
+/// - [StrategySignalTarget] → «إشارات استراتيجياتي» مع تمييز الإشارة (MOBILE-07)
 /// - [ChatTarget] → المحادثة إذا لسّا إلك (`GET /conversations/{id}`، R6c)
 /// - [GoldTarget] → تبويب Home (شاشة الذهب، G2)
 /// - [InboxTarget] → من الصندوق: ولا شي (بس مقروء)؛ من Push ([fromPush]):
@@ -21,6 +22,8 @@ Future<void> openNotificationTarget(
   switch (target) {
     case AiSetupTarget(:final setupId):
       await context.pushAiSetup(setupId);
+    case StrategySignalTarget(:final signalId):
+      context.goToStrategySignal(signalId);
     case ChatTarget(:final conversationId):
       final opened = await _openChat(context, ref, conversationId);
       if (!opened && fromPush && context.mounted) context.goToNotifications();

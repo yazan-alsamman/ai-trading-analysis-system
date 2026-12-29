@@ -209,7 +209,8 @@ void main() {
       for (final (data, target) in [
         ({'screen': 'chat', 'type': 'chat_message', 'conversation_id': 'c-1', 'body': 'b'}, const ChatTarget('c-1')),
         ({'screen': 'price_alert', 'type': 'price_alert', 'alert_id': 'a', 'title': 't'}, const GoldTarget()),
-        ({'screen': 'signal', 'type': 'signal', 'signal_id': 's', 'title': 't'}, const InboxTarget()),
+        // MOBILE-07: إشارة استراتيجية مفعّلة → «إشارات استراتيجياتي»
+        ({'screen': 'signal', 'type': 'signal', 'signal_id': 's', 'title': 't'}, const StrategySignalTarget('s')),
       ]) {
         local.shown.clear();
         await showDataOnlyPush(FlutterLocalNotificationsPlugin(), hasNotificationBlock: false, data: data);

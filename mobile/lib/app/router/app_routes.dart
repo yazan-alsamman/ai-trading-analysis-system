@@ -139,6 +139,12 @@ abstract final class AppRoutes {
   static const String customStrategyNew = '$strategyLab/custom/new';
   static String customStrategyEdit(String strategyId) => '$strategyLab/custom/${_segment(strategyId)}/edit';
 
+  /// MOBILE-07: «استراتيجياتي المفعّلة» و«إشارات استراتيجياتي» (`?signal=` = الإشارة
+  /// من الإشعار، بتتميّز بالقائمة)
+  static const String activeStrategies = '$strategyLab/active';
+  static String strategySignals({String? signalId}) =>
+      '$strategyLab/signals${signalId == null ? '' : '?signal=${Uri.encodeQueryComponent(signalId)}'}';
+
   static const String notifications = '$home/notifications';
 
   /// MOBILE-CALENDAR: التقويم الاقتصادي (من كرت الـ Home) وتفاصيل حدث منه
