@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/debug_tools.dart';
 import '../../core/theme/theme_context.dart';
 import '../../dev/design_system_screen.dart';
+import '../../features/apex/views/apex_hub_screen.dart';
 import '../../features/assistant/views/assistant_screen.dart';
 import '../../features/assistant/views/chart_analysis_screen.dart';
 import '../../features/auth/auth_state.dart';
@@ -171,6 +172,10 @@ List<RouteBase> _routes({required bool debugTools}) => [
                 path: AppRoutes.signals,
                 builder: (context, state) => const SignalsScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'apex',
+                    builder: (context, state) => const ApexHubScreen(),
+                  ),
                   GoRoute(
                     path: 'coach',
                     builder: (context, state) => const CoachScreen(),

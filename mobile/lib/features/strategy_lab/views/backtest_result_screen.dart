@@ -7,6 +7,7 @@ import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/not_advice_notice.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../apex/widgets/backtest_audit_card.dart';
 import '../../markets/data/instrument_resolver.dart';
 import '../../markets/data/market_status.dart';
 import '../models/strategy_lab_models.dart';
@@ -100,6 +101,11 @@ class _BacktestResultScreenState extends ConsumerState<BacktestResultScreen> {
           wait: _wait,
           onKeepWaiting: () => ref.read(backtestQueueWaitProvider(widget.backtestId).notifier).keepWaiting(),
         ),
+        if (run.status == BacktestStatus.completed)
+          SliverPadding(
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            sliver: SliverToBoxAdapter(child: BacktestAuditCard(backtestId: widget.backtestId)),
+          ),
       ];
     } else if (job?.hasError ?? false) {
       final error = job!.error!;

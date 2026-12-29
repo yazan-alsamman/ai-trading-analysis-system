@@ -40,6 +40,7 @@ import { apiCoachService } from './coachApi';
 import { apiMarketContextService } from './extrasApi';
 import { apiSocialService } from './socialApi';
 import { apiSignalDetectorService } from './signalDetectorApi';
+import { apiApexService } from './apexApi';
 
 /**
  * Backend implementation of the service interfaces (VITE_DATA_SOURCE=api),
@@ -440,6 +441,7 @@ export function createApiServices(cfg: AppConfig, store: SessionStore, onUnautho
     social: apiSocialService(http),
     expertStudio: apiExpertStudio(http),
     apiKeys: apiKeyService(http),
+    apex: apiApexService(http),
   };
 }
 

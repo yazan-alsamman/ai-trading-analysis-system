@@ -149,3 +149,19 @@ class CompareItem(BaseModel):
 
 class CompareResponse(BaseModel):
     items: list[CompareItem]
+
+
+class BacktestAuditResponse(BaseModel):
+    """Institutional statistical audit, FxPro cost erosion, and GOLD APEX v5.06 comparison."""
+
+    backtest_id: str
+    symbol: str
+    verdict: Literal["robust", "moderate", "high_risk"]
+    overfitting_risk_score: int = Field(ge=0, le=100)
+    statistics: dict[str, Any]
+    fxpro_cost_audit: dict[str, Any]
+    apex_benchmark: dict[str, Any]
+    flags_ar: list[str]
+    flags_en: list[str]
+    summary_ar: str
+    summary_en: str

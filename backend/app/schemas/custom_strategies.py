@@ -120,3 +120,30 @@ class SchemaResponse(BaseModel):
         description="indicators with params and outputs, price fields, ops with operands, "
         "composite modes and global strategies, limits"
     )
+
+
+class StrategyFromTextRequest(_Strict):
+    """Natural Arabic or English trading rule description compiled to a validated Builder JSON."""
+
+    prompt: str = Field(min_length=5, max_length=1500)
+    name: Name | None = None
+    save: bool = Field(
+        default=False,
+        description="When true, saves the validated strategy immediately into your custom library",
+    )
+
+
+class StrategyFromTextResponse(BaseModel):
+    name: str
+    description: str
+    kind: str
+    definition: dict[str, Any]
+    valid: bool
+    history: int | None
+    definition_hash: str | None
+    compiler: str
+    explanation_ar: str
+    explanation_en: str
+    suggested_backtest_config: dict[str, Any]
+    saved_strategy_id: uuid.UUID | None = None
+    saved_strategy_key: str | None = None

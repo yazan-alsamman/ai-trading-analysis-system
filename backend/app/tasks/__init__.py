@@ -36,6 +36,7 @@ celery_app = Celery(
         "app.tasks.feeds",
         "app.tasks.predictions",
         "app.tasks.paper",
+        "app.tasks.apex_learning",
     ],
 )
 celery_app.conf.update(
@@ -65,6 +66,7 @@ celery_app.conf.update(
         "ops.*": {"queue": "maintenance"},
         "feeds.*": {"queue": "maintenance"},  # long backfills (worker-backtest)
         "predictions.*": {"queue": "maintenance"},  # off the live worker (Y16)
+        "apex.*": {"queue": "maintenance"},  # daily Self-Learning Pillar Health Monitor
     },
     task_ignore_result=True,
     beat_schedule={
@@ -136,6 +138,11 @@ celery_app.conf.update(
         "subscriptions-renew": {
             "task": "subscriptions.renew",
             "schedule": crontab(minute="*/10"),
+        },
+        # Daily GOLD APEX Self-Learning Pillar Health audit after NY close (22:15 UTC)
+        "apex-daily-health-monitor": {
+            "task": "apex.evaluate_pillar_health",
+            "schedule": crontab(hour=22, minute=15),
         },
     },
 )

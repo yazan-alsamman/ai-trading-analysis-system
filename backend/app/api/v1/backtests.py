@@ -12,6 +12,7 @@ from app.core.redis import get_redis
 from app.models.backtest import BacktestStatus
 from app.schemas.backtests import (
     BacktestAccepted,
+    BacktestAuditResponse,
     BacktestCreate,
     BacktestRead,
     BacktestSummary,
@@ -20,6 +21,7 @@ from app.schemas.backtests import (
     TradeRead,
 )
 from app.schemas.common import Page
+from app.services import backtest_audit
 from app.services import backtest_service as service
 
 router = APIRouter(prefix="/backtests", tags=["backtests"])
@@ -108,6 +110,14 @@ async def export_trades(backtest_id: uuid.UUID, principal: BacktestsReader, sess
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="backtest-{row.id}-trades.csv"'},
     )
+
+
+@router.post("/{backtest_id}/audit", response_model=BacktestAuditResponse)
+async def audit_backtest(backtest_id: uuid.UUID, user: CurrentUser, session: SessionDep):
+    """Audit a completed backtest for statistical significance (t-stat/p-value), overfitting risk,
+    FxPro realistic 22pt/40pt cost erosion, and side-by-side GOLD APEX v5.06 comparison."""
+    row = await service.get_own_or_404(session, user, backtest_id)
+    return await backtest_audit.audit_backtest(session, row)
 
 
 @router.delete("/{backtest_id}", status_code=status.HTTP_204_NO_CONTENT)

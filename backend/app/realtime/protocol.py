@@ -16,7 +16,7 @@ class _ClientMessage(BaseModel):
 
 
 class _TopicRef(_ClientMessage):
-    topic: Literal["candles", "signals", "user", "news", "chat", "ai_setups"]
+    topic: Literal["candles", "signals", "user", "news", "chat", "ai_setups", "apex"]
     instrument_id: uuid.UUID | None = None
     timeframe: Timeframe | None = None
     user_id: uuid.UUID | None = None
@@ -32,6 +32,10 @@ class _TopicRef(_ClientMessage):
         if self.topic == "news":  # all news, or the news of one instrument
             if not given <= {"instrument_id"}:
                 raise ValueError("news topic takes only an optional instrument_id")
+            return self
+        if self.topic == "apex":
+            if given:
+                raise ValueError("apex topic takes no extra fields")
             return self
         required = {
             "candles": {"instrument_id", "timeframe"},

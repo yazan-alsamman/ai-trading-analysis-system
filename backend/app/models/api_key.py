@@ -32,11 +32,14 @@ class Scope(StrEnum):
     news_read = "news:read"  # GET /news*, WebSocket news topics
     news_write = "news:write"  # POST /ingest/news* (the AI side); admin keys only
     triad_write = "triad:write"  # POST /triad/events (the TRIAD engine on the VPS); admin keys only
+    apex_write = "apex:write"  # POST /apex/events (GOLD APEX VPS live service); admin keys only
 
 
 ALL_SCOPES: frozenset[str] = frozenset(s.value for s in Scope)
 # Scopes only an admin may put on a key (checked on create and update).
-ADMIN_ONLY_SCOPES: frozenset[str] = frozenset({Scope.news_write.value, Scope.triad_write.value})
+ADMIN_ONLY_SCOPES: frozenset[str] = frozenset(
+    {Scope.news_write.value, Scope.triad_write.value, Scope.apex_write.value}
+)
 SCOPE_DESCRIPTIONS: dict[str, str] = {
     Scope.market_read: "Instruments and candles",
     Scope.indicators_read: "Indicator catalog and computation",
@@ -47,6 +50,7 @@ SCOPE_DESCRIPTIONS: dict[str, str] = {
     Scope.news_read: "News, sentiment and the news WebSocket topics",
     Scope.news_write: "Push news and sentiment (POST /ingest/news*). Admins only",
     Scope.triad_write: "Push TRIAD engine events (POST /triad/events). Admins only",
+    Scope.apex_write: "Push GOLD APEX live engine events (POST /apex/events). Admins only",
 }
 
 # Usable (not revoked, not expired) keys a user may hold at the same time.

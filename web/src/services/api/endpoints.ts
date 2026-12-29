@@ -72,6 +72,7 @@ export const endpoints = {
     clone: (strategyId: string) => `/me/custom-strategies/${id(strategyId)}/clone`,
     schema: '/custom-strategies/schema',
     validate: '/custom-strategies/validate', // always 200 {valid, errors, history}
+    fromText: '/custom-strategies/from-text', // POST {prompt, name?, save?} → validated Builder JSON
     public: '/custom-strategies/public',
     clonePublic: (strategyId: string) => `/custom-strategies/public/${id(strategyId)}/clone`,
   },
@@ -80,6 +81,7 @@ export const endpoints = {
     item: (backtestId: string) => `/backtests/${id(backtestId)}`, // GET result · DELETE cancel/delete
     trades: (backtestId: string) => `/backtests/${id(backtestId)}/trades`,
     tradesCsv: (backtestId: string) => `/backtests/${id(backtestId)}/trades.csv`,
+    audit: (backtestId: string) => `/backtests/${id(backtestId)}/audit`,
     compare: '/backtests/compare',
   },
   workspaces: {
@@ -202,6 +204,7 @@ export const endpoints = {
   ai: {
     chat: '/ai/chat', // POST {messages, language?, instrument_id?, triad_setup_id?, triad_at?} → reply (Gemini, docs/ai-chat.md)
     chatQuota: '/ai/chat/quota',
+    chatSuggestions: '/ai/chat/suggestions',
     predictions: '/predictions', // Page<PredictionRead> ?source=ai|strategy (docs/predictions.md)
     volatilityToday: '/ai/volatility/today', // ?instrument_id → today's expected move
     recommendations: '/me/recommendations', // [RecommendationRead] (docs/recommendations.md)
@@ -234,5 +237,21 @@ export const endpoints = {
     scopes: '/me/api-keys/scopes',
     item: (keyId: string) => `/me/api-keys/${id(keyId)}`, // PATCH / DELETE (revoke)
     usage: (keyId: string) => `/me/api-keys/${id(keyId)}/usage`,
+  },
+  apex: {
+    overview: '/apex/overview',
+    openSetups: '/apex/setups/open',
+    closedSetups: '/apex/setups/closed',
+    setup: (setupId: string) => `/apex/setups/${id(setupId)}`,
+    radar: '/apex/radar',
+    traderProfile: '/apex/trader-profile',
+    riskPreview: '/apex/risk-preview',
+    whatIf: '/apex/what-if',
+    adminHealth: '/admin/apex/health',
+    adminHealthEvaluate: '/admin/apex/health/evaluate',
+    adminHealthOverride: (pillar: string) => `/admin/apex/health/${id(pillar)}`,
+    adminChallengers: '/admin/apex/challengers',
+    adminChallengerPromote: (cid: string) => `/admin/apex/challengers/${id(cid)}/promote`,
+    adminChallengerRollback: (cid: string) => `/admin/apex/challengers/${id(cid)}/rollback`,
   },
 } as const;

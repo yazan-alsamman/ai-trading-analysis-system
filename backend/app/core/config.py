@@ -255,6 +255,15 @@ class Settings(BaseSettings):
     # TRIAD (docs/triad.md): the MT5 gold engine on the VPS pushes its events to
     # POST /triad/events. Off: that route answers 503 (the reads keep working)
     triad_enabled: bool = False
+    # GOLD APEX v5.06+ live platform vertical (/api/v1/apex/*): isolated alongside TRIAD.
+    # The Windows VPS sidecar pushes events via X-API-Key (apex:write).
+    apex_enabled: bool = True
+    apex_require_subscription: bool = True
+    apex_active_symbols: str = "XAUUSD"
+    apex_push_per_minute: int = 120
+    apex_heartbeat_stale_seconds: int = 180
+    apex_ai_timeout_seconds: float = 15.0
+    apex_explain_langs: str = "ar,en"
     # who reads the TRIAD setups and status (GET /triad/*): every logged-in user (true) or
     # admins only (false). The raw events (GET /admin/triad/events) are always admin-only
     triad_reads_for_all_users: bool = True
@@ -487,6 +496,15 @@ class Settings(BaseSettings):
     @property
     def post_role_set(self) -> frozenset[str]:
         return frozenset(r.strip() for r in self.post_roles.split(",") if r.strip())
+
+    @property
+    def apex_active_symbol_list(self) -> list[str]:
+        out = []
+        for item in self.apex_active_symbols.split(","):
+            sym = item.strip().upper().replace("/", "")
+            if sym and sym not in out:
+                out.append(sym)
+        return out or ["XAUUSD"]
 
     def backtest_quota(self, role: str) -> tuple[int, int]:
         """(concurrent queued + running, per UTC day; 0 = unlimited)."""
