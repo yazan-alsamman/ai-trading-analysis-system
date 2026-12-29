@@ -470,19 +470,7 @@ class GoldApexV506Engine:
                         if st.ny_med20_rng > 0.0
                         else 0.0
                     )
-                    r50_u = math.ceil(c / 50.0) * 50.0
-                    r50_d = math.floor(c / 50.0) * 50.0
-                    vw = st.vwap
-                    cands = [
-                        (st.ny_d_h - c) if sd > 0 else (c - st.ny_d_l),
-                        ((st.pdh - c) if sd > 0 else (c - st.pdl)) if st.has_pd else -1.0,
-                        (r50_u - c) if sd > 0 else (c - r50_d),
-                        (r50_u + 50.0 - c) if sd > 0 else (c - (r50_d - 50.0)),
-                        (vw - c) if sd > 0 else (c - vw),
-                    ]
-                    valid_c = [x for x in cands if x >= sld]
-                    d_min = min(valid_c) if valid_c else sld * 3.0
-                    tp1_d = max(sld, min(d_min, max(rem_room, sld)))
+                    tp1_d = st.round50_tp1_dist(side=sd, close=c, sl_dist=sld, rem_room=rem_room)
                     vec22 = st.build_22f_vector(
                         side=sd,
                         clk=clk,

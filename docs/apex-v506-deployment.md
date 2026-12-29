@@ -8,7 +8,7 @@ This guide covers deploying the isolated **GOLD APEX v5.06** platform vertical a
 
 ```text
 [Windows VPS]
-  ├── MT5 Terminal running GOLD_APEX_v5_06_LIVE_EA.ex5 (autonomous order execution)
+  ├── MT5 Terminal running TRIAD_v2_LIVE_EA.ex5 (autonomous order execution + decision log)
   └── apex-live-service (read-only MT5 + 19 LightGBM boosters + TreeSHAP + JSONL Outbox)
            │  HTTPS POST /api/v1/apex/events  (X-API-Key, scope: apex:write)
            ▼
@@ -98,7 +98,8 @@ Save the returned `key` value once — it is placed into `ai-service\apex_vps\.e
 
 ## 5. Windows VPS Setup (`apex-live-service` + MT5)
 
-1. Keep **`GOLD_APEX_v5_06_LIVE_EA.ex5`** running normally on the MT5 `XAUUSD` / `GOLD` chart (autonomous execution).
+1. Compile `ai-service/triad_v2/mql5/TRIAD_v2_LIVE_EA.mq5` in MetaEditor (keep the two `.mqh` model files beside it) and attach **`TRIAD_v2_LIVE_EA.ex5`** to the MT5 `XAUUSD` / `GOLD` chart, on a **demo account** first. Leave `InpWriteDecisionLog` and `InpDecisionLogCommon` set to `true`.
+   - It replaces `GOLD_APEX_v5_06_LIVE_EA`. Do not run both: they use the same magic numbers. The old EA writes no decision log, so with it the platform receives **no signals at all**.
 2. Copy `ai-service/` (or pull the repo) onto the Windows VPS and create a Python 3.12+ virtualenv:
 
 ```powershell
@@ -115,6 +116,10 @@ APEX_BACKEND_URL=https://triad.blog
 APEX_API_KEY=<key_from_step_4>
 APEX_ACTIVE_SYMBOLS=XAUUSD
 MT5_TERMINAL_PATH=C:\Program Files\FxPro - MetaTrader 5\terminal64.exe
+MT5_SERVER_TZ=Europe/Athens
+# Publish only what the EA really executed
+APEX_SIGNAL_SOURCE=ea_decision_log
+APEX_DECISION_LOG_PATH=C:\Users\Administrator\AppData\Roaming\MetaQuotes\Terminal\Common\Files\triad_v2_decisions.jsonl
 APEX_OUTBOX_PATH=C:\apex-live\data\apex_outbox.jsonl
 APEX_LOG_LEVEL=INFO
 ```
@@ -126,7 +131,19 @@ APEX_LOG_LEVEL=INFO
 ```
 
 5. Start live via `ai-service\apex_vps\start_apex_vps.bat` (or register it under **Windows Task Scheduler** / **NSSM** with auto-restart on failure).
+   - On its very first start the sidecar begins at the end of the existing decision log, so old decisions are not sent as new signals. Later restarts continue from where it stopped.
+   - Entry alerts older than 5 minutes are stored but never sent to users.
    - If the internet drops, events queue safely in `apex_outbox.jsonl` and flush idempotently with zero duplicates once connectivity returns.
+
+6. **Check that the decision log is being written** before you rely on the signals. The EA adds a line for each accepted or rejected entry, so the file appears after its first decision, not when the EA is attached:
+
+```powershell
+$log = "$env:APPDATA\MetaQuotes\Terminal\Common\Files\triad_v2_decisions.jsonl"
+Test-Path $log
+Get-Content $log -Tail 3
+```
+
+   The path must be the same as `APEX_DECISION_LOG_PATH` (use the Windows user that runs MT5). If MT5 shows a new trade and the file did not change, check that the attached EA is `TRIAD_v2_LIVE_EA` and that `InpWriteDecisionLog` is `true`.
 
 ---
 

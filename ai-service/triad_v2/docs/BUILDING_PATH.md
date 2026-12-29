@@ -81,12 +81,16 @@ execution**, **real FxPro 32pt & 40pt stress survival**, and **live account risk
 
 ---
 
-## Stage 4 — v6 22-Hypothesis Research Sprint & Blind 2026 Confirmation (`2026-12`)
+## Stage 4 — v6 22-Hypothesis Research Sprint on 2026 (`2026-12`)
+
+> **How to read `2026`:** it is out-of-sample for model training (trained up to 2025-12-31), but not
+> blind: 22 later ideas were also compared on it, and comments in the earlier EA generator already quote
+> `2026` results. The final test is the forward demo.
 
 - Tested **22 post-v5.06 improvement hypotheses** across 3 disciplined sprints (new exit tweaks,
   macro/cross-asset overlays, session trims, semi-annual & quarterly retraining cadences).
 - **Result**: Frozen `v5.06` (`<= 2025-12-31`) defeated every tweak AND defeated both semi-annual
-  (`SR 1.95`) and quarterly (`SR 2.22`) retraining on blind full-year `2026` (`SR 2.50`, `PF32 1.34`,
+  (`SR 1.95`) and quarterly (`SR 2.22`) retraining on full-year `2026` (`SR 2.50`, `PF32 1.34`,
   `PF40 1.31`, `MaxDD 8.76%`). Retraining faster added variance without adding OOS edge.
 - Multi-asset companion exploration (`#Japan225`, `#Germany40`, `WTI`, `USDJPY`) remained modular
   behind `APEX_ACTIVE_SYMBOLS` (default `XAUUSD` only).
@@ -107,10 +111,11 @@ Following an independent architectural and statistical code review (`PR #168 / #
   emit `triad_v2_decisions.jsonl` on every `ACCEPTED` & `REJECTED` decision, and wired `EaDecisionTailer`
   so subscriber `signal_detected` events come **exclusively** from verified EA executions (`0` unbacked
   signals).
-- **Phase 2 (Proof of Edge)**: Passed all 5 frozen scientific gates across `2020–2025` WF and blind
+- **Phase 2 (Proof of Edge)**: Passed all 5 frozen offline gates across `2020–2025` WF and
   `2026` at both `$0.27` and `$0.40` stress (see `PHASE2_PROOF_OF_EDGE_RESULT.md`).
 - **Phase 3 (Family Simplification)**: Grouped all 17 pillars into 5 orthogonal families; proved naive
-  DEV pillar pruning overfits blind `2026`, whereas **5-Family Causal Risk-Parity (`FAM_EQ_WT`)**
-  reduces drawdown and raises Calmar on **both** DEV (`16.17% -> 14.09%`) and blind `2026`
-  (`8.76% -> 8.40%`, `Sharpe 2.495 -> 2.635`), now built into `TRIAD_v2_LIVE_EA.mq5` alongside optional
+  DEV pillar pruning overfits `2026`, whereas **5-Family Causal Risk-Parity (`FAM_EQ_WT`)**
+  reduces drawdown and raises Calmar on **both** DEV (`16.17% -> 14.09%`) and `2026`
+  (`8.76% -> 8.40%`, `Sharpe 2.495 -> 2.635`), but it did not meet condition 1 of the gate (fewer
+  pillars or a family cap). It is an option in `TRIAD_v2_LIVE_EA.mq5`, off by default, alongside optional
   family concurrency caps (see `PHASE3_FAMILY_SIMPLIFICATION_RESULT.md`).

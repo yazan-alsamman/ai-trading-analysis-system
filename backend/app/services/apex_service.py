@@ -69,6 +69,8 @@ logger = logging.getLogger(__name__)
 OPEN_STATES = ("signalled", "open", "partial_be", "trailing")
 CORRELATION_WINDOW = timedelta(minutes=10)
 SIGNAL_EXPIRY_WINDOW = timedelta(minutes=15)
+# An entry alert older than this is history, not something a user can still act on.
+ENTRY_ALERT_MAX_AGE = timedelta(minutes=5)
 
 
 def _setup_signal_ts(row: ApexSetup) -> datetime:
@@ -82,6 +84,49 @@ def _setup_signal_ts(row: ApexSetup) -> datetime:
             pass
     ts = row.created_at
     return ts.replace(tzinfo=UTC) if ts.tzinfo is None else ts.astimezone(UTC)
+
+
+def _as_int(value: Any) -> int:
+    try:
+        return int(value or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _is_stale_entry(ts: datetime, now: datetime) -> bool:
+    ref = ts.replace(tzinfo=UTC) if ts.tzinfo is None else ts
+    return now - ref > ENTRY_ALERT_MAX_AGE
+
+
+def _link_trade_to_signal(
+    setup: ApexSetup,
+    *,
+    ticket: int | None,
+    mt5_setup_id: str,
+    entry: float,
+    sl: float,
+    ts: datetime,
+) -> None:
+    """Turn a published signal into the open MT5 trade it became, keeping signed slippage."""
+    ctx = dict(setup.context or {})
+    signal_entry = float(ctx.get("signal_entry_price") or setup.entry_price or 0.0)
+    ctx["mt5_ticket"] = ticket
+    ctx["mt5_setup_id"] = mt5_setup_id
+    if signal_entry > 0:
+        ctx.setdefault("signal_entry_price", signal_entry)
+    setup.context = ctx
+    setup.state = "open"
+    if entry > 0:
+        setup.entry_price = entry
+    if sl > 0:
+        setup.current_sl = sl
+    setup.opened_at = setup.opened_at or ts
+    if entry > 0 and signal_entry > 0:
+        spec = SYMBOL_SPECS.get(setup.symbol, SYMBOL_SPECS["XAUUSD"])
+        adverse_diff = (
+            (entry - signal_entry) if setup.direction == "buy" else (signal_entry - entry)
+        )
+        setup.slippage_pts = round(adverse_diff / spec.point, 1)
 
 
 async def _expire_stale_signals(session: AsyncSession, now: datetime | None = None) -> int:
@@ -438,7 +483,7 @@ async def _find_setup_for_event(
         ctx = row.context or {}
         if ctx.get("mt5_setup_id") == setup_id:
             return row
-        if ticket is not None and ctx.get("mt5_ticket") == ticket:
+        if ticket and ticket in (_as_int(ctx.get("mt5_ticket")), _as_int(ctx.get("ea_ticket"))):
             return row
 
     if correlate_recent_signal and pillar and direction:
@@ -447,10 +492,12 @@ async def _find_setup_for_event(
             ctx = row.context or {}
             row_ts = _setup_signal_ts(row)
             if (
-                row.state == "signalled"
+                row.state in ("signalled", "expired")
                 and row.pillar == pillar
                 and row.direction == direction
                 and ctx.get("mt5_ticket") is None
+                # A signal that names its own EA ticket belongs to that trade only
+                and not (ticket and _as_int(ctx.get("ea_ticket")))
                 and abs(ev_ts - row_ts) <= CORRELATION_WINDOW
             ):
                 return row
@@ -466,6 +513,7 @@ async def ingest_events(
     notifications + WebSocket live frames."""
     if not events:
         return IngestOutcome(0, 0, 0, 0)
+    ingest_now = datetime.now(UTC)
 
     # Deduplicate within the incoming batch (first occurrence wins)
     unique_events: list[ApexEventIn] = []
@@ -601,7 +649,18 @@ async def ingest_events(
                 multi_tp=multi_tp,
                 langs=explain_langs,
             )
-            setup = await session.get(ApexSetup, setup_id)
+            # The trade itself can arrive just before its signal: then complete that same setup
+            ea_ticket = _as_int((d.get("context") or {}).get("ea_ticket"))
+            setup = await _find_setup_for_event(
+                session,
+                setup_id=setup_id,
+                symbol=sym,
+                pillar=pillar,
+                direction=direction,
+                ts=ev.ts,
+                ticket=ea_ticket or None,
+            )
+            already_open = setup is not None and setup.setup_id != setup_id
             if setup is None:
                 setup = ApexSetup(
                     setup_id=setup_id,
@@ -648,8 +707,23 @@ async def ingest_events(
                 setup.shap_why = shap_why or setup.shap_why
                 setup.explanation_ar = expls.get("ar") or setup.explanation_ar
                 setup.explanation_en = expls.get("en") or setup.explanation_en
+                if already_open:
+                    setup.percentile_score = pct_score
+                    setup.threshold = thresh
+                    setup.conviction_mult = float(d.get("conviction_mult") or 1.0)
+                    setup.sl_taper_applied = bool(d.get("sl_taper_applied"))
+                    setup.tp_price = setup.tp_price or d.get("tp_price")
+                    setup.partial_tp1_price = d.get("partial_tp1_price")
+                    setup.context = {**dict(d.get("context") or {}), **(setup.context or {})}
             setups_upserted += 1
-            notify_triggers.append((ev, setup, "signal_detected", {}))
+            if setup.state == "signalled" and _is_stale_entry(ev.ts, ingest_now):
+                setup.state = "expired"
+                setup.updates = [
+                    *(setup.updates or []),
+                    {"kind": "signal_expired", "ts": ingest_now.isoformat()},
+                ]
+            if not already_open and not _is_stale_entry(ev.ts, ingest_now):
+                notify_triggers.append((ev, setup, "signal_detected", {}))
             ws_frames.append(
                 {
                     "type": "apex_setup",
@@ -679,7 +753,7 @@ async def ingest_events(
                 ticket=ticket,
                 correlate_recent_signal=True,
             )
-            correlated_existing = setup is not None and setup.state == "signalled"
+            correlated_existing = setup is not None and setup.state in ("signalled", "expired")
             if setup is None:
                 multi_tp = build_multi_tp_plan_dict(
                     symbol=sym,
@@ -731,27 +805,9 @@ async def ingest_events(
                 )
                 session.add(setup)
             else:
-                ctx = dict(setup.context or {})
-                signal_entry = float(ctx.get("signal_entry_price") or setup.entry_price or 0.0)
-                ctx["mt5_ticket"] = ticket
-                ctx["mt5_setup_id"] = setup_id
-                if signal_entry > 0:
-                    ctx.setdefault("signal_entry_price", signal_entry)
-                setup.context = ctx
-                setup.state = "open"
-                if entry > 0:
-                    setup.entry_price = entry
-                if sl > 0:
-                    setup.current_sl = sl
-                setup.opened_at = setup.opened_at or ev.ts
-                if entry > 0 and signal_entry > 0:
-                    spec = SYMBOL_SPECS.get(sym, SYMBOL_SPECS["XAUUSD"])
-                    adverse_diff = (
-                        (entry - signal_entry)
-                        if setup.direction == "buy"
-                        else (signal_entry - entry)
-                    )
-                    setup.slippage_pts = round(adverse_diff / spec.point, 1)
+                _link_trade_to_signal(
+                    setup, ticket=ticket, mt5_setup_id=setup_id, entry=entry, sl=sl, ts=ev.ts
+                )
                 setup.updates = [
                     *(setup.updates or []),
                     {
@@ -764,7 +820,7 @@ async def ingest_events(
                 ]
             setups_upserted += 1
             # Avoid duplicate Telegram burst if we already sent signal_detected seconds ago
-            if not correlated_existing:
+            if not correlated_existing and not _is_stale_entry(ev.ts, ingest_now):
                 notify_triggers.append((ev, setup, "trade_opened", {}))
             ws_frames.append(
                 {
@@ -790,7 +846,7 @@ async def ingest_events(
                 direction=d.get("direction"),
                 ts=ev.ts,
                 ticket=ticket,
-                correlate_recent_signal=False,
+                correlate_recent_signal=update_kind == "be_pyramid_added",
             )
             if setup is None:
                 entry = float(d.get("entry_price") or d.get("current_price") or 0.0)
@@ -811,6 +867,16 @@ async def ingest_events(
                     opened_at=ev.ts,
                 )
                 session.add(setup)
+
+            elif update_kind == "be_pyramid_added" and setup.state in ("signalled", "expired"):
+                _link_trade_to_signal(
+                    setup,
+                    ticket=ticket,
+                    mt5_setup_id=setup_id,
+                    entry=float(d.get("entry_price") or 0.0),
+                    sl=float(d.get("sl") or 0.0),
+                    ts=ev.ts,
+                )
 
             if update_kind == "tp1_partial_closed":
                 setup.state = "partial_be"

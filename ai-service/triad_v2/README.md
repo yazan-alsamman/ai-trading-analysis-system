@@ -17,9 +17,13 @@ execution choices, personalized Trader DNA Risk Fit, and Phase-1 single-source E
 ## Executive Proof-of-Edge Summary (Verified Phase 2 Results)
 
 All models, `rp25_weight_2026` frequency-parity weights, and `calibration_2026.json` buffers are
-strictly frozen at `<= 2025-12-31` (zero peeking into 2026).
+strictly frozen at `<= 2025-12-31`.
 
-| Metric | DEV Walk-Forward (`2020–2025`, 6y) | Blind OOS (`2026-01-01 -> 2026-12-29`) |
+> **How to read `2026`:** it is out-of-sample for model training (trained up to 2025-12-31), but not
+> blind: 22 later ideas were also compared on it, and comments in the earlier EA generator already quote
+> `2026` results. The final test is the forward demo.
+
+| Metric | DEV Walk-Forward (`2020–2025`, 6y) | OOS (`2026-01-01 -> 2026-12-29`) |
 | --- | ---: | ---: |
 | **Trades** (governed 17P) | `7,334` | `1,614` |
 | **Profit Factor (`$0.27` / FxPro `32pt` / `$0.40` Stress)** | `1.377` / `1.309` / `1.253` | `1.352` / `1.338` / `1.314` |
@@ -28,8 +32,8 @@ strictly frozen at `<= 2025-12-31` (zero peeking into 2026).
 | **Calmar Ratio (`$0.27` / FxPro `32pt` / `$0.40`)** | `4.80` / `3.28` / `1.92` | `8.81` / `8.16` / `7.46` |
 | **Without Top-10 Best Days (`$0.27` / `$0.40`)** | `+250.2%` (`DayPF 1.468`) / `+148.3%` (`1.266`) | `+10.63%` (`DayPF 1.116`) / `+5.31%` (`1.057`) |
 | **vs 200-Seed Matched-Hour Random Entry (`$0.27` & `$0.40`)** | **`+0.126R` excess (`p = 0.005`, 200/200)** | **`+0.088R` excess (`p = 0.005`, 200/200)** |
-| **AI Filter Ablation (12 AI Pillars: AI vs Raw Rule @ `$0.27`)** | `PF 1.379` vs `1.095` (`+0.0868R` lift) | `PF 1.307` vs `1.246` (`+0.0117R` lift, `-64%` noise) |
-| **Phase-3 Upgrade (`FULL_17P + FAM_EQ_WT`, 5-Family Parity)** | DD `16.17% -> 14.09%`, Calmar `3.28 -> 3.46`, SR40 `1.689 -> 1.730` | DD `8.76% -> 8.40%`, SR32 `2.495 -> 2.635`, Calmar `8.16 -> 8.53` |
+| **AI Filter Ablation (12 AI Pillars: AI vs Raw Rule @ `$0.27`)** | `PF 1.379` vs `1.095` (`+0.0868R` lift) | `PF 1.307` vs `1.246` (`+0.0117R`, small; 5 of 12 pillars worse with AI) |
+| **Phase-3 option, off by default (`FULL_17P + FAM_EQ_WT`; lower drawdown, but did not meet gate condition 1)** | DD `16.17% -> 14.09%`, Calmar `3.28 -> 3.46`, SR40 `1.689 -> 1.730` | DD `8.76% -> 8.40%`, SR32 `2.495 -> 2.635`, Calmar `8.16 -> 8.53` |
 
 ---
 
@@ -69,7 +73,7 @@ ai-service/triad_v2/
     ├── phase2_head_to_head_corr.csv               # Daily correlation matrix across engines
     ├── phase3_loo_dev.csv                         # 17-pillar Leave-One-Out marginal contribution (DEV)
     ├── phase3_family_corr.csv                     # 5-family daily correlation matrix
-    ├── phase3_family_candidates_dev_and_2026.csv  # 8 Phase-3 simplification candidates (DEV & blind 2026)
+    ├── phase3_family_candidates_dev_and_2026.csv  # 8 Phase-3 simplification candidates (DEV & 2026)
     ├── phase3_round50_ny_open.csv                 # Dedicated $50 Round-Number Magnet NY Open audit
     └── v5_history/                                # Historical v5 stage summary CSVs
 ```
