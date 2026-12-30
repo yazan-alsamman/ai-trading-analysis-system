@@ -11,6 +11,7 @@ import { TableRegion, Td, Th } from '@/components/ui/Table';
 import type { IndicatorDefinition } from '@/domain/marketExtras';
 import { BACKEND_TIMEFRAMES, isBackendTimeframe, type BackendInstrument, type BackendTimeframe, type StrategyParams } from '@/domain/strategies';
 import { SeriesChart, type SeriesLine } from '@/features/chart/SeriesChart';
+import { tr } from '@/lib/i18n';
 import { useResource } from '@/hooks/useResource';
 import { formatNumber } from '@/lib/format';
 import { ParamFields } from './ParamFields';
@@ -67,9 +68,9 @@ export function IndicatorLabSection({ instruments }: { instruments: readonly Bac
 
   const run = () => {
     const limit = Number(bars);
-    if (!Number.isInteger(limit) || limit < 10 || limit > MAX_BARS) return setError(`Bars: a whole number from 10 to ${MAX_BARS}.`);
-    if (!chosenInstrument) return setError('Choose an instrument.');
-    if (picks.length === 0) return setError('Add at least one indicator.');
+    if (!Number.isInteger(limit) || limit < 10 || limit > MAX_BARS) return setError(tr('Bars: a whole number from 10 to {0}.', [MAX_BARS]));
+    if (!chosenInstrument) return setError(tr('Choose an instrument.'));
+    if (picks.length === 0) return setError(tr('Add at least one indicator.'));
     let ok = true;
     const parsed = picks.map((p) => {
       const { params, errors } = parseParams(p.def.params, p.draft);
@@ -77,14 +78,14 @@ export function IndicatorLabSection({ instruments }: { instruments: readonly Bac
       return { pick: { ...p, errors }, params };
     });
     setPicks(parsed.map((x) => x.pick));
-    if (!ok) return setError('Fix the highlighted parameters.');
+    if (!ok) return setError(tr('Fix the highlighted parameters.'));
     setError(null);
     setRequest({ instrumentId: chosenInstrument, timeframe, limit, indicators: parsed.map((x) => ({ name: x.pick.def.name, params: x.params })) });
   };
 
   return (
     <div className="flex flex-col gap-5">
-      <Panel title="Compute on the server" meta={<span>Indicators from the backend’s library, on the backend’s candles</span>}>
+      <Panel title={tr('Compute on the server')} meta={<span>{tr('Indicators from the backend’s library, on the backend’s candles')}</span>}>
         <form
           noValidate
           className="flex flex-col gap-4"
@@ -94,7 +95,7 @@ export function IndicatorLabSection({ instruments }: { instruments: readonly Bac
           }}
         >
           <div className="grid gap-3 sm:grid-cols-[1fr_140px_120px]">
-            <Field label="Instrument">
+            <Field label={tr('Instrument')}>
               {({ id }) => (
                 <Select id={id} value={chosenInstrument} onChange={(e) => setInstrumentId(e.target.value)} disabled={!active.length}>
                   {active.map((i) => (
@@ -105,7 +106,7 @@ export function IndicatorLabSection({ instruments }: { instruments: readonly Bac
                 </Select>
               )}
             </Field>
-            <Field label="Timeframe">
+            <Field label={tr('Timeframe')}>
               {({ id }) => (
                 <Select
                   id={id}
@@ -122,13 +123,13 @@ export function IndicatorLabSection({ instruments }: { instruments: readonly Bac
                 </Select>
               )}
             </Field>
-            <Field label="Bars" hint={`Up to ${MAX_BARS}`}>
+            <Field label={tr('Bars')} hint={tr('Up to {0}', [MAX_BARS])}>
               {({ id, describedBy }) => <Input id={id} aria-describedby={describedBy} type="number" min={10} max={MAX_BARS} value={bars} onChange={(e) => setBars(e.target.value)} />}
             </Field>
           </div>
 
           <div className="flex flex-wrap items-end gap-2">
-            <Field label="Indicator" className="w-full sm:w-72">
+            <Field label={tr('Indicator')} className="w-full sm:w-72">
               {({ id }) => (
                 <Select id={id} value={chosenAdd} onChange={(e) => setAdding(e.target.value)} disabled={!catalog.data?.length}>
                   {(catalog.data ?? []).map((d) => (
@@ -139,9 +140,7 @@ export function IndicatorLabSection({ instruments }: { instruments: readonly Bac
                 </Select>
               )}
             </Field>
-            <Button icon={Plus} onClick={add} disabled={!catalog.data?.length || picks.length >= MAX_INDICATORS}>
-              Add indicator
-            </Button>
+            <Button icon={Plus} onClick={add} disabled={!catalog.data?.length || picks.length >= MAX_INDICATORS}>{tr('Add indicator')}</Button>
             <span className="text-xs text-fg-3">
               {picks.length}/{MAX_INDICATORS}
             </span>
@@ -151,17 +150,15 @@ export function IndicatorLabSection({ instruments }: { instruments: readonly Bac
             <fieldset key={p.key} className="rounded-md border border-line p-3">
               <legend className="flex items-center gap-2 px-1 text-sm font-medium text-fg">
                 {p.def.title}
-                <Badge>{p.def.placement === 'overlay' ? 'On price' : 'Own pane'}</Badge>
-                <IconButton icon={X} size="sm" label={`Remove ${p.def.title}`} onClick={() => setPicks((list) => list.filter((x) => x.key !== p.key))} tooltipSide="left" />
+                <Badge>{p.def.placement === 'overlay' ? tr('On price') : tr('Own pane')}</Badge>
+                <IconButton icon={X} size="sm" label={tr('Remove {0}', [p.def.title])} onClick={() => setPicks((list) => list.filter((x) => x.key !== p.key))} tooltipSide="left" />
               </legend>
               <ParamFields specs={p.def.params} draft={p.draft} errors={p.errors} onChange={(draft) => setPicks((list) => list.map((x) => (x.key === p.key ? { ...x, draft } : x)))} />
             </fieldset>
           ))}
 
           <FormError message={error} />
-          <Button type="submit" variant="primary" icon={Play} className="self-start" disabled={!instruments}>
-            Compute
-          </Button>
+          <Button type="submit" variant="primary" icon={Play} className="self-start" disabled={!instruments}>{tr('Compute')}</Button>
         </form>
         {request && (
           <div className="mt-5">
@@ -170,23 +167,23 @@ export function IndicatorLabSection({ instruments }: { instruments: readonly Bac
         )}
       </Panel>
 
-      <Panel title="Indicator library" meta={catalog.data && <span>{catalog.data.length} indicators</span>} flush>
+      <Panel title={tr('Indicator library')} meta={catalog.data && <span>{tr('{0} indicators', [catalog.data.length])}</span>} flush>
         {catalog.status === 'loading' ? (
-          <Loading label="Loading the indicator library">
+          <Loading label={tr('Loading the indicator library')}>
             <SkeletonRows rows={4} className="p-4" />
           </Loading>
         ) : catalog.status === 'error' && !catalog.data ? (
           <ErrorState error={catalog.error} onRetry={catalog.reload} compact />
         ) : (
-          <TableRegion label="Indicator library">
+          <TableRegion label={tr('Indicator library')}>
             <thead>
               <tr>
-                <Th>Indicator</Th>
-                <Th>Category</Th>
-                <Th>Placement</Th>
-                <Th>Parameters (default, range)</Th>
-                <Th>Outputs</Th>
-                <Th numeric>Warm-up bars</Th>
+                <Th>{tr('Indicator')}</Th>
+                <Th>{tr('Category')}</Th>
+                <Th>{tr('Placement')}</Th>
+                <Th>{tr('Parameters (default, range)')}</Th>
+                <Th>{tr('Outputs')}</Th>
+                <Th numeric>{tr('Warm-up bars')}</Th>
               </tr>
             </thead>
             <tbody>
@@ -194,7 +191,7 @@ export function IndicatorLabSection({ instruments }: { instruments: readonly Bac
                 <tr key={d.name}>
                   <Td className="font-medium">{d.title}</Td>
                   <Td>{d.category}</Td>
-                  <Td>{d.placement === 'overlay' ? 'On price' : 'Own pane'}</Td>
+                  <Td>{d.placement === 'overlay' ? tr('On price') : tr('Own pane')}</Td>
                   <Td className="whitespace-normal text-fg-2">{paramSummary(d)}</Td>
                   <Td className="whitespace-normal">{d.outputs.join(', ')}</Td>
                   <Td numeric>{d.lookback === null ? '—' : formatNumber(d.lookback)}</Td>
@@ -232,29 +229,28 @@ function ComputeResult({ request, instruments }: { request: ComputeRequest; inst
 
   if (res.status === 'loading')
     return (
-      <Loading label="Computing indicators">
+      <Loading label={tr('Computing indicators')}>
         <Skeleton className="h-80 w-full" />
       </Loading>
     );
-  if (res.status === 'error' || !res.data) return <ErrorState error={res.error} onRetry={res.reload} title="Could not compute these indicators" compact />;
+  if (res.status === 'error' || !res.data) return <ErrorState error={res.error} onRetry={res.reload} title={tr('Could not compute these indicators')} compact />;
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2 text-xs text-fg-3">
-        <SourceTag kind="historical" label="Computed by the server" detail="Indicator values computed by the backend on its stored candles, with the warm-up history loaded automatically." />
+        <SourceTag kind="historical" label={tr('Computed by the server')} detail={tr('Indicator values computed by the backend on its stored candles, with the warm-up history loaded automatically.')} />
         <span>
-          {instrument?.symbol ?? 'Instrument'} · {request.timeframe} · {request.limit} bars
-        </span>
+          {tr('{0} · {1} · {2} bars', [instrument?.symbol ?? tr('Instrument'), request.timeframe, request.limit])}</span>
       </div>
       {candles && candles.length > 0 ? (
         <SeriesChart
-          label={`${instrument?.symbol ?? 'Instrument'} ${request.timeframe} candles with ${request.indicators.map((i) => i.name).join(', ')} computed by the server`}
+          label={tr('{0} {1} candles with {2} computed by the server', [instrument?.symbol ?? tr('Instrument'), request.timeframe, request.indicators.map((i) => i.name).join(', ')])}
           candles={candles}
           lines={lines}
           precision={instrument?.pricePrecision ?? 2}
           height={Math.min(560, 320 + 120 * new Set(lines.map((l) => l.pane)).size)}
         />
       ) : (
-        <EmptyState compact title="No candles" description="The backend has no candles for this instrument and timeframe yet." />
+        <EmptyState compact title={tr('No candles')} description={tr('The backend has no candles for this instrument and timeframe yet.')} />
       )}
     </div>
   );

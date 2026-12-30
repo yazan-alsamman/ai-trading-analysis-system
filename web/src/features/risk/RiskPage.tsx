@@ -8,6 +8,7 @@ import { SourceTag } from '@/components/ui/SourceTag';
 import { getInstrument, isInstrumentSymbol } from '@/domain/instruments';
 import { isTimeframe } from '@/domain/market';
 import { computeTradeRisk, evaluateLimits, planFromOpportunity, remainingRiskCapacity, worstStatus, type LimitId } from '@/domain/risk';
+import { tr } from '@/lib/i18n';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { cn } from '@/lib/cn';
 import { formatMoney, formatPct, formatPrice } from '@/lib/format';
@@ -69,7 +70,7 @@ function Cell({ label, children, hint, className }: { label: string; children: R
 }
 
 export function RiskPage() {
-  usePageTitle('Capital & risk');
+  usePageTitle(tr('Capital & risk'));
   const services = useServices();
   const { prefs, activeWorkspace } = usePreferences();
   const profile = prefs.riskProfile;
@@ -124,24 +125,23 @@ export function RiskPage() {
     <Page>
       <PageHeader
         {...(services.source === 'demo' ? { eyebrow: '04 · Risk management' } : {})}
-        title="Capital & risk"
-        meta={<SourceTag kind="user" label={services.source === 'api' ? 'Your inputs · saved to your account' : 'Your inputs · saved in this browser'} />}
-        description="Turn a plan into money: position size from your capital and stop-loss, and every limit checked before you decide. Nothing here places an order."
+        title={tr('Capital & risk')}
+        meta={<SourceTag kind="user" label={services.source === 'api' ? tr('Your inputs · saved to your account') : tr('Your inputs · saved in this browser')} />}
+        description={tr('Turn a plan into money: position size from your capital and stop-loss, and every limit checked before you decide. Nothing here places an order.')}
         actions={
           <Link to={assistantHref} className={buttonClasses({ variant: 'secondary' })}>
-            <Bot aria-hidden className="size-4" /> Ask the assistant
-          </Link>
+            <Bot aria-hidden className="size-4" />{' '}{tr('Ask the assistant')}</Link>
         }
       />
 
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-5">
-        <Cell label="Account capital" hint={profile.capital ? profile.currency : 'Set it in your profile'}>
-          {profile.capital ? formatMoney(profile.capital, profile.currency) : <span className="text-fg-3">Not set</span>}
+        <Cell label={tr('Account capital')} hint={profile.capital ? profile.currency : tr('Set it in your profile')}>
+          {profile.capital ? formatMoney(profile.capital, profile.currency) : <span className="text-fg-3">{tr('Not set')}</span>}
         </Cell>
-        <Cell label="Max risk per trade" hint={profile.capital ? formatMoney((profile.capital * profile.maxRiskPerTradePct) / 100, profile.currency) : '—'}>
+        <Cell label={tr('Max risk per trade')} hint={profile.capital ? formatMoney((profile.capital * profile.maxRiskPerTradePct) / 100, profile.currency) : '—'}>
           {formatPct(profile.maxRiskPerTradePct)}
         </Cell>
-        <Cell label="Remaining permitted risk" hint={capacity ? `Bound by your ${BINDING_LABEL[capacity.binding]}` : 'Needs capital'} className="col-span-2 lg:col-span-1">
+        <Cell label={tr('Remaining permitted risk')} hint={capacity ? tr('Bound by your {0}', [tr(BINDING_LABEL[capacity.binding])]) : tr('Needs capital')} className="col-span-2 lg:col-span-1">
           {capacity ? (
             <span className={capacity.money === 0 ? 'text-danger' : undefined}>
               {formatMoney(capacity.money, profile.currency)} <span className="text-sm text-fg-3">· {formatPct(capacity.pctOfCapital)}</span>
@@ -150,17 +150,17 @@ export function RiskPage() {
             <span className="text-fg-3">—</span>
           )}
         </Cell>
-        <Cell label="Open positions" hint="Reported by you">
+        <Cell label={tr('Open positions')} hint={tr('Reported by you')}>
           {profile.openPositions} <span className="text-sm text-fg-3">/ {profile.maxOpenPositions}</span>
         </Cell>
-        <Cell label="This plan" hint={overall ? (tradeRisk !== null ? 'Against all limits' : 'Current usage') : 'Needs capital'}>
+        <Cell label={tr('This plan')} hint={overall ? (tradeRisk !== null ? tr('Against all limits') : tr('Current usage')) : tr('Needs capital')}>
           {overall ? (
             <span className={cn('inline-flex items-center gap-1.5 font-sans text-base', STATUS_META[overall].text)}>
               {(() => {
                 const Icon = STATUS_META[overall].icon;
                 return <Icon aria-hidden className="size-4" />;
               })()}
-              {STATUS_META[overall].label}
+              {tr(STATUS_META[overall].label)}
             </span>
           ) : (
             <span className="text-fg-3">—</span>
@@ -173,9 +173,7 @@ export function RiskPage() {
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
         <div className="flex min-w-0 flex-col gap-5">
           <section aria-labelledby="planner-title" className="rounded-xl border border-line bg-surface p-4 sm:p-5">
-            <h2 id="planner-title" className="mb-4 text-md font-semibold text-fg">
-              Plan a trade
-            </h2>
+            <h2 id="planner-title" className="mb-4 text-md font-semibold text-fg">{tr('Plan a trade')}</h2>
             <TradePlanner
               state={state}
               onChange={update}
@@ -203,10 +201,8 @@ export function RiskPage() {
 
           <section aria-labelledby="limits-title" className="rounded-xl border border-line bg-surface p-4 sm:p-5">
             <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="limits-title" className="text-md font-semibold text-fg">
-                Limit check
-              </h2>
-              <p className="text-xs text-fg-3">{tradeRisk !== null ? 'Worst case: this trade and every open position hit their stops.' : 'Current usage. Plan a trade to see its effect.'}</p>
+              <h2 id="limits-title" className="text-md font-semibold text-fg">{tr('Limit check')}</h2>
+              <p className="text-xs text-fg-3">{tradeRisk !== null ? tr('Worst case: this trade and every open position hit their stops.') : tr('Current usage. Plan a trade to see its effect.')}</p>
             </div>
             {limits ? (
               <div className="grid gap-x-8 gap-y-5 md:grid-cols-2">
@@ -215,25 +211,20 @@ export function RiskPage() {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-fg-2">Enter your account capital in the profile to evaluate limits. The platform never assumes a balance.</p>
+              <p className="text-sm text-fg-2">{tr('Enter your account capital in the profile to evaluate limits. The platform never assumes a balance.')}</p>
             )}
           </section>
         </div>
 
         {/* First step for a new user: on narrow screens the profile comes first until capital is set. */}
         <section aria-labelledby="profile-title" className={cn('rounded-xl border border-line bg-surface px-4 pt-4 sm:px-5 sm:pt-5', !profile.capital && 'order-first xl:order-none')}>
-          <h2 id="profile-title" className="mb-4 text-md font-semibold text-fg">
-            Your risk profile
-          </h2>
+          <h2 id="profile-title" className="mb-4 text-md font-semibold text-fg">{tr('Your risk profile')}</h2>
           <ProfileForm onSave={save} />
         </section>
       </div>
 
       <p className="flex items-start gap-2 text-xs text-fg-3">
-        <ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-        Decision support only. Results depend on the values you enter and assume the stop is filled at its price; gaps and slippage can make real losses larger. This
-        platform never places, sizes or closes real orders.
-      </p>
+        <ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0" />{tr('Decision support only. Results depend on the values you enter and assume the stop is filled at its price; gaps and slippage can make real losses larger. This platform never places, sizes or closes real orders.')}</p>
     </Page>
   );
 }

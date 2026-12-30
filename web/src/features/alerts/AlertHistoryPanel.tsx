@@ -4,6 +4,7 @@ import { appEvents } from '@/app/events';
 import { Panel } from '@/components/ui/Panel';
 import { EmptyState, ErrorState, Loading, SkeletonRows } from '@/components/ui/StateViews';
 import { TableRegion, Td, Th } from '@/components/ui/Table';
+import { tr } from '@/lib/i18n';
 import { useResource } from '@/hooks/useResource';
 import { formatDateTime, formatNumber, formatPct, MISSING } from '@/lib/format';
 
@@ -26,26 +27,26 @@ export function AlertHistoryPanel() {
 
   return (
     <div id="history" className="scroll-mt-4">
-      <Panel title="Trigger history" meta={<span>Alerts that fired on the server, newest first</span>} flush>
+      <Panel title={tr('Trigger history')} meta={<span>{tr('Alerts that fired on the server, newest first')}</span>} flush>
         {history.status === 'loading' ? (
-          <Loading label="Loading alert history">
+          <Loading label={tr('Loading alert history')}>
             <SkeletonRows rows={3} className="p-4" />
           </Loading>
         ) : history.status === 'error' && !history.data ? (
           <ErrorState error={history.error} onRetry={history.reload} compact />
         ) : (history.data?.length ?? 0) === 0 ? (
-          <EmptyState compact title="No alert has fired yet" description="When the price reaches one of your alert levels, the trigger is recorded here." />
+          <EmptyState compact title={tr('No alert has fired yet')} description={tr('When the price reaches one of your alert levels, the trigger is recorded here.')} />
         ) : (
-          <TableRegion label="Alert trigger history">
+          <TableRegion label={tr('Alert trigger history')}>
             <thead>
               <tr>
-                <Th>Time</Th>
-                <Th>Instrument</Th>
-                <Th>Condition</Th>
-                <Th numeric>Level</Th>
-                <Th numeric>Price</Th>
-                <Th numeric>Change</Th>
-                <Th>Note</Th>
+                <Th>{tr('Time')}</Th>
+                <Th>{tr('Instrument')}</Th>
+                <Th>{tr('Condition')}</Th>
+                <Th numeric>{tr('Level')}</Th>
+                <Th numeric>{tr('Price')}</Th>
+                <Th numeric>{tr('Change')}</Th>
+                <Th>{tr('Note')}</Th>
               </tr>
             </thead>
             <tbody>

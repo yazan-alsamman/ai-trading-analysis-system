@@ -1,3 +1,5 @@
+import { tr } from '@/lib/i18n';
+
 /**
  * One error type for every data operation, so UI code handles failures the
  * same way whether data came from the demo layer or the backend.
@@ -54,32 +56,32 @@ export function isAbort(error: unknown): boolean {
 
 /** Plain-language message for display. Never exposes stack traces or raw bodies. */
 export function userMessage(error: unknown): string {
-  if (!isApiError(error)) return 'Something went wrong. Please try again.';
+  if (!isApiError(error)) return tr('Something went wrong. Please try again.');
   switch (error.kind) {
     case 'network':
-      return 'Could not reach the server. Check your connection and try again.';
+      return tr('Could not reach the server. Check your connection and try again.');
     case 'timeout':
-      return 'The server took too long to respond. Please try again.';
+      return tr('The server took too long to respond. Please try again.');
     case 'aborted':
-      return 'The request was cancelled.';
+      return tr('The request was cancelled.');
     case 'unauthorized':
-      return 'Your session has expired. Please sign in again.';
+      return tr('Your session has expired. Please sign in again.');
     case 'forbidden':
       // The backend explains why (e.g. chat needs a subscription); its 4xx details are user-facing.
-      return error.message || 'Your account does not have access to this.';
+      return tr(error.message) || tr('Your account does not have access to this.');
     case 'not_found':
-      return 'The requested item could not be found.';
+      return tr('The requested item could not be found.');
     case 'validation':
-      return error.message || 'Some fields need attention.';
+      return tr(error.message) || tr('Some fields need attention.');
     case 'conflict':
-      return error.message || 'This conflicts with existing data.';
+      return tr(error.message) || tr('This conflicts with existing data.');
     case 'rate_limited':
-      return 'Too many requests. Please wait a moment and try again.';
+      return tr('Too many requests. Please wait a moment and try again.');
     case 'server':
-      return 'The server encountered an error. Please try again shortly.';
+      return tr('The server encountered an error. Please try again shortly.');
     case 'contract':
-      return 'The server returned data in an unexpected format. The issue has been logged.';
+      return tr('The server returned data in an unexpected format. The issue has been logged.');
     case 'not_available':
-      return error.message || 'This feature needs a backend service that is not connected yet.';
+      return tr(error.message) || tr('This feature needs a backend service that is not connected yet.');
   }
 }

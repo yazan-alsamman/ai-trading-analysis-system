@@ -2,14 +2,14 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { settle, useTheme, type Theme } from './fixtures';
 
-/** Signal BS Detector (demo mode): full preset flow, bilingual RTL toggle, and WCAG 2.1 AA in both themes. */
+/** Signal BS Detector (demo mode): full preset flow, and WCAG 2.1 AA in both themes. */
 
-test('signal detector: sidebar link, quick tests, verdicts and the Arabic RTL result', async ({ page }) => {
+test('signal detector: sidebar link, quick tests, verdicts', async ({ page }) => {
   await useTheme(page, 'dark');
   await page.goto('/overview');
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Signal detector' }).click();
   await expect(page).toHaveURL(/\/signal-detector$/);
-  await expect(page.getByRole('heading', { name: 'Signal BS Detector', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Signal detector', level: 1 })).toBeVisible();
 
   await page.getByRole('button', { name: '800-pt SL vs 15-pt TP trap' }).click();
   await expect(page.getByText('Likely a misleading trap', { exact: true })).toBeVisible();
@@ -18,12 +18,9 @@ test('signal detector: sidebar link, quick tests, verdicts and the Arabic RTL re
 
   await page.getByRole('button', { name: 'Pro 1:3 RR setup' }).click();
   await expect(page.getByText('Professional setup', { exact: true })).toBeVisible();
-  await page.getByRole('radio', { name: 'العربية' }).click();
-  await expect(page.getByText('إعداد احترافي', { exact: true })).toBeVisible();
-  await expect(page.locator('[lang="ar"][dir="rtl"]')).toBeVisible();
 
   await page.getByRole('button', { name: 'Pure VIP scam ad' }).click();
-  await expect(page.getByText('على الأرجح فخ مضلل', { exact: true })).toBeVisible();
+  await expect(page.getByText('Likely a misleading trap', { exact: true })).toBeVisible();
 });
 
 for (const theme of ['light', 'dark'] as Theme[]) {

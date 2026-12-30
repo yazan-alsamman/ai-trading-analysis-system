@@ -49,7 +49,7 @@ export function Popover({ trigger, children, align = 'start', className, label, 
           className={cn(
             'absolute top-full z-40 mt-1.5 min-w-56 rounded-lg border border-line-strong bg-raised shadow-float',
             padded && 'p-1.5',
-            align === 'end' ? 'right-0' : 'left-0',
+            align === 'end' ? 'end-0' : 'start-0',
             className,
           )}
         >

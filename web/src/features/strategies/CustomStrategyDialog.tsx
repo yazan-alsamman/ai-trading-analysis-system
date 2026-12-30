@@ -8,6 +8,7 @@ import { Field, FormError, Input, Select, Textarea } from '@/components/ui/Form'
 import { ErrorState, Loading, SkeletonRows } from '@/components/ui/StateViews';
 import type { CustomStrategy, CustomStrategyKind, DefinitionIssue, DefinitionValidation, StrategyVisibility } from '@/domain/strategies';
 import { canPublishStrategy } from '@/domain/user';
+import { tr, trx } from '@/lib/i18n';
 import { useResource } from '@/hooks/useResource';
 import { formatNumber } from '@/lib/format';
 import { isApiError } from '@/services/errors';
@@ -52,8 +53,8 @@ export function CustomStrategyDialog({
       open={target !== null}
       onClose={onClose}
       size="lg"
-      title={target?.id ? 'Edit custom strategy' : 'New custom strategy'}
-      description="Rules are data, never code: the server validates the definition and evaluates it on closed bars only."
+      title={target?.id ? tr('Edit custom strategy') : tr('New custom strategy')}
+      description={tr('Rules are data, never code: the server validates the definition and evaluates it on closed bars only.')}
     >
       {target && (target.id ? <EditLoader id={target.id} onClose={onClose} onSaved={onSaved} /> : <Editor initial={null} onClose={onClose} onSaved={onSaved} onReload={null} />)}
     </Dialog>
@@ -65,7 +66,7 @@ function EditLoader({ id, onClose, onSaved }: { id: string; onClose: () => void;
   const res = useResource(`custom-strategy:${id}`, (signal) => services.strategies.getCustom(id, { signal }));
   if (res.status === 'loading')
     return (
-      <Loading label="Loading strategy">
+      <Loading label={tr('Loading strategy')}>
         <SkeletonRows rows={5} />
       </Loading>
     );
@@ -159,7 +160,7 @@ function Editor({
       const saved = initial
         ? await services.strategies.replaceCustom(initial.id, { version: initial.version, definition, name: trimmed, description })
         : await services.strategies.createCustom({ name: trimmed, description, kind, definition, visibility: canPublish ? visibility : 'private' });
-      notify(initial ? `“${saved.name}” saved (version ${saved.version}).` : `“${saved.name}” created.`, 'success');
+      notify(initial ? tr('“{0}” saved (version {1}).', [saved.name, saved.version]) : tr('“{0}” created.', [saved.name]), 'success');
       onSaved(saved, !initial);
     } catch (e) {
       const current: unknown = isApiError(e) ? e.data?.current_version : undefined;
@@ -186,37 +187,30 @@ function Editor({
     >
       {initial && (
         <div className="flex flex-wrap items-center gap-2 text-xs text-fg-3">
-          <Badge>{initial.kind === 'builder' ? 'Builder' : 'Composite'}</Badge>
-          <span className="num">Version {initial.version}</span>
-          {initial.valid ? <Badge tone="up">Can run</Badge> : <Badge tone="danger">Cannot run</Badge>}
-          {initial.history !== null && <span>Warm-up {formatNumber(initial.history)} bars</span>}
-          <span>
-            Used by {initial.usage.activations} activation{initial.usage.activations === 1 ? '' : 's'} ({initial.usage.activeActivations} running), {initial.usage.backtests}{' '}
-            backtest{initial.usage.backtests === 1 ? '' : 's'}, {initial.usage.composites} composite{initial.usage.composites === 1 ? '' : 's'}
+          <Badge>{initial.kind === 'builder' ? tr('Builder') : tr('Composite')}</Badge>
+          <span className="num">{tr('Version {0}', [initial.version])}</span>
+          {initial.valid ? <Badge tone="up">{tr('Can run')}</Badge> : <Badge tone="danger">{tr('Cannot run')}</Badge>}
+          {initial.history !== null && <span>{tr('Warm-up {0} bars', [formatNumber(initial.history)])}</span>}
+          <span>{tr('Used by {0} activation{1} ({2} running), {3} backtest{4}, {5} composite{6}', [initial.usage.activations, initial.usage.activations === 1 ? '' : 's', initial.usage.activeActivations, initial.usage.backtests, initial.usage.backtests === 1 ? '' : 's', initial.usage.composites, initial.usage.composites === 1 ? '' : 's'])}
           </span>
         </div>
       )}
 
       {conflict !== undefined && (
         <div role="alert" className="flex flex-wrap items-center gap-3 rounded-md border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-fg">
-          <span className="min-w-0 flex-1">
-            This strategy was changed in another tab or on another device{conflict !== null ? ` (now version ${conflict})` : ''}. Your edits were not saved, so nothing was
-            overwritten. Copy anything you want to keep, then reload the latest version.
-          </span>
+          <span className="min-w-0 flex-1">{tr('This strategy was changed in another tab or on another device{0}. Your edits were not saved, so nothing was overwritten. Copy anything you want to keep, then reload the latest version.', [conflict !== null ? tr(' (now version {0})', [conflict]) : ''])}</span>
           {onReload && (
-            <Button size="sm" icon={RotateCw} onClick={onReload}>
-              Reload latest
-            </Button>
+            <Button size="sm" icon={RotateCw} onClick={onReload}>{tr('Reload latest')}</Button>
           )}
         </div>
       )}
       <FormError message={error} />
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Name" error={nameError}>
+        <Field label={tr('Name')} error={nameError}>
           {({ id, describedBy, invalid }) => <Input id={id} aria-describedby={describedBy} invalid={invalid} maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />}
         </Field>
-        <Field label="Kind" hint={initial ? 'The kind cannot change after creation.' : 'Builder: indicator rules. Composite: 2–5 strategies that vote.'}>
+        <Field label={tr('Kind')} hint={initial ? tr('The kind cannot change after creation.') : tr('Builder: indicator rules. Composite: 2–5 strategies that vote.')}>
           {({ id, describedBy }) => (
             <Select
               id={id}
@@ -231,29 +225,29 @@ function Editor({
                 setValidation(null);
               }}
             >
-              <option value="builder">Builder</option>
-              <option value="composite">Composite</option>
+              <option value="builder">{tr('Builder')}</option>
+              <option value="composite">{tr('Composite')}</option>
             </Select>
           )}
         </Field>
       </div>
-      <Field label="Description" optional error={description.length > 500 ? 'Use at most 500 characters.' : undefined}>
+      <Field label={tr('Description')} optional error={description.length > 500 ? 'Use at most 500 characters.' : undefined}>
         {({ id, describedBy, invalid }) => (
           <Textarea id={id} aria-describedby={describedBy} invalid={invalid} rows={2} className="min-h-0" value={description} onChange={(e) => setDescription(e.target.value)} />
         )}
       </Field>
       {!initial && canPublish && (
-        <Field label="Visibility" hint="Public strategies appear in the Community tab, where anyone can preview and clone them.">
+        <Field label={tr('Visibility')} hint={tr('Public strategies appear in the Community tab, where anyone can preview and clone them.')}>
           {({ id, describedBy }) => (
             <Select id={id} aria-describedby={describedBy} value={visibility} onChange={(e) => setVisibility(e.target.value === 'public' ? 'public' : 'private')}>
-              <option value="private">Private</option>
-              <option value="public">Public</option>
+              <option value="private">{tr('Private')}</option>
+              <option value="public">{tr('Public')}</option>
             </Select>
           )}
         </Field>
       )}
 
-      <Field label="Definition (JSON)" error={jsonError} hint="Edit the rules, then validate. The format is described in the reference below.">
+      <Field label={tr('Definition (JSON)')} error={jsonError} hint={tr('Edit the rules, then validate. The format is described in the reference below.')}>
         {({ id, describedBy, invalid }) => (
           <Textarea
             id={id}
@@ -272,9 +266,7 @@ function Editor({
       </Field>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={() => void validate()} loading={busy === 'validate'} disabled={busy === 'save'}>
-          Validate
-        </Button>
+        <Button onClick={() => void validate()} loading={busy === 'validate'} disabled={busy === 'save'}>{tr('Validate')}</Button>
         <Button
           variant="ghost"
           onClick={() => {
@@ -282,12 +274,10 @@ function Editor({
             setIssues([]);
             setValidation(null);
           }}
-        >
-          Insert template
-        </Button>
+        >{tr('Insert template')}</Button>
         {validation?.valid && (
           <span className="inline-flex items-center gap-1 text-sm text-up">
-            <CircleCheck aria-hidden className="size-4" /> Valid{validation.history !== null ? ` · warm-up ${formatNumber(validation.history)} bars` : ''}
+            <CircleCheck aria-hidden className="size-4" />{' '}{tr('Valid{0}', [validation.history !== null ? tr(' · warm-up {0} bars', [formatNumber(validation.history)]) : ''])}
           </span>
         )}
       </div>
@@ -295,12 +285,11 @@ function Editor({
       {issues.length > 0 && (
         <div role="alert" className="rounded-md border border-danger/40 bg-danger-soft px-3 py-2">
           <p className="mb-1 flex items-center gap-1.5 text-sm font-medium text-fg">
-            <OctagonAlert aria-hidden className="size-4 text-danger" /> {issues.length} problem{issues.length === 1 ? '' : 's'} in the definition
-          </p>
+            <OctagonAlert aria-hidden className="size-4 text-danger" /> {tr('{0} problem{1} in the definition', [issues.length, issues.length === 1 ? '' : 's'])}</p>
           <ul className="flex flex-col gap-0.5 text-sm text-fg-2">
             {issues.map((i, n) => (
               <li key={`${i.path}-${n}`}>
-                {i.path && <code className="num mr-1.5 text-xs text-fg">{i.path}</code>}
+                {i.path && <code className="num me-1.5 text-xs text-fg">{i.path}</code>}
                 {i.message}
               </li>
             ))}
@@ -309,40 +298,35 @@ function Editor({
       )}
 
       <details className="rounded-md border border-line px-3 py-2">
-        <summary className="cursor-pointer text-sm font-medium text-fg">Reference: indicators, operators and strategies</summary>
+        <summary className="cursor-pointer text-sm font-medium text-fg">{tr('Reference: indicators, operators and strategies')}</summary>
         <div className="pt-3 text-xs text-fg-2">
           {catalog.status === 'loading' ? (
-            <p>Loading the editor catalog…</p>
+            <p>{tr('Loading the editor catalog…')}</p>
           ) : !catalog.data ? (
             <ErrorState error={catalog.error} onRetry={catalog.reload} compact />
           ) : kind === 'builder' ? (
             <div className="flex flex-col gap-3">
-              <p>
-                Operands: <code>{'{"type":"indicator","name":…,"params":{…},"output":…}'}</code>, <code>{'{"type":"price","field":…}'}</code>,{' '}
-                <code>{'{"type":"constant","value":…}'}</code>, each with an optional <code>shift</code>. Groups: {catalog.data.groups.join(', ')}. Strength:{' '}
-                {catalog.data.strengths.join(', ')}. Category (required): {catalog.data.categories.join(', ')}. At most {catalog.data.limits.maxConditions} conditions,{' '}
-                {catalog.data.limits.maxDepth} levels deep.
-              </p>
-              <p>Price fields: {catalog.data.priceFields.join(', ')}</p>
+              <p>{trx('Operands: {0}, {1}, {2}, each with an optional {3}. Groups: {4}. Strength: {5}. Category (required): {6}. At most {7} conditions, {8} levels deep.', [<code>{tr('{"type":"indicator","name":…,"params":{…},"output":…}')}</code>, <code>{tr('{"type":"price","field":…}')}</code>, <code>{tr('{"type":"constant","value":…}')}</code>, <code>{tr('shift')}</code>, catalog.data.groups.join(', '), catalog.data.strengths.join(', '), catalog.data.categories.join(', '), catalog.data.limits.maxConditions, catalog.data.limits.maxDepth])}</p>
+              <p>{tr('Price fields: {0}', [catalog.data.priceFields.join(', ')])}</p>
               <div>
-                <p className="mb-1 font-medium text-fg">Operators</p>
+                <p className="mb-1 font-medium text-fg">{tr('Operators')}</p>
                 <ul className="grid gap-x-4 sm:grid-cols-2">
                   {catalog.data.ops.map((o) => (
                     <li key={o.op}>
                       <code className="text-fg">{o.op}</code> {o.title} ({o.operands.join(', ')}
-                      {o.bars ? `, bars ${o.bars.min}–${o.bars.max}` : ''})
+                      {o.bars ? tr(', bars {0}–{1}', [o.bars.min, o.bars.max]) : ''})
                     </li>
                   ))}
                 </ul>
               </div>
               <div>
-                <p className="mb-1 font-medium text-fg">Indicators</p>
+                <p className="mb-1 font-medium text-fg">{tr('Indicators')}</p>
                 <ul className="grid max-h-48 gap-x-4 overflow-y-auto sm:grid-cols-2">
                   {catalog.data.indicators.map((i) => (
                     <li key={i.name}>
                       <code className="text-fg">{i.name}</code> {i.title}
                       {i.params.length > 0 && ` · ${i.params.map((p) => `${p.name}=${String(p.default)}`).join(', ')}`}
-                      {i.outputs.length > 1 && ` · outputs ${i.outputs.join('/')}${i.outputRequired ? ' (output required)' : ''}`}
+                      {i.outputs.length > 1 && tr(' · outputs {0}{1}', [i.outputs.join('/'), i.outputRequired ? tr(' (output required)') : ''])}
                     </li>
                   ))}
                 </ul>
@@ -350,11 +334,7 @@ function Editor({
             </div>
           ) : (
             <div className="flex flex-col gap-3">
-              <p>
-                Members: {catalog.data.limits.members.min}–{catalog.data.limits.members.max}, each <code>{'{"ref":…,"params"?:{…},"weight":1}'}</code>. A ref is a
-                platform key below or <code>custom:&lt;id&gt;</code> of your own or a public strategy (no params). Modes: {catalog.data.compositeModes.join(', ')}. Window{' '}
-                {catalog.data.limits.window.min}–{catalog.data.limits.window.max} bars.
-              </p>
+              <p>{trx('Members: {0}–{1}, each {2}. A ref is a platform key below or {3} of your own or a public strategy (no params). Modes: {4}. Window {5}–{6} bars.', [catalog.data.limits.members.min, catalog.data.limits.members.max, <code>{tr('{"ref":…,"params"?:{…},"weight":1}')}</code>, <code>{tr('custom:<id>')}</code>, catalog.data.compositeModes.join(', '), catalog.data.limits.window.min, catalog.data.limits.window.max])}</p>
               <ul className="grid gap-x-4 sm:grid-cols-2">
                 {catalog.data.compositeStrategies.map((s) => (
                   <li key={s.key}>
@@ -368,11 +348,9 @@ function Editor({
       </details>
 
       <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-3">
-        <Button onClick={onClose} disabled={busy !== null}>
-          Cancel
-        </Button>
+        <Button onClick={onClose} disabled={busy !== null}>{tr('Cancel')}</Button>
         <Button variant="primary" type="submit" loading={busy === 'save'} disabled={busy === 'validate'}>
-          {initial ? 'Save new version' : 'Create strategy'}
+          {initial ? tr('Save new version') : tr('Create strategy')}
         </Button>
       </div>
     </form>

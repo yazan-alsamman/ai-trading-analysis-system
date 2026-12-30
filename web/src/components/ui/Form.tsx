@@ -1,5 +1,6 @@
 import { AlertCircle } from 'lucide-react';
 import { useId, type ComponentProps, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { tr, trNode } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 
 /**
@@ -34,13 +35,13 @@ export function Field({ label, hint, error, children, className, optional = fals
   return (
     <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
       <label htmlFor={id} className="text-sm font-medium text-fg">
-        {label}
-        {optional && <span className="ml-1 font-normal text-fg-3">(optional)</span>}
+        {trNode(label)}
+        {optional && <span className="ms-1 font-normal text-fg-3">{tr('(optional)')}</span>}
       </label>
       {children({ id, describedBy, invalid: Boolean(error) })}
       {hint && !error && (
         <p id={hintId} className="text-xs text-fg-3">
-          {hint}
+          {trNode(hint)}
         </p>
       )}
       {error && (
@@ -77,7 +78,7 @@ export function Select({ className, invalid, children, ...rest }: SelectHTMLAttr
   return (
     <select
       aria-invalid={invalid || undefined}
-      className={cn(CONTROL, width(className), 'h-9 cursor-pointer appearance-none bg-[length:16px] bg-[right_8px_center] bg-no-repeat pr-8 pl-3', invalid ? 'border-danger' : 'border-line', className)}
+      className={cn(CONTROL, width(className), 'h-9 cursor-pointer appearance-none bg-[length:16px] bg-[right_8px_center] rtl:bg-[left_8px_center] bg-no-repeat pe-8 ps-3', invalid ? 'border-danger' : 'border-line', className)}
       style={{
         backgroundImage:
           "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a8596' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
@@ -95,8 +96,8 @@ export function Checkbox({ label, description, className, ...rest }: InputHTMLAt
     <div className={cn('flex items-start gap-2.5', className)}>
       <input id={id} type="checkbox" className="mt-0.5 size-4 shrink-0 cursor-pointer accent-[var(--accent)]" {...rest} />
       <label htmlFor={id} className="cursor-pointer text-sm leading-5 text-fg">
-        {label}
-        {description && <span className="block text-xs text-fg-3">{description}</span>}
+        {trNode(label)}
+        {description && <span className="block text-xs text-fg-3">{trNode(description)}</span>}
       </label>
     </div>
   );
@@ -116,9 +117,9 @@ export function Switch({ checked, onChange, label, description, disabled = false
     <div className="flex items-start justify-between gap-4">
       <div className="min-w-0">
         <label htmlFor={id} className="text-sm font-medium text-fg">
-          {label}
+          {trNode(label)}
         </label>
-        {description && <p className="text-xs text-fg-3">{description}</p>}
+        {description && <p className="text-xs text-fg-3">{trNode(description)}</p>}
       </div>
       <button
         id={id}

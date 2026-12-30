@@ -5,6 +5,7 @@ import type { Instrument } from '@/domain/instruments';
 import type { Candle, FeedStatus, Provenance, Quote, Timeframe } from '@/domain/market';
 import { confluenceSummary, type Opportunity } from '@/domain/opportunity';
 import { sessionSummary } from '@/domain/sessions';
+import { tr } from '@/lib/i18n';
 import { formatClock, formatPercent, formatPercentChange, formatPrice, formatPriceChange, formatRelative, timeZoneLabel } from '@/lib/format';
 import { dayStats } from './dayStats';
 
@@ -39,7 +40,7 @@ export function InstrumentHeader(props: Props) {
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line bg-surface px-4 py-2">
       <div className="min-w-0">
         <h1 className="text-md leading-tight font-semibold text-fg">{instrument.display}</h1>
-        <p className="truncate text-xs text-fg-3">{instrument.name}</p>
+        <p className="truncate text-xs text-fg-3">{tr(instrument.name)}</p>
       </div>
 
       {loading || !stats ? (
@@ -50,7 +51,7 @@ export function InstrumentHeader(props: Props) {
       ) : (
         <>
           <div className="flex items-center gap-2.5">
-            <p className="num text-xl leading-none font-medium text-fg" aria-label={`Last price ${formatPrice(stats.price, p)}`}>
+            <p className="num text-xl leading-none font-medium text-fg" aria-label={tr('Last price {0}', [formatPrice(stats.price, p)])}>
               {formatPrice(stats.price, p)}
             </p>
             <div className="flex flex-col items-start text-xs leading-tight">
@@ -72,29 +73,28 @@ export function InstrumentHeader(props: Props) {
               low={stats.low}
               high={stats.high}
               value={stats.price}
-              label={`Price at ${formatPercent((stats.price - stats.low) / Math.max(stats.high - stats.low, 1e-12))} of its 24 hour range`}
+              label={tr('Price at {0} of its 24 hour range', [formatPercent((stats.price - stats.low) / Math.max(stats.high - stats.low, 1e-12))])}
             />
           </div>
           <Divider />
           <div className="hidden text-xs 2xl:block">
-            <p className="text-fg-3">Session</p>
-            <p className="text-fg-2">{sessionSummary(now).replace(/ session$/, '')}</p>
+            <p className="text-fg-3">{tr('Session')}</p>
+            <p className="text-fg-2">{tr(sessionSummary(now)).replace(/ session$/, '')}</p>
           </div>
           {model && (
             <div className="text-xs">
-              <p className="text-fg-3">AI · {model.timeframe}</p>
+              <p className="text-fg-3">{tr('AI · {0}', [model.timeframe])}</p>
               <p className="num">
                 {detected ? (
                   <>
-                    <span className={detected.direction === 'long' ? 'text-up' : 'text-down'}>{detected.direction === 'long' ? 'Long' : 'Short'}</span>{' '}
+                    <span className={detected.direction === 'long' ? 'text-up' : 'text-down'}>{detected.direction === 'long' ? tr('Long') : tr('Short')}</span>{' '}
                     <span className="text-forecast">{formatPercent(detected.probability)}</span>
                   </>
                 ) : (
-                  <span className="text-fg-2">{model.opportunity ? 'No signal' : '—'}</span>
+                  <span className="text-fg-2">{model.opportunity ? tr('No signal') : '—'}</span>
                 )}
                 {agree?.direction && (
-                  <span className="ml-1.5 font-sans text-fg-3">
-                    · {agree.agree}/3 timeframes {agree.direction}
+                  <span className="ms-1.5 font-sans text-fg-3">{tr('· {0}/3 timeframes {1}', [agree.agree, agree.direction])}
                   </span>
                 )}
               </p>
@@ -103,9 +103,9 @@ export function InstrumentHeader(props: Props) {
         </>
       )}
 
-      <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="ms-auto flex flex-wrap items-center gap-x-3 gap-y-1">
         <FeedStatusPill status={feedStatus} />
-        <span className="num text-xs text-fg-3" title={lastUpdateMs ? `Last update ${formatRelative(lastUpdateMs, now)}` : undefined}>
+        <span className="num text-xs text-fg-3" title={lastUpdateMs ? tr('Last update {0}', [formatRelative(lastUpdateMs, now)]) : undefined}>
           {formatClock(lastUpdateMs, timeZone)} {timeZoneLabel(timeZone)}
         </span>
       </div>

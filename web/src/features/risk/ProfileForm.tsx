@@ -1,6 +1,7 @@
 import { ChevronRight, RotateCcw, Save } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { usePreferences, useServices, useToast } from '@/app/contexts';
+import { tr } from '@/lib/i18n';
 import { userMessage } from '@/services/errors';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -116,9 +117,9 @@ export function ProfileForm({ onSave }: { onSave: (profile: RiskProfile) => Prom
             invalid={invalid}
             value={draft[key]}
             onChange={(e) => set(key, e.target.value)}
-            className={suffix ? 'num pr-12' : 'num'}
+            className={suffix ? 'num pe-12' : 'num'}
           />
-          {suffix && <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-fg-3">{suffix}</span>}
+          {suffix && <span className="pointer-events-none absolute top-1/2 end-3 -translate-y-1/2 text-xs text-fg-3">{suffix}</span>}
         </div>
       )}
     </Field>
@@ -129,26 +130,26 @@ export function ProfileForm({ onSave }: { onSave: (profile: RiskProfile) => Prom
     const { profile, errors: errs } = fromDraft(draft, services.source === 'api');
     setErrors(errs);
     if (!profile) {
-      notify('Some fields need attention.', 'warning');
+      notify(tr('Some fields need attention.'), 'warning');
       return;
     }
     setSaving(true);
     try {
       await onSave(profile);
-      notify(services.source === 'api' && profile.capital !== null ? 'Saved. Signals and the assistant use these values too.' : 'Risk profile saved in this browser.', 'success');
+      notify(services.source === 'api' && profile.capital !== null ? tr('Saved. Signals and the assistant use these values too.') : tr('Risk profile saved in this browser.'), 'success');
     } catch (err) {
-      notify(`Not saved: ${userMessage(err)}`, 'danger');
+      notify(tr('Not saved: {0}', [userMessage(err)]), 'danger');
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <form noValidate onSubmit={save} aria-label="Risk profile" className="flex flex-col gap-5">
-      <Group title="Account" tag={<SourceTag kind="user" />} description="Used for every position size and limit. Not verified by the platform.">
+    <form noValidate onSubmit={save} aria-label={tr('Risk profile')} className="flex flex-col gap-5">
+      <Group title={tr('Account')} tag={<SourceTag kind="user" />} description={tr('Used for every position size and limit. Not verified by the platform.')}>
         <div className="grid gap-3 sm:grid-cols-[1fr_7rem]">
           {text('capital', 'Account capital', 'Your equity. Leave empty until you want sizing.', draft.currency)}
-          <Field label="Currency">
+          <Field label={tr('Currency')}>
             {({ id }) => (
               <Select id={id} value={draft.currency} onChange={(e) => set('currency', e.target.value as AccountCurrency)}>
                 {ACCOUNT_CURRENCIES.map((c) => (
@@ -160,7 +161,7 @@ export function ProfileForm({ onSave }: { onSave: (profile: RiskProfile) => Prom
         </div>
       </Group>
 
-      <Group title="Limits" description="Your rules. Every planned trade is checked against them.">
+      <Group title={tr('Limits')} description={tr('Your rules. Every planned trade is checked against them.')}>
         <div className="grid gap-3 sm:grid-cols-2">
           {text('maxRiskPerTradePct', 'Max risk per trade', undefined, '%')}
           {text('dailyLossLimitPct', 'Daily loss limit', undefined, '%')}
@@ -170,9 +171,9 @@ export function ProfileForm({ onSave }: { onSave: (profile: RiskProfile) => Prom
       </Group>
 
       <Group
-        title="Current exposure"
-        tag={<Badge>Reported by you</Badge>}
-        description="This platform never executes or tracks trades, so it cannot know your open positions. Update these when they change."
+        title={tr('Current exposure')}
+        tag={<Badge>{tr('Reported by you')}</Badge>}
+        description={tr('This platform never executes or tracks trades, so it cannot know your open positions. Update these when they change.')}
       >
         <div className="grid gap-3 sm:grid-cols-3">
           {text('openRisk', 'Open risk', 'If every open stop is hit', draft.currency)}
@@ -183,16 +184,12 @@ export function ProfileForm({ onSave }: { onSave: (profile: RiskProfile) => Prom
 
       <details className="group border-t border-line pt-4">
         <summary className="flex cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-fg">
-          <ChevronRight aria-hidden className="size-4 transition-transform group-open:rotate-90" />
-          Broker specification <span className="font-normal text-fg-3">(optional — enables lots)</span>
+          <ChevronRight aria-hidden className="size-4 transition-transform group-open:rotate-90" />{tr('Broker specification')}{' '}<span className="font-normal text-fg-3">{tr('(optional — enables lots)')}</span>
         </summary>
-        <p className="mt-2 text-xs text-fg-3">
-          Contract sizes differ between brokers (e.g. gold is often 100 oz per lot, but not always). The platform does not guess them: copy them from your
-          broker’s contract specification. Without them, sizes are shown in units (ounces, currency units) only.
-        </p>
+        <p className="mt-2 text-xs text-fg-3">{tr('Contract sizes differ between brokers (e.g. gold is often 100 oz per lot, but not always). The platform does not guess them: copy them from your broker’s contract specification. Without them, sizes are shown in units (ounces, currency units) only.')}</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {INSTRUMENTS.map((i) => (
-            <Field key={i.symbol} label={`${i.display} units per lot`} optional error={errors[`cs_${i.symbol}`]}>
+            <Field key={i.symbol} label={tr('{0} units per lot', [i.display])} optional error={errors[`cs_${i.symbol}`]}>
               {({ id, describedBy, invalid }) => (
                 <Input
                   id={id}
@@ -200,7 +197,7 @@ export function ProfileForm({ onSave }: { onSave: (profile: RiskProfile) => Prom
                   className="num"
                   aria-describedby={describedBy}
                   invalid={invalid}
-                  placeholder={i.kind === 'metal' ? 'e.g. from broker spec' : 'e.g. 100000'}
+                  placeholder={i.kind === 'metal' ? tr('e.g. from broker spec') : 'e.g. 100000'}
                   value={draft.contractSizes[i.symbol] ?? ''}
                   onChange={(e) => set('contractSizes', { ...draft.contractSizes, [i.symbol]: e.target.value })}
                 />
@@ -212,7 +209,7 @@ export function ProfileForm({ onSave }: { onSave: (profile: RiskProfile) => Prom
       </details>
 
       <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur sm:-mx-5 sm:px-5">
-        {dirty && <span className="mr-auto text-xs text-warning">Unsaved changes — calculations use the saved profile.</span>}
+        {dirty && <span className="me-auto text-xs text-warning">{tr('Unsaved changes — calculations use the saved profile.')}</span>}
         <Button
           variant="ghost"
           icon={RotateCcw}
@@ -221,12 +218,8 @@ export function ProfileForm({ onSave }: { onSave: (profile: RiskProfile) => Prom
             setDraft(toDraft(saved));
             setErrors({});
           }}
-        >
-          Discard
-        </Button>
-        <Button type="submit" variant="primary" icon={Save} disabled={!dirty} loading={saving}>
-          Save profile
-        </Button>
+        >{tr('Discard')}</Button>
+        <Button type="submit" variant="primary" icon={Save} disabled={!dirty} loading={saving}>{tr('Save profile')}</Button>
       </div>
     </form>
   );

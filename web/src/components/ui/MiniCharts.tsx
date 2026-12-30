@@ -30,7 +30,7 @@ export function RangeBar({ low, high, value, className, label }: { low: number; 
   const pct = high > low ? Math.min(100, Math.max(0, ((value - low) / (high - low)) * 100)) : 50;
   return (
     <div className={cn('relative h-1 rounded-full bg-hover', className)} role="img" aria-label={label}>
-      <div className="absolute inset-y-0 left-0 rounded-full bg-line-strong" style={{ width: `${pct}%` }} />
+      <div className="absolute inset-y-0 start-0 rounded-full bg-line-strong" style={{ width: `${pct}%` }} />
       <div className="absolute top-1/2 h-2.5 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg" style={{ left: `${pct}%` }} />
     </div>
   );

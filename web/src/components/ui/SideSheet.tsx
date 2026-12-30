@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { tr } from '@/lib/i18n';
 import { IconButton } from './Button';
 
 /**
@@ -33,17 +34,17 @@ export function SideSheet({ open, onClose, title, meta, children, width = 'md' }
         onClose();
       }}
       onClick={(e) => e.target === ref.current && onClose()}
-      className={`sheet m-0 ml-auto h-dvh max-h-dvh w-full max-w-none border-l border-line-strong bg-surface p-0 text-fg shadow-float backdrop:bg-overlay ${width === 'lg' ? 'sm:w-[min(720px,92vw)]' : 'sm:w-[min(480px,92vw)]'}`}
+      className={`sheet m-0 ms-auto h-dvh max-h-dvh w-full max-w-none border-s border-line-strong bg-surface p-0 text-fg shadow-float backdrop:bg-overlay ${width === 'lg' ? 'sm:w-[min(720px,92vw)]' : 'sm:w-[min(480px,92vw)]'}`}
     >
       {open && (
         <div className="flex h-full flex-col">
           <header className="flex min-h-14 shrink-0 items-center gap-3 border-b border-line px-4">
             <h2 id={titleId} className="text-md font-semibold">
-              {title}
+              {tr(title)}
             </h2>
             {meta}
-            <div className="ml-auto">
-              <IconButton icon={X} label="Close panel" size="sm" onClick={onClose} tooltipSide="left" />
+            <div className="ms-auto">
+              <IconButton icon={X} label={tr('Close panel')} size="sm" onClick={onClose} tooltipSide="left" />
             </div>
           </header>
           <div className="min-h-0 flex-1">{children}</div>

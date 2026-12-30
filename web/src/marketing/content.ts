@@ -26,7 +26,7 @@ export const FOOTER_GROUPS: readonly { title: string; links: readonly FooterLink
   {
     title: 'Platform',
     links: [
-      { to: '/#platform', label: 'The seven modules' },
+      { to: '/#platform', label: 'The seven tools' },
       { to: '/#how-it-works', label: 'How it works' },
       { to: '/#anatomy', label: 'Anatomy of a setup' },
       { to: '/#risk', label: 'Risk management' },
@@ -71,34 +71,21 @@ export interface FaqItem {
 }
 
 export const GENERAL_FAQ: FaqItem[] = [
-  { q: 'Does the platform place trades for me?', a: 'No. It is analysis and decision support only. It never places, modifies or closes a trade, and there are no execution controls anywhere in the product.' },
-  {
-    q: 'Is the AI output a prediction?',
-    a: 'It is a probability with a definition: the estimated chance that the take-profit is reached before the stop-loss within the model’s horizon. It can be wrong, and every output shows its evidence, what could invalidate it and what is missing.',
-  },
-  {
-    q: 'Is the market data live?',
-    a: 'Not yet. In demo mode prices, model outputs and statistics are simulated in your browser and labelled “Simulated” everywhere. Live data arrives with the backend integration.',
-  },
-  { q: 'Do I need an account to explore?', a: 'No. This website explains every module, and the live demo opens the full application with simulated data — no sign-in required in demo mode.' },
-  {
-    q: 'Where do the results on this site come from?',
-    a: 'From simulated predictions generated in the browser, to demonstrate how results are evaluated. No verified live results exist yet, and none are claimed.',
-  },
-  {
-    q: 'What is stored about me?',
-    a: 'Your risk and signal profiles, workspaces and demo membership are stored in this browser. In demo mode, signing in creates a local session; credentials are not sent anywhere and the password is never stored.',
-  },
+  { q: 'Does the platform place trades for me?', a: 'No. It is analysis and decision support only. It never places, modifies or closes a trade.' },
+  { q: 'What is in a signal?', a: 'Buy or sell, an entry, a stop, a target and the reasons it appeared. It can be wrong, so each one also says what would cancel it.' },
+  { q: 'Have the signals been proven?', a: 'Not yet. The signal engine is experimental and still being tested on a demo account. No verified live results exist, and none are claimed.' },
+  { q: 'What can I ask the assistant?', a: 'What could happen if price reaches a level, why a signal appeared, or what a trade would mean for your capital. It can make mistakes and it is not financial advice.' },
+  { q: 'Are the numbers on this page real?', a: 'No. The prices and the signal shown on this website are an example made from simulated data, and they are labelled so.' },
+  { q: 'Do I need an account?', a: 'To see signals and use the assistant, yes. This website explains every part without one.' },
 ];
 
 export const MEMBERSHIP_FAQ: FaqItem[] = [
-  { q: 'What does each plan cost?', a: 'Pricing has not been set by the project owner, so every plan shows “Pricing to be announced”. No price on this site is an offer.' },
+  { q: 'What does each plan cost?', a: 'Pricing has not been set by the project owner, so every plan shows “Pricing to be announced”.' },
   {
     q: 'Can I subscribe today?',
-    a: 'Not yet: no billing service is connected. You can choose a plan, create an account and — in demo mode — preview the plan as a clearly labelled demo membership. Nothing is charged.',
+    a: 'Not yet: no billing service is connected. You can choose a plan and create an account. Nothing is charged.',
   },
-  { q: 'What does “Demo data” mean in the comparison?', a: 'The feature works in the interface but runs on simulated market data and model output until the backend is connected.' },
-  { q: 'Will my plan limit what I can see?', a: 'In the demo, a selected plan changes which modules appear as included. This is a preview of the experience, not access control: real enforcement will happen on the server.' },
-  { q: 'Why are risk tools and analytics in every plan?', a: 'Because sizing risk correctly and seeing how the model has performed should never be a premium feature.' },
+  { q: 'Will my plan limit what I can see?', a: 'Not yet: these plans are not active. Inside the app, the prices of a signal need a subscription to the expert who publishes it.' },
+  { q: 'Why are risk tools and analytics in every plan?', a: 'Because sizing risk correctly and seeing how past signals ended should never be a premium feature.' },
 ];
 

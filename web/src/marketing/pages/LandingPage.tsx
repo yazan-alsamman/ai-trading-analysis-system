@@ -18,7 +18,6 @@ import { ProblemSequence } from '../sections/ProblemSequence';
 import { RiskSection } from '../sections/RiskSection';
 import { AnatomySection } from '../sections/AnatomySection';
 import { AssistantScene } from '../sections/AssistantScene';
-import { SignalsSection } from '../sections/SignalsSection';
 import { WorkspaceScene } from '../sections/WorkspaceScene';
 
 /** Scene G — the story concludes in the membership options (cards tilt up into place). */
@@ -34,10 +33,10 @@ function MembershipPreview() {
       <div className="mx-auto max-w-[1240px] px-5 py-24 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="eyebrow mb-3">10 · Membership</p>
+            <p className="eyebrow mb-3">09 · Membership</p>
             <RevealText as="h2" id="membership-title" className="display text-d3 text-fg sm:text-d2" lines={['Choose how much', <em key="e">of the desk you need.</em>]} />
             <Reveal as="p" delay={150} className="mt-4 max-w-2xl text-md text-fg-2">
-              Every plan includes the risk tools and the model’s track record. Plans differ in breadth and personalisation. Pricing has not been announced.
+              Every plan includes the risk tools and the signals’ results. Prices have not been announced.
             </Reveal>
           </div>
           <Link to="/membership#compare" viewTransition className={buttonClasses({ variant: 'secondary', shape: 'pill', className: 'bg-transparent' })}>
@@ -57,7 +56,7 @@ export function LandingPage() {
   useDocumentMeta({
     title: 'AI Trading Assistance',
     description:
-      'A research platform for gold and FX: charts, an AI model’s assessment with its evidence, and position sizing against your own limits. Analysis only — it never trades for you.',
+      'A trading assistant for gold: signals with entry, stop and target, an AI chat that answers “what if”, and position sizing against your own limits. Analysis only: it never trades for you.',
     path: '/',
   });
   return (
@@ -69,11 +68,10 @@ export function LandingPage() {
       <ChartToPlanSequence />
       <AnatomySection />
       <RiskSection />
-      <SignalsSection />
       <AssistantScene />
       <EvidenceSection />
       <MembershipPreview />
-      <Faq items={GENERAL_FAQ} eyebrow="11 · FAQ" />
+      <Faq items={GENERAL_FAQ} eyebrow="10 · FAQ" />
       <FinalCta />
     </>
   );

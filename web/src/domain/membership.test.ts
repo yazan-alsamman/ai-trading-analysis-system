@@ -95,10 +95,8 @@ describe('public showcase', () => {
     const s = buildShowcase();
     expect(s.opportunity.provenance).toBe('demo');
     expect(s.opportunity.status).toBe('detected');
-    expect(s.opportunity.forecast?.length).toBeGreaterThan(0);
-    // Projection points are strictly after the last observed candle (never drawn as observed data).
-    const lastObserved = s.candles[s.candles.length - 1]?.time ?? 0;
-    expect(s.opportunity.forecast?.every((f) => f.time > lastObserved)).toBe(true);
+    // The signal engine gives no future path, so the example must not draw one.
+    expect(s.opportunity.forecast).toBeUndefined();
     expect(s.risk.riskBudget).toBeCloseTo((SHOWCASE_PROFILE.capital ?? 0) * 0.01, 6);
     expect(s.assistant.provider).toBe('demo-rules');
   });

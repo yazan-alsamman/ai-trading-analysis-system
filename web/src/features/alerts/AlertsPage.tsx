@@ -10,6 +10,7 @@ import { EmptyState, ErrorState, Loading, SkeletonRows } from '@/components/ui/S
 import { TableRegion, Td, Th } from '@/components/ui/Table';
 import { CHANNEL_LABELS, CONDITION_LABELS, type PriceAlert, type PriceAlertDraft } from '@/domain/alerts';
 import { getInstrument, type InstrumentSymbol } from '@/domain/instruments';
+import { tr } from '@/lib/i18n';
 import { useLiveQuotes } from '@/hooks/useMarketData';
 import { useHashScroll } from '@/hooks/useHashScroll';
 import { usePageTitle } from '@/hooks/usePageTitle';
@@ -26,7 +27,7 @@ const STATUS_TONE = { active: 'accent', paused: 'neutral', triggered: 'info' } a
 const STATUS_LABEL = { active: 'Active', paused: 'Paused', triggered: 'Triggered' } as const;
 
 export function AlertsPage() {
-  usePageTitle('Alerts');
+  usePageTitle(tr('Alerts'));
   useHashScroll();
   const services = useServices();
   const { timeZone } = usePreferences();
@@ -50,12 +51,12 @@ export function AlertsPage() {
     if (editing) {
       const updated = await services.alerts.update(editing.id, draft);
       alerts.setData((list) => (list ?? []).map((a) => (a.id === updated.id ? updated : a)));
-      notify('Alert updated.', 'success');
+      notify(tr('Alert updated.'), 'success');
       appEvents.emit('alerts-changed');
     } else {
       const created = await services.alerts.create(draft);
       alerts.setData((list) => [created, ...(list ?? [])]);
-      notify(`Alert created for ${getInstrument(created.symbol).display}.`, 'success');
+      notify(tr('Alert created for {0}.', [getInstrument(created.symbol).display]), 'success');
       appEvents.emit('alerts-changed');
     }
   };
@@ -79,7 +80,7 @@ export function AlertsPage() {
     try {
       await services.alerts.remove(deleting.id);
       alerts.setData((list) => (list ?? []).filter((a) => a.id !== deleting.id));
-      notify('Alert deleted.', 'info');
+      notify(tr('Alert deleted.'), 'info');
       appEvents.emit('alerts-changed');
       setDeleting(null);
     } catch (e) {
@@ -97,53 +98,49 @@ export function AlertsPage() {
   return (
     <Page width="reading">
       <PageHeader
-        title="Alerts"
-        meta={isDemo && <DemoBadge label="Stored locally" detail="Demo: alerts are kept in this browser. Delivery needs the backend notification service." />}
+        title={tr('Alerts')}
+        meta={isDemo && <DemoBadge label={tr('Stored locally')} detail={tr('Demo: alerts are kept in this browser. Delivery needs the backend notification service.')} />}
         description={
           isDemo
-            ? 'Get notified when a pair reaches a price level, or when the AI detects an opportunity matching your criteria. Alerts notify only — they never open or close trades.'
-            : 'Signals from the engine and prices you choose.'
+            ? tr('Get notified when a pair reaches a price level, or when the AI detects an opportunity matching your criteria. Alerts notify only — they never open or close trades.')
+            : tr('Signals from the engine and prices you choose.')
         }
         actions={
-          <Button variant="primary" icon={BellPlus} onClick={openNew}>
-            New price alert
-          </Button>
+          <Button variant="primary" icon={BellPlus} onClick={openNew}>{tr('New price alert')}</Button>
         }
       />
 
       {!isDemo && <SignalAlertSettings />}
 
-      <Panel title="Price alerts" meta={alerts.data && <span>{alerts.data.length} total</span>} flush>
+      <Panel title={tr('Price alerts')} meta={alerts.data && <span>{tr('{0} total', [alerts.data.length])}</span>} flush>
         {alerts.status === 'loading' ? (
-          <Loading label="Loading alerts">
+          <Loading label={tr('Loading alerts')}>
             <SkeletonRows rows={3} className="p-4" />
           </Loading>
         ) : alerts.status === 'error' && !alerts.data ? (
           <ErrorState error={alerts.error} onRetry={alerts.reload} compact />
         ) : (alerts.data?.length ?? 0) === 0 ? (
           <EmptyState
-            title="No price alerts yet"
-            description="Create an alert to be notified when a pair crosses a level you choose."
+            title={tr('No price alerts yet')}
+            description={tr('Create an alert to be notified when a pair crosses a level you choose.')}
             action={
-              <Button size="sm" icon={BellPlus} onClick={openNew}>
-                New price alert
-              </Button>
+              <Button size="sm" icon={BellPlus} onClick={openNew}>{tr('New price alert')}</Button>
             }
           />
         ) : (
-          <TableRegion label="Price alerts table">
+          <TableRegion label={tr('Price alerts table')}>
             <thead>
               <tr>
-                <Th>Instrument</Th>
-                <Th>Condition</Th>
-                <Th numeric>Level</Th>
-                <Th numeric>Current</Th>
-                <Th numeric>Distance</Th>
-                <Th>Channels</Th>
-                <Th>Status</Th>
-                <Th>Created</Th>
+                <Th>{tr('Instrument')}</Th>
+                <Th>{tr('Condition')}</Th>
+                <Th numeric>{tr('Level')}</Th>
+                <Th numeric>{tr('Current')}</Th>
+                <Th numeric>{tr('Distance')}</Th>
+                <Th>{tr('Channels')}</Th>
+                <Th>{tr('Status')}</Th>
+                <Th>{tr('Created')}</Th>
                 <Th>
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{tr('Actions')}</span>
                 </Th>
               </tr>
             </thead>
@@ -165,7 +162,7 @@ export function AlertsPage() {
                     <Td numeric className="text-fg-2">
                       {price === undefined ? '—' : formatPips(a.price - price, inst.pipSize)}
                     </Td>
-                    <Td className="text-fg-2">{services.source === 'api' ? 'Your notification settings' : a.channels.map((c) => CHANNEL_LABELS[c]).join(', ')}</Td>
+                    <Td className="text-fg-2">{services.source === 'api' ? tr('Your notification settings') : a.channels.map((c) => CHANNEL_LABELS[c]).join(', ')}</Td>
                     <Td>
                       <Badge tone={STATUS_TONE[a.status]}>{STATUS_LABEL[a.status]}</Badge>
                     </Td>
@@ -176,10 +173,10 @@ export function AlertsPage() {
                           icon={a.status === 'active' ? Pause : a.status === 'triggered' ? RotateCcw : Play}
                           label={
                             a.status === 'active'
-                              ? `Pause alert for ${inst.display}`
+                              ? tr('Pause alert for {0}', [inst.display])
                               : a.status === 'triggered'
-                                ? `Re-arm alert for ${inst.display}`
-                                : `Resume alert for ${inst.display}`
+                                ? tr('Re-arm alert for {0}', [inst.display])
+                                : tr('Resume alert for {0}', [inst.display])
                           }
                           size="sm"
                           disabled={busyId === a.id}
@@ -189,7 +186,7 @@ export function AlertsPage() {
                         <IconButton
                           icon={Pencil}
                           disabled={a.condition !== 'crosses_above' && a.condition !== 'crosses_below'}
-                          label={a.condition === 'crosses_above' || a.condition === 'crosses_below' ? `Edit alert for ${inst.display}` : `This alert type is edited in the app that created it`}
+                          label={a.condition === 'crosses_above' || a.condition === 'crosses_below' ? tr('Edit alert for {0}', [inst.display]) : tr('This alert type is edited in the app that created it')}
                           size="sm"
                           onClick={() => {
                             setEditing(a);
@@ -197,7 +194,7 @@ export function AlertsPage() {
                           }}
                           tooltipSide="left"
                         />
-                        <IconButton icon={Trash2} label={`Delete alert for ${inst.display}`} size="sm" onClick={() => setDeleting(a)} tooltipSide="left" />
+                        <IconButton icon={Trash2} label={tr('Delete alert for {0}', [inst.display])} size="sm" onClick={() => setDeleting(a)} tooltipSide="left" />
                       </div>
                     </Td>
                   </tr>
@@ -226,13 +223,13 @@ export function AlertsPage() {
       />
       <ConfirmDialog
         open={deleting !== null}
-        title="Delete price alert?"
+        title={tr('Delete price alert?')}
         description={
           deleting
-            ? `The alert for ${getInstrument(deleting.symbol).display} ${CONDITION_LABELS[deleting.condition].toLowerCase()} ${formatPrice(deleting.price, getInstrument(deleting.symbol).pricePrecision)} will be removed. This cannot be undone.`
+            ? tr('The alert for {0} {1} {2} will be removed. This cannot be undone.', [getInstrument(deleting.symbol).display, CONDITION_LABELS[deleting.condition].toLowerCase(), formatPrice(deleting.price, getInstrument(deleting.symbol).pricePrecision)])
             : ''
         }
-        confirmLabel="Delete alert"
+        confirmLabel={tr('Delete alert')}
         busy={busyId !== null && busyId === deleting?.id}
         onConfirm={confirmDelete}
         onCancel={() => setDeleting(null)}

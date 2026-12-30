@@ -6,6 +6,7 @@ import { Checkbox, Field, FormError, Input, Select } from '@/components/ui/Form'
 import { ErrorState } from '@/components/ui/StateViews';
 import type { BacktestInput } from '@/domain/backtests';
 import { BACKEND_TIMEFRAMES, isBackendTimeframe, type BackendTimeframe, type CustomStrategySummary, type ParamSpec, type StrategyDefinition, type StrategyParams } from '@/domain/strategies';
+import { tr } from '@/lib/i18n';
 import { useResource } from '@/hooks/useResource';
 import { isApiError, userMessage } from '@/services/errors';
 
@@ -166,22 +167,22 @@ export function NewBacktestForm({ catalog, custom, onCreated, onCancel }: Props)
   const setConfigField = (key: keyof ConfigFields, value: string) => setConfig((c) => ({ ...c, [key]: value }));
 
   return (
-    <form noValidate onSubmit={submit} className="flex flex-col gap-5" aria-label="New backtest">
+    <form noValidate onSubmit={submit} className="flex flex-col gap-5" aria-label={tr('New backtest')}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Strategy" error={errors.strategy}>
+        <Field label={tr('Strategy')} error={errors.strategy}>
           {({ id, describedBy, invalid }) => (
             <Select id={id} aria-describedby={describedBy} invalid={invalid} value={strategyKey} onChange={(e) => chooseStrategy(e.target.value)}>
               {catalog.length > 0 && (
-                <optgroup label="Strategy catalog">
+                <optgroup label={tr('Strategy catalog')}>
                   {catalog.map((s) => (
                     <option key={s.key} value={s.key}>
-                      {s.title}
+                      {tr(s.title)}
                     </option>
                   ))}
                 </optgroup>
               )}
               {custom.length > 0 && (
-                <optgroup label="Your custom strategies">
+                <optgroup label={tr('Your custom strategies')}>
                   {custom.map((s) => (
                     <option key={s.key} value={s.key}>
                       {s.name}
@@ -193,7 +194,7 @@ export function NewBacktestForm({ catalog, custom, onCreated, onCancel }: Props)
           )}
         </Field>
 
-        <Field label="Instrument" error={errors.instrument} {...(instruments.status === 'loading' ? { hint: 'Loading instruments…' } : {})}>
+        <Field label={tr('Instrument')} error={errors.instrument} {...(instruments.status === 'loading' ? { hint: tr('Loading instruments…') } : {})}>
           {({ id, describedBy, invalid }) => (
             <Select
               id={id}
@@ -211,9 +212,9 @@ export function NewBacktestForm({ catalog, custom, onCreated, onCancel }: Props)
             </Select>
           )}
         </Field>
-        {instruments.status === 'error' && <ErrorState error={instruments.error} onRetry={instruments.reload} title="Could not load instruments" compact className="sm:col-span-2" />}
+        {instruments.status === 'error' && <ErrorState error={instruments.error} onRetry={instruments.reload} title={tr('Could not load instruments')} compact className="sm:col-span-2" />}
 
-        <Field label="Timeframe">
+        <Field label={tr('Timeframe')}>
           {({ id, describedBy }) => (
             <Select id={id} aria-describedby={describedBy} value={timeframe} onChange={(e) => isBackendTimeframe(e.target.value) && setTimeframe(e.target.value)}>
               {BACKEND_TIMEFRAMES.map((tf) => (
@@ -226,12 +227,12 @@ export function NewBacktestForm({ catalog, custom, onCreated, onCancel }: Props)
         </Field>
 
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Start (UTC)" error={errors.start}>
+          <Field label={tr('Start (UTC)')} error={errors.start}>
             {({ id, describedBy, invalid }) => (
               <Input id={id} type="date" aria-describedby={describedBy} invalid={invalid} value={start} max={end || today} onChange={(e) => setStart(e.target.value)} />
             )}
           </Field>
-          <Field label="End (UTC)" error={errors.end}>
+          <Field label={tr('End (UTC)')} error={errors.end}>
             {({ id, describedBy, invalid }) => (
               <Input id={id} type="date" aria-describedby={describedBy} invalid={invalid} value={end} max={today} onChange={(e) => setEnd(e.target.value)} />
             )}
@@ -240,12 +241,12 @@ export function NewBacktestForm({ catalog, custom, onCreated, onCancel }: Props)
       </div>
 
       {strategyKey.startsWith('custom:') ? (
-        <p className="text-xs text-fg-3">Custom strategies run with their saved definition; the server stores a snapshot so the result stays reproducible.</p>
+        <p className="text-xs text-fg-3">{tr('Custom strategies run with their saved definition; the server stores a snapshot so the result stays reproducible.')}</p>
       ) : (
         definition &&
         definition.params.length > 0 && (
           <fieldset className="flex flex-col gap-3">
-            <legend className="mb-2 text-sm font-medium text-fg">Strategy parameters</legend>
+            <legend className="mb-2 text-sm font-medium text-fg">{tr('Strategy parameters')}</legend>
             <div className="grid gap-4 sm:grid-cols-3">
               {definition.params.map((spec) =>
                 spec.type === 'bool' ? (
@@ -286,8 +287,7 @@ export function NewBacktestForm({ catalog, custom, onCreated, onCancel }: Props)
       )}
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-2 text-sm font-medium text-fg">
-          Engine settings <span className="font-normal text-fg-3">(optional — blank uses the server defaults)</span>
+        <legend className="mb-2 text-sm font-medium text-fg">{tr('Engine settings')}{' '}<span className="font-normal text-fg-3">{tr('(optional — blank uses the server defaults)')}</span>
         </legend>
         <div className="grid gap-4 sm:grid-cols-3">
           {(Object.keys(CONFIG_LIMITS) as NumericConfigKey[]).map((key) => (
@@ -308,12 +308,12 @@ export function NewBacktestForm({ catalog, custom, onCreated, onCancel }: Props)
               )}
             </Field>
           ))}
-          <Field label="Direction" hint="Long only: sells only close longs">
+          <Field label={tr('Direction')} hint={tr('Long only: sells only close longs')}>
             {({ id, describedBy }) => (
               <Select id={id} aria-describedby={describedBy} value={config.direction} onChange={(e) => setConfigField('direction', e.target.value)}>
-                <option value="">Server default (long only)</option>
-                <option value="long_only">Long only</option>
-                <option value="long_short">Long and short</option>
+                <option value="">{tr('Server default (long only)')}</option>
+                <option value="long_only">{tr('Long only')}</option>
+                <option value="long_short">{tr('Long and short')}</option>
               </Select>
             )}
           </Field>
@@ -322,7 +322,7 @@ export function NewBacktestForm({ catalog, custom, onCreated, onCancel }: Props)
 
       <FormError message={formError} />
       {serverFields.length > 0 && (
-        <ul className="-mt-3 list-disc pl-5 text-xs text-danger">
+        <ul className="-mt-3 list-disc ps-5 text-xs text-danger">
           {serverFields.map((f) => (
             <li key={f}>{f}</li>
           ))}
@@ -331,13 +331,9 @@ export function NewBacktestForm({ catalog, custom, onCreated, onCancel }: Props)
 
       <div className="flex flex-wrap justify-end gap-2">
         {onCancel && (
-          <Button onClick={onCancel} disabled={busy}>
-            Cancel
-          </Button>
+          <Button onClick={onCancel} disabled={busy}>{tr('Cancel')}</Button>
         )}
-        <Button type="submit" variant="primary" icon={Play} loading={busy} disabled={!strategyKey || !selectedInstrument}>
-          Run backtest
-        </Button>
+        <Button type="submit" variant="primary" icon={Play} loading={busy} disabled={!strategyKey || !selectedInstrument}>{tr('Run backtest')}</Button>
       </div>
     </form>
   );

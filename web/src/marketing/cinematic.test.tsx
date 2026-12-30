@@ -184,7 +184,7 @@ describe('scenes', () => {
   it('chart → plan ends in a structured research plan, labelled simulated and not advice', () => {
     renderWithProviders(<ChartToPlanSequence />);
     const plan = screen.getByRole('article', { name: /Structured research plan/ });
-    for (const term of ['Thesis', 'Levels', 'Size', 'Checks', 'Invalidated if', 'Missing']) expect(within(plan).getByText(term)).toBeInTheDocument();
+    for (const term of ['Main reason', 'Levels', 'Size', 'Invalidated if']) expect(within(plan).getByText(term)).toBeInTheDocument();
     expect(plan).toHaveTextContent('Research, not advice');
     expect(within(plan).getByText('Simulated')).toBeInTheDocument();
   });
@@ -198,10 +198,10 @@ describe('scenes', () => {
     expect(s.risk.riskBudget / s.risk.stopDistance).toBeCloseTo(s.risk.units, 6);
   });
 
-  it('assistant: stays labelled as a rule-based demo and shows the context it used', () => {
+  it('assistant: is labelled as an example and shows the context it used', () => {
     renderWithProviders(<AssistantScene />);
-    expect(screen.getByText('Rule-based demo')).toBeInTheDocument();
-    expect(screen.getByText(/Rule-based, not a language model/)).toBeInTheDocument();
+    expect(screen.getByText('Example answer')).toBeInTheDocument();
+    expect(screen.getByText(/An example, not advice/)).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Context the answer used' }).children.length).toBeGreaterThan(0);
     expect(document.body.textContent).not.toMatch(/GPT|Claude|LLM-powered|large language model answers/i);
   });

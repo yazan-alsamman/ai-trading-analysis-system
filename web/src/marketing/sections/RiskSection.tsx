@@ -96,8 +96,7 @@ export function RiskSection() {
           <p className="eyebrow mb-3">06 · Risk management</p>
           <RevealText as="h2" id="risk-title" className="display text-d3 text-fg sm:text-d2" lines={['A plan is only real', <em key="e">once it is sized.</em>]} />
           <Reveal as="p" delay={150} className="mt-4 max-w-xl text-md text-fg-2">
-            The Capital &amp; risk module turns the model’s plan into money against your own limits. It is the one module that works fully today, because it runs on your
-            inputs alone.
+            Capital &amp; risk turns a plan into money against your own limits. It runs on your numbers alone.
           </Reveal>
           <ul className="mt-8 flex flex-col gap-5">
             {POINTS.map(({ icon: Icon, title, text }, i) => (
@@ -116,12 +115,12 @@ export function RiskSection() {
 
         <Reveal variant="scale" className="rounded-2xl border border-line-strong bg-surface p-6 shadow-float">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-md font-semibold text-fg">Try it on the demo plan</p>
+            <p className="text-md font-semibold text-fg">Try it on the example</p>
             <SourceTag kind="user" label="Your input" />
           </div>
           <p className="mt-1 text-xs text-fg-3">
             {inst.display} short · entry {formatPrice(s.plan.entry, inst.pricePrecision)} · stop {formatPrice(s.plan.stop, inst.pricePrecision)} · target{' '}
-            {formatPrice(s.plan.target, inst.pricePrecision)} <span className="text-fg-3">(simulated model plan)</span>
+            {formatPrice(s.plan.target, inst.pricePrecision)} <span className="text-fg-3">(example)</span>
           </p>
           <div className="mt-6 flex flex-col gap-5">
             <Slider label="Account capital" value={capital} min={5_000} max={200_000} step={1_000} onChange={setCapital} format={(v) => formatMoney(v, 'USD').replace('.00', '')} />

@@ -6,6 +6,7 @@ import { Dialog } from '@/components/ui/Dialog';
 import { FormError, Input } from '@/components/ui/Form';
 import { Loading, SkeletonRows } from '@/components/ui/StateViews';
 import type { ServerWorkspaceSummary } from '@/domain/serverWorkspaces';
+import { tr } from '@/lib/i18n';
 import { useResource } from '@/hooks/useResource';
 import { userMessage } from '@/services/errors';
 
@@ -35,7 +36,7 @@ export function WorkspaceShareDialog({ target, onClose, onChanged }: { target: S
       const r = share ? await services.workspacesSync.share(target.id) : await services.workspacesSync.unshare(target.id);
       setSlug(r.isShared ? r.slug : null);
       onChanged(r.isShared);
-      notify(r.isShared ? 'Share link created.' : 'Sharing stopped. The old link no longer works.', r.isShared ? 'success' : 'info');
+      notify(r.isShared ? tr('Share link created.') : tr('Sharing stopped. The old link no longer works.'), r.isShared ? 'success' : 'info');
       if (!r.isShared) onClose();
     } catch (e) {
       setError(userMessage(e));
@@ -47,44 +48,38 @@ export function WorkspaceShareDialog({ target, onClose, onChanged }: { target: S
   const copy = (link: string) =>
     navigator.clipboard
       .writeText(link)
-      .then(() => notify('Link copied.', 'success'))
-      .catch(() => notify('Could not copy. Select the link and copy it manually.', 'warning'));
+      .then(() => notify(tr('Link copied.'), 'success'))
+      .catch(() => notify(tr('Could not copy. Select the link and copy it manually.'), 'warning'));
 
   return (
     <Dialog
       open
       onClose={onClose}
-      title={`Share “${target.name}”`}
-      description="Anyone signed in to the platform can open the link, see this workspace read-only and copy it into their own. Your later changes do not change their copies."
+      title={tr('Share “{0}”', [target.name])}
+      description={tr('Anyone signed in to the platform can open the link, see this workspace read-only and copy it into their own. Your later changes do not change their copies.')}
       size="sm"
       footer={
         <>
-          <Button onClick={onClose} disabled={busy}>
-            Close
-          </Button>
+          <Button onClick={onClose} disabled={busy}>{tr('Close')}</Button>
           {activeSlug ? (
-            <Button variant="danger" icon={Link2Off} onClick={() => void act(false)} loading={busy}>
-              Stop sharing
-            </Button>
+            <Button variant="danger" icon={Link2Off} onClick={() => void act(false)} loading={busy}>{tr('Stop sharing')}</Button>
           ) : (
-            <Button variant="primary" icon={Link2} onClick={() => void act(true)} loading={busy} disabled={current.status === 'loading'}>
-              Create share link
-            </Button>
+            <Button variant="primary" icon={Link2} onClick={() => void act(true)} loading={busy} disabled={current.status === 'loading'}>{tr('Create share link')}</Button>
           )}
         </>
       }
     >
       {current.status === 'loading' ? (
-        <Loading label="Loading the share link">
+        <Loading label={tr('Loading the share link')}>
           <SkeletonRows rows={1} />
         </Loading>
       ) : activeSlug ? (
         <div className="flex items-center gap-2">
-          <Input readOnly value={linkFor(activeSlug)} aria-label="Share link" onFocus={(e) => e.target.select()} />
-          <IconButton icon={Copy} label="Copy share link" onClick={() => void copy(linkFor(activeSlug))} tooltipSide="left" />
+          <Input readOnly value={linkFor(activeSlug)} aria-label={tr('Share link')} onFocus={(e) => e.target.select()} />
+          <IconButton icon={Copy} label={tr('Copy share link')} onClick={() => void copy(linkFor(activeSlug))} tooltipSide="left" />
         </div>
       ) : (
-        <p className="text-sm text-fg-2">This workspace is private.</p>
+        <p className="text-sm text-fg-2">{tr('This workspace is private.')}</p>
       )}
       <div className="mt-3">
         <FormError message={error ?? (current.status === 'error' ? userMessage(current.error) : null)} />

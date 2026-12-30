@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Panel, Stat } from '@/components/ui/Panel';
 import { TableRegion, Td, Th } from '@/components/ui/Table';
 import { AXIS_LABEL, type CoachFinding, type CoachSession } from '@/domain/coach';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { formatDateTime, formatMoney, formatPct, formatPrice } from '@/lib/format';
 import { SeriesChart } from '../chart/SeriesChart';
@@ -21,7 +22,7 @@ export function CoachReportView({ session, onRegenerate, busy }: { session: Coac
   const equity = useMemo(
     () => [
       {
-        name: 'Equity',
+        name: tr('Equity'),
         points: session.equityCurve.map((x) => ({
           time: x.time,
           value: x.value,
@@ -34,15 +35,15 @@ export function CoachReportView({ session, onRegenerate, busy }: { session: Coac
 
   return (
     <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
-      <Panel title="Your score">
+      <Panel title={tr('Your score')}>
         {score.status === 'no_trades' ? (
-          <p className="text-sm text-fg-2">No trades: nothing to score.</p>
+          <p className="text-sm text-fg-2">{tr('No trades: nothing to score.')}</p>
         ) : (
           <div className="flex flex-col gap-4">
             <div className="flex items-baseline gap-3">
               <span className="text-5xl font-semibold tabular-nums">{score.total}</span>
               <span className="text-fg-3">/ 100</span>
-              <Badge tone={score.grade === 'A' || score.grade === 'B' ? 'up' : score.grade === 'C' ? 'warning' : 'down'} className="ml-auto text-base">
+              <Badge tone={score.grade === 'A' || score.grade === 'B' ? 'up' : score.grade === 'C' ? 'warning' : 'down'} className="ms-auto text-base">
                 {score.grade}
               </Badge>
             </div>
@@ -79,28 +80,26 @@ export function CoachReportView({ session, onRegenerate, busy }: { session: Coac
           </div>
         )}
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <Stat label="Return" value={formatPct(score.returnPct)} />
-          <Stat label="Buy & hold" value={formatPct(score.buyHoldPct)} hint="the same period" />
-          <Stat label="Max drawdown" value={formatPct(score.maxDrawdownPct)} />
-          <Stat label="Win rate" value={formatPct(score.winRatePct, 0)} hint={`${score.trades} trades`} />
-          {score.totalR !== null && <Stat label="Result in R" value={`${score.totalR > 0 ? '+' : ''}${score.totalR.toFixed(1)}R`} hint="net P/L over the risk taken" />}
+          <Stat label={tr('Return')} value={formatPct(score.returnPct)} />
+          <Stat label={tr('Buy & hold')} value={formatPct(score.buyHoldPct)} hint={tr('the same period')} />
+          <Stat label={tr('Max drawdown')} value={formatPct(score.maxDrawdownPct)} />
+          <Stat label={tr('Win rate')} value={formatPct(score.winRatePct, 0)} hint={tr('{0} trades', [score.trades])} />
+          {score.totalR !== null && <Stat label={tr('Result in R')} value={`${score.totalR > 0 ? '+' : ''}${score.totalR.toFixed(1)}R`} hint={tr('net P/L over the risk taken')} />}
         </div>
       </Panel>
 
       <Panel
-        title="Coach report"
+        title={tr('Coach report')}
         meta={
           report && (
             <span className="flex items-center gap-1">
-              <Sparkles size={12} aria-hidden /> {report.source === 'model' ? (report.model ?? 'AI model') : 'Template (the model was unavailable)'}
+              <Sparkles size={12} aria-hidden /> {report.source === 'model' ? (report.model ?? tr('AI model')) : tr('Template (the model was unavailable)')}
             </span>
           )
         }
         actions={
           report?.source === 'template' && score.status === 'scored' ? (
-            <Button size="sm" icon={RefreshCw} onClick={onRegenerate} loading={busy}>
-              Ask the AI again
-            </Button>
+            <Button size="sm" icon={RefreshCw} onClick={onRegenerate} loading={busy}>{tr('Ask the AI again')}</Button>
           ) : null
         }
       >
@@ -110,7 +109,7 @@ export function CoachReportView({ session, onRegenerate, busy }: { session: Coac
             {report.strengths.length > 0 && (
               <section>
                 <h3 className="mb-1 font-semibold text-up">نقاط القوة</h3>
-                <ul className="list-disc pr-5">
+                <ul className="list-disc pe-5">
                   {report.strengths.map((s) => (
                     <li key={s}>{s}</li>
                   ))}
@@ -132,7 +131,7 @@ export function CoachReportView({ session, onRegenerate, busy }: { session: Coac
             )}
             <section>
               <h3 className="mb-1 font-semibold text-accent">تمارين للمرة الجاية</h3>
-              <ol className="list-decimal pr-5">
+              <ol className="list-decimal pe-5">
                 {report.drills.map((d) => (
                   <li key={d}>{d}</li>
                 ))}
@@ -143,13 +142,13 @@ export function CoachReportView({ session, onRegenerate, busy }: { session: Coac
       </Panel>
 
       {score.status === 'scored' && (
-        <Panel title="How the score was computed" flush className="lg:col-span-2">
-          <TableRegion label="Score rules">
+        <Panel title={tr('How the score was computed')} flush className="lg:col-span-2">
+          <TableRegion label={tr('Score rules')}>
             <thead>
               <tr>
-                <Th>Axis</Th>
+                <Th>{tr('Axis')}</Th>
                 <Th>القاعدة</Th>
-                <Th numeric>Points</Th>
+                <Th numeric>{tr('Points')}</Th>
                 <Th>التفاصيل</Th>
               </tr>
             </thead>
@@ -172,17 +171,17 @@ export function CoachReportView({ session, onRegenerate, busy }: { session: Coac
       )}
 
       {session.trades.length > 0 && (
-        <Panel title="Trades & equity" className="lg:col-span-2">
-          <SeriesChart label="Account equity during the scenario" lines={equity} height={180} />
-          <TableRegion label="Closed trades" className="mt-3">
+        <Panel title={tr('Trades & equity')} className="lg:col-span-2">
+          <SeriesChart label={tr('Account equity during the scenario')} lines={equity} height={180} />
+          <TableRegion label={tr('Closed trades')} className="mt-3">
             <thead>
               <tr>
                 <Th>#</Th>
-                <Th>Side</Th>
-                <Th numeric>Lots</Th>
-                <Th>Entry</Th>
-                <Th>Exit</Th>
-                <Th>Reason</Th>
+                <Th>{tr('Side')}</Th>
+                <Th numeric>{tr('Lots')}</Th>
+                <Th>{tr('Entry')}</Th>
+                <Th>{tr('Exit')}</Th>
+                <Th>{tr('Reason')}</Th>
                 <Th numeric>P/L</Th>
               </tr>
             </thead>
@@ -191,8 +190,8 @@ export function CoachReportView({ session, onRegenerate, busy }: { session: Coac
                 <tr key={t.id} className="border-t border-line">
                   <Td>
                     {t.partial && t.positionId !== null ? (
-                      <span title={`part of position #${t.positionId}`}>
-                        #{t.positionId} <span className="text-xs text-fg-3">part</span>
+                      <span title={tr('part of position #{0}', [t.positionId])}>
+                        #{t.positionId} <span className="text-xs text-fg-3">{tr('part')}</span>
                       </span>
                     ) : (
                       t.id

@@ -9,6 +9,7 @@ import { Panel } from '@/components/ui/Panel';
 import { EmptyState, ErrorState, Loading, SkeletonRows } from '@/components/ui/StateViews';
 import { TableRegion, Td, Th } from '@/components/ui/Table';
 import type { ApiKey, ApiKeyScope } from '@/domain/apiKeys';
+import { tr, trx } from '@/lib/i18n';
 import { useResource } from '@/hooks/useResource';
 import { formatDate, formatNumber, formatRelative, MISSING } from '@/lib/format';
 import { isApiError, userMessage } from '@/services/errors';
@@ -87,15 +88,13 @@ function KeyDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title={editing ? `Edit “${editing.name}”` : 'New API key'}
-      description="API keys give read-only programmatic access. They cannot trade, change your account or post."
+      title={editing ? tr('Edit “{0}”', [editing.name]) : tr('New API key')}
+      description={tr('API keys give read-only programmatic access. They cannot trade, change your account or post.')}
       footer={
         <>
-          <Button onClick={onClose} disabled={busy}>
-            Cancel
-          </Button>
+          <Button onClick={onClose} disabled={busy}>{tr('Cancel')}</Button>
           <Button variant="primary" type="submit" form="api-key-form" loading={busy}>
-            {editing ? 'Save' : 'Create key'}
+            {editing ? tr('Save') : tr('Create key')}
           </Button>
         </>
       }
@@ -110,17 +109,17 @@ function KeyDialog({
         }}
       >
         <FormError message={formError} />
-        <Field label="Name" error={errors.name} hint="So you can recognise it later, e.g. “Research notebook”.">
+        <Field label={tr('Name')} error={errors.name} hint={tr('So you can recognise it later, e.g. “Research notebook”.')}>
           {({ id, describedBy, invalid }) => <Input id={id} aria-describedby={describedBy} invalid={invalid} maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />}
         </Field>
         <fieldset>
-          <legend className="mb-2 text-sm font-medium text-fg">Scopes</legend>
+          <legend className="mb-2 text-sm font-medium text-fg">{tr('Scopes')}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
             {scopes.map((s) => (
               <Checkbox
                 key={s.scope}
                 label={<span className="num">{s.scope}</span>}
-                description={s.grantable ? s.description : `${s.description} (administrators only)`}
+                description={s.grantable ? s.description : tr('{0} (administrators only)', [s.description])}
                 checked={selected.includes(s.scope)}
                 disabled={!s.grantable && !selected.includes(s.scope)}
                 onChange={(e) => setSelected((list) => (e.target.checked ? [...list, s.scope] : list.filter((x) => x !== s.scope)))}
@@ -131,13 +130,13 @@ function KeyDialog({
         </fieldset>
         <div className="grid gap-4 sm:grid-cols-2">
           {!editing && (
-            <Field label="Expires after (days)" optional error={errors.expires} hint="Empty = never expires.">
+            <Field label={tr('Expires after (days)')} optional error={errors.expires} hint={tr('Empty = never expires.')}>
               {({ id, describedBy, invalid }) => (
                 <Input id={id} aria-describedby={describedBy} invalid={invalid} type="number" min={1} max={3650} value={expires} onChange={(e) => setExpires(e.target.value)} />
               )}
             </Field>
           )}
-          <Field label="Rate limit (requests/minute)" optional error={errors.rate} hint="Empty = your account tier’s limit.">
+          <Field label={tr('Rate limit (requests/minute)')} optional error={errors.rate} hint={tr('Empty = your account tier’s limit.')}>
             {({ id, describedBy, invalid }) => <Input id={id} aria-describedby={describedBy} invalid={invalid} type="number" min={1} value={rate} onChange={(e) => setRate(e.target.value)} />}
           </Field>
         </div>
@@ -151,31 +150,25 @@ function SecretDialog({ secret, onClose }: { secret: string | null; onClose: () 
   const copy = () =>
     navigator.clipboard
       .writeText(secret ?? '')
-      .then(() => notify('API key copied.', 'success'))
-      .catch(() => notify('Could not copy. Select the key and copy it manually.', 'warning'));
+      .then(() => notify(tr('API key copied.'), 'success'))
+      .catch(() => notify(tr('Could not copy. Select the key and copy it manually.'), 'warning'));
   return (
     <Dialog
       open={secret !== null}
       onClose={onClose}
-      title="Your new API key"
+      title={tr('Your new API key')}
       size="sm"
       footer={
-        <Button variant="primary" onClick={onClose}>
-          I’ve stored it
-        </Button>
+        <Button variant="primary" onClick={onClose}>{tr('I’ve stored it')}</Button>
       }
     >
       <div className="flex flex-col gap-3">
-        <p role="alert" className="rounded-md border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-fg">
-          Copy this key now. It is shown only once: the server keeps a hash, so it cannot be displayed again.
-        </p>
+        <p role="alert" className="rounded-md border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-fg">{tr('Copy this key now. It is shown only once: the server keeps a hash, so it cannot be displayed again.')}</p>
         <div className="flex items-center gap-2">
-          <Input readOnly value={secret ?? ''} aria-label="API key" className="num" onFocus={(e) => e.target.select()} />
-          <IconButton icon={Copy} label="Copy API key" onClick={copy} tooltipSide="left" />
+          <Input readOnly value={secret ?? ''} aria-label={tr('API key')} className="num" onFocus={(e) => e.target.select()} />
+          <IconButton icon={Copy} label={tr('Copy API key')} onClick={copy} tooltipSide="left" />
         </div>
-        <p className="text-xs text-fg-3">
-          Send it as <span className="num">X-API-Key</span> header. Keep it secret; revoke it here if it leaks.
-        </p>
+        <p className="text-xs text-fg-3">{trx('Send it as {0} header. Keep it secret; revoke it here if it leaks.', [<span className="num">{tr('X-API-Key')}</span>])}</p>
       </div>
     </Dialog>
   );
@@ -185,22 +178,22 @@ function UsageDialog({ apiKey, onClose }: { apiKey: ApiKey | null; onClose: () =
   const services = useServices();
   const usage = useResource(`api-key-usage:${apiKey?.id ?? 'none'}`, (signal) => (apiKey ? services.apiKeys.usage(apiKey.id, { signal }) : Promise.resolve([])));
   return (
-    <Dialog open={apiKey !== null} onClose={onClose} title={`Usage of “${apiKey?.name ?? ''}”`} size="sm">
+    <Dialog open={apiKey !== null} onClose={onClose} title={tr('Usage of “{0}”', [apiKey?.name ?? ''])} size="sm">
       {usage.status === 'loading' ? (
-        <Loading label="Loading usage">
+        <Loading label={tr('Loading usage')}>
           <SkeletonRows rows={4} />
         </Loading>
       ) : usage.status === 'error' ? (
         <ErrorState error={usage.error} onRetry={usage.reload} compact />
       ) : (usage.data?.length ?? 0) === 0 ? (
-        <EmptyState compact title="No requests yet" description="Requests made with this key are counted per day." />
+        <EmptyState compact title={tr('No requests yet')} description={tr('Requests made with this key are counted per day.')} />
       ) : (
-        <TableRegion label="Requests per day">
+        <TableRegion label={tr('Requests per day')}>
           <thead>
             <tr>
-              <Th>Day</Th>
-              <Th numeric>Requests</Th>
-              <Th numeric>Rejected</Th>
+              <Th>{tr('Day')}</Th>
+              <Th numeric>{tr('Requests')}</Th>
+              <Th numeric>{tr('Rejected')}</Th>
             </tr>
           </thead>
           <tbody>
@@ -239,7 +232,7 @@ export function ApiKeysSection() {
     try {
       await services.apiKeys.revoke(revoking.id);
       keys.reload();
-      notify(`Key “${revoking.name}” revoked.`, 'info');
+      notify(tr('Key “{0}” revoked.', [revoking.name]), 'info');
       setRevoking(null);
     } catch (e) {
       notify(userMessage(e), 'danger');
@@ -251,35 +244,33 @@ export function ApiKeysSection() {
   return (
     <div id="api-keys" className="scroll-mt-4">
       <Panel
-        title="API keys"
-        meta={<span>Read-only access for your own scripts and tools</span>}
+        title={tr('API keys')}
+        meta={<span>{tr('Read-only access for your own scripts and tools')}</span>}
         actions={
-          <Button size="sm" icon={Plus} disabled={!scopes.data} onClick={() => setDialog({ editing: null })}>
-            New key
-          </Button>
+          <Button size="sm" icon={Plus} disabled={!scopes.data} onClick={() => setDialog({ editing: null })}>{tr('New key')}</Button>
         }
         flush
       >
         {keys.status === 'loading' ? (
-          <Loading label="Loading API keys">
+          <Loading label={tr('Loading API keys')}>
             <SkeletonRows rows={2} className="p-4" />
           </Loading>
         ) : keys.status === 'error' && !keys.data ? (
           <ErrorState error={keys.error} onRetry={keys.reload} compact />
         ) : (keys.data?.length ?? 0) === 0 ? (
-          <EmptyState compact icon={KeyRound} title="No API keys" description="Create a key to read market data, indicators, signals or backtests from your own code." />
+          <EmptyState compact icon={KeyRound} title={tr('No API keys')} description={tr('Create a key to read market data, indicators, signals or backtests from your own code.')} />
         ) : (
-          <TableRegion label="API keys">
+          <TableRegion label={tr('API keys')}>
             <thead>
               <tr>
-                <Th>Name</Th>
-                <Th>Key</Th>
-                <Th>Scopes</Th>
-                <Th numeric>Limit/min</Th>
-                <Th>Expires</Th>
-                <Th>Last used</Th>
+                <Th>{tr('Name')}</Th>
+                <Th>{tr('Key')}</Th>
+                <Th>{tr('Scopes')}</Th>
+                <Th numeric>{tr('Limit/min')}</Th>
+                <Th>{tr('Expires')}</Th>
+                <Th>{tr('Last used')}</Th>
                 <Th>
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{tr('Actions')}</span>
                 </Th>
               </tr>
             </thead>
@@ -289,23 +280,23 @@ export function ApiKeysSection() {
                   <Td className="font-medium">
                     <span className="flex items-center gap-2">
                       {k.name}
-                      {k.revoked && <Badge tone="danger">Revoked</Badge>}
+                      {k.revoked && <Badge tone="danger">{tr('Revoked')}</Badge>}
                     </span>
                   </Td>
                   <Td className="num text-fg-2">{k.prefix}…</Td>
                   <Td className="max-w-64 whitespace-normal text-xs text-fg-2">{k.scopes.join(', ')}</Td>
                   <Td numeric className="text-fg-2">
-                    {k.rateLimitPerMinute ?? 'Tier'}
+                    {k.rateLimitPerMinute ?? tr('Tier')}
                   </Td>
-                  <Td className="num text-fg-2">{k.expiresAt ? formatDate(k.expiresAt, timeZone) : 'Never'}</Td>
+                  <Td className="num text-fg-2">{k.expiresAt ? formatDate(k.expiresAt, timeZone) : tr('Never')}</Td>
                   <Td className="text-fg-2">{k.lastUsedAt ? formatRelative(k.lastUsedAt) : MISSING}</Td>
                   <Td>
                     <div className="flex justify-end gap-0.5">
-                      <IconButton icon={BarChart3} label={`Usage of ${k.name}`} size="sm" onClick={() => setUsageOf(k)} tooltipSide="left" />
+                      <IconButton icon={BarChart3} label={tr('Usage of {0}', [k.name])} size="sm" onClick={() => setUsageOf(k)} tooltipSide="left" />
                       {!k.revoked && (
                         <>
-                          <IconButton icon={Pencil} label={`Edit ${k.name}`} size="sm" disabled={!scopes.data} onClick={() => setDialog({ editing: k })} tooltipSide="left" />
-                          <IconButton icon={Trash2} label={`Revoke ${k.name}`} size="sm" onClick={() => setRevoking(k)} tooltipSide="left" />
+                          <IconButton icon={Pencil} label={tr('Edit {0}', [k.name])} size="sm" disabled={!scopes.data} onClick={() => setDialog({ editing: k })} tooltipSide="left" />
+                          <IconButton icon={Trash2} label={tr('Revoke {0}', [k.name])} size="sm" onClick={() => setRevoking(k)} tooltipSide="left" />
                         </>
                       )}
                     </div>
@@ -315,7 +306,7 @@ export function ApiKeysSection() {
             </tbody>
           </TableRegion>
         )}
-        {scopes.status === 'error' && <p className="border-t border-line px-4 py-2.5 text-xs text-danger">Could not load the available scopes: {userMessage(scopes.error)}</p>}
+        {scopes.status === 'error' && <p className="border-t border-line px-4 py-2.5 text-xs text-danger">{tr('Could not load the available scopes: {0}', [userMessage(scopes.error)])}</p>}
       </Panel>
 
       <KeyDialog
@@ -331,16 +322,16 @@ export function ApiKeysSection() {
         onUpdated={(key) => {
           keys.setData((list) => (list ?? []).map((k) => (k.id === key.id ? key : k)));
           setDialog(null);
-          notify('API key updated.', 'success');
+          notify(tr('API key updated.'), 'success');
         }}
       />
       <SecretDialog secret={secret} onClose={() => setSecret(null)} />
       <UsageDialog apiKey={usageOf} onClose={() => setUsageOf(null)} />
       <ConfirmDialog
         open={revoking !== null}
-        title="Revoke API key?"
-        description={`Programs using “${revoking?.name ?? ''}” will stop working immediately. This cannot be undone.`}
-        confirmLabel="Revoke key"
+        title={tr('Revoke API key?')}
+        description={tr('Programs using “{0}” will stop working immediately. This cannot be undone.', [revoking?.name ?? ''])}
+        confirmLabel={tr('Revoke key')}
         busy={busy}
         onConfirm={revoke}
         onCancel={() => setRevoking(null)}

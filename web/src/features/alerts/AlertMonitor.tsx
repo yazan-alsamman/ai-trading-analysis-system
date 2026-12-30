@@ -5,6 +5,7 @@ import { notificationStore } from '@/app/notifications';
 import type { PriceAlert } from '@/domain/alerts';
 import { crossesLevel } from '@/domain/alertRules';
 import { getInstrument, type InstrumentSymbol } from '@/domain/instruments';
+import { tr } from '@/lib/i18n';
 import { formatPrice } from '@/lib/format';
 
 /**
@@ -59,7 +60,7 @@ export function AlertMonitor() {
                   provenance: q.provenance,
                   href: '/alerts',
                 });
-                notify(`Alert: ${inst.display} ${verb} ${level}`, 'info');
+                notify(tr('Alert: {0} {1} {2}', [inst.display, verb, level]), 'info');
                 appEvents.emit('alerts-changed');
               })
               .catch(() => firing.delete(alert.id));

@@ -129,6 +129,30 @@
   }
 }
 
+@layer base {
+  /* Figures keep their own left-to-right order inside Arabic pages, and sit on the reading side. */
+  [dir='rtl'] :where(.num:not(input, dl, tr)) {
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: right;
+  }
+
+  /* Arabic words inside a figure use the text font: the fixed-width one stretches them. */
+  [dir='rtl'] .num {
+    --font-mono: 'JetBrains Mono Variable', 'Inter Variable', 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Geeza Pro', sans-serif;
+  }
+
+  /* Other people's text keeps its own direction but lines up with the page. */
+  [dir='rtl'] :where([dir='auto']) {
+    text-align: right;
+  }
+
+  /* "Next" points left when reading right to left. */
+  [dir='rtl'] :where(.lucide-chevron-left, .lucide-chevron-right, .lucide-arrow-left, .lucide-arrow-right) {
+    transform: scaleX(-1);
+  }
+}
+
 @layer utilities {
   /* Every financial number: fixed-width digits so values do not jump on update. */
   .num {

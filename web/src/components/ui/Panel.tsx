@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { tr, trNode } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 
 interface PanelProps {
@@ -20,9 +21,9 @@ export function Panel({ title, meta, actions, children, className, bodyClassName
     <section aria-labelledby={id} className={cn('flex min-w-0 flex-col rounded-lg border border-line bg-surface', className)}>
       <header className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-2">
         <h2 id={id} className="text-sm font-semibold text-fg">
-          {title}
+          {trNode(title)}
         </h2>
-        {meta && <div className="flex min-w-0 items-center gap-2 text-xs text-fg-3">{meta}</div>}
+        {meta && <div className="flex min-w-0 items-center gap-2 text-xs text-fg-3">{trNode(meta)}</div>}
         {actions && <div className="ms-auto flex items-center gap-1.5">{actions}</div>}
       </header>
       <div className={cn('min-h-0 flex-1', !flush && 'p-4', bodyClassName)}>{children}</div>
@@ -61,10 +62,10 @@ export function PageHeader({
       <div className="min-w-0">
         {eyebrow && <p className="eyebrow mb-1.5">{eyebrow}</p>}
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-xl leading-tight font-semibold tracking-tight text-fg">{title}</h1>
+          <h1 className="text-xl leading-tight font-semibold tracking-tight text-fg">{tr(title)}</h1>
           {meta}
         </div>
-        {description && <p className="mt-1 max-w-3xl text-sm text-fg-3">{description}</p>}
+        {description && <p className="mt-1 max-w-3xl text-sm text-fg-3">{trNode(description)}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -75,9 +76,9 @@ export function PageHeader({
 export function Stat({ label, value, hint, className }: { label: ReactNode; value: ReactNode; hint?: ReactNode; className?: string }) {
   return (
     <div className={cn('min-w-0', className)}>
-      <dt className="text-xs text-fg-3">{label}</dt>
-      <dd className="mt-0.5 text-base text-fg">{value}</dd>
-      {hint && <dd className="mt-0.5 text-xs text-fg-3">{hint}</dd>}
+      <dt className="text-xs text-fg-3">{trNode(label)}</dt>
+      <dd className="mt-0.5 text-base text-fg">{trNode(value)}</dd>
+      {hint && <dd className="mt-0.5 text-xs text-fg-3">{trNode(hint)}</dd>}
     </div>
   );
 }

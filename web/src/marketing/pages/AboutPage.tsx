@@ -12,7 +12,7 @@ import { computeTradeRisk } from '@/domain/risk';
 import { buildDemoNews } from '@/fixtures/community';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { cn } from '@/lib/cn';
-import { formatMoney, formatPercent, formatProbabilityBand, formatUnits } from '@/lib/format';
+import { formatMoney, formatUnits } from '@/lib/format';
 import { CinematicVideo } from '@/motion/CinematicVideo';
 import { Reveal, RevealText } from '@/motion/Reveal';
 import { useInView, useSingleColumn } from '@/motion/runtime';
@@ -79,8 +79,7 @@ function AboutHero() {
             lines={['A clearer way', <em key="e">to read the markets.</em>]}
           />
           <p className="m-in-blur max-w-xl text-md text-fg-2 sm:text-[1.0625rem] sm:leading-7" style={at(450)}>
-            We are building a research platform for gold and FX that turns charts, a model’s assessment and your own risk limits into one structured, sourced
-            workflow. It helps you reason before you trade. It never trades for you.
+            We are building a research platform for gold and FX that brings signals, charts, an AI assistant and your own risk limits into one place. It helps you reason before you trade. It never trades for you.
           </p>
           <div className="m-in flex flex-wrap items-center gap-3" style={at(800)}>
             <Link to="/#platform" viewTransition className={buttonClasses({ variant: 'primary', size: 'lg', shape: 'pill' })}>
@@ -136,7 +135,7 @@ const FRAGMENTS = [
   { text: '1h says short, 4h says long', kind: 'Timeframes' },
   { text: 'How much should I risk?', kind: 'Risk' },
 ];
-const ORDERED = ['Context — sessions and scheduled events', 'Chart — observed history and the NOW boundary', 'Model output — direction, probability, zones', 'Evidence — factors, checks, invalidation', 'Risk — size and loss at the stop for your limits', 'Decision — yours, with what is still missing'];
+const ORDERED = ['Context — sessions and scheduled events', 'Chart — what price has done until now', 'Signal — direction, entry, stop, target', 'Reasons — why it appeared and what would cancel it', 'Risk — size and loss at the stop for your limits', 'Decision — yours, with what is still missing'];
 
 function ProblemScene() {
   return (
@@ -226,12 +225,11 @@ function MiniSignal() {
         <span className="font-medium text-fg">{getInstrument(SHOWCASE_SYMBOL).display}</span>
         <span className="num text-fg-3">{SHOWCASE_TIMEFRAME}</span>
         <DirectionBadge direction={o.direction} />
-        <span className="num ml-auto text-sm text-forecast">{formatPercent(o.probability)}</span>
       </div>
       {[
-        ['Target zone', 'bg-up/70', 0.86],
-        ['Entry zone', 'bg-accent/80', 0.62],
-        ['Stop zone', 'bg-down/70', 0.42],
+        ['Target', 'bg-up/70', 0.86],
+        ['Entry', 'bg-accent/80', 0.62],
+        ['Stop', 'bg-down/70', 0.42],
       ].map(([l, cls, w], i) => (
         <div key={l as string} className="flex items-center gap-2">
           <span className="w-20 text-fg-3">{l}</span>
@@ -293,32 +291,35 @@ function MiniAssistant() {
   );
 }
 
-function MiniCalibration() {
-  const bins = buildShowcase().stats.calibration.filter((b) => b.count > 0);
-  const pts = bins.map((b) => `${(10 + b.meanPredicted * 280).toFixed(1)} ${(110 - b.observedRate * 100).toFixed(1)}`);
+function MiniResults() {
   return (
-    <svg viewBox="0 0 300 120" aria-hidden className="h-full w-full">
-      <path d="M10 110 L290 10" className="stroke-fg-3" strokeDasharray="3 4" strokeWidth="1" fill="none" />
-      <path d={`M${pts.join(' L')}`} fill="none" pathLength={1} className="m-draw stroke-forecast" strokeWidth="1.5" style={{ '--at': '100ms', '--dur': '1100ms', '--len': 1 } as CSSProperties} />
-      {bins.map((b, i) => (
-        <circle key={b.from} cx={10 + b.meanPredicted * 280} cy={110 - b.observedRate * 100} r="3.5" className="m-pop fill-forecast" style={at(200 + i * 120)} />
+    <ul className="flex h-full flex-col justify-center gap-2 text-xs">
+      {[
+        ['Closed at the target', '+1.50R', 'text-up'],
+        ['Closed at the stop', '−1.00R', 'text-down'],
+        ['Time ran out', '+0.20R', 'text-up'],
+      ].map(([what, r, cls], i) => (
+        <li key={what} className="m-in flex justify-between gap-3 rounded-lg border border-line px-2.5 py-1.5" style={at(i * 130)}>
+          <span className="text-fg-2">{what}</span>
+          <span className={cn('num', cls)}>{r}</span>
+        </li>
       ))}
-    </svg>
+    </ul>
   );
 }
 
 const CAPABILITIES: { icon: typeof CandlestickChart; title: string; text: string; status: FeatureStatus; visual: () => ReactNode }[] = [
   {
     icon: CandlestickChart,
-    title: 'Charts that separate observed from projected',
-    text: 'Candles on 15m, 1h and 4h with indicators. A NOW boundary divides what happened from anything the model projects.',
+    title: 'Charts with the signal on them',
+    text: 'Candles on 15m, 1h and 4h with indicators, and the open signal’s levels drawn on the price.',
     status: statusOf('workspace'),
     visual: MiniChart,
   },
   {
     icon: Radar,
-    title: 'Model signals with entry, stop and target zones',
-    text: 'Direction, a probability that the target comes before the stop, and zones measured from the candle the signal was computed on.',
+    title: 'Signals with entry, stop and target',
+    text: 'Direction, three prices, and the reasons the signal appeared. The engine is still experimental.',
     status: statusOf('ai_analysis'),
     visual: MiniSignal,
   },
@@ -332,23 +333,23 @@ const CAPABILITIES: { icon: typeof CandlestickChart; title: string; text: string
   {
     icon: Newspaper,
     title: 'Market context and events',
-    text: 'Trading sessions and an event panel that ties items to instruments. The backend collects news; the web client shows labelled sample items until it is connected.',
-    status: 'backend',
+    text: 'Trading sessions, market news and the economic calendar next to the signal they could move.',
+    status: statusOf('workspace'),
     visual: MiniNews,
   },
   {
     icon: Bot,
-    title: 'A research assistant that shows its sources',
-    text: 'Ask what the model saw, what would invalidate it or what a plan means for an account. Today it is a rule-based demo, and it says so.',
+    title: 'An assistant you can ask “what if”',
+    text: 'Ask what could happen at a price, why a signal appeared or what a trade means for your account.',
     status: statusOf('assistant'),
     visual: MiniAssistant,
   },
   {
     icon: Gauge,
-    title: 'Evaluation you can inspect',
-    text: 'Hit rate, Brier score and calibration, each defined, so you can judge how well stated probabilities match outcomes.',
+    title: 'Results you can check',
+    text: 'Every closed signal stays in the list with how it ended, losers included.',
     status: statusOf('analytics'),
-    visual: MiniCalibration,
+    visual: MiniResults,
   },
 ];
 
@@ -357,7 +358,7 @@ function Capabilities() {
     <section id="capabilities" data-section aria-labelledby="capabilities-title" className="border-b border-line">
       <div className="mx-auto max-w-[1240px] px-5 py-24 sm:px-8">
         <SectionHead eyebrow="02 · What the platform does" id="capabilities-title" lines={['Six capabilities,', <em key="e">one workflow.</em>]}>
-          Each capability shows what it is based on and how far along it is: working now, running on simulated data, or waiting for a backend connection.
+          Each one shows whether it works now.
         </SectionHead>
         <ul className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2 lg:grid-cols-3">
           {CAPABILITIES.map((c, i) => (
@@ -388,7 +389,7 @@ const STEPS = [
   { title: 'Market context', text: 'Which sessions are open and what is scheduled.', where: 'Market intelligence' },
   { title: 'News and events', text: 'Items tied to the instruments they affect.', where: 'Sample content today' },
   { title: 'Technical analysis', text: 'Candles, indicators and the NOW boundary.', where: 'Workspace' },
-  { title: 'Signal and zones', text: 'Direction, probability, entry, stop, target.', where: 'AI research' },
+  { title: 'Signal', text: 'Direction, entry, stop, target.', where: 'Signals' },
   { title: 'Risk assessment', text: 'Size and loss at the stop for your limits.', where: 'Capital & risk' },
   { title: 'Structured research', text: 'Evidence, invalidation and what is missing.', where: 'Research plan' },
   { title: 'Your decision', text: 'The platform never places a trade.', where: 'You' },
@@ -438,11 +439,10 @@ function Workflow() {
 /* ---------------------------------------------------------- 5. Approach to AI */
 
 const PRINCIPLES = [
-  { title: 'Evidence before conclusions', text: 'A model output is shown with the factors that produced it, the checks it passes and the conditions that would invalidate it.' },
-  { title: 'Observed is never mixed with projected', text: 'History is drawn solid; anything the model projects is dashed, violet and to the right of NOW — and only where it supplied points.' },
-  { title: 'Every answer names its sources', text: 'The assistant lists what it used and says plainly what it could not see: news, liquidity, anything off screen.' },
-  { title: 'Honest about what is running', text: 'Today the assistant is rule-based and demo signals come from a browser heuristic. The interfaces are ready for the trained model and a real provider, with keys held on the server.' },
-  { title: 'Probabilities, not promises', text: '“70 %” is an estimate that the target comes before the stop, with a band. It is evaluated publicly — not presented as certainty.' },
+  { title: 'Evidence before conclusions', text: 'A signal is shown with the reasons that produced it and what would cancel it.' },
+  { title: 'Every answer names its sources', text: 'The assistant works from the open signal and the live price, and says when it does not know.' },
+  { title: 'Honest about what is running', text: 'The signal engine is experimental and is being tested on a demo account. No verified live results exist yet.' },
+  { title: 'Ideas, not promises', text: 'A signal can lose. That is why each one comes with a stop and with the size that fits your limits.' },
 ];
 
 function ApproachAi() {
@@ -450,8 +450,8 @@ function ApproachAi() {
   const o = s.opportunity;
   const top = [...o.factors].sort((a, b) => b.contribution - a.contribution);
   const nodes = [
-    { label: 'Model output', value: `${formatPercent(o.probability)} ${o.direction}` },
-    { label: 'Factors', value: `${o.factors.length} attached` },
+    { label: 'Signal', value: o.direction },
+    { label: 'Reasons', value: `${o.factors.length} attached` },
     { label: 'Your checks', value: `${s.evaluation.passed} of ${s.evaluation.checks.length} pass` },
     { label: 'Missing', value: `${s.missing.length} items` },
   ];
@@ -523,7 +523,7 @@ function ApproachAi() {
               </dl>
             </div>
           </div>
-          <p className="mt-4 text-xs text-fg-3">Assembled by fixed rules from simulated data — the same way the rule-based assistant works today.</p>
+          <p className="mt-4 text-xs text-fg-3">An example assembled from simulated data.</p>
         </InViewPlay>
       </div>
     </section>
@@ -544,8 +544,6 @@ function RiskTransparency() {
   const [pct, setPct] = useState<'0.5' | '1' | '2'>('1');
   const result = useMemo(() => computeTradeRisk(SHOWCASE_PROFILE, { instrument: inst, ...s.plan, riskPct: Number(pct), quoteToAccountRate: null }), [inst, s.plan, pct]);
   const r = result.kind === 'ok' ? result.risk : null;
-  const o = s.opportunity;
-  const band = o.confidenceBand;
 
   return (
     <section id="risk-transparency" data-section aria-labelledby="risk-transparency-title" className="border-b border-line">
@@ -586,31 +584,13 @@ function RiskTransparency() {
             <p className="flex items-center gap-2 text-md font-semibold text-fg">
               <Gauge aria-hidden className="size-4 text-forecast" /> Uncertainty, stated
             </p>
-            <p className="mt-1.5 text-sm text-fg-2">
-              The example signal says {formatPercent(o.probability)}{band ? `, band ${formatProbabilityBand(band)}` : ''}: an estimate that the target is reached before the
-              stop.
-            </p>
-            <InViewPlay className="mt-6">
-              <div aria-hidden className="relative h-3 rounded-full bg-line">
-                {band && (
-                  <span
-                    className="m-fade absolute inset-y-0 rounded-full bg-forecast/30"
-                    style={{ left: `${band.low * 100}%`, width: `${(band.high - band.low) * 100}%`, ...at(200) }}
-                  />
-                )}
-                <span className="m-pop absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-forecast" style={{ left: `${o.probability * 100}%`, ...at(400) }} />
-              </div>
-              <div className="mt-2 flex justify-between text-xs text-fg-3">
-                <span className="num">0 %</span>
-                <span className="num">50 %</span>
-                <span className="num">100 %</span>
-              </div>
-            </InViewPlay>
-            <p className="mt-5 text-sm text-fg-2">
-              If estimates like this are well calibrated, about {Math.round((1 - o.probability) * 10)} in 10 such setups still reach the stop first. Calibration is measured,
-              not assumed.
-            </p>
-            <p className="mt-auto pt-4 text-xs text-fg-3">No verified live results exist yet; published figures come from simulated history.</p>
+            <p className="mt-1.5 text-sm text-fg-2">A signal is an idea with a plan. It can reach its stop first, and some will.</p>
+            <ul className="mt-5 flex flex-col gap-3 text-sm text-fg-2">
+              <li>The reasons are listed, and so is what would cancel the idea.</li>
+              <li>A signal that is too old is marked as closed, not shown as new.</li>
+              <li>The assistant can be wrong, and it is not financial advice.</li>
+            </ul>
+            <p className="mt-auto pt-4 text-xs text-fg-3">No verified live results exist yet. The engine is still being tested on a demo account.</p>
           </Reveal>
 
           {/* Transparency */}
@@ -639,7 +619,7 @@ function RiskTransparency() {
 const AUDIENCES = [
   {
     title: 'Gold traders who want structure',
-    text: 'XAU/USD is the platform’s first instrument. You get one place for the chart, the model’s view, its evidence and the size of the trade.',
+    text: 'XAU/USD is the platform’s first instrument. You get one place for the chart, the signal, its reasons and the size of the trade.',
     detail: 'Gold workspace · zones · sizing in ounces',
   },
   {
@@ -707,7 +687,7 @@ function AboutClosing() {
         <p className="eyebrow mb-4">Next step</p>
         <RevealText as="h2" id="about-cta-title" className="display text-d2 text-fg sm:text-d1" lines={['Discipline is a process.', <em key="e">This is the process.</em>]} />
         <Reveal as="p" delay={180} className="mt-5 max-w-xl text-md text-fg-2">
-          Walk through the workflow on simulated data, compare the plans, or create an account. Pricing has not been announced and no payment is taken.
+          Compare the plans or create an account. Prices have not been announced and no payment is taken.
         </Reveal>
         <Reveal delay={300} className="mt-8 flex flex-wrap justify-center gap-3">
           <Link to="/#platform" viewTransition className={buttonClasses({ variant: 'primary', size: 'lg', shape: 'pill' })}>

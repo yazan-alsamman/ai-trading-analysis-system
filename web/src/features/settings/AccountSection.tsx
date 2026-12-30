@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Field, FormError, Input } from '@/components/ui/Form';
 import { Panel } from '@/components/ui/Panel';
 import { ROLE_LABELS } from '@/domain/user';
+import { tr, trx } from '@/lib/i18n';
 import { isApiError, userMessage } from '@/services/errors';
 import { PasswordInput } from '../auth/PasswordInput';
 
@@ -49,7 +50,7 @@ export function AccountSection() {
     try {
       updateUser(await services.account.updateProfile({ name }));
       nameForm.reset({ name });
-      notify('Name saved.', 'success');
+      notify(tr('Name saved.'), 'success');
     } catch (e) {
       setNameError(userMessage(e));
     }
@@ -60,7 +61,7 @@ export function AccountSection() {
     try {
       await services.account.changePassword({ currentPassword, newPassword });
       pwForm.reset();
-      notify('Password changed.', 'success');
+      notify(tr('Password changed.'), 'success');
     } catch (e) {
       // A wrong current password comes back as 400/422; keep what was typed (except passwords) so it can be corrected.
       if (isApiError(e) && e.kind === 'validation' && e.fieldErrors.new_password?.[0]) pwForm.setError('newPassword', { message: e.fieldErrors.new_password[0] });
@@ -70,41 +71,35 @@ export function AccountSection() {
 
   return (
     <div id="account" className="scroll-mt-4">
-      <Panel title="Account" meta={<Badge tone="info">{ROLE_LABELS[session.user.role]}</Badge>}>
+      <Panel title={tr('Account')} meta={<Badge tone="info">{ROLE_LABELS[session.user.role]}</Badge>}>
         <div className="grid gap-8 lg:grid-cols-2">
-          <form noValidate onSubmit={saveName} className="flex flex-col gap-4" aria-label="Profile">
-            <p className="text-sm text-fg-2">
-              Signed in as <span className="text-fg">{session.user.email}</span>. Your role is assigned by the server.
-            </p>
-            <Field label="Display name" error={nameForm.formState.errors.name?.message}>
+          <form noValidate onSubmit={saveName} className="flex flex-col gap-4" aria-label={tr('Profile')}>
+            <p className="text-sm text-fg-2">{trx('Signed in as {0}. Your role is assigned by the server.', [<span className="text-fg">{session.user.email}</span>])}</p>
+            <Field label={tr('Display name')} error={nameForm.formState.errors.name?.message}>
               {({ id, describedBy, invalid }) => <Input id={id} aria-describedby={describedBy} autoComplete="name" invalid={invalid} {...nameForm.register('name')} />}
             </Field>
             <FormError message={nameError} />
-            <Button type="submit" className="self-start" loading={nameForm.formState.isSubmitting} disabled={!nameForm.formState.isDirty}>
-              Save name
-            </Button>
+            <Button type="submit" className="self-start" loading={nameForm.formState.isSubmitting} disabled={!nameForm.formState.isDirty}>{tr('Save name')}</Button>
           </form>
 
-          <form noValidate onSubmit={changePassword} className="flex flex-col gap-4" aria-label="Change password">
-            <Field label="Current password" error={pwForm.formState.errors.currentPassword?.message}>
+          <form noValidate onSubmit={changePassword} className="flex flex-col gap-4" aria-label={tr('Change password')}>
+            <Field label={tr('Current password')} error={pwForm.formState.errors.currentPassword?.message}>
               {({ id, describedBy, invalid }) => (
                 <PasswordInput id={id} aria-describedby={describedBy} autoComplete="current-password" invalid={invalid} {...pwForm.register('currentPassword')} />
               )}
             </Field>
-            <Field label="New password" error={pwForm.formState.errors.newPassword?.message} hint="8–128 characters, with a letter and a number.">
+            <Field label={tr('New password')} error={pwForm.formState.errors.newPassword?.message} hint={tr('8–128 characters, with a letter and a number.')}>
               {({ id, describedBy, invalid }) => (
                 <PasswordInput id={id} aria-describedby={describedBy} autoComplete="new-password" invalid={invalid} {...pwForm.register('newPassword')} />
               )}
             </Field>
-            <Field label="Confirm new password" error={pwForm.formState.errors.confirm?.message}>
+            <Field label={tr('Confirm new password')} error={pwForm.formState.errors.confirm?.message}>
               {({ id, describedBy, invalid }) => (
                 <PasswordInput id={id} aria-describedby={describedBy} autoComplete="new-password" invalid={invalid} {...pwForm.register('confirm')} />
               )}
             </Field>
             <FormError message={pwError} />
-            <Button type="submit" className="self-start" loading={pwForm.formState.isSubmitting}>
-              Change password
-            </Button>
+            <Button type="submit" className="self-start" loading={pwForm.formState.isSubmitting}>{tr('Change password')}</Button>
           </form>
         </div>
       </Panel>

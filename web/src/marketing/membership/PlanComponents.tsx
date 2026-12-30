@@ -18,7 +18,7 @@ export function StatusBadge({ status }: { status: FeatureStatus }) {
 export function StatusLegend() {
   return (
     <ul aria-label="What each status means" className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-fg-3">
-      {(Object.keys(STATUS_LABELS) as FeatureStatus[]).map((s) => (
+      {(Object.keys(STATUS_LABELS) as FeatureStatus[]).filter((s) => FEATURES.some((f) => f.status === s)).map((s) => (
         <li key={s} className="flex items-center gap-2">
           <StatusBadge status={s} />
           <span>{STATUS_LABELS[s].description}</span>

@@ -8,6 +8,7 @@ import { Field, FormError, Input } from '@/components/ui/Form';
 import { Panel } from '@/components/ui/Panel';
 import { EmptyState, ErrorState, Loading, SkeletonRows } from '@/components/ui/StateViews';
 import type { ServerWorkspace, ServerWorkspaceSummary, WorkspaceStateDoc } from '@/domain/serverWorkspaces';
+import { tr, trx } from '@/lib/i18n';
 import { useResource } from '@/hooks/useResource';
 import { formatRelative } from '@/lib/format';
 import { isApiError, userMessage } from '@/services/errors';
@@ -39,12 +40,12 @@ function RenameDialog({ target, onClose, onSave }: { target: ServerWorkspaceSumm
   }
   const submit = async () => {
     const trimmed = name.trim();
-    if (!trimmed || trimmed.length > 60) return setError('Use 1–60 characters.');
+    if (!trimmed || trimmed.length > 60) return setError(tr('Use 1–60 characters.'));
     setBusy(true);
     try {
       await onSave(trimmed);
     } catch (e) {
-      setError(isApiError(e) && e.kind === 'conflict' ? 'You already have a workspace with this name (names ignore case).' : userMessage(e));
+      setError(isApiError(e) && e.kind === 'conflict' ? tr('You already have a workspace with this name (names ignore case).') : userMessage(e));
     } finally {
       setBusy(false);
     }
@@ -53,16 +54,12 @@ function RenameDialog({ target, onClose, onSave }: { target: ServerWorkspaceSumm
     <Dialog
       open={target !== null}
       onClose={onClose}
-      title="Rename server workspace"
+      title={tr('Rename server workspace')}
       size="sm"
       footer={
         <>
-          <Button onClick={onClose} disabled={busy}>
-            Cancel
-          </Button>
-          <Button variant="primary" type="submit" form="server-ws-name" loading={busy}>
-            Save
-          </Button>
+          <Button onClick={onClose} disabled={busy}>{tr('Cancel')}</Button>
+          <Button variant="primary" type="submit" form="server-ws-name" loading={busy}>{tr('Save')}</Button>
         </>
       }
     >
@@ -74,7 +71,7 @@ function RenameDialog({ target, onClose, onSave }: { target: ServerWorkspaceSumm
           void submit();
         }}
       >
-        <Field label="Workspace name">
+        <Field label={tr('Workspace name')}>
           {({ id, describedBy }) => <Input id={id} aria-describedby={describedBy} autoFocus maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />}
         </Field>
         <div className="mt-3">
@@ -111,7 +108,7 @@ export function ServerWorkspacesSection() {
     () =>
       services.workspacesSync.subscribe(() => {
         reload();
-        if (Date.now() - lastOwnChange.current > OWN_ECHO_MS) notify('A server workspace was changed on another device. The list is up to date.', 'info');
+        if (Date.now() - lastOwnChange.current > OWN_ECHO_MS) notify(tr('A server workspace was changed on another device. The list is up to date.'), 'info');
       }),
     [services, reload, notify],
   );
@@ -132,7 +129,7 @@ export function ServerWorkspacesSection() {
 
   const mapped = () => {
     const { state, skipped } = toServerState(activeWorkspace, instruments.data ?? []);
-    if (skipped.length) notify(`Not saved on the server: ${skipped.join(', ')}.`, 'warning');
+    if (skipped.length) notify(tr('Not saved on the server: {0}.', [skipped.join(', ')]), 'warning');
     return state;
   };
 
@@ -141,7 +138,7 @@ export function ServerWorkspacesSection() {
     const local = createWorkspace(ws.name.slice(0, 40));
     updateWorkspace(patch, local.id);
     notify(
-      skipped.length ? `Loaded “${ws.name}” as a new browser workspace. Not shown here: ${skipped.join(', ')}.` : `Loaded “${ws.name}” as a new browser workspace and made it active.`,
+      skipped.length ? tr('Loaded “{0}” as a new browser workspace. Not shown here: {1}.', [ws.name, skipped.join(', ')]) : tr('Loaded “{0}” as a new browser workspace and made it active.', [ws.name]),
       skipped.length ? 'warning' : 'success',
     );
   };
@@ -151,10 +148,10 @@ export function ServerWorkspacesSection() {
       try {
         const created = await services.workspacesSync.create({ name: activeWorkspace.name, state: mapped() });
         list.setData((l) => [...(l ?? []), created]);
-        notify(`“${created.name}” saved on the server.`, 'success');
+        notify(tr('“{0}” saved on the server.', [created.name]), 'success');
       } catch (e) {
         if (!isApiError(e) || e.kind !== 'conflict') throw e;
-        setError(`A server workspace named “${activeWorkspace.name}” already exists. Push into it, or rename one of them.`);
+        setError(tr('A server workspace named “{0}” already exists. Push into it, or rename one of them.', [activeWorkspace.name]));
       }
     });
 
@@ -164,7 +161,7 @@ export function ServerWorkspacesSection() {
       const saved = await services.workspacesSync.replaceState(ws.id, state, version);
       list.setData((l) => (l ?? []).map((x) => (x.id === saved.id ? saved : x)));
       setConflict(null);
-      notify(`“${saved.name}” updated on the server (version ${saved.version}).`, 'success');
+      notify(tr('“{0}” updated on the server (version {1}).', [saved.name, saved.version]), 'success');
     } catch (e) {
       if (!isApiError(e) || e.kind !== 'conflict') throw e;
       const current = e.data?.current_version;
@@ -210,41 +207,38 @@ export function ServerWorkspacesSection() {
   return (
     <div id="server-workspaces" className="scroll-mt-4">
       <Panel
-        title="Server workspaces"
-        meta={<span>Saved on your account and shared with the mobile app</span>}
+        title={tr('Server workspaces')}
+        meta={<span>{tr('Saved on your account and shared with the mobile app')}</span>}
         actions={
-          <Button size="sm" icon={Plus} loading={busy === 'create'} disabled={disabled || !instruments.data} onClick={() => void saveNew()}>
-            Save current layout
-          </Button>
+          <Button size="sm" icon={Plus} loading={busy === 'create'} disabled={disabled || !instruments.data} onClick={() => void saveNew()}>{tr('Save current layout')}</Button>
         }
         flush
       >
         {list.status === 'loading' ? (
-          <Loading label="Loading server workspaces">
+          <Loading label={tr('Loading server workspaces')}>
             <SkeletonRows rows={2} className="p-4" />
           </Loading>
         ) : list.status === 'error' && !list.data ? (
           <ErrorState error={list.error} onRetry={list.reload} compact />
         ) : rows.length === 0 ? (
-          <EmptyState compact title="No server workspaces" description="Save your current layout to continue on another device." />
+          <EmptyState compact title={tr('No server workspaces')} description={tr('Save your current layout to continue on another device.')} />
         ) : (
           <ul className="divide-y divide-line">
             {rows.map((w, index) => (
               <li key={w.id} className="flex flex-wrap items-center gap-2 px-4 py-2.5">
                 {rows.length > 1 && (
                   <div className="flex flex-col">
-                    <IconButton icon={ArrowUp} label={`Move ${w.name} up`} size="sm" disabled={disabled || index === 0} onClick={() => move(index, -1)} tooltipSide="right" />
-                    <IconButton icon={ArrowDown} label={`Move ${w.name} down`} size="sm" disabled={disabled || index === rows.length - 1} onClick={() => move(index, 1)} tooltipSide="right" />
+                    <IconButton icon={ArrowUp} label={tr('Move {0} up', [w.name])} size="sm" disabled={disabled || index === 0} onClick={() => move(index, -1)} tooltipSide="right" />
+                    <IconButton icon={ArrowDown} label={tr('Move {0} down', [w.name])} size="sm" disabled={disabled || index === rows.length - 1} onClick={() => move(index, 1)} tooltipSide="right" />
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-fg">
                     {w.name}
-                    {w.isDefault && <Badge tone="accent">Default</Badge>}
-                    {w.isShared && <Badge tone="info">Shared</Badge>}
+                    {w.isDefault && <Badge tone="accent">{tr('Default')}</Badge>}
+                    {w.isShared && <Badge tone="info">{tr('Shared')}</Badge>}
                   </p>
-                  <p className="text-xs text-fg-3">
-                    Version {w.version} · {w.panelCount} chart{w.panelCount === 1 ? '' : 's'} · updated {formatRelative(w.updatedAt)}
+                  <p className="text-xs text-fg-3">{tr('Version {0} · {1} chart{2} · updated {3}', [w.version, w.panelCount, w.panelCount === 1 ? '' : 's', formatRelative(w.updatedAt)])}
                   </p>
                 </div>
                 <Button
@@ -258,9 +252,7 @@ export function ServerWorkspacesSection() {
                       loadIntoBrowser(await services.workspacesSync.get(w.id));
                     })
                   }
-                >
-                  Load
-                </Button>
+                >{tr('Load')}</Button>
                 <Button
                   size="sm"
                   variant="ghost"
@@ -268,14 +260,12 @@ export function ServerWorkspacesSection() {
                   disabled={disabled || !instruments.data}
                   loading={busy === `push:${w.id}`}
                   onClick={() => void push(w, mapped(), w.version)}
-                  title={`Replace “${w.name}” with the active browser workspace “${activeWorkspace.name}”`}
-                >
-                  Push current
-                </Button>
+                  title={tr('Replace “{0}” with the active browser workspace “{1}”', [w.name, activeWorkspace.name])}
+                >{tr('Push current')}</Button>
                 {!w.isDefault && (
                   <IconButton
                     icon={Star}
-                    label={`Make ${w.name} the default`}
+                    label={tr('Make {0} the default', [w.name])}
                     size="sm"
                     disabled={disabled}
                     onClick={() =>
@@ -287,23 +277,23 @@ export function ServerWorkspacesSection() {
                     tooltipSide="left"
                   />
                 )}
-                {canShare && <IconButton icon={Share2} label={w.isShared ? `Share link of ${w.name}` : `Share ${w.name}`} size="sm" disabled={disabled} onClick={() => setSharing(w)} tooltipSide="left" />}
-                <IconButton icon={Pencil} label={`Rename ${w.name}`} size="sm" disabled={disabled} onClick={() => setRenaming(w)} tooltipSide="left" />
+                {canShare && <IconButton icon={Share2} label={w.isShared ? tr('Share link of {0}', [w.name]) : tr('Share {0}', [w.name])} size="sm" disabled={disabled} onClick={() => setSharing(w)} tooltipSide="left" />}
+                <IconButton icon={Pencil} label={tr('Rename {0}', [w.name])} size="sm" disabled={disabled} onClick={() => setRenaming(w)} tooltipSide="left" />
                 <IconButton
                   icon={Copy}
-                  label={`Duplicate ${w.name}`}
+                  label={tr('Duplicate {0}', [w.name])}
                   size="sm"
                   disabled={disabled}
                   onClick={() =>
                     mutate(`dup:${w.id}`, async () => {
                       const copy = await services.workspacesSync.duplicate(w.id);
                       list.setData((l) => [...(l ?? []), copy]);
-                      notify(`Duplicated as “${copy.name}”.`, 'success');
+                      notify(tr('Duplicated as “{0}”.', [copy.name]), 'success');
                     })
                   }
                   tooltipSide="left"
                 />
-                <IconButton icon={Trash2} label={`Delete ${w.name}`} size="sm" disabled={disabled} onClick={() => setDeleting(w)} tooltipSide="left" />
+                <IconButton icon={Trash2} label={tr('Delete {0}', [w.name])} size="sm" disabled={disabled} onClick={() => setDeleting(w)} tooltipSide="left" />
               </li>
             ))}
           </ul>
@@ -313,43 +303,31 @@ export function ServerWorkspacesSection() {
             <FormError message={error} />
           </div>
         )}
-        <p className="border-t border-line px-4 py-2.5 text-xs text-fg-3">
-          “Push current” replaces the server copy with the active browser workspace (“{activeWorkspace.name}”). If it was changed on another device since it was listed, you
-          choose which version to keep. This website edits one chart per workspace; extra panels, drawings and strategy overlays made in the mobile app are kept on the server
-          only when you do not push over them.
-          {canShare ? ' You can share a workspace read-only by link.' : ' Analysts, experts and admins can share workspaces by link.'}
+        <p className="border-t border-line px-4 py-2.5 text-xs text-fg-3">{tr('“Push current” replaces the server copy with the active browser workspace (“{0}”). If it was changed on another device since it was listed, you choose which version to keep. This website edits one chart per workspace; extra panels, drawings and strategy overlays made in the mobile app are kept on the server only when you do not push over them.{1}', [activeWorkspace.name, canShare ? tr(' You can share a workspace read-only by link.') : tr(' Analysts, experts and admins can share workspaces by link.')])}
         </p>
       </Panel>
 
       <Dialog
         open={conflict !== null}
         onClose={() => setConflict(null)}
-        title="Changed on another device"
+        title={tr('Changed on another device')}
         description={
           conflict
-            ? `“${conflict.workspace.name}” was saved elsewhere after this list was loaded${conflict.serverVersion !== null ? ` (the server is now at version ${conflict.serverVersion}, you edited version ${conflict.workspace.version})` : ''}. Nothing was overwritten.`
+            ? tr('“{0}” was saved elsewhere after this list was loaded{1}. Nothing was overwritten.', [conflict.workspace.name, conflict.serverVersion !== null ? tr(' (the server is now at version {0}, you edited version {1})', [conflict.serverVersion, conflict.workspace.version]) : ''])
             : undefined
         }
         footer={
           conflict && (
             <>
-              <Button onClick={() => setConflict(null)} disabled={disabled}>
-                Cancel
-              </Button>
-              <Button icon={CloudDownload} onClick={() => void resolveWithServer(conflict)} loading={busy === `resolve:${conflict.workspace.id}`} disabled={disabled}>
-                Load server version
-              </Button>
-              <Button variant="danger" icon={CloudUpload} onClick={() => void overwrite(conflict)} disabled={disabled}>
-                Overwrite with mine
-              </Button>
+              <Button onClick={() => setConflict(null)} disabled={disabled}>{tr('Cancel')}</Button>
+              <Button icon={CloudDownload} onClick={() => void resolveWithServer(conflict)} loading={busy === `resolve:${conflict.workspace.id}`} disabled={disabled}>{tr('Load server version')}</Button>
+              <Button variant="danger" icon={CloudUpload} onClick={() => void overwrite(conflict)} disabled={disabled}>{tr('Overwrite with mine')}</Button>
             </>
           )
         }
       >
         <p className="text-sm text-fg-2">
-          <strong className="font-medium text-fg">Load server version</strong> opens the newer server copy as a new browser workspace.{' '}
-          <strong className="font-medium text-fg">Overwrite with mine</strong> replaces the server copy with your active browser workspace; the other device’s change is lost.
-        </p>
+          {trx('{0} opens the newer server copy as a new browser workspace. {1} replaces the server copy with your active browser workspace; the other device’s change is lost.', [<strong className="font-medium text-fg">{tr('Load server version')}</strong>, <strong className="font-medium text-fg">{tr('Overwrite with mine')}</strong>])}</p>
       </Dialog>
 
       {sharing && (
@@ -377,9 +355,9 @@ export function ServerWorkspacesSection() {
       />
       <ConfirmDialog
         open={deleting !== null}
-        title="Delete server workspace?"
-        description={`“${deleting?.name ?? ''}” will be removed from your account on every device. Browser workspaces are not affected.`}
-        confirmLabel="Delete workspace"
+        title={tr('Delete server workspace?')}
+        description={tr('“{0}” will be removed from your account on every device. Browser workspaces are not affected.', [deleting?.name ?? ''])}
+        confirmLabel={tr('Delete workspace')}
         busy={busy !== null && busy === `delete:${deleting?.id ?? ''}`}
         onConfirm={() =>
           mutate(`delete:${deleting?.id ?? ''}`, async () => {

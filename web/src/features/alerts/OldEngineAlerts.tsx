@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useServices, useToast } from '@/app/contexts';
 import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Panel';
+import { tr } from '@/lib/i18n';
 import { useResource } from '@/hooks/useResource';
 import { userMessage } from '@/services/errors';
 
@@ -21,7 +22,7 @@ export function OldEngineAlerts() {
     setBusy(true);
     try {
       for (const f of list) await services.aiSetups.unfollow(f.instrumentId, f.profile);
-      notify('Old engine alerts stopped.', 'success');
+      notify(tr('Old engine alerts stopped.'), 'success');
     } catch (e) {
       notify(userMessage(e), 'danger');
     } finally {
@@ -32,14 +33,12 @@ export function OldEngineAlerts() {
 
   return (
     <Panel
-      title="Alerts from the older engine"
+      title={tr('Alerts from the older engine')}
       actions={
-        <Button size="sm" loading={busy} onClick={stop}>
-          Stop them
-        </Button>
+        <Button size="sm" loading={busy} onClick={stop}>{tr('Stop them')}</Button>
       }
     >
-      <p className="text-sm text-fg-2">You still get alerts from the older rule-based engine. They are separate from the signals on the Signals page.</p>
+      <p className="text-sm text-fg-2">{tr('You still get alerts from the older rule-based engine. They are separate from the signals on the Signals page.')}</p>
     </Panel>
   );
 }

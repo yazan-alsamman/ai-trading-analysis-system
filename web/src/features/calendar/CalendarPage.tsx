@@ -10,6 +10,7 @@ import { SourceTag } from '@/components/ui/SourceTag';
 import { EmptyState, ErrorState, Loading, SkeletonRows } from '@/components/ui/StateViews';
 import { TableRegion, Td, Th } from '@/components/ui/Table';
 import { CALENDAR_CURRENCIES, IMPACT_LABELS, type CalendarEvent, type EventImpact } from '@/domain/calendar';
+import { tr, trx } from '@/lib/i18n';
 import { useNow } from '@/hooks/useEnvironment';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useResource } from '@/hooks/useResource';
@@ -46,24 +47,24 @@ function HistoryDialog({ event, onClose }: { event: CalendarEvent; onClose: () =
       open
       onClose={onClose}
       title={`${event.currency} · ${event.title}`}
-      description="Every version the platform stored, oldest first: what was known, and when. The AI engine only sees the version known at the time it evaluates."
-      footer={<Button onClick={onClose}>Close</Button>}
+      description={tr('Every version the platform stored, oldest first: what was known, and when. The AI engine only sees the version known at the time it evaluates.')}
+      footer={<Button onClick={onClose}>{tr('Close')}</Button>}
     >
       {res.status === 'loading' ? (
-        <Loading label="Loading versions">
+        <Loading label={tr('Loading versions')}>
           <SkeletonRows rows={3} />
         </Loading>
       ) : res.status === 'error' ? (
         <ErrorState error={res.error} onRetry={res.reload} compact />
       ) : (
-        <TableRegion label="Event versions">
+        <TableRegion label={tr('Event versions')}>
           <thead>
             <tr>
-              <Th>Known since</Th>
-              <Th numeric>Actual</Th>
-              <Th numeric>Forecast</Th>
-              <Th numeric>Previous</Th>
-              <Th>Scheduled</Th>
+              <Th>{tr('Known since')}</Th>
+              <Th numeric>{tr('Actual')}</Th>
+              <Th numeric>{tr('Forecast')}</Th>
+              <Th numeric>{tr('Previous')}</Th>
+              <Th>{tr('Scheduled')}</Th>
             </tr>
           </thead>
           <tbody>
@@ -85,7 +86,7 @@ function HistoryDialog({ event, onClose }: { event: CalendarEvent; onClose: () =
 
 /** Economic calendar (backend B6, docs/economic-calendar.md). */
 export function CalendarPage() {
-  usePageTitle('Economic calendar');
+  usePageTitle(tr('Economic calendar'));
   const services = useServices();
   const { timeZone } = usePreferences();
   const now = useNow(60_000);
@@ -112,27 +113,23 @@ export function CalendarPage() {
   return (
     <Page>
       <PageHeader
-        title="Economic calendar"
-        meta={<SourceTag kind="live" label="Backend calendar" detail="Scheduled macro events stored by the backend (ForexFactory), with every revision kept." />}
-        description="Scheduled macro events by currency and impact. The AI engine proposes no setup within 30 minutes of a high-impact event."
+        title={tr('Economic calendar')}
+        meta={<SourceTag kind="live" label={tr('Backend calendar')} detail={tr('Scheduled macro events stored by the backend (ForexFactory), with every revision kept.')} />}
+        description={tr('Scheduled macro events by currency and impact. The AI engine proposes no setup within 30 minutes of a high-impact event.')}
       />
 
       {nextHigh?.scheduledAt && (
-        <p role="status" className="rounded-md border border-danger/40 bg-danger-soft px-3 py-2 text-sm text-fg">
-          Next high-impact event: <strong className="font-medium">{nextHigh.currency} · {nextHigh.title}</strong> at {formatDateTime(nextHigh.scheduledAt, timeZone)} ({until(nextHigh.scheduledAt - now)}).
-        </p>
+        <p role="status" className="rounded-md border border-danger/40 bg-danger-soft px-3 py-2 text-sm text-fg">{trx('Next high-impact event: {0} at {1} ({2}).', [<strong className="font-medium">{nextHigh.currency} · {nextHigh.title}</strong>, formatDateTime(nextHigh.scheduledAt, timeZone), until(nextHigh.scheduledAt - now)])}</p>
       )}
 
       <Panel
-        title="Events"
-        meta={res.data && <span>As of {formatDateTime(res.data.asOf, timeZone)} · times in {timeZoneLabel(timeZone)}</span>}
+        title={tr('Events')}
+        meta={res.data && <span>{tr('As of {0} · times in {1}', [formatDateTime(res.data.asOf, timeZone), timeZoneLabel(timeZone)])}</span>}
         actions={
           <div className="flex items-center gap-1">
-            <IconButton icon={ChevronLeft} size="sm" label="Previous week" onClick={() => setWeek((w) => w - 7 * DAY)} />
-            <Button size="sm" variant="ghost" onClick={() => setWeek(weekStart(Date.now()))}>
-              This week
-            </Button>
-            <IconButton icon={ChevronRight} size="sm" label="Next week" onClick={() => setWeek((w) => w + 7 * DAY)} tooltipSide="left" />
+            <IconButton icon={ChevronLeft} size="sm" label={tr('Previous week')} onClick={() => setWeek((w) => w - 7 * DAY)} />
+            <Button size="sm" variant="ghost" onClick={() => setWeek(weekStart(Date.now()))}>{tr('This week')}</Button>
+            <IconButton icon={ChevronRight} size="sm" label={tr('Next week')} onClick={() => setWeek((w) => w + 7 * DAY)} tooltipSide="left" />
           </div>
         }
         flush
@@ -142,7 +139,7 @@ export function CalendarPage() {
             {formatDate(week, 'UTC')} – {formatDate(week + 6 * DAY, 'UTC')}
           </p>
           <fieldset className="flex flex-wrap items-center gap-1.5">
-            <legend className="sr-only">Currencies</legend>
+            <legend className="sr-only">{tr('Currencies')}</legend>
             {CALENDAR_CURRENCIES.map((c) => {
               const on = currencies.includes(c);
               return (
@@ -162,40 +159,40 @@ export function CalendarPage() {
             })}
           </fieldset>
           <SegmentedControl
-            label="Minimum impact"
+            label={tr('Minimum impact')}
             value={minImpact}
             onChange={setMinImpact}
             options={[
-              { value: 'low', label: 'All' },
-              { value: 'medium', label: 'Medium+' },
-              { value: 'high', label: 'High' },
+              { value: 'low', label: tr('All') },
+              { value: 'medium', label: tr('Medium+') },
+              { value: 'high', label: tr('High') },
             ]}
           />
         </div>
 
         {currencies.length === 0 ? (
-          <EmptyState compact title="No currency selected" description="Select at least one currency to see its events." />
+          <EmptyState compact title={tr('No currency selected')} description={tr('Select at least one currency to see its events.')} />
         ) : res.status === 'loading' ? (
-          <Loading label="Loading events">
+          <Loading label={tr('Loading events')}>
             <SkeletonRows rows={6} className="p-4" />
           </Loading>
         ) : res.status === 'error' && !res.data ? (
           <ErrorState error={res.error} onRetry={res.reload} compact />
         ) : days.length === 0 ? (
-          <EmptyState title="No events" description="No scheduled event matches these filters this week." />
+          <EmptyState title={tr('No events')} description={tr('No scheduled event matches these filters this week.')} />
         ) : (
-          <TableRegion label="Economic events">
+          <TableRegion label={tr('Economic events')}>
             <thead>
               <tr>
-                <Th>Time</Th>
-                <Th>Currency</Th>
-                <Th>Impact</Th>
-                <Th>Event</Th>
-                <Th numeric>Actual</Th>
-                <Th numeric>Forecast</Th>
-                <Th numeric>Previous</Th>
+                <Th>{tr('Time')}</Th>
+                <Th>{tr('Currency')}</Th>
+                <Th>{tr('Impact')}</Th>
+                <Th>{tr('Event')}</Th>
+                <Th numeric>{tr('Actual')}</Th>
+                <Th numeric>{tr('Forecast')}</Th>
+                <Th numeric>{tr('Previous')}</Th>
                 <Th>
-                  <span className="sr-only">History</span>
+                  <span className="sr-only">{tr('History')}</span>
                 </Th>
               </tr>
             </thead>
@@ -203,7 +200,7 @@ export function CalendarPage() {
               {days.map(([day, events]) => (
                 <Fragment key={day}>
                   <tr>
-                    <th scope="colgroup" colSpan={8} className="bg-inset px-3 py-1.5 text-left text-xs font-medium text-fg-2">
+                    <th scope="colgroup" colSpan={8} className="bg-inset px-3 py-1.5 text-start text-xs font-medium text-fg-2">
                       {formatDate(Date.parse(`${day}T12:00:00Z`), 'UTC')}
                     </th>
                   </tr>
@@ -211,7 +208,7 @@ export function CalendarPage() {
                     const past = e.scheduledAt !== null && e.scheduledAt < now;
                     return (
                       <tr key={e.key} className={cn(past && 'text-fg-2')}>
-                        <Td className="num">{e.scheduledAt ? formatClock(e.scheduledAt, timeZone, false) : (e.timeLabel ?? 'All day')}</Td>
+                        <Td className="num">{e.scheduledAt ? formatClock(e.scheduledAt, timeZone, false) : (e.timeLabel ?? tr('All day'))}</Td>
                         <Td>{e.currency}</Td>
                         <Td>
                           <Badge tone={IMPACT_TONE[e.impact]}>{IMPACT_LABELS[e.impact]}</Badge>
@@ -223,7 +220,7 @@ export function CalendarPage() {
                         <Td numeric>{e.forecast ?? MISSING}</Td>
                         <Td numeric>{e.previous ?? MISSING}</Td>
                         <Td>
-                          <IconButton icon={History} size="sm" label={`Revisions of ${e.currency} ${e.title}`} onClick={() => setHistory(e)} tooltipSide="left" />
+                          <IconButton icon={History} size="sm" label={tr('Revisions of {0} {1}', [e.currency, e.title])} onClick={() => setHistory(e)} tooltipSide="left" />
                         </Td>
                       </tr>
                     );

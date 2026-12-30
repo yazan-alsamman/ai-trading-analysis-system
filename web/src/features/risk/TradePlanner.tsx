@@ -6,6 +6,7 @@ import { SourceTag } from '@/components/ui/SourceTag';
 import { INSTRUMENTS, type Instrument, type InstrumentSymbol } from '@/domain/instruments';
 import { TIMEFRAMES, type Timeframe } from '@/domain/market';
 import type { RiskProfile, TradeRisk, TradeRiskResult } from '@/domain/risk';
+import { tr, trx } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { formatMoney, formatNumber, formatPct, formatPips, formatPrice, formatRiskReward, formatUnits } from '@/lib/format';
 import { numberError, parseDecimal } from './parse';
@@ -50,7 +51,7 @@ function RiskLadder({ risk, instrument, entry, stop, target, currency }: { risk:
   const total = risk.stopDistance + (risk.targetDistance ?? risk.stopDistance);
   const riskShare = (risk.stopDistance / total) * 100;
   return (
-    <figure className="flex flex-col gap-2" aria-label="Trade plan drawn to scale">
+    <figure className="flex flex-col gap-2" aria-label={tr('Trade plan drawn to scale')}>
       <div className="flex h-2.5 overflow-hidden rounded-full">
         <span className="bg-down/55" style={{ width: `${riskShare}%` }} />
         <span className="w-0.5 bg-fg" />
@@ -58,23 +59,23 @@ function RiskLadder({ risk, instrument, entry, stop, target, currency }: { risk:
       </div>
       <figcaption className="num grid grid-cols-3 text-xs">
         <span>
-          <span className="block text-fg-3">Stop</span>
+          <span className="block text-fg-3">{tr('Stop')}</span>
           <span className="text-down">{formatPrice(stop, p)}</span>
           <span className="block text-fg-2">{formatMoney(-risk.monetaryRisk, currency)}</span>
         </span>
         <span className="text-center">
-          <span className="block text-fg-3">Entry · {risk.direction === 'long' ? 'long' : 'short'}</span>
+          <span className="block text-fg-3">{tr('Entry · {0}', [risk.direction === 'long' ? 'long' : 'short'])}</span>
           <span className="text-fg">{formatPrice(entry, p)}</span>
         </span>
-        <span className="text-right">
-          <span className="block text-fg-3">Target</span>
+        <span className="text-end">
+          <span className="block text-fg-3">{tr('Target')}</span>
           {target !== null ? (
             <>
               <span className="text-up">{formatPrice(target, p)}</span>
               <span className="block text-fg-2">{formatMoney(risk.potentialReward, currency, { signed: true })}</span>
             </>
           ) : (
-            <span className="text-fg-3">not set</span>
+            <span className="text-fg-3">{tr('not set')}</span>
           )}
         </span>
       </figcaption>
@@ -94,7 +95,7 @@ export function TradePlanner({ state, onChange, onUseModel, modelLoading, modelM
   const step = String(10 ** -p);
 
   const priceField = (key: 'entry' | 'stop' | 'target', label: string, value: number | null, optional = false) => {
-    const err = numberError(value, { label: `the ${label.toLowerCase()}` }) ?? (state[key] ? fieldIssue(key) : undefined);
+    const err = numberError(value, { label: tr('the {0}', [tr(label).toLowerCase()]) }) ?? (state[key] ? fieldIssue(key) : undefined);
     return (
       <Field label={label} optional={optional} error={err}>
         {({ id, describedBy, invalid }) => (
@@ -103,7 +104,7 @@ export function TradePlanner({ state, onChange, onUseModel, modelLoading, modelM
             inputMode="decimal"
             autoComplete="off"
             step={step}
-            placeholder={`Price (${p} dp)`}
+            placeholder={tr('Price ({0} dp)', [p])}
             aria-describedby={describedBy}
             invalid={invalid}
             value={state[key]}
@@ -118,7 +119,7 @@ export function TradePlanner({ state, onChange, onUseModel, modelLoading, modelM
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end gap-3">
-        <Field label="Instrument" className="w-40">
+        <Field label={tr('Instrument')} className="w-40">
           {({ id }) => (
             <Select id={id} value={state.symbol} onChange={(e) => onChange({ symbol: e.target.value as InstrumentSymbol, entry: '', stop: '', target: '', rate: '', origin: 'user' })}>
               {INSTRUMENTS.map((i) => (
@@ -132,18 +133,16 @@ export function TradePlanner({ state, onChange, onUseModel, modelLoading, modelM
         {onUseModel && (
           <>
             <div className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-fg">Model timeframe</span>
+              <span className="text-sm font-medium text-fg">{tr('Model timeframe')}</span>
               <SegmentedControl
-                label="Timeframe for the model plan"
+                label={tr('Timeframe for the model plan')}
                 value={state.timeframe}
                 options={TIMEFRAMES.map((t) => ({ value: t.id, label: t.label }))}
                 onChange={(timeframe) => onChange({ timeframe })}
                 size="md"
               />
             </div>
-            <Button icon={Sparkles} onClick={onUseModel} loading={modelLoading} className="sm:ml-auto">
-              Use model plan
-            </Button>
+            <Button icon={Sparkles} onClick={onUseModel} loading={modelLoading} className="sm:ms-auto">{tr('Use model plan')}</Button>
           </>
         )}
       </div>
@@ -153,11 +152,11 @@ export function TradePlanner({ state, onChange, onUseModel, modelLoading, modelM
         {priceField('entry', 'Entry', entry)}
         {priceField('stop', 'Stop-loss', stop)}
         {priceField('target', 'Target', target, true)}
-        <Field label="Risk on this trade" error={numberError(riskPct, { label: 'the risk', max: 100 }) ?? (state.risk ? fieldIssue('riskPct') : undefined)} hint={`Your maximum: ${formatPct(profile.maxRiskPerTradePct)}`}>
+        <Field label={tr('Risk on this trade')} error={numberError(riskPct, { label: tr('the risk'), max: 100 }) ?? (state.risk ? fieldIssue('riskPct') : undefined)} hint={tr('Your maximum: {0}', [formatPct(profile.maxRiskPerTradePct)])}>
           {({ id, describedBy, invalid }) => (
             <div className="relative">
-              <Input id={id} inputMode="decimal" aria-describedby={describedBy} invalid={invalid} value={state.risk} onChange={(e) => onChange({ risk: e.target.value })} className="num pr-8" />
-              <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-fg-3">%</span>
+              <Input id={id} inputMode="decimal" aria-describedby={describedBy} invalid={invalid} value={state.risk} onChange={(e) => onChange({ risk: e.target.value })} className="num pe-8" />
+              <span className="pointer-events-none absolute top-1/2 end-3 -translate-y-1/2 text-xs text-fg-3">%</span>
             </div>
           )}
         </Field>
@@ -165,9 +164,9 @@ export function TradePlanner({ state, onChange, onUseModel, modelLoading, modelM
 
       {needsRate && (
         <Field
-          label={`Conversion rate: 1 ${instrument.quote} = ? ${profile.currency}`}
-          hint={`Needed because ${instrument.display} is quoted in ${instrument.quote} and your account is in ${profile.currency}. Use your broker’s current rate — the platform will not guess it.`}
-          error={numberError(rate, { label: 'the rate' })}
+          label={tr('Conversion rate: 1 {0} = ? {1}', [instrument.quote, profile.currency])}
+          hint={tr('Needed because {0} is quoted in {1} and your account is in {2}. Use your broker’s current rate — the platform will not guess it.', [instrument.display, instrument.quote, profile.currency])}
+          error={numberError(rate, { label: tr('the rate') })}
           className="max-w-md"
         >
           {({ id, describedBy, invalid }) => (
@@ -176,20 +175,18 @@ export function TradePlanner({ state, onChange, onUseModel, modelLoading, modelM
         </Field>
       )}
 
-      <div className="flex flex-wrap items-center gap-2 text-xs text-fg-3">
-        Levels: {state.origin === 'model' ? <SourceTag kind="model" label="Model plan (zone midpoints)" /> : <SourceTag kind="user" />}
-        <span>· Risk %, capital and limits: <SourceTag kind="user" /></span>
+      <div className="flex flex-wrap items-center gap-2 text-xs text-fg-3">{trx('Levels: {0}{1}', [state.origin === 'model' ? <SourceTag kind="model" label={tr('Model plan (zone midpoints)')} /> : <SourceTag kind="user" />, <span>{tr('· Risk %, capital and limits:')}{' '}<SourceTag kind="user" /></span>])}
       </div>
 
-      <section aria-label="Result" aria-live="polite" className="rounded-xl border border-line bg-inset">
+      <section aria-label={tr('Result')} aria-live="polite" className="rounded-xl border border-line bg-inset">
         {result.kind === 'incomplete' && (
           <div className="flex items-start gap-3 p-4">
             <CircleDashed aria-hidden className="mt-0.5 size-5 shrink-0 text-fg-3" />
             <div>
-              <p className="text-sm font-medium text-fg">Nothing is calculated until every required input is known</p>
-              <ul className="mt-1.5 flex list-disc flex-col gap-0.5 pl-4 text-sm text-fg-2">
+              <p className="text-sm font-medium text-fg">{tr('Nothing is calculated until every required input is known')}</p>
+              <ul className="mt-1.5 flex list-disc flex-col gap-0.5 ps-4 text-sm text-fg-2">
                 {result.issues.map((i) => (
-                  <li key={i.field}>{i.message}</li>
+                  <li key={i.field}>{tr(i.message)}</li>
                 ))}
               </ul>
             </div>
@@ -199,10 +196,10 @@ export function TradePlanner({ state, onChange, onUseModel, modelLoading, modelM
           <div role="alert" className="flex items-start gap-3 p-4">
             <OctagonAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-danger" />
             <div>
-              <p className="text-sm font-medium text-fg">This plan is not consistent</p>
-              <ul className="mt-1.5 flex list-disc flex-col gap-0.5 pl-4 text-sm text-fg-2">
+              <p className="text-sm font-medium text-fg">{tr('This plan is not consistent')}</p>
+              <ul className="mt-1.5 flex list-disc flex-col gap-0.5 ps-4 text-sm text-fg-2">
                 {result.issues.map((i) => (
-                  <li key={i.field + i.message}>{i.message}</li>
+                  <li key={i.field + i.message}>{tr(i.message)}</li>
                 ))}
               </ul>
             </div>
@@ -212,7 +209,7 @@ export function TradePlanner({ state, onChange, onUseModel, modelLoading, modelM
           <>
             <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-t-xl bg-line lg:grid-cols-4">
               <Hero
-                label="Position size"
+                label={tr('Position size')}
                 value={formatUnits(result.risk.units, instrument.base)}
                 sub={
                   result.risk.lots
@@ -220,21 +217,19 @@ export function TradePlanner({ state, onChange, onUseModel, modelLoading, modelM
                     : 'Lots: add contract size'
                 }
               />
-              <Hero label="Money at risk" value={formatMoney(result.risk.monetaryRisk, profile.currency)} sub={`${formatPct(result.risk.riskPctOfCapital)} of capital`} tone="down" />
+              <Hero label={tr('Money at risk')} value={formatMoney(result.risk.monetaryRisk, profile.currency)} sub={`${formatPct(result.risk.riskPctOfCapital)} of capital`} tone="down" />
               <Hero
-                label="Potential reward"
+                label={tr('Potential reward')}
                 value={result.risk.potentialReward !== null ? formatMoney(result.risk.potentialReward, profile.currency) : '—'}
                 sub={result.risk.rewardPctOfCapital !== null ? `${formatPct(result.risk.rewardPctOfCapital)} of capital` : 'Enter a target'}
                 tone={result.risk.potentialReward !== null ? 'up' : undefined}
               />
               <Hero
-                label="Reward : risk"
+                label={tr('Reward : risk')}
                 value={formatRiskReward(result.risk.riskReward)}
                 sub={
                   <span className="inline-flex items-center gap-1">
-                    {result.risk.direction === 'long' ? <ArrowUpRight aria-hidden className="size-3.5" /> : <ArrowDownRight aria-hidden className="size-3.5" />}
-                    {result.risk.direction === 'long' ? 'Long' : 'Short'} · stop {instrument.kind === 'fx' ? formatPips(result.risk.stopDistance, instrument.pipSize) : formatPrice(result.risk.stopDistance, p)} away
-                  </span>
+                    {trx('{0}{1} · stop {2} away', [result.risk.direction === 'long' ? <ArrowUpRight aria-hidden className="size-3.5" /> : <ArrowDownRight aria-hidden className="size-3.5" />, result.risk.direction === 'long' ? tr('Long') : tr('Short'), instrument.kind === 'fx' ? formatPips(result.risk.stopDistance, instrument.pipSize) : formatPrice(result.risk.stopDistance, p)])}</span>
                 }
               />
             </dl>
@@ -242,23 +237,15 @@ export function TradePlanner({ state, onChange, onUseModel, modelLoading, modelM
               <RiskLadder risk={result.risk} instrument={instrument} entry={entry} stop={stop} target={target} currency={profile.currency} />
               <details className="group">
                 <summary className="flex cursor-pointer list-none items-center gap-1 text-xs font-medium text-fg-2 hover:text-fg">
-                  <ChevronRight aria-hidden className="size-3.5 transition-transform group-open:rotate-90" />
-                  How this is calculated
-                </summary>
-                <ol className="mt-2 flex list-decimal flex-col gap-1 pl-5 text-xs text-fg-2">
-                  <li>
-                    Risk budget = capital × risk % = <span className="num text-fg">{formatMoney(result.risk.riskBudget, profile.currency)}</span>
+                  <ChevronRight aria-hidden className="size-3.5 transition-transform group-open:rotate-90" />{tr('How this is calculated')}</summary>
+                <ol className="mt-2 flex list-decimal flex-col gap-1 ps-5 text-xs text-fg-2">
+                  <li>{tr('Risk budget = capital × risk % =')}{' '}<span className="num text-fg">{formatMoney(result.risk.riskBudget, profile.currency)}</span>
                   </li>
-                  <li>
-                    Stop distance = |entry − stop| = <span className="num text-fg">{formatPrice(result.risk.stopDistance, p)}</span> {instrument.quote} per {instrument.kind === 'metal' ? 'ounce' : instrument.base}
+                  <li>{trx('Stop distance = |entry − stop| = {0} {1} per {2}', [<span className="num text-fg">{formatPrice(result.risk.stopDistance, p)}</span>, instrument.quote, instrument.kind === 'metal' ? 'ounce' : instrument.base])}
                   </li>
-                  <li>
-                    Size = risk budget ÷ (stop distance × conversion) = <span className="num text-fg">{formatUnits(result.risk.units, instrument.base)}</span>
-                    {result.risk.lots?.rounded !== null && result.risk.lots ? ' (after rounding lots down)' : ''}
+                  <li>{trx('Size = risk budget ÷ (stop distance × conversion) = {0}{1}', [<span className="num text-fg">{formatUnits(result.risk.units, instrument.base)}</span>, result.risk.lots?.rounded !== null && result.risk.lots ? tr(' (after rounding lots down)') : ''])}
                   </li>
-                  <li>
-                    Notional value at entry ≈ <span className="num text-fg">{formatMoney(result.risk.notional, profile.currency)}</span>. Margin is not shown: it depends on your broker’s leverage.
-                  </li>
+                  <li>{trx('Notional value at entry ≈ {0}. Margin is not shown: it depends on your broker’s leverage.', [<span className="num text-fg">{formatMoney(result.risk.notional, profile.currency)}</span>])}</li>
                   {result.notes.map((n) => (
                     <li key={n} className="list-none text-fg-3">
                       {n}

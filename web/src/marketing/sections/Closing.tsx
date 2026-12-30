@@ -97,7 +97,7 @@ export function FinalCta() {
         <p className="eyebrow mb-4">Next step</p>
         <RevealText as="h2" id="final-title" className="display text-d2 text-fg sm:text-d1" lines={['Start with', <em key="e">the evidence.</em>]} />
         <Reveal as="p" delay={180} className="mt-5 max-w-xl text-md text-fg-2">
-          Compare the plans, create an account, or open the live demo and try the whole workflow on simulated data — no sign-in needed.
+          {source === 'demo' ? 'Compare the plans, create an account, or open the live demo on simulated data. No sign-in needed.' : 'Compare the plans, or create an account and see today’s signals.'}
         </Reveal>
         <Reveal delay={300} className="mt-8 flex flex-wrap justify-center gap-3">
           <Link to="/membership#plans" viewTransition className={buttonClasses({ variant: 'primary', size: 'lg', shape: 'pill' })}>

@@ -154,9 +154,9 @@ export function EcosystemSequence() {
     <section id="platform" data-section aria-labelledby="platform-title" className="border-b border-line">
       <div className="mx-auto max-w-[1240px] px-5 pt-24 pb-10 sm:px-8">
         <p className="eyebrow mb-3">03 · The platform</p>
-        <RevealText as="h2" id="platform-title" className="display text-d3 text-fg sm:text-d2" lines={['Seven modules.', <em key="e">One research workflow.</em>]} />
+        <RevealText as="h2" id="platform-title" className="display text-d3 text-fg sm:text-d2" lines={['Seven tools.', <em key="e">One place.</em>]} />
         <Reveal as="p" delay={150} className="mt-4 max-w-2xl text-md text-fg-2">
-          Each module answers one question on the way from market noise to a decision you can justify — and hands its result to the next.
+          Each one answers a question on the way to a decision.
         </Reveal>
       </div>
       {cinematic ? (

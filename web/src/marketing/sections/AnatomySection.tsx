@@ -1,4 +1,4 @@
-import { CircleCheck, CircleDashed, CircleX, Newspaper } from 'lucide-react';
+import { CircleCheck, Newspaper } from 'lucide-react';
 import { useRef, type CSSProperties } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { DirectionBadge } from '@/components/ui/Market';
@@ -7,13 +7,12 @@ import { getInstrument } from '@/domain/instruments';
 import { sessionStates, sessionSummary } from '@/domain/sessions';
 import { buildDemoNews } from '@/fixtures/community';
 import { cn } from '@/lib/cn';
-import { formatDateTime, formatPercent, formatPrice, formatProbabilityBand, formatRiskReward } from '@/lib/format';
+import { formatDateTime, formatPrice, formatRiskReward } from '@/lib/format';
 import { Reveal, RevealText } from '@/motion/Reveal';
 import { useInView } from '@/motion/runtime';
 import { buildShowcase, SHOWCASE_ANCHOR, SHOWCASE_SYMBOL, SHOWCASE_TIMEFRAME } from '../showcase';
 
 const at = (ms: number) => ({ '--at': `${ms}ms` }) as CSSProperties;
-const ICON = { pass: CircleCheck, fail: CircleX, not_evaluated: CircleDashed } as const;
 
 const W = 640;
 const H = 330;
@@ -22,7 +21,7 @@ const PAD = 18;
 
 /**
  * The entry zone in its price structure: the simulated candles, then the
- * model's three zones as bands from the signal candle, then the distances
+ * signal's three zones as bands from the signal candle, then the distances
  * that make up reward : risk. No future path is drawn here.
  */
 function ZoneChart() {
@@ -64,7 +63,7 @@ function ZoneChart() {
     }, -Infinity);
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Simulated ${inst.display} ${SHOWCASE_TIMEFRAME} candles with the demo model's entry, stop and target zones drawn from the signal candle.`} className="h-auto w-full">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Simulated ${inst.display} ${SHOWCASE_TIMEFRAME} candles with the example signal's entry, stop and target zones drawn from the signal candle.`} className="h-auto w-full">
       {candles.map((c, i) => {
         const up = c.close >= c.open;
         return (
@@ -118,13 +117,12 @@ function ZoneChart() {
 const NOTES = [
   'An entry zone is an area of interest, not a guaranteed fill.',
   'The stop zone is where the analysis stops applying — not a cap on what you can lose. Gaps and slippage exist.',
-  'A target zone may never be reached. The probability says how often the model expects it to be.',
+  'A target may never be reached. A signal is an idea with a plan, not a promise.',
 ];
 
 /**
  * Scene: the anatomy of one setup — signal, zones in their price structure,
- * the checks it passes, and the market context around it (sample items, as
- * the web client is not yet connected to the backend news service).
+ * the reasons it appeared, and the market context around it (sample items).
  */
 export function AnatomySection() {
   const s = buildShowcase();
@@ -135,7 +133,7 @@ export function AnatomySection() {
   const chartIn = useInView(chartRef, { threshold: 0.3 });
   const anchorMs = SHOWCASE_ANCHOR * 1000;
   const news = buildDemoNews(anchorMs).filter((n) => n.symbols.includes(SHOWCASE_SYMBOL) || n.impact === 'high').slice(0, 2);
-  const checks = s.evaluation.checks.slice(0, 4);
+  const reasons = o.factors.filter((f) => f.contribution > 0).sort((a, b) => b.contribution - a.contribution).slice(0, 4);
 
   return (
     <section id="anatomy" data-section aria-labelledby="anatomy-title" className="border-b border-line">
@@ -145,8 +143,7 @@ export function AnatomySection() {
             <p className="eyebrow mb-3">05 · Anatomy of a setup</p>
             <RevealText as="h2" id="anatomy-title" className="display text-d3 text-fg sm:text-d2" lines={['One signal,', <em key="e">taken apart.</em>]} />
             <Reveal as="p" delay={150} className="mt-4 max-w-2xl text-md text-fg-2">
-              What a model signal contains, where its zones sit in the price structure, the checks it passes and the context around it — shown on one simulated example,
-              not a current recommendation.
+              What a signal contains, where its levels sit on the chart, why it appeared and the news around it. One simulated example, not a current recommendation.
             </Reveal>
           </div>
           <Reveal as="ul" delay={200} className="flex flex-col gap-2 text-sm text-fg-2">
@@ -198,25 +195,16 @@ export function AnatomySection() {
               </dd>
               <dt className="text-fg-3">Reward : risk</dt>
               <dd className="num text-fg">{formatRiskReward(o.riskReward)}</dd>
-              <dt className="text-fg-3">Probability</dt>
-              <dd className="num text-forecast">
-                {formatPercent(o.probability)}
-                {o.confidenceBand && <span className="text-fg-3"> · band {formatProbabilityBand(o.confidenceBand)}</span>}
-              </dd>
             </dl>
-            <p className="mt-4 border-t border-line pt-3 text-xs font-medium tracking-wide text-fg-2 uppercase">Checks against a saved profile</p>
+            <p className="mt-4 border-t border-line pt-3 text-xs font-medium tracking-wide text-fg-2 uppercase">Why it appeared</p>
             <ul className="mt-2 flex flex-col gap-1.5">
-              {checks.map((c, i) => {
-                const Icon = ICON[c.status];
-                return (
-                  <Reveal as="li" key={c.id} index={i} stagger={90} delay={300} variant="left" className="flex gap-2 text-sm">
-                    <Icon aria-hidden className={cn('mt-0.5 size-4 shrink-0', c.status === 'pass' ? 'text-accent' : c.status === 'fail' ? 'text-danger' : 'text-fg-3')} />
-                    <span className="text-fg">{c.label}</span>
-                  </Reveal>
-                );
-              })}
+              {reasons.map((f, i) => (
+                <Reveal as="li" key={f.id} index={i} stagger={90} delay={300} variant="left" className="flex gap-2 text-sm">
+                  <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
+                  <span className="text-fg">{f.label}</span>
+                </Reveal>
+              ))}
             </ul>
-            <p className="mt-auto pt-4 text-xs text-fg-3">A probability is an estimate, not a forecast that will come true.</p>
           </Reveal>
         </div>
 
@@ -227,8 +215,7 @@ export function AnatomySection() {
               <Newspaper aria-hidden className="size-4 text-accent" /> Market context
             </p>
             <p className="mt-1.5 text-xs leading-5 text-fg-2">
-              How context is organised around a setup. The backend collects news from RSS sources; the web client is not connected to it yet, so these are labelled sample
-              items, not headlines.
+              News and events that could move gold sit next to the signal. These are sample items, not headlines.
             </p>
             <p className="eyebrow mt-4">Sessions at the example time</p>
             <p className="mt-1 text-xs text-fg-2">{sessionSummary(anchorMs)}</p>

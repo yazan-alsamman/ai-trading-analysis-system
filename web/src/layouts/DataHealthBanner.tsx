@@ -2,6 +2,7 @@ import { TriangleAlert, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useServices } from '@/app/contexts';
 import { IconButton } from '@/components/ui/Button';
+import { tr } from '@/lib/i18n';
 import { useResource } from '@/hooks/useResource';
 
 const POLL_MS = 5 * 60_000;
@@ -56,7 +57,7 @@ export function DataHealthBanner() {
     <div role="status" className="flex items-start gap-2.5 border-b border-warning/40 bg-warning-soft px-4 py-2 text-sm text-fg sm:px-6">
       <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
       <div className="min-w-0 flex-1">
-        <p className="font-medium">Market data check: prices may be delayed or incomplete.</p>
+        <p className="font-medium">{tr('Market data check: prices may be delayed or incomplete.')}</p>
         {affected.length > 0 && (
           <ul className="mt-0.5 flex flex-col gap-0.5 text-xs text-fg-2">
             {affected.map((i) => {
@@ -73,7 +74,7 @@ export function DataHealthBanner() {
           </ul>
         )}
       </div>
-      <IconButton icon={X} size="sm" label="Hide the data check notice for this session" onClick={dismiss} tooltipSide="left" />
+      <IconButton icon={X} size="sm" label={tr('Hide the data check notice for this session')} onClick={dismiss} tooltipSide="left" />
     </div>
   );
 }

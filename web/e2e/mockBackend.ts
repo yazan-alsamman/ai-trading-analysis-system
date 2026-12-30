@@ -528,7 +528,7 @@ export async function mockBackend(page: Page, opts: { nowMs?: number; role?: str
 }
 
 /** A session as the app stores it after sign-in (token issued by the mock as `acc-0`/`ref-0`). */
-export async function seedSession(page: Page, over: { expiresInMs?: number; role?: string } = {}): Promise<void> {
+export async function seedSession(page: Page, over: { expiresInMs?: number; role?: string; lang?: 'en' | 'ar' } = {}): Promise<void> {
   const session = {
     user: { id: USER.id, name: USER.full_name, email: USER.email, role: over.role ?? USER.role },
     token: 'acc-0',
@@ -536,10 +536,12 @@ export async function seedSession(page: Page, over: { expiresInMs?: number; role
     expiresAt: Date.now() + (over.expiresInMs ?? 30 * 60_000),
     isDemo: false,
   };
-  await page.addInitScript((s) => {
+  await page.addInitScript(([s, lang]) => {
     if (!sessionStorage.getItem('e2e-seeded')) {
       localStorage.setItem('ata.session.v1', JSON.stringify(s));
+      // The app opens in Arabic. Tests read English unless they ask for Arabic.
+      localStorage.setItem('ata.signals.lang.v1', JSON.stringify(lang));
       sessionStorage.setItem('e2e-seeded', '1');
     }
-  }, session);
+  }, [session, over.lang ?? 'en'] as const);
 }

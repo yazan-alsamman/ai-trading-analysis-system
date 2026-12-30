@@ -9,6 +9,7 @@ import { Page, PageHeader, Panel, Stat } from '@/components/ui/Panel';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { ErrorState, SkeletonRows } from '@/components/ui/StateViews';
 import { COACH_TIMEFRAMES, type CoachBar, type CoachChartTimeframe, type CoachSession } from '@/domain/coach';
+import { tr } from '@/lib/i18n';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useResource } from '@/hooks/useResource';
 import { cn } from '@/lib/cn';
@@ -32,7 +33,7 @@ export function CoachSessionPage() {
   const { sessionId = '' } = useParams();
   const services = useServices();
   const loaded = useResource(`coach:session:${sessionId}`, (signal) => services.coach.get(sessionId, { signal }));
-  usePageTitle('Coach session');
+  usePageTitle(tr('Coach session'));
   if (loaded.status === 'loading') {
     return (
       <Page>
@@ -120,7 +121,7 @@ function Replay({ initial }: { initial: CoachSession }) {
         const closed = r.session.log.filter((e) => e.kind === 'position_closed' && e.at > session.cursor - 1);
         for (const e of closed.slice(-2)) {
           const reason = String(e.data.reason ?? '');
-          if (reason !== 'manual' && !e.data.partial) notify(`#${e.positionId} closed: ${reason.replace('_', ' ')} (${formatMoney(Number(e.data.pnl ?? 0), 'USD', { signed: true })})`, 'info');
+          if (reason !== 'manual' && !e.data.partial) notify(tr('#{0} closed: {1} ({2})', [e.positionId, reason.replace('_', ' '), formatMoney(Number(e.data.pnl ?? 0), 'USD', { signed: true })]), 'info');
         }
       } catch (e) {
         notify(userMessage(e), 'danger');
@@ -158,7 +159,7 @@ function Replay({ initial }: { initial: CoachSession }) {
   return (
     <Page>
       <PageHeader
-        eyebrow="Trading coach"
+        eyebrow={tr('Trading coach')}
         title={sc.titleEn}
         meta={<Badge tone={STATUS_TONE[session.status]}>{session.status}</Badge>}
         description={
@@ -168,8 +169,7 @@ function Replay({ initial }: { initial: CoachSession }) {
         }
         actions={
           <Link to="/coach" className="inline-flex items-center gap-1 text-sm text-fg-3 hover:text-fg">
-            <ArrowLeft size={14} aria-hidden /> All scenarios
-          </Link>
+            <ArrowLeft size={14} aria-hidden />{' '}{tr('All scenarios')}</Link>
         }
       />
 
@@ -180,7 +180,7 @@ function Replay({ initial }: { initial: CoachSession }) {
           <Panel
             title={`${sc.symbol} · ${formatDateTime(session.cursor, timeZone)}`}
             meta={<span className="tabular-nums">{formatPrice(a.lastPrice, sc.precision)}</span>}
-            actions={<SegmentedControl label="Chart timeframe" value={timeframe} onChange={setTimeframe} options={COACH_TIMEFRAMES.map((v) => ({ value: v, label: v }))} />}
+            actions={<SegmentedControl label={tr('Chart timeframe')} value={timeframe} onChange={setTimeframe} options={COACH_TIMEFRAMES.map((v) => ({ value: v, label: v }))} />}
             flush
           >
             <CoachChart
@@ -193,33 +193,25 @@ function Replay({ initial }: { initial: CoachSession }) {
               precision={sc.precision}
             />
             <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-2">
-              <Button size="sm" icon={StepForward} onClick={() => advance({ steps: 1 })} disabled={!active || busy || acting || playing}>
-                Next bar
-              </Button>
-              <Button size="sm" icon={ChevronsRight} onClick={() => advance({ steps: 12 })} disabled={!active || busy || acting || playing}>
-                +12 bars
-              </Button>
+              <Button size="sm" icon={StepForward} onClick={() => advance({ steps: 1 })} disabled={!active || busy || acting || playing}>{tr('Next bar')}</Button>
+              <Button size="sm" icon={ChevronsRight} onClick={() => advance({ steps: 12 })} disabled={!active || busy || acting || playing}>{tr('+12 bars')}</Button>
               <Button size="sm" icon={playing ? Pause : Play} onClick={() => setPlaying((p) => !p)} disabled={!active}>
-                {playing ? 'Pause' : 'Play'}
+                {playing ? tr('Pause') : tr('Play')}
               </Button>
               <Button
                 size="sm"
                 icon={SkipForward}
                 onClick={() => advance({ to: 'next_event' })}
                 disabled={!active || busy || acting || playing}
-                title="Stops 15 minutes before the next high-impact USD release"
-              >
-                Next event
-              </Button>
-              <span className="text-xs text-fg-3">step {session.step}</span>
-              <div className="ml-auto flex items-center gap-2">
-                <Button size="sm" variant="primary" icon={Flag} onClick={() => setConfirm('finish')} disabled={!active || acting}>
-                  Finish &amp; score
-                </Button>
-                <IconButton icon={X} label="Abandon session" size="sm" onClick={() => setConfirm('abandon')} disabled={!active || acting} />
+                title={tr('Stops 15 minutes before the next high-impact USD release')}
+              >{tr('Next event')}</Button>
+              <span className="text-xs text-fg-3">{tr('step {0}', [session.step])}</span>
+              <div className="ms-auto flex items-center gap-2">
+                <Button size="sm" variant="primary" icon={Flag} onClick={() => setConfirm('finish')} disabled={!active || acting}>{tr('Finish & score')}</Button>
+                <IconButton icon={X} label={tr('Abandon session')} size="sm" onClick={() => setConfirm('abandon')} disabled={!active || acting} />
               </div>
             </div>
-            <div className="h-1 w-full bg-hover" role="progressbar" aria-label="Scenario progress" aria-valuenow={session.progressPct} aria-valuemin={0} aria-valuemax={100}>
+            <div className="h-1 w-full bg-hover" role="progressbar" aria-label={tr('Scenario progress')} aria-valuenow={session.progressPct} aria-valuemin={0} aria-valuemax={100}>
               <div className="h-1 bg-accent transition-all" style={{ width: `${session.progressPct}%` }} />
             </div>
           </Panel>
@@ -227,17 +219,17 @@ function Replay({ initial }: { initial: CoachSession }) {
         </div>
 
         <div className="flex flex-col gap-4">
-          <Panel title="Account">
+          <Panel title={tr('Account')}>
             <div className="grid grid-cols-2 gap-3">
-              <Stat label="Equity" value={formatMoney(a.equity, 'USD')} />
+              <Stat label={tr('Equity')} value={formatMoney(a.equity, 'USD')} />
               <Stat
-                label="Open P/L"
+                label={tr('Open P/L')}
                 value={<span className={cn(a.openPnl > 0 && 'text-up', a.openPnl < 0 && 'text-down')}>{formatMoney(a.openPnl, 'USD', { signed: true })}</span>}
               />
-              <Stat label="Free margin" value={formatMoney(a.freeMargin, 'USD')} />
-              <Stat label="Return" value={formatPct(a.returnPct)} />
-              <Stat label="Max drawdown" value={formatPct(a.maxDrawdownPct)} />
-              <Stat label="Margin level" value={a.marginLevelPct === null ? '—' : formatPct(a.marginLevelPct, 0)} />
+              <Stat label={tr('Free margin')} value={formatMoney(a.freeMargin, 'USD')} />
+              <Stat label={tr('Return')} value={formatPct(a.returnPct)} />
+              <Stat label={tr('Max drawdown')} value={formatPct(a.maxDrawdownPct)} />
+              <Stat label={tr('Margin level')} value={a.marginLevelPct === null ? '—' : formatPct(a.marginLevelPct, 0)} />
             </div>
           </Panel>
           {active && <OrderTicket session={session} busy={acting} onSubmit={(input) => run(() => services.coach.placeOrder(id, input))} />}
@@ -248,17 +240,15 @@ function Replay({ initial }: { initial: CoachSession }) {
             onLevels={(pid, levels) => run(() => services.coach.updateLevels(id, pid, levels))}
             onCancel={(oid) => run(() => services.coach.cancelOrder(id, oid))}
           />
-          <Panel title="High-impact USD events" meta={<CalendarClock size={14} aria-hidden />}>
-            {session.events.length === 0 && <p className="text-sm text-fg-3">No high-impact USD event in this scenario’s archive.</p>}
+          <Panel title={tr('High-impact USD events')} meta={<CalendarClock size={14} aria-hidden />}>
+            {session.events.length === 0 && <p className="text-sm text-fg-3">{tr('No high-impact USD event in this scenario’s archive.')}</p>}
             <ul className="flex flex-col gap-1.5 text-sm">
               {session.events.map((e) => (
                 <li key={`${e.title}-${e.scheduledAt}`} className={cn('flex flex-col', next?.scheduledAt === e.scheduledAt && next.title === e.title && 'font-semibold')}>
                   <span>
                     {e.title} <span className="text-xs text-fg-3">{formatDateTime(e.scheduledAt, timeZone)}</span>
                   </span>
-                  <span className="text-xs text-fg-3">
-                    forecast {e.forecast ?? '—'} · previous {e.previous ?? '—'}
-                    {e.released ? ` · actual ${e.actual ?? '—'}` : ''}
+                  <span className="text-xs text-fg-3">{tr('forecast {0} · previous {1}{2}', [e.forecast ?? '—', e.previous ?? '—', e.released ? tr(' · actual {0}', [e.actual ?? '—']) : ''])}
                   </span>
                 </li>
               ))}
@@ -269,13 +259,13 @@ function Replay({ initial }: { initial: CoachSession }) {
 
       <ConfirmDialog
         open={confirm !== null}
-        title={confirm === 'finish' ? 'Finish and score this session?' : 'Abandon this session?'}
+        title={confirm === 'finish' ? tr('Finish and score this session?') : tr('Abandon this session?')}
         description={
           confirm === 'finish'
-            ? 'Open positions close at the last price you have seen and pending orders are cancelled. Writing the report can take up to a minute.'
-            : 'The session ends without a score.'
+            ? tr('Open positions close at the last price you have seen and pending orders are cancelled. Writing the report can take up to a minute.')
+            : tr('The session ends without a score.')
         }
-        confirmLabel={confirm === 'finish' ? 'Finish' : 'Abandon'}
+        confirmLabel={confirm === 'finish' ? tr('Finish') : tr('Abandon')}
         destructive={confirm === 'abandon'}
         onCancel={() => setConfirm(null)}
         onConfirm={() => {

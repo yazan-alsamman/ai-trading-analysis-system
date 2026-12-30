@@ -1,5 +1,6 @@
 import { FlaskConical } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { tr, trNode } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 
 export type BadgeTone = 'neutral' | 'accent' | 'up' | 'down' | 'forecast' | 'warning' | 'danger' | 'info' | 'demo';
@@ -26,7 +27,7 @@ export function Badge({ tone = 'neutral', children, className, title }: { tone?:
         className,
       )}
     >
-      {children}
+      {trNode(children)}
     </span>
   );
 }
@@ -37,9 +38,9 @@ export function Badge({ tone = 'neutral', children, className, title }: { tone?:
  */
 export function DemoBadge({ label = 'Simulated', detail }: { label?: string; detail?: string }) {
   return (
-    <Badge tone="demo" title={detail ?? 'Demo data — generated locally, not real market data or model output.'}>
+    <Badge tone="demo" title={detail ?? tr('Demo data — generated locally, not real market data or model output.')}>
       <FlaskConical aria-hidden className="size-3" />
-      <span>{label}</span>
+      <span>{tr(label)}</span>
     </Badge>
   );
 }

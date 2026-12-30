@@ -1,5 +1,6 @@
 /** Plain-language names for the codes the engine sends. A code must never reach the trader's screen. */
-export type UiLang = 'ar' | 'en';
+export type { UiLang } from '@/lib/i18n';
+import type { UiLang } from '@/lib/i18n';
 type Pair = readonly [en: string, ar: string];
 
 const pick = (p: Pair, lang: UiLang) => (lang === 'ar' ? p[1] : p[0]);

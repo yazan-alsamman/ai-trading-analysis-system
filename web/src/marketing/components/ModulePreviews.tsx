@@ -1,3 +1,4 @@
+import { BellRing } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Markdown } from '@/components/ui/Markdown';
 import { DirectionBadge } from '@/components/ui/Market';
@@ -7,16 +8,15 @@ import { evaluateLimits } from '@/domain/risk';
 import { sessionStates, sessionSummary } from '@/domain/sessions';
 import { FactorList } from '@/features/opportunity/FactorList';
 import { LimitMeter } from '@/features/risk/LimitMeter';
-import { CheckList } from '@/features/signals/SignalDetail';
 import { buildDemoNews } from '@/fixtures/community';
 import { cn } from '@/lib/cn';
-import { formatMoney, formatNumber, formatPct, formatPercent, formatPrice, formatRiskReward, formatUnits } from '@/lib/format';
+import { formatMoney, formatPct, formatPrice, formatRiskReward, formatUnits } from '@/lib/format';
 import { buildShowcase, SHOWCASE_ANCHOR, SHOWCASE_PROFILE, SHOWCASE_SYMBOL, SHOWCASE_TIMEFRAME } from '../showcase';
 import { ShowcaseChart } from './ShowcaseChart';
 
 /**
  * Product previews for the marketing site. They render the APPLICATION's own
- * components (FactorList, CheckList, LimitMeter, Markdown…) with the showcase
+ * components (FactorList, LimitMeter, Markdown…) with the showcase
  * data, so what visitors see matches the product exactly.
  */
 function Frame({ title, tag, children, className }: { title: string; tag?: React.ReactNode; children: React.ReactNode; className?: string }) {
@@ -78,7 +78,7 @@ export function ChartPreview() {
         precision={inst.pricePrecision}
         variant="candles"
         mode="steps"
-        label="Workspace preview: simulated candles, the NOW boundary, the demo model's levels and projection."
+        label="Workspace preview: simulated candles with the example signal's levels."
       />
     </Frame>
   );
@@ -88,13 +88,20 @@ export function ResearchPreview() {
   const s = buildShowcase();
   const o = s.opportunity;
   return (
-    <Frame title="AI research panel">
+    <Frame title="Signal">
       <div className="flex items-center gap-2">
-        <Badge tone="forecast">Opportunity detected</Badge>
+        <Badge tone="accent">Open</Badge>
         <DirectionBadge direction={o.direction} />
-        <span className="num ml-auto text-lg text-forecast">{formatPercent(o.probability)}</span>
+        <span className="num ml-auto text-sm text-fg-2">{formatRiskReward(o.riskReward)}</span>
       </div>
-      <p className="mt-1 text-xs text-fg-3">Probability the target is reached before the stop · reward : risk {formatRiskReward(o.riskReward)}</p>
+      <dl className="mt-3 grid grid-cols-3 gap-3 text-xs">
+        {(['entry', 'stop', 'target'] as const).map((k) => (
+          <div key={k}>
+            <dt className="text-fg-3 capitalize">{k}</dt>
+            <dd className={cn('num text-sm', k === 'stop' ? 'text-down' : k === 'target' ? 'text-up' : 'text-fg')}>{formatPrice(s.plan[k], getInstrument(SHOWCASE_SYMBOL).pricePrecision)}</dd>
+          </div>
+        ))}
+      </dl>
       <div className="mt-4">
         <FactorList factors={o.factors.slice(0, 3)} direction={o.direction} />
       </div>
@@ -102,20 +109,27 @@ export function ResearchPreview() {
   );
 }
 
-export function SignalsPreview() {
+export function AlertsPreview() {
   const s = buildShowcase();
   const inst = getInstrument(SHOWCASE_SYMBOL);
+  const rows = [
+    { what: 'New signal', how: `${inst.display} · Telegram` },
+    { what: `${inst.display} reaches ${formatPrice(s.plan.target, inst.pricePrecision)}`, how: 'Price alert · on the site' },
+    { what: 'A signal closed', how: 'At its target or its stop' },
+  ];
   return (
-    <Frame title="Personalised signal">
-      <div className="mb-3 flex items-center gap-2">
-        <span className="font-medium text-fg">{inst.display}</span>
-        <span className="num text-xs text-fg-3">{SHOWCASE_TIMEFRAME}</span>
-        <DirectionBadge direction={s.opportunity.direction} />
-        <Badge tone="accent" className="ml-auto">
-          Matches your profile
-        </Badge>
-      </div>
-      <CheckList checks={s.evaluation.checks.filter((c) => c.group !== 'data').slice(0, 5)} />
+    <Frame title="Alerts">
+      <ul className="flex flex-col divide-y divide-line">
+        {rows.map((r) => (
+          <li key={r.what} className="flex items-center gap-3 py-3 first:pt-0">
+            <BellRing aria-hidden className="size-4 shrink-0 text-accent" />
+            <span className="min-w-0">
+              <span className="block text-sm font-medium text-fg">{r.what}</span>
+              <span className="block text-xs text-fg-3">{r.how}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
     </Frame>
   );
 }
@@ -151,34 +165,24 @@ export function RiskPreview() {
   );
 }
 
-export function InsightsPreview() {
-  const { stats } = buildShowcase();
-  const bins = stats.calibration.filter((b) => b.count > 0);
+/** What a finished signal looks like in the list. An example of the layout, with no totals: none are verified yet. */
+export function ResultsPreview() {
+  const rows = [
+    { what: 'Closed at the target', r: '+1.50R', tone: 'text-up' },
+    { what: 'Closed at the stop', r: '−1.00R', tone: 'text-down' },
+    { what: 'Time ran out', r: '+0.20R', tone: 'text-up' },
+  ];
   return (
-    <Frame title="Performance insights" tag={<SourceTag kind="demo" label="Simulated history" />}>
-      <dl className="grid grid-cols-3 gap-3">
-        <div>
-          <dt className="text-xs text-fg-3">Hit rate</dt>
-          <dd className="num text-xl text-fg">{formatPercent(stats.hitRate)}</dd>
-        </div>
-        <div>
-          <dt className="text-xs text-fg-3">Brier score</dt>
-          <dd className="num text-xl text-fg">{formatNumber(stats.brierScore, 3)}</dd>
-        </div>
-        <div>
-          <dt className="text-xs text-fg-3">Resolved</dt>
-          <dd className="num text-xl text-fg">{stats.resolved}</dd>
-        </div>
-      </dl>
-      <p className="mt-4 text-xs text-fg-3">Calibration — stated probability vs observed rate</p>
-      <div aria-hidden className="mt-2 flex h-24 items-end gap-1.5">
-        {bins.map((b) => (
-          <div key={b.from} className="relative flex-1">
-            <div className="rounded-t-sm bg-forecast/30" style={{ height: `${b.meanPredicted * 96}px` }} />
-            <div className="absolute inset-x-1 bottom-0 rounded-t-sm bg-fg-3" style={{ height: `${b.observedRate * 96}px` }} />
-          </div>
+    <Frame title="Results" tag={<SourceTag kind="demo" label="Example rows" />}>
+      <ul className="flex flex-col divide-y divide-line">
+        {rows.map((r) => (
+          <li key={r.what} className="flex items-center justify-between gap-3 py-3 text-sm first:pt-0">
+            <span className="text-fg">{r.what}</span>
+            <span className={cn('num', r.tone)}>{r.r}</span>
+          </li>
         ))}
-      </div>
+      </ul>
+      <p className="mt-4 text-xs text-fg-3">Losers stay in the list next to the winners. R is the amount you risk on one trade.</p>
     </Frame>
   );
 }
@@ -187,7 +191,7 @@ export function AssistantPreview() {
   const { assistant } = buildShowcase();
   return (
     <Frame title="Assistant" tag={<SourceTag kind="demo" label="Rule-based demo" />}>
-      <p className="ml-auto w-max max-w-[85%] rounded-2xl rounded-tr-sm bg-selected px-3 py-1.5 text-sm text-fg">What would invalidate this projection?</p>
+      <p className="ml-auto w-max max-w-[85%] rounded-2xl rounded-tr-sm bg-selected px-3 py-1.5 text-sm text-fg">What would cancel this idea?</p>
       <div className="mt-3 max-h-[260px] overflow-hidden [mask-image:linear-gradient(to_bottom,black_75%,transparent)]">
         <Markdown source={assistant.content} className="text-xs leading-5" />
       </div>
@@ -196,4 +200,4 @@ export function AssistantPreview() {
 }
 
 /** Same order as MODULES in layouts/navigation.ts (01–07). */
-export const MODULE_PREVIEWS = [MarketPreview, ChartPreview, ResearchPreview, RiskPreview, SignalsPreview, InsightsPreview, AssistantPreview] as const;
+export const MODULE_PREVIEWS = [MarketPreview, ChartPreview, ResearchPreview, RiskPreview, AlertsPreview, ResultsPreview, AssistantPreview] as const;

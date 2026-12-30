@@ -21,7 +21,7 @@ import { composeReply } from '@/services/demo/assistant';
  * market data and never the trained model — and the UI labels it so.
  */
 
-/** 14 Oct 2026 14:00 UTC: the fixtures produce a detected XAU/USD 1h setup with a projection here. */
+/** 14 Oct 2026 14:00 UTC: the fixtures produce a detected XAU/USD 1h setup here. */
 export const SHOWCASE_ANCHOR = 1_791_986_400;
 export const SHOWCASE_SYMBOL = 'XAUUSD' as const;
 export const SHOWCASE_TIMEFRAME = '1h' as const;
@@ -56,7 +56,8 @@ export function buildShowcase(): Showcase {
   if (cached) return cached;
   const inst = getInstrument(SHOWCASE_SYMBOL);
   const all = aggregate(generateHistory(createSimulationState(SHOWCASE_SYMBOL), SHOWCASE_ANCHOR, 96 * 10), SHOWCASE_TIMEFRAME);
-  const opportunity = buildDemoOpportunity(SHOWCASE_SYMBOL, SHOWCASE_TIMEFRAME, all);
+  // The signal engine gives levels and reasons, no future path, so the example shows none either.
+  const opportunity: Opportunity = { ...buildDemoOpportunity(SHOWCASE_SYMBOL, SHOWCASE_TIMEFRAME, all), forecast: undefined };
   const plan = planFromOpportunity(opportunity);
   if (!plan) throw new Error('Showcase anchor no longer yields a setup — update SHOWCASE_ANCHOR.');
   const sized = computeTradeRisk(SHOWCASE_PROFILE, { instrument: inst, ...plan, riskPct: 1, quoteToAccountRate: null });

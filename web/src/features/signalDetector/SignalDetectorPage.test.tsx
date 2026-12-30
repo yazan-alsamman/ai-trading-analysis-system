@@ -28,29 +28,11 @@ describe('Signal BS Detector page (demo services)', () => {
     expect(screen.getByText('Educational risk analysis only, not financial advice.')).toBeInTheDocument();
   });
 
-  it('switches the verdict and explanation output to Arabic RTL (dir="rtl")', async () => {
-    const user = userEvent.setup();
-    renderWithProviders(<SignalDetectorPage />);
-    const sample = screen.getByRole('button', { name: 'Pro 1:3 RR setup' });
-    await waitFor(() => expect(sample).toBeEnabled(), { timeout: 3000 });
-    await user.click(sample);
-
-    expect(await screen.findByText('Professional setup', {}, { timeout: 3000 })).toBeInTheDocument();
-    expect(screen.getAllByText('1 : 3.00').length).toBeGreaterThan(0);
-
-    await user.click(screen.getByRole('radio', { name: 'العربية' }));
-    const verdict = screen.getByText('إعداد احترافي');
-    expect(verdict.closest('[dir]')).toHaveAttribute('dir', 'rtl');
-    expect(verdict.closest('[lang]')).toHaveAttribute('lang', 'ar');
-    expect(screen.getByRole('region', { name: 'علامات التحذير' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'الشرح المبني على الأرقام' })).toBeInTheDocument();
-  });
-
   it('flags a pasted message with no stop loss as Critical (-40)', async () => {
     const user = userEvent.setup();
     renderWithProviders(<SignalDetectorPage />);
     await user.type(screen.getByLabelText('Signal message'), 'BUY GOLD 4120 TP 4126 SL open');
-    await user.click(screen.getByRole('button', { name: 'Audit signal' }));
+    await user.click(screen.getByRole('button', { name: 'Check signal' }));
 
     const flags = within(await screen.findByRole('region', { name: 'Red flags' }, { timeout: 3000 }));
     expect(flags.getByText('No Stop Loss — Unlimited Account Risk')).toBeInTheDocument();
@@ -131,7 +113,7 @@ describe('Signal BS Detector page (api service metadata & errors)', () => {
     renderWithProviders(<SignalDetectorPage />, { services: makeApiServices(auditMock) });
 
     await user.type(screen.getByLabelText('Signal message'), 'XAUUSD BUY @ 4120 SL 4118 TP1 4126');
-    await user.click(screen.getByRole('button', { name: 'Audit signal' }));
+    await user.click(screen.getByRole('button', { name: 'Check signal' }));
 
     expect(await screen.findByText('Read by the model (gemini-2.5-flash)')).toBeInTheDocument();
     expect(screen.getByText(/platform market \(28 Dec/i)).toBeInTheDocument();
@@ -156,7 +138,7 @@ describe('Signal BS Detector page (api service metadata & errors)', () => {
     renderWithProviders(<SignalDetectorPage />, { services: makeApiServices(vi.fn().mockResolvedValue(rulesResult)) });
 
     await user.type(screen.getByLabelText('Signal message'), 'EURUSD BUY 1.1000 SL 1.0950 TP 1.1100');
-    await user.click(screen.getByRole('button', { name: 'Audit signal' }));
+    await user.click(screen.getByRole('button', { name: 'Check signal' }));
 
     expect(await screen.findByText('Read by rules')).toBeInTheDocument();
     expect(screen.getByText('The daily AI quota is used up. The built-in rules read the message.')).toBeInTheDocument();
@@ -172,7 +154,7 @@ describe('Signal BS Detector page (api service metadata & errors)', () => {
     renderWithProviders(<SignalDetectorPage />, { services: makeApiServices(vi.fn().mockRejectedValue(err)) });
 
     await user.type(screen.getByLabelText('Signal message'), 'x');
-    await user.click(screen.getByRole('button', { name: 'Audit signal' }));
+    await user.click(screen.getByRole('button', { name: 'Check signal' }));
 
     expect(await screen.findByText('the signal text is empty')).toBeInTheDocument();
   });

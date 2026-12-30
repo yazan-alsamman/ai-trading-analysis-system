@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, Loading, SkeletonRows } from '@/components/ui/S
 import { TableRegion, Td, Th } from '@/components/ui/Table';
 import { getInstrument } from '@/domain/instruments';
 import { reasonText, strategyName } from '@/domain/strategySignals';
+import { tr } from '@/lib/i18n';
 import { useResource } from '@/hooks/useResource';
 import { cn } from '@/lib/cn';
 import { formatDateTime, formatPrice } from '@/lib/format';
@@ -23,32 +24,32 @@ export function StrategySignalsPanel() {
 
   return (
     <Panel
-      title="Signals from your strategies"
+      title={tr('Signals from your strategies')}
       actions={
         <>
           <SourceTag kind="live" />
-          <Button size="sm" icon={RotateCw} onClick={res.reload} loading={res.isRefreshing} disabled={res.status === 'loading'} aria-label="Refresh strategy signals" />
+          <Button size="sm" icon={RotateCw} onClick={res.reload} loading={res.isRefreshing} disabled={res.status === 'loading'} aria-label={tr('Refresh strategy signals')} />
         </>
       }
     >
       {res.status === 'loading' ? (
-        <Loading label="Loading strategy signals">
+        <Loading label={tr('Loading strategy signals')}>
           <SkeletonRows rows={4} />
         </Loading>
       ) : res.status === 'error' && !res.data ? (
-        <ErrorState error={res.error} onRetry={res.reload} title="Could not load strategy signals" compact />
+        <ErrorState error={res.error} onRetry={res.reload} title={tr('Could not load strategy signals')} compact />
       ) : !res.data?.length ? (
-        <EmptyState title="No strategy signals yet" description="Signals appear when an activated strategy fires on a closed bar." compact />
+        <EmptyState title={tr('No strategy signals yet')} description={tr('Signals appear when an activated strategy fires on a closed bar.')} compact />
       ) : (
-        <TableRegion label="Strategy signals">
+        <TableRegion label={tr('Strategy signals')}>
             <thead>
               <tr>
-                <Th>Bar time</Th>
-                <Th>Instrument</Th>
-                <Th>Strategy</Th>
-                <Th>Side</Th>
-                <Th numeric>Price</Th>
-                <Th>Reason</Th>
+                <Th>{tr('Bar time')}</Th>
+                <Th>{tr('Instrument')}</Th>
+                <Th>{tr('Strategy')}</Th>
+                <Th>{tr('Side')}</Th>
+                <Th numeric>{tr('Price')}</Th>
+                <Th>{tr('Reason')}</Th>
               </tr>
             </thead>
             <tbody>
@@ -60,13 +61,13 @@ export function StrategySignalsPanel() {
                     <Td className="num whitespace-nowrap text-fg-2">{formatDateTime(s.time * 1000, timeZone)}</Td>
                     <Td className="whitespace-nowrap">
                       <span className="text-fg">{s.symbol ? getInstrument(s.symbol).display : s.instrumentLabel}</span>
-                      <span className="num ml-1.5 text-xs text-fg-3">{s.timeframe}</span>
+                      <span className="num ms-1.5 text-xs text-fg-3">{s.timeframe}</span>
                     </Td>
                     <Td className="text-fg-2">{strategyName(s.strategyKey)}</Td>
                     <Td>
                       <span className={cn('inline-flex items-center gap-1 text-xs font-medium', buy ? 'text-up' : 'text-down')}>
                         {buy ? <ArrowUpRight aria-hidden className="size-3.5" /> : <ArrowDownRight aria-hidden className="size-3.5" />}
-                        {buy ? 'Buy' : 'Sell'}
+                        {buy ? tr('Buy') : tr('Sell')}
                       </span>
                     </Td>
                     <Td numeric className="num">

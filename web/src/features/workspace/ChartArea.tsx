@@ -3,6 +3,7 @@ import { EmptyState, ErrorState, Loading, OfflineState, Skeleton } from '@/compo
 import type { Instrument } from '@/domain/instruments';
 import type { Opportunity } from '@/domain/opportunity';
 import { PriceChart, type ChartLevel } from '@/features/chart/PriceChart';
+import { tr } from '@/lib/i18n';
 import { useOnlineStatus } from '@/hooks/useEnvironment';
 import type { LiveCandles } from '@/hooks/useMarketData';
 
@@ -22,7 +23,7 @@ export function ChartArea({ instrument, live, opportunity = null, showForecast =
 
   if (live.resource.status === 'loading')
     return (
-      <Loading label={`Loading ${instrument.display} ${ws.timeframe} chart`}>
+      <Loading label={tr('Loading {0} {1} chart', [instrument.display, ws.timeframe])}>
         <div className="flex h-full flex-col gap-3 p-4">
           <Skeleton className="h-4 w-64" />
           <Skeleton className="w-full flex-1" />
@@ -31,14 +32,16 @@ export function ChartArea({ instrument, live, opportunity = null, showForecast =
     );
   if (live.resource.status === 'error' && !series)
     return online ? (
-      <ErrorState error={live.resource.error} onRetry={live.resource.reload} title={`Could not load ${instrument.display} ${ws.timeframe} candles`} />
+      <ErrorState error={live.resource.error} onRetry={live.resource.reload} title={tr('Could not load {0} {1} candles', [instrument.display, ws.timeframe])} />
     ) : (
       <OfflineState />
     );
   if (live.candles.length === 0)
-    return <EmptyState title="No price history" description={`No candles are available for ${instrument.display} on ${ws.timeframe}.`} />;
+    return <EmptyState title={tr('No price history')} description={tr('No candles are available for {0} on {1}.', [instrument.display, ws.timeframe])} />;
   return (
-    <PriceChart
+    // Time runs left to right on a chart in every language.
+    <div dir="ltr" className="h-full">
+      <PriceChart
       instrument={instrument}
       timeframe={ws.timeframe}
       candles={live.candles}
@@ -51,6 +54,7 @@ export function ChartArea({ instrument, live, opportunity = null, showForecast =
       theme={resolvedTheme}
       volumeKind={series?.volumeKind ?? 'tick'}
       provenance={series?.provenance ?? 'demo'}
-    />
+      />
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 import { ArrowDownRight, ArrowUpRight, Minus, MoveRight } from 'lucide-react';
 import type { FeedStatus } from '@/domain/market';
 import type { Direction } from '@/domain/opportunity';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { trendOf, type Trend } from '@/lib/format';
 import { Badge } from './Badge';
@@ -18,7 +19,7 @@ export function TrendIcon({ trend, className }: { trend: Trend; className?: stri
  */
 export function ChangeText({ value, text, className, showIcon = true }: { value: number | null | undefined; text: string; className?: string; showIcon?: boolean }) {
   const trend = trendOf(value);
-  const srWord = trend === 'up' ? 'up' : trend === 'down' ? 'down' : 'unchanged';
+  const srWord = tr(trend === 'up' ? 'up' : trend === 'down' ? 'down' : 'unchanged');
   return (
     <span className={cn('num inline-flex items-center gap-0.5 whitespace-nowrap', TREND_CLASS[trend], className)}>
       {showIcon && <TrendIcon trend={trend} />}
@@ -35,19 +36,16 @@ export function DirectionBadge({ direction, className }: { direction: Direction;
   if (direction === 'long')
     return (
       <Badge tone="up" className={className}>
-        <ArrowUpRight aria-hidden className="size-3" /> Long
-      </Badge>
+        <ArrowUpRight aria-hidden className="size-3" />{' '}{tr('Long')}</Badge>
     );
   if (direction === 'short')
     return (
       <Badge tone="down" className={className}>
-        <ArrowDownRight aria-hidden className="size-3" /> Short
-      </Badge>
+        <ArrowDownRight aria-hidden className="size-3" />{' '}{tr('Short')}</Badge>
     );
   return (
     <Badge tone="neutral" className={className}>
-      <MoveRight aria-hidden className="size-3" /> Neutral
-    </Badge>
+      <MoveRight aria-hidden className="size-3" />{' '}{tr('Neutral')}</Badge>
   );
 }
 
@@ -66,9 +64,9 @@ const FEED: Record<FeedStatus, { label: string; dot: string; text: string; descr
 export function FeedStatusPill({ status, className }: { status: FeedStatus; className?: string }) {
   const f = FEED[status];
   return (
-    <span title={f.description} className={cn('inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap', f.text, className)}>
+    <span title={tr(f.description)} className={cn('inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap', f.text, className)}>
       <span aria-hidden className={cn('size-1.5 rounded-full', f.dot)} />
-      <span>{f.label}</span>
+      <span>{tr(f.label)}</span>
     </span>
   );
 }

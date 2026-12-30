@@ -7,6 +7,7 @@ import { ConfirmDialog } from '@/components/ui/Dialog';
 import { Textarea } from '@/components/ui/Form';
 import type { ChatMessage } from '@/domain/community';
 import type { ConversationDetail } from '@/domain/social';
+import { tr } from '@/lib/i18n';
 import { userMessage } from '@/services/errors';
 
 /** docs/chat.md: the sender may edit within 15 minutes (CHAT_EDIT_WINDOW_MINUTES). */
@@ -30,7 +31,7 @@ export function ChatModerationBar({ conversation, onChange }: { conversation: Co
     try {
       const next = block ? await services.social.blockConversation(conversation.id) : await services.social.unblockConversation(conversation.id);
       onChange(next);
-      notify(block ? 'Conversation blocked. No new messages can be sent.' : 'Conversation unblocked.', 'info');
+      notify(block ? tr('Conversation blocked. No new messages can be sent.') : tr('Conversation unblocked.'), 'info');
       setConfirming(false);
     } catch (e) {
       notify(userMessage(e), 'danger');
@@ -43,26 +44,22 @@ export function ChatModerationBar({ conversation, onChange }: { conversation: Co
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2 text-xs text-fg-2">
       <Badge tone={blocked ? 'warning' : 'neutral'}>{STATUS_LABEL[conversation.status]}</Badge>
-      {blocked && !conversation.blockedByMe && <span>The other side blocked this conversation.</span>}
+      {blocked && !conversation.blockedByMe && <span>{tr('The other side blocked this conversation.')}</span>}
       {!conversation.canSend && conversation.readOnlyReason && !blocked && <span>{conversation.readOnlyReason}</span>}
-      <span className="ml-auto">
+      <span className="ms-auto">
         {conversation.blockedByMe ? (
-          <Button size="sm" variant="ghost" icon={ShieldCheck} loading={busy} onClick={() => void toggle(false)}>
-            Unblock
-          </Button>
+          <Button size="sm" variant="ghost" icon={ShieldCheck} loading={busy} onClick={() => void toggle(false)}>{tr('Unblock')}</Button>
         ) : (
           !blocked && (
-            <Button size="sm" variant="ghost" icon={Ban} onClick={() => setConfirming(true)}>
-              Block
-            </Button>
+            <Button size="sm" variant="ghost" icon={Ban} onClick={() => setConfirming(true)}>{tr('Block')}</Button>
           )
         )}
       </span>
       <ConfirmDialog
         open={confirming}
-        title="Block this conversation?"
-        description={`No new messages can be sent by either side until you unblock it. ${conversation.other.name} is not told why. Your subscription is not changed.`}
-        confirmLabel="Block"
+        title={tr('Block this conversation?')}
+        description={tr('No new messages can be sent by either side until you unblock it. {0} is not told why. Your subscription is not changed.', [conversation.other.name])}
+        confirmLabel={tr('Block')}
         busy={busy}
         onConfirm={() => void toggle(true)}
         onCancel={() => setConfirming(false)}
@@ -118,12 +115,10 @@ export function OwnMessageActions({ message, now, onEdited, onDeleted }: { messa
           void save();
         }}
       >
-        <label className="sr-only" htmlFor={`edit-${message.id}`}>
-          Edit message
-        </label>
+        <label className="sr-only" htmlFor={`edit-${message.id}`}>{tr('Edit message')}</label>
         <Textarea id={`edit-${message.id}`} rows={2} className="min-h-9" value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus />
-        <IconButton icon={Check} type="submit" label="Save edit" size="sm" disabled={busy} tooltipSide="left" />
-        <IconButton icon={X} label="Cancel edit" size="sm" disabled={busy} onClick={() => setEditing(false)} tooltipSide="left" />
+        <IconButton icon={Check} type="submit" label={tr('Save edit')} size="sm" disabled={busy} tooltipSide="left" />
+        <IconButton icon={X} label={tr('Cancel edit')} size="sm" disabled={busy} onClick={() => setEditing(false)} tooltipSide="left" />
       </form>
     );
 
@@ -132,7 +127,7 @@ export function OwnMessageActions({ message, now, onEdited, onDeleted }: { messa
       {editable && (
         <IconButton
           icon={Pencil}
-          label="Edit message"
+          label={tr('Edit message')}
           size="sm"
           onClick={() => {
             setDraft(message.body);
@@ -141,12 +136,12 @@ export function OwnMessageActions({ message, now, onEdited, onDeleted }: { messa
           tooltipSide="left"
         />
       )}
-      <IconButton icon={Trash2} label="Delete message" size="sm" onClick={() => setConfirming(true)} tooltipSide="left" />
+      <IconButton icon={Trash2} label={tr('Delete message')} size="sm" onClick={() => setConfirming(true)} tooltipSide="left" />
       <ConfirmDialog
         open={confirming}
-        title="Delete this message?"
-        description="It is removed for both of you. The conversation keeps a note that a message was deleted."
-        confirmLabel="Delete message"
+        title={tr('Delete this message?')}
+        description={tr('It is removed for both of you. The conversation keeps a note that a message was deleted.')}
+        confirmLabel={tr('Delete message')}
         busy={busy}
         onConfirm={() => void remove()}
         onCancel={() => setConfirming(false)}

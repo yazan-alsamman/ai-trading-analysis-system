@@ -1,3 +1,4 @@
+import { shownLang, tr } from '@/lib/i18n';
 import { AlertTriangle, CheckCircle2, Info, Radio, ScanSearch, ShieldAlert } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { usePreferences, useServices } from '@/app/contexts';
@@ -5,7 +6,6 @@ import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Field, FormError, Textarea } from '@/components/ui/Form';
 import { Page, PageHeader, Panel } from '@/components/ui/Panel';
-import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { EmptyState } from '@/components/ui/StateViews';
 import {
   PIPS_PER_USD,
@@ -114,7 +114,7 @@ function errorForDisplay(err: unknown): string {
  * parser and audit engine run locally.
  */
 export function SignalDetectorPage() {
-  usePageTitle('Signal BS Detector');
+  usePageTitle(tr('Signal detector'));
   const services = useServices();
   const { timeZone } = usePreferences();
   const { quotes, status: quoteStatus } = useLiveQuotes();
@@ -123,7 +123,7 @@ export function SignalDetectorPage() {
   const waitingForPrice = live === null && quoteStatus === 'loading';
   const samples = samplePresets(live);
   const [text, setText] = useState('');
-  const [lang, setLang] = useState<Lang>('en');
+  const lang = shownLang();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<SignalAuditResult | null>(null);
@@ -165,9 +165,8 @@ export function SignalDetectorPage() {
   return (
     <Page>
       <PageHeader
-        eyebrow="Research · AI"
-        title="Signal BS Detector"
-        description="Paste a Telegram gold signal in Arabic, English, or both. Stage 1 extracts structured fields; Stage 2 audits stop-loss distance, risk-to-reward ratio, live XAU/USD deviation, and scam wording with deterministic rules. Educational risk analysis only, not financial advice."
+        title="Signal detector"
+        description="Paste a gold signal from Telegram. Fixed rules check its stop, its reward against its risk, how far it is from the live price, and scam wording."
       />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <Panel
@@ -175,8 +174,8 @@ export function SignalDetectorPage() {
           meta={
             <span>
               {services.signalDetector.reader === 'model'
-                ? 'Backend endpoint · LLM extraction (grounded) + deterministic audit'
-                : 'Deterministic rule extraction · demo mode'}
+                ? tr('The message is read by AI, the score comes from fixed rules')
+                : tr('Read by fixed rules · demo mode')}
             </span>
           }
         >
@@ -189,8 +188,8 @@ export function SignalDetectorPage() {
           >
             <Field
               label="Signal message"
-              hint={`Arabic, English or both, up to ${SIGNAL_MAX_CHARS} characters (${trimmed.length}/${SIGNAL_MAX_CHARS}). Not stored.`}
-              error={tooLong ? `Keep it under ${SIGNAL_MAX_CHARS} characters.` : undefined}
+              hint={tr('Arabic or English, {0}/{1} characters. Not stored.', [trimmed.length, SIGNAL_MAX_CHARS])}
+              error={tooLong ? tr('Keep it under {0} characters.', [SIGNAL_MAX_CHARS]) : undefined}
             >
               {({ id, describedBy, invalid }) => (
                 <Textarea
@@ -208,15 +207,15 @@ export function SignalDetectorPage() {
             <FormError message={error} />
             <div className="flex flex-wrap items-center gap-2">
               <Button type="submit" variant="primary" icon={ScanSearch} loading={busy} disabled={!trimmed || tooLong}>
-                Audit signal
+                {tr('Check signal')}
               </Button>
             </div>
-            <div role="group" aria-label="Quick tests" className="flex flex-col gap-2 border-t border-line pt-3">
-              <p className="text-xs text-fg-3">Quick-test presets (anchored to live XAU/USD)</p>
+            <div role="group" aria-label={tr('Examples')} className="flex flex-col gap-2 border-t border-line pt-3">
+              <p className="text-xs text-fg-3">{tr('Examples')}</p>
               <div className="flex flex-wrap gap-2">
                 {(Object.keys(samples) as SamplePreset[]).map((key) => (
                   <Button key={key} size="sm" disabled={busy || waitingForPrice} onClick={() => runSample(key)}>
-                    {samples[key].label}
+                    {tr(samples[key].label)}
                   </Button>
                 ))}
               </div>
@@ -225,36 +224,24 @@ export function SignalDetectorPage() {
               <Badge tone={live !== null ? 'accent' : 'neutral'}>
                 <Radio className="size-3" aria-hidden />
                 {live !== null ? (
-                  <bdi dir="ltr">Live XAU/USD: {formatPrice(live, 2)}</bdi>
+                  <bdi>{tr('Live XAU/USD: {0}', [formatPrice(live, 2)])}</bdi>
                 ) : (
-                  'Live XAU/USD: loading…'
+                  tr('Live XAU/USD: loading…')
                 )}
               </Badge>
               <span>
-                Entries &gt; {RULES.staleEntryAboveUsd}.00 USD ({formatNumber(RULES.staleEntryAbovePoints, 0)} pts) away are flagged.
+                {tr('An entry more than ${0} away is flagged.', [RULES.staleEntryAboveUsd])}
               </span>
             </div>
           </form>
         </Panel>
 
         <Panel
-          title="Audit result"
-          actions={
-            <SegmentedControl<Lang>
-              label="Result language"
-              value={lang}
-              onChange={setLang}
-              options={[
-                { value: 'en', label: 'English' },
-                { value: 'ar', label: 'العربية' },
-              ]}
-            />
-          }
-        >
+          title="Result">
           {result ? (
             <Result result={result} lang={lang} timeZone={timeZone} />
           ) : (
-            <EmptyState icon={ScanSearch} title="No signal audited yet" description="Paste a Telegram signal or click a quick-test preset to run the audit." />
+            <EmptyState icon={ScanSearch} title="No signal checked yet" description="Paste a signal, or try an example." />
           )}
         </Panel>
       </div>
@@ -408,14 +395,14 @@ function Result({ result, lang, timeZone }: { result: SignalAuditResult; lang: L
         <span>{lang === 'en' && disclaimer ? disclaimer : t.disclaimer}</span>
       </p>
 
-      <details className="rounded-md border border-line px-3 py-2 text-sm" dir="ltr" lang="en">
-        <summary className="cursor-pointer font-medium text-fg">{T.en.extracted}</summary>
+      <details className="rounded-md border border-line px-3 py-2 text-sm">
+        <summary className="cursor-pointer font-medium text-fg">{t.extracted}</summary>
         <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-fg-2">
-          <dt>Symbol</dt>
+          <dt>{tr('Instrument')}</dt>
           <dd>{e.symbol ?? '–'}</dd>
-          <dt>Direction</dt>
+          <dt>{tr('Direction')}</dt>
           <dd>{e.direction}</dd>
-          <dt>Entry</dt>
+          <dt>{tr('Entry')}</dt>
           <dd className="num">
             {e.entry_price !== null
               ? formatPrice(e.entry_price, 2)
@@ -423,17 +410,17 @@ function Result({ result, lang, timeZone }: { result: SignalAuditResult; lang: L
                 ? `${formatPrice(e.entry_zone[0], 2)} to ${formatPrice(e.entry_zone[1], 2)}`
                 : '–'}
           </dd>
-          <dt>Stop loss</dt>
-          <dd className="num">{e.stop_loss !== null ? formatPrice(e.stop_loss, 2) : e.has_open_or_trailing_sl ? 'open or trailing' : '–'}</dd>
-          <dt>Targets</dt>
+          <dt>{tr('Stop-loss')}</dt>
+          <dd className="num">{e.stop_loss !== null ? formatPrice(e.stop_loss, 2) : e.has_open_or_trailing_sl ? tr('open or trailing') : '–'}</dd>
+          <dt>{tr('Targets')}</dt>
           <dd className="num">{e.take_profits.length ? e.take_profits.map((x) => formatPrice(x, 2)).join(', ') : '–'}</dd>
-          <dt>Hype wording</dt>
+          <dt>{tr('Hype wording')}</dt>
           <dd dir="auto">{e.hype_phrases.length ? e.hype_phrases.join(', ') : '–'}</dd>
-          <dt>Pure advertisement</dt>
-          <dd>{e.is_pure_advertisement ? 'yes' : 'no'}</dd>
+          <dt>{tr('Only an advertisement')}</dt>
+          <dd>{e.is_pure_advertisement ? tr('yes') : tr('no')}</dd>
         </dl>
         <p className="mt-2 text-xs text-fg-3">
-          Scale: 1.00 USD = {POINTS_PER_USD} points ({PIPS_PER_USD} pips).
+          {tr('$1.00 = {0} points ({1} pips).', [POINTS_PER_USD, PIPS_PER_USD])}
         </p>
       </details>
     </div>
@@ -486,26 +473,26 @@ function RiskRewardBar({ audit, lang }: { audit: SignalAudit; lang: Lang }) {
 
 function RulesTable() {
   const rows: [string, string][] = [
-    ['Missing, open, or trailing stop loss', `-${RULES.missingStopLoss}`],
-    ['Inverted levels (SL or TP on wrong side of entry)', `-${RULES.invertedLevels}`],
-    ['Poor risk-to-reward trap (ratio below 1 : 1.00)', `-${RULES.rrTrap}`],
-    [`Artificially wide stop loss (> ${RULES.wideStopLossAbovePoints} points / 5.00 USD)`, `-${RULES.wideStopLoss}`],
-    [`Stale entry (> ${RULES.staleEntryAboveUsd}.00 USD / ${formatNumber(RULES.staleEntryAbovePoints, 0)} pts from live XAU/USD)`, `-${RULES.staleEntry}`],
-    [`Each hype or scam phrase (capped at -${RULES.hypePhraseMax})`, `-${RULES.hypePhrase}`],
-    ['Pure promotional advertisement', `-${RULES.pureAdvertisement}`],
+    [tr('No stop-loss, or an open one'), `-${RULES.missingStopLoss}`],
+    [tr('Stop or target on the wrong side of the entry'), `-${RULES.invertedLevels}`],
+    [tr('The first target is smaller than the risk'), `-${RULES.rrTrap}`],
+    [tr('Stop wider than {0} points', [RULES.wideStopLossAbovePoints]), `-${RULES.wideStopLoss}`],
+    [tr('Entry more than ${0} from the live price', [RULES.staleEntryAboveUsd]), `-${RULES.staleEntry}`],
+    [tr('Each hype or scam phrase (at most -{0})', [RULES.hypePhraseMax]), `-${RULES.hypePhrase}`],
+    [tr('Only an advertisement'), `-${RULES.pureAdvertisement}`],
   ];
   return (
-    <Panel title="How the score is computed" meta={<span>Starts at 100 · pure deterministic rules · no AI math</span>}>
+    <Panel title="How the score is computed" meta={<span>{tr('Starts at 100 · fixed rules, no AI')}</span>}>
       <div className="flex flex-col gap-3 text-sm text-fg-2">
         <table className="w-full max-w-2xl text-start">
-          <caption className="sr-only">Audit rules and point deductions</caption>
+          <caption className="sr-only">{tr('Rules and the points each takes away')}</caption>
           <thead>
             <tr className="border-b border-line text-xs text-fg-3">
               <th scope="col" className="py-1 text-start font-medium">
-                Rule
+                {tr('Rule')}
               </th>
               <th scope="col" className="py-1 text-end font-medium">
-                Points
+                {tr('Points')}
               </th>
             </tr>
           </thead>
@@ -519,7 +506,7 @@ function RulesTable() {
           </tbody>
         </table>
         <p className="text-xs text-fg-3">
-          Verdict: {RULES.professionalFrom}–100 is a professional setup; {RULES.highRiskFrom}–{RULES.professionalFrom - 1} is high risk / caution; below {RULES.highRiskFrom} is likely a misleading trap. XAU/USD scale: 1.00 USD = {POINTS_PER_USD} points ({PIPS_PER_USD} pips).
+          {tr('{0}–100: professional setup. {1}–{2}: high risk. Below {1}: likely misleading.', [RULES.professionalFrom, RULES.highRiskFrom, RULES.professionalFrom - 1])}
         </p>
       </div>
     </Panel>

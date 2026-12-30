@@ -7,6 +7,7 @@ import { Field, FormError, Input, Select } from '@/components/ui/Form';
 import { Page, PageHeader, Panel, Stat } from '@/components/ui/Panel';
 import { EmptyState, Loading, SkeletonRows } from '@/components/ui/StateViews';
 import type { ChartAnalysis, DailyQuota } from '@/domain/aiInsights';
+import { tr } from '@/lib/i18n';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useResource } from '@/hooks/useResource';
 import { formatDateTime, formatNumber, formatPercent } from '@/lib/format';
@@ -26,10 +27,10 @@ function aiErrorMessage(e: unknown): string {
 
 /** Upload a chart screenshot and get the platform's reading of it. Educational information, not financial advice. */
 export function ChartImagePage() {
-  usePageTitle('Chart image');
+  usePageTitle(tr('Chart image'));
   return (
     <Page>
-      <PageHeader title="Chart image" description="Upload a chart screenshot to get its trend, patterns and levels. For learning, not financial advice." />
+      <PageHeader title={tr('Chart image')} description={tr('Upload a chart screenshot to get its trend, patterns and levels. For learning, not financial advice.')} />
       <ChartAnalysisPanel />
     </Page>
   );
@@ -39,8 +40,7 @@ function QuotaText({ quota }: { quota: DailyQuota | undefined }) {
   if (!quota) return null;
   return (
     <span>
-      {quota.remaining} of {quota.limit} left today
-    </span>
+      {tr('{0} of {1} left today', [quota.remaining, quota.limit])}</span>
   );
 }
 
@@ -95,7 +95,7 @@ function ChartAnalysisPanel() {
   };
 
   return (
-    <Panel title="Analysis" meta={<QuotaText quota={quota.data} />}>
+    <Panel title={tr('Analysis')} meta={<QuotaText quota={quota.data} />}>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
         <form
           className="flex flex-col gap-3"
@@ -104,7 +104,7 @@ function ChartAnalysisPanel() {
             void analyse();
           }}
         >
-          <Field label="Chart screenshot" hint="PNG, JPEG or WebP, up to 5 MB. The image itself is not stored." error={fileError ?? undefined}>
+          <Field label={tr('Chart screenshot')} hint={tr('PNG, JPEG or WebP, up to 5 MB. The image itself is not stored.')} error={fileError ?? undefined}>
             {({ id, describedBy, invalid }) => (
               <Input
                 id={id}
@@ -117,26 +117,24 @@ function ChartAnalysisPanel() {
             )}
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Symbol" optional>
-              {({ id }) => <Input id={id} value={symbol} maxLength={32} placeholder="XAU/USD" onChange={(e) => setSymbol(e.target.value)} />}
+            <Field label={tr('Symbol')} optional>
+              {({ id }) => <Input id={id} value={symbol} maxLength={32} placeholder={tr('XAU/USD')} onChange={(e) => setSymbol(e.target.value)} />}
             </Field>
-            <Field label="Timeframe" optional>
+            <Field label={tr('Timeframe')} optional>
               {({ id }) => <Input id={id} value={timeframe} maxLength={8} placeholder="1h" onChange={(e) => setTimeframe(e.target.value)} />}
             </Field>
           </div>
-          <Field label="Answer language">
+          <Field label={tr('Answer language')}>
             {({ id }) => (
               <Select id={id} value={language} onChange={(e) => setLanguage(e.target.value as '' | 'ar' | 'en')}>
-                <option value="">My profile’s language</option>
+                <option value="">{tr('My profile’s language')}</option>
                 <option value="ar">العربية</option>
-                <option value="en">English</option>
+                <option value="en">{tr('English')}</option>
               </Select>
             )}
           </Field>
           <FormError message={error} />
-          <Button type="submit" variant="primary" icon={ImageUp} loading={busy} disabled={!file || !!fileError || busy}>
-            Analyse chart
-          </Button>
+          <Button type="submit" variant="primary" icon={ImageUp} loading={busy} disabled={!file || !!fileError || busy}>{tr('Analyse chart')}</Button>
           {quota.status === 'error' && <p className="text-xs text-fg-3">{aiErrorMessage(quota.error)}</p>}
         </form>
 
@@ -144,16 +142,14 @@ function ChartAnalysisPanel() {
           {latest ? (
             <ChartAnalysisView a={latest} timeZone={timeZone} imageUrl={images[latest.id] ?? null} />
           ) : history.status === 'loading' ? (
-            <Loading label="Loading your analyses">
+            <Loading label={tr('Loading your analyses')}>
               <SkeletonRows rows={4} />
             </Loading>
           ) : (
-            <EmptyState title="No analysis yet" description="Upload a chart screenshot to get the model’s reading of trend, patterns and levels." compact />
+            <EmptyState title={tr('No analysis yet')} description={tr('Upload a chart screenshot to get the model’s reading of trend, patterns and levels.')} compact />
           )}
           {(history.data?.length ?? 0) > 1 && (
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-fg-3">
-              Recent:
-              {history.data?.map((h) => (
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-fg-3">{tr('Recent:')}{history.data?.map((h) => (
                 <button key={h.id} type="button" className="rounded border border-line px-2 py-0.5 hover:bg-hover" onClick={() => setShown(h)}>
                   {formatDateTime(h.createdAt, timeZone)}
                 </button>
@@ -180,15 +176,14 @@ export function ChartAnalysisView({ a, timeZone, imageUrl = null }: { a: ChartAn
   const textDir = a.language === 'ar' ? 'rtl' : 'ltr';
   const header = (
     <p className="mb-3 text-xs text-fg-3">
-      {formatDateTime(a.createdAt, timeZone)} · model {a.model}
-      {a.cached ? ' · same image as earlier (no quota used)' : ''}
+      {tr('{0} · model {1}{2}', [formatDateTime(a.createdAt, timeZone), a.model, a.cached ? tr(' · same image as earlier (no quota used)') : ''])}
     </p>
   );
   if (a.status === 'refused' || a.status === 'error' || !r) {
     return (
       <div>
         {header}
-        <EmptyState icon={ShieldAlert} title="No analysis" description={a.error?.message ?? 'The model gave no usable answer for this image.'} compact />
+        <EmptyState icon={ShieldAlert} title={tr('No analysis')} description={a.error?.message ?? tr('The model gave no usable answer for this image.')} compact />
       </div>
     );
   }
@@ -196,7 +191,7 @@ export function ChartAnalysisView({ a, timeZone, imageUrl = null }: { a: ChartAn
     return (
       <div>
         {header}
-        <EmptyState title="This does not look like a price chart" description={r.summary || 'Upload a screenshot of a candlestick or line chart.'} compact />
+        <EmptyState title={tr('This does not look like a price chart')} description={r.summary || tr('Upload a screenshot of a candlestick or line chart.')} compact />
       </div>
     );
   }
@@ -212,10 +207,10 @@ export function ChartAnalysisView({ a, timeZone, imageUrl = null }: { a: ChartAn
       <TriadChartReading r={r} timeZone={timeZone} lang={a.language} />
       <ChartAnnotations r={r} imageUrl={imageUrl} />
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <Stat label="Trend" value={r.trend ? TREND_LABEL[r.trend] : '—'} hint={r.trendStrength !== null ? `strength ${formatPercent(r.trendStrength)}` : undefined} />
-        <Stat label="Seen as" value={[r.symbolGuess, r.timeframeGuess].filter(Boolean).join(' ') || '—'} />
-        <Stat label="Support" value={<span className="num text-sm">{r.supportLevels.map((x) => formatNumber(x, 2)).join(' · ') || '—'}</span>} />
-        <Stat label="Resistance" value={<span className="num text-sm">{r.resistanceLevels.map((x) => formatNumber(x, 2)).join(' · ') || '—'}</span>} />
+        <Stat label={tr('Trend')} value={r.trend ? TREND_LABEL[r.trend] : '—'} hint={r.trendStrength !== null ? tr('strength {0}', [formatPercent(r.trendStrength)]) : undefined} />
+        <Stat label={tr('Seen as')} value={[r.symbolGuess, r.timeframeGuess].filter(Boolean).join(' ') || '—'} />
+        <Stat label={tr('Support')} value={<span className="num text-sm">{r.supportLevels.map((x) => formatNumber(x, 2)).join(' · ') || '—'}</span>} />
+        <Stat label={tr('Resistance')} value={<span className="num text-sm">{r.resistanceLevels.map((x) => formatNumber(x, 2)).join(' · ') || '—'}</span>} />
       </dl>
       {r.idea && (
         <div className="rounded-md border border-line bg-inset p-3">
@@ -225,29 +220,29 @@ export function ChartAnalysisView({ a, timeZone, imageUrl = null }: { a: ChartAn
               <span className="text-xs text-fg-3">{ENGINE_IDEA[r.engine.setupSource]}</span>
             ) : (
               r.idea.confidence !== null && (
-                <span className="text-xs text-fg-3">model confidence {formatPercent(r.idea.confidence)} (the model’s own estimate, not a probability of profit)</span>
+                <span className="text-xs text-fg-3">{tr('model confidence {0} (the model’s own estimate, not a probability of profit)', [formatPercent(r.idea.confidence)])}</span>
               )
             )}
           </div>
           {r.idea.action === 'wait' && r.idea.entryLow !== null && r.idea.entryHigh !== null && (
             <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
-              <Stat label="Zone to watch" value={<span className="num">{`${formatNumber(r.idea.entryLow, 2)} – ${formatNumber(r.idea.entryHigh, 2)}`}</span>} />
+              <Stat label={tr('Zone to watch')} value={<span className="num">{`${formatNumber(r.idea.entryLow, 2)} – ${formatNumber(r.idea.entryHigh, 2)}`}</span>} />
             </dl>
           )}
           {r.idea.action !== 'wait' && (
             <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
-              <Stat label="Entry" value={<span className="num">{formatNumber(r.idea.entry, 2)}</span>} />
+              <Stat label={tr('Entry')} value={<span className="num">{formatNumber(r.idea.entry, 2)}</span>} />
               <Stat
-                label="Entry zone"
+                label={tr('Entry zone')}
                 value={
                   <span className="num">
                     {r.idea.entryLow !== null && r.idea.entryHigh !== null ? `${formatNumber(r.idea.entryLow, 2)} – ${formatNumber(r.idea.entryHigh, 2)}` : '—'}
                   </span>
                 }
               />
-              <Stat label="Stop" value={<span className="num">{formatNumber(r.idea.stopLoss, 2)}</span>} />
-              <Stat label="Target" value={<span className="num">{formatNumber(r.idea.takeProfit, 2)}</span>} />
-              <Stat label="Reward : risk" value={<span className="num">{r.idea.riskReward === null ? '—' : `${formatNumber(r.idea.riskReward, 2)} : 1`}</span>} />
+              <Stat label={tr('Stop')} value={<span className="num">{formatNumber(r.idea.stopLoss, 2)}</span>} />
+              <Stat label={tr('Target')} value={<span className="num">{formatNumber(r.idea.takeProfit, 2)}</span>} />
+              <Stat label={tr('Reward : risk')} value={<span className="num">{r.idea.riskReward === null ? '—' : `${formatNumber(r.idea.riskReward, 2)} : 1`}</span>} />
             </dl>
           )}
         </div>
@@ -286,12 +281,10 @@ export function ChartAnalysisView({ a, timeZone, imageUrl = null }: { a: ChartAn
       )}
       {r.modelReading && (
         <details className="rounded-md border border-line p-3 text-sm">
-          <summary className="cursor-pointer text-xs text-fg-3">What the vision model read from the image</summary>
+          <summary className="cursor-pointer text-xs text-fg-3">{tr('What the vision model read from the image')}</summary>
           <div className="mt-2 flex flex-col gap-1 text-fg-2">
             {r.modelReading.summary && <p dir={textDir}>{r.modelReading.summary}</p>}
-            <p className="num text-xs">
-              Trend {r.modelReading.trend ? TREND_LABEL[r.modelReading.trend] : '—'} · Support {r.modelReading.supportLevels.map((x) => formatNumber(x, 2)).join(' · ') || '—'} · Resistance{' '}
-              {r.modelReading.resistanceLevels.map((x) => formatNumber(x, 2)).join(' · ') || '—'}
+            <p className="num text-xs">{tr('Trend {0} · Support {1} · Resistance {2}', [r.modelReading.trend ? TREND_LABEL[r.modelReading.trend] : '—', r.modelReading.supportLevels.map((x) => formatNumber(x, 2)).join(' · ') || '—', r.modelReading.resistanceLevels.map((x) => formatNumber(x, 2)).join(' · ') || '—'])}
             </p>
           </div>
         </details>
@@ -314,7 +307,7 @@ function LevelsSource({ r, timeZone }: { r: NonNullable<ChartAnalysis['result']>
   if (!r.engine) {
     return (
       <p className="flex flex-wrap items-center gap-2 text-xs text-fg-3">
-        <Badge tone="neutral">Levels read by the model</Badge>
+        <Badge tone="neutral">{tr('Levels read by the model')}</Badge>
         {SKIPPED[r.engineSkipped ?? 'not_covered']}
       </p>
     );
@@ -322,12 +315,12 @@ function LevelsSource({ r, timeZone }: { r: NonNullable<ChartAnalysis['result']>
   const e = r.engine;
   return (
     <p className="flex flex-wrap items-center gap-2 text-xs text-fg-3">
-      <Badge tone="accent">Levels from the platform’s engine</Badge>
+      <Badge tone="accent">{tr('Levels from the platform’s engine')}</Badge>
       <span className="num">
-        {e.symbol} {e.timeframe} · {e.bars} real candles to {formatDateTime(e.asOf, timeZone)} · last close {formatNumber(e.lastClose, 2)}
+        {tr('{0} {1} · {2} real candles to {3} · last close {4}', [e.symbol, e.timeframe, e.bars, formatDateTime(e.asOf, timeZone), formatNumber(e.lastClose, 2)])}
       </span>
       {e.alignment === 'latest' && (
-        <span>The image’s last candle could not be read, so the chart is taken as current and the latest candle is used: for an older chart these are today’s levels.</span>
+        <span>{tr('The image’s last candle could not be read, so the chart is taken as current and the latest candle is used: for an older chart these are today’s levels.')}</span>
       )}
     </p>
   );

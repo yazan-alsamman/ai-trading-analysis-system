@@ -13,6 +13,7 @@ import { useUiLang } from '@/features/apex/useUiLang';
 import { AssistantPanel } from '@/features/assistant/AssistantPanel';
 import { TypicalRange } from '@/features/today/TypicalRange';
 import { useTypicalRange } from '@/features/today/useTypicalRange';
+import { tr } from '@/lib/i18n';
 import { useMediaQuery, useNow } from '@/hooks/useEnvironment';
 import { useHotkeys } from '@/hooks/useHotkeys';
 import { useLiveCandles, useLiveQuotes } from '@/hooks/useMarketData';
@@ -31,7 +32,7 @@ export function LiveWorkspacePage() {
   const services = useServices();
   const { activeWorkspace: ws, updateWorkspace, timeZone } = usePreferences();
   const instrument = getInstrument(ws.symbol);
-  usePageTitle(`${instrument.display} ${ws.timeframe} · Chart`);
+  usePageTitle(tr('{0} {1} · Chart', [instrument.display, ws.timeframe]));
   const live = useLiveCandles(ws.symbol, ws.timeframe);
   const quotes = useLiveQuotes();
   const now = useNow(1000);
@@ -67,8 +68,8 @@ export function LiveWorkspacePage() {
     <Watchlist quotes={quotes} active={ws.symbol} onSelect={(symbol) => updateWorkspace({ symbol })} sparks={sparkRes.data ?? new Map<InstrumentSymbol, number[]>()} />
   );
   const signals = (
-    <section aria-label={ar ? 'إشارات هذه الأداة' : 'Signals on this instrument'} dir={ar ? 'rtl' : 'ltr'} className="flex h-full flex-col bg-surface">
-      {wide && <h2 className="flex h-11 shrink-0 items-center border-b border-line px-4 text-sm font-semibold text-fg">{ar ? 'الإشارات المفتوحة' : 'Open signals'}</h2>}
+    <section aria-label={ar ? 'إشارات هذه الأداة' : tr('Signals on this instrument')} dir={ar ? 'rtl' : 'ltr'} className="flex h-full flex-col bg-surface">
+      {wide && <h2 className="flex h-11 shrink-0 items-center border-b border-line px-4 text-sm font-semibold text-fg">{ar ? 'الإشارات المفتوحة' : tr('Open signals')}</h2>}
       <div className="min-h-0 flex-1 overflow-y-auto">
         <OpenSignalsList open={open} overview={overview} lang={lang} symbol={ws.symbol} limit={10} />
         <dl className="border-t border-line px-4 py-3 empty:hidden">
@@ -77,7 +78,7 @@ export function LiveWorkspacePage() {
       </div>
       <div className="shrink-0 border-t border-line p-3">
         <Button icon={Bot} variant="primary" className="w-full" onClick={() => setAskOpen(true)}>
-          {ar ? 'اسأل المساعد' : 'Ask the assistant'}
+          {ar ? 'اسأل المساعد' : tr('Ask the assistant')}
         </Button>
       </div>
     </section>
@@ -107,20 +108,20 @@ export function LiveWorkspacePage() {
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         {wide && (
-          <aside aria-label="Watchlist" className="w-[272px] shrink-0 border-r border-line bg-surface">
-            <h2 className="flex h-11 items-center border-b border-line px-4 text-sm font-semibold text-fg">Watchlist</h2>
+          <aside aria-label={tr('Watchlist')} className="w-[272px] shrink-0 border-e border-line bg-surface">
+            <h2 className="flex h-11 items-center border-b border-line px-4 text-sm font-semibold text-fg">{tr('Watchlist')}</h2>
             <div className="h-[calc(100%-2.75rem)]">{watchlist}</div>
           </aside>
         )}
-        <section aria-label="Price chart" className="relative h-[420px] min-w-0 bg-surface sm:h-[480px] lg:h-auto lg:flex-1">
+        <section aria-label={tr('Price chart')} className="relative h-[420px] min-w-0 bg-surface sm:h-[480px] lg:h-auto lg:flex-1">
           <ChartArea instrument={instrument} live={live} levels={levels} />
         </section>
-        <div className="flex min-h-0 flex-col border-t border-line lg:w-[300px] lg:shrink-0 lg:border-t-0 lg:border-l">
+        <div className="flex min-h-0 flex-col border-t border-line lg:w-[300px] lg:shrink-0 lg:border-t-0 lg:border-s">
           {wide ? (
             signals
           ) : (
             <>
-              <div role="tablist" aria-label="Side panel" className="flex shrink-0 border-b border-line bg-surface">
+              <div role="tablist" aria-label={tr('Side panel')} className="flex shrink-0 border-b border-line bg-surface">
                 {(['signals', 'watchlist'] as const).map((tab) => (
                   <button
                     key={tab}
@@ -132,7 +133,7 @@ export function LiveWorkspacePage() {
                     onClick={() => setSideTab(tab)}
                     className={cn('h-10 flex-1 border-b-2 text-sm font-medium', sideTab === tab ? 'border-accent text-fg' : 'border-transparent text-fg-2 hover:text-fg')}
                   >
-                    {tab === 'signals' ? 'Signals' : 'Watchlist'}
+                    {tab === 'signals' ? tr('Signals') : tr('Watchlist')}
                   </button>
                 ))}
               </div>
@@ -147,7 +148,7 @@ export function LiveWorkspacePage() {
       <SideSheet
         open={askOpen}
         onClose={() => setAskOpen(false)}
-        title={ar ? 'المساعد' : 'Assistant'}
+        title={ar ? 'المساعد' : tr('Assistant')}
         meta={
           <span className="text-xs text-fg-3">
             {instrument.display} · {ws.timeframe}

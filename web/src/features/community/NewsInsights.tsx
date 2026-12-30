@@ -6,6 +6,7 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { ErrorState, Loading, SkeletonRows } from '@/components/ui/StateViews';
 import { TableRegion, Td, Th } from '@/components/ui/Table';
 import type { SentimentBucket } from '@/domain/marketExtras';
+import { tr } from '@/lib/i18n';
 import { useResource } from '@/hooks/useResource';
 import { formatDateTime, formatNumber, formatRelative, MISSING } from '@/lib/format';
 
@@ -45,32 +46,32 @@ export function NewsSentimentPanel() {
   const res = useResource(`news-sentiment:${win}`, (signal) => services.marketContext.sentiment(win, null, { signal }));
   return (
     <Panel
-      title="News sentiment"
-      meta={<span>Scored by the backend’s language model; not advice</span>}
-      actions={<SegmentedControl label="Sentiment window" value={win} onChange={setWin} options={WINDOWS} />}
+      title={tr('News sentiment')}
+      meta={<span>{tr('Scored by the backend’s language model; not advice')}</span>}
+      actions={<SegmentedControl label={tr('Sentiment window')} value={win} onChange={setWin} options={WINDOWS} />}
       flush
     >
       {res.status === 'loading' ? (
-        <Loading label="Loading sentiment">
+        <Loading label={tr('Loading sentiment')}>
           <SkeletonRows rows={2} className="p-4" />
         </Loading>
       ) : res.status === 'error' && !res.data ? (
         <ErrorState error={res.error} onRetry={res.reload} compact />
       ) : res.data ? (
-        <TableRegion label="News sentiment by instrument">
+        <TableRegion label={tr('News sentiment by instrument')}>
           <thead>
             <tr>
-              <Th>Instrument</Th>
-              <Th numeric>Articles</Th>
-              <Th numeric>Positive</Th>
-              <Th numeric>Neutral</Th>
-              <Th numeric>Negative</Th>
-              <Th numeric>Mean score</Th>
+              <Th>{tr('Instrument')}</Th>
+              <Th numeric>{tr('Articles')}</Th>
+              <Th numeric>{tr('Positive')}</Th>
+              <Th numeric>{tr('Neutral')}</Th>
+              <Th numeric>{tr('Negative')}</Th>
+              <Th numeric>{tr('Mean score')}</Th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <Td className="font-medium">All news</Td>
+              <Td className="font-medium">{tr('All news')}</Td>
               <Counts b={res.data.overall} />
             </tr>
             {res.data.instruments.map((i) => (
@@ -94,24 +95,24 @@ export function NewsSourcesDisclosure() {
   const res = useResource(open ? 'news-sources' : 'news-sources:closed', (signal) => (open ? services.marketContext.newsSources({ signal }) : Promise.resolve([])));
   return (
     <details className="rounded-lg border border-line bg-surface" onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
-      <summary className="cursor-pointer px-4 py-2.5 text-sm font-medium text-fg">News sources</summary>
+      <summary className="cursor-pointer px-4 py-2.5 text-sm font-medium text-fg">{tr('News sources')}</summary>
       <div className="border-t border-line">
         {res.status === 'loading' ? (
-          <Loading label="Loading news sources">
+          <Loading label={tr('Loading news sources')}>
             <SkeletonRows rows={2} className="p-4" />
           </Loading>
         ) : res.status === 'error' ? (
           <ErrorState error={res.error} onRetry={res.reload} compact />
         ) : (
-          <TableRegion label="News sources">
+          <TableRegion label={tr('News sources')}>
             <thead>
               <tr>
-                <Th>Source</Th>
-                <Th>Kind</Th>
-                <Th>Language</Th>
-                <Th>Status</Th>
-                <Th>Last fetched</Th>
-                <Th>Last error</Th>
+                <Th>{tr('Source')}</Th>
+                <Th>{tr('Kind')}</Th>
+                <Th>{tr('Language')}</Th>
+                <Th>{tr('Status')}</Th>
+                <Th>{tr('Last fetched')}</Th>
+                <Th>{tr('Last error')}</Th>
               </tr>
             </thead>
             <tbody>
@@ -121,7 +122,7 @@ export function NewsSourcesDisclosure() {
                   <Td>{s.kind.toUpperCase()}</Td>
                   <Td>{s.language}</Td>
                   <Td>
-                    <Badge tone={s.isActive ? 'up' : 'neutral'}>{s.isActive ? 'Active' : 'Disabled'}</Badge>
+                    <Badge tone={s.isActive ? 'up' : 'neutral'}>{s.isActive ? tr('Active') : tr('Disabled')}</Badge>
                   </Td>
                   <Td title={s.lastFetchedAt ? formatDateTime(s.lastFetchedAt, timeZone) : undefined}>{s.lastFetchedAt ? formatRelative(s.lastFetchedAt) : MISSING}</Td>
                   <Td className="max-w-xs truncate whitespace-nowrap text-fg-2" title={s.lastError ?? undefined}>

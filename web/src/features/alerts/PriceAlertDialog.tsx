@@ -7,6 +7,7 @@ import { Dialog } from '@/components/ui/Dialog';
 import { Checkbox, Field, FormError, Input, Select } from '@/components/ui/Form';
 import { CHANNEL_LABELS, CONDITION_LABELS, type CreatableAlertCondition, type NotificationChannel, type PriceAlert, type PriceAlertDraft } from '@/domain/alerts';
 import { getInstrument, INSTRUMENTS, type InstrumentSymbol } from '@/domain/instruments';
+import { tr } from '@/lib/i18n';
 import { formatPrice } from '@/lib/format';
 import { isApiError, userMessage } from '@/services/errors';
 import { priceAlertSchema, type PriceAlertFormValues } from './schemas';
@@ -64,7 +65,7 @@ export function PriceAlertDialog({ open, onClose, alert, currentPrice, onSubmit,
     } catch (error) {
       if (isApiError(error)) {
         for (const [field, messages] of Object.entries(error.fieldErrors)) {
-          if (field in values) form.setError(field as keyof PriceAlertFormValues, { message: messages[0] ?? 'Invalid value' });
+          if (field in values) form.setError(field as keyof PriceAlertFormValues, { message: messages[0] ?? tr('Invalid value') });
         }
       }
       setServerError(userMessage(error));
@@ -75,15 +76,13 @@ export function PriceAlertDialog({ open, onClose, alert, currentPrice, onSubmit,
     <Dialog
       open={open}
       onClose={close}
-      title={alert ? 'Edit price alert' : 'New price alert'}
-      description="You will be notified when the price crosses this level."
+      title={alert ? tr('Edit price alert') : tr('New price alert')}
+      description={tr('You will be notified when the price crosses this level.')}
       footer={
         <>
-          <Button onClick={close} disabled={formState.isSubmitting}>
-            Cancel
-          </Button>
+          <Button onClick={close} disabled={formState.isSubmitting}>{tr('Cancel')}</Button>
           <Button variant="primary" type="submit" form="price-alert-form" loading={formState.isSubmitting}>
-            {alert ? 'Save changes' : 'Create alert'}
+            {alert ? tr('Save changes') : tr('Create alert')}
           </Button>
         </>
       }
@@ -91,7 +90,7 @@ export function PriceAlertDialog({ open, onClose, alert, currentPrice, onSubmit,
       <form id="price-alert-form" noValidate onSubmit={submit} className="flex flex-col gap-4">
         <FormError message={serverError} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Instrument" error={formState.errors.symbol?.message}>
+          <Field label={tr('Instrument')} error={formState.errors.symbol?.message}>
             {({ id, describedBy, invalid }) => (
               <Select id={id} aria-describedby={describedBy} invalid={invalid} {...register('symbol')}>
                 {INSTRUMENTS.map((i) => (
@@ -102,7 +101,7 @@ export function PriceAlertDialog({ open, onClose, alert, currentPrice, onSubmit,
               </Select>
             )}
           </Field>
-          <Field label="Condition" error={formState.errors.condition?.message}>
+          <Field label={tr('Condition')} error={formState.errors.condition?.message}>
             {({ id, describedBy, invalid }) => (
               <Select id={id} aria-describedby={describedBy} invalid={invalid} {...register('condition')}>
                 {CREATABLE.map((value) => [value, CONDITION_LABELS[value]] as const).map(([value, label]) => (
@@ -116,12 +115,12 @@ export function PriceAlertDialog({ open, onClose, alert, currentPrice, onSubmit,
         </div>
 
         <Field
-          label="Price level"
+          label={tr('Price level')}
           error={formState.errors.price?.message}
           hint={
             current !== undefined
-              ? `Current ${inst.display}: ${formatPrice(current, inst.pricePrecision)}${provenanceLabel ? ` (${provenanceLabel})` : ''}. Up to ${inst.pricePrecision} decimals.`
-              : `Up to ${inst.pricePrecision} decimals.`
+              ? tr('Current {0}: {1}{2}. Up to {3} decimals.', [inst.display, formatPrice(current, inst.pricePrecision), provenanceLabel ? ` (${provenanceLabel})` : '', inst.pricePrecision])
+              : tr('Up to {0} decimals.', [inst.pricePrecision])
           }
         >
           {({ id, describedBy, invalid }) => (
@@ -141,12 +140,10 @@ export function PriceAlertDialog({ open, onClose, alert, currentPrice, onSubmit,
 
         {source === 'api' ? (
           <p className="rounded-lg border border-line bg-inset px-3 py-2 text-xs text-fg-2">
-            <span className="font-medium text-fg">Delivery:</span> the server fires this alert even when the app is closed, and delivers it through your
-            notification preferences (in-app, and email or Telegram when you have set them up).
-          </p>
+            <span className="font-medium text-fg">{tr('Delivery:')}</span>{' '}{tr('the server fires this alert even when the app is closed, and delivers it through your notification preferences (in-app, and email or Telegram when you have set them up).')}</p>
         ) : (
         <fieldset>
-          <legend className="mb-2 text-sm font-medium text-fg">Deliver via</legend>
+          <legend className="mb-2 text-sm font-medium text-fg">{tr('Deliver via')}</legend>
           <Controller
             control={control}
             name="channels"
@@ -167,7 +164,7 @@ export function PriceAlertDialog({ open, onClose, alert, currentPrice, onSubmit,
         </fieldset>
         )}
 
-        <Field label="Note" optional error={formState.errors.note?.message}>
+        <Field label={tr('Note')} optional error={formState.errors.note?.message}>
           {({ id, describedBy, invalid }) => <Input id={id} aria-describedby={describedBy} invalid={invalid} maxLength={140} {...register('note')} />}
         </Field>
       </form>

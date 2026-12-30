@@ -5,6 +5,7 @@ import { Button, IconButton } from '@/components/ui/Button';
 import { Switch } from '@/components/ui/Form';
 import { describeContext, PROMPT_GROUPS, SUGGESTED_PROMPTS, type AssistantContext, type QuestionFocus } from '@/domain/assistant';
 import { getInstrument } from '@/domain/instruments';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { userMessage } from '@/services/errors';
 import { PlanGate } from '@/features/membership/PlanGate';
@@ -332,7 +333,7 @@ function AssistantPanelBody({
           </ul>
         )}
         <label htmlFor={inputId} className="sr-only">
-          Ask the assistant
+          {tr('Ask the assistant')}
         </label>
         <div className="flex items-end gap-2 rounded-xl border border-line-strong bg-inset p-1.5 focus-within:border-accent">
           <textarea

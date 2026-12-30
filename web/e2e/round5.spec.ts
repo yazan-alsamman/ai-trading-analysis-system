@@ -78,7 +78,7 @@ test('workspace scene: the 3D laptop opens and turns with scroll, showing the pr
   expect(await lid()).toBeLessThan(-60); // closed
   await scrollSequence(page, 'workspace', 0.6);
   expect(await lid()).toBeGreaterThan(0); // open
-  await expect(laptop.getByText('Model output').first()).toBeVisible();
+  await expect(laptop.getByText('Signal', { exact: true }).first()).toBeVisible();
   expect(await laptop.evaluate((el) => getComputedStyle(el).transformStyle)).toBe('preserve-3d');
 });
 
@@ -86,19 +86,19 @@ test('chart → plan: the sequence ends in a structured research plan labelled s
   await page.goto('/');
   await settle(page);
   await scrollSequence(page, 'how-it-works', 0.97);
-  await expect(page.getByText('Step 7 of 7')).toBeVisible();
+  await expect(page.getByText('Step 6 of 6')).toBeVisible();
   const plan = page.getByRole('article', { name: /Structured research plan/ });
   await expect(plan).toBeVisible();
   await expect(plan).toContainText('Research, not advice');
 });
 
-test('assistant scene stays labelled as a rule-based demo', async ({ page }) => {
+test('assistant scene is labelled as an example', async ({ page }) => {
   await page.goto('/');
   await settle(page);
   await page.evaluate(() => document.getElementById('assistant')?.scrollIntoView({ block: 'start' }));
   const scene = page.locator('#assistant');
-  await expect(scene.getByText('Rule-based demo')).toBeVisible();
-  await expect(scene.getByText(/Rule-based, not a language model/)).toBeVisible({ timeout: 6000 });
+  await expect(scene.getByText('Example answer')).toBeVisible();
+  await expect(scene.getByText(/An example, not advice/)).toBeVisible({ timeout: 6000 });
 });
 
 test('the selected plan card and the sign-up plan summary share a view-transition name', async ({ page }) => {

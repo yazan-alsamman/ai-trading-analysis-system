@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { tr, trNode } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { Button, IconButton } from './Button';
 
@@ -59,7 +60,7 @@ export function Dialog({ open, onClose, title, description, children, footer, si
           <header className="flex items-start gap-3 border-b border-line px-5 py-4">
             <div className="min-w-0 flex-1">
               <h2 id={titleId} className="text-md font-semibold">
-                {title}
+                {tr(title)}
               </h2>
               {description && (
                 <p id={descId} className="mt-1 text-sm text-fg-2">
@@ -67,7 +68,7 @@ export function Dialog({ open, onClose, title, description, children, footer, si
                 </p>
               )}
             </div>
-            <IconButton icon={X} label="Close dialog" size="sm" onClick={onClose} tooltipSide="left" />
+            <IconButton icon={X} label={tr('Close dialog')} size="sm" onClick={onClose} tooltipSide="left" />
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
           {footer && <footer className="flex flex-wrap justify-end gap-2 border-t border-line px-5 py-3">{footer}</footer>}
@@ -98,16 +99,14 @@ export function ConfirmDialog({ open, title, description, confirmLabel, onConfir
       size="sm"
       footer={
         <>
-          <Button autoFocus onClick={onCancel} disabled={busy}>
-            Cancel
-          </Button>
+          <Button autoFocus onClick={onCancel} disabled={busy}>{tr('Cancel')}</Button>
           <Button variant={destructive ? 'danger' : 'primary'} onClick={onConfirm} loading={busy}>
             {confirmLabel}
           </Button>
         </>
       }
     >
-      <p className="text-sm text-fg-2">{description}</p>
+      <p className="text-sm text-fg-2">{trNode(description)}</p>
     </Dialog>
   );
 }

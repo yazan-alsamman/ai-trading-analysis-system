@@ -8,6 +8,7 @@ import { buttonClasses } from '@/components/ui/buttonClasses';
 import { Panel, Stat } from '@/components/ui/Panel';
 import { EmptyState, ErrorState, Loading, Skeleton, SkeletonRows } from '@/components/ui/StateViews';
 import type { ExpertPlan } from '@/domain/social';
+import { tr, trx } from '@/lib/i18n';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useResource } from '@/hooks/useResource';
 import { formatDate, formatNumber } from '@/lib/format';
@@ -26,9 +27,7 @@ export function DemoPaymentNotice() {
     <p className="flex items-start gap-2 rounded-md border border-dashed border-demo/50 bg-demo-soft px-3 py-2 text-xs text-fg">
       <FlaskConical aria-hidden className="mt-0.5 size-3.5 shrink-0 text-demo" />
       <span>
-        <strong className="font-semibold">Demo payment</strong> — the backend’s test checkout, no real money is charged (test card{' '}
-        <span className="num">4242 4242 4242 4242</span>, any future expiry, any 3-digit CVC).
-      </span>
+        {trx('{0} — the backend’s test checkout, no real money is charged (test card {1}, any future expiry, any 3-digit CVC).', [<strong className="font-semibold">{tr('Demo payment')}</strong>, <span className="num">4242 4242 4242 4242</span>])}</span>
     </p>
   );
 }
@@ -38,19 +37,19 @@ function SignalFeed({ expertId }: { expertId: string }) {
   const res = useResource(`expert-signals:${expertId}`, (signal) => services.social.expertSignals(expertId, { signal }));
 
   return (
-    <Panel title="Signal feed" meta={<span>Published by the expert for subscribers</span>} flush>
+    <Panel title={tr('Signal feed')} meta={<span>{tr('Published by the expert for subscribers')}</span>} flush>
       {res.status === 'loading' ? (
-        <Loading label="Loading signals">
+        <Loading label={tr('Loading signals')}>
           <SkeletonRows rows={3} className="p-4" />
         </Loading>
       ) : res.status === 'error' && !res.data ? (
         isApiError(res.error) && res.error.kind === 'forbidden' ? (
-          <EmptyState title="Not included in your plan" description="Your subscription does not include the expert’s signal feed. Plans with the “Signal feed” perk do." compact />
+          <EmptyState title={tr('Not included in your plan')} description={tr('Your subscription does not include the expert’s signal feed. Plans with the “Signal feed” perk do.')} compact />
         ) : (
           <ErrorState error={res.error} onRetry={res.reload} compact />
         )
       ) : !res.data?.length ? (
-        <EmptyState title="No signals yet" description="Signals the expert publishes will appear here." compact />
+        <EmptyState title={tr('No signals yet')} description={tr('Signals the expert publishes will appear here.')} compact />
       ) : (
         <ul className="divide-y divide-line">
           {res.data.map((s, i) => (
@@ -79,18 +78,16 @@ export function ExpertDetailPage() {
   const { notify } = useToast();
   const res = useResource(`expert:${expertId}`, (signal) => services.social.expert(expertId, { signal }));
   const [busyPlan, setBusyPlan] = useState<string | null>(null);
-  usePageTitle(res.data ? `${res.data.name} · Experts` : 'Expert');
+  usePageTitle(res.data ? tr('{0} · Experts', [res.data.name]) : tr('Expert'));
 
   const back = (
     <Link to="/community/experts" className={buttonClasses({ variant: 'ghost', size: 'sm', className: 'self-start' })}>
-      <ArrowLeft aria-hidden className="size-4" />
-      Experts
-    </Link>
+      <ArrowLeft aria-hidden className="size-4" />{tr('Experts')}</Link>
   );
 
   if (res.status === 'loading')
     return (
-      <Loading label="Loading expert">
+      <Loading label={tr('Loading expert')}>
         <Skeleton className="h-48 w-full" />
       </Loading>
     );
@@ -99,9 +96,9 @@ export function ExpertDetailPage() {
       <div className="flex flex-col gap-3">
         {back}
         {isApiError(res.error) && res.error.kind === 'not_found' ? (
-          <EmptyState title="Expert not found" description="This expert is not listed (any more)." />
+          <EmptyState title={tr('Expert not found')} description={tr('This expert is not listed (any more).')} />
         ) : (
-          <ErrorState error={res.error} onRetry={res.reload} title="Could not load the expert" />
+          <ErrorState error={res.error} onRetry={res.reload} title={tr('Could not load the expert')} />
         )}
       </div>
     );
@@ -115,7 +112,7 @@ export function ExpertDetailPage() {
       const checkout = await services.social.checkout(plan.id, `${window.location.origin}/subscriptions/return`);
       // The server's hosted checkout page; never follow a non-web URL.
       if (!/^https?:\/\//i.test(checkout.checkoutUrl)) {
-        notify('The server returned an invalid checkout address.', 'danger');
+        notify(tr('The server returned an invalid checkout address.'), 'danger');
         setBusyPlan(null);
         return;
       }
@@ -134,18 +131,18 @@ export function ExpertDetailPage() {
           <div className="min-w-0 flex-1">
             <h2 id="expert-name" className="flex flex-wrap items-center gap-2 text-lg font-semibold text-fg">
               {e.name}
-              <Badge tone={e.chatEnabled ? 'accent' : 'neutral'}>{e.chatEnabled ? 'Chat open' : 'No chat'}</Badge>
-              {e.isSubscribed && <Badge tone="up">Subscribed</Badge>}
+              <Badge tone={e.chatEnabled ? 'accent' : 'neutral'}>{e.chatEnabled ? tr('Chat open') : tr('No chat')}</Badge>
+              {e.isSubscribed && <Badge tone="up">{tr('Subscribed')}</Badge>}
             </h2>
             <p className="mt-0.5 text-sm text-fg-2">{e.headline}</p>
           </div>
         </div>
         {e.bio && <p className="mt-3 text-sm whitespace-pre-line text-fg">{e.bio}</p>}
         <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <Stat label="Followers" value={<span className="num">{formatNumber(e.followers)}</span>} />
-          <Stat label="Subscribers" value={<span className="num">{formatNumber(e.subscribers)}</span>} />
-          <Stat label="Member since" value={formatDate(e.memberSince, timeZone)} />
-          <Stat label="Replies" value={e.chatEnabled ? (e.responseTimeHint ?? 'Not stated') : 'Chat closed'} />
+          <Stat label={tr('Followers')} value={<span className="num">{formatNumber(e.followers)}</span>} />
+          <Stat label={tr('Subscribers')} value={<span className="num">{formatNumber(e.subscribers)}</span>} />
+          <Stat label={tr('Member since')} value={formatDate(e.memberSince, timeZone)} />
+          <Stat label={tr('Replies')} value={e.chatEnabled ? (e.responseTimeHint ?? 'Not stated') : 'Chat closed'} />
         </dl>
         <div className="mt-4 flex flex-wrap gap-1.5">
           {e.markets.map((m) => (
@@ -159,11 +156,11 @@ export function ExpertDetailPage() {
         </div>
       </section>
 
-      <Panel title="Subscription plans" meta={<span>Set by the expert</span>}>
+      <Panel title={tr('Subscription plans')} meta={<span>{tr('Set by the expert')}</span>}>
         <div className="flex flex-col gap-4">
           <DemoPaymentNotice />
           {plans.length === 0 ? (
-            <EmptyState title="No plans offered" description="This expert has no active subscription plan right now." compact />
+            <EmptyState title={tr('No plans offered')} description={tr('This expert has no active subscription plan right now.')} compact />
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2">
               {plans.map((plan) => (
@@ -174,12 +171,12 @@ export function ExpertDetailPage() {
                       <span className="num">
                         {plan.price} {plan.currency}
                       </span>
-                      <span className="text-sm text-fg-3"> / {plan.interval}</span>
+                      <span className="text-sm text-fg-3"> / {tr(plan.interval)}</span>
                     </p>
-                    {plan.trialDays > 0 && <p className="text-xs text-fg-3">{plan.trialDays}-day free trial</p>}
+                    {plan.trialDays > 0 && <p className="text-xs text-fg-3">{tr('{0}-day free trial', [plan.trialDays])}</p>}
                   </div>
                   {plan.description && <p className="text-sm text-fg-2">{plan.description}</p>}
-                  <ul aria-label={`${plan.name} includes`} className="flex flex-wrap gap-1.5">
+                  <ul aria-label={tr('{0} includes', [plan.name])} className="flex flex-wrap gap-1.5">
                     {PERK_LABELS.filter((perk) => plan.perks[perk.key]).map((perk) => (
                       <li key={perk.key}>
                         <Badge tone="accent">{perk.label}</Badge>
@@ -192,21 +189,16 @@ export function ExpertDetailPage() {
                     className="mt-auto self-start"
                     loading={busyPlan === plan.id}
                     disabled={e.isSubscribed || (busyPlan !== null && busyPlan !== plan.id)}
-                    title={e.isSubscribed ? 'You already subscribe to this expert (one subscription per expert).' : undefined}
+                    title={e.isSubscribed ? tr('You already subscribe to this expert (one subscription per expert).') : undefined}
                     onClick={() => void subscribe(plan)}
-                  >
-                    Subscribe (demo payment)
-                  </Button>
+                  >{tr('Subscribe (demo payment)')}</Button>
                 </li>
               ))}
             </ul>
           )}
           {e.isSubscribed && (
-            <p className="text-xs text-fg-3">
-              Manage or cancel your subscription in{' '}
-              <Link to="/settings#subscriptions" className="text-accent underline-offset-2 hover:underline">
-                Settings → Subscriptions
-              </Link>
+            <p className="text-xs text-fg-3">{tr('Manage or cancel your subscription in')}{' '}
+              <Link to="/settings#subscriptions" className="text-accent underline-offset-2 hover:underline">{tr('Settings → Subscriptions')}</Link>
               .
             </p>
           )}
