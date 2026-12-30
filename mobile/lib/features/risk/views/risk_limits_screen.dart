@@ -12,7 +12,9 @@ import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../strategy_lab/view_models/strategy_lab_providers.dart';
+import '../widgets/risk_template_sheet.dart';
 import '../models/risk_profile.dart';
+import '../models/risk_templates.dart';
 import '../view_models/risk_profile_providers.dart';
 
 /// R9b: ملخّص الحدود (صف Profile): "10,000 USD · 1% per trade · 3% a day" /
@@ -56,6 +58,9 @@ class _RiskLimitsScreenState extends ConsumerState<RiskLimitsScreen> {
   Map<RiskField, String> _serverErrors = const {};
   String? _banner;
 
+  /// MOBILE-16: قالب انطبّق ولسّا ما انحفظ (الحفظ = قواعده كاملة)
+  RiskTemplate? _template;
+
   static final _numberOnly = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,٫٬٠-٩]'))];
 
   /// جوّا initState ما في setState (الـ build جاي لحالو)
@@ -89,6 +94,7 @@ class _RiskLimitsScreenState extends ConsumerState<RiskLimitsScreen> {
       _fields[f]!.text = _text(input.valueOf(f));
     }
     _baseline = input;
+    _template = null;
     if (!_initializing && mounted) setState(() {});
   }
 
@@ -106,6 +112,7 @@ class _RiskLimitsScreenState extends ConsumerState<RiskLimitsScreen> {
   bool get _dirty {
     final base = _baseline;
     if (base == null) return false;
+    if (_template != null) return true;
     for (final f in RiskField.values) {
       if (_fields[f]!.text.trim() != _text(base.valueOf(f))) return true;
     }
@@ -139,9 +146,10 @@ class _RiskLimitsScreenState extends ConsumerState<RiskLimitsScreen> {
     }
     setState(() => _saving = true);
     try {
-      await ref.read(riskProfileProvider.notifier).save(input);
+      await ref.read(riskProfileProvider.notifier).save(input, template: _template);
       if (!mounted) return;
       _baseline = input;
+      _template = null;
       _saving = false;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -172,6 +180,23 @@ class _RiskLimitsScreenState extends ConsumerState<RiskLimitsScreen> {
         _banner = l10n.riskSaveFailed;
       });
     }
+  }
+
+  /// MOBILE-16: "البدء من قالب" → القائمة → سؤال الاستبدال مع القيم → بالحقول بس
+  /// (ولا شي بينحفظ قبل "حفظ")
+  Future<void> _startFromTemplate() async {
+    final template = await showRiskTemplateSheet(context);
+    if (template == null || !mounted) return;
+    if (!await confirmRiskTemplate(context, template) || !mounted) return;
+    final next = _draft.withTemplate(template);
+    setState(() {
+      for (final f in [RiskField.riskPerTrade, RiskField.dailyLoss, RiskField.maxDrawdown]) {
+        _fields[f]!.text = _text(next.valueOf(f));
+      }
+      _template = template;
+      _serverErrors = const {};
+      _banner = null;
+    });
   }
 
   Future<bool> _confirmDiscard() async {
@@ -337,7 +362,17 @@ class _RiskLimitsScreenState extends ConsumerState<RiskLimitsScreen> {
       children: [
         if (!online) line(Icons.cloud_off_outlined, l10n.riskOfflineLine),
         Text(l10n.riskFormIntro, style: text.bodyMedium!.copyWith(color: c.fg2)),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
+        AppButton.secondary(
+          label: l10n.riskTemplateStart,
+          icon: Icons.auto_awesome_mosaic_outlined,
+          expand: true,
+          onPressed: online && !_saving ? _startFromTemplate : null,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        if (_template case final applied?)
+          line(Icons.check_circle_outline_rounded, l10n.riskTemplateApplied(riskTemplateName(l10n, applied.name))),
+        const SizedBox(height: AppSpacing.xs),
         // الرمز "USD" بالخانة الصغيرة (معزول)؛ بالجملة = "الدولار"
         field(RiskField.accountSize, l10n.riskAccountLabel, l10n.riskAccountHelper(u.currencyName(currency)),
             suffix: u.iso(currency)),

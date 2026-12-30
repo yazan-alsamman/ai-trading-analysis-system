@@ -69,6 +69,7 @@ import 'fake_market.dart';
 import 'fake_auth_api.dart';
 import 'fake_risk_profile.dart';
 import 'package:trading_app/features/risk/data/risk_profile_repository.dart';
+import 'package:trading_app/features/risk/data/risk_schema_repository.dart';
 import 'fake_news_repository.dart';
 import 'fake_posts_repository.dart';
 import 'fake_experts.dart';
@@ -261,6 +262,7 @@ Future<ProviderScope> testScope(
       // R9: حدود المخاطرة على خادم بالذاكرة (الافتراضي = "مش محدد"، ولا مرة الشبكة)
       // (اختبار بدو خادم معيّن: `riskServerOverride(server)` بـ overrides)
       riskProfileRepositoryProvider.overrideWith((ref) => ref.watch(testRiskServerProvider)),
+      riskSchemaRepositoryProvider.overrideWith((ref) => ref.watch(testRiskSchemaServerProvider)),
       // MOBILE-CALENDAR: تقويم فاضي بالذاكرة على نفس الوقت الثابت (كرت الـ Home، ولا مرة الشبكة)
       calendarRepositoryProvider.overrideWith((ref) => FakeCalendarRepository()),
       calendarClockProvider.overrideWithValue(() => kTestNow),

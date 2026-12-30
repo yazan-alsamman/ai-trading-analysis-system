@@ -609,6 +609,20 @@ class _SizeCard extends ConsumerWidget {
               AppButton.ghost(label: l10n.tryAgain, compact: true, onPressed: () => retrySetupSize(ref, setupId)),
           ],
         ),
+      // PR #184: رفض الخادم = رسالته بس، بلا رقم ولا تقدير جهاز
+      SetupSizeRefused(:final reason, :final isGuard) => Semantics(
+          liveRegion: true,
+          child: line(
+            isGuard ? Icons.warning_amber_rounded : Icons.info_outline_rounded,
+            switch (reason) {
+              SetupSizeRefusal.dailyLoss => l10n.sizeDailyReached,
+              SetupSizeRefusal.drawdown => l10n.sizeDrawdownReached,
+              SetupSizeRefusal.guard => l10n.sizeServerGuard,
+              SetupSizeRefusal.unavailable => l10n.sizeUnavailableNow,
+            },
+            color: isGuard ? c.warning : null,
+          ),
+        ),
       final SetupSizeShown shown => _SizeEstimate(
           shown: shown,
           onEdit: () => context.pushSetupRiskLimits(setupId),
@@ -712,8 +726,17 @@ class _SizeEstimate extends StatelessWidget {
                 : !s.feasible
                     ? l10n.aiSizeNotFeasible
                     : null;
+    // MOBILE-16: مصدر الرقم (والخادم لسّا عم يحسب = مؤشّر صغير، ما بيوقف شي)
+    final String sourceLabel = s.pending
+        ? l10n.sizeCheckingServer
+        : switch (s.source) {
+            SetupSizeSource.server => l10n.sizeFromServer,
+            SetupSizeSource.offline => l10n.sizeOfflineEstimate,
+            SetupSizeSource.device => l10n.sizeDeviceEstimate,
+          };
     final spoken = stripBidiIsolates([
       if (warning == null) l10n.sizeSpoken(lots, u.money(s.riskAmount, s.currency)) else warning,
+      sourceLabel,
       inputs,
       l10n.sizeEstimateNote,
     ].join('. '));
@@ -745,6 +768,29 @@ class _SizeEstimate extends StatelessWidget {
                 AiLevelLine(label: l10n.aiSizeRisk, value: risk),
               ] else
                 note(Icons.warning_amber_rounded, warning, color: c.warning),
+              if (s.pending)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                  child: Row(
+                    children: [
+                      SizedBox.square(
+                        dimension: AppSizes.iconSm,
+                        child: CircularProgressIndicator(strokeWidth: AppSizes.hairline * 2, color: c.fg2),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Expanded(child: Text(sourceLabel, style: context.textTheme.bodySmall!.copyWith(color: c.fg2))),
+                    ],
+                  ),
+                )
+              else
+                note(
+                  switch (s.source) {
+                    SetupSizeSource.server => Icons.cloud_done_outlined,
+                    SetupSizeSource.offline => Icons.cloud_off_outlined,
+                    SetupSizeSource.device => Icons.phone_android_outlined,
+                  },
+                  sourceLabel,
+                ),
               note(Icons.tune_rounded, inputs),
               note(Icons.info_outline_rounded, l10n.sizeEstimateNote),
             ],

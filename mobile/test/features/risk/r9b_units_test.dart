@@ -376,7 +376,7 @@ void main() {
       expect(find.text(_i('33.25 USD')), findsOneWidget);
       expect(find.text('${_i('1%')} من ${_i('10,000')} دولار، والوقف على بُعد ${_i('4.5')} دولار'), findsOneWidget);
       expect(
-        find.bySemanticsLabel('تقدير حجم الصفقة: 0.07 لوت، والمخاطرة 33.25 دولار. '
+        find.bySemanticsLabel('تقدير حجم الصفقة: 0.07 لوت، والمخاطرة 33.25 دولار. حُسبت على الخادم. '
             '1% من 10,000 دولار، والوقف على بُعد 4.5 دولار. تقدير من حدود المخاطرة الخاصة بك، وليس نصيحة'),
         findsOneWidget,
       );

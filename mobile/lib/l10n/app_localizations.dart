@@ -2611,6 +2611,29 @@ class AppLocalizations {
       'postsFollowingEmptyTitle': 'No posts from people you follow',
       'postsFollowingEmptyBody': 'Follow analysts and experts from their profiles to see their posts here.',
       'postsShowAll': 'Show all posts',
+      'sizeFromServer': 'Calculated on the server',
+      'sizeOfflineEstimate': 'Estimate (offline)',
+      'sizeDeviceEstimate': 'Estimate on this device (couldn’t reach the server)',
+      'sizeServerGuard': 'The server paused new trades under your risk limits. No size for this trade.',
+      'sizeUnavailableNow': 'A size isn’t available for this trade right now.',
+      'sizeCheckingServer': 'Checking on the server…',
+      'riskTemplateStart': 'Start from a template',
+      'riskTemplateSheetBody': 'Values come from the server. Nothing is saved until you press Save.',
+      'riskTemplateConservative': 'Conservative',
+      'riskTemplateBalanced': 'Balanced',
+      'riskTemplateAggressive': 'Aggressive',
+      'riskTemplateConfirmTitle': 'Replace your current settings with this template’s values?',
+      'riskTemplateConfirmKeep': 'Account size and leverage stay as they are. Nothing is saved until you press Save.',
+      'riskTemplateReplace': 'Replace',
+      'riskTemplateApplied': '“{name}” template applied. Press Save to keep it.',
+      'riskTemplateValue': '{label}: {value}',
+      'riskTemplateStopAtr': 'Stop: {multiplier} × ATR of the last {length} bars',
+      'riskTemplateStopPercent': 'Stop: {pct} from the entry',
+      'riskTemplateStopSwing': 'Stop: beyond the swing of the last {count} bars',
+      'riskTemplateStopNone': 'No stop',
+      'riskTemplatesLoadError': 'Templates could not be loaded.',
+      'riskTemplatesOff': 'Templates are not available on the server right now.',
+      'riskTemplatesOffline': 'Connect to the internet to load templates.',
     },
     'ar': {
       // Common
@@ -5179,6 +5202,29 @@ class AppLocalizations {
       'postsFollowingEmptyTitle': 'لا منشورات ممن أتابعهم بعد',
       'postsFollowingEmptyBody': 'عند متابعة محللين أو خبراء من ملفاتهم الشخصية تظهر منشوراتهم هنا.',
       'postsShowAll': 'عرض كل المنشورات',
+      'sizeFromServer': 'حُسبت على الخادم',
+      'sizeOfflineEstimate': 'تقدير (دون اتصال)',
+      'sizeDeviceEstimate': 'تقدير على الجهاز (تعذّر الوصول إلى الخادم)',
+      'sizeServerGuard': 'أوقف الخادم الصفقات الجديدة حسب حدود المخاطرة. لا حجم لهذه الصفقة.',
+      'sizeUnavailableNow': 'حجم هذه الصفقة غير متاح الآن.',
+      'sizeCheckingServer': 'جارٍ التحقق على الخادم…',
+      'riskTemplateStart': 'البدء من قالب',
+      'riskTemplateSheetBody': 'القيم من الخادم. لا يُحفظ أي شيء قبل الضغط على «حفظ».',
+      'riskTemplateConservative': 'متحفّظ',
+      'riskTemplateBalanced': 'متوازن',
+      'riskTemplateAggressive': 'جريء',
+      'riskTemplateConfirmTitle': 'استبدال الإعدادات الحالية بقيم هذا القالب؟',
+      'riskTemplateConfirmKeep': 'يبقى حجم الحساب والرافعة كما هما. لا يُحفظ أي شيء قبل الضغط على «حفظ».',
+      'riskTemplateReplace': 'استبدال',
+      'riskTemplateApplied': 'طُبّق قالب «{name}». يُرجى الضغط على «حفظ» لاعتماده.',
+      'riskTemplateValue': '{label}: {value}',
+      'riskTemplateStopAtr': 'الوقف: {multiplier} × ATR لآخر {length} شمعة',
+      'riskTemplateStopPercent': 'الوقف: على بُعد {pct} من الدخول',
+      'riskTemplateStopSwing': 'الوقف: خلف القمة أو القاع لآخر {count} شمعة',
+      'riskTemplateStopNone': 'بلا وقف',
+      'riskTemplatesLoadError': 'تعذّر تحميل القوالب.',
+      'riskTemplatesOff': 'القوالب غير متاحة على الخادم حاليًا.',
+      'riskTemplatesOffline': 'يُرجى الاتصال بالإنترنت لتحميل القوالب.',
     },
   };
 
@@ -6899,6 +6945,29 @@ class AppLocalizations {
   String get sizeDrawdownReached => _v('sizeDrawdownReached');
   String sizeSpoken(String lots, String risk) => _f('sizeSpoken', {'lots': lots, 'risk': risk});
   String get sizeOfflineNoSpec => _v('sizeOfflineNoSpec');
+  String get sizeFromServer => _v('sizeFromServer');
+  String get sizeOfflineEstimate => _v('sizeOfflineEstimate');
+  String get sizeDeviceEstimate => _v('sizeDeviceEstimate');
+  String get sizeServerGuard => _v('sizeServerGuard');
+  String get sizeUnavailableNow => _v('sizeUnavailableNow');
+  String get sizeCheckingServer => _v('sizeCheckingServer');
+  String get riskTemplateStart => _v('riskTemplateStart');
+  String get riskTemplateSheetBody => _v('riskTemplateSheetBody');
+  String get riskTemplateConservative => _v('riskTemplateConservative');
+  String get riskTemplateBalanced => _v('riskTemplateBalanced');
+  String get riskTemplateAggressive => _v('riskTemplateAggressive');
+  String get riskTemplateConfirmTitle => _v('riskTemplateConfirmTitle');
+  String get riskTemplateConfirmKeep => _v('riskTemplateConfirmKeep');
+  String get riskTemplateReplace => _v('riskTemplateReplace');
+  String riskTemplateApplied(String name) => _f('riskTemplateApplied', {'name': name});
+  String riskTemplateValue(String label, String value) => _f('riskTemplateValue', {'label': label, 'value': value});
+  String riskTemplateStopAtr(String multiplier, String length) => _f('riskTemplateStopAtr', {'multiplier': multiplier, 'length': length});
+  String riskTemplateStopPercent(String pct) => _f('riskTemplateStopPercent', {'pct': pct});
+  String riskTemplateStopSwing(String count) => _f('riskTemplateStopSwing', {'count': count});
+  String get riskTemplateStopNone => _v('riskTemplateStopNone');
+  String get riskTemplatesLoadError => _v('riskTemplatesLoadError');
+  String get riskTemplatesOff => _v('riskTemplatesOff');
+  String get riskTemplatesOffline => _v('riskTemplatesOffline');
 
   // R9b: رقم + وحدة (بتنستعمل من UnitText بس)
   String unitUsd(String amount) => _f('unitUsd', {'amount': amount});

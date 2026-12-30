@@ -85,7 +85,7 @@ class _AiTakeSheetState extends ConsumerState<AiTakeSheet> {
   }
 
   /// الحجم المقترح (نفس رقم قسم "Size this trade")، null = ما في
-  double? _suggested(SetupSizeView view) => view is SetupSizeShown && view.feasible && view.lots > 0 ? view.lots : null;
+  double? _suggested(SetupSizeView view) => view is SetupSizeShown && !view.pending && view.feasible && view.lots > 0 ? view.lots : null;
 
   String? _lotsError(AppLocalizations l10n) {
     if (!_showErrors) return null;
