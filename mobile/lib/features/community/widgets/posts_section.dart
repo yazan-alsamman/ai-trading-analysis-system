@@ -286,6 +286,17 @@ class _PostItem extends ConsumerWidget {
     }
   }
 
+  /// "Edit post" → الـ composer معبّى؛ انحفظ → snackbar (الـ feed اتحدّث بالـ ViewModel)
+  Future<void> _edit(BuildContext context, Post post) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final saved = await showEditPostSheet(context, post);
+    if (saved != true) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.postEditSaved)));
+  }
+
   /// حذف مأجّل: بيختفي هلق؛ Undo = ما بينبعت شي؛ الـ snackbar تسكّرت → DELETE
   void _delete(BuildContext context, WidgetRef ref) {
     final messenger = ScaffoldMessenger.of(context);
@@ -344,6 +355,7 @@ class _PostItem extends ConsumerWidget {
       onComments: () => showCommentsSheet(context, thread: (target: CommentTarget.post, id: post.id)),
       // G2: وسم الذهب → تبويب Home (شاشة الذهب)
       onSymbol: (_) => context.goToGold(),
+      onEdit: post.isOwn ? () => _edit(context, post) : null,
       onDelete: post.isOwn ? () => _delete(context, ref) : null,
       onReport: post.isOwn ? null : () => _report(context, ref),
       // Prompt 11: الكاتب → ملفه العام (منشورك → ملفك بلا زر متابعة)

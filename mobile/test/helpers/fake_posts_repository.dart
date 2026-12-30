@@ -98,6 +98,9 @@ class FakePostsRepository implements PostsRepository {
   final followedAuthors = <String>{};
   final createdBodies = <Map<String, Object?>>[];
   final deletedPosts = <String>[];
+
+  /// جسم كل PATCH /posts/{id} (`{'id': …, ...changes}`)
+  final updates = <Map<String, Object?>>[];
   final deletedComments = <String>[];
   final reports = <Map<String, Object?>>[];
   var likeCalls = 0;
@@ -214,7 +217,9 @@ class FakePostsRepository implements PostsRepository {
       'liked_by_me': liked ?? wasLiked,
       'likes_count': base + switch ((wasLiked, liked)) { (false, true) => 1, (true, false) => -1, _ => 0 },
       'comments_count': locked ? row['comments_count'] : _visibleComments(id),
-      'can_edit': (row['author']! as Map)['id'] == meId,
+      // الكاتب خلال 24 ساعة من النشر (متل الخادم)
+      'can_edit': (row['author']! as Map)['id'] == meId &&
+          _clock().toUtc().difference(DateTime.parse(row['created_at']! as String)) <= kPostEditWindow,
     };
   }
 
@@ -270,6 +275,28 @@ class FakePostsRepository implements PostsRepository {
     );
     _rows.insert(0, row);
     _threads[id] = [];
+    return postFromJson(Json(_withState(row)), meId: meId)!;
+  }
+
+  @override
+  Future<Post> update(String postId, PostChanges changes) async {
+    final body = changes.toJson();
+    updates.add({'id': postId, ...body});
+    await _pass('update');
+    final row = _row(postId);
+    if (row == null) throw const ApiException(ApiErrorKind.notFound, statusCode: 404);
+    if (_withState(row)['can_edit'] != true) {
+      throw const ApiException(ApiErrorKind.forbidden, statusCode: 403, message: 'Posts can be edited within 24 hours');
+    }
+    for (final MapEntry(:key, :value) in body.entries) {
+      if (key == 'instrument_id') {
+        final symbol = (value as String?)?.replaceFirst('instrument-', '');
+        row['instrument'] = symbol == null ? null : {'id': value, 'symbol': symbol};
+      } else {
+        row[key] = value;
+      }
+    }
+    row['edited_at'] = _clock().toUtc().toIso8601String();
     return postFromJson(Json(_withState(row)), meId: meId)!;
   }
 
