@@ -56,9 +56,12 @@ enum CompareMetric {
         _ => true,
       };
 
+  /// القيمة للمقارنة. اختبار بلا صفقات ([hasNoTrades]): ما إلو أداء (عائده
+  /// 0% وتراجعه 0% مش نتيجة)، فـ null لكل مقياس إلا عدد الصفقات.
   double? of(BacktestRun run) {
     final m = run.metrics;
     if (m == null) return null;
+    if (this != CompareMetric.trades && hasNoTrades(run)) return null;
     return switch (this) {
       CompareMetric.totalReturn => m.totalReturnPct,
       CompareMetric.maxDrawdown => m.maxDrawdownPct?.abs(),
@@ -69,6 +72,10 @@ enum CompareMetric {
     };
   }
 }
+
+/// اختبار مكتمل بلا ولا صفقة (`trades == 0`): بيبيّن "لا توجد صفقات" وما بياخد
+/// ★ "الأفضل" بأي صف
+bool hasNoTrades(BacktestRun run) => run.metrics?.trades == 0;
 
 /// أماكن الأحسن بالصف (التعادل = الكل). فاضي لما ما في "أحسن"، أو أقل من قيمتين،
 /// أو كل القيم متساوية (ولا وحدة أحسن من التانية).

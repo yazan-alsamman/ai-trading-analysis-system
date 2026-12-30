@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syncfusion_flutter_charts/charts.dart';
 
 import 'package:trading_app/app/router/app_routes.dart';
 import 'package:trading_app/core/data/network_status.dart';
@@ -26,17 +27,24 @@ import '../../helpers/test_app.dart';
 
 final _t0 = DateTime.utc(2026, 9, 14, 9);
 
-Map<String, Object?> _run(String id, {String status = 'completed', double ret = 12.3, double dd = -8.1, double win = 38.3, String key = 'ma_crossover'}) =>
+Map<String, Object?> _run(String id, {String status = 'completed', double ret = 12.3, double dd = -8.1, double win = 38.3, String key = 'ma_crossover', int trades = 47, double? avg}) =>
     backtestJson(
       id: id,
       status: status,
       progress: status == 'completed' ? 100 : 40,
       strategyKey: key,
       headline: status == 'completed'
-          ? {'total_return_pct': ret, 'max_drawdown_pct': dd, 'trades': 47, 'win_rate_pct': win}
+          ? {'total_return_pct': ret, 'max_drawdown_pct': dd, 'trades': trades, 'win_rate_pct': win}
           : null,
       metrics: status == 'completed'
-          ? {...fullMetrics, 'total_return_pct': ret, 'max_drawdown_pct': dd, 'win_rate_pct': win}
+          ? {
+              ...fullMetrics,
+              'total_return_pct': ret,
+              'max_drawdown_pct': dd,
+              'win_rate_pct': win,
+              'trades': trades,
+              if (avg != null) 'expectancy': avg,
+            }
           : null,
       equity: [
         (_t0, 10000.0),
@@ -358,6 +366,153 @@ void main() {
           }
         });
       }
+    }
+  });
+
+  group('phone-test fixes', () {
+    String route(List<String> ids) => AppRoutes.backtestCompareOf(ids);
+    final table = find.byType(CompareMetricsTable);
+    Finder inTable(Finder f) => find.descendant(of: table, matching: f);
+
+    test('0 trades: no best in any row, even where 0% would win', () {
+      final runs = [
+        _parsed(_run('bt-0', ret: 0, dd: 0, win: 0, trades: 0)),
+        _parsed(_run('bt-1', ret: -5, dd: -9)),
+        _parsed(_run('bt-2', ret: -2, dd: -4)),
+      ];
+      expect(hasNoTrades(runs[0]), isTrue);
+      expect(hasNoTrades(runs[1]), isFalse);
+      for (final metric in CompareMetric.values) {
+        expect(bestOf(metric, runs).contains(0), isFalse, reason: '$metric');
+        if (metric != CompareMetric.trades) expect(metric.of(runs[0]), isNull, reason: '$metric');
+      }
+      expect(bestOf(CompareMetric.totalReturn, runs), {2});
+      expect(bestOf(CompareMetric.maxDrawdown, runs), {2});
+      // two runs where one has no trades → only one value → no ★ at all
+      expect(bestOf(CompareMetric.totalReturn, runs.sublist(0, 2)), isEmpty);
+    });
+
+    for (final locale in ['en', 'ar']) {
+      testWidgets('0 trades ($locale): «No trades» under the name, «—» values, never ★ in that column', (tester) async {
+        await _pump(
+          tester,
+          route(['bt-0', 'bt-1', 'bt-2']),
+          repo: _repo([
+            _run('bt-0', ret: 0, dd: 0, win: 0, trades: 0),
+            _run('bt-1', ret: -5, dd: -9),
+            _run('bt-2', ret: -2, dd: -4)
+          ]),
+          locale: locale,
+        );
+        final noTrades = inTable(find.text(locale == 'ar' ? 'لا توجد صفقات' : 'No trades'));
+        expect(noTrades, findsOneWidget);
+        final column = tester.getRect(find.ancestor(of: noTrades, matching: find.byType(SizedBox)).first);
+        bool inColumn(Rect r) => r.center.dx > column.left && r.center.dx < column.right;
+        final stars = inTable(find.byIcon(Icons.star_rounded));
+        expect(stars, findsWidgets);
+        for (final e in stars.evaluate()) {
+          expect(inColumn(tester.getRect(find.byWidget(e.widget))), isFalse, reason: 'no ★ for a run without trades');
+        }
+        final dashes =
+            inTable(find.text('—')).evaluate().where((e) => inColumn(tester.getRect(find.byWidget(e.widget))));
+        expect(dashes.length, greaterThanOrEqualTo(3), reason: 'return, drawdown, win rate… shown as —');
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    for (final (locale, dir) in [('en', -1.0), ('ar', 1.0)]) {
+      testWidgets('labels stay pinned while all rows scroll together ($locale)', (tester) async {
+        await _pump(
+          tester,
+          route(['bt-1', 'bt-2', 'bt-3', 'bt-4', 'bt-5', 'bt-6']),
+          repo: _repo([for (var i = 1; i <= 6; i++) _run('bt-$i', ret: i * 1.5)]),
+          locale: locale,
+        );
+        final label = inTable(find.text(locale == 'ar' ? 'العائد الكلي' : 'Total return'));
+        final trades = inTable(find.text(locale == 'ar' ? 'الصفقات' : 'Trades'));
+        final swatch = inTable(find.byType(CompareSwatch)).first;
+        final count = inTable(find.text('47')).first;
+        final label0 = tester.getRect(label), trades0 = tester.getRect(trades);
+        final swatch0 = tester.getRect(swatch), count0 = tester.getRect(count);
+
+        await tester.drag(swatch, Offset(dir * 300, 0));
+        await tester.pumpAndSettle();
+
+        expect(tester.getRect(label), label0, reason: 'row label pinned');
+        expect(tester.getRect(trades), trades0, reason: 'row label pinned');
+        final moved = tester.getRect(swatch).left - swatch0.left;
+        expect(moved * dir, greaterThan(100), reason: 'values scrolled');
+        expect(tester.getRect(count).left - count0.left, moreOrLessEquals(moved, epsilon: 0.5),
+            reason: 'every row follows the one dragged');
+        // the values never slide under the pinned labels
+        final labels = tester.getRect(find.ancestor(of: label, matching: find.byType(SizedBox)).first);
+        final visibleSwatch = tester.getRect(inTable(find.byType(CompareSwatch)).last);
+        expect(dir < 0 ? visibleSwatch.left >= labels.right : visibleSwatch.right <= labels.left, isTrue);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('true minus «−» everywhere on the screen, never an ASCII "-" before a digit', (tester) async {
+      await _pump(
+        tester,
+        route(['bt-1', 'bt-2']),
+        repo: _repo([_run('bt-1', ret: -5.2, dd: -8.1, avg: -3.4), _run('bt-2', ret: -12.75, dd: -20)]),
+      );
+      final shown = [
+        for (final e in find.byType(RichText).evaluate()) (e.widget as RichText).text.toPlainText(),
+        for (final e in find.byType(Semantics).evaluate()) (e.widget as Semantics).properties.label ?? '',
+      ];
+      final ascii = RegExp(r'-\s?\d');
+      expect(shown.where(ascii.hasMatch), isEmpty);
+      expect(shown.any((t) => t.contains('−5.2')), isTrue);
+      expect(shown.any((t) => t.contains('−8.1')), isTrue);
+      expect(compareNumber(-1234.5), '−1,234.5');
+      expect(compareNumber(-0.25, decimals: 2), '−0.25');
+    });
+
+    test('x-axis step: the labels (with the gap) always fit the width', () {
+      for (final span in [1, 7, 30, 60, 120, 365, 900]) {
+        for (final width in [120.0, 220.0, 330.0, 600.0]) {
+          for (final labelWidth in [30.0, 45.0, 90.0, 140.0]) {
+            final step = compareAxisStepDays(spanDays: span, width: width, labelWidth: labelWidth)!;
+            expect(step, inInclusiveRange(1, span));
+            final labels = span ~/ step + 1;
+            // ≥ 2 labels (start/end) only when they fit; otherwise the end one is hidden by the chart
+            if (labels > 2) {
+              expect(labels * labelWidth + (labels - 1) * kCompareAxisLabelGap, lessThanOrEqualTo(width + 0.001),
+                  reason: 'span $span, width $width, label $labelWidth');
+            }
+          }
+        }
+      }
+      expect(compareAxisStepDays(spanDays: 0, width: 300, labelWidth: 40), isNull);
+    });
+
+    for (final locale in ['en', 'ar']) {
+      testWidgets('x-axis ($locale): text scale 2.0 gets a wider step than 1.0, labels never overlap', (tester) async {
+        // a wider screen (landscape) so more than the two end dates fit at 1.0
+        Future<DateTimeAxis> axisAt(double scale) async {
+          if (scale != 1) useLargeText(tester, scale: scale);
+          await _pump(tester, route(['bt-1', 'bt-2']),
+              repo: _repo([_run('bt-1'), _run('bt-2', ret: -4)]), locale: locale);
+          tester.view.physicalSize = const Size(900, 4200);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          return tester.widget<DateTimeAxis>(find.byKey(const ValueKey('compare-x-axis')));
+        }
+
+        final normal = await axisAt(1);
+        expect(normal.interval, isNotNull);
+        expect(normal.interval, lessThan(60), reason: 'more than start/end at 1.0 on a wide screen');
+        expect(normal.labelIntersectAction, AxisLabelIntersectAction.hide);
+        final large = await axisAt(2);
+        expect(large.interval, greaterThan(normal.interval!));
+        // phone width at 2.0: only as many dates as fit (here start and end)
+        tester.view.physicalSize = const Size(375, 4200);
+        await tester.pumpAndSettle();
+        expect(tester.widget<DateTimeAxis>(find.byKey(const ValueKey('compare-x-axis'))).interval, 60);
+        expect(tester.takeException(), isNull);
+      });
     }
   });
 

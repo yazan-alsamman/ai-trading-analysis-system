@@ -60,6 +60,10 @@ String exportErrorText(AppLocalizations l10n, Object error) {
   return l10n.labExportFailed;
 }
 
+/// رقم بالمقارنة بإشارة الطرح الحقيقية «−» (نفس [Formatters.grouped] يلي
+/// بتستعمله قائمة الاختبارات للمبالغ)، بلا أصفار زايدة
+String compareNumber(double v, {int decimals = 1}) => Formatters.grouped(v, decimals: decimals);
+
 /// اسم الاختبار بالمقارنة (نفس اسم القائمة)
 String compareRunName(AppLocalizations l10n, WidgetRef ref, BacktestRun run) => runStrategyName(l10n, ref, run);
 
@@ -67,10 +71,10 @@ String compareRunName(AppLocalizations l10n, WidgetRef ref, BacktestRun run) => 
 String compareRunSettings(AppLocalizations l10n, WidgetRef ref, BacktestRun run) {
   final info = ref.watch(strategyCatalogProvider).valueOrNull?.byKey(run.strategyKey);
   final parts = info == null
-      ? [for (final e in run.params.entries) '${e.key} ${Formatters.trimZeros(e.value.toStringAsFixed(2))}']
+      ? [for (final e in run.params.entries) '${e.key} ${compareNumber(e.value, decimals: 2)}']
       : [
           for (final spec in info.params)
-            if (run.params[spec.name] case final v?) '${paramLabel(l10n, run.strategyKey, spec)} ${spec.format(v)}',
+            if (run.params[spec.name] case final v?) '${paramLabel(l10n, run.strategyKey, spec)} ${compareNumber(v, decimals: 6)}',
         ];
   return parts.isEmpty ? '—' : UnitText.join(parts);
 }
@@ -83,6 +87,57 @@ String compareRunPeriod(BuildContext context, BacktestRun run) {
     if (run.timeframe case final tf?) tf.label,
     if ((run.start, run.end) case (final s?, final e?)) '${date(s)} – ${date(e)}',
   ]);
+}
+
+/// المسافة الدنيا بين تاريخين على محور الوقت
+const double kCompareAxisLabelGap = AppSpacing.md;
+
+/// محور الوقت: كل كم يوم تاريخ، حتى التواريخ (بعرض [labelWidth] بعد حجم الخط)
+/// تنساع بـ [width] مع [kCompareAxisLabelGap] بينها وما تلزق ببعض أبدًا.
+/// null = أقل من يوم (القرار للمكتبة).
+int? compareAxisStepDays({required int spanDays, required double width, required double labelWidth}) {
+  if (spanDays < 1 || width <= 0 || labelWidth <= 0) return null;
+  final fit = ((width + kCompareAxisLabelGap) / (labelWidth + kCompareAxisLabelGap)).floor().clamp(2, 1 << 20);
+  return (spanDays / (fit - 1)).ceil().clamp(1, spanDays);
+}
+
+/// عرض أعرض تاريخ ممكن على المحور (بالخط ونسبة حجمه): بداية ونهاية كل شهر بالمدى
+double compareAxisLabelWidth(BuildContext context, DateTime from, DateTime to, TextStyle style) {
+  final scaler = MediaQuery.textScalerOf(context);
+  final direction = Directionality.of(context);
+  var widest = 0.0;
+  void measure(DateTime day) {
+    final painter = TextPainter(
+      text: TextSpan(text: calendarShortDate(context, day), style: style),
+      textDirection: direction,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    if (painter.width > widest) widest = painter.width;
+    painter.dispose();
+  }
+
+  measure(from);
+  measure(to);
+  var month = DateTime(from.year, from.month);
+  for (var i = 0; i < 24 && !month.isAfter(to); i++) {
+    measure(DateTime(month.year, month.month, 28));
+    month = DateTime(month.year, month.month + 1);
+  }
+  return widest;
+}
+
+/// عرض نص واحد على المحور (بنسبة حجم الخط)
+double compareAxisLabelWidthOf(BuildContext context, String label, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(text: label, style: style),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
 }
 
 /// علامة اللون + النمط (الأسطورة ورأس العمود)
@@ -154,7 +209,7 @@ class CompareEquityChart extends ConsumerWidget {
     final names = [for (final r in runs) compareRunName(l10n, ref, r)];
     final lines = [
       for (var i = 0; i < runs.length; i++)
-        if (runs[i].equity.isNotEmpty) l10n.labCompareLineSpoken(names[i], Formatters.trimZeros(runs[i].equity.last.value.toStringAsFixed(1))),
+        if (runs[i].equity.isNotEmpty) l10n.labCompareLineSpoken(names[i], compareNumber(runs[i].equity.last.value)),
     ];
 
     return AppCard(
@@ -172,11 +227,30 @@ class CompareEquityChart extends ConsumerWidget {
               textDirection: TextDirection.ltr,
               child: SizedBox(
                 height: scaler.scale(height),
-                child: SfCartesianChart(
+                child: LayoutBuilder(builder: (context, constraints) {
+                  // التواريخ ما بتلزق ببعض (حتى بالخط 2.0): خطوة الأيام من عرض
+                  // أعرض تاريخ وعرض منطقة الرسم (بلا محور الأرقام)
+                  final times = [for (final r in runs) for (final p in r.equity) p.time.toLocal()];
+                  int? step;
+                  if (times.length > 1) {
+                    final from = times.reduce((a, b) => a.isBefore(b) ? a : b);
+                    final to = times.reduce((a, b) => a.isAfter(b) ? a : b);
+                    final values = [for (final r in runs) for (final p in r.equity) p.value];
+                    final yLabel = compareAxisLabelWidthOf(context, compareNumber(values.reduce((a, b) => a > b ? a : b)), axisStyle);
+                    step = compareAxisStepDays(
+                      spanDays: to.difference(from).inDays,
+                      width: constraints.maxWidth - yLabel - AppSpacing.md,
+                      labelWidth: compareAxisLabelWidth(context, from, to, axisStyle),
+                    );
+                  }
+                  return SfCartesianChart(
                   plotAreaBorderWidth: 0,
                   margin: EdgeInsets.zero,
                   primaryXAxis: DateTimeAxis(
-                    desiredIntervals: 3,
+                    key: const ValueKey('compare-x-axis'),
+                    desiredIntervals: step == null ? 3 : null,
+                    interval: step?.toDouble(),
+                    intervalType: step == null ? DateTimeIntervalType.auto : DateTimeIntervalType.days,
                     majorGridLines: const MajorGridLines(width: 0),
                     majorTickLines: const MajorTickLines(size: 0),
                     axisLine: AxisLine(width: AppSizes.hairline, color: c.chart.grid),
@@ -195,7 +269,7 @@ class CompareEquityChart extends ConsumerWidget {
                     majorTickLines: const MajorTickLines(size: 0),
                     axisLine: const AxisLine(width: 0),
                     axisLabelFormatter: (details) =>
-                        ChartAxisLabel(Formatters.trimZeros(details.value.toStringAsFixed(1)), axisStyle),
+                        ChartAxisLabel(compareNumber(details.value.toDouble()), axisStyle),
                   ),
                   series: [
                     for (var i = 0; i < runs.length; i++)
@@ -210,7 +284,8 @@ class CompareEquityChart extends ConsumerWidget {
                         animationDuration: context.reduceMotion ? 0 : AppMotion.page.inMilliseconds.toDouble(),
                       ),
                   ],
-                ),
+                  );
+                }),
               ),
             ),
           ),
@@ -245,8 +320,10 @@ class CompareEquityChart extends ConsumerWidget {
 }
 
 /// جدول الأرقام: صف لكل مقياس، عمود لكل اختبار. الأحسن بالصف = خلفية من الثيم
-/// + نجمة + خط عريض (مش بس اللون). بيتمرّر أفقيًا (وبالعربي من اليمين).
-class CompareMetricsTable extends ConsumerWidget {
+/// + نجمة + خط عريض (مش بس اللون). عمود العناوين ثابت والقيم بتتمرّر أفقيًا
+/// تحته (وبالعربي من اليمين): كل صف إلو تمرير لحاله وكلهم بيمشوا سوا، وارتفاع
+/// الصف من أطول خانة فيه (IntrinsicHeight).
+class CompareMetricsTable extends ConsumerStatefulWidget {
   const CompareMetricsTable({super.key, required this.runs});
 
   final List<BacktestRun> runs;
@@ -254,15 +331,61 @@ class CompareMetricsTable extends ConsumerWidget {
   /// عرض عمود الاختبار وعمود العناوين
   static const double columnWidth = AppSpacing.huge * 3;
 
+  @override
+  ConsumerState<CompareMetricsTable> createState() => _CompareMetricsTableState();
+}
+
+class _CompareMetricsTableState extends ConsumerState<CompareMetricsTable> {
+  static const double _columnWidth = CompareMetricsTable.columnWidth;
+
+  /// تمرير كل صف (بنفس المكان دايمًا)
+  final List<ScrollController> _scrolls = [];
+  bool _syncing = false;
+
+  List<BacktestRun> get runs => widget.runs;
+
+  ScrollController _scroll(int row) {
+    while (_scrolls.length <= row) {
+      final offset = _scrolls.isNotEmpty && _scrolls.first.hasClients ? _scrolls.first.offset : 0.0;
+      _scrolls.add(ScrollController(initialScrollOffset: offset));
+    }
+    return _scrolls[row];
+  }
+
+  /// صف اتمرّر → الباقي لنفس المكان
+  bool _follow(ScrollNotification n, int row) {
+    if (_syncing || n.depth != 0 || n is! ScrollUpdateNotification) return false;
+    _syncing = true;
+    final pixels = n.metrics.pixels;
+    for (final (i, scroll) in _scrolls.indexed) {
+      if (i == row || !scroll.hasClients) continue;
+      final p = scroll.position;
+      final target = pixels.clamp(p.minScrollExtent, p.maxScrollExtent);
+      if (p.pixels != target) scroll.jumpTo(target);
+    }
+    _syncing = false;
+    return false;
+  }
+
+  @override
+  void dispose() {
+    for (final s in _scrolls) {
+      s.dispose();
+    }
+    super.dispose();
+  }
+
   String? _value(AppLocalizations l10n, CompareMetric metric, BacktestRun run) {
     final m = run.metrics;
     if (m == null) return null;
+    // بلا صفقات: العائد 0% والتراجع 0% مش نتيجة → «—» (والعمود بيقول "لا توجد صفقات")
+    if (metric != CompareMetric.trades && hasNoTrades(run)) return null;
     final u = UnitText(l10n);
     return switch (metric) {
       CompareMetric.totalReturn => m.totalReturnPct == null ? null : u.signedPercent(m.totalReturnPct!),
       CompareMetric.maxDrawdown => m.maxDrawdownPct == null ? null : u.signedPercent(-m.maxDrawdownPct!.abs()),
       CompareMetric.winRate => m.winRatePct == null ? null : u.percentText('${m.winRatePct!.toStringAsFixed(1)}%'),
-      CompareMetric.profitFactor => m.profitFactor?.toStringAsFixed(2),
+      CompareMetric.profitFactor => m.profitFactor == null ? null : compareNumber(m.profitFactor!, decimals: 2),
       CompareMetric.averageTrade => switch ((m.averageTrade, run.moneyCurrency)) {
           (final v?, final cur?) => u.moneyCode(v, cur, signed: true),
           _ => null,
@@ -281,7 +404,7 @@ class CompareMetricsTable extends ConsumerWidget {
       };
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final c = context.colors;
     final l10n = AppLocalizations.of(context)!;
     final text = context.textTheme;
@@ -300,77 +423,57 @@ class CompareMetricsTable extends ConsumerWidget {
 
     Widget label(String value) => cell(Text(value, style: text.bodySmall!.copyWith(color: c.fg2)));
 
-    TableRow textRow(String title, List<String> values) => TableRow(
-          children: [
-            label(title),
-            for (var i = 0; i < runs.length; i++)
-              Semantics(
-                label: '$title, ${names[i]}: ${stripBidiIsolates(values[i])}',
-                excludeSemantics: true,
-                child: cell(Text(values[i], maxLines: 3, overflow: TextOverflow.ellipsis, style: text.bodySmall)),
+    // صف: العنوان ثابت بأول الصف، والخانات بتتمرّر سوا مع باقي الصفوف
+    var rowIndex = 0;
+    Widget row(Widget title, List<Widget> cells, {Color? color}) {
+      final index = rowIndex++;
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: color,
+          border: index == 0 ? null : Border(top: BorderSide(color: c.hairline, width: AppSizes.hairline)),
+        ),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  border: BorderDirectional(end: BorderSide(color: c.hairline, width: AppSizes.hairline)),
+                ),
+                child: SizedBox(width: _columnWidth, child: title),
               ),
-          ],
-        );
-
-    final rows = <TableRow>[
-      // رأس الجدول: العلامة + الاسم (بيتقصّ)
-      TableRow(
-        decoration: BoxDecoration(color: c.inset),
-        children: [
-          cell(Text(l10n.labCompareStrategy, style: text.labelMedium!.copyWith(color: c.fg2))),
-          for (var i = 0; i < runs.length; i++)
-            Semantics(
-              header: true,
-              label: names[i],
-              excludeSemantics: true,
-              child: cell(Row(
-                children: [
-                  CompareSwatch(index: i),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: Text(names[i], maxLines: 2, overflow: TextOverflow.ellipsis, style: text.labelMedium),
+              Expanded(
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (n) => _follow(n, index),
+                  child: SingleChildScrollView(
+                    controller: _scroll(index),
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [for (final w in cells) SizedBox(width: _columnWidth, child: w)],
+                    ),
                   ),
-                ],
-              )),
-            ),
-        ],
-      ),
-      textRow(l10n.labCompareSettings, [for (final r in runs) compareRunSettings(l10n, ref, r)]),
-      textRow(l10n.labComparePeriod, [for (final r in runs) compareRunPeriod(context, r)]),
-      for (final metric in metrics) _metricRow(context, l10n, metric, names, cell, label),
-    ];
-
-    return AppCard(
-      padding: EdgeInsets.zero,
-      child: ClipRRect(
-        borderRadius: AppRadii.card,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Table(
-            defaultColumnWidth: const FixedColumnWidth(columnWidth),
-            defaultVerticalAlignment: TableCellVerticalAlignment.intrinsicHeight,
-            border: TableBorder(horizontalInside: BorderSide(color: c.hairline, width: AppSizes.hairline)),
-            children: rows,
+                ),
+              ),
+            ],
           ),
         ),
-      ),
-    );
-  }
+      );
+    }
 
-  TableRow _metricRow(
-    BuildContext context,
-    AppLocalizations l10n,
-    CompareMetric metric,
-    List<String> names,
-    Widget Function(Widget child, {Color? color}) cell,
-    Widget Function(String value) label,
-  ) {
-    final c = context.colors;
-    final best = bestOf(metric, runs);
-    final title = _label(l10n, metric);
-    return TableRow(
-      children: [
-        label(title),
+    Widget textRow(String title, List<String> values) => row(label(title), [
+          for (var i = 0; i < runs.length; i++)
+            Semantics(
+              label: '$title, ${names[i]}: ${stripBidiIsolates(values[i])}',
+              excludeSemantics: true,
+              child: cell(Text(values[i], maxLines: 3, overflow: TextOverflow.ellipsis, style: text.bodySmall)),
+            ),
+        ]);
+
+    Widget metricRow(CompareMetric metric) {
+      final best = bestOf(metric, runs);
+      final title = _label(l10n, metric);
+      return row(label(title), [
         for (var i = 0; i < runs.length; i++)
           () {
             final value = _value(l10n, metric, runs[i]);
@@ -404,7 +507,50 @@ class CompareMetricsTable extends ConsumerWidget {
               ),
             );
           }(),
-      ],
+      ]);
+    }
+
+    final rows = <Widget>[
+      // رأس الجدول: العلامة + الاسم (بيتقصّ) + "لا توجد صفقات"
+      row(
+        cell(Text(l10n.labCompareStrategy, style: text.labelMedium!.copyWith(color: c.fg2))),
+        [
+          for (var i = 0; i < runs.length; i++)
+            Semantics(
+              header: true,
+              label: [names[i], if (hasNoTrades(runs[i])) l10n.labCompareNoTrades].join(', '),
+              excludeSemantics: true,
+              child: cell(Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      CompareSwatch(index: i),
+                      const SizedBox(width: AppSpacing.xs),
+                      Expanded(
+                        child: Text(names[i], maxLines: 2, overflow: TextOverflow.ellipsis, style: text.labelMedium),
+                      ),
+                    ],
+                  ),
+                  if (hasNoTrades(runs[i]))
+                    Text(l10n.labCompareNoTrades, style: text.labelSmall!.copyWith(color: c.fg2)),
+                ],
+              )),
+            ),
+        ],
+        color: c.inset,
+      ),
+      textRow(l10n.labCompareSettings, [for (final r in runs) compareRunSettings(l10n, ref, r)]),
+      textRow(l10n.labComparePeriod, [for (final r in runs) compareRunPeriod(context, r)]),
+      for (final metric in metrics) metricRow(metric),
+    ];
+
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: ClipRRect(
+        borderRadius: AppRadii.card,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
+      ),
     );
   }
 }

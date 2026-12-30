@@ -1414,6 +1414,7 @@ class AppLocalizations {
       'labCompareSettings': 'Settings',
       'labComparePeriod': 'Period',
       'labCompareBest': 'best in this row',
+      'labCompareNoTrades': 'No trades',
       'labCompareBestNote': '★ Best value in each row. Past results are not a promise of future results.',
       'labCompareChartTitle': 'Equity, starting at 100',
       'labCompareChartHint': 'Each line starts at 100, so different account sizes compare fairly.',
@@ -3938,6 +3939,7 @@ class AppLocalizations {
       'labCompareSettings': 'الإعدادات',
       'labComparePeriod': 'الفترة',
       'labCompareBest': 'الأفضل في هذا الصف',
+      'labCompareNoTrades': 'لا توجد صفقات',
       'labCompareBestNote': '★ أفضل قيمة في كل صف. النتائج السابقة لا تَعِد بنتائج مستقبلية.',
       'labCompareChartTitle': 'رأس المال، بدءًا من 100',
       'labCompareChartHint': 'يبدأ كل خط من 100، لتكون المقارنة عادلة مهما اختلف حجم الحساب.',
@@ -6509,6 +6511,7 @@ class AppLocalizations {
   String get labCompareSettings => _v('labCompareSettings');
   String get labComparePeriod => _v('labComparePeriod');
   String get labCompareBest => _v('labCompareBest');
+  String get labCompareNoTrades => _v('labCompareNoTrades');
   String get labCompareBestNote => _v('labCompareBestNote');
   String get labCompareChartTitle => _v('labCompareChartTitle');
   String get labCompareChartHint => _v('labCompareChartHint');
