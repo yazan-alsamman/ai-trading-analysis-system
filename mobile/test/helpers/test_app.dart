@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:trading_app/features/assistant/data/headline_check_repository.dart';
 import 'package:trading_app/features/calendar/data/calendar_repository.dart';
 import 'package:trading_app/features/calendar/view_models/calendar_view_models.dart';
 import 'package:trading_app/features/pre_release/data/pre_release_repository.dart';
@@ -34,6 +35,7 @@ import 'package:trading_app/features/auth/auth_state.dart';
 import 'package:trading_app/features/auth/data/auth_api.dart';
 import 'package:trading_app/features/auth/data/session_store.dart';
 import 'package:trading_app/features/community/data/posts_repository.dart';
+import 'package:trading_app/features/follows/data/follows_repository.dart';
 import 'package:trading_app/core/network/api_config.dart';
 import 'package:trading_app/core/network/api_providers.dart';
 import 'package:trading_app/features/markets/data/instrument_resolver.dart';
@@ -53,8 +55,10 @@ import 'package:trading_app/l10n/app_localizations.dart';
 import 'package:trading_app/models/user_model.dart';
 import 'package:trading_app/providers/locale_provider.dart';
 
+import 'fake_headline_check.dart';
 import 'fake_ai_setups.dart';
 import 'fake_alerts.dart';
+import 'fake_follows.dart';
 import 'fake_calendar.dart';
 import 'fake_pre_release.dart';
 import 'fake_triad.dart';
@@ -67,6 +71,7 @@ import 'fake_market.dart';
 import 'fake_auth_api.dart';
 import 'fake_risk_profile.dart';
 import 'package:trading_app/features/risk/data/risk_profile_repository.dart';
+import 'package:trading_app/features/risk/data/risk_schema_repository.dart';
 import 'fake_news_repository.dart';
 import 'fake_posts_repository.dart';
 import 'fake_experts.dart';
@@ -254,11 +259,14 @@ Future<ProviderScope> testScope(
       assistantRepositoryProvider.overrideWith((ref) => FakeAssistantRepository()),
       chartAnalysisRepositoryProvider.overrideWith((ref) => FakeChartAnalysisRepository()),
       chartImagePickerProvider.overrideWith((ref) => FakeChartImagePicker()),
+      // فحص العناوين (`/news/sentiment/classify`) بالذاكرة
+      headlineCheckRepositoryProvider.overrideWith((ref) => FakeHeadlineCheck()),
       // C1: المدرّب حقيقي دايمًا؛ الافتراضي مطفي (كرت Signals مخفي، ولا شبكة)
       coachRepositoryProvider.overrideWith((ref) => FakeCoachServer.off()),
       // R9: حدود المخاطرة على خادم بالذاكرة (الافتراضي = "مش محدد"، ولا مرة الشبكة)
       // (اختبار بدو خادم معيّن: `riskServerOverride(server)` بـ overrides)
       riskProfileRepositoryProvider.overrideWith((ref) => ref.watch(testRiskServerProvider)),
+      riskSchemaRepositoryProvider.overrideWith((ref) => ref.watch(testRiskSchemaServerProvider)),
       // MOBILE-CALENDAR: تقويم فاضي بالذاكرة على نفس الوقت الثابت (كرت الـ Home، ولا مرة الشبكة)
       calendarRepositoryProvider.overrideWith((ref) => FakeCalendarRepository()),
       calendarClockProvider.overrideWithValue(() => kTestNow),
@@ -276,6 +284,8 @@ Future<ProviderScope> testScope(
       // MOBILE-TRIAD: القراءات للأدمن بس (403) → قسم Signals مخفي، ولا مرة الشبكة
       triadRepositoryProvider.overrideWith((ref) => FakeTriadRepository.forbidden()),
       triadClockProvider.overrideWithValue(() => kTestNow),
+      // Prompt 11: متابعة وملفات عامة بالذاكرة (ولا مرة الشبكة)
+      followsRepositoryProvider.overrideWith((ref) => FakeFollowsRepository()),
       ...overrides,
     ],
     child: child,

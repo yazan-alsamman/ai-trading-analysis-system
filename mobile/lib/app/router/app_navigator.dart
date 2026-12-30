@@ -115,6 +115,18 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.chartAnalysis(analysisId));
   }
 
+  /// فحص توصية (كرت الأداة بتبويب Assistant) - نفس حماية الضغطة المزدوجة
+  Future<void> pushSignalCheck() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.signalCheck);
+  }
+
+  /// نتيجة فحص من الجلسة (بعد الفحص، أو من "آخر الفحوص")
+  Future<void> pushSignalCheckResult(String checkId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.signalCheckResult(checkId));
+  }
+
   /// R7c: مختبر الاستراتيجيات من تبويب Signals
   Future<void> pushStrategyLab() async {
     if (!_claimPush()) return;
@@ -125,6 +137,12 @@ extension AppNavigator on BuildContext {
   Future<void> pushBacktestResult(String backtestId) async {
     if (!_claimPush()) return;
     await _router.push<void>(AppRoutes.backtestResult(backtestId));
+  }
+
+  /// MOBILE-14: «مقارنة الاختبارات» (2–6 مكتملة، بترتيب الاختيار)
+  Future<void> pushBacktestCompare(List<String> ids) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.backtestCompareOf(ids));
   }
 
   /// R7d: إنشاء استراتيجية ([strategyId] null) أو تعديل قواعدها - نفس حماية الضغطة المزدوجة
@@ -237,6 +255,26 @@ extension AppNavigator on BuildContext {
   Future<void> pushExpertDetail(String expertId) async {
     if (!_claimPush()) return;
     await _router.push<void>(AppRoutes.expertDetail(expertId));
+  }
+
+  /// Prompt 11: ملف عام (كاتب منشور، ملف خبير، صف بقائمة متابعة) بنفس التبويب
+  Future<void> pushUserProfile(String userId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.userProfile(userId, tab: _currentTab));
+  }
+
+  /// Prompt 11: من sheet (التعليقات): بيسكّر الـ sheet أول، بعدين بيفتح الملف
+  void openUserProfileFromSheet(String userId) {
+    final router = _router;
+    final tab = _currentTab;
+    Navigator.of(this).pop();
+    router.push<void>(AppRoutes.userProfile(userId, tab: tab));
+  }
+
+  /// Prompt 11: "أتابعهم" / "يتابعونني" (`following` / `followers`)
+  Future<void> pushFollowList(String kind) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.followList(kind));
   }
 
   /// R6c: محادثتك مع خبير (زر "Chat" بملفه / ببطاقة الاشتراك)

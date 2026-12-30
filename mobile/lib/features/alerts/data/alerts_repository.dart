@@ -86,8 +86,8 @@ final class PriceAlertDto {
 /// مصدر التنبيهات: الخادم ([ApiAlertsRepository]، `/me/price-alerts`). G1: ما
 /// عاد في تنبيهات محلية (كانت للأزواج المحاكاة بس).
 abstract interface class AlertsRepository {
-  /// R6a: الحذف بيرجع بـ [restore]؟ false (تنبيه خادم، ما في route) = حذف
-  /// مأجّل بالـ ViewModel لحد ما تتسكّر الـ snackbar (DeferredCommits)
+  /// الحذف بيرجع بـ [restore]؟ false = حذف مأجّل بالـ ViewModel لحد ما تتسكّر
+  /// الـ snackbar (DeferredCommits). الخادم: true (Undo = إنشاء من جديد).
   bool restorable(String id);
 
   /// `GET /me/price-alerts` (+ `/history` للي اشتغلت/انتهت)
@@ -100,14 +100,19 @@ abstract interface class AlertsRepository {
   /// Active و Paused؛ بأي حالة تانية بيرجّع النسخة المحفوظة بدون تغيير.
   Future<PriceAlert> setActive(String id, {required bool active});
 
-  /// `DELETE /me/price-alerts/{id}` (204). بيرجّع النسخة يلي انحذفت (حتى
-  /// Undo يرجّع حالتها الحقيقية حتى لو اشتغلت بآخر لحظة)، null = مش موجود.
-  /// TODO(API): الـ backend ما بيرجّع جسم؛ التنفيذ الحقيقي بيرجّع آخر نسخة قرأها.
+  /// `DELETE /me/price-alerts/{id}` (204، بلا جسم). بيرجّع آخر نسخة انقرت من
+  /// الخادم (حتى Undo يعرف حالتها الحقيقية)، null = ما انقرت.
   Future<PriceAlert?> delete(String id);
 
-  /// يرجّع تنبيه انحذف (Undo) بنفس بياناته وحالته.
-  /// TODO(API): ما في restore بالـ backend؛ لازم `POST` بنفس الحالة أو route جديد.
+  /// يرجّع تنبيه انحذف (Undo) بنفس بياناته وحالته. الخادم ما عندو restore
+  /// route: `POST /me/price-alerts` بنفس الحقول (+ `PATCH` إذا موقوف).
+  /// [AlertNotRecreatable] لما ما بيرجع متل ما كان (اشتغل / انتهى).
   Future<PriceAlert> restore(PriceAlert alert);
+}
+
+/// Undo لتنبيه اشتغل أو انتهت مدته: إنشاؤه من جديد ما بيرجّعه متل ما كان
+final class AlertNotRecreatable implements Exception {
+  const AlertNotRecreatable();
 }
 
 /// ساعة التنبيهات (الانتهاء والإنشاء). الاختبارات بتثبّتها.

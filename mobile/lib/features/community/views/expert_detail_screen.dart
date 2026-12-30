@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/app_navigator.dart';
+import '../../../core/format/formatters.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
@@ -9,6 +10,8 @@ import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../core/widgets/segment_label.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../follows/view_models/follows_view_models.dart';
+import '../../follows/widgets/follow_button.dart';
 import '../data/experts_repository.dart';
 import '../models/expert.dart';
 import '../view_models/expert_subscriptions_view_model.dart';
@@ -63,7 +66,9 @@ class _ExpertDetailScreenState extends ConsumerState<ExpertDetailScreen> {
 
   Future<void> _refresh(WidgetRef ref) async {
     final subscriptions = ref.read(expertSubscriptionsProvider.notifier).refresh();
-    ref.invalidate(expertDetailProvider(expertId));
+    ref
+      ..invalidate(expertDetailProvider(expertId))
+      ..invalidate(publicProfileProvider(expertId));
     try {
       await ref.read(expertDetailProvider(expertId).future);
     } catch (_) {
@@ -128,6 +133,9 @@ class _ExpertDetailScreenState extends ConsumerState<ExpertDetailScreen> {
                 const SizedBox(height: AppSpacing.sm),
               ],
               ExpertProfileCard(expert: expert),
+              // Prompt 11: المتابعة المجانية (ثانوية، منفصلة عن الاشتراك تحت)
+              const SizedBox(height: AppSpacing.sm),
+              _ExpertFollowRow(expertId: expert.id, name: expert.name, own: own),
               ..._subscriptionAndPlans(context, ref, expert, own: own),
             ]);
     }
@@ -248,6 +256,48 @@ class _ExpertDetailScreenState extends ConsumerState<ExpertDetailScreen> {
         ),
       ],
     ];
+  }
+}
+
+/// Prompt 11: "المتابعون: N" + زر متابعة ثانوي (compact) + "عرض المنشورات"
+/// (الملف العام). المتابعة مجانية ومش اشتراك: الزر الرئيسي بالشاشة بيضل زر
+/// الخطة. الملف العام لسّا ما انقرا / فشل → "عرض المنشورات" بس.
+class _ExpertFollowRow extends ConsumerWidget {
+  const _ExpertFollowRow({required this.expertId, required this.name, required this.own});
+
+  final String expertId;
+  final String name;
+  final bool own;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final profile = ref.watch(publicProfileProvider(expertId)).valueOrNull;
+    final status = profile == null ? null : watchFollowStatus(ref, expertId, profile.followStatus);
+    final count = status == null ? null : Formatters.grouped(status.followersCount.toDouble());
+    return Wrap(
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (count != null)
+          Semantics(
+            label: l10n.followCountSpoken(l10n.followProfileFollowers, count),
+            excludeSemantics: true,
+            child: Text.rich(TextSpan(children: [
+              TextSpan(text: '${l10n.followProfileFollowers} ', style: context.textTheme.bodySmall),
+              TextSpan(text: count, style: context.type.numSmall),
+            ])),
+          ),
+        if (profile != null && profile.followable && !own)
+          FollowButton(userId: expertId, name: name, base: profile.followStatus, prominent: false),
+        AppButton.ghost(
+          label: l10n.followViewPosts,
+          compact: true,
+          onPressed: () => context.pushUserProfile(expertId),
+        ),
+      ],
+    );
   }
 }
 

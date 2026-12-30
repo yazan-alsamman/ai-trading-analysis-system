@@ -29,10 +29,16 @@ Future<void> pumpProfile(
 void main() {
   // R9: مجموعة "Trading" بعد بطاقة الهوية زحّت Log out لتحت الشاشة على 812 (سكرول قصير)
   for (final mode in ['light', 'dark']) {
-    testWidgets('shows identity, the Trading group and the four rows without scrolling; Log out after a scroll ($mode)',
+    testWidgets('shows identity, follow counts and the Trading group without scrolling; the rest after a scroll ($mode)',
         (tester) async {
       await pumpProfile(tester, prefs: {themeModeStorageKey: mode});
-      for (final row in ['Risk limits', 'Notification preferences', 'Password & security', 'Settings', 'Help & about']) {
+      // Prompt 11: "Following N" · "Followers N" تحت الهوية زحّوا آخر الصفوف لتحت
+      // (سكرول قصير، متل Log out)
+      for (final row in ['Following', 'Followers', 'Risk limits', 'Notification preferences']) {
+        expect(find.text(row).hitTestable(), findsOneWidget, reason: row);
+      }
+      for (final row in ['Password & security', 'Settings', 'Help & about']) {
+        await scrollTo(tester, find.text(row));
         expect(find.text(row).hitTestable(), findsOneWidget, reason: row);
       }
       // Y2: صف "Plan" (خطط التطبيق) انحذف
@@ -74,6 +80,7 @@ void main() {
   ]) {
     testWidgets('$row opens its screen', (tester) async {
       await pumpProfile(tester);
+      await scrollTo(tester, find.text(row));
       await tester.tap(find.text(row));
       await tester.pumpAndSettle();
       expect(find.byType(screen), findsOneWidget);

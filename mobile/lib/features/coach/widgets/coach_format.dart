@@ -197,6 +197,12 @@ String coachErrorText(AppLocalizations l10n, Object error) {
 
 /// الميزة مطفية عالخادم: `SIM_COACH_ENABLED=false` → 503 `not_configured`
 /// (backend `service.require_enabled`)، أو 404 من خادم ما فيه المسار
+/// "إعادة كتابة التقرير": 429 (حد الطلبات) → سطر هادي بدل نص الخطأ العام
+String coachReportErrorText(AppLocalizations l10n, Object error) =>
+    error is ApiException && error.kind == ApiErrorKind.rateLimited
+        ? l10n.coachReportLimited
+        : coachErrorText(l10n, error);
+
 bool coachIsOff(Object? error) =>
     error is ApiException && (error.kind == ApiErrorKind.notFound || (error.statusCode == 503 && error.code == 'not_configured'));
 

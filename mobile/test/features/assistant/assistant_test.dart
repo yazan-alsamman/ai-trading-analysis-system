@@ -380,6 +380,8 @@ void main() {
           (tester) async {
         await _pump(tester, theme: theme);
         expect(find.textContaining('XAU/USD'), findsWidgets);
+        // three tool cards (chart, signal check, headline check) sit above it
+        await scrollTo(tester, find.text('Ask about XAU/USD'));
         expect(find.text('Ask about XAU/USD'), findsOneWidget);
         await scrollTo(tester, find.text(_en.asstSuggestNews));
         expect(find.text(_en.asstSuggestMoving('XAU/USD')), findsOneWidget);

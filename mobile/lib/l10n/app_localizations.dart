@@ -289,6 +289,7 @@ class AppLocalizations {
       'alertResume': 'Resume',
       'alertDelete': 'Delete',
       'alertDeleted': 'Alert deleted',
+      'alertRestoreInexact': 'Couldn\'t restore the alert as it was.',
       'alertActionFailed': 'That did not work. Try again.',
       'undo': 'Undo',
       'alertRowRises': 'Rises to {price}',
@@ -476,6 +477,24 @@ class AppLocalizations {
       'sentimentNote': 'The tone tag is a model’s reading of the text, not a price forecast.',
       'newsEmpty': 'No news right now',
       'newsEmptyBody': 'Pull down to check again.',
+      'newsAllSources': 'All sources',
+      'newsSourcesFilter': 'News source',
+      'newsSourceEmpty': 'No news from this source right now. Choose another source or pull down to check again.',
+      'headlineTitle': 'Headline impact on gold',
+      'headlineHint': 'Paste one or more headlines to see their likely impact on gold',
+      'headlineFieldLabel': 'Headlines, one per line',
+      'headlineCounter': 'Headlines: {count}/{max}',
+      'headlineTooMany': 'Up to {max} headlines at a time.',
+      'headlineTooLong': 'Line {line} is longer than {max} characters.',
+      'headlineCheck': 'Check impact',
+      'headlineClear': 'Clear',
+      'headlinePositive': 'Positive for gold',
+      'headlineNegative': 'Negative for gold',
+      'headlineNeutral': 'Neutral',
+      'headlineModel': 'Model: {model}',
+      'headlineModelNote': 'Estimate from a language model, not investment advice.',
+      'headlineUnavailable': 'Headline check isn\'t available right now.',
+      'headlineResults': 'Results',
       'newsLoadError': 'News could not be loaded.',
       'newsNotFound': 'This story is no longer available.',
       'comments': 'Comments',
@@ -590,6 +609,11 @@ class AppLocalizations {
       'chartStored': 'Same image within 24 hours: saved result, not counted',
       'chartResultTitle': 'Chart analysis',
       'chartViewAnalysis': 'View analysis',
+      'chartMore': 'More options',
+      'chartDelete': 'Delete',
+      'chartDeleteTitle': 'Delete this analysis?',
+      'chartDeleteBody': 'This can\'t be undone.',
+      'chartDeleted': 'Analysis deleted.',
       'chartAnalysedAt': 'Analysed {time}',
       'chartActionWait': 'Wait',
       'chartIdeaTitle': 'The AI’s idea',
@@ -691,6 +715,16 @@ class AppLocalizations {
       'postRejected': 'This post can’t be shared as written. Check the text and links, then try again.',
       'postGone': 'This post no longer exists.',
       'postNotAllowed': 'You can’t do that with this post.',
+      'postEdit': 'Edit post',
+      'editPostTitle': 'Edit post',
+      'postSaveChanges': 'Save changes',
+      'postEdited': '(edited)',
+      'postEditSaved': 'Changes saved',
+      'postEditExpired': 'The editing period for this post has ended',
+      'postEditRejected': 'This change can’t be saved as written. Check the text and links, then try again.',
+      'postEditOffline': 'You’re offline. Your changes were not saved.',
+      'postDiscardEditsTitle': 'Discard changes?',
+      'postDiscardEditsBody': 'Your changes to this post will be lost.',
       'postsLoadMoreError': 'More posts could not be loaded.',
       'expertMarketForex': 'Forex',
       'expertMarketGold': 'Gold',
@@ -851,6 +885,18 @@ class AppLocalizations {
       'chatDeleteBody': 'It will be removed for both of you. This can’t be undone.',
       'chatEditExpired': 'This message can no longer be edited.',
       'chatActionFailed': 'That didn’t work. Try again.',
+      'chatOptions': 'Chat options',
+      'chatBlock': 'Block chat',
+      'chatUnblock': 'Unblock',
+      'chatBlockTitle': 'Block this chat?',
+      'chatBlockBody': 'Neither side can send messages until it is unblocked.',
+      'chatBlockConfirm': 'Block',
+      'chatBlockedByMe': 'You blocked this chat',
+      'chatBlockedByOther': 'This chat is blocked by the other side',
+      'chatBlockedLabel': 'Blocked',
+      'chatBlockedDone': 'Chat blocked',
+      'chatUnblockedDone': 'Chat unblocked',
+      'chatUnblockNotAllowed': 'Only the side that blocked this chat can unblock it.',
       'chatActionOffline': 'You’re offline. Try again when you’re back online.',
       'chatMessageOptions': 'Message options',
       'chatSubscriberFallback': 'Subscriber',
@@ -1245,6 +1291,9 @@ class AppLocalizations {
       'coachReport': 'Coach’s report',
       'coachReportByModel': 'Written by the AI model from your score.',
       'coachReportByTemplate': 'Written from your score (template).',
+      'coachReportRewrite': 'Write the report again',
+      'coachReportStillTemplate': 'The AI model didn\'t answer, so the report still comes from the template. Try again later.',
+      'coachReportLimited': 'The report can\'t be rewritten right now. Please try again in a little while.',
       'coachStrengths': 'What went well',
       'coachMistakes': 'What to fix',
       'coachDrills': 'Practice next',
@@ -1402,6 +1451,32 @@ class AppLocalizations {
       'labStatAvgTradeSpoken': 'Average per trade {value}',
       'labStatDrawdownSpoken': 'Maximum drawdown {value}',
       'labStatProfitFactorSpoken': 'Profit factor {value}',
+      'labCompare': 'Compare',
+      'labCompareSelected': '{count} of {max} selected',
+      'labCompareGo': 'Compare',
+      'labCompareHint': 'Choose 2 to 6 completed backtests.',
+      'labCompareOnlyCompleted': 'Only completed backtests can be compared',
+      'labCompareSelectedSpoken': 'Selected for comparison',
+      'labCompareTitle': 'Compare backtests',
+      'labCompareMetric': 'Metric',
+      'labCompareStrategy': 'Strategy',
+      'labCompareSettings': 'Settings',
+      'labComparePeriod': 'Period',
+      'labCompareBest': 'best in this row',
+      'labCompareNoTrades': 'No trades',
+      'labCompareBestNote': '★ Best value in each row. Past results are not a promise of future results.',
+      'labCompareChartTitle': 'Equity, starting at 100',
+      'labCompareChartHint': 'Each line starts at 100, so different account sizes compare fairly.',
+      'labCompareChartSpoken': 'Equity chart with {count} lines, each starting at 100. {lines}',
+      'labCompareLineSpoken': '{name} ends at {value}',
+      'labCompareNotCompleted': 'One of these backtests is not completed yet. Please choose completed ones only.',
+      'labCompareNotFound': 'One of these backtests is no longer available.',
+      'labCompareError': 'The comparison could not be loaded.',
+      'labFeatureOff': 'Backtests are not available on the server right now.',
+      'labExportCsv': 'Export trades (CSV)',
+      'labExportOffline': 'Connect to the internet to export the trades.',
+      'labExportNotFound': 'This backtest is no longer available.',
+      'labExportFailed': 'The trades could not be exported. Please try again.',
       'labEquity': 'Equity curve',
       'labEquitySpoken': 'Equity from {start} on {startDate} to {end} on {endDate}. Lowest {low} on {lowDate}, highest {high} on {highDate}.',
       'labEquityStart': 'Start {value}',
@@ -2542,6 +2617,186 @@ class AppLocalizations {
       'paperEntryExit': '{entry} → {exit}',
       'paperOpenPnlSpoken': 'open P/L {value}',
       'paperResultSpoken': 'result {value}',
+      // Follows (mobile prompt 11)
+      'followFollow': 'Follow',
+      'followFollowing': 'Following',
+      'followFollowSpoken': 'Follow {name}',
+      'followFollowingSpoken': 'Following {name}. Tap to unfollow.',
+      'followUnfollowTitle': 'Unfollow?',
+      'followUnfollowBody': 'Posts {name} shares with followers only will no longer appear for you.',
+      'followUnfollowConfirm': 'Unfollow',
+      'followKeep': 'Keep following',
+      'followErrNotFollowable': 'Only analysts and experts can be followed.',
+      'followErrNotFound': 'This account is no longer available.',
+      'followErrForbidden': 'This action is not available for this account right now.',
+      'followErrSession': 'Your session ended. Please sign in again.',
+      'followErrOffline': 'No connection. Please try again when you are online.',
+      'followErrFailed': 'Following could not be updated. Please try again.',
+      'followUnavailableTitle': 'Following is paused',
+      'followUnavailableBody': 'This feature is turned off on the server for now. Please try again later.',
+      'followOfflineBody': 'Connect to the internet to see this.',
+      'followListFollowing': 'Following',
+      'followListFollowers': 'Followers',
+      'followCountSpoken': '{label}: {count}',
+      'followOpensList': 'Opens the list',
+      'followCountUnknown': '—',
+      'followFollowingEmptyTitle': 'You are not following anyone yet',
+      'followFollowingEmptyBody': 'Follow analysts and experts from their profiles to see them here.',
+      'followFollowersEmptyTitle': 'No followers yet',
+      'followFollowersEmptyBody': 'People who follow you appear here.',
+      'followSince': 'Since {date}',
+      'followListLoadError': 'The list could not be loaded.',
+      'followLoadMoreError': 'More could not be loaded.',
+      'followProfilePosts': 'Posts',
+      'followProfileFollowers': 'Followers',
+      'followJoined': 'Joined {date}',
+      'followOwnNote': 'This is how others see your profile.',
+      'followViewPlans': 'View expert plans',
+      'followViewPosts': 'View posts',
+      'followOpenProfile': 'Open the profile of {name}',
+      'followProfileLoadError': 'This profile could not be loaded.',
+      'followProfileGoneTitle': 'Profile not available',
+      'followProfileGoneBody': 'This account may have been removed or deactivated.',
+      'followPostsLocked': 'Posts shared with followers only appear after following.',
+      'followPostsLoadError': 'Posts could not be loaded.',
+      'postsScopeAll': 'All',
+      'postsScopeFollowing': 'Following',
+      'postsFollowingEmptyTitle': 'No posts from people you follow',
+      'postsFollowingEmptyBody': 'Follow analysts and experts from their profiles to see their posts here.',
+      'postsShowAll': 'Show all posts',
+      'sizeFromServer': 'Calculated on the server',
+      'sizeOfflineEstimate': 'Estimate (offline)',
+      'sizeDeviceEstimate': 'Estimate on this device (couldn’t reach the server)',
+      'sizeServerGuard': 'The server paused new trades under your risk limits. No size for this trade.',
+      'sizeUnavailableNow': 'A size isn’t available for this trade right now.',
+      'sizeCheckingServer': 'Checking on the server…',
+      'riskTemplateStart': 'Start from a template',
+      'riskTemplateSheetBody': 'Values come from the server. Nothing is saved until you press Save.',
+      'riskTemplateConservative': 'Conservative',
+      'riskTemplateBalanced': 'Balanced',
+      'riskTemplateAggressive': 'Aggressive',
+      'riskTemplateConfirmTitle': 'Replace your current settings with this template’s values?',
+      'riskTemplateConfirmKeep': 'Account size and leverage stay as they are. Nothing is saved until you press Save.',
+      'riskTemplateReplace': 'Replace',
+      'riskTemplateApplied': '“{name}” template applied. Press Save to keep it.',
+      'riskTemplateValue': '{label}: {value}',
+      'riskTemplateStopAtr': 'Stop: {multiplier} × ATR of the last {length} bars',
+      'riskTemplateStopPercent': 'Stop: {pct} from the entry',
+      'riskTemplateStopSwing': 'Stop: beyond the swing of the last {count} bars',
+      'riskTemplateStopNone': 'No stop',
+      'riskTemplatesLoadError': 'Templates could not be loaded.',
+      'riskTemplatesOff': 'Templates are not available on the server right now.',
+      'riskTemplatesOffline': 'Connect to the internet to load templates.',
+      // فحص توصية (signal detector)
+      'sdToolTitle': 'Check a signal',
+      'sdToolHint': 'Paste a signal from a channel to see how credible it is.',
+      'sdOpenHint': 'Opens the signal check',
+      'sdTitle': 'Check a signal’s credibility',
+      'sdIntro': 'Paste a gold signal from Telegram. Fixed rules check its stop, its reward against its risk, how far it is from the live price, and scam wording.',
+      'sdMethodNote': 'The message is read by AI, the score comes from fixed rules',
+      'sdFieldLabel': 'Signal message',
+      'sdFieldNote': 'Arabic or English. Not stored.',
+      'sdCounter': '{count} / {max}',
+      'sdCounterSpoken': '{count} of {max} characters',
+      'sdTooLong': 'Keep it under {max} characters.',
+      'sdPaste': 'Paste',
+      'sdPasteEmpty': 'The clipboard has no text.',
+      'sdExamples': 'Examples',
+      'sdExamplesBody': 'Choosing an example puts it in the field. Examples are illustrations, not real signals.',
+      'sdExPro': 'Pro 1:3 RR setup',
+      'sdExSlTrap': '800-pt SL vs 15-pt TP trap',
+      'sdExNoStop': 'Missing stop loss',
+      'sdExVipAd': 'Pure VIP scam ad',
+      'sdExProText': 'XAUUSD BUY @ {entry}\nSL: {sl}\nTP1: {tp1}\nTP2: {tp2}\nRisk 1% per trade.',
+      'sdExSlTrapText': 'GOLD SELL {entry}\nTP {tp}\nSL {sl}\nEasy money, sure shot!',
+      'sdExNoStopText': 'الذهب شراء الآن {entry}\nالهدف الأول {tp1}\nالهدف الثاني {tp2}\nبدون ستوب، دبل حسابك، بدون انعكاس',
+      'sdExVipAdText': 'VIP GOLD SIGNALS 100% zero risk! Join now and double your account. اشترك الآن في القناة',
+      'sdCheck': 'Check signal',
+      'sdChecking': 'Checking…',
+      'sdLivePrice': 'Live XAU/USD: {price}',
+      'sdStaleRule': 'An entry more than {usd} away is flagged.',
+      'sdQuotaLeft': '{remaining} of {limit} AI reads left today (shared with the chat)',
+      'sdQuotaNone': 'Today’s AI limit is used up, so checks use the rules only. {reset}',
+      'sdOfflineLine': 'You’re offline. Checking needs a connection.',
+      'sdRecentTitle': 'Recent checks',
+      'sdRecentNote': 'Kept only until the app is closed.',
+      'sdRecentSpoken': '{verdict}, score {score} out of 100, {time}. {preview}',
+      'sdRulesTitle': 'How the score is computed',
+      'sdRulesMeta': 'Starts at 100 · fixed rules, no AI',
+      'sdRuleCol': 'Rule',
+      'sdPointsCol': 'Points',
+      'sdRuleMissingStop': 'No stop-loss, or an open one',
+      'sdRuleInverted': 'Stop or target on the wrong side of the entry',
+      'sdRuleRrTrap': 'The first target is smaller than the risk',
+      'sdRuleWideStop': 'Stop wider than {points} points',
+      'sdRuleStale': 'Entry more than {usd} from the live price',
+      'sdRuleHype': 'Each hype or scam phrase (at most {max})',
+      'sdRuleAd': 'Only an advertisement',
+      'sdRulesBands': '{pro}–100: professional setup. {high}–{below}: high risk. Below {high}: likely misleading.',
+      'sdResultTitle': 'Audit result',
+      'sdScore': 'Credibility score',
+      'sdScoreSpoken': 'Credibility score {score} out of 100. {verdict}',
+      'sdVerdictPro': 'Professional setup',
+      'sdVerdictHighRisk': 'High risk, use caution',
+      'sdVerdictTrap': 'Likely a misleading trap',
+      'sdLivePill': 'Live XAU/USD',
+      'sdRrTitle': 'Risk vs. reward (first target)',
+      'sdRisk': 'Risk (SL)',
+      'sdReward': 'Reward (TP1)',
+      'sdSl': 'Stop loss',
+      'sdTp1': 'First target',
+      'sdRatio': 'Risk : Reward',
+      'sdDeviation': 'Entry vs. live XAU/USD',
+      'sdPoints': '{n} pts',
+      'sdNa': 'Not available',
+      'sdFlagsTitle': 'Red flags',
+      'sdNoFlags': 'No red flags detected.',
+      'sdSevCritical': 'Critical',
+      'sdSevHigh': 'High risk',
+      'sdSevWarning': 'Warning',
+      'sdSevInfo': 'Note',
+      'sdPenaltySpoken': '{points} points off',
+      'sdExplanation': 'Grounded explanation',
+      'sdReadByModel': 'Read by the model',
+      'sdReadByModelNamed': 'Read by the model ({model})',
+      'sdRulesOnly': 'Analysed with rules only',
+      'sdPriceSource': 'Live price source: {source}',
+      'sdSourceMarket': 'platform market',
+      'sdSourceMarketAt': 'platform market ({time})',
+      'sdSourceRequest': 'request',
+      'sdSourceNone': 'none (stale-entry check skipped)',
+      'sdDisclaimer': 'Educational risk analysis only, not financial advice.',
+      'sdExtracted': 'What was read from the message',
+      'sdInstrument': 'Instrument',
+      'sdDirection': 'Direction',
+      'sdEntry': 'Entry',
+      'sdStopLoss': 'Stop-loss',
+      'sdTargets': 'Targets',
+      'sdHype': 'Hype wording',
+      'sdOnlyAd': 'Only an advertisement',
+      'sdYes': 'yes',
+      'sdNo': 'no',
+      'sdOpenTrailing': 'open or trailing',
+      'sdDirBuy': 'Buy',
+      'sdDirSell': 'Sell',
+      'sdDirUnknown': 'Not stated',
+      'sdEntryZone': '{low} to {high}',
+      'sdPointScale': '{usd} = {points} points ({pips} pips).',
+      'sdNotFoundTitle': 'This check is no longer here',
+      'sdNotFoundBody': 'Checks are kept only while the app is open.',
+      'sdErrOffline': 'You’re offline, so the signal wasn’t sent. Check the connection and try again.',
+      'sdErrTimeout': 'The check took too long. Please try again.',
+      'sdErrInvalidText': 'The text must be 1 to 800 characters and not only spaces.',
+      'sdErrInvalid': 'The request was rejected. Please check the text and try again.',
+      'sdErrSession': 'Your session has ended. Please log in again.',
+      'sdErrForbidden': 'This account can’t use the signal check.',
+      'sdErrNotFound': 'The signal check isn’t available on the server right now.',
+      'sdErrConflict': 'The request conflicts with the server state. Please try again.',
+      'sdErrRateLimited': 'Too many checks. Please wait a moment.',
+      'sdErrRateLimitedIn': 'Too many checks. Try again in {seconds} s.',
+      'sdErrBusy': 'The checker is busy right now. Please try again in a moment.',
+      'sdErrServer': 'Something went wrong on the server. Please try again.',
+      'sdErrGeneric': 'The signal couldn’t be checked. Please try again.',
     },
     'ar': {
       // Common
@@ -2788,6 +3043,7 @@ class AppLocalizations {
       'alertResume': 'استئناف',
       'alertDelete': 'حذف',
       'alertDeleted': 'تم حذف التنبيه',
+      'alertRestoreInexact': 'تعذّرت استعادة التنبيه كما كان.',
       'alertActionFailed': 'لم تنجح العملية. حاول مجددًا.',
       'undo': 'تراجع',
       'alertRowRises': 'يرتفع إلى {price}',
@@ -2975,6 +3231,24 @@ class AppLocalizations {
       'sentimentNote': 'وسم النبرة قراءة نموذج للنص، وليس توقعًا للسعر.',
       'newsEmpty': 'لا توجد أخبار حاليًا',
       'newsEmptyBody': 'اسحب للأسفل للتحقق مجددًا.',
+      'newsAllSources': 'كل المصادر',
+      'newsSourcesFilter': 'مصدر الأخبار',
+      'newsSourceEmpty': 'لا توجد أخبار من هذا المصدر حاليًا. يُرجى اختيار مصدر آخر أو السحب للأسفل للتحقق مجددًا.',
+      'headlineTitle': 'أثر عنوان على الذهب',
+      'headlineHint': 'الصق عنوانًا أو أكثر لمعرفة أثره المحتمل على الذهب',
+      'headlineFieldLabel': 'العناوين، عنوان واحد في كل سطر',
+      'headlineCounter': 'العناوين: {count}/{max}',
+      'headlineTooMany': 'الحد الأقصى {max} عنوانًا في كل مرة.',
+      'headlineTooLong': 'السطر {line} أطول من الحد المسموح ({max} حرف).',
+      'headlineCheck': 'فحص الأثر',
+      'headlineClear': 'مسح',
+      'headlinePositive': 'إيجابي للذهب',
+      'headlineNegative': 'سلبي للذهب',
+      'headlineNeutral': 'محايد',
+      'headlineModel': 'النموذج: {model}',
+      'headlineModelNote': 'تقدير من نموذج لغوي، وليس نصيحة استثمارية.',
+      'headlineUnavailable': 'فحص العناوين غير متاح حاليًا.',
+      'headlineResults': 'النتائج',
       'newsLoadError': 'تعذّر تحميل الأخبار.',
       'newsNotFound': 'هذا الخبر لم يعد متاحًا.',
       'comments': 'التعليقات',
@@ -3089,6 +3363,11 @@ class AppLocalizations {
       'chartStored': 'الصورة نفسها خلال 24 ساعة: نتيجة محفوظة لم تُحتسب',
       'chartResultTitle': 'تحليل الرسم',
       'chartViewAnalysis': 'عرض التحليل',
+      'chartMore': 'خيارات إضافية',
+      'chartDelete': 'حذف',
+      'chartDeleteTitle': 'حذف هذا التحليل؟',
+      'chartDeleteBody': 'لا يمكن التراجع.',
+      'chartDeleted': 'تم حذف التحليل.',
       'chartAnalysedAt': 'حُلّل {time}',
       'chartActionWait': 'انتظار',
       'chartIdeaTitle': 'فكرة الذكاء الاصطناعي',
@@ -3190,6 +3469,16 @@ class AppLocalizations {
       'postRejected': 'لا يمكن نشر هذا المنشور كما هو. راجع النص والروابط ثم حاول مجددًا.',
       'postGone': 'لم يعد هذا المنشور موجودًا.',
       'postNotAllowed': 'لا يمكنك تنفيذ ذلك على هذا المنشور.',
+      'postEdit': 'تعديل',
+      'editPostTitle': 'تعديل المنشور',
+      'postSaveChanges': 'حفظ التعديلات',
+      'postEdited': '(مُعدَّل)',
+      'postEditSaved': 'تم حفظ التعديلات',
+      'postEditExpired': 'انتهت مدة التعديل المتاحة لهذا المنشور',
+      'postEditRejected': 'يتعذّر حفظ هذا التعديل كما هو. يُرجى مراجعة النص والروابط ثم المحاولة مجددًا.',
+      'postEditOffline': 'لا يوجد اتصال. لم تُحفَظ التعديلات.',
+      'postDiscardEditsTitle': 'تجاهل التعديلات؟',
+      'postDiscardEditsBody': 'ستُفقَد التعديلات التي أُجريت على هذا المنشور.',
       'postsLoadMoreError': 'تعذّر تحميل المزيد من المنشورات.',
       'expertMarketForex': 'فوركس',
       'expertMarketGold': 'ذهب',
@@ -3350,6 +3639,18 @@ class AppLocalizations {
       'chatDeleteBody': 'ستُحذف لديكما معًا. لا يمكن التراجع عن ذلك.',
       'chatEditExpired': 'لم يعد بالإمكان تعديل هذه الرسالة.',
       'chatActionFailed': 'لم ينجح ذلك. حاول مجددًا.',
+      'chatOptions': 'خيارات المحادثة',
+      'chatBlock': 'حظر المحادثة',
+      'chatUnblock': 'إلغاء الحظر',
+      'chatBlockTitle': 'حظر هذه المحادثة؟',
+      'chatBlockBody': 'لن يتمكن أي طرف من إرسال رسائل حتى يُلغى الحظر.',
+      'chatBlockConfirm': 'حظر',
+      'chatBlockedByMe': 'هذه المحادثة محظورة من جهتك',
+      'chatBlockedByOther': 'هذه المحادثة محظورة من الطرف الآخر',
+      'chatBlockedLabel': 'محظورة',
+      'chatBlockedDone': 'تم حظر المحادثة',
+      'chatUnblockedDone': 'تم إلغاء الحظر',
+      'chatUnblockNotAllowed': 'لا يُلغى الحظر إلا من الطرف الذي فعّله.',
       'chatActionOffline': 'أنت غير متصل. حاول مجددًا عند عودة الاتصال.',
       'chatMessageOptions': 'خيارات الرسالة',
       'chatSubscriberFallback': 'مشترك',
@@ -3744,6 +4045,9 @@ class AppLocalizations {
       'coachReport': 'تقرير المدرّب',
       'coachReportByModel': 'كتبه نموذج الذكاء الاصطناعي من درجتك.',
       'coachReportByTemplate': 'مكتوب من درجتك (قالب).',
+      'coachReportRewrite': 'إعادة كتابة التقرير',
+      'coachReportStillTemplate': 'لم يستجب النموذج، لذا ما زال التقرير مكتوبًا من القالب. يُرجى المحاولة لاحقًا.',
+      'coachReportLimited': 'تعذّرت إعادة كتابة التقرير الآن. يُرجى المحاولة بعد قليل.',
       'coachStrengths': 'شو مشي منيح',
       'coachMistakes': 'شو لازم تصلّح',
       'coachDrills': 'تمارين للمرة الجاية',
@@ -3901,6 +4205,32 @@ class AppLocalizations {
       'labStatAvgTradeSpoken': 'المتوسط لكل صفقة {value}',
       'labStatDrawdownSpoken': 'أكبر تراجع {value}',
       'labStatProfitFactorSpoken': 'معامل الربح {value}',
+      'labCompare': 'مقارنة',
+      'labCompareSelected': 'تم اختيار {count} من {max}',
+      'labCompareGo': 'قارن',
+      'labCompareHint': 'يُرجى اختيار من 2 إلى 6 اختبارات مكتملة.',
+      'labCompareOnlyCompleted': 'يمكن مقارنة الاختبارات المكتملة فقط',
+      'labCompareSelectedSpoken': 'مُختار للمقارنة',
+      'labCompareTitle': 'مقارنة الاختبارات',
+      'labCompareMetric': 'المقياس',
+      'labCompareStrategy': 'الاستراتيجية',
+      'labCompareSettings': 'الإعدادات',
+      'labComparePeriod': 'الفترة',
+      'labCompareBest': 'الأفضل في هذا الصف',
+      'labCompareNoTrades': 'لا توجد صفقات',
+      'labCompareBestNote': '★ أفضل قيمة في كل صف. النتائج السابقة لا تَعِد بنتائج مستقبلية.',
+      'labCompareChartTitle': 'رأس المال، بدءًا من 100',
+      'labCompareChartHint': 'يبدأ كل خط من 100، لتكون المقارنة عادلة مهما اختلف حجم الحساب.',
+      'labCompareChartSpoken': 'رسم رأس المال فيه {count} خطوط، يبدأ كلٌّ منها من 100. {lines}',
+      'labCompareLineSpoken': '{name} ينتهي عند {value}',
+      'labCompareNotCompleted': 'أحد هذه الاختبارات لم يكتمل بعد. يُرجى اختيار اختبارات مكتملة فقط.',
+      'labCompareNotFound': 'أحد هذه الاختبارات لم يعد متاحًا.',
+      'labCompareError': 'تعذّر تحميل المقارنة.',
+      'labFeatureOff': 'الاختبارات غير متاحة على الخادم حاليًا.',
+      'labExportCsv': 'تصدير الصفقات (CSV)',
+      'labExportOffline': 'يُرجى الاتصال بالإنترنت لتصدير الصفقات.',
+      'labExportNotFound': 'هذا الاختبار لم يعد متاحًا.',
+      'labExportFailed': 'تعذّر تصدير الصفقات. يُرجى المحاولة مجددًا.',
       'labEquity': 'منحنى رأس المال',
       'labEquitySpoken': 'رأس المال من {start} في {startDate} إلى {end} في {endDate}. الأدنى {low} في {lowDate}، الأعلى {high} في {highDate}.',
       'labEquityStart': 'البداية {value}',
@@ -5041,8 +5371,236 @@ class AppLocalizations {
       'paperEntryExit': '{entry} ← {exit}',
       'paperOpenPnlSpoken': 'الربح المفتوح {value}',
       'paperResultSpoken': 'النتيجة {value}',
+      // المتابعة (mobile prompt 11)
+      'followFollow': 'متابعة',
+      'followFollowing': 'تتم المتابعة',
+      'followFollowSpoken': 'متابعة {name}',
+      'followFollowingSpoken': 'تتم متابعة {name}. الضغط يلغي المتابعة.',
+      'followUnfollowTitle': 'إلغاء المتابعة؟',
+      'followUnfollowBody': 'لن تظهر بعد الآن منشورات {name} المخصّصة للمتابعين.',
+      'followUnfollowConfirm': 'إلغاء المتابعة',
+      'followKeep': 'الإبقاء على المتابعة',
+      'followErrNotFollowable': 'لا تتوفر المتابعة إلا للمحللين والخبراء.',
+      'followErrNotFound': 'هذا الحساب لم يعد متاحًا.',
+      'followErrForbidden': 'هذا الإجراء غير متاح لهذا الحساب حاليًا.',
+      'followErrSession': 'انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.',
+      'followErrOffline': 'لا يوجد اتصال. يُرجى المحاولة عند توفر الاتصال.',
+      'followErrFailed': 'تعذّر تحديث المتابعة. يُرجى المحاولة مجددًا.',
+      'followUnavailableTitle': 'المتابعة متوقفة مؤقتًا',
+      'followUnavailableBody': 'هذه الميزة متوقفة على الخادم حاليًا. يُرجى المحاولة لاحقًا.',
+      'followOfflineBody': 'يُرجى الاتصال بالإنترنت لعرض هذا المحتوى.',
+      'followListFollowing': 'أتابعهم',
+      'followListFollowers': 'يتابعونني',
+      'followCountSpoken': '{label}: {count}',
+      'followOpensList': 'يفتح القائمة',
+      'followCountUnknown': '—',
+      'followFollowingEmptyTitle': 'لا أحد في هذه القائمة بعد',
+      'followFollowingEmptyBody': 'عند متابعة محللين أو خبراء من ملفاتهم الشخصية تظهر حساباتهم هنا.',
+      'followFollowersEmptyTitle': 'لا يوجد متابعون بعد',
+      'followFollowersEmptyBody': 'يظهر هنا من يتابع حسابك.',
+      'followSince': 'منذ {date}',
+      'followListLoadError': 'تعذّر تحميل القائمة.',
+      'followLoadMoreError': 'تعذّر تحميل المزيد.',
+      'followProfilePosts': 'المنشورات',
+      'followProfileFollowers': 'المتابعون',
+      'followJoined': 'تاريخ الانضمام: {date}',
+      'followOwnNote': 'هكذا يظهر ملفك الشخصي للآخرين.',
+      'followViewPlans': 'عرض خطط الخبير',
+      'followViewPosts': 'عرض المنشورات',
+      'followOpenProfile': 'فتح الملف الشخصي لـ {name}',
+      'followProfileLoadError': 'تعذّر تحميل الملف الشخصي.',
+      'followProfileGoneTitle': 'الملف الشخصي غير متاح',
+      'followProfileGoneBody': 'ربما حُذف هذا الحساب أو أُوقف.',
+      'followPostsLocked': 'تظهر المنشورات المخصّصة للمتابعين بعد المتابعة.',
+      'followPostsLoadError': 'تعذّر تحميل المنشورات.',
+      'postsScopeAll': 'الكل',
+      'postsScopeFollowing': 'من أتابعهم',
+      'postsFollowingEmptyTitle': 'لا منشورات ممن أتابعهم بعد',
+      'postsFollowingEmptyBody': 'عند متابعة محللين أو خبراء من ملفاتهم الشخصية تظهر منشوراتهم هنا.',
+      'postsShowAll': 'عرض كل المنشورات',
+      'sizeFromServer': 'حُسبت على الخادم',
+      'sizeOfflineEstimate': 'تقدير (دون اتصال)',
+      'sizeDeviceEstimate': 'تقدير على الجهاز (تعذّر الوصول إلى الخادم)',
+      'sizeServerGuard': 'أوقف الخادم الصفقات الجديدة حسب حدود المخاطرة. لا حجم لهذه الصفقة.',
+      'sizeUnavailableNow': 'حجم هذه الصفقة غير متاح الآن.',
+      'sizeCheckingServer': 'جارٍ التحقق على الخادم…',
+      'riskTemplateStart': 'البدء من قالب',
+      'riskTemplateSheetBody': 'القيم من الخادم. لا يُحفظ أي شيء قبل الضغط على «حفظ».',
+      'riskTemplateConservative': 'متحفّظ',
+      'riskTemplateBalanced': 'متوازن',
+      'riskTemplateAggressive': 'جريء',
+      'riskTemplateConfirmTitle': 'استبدال الإعدادات الحالية بقيم هذا القالب؟',
+      'riskTemplateConfirmKeep': 'يبقى حجم الحساب والرافعة كما هما. لا يُحفظ أي شيء قبل الضغط على «حفظ».',
+      'riskTemplateReplace': 'استبدال',
+      'riskTemplateApplied': 'طُبّق قالب «{name}». يُرجى الضغط على «حفظ» لاعتماده.',
+      'riskTemplateValue': '{label}: {value}',
+      'riskTemplateStopAtr': 'الوقف: {multiplier} × ATR لآخر {length} شمعة',
+      'riskTemplateStopPercent': 'الوقف: على بُعد {pct} من الدخول',
+      'riskTemplateStopSwing': 'الوقف: خلف القمة أو القاع لآخر {count} شمعة',
+      'riskTemplateStopNone': 'بلا وقف',
+      'riskTemplatesLoadError': 'تعذّر تحميل القوالب.',
+      'riskTemplatesOff': 'القوالب غير متاحة على الخادم حاليًا.',
+      'riskTemplatesOffline': 'يُرجى الاتصال بالإنترنت لتحميل القوالب.',
+      // فحص توصية (signal detector)
+      'sdToolTitle': 'فحص توصية',
+      'sdToolHint': 'الصق توصية من قناة لمعرفة مدى مصداقيتها',
+      'sdOpenHint': 'يفتح فحص التوصيات',
+      'sdTitle': 'فحص مصداقية توصية',
+      'sdIntro': 'الصق توصية ذهب من تيليغرام. نفحص وقفها، وعائدها مقابل مخاطرتها، وبعدها عن السعر الحالي، وعبارات الاحتيال.',
+      'sdMethodNote': 'يقرأ الذكاء الاصطناعي الرسالة، والدرجة من قواعد ثابتة',
+      'sdFieldLabel': 'نص التوصية',
+      'sdFieldNote': 'عربي أو إنجليزي. لا نحفظ النص.',
+      'sdCounter': '{count} / {max}',
+      'sdCounterSpoken': '{count} من {max} حرف',
+      'sdTooLong': 'يُرجى ألا يزيد النص على {max} حرف.',
+      'sdPaste': 'لصق',
+      'sdPasteEmpty': 'لا يوجد نص في الحافظة.',
+      'sdExamples': 'أمثلة',
+      'sdExamplesBody': 'يُضاف المثال إلى الحقل عند اختياره. الأمثلة للتوضيح فقط وليست توصيات حقيقية.',
+      'sdExPro': 'توصية جيدة 1:3',
+      'sdExSlTrap': 'وقف كبير وهدف صغير',
+      'sdExNoStop': 'بلا وقف خسارة',
+      'sdExVipAd': 'إعلان احتيالي',
+      'sdExProText': 'XAUUSD BUY @ {entry}\nSL: {sl}\nTP1: {tp1}\nTP2: {tp2}\nRisk 1% per trade.',
+      'sdExSlTrapText': 'GOLD SELL {entry}\nTP {tp}\nSL {sl}\nEasy money, sure shot!',
+      'sdExNoStopText': 'الذهب شراء الآن {entry}\nالهدف الأول {tp1}\nالهدف الثاني {tp2}\nبدون ستوب، دبل حسابك، بدون انعكاس',
+      'sdExVipAdText': 'VIP GOLD SIGNALS 100% zero risk! Join now and double your account. اشترك الآن في القناة',
+      'sdCheck': 'افحص التوصية',
+      'sdChecking': 'جارٍ الفحص…',
+      'sdLivePrice': 'سعر الذهب الآن: {price}',
+      'sdStaleRule': 'يُنبَّه إلى الدخول الذي يبعد أكثر من {usd} عن السعر.',
+      'sdQuotaLeft': 'القراءات المتبقية بالذكاء الاصطناعي اليوم: {remaining} من {limit} (مشتركة مع المحادثة)',
+      'sdQuotaNone': 'انتهت حصة الذكاء الاصطناعي لهذا اليوم، لذا يتم الفحص بالقواعد فقط. {reset}',
+      'sdOfflineLine': 'لا يوجد اتصال. يحتاج الفحص إلى اتصال بالإنترنت.',
+      'sdRecentTitle': 'آخر الفحوص',
+      'sdRecentNote': 'تبقى حتى إغلاق التطبيق فقط.',
+      'sdRecentSpoken': '{verdict}، الدرجة {score} من 100، {time}. {preview}',
+      'sdRulesTitle': 'كيف نحسب الدرجة',
+      'sdRulesMeta': 'يبدأ من 100 · قواعد ثابتة بلا ذكاء اصطناعي',
+      'sdRuleCol': 'القاعدة',
+      'sdPointsCol': 'النقاط',
+      'sdRuleMissingStop': 'بلا وقف خسارة، أو وقف مفتوح',
+      'sdRuleInverted': 'الوقف أو الهدف في الجهة الخطأ من الدخول',
+      'sdRuleRrTrap': 'الهدف الأول أصغر من المخاطرة',
+      'sdRuleWideStop': 'وقف أوسع من {points} نقطة',
+      'sdRuleStale': 'دخول يبعد أكثر من {usd} عن السعر الحالي',
+      'sdRuleHype': 'كل عبارة مبالغة أو احتيال (حتى {max} نقطة)',
+      'sdRuleAd': 'مجرد إعلان',
+      'sdRulesBands': '{pro}–100: توصية احترافية. {high}–{below}: مخاطرة عالية. أقل من {high}: غالبًا مضللة.',
+      'sdResultTitle': 'نتيجة التدقيق',
+      'sdScore': 'درجة المصداقية',
+      'sdScoreSpoken': 'درجة المصداقية {score} من 100. {verdict}',
+      'sdVerdictPro': 'إعداد احترافي',
+      'sdVerdictHighRisk': 'مخاطرة عالية: يُنصح بالحذر',
+      'sdVerdictTrap': 'على الأرجح فخ مضلل',
+      'sdLivePill': 'سعر XAU/USD الحالي',
+      'sdRrTitle': 'المخاطرة مقابل العائد (الهدف الأول)',
+      'sdRisk': 'المخاطرة (SL)',
+      'sdReward': 'العائد (TP1)',
+      'sdSl': 'وقف الخسارة',
+      'sdTp1': 'الهدف الأول',
+      'sdRatio': 'المخاطرة : العائد',
+      'sdDeviation': 'الدخول مقابل XAU/USD',
+      'sdPoints': '{n} نقطة',
+      'sdNa': 'غير متاح',
+      'sdFlagsTitle': 'علامات التحذير',
+      'sdNoFlags': 'لم تُكتشف أي علامات تحذير.',
+      'sdSevCritical': 'حرج',
+      'sdSevHigh': 'مخاطرة عالية',
+      'sdSevWarning': 'تحذير',
+      'sdSevInfo': 'ملاحظة',
+      'sdPenaltySpoken': 'خصم {points} نقطة',
+      'sdExplanation': 'الشرح المبني على الأرقام',
+      'sdReadByModel': 'قُرئت بواسطة النموذج',
+      'sdReadByModelNamed': 'قُرئت بواسطة النموذج ({model})',
+      'sdRulesOnly': 'تم التحليل بالقواعد فقط',
+      'sdPriceSource': 'مصدر السعر الحي: {source}',
+      'sdSourceMarket': 'سوق المنصة',
+      'sdSourceMarketAt': 'سوق المنصة ({time})',
+      'sdSourceRequest': 'مُرسل مع الطلب',
+      'sdSourceNone': 'غير متاح (تم تخطي فحص قدم السعر)',
+      'sdDisclaimer': 'تحليل تعليمي للمخاطر فقط وليس نصيحة مالية.',
+      'sdExtracted': 'ما قُرئ من الرسالة',
+      'sdInstrument': 'الأداة',
+      'sdDirection': 'الاتجاه',
+      'sdEntry': 'الدخول',
+      'sdStopLoss': 'وقف الخسارة',
+      'sdTargets': 'الأهداف',
+      'sdHype': 'عبارات مبالغة',
+      'sdOnlyAd': 'مجرد إعلان',
+      'sdYes': 'نعم',
+      'sdNo': 'لا',
+      'sdOpenTrailing': 'مفتوح أو متحرك',
+      'sdDirBuy': 'شراء',
+      'sdDirSell': 'بيع',
+      'sdDirUnknown': 'غير محدد',
+      'sdEntryZone': '{low} إلى {high}',
+      'sdPointScale': '{usd} = {points} نقطة صغيرة ({pips} نقاط).',
+      'sdNotFoundTitle': 'لم يعد هذا الفحص متاحًا',
+      'sdNotFoundBody': 'تُحفظ الفحوص طوال فتح التطبيق فقط.',
+      'sdErrOffline': 'لا يوجد اتصال، ولم تُرسل التوصية. يُرجى التحقق من الاتصال ثم إعادة المحاولة.',
+      'sdErrTimeout': 'استغرق الفحص وقتًا طويلًا. يُرجى إعادة المحاولة.',
+      'sdErrInvalidText': 'يجب أن يكون النص بين 1 و800 حرف وألا يكون فراغات فقط.',
+      'sdErrInvalid': 'رُفض الطلب. يُرجى مراجعة النص ثم إعادة المحاولة.',
+      'sdErrSession': 'انتهت الجلسة. يُرجى تسجيل الدخول من جديد.',
+      'sdErrForbidden': 'لا يتيح هذا الحساب استخدام فحص التوصيات.',
+      'sdErrNotFound': 'فحص التوصيات غير متاح على الخادم حاليًا.',
+      'sdErrConflict': 'تعارض الطلب مع حالة الخادم. يُرجى إعادة المحاولة.',
+      'sdErrRateLimited': 'عدد كبير من الفحوص. يُرجى الانتظار قليلًا.',
+      'sdErrRateLimitedIn': 'عدد كبير من الفحوص. يمكن إعادة المحاولة بعد {seconds} ث.',
+      'sdErrBusy': 'خدمة الفحص مشغولة الآن. يُرجى المحاولة بعد قليل.',
+      'sdErrServer': 'حدث خطأ في الخادم. يُرجى إعادة المحاولة.',
+      'sdErrGeneric': 'تعذّر فحص التوصية. يُرجى إعادة المحاولة.',
     },
   };
+
+  // Follows (mobile prompt 11)
+  String get followFollow => _v('followFollow');
+  String get followFollowing => _v('followFollowing');
+  String followFollowSpoken(String name) => _f('followFollowSpoken', {'name': name});
+  String followFollowingSpoken(String name) => _f('followFollowingSpoken', {'name': name});
+  String get followUnfollowTitle => _v('followUnfollowTitle');
+  String followUnfollowBody(String name) => _f('followUnfollowBody', {'name': name});
+  String get followUnfollowConfirm => _v('followUnfollowConfirm');
+  String get followKeep => _v('followKeep');
+  String get followErrNotFollowable => _v('followErrNotFollowable');
+  String get followErrNotFound => _v('followErrNotFound');
+  String get followErrForbidden => _v('followErrForbidden');
+  String get followErrSession => _v('followErrSession');
+  String get followErrOffline => _v('followErrOffline');
+  String get followErrFailed => _v('followErrFailed');
+  String get followUnavailableTitle => _v('followUnavailableTitle');
+  String get followUnavailableBody => _v('followUnavailableBody');
+  String get followOfflineBody => _v('followOfflineBody');
+  String get followListFollowing => _v('followListFollowing');
+  String get followListFollowers => _v('followListFollowers');
+  String followCountSpoken(String label, String count) => _f('followCountSpoken', {'label': label, 'count': count});
+  String get followOpensList => _v('followOpensList');
+  String get followCountUnknown => _v('followCountUnknown');
+  String get followFollowingEmptyTitle => _v('followFollowingEmptyTitle');
+  String get followFollowingEmptyBody => _v('followFollowingEmptyBody');
+  String get followFollowersEmptyTitle => _v('followFollowersEmptyTitle');
+  String get followFollowersEmptyBody => _v('followFollowersEmptyBody');
+  String followSince(String date) => _f('followSince', {'date': date});
+  String get followListLoadError => _v('followListLoadError');
+  String get followLoadMoreError => _v('followLoadMoreError');
+  String get followProfilePosts => _v('followProfilePosts');
+  String get followProfileFollowers => _v('followProfileFollowers');
+  String followJoined(String date) => _f('followJoined', {'date': date});
+  String get followOwnNote => _v('followOwnNote');
+  String get followViewPlans => _v('followViewPlans');
+  String get followViewPosts => _v('followViewPosts');
+  String followOpenProfile(String name) => _f('followOpenProfile', {'name': name});
+  String get followProfileLoadError => _v('followProfileLoadError');
+  String get followProfileGoneTitle => _v('followProfileGoneTitle');
+  String get followProfileGoneBody => _v('followProfileGoneBody');
+  String get followPostsLocked => _v('followPostsLocked');
+  String get followPostsLoadError => _v('followPostsLoadError');
+  String get postsScopeAll => _v('postsScopeAll');
+  String get postsScopeFollowing => _v('postsScopeFollowing');
+  String get postsFollowingEmptyTitle => _v('postsFollowingEmptyTitle');
+  String get postsFollowingEmptyBody => _v('postsFollowingEmptyBody');
+  String get postsShowAll => _v('postsShowAll');
 
   String _v(String key) {
     return _values[locale.languageCode]?[key] ?? _values['en']![key] ?? key;
@@ -5285,6 +5843,7 @@ class AppLocalizations {
   String get alertResume => _v('alertResume');
   String get alertDelete => _v('alertDelete');
   String get alertDeleted => _v('alertDeleted');
+  String get alertRestoreInexact => _v('alertRestoreInexact');
   String get alertActionFailed => _v('alertActionFailed');
   String get undo => _v('undo');
   String alertRowRises(String price) => _f('alertRowRises', {'price': price});
@@ -5478,6 +6037,24 @@ class AppLocalizations {
   String get sentimentNote => _v('sentimentNote');
   String get newsEmpty => _v('newsEmpty');
   String get newsEmptyBody => _v('newsEmptyBody');
+  String get newsAllSources => _v('newsAllSources');
+  String get newsSourcesFilter => _v('newsSourcesFilter');
+  String get newsSourceEmpty => _v('newsSourceEmpty');
+  String get headlineTitle => _v('headlineTitle');
+  String get headlineHint => _v('headlineHint');
+  String get headlineFieldLabel => _v('headlineFieldLabel');
+  String headlineCounter(String count, String max) => _f('headlineCounter', {'count': count, 'max': max});
+  String headlineTooMany(String max) => _f('headlineTooMany', {'max': max});
+  String headlineTooLong(String line, String max) => _f('headlineTooLong', {'line': line, 'max': max});
+  String get headlineCheck => _v('headlineCheck');
+  String get headlineClear => _v('headlineClear');
+  String get headlinePositive => _v('headlinePositive');
+  String get headlineNegative => _v('headlineNegative');
+  String get headlineNeutral => _v('headlineNeutral');
+  String headlineModel(String model) => _f('headlineModel', {'model': model});
+  String get headlineModelNote => _v('headlineModelNote');
+  String get headlineUnavailable => _v('headlineUnavailable');
+  String get headlineResults => _v('headlineResults');
   String get newsLoadError => _v('newsLoadError');
   String get newsNotFound => _v('newsNotFound');
   String get comments => _v('comments');
@@ -5595,6 +6172,11 @@ class AppLocalizations {
   String get chartStored => _v('chartStored');
   String get chartResultTitle => _v('chartResultTitle');
   String get chartViewAnalysis => _v('chartViewAnalysis');
+  String get chartMore => _v('chartMore');
+  String get chartDelete => _v('chartDelete');
+  String get chartDeleteTitle => _v('chartDeleteTitle');
+  String get chartDeleteBody => _v('chartDeleteBody');
+  String get chartDeleted => _v('chartDeleted');
   String chartAnalysedAt(String time) => _f('chartAnalysedAt', {'time': time});
   String get chartActionWait => _v('chartActionWait');
   String get chartIdeaTitle => _v('chartIdeaTitle');
@@ -5695,6 +6277,16 @@ class AppLocalizations {
   String get postRejected => _v('postRejected');
   String get postGone => _v('postGone');
   String get postNotAllowed => _v('postNotAllowed');
+  String get postEdit => _v('postEdit');
+  String get editPostTitle => _v('editPostTitle');
+  String get postSaveChanges => _v('postSaveChanges');
+  String get postEdited => _v('postEdited');
+  String get postEditSaved => _v('postEditSaved');
+  String get postEditExpired => _v('postEditExpired');
+  String get postEditRejected => _v('postEditRejected');
+  String get postEditOffline => _v('postEditOffline');
+  String get postDiscardEditsTitle => _v('postDiscardEditsTitle');
+  String get postDiscardEditsBody => _v('postDiscardEditsBody');
   String get postsLoadMoreError => _v('postsLoadMoreError');
   String get expertMarketForex => _v('expertMarketForex');
   String get expertMarketGold => _v('expertMarketGold');
@@ -5946,6 +6538,18 @@ class AppLocalizations {
   String get chatDeleteBody => _v('chatDeleteBody');
   String get chatEditExpired => _v('chatEditExpired');
   String get chatActionFailed => _v('chatActionFailed');
+  String get chatOptions => _v('chatOptions');
+  String get chatBlock => _v('chatBlock');
+  String get chatUnblock => _v('chatUnblock');
+  String get chatBlockTitle => _v('chatBlockTitle');
+  String get chatBlockBody => _v('chatBlockBody');
+  String get chatBlockConfirm => _v('chatBlockConfirm');
+  String get chatBlockedByMe => _v('chatBlockedByMe');
+  String get chatBlockedByOther => _v('chatBlockedByOther');
+  String get chatBlockedLabel => _v('chatBlockedLabel');
+  String get chatBlockedDone => _v('chatBlockedDone');
+  String get chatUnblockedDone => _v('chatUnblockedDone');
+  String get chatUnblockNotAllowed => _v('chatUnblockNotAllowed');
   String get chatActionOffline => _v('chatActionOffline');
   String get chatMessageOptions => _v('chatMessageOptions');
   String get chatSubscriberFallback => _v('chatSubscriberFallback');
@@ -6284,6 +6888,9 @@ class AppLocalizations {
   String get coachReport => _v('coachReport');
   String get coachReportByModel => _v('coachReportByModel');
   String get coachReportByTemplate => _v('coachReportByTemplate');
+  String get coachReportRewrite => _v('coachReportRewrite');
+  String get coachReportStillTemplate => _v('coachReportStillTemplate');
+  String get coachReportLimited => _v('coachReportLimited');
   String get coachStrengths => _v('coachStrengths');
   String get coachMistakes => _v('coachMistakes');
   String get coachDrills => _v('coachDrills');
@@ -6447,6 +7054,32 @@ class AppLocalizations {
   String labStatAvgTradeSpoken(String value) => _f('labStatAvgTradeSpoken', {'value': value});
   String labStatDrawdownSpoken(String value) => _f('labStatDrawdownSpoken', {'value': value});
   String labStatProfitFactorSpoken(String value) => _f('labStatProfitFactorSpoken', {'value': value});
+  String get labCompare => _v('labCompare');
+  String labCompareSelected(String count, String max) => _f('labCompareSelected', {'count': count, 'max': max});
+  String get labCompareGo => _v('labCompareGo');
+  String get labCompareHint => _v('labCompareHint');
+  String get labCompareOnlyCompleted => _v('labCompareOnlyCompleted');
+  String get labCompareSelectedSpoken => _v('labCompareSelectedSpoken');
+  String get labCompareTitle => _v('labCompareTitle');
+  String get labCompareMetric => _v('labCompareMetric');
+  String get labCompareStrategy => _v('labCompareStrategy');
+  String get labCompareSettings => _v('labCompareSettings');
+  String get labComparePeriod => _v('labComparePeriod');
+  String get labCompareBest => _v('labCompareBest');
+  String get labCompareNoTrades => _v('labCompareNoTrades');
+  String get labCompareBestNote => _v('labCompareBestNote');
+  String get labCompareChartTitle => _v('labCompareChartTitle');
+  String get labCompareChartHint => _v('labCompareChartHint');
+  String labCompareChartSpoken(String count, String lines) => _f('labCompareChartSpoken', {'count': count, 'lines': lines});
+  String labCompareLineSpoken(String name, String value) => _f('labCompareLineSpoken', {'name': name, 'value': value});
+  String get labCompareNotCompleted => _v('labCompareNotCompleted');
+  String get labCompareNotFound => _v('labCompareNotFound');
+  String get labCompareError => _v('labCompareError');
+  String get labFeatureOff => _v('labFeatureOff');
+  String get labExportCsv => _v('labExportCsv');
+  String get labExportOffline => _v('labExportOffline');
+  String get labExportNotFound => _v('labExportNotFound');
+  String get labExportFailed => _v('labExportFailed');
   String get labEquity => _v('labEquity');
   String labEquitySpoken({required String start, required String startDate, required String end, required String endDate, required String low, required String lowDate, required String high, required String highDate}) =>
       _f('labEquitySpoken', {'start': start, 'startDate': startDate, 'end': end, 'endDate': endDate, 'low': low, 'lowDate': lowDate, 'high': high, 'highDate': highDate});
@@ -6691,6 +7324,29 @@ class AppLocalizations {
   String get sizeDrawdownReached => _v('sizeDrawdownReached');
   String sizeSpoken(String lots, String risk) => _f('sizeSpoken', {'lots': lots, 'risk': risk});
   String get sizeOfflineNoSpec => _v('sizeOfflineNoSpec');
+  String get sizeFromServer => _v('sizeFromServer');
+  String get sizeOfflineEstimate => _v('sizeOfflineEstimate');
+  String get sizeDeviceEstimate => _v('sizeDeviceEstimate');
+  String get sizeServerGuard => _v('sizeServerGuard');
+  String get sizeUnavailableNow => _v('sizeUnavailableNow');
+  String get sizeCheckingServer => _v('sizeCheckingServer');
+  String get riskTemplateStart => _v('riskTemplateStart');
+  String get riskTemplateSheetBody => _v('riskTemplateSheetBody');
+  String get riskTemplateConservative => _v('riskTemplateConservative');
+  String get riskTemplateBalanced => _v('riskTemplateBalanced');
+  String get riskTemplateAggressive => _v('riskTemplateAggressive');
+  String get riskTemplateConfirmTitle => _v('riskTemplateConfirmTitle');
+  String get riskTemplateConfirmKeep => _v('riskTemplateConfirmKeep');
+  String get riskTemplateReplace => _v('riskTemplateReplace');
+  String riskTemplateApplied(String name) => _f('riskTemplateApplied', {'name': name});
+  String riskTemplateValue(String label, String value) => _f('riskTemplateValue', {'label': label, 'value': value});
+  String riskTemplateStopAtr(String multiplier, String length) => _f('riskTemplateStopAtr', {'multiplier': multiplier, 'length': length});
+  String riskTemplateStopPercent(String pct) => _f('riskTemplateStopPercent', {'pct': pct});
+  String riskTemplateStopSwing(String count) => _f('riskTemplateStopSwing', {'count': count});
+  String get riskTemplateStopNone => _v('riskTemplateStopNone');
+  String get riskTemplatesLoadError => _v('riskTemplatesLoadError');
+  String get riskTemplatesOff => _v('riskTemplatesOff');
+  String get riskTemplatesOffline => _v('riskTemplatesOffline');
 
   // R9b: رقم + وحدة (بتنستعمل من UnitText بس)
   String unitUsd(String amount) => _f('unitUsd', {'amount': amount});
@@ -7441,6 +8097,118 @@ class AppLocalizations {
   String get recoFitOpen => _v('recoFitOpen');
   String get recoFromForYou => _v('recoFromForYou');
   String get recoSignalNotInList => _v('recoSignalNotInList');
+
+
+  // ── فحص توصية (signal detector) ─────────────────────────
+  String get sdToolTitle => _v('sdToolTitle');
+  String get sdToolHint => _v('sdToolHint');
+  String get sdOpenHint => _v('sdOpenHint');
+  String get sdTitle => _v('sdTitle');
+  String get sdIntro => _v('sdIntro');
+  String get sdMethodNote => _v('sdMethodNote');
+  String get sdFieldLabel => _v('sdFieldLabel');
+  String get sdFieldNote => _v('sdFieldNote');
+  String sdCounter(String count, String max) => _f('sdCounter', {'count': count, 'max': max});
+  String sdCounterSpoken(String count, String max) => _f('sdCounterSpoken', {'count': count, 'max': max});
+  String sdTooLong(String max) => _f('sdTooLong', {'max': max});
+  String get sdPaste => _v('sdPaste');
+  String get sdPasteEmpty => _v('sdPasteEmpty');
+  String get sdExamples => _v('sdExamples');
+  String get sdExamplesBody => _v('sdExamplesBody');
+  String get sdExPro => _v('sdExPro');
+  String get sdExSlTrap => _v('sdExSlTrap');
+  String get sdExNoStop => _v('sdExNoStop');
+  String get sdExVipAd => _v('sdExVipAd');
+  String sdExProText(String entry, String sl, String tp1, String tp2) => _f('sdExProText', {'entry': entry, 'sl': sl, 'tp1': tp1, 'tp2': tp2});
+  String sdExSlTrapText(String entry, String tp, String sl) => _f('sdExSlTrapText', {'entry': entry, 'tp': tp, 'sl': sl});
+  String sdExNoStopText(String entry, String tp1, String tp2) => _f('sdExNoStopText', {'entry': entry, 'tp1': tp1, 'tp2': tp2});
+  String get sdExVipAdText => _v('sdExVipAdText');
+  String get sdCheck => _v('sdCheck');
+  String get sdChecking => _v('sdChecking');
+  String sdLivePrice(String price) => _f('sdLivePrice', {'price': price});
+  String sdStaleRule(String usd) => _f('sdStaleRule', {'usd': usd});
+  String sdQuotaLeft(String remaining, String limit) => _f('sdQuotaLeft', {'remaining': remaining, 'limit': limit});
+  String sdQuotaNone(String reset) => _f('sdQuotaNone', {'reset': reset});
+  String get sdOfflineLine => _v('sdOfflineLine');
+  String get sdRecentTitle => _v('sdRecentTitle');
+  String get sdRecentNote => _v('sdRecentNote');
+  String sdRecentSpoken(String verdict, String score, String time, String preview) => _f('sdRecentSpoken', {'verdict': verdict, 'score': score, 'time': time, 'preview': preview});
+  String get sdRulesTitle => _v('sdRulesTitle');
+  String get sdRulesMeta => _v('sdRulesMeta');
+  String get sdRuleCol => _v('sdRuleCol');
+  String get sdPointsCol => _v('sdPointsCol');
+  String get sdRuleMissingStop => _v('sdRuleMissingStop');
+  String get sdRuleInverted => _v('sdRuleInverted');
+  String get sdRuleRrTrap => _v('sdRuleRrTrap');
+  String sdRuleWideStop(String points) => _f('sdRuleWideStop', {'points': points});
+  String sdRuleStale(String usd) => _f('sdRuleStale', {'usd': usd});
+  String sdRuleHype(String max) => _f('sdRuleHype', {'max': max});
+  String get sdRuleAd => _v('sdRuleAd');
+  String sdRulesBands(String pro, String high, String below) => _f('sdRulesBands', {'pro': pro, 'high': high, 'below': below});
+  String get sdResultTitle => _v('sdResultTitle');
+  String get sdScore => _v('sdScore');
+  String sdScoreSpoken(String score, String verdict) => _f('sdScoreSpoken', {'score': score, 'verdict': verdict});
+  String get sdVerdictPro => _v('sdVerdictPro');
+  String get sdVerdictHighRisk => _v('sdVerdictHighRisk');
+  String get sdVerdictTrap => _v('sdVerdictTrap');
+  String get sdLivePill => _v('sdLivePill');
+  String get sdRrTitle => _v('sdRrTitle');
+  String get sdRisk => _v('sdRisk');
+  String get sdReward => _v('sdReward');
+  String get sdSl => _v('sdSl');
+  String get sdTp1 => _v('sdTp1');
+  String get sdRatio => _v('sdRatio');
+  String get sdDeviation => _v('sdDeviation');
+  String sdPoints(String n) => _f('sdPoints', {'n': n});
+  String get sdNa => _v('sdNa');
+  String get sdFlagsTitle => _v('sdFlagsTitle');
+  String get sdNoFlags => _v('sdNoFlags');
+  String get sdSevCritical => _v('sdSevCritical');
+  String get sdSevHigh => _v('sdSevHigh');
+  String get sdSevWarning => _v('sdSevWarning');
+  String get sdSevInfo => _v('sdSevInfo');
+  String sdPenaltySpoken(String points) => _f('sdPenaltySpoken', {'points': points});
+  String get sdExplanation => _v('sdExplanation');
+  String get sdReadByModel => _v('sdReadByModel');
+  String sdReadByModelNamed(String model) => _f('sdReadByModelNamed', {'model': model});
+  String get sdRulesOnly => _v('sdRulesOnly');
+  String sdPriceSource(String source) => _f('sdPriceSource', {'source': source});
+  String get sdSourceMarket => _v('sdSourceMarket');
+  String sdSourceMarketAt(String time) => _f('sdSourceMarketAt', {'time': time});
+  String get sdSourceRequest => _v('sdSourceRequest');
+  String get sdSourceNone => _v('sdSourceNone');
+  String get sdDisclaimer => _v('sdDisclaimer');
+  String get sdExtracted => _v('sdExtracted');
+  String get sdInstrument => _v('sdInstrument');
+  String get sdDirection => _v('sdDirection');
+  String get sdEntry => _v('sdEntry');
+  String get sdStopLoss => _v('sdStopLoss');
+  String get sdTargets => _v('sdTargets');
+  String get sdHype => _v('sdHype');
+  String get sdOnlyAd => _v('sdOnlyAd');
+  String get sdYes => _v('sdYes');
+  String get sdNo => _v('sdNo');
+  String get sdOpenTrailing => _v('sdOpenTrailing');
+  String get sdDirBuy => _v('sdDirBuy');
+  String get sdDirSell => _v('sdDirSell');
+  String get sdDirUnknown => _v('sdDirUnknown');
+  String sdEntryZone(String low, String high) => _f('sdEntryZone', {'low': low, 'high': high});
+  String sdPointScale(String usd, String points, String pips) => _f('sdPointScale', {'usd': usd, 'points': points, 'pips': pips});
+  String get sdNotFoundTitle => _v('sdNotFoundTitle');
+  String get sdNotFoundBody => _v('sdNotFoundBody');
+  String get sdErrOffline => _v('sdErrOffline');
+  String get sdErrTimeout => _v('sdErrTimeout');
+  String get sdErrInvalidText => _v('sdErrInvalidText');
+  String get sdErrInvalid => _v('sdErrInvalid');
+  String get sdErrSession => _v('sdErrSession');
+  String get sdErrForbidden => _v('sdErrForbidden');
+  String get sdErrNotFound => _v('sdErrNotFound');
+  String get sdErrConflict => _v('sdErrConflict');
+  String get sdErrRateLimited => _v('sdErrRateLimited');
+  String sdErrRateLimitedIn(String seconds) => _f('sdErrRateLimitedIn', {'seconds': seconds});
+  String get sdErrBusy => _v('sdErrBusy');
+  String get sdErrServer => _v('sdErrServer');
+  String get sdErrGeneric => _v('sdErrGeneric');
 
   /// MOBILE-TRADER-REPORT: نص مفتاح من محرّك تقرير المتداول (`tr.<مجموعة>.<مفتاح>`)
   /// مع متغيّراته؛ null = مفتاح مش معروف (المتّصل بيعرض نص عام، ولا مرة المفتاح).

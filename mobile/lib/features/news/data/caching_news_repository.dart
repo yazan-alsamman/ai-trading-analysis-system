@@ -171,9 +171,12 @@ class CachingNewsRepository with BackgroundCacheWrites implements NewsRepository
   int get maxCommentLength => source.maxCommentLength;
 
   /// الصفحة الأولى بس بتنحفظ؛ بدون اتصال (أو المصدر فشل) → المحفوظة، بدون صفحات كمان
+  ///
+  /// فلتر مصدر ([source] مش null): من المصدر مباشرة، بدون كاش (الكاش لكل المصادر بس)
   @override
-  Future<NewsPage> page({required String languageCode, required int offset}) async {
-    if (offset > 0) return source.page(languageCode: languageCode, offset: offset);
+  Future<NewsPage> page({required String languageCode, required int offset, String? source}) async {
+    if (source != null) return this.source.page(languageCode: languageCode, offset: offset, source: source);
+    if (offset > 0) return this.source.page(languageCode: languageCode, offset: offset);
     final key = articlesKey(languageCode);
     final cacheKey = cacheLanguage(languageCode);
     Future<NewsPage> fromCache(Object error) async {
@@ -185,7 +188,7 @@ class CachingNewsRepository with BackgroundCacheWrites implements NewsRepository
 
     if (isOffline()) return fromCache(const NoSavedDataException());
     try {
-      final first = await source.page(languageCode: languageCode, offset: 0);
+      final first = await this.source.page(languageCode: languageCode, offset: 0);
       savedAt.live([key]);
       writeInBackground(() => cache.saveArticles(cacheKey, first.items, _clock()));
       return first;
@@ -195,6 +198,10 @@ class CachingNewsRepository with BackgroundCacheWrites implements NewsRepository
   }
 
   /// بدون اتصال → من القائمة المحفوظة (نفس المصدر)، وإلا من المصدر
+  /// المصادر ما بتنحفظ: بدون اتصال الفلتر ما بيطلع
+  @override
+  Future<List<NewsSourceOption>> sources() => source.sources();
+
   @override
   Future<NewsArticle?> article(String id, {required String languageCode}) async {
     Future<NewsArticle?> fromCache(Object error) async {

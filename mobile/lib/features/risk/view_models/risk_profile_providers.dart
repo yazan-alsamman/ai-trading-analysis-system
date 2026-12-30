@@ -4,7 +4,9 @@ import '../../../core/database/user_cache_guard.dart';
 import '../../../core/network/api_exception.dart';
 import '../../strategy_lab/view_models/strategy_lab_providers.dart';
 import '../data/risk_profile_repository.dart';
+import '../data/risk_schema_repository.dart';
 import '../models/risk_profile.dart';
+import '../models/risk_templates.dart';
 
 // ═══════════════════════════════════════════════════════════
 // R9: حدود المخاطرة من الخادم، لكل حساب، طول الجلسة (آخر نسخة انحمّلت بتضل
@@ -49,14 +51,23 @@ class RiskProfileNotifier extends AsyncNotifier<RiskProfile> {
 
   /// `PUT` بالقيم الصالحة ([validateRiskLimits]). بلا اتصال = [kRiskOffline] بلا
   /// طلب؛ 422 = [ApiException] (الشاشة بتربطه بالحقل)؛ النجاح بيحدّث الكل.
-  Future<RiskProfile> save(RiskLimitsInput input) async {
+  /// MOBILE-16: [template] = قالب انطبّق بالشاشة (القواعد كاملة بتصير قواعده).
+  Future<RiskProfile> save(RiskLimitsInput input, {RiskTemplate? template}) async {
     if (!_online) throw kRiskOffline;
     final base = state.valueOrNull;
     if (base == null) throw StateError('risk profile not loaded');
-    final saved = await _repo.save(input.toPutBody(base));
+    final saved = await _repo.save(input.toPutBody(base, template: template));
     state = AsyncData(saved);
     return saved;
   }
 }
 
 final riskProfileProvider = AsyncNotifierProvider<RiskProfileNotifier, RiskProfile>(RiskProfileNotifier.new);
+
+/// MOBILE-16: القوالب من `GET /risk/schema` (القيم من الخادم بس). بلا اتصال =
+/// [kRiskOffline] بلا طلب؛ رجوع الاتصال = طلب جديد.
+final riskTemplatesProvider = FutureProvider.autoDispose<RiskTemplates>((ref) {
+  ref.watch(cacheOwnerProvider);
+  if (!ref.watch(labConnectionProvider.select((c) => c.online))) throw kRiskOffline;
+  return ref.watch(riskSchemaRepositoryProvider).templates();
+});

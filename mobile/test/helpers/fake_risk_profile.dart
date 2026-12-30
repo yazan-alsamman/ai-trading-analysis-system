@@ -6,8 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trading_app/core/data/json.dart';
 import 'package:trading_app/core/network/api_exception.dart';
 import 'package:trading_app/features/risk/data/risk_profile_repository.dart';
+import 'package:trading_app/features/risk/data/risk_schema_repository.dart';
 import 'package:trading_app/features/risk/models/position_size.dart';
 import 'package:trading_app/features/risk/models/risk_profile.dart';
+import 'package:trading_app/features/risk/models/risk_templates.dart';
 
 /// The normalised `balanced` config (as `trading_backtest.validate_risk_config` returns it)
 Map<String, Object?> balancedConfig({double riskPct = 1, double? daily, double? drawdown}) => {
@@ -131,13 +133,17 @@ class FakeRiskProfileServer implements RiskProfileRepository {
       nextSaveError = null;
       throw e;
     }
-    final config = body['config'] as Map<String, Object?>;
+    // MOBILE-16: `{template}` = قواعد القالب كاملة (الخادم بيحفظ اسمه)
+    final template = body['template'] as String?;
+    final config = template != null
+        ? Map<String, Object?>.from(riskTemplatesJson()['templates']![template]!)
+        : body['config'] as Map<String, Object?>;
     final guards = config['guards'] as Map?;
     profile = riskProfileJson(
       accountSize: (body['account_size'] as num).toDouble(),
       currency: body['quote_currency'] as String,
       leverage: (body['leverage'] as num).toDouble(),
-      template: null,
+      template: template,
       config: {
         ...config,
         'guards': {...?guards},
@@ -145,5 +151,55 @@ class FakeRiskProfileServer implements RiskProfileRepository {
       updatedAt: '2026-12-13T11:${(writes.length).toString().padLeft(2, '0')}:00Z',
     );
     return RiskProfile.fromJson(Json(profile))!;
+  }
+}
+
+// ── MOBILE-16: `GET /risk/schema` ───────────────────────────────
+
+/// The normalised templates (`trading_backtest.TEMPLATES` through `validate_risk_config`)
+Map<String, Map<String, Map<String, Object?>>> riskTemplatesJson() => {
+      'templates': {
+        'aggressive': {
+          ...balancedConfig(riskPct: 2),
+          'stop': {'type': 'atr', 'length': 14, 'multiplier': 1.5},
+          'trailing': {'type': 'atr', 'length': 14, 'multiplier': 3.0},
+          'take_profit': null,
+        },
+        'conservative': {
+          ...balancedConfig(riskPct: 0.5, drawdown: 10),
+          'take_profit': {
+            'type': 'r_multiple',
+            'levels': [
+              {'r': 2.0, 'close_pct': 100.0},
+            ],
+          },
+        },
+        'balanced': balancedConfig(),
+      },
+    };
+
+Map<String, Object?> riskSchemaJson() => {
+      'json_schema': const {'type': 'object'},
+      ...riskTemplatesJson(),
+      'default_template': 'balanced',
+    };
+
+/// The fake `testScope` uses
+final testRiskSchemaServerProvider = Provider<FakeRiskSchemaServer>((ref) => FakeRiskSchemaServer());
+
+Override riskSchemaOverride(FakeRiskSchemaServer server) => testRiskSchemaServerProvider.overrideWithValue(server);
+
+class FakeRiskSchemaServer implements RiskSchemaRepository {
+  FakeRiskSchemaServer({Map<String, Object?>? schema}) : schema = schema ?? riskSchemaJson();
+
+  Map<String, Object?> schema;
+  int reads = 0;
+  ApiException? error;
+
+  @override
+  Future<RiskTemplates> templates() async {
+    reads++;
+    if (error case final e?) throw e;
+    return RiskTemplates.fromJson(Json(schema))!;
   }
 }

@@ -28,8 +28,10 @@ class PostCard extends ConsumerWidget {
     required this.onLike,
     required this.onComments,
     this.onSymbol,
+    this.onEdit,
     this.onDelete,
     this.onReport,
+    this.onAuthor,
   });
 
   final Post post;
@@ -37,11 +39,17 @@ class PostCard extends ConsumerWidget {
   final VoidCallback onComments;
   final ValueChanged<String>? onSymbol;
 
+  /// null = مش منشورك. "Edit" بيبيّن بس خلال أول 24 ساعة ([Post.canEditAt])
+  final VoidCallback? onEdit;
+
   /// null = مش منشورك
   final VoidCallback? onDelete;
 
   /// null = منشورك (ما بتبلّغ عن حالك)
   final VoidCallback? onReport;
+
+  /// Prompt 11: الصورة / الاسم → ملف الكاتب العام (null = مش قابل للضغط)
+  final VoidCallback? onAuthor;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -50,6 +58,7 @@ class PostCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final now = ref.watch(clockProvider).valueOrNull ?? DateTime.now();
     final author = post.isOwn ? l10n.commentAuthorYou : post.authorName;
+    final edit = post.canEditAt(now) ? onEdit : null;
 
     return Semantics(
       container: true,
@@ -74,39 +83,68 @@ class PostCard extends ConsumerWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _Avatar(name: author, own: post.isOwn),
-                        const SizedBox(width: AppSpacing.sm),
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // عقدة وحدة: "Lina, Expert" (الاسم والشارة سوا)
-                              Semantics(
-                                container: true,
-                                label: authorSemanticsLabel(l10n, author, post.authorRole),
-                                excludeSemantics: true,
-                                child: Wrap(
-                                  spacing: AppSpacing.xs,
-                                  runSpacing: AppSpacing.xxs,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  children: [
-                                    Text(author, style: text.titleSmall),
-                                    if (AuthorRoleBadge.shows(post.authorRole)) AuthorRoleBadge(role: post.authorRole),
-                                  ],
+                          // Prompt 11: الصورة والاسم بيفتحوا ملف الكاتب العام
+                          child: _AuthorTap(
+                            onTap: onAuthor,
+                            semanticLabel: l10n.followOpenProfile(post.authorName),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _Avatar(name: author, own: post.isOwn),
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      // عقدة وحدة: "Lina, Expert" (الاسم والشارة سوا)
+                                      Semantics(
+                                        container: true,
+                                        label: authorSemanticsLabel(l10n, author, post.authorRole),
+                                        excludeSemantics: true,
+                                        child: Wrap(
+                                          spacing: AppSpacing.xs,
+                                          runSpacing: AppSpacing.xxs,
+                                          crossAxisAlignment: WrapCrossAlignment.center,
+                                          children: [
+                                            Text(author, style: text.titleSmall),
+                                            if (AuthorRoleBadge.shows(post.authorRole))
+                                              AuthorRoleBadge(role: post.authorRole),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(height: AppSpacing.xxs / 2),
+                                      Text(
+                                        post.isEdited
+                                            ? '${relativeTime(l10n, post.createdAt, now)} ${l10n.postEdited}'
+                                            : relativeTime(l10n, post.createdAt, now),
+                                        style: text.bodySmall,
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(relativeTime(l10n, post.createdAt, now), style: text.bodySmall),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                        if (onDelete != null || onReport != null)
+                        if (edit != null || onDelete != null || onReport != null)
                           PopupMenuButton<VoidCallback>(
                             useRootNavigator: true,
                             tooltip: l10n.postOptions,
                             icon: Icon(Icons.more_vert_rounded, color: c.fg3),
                             onSelected: (action) => action(),
                             itemBuilder: (context) => [
+                              if (edit != null)
+                                PopupMenuItem(
+                                  value: edit,
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.edit_outlined, size: AppSizes.iconMd, color: c.fg2),
+                                      const SizedBox(width: AppSpacing.sm),
+                                      Flexible(child: Text(l10n.postEdit)),
+                                    ],
+                                  ),
+                                ),
                               if (onDelete case final delete?)
                                 PopupMenuItem(
                                   value: delete,
@@ -299,6 +337,29 @@ class _PostBodyState extends State<_PostBody> {
           child: Text(_expanded ? l10n.postShowLess : l10n.postReadMore),
         ),
       ],
+    );
+  }
+}
+
+/// منطقة الكاتب (الصورة + الاسم): ضغطة بتفتح ملفه العام (≥ 48)، وزر للقارئ
+class _AuthorTap extends StatelessWidget {
+  const _AuthorTap({required this.onTap, required this.semanticLabel, required this.child});
+
+  final VoidCallback? onTap;
+  final String semanticLabel;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (onTap == null) return child;
+    return Semantics(
+      button: true,
+      hint: semanticLabel,
+      child: InkWell(
+        borderRadius: AppRadii.card,
+        onTap: onTap,
+        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: AppSizes.minTap), child: child),
+      ),
     );
   }
 }

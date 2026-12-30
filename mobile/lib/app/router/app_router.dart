@@ -11,6 +11,8 @@ import '../../features/calendar/views/calendar_screen.dart';
 import '../../features/volatility/views/volatility_screen.dart';
 import '../../features/assistant/views/assistant_screen.dart';
 import '../../features/assistant/views/chart_analysis_screen.dart';
+import '../../features/signal_detector/views/signal_check_result_screen.dart';
+import '../../features/signal_detector/views/signal_detector_screen.dart';
 import '../../features/auth/auth_state.dart';
 import '../../features/auth/view_models/auth_view_models.dart' show OtpPurpose;
 import '../../features/auth/views/login_code_screen.dart';
@@ -25,6 +27,9 @@ import '../../features/community/views/expert_chat_screen.dart';
 import '../../features/community/views/expert_dashboard_screen.dart';
 import '../../features/community/views/expert_subscribers_screen.dart';
 import '../../features/community/views/expert_detail_screen.dart';
+import '../../features/follows/models/follow_models.dart';
+import '../../features/follows/views/follow_list_screen.dart';
+import '../../features/follows/views/public_profile_screen.dart';
 import '../../features/help/views/help_about_screen.dart';
 import '../../features/help/views/legal_screen.dart';
 import '../../features/home/views/home_screen.dart';
@@ -34,6 +39,7 @@ import '../../features/coach/views/coach_session_screen.dart';
 import '../../features/paper/views/paper_screen.dart';
 import '../../features/triad/views/triad_screen.dart';
 import '../../features/triad/views/triad_setup_screen.dart';
+import '../../features/strategy_lab/views/backtest_compare_screen.dart';
 import '../../features/strategy_lab/views/backtest_result_screen.dart';
 import '../../features/strategy_lab/views/custom_strategy_editor_screen.dart';
 import '../../features/strategy_lab/views/strategy_lab_screen.dart';
@@ -265,6 +271,12 @@ List<RouteBase> _routes({required bool debugTools}) => [
                     builder: (context, state) => const StrategyLabScreen(),
                     routes: [
                       GoRoute(
+                        path: 'compare',
+                        builder: (context, state) => BacktestCompareScreen(
+                          ids: (state.uri.queryParameters['ids'] ?? '').split(',').where((id) => id.isNotEmpty).toList(),
+                        ),
+                      ),
+                      GoRoute(
                         path: 'backtests/:backtestId',
                         builder: (context, state) => BacktestResultScreen(backtestId: state.pathParameters['backtestId']!),
                       ),
@@ -309,6 +321,17 @@ List<RouteBase> _routes({required bool debugTools}) => [
                     path: 'chart-analysis/:id',
                     builder: (context, state) => ChartAnalysisScreen(analysisId: state.pathParameters['id']!),
                   ),
+                  // فحص مصداقية توصية + نتيجة فحص من الجلسة
+                  GoRoute(
+                    path: 'signal-check',
+                    builder: (context, state) => const SignalDetectorScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':id',
+                        builder: (context, state) => SignalCheckResultScreen(checkId: state.pathParameters['id']!),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ],
@@ -348,6 +371,8 @@ List<RouteBase> _routes({required bool debugTools}) => [
                   ),
                   // R6c: الخبير بيفتح ملفه من Experts → لوحته
                   _expertDashboardRoute(),
+                  // Prompt 11: ملف عام
+                  _userProfileRoute(),
                 ],
               ),
             ],
@@ -360,6 +385,16 @@ List<RouteBase> _routes({required bool debugTools}) => [
                 routes: [
                   GoRoute(path: 'edit', builder: (context, state) => const EditProfileScreen()),
                   GoRoute(path: 'security', builder: (context, state) => const SecurityScreen()),
+                  // Prompt 11: ملف عام + "أتابعهم" / "يتابعونني"
+                  _userProfileRoute(),
+                  GoRoute(
+                    path: 'follows/:kind',
+                    builder: (context, state) {
+                      final kind = FollowListKind.fromPath(state.pathParameters['kind']);
+                      if (kind == null) return UnknownRouteScreen(routeName: state.uri.toString());
+                      return FollowListScreen(kind: kind);
+                    },
+                  ),
                   _expertDashboardRoute(),
                   // R9: مجموعة "Trading" بـ Profile (USER DECISION 2026-12-13)
                   GoRoute(path: 'risk-limits', builder: (context, state) => const RiskLimitsScreen()),
@@ -413,6 +448,12 @@ GoRoute _expertDashboardRoute() => GoRoute(
           ),
         ),
       ],
+    );
+
+/// Prompt 11: ملف عام (`users/:id`) بفرعي Community / Profile
+GoRoute _userProfileRoute() => GoRoute(
+      path: 'users/:id',
+      builder: (context, state) => PublicProfileScreen(userId: state.pathParameters['id']!),
     );
 
 /// MOBILE-AI-TRADES: "صفقات الذكاء الاصطناعي التي أخذتها" (`ai-trades`) بفرعي Signals /

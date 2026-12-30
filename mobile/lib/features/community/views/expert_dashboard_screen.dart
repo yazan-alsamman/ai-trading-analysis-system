@@ -329,6 +329,7 @@ class ConversationRow extends ConsumerWidget {
       name,
       if (last != null) last,
       if (time != null) time,
+      if (conv.blocked) l10n.chatBlockedLabel,
       if (conv.unread > 0) l10n.dashUnread(conv.unread),
     ].join('. ');
     return AppCard(
@@ -352,6 +353,7 @@ class ConversationRow extends ConsumerWidget {
                     children: [
                       Text(name, style: text.titleSmall!.copyWith(color: c.fg)),
                       if (time != null) Text(time, style: text.bodySmall),
+                      if (conv.blocked) const _BlockedLabel(),
                     ],
                   ),
                   if (last != null) ...[
@@ -373,6 +375,35 @@ class ConversationRow extends ConsumerWidget {
               const SizedBox(width: AppSpacing.xs),
               UnreadBadge(count: conv.unread),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "محظورة" صغيرة بسطر المحادثة (نفس شكل شارات الأدوار)
+class _BlockedLabel extends StatelessWidget {
+  const _BlockedLabel();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return DecoratedBox(
+      decoration: BoxDecoration(color: c.inset, borderRadius: AppRadii.badge, border: Border.all(color: c.lineStrong)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.block_rounded, size: AppSizes.iconSm, color: c.fg2),
+            const SizedBox(width: AppSpacing.xxs),
+            Flexible(
+              child: Text(
+                AppLocalizations.of(context)!.chatBlockedLabel,
+                style: context.textTheme.labelSmall!.copyWith(color: c.fg2),
+              ),
+            ),
           ],
         ),
       ),

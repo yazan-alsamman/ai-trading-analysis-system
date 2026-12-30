@@ -179,17 +179,16 @@ void main() {
     AlertsViewModel vm() => c.read(alertsViewModelProvider.notifier);
     PriceAlert byId(String id) => c.read(alertsViewModelProvider).requireValue.firstWhere((a) => a.id == id);
 
-    test('Undo of a delete restores the previous state (paused / expired), not a fresh Active', () async {
+    test('Undo of a delete restores a paused alert as paused; an expired one cannot come back as it was', () async {
       await setUpWith([
         alertOf('p', status: AlertStatus.paused),
         alertOf('e', status: AlertStatus.expired, expiresAt: kTestNow.subtract(const Duration(days: 1))),
       ]);
-      for (final id in ['p', 'e']) {
-        final before = byId(id);
-        final removed = await vm().remove(id);
-        await vm().undoRemove(removed!);
-        expect(byId(id), before);
-      }
+      final before = byId('p');
+      expect(await vm().undoRemove((await vm().remove('p'))!), isTrue);
+      expect(byId('p'), before);
+      expect(await vm().undoRemove((await vm().remove('e'))!), isFalse);
+      expect(c.read(alertsViewModelProvider).requireValue.where((a) => a.id == 'e'), isEmpty);
     });
 
     test('Set again: a new Active alert, the triggered one stays in History', () async {
@@ -292,15 +291,15 @@ void main() {
       expect(find.textContaining('Triggered at 2400.55'), findsOneWidget);
     });
 
-    testWidgets('delete from History + Undo brings it back Triggered (not a fresh Active)', (tester) async {
+    testWidgets('delete from History + Undo: a triggered alert cannot come back as it was (never a fresh Active)', (tester) async {
       await pumpAlerts(tester);
       await tester.drag(find.textContaining('XAU/USD · Rises to 2400.00'), const Offset(-600, 0));
       await tester.pumpAndSettle();
       expect(find.textContaining('XAU/USD · Rises to 2400.00'), findsNothing);
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Triggered at 2400.55'), findsOneWidget);
-      expect(find.text('Alerts · 2'), findsOneWidget);
+      expect(find.text("Couldn't restore the alert as it was."), findsOneWidget);
+      expect(find.textContaining('XAU/USD · Rises to 2400.00'), findsNothing);
     });
 
     testWidgets('only History left: the Active heading says there are none', (tester) async {

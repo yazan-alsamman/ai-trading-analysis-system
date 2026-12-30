@@ -170,3 +170,19 @@ final class NewsFeed {
         language: language,
       );
 }
+
+/// مصدر أخبار للفلتر (`SourceRead`): [key] بيروح لـ `GET /news?source=`،
+/// و[name] بينعرض كما رجع من الخادم
+@immutable
+final class NewsSourceOption {
+  const NewsSourceOption({required this.key, required this.name});
+
+  final String key;
+  final String name;
+
+  @override
+  bool operator ==(Object other) => other is NewsSourceOption && other.key == key && other.name == name;
+
+  @override
+  int get hashCode => Object.hash(key, name);
+}

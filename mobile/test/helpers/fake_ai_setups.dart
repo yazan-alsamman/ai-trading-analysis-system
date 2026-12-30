@@ -321,6 +321,9 @@ final class FakeAiSetupsServer {
   /// Holds the next follow PUT / DELETE until completed (optimistic UI checks)
   Completer<void>? holdFollow;
 
+  /// MOBILE-16: `/size` waits for this (the device preview shows meanwhile)
+  Completer<void>? holdSize;
+
   /// B10: setup_id → state for take / untake (default ARMED)
   final Map<String, String> setupStates;
 
@@ -418,6 +421,7 @@ final class FakeAiSetupsServer {
       });
     }
     if (path.endsWith('/size')) {
+      if (holdSize case final hold?) await hold.future;
       return sizeReply ?? const FakeReply(409, {'detail': 'The setup has no prices'});
     }
     if (path.endsWith('/explanation')) {

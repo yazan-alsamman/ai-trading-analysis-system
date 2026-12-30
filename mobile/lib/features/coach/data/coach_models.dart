@@ -417,7 +417,8 @@ final class CoachReport {
   final List<(String, String)> mistakes;
   final List<String> drills;
 
-  /// true = من النموذج، false = من القالب
+  /// true = من النموذج (`source: model`)، false = من القالب (`source: template`):
+  /// بس هون بيبيّن "إعادة كتابة التقرير"
   final bool fromModel;
 
   static List<String> _strings(Object? v) => [

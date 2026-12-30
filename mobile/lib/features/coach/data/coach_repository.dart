@@ -34,6 +34,11 @@ abstract interface class CoachRepository {
   Future<CoachSession> closePosition(String id, int positionId, {double? lots});
   Future<CoachSession> finish(String id);
   Future<CoachSession> abandon(String id);
+
+  /// `POST /me/sim/sessions/{id}/report`: النموذج بيكتب التقرير من جديد (لما
+  /// الأول طلع من القالب). بيرجّع الجلسة مع التقرير الجديد (ممكن يرجع قالب
+  /// إذا النموذج ما ردّ). 409 `not_finished`، 429، 503.
+  Future<CoachSession> regenerateReport(String id);
 }
 
 final class ApiCoachRepository implements CoachRepository {
@@ -109,6 +114,11 @@ final class ApiCoachRepository implements CoachRepository {
 
   @override
   Future<CoachSession> abandon(String id) => _client.post('${_path(id)}/abandon', decode: _session);
+
+  /// نفس مهلة الإنهاء (النموذج بيكتب التقرير)
+  @override
+  Future<CoachSession> regenerateReport(String id) =>
+      _client.post('${_path(id)}/report', options: _long, decode: _session);
 }
 
 final coachRepositoryProvider = Provider<CoachRepository>((ref) => ApiCoachRepository(ref.watch(apiClientProvider)));

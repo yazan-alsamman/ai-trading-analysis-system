@@ -5,6 +5,7 @@ import '../../../core/data/app_lifecycle.dart';
 import '../../../core/data/deferred_commits.dart';
 import '../../../core/data/low_data_mode.dart';
 import '../../../core/data/network_status.dart';
+import '../../../core/network/api_exception.dart';
 import '../data/posts_repository.dart';
 import '../models/post.dart';
 
@@ -69,9 +70,11 @@ final class PostsFeed {
 ///   (H5b): أول تحميل بيطلع حالة "offline"، وبيرجع يحمّل لحالو.
 class PostsViewModel extends AsyncNotifier<PostsFeed> {
   var _generation = 0;
+  var _scope = PostsScope.all;
   final Set<String> _liking = {};
   final Set<String> _reporting = {};
   bool _creating = false;
+  final Set<String> _editing = {};
   final DeferredCommits _pendingDeletes = DeferredCommits();
 
   /// مكان كل منشور محذوف لسّا ما انبعت (للـ Undo)
@@ -82,6 +85,8 @@ class PostsViewModel extends AsyncNotifier<PostsFeed> {
   @override
   Future<PostsFeed> build() async {
     final repo = ref.watch(postsRepositoryProvider);
+    // نطاق الـ feed ("الكل" / "من أتابعهم"): تبديله = تحميل من جديد
+    _scope = ref.watch(postsScopeProvider);
     // H5b: بالـ Low data mode بيستنّى لحد ما تبويب Community يبيّن
     reloadWhenBackOnline(
       ref,
@@ -96,7 +101,7 @@ class PostsViewModel extends AsyncNotifier<PostsFeed> {
     ref.onDispose(_pendingDeletes.commitAll);
     ++_generation;
     _requireOnline();
-    final page = await repo.page(offset: 0);
+    final page = await repo.page(offset: 0, scope: _scope);
     return PostsFeed(items: _visible(page.items), hasMore: page.hasMore, nextOffset: page.nextOffset);
   }
 
@@ -109,7 +114,7 @@ class PostsViewModel extends AsyncNotifier<PostsFeed> {
   Future<void> refresh() async {
     _requireOnline();
     final generation = ++_generation;
-    final page = await _repo.page(offset: 0);
+    final page = await _repo.page(offset: 0, scope: _scope);
     if (generation != _generation) return;
     state = AsyncData(PostsFeed(
       items: _visible(page.items),
@@ -130,7 +135,7 @@ class PostsViewModel extends AsyncNotifier<PostsFeed> {
       _requireOnline();
       var offset = feed.nextOffset;
       for (var attempt = 0; attempt < 3; attempt++) {
-        final page = await _repo.page(offset: offset);
+        final page = await _repo.page(offset: offset, scope: _scope);
         if (generation != _generation) return;
         final current = state.valueOrNull ?? feed;
         final ids = {for (final p in current.items) p.id};
@@ -175,6 +180,33 @@ class PostsViewModel extends AsyncNotifier<PostsFeed> {
       return true;
     } finally {
       _creating = false;
+    }
+  }
+
+  /// تعديل منشورك: [changes] بس. فاضي = ما في طلب (بيرجّع المنشور كما هو).
+  /// النجاح بيبدّل المنشور بالـ feed (وبيحافظ عـ "Reported" المحلي). 403 (انتهت
+  /// المدة / مخفي) = `canEdit` بيصير false فالبند بيختفي، والخطأ بيوصل للمنادي.
+  /// null = مش موجود / مش إلك / في تعديل جاري. بدون اتصال: [PostsOfflineException].
+  Future<Post?> edit(String postId, PostChanges changes) async {
+    final post = _find(postId);
+    if (post == null || !post.isOwn || _editing.contains(postId)) return null;
+    if (changes.isEmpty) return post;
+    _requireOnline();
+    _editing.add(postId);
+    try {
+      final updated = await _repo.update(postId, changes);
+      final current = _find(postId);
+      final merged = updated.copyWith(reportedByMe: current?.reportedByMe ?? post.reportedByMe);
+      if (current != null) _replace(merged);
+      return merged;
+    } on ApiException catch (e) {
+      if (e.kind == ApiErrorKind.forbidden) {
+        final current = _find(postId);
+        if (current != null) _replace(current.copyWith(canEdit: false));
+      }
+      rethrow;
+    } finally {
+      _editing.remove(postId);
     }
   }
 
@@ -277,6 +309,9 @@ class PostsViewModel extends AsyncNotifier<PostsFeed> {
     state = AsyncData(feed.copyWith(items: [for (final p in feed.items) p.id == post.id ? post : p]));
   }
 }
+
+/// نطاق الـ feed المختار: بالذاكرة بس لهالجلسة (ما في تخزين). الافتراضي "الكل".
+final postsScopeProvider = StateProvider<PostsScope>((ref) => PostsScope.all);
 
 final postsViewModelProvider = AsyncNotifierProvider<PostsViewModel, PostsFeed>(PostsViewModel.new);
 

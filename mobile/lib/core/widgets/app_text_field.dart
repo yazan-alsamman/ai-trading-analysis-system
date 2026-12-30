@@ -28,6 +28,8 @@ class AppTextField extends StatefulWidget {
     this.maxLines = 1,
     this.textCapitalization = TextCapitalization.none,
     this.maxLength,
+    this.minLines,
+    this.textDirection,
   });
 
   final String label;
@@ -49,6 +51,12 @@ class AppTextField extends StatefulWidget {
 
   /// حدّ الأحرف (مع عدّاد تحت الحقل)
   final int? maxLength;
+
+  /// حقل متعدد الأسطر: أقل عدد أسطر ظاهرة (null = سطر واحد ويكبر)
+  final int? minLines;
+
+  /// اتجاه النص المكتوب (null = اتجاه الشاشة)
+  final TextDirection? textDirection;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -107,10 +115,13 @@ class _AppTextFieldState extends State<AppTextField> {
               onChanged: widget.onChanged,
               onFieldSubmitted: widget.onSubmitted,
               maxLines: widget.obscure ? 1 : widget.maxLines,
+              minLines: widget.obscure ? null : widget.minLines,
+              textDirection: widget.textDirection,
               style: context.textTheme.bodyLarge,
               decoration: InputDecoration(
                 hintText: widget.hint,
-                hintMaxLines: 3,
+                // حقل متعدد الأسطر: التلميح بياخد مساحة الحقل كلها
+                hintMaxLines: widget.minLines == null ? 3 : widget.maxLines,
                 helperText: widget.helper,
                 helperMaxLines: 3,
                 errorText: widget.errorText,

@@ -30,6 +30,10 @@ abstract interface class ChartAnalysisRepository {
   /// الأحدث أول) لنفس الصورة ([sha256]) ونفس اللغة، انعمل من [since] وطالع.
   /// null = ما في (أو السجل ما انقرا: المتّصل بيبعت نفس البايتات من جديد).
   Future<ChartAnalysisResult?> recentFor({required String sha256, required String language, required DateTime since});
+
+  /// `DELETE /analysis/chart-image/{id}` (204). 404 = انحذف أصلًا (نفس النتيجة).
+  /// الحصة ما بترجع. بيرمي [ApiException] (offline، 401، 403، 429، 503...).
+  Future<void> delete(String id);
 }
 
 final class ApiChartAnalysisRepository implements ChartAnalysisRepository {
@@ -103,6 +107,15 @@ final class ApiChartAnalysisRepository implements ChartAnalysisRepository {
     } on ApiException catch (e) {
       if (e.kind == ApiErrorKind.notFound) return null;
       throw chartFailureFrom(e);
+    }
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    try {
+      await _client.delete<void>('$path/${Uri.encodeComponent(id)}', decode: (_) {});
+    } on ApiException catch (e) {
+      if (e.kind != ApiErrorKind.notFound) rethrow;
     }
   }
 

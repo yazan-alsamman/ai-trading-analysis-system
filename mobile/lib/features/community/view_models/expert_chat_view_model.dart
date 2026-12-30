@@ -46,7 +46,7 @@ enum ChatAccess { open, readOnly, locked }
 /// نتيجة "Send" / "Try again": [accepted] = الحقل بيفضى؛ غير هيك المسودة بتضل
 enum ChatSendResult { accepted, ignored, offline, locked }
 
-/// نتيجة تعديل / حذف
+/// نتيجة تعديل / حذف / حظر / إلغاء حظر
 enum ChatActionResult { done, offline, notAllowed, failed }
 
 @immutable
@@ -410,10 +410,12 @@ class ExpertChatViewModel extends AutoDisposeFamilyAsyncNotifier<ExpertChatState
         final sent = await _repo.send(conversation, body: pending.body, clientId: pending.clientId!);
         if (token != null && _token == token) _merge([sent.keepingClientId(pending.clientId)]);
       } on ChatAccessDeniedException {
-        // الاشتراك خلص بالنص: للقراءة بس، ورسالتك "Not sent"
+        // الاشتراك خلص بالنص، أو المحادثة انحظرت: للقراءة بس، ورسالتك "Not sent".
+        // الـ 403 ما بيقول ليش: المحادثة بتنقرا من جديد (بانر "محظورة" إذا انحظرت)
         if (token != null && _token == token) {
           _markFailed(pending.clientId!);
           _toReadOnly();
+          _reloadConversation(conversation.id);
         }
       } on Object {
         if (token != null && _token == token) _markFailed(pending.clientId!);
@@ -422,6 +424,74 @@ class ExpertChatViewModel extends AutoDisposeFamilyAsyncNotifier<ExpertChatState
       }
     }();
     _deliveries.add(delivery);
+  }
+
+  /// `GET /conversations/{id}` بعد 403: الحالة الحقيقية (محظورة / الاشتراك خلص).
+  /// فشل = بتضل للقراءة بس.
+  void _reloadConversation(String conversationId) {
+    final token = _token;
+    _repo.conversation(conversationId).then((fresh) {
+      if (fresh != null && token != null && _token == token) _applyConversation(fresh);
+    }, onError: (Object _) {});
+  }
+
+  /// محادثة جديدة من الخادم (حظر / إلغاء / إعادة قراءة): الوصول من `can_send`،
+  /// و"Read" ما بيرجع لورا
+  void _applyConversation(ChatConversation fresh) {
+    final current = state.valueOrNull;
+    final old = current?.conversation;
+    if (current == null || old == null || current.access == ChatAccess.locked) return;
+    final readAt = old.otherLastReadAt;
+    final merged = readAt != null && (fresh.otherLastReadAt == null || fresh.otherLastReadAt!.isBefore(readAt))
+        ? fresh.copyWith(otherLastReadAt: readAt)
+        : fresh;
+    state = AsyncData(current.copyWith(
+      conversation: merged,
+      access: merged.canSend ? ChatAccess.open : ChatAccess.readOnly,
+      otherTyping: merged.blocked ? false : null,
+    ));
+    if (ref.exists(expertConversationsProvider)) {
+      ref.read(expertConversationsProvider.notifier).replaceLocally(merged);
+    }
+  }
+
+  // ── حظر ───────────────────────────────────────────────────
+
+  /// حظر المحادثة (بعد التأكيد بالشاشة). محظورة أصلًا = ما في طلب.
+  Future<ChatActionResult> block() => _setBlocked(true);
+
+  /// إلغاء الحظر: إنت يلي حظرت بس. الطرف التاني حظر = [ChatActionResult.notAllowed]
+  /// بلا طلب؛ الخادم رفض (403) = المحادثة بتنقرا من جديد.
+  Future<ChatActionResult> unblock() => _setBlocked(false);
+
+  bool _blocking = false;
+
+  Future<ChatActionResult> _setBlocked(bool on) async {
+    final current = state.valueOrNull;
+    final conversation = current?.conversation;
+    if (current == null || conversation == null || current.access == ChatAccess.locked) return ChatActionResult.failed;
+    if (conversation.myRole == ChatRole.admin) return ChatActionResult.notAllowed;
+    if (on && conversation.blocked) return conversation.blockedByMe ? ChatActionResult.done : ChatActionResult.notAllowed;
+    if (!on && !conversation.blocked) return ChatActionResult.done;
+    if (!on && !conversation.blockedByMe) return ChatActionResult.notAllowed;
+    if (_blocking) return ChatActionResult.failed;
+    if (_offline) return ChatActionResult.offline;
+    final token = _token;
+    _blocking = true;
+    try {
+      final fresh = on ? await _repo.block(conversation.id) : await _repo.unblock(conversation.id);
+      if (token != null && _token == token) _applyConversation(fresh);
+      return ChatActionResult.done;
+    } on ChatAccessDeniedException {
+      if (token != null && _token == token) _reloadConversation(conversation.id);
+      return ChatActionResult.notAllowed;
+    } on ApiException catch (e) {
+      return e.isOffline ? ChatActionResult.offline : ChatActionResult.failed;
+    } catch (_) {
+      return ChatActionResult.failed;
+    } finally {
+      _blocking = false;
+    }
   }
 
   void _toReadOnly() {

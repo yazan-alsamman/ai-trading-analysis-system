@@ -23,6 +23,8 @@ import '../models/chat_message.dart';
 // - `POST /conversations/{id}/messages {body, client_id}` (نفس `client_id` = نفس
 //   الرسالة، 200)؛ `PATCH /messages/{id} {body}` (15 دقيقة)؛ `DELETE /messages/{id}`
 //   (tombstone)؛ `POST /conversations/{id}/read {message_id?}`.
+// - `POST /conversations/{id}/block` · `/unblock` → `ConversationRead` (أي طرف بيحظر؛
+//   يلي حظر بس بيلغي، غيره 403). الإرسال لمحادثة محظورة = 403 بلا `detail.code`.
 // - أي 403 = [ChatAccessDeniedException] (مقفولة / للقراءة بس)، ولا مرة crash.
 // المحادثة المحاكاة (ردود جاهزة) انحذفت من lib/ (R6c).
 
@@ -55,6 +57,12 @@ abstract interface class ExpertChatRepository {
 
   /// بيحرّك مؤشر قراءتك (لـ [messageId] أو لهلق)
   Future<void> markRead(String conversationId, {String? messageId});
+
+  /// حظر المحادثة (أي طرف) → المحادثة بعد الحظر
+  Future<ChatConversation> block(String conversationId);
+
+  /// إلغاء الحظر (يلي حظر بس؛ غيره [ChatAccessDeniedException]) → المحادثة بعده
+  Future<ChatConversation> unblock(String conversationId);
 }
 
 /// `ConversationRead` → domain (null لو ناقص)
@@ -81,6 +89,8 @@ ChatConversation? chatConversationFromJson(Json json) {
     lastMessageSenderId: last?.string('sender_id'),
     lastMessageAt: json.dateTime('last_message_at') ?? last?.dateTime('created_at'),
     otherLastReadAt: json.dateTime('other_last_read_at'),
+    blocked: json.string('status') == 'blocked',
+    blockedByMe: json.string('status') == 'blocked' && (json.boolean('blocked_by_me') ?? false),
   );
 }
 
@@ -202,6 +212,18 @@ final class ApiExpertChatRepository implements ExpertChatRepository {
         '/conversations/${_seg(conversationId)}/read',
         body: {if (messageId != null) 'message_id': messageId},
         decode: (_) {},
+      ));
+
+  @override
+  Future<ChatConversation> block(String conversationId) => _guard(() => _client.post<ChatConversation>(
+        '/conversations/${_seg(conversationId)}/block',
+        decode: _conversation,
+      ));
+
+  @override
+  Future<ChatConversation> unblock(String conversationId) => _guard(() => _client.post<ChatConversation>(
+        '/conversations/${_seg(conversationId)}/unblock',
+        decode: _conversation,
       ));
 }
 

@@ -357,10 +357,16 @@ final class AiSizeReady extends AiSizeResult {
 /// الخادم رفض (4xx): رسالته كما هي ([message] ممكن null)، و[needsRiskProfile] =
 /// ملف المخاطرة ناقص (422) → تلميح الإعدادات
 final class AiSizeUnavailable extends AiSizeResult {
-  const AiSizeUnavailable({this.message, this.needsRiskProfile = false});
+  const AiSizeUnavailable({this.message, this.needsRiskProfile = false, this.statusCode, this.code});
 
   final String? message;
   final bool needsRiskProfile;
+
+  /// رمز حالة الخادم (409 / 403 / 404 / 422...)
+  final int? statusCode;
+
+  /// `detail.code` إذا موجود
+  final String? code;
 }
 
 final aiSetupSizeProvider = FutureProvider.autoDispose.family<AiSizeResult, String>((ref, setupId) async {
@@ -372,7 +378,12 @@ final aiSetupSizeProvider = FutureProvider.autoDispose.family<AiSizeResult, Stri
   } on ApiException catch (e) {
     final status = e.statusCode ?? 0;
     if (e.isOffline || status >= 500 || status == 0 || status == 401 || status == 429) rethrow;
-    return AiSizeUnavailable(message: e.message, needsRiskProfile: status == 422 || e.kind == ApiErrorKind.validation);
+    return AiSizeUnavailable(
+      message: e.message,
+      needsRiskProfile: status == 422 || e.kind == ApiErrorKind.validation,
+      statusCode: e.statusCode,
+      code: e.code,
+    );
   }
 });
 
