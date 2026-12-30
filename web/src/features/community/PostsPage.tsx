@@ -272,6 +272,11 @@ export function PostsPage() {
     <div className="flex flex-col gap-4">
       <Composer onPublished={(post) => res.setData((list) => [post, ...(list ?? [])])} />
       {isApi && (
+        <Link to="/community/people" className="self-start text-sm font-medium text-fg underline underline-offset-2">
+          Find people to follow
+        </Link>
+      )}
+      {isApi && (
         <SegmentedControl
           label="Show posts from"
           value={scope}

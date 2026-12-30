@@ -299,15 +299,22 @@ describe('API adapter request shapes (verified contract)', () => {
   });
 
   it('saving the risk profile preserves the rest of the server config', async () => {
+    const trader = { style: 'intraday_balanced', tp_preference: 'balanced', risk_tolerance: 'medium', risk_pct: 1, daily_loss_limit_pct: 3, max_net_dir_risk_pct: 4.5, max_sl_pct_accept: 1.6, notify_mode: 'matched_only', notify_open_updates: true, min_fit_score: 65, preferred_pillars: [], onboarding_completed: false, account_size: 10000, quote_currency: 'USDT', leverage: 100, is_micro_account: false, micro_graduation_pct: 100, updated_at: null };
     const current = { account_size: 10000, quote_currency: 'USD', config: { stop: { type: 'atr' }, fee_bps: 10, sizing: { mode: 'risk', risk_pct: 1, max_position_pct: 100 }, guards: { cooldown_bars: 0, max_daily_loss_pct: null } }, template: 'balanced', updated_at: '2026-10-18T10:00:00Z' };
     const fetchMock = route({
       'GET /api/v1/me/risk-profile': () => json(200, current),
       'PUT /api/v1/me/risk-profile': (init) => json(200, { ...current, ...(JSON.parse(String(init.body)) as object), template: null }),
+      'GET /api/v1/apex/trader-profile': () => json(200, trader),
+      'PUT /api/v1/apex/trader-profile': (init) => json(200, { ...trader, ...(JSON.parse(String(init.body)) as object) }),
     });
     vi.stubGlobal('fetch', fetchMock);
     const saved = await services().riskProfile.save({ capital: 25000, currency: 'USD', riskPerTradePct: 0.5, dailyLossLimitPct: 3 });
     const put = JSON.parse(String((fetchMock.mock.calls[1] as [string, RequestInit])[1].body)) as { config: Record<string, unknown> };
     expect(put.config).toEqual({ stop: { type: 'atr' }, fee_bps: 10, sizing: { mode: 'risk', risk_pct: 0.5, max_position_pct: 100 }, guards: { cooldown_bars: 0, max_daily_loss_pct: 3 } });
+    // Signals are sized from the trader profile, so it gets the same values and keeps its other choices.
+    const traderPut = JSON.parse(String((fetchMock.mock.calls[3] as [string, RequestInit])[1].body)) as Record<string, unknown>;
+    expect(traderPut).toMatchObject({ risk_pct: 0.5, daily_loss_limit_pct: 3, account_size: 25000, notify_mode: 'matched_only', onboarding_completed: true });
+    expect(traderPut).not.toHaveProperty('updated_at');
     expect(saved).toMatchObject({ capital: 25000, riskPerTradePct: 0.5, dailyLossLimitPct: 3 });
   });
 

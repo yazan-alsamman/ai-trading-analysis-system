@@ -22,15 +22,15 @@ import { StrategyFromText } from '@/features/apex/StrategyFromText';
 
 const SECTIONS = [
   { value: 'mine', label: 'My strategies' },
-  { value: 'catalog', label: 'Catalog' },
-  { value: 'custom', label: 'Custom' },
-  { value: 'describe', label: 'Describe with AI' },
-  { value: 'community', label: 'Community' },
-  { value: 'plans', label: 'Signal plans' },
+  { value: 'library', label: 'Library' },
+  { value: 'build', label: 'Build' },
   { value: 'indicators', label: 'Indicators' },
 ] as const;
 type Section = (typeof SECTIONS)[number]['value'];
-const isSection = (v: string | null): v is Section => SECTIONS.some((s) => s.value === v);
+
+/** Sections that were joined into another one; links and bookmarks to them still work. */
+const JOINED: Record<string, Section> = { catalog: 'library', community: 'library', custom: 'build', describe: 'build', plans: 'mine' };
+const sectionFor = (v: string | null): Section => SECTIONS.find((s) => s.value === v)?.value ?? JOINED[v ?? ''] ?? 'mine';
 
 /**
  * The backend's rule-based strategy engine: platform strategies, the user's
@@ -44,7 +44,7 @@ export function StrategiesPage() {
   const { notify } = useToast();
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab');
-  const section: Section = isSection(tab) ? tab : 'mine';
+  const section = sectionFor(tab);
 
   const catalog = useResource('strategies:catalog', (signal) => services.strategies.catalog({ signal }));
   const instruments = useResource('instruments:all', (signal) => services.instruments.list({ signal }));
@@ -82,7 +82,7 @@ export function StrategiesPage() {
       <PageHeader
         title="Strategies"
         meta={services.source === 'api' && <SourceTag kind="live" />}
-        description="Rule-based strategies evaluated by the server on closed bars. Activate them on an instrument, build your own, and preview their signals on past candles. These are rules, not AI predictions, and they never place trades."
+        description="Fixed rules checked on every closed bar. They notify you; they never place trades."
       />
       <div className="overflow-x-auto">
         <SegmentedControl
@@ -109,16 +109,16 @@ export function StrategiesPage() {
       )}
       {section === 'mine' && <RecommendationsPanel />}
       {section === 'mine' && <StrategySignalsPanel />}
-      {section === 'describe' && <StrategyFromText onSaved={custom.reload} />}
-      {section === 'catalog' && (
+      {section === 'build' && <StrategyFromText onSaved={custom.reload} />}
+      {section === 'library' && (
         <CatalogSection
           catalog={catalog}
           onPreview={(d) => openPreview({ key: d.key, title: d.title, params: d.params })}
           onActivate={(d) => openActivate({ strategyKey: d.key })}
         />
       )}
-      {section === 'custom' && <CustomSection custom={custom} onPreview={previewCustom} />}
-      {section === 'community' && (
+      {section === 'build' && <CustomSection custom={custom} onPreview={previewCustom} />}
+      {section === 'library' && (
         <PublicSection
           onCloned={(s) =>
             custom.setData((list = []) => [
@@ -139,7 +139,7 @@ export function StrategiesPage() {
           }
         />
       )}
-      {section === 'plans' && <SignalPlansSection catalog={catalogList} custom={customList} instruments={instruments.data} />}
+      {section === 'mine' && <SignalPlansSection catalog={catalogList} custom={customList} instruments={instruments.data} />}
       {section === 'indicators' && <IndicatorLabSection instruments={instruments.data} />}
 
       {instruments.data && (

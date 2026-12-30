@@ -7,7 +7,8 @@ import { DemoPlanChip } from '@/features/membership/PlanGate';
 import { MarketSessions } from './MarketSessions';
 import { useAuth, useServices } from '@/app/contexts';
 import { hasExpertStudio } from '@/domain/user';
-import { ADMIN_NAV, EXPERT_STUDIO_NAV, isNavActive, navGroupsFor, SETTINGS_NAV, type NavItem } from './navigation';
+import { useUiLang } from '@/features/apex/useUiLang';
+import { ADMIN_NAV, EXPERT_STUDIO_NAV, isNavActive, navGroupsFor, navLabel, SETTINGS_NAV, type NavItem } from './navigation';
 
 function Shortcut({ keys }: { keys: string }) {
   return (
@@ -24,13 +25,15 @@ function Shortcut({ keys }: { keys: string }) {
 function NavEntry({ item, collapsed, onNavigate }: { item: NavItem; collapsed: boolean; onNavigate: (() => void) | undefined }) {
   const Icon = item.icon;
   const isActive = isNavActive(item, useLocation().pathname);
+  const { source } = useServices();
+  const label = navLabel(item.label, useUiLang()[0], source);
   return (
     <li>
       <Link
         to={item.to}
         aria-current={isActive ? 'page' : undefined}
         onClick={onNavigate}
-        title={collapsed ? `${item.label} (${item.shortcut.toUpperCase()})` : undefined}
+        title={collapsed ? `${label} (${item.shortcut.toUpperCase()})` : undefined}
         className={cn(
           'group relative flex h-8 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors duration-150',
           isActive ? 'bg-selected font-medium text-fg shadow-[inset_0_0_0_1px_var(--line-strong)]' : 'text-fg-2 hover:bg-hover hover:text-fg',
@@ -39,7 +42,7 @@ function NavEntry({ item, collapsed, onNavigate }: { item: NavItem; collapsed: b
       >
         {isActive && <span aria-hidden className="absolute top-2 bottom-2 -left-2 w-[3px] rounded-full bg-accent" />}
         <Icon aria-hidden className={cn('size-4 shrink-0', isActive && 'text-accent')} />
-        <span className={cn(collapsed && 'sr-only')}>{item.label}</span>
+        <span className={cn(collapsed && 'sr-only')}>{label}</span>
         {!collapsed && <Shortcut keys={item.shortcut} />}
       </Link>
     </li>

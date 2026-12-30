@@ -11,13 +11,16 @@ import { ROLE_LABELS } from '@/domain/user';
 import { useNow, useOnlineStatus } from '@/hooks/useEnvironment';
 import { cn } from '@/lib/cn';
 import { formatClock } from '@/lib/format';
-import { breadcrumbFor } from './navigation';
+import { LanguageSwitch } from '@/features/apex/apexUi';
+import { useUiLang } from '@/features/apex/useUiLang';
+import { breadcrumbFor, navLabel } from './navigation';
 import { NotificationCenter } from './NotificationCenter';
 
 function Breadcrumb() {
   const { pathname } = useLocation();
   const { source } = useServices();
-  const crumbs = breadcrumbFor(pathname, source);
+  const [lang] = useUiLang();
+  const crumbs = breadcrumbFor(pathname, source).map((c) => navLabel(c, lang, source));
   return (
     <nav aria-label="Breadcrumb" className="hidden min-w-0 md:block">
       <ol className="flex items-center gap-1 text-sm">
@@ -184,6 +187,8 @@ export function TopBar({ onOpenMenu, onOpenSearch, onShowShortcuts }: { onOpenMe
   const { resolvedTheme, setTheme } = usePreferences();
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
+  const { source } = useServices();
+  const [lang, setLang] = useUiLang();
   return (
     <header className="flex h-[var(--topbar-h)] shrink-0 items-center gap-2 border-b border-line bg-surface px-3 sm:gap-3 sm:px-4">
       {/* Wrappers own responsive display so it never fights a component's own display class. */}
@@ -215,6 +220,7 @@ export function TopBar({ onOpenMenu, onOpenSearch, onShowShortcuts }: { onOpenMe
         </div>
         <MarketStatus />
         <DemoPill />
+        {source === 'api' && <LanguageSwitch lang={lang} onChange={setLang} />}
         <NotificationCenter />
         <IconButton
           icon={resolvedTheme === 'dark' ? Sun : Moon}

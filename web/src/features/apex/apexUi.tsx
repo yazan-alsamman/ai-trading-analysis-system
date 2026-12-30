@@ -2,7 +2,6 @@ import { Lock, TrendingDown, TrendingUp } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
-import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { cn } from '@/lib/cn';
 import type { UiLang } from './apexText';
 
@@ -27,16 +26,16 @@ export function SideBadge({ direction, lang }: { direction: string; lang: UiLang
 }
 
 export function LanguageSwitch({ lang, onChange }: { lang: UiLang; onChange: (lang: UiLang) => void }) {
+  const ar = lang === 'ar';
   return (
-    <SegmentedControl
-      label="Language"
-      value={lang}
-      options={[
-        { value: 'ar', label: 'العربية' },
-        { value: 'en', label: 'EN' },
-      ]}
-      onChange={onChange}
-    />
+    <button
+      type="button"
+      lang={ar ? 'en' : 'ar'}
+      onClick={() => onChange(ar ? 'en' : 'ar')}
+      className="inline-flex h-8 shrink-0 items-center rounded-md px-2 text-sm font-medium text-fg-2 hover:bg-hover hover:text-fg"
+    >
+      {ar ? 'English' : 'العربية'}
+    </button>
   );
 }
 

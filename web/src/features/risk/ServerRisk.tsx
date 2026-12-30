@@ -1,55 +1,54 @@
 import { CloudCheck, Server } from 'lucide-react';
 import { useState } from 'react';
-import { usePreferences, useServices } from '@/app/contexts';
+import { useServices, useToast } from '@/app/contexts';
 import { Button } from '@/components/ui/Button';
 import { SourceTag } from '@/components/ui/SourceTag';
 import type { Instrument } from '@/domain/instruments';
 import type { Timeframe } from '@/domain/market';
-import { ACCOUNT_CURRENCIES, type AccountCurrency, type RiskProfile, type TradeRisk } from '@/domain/risk';
-import { useResource } from '@/hooks/useResource';
+import type { RiskProfile, TradeRisk } from '@/domain/risk';
 import { formatMoney, formatNumber, formatPct } from '@/lib/format';
 import { userMessage } from '@/services/errors';
-import type { ServerPositionPlan } from '@/services/types';
-import { profilesMatch } from './serverProfile';
+import type { ServerPositionPlan, ServerRiskProfile } from '@/services/types';
+import { accountCurrency } from './serverProfile';
 
-/**
- * Backend mode: the risk profile also lives on the server. When it differs from
- * this browser's, the user decides — values are never overwritten silently.
- */
-export function ServerProfileBanner() {
-  const services = useServices();
-  const { prefs, setRiskProfile } = usePreferences();
-  const res = useResource('server-risk-profile', (signal) => services.riskProfile.get({ signal }));
-  const server = res.data;
-  if (!server || profilesMatch(prefs.riskProfile, server)) return null;
-  // The browser profile only supports its own account currencies (crypto accounts such as USDT are not offered).
-  const currencyOk = (ACCOUNT_CURRENCIES as readonly string[]).includes(server.currency);
+/** Two different balances were entered, here and on the account (another device or the app). The person picks one. */
+export function ProfileConflict({ local, server, onUseServer, onKeepLocal }: { local: RiskProfile; server: ServerRiskProfile; onUseServer: () => void; onKeepLocal: () => Promise<void> }) {
+  const { notify } = useToast();
+  const [busy, setBusy] = useState(false);
+  const currency = accountCurrency(server.currency);
+  const keep = async () => {
+    setBusy(true);
+    try {
+      await onKeepLocal();
+      notify('Saved to your account.', 'success');
+    } catch (e) {
+      notify(userMessage(e), 'danger');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const summary = (capital: string, riskPct: number | null, daily: number | null) =>
+    `${capital}${riskPct !== null ? `, ${formatPct(riskPct)} per trade` : ''}${daily !== null ? `, ${formatPct(daily)} daily limit` : ''}`;
 
   return (
     <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border border-info/40 bg-info-soft px-4 py-3 text-sm">
       <Server aria-hidden className="size-4 shrink-0 text-info" />
       <p className="min-w-0 flex-1 text-fg-2">
-        Your <span className="font-medium text-fg">server</span> risk profile differs from this browser’s:{' '}
-        <span className="num text-fg">{currencyOk ? formatMoney(server.capital, server.currency) : `${formatNumber(server.capital, 2)} ${server.currency}`}</span>
-        {server.riskPerTradePct !== null && <> at {formatPct(server.riskPerTradePct)} per trade</>}
-        {server.dailyLossLimitPct !== null && <>, daily limit {formatPct(server.dailyLossLimitPct)}</>}.
+        Signals are sized with <span className="num text-fg">{summary(currency ? formatMoney(server.capital, currency) : `${formatNumber(server.capital, 2)} ${server.currency}`, server.riskPerTradePct, server.dailyLossLimitPct)}</span>
+        . This page has <span className="num text-fg">{summary(formatMoney(local.capital ?? 0, local.currency), local.maxRiskPerTradePct, local.dailyLossLimitPct)}</span>. Which one is right?
       </p>
-      {currencyOk && (
-        <Button
-          size="sm"
-          onClick={() =>
-            setRiskProfile({
-              ...prefs.riskProfile,
-              capital: server.capital,
-              currency: server.currency as AccountCurrency,
-              ...(server.riskPerTradePct !== null ? { maxRiskPerTradePct: server.riskPerTradePct } : {}),
-              ...(server.dailyLossLimitPct !== null ? { dailyLossLimitPct: server.dailyLossLimitPct } : {}),
-            })
-          }
-        >
-          Use server values
-        </Button>
-      )}
+      <div className="flex flex-wrap gap-2">
+        {currency && (
+          <Button size="sm" onClick={onUseServer}>
+            Use the signals’ values
+          </Button>
+        )}
+        {local.capital !== null && (
+          <Button size="sm" onClick={keep} loading={busy}>
+            Use this page’s values
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

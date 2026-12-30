@@ -7,7 +7,6 @@ import { PageHeader } from '@/components/ui/Panel';
 import { EMPTY_CONTEXT, type QuestionFocus } from '@/domain/assistant';
 import { isInstrumentSymbol, type InstrumentSymbol } from '@/domain/instruments';
 import { strategyTitle } from '@/features/apex/apexText';
-import { LanguageSwitch } from '@/features/apex/apexUi';
 import { useUiLang } from '@/features/apex/useUiLang';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useResource } from '@/hooks/useResource';
@@ -19,7 +18,7 @@ export function LiveAssistantPage() {
   const services = useServices();
   const { timeZone } = usePreferences();
   const [params, setParams] = useSearchParams();
-  const [lang, setLang] = useUiLang();
+  const [lang] = useUiLang();
   const ar = lang === 'ar';
   const setupId = params.get('apex_setup_id');
   const price = Number(params.get('what_if_price'));
@@ -61,7 +60,7 @@ export function LiveAssistantPage() {
   return (
     <div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col gap-4 px-4 py-5 sm:px-6">
       <div dir={ar ? 'rtl' : 'ltr'} className="flex flex-col gap-3">
-        <PageHeader title={ar ? 'المساعد' : 'Assistant'} actions={<LanguageSwitch lang={lang} onChange={setLang} />} />
+        <PageHeader title={ar ? 'المساعد' : 'Assistant'} />
         {setup.data && (
           <p className="flex items-center gap-2 text-sm text-fg-2">
             {ar ? 'السؤال عن:' : 'Asking about:'}

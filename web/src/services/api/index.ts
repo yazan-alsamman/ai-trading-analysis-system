@@ -40,6 +40,7 @@ import { apiCoachService } from './coachApi';
 import { apiMarketContextService } from './extrasApi';
 import { apiSocialService } from './socialApi';
 import { apiSignalDetectorService } from './signalDetectorApi';
+import { traderUpdate, type ApexTraderProfile } from '@/domain/apex';
 import { apiApexService } from './apexApi';
 
 /**
@@ -201,6 +202,9 @@ function apiAuthService(http: HttpClient): Services['auth'] {
   };
 }
 
+/** The balance the server starts every account with (risk_service.DEFAULT_ACCOUNT_SIZE). */
+const SERVER_DEFAULT_BALANCE = 10_000;
+
 /** risk config paths the web client edits; everything else in the server config is preserved. */
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const obj = (v: unknown): Record<string, unknown> => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
@@ -230,11 +234,14 @@ export function createApiServices(cfg: AppConfig, store: SessionStore, onUnautho
   };
 
   const rawRiskProfile = (signal?: AbortSignal) => http.request('GET', endpoints.risk.profile, { schema: RiskProfileRead, ...(signal ? { signal } : {}) });
-  const toServerRisk = (r: z.infer<typeof RiskProfileRead>) => ({
+  const apex = apiApexService(http, socket);
+  /** Signals are sized with the trader profile's percentages, so those are the ones shown. */
+  const toServerRisk = (r: z.infer<typeof RiskProfileRead>, trader: ApexTraderProfile) => ({
     capital: r.account_size,
     currency: r.quote_currency,
-    riskPerTradePct: num(obj(r.config.sizing).risk_pct),
-    dailyLossLimitPct: num(obj(r.config.guards).max_daily_loss_pct),
+    riskPerTradePct: num(trader.risk_pct),
+    dailyLossLimitPct: num(trader.daily_loss_limit_pct),
+    isDefault: !trader.onboarding_completed && r.account_size === SERVER_DEFAULT_BALANCE,
     template: r.template,
     updatedAt: Date.parse(r.updated_at) || 0,
   });
@@ -394,7 +401,11 @@ export function createApiServices(cfg: AppConfig, store: SessionStore, onUnautho
       },
     },
     riskProfile: {
-      get: async (o) => toServerRisk(await rawRiskProfile(o?.signal)),
+      get: async (o) => {
+        // One after the other: both create the account's row on first use.
+        const raw = await rawRiskProfile(o?.signal);
+        return toServerRisk(raw, await apex.getTraderProfile(o));
+      },
       save: async ({ capital, currency, riskPerTradePct, dailyLossLimitPct }) => {
         const current = await rawRiskProfile();
         const config = {
@@ -402,7 +413,12 @@ export function createApiServices(cfg: AppConfig, store: SessionStore, onUnautho
           sizing: { ...obj(current.config.sizing), risk_pct: riskPerTradePct },
           guards: { ...obj(current.config.guards), max_daily_loss_pct: dailyLossLimitPct },
         };
-        return toServerRisk(await http.request('PUT', endpoints.risk.profile, { body: { account_size: capital, quote_currency: currency, config }, schema: RiskProfileRead }));
+        const raw = await http.request('PUT', endpoints.risk.profile, { body: { account_size: capital, quote_currency: currency, config }, schema: RiskProfileRead });
+        const trader = await apex.getTraderProfile();
+        return toServerRisk(
+          raw,
+          await apex.saveTraderProfile({ ...traderUpdate(trader), risk_pct: riskPerTradePct, daily_loss_limit_pct: dailyLossLimitPct, account_size: capital, onboarding_completed: true }),
+        );
       },
       positionSize: async ({ symbol, timeframe, side, entry, stop, capital, riskPct }: { symbol: InstrumentSymbol; timeframe: Timeframe; side: 'buy' | 'sell'; entry: number; stop: number; capital: number; riskPct: number }, o) => {
         const inst = await registry.require(symbol);
@@ -441,7 +457,7 @@ export function createApiServices(cfg: AppConfig, store: SessionStore, onUnautho
     social: apiSocialService(http),
     expertStudio: apiExpertStudio(http),
     apiKeys: apiKeyService(http),
-    apex: apiApexService(http, socket),
+    apex,
   };
 }
 

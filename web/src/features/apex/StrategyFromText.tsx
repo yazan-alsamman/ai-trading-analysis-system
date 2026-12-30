@@ -8,14 +8,13 @@ import { Field, Textarea } from '@/components/ui/Form';
 import { Panel } from '@/components/ui/Panel';
 import type { StrategyFromTextResult } from '@/domain/apex';
 import { userMessage } from '@/services/errors';
-import { LanguageSwitch } from './apexUi';
 import { useUiLang } from './useUiLang';
 
 /** Plain text → a validated custom strategy the user can save and backtest. */
 export function StrategyFromText({ onSaved }: { onSaved?: () => void }) {
   const services = useServices();
   const { notify } = useToast();
-  const [lang, setLang] = useUiLang();
+  const [lang] = useUiLang();
   const isAr = lang === 'ar';
   const [builderPrompt, setBuilderPrompt] = useState('');
   const [builderLoading, setBuilderLoading] = useState(false);
@@ -50,7 +49,7 @@ export function StrategyFromText({ onSaved }: { onSaved?: () => void }) {
 
   return (
     <div dir={isAr ? 'rtl' : 'ltr'}>
-      <Panel title={isAr ? 'استراتيجية من وصفك' : 'Strategy from your words'} actions={<LanguageSwitch lang={lang} onChange={setLang} />}>
+      <Panel title={isAr ? 'استراتيجية من وصفك' : 'Strategy from your words'}>
             <div className="flex flex-col gap-4">
               <p className="text-sm text-fg-2">
                 {isAr

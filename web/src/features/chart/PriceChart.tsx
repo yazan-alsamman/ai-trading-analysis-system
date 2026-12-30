@@ -37,6 +37,15 @@ const RIGHT_SPACE = 16;
 type LineKey = Exclude<keyof IndicatorData, never>;
 type IndicatorSeriesMap = Partial<Record<'volume' | LineKey, ISeriesApi<SeriesType>>>;
 
+/** A price to mark on the chart, such as a signal's entry, stop or target. */
+export interface ChartLevel {
+  price: number;
+  kind: 'entry' | 'stop' | 'target';
+  title: string;
+}
+
+const NO_LEVELS: readonly ChartLevel[] = [];
+
 export interface PriceChartProps {
   instrument: Instrument;
   timeframe: Timeframe;
@@ -46,6 +55,8 @@ export interface PriceChartProps {
   /** Detected opportunity to draw (zones + levels). */
   opportunity: Opportunity | null;
   showForecast: boolean;
+  /** Prices of open signals. Keep the array stable between renders. */
+  levels?: readonly ChartLevel[];
   timeZone: string;
   theme: 'dark' | 'light';
   volumeKind: VolumeKind;
@@ -91,7 +102,7 @@ function tickFormatter(timeZone: string) {
 }
 
 function PriceChartImpl(props: PriceChartProps) {
-  const { instrument, timeframe, candles, chartType, indicators, opportunity, showForecast, timeZone, theme, volumeKind, provenance } = props;
+  const { instrument, timeframe, candles, chartType, indicators, opportunity, showForecast, timeZone, theme, volumeKind, provenance, levels = NO_LEVELS } = props;
   const precision = instrument.pricePrecision;
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -101,6 +112,8 @@ function PriceChartImpl(props: PriceChartProps) {
   const forecastRef = useRef<ISeriesApi<'Line'> | null>(null);
   const priceLinesRef = useRef<{ series: ISeriesApi<SeriesType>; lines: IPriceLine[] } | null>(null);
   const [overlay] = useState(() => new OpportunityOverlay());
+  const levelsRef = useRef(levels);
+  levelsRef.current = levels;
   const extraRangeRef = useRef<{ min: number; max: number } | null>(null);
   const fullSyncRef = useRef(true);
   const syncedRef = useRef({ key: '', length: 0, rangeKey: '' });
@@ -209,8 +222,10 @@ function PriceChartImpl(props: PriceChartProps) {
     const autoscaleInfoProvider = (original: () => AutoscaleInfo | null): AutoscaleInfo | null => {
       const res = original();
       const extra = extraRangeRef.current;
-      if (!res?.priceRange || !extra) return res;
-      return { ...res, priceRange: { minValue: Math.min(res.priceRange.minValue, extra.min), maxValue: Math.max(res.priceRange.maxValue, extra.max) } };
+      // Keep the plan and the open signals' stop and target in view, not only the candles.
+      const prices = [...(extra ? [extra.min, extra.max] : []), ...levelsRef.current.map((l) => l.price)];
+      if (!res?.priceRange || prices.length === 0) return res;
+      return { ...res, priceRange: { minValue: Math.min(res.priceRange.minValue, ...prices), maxValue: Math.max(res.priceRange.maxValue, ...prices) } };
     };
     const common = { priceFormat, autoscaleInfoProvider, title: '' };
 
@@ -404,6 +419,20 @@ function PriceChartImpl(props: PriceChartProps) {
     }
   }, [opportunity, showForecast, palette, lastTime, overlay, precision, chartType]);
 
+  /* ------------------------------------------------ open signal levels */
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main || !palette) return;
+    const color = { entry: palette.accent, stop: palette.down, target: palette.up };
+    const lines = levels.map((l) =>
+      main.createPriceLine({ price: l.price, color: color[l.kind], title: l.title, lineStyle: LineStyle.Dashed, lineWidth: 1, axisLabelVisible: true }),
+    );
+    return () => {
+      // The series may already be gone (chart type or theme changed); its lines went with it.
+      if (mainRef.current === main) for (const l of lines) main.removePriceLine(l);
+    };
+  }, [levels, palette, precision, chartType]);
+
   /* ------------------------------------------------------ view controls */
   const zoom = (factor: number) => {
     const scale = chartRef.current?.timeScale();
@@ -429,10 +458,11 @@ function PriceChartImpl(props: PriceChartProps) {
         `AI opportunity ${opportunity.direction}, probability ${formatPercent(opportunity.probability)}, entry ${formatPrice(zoneMid(opportunity.entryZone), precision)}, stop-loss ${formatPrice(zoneMid(opportunity.stopLossZone), precision)}, take-profit ${formatPrice(zoneMid(opportunity.takeProfitZone), precision)}.`,
       );
     }
+    for (const l of levels) parts.push(`${l.title}: ${formatPrice(l.price, precision)}.`);
     return parts.join(' ');
     // Summary only needs to change when the last bar or the analysis changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lastTime, candles.length, chartType, instrument, timeframe, opportunity, timeZone, provenance]);
+  }, [lastTime, candles.length, chartType, instrument, timeframe, opportunity, timeZone, provenance, levels]);
 
   return (
     // A labelled group, not role="img": the canvas area contains the library's

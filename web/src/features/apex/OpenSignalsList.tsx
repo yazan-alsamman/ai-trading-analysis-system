@@ -6,6 +6,7 @@ import type { Resource } from '@/hooks/useResource';
 import { formatNumber } from '@/lib/format';
 import { strategyTitle, type UiLang } from './apexText';
 import { Num, SideBadge } from './apexUi';
+import { firstTarget } from './signalLevels';
 
 interface Props {
   open: Resource<ApexOpenPage>;
@@ -30,7 +31,6 @@ function Level({ label, value, className }: { label: string; value: number | nul
 
 function Row({ setup, lang }: { setup: ApexSetup; lang: UiLang }) {
   const ar = lang === 'ar';
-  const target = setup.multi_tp?.options?.[setup.personal_plan?.recommended_tp_choice ?? setup.multi_tp.official_choice];
   return (
     <li>
       <Link to="/signals" className="flex flex-col gap-2 px-4 py-3 hover:bg-hover">
@@ -48,7 +48,7 @@ function Row({ setup, lang }: { setup: ApexSetup; lang: UiLang }) {
           <dl className="grid grid-cols-3 gap-3 text-fg">
             <Level label={ar ? 'الدخول' : 'Entry'} value={setup.entry_price} />
             <Level label={ar ? 'الوقف' : 'Stop'} value={setup.current_sl} className="text-down" />
-            <Level label={ar ? 'الهدف' : 'Target'} value={target?.tp1_price ?? setup.partial_tp1_price ?? setup.tp_price} className="text-up" />
+            <Level label={ar ? 'الهدف' : 'Target'} value={firstTarget(setup)} className="text-up" />
           </dl>
         )}
       </Link>

@@ -325,3 +325,23 @@ export interface ApexChatSuggestionsResponse {
   entitled: boolean;
   suggestions: ApexChatSuggestion[];
 }
+
+/** The part of a trader profile that can be sent back (the server refuses its read-only fields). */
+export function traderUpdate(p: ApexTraderProfile): ApexTraderProfileUpdate {
+  return {
+    style: p.style,
+    tp_preference: p.tp_preference,
+    risk_tolerance: p.risk_tolerance,
+    risk_pct: p.risk_pct,
+    daily_loss_limit_pct: p.daily_loss_limit_pct,
+    max_net_dir_risk_pct: p.max_net_dir_risk_pct,
+    max_sl_pct_accept: p.max_sl_pct_accept,
+    notify_mode: p.notify_mode,
+    notify_open_updates: p.notify_open_updates,
+    min_fit_score: p.min_fit_score,
+    preferred_pillars: p.preferred_pillars,
+    onboarding_completed: p.onboarding_completed,
+    account_size: p.account_size,
+    leverage: p.leverage,
+  };
+}

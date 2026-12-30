@@ -171,7 +171,7 @@ test('strategies: catalog, activation sends the backend contract, rule-based pre
   await seedSession(page);
   await page.goto('/strategies');
   await expect(page.getByRole('heading', { name: 'Strategies', level: 1 })).toBeVisible();
-  await page.getByRole('radio', { name: 'Catalog' }).click();
+  await page.getByRole('radio', { name: 'Library' }).click();
   const card = page.getByRole('region', { name: 'Moving Average Crossover' });
   await expect(card).toBeVisible();
   await card.getByRole('button', { name: 'Activate' }).click();
@@ -183,7 +183,7 @@ test('strategies: catalog, activation sends the backend contract, rule-based pre
   const create = api.calls.find((c) => c.method === 'POST' && c.path === '/me/strategies');
   expect(create?.body).toMatchObject({ strategy_key: 'ma_crossover', instrument_id: 'i-xau', timeframe: '1h', is_active: true });
 
-  await page.getByRole('radio', { name: 'Catalog' }).click();
+  await page.getByRole('radio', { name: 'Library' }).click();
   await card.getByRole('button', { name: 'Preview' }).click();
   const preview = page.getByRole('dialog');
   await expect(preview.getByText(/not AI output/).first()).toBeVisible();
@@ -280,12 +280,12 @@ test('the menu has eight sections; related pages are tabs; former pages lead to 
   await seedSession(page);
   await page.goto('/overview');
   const menu = page.getByRole('navigation', { name: 'Primary' });
-  await expect(menu.getByRole('link')).toHaveText([/^Today/, /^Signals/, /^Chart/, /^Assistant/, /^Strategies/, /^Capital/, /^News/, /^Coach/, /^Settings/]);
-  await menu.getByRole('link', { name: 'News' }).click();
+  await expect(menu.getByRole('link')).toHaveText([/^اليوم/, /^الإشارات/, /^الشارت/, /^المساعد/, /^الاستراتيجيات/, /^رأس المال/, /^الأخبار/, /^المدرب/, /^الإعدادات/]);
+  await menu.getByRole('link', { name: 'الأخبار' }).click();
   await expect(page).toHaveURL(/\/community\/news$/);
-  await page.getByRole('navigation', { name: 'News pages' }).getByRole('link', { name: 'Economic calendar' }).click();
+  await page.getByRole('navigation', { name: 'News pages' }).getByRole('link', { name: 'التقويم الاقتصادي' }).click();
   await expect(page).toHaveURL(/\/calendar$/);
-  await expect(menu.getByRole('link', { name: 'News' })).toHaveAttribute('aria-current', 'page');
+  await expect(menu.getByRole('link', { name: 'الأخبار' })).toHaveAttribute('aria-current', 'page');
 
   for (const [from, to] of [
     ['/ai-setups', /\/signals$/],
@@ -323,7 +323,7 @@ test('no page asks for the demo model’s output: the chart shows the engine’s
   await expect(page.getByRole('heading', { name: 'Plan a trade' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Use model plan' })).toHaveCount(0);
   await page.goto('/alerts');
-  await expect(page.getByRole('link', { name: 'your signal settings' })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'أي إشارات تصلك' })).toBeVisible();
   await expect(page.getByText(/Not available/)).toHaveCount(0);
   expect(api.unexpected).toEqual([]);
 });
@@ -511,7 +511,7 @@ test('roles, trader: no subscribers-only posts, no strategy publishing, no exper
   await expect(page.locator('article', { hasText: 'Lina Analyst' }).getByTitle(/^Analyst:/)).toHaveText('Analyst');
 
   await page.goto('/strategies');
-  await page.getByRole('radio', { name: 'Custom' }).click();
+  await page.getByRole('radio', { name: 'Build' }).click();
   await expect(page.getByText('RSI + Bollinger dip', { exact: false }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: /^Publish / })).toHaveCount(0);
   await page.getByRole('button', { name: 'New strategy' }).first().click();
@@ -534,13 +534,13 @@ test('roles, expert: subscribers-only posts, strategy publishing, and the expert
   await expect(page.getByRole('combobox', { name: 'Visibility' }).locator('option')).toHaveText(['Public', 'Followers only', 'Subscribers only']);
 
   await page.goto('/strategies');
-  await page.getByRole('radio', { name: 'Custom' }).click();
+  await page.getByRole('radio', { name: 'Build' }).click();
   await expect(page.getByRole('button', { name: /^Publish RSI \+ Bollinger dip/ })).toBeVisible();
   await page.getByRole('button', { name: 'New strategy' }).first().click();
   await expect(page.getByRole('dialog').getByRole('combobox', { name: 'Visibility' })).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
 
-  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Expert studio' }).click();
+  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'استوديو الخبير' }).click();
   await expect(page).toHaveURL(/\/expert-studio$/);
   await expect(page.getByRole('heading', { name: 'Expert studio', level: 1 })).toBeVisible();
   await expect(page.getByLabel('Headline')).toHaveValue(/Swing trader/);
@@ -550,5 +550,32 @@ test('roles, expert: subscribers-only posts, strategy publishing, and the expert
   await page.goto('/settings');
   await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
   await expect(page.getByText('Profile, plans and earnings')).toHaveCount(0);
+  expect(api.unexpected).toEqual([]);
+});
+
+test('capital: one risk profile, saved to the account the signals are sized from', async ({ page }) => {
+  const api = await mockBackend(page);
+  await seedSession(page);
+  await page.goto('/risk');
+  await page.getByRole('textbox', { name: 'Account capital' }).fill('25000');
+  await page.getByRole('textbox', { name: 'Max risk per trade' }).fill('0.8');
+  await page.getByRole('button', { name: 'Save profile' }).click();
+  await expect(page.getByText('Saved. Signals and the assistant use these values too.')).toBeVisible();
+  const put = (path: string) => api.calls.find((c) => c.method === 'PUT' && c.path === path)?.body;
+  expect(put('/me/risk-profile')).toMatchObject({ account_size: 25000 });
+  expect(put('/apex/trader-profile')).toMatchObject({ account_size: 25000, risk_pct: 0.8, notify_mode: 'all' });
+  expect(api.unexpected).toEqual([]);
+});
+
+test('language: one switch in the top bar changes the menu and the pages', async ({ page }) => {
+  const api = await mockBackend(page);
+  await seedSession(page);
+  await page.goto('/signals');
+  await expect(page.getByRole('heading', { level: 1, name: 'الإشارات' })).toBeVisible();
+  await page.getByRole('banner').getByRole('button', { name: 'English' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Signals' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: /^Capital/ })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Signals' })).toBeVisible();
   expect(api.unexpected).toEqual([]);
 });

@@ -224,6 +224,8 @@ export interface ServerRiskProfile {
   currency: string;
   riskPerTradePct: number | null;
   dailyLossLimitPct: number | null;
+  /** The server's starting values: nobody has entered a balance yet. */
+  isDefault: boolean;
   template: string | null;
   updatedAt: number;
 }
