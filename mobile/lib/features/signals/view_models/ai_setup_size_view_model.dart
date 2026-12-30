@@ -20,6 +20,11 @@ import 'ai_setups_view_model.dart';
 //   (مع مؤشّر صغير) لحد ما يجاوب الخادم؛ الرقم الأخير دايمًا من
 //   `GET /ai/setups/{id}/size` (مش `/risk/position-size`: هيداك بلا حدود الخسارة
 //   اليومية / التراجع وبرسوم القواعد، فبيختلف عن حجم الـ setup بالخادم).
+// - PR #184 (USER DECISION 2026-12-30): رفض الخادم لحارس مخاطرة (409، أو أي 4xx
+//   جسمه / رمزه بيذكر الخسارة اليومية / التراجع / guard) = رسالة الحارس بس، بلا
+//   رقم ولا تقدير جهاز (ولا تعبئة مسبقة من المعاينة). تقدير الجهاز بس لما الخادم ما
+//   انوصل: بلا اتصال / مهلة = "Estimate (offline)"، 5xx = "Estimate on this device
+//   (couldn't reach the server)". باقي 4xx (403 / 404) = رسالة هادية بلا تقدير.
 // ═══════════════════════════════════════════════════════════
 
 /// مفتاح القسم: الـ setup بالأسعار يلي بتلزم (record = مساواة بالقيم)
@@ -51,6 +56,41 @@ final class SetupSizeFailed extends SetupSizeView {
   final bool canRetry;
 }
 
+/// سبب رفض الخادم ([SetupSizeRefused])
+enum SetupSizeRefusal {
+  /// حد الخسارة اليومي
+  dailyLoss,
+
+  /// أقصى تراجع
+  drawdown,
+
+  /// حارس تاني / 409 بلا سبب معروف
+  guard,
+
+  /// 403 / 404 / 401 / 429...: مش حارس، رسالة هادية
+  unavailable,
+}
+
+/// الخادم رفض: بلا رقم أبدًا (ولا تقدير جهاز)
+@immutable
+final class SetupSizeRefused extends SetupSizeView {
+  const SetupSizeRefused(this.reason);
+
+  final SetupSizeRefusal reason;
+
+  /// رفض حارس مخاطرة (بأسلوب ملاحظة الحارس)
+  bool get isGuard => reason != SetupSizeRefusal.unavailable;
+}
+
+/// يقرأ سبب الحارس من رمز / نص الخادم (null = ما في سبب حارس)
+SetupSizeRefusal? guardRefusalOf({String? code, String? message}) {
+  final text = '${code ?? ''} ${message ?? ''}'.toLowerCase();
+  if (text.contains('daily_loss') || text.contains('daily loss')) return SetupSizeRefusal.dailyLoss;
+  if (text.contains('drawdown')) return SetupSizeRefusal.drawdown;
+  if (text.contains('guard')) return SetupSizeRefusal.guard;
+  return null;
+}
+
 /// مصدر الرقم المعروض
 enum SetupSizeSource {
   /// `GET /ai/setups/{id}/size`
@@ -59,7 +99,8 @@ enum SetupSizeSource {
   /// نفس المعادلة على الجهاز، بلا اتصال
   offline,
 
-  /// نفس المعادلة على الجهاز: الخادم لسّا ما جاوب ([SetupSizeShown.pending]) أو ما قدر
+  /// نفس المعادلة على الجهاز: الخادم لسّا ما جاوب ([SetupSizeShown.pending]) أو ما
+  /// انوصل (5xx)
   device,
 }
 
@@ -161,8 +202,23 @@ final setupSizeViewProvider = Provider.autoDispose.family<SetupSizeView, SetupSi
   return server.when(
     skipLoadingOnRefresh: true,
     loading: () => local(offline: false, pending: true),
-    error: (error, _) => local(offline: error is ApiException && error.isOffline),
+    error: (error, _) {
+      if (error is ApiException) {
+        if (error.isOffline) return local(offline: true);
+        final status = error.statusCode ?? 0;
+        // 4xx يلي انرمى (401 / 429): رفض مش انقطاع = بلا تقدير
+        if (status >= 400 && status < 500) {
+          final guard = guardRefusalOf(code: error.code, message: error.message);
+          return SetupSizeRefused(guard ?? SetupSizeRefusal.unavailable);
+        }
+      }
+      // 5xx / ما في رمز (الخادم ما انوصل): تقدير الجهاز
+      return local(offline: false);
+    },
     data: (result) => switch (result) {
+      // 200 بحارس (0 لوت): نفس رسالة الحارس بس، بلا رقم
+      AiSizeReady(:final size) when size.dailyLossReached => const SetupSizeRefused(SetupSizeRefusal.dailyLoss),
+      AiSizeReady(:final size) when size.drawdownReached => const SetupSizeRefused(SetupSizeRefusal.drawdown),
       AiSizeReady(:final size) => SetupSizeShown(
           lots: size.lots,
           riskAmount: size.riskAmount,
@@ -176,12 +232,21 @@ final setupSizeViewProvider = Provider.autoDispose.family<SetupSizeView, SetupSi
           drawdownReached: size.drawdownReached,
           source: SetupSizeSource.server,
         ),
-      // 422: الخادم ما بيقدر يستعمل الملف = متل "مش محدد"
-      AiSizeUnavailable(needsRiskProfile: true) => const SetupSizeNeedsLimits(),
-      AiSizeUnavailable() => local(offline: false),
+      final AiSizeUnavailable refused => _refused(refused),
     },
   );
 });
+
+/// الخادم جاوب برفض (4xx): أبدًا ما في تقدير جهاز
+SetupSizeView _refused(AiSizeUnavailable r) {
+  final guard = guardRefusalOf(code: r.code, message: r.message);
+  if (guard != null) return SetupSizeRefused(guard);
+  // 409 = الخادم رفض يحسب هالصفقة: متل الحارس (بلا رقم)
+  if (r.statusCode == 409) return const SetupSizeRefused(SetupSizeRefusal.guard);
+  // 422: الخادم ما بيقدر يستعمل الملف = متل "مش محدد"
+  if (r.needsRiskProfile) return const SetupSizeNeedsLimits();
+  return const SetupSizeRefused(SetupSizeRefusal.unavailable);
+}
 
 /// "Try again" بالقسم: الحدود (إذا ما انحمّلت) وحجم الخادم
 void retrySetupSize(WidgetRef ref, String setupId) {

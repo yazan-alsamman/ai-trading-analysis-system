@@ -3,6 +3,7 @@
 
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -284,10 +285,12 @@ void main() {
   });
 
   group('AI setup Size card: preview then server', () {
-    Future<FakeAiSetupsServer> open(WidgetTester tester, FakeAiSetupsServer server, {FakeConnectivitySource? net}) async {
+    Future<FakeAiSetupsServer> open(WidgetTester tester, FakeAiSetupsServer server,
+        {FakeConnectivitySource? net, String locale = 'en'}) async {
       usePhoneSize(tester, height: 3200);
       await tester.pumpWidget(await testScope(
         TestApp(initialRoute: AppRoutes.aiSetup(_id)),
+        locale: locale,
         overrides: [
           ...aiSetupsOverrides(server, real: const {'XAU/USD': kTestGoldId}),
           riskServerOverride(FakeRiskProfileServer(profile: setRiskProfileJson())),
@@ -318,11 +321,148 @@ void main() {
       expect(find.text('Checking on the server…'), findsNothing);
     });
 
-    testWidgets('the server cannot size (409): the device number, labelled as such', (tester) async {
+    // ── PR #184: a server refusal never shows a device number ──
+
+    const daily = 'Your daily loss limit is reached. No new trade today.';
+    const drawdown = 'Your maximum drawdown is reached. No new trade for now.';
+    const guard = 'The server paused new trades under your risk limits. No size for this trade.';
+    const calm = 'A size isn’t available for this trade right now.';
+    const device = 'Estimate on this device (couldn’t reach the server)';
+
+    void expectNoNumber() {
+      expect(find.text('0.21'), findsNothing, reason: 'no device estimate');
+      expect(find.text('0.07'), findsNothing);
+      expect(find.text('Lots'), findsNothing);
+      expect(find.text('Estimate (offline)'), findsNothing);
+      expect(find.text(device), findsNothing);
+      expect(find.text('Calculated on the server'), findsNothing);
+      expect(find.text('Edit my limits'), findsNothing);
+    }
+
+    testWidgets('409 with a daily-loss guard code: only the guard message, no number', (tester) async {
+      await open(
+        tester,
+        FakeAiSetupsServer(
+          notifications: [_armed()],
+          sizeReply: const FakeReply(409, {
+            'detail': {'code': 'daily_loss_limit_reached', 'message': 'lost 300.00 USD today'},
+          }),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(daily), findsOneWidget);
+      expect(find.textContaining('lost 300.00'), findsNothing);
+      expectNoNumber();
+    });
+
+    testWidgets('409 without a known reason (no prices): the guard-style message, no number', (tester) async {
       await open(tester, FakeAiSetupsServer(notifications: [_armed()]));
       await tester.pumpAndSettle();
+      expect(find.text(guard), findsOneWidget);
+      expectNoNumber();
+    });
+
+    testWidgets('403 whose text names the drawdown guard: the drawdown message, no number', (tester) async {
+      await open(
+        tester,
+        FakeAiSetupsServer(
+          notifications: [_armed()],
+          sizeReply: const FakeReply(403, {'detail': 'max_drawdown_reached: no new trade'}),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(drawdown), findsOneWidget);
+      expectNoNumber();
+    });
+
+    testWidgets('200 with the drawdown guard (0 lots): only the guard message', (tester) async {
+      await open(
+        tester,
+        FakeAiSetupsServer(
+          notifications: [_armed()],
+          sizeReply: FakeReply(200, {
+            ..._serverSize(lots: 0, risk: 0),
+            'feasible': false,
+            'warnings': ['max_drawdown_reached', 'down 900.00 USD from the best point'],
+          }),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(drawdown), findsOneWidget);
+      expect(find.textContaining('900.00'), findsNothing);
+      expectNoNumber();
+    });
+
+    testWidgets('404: a calm message only, no number', (tester) async {
+      await open(
+        tester,
+        FakeAiSetupsServer(notifications: [_armed()], sizeReply: const FakeReply(404, {'detail': 'Not found'})),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(calm), findsOneWidget);
+      expect(find.text(guard), findsNothing);
+      expectNoNumber();
+    });
+
+    testWidgets('network failure while online: the device number «Estimate (offline)»', (tester) async {
+      await open(
+        tester,
+        FakeAiSetupsServer(
+          notifications: [_armed()],
+          sizeReply: FakeReply.fail((o) => DioException.connectionError(requestOptions: o, reason: 'no route')),
+        ),
+      );
+      await tester.pumpAndSettle();
       expect(find.text('0.21'), findsOneWidget);
-      expect(find.text('Estimate on this device (the server did not answer)'), findsOneWidget);
+      expect(find.text('Estimate (offline)'), findsOneWidget);
+    });
+
+    for (final status in [500, 503]) {
+      testWidgets('$status: the device number, «couldn’t reach the server»', (tester) async {
+        await open(
+          tester,
+          FakeAiSetupsServer(notifications: [_armed()], sizeReply: FakeReply(status, const {'detail': 'unavailable'})),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('0.21'), findsOneWidget);
+        expect(find.text(device), findsOneWidget);
+        expect(find.text(guard), findsNothing);
+      });
+    }
+
+    testWidgets('the preview number disappears when the final answer is a guard refusal', (tester) async {
+      final hold = Completer<void>();
+      final server = FakeAiSetupsServer(
+        notifications: [_armed()],
+        sizeReply: const FakeReply(409, {'detail': 'daily loss guard reached'}),
+      )..holdSize = hold;
+      await open(tester, server);
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(find.text('0.21'), findsOneWidget, reason: 'device preview while loading');
+      expect(find.text('Checking on the server…'), findsOneWidget);
+
+      hold.complete();
+      await tester.pumpAndSettle();
+      expect(find.text(daily), findsOneWidget);
+      expect(find.text('Checking on the server…'), findsNothing);
+      expectNoNumber();
+    });
+
+    testWidgets('Arabic: 409 guard shows the Arabic guard message, no number', (tester) async {
+      await open(
+        tester,
+        FakeAiSetupsServer(
+          notifications: [_armed()],
+          sizeReply: const FakeReply(409, {'detail': {'code': 'daily_loss_limit_reached'}}),
+        ),
+        locale: 'ar',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('وصلت إلى حد الخسارة اليومي. لا صفقات جديدة اليوم.'), findsOneWidget);
+      expect(find.text('0.21'), findsNothing);
+      expect(find.text('تقدير على الجهاز (تعذّر الوصول إلى الخادم)'), findsNothing);
     });
 
     testWidgets('offline: «Estimate (offline)» and no size request', (tester) async {

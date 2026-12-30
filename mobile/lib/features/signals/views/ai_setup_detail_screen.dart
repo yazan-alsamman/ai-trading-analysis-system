@@ -609,6 +609,20 @@ class _SizeCard extends ConsumerWidget {
               AppButton.ghost(label: l10n.tryAgain, compact: true, onPressed: () => retrySetupSize(ref, setupId)),
           ],
         ),
+      // PR #184: رفض الخادم = رسالته بس، بلا رقم ولا تقدير جهاز
+      SetupSizeRefused(:final reason, :final isGuard) => Semantics(
+          liveRegion: true,
+          child: line(
+            isGuard ? Icons.warning_amber_rounded : Icons.info_outline_rounded,
+            switch (reason) {
+              SetupSizeRefusal.dailyLoss => l10n.sizeDailyReached,
+              SetupSizeRefusal.drawdown => l10n.sizeDrawdownReached,
+              SetupSizeRefusal.guard => l10n.sizeServerGuard,
+              SetupSizeRefusal.unavailable => l10n.sizeUnavailableNow,
+            },
+            color: isGuard ? c.warning : null,
+          ),
+        ),
       final SetupSizeShown shown => _SizeEstimate(
           shown: shown,
           onEdit: () => context.pushSetupRiskLimits(setupId),

@@ -755,15 +755,23 @@ void main() {
       );
     });
 
-    testWidgets('the server cannot size (409): the same formula on the device with the loaded limits', (tester) async {
-      await _openSetup(tester, risk: FakeRiskProfileServer(profile: setRiskProfileJson()));
+    testWidgets('the server is unreachable (503): the same formula on the device with the loaded limits', (tester) async {
+      await _openSetup(
+        tester,
+        risk: FakeRiskProfileServer(profile: setRiskProfileJson()),
+        server: FakeAiSetupsServer(notifications: [_armed()], sizeReply: const FakeReply(503, {'detail': 'unavailable'})),
+      );
       expect(find.text('0.21'), findsOneWidget);
       expect(find.text('99.75 USD'), findsOneWidget);
       expect(find.text('Edit my limits'), findsOneWidget);
     });
 
     testWidgets('below the minimum lot: the message instead of a number', (tester) async {
-      await _openSetup(tester, risk: FakeRiskProfileServer(profile: setRiskProfileJson(accountSize: 100)));
+      await _openSetup(
+        tester,
+        risk: FakeRiskProfileServer(profile: setRiskProfileJson(accountSize: 100)),
+        server: FakeAiSetupsServer(notifications: [_armed()], sizeReply: const FakeReply(503, {'detail': 'unavailable'})),
+      );
       expect(find.text('Below the minimum lot for this risk'), findsOneWidget);
       expect(find.text('Lots'), findsNothing);
       expect(find.text('1% of 100 USD, stop 4.5 USD away'), findsOneWidget);

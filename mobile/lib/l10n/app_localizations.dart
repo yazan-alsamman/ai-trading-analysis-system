@@ -2544,7 +2544,9 @@ class AppLocalizations {
       'paperResultSpoken': 'result {value}',
       'sizeFromServer': 'Calculated on the server',
       'sizeOfflineEstimate': 'Estimate (offline)',
-      'sizeDeviceEstimate': 'Estimate on this device (the server did not answer)',
+      'sizeDeviceEstimate': 'Estimate on this device (couldn’t reach the server)',
+      'sizeServerGuard': 'The server paused new trades under your risk limits. No size for this trade.',
+      'sizeUnavailableNow': 'A size isn’t available for this trade right now.',
       'sizeCheckingServer': 'Checking on the server…',
       'riskTemplateStart': 'Start from a template',
       'riskTemplateSheetBody': 'Values come from the server. Nothing is saved until you press Save.',
@@ -5064,7 +5066,9 @@ class AppLocalizations {
       'paperResultSpoken': 'النتيجة {value}',
       'sizeFromServer': 'حُسبت على الخادم',
       'sizeOfflineEstimate': 'تقدير (دون اتصال)',
-      'sizeDeviceEstimate': 'تقدير على الجهاز (لم يستجب الخادم)',
+      'sizeDeviceEstimate': 'تقدير على الجهاز (تعذّر الوصول إلى الخادم)',
+      'sizeServerGuard': 'أوقف الخادم الصفقات الجديدة حسب حدود المخاطرة. لا حجم لهذه الصفقة.',
+      'sizeUnavailableNow': 'حجم هذه الصفقة غير متاح الآن.',
       'sizeCheckingServer': 'جارٍ التحقق على الخادم…',
       'riskTemplateStart': 'البدء من قالب',
       'riskTemplateSheetBody': 'القيم من الخادم. لا يُحفظ أي شيء قبل الضغط على «حفظ».',
@@ -6736,6 +6740,8 @@ class AppLocalizations {
   String get sizeFromServer => _v('sizeFromServer');
   String get sizeOfflineEstimate => _v('sizeOfflineEstimate');
   String get sizeDeviceEstimate => _v('sizeDeviceEstimate');
+  String get sizeServerGuard => _v('sizeServerGuard');
+  String get sizeUnavailableNow => _v('sizeUnavailableNow');
   String get sizeCheckingServer => _v('sizeCheckingServer');
   String get riskTemplateStart => _v('riskTemplateStart');
   String get riskTemplateSheetBody => _v('riskTemplateSheetBody');
