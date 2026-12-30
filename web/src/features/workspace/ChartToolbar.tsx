@@ -10,13 +10,11 @@ interface Props {
   timeframe: Timeframe;
   chartType: ChartType;
   indicators: IndicatorId[];
-  showOverlay: boolean;
-  showForecast: boolean;
+  /** The demo model's zones and forecast; left out where there is no such model. */
+  aiLayer?: { showOverlay: boolean; showForecast: boolean; onShowOverlay: (v: boolean) => void; onShowForecast: (v: boolean) => void };
   onTimeframe: (tf: Timeframe) => void;
   onChartType: (type: ChartType) => void;
   onIndicators: (ids: IndicatorId[]) => void;
-  onShowOverlay: (v: boolean) => void;
-  onShowForecast: (v: boolean) => void;
 }
 
 function Toggle({ pressed, onClick, children, label }: { pressed: boolean; onClick: () => void; children: React.ReactNode; label: string }) {
@@ -38,7 +36,7 @@ function Toggle({ pressed, onClick, children, label }: { pressed: boolean; onCli
 }
 
 export function ChartToolbar(props: Props) {
-  const { timeframe, chartType, indicators, showOverlay, showForecast } = props;
+  const { timeframe, chartType, indicators, aiLayer } = props;
   const toggleIndicator = (id: IndicatorId, on: boolean) =>
     props.onIndicators(on ? [...indicators, id] : indicators.filter((x) => x !== id));
 
@@ -80,17 +78,19 @@ export function ChartToolbar(props: Props) {
         </fieldset>
       </Popover>
 
-      <div className="ml-auto flex items-center gap-2">
-        <span className="hidden text-xs text-fg-3 xl:inline">AI layer</span>
-        <Toggle pressed={showOverlay} onClick={() => props.onShowOverlay(!showOverlay)} label="Show AI entry, stop-loss and take-profit zones on the chart">
-          <Layers aria-hidden className="size-4" />
-          Zones
-        </Toggle>
-        <Toggle pressed={showForecast} onClick={() => props.onShowForecast(!showForecast)} label="Show the AI forecast path on the chart">
-          <Sparkles aria-hidden className="size-4" />
-          Forecast
-        </Toggle>
-      </div>
+      {aiLayer && (
+        <div className="ml-auto flex items-center gap-2">
+          <span className="hidden text-xs text-fg-3 xl:inline">AI layer</span>
+          <Toggle pressed={aiLayer.showOverlay} onClick={() => aiLayer.onShowOverlay(!aiLayer.showOverlay)} label="Show AI entry, stop-loss and take-profit zones on the chart">
+            <Layers aria-hidden className="size-4" />
+            Zones
+          </Toggle>
+          <Toggle pressed={aiLayer.showForecast} onClick={() => aiLayer.onShowForecast(!aiLayer.showForecast)} label="Show the AI forecast path on the chart">
+            <Sparkles aria-hidden className="size-4" />
+            Forecast
+          </Toggle>
+        </div>
+      )}
     </div>
   );
 }

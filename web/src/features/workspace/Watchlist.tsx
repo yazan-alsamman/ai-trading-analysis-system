@@ -16,9 +16,8 @@ interface Props {
   onSelect: (symbol: InstrumentSymbol) => void;
   /** Recent closes per instrument for the sparkline (last value follows the live quote). */
   sparks: Map<InstrumentSymbol, number[]>;
-  /** Latest AI analysis per instrument on the active timeframe. */
-  signals: Map<InstrumentSymbol, Opportunity>;
-  timeframe: Timeframe;
+  /** The demo model's latest analysis per instrument; left out where there is no such model. */
+  model?: { signals: Map<InstrumentSymbol, Opportunity>; timeframe: Timeframe };
 }
 
 function AiTag({ o }: { o: Opportunity | undefined }) {
@@ -36,7 +35,7 @@ function AiTag({ o }: { o: Opportunity | undefined }) {
  * Watchlist: price, 24h change and shape, plus the AI status per pair, so the
  * list helps decide which instrument to open. Arrow keys move between rows.
  */
-export function Watchlist({ quotes, active, onSelect, sparks, signals, timeframe }: Props) {
+export function Watchlist({ quotes, active, onSelect, sparks, model }: Props) {
   const [query, setQuery] = useState('');
   const visible = INSTRUMENTS.filter((i) => matchesInstrument(i, query));
 
@@ -68,7 +67,7 @@ export function Watchlist({ quotes, active, onSelect, sparks, signals, timeframe
       </div>
 
       <div className="flex items-center justify-between px-3.5 pb-1 text-xs text-fg-3">
-        <span>Pair · AI {timeframe}</span>
+        <span>{model ? `Pair · AI ${model.timeframe}` : 'Pair'}</span>
         <span>24h</span>
       </div>
 
@@ -104,7 +103,7 @@ export function Watchlist({ quotes, active, onSelect, sparks, signals, timeframe
                     {isActive && <span aria-hidden className="absolute top-2 bottom-2 left-0 w-0.5 rounded-full bg-accent" />}
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-medium text-fg">{inst.display}</span>
-                      <AiTag o={signals.get(inst.symbol)} />
+                      {model && <AiTag o={model.signals.get(inst.symbol)} />}
                     </span>
                     <Sparkline values={values} width={48} height={22} />
                     <span className="flex w-[78px] flex-col items-end">

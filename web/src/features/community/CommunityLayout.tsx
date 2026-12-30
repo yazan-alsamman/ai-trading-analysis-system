@@ -9,11 +9,19 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 export function CommunityLayout() {
   usePageTitle('Community');
   const { source } = useServices();
+  // Backend mode: the section's tabs (news, calendar, posts, experts…) sit above the page.
+  if (source === 'api')
+    return (
+      <Page width="reading">
+        <h1 className="sr-only">Community</h1>
+        <Outlet />
+      </Page>
+    );
   return (
     <Page width="reading">
       <PageHeader
         title="Community"
-        meta={source === 'demo' && <DemoBadge label="Sample content" detail="Demo: placeholder news, people and posts. Nothing here is real." />}
+        meta={<DemoBadge label="Sample content" detail="Demo: placeholder news, people and posts. Nothing here is real." />}
         description="Market news with discussion, posts from other traders, and conversations with human trading experts."
       />
       <RouteTabs
@@ -21,9 +29,8 @@ export function CommunityLayout() {
         tabs={[
           { to: '/community/news', label: 'News' },
           { to: '/community/posts', label: 'Posts' },
-          // Expert detail pages keep the Experts tab active; People (follows, profiles) is backend only.
+          // Expert detail pages keep the Experts tab active.
           { to: '/community/experts', label: 'Experts', end: false },
-          ...(source === 'api' ? [{ to: '/community/people', label: 'People', end: false }] : []),
         ]}
       />
       <Outlet />

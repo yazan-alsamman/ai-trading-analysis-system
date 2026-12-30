@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, FlaskConical, RotateCw } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { Navigate } from 'react-router';
 import { usePreferences, useServices } from '@/app/contexts';
 import { Badge, DemoBadge, type BadgeTone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -44,7 +45,13 @@ const METRIC_DEFINITIONS: readonly [string, string][] = [
   ['Realised R', 'Result per prediction in units of risk: +reward : risk when the target is hit, −1 when the stop is hit, and the marked-to-market result when the horizon expires.'],
 ];
 
+/** The history of the demo's simulated model. In backend mode the engine's results are on the Signals page. */
 export function InsightsPage() {
+  const { source } = useServices();
+  return source === 'api' ? <Navigate to="/signals?tab=results" replace /> : <DemoInsightsPage />;
+}
+
+function DemoInsightsPage() {
   usePageTitle('Insights');
   const services = useServices();
   const { timeZone } = usePreferences();

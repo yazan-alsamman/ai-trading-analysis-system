@@ -53,6 +53,14 @@ describe('role-aware navigation', () => {
     expect(breadcrumbFor('/expert-studio')).toEqual(['Expert studio']);
   });
 
+  it('names the section, then the page, in backend mode; the group in the demo', () => {
+    expect(breadcrumbFor('/backtests', 'api')).toEqual(['Strategies', 'Backtests']);
+    expect(breadcrumbFor('/community/news/42', 'api')).toEqual(['News', 'Article']);
+    expect(breadcrumbFor('/alerts', 'api')).toEqual(['Alerts']);
+    expect(breadcrumbFor('/signals', 'demo')).toEqual(['Research', 'Signals']);
+    expect(breadcrumbFor('/nowhere', 'api')).toEqual(['Not found']);
+  });
+
   it('gives every page a distinct shortcut', () => {
     const shortcuts = allNavFor('api', 'expert').map((n) => n.shortcut);
     expect(new Set(shortcuts).size).toBe(shortcuts.length);

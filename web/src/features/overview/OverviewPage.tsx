@@ -21,6 +21,7 @@ import { MODULES, type ModuleState } from '@/layouts/navigation';
 import { cn } from '@/lib/cn';
 import { formatClock, formatDate, formatMoney, formatNumber, formatPercent, formatPercentChange, formatPrice, formatRiskReward } from '@/lib/format';
 import { LimitMeter } from '../risk/LimitMeter';
+import { TodayPage } from '../today/TodayPage';
 import { ResearchChart } from './ResearchChart';
 
 const FOCUS = 'XAUUSD' as const;
@@ -66,7 +67,13 @@ function GlanceCard({
   );
 }
 
+/** Backend mode opens on what matters today; the demo keeps its tour of the platform. */
 export function OverviewPage() {
+  const { source } = useServices();
+  return source === 'api' ? <TodayPage /> : <DemoOverviewPage />;
+}
+
+function DemoOverviewPage() {
   usePageTitle('Overview');
   const services = useServices();
   const { prefs, timeZone, updateWorkspace } = usePreferences();

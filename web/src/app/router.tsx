@@ -37,10 +37,9 @@ const ProfilePage = lazy(() => import('@/features/community/ProfilePage').then((
 const ExpertDetailPage = lazy(() => import('@/features/community/ExpertDetailPage').then((m) => ({ default: m.ExpertDetailPage })));
 const CheckoutReturnPage = lazy(() => import('@/features/subscriptions/CheckoutReturnPage').then((m) => ({ default: m.CheckoutReturnPage })));
 const ExpertStudioPage = lazy(() => import('@/features/expertStudio/ExpertStudioPage').then((m) => ({ default: m.ExpertStudioPage })));
-const AISetupsPage = lazy(() => import('@/features/aiSetups/AISetupsPage').then((m) => ({ default: m.AISetupsPage })));
 const CoachPage = lazy(() => import('@/features/coach/CoachPage').then((m) => ({ default: m.CoachPage })));
 const CoachSessionPage = lazy(() => import('@/features/coach/CoachSessionPage').then((m) => ({ default: m.CoachSessionPage })));
-const AIInsightsPage = lazy(() => import('@/features/aiInsights/AIInsightsPage').then((m) => ({ default: m.AIInsightsPage })));
+const ChartImagePage = lazy(() => import('@/features/chartImage/ChartImagePage').then((m) => ({ default: m.ChartImagePage })));
 const NewsSentimentPage = lazy(() => import('@/features/newsSentiment/NewsSentimentPage').then((m) => ({ default: m.NewsSentimentPage })));
 const SignalDetectorPage = lazy(() => import('@/features/signalDetector/SignalDetectorPage').then((m) => ({ default: m.SignalDetectorPage })));
 const CalendarPage = lazy(() => import('@/features/calendar/CalendarPage').then((m) => ({ default: m.CalendarPage })));
@@ -100,8 +99,10 @@ export const router = createBrowserRouter([
       { path: '/alerts', element: page(<AlertsPage />) },
       { path: '/insights', element: page(<InsightsPage />) },
       { path: '/apex', element: page(<ApexRedirect />) },
-      { path: '/ai-setups', element: page(<AISetupsPage />) },
-      { path: '/ai-insights', element: page(<AIInsightsPage />) },
+      // Former pages of older engines: their links lead to what replaced them.
+      { path: '/ai-setups', element: <Navigate to="/signals" replace /> },
+      { path: '/ai-insights', element: <Navigate to="/chart-image" replace /> },
+      { path: '/chart-image', element: page(<ChartImagePage />) },
       { path: '/news-sentiment', element: page(<NewsSentimentPage />) },
       { path: '/signal-detector', element: page(<SignalDetectorPage />) },
       { path: '/calendar', element: page(<CalendarPage />) },
