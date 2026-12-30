@@ -41,6 +41,8 @@ final class ChatConversation {
     this.lastMessageSenderId,
     this.lastMessageAt,
     this.otherLastReadAt,
+    this.blocked = false,
+    this.blockedByMe = false,
   });
 
   final String id;
@@ -71,6 +73,15 @@ final class ChatConversation {
   /// `other_last_read_at`: لحد وين قرأ الطرف التاني ("Read" على رسالتك)
   final DateTime? otherLastReadAt;
 
+  /// `status == blocked`: ولا طرف بيبعت لحد ما يلي حظر يلغي
+  final bool blocked;
+
+  /// `blocked_by_me`: إنت يلي حظرت (إنت بس بتلغي)
+  final bool blockedByMe;
+
+  /// الطرف التاني حظر (ما في "Unblock" من عندك)
+  bool get blockedByOther => blocked && !blockedByMe;
+
   String get myId => myRole == ChatRole.expert ? expertId : userId;
 
   bool get lastMessageIsMine => lastMessageSenderId != null && lastMessageSenderId == myId;
@@ -97,6 +108,8 @@ final class ChatConversation {
         lastMessageSenderId: lastMessageSenderId ?? this.lastMessageSenderId,
         lastMessageAt: lastMessageAt ?? this.lastMessageAt,
         otherLastReadAt: otherLastReadAt ?? this.otherLastReadAt,
+        blocked: blocked,
+        blockedByMe: blockedByMe,
       );
 }
 

@@ -29,6 +29,8 @@ Map<String, Object?> fakeConversationRow({
   String? lastSenderId,
   DateTime? lastAt,
   DateTime? otherLastReadAt,
+  bool blocked = false,
+  bool blockedByMe = false,
 }) =>
     {
       'id': id,
@@ -40,10 +42,14 @@ Map<String, Object?> fakeConversationRow({
         'role': myRole == 'expert' ? 'trader' : 'expert',
       },
       'my_role': myRole,
-      'status': 'open',
-      'blocked_by_me': false,
-      'can_send': canSend,
-      'read_only_reason': canSend ? null : 'your subscription with chat has ended (read only)',
+      'status': blocked ? 'blocked' : 'open',
+      'blocked_by_me': blocked && blockedByMe,
+      'can_send': canSend && !blocked,
+      'read_only_reason': blocked
+          ? 'the conversation is blocked'
+          : canSend
+              ? null
+              : 'your subscription with chat has ended (read only)',
       'unread': unread,
       'last_message': lastAt == null
           ? null
@@ -113,6 +119,12 @@ class FakeChatServer implements ExpertChatRepository {
   final List<(String, String?)> readCalls = [];
   final List<String> editedIds = [];
   final List<String> deletedIds = [];
+
+  /// `block` / `unblock` calls, in order (`'block:<id>'`, `'unblock:<id>'`)
+  final List<String> blockCalls = [];
+
+  /// The next block / unblock fails with this
+  Object? blockError;
   var _next = 1;
 
   void _guard() {
@@ -220,6 +232,8 @@ class FakeChatServer implements ExpertChatRepository {
       throw sendError;
     }
     if (sendForbidden.contains(conversation.id)) throw const ChatAccessDeniedException();
+    // blocked: no new messages from anyone (403, no detail.code)
+    if (conversationRows[conversation.id]?['status'] == 'blocked') throw const ChatAccessDeniedException();
     final rows = messageRows.putIfAbsent(conversation.id, () => []);
     for (final r in rows) {
       // the same client_id again = the first message (idempotent, 200)
@@ -265,6 +279,48 @@ class FakeChatServer implements ExpertChatRepository {
     final row = _row(messageId);
     row['deleted'] = true;
     row['body'] = null;
+  }
+
+  /// The other side blocks the conversation on the server (no event reaches the app)
+  void blockByOther(String conversationId) => conversationRows[conversationId]!
+    ..['status'] = 'blocked'
+    ..['blocked_by_me'] = false
+    ..['can_send'] = false
+    ..['read_only_reason'] = 'the conversation is blocked';
+
+  Map<String, Object?> _blockable(String conversationId) {
+    _guard();
+    if (blockError case final e?) {
+      blockError = null;
+      throw e;
+    }
+    return conversationRows[conversationId] ?? (throw const ApiException(ApiErrorKind.notFound, statusCode: 404));
+  }
+
+  @override
+  Future<ChatConversation> block(String conversationId) async {
+    blockCalls.add('block:$conversationId');
+    final row = _blockable(conversationId)
+      ..['status'] = 'blocked'
+      ..['blocked_by_me'] = true
+      ..['can_send'] = false
+      ..['read_only_reason'] = 'the conversation is blocked';
+    return _conv(row);
+  }
+
+  @override
+  Future<ChatConversation> unblock(String conversationId) async {
+    blockCalls.add('unblock:$conversationId');
+    final row = _blockable(conversationId);
+    if (row['status'] != 'blocked') return _conv(row);
+    // only the side that blocked unblocks
+    if (row['blocked_by_me'] != true) throw const ChatAccessDeniedException();
+    row
+      ..['status'] = 'open'
+      ..['blocked_by_me'] = false
+      ..['can_send'] = true
+      ..['read_only_reason'] = null;
+    return _conv(row);
   }
 
   @override
