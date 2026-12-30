@@ -52,6 +52,34 @@ class ExpertConversationsViewModel extends AsyncNotifier<List<ChatConversation>>
     ]);
   }
 
+  /// المحادثة تغيّرت من شاشتها (حظر / إلغاء): سطرها بياخد الحالة الجديدة
+  void replaceLocally(ChatConversation conversation) {
+    final list = state.valueOrNull;
+    if (list == null || !list.any((c) => c.id == conversation.id)) return;
+    state = AsyncData([
+      for (final c in list)
+        c.id == conversation.id
+            ? ChatConversation(
+                id: c.id,
+                expertId: c.expertId,
+                userId: c.userId,
+                myRole: c.myRole,
+                otherId: c.otherId,
+                otherName: c.otherName,
+                canSend: conversation.canSend,
+                readOnlyReason: conversation.readOnlyReason,
+                unread: c.unread,
+                lastMessageExcerpt: c.lastMessageExcerpt,
+                lastMessageSenderId: c.lastMessageSenderId,
+                lastMessageAt: c.lastMessageAt,
+                otherLastReadAt: c.otherLastReadAt,
+                blocked: conversation.blocked,
+                blockedByMe: conversation.blockedByMe,
+              )
+            : c,
+    ]);
+  }
+
   /// رسالة حيّة بـ [conversationId]: سطرها بيتحدّث وبيطلع أول القائمة
   void applyMessage(String conversationId, ChatMessage message) {
     final list = state.valueOrNull;

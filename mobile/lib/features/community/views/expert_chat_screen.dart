@@ -25,6 +25,9 @@ import '../widgets/chat_bubble.dart';
 ///   بالسكرول لفوق)، وتحت حقل الكتابة (مفتوحة) أو ملاحظة "للقراءة بس".
 /// - مقفولة: "Chat is included in <plans>" (أو ما في خطة فيها محادثة).
 /// - بدون اتصال: ما في إرسال، السبب مكتوب، والمسودة بتضل.
+/// - حظر: قائمة "خيارات" بالرأس (Block chat بتأكيد / Unblock). محظورة = بانر بدل
+///   حقل الكتابة ("You blocked this chat · Unblock" أو "blocked by the other side").
+///   الحظر غير الاشتراك: ما بيلمس الاشتراكات ولا الدفع.
 class ExpertChatScreen extends ConsumerStatefulWidget {
   const ExpertChatScreen({super.key, required this.target});
 
@@ -111,6 +114,84 @@ class _ExpertChatScreenState extends ConsumerState<ExpertChatScreen> {
       case ChatActionResult.failed:
         _snack(l10n.chatActionFailed);
     }
+  }
+
+  /// "Block chat" بعد التأكيد (ولا طرف بيبعت لحد ما يلي حظر يلغي)
+  Future<void> _block() async {
+    final l10n = AppLocalizations.of(context)!;
+    final c = context.colors;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      animationStyle: context.reduceMotion ? AnimationStyle.noAnimation : null,
+      builder: (dialog) => AlertDialog(
+        title: Text(l10n.chatBlockTitle),
+        content: Text(l10n.chatBlockBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialog).pop(false), child: Text(l10n.cancel)),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: c.danger),
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: Text(l10n.chatBlockConfirm),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    _blockResult(await _vm.block(), done: l10n.chatBlockedDone);
+  }
+
+  Future<void> _unblock() async {
+    final l10n = AppLocalizations.of(context)!;
+    _blockResult(await _vm.unblock(), done: l10n.chatUnblockedDone);
+  }
+
+  void _blockResult(ChatActionResult result, {required String done}) {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    switch (result) {
+      case ChatActionResult.done:
+        // البانر نفسه بيبيّن التغيير (snackbar كانت رح تغطّي زر "Unblock")؛ للقارئ إعلان
+        AppHaptics.confirm();
+        _announce(done);
+      case ChatActionResult.offline:
+        _snack(l10n.chatActionOffline);
+      case ChatActionResult.notAllowed:
+        _snack(l10n.chatUnblockNotAllowed);
+      case ChatActionResult.failed:
+        _snack(l10n.chatActionFailed);
+    }
+  }
+
+  /// قائمة الرأس: Block (مش محظورة) / Unblock (إنت حظرت). الطرف التاني حظر،
+  /// أدمن، أو مقفولة = ما في قائمة.
+  Widget? _menu(ExpertChatState? state) {
+    final conversation = state?.conversation;
+    if (state == null || conversation == null || state.access == ChatAccess.locked) return null;
+    if (conversation.myRole == ChatRole.admin || conversation.blockedByOther) return null;
+    final l10n = AppLocalizations.of(context)!;
+    final c = context.colors;
+    final blocked = conversation.blockedByMe;
+    return PopupMenuButton<VoidCallback>(
+      tooltip: l10n.chatOptions,
+      icon: Icon(Icons.more_vert_rounded, color: c.fg3),
+      onSelected: (action) => action(),
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: blocked ? _unblock : _block,
+          child: Row(
+            children: [
+              Icon(
+                blocked ? Icons.lock_open_rounded : Icons.block_rounded,
+                size: AppSizes.iconMd,
+                color: blocked ? c.fg2 : c.danger,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Flexible(child: Text(blocked ? l10n.chatUnblock : l10n.chatBlock)),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 
   /// ضغطة طويلة على رسالتك: Edit (بالمدة بس) و Delete
@@ -253,11 +334,21 @@ class _ExpertChatScreenState extends ConsumerState<ExpertChatScreen> {
               name: otherName,
               typing: state?.otherTyping ?? false,
               loading: otherName.isEmpty && (chat.isLoading || (expertAsync?.isLoading ?? false)),
+              menu: _menu(state),
             ),
             const _Disclaimer(),
             Expanded(child: body),
-            if (state?.access == ChatAccess.open && conversation != null) _composer(otherName),
-            if (state?.access == ChatAccess.readOnly && conversation != null)
+            if (state?.access != ChatAccess.locked && conversation != null && conversation.blocked)
+              // محظورة: بانر بدل حقل الكتابة (إلغاء الحظر ليلي حظر بس)
+              _ReadOnlyNote(
+                icon: Icons.block_rounded,
+                text: conversation.blockedByMe ? l10n.chatBlockedByMe : l10n.chatBlockedByOther,
+                actionLabel: conversation.blockedByMe ? l10n.chatUnblock : null,
+                onAction: conversation.blockedByMe ? _unblock : null,
+              )
+            else if (state?.access == ChatAccess.open && conversation != null)
+              _composer(otherName)
+            else if (state?.access == ChatAccess.readOnly && conversation != null)
               _ReadOnlyNote(text: conversation.myRole == ChatRole.subscriber ? l10n.chatReadOnly : l10n.chatReadOnlyGeneric),
           ],
         ),
@@ -488,11 +579,14 @@ class _OlderRow extends StatelessWidget {
 
 /// رجوع + صورة الطرف التاني + اسمه + "يكتب…"
 class _Header extends StatelessWidget {
-  const _Header({required this.name, required this.typing, required this.loading});
+  const _Header({required this.name, required this.typing, required this.loading, this.menu});
 
   final String name;
   final bool typing;
   final bool loading;
+
+  /// قائمة "خيارات المحادثة" (حظر / إلغاء)
+  final Widget? menu;
 
   @override
   Widget build(BuildContext context) {
@@ -533,6 +627,7 @@ class _Header extends StatelessWidget {
                     ],
                   ),
           ),
+          if (menu case final menu?) menu,
         ],
       ),
     );
@@ -564,11 +659,15 @@ class _Disclaimer extends StatelessWidget {
   }
 }
 
-/// بدل حقل الكتابة: المحادثة للقراءة بس (الاشتراك خلص، أو محظورة / مسكّرة)
+/// بدل حقل الكتابة: المحادثة للقراءة بس (الاشتراك خلص، أو محظورة / مسكّرة).
+/// [actionLabel] = زر تحت النص (محظورة من جهتك: "Unblock").
 class _ReadOnlyNote extends StatelessWidget {
-  const _ReadOnlyNote({required this.text});
+  const _ReadOnlyNote({required this.text, this.icon = Icons.lock_outline_rounded, this.actionLabel, this.onAction});
 
   final String text;
+  final IconData icon;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -581,9 +680,21 @@ class _ReadOnlyNote extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.lock_outline_rounded, size: AppSizes.iconMd, color: c.fg2),
+            Icon(icon, size: AppSizes.iconMd, color: c.fg2),
             const SizedBox(width: AppSpacing.xs),
-            Expanded(child: Text(text, style: context.textTheme.bodyMedium!.copyWith(color: c.fg))),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(text, style: context.textTheme.bodyMedium!.copyWith(color: c.fg)),
+                  ),
+                  if (actionLabel case final label?)
+                    AppButton.ghost(label: label, icon: Icons.lock_open_rounded, compact: true, onPressed: onAction),
+                ],
+              ),
+            ),
           ],
         ),
       ),

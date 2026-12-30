@@ -861,6 +861,18 @@ class AppLocalizations {
       'chatDeleteBody': 'It will be removed for both of you. This can’t be undone.',
       'chatEditExpired': 'This message can no longer be edited.',
       'chatActionFailed': 'That didn’t work. Try again.',
+      'chatOptions': 'Chat options',
+      'chatBlock': 'Block chat',
+      'chatUnblock': 'Unblock',
+      'chatBlockTitle': 'Block this chat?',
+      'chatBlockBody': 'Neither side can send messages until it is unblocked.',
+      'chatBlockConfirm': 'Block',
+      'chatBlockedByMe': 'You blocked this chat',
+      'chatBlockedByOther': 'This chat is blocked by the other side',
+      'chatBlockedLabel': 'Blocked',
+      'chatBlockedDone': 'Chat blocked',
+      'chatUnblockedDone': 'Chat unblocked',
+      'chatUnblockNotAllowed': 'Only the side that blocked this chat can unblock it.',
       'chatActionOffline': 'You’re offline. Try again when you’re back online.',
       'chatMessageOptions': 'Message options',
       'chatSubscriberFallback': 'Subscriber',
@@ -3417,6 +3429,18 @@ class AppLocalizations {
       'chatDeleteBody': 'ستُحذف لديكما معًا. لا يمكن التراجع عن ذلك.',
       'chatEditExpired': 'لم يعد بالإمكان تعديل هذه الرسالة.',
       'chatActionFailed': 'لم ينجح ذلك. حاول مجددًا.',
+      'chatOptions': 'خيارات المحادثة',
+      'chatBlock': 'حظر المحادثة',
+      'chatUnblock': 'إلغاء الحظر',
+      'chatBlockTitle': 'حظر هذه المحادثة؟',
+      'chatBlockBody': 'لن يتمكن أي طرف من إرسال رسائل حتى يُلغى الحظر.',
+      'chatBlockConfirm': 'حظر',
+      'chatBlockedByMe': 'هذه المحادثة محظورة من جهتك',
+      'chatBlockedByOther': 'هذه المحادثة محظورة من الطرف الآخر',
+      'chatBlockedLabel': 'محظورة',
+      'chatBlockedDone': 'تم حظر المحادثة',
+      'chatUnblockedDone': 'تم إلغاء الحظر',
+      'chatUnblockNotAllowed': 'لا يُلغى الحظر إلا من الطرف الذي فعّله.',
       'chatActionOffline': 'أنت غير متصل. حاول مجددًا عند عودة الاتصال.',
       'chatMessageOptions': 'خيارات الرسالة',
       'chatSubscriberFallback': 'مشترك',
@@ -6118,6 +6142,18 @@ class AppLocalizations {
   String get chatDeleteBody => _v('chatDeleteBody');
   String get chatEditExpired => _v('chatEditExpired');
   String get chatActionFailed => _v('chatActionFailed');
+  String get chatOptions => _v('chatOptions');
+  String get chatBlock => _v('chatBlock');
+  String get chatUnblock => _v('chatUnblock');
+  String get chatBlockTitle => _v('chatBlockTitle');
+  String get chatBlockBody => _v('chatBlockBody');
+  String get chatBlockConfirm => _v('chatBlockConfirm');
+  String get chatBlockedByMe => _v('chatBlockedByMe');
+  String get chatBlockedByOther => _v('chatBlockedByOther');
+  String get chatBlockedLabel => _v('chatBlockedLabel');
+  String get chatBlockedDone => _v('chatBlockedDone');
+  String get chatUnblockedDone => _v('chatUnblockedDone');
+  String get chatUnblockNotAllowed => _v('chatUnblockNotAllowed');
   String get chatActionOffline => _v('chatActionOffline');
   String get chatMessageOptions => _v('chatMessageOptions');
   String get chatSubscriberFallback => _v('chatSubscriberFallback');
