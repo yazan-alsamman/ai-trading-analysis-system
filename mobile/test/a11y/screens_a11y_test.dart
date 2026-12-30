@@ -21,6 +21,7 @@ import 'package:trading_app/features/news/widgets/news_card.dart';
 import 'package:trading_app/features/notifications/views/notifications_screen.dart';
 import 'package:trading_app/features/profile/views/profile_screen.dart';
 import 'package:trading_app/features/settings/views/settings_screen.dart';
+import 'package:trading_app/features/signal_detector/views/signal_detector_screen.dart';
 import 'package:trading_app/features/signals/views/signals_screen.dart';
 
 import '../helpers/test_app.dart';
@@ -38,6 +39,7 @@ const _screens = [
   _Screen('Home', home: HomeScreen()),
   _Screen('Signals', home: SignalsScreen()),
   _Screen('Assistant', home: AssistantScreen()),
+  _Screen('Signal check', home: SignalDetectorScreen()),
   _Screen('Community', home: CommunityScreen()),
   _Screen('Notifications', home: NotificationsScreen()),
   _Screen('Profile', home: ProfileScreen()),

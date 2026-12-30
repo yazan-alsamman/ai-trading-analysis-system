@@ -112,6 +112,10 @@ abstract final class AppRoutes {
   /// R7b: نتيجة تحليل صورة الشارت (تبويب Assistant بس)
   static String chartAnalysis(String analysisId) => '$assistant/chart-analysis/${_segment(analysisId)}';
 
+  /// فحص مصداقية توصية (تبويب Assistant) ونتيجة فحص من الجلسة
+  static const String signalCheck = '$assistant/signal-check';
+  static String signalCheckResult(String checkId) => '$signalCheck/${_segment(checkId)}';
+
   /// GOLD APEX v5.06 — الإشارات الحية، الرادار، ملف المتداول وباني الاستراتيجيات
   static const String apex = '$signals/apex';
 

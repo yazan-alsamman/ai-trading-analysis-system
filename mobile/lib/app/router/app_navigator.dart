@@ -115,6 +115,18 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.chartAnalysis(analysisId));
   }
 
+  /// فحص توصية (كرت الأداة بتبويب Assistant) - نفس حماية الضغطة المزدوجة
+  Future<void> pushSignalCheck() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.signalCheck);
+  }
+
+  /// نتيجة فحص من الجلسة (بعد الفحص، أو من "آخر الفحوص")
+  Future<void> pushSignalCheckResult(String checkId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.signalCheckResult(checkId));
+  }
+
   /// R7c: مختبر الاستراتيجيات من تبويب Signals
   Future<void> pushStrategyLab() async {
     if (!_claimPush()) return;

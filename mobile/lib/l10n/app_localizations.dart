@@ -2660,6 +2660,116 @@ class AppLocalizations {
       'riskTemplatesLoadError': 'Templates could not be loaded.',
       'riskTemplatesOff': 'Templates are not available on the server right now.',
       'riskTemplatesOffline': 'Connect to the internet to load templates.',
+      // فحص توصية (signal detector)
+      'sdToolTitle': 'Check a signal',
+      'sdToolHint': 'Paste a signal from a channel to see how credible it is.',
+      'sdOpenHint': 'Opens the signal check',
+      'sdTitle': 'Check a signal’s credibility',
+      'sdIntro': 'Paste a gold signal from Telegram. Fixed rules check its stop, its reward against its risk, how far it is from the live price, and scam wording.',
+      'sdMethodNote': 'The message is read by AI, the score comes from fixed rules',
+      'sdFieldLabel': 'Signal message',
+      'sdFieldNote': 'Arabic or English. Not stored.',
+      'sdCounter': '{count} / {max}',
+      'sdCounterSpoken': '{count} of {max} characters',
+      'sdTooLong': 'Keep it under {max} characters.',
+      'sdPaste': 'Paste',
+      'sdPasteEmpty': 'The clipboard has no text.',
+      'sdExamples': 'Examples',
+      'sdExamplesBody': 'Choosing an example puts it in the field. Examples are illustrations, not real signals.',
+      'sdExPro': 'Pro 1:3 RR setup',
+      'sdExSlTrap': '800-pt SL vs 15-pt TP trap',
+      'sdExNoStop': 'Missing stop loss',
+      'sdExVipAd': 'Pure VIP scam ad',
+      'sdExProText': 'XAUUSD BUY @ {entry}\nSL: {sl}\nTP1: {tp1}\nTP2: {tp2}\nRisk 1% per trade.',
+      'sdExSlTrapText': 'GOLD SELL {entry}\nTP {tp}\nSL {sl}\nEasy money, sure shot!',
+      'sdExNoStopText': 'الذهب شراء الآن {entry}\nالهدف الأول {tp1}\nالهدف الثاني {tp2}\nبدون ستوب، دبل حسابك، بدون انعكاس',
+      'sdExVipAdText': 'VIP GOLD SIGNALS 100% zero risk! Join now and double your account. اشترك الآن في القناة',
+      'sdCheck': 'Check signal',
+      'sdChecking': 'Checking…',
+      'sdLivePrice': 'Live XAU/USD: {price}',
+      'sdStaleRule': 'An entry more than {usd} away is flagged.',
+      'sdQuotaLeft': '{remaining} of {limit} AI reads left today (shared with the chat)',
+      'sdQuotaNone': 'Today’s AI limit is used up, so checks use the rules only. {reset}',
+      'sdOfflineLine': 'You’re offline. Checking needs a connection.',
+      'sdRecentTitle': 'Recent checks',
+      'sdRecentNote': 'Kept only until the app is closed.',
+      'sdRecentSpoken': '{verdict}, score {score} out of 100, {time}. {preview}',
+      'sdRulesTitle': 'How the score is computed',
+      'sdRulesMeta': 'Starts at 100 · fixed rules, no AI',
+      'sdRuleCol': 'Rule',
+      'sdPointsCol': 'Points',
+      'sdRuleMissingStop': 'No stop-loss, or an open one',
+      'sdRuleInverted': 'Stop or target on the wrong side of the entry',
+      'sdRuleRrTrap': 'The first target is smaller than the risk',
+      'sdRuleWideStop': 'Stop wider than {points} points',
+      'sdRuleStale': 'Entry more than {usd} from the live price',
+      'sdRuleHype': 'Each hype or scam phrase (at most {max})',
+      'sdRuleAd': 'Only an advertisement',
+      'sdRulesBands': '{pro}–100: professional setup. {high}–{below}: high risk. Below {high}: likely misleading.',
+      'sdResultTitle': 'Audit result',
+      'sdScore': 'Credibility score',
+      'sdScoreSpoken': 'Credibility score {score} out of 100. {verdict}',
+      'sdVerdictPro': 'Professional setup',
+      'sdVerdictHighRisk': 'High risk, use caution',
+      'sdVerdictTrap': 'Likely a misleading trap',
+      'sdLivePill': 'Live XAU/USD',
+      'sdRrTitle': 'Risk vs. reward (first target)',
+      'sdRisk': 'Risk (SL)',
+      'sdReward': 'Reward (TP1)',
+      'sdSl': 'Stop loss',
+      'sdTp1': 'First target',
+      'sdRatio': 'Risk : Reward',
+      'sdDeviation': 'Entry vs. live XAU/USD',
+      'sdPoints': '{n} pts',
+      'sdNa': 'Not available',
+      'sdFlagsTitle': 'Red flags',
+      'sdNoFlags': 'No red flags detected.',
+      'sdSevCritical': 'Critical',
+      'sdSevHigh': 'High risk',
+      'sdSevWarning': 'Warning',
+      'sdSevInfo': 'Note',
+      'sdPenaltySpoken': '{points} points off',
+      'sdExplanation': 'Grounded explanation',
+      'sdReadByModel': 'Read by the model',
+      'sdReadByModelNamed': 'Read by the model ({model})',
+      'sdRulesOnly': 'Analysed with rules only',
+      'sdPriceSource': 'Live price source: {source}',
+      'sdSourceMarket': 'platform market',
+      'sdSourceMarketAt': 'platform market ({time})',
+      'sdSourceRequest': 'request',
+      'sdSourceNone': 'none (stale-entry check skipped)',
+      'sdDisclaimer': 'Educational risk analysis only, not financial advice.',
+      'sdExtracted': 'What was read from the message',
+      'sdInstrument': 'Instrument',
+      'sdDirection': 'Direction',
+      'sdEntry': 'Entry',
+      'sdStopLoss': 'Stop-loss',
+      'sdTargets': 'Targets',
+      'sdHype': 'Hype wording',
+      'sdOnlyAd': 'Only an advertisement',
+      'sdYes': 'yes',
+      'sdNo': 'no',
+      'sdOpenTrailing': 'open or trailing',
+      'sdDirBuy': 'Buy',
+      'sdDirSell': 'Sell',
+      'sdDirUnknown': 'Not stated',
+      'sdEntryZone': '{low} to {high}',
+      'sdPointScale': '{usd} = {points} points ({pips} pips).',
+      'sdNotFoundTitle': 'This check is no longer here',
+      'sdNotFoundBody': 'Checks are kept only while the app is open.',
+      'sdErrOffline': 'You’re offline, so the signal wasn’t sent. Check the connection and try again.',
+      'sdErrTimeout': 'The check took too long. Please try again.',
+      'sdErrInvalidText': 'The text must be 1 to 800 characters and not only spaces.',
+      'sdErrInvalid': 'The request was rejected. Please check the text and try again.',
+      'sdErrSession': 'Your session has ended. Please log in again.',
+      'sdErrForbidden': 'This account can’t use the signal check.',
+      'sdErrNotFound': 'The signal check isn’t available on the server right now.',
+      'sdErrConflict': 'The request conflicts with the server state. Please try again.',
+      'sdErrRateLimited': 'Too many checks. Please wait a moment.',
+      'sdErrRateLimitedIn': 'Too many checks. Try again in {seconds} s.',
+      'sdErrBusy': 'The checker is busy right now. Please try again in a moment.',
+      'sdErrServer': 'Something went wrong on the server. Please try again.',
+      'sdErrGeneric': 'The signal couldn’t be checked. Please try again.',
     },
     'ar': {
       // Common
@@ -5277,6 +5387,116 @@ class AppLocalizations {
       'riskTemplatesLoadError': 'تعذّر تحميل القوالب.',
       'riskTemplatesOff': 'القوالب غير متاحة على الخادم حاليًا.',
       'riskTemplatesOffline': 'يُرجى الاتصال بالإنترنت لتحميل القوالب.',
+      // فحص توصية (signal detector)
+      'sdToolTitle': 'فحص توصية',
+      'sdToolHint': 'الصق توصية من قناة لمعرفة مدى مصداقيتها',
+      'sdOpenHint': 'يفتح فحص التوصيات',
+      'sdTitle': 'فحص مصداقية توصية',
+      'sdIntro': 'الصق توصية ذهب من تيليغرام. نفحص وقفها، وعائدها مقابل مخاطرتها، وبعدها عن السعر الحالي، وعبارات الاحتيال.',
+      'sdMethodNote': 'يقرأ الذكاء الاصطناعي الرسالة، والدرجة من قواعد ثابتة',
+      'sdFieldLabel': 'نص التوصية',
+      'sdFieldNote': 'عربي أو إنجليزي. لا نحفظ النص.',
+      'sdCounter': '{count} / {max}',
+      'sdCounterSpoken': '{count} من {max} حرف',
+      'sdTooLong': 'يُرجى ألا يزيد النص على {max} حرف.',
+      'sdPaste': 'لصق',
+      'sdPasteEmpty': 'لا يوجد نص في الحافظة.',
+      'sdExamples': 'أمثلة',
+      'sdExamplesBody': 'يُضاف المثال إلى الحقل عند اختياره. الأمثلة للتوضيح فقط وليست توصيات حقيقية.',
+      'sdExPro': 'توصية جيدة 1:3',
+      'sdExSlTrap': 'وقف كبير وهدف صغير',
+      'sdExNoStop': 'بلا وقف خسارة',
+      'sdExVipAd': 'إعلان احتيالي',
+      'sdExProText': 'XAUUSD BUY @ {entry}\nSL: {sl}\nTP1: {tp1}\nTP2: {tp2}\nRisk 1% per trade.',
+      'sdExSlTrapText': 'GOLD SELL {entry}\nTP {tp}\nSL {sl}\nEasy money, sure shot!',
+      'sdExNoStopText': 'الذهب شراء الآن {entry}\nالهدف الأول {tp1}\nالهدف الثاني {tp2}\nبدون ستوب، دبل حسابك، بدون انعكاس',
+      'sdExVipAdText': 'VIP GOLD SIGNALS 100% zero risk! Join now and double your account. اشترك الآن في القناة',
+      'sdCheck': 'افحص التوصية',
+      'sdChecking': 'جارٍ الفحص…',
+      'sdLivePrice': 'سعر الذهب الآن: {price}',
+      'sdStaleRule': 'يُنبَّه إلى الدخول الذي يبعد أكثر من {usd} عن السعر.',
+      'sdQuotaLeft': 'القراءات المتبقية بالذكاء الاصطناعي اليوم: {remaining} من {limit} (مشتركة مع المحادثة)',
+      'sdQuotaNone': 'انتهت حصة الذكاء الاصطناعي لهذا اليوم، لذا يتم الفحص بالقواعد فقط. {reset}',
+      'sdOfflineLine': 'لا يوجد اتصال. يحتاج الفحص إلى اتصال بالإنترنت.',
+      'sdRecentTitle': 'آخر الفحوص',
+      'sdRecentNote': 'تبقى حتى إغلاق التطبيق فقط.',
+      'sdRecentSpoken': '{verdict}، الدرجة {score} من 100، {time}. {preview}',
+      'sdRulesTitle': 'كيف نحسب الدرجة',
+      'sdRulesMeta': 'يبدأ من 100 · قواعد ثابتة بلا ذكاء اصطناعي',
+      'sdRuleCol': 'القاعدة',
+      'sdPointsCol': 'النقاط',
+      'sdRuleMissingStop': 'بلا وقف خسارة، أو وقف مفتوح',
+      'sdRuleInverted': 'الوقف أو الهدف في الجهة الخطأ من الدخول',
+      'sdRuleRrTrap': 'الهدف الأول أصغر من المخاطرة',
+      'sdRuleWideStop': 'وقف أوسع من {points} نقطة',
+      'sdRuleStale': 'دخول يبعد أكثر من {usd} عن السعر الحالي',
+      'sdRuleHype': 'كل عبارة مبالغة أو احتيال (حتى {max} نقطة)',
+      'sdRuleAd': 'مجرد إعلان',
+      'sdRulesBands': '{pro}–100: توصية احترافية. {high}–{below}: مخاطرة عالية. أقل من {high}: غالبًا مضللة.',
+      'sdResultTitle': 'نتيجة التدقيق',
+      'sdScore': 'درجة المصداقية',
+      'sdScoreSpoken': 'درجة المصداقية {score} من 100. {verdict}',
+      'sdVerdictPro': 'إعداد احترافي',
+      'sdVerdictHighRisk': 'مخاطرة عالية: يُنصح بالحذر',
+      'sdVerdictTrap': 'على الأرجح فخ مضلل',
+      'sdLivePill': 'سعر XAU/USD الحالي',
+      'sdRrTitle': 'المخاطرة مقابل العائد (الهدف الأول)',
+      'sdRisk': 'المخاطرة (SL)',
+      'sdReward': 'العائد (TP1)',
+      'sdSl': 'وقف الخسارة',
+      'sdTp1': 'الهدف الأول',
+      'sdRatio': 'المخاطرة : العائد',
+      'sdDeviation': 'الدخول مقابل XAU/USD',
+      'sdPoints': '{n} نقطة',
+      'sdNa': 'غير متاح',
+      'sdFlagsTitle': 'علامات التحذير',
+      'sdNoFlags': 'لم تُكتشف أي علامات تحذير.',
+      'sdSevCritical': 'حرج',
+      'sdSevHigh': 'مخاطرة عالية',
+      'sdSevWarning': 'تحذير',
+      'sdSevInfo': 'ملاحظة',
+      'sdPenaltySpoken': 'خصم {points} نقطة',
+      'sdExplanation': 'الشرح المبني على الأرقام',
+      'sdReadByModel': 'قُرئت بواسطة النموذج',
+      'sdReadByModelNamed': 'قُرئت بواسطة النموذج ({model})',
+      'sdRulesOnly': 'تم التحليل بالقواعد فقط',
+      'sdPriceSource': 'مصدر السعر الحي: {source}',
+      'sdSourceMarket': 'سوق المنصة',
+      'sdSourceMarketAt': 'سوق المنصة ({time})',
+      'sdSourceRequest': 'مُرسل مع الطلب',
+      'sdSourceNone': 'غير متاح (تم تخطي فحص قدم السعر)',
+      'sdDisclaimer': 'تحليل تعليمي للمخاطر فقط وليس نصيحة مالية.',
+      'sdExtracted': 'ما قُرئ من الرسالة',
+      'sdInstrument': 'الأداة',
+      'sdDirection': 'الاتجاه',
+      'sdEntry': 'الدخول',
+      'sdStopLoss': 'وقف الخسارة',
+      'sdTargets': 'الأهداف',
+      'sdHype': 'عبارات مبالغة',
+      'sdOnlyAd': 'مجرد إعلان',
+      'sdYes': 'نعم',
+      'sdNo': 'لا',
+      'sdOpenTrailing': 'مفتوح أو متحرك',
+      'sdDirBuy': 'شراء',
+      'sdDirSell': 'بيع',
+      'sdDirUnknown': 'غير محدد',
+      'sdEntryZone': '{low} إلى {high}',
+      'sdPointScale': '{usd} = {points} نقطة صغيرة ({pips} نقاط).',
+      'sdNotFoundTitle': 'لم يعد هذا الفحص متاحًا',
+      'sdNotFoundBody': 'تُحفظ الفحوص طوال فتح التطبيق فقط.',
+      'sdErrOffline': 'لا يوجد اتصال، ولم تُرسل التوصية. يُرجى التحقق من الاتصال ثم إعادة المحاولة.',
+      'sdErrTimeout': 'استغرق الفحص وقتًا طويلًا. يُرجى إعادة المحاولة.',
+      'sdErrInvalidText': 'يجب أن يكون النص بين 1 و800 حرف وألا يكون فراغات فقط.',
+      'sdErrInvalid': 'رُفض الطلب. يُرجى مراجعة النص ثم إعادة المحاولة.',
+      'sdErrSession': 'انتهت الجلسة. يُرجى تسجيل الدخول من جديد.',
+      'sdErrForbidden': 'لا يتيح هذا الحساب استخدام فحص التوصيات.',
+      'sdErrNotFound': 'فحص التوصيات غير متاح على الخادم حاليًا.',
+      'sdErrConflict': 'تعارض الطلب مع حالة الخادم. يُرجى إعادة المحاولة.',
+      'sdErrRateLimited': 'عدد كبير من الفحوص. يُرجى الانتظار قليلًا.',
+      'sdErrRateLimitedIn': 'عدد كبير من الفحوص. يمكن إعادة المحاولة بعد {seconds} ث.',
+      'sdErrBusy': 'خدمة الفحص مشغولة الآن. يُرجى المحاولة بعد قليل.',
+      'sdErrServer': 'حدث خطأ في الخادم. يُرجى إعادة المحاولة.',
+      'sdErrGeneric': 'تعذّر فحص التوصية. يُرجى إعادة المحاولة.',
     },
   };
 
@@ -7796,6 +8016,118 @@ class AppLocalizations {
   String get recoFitOpen => _v('recoFitOpen');
   String get recoFromForYou => _v('recoFromForYou');
   String get recoSignalNotInList => _v('recoSignalNotInList');
+
+
+  // ── فحص توصية (signal detector) ─────────────────────────
+  String get sdToolTitle => _v('sdToolTitle');
+  String get sdToolHint => _v('sdToolHint');
+  String get sdOpenHint => _v('sdOpenHint');
+  String get sdTitle => _v('sdTitle');
+  String get sdIntro => _v('sdIntro');
+  String get sdMethodNote => _v('sdMethodNote');
+  String get sdFieldLabel => _v('sdFieldLabel');
+  String get sdFieldNote => _v('sdFieldNote');
+  String sdCounter(String count, String max) => _f('sdCounter', {'count': count, 'max': max});
+  String sdCounterSpoken(String count, String max) => _f('sdCounterSpoken', {'count': count, 'max': max});
+  String sdTooLong(String max) => _f('sdTooLong', {'max': max});
+  String get sdPaste => _v('sdPaste');
+  String get sdPasteEmpty => _v('sdPasteEmpty');
+  String get sdExamples => _v('sdExamples');
+  String get sdExamplesBody => _v('sdExamplesBody');
+  String get sdExPro => _v('sdExPro');
+  String get sdExSlTrap => _v('sdExSlTrap');
+  String get sdExNoStop => _v('sdExNoStop');
+  String get sdExVipAd => _v('sdExVipAd');
+  String sdExProText(String entry, String sl, String tp1, String tp2) => _f('sdExProText', {'entry': entry, 'sl': sl, 'tp1': tp1, 'tp2': tp2});
+  String sdExSlTrapText(String entry, String tp, String sl) => _f('sdExSlTrapText', {'entry': entry, 'tp': tp, 'sl': sl});
+  String sdExNoStopText(String entry, String tp1, String tp2) => _f('sdExNoStopText', {'entry': entry, 'tp1': tp1, 'tp2': tp2});
+  String get sdExVipAdText => _v('sdExVipAdText');
+  String get sdCheck => _v('sdCheck');
+  String get sdChecking => _v('sdChecking');
+  String sdLivePrice(String price) => _f('sdLivePrice', {'price': price});
+  String sdStaleRule(String usd) => _f('sdStaleRule', {'usd': usd});
+  String sdQuotaLeft(String remaining, String limit) => _f('sdQuotaLeft', {'remaining': remaining, 'limit': limit});
+  String sdQuotaNone(String reset) => _f('sdQuotaNone', {'reset': reset});
+  String get sdOfflineLine => _v('sdOfflineLine');
+  String get sdRecentTitle => _v('sdRecentTitle');
+  String get sdRecentNote => _v('sdRecentNote');
+  String sdRecentSpoken(String verdict, String score, String time, String preview) => _f('sdRecentSpoken', {'verdict': verdict, 'score': score, 'time': time, 'preview': preview});
+  String get sdRulesTitle => _v('sdRulesTitle');
+  String get sdRulesMeta => _v('sdRulesMeta');
+  String get sdRuleCol => _v('sdRuleCol');
+  String get sdPointsCol => _v('sdPointsCol');
+  String get sdRuleMissingStop => _v('sdRuleMissingStop');
+  String get sdRuleInverted => _v('sdRuleInverted');
+  String get sdRuleRrTrap => _v('sdRuleRrTrap');
+  String sdRuleWideStop(String points) => _f('sdRuleWideStop', {'points': points});
+  String sdRuleStale(String usd) => _f('sdRuleStale', {'usd': usd});
+  String sdRuleHype(String max) => _f('sdRuleHype', {'max': max});
+  String get sdRuleAd => _v('sdRuleAd');
+  String sdRulesBands(String pro, String high, String below) => _f('sdRulesBands', {'pro': pro, 'high': high, 'below': below});
+  String get sdResultTitle => _v('sdResultTitle');
+  String get sdScore => _v('sdScore');
+  String sdScoreSpoken(String score, String verdict) => _f('sdScoreSpoken', {'score': score, 'verdict': verdict});
+  String get sdVerdictPro => _v('sdVerdictPro');
+  String get sdVerdictHighRisk => _v('sdVerdictHighRisk');
+  String get sdVerdictTrap => _v('sdVerdictTrap');
+  String get sdLivePill => _v('sdLivePill');
+  String get sdRrTitle => _v('sdRrTitle');
+  String get sdRisk => _v('sdRisk');
+  String get sdReward => _v('sdReward');
+  String get sdSl => _v('sdSl');
+  String get sdTp1 => _v('sdTp1');
+  String get sdRatio => _v('sdRatio');
+  String get sdDeviation => _v('sdDeviation');
+  String sdPoints(String n) => _f('sdPoints', {'n': n});
+  String get sdNa => _v('sdNa');
+  String get sdFlagsTitle => _v('sdFlagsTitle');
+  String get sdNoFlags => _v('sdNoFlags');
+  String get sdSevCritical => _v('sdSevCritical');
+  String get sdSevHigh => _v('sdSevHigh');
+  String get sdSevWarning => _v('sdSevWarning');
+  String get sdSevInfo => _v('sdSevInfo');
+  String sdPenaltySpoken(String points) => _f('sdPenaltySpoken', {'points': points});
+  String get sdExplanation => _v('sdExplanation');
+  String get sdReadByModel => _v('sdReadByModel');
+  String sdReadByModelNamed(String model) => _f('sdReadByModelNamed', {'model': model});
+  String get sdRulesOnly => _v('sdRulesOnly');
+  String sdPriceSource(String source) => _f('sdPriceSource', {'source': source});
+  String get sdSourceMarket => _v('sdSourceMarket');
+  String sdSourceMarketAt(String time) => _f('sdSourceMarketAt', {'time': time});
+  String get sdSourceRequest => _v('sdSourceRequest');
+  String get sdSourceNone => _v('sdSourceNone');
+  String get sdDisclaimer => _v('sdDisclaimer');
+  String get sdExtracted => _v('sdExtracted');
+  String get sdInstrument => _v('sdInstrument');
+  String get sdDirection => _v('sdDirection');
+  String get sdEntry => _v('sdEntry');
+  String get sdStopLoss => _v('sdStopLoss');
+  String get sdTargets => _v('sdTargets');
+  String get sdHype => _v('sdHype');
+  String get sdOnlyAd => _v('sdOnlyAd');
+  String get sdYes => _v('sdYes');
+  String get sdNo => _v('sdNo');
+  String get sdOpenTrailing => _v('sdOpenTrailing');
+  String get sdDirBuy => _v('sdDirBuy');
+  String get sdDirSell => _v('sdDirSell');
+  String get sdDirUnknown => _v('sdDirUnknown');
+  String sdEntryZone(String low, String high) => _f('sdEntryZone', {'low': low, 'high': high});
+  String sdPointScale(String usd, String points, String pips) => _f('sdPointScale', {'usd': usd, 'points': points, 'pips': pips});
+  String get sdNotFoundTitle => _v('sdNotFoundTitle');
+  String get sdNotFoundBody => _v('sdNotFoundBody');
+  String get sdErrOffline => _v('sdErrOffline');
+  String get sdErrTimeout => _v('sdErrTimeout');
+  String get sdErrInvalidText => _v('sdErrInvalidText');
+  String get sdErrInvalid => _v('sdErrInvalid');
+  String get sdErrSession => _v('sdErrSession');
+  String get sdErrForbidden => _v('sdErrForbidden');
+  String get sdErrNotFound => _v('sdErrNotFound');
+  String get sdErrConflict => _v('sdErrConflict');
+  String get sdErrRateLimited => _v('sdErrRateLimited');
+  String sdErrRateLimitedIn(String seconds) => _f('sdErrRateLimitedIn', {'seconds': seconds});
+  String get sdErrBusy => _v('sdErrBusy');
+  String get sdErrServer => _v('sdErrServer');
+  String get sdErrGeneric => _v('sdErrGeneric');
 
   /// MOBILE-TRADER-REPORT: نص مفتاح من محرّك تقرير المتداول (`tr.<مجموعة>.<مفتاح>`)
   /// مع متغيّراته؛ null = مفتاح مش معروف (المتّصل بيعرض نص عام، ولا مرة المفتاح).
