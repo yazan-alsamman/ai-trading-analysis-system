@@ -92,6 +92,10 @@ class FakePostsRepository implements PostsRepository {
 
   // ── سجلّ الطلبات للاختبارات ──
   final pageOffsets = <int>[];
+  final pageScopes = <PostsScope>[];
+
+  /// `author.id` يلي بتتابعهم (لـ `scope=following`)
+  final followedAuthors = <String>{};
   final createdBodies = <Map<String, Object?>>[];
   final deletedPosts = <String>[];
   final deletedComments = <String>[];
@@ -226,12 +230,17 @@ class FakePostsRepository implements PostsRepository {
   }
 
   @override
-  Future<PostsPage> page({required int offset}) async {
+  Future<PostsPage> page({required int offset, PostsScope scope = PostsScope.all}) async {
     pageOffsets.add(offset);
+    pageScopes.add(scope);
     await _pass('page');
-    final items = _rows.skip(offset).take(pageSize).map(_withState).toList();
+    // `following`: كتّاب [followedAuthors] بس (متل الخادم)
+    final rows = scope == PostsScope.following
+        ? [for (final r in _rows) if (followedAuthors.contains((r['author']! as Map)['id'])) r]
+        : _rows;
+    final items = rows.skip(offset).take(pageSize).map(_withState).toList();
     return parsePostsPage(
-      {'items': items, 'total': _rows.length, 'limit': pageSize, 'offset': offset},
+      {'items': items, 'total': rows.length, 'limit': pageSize, 'offset': offset},
       requestedOffset: offset,
       meId: meId,
     );

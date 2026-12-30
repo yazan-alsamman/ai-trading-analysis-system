@@ -25,6 +25,9 @@ import '../../features/community/views/expert_chat_screen.dart';
 import '../../features/community/views/expert_dashboard_screen.dart';
 import '../../features/community/views/expert_subscribers_screen.dart';
 import '../../features/community/views/expert_detail_screen.dart';
+import '../../features/follows/models/follow_models.dart';
+import '../../features/follows/views/follow_list_screen.dart';
+import '../../features/follows/views/public_profile_screen.dart';
 import '../../features/help/views/help_about_screen.dart';
 import '../../features/help/views/legal_screen.dart';
 import '../../features/home/views/home_screen.dart';
@@ -348,6 +351,8 @@ List<RouteBase> _routes({required bool debugTools}) => [
                   ),
                   // R6c: الخبير بيفتح ملفه من Experts → لوحته
                   _expertDashboardRoute(),
+                  // Prompt 11: ملف عام
+                  _userProfileRoute(),
                 ],
               ),
             ],
@@ -360,6 +365,16 @@ List<RouteBase> _routes({required bool debugTools}) => [
                 routes: [
                   GoRoute(path: 'edit', builder: (context, state) => const EditProfileScreen()),
                   GoRoute(path: 'security', builder: (context, state) => const SecurityScreen()),
+                  // Prompt 11: ملف عام + "أتابعهم" / "يتابعونني"
+                  _userProfileRoute(),
+                  GoRoute(
+                    path: 'follows/:kind',
+                    builder: (context, state) {
+                      final kind = FollowListKind.fromPath(state.pathParameters['kind']);
+                      if (kind == null) return UnknownRouteScreen(routeName: state.uri.toString());
+                      return FollowListScreen(kind: kind);
+                    },
+                  ),
                   _expertDashboardRoute(),
                   // R9: مجموعة "Trading" بـ Profile (USER DECISION 2026-12-13)
                   GoRoute(path: 'risk-limits', builder: (context, state) => const RiskLimitsScreen()),
@@ -413,6 +428,12 @@ GoRoute _expertDashboardRoute() => GoRoute(
           ),
         ),
       ],
+    );
+
+/// Prompt 11: ملف عام (`users/:id`) بفرعي Community / Profile
+GoRoute _userProfileRoute() => GoRoute(
+      path: 'users/:id',
+      builder: (context, state) => PublicProfileScreen(userId: state.pathParameters['id']!),
     );
 
 /// MOBILE-AI-TRADES: "صفقات الذكاء الاصطناعي التي أخذتها" (`ai-trades`) بفرعي Signals /

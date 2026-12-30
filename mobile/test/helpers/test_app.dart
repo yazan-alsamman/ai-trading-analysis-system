@@ -34,6 +34,7 @@ import 'package:trading_app/features/auth/auth_state.dart';
 import 'package:trading_app/features/auth/data/auth_api.dart';
 import 'package:trading_app/features/auth/data/session_store.dart';
 import 'package:trading_app/features/community/data/posts_repository.dart';
+import 'package:trading_app/features/follows/data/follows_repository.dart';
 import 'package:trading_app/core/network/api_config.dart';
 import 'package:trading_app/core/network/api_providers.dart';
 import 'package:trading_app/features/markets/data/instrument_resolver.dart';
@@ -55,6 +56,7 @@ import 'package:trading_app/providers/locale_provider.dart';
 
 import 'fake_ai_setups.dart';
 import 'fake_alerts.dart';
+import 'fake_follows.dart';
 import 'fake_calendar.dart';
 import 'fake_pre_release.dart';
 import 'fake_triad.dart';
@@ -276,6 +278,8 @@ Future<ProviderScope> testScope(
       // MOBILE-TRIAD: القراءات للأدمن بس (403) → قسم Signals مخفي، ولا مرة الشبكة
       triadRepositoryProvider.overrideWith((ref) => FakeTriadRepository.forbidden()),
       triadClockProvider.overrideWithValue(() => kTestNow),
+      // Prompt 11: متابعة وملفات عامة بالذاكرة (ولا مرة الشبكة)
+      followsRepositoryProvider.overrideWith((ref) => FakeFollowsRepository()),
       ...overrides,
     ],
     child: child,

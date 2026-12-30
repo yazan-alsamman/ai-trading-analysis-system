@@ -6,6 +6,7 @@ import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/motion.dart';
+import '../../../core/widgets/segment_label.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../comments/models/comment.dart';
 import '../../comments/widgets/comments_sheet.dart';
@@ -41,7 +42,8 @@ typedef _SectionView = ({
 });
 
 _SectionView _viewOf(AsyncValue<PostsFeed> value) {
-  final feed = value.hasError ? null : value.valueOrNull;
+  // تبديل النطاق / حساب تاني = تحميل من جديد: القائمة القديمة ما بتنعرض
+  final feed = value.hasError || value.isReloading ? null : value.valueOrNull;
   return (
     hasData: feed != null,
     error: value.hasError ? value.error : null,
@@ -65,6 +67,52 @@ class PostsSection extends ConsumerWidget {
 
   /// أقرب من هيك لآخر القائمة → الصفحة الجاية
   static const int loadMoreThreshold = 3;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final gutter = AppSpacing.gutter(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xs),
+          child: const PostsScopeSelector(),
+        ),
+        const Expanded(child: _PostsFeedList()),
+      ],
+    );
+  }
+}
+
+/// Prompt 11: "الكل" / "من أتابعهم" فوق الـ feed (`scope=all|following`). الاختيار
+/// بالذاكرة بس لهالجلسة ([postsScopeProvider]).
+class PostsScopeSelector extends ConsumerWidget {
+  const PostsScopeSelector({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final scope = ref.watch(postsScopeProvider);
+    return SegmentedButton<PostsScope>(
+      showSelectedIcon: false,
+      segments: [
+        ButtonSegment(value: PostsScope.all, label: SegmentLabel(l10n.postsScopeAll)),
+        ButtonSegment(value: PostsScope.following, label: SegmentLabel(l10n.postsScopeFollowing)),
+      ],
+      selected: {scope},
+      onSelectionChanged: (selection) {
+        AppHaptics.selection();
+        ref.read(postsScopeProvider.notifier).state = selection.first;
+      },
+    );
+  }
+}
+
+class _PostsFeedList extends ConsumerWidget {
+  const _PostsFeedList();
+
+  static const double fabClearance = PostsSection.fabClearance;
+  static const int loadMoreThreshold = PostsSection.loadMoreThreshold;
 
   Future<void> _refresh(BuildContext context, WidgetRef ref) async {
     try {
@@ -127,6 +175,18 @@ class PostsSection extends ConsumerWidget {
               const Skeleton(height: AppSpacing.huge * 3, radius: AppRadii.card),
             ],
           ]),
+        ),
+      ]);
+    }
+    if (view.count == 0 && ref.read(postsScopeProvider) == PostsScope.following) {
+      return scroll([
+        EmptyState(
+          illustrated: true,
+          icon: Icons.group_add_outlined,
+          title: l10n.postsFollowingEmptyTitle,
+          message: l10n.postsFollowingEmptyBody,
+          actionLabel: l10n.postsShowAll,
+          onAction: () => ref.read(postsScopeProvider.notifier).state = PostsScope.all,
         ),
       ]);
     }
@@ -286,6 +346,11 @@ class _PostItem extends ConsumerWidget {
       onSymbol: (_) => context.goToGold(),
       onDelete: post.isOwn ? () => _delete(context, ref) : null,
       onReport: post.isOwn ? null : () => _report(context, ref),
+      // Prompt 11: الكاتب → ملفه العام (منشورك → ملفك بلا زر متابعة)
+      onAuthor: switch (post.authorId) {
+        final id? when id.isNotEmpty => () => context.pushUserProfile(id),
+        _ => null,
+      },
     );
   }
 }

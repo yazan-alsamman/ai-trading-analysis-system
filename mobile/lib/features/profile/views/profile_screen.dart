@@ -12,6 +12,9 @@ import '../../../models/user_model.dart';
 import '../../auth/auth_state.dart';
 import '../../community/view_models/expert_conversations_view_model.dart';
 import '../../community/widgets/unread_badge.dart';
+import '../../follows/models/follow_models.dart';
+import '../../follows/view_models/follows_view_models.dart';
+import '../../follows/widgets/follow_counts.dart';
 import '../../risk/models/risk_profile.dart';
 import '../../risk/view_models/risk_profile_providers.dart';
 import '../../risk/views/risk_limits_screen.dart';
@@ -64,12 +67,20 @@ class ProfileScreen extends ConsumerWidget {
     final gutter = AppSpacing.gutter(context);
 
     final sections = <Widget>[
-      ProfileIdentityCard(
-        name: state.displayName ?? l10n.trader,
-        email: state.email ?? l10n.guestEmail,
-        avatarPath: state.avatarPath,
-        role: state.role,
-        onTap: context.pushEditProfile,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ProfileIdentityCard(
+            name: state.displayName ?? l10n.trader,
+            email: state.email ?? l10n.guestEmail,
+            avatarPath: state.avatarPath,
+            role: state.role,
+            onTap: context.pushEditProfile,
+          ),
+          // Prompt 11: "أتابعهم N" · "يتابعونني N" تحت الاسم مباشرة (بيفتحوا القائمتين)
+          const SizedBox(height: AppSpacing.sm),
+          const _FollowCountsRow(),
+        ],
       ),
       // R6c: لوحة الخبير (للخبير بس) مع عدد الرسائل غير المقروءة
       // (نفس مصدر حارس المسار: authStateProvider)
@@ -136,6 +147,30 @@ class ProfileScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// Prompt 11: عدّادات المتابعة (من ملفك العام). لسّا ما انقرت / فشلت = "—"،
+/// والضغط بيفتح القائمة بكل الحالات (فيها حالاتها هي).
+class _FollowCountsRow extends ConsumerWidget {
+  const _FollowCountsRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final counts = ref.watch(myFollowCountsProvider).valueOrNull;
+    return FollowCounts(items: [
+      FollowCountData(
+        label: l10n.followListFollowing,
+        count: counts?.following,
+        onTap: () => context.pushFollowList(FollowListKind.following.path),
+      ),
+      FollowCountData(
+        label: l10n.followListFollowers,
+        count: counts?.followers,
+        onTap: () => context.pushFollowList(FollowListKind.followers.path),
+      ),
+    ]);
   }
 }
 

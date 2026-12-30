@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/router/app_navigator.dart';
 import '../../../core/data/clock.dart';
 import '../../../core/format/formatters.dart';
 import '../../../core/theme/theme_context.dart';
@@ -298,10 +299,25 @@ class _CommentTile extends ConsumerWidget {
     // مخفي من الإشراف (لصاحبه بس): باهت + ملاحظة
     final muted = comment.hidden;
 
+    // Prompt 11: الصورة والاسم → ملف الكاتب العام (الـ sheet بيتسكّر أول). بلا
+    // حد أدنى للارتفاع: شكل الصف ما بيتغيّر
+    final authorId = comment.authorId;
+    Widget authorTap(Widget child) => authorId == null
+        ? child
+        : Semantics(
+            button: true,
+            hint: l10n.followOpenProfile(comment.author),
+            child: InkWell(
+              borderRadius: AppRadii.card,
+              onTap: () => context.openUserProfileFromSheet(authorId),
+              child: child,
+            ),
+          );
+
     final content = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CircleAvatar(
+        authorTap(CircleAvatar(
           radius: depth > 0 ? AppSpacing.sm + 2 : AppSpacing.md,
           backgroundColor: comment.isOwn ? c.accentSoft : c.inset,
           child: ExcludeSemantics(
@@ -310,7 +326,7 @@ class _CommentTile extends ConsumerWidget {
               style: text.labelLarge!.copyWith(color: comment.isOwn ? c.accent : c.fg2),
             ),
           ),
-        ),
+        )),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Column(
@@ -321,7 +337,7 @@ class _CommentTile extends ConsumerWidget {
                 runSpacing: AppSpacing.xxs,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Text(author, style: text.titleSmall),
+                  authorTap(Text(author, style: text.titleSmall)),
                   Text(comment.edited ? '$time · ${l10n.commentEdited}' : time, style: text.bodySmall),
                 ],
               ),

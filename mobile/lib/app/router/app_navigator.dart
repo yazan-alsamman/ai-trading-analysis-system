@@ -239,6 +239,26 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.expertDetail(expertId));
   }
 
+  /// Prompt 11: ملف عام (كاتب منشور، ملف خبير، صف بقائمة متابعة) بنفس التبويب
+  Future<void> pushUserProfile(String userId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.userProfile(userId, tab: _currentTab));
+  }
+
+  /// Prompt 11: من sheet (التعليقات): بيسكّر الـ sheet أول، بعدين بيفتح الملف
+  void openUserProfileFromSheet(String userId) {
+    final router = _router;
+    final tab = _currentTab;
+    Navigator.of(this).pop();
+    router.push<void>(AppRoutes.userProfile(userId, tab: tab));
+  }
+
+  /// Prompt 11: "أتابعهم" / "يتابعونني" (`following` / `followers`)
+  Future<void> pushFollowList(String kind) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.followList(kind));
+  }
+
   /// R6c: محادثتك مع خبير (زر "Chat" بملفه / ببطاقة الاشتراك)
   Future<void> pushExpertChat(String expertId) async {
     if (!_claimPush()) return;

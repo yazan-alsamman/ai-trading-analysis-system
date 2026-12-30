@@ -144,8 +144,8 @@ CommentsPage parsePostRepliesPage(Object? raw, {required String parentId, requir
 /// `posts` بـ USE_REAL_API ما عاد بينقرا). التعليقات: [ThreadedCommentsSource]
 /// (`/posts/{id}/comments`). الاختبارات: `test/helpers/fake_posts_repository.dart`.
 abstract interface class PostsRepository implements ThreadedCommentsSource {
-  /// صفحة من الـ feed (الأحدث أول، `scope=all`)
-  Future<PostsPage> page({required int offset});
+  /// صفحة من الـ feed (الأحدث أول). [scope] = `all` أو `following` (يلي بتتابعهم)
+  Future<PostsPage> page({required int offset, PostsScope scope = PostsScope.all});
 
   /// `POST /posts` - [instrumentId] = UUID أداة حقيقية من الـ resolver بس
   Future<Post> create({
@@ -169,7 +169,7 @@ abstract interface class PostsRepository implements ThreadedCommentsSource {
 // بيربحوا على BACKEND_GUIDE)
 // ═══════════════════════════════════════════════════════════
 //
-//   GET    /posts?scope=all&limit=&offset=      → Page[PostRead] (limit ≤ 50)، الأحدث أول
+//   GET    /posts?scope=all|following&limit=&offset=  → Page[PostRead] (limit ≤ 50)، الأحدث أول
 //   POST   /posts {title, body, instrument_id?, visibility}   → 201 (403 مش مسموح، 429 حدّ يومي + Retry-After، 422)
 //   DELETE /posts/{id}                          → 204 (حذف ناعم، ما في استرجاع)
 //   POST / DELETE /posts/{id}/like              → LikeState (idempotent)
@@ -203,11 +203,11 @@ class ApiPostsRepository implements PostsRepository, RepliesPagingSource {
   int get maxCommentLength => 2000;
 
   @override
-  Future<PostsPage> page({required int offset}) {
+  Future<PostsPage> page({required int offset, PostsScope scope = PostsScope.all}) {
     final from = offset < 0 ? 0 : offset;
     return _client.get<PostsPage>(
       '/posts',
-      query: {'scope': 'all', 'limit': pageSize, 'offset': from},
+      query: {'scope': scope.api, 'limit': pageSize, 'offset': from},
       decode: (raw) => parsePostsPage(raw, requestedOffset: from, meId: currentUserId),
     );
   }
