@@ -15,12 +15,23 @@ const KIND_ICON: Record<ReplyKind, LucideIcon> = {
   unknown: HelpCircle,
 };
 
+const SOURCES_AR: readonly (readonly [RegExp, string])[] = [
+  [/^This signal$/, 'هذه الإشارة'],
+  [/^Open signals/, 'الإشارات المفتوحة'],
+  [/^Signal radar$/, 'الرادار'],
+  [/^What-if at/, 'محاكاة السعر'],
+  [/^Latest price \(server\)$/, 'آخر سعر'],
+  [/^News sentiment and headlines$/, 'الأخبار'],
+  [/^High-impact USD events \(48 h\)$/, 'أحداث الدولار خلال 48 ساعة'],
+];
+const sourceInArabic = (s: string) => SOURCES_AR.reduce((t, [en, ar]) => t.replace(en, ar), s);
+
 /**
  * One assistant answer, laid out as a research note: what kind of answer it is,
  * the answer itself, a separate "simulated data" callout, what it was based
  * on, and the research step that usually comes next.
  */
-export function ReplyCard({ message, timeZone, onFollowUp, followUpsEnabled }: { message: AssistantMessage; timeZone: string; onFollowUp: (p: SuggestedPrompt) => void; followUpsEnabled: boolean }) {
+export function ReplyCard({ message, timeZone, onFollowUp, followUpsEnabled, lang = 'en' }: { message: AssistantMessage; timeZone: string; onFollowUp: (p: SuggestedPrompt) => void; followUpsEnabled: boolean; lang?: 'ar' | 'en' }) {
   const kind = message.kind;
   const meta = kind ? REPLY_KINDS[kind] : null;
   const Icon = kind ? KIND_ICON[kind] : null;
@@ -49,7 +60,7 @@ export function ReplyCard({ message, timeZone, onFollowUp, followUpsEnabled }: {
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-3">
           <span className="num">{formatClock(message.createdAt, timeZone, false)}</span>
           {message.provider === 'demo-rules' && <span>· rule-based, not a language model</span>}
-          {message.contextUsed && message.contextUsed.length > 0 && <span>· used: {message.contextUsed.join(', ')}</span>}
+          {message.contextUsed && message.contextUsed.length > 0 && <span>· {lang === 'ar' ? `اعتمد على: ${message.contextUsed.map(sourceInArabic).join('، ')}` : `used: ${message.contextUsed.join(', ')}`}</span>}
         </p>
         {meta && followUpsEnabled && meta.next.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">

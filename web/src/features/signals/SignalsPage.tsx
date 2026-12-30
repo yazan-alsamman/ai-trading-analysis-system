@@ -26,7 +26,7 @@ import { useFeatureAccess } from '@/features/membership/useFeatureAccess';
 import { SignalDetail } from './SignalDetail';
 import { SignalProfileDialog } from './SignalProfileDialog';
 import { SignalSummary } from './SignalSummary';
-import { StrategySignalsPanel } from './StrategySignalsPanel';
+import { LiveSignalsPage } from './LiveSignalsPage';
 
 type SortKey = 'symbol' | 'probability' | 'ev' | 'generated';
 type View = 'for-you' | 'all';
@@ -142,7 +142,13 @@ function ProfileSummary({ onEdit }: { onEdit: () => void }) {
   );
 }
 
+/** Backend mode shows the signal engine's real output; the demo keeps its simulated model analyses. */
 export function SignalsPage() {
+  const { source } = useServices();
+  return source === 'api' ? <LiveSignalsPage /> : <ModelSignalsPage />;
+}
+
+function ModelSignalsPage() {
   usePageTitle('Signals');
   const services = useServices();
   const { prefs, timeZone, updateWorkspace } = usePreferences();
@@ -211,9 +217,6 @@ export function SignalsPage() {
           </>
         }
       />
-
-      {/* Backend mode: the strategy engine's real signals (the AI model's output is not exposed by the backend yet). */}
-      {services.source === 'api' && <StrategySignalsPanel />}
 
       {res.data && res.data.length > 0 && <SignalSummary items={res.data} />}
 

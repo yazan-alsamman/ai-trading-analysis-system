@@ -40,22 +40,22 @@ export function Markdown({ source, className }: { source: string; className?: st
         switch (b.kind) {
           case 'heading':
             return (
-              <p key={i} role="heading" aria-level={Math.min(6, b.level + 2)} className="font-semibold text-fg">
+              <p key={i} dir="auto" role="heading" aria-level={Math.min(6, b.level + 2)} className="font-semibold text-fg">
                 {renderInline(b.text)}
               </p>
             );
           case 'paragraph':
-            return <p key={i}>{renderInline(b.text)}</p>;
+            return <p key={i} dir="auto">{renderInline(b.text)}</p>;
           case 'quote':
             return (
-              <blockquote key={i} className="border-l-2 border-demo/60 pl-3 text-xs text-fg-3">
+              <blockquote key={i} className="border-s-2 border-demo/60 ps-3 text-xs text-fg-3">
                 {renderInline(b.text)}
               </blockquote>
             );
           case 'list': {
             const L = b.ordered ? 'ol' : 'ul';
             return (
-              <L key={i} className={cn('flex flex-col gap-1 pl-5', b.ordered ? 'list-decimal' : 'list-disc marker:text-fg-3')}>
+              <L key={i} dir="auto" className={cn('flex flex-col gap-1 ps-5', b.ordered ? 'list-decimal' : 'list-disc marker:text-fg-3')}>
                 {b.items.map((it, j) => (
                   <li key={j}>{renderInline(it)}</li>
                 ))}
@@ -69,7 +69,7 @@ export function Markdown({ source, className }: { source: string; className?: st
                   <thead className="bg-inset">
                     <tr>
                       {b.header.map((h, j) => (
-                        <th key={j} scope="col" className="px-2.5 py-1.5 text-left font-medium text-fg-3">
+                        <th key={j} scope="col" className="px-2.5 py-1.5 text-start font-medium text-fg-3">
                           {renderInline(h)}
                         </th>
                       ))}

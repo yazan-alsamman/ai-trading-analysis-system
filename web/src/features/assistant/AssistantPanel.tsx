@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Switch } from '@/components/ui/Form';
-import { describeContext, PROMPT_GROUPS, SUGGESTED_PROMPTS, type AssistantContext } from '@/domain/assistant';
+import { describeContext, PROMPT_GROUPS, SUGGESTED_PROMPTS, type AssistantContext, type QuestionFocus } from '@/domain/assistant';
 import { getInstrument } from '@/domain/instruments';
 import { cn } from '@/lib/cn';
 import { userMessage } from '@/services/errors';
@@ -13,10 +13,61 @@ import type { AssistantService } from '@/services/types';
 import { ReplyCard } from './ReplyCard';
 import { useAssistantThread } from './useAssistantThread';
 
+/** A ready question. `prompt` is what is sent when it differs from the label. */
+export interface PromptSuggestion {
+  label: string;
+  prompt?: string;
+  focus?: QuestionFocus | null;
+}
+
+type Lang = 'ar' | 'en';
+
+/** Wording for the server's language model (the rule-based demo keeps its own English texts). */
+const TEXT = {
+  ar: {
+    title: 'اسأل عن الذهب أو أي إشارة',
+    intro: 'مثلاً: إذا وصل السعر إلى مستوى معين، ماذا يمكن أن يحدث؟',
+    placeholder: 'اكتب سؤالك…',
+    note: 'للتحليل فقط، وليست نصيحة مالية. المحادثة محفوظة في هذا المتصفح.',
+    pending: 'يكتب الجواب…',
+    failed: 'تعذّر الجواب:',
+    retry: 'إعادة المحاولة',
+    send: 'إرسال',
+    stop: 'إيقاف',
+    clear: 'محادثة جديدة',
+    suggestions: 'أسئلة مقترحة',
+  },
+  en: {
+    title: 'Ask about gold or any signal',
+    intro: 'For example: if price reaches a level, what could happen?',
+    placeholder: 'Type your question…',
+    note: 'Analysis only, not financial advice. The conversation is kept in this browser.',
+    pending: 'Writing the answer…',
+    failed: 'The assistant could not answer:',
+    retry: 'Retry',
+    send: 'Send',
+    stop: 'Stop',
+    clear: 'New conversation',
+    suggestions: 'Suggested questions',
+  },
+} as const;
+
+const DEFAULT_SUGGESTIONS: Record<Lang, readonly PromptSuggestion[]> = {
+  ar: [{ label: 'ما الذي يحرك الذهب اليوم؟' }, { label: 'ما الإشارات المفتوحة الآن؟' }, { label: 'ما أقرب إشارة قد تظهر؟' }],
+  en: [{ label: 'What moves gold today?' }, { label: 'Which signals are open now?' }, { label: 'Which signal is closest to appearing?' }],
+};
+
 interface Props {
   context: AssistantContext;
-  shareRisk: boolean;
-  onShareRisk: (share: boolean) => void;
+  /** Rule-based demo only: the server's model always reads the saved risk profile. */
+  shareRisk?: boolean;
+  onShareRisk?: (share: boolean) => void;
+  /** Language of the panel's own texts with the server's model. Answers follow the question's language. */
+  lang?: Lang;
+  /** Ready questions for the server's model. */
+  suggestions?: readonly PromptSuggestion[];
+  /** What typed questions are about, unless a suggestion says otherwise. */
+  focus?: QuestionFocus | null;
   /** 'page' for the dedicated view, 'drawer' for the workspace side panel. */
   variant?: 'page' | 'drawer';
   /** A question to send once, e.g. from a "Ask the assistant" link. */
@@ -54,8 +105,11 @@ export function AssistantPanel(props: Props) {
 
 function AssistantPanelBody({
   context,
-  shareRisk,
+  shareRisk = false,
   onShareRisk,
+  lang = 'en',
+  suggestions,
+  focus = null,
   variant = 'page',
   initialQuestion,
   onInitialQuestionSent,
@@ -69,15 +123,20 @@ function AssistantPanelBody({
   const [draft, setDraft] = useState('');
   const logRef = useRef<HTMLDivElement>(null);
   const inputId = useId();
-  const sentInitial = useRef(false);
-  const { send } = thread;
+  // The question last sent from a link, so each one goes out once and the next one still can.
+  const sentInitial = useRef<string | null>(null);
+  const { send, status } = thread;
 
   useEffect(() => {
-    if (!initialQuestion || sentInitial.current) return;
-    sentInitial.current = true;
-    send(initialQuestion);
+    if (!initialQuestion) {
+      sentInitial.current = null;
+      return;
+    }
+    if (sentInitial.current === initialQuestion || status === 'pending') return;
+    sentInitial.current = initialQuestion;
+    send(initialQuestion, focus);
     onInitialQuestionSent?.();
-  }, [initialQuestion, onInitialQuestionSent, send]);
+  }, [initialQuestion, onInitialQuestionSent, send, status, focus]);
 
   useEffect(() => {
     const el = logRef.current;
@@ -86,20 +145,26 @@ function AssistantPanelBody({
 
   const submit = () => {
     if (!draft.trim()) return;
-    thread.send(draft);
+    if (thread.status === 'pending') return;
+    thread.send(draft, focus);
     setDraft('');
   };
 
   const isDemo = thread.description.provider === 'demo-rules';
+  const t = TEXT[lang];
+  const ready = suggestions?.length ? suggestions : DEFAULT_SUGGESTIONS[lang];
+  const pending = thread.status === 'pending';
+  const sendReady = (p: PromptSuggestion) => thread.send(p.prompt ?? p.label, p.focus ?? focus);
   const lastReply = [...thread.messages].reverse().find((m) => m.role === 'assistant');
   const lastReplyId = lastReply?.id;
   // The latest answer offers its own next steps; the generic chips are for answers without a kind.
-  const showChips = thread.messages.length > 0 && thread.status !== 'pending' && !lastReply?.kind;
+  const showChips = isDemo && thread.messages.length > 0 && thread.status !== 'pending' && !lastReply?.kind;
   const where = context.symbol && context.timeframe ? `${getInstrument(context.symbol).display} ${context.timeframe}` : null;
 
   return (
-    <div className={cn('flex min-h-0 flex-col', variant === 'page' ? 'h-full' : 'h-full')}>
+    <div dir={!isDemo && lang === 'ar' ? 'rtl' : 'ltr'} className="flex h-full min-h-0 flex-col">
       {/* What the assistant is, and what it can see */}
+      {isDemo ? (
       <div className="flex shrink-0 flex-col gap-3 border-b border-line px-4 py-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={isDemo ? 'demo' : 'forecast'}>
@@ -113,13 +178,42 @@ function AssistantPanelBody({
         <div className="flex flex-col gap-2">
           <p className="eyebrow">Context{where ? ` · ${where}` : ''}</p>
           <ContextChips context={context} />
-          <Switch checked={shareRisk} onChange={onShareRisk} label={shareLabel} description={shareDescription} />
+          <Switch checked={shareRisk} onChange={(v) => onShareRisk?.(v)} label={shareLabel} description={shareDescription} />
         </div>
       </div>
+      ) : (
+        thread.messages.length > 0 && (
+          <div className="flex shrink-0 justify-end border-b border-line px-3 py-1.5">
+            <Button size="sm" variant="ghost" icon={Eraser} onClick={thread.clear}>
+              {t.clear}
+            </Button>
+          </div>
+        )
+      )}
 
       {/* Conversation */}
       <div ref={logRef} role="log" aria-live="polite" aria-label="Conversation" tabIndex={0} className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-        {thread.messages.length === 0 ? (
+        {thread.messages.length === 0 && !isDemo ? (
+          <div className="flex flex-col gap-4">
+            <div>
+              <p className="text-lg font-semibold text-fg">{t.title}</p>
+              <p className="mt-1 text-sm text-fg-2">{t.intro}</p>
+            </div>
+            <ul aria-label={t.suggestions} className={cn('grid gap-2', variant === 'page' && 'sm:grid-cols-2')}>
+              {ready.map((p) => (
+                <li key={p.label}>
+                  <button
+                    type="button"
+                    onClick={() => sendReady(p)}
+                    className="h-full w-full rounded-lg border border-line bg-inset px-3 py-2.5 text-start text-sm text-fg-2 transition-colors hover:border-forecast/50 hover:bg-hover hover:text-fg"
+                  >
+                    {p.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : thread.messages.length === 0 ? (
           <div className="flex flex-col gap-4">
             <div>
               <p className={cn('display text-fg', variant === 'page' ? 'text-d3' : 'text-xl')}>
@@ -167,9 +261,9 @@ function AssistantPanelBody({
                 <div className={cn('min-w-0', m.role === 'user' ? 'max-w-[85%]' : 'flex-1')}>
                   <p className="sr-only">{m.role === 'user' ? 'You said' : 'Assistant replied'}</p>
                   {m.role === 'user' ? (
-                    <p className="rounded-2xl rounded-tr-sm bg-selected px-3.5 py-2 text-sm text-fg">{m.content}</p>
+                    <p dir="auto" className="rounded-2xl rounded-se-sm bg-selected px-3.5 py-2 text-sm text-fg">{m.content}</p>
                   ) : (
-                    <ReplyCard message={m} timeZone={timeZone} onFollowUp={thread.send} followUpsEnabled={thread.status !== 'pending' && m.id === lastReplyId} />
+                    <ReplyCard message={m} lang={isDemo ? 'en' : lang} timeZone={timeZone} onFollowUp={(p) => thread.send(p)} followUpsEnabled={thread.status !== 'pending' && m.id === lastReplyId} />
                   )}
                 </div>
               </li>
@@ -184,16 +278,16 @@ function AssistantPanelBody({
                     <span key={i} className="size-1.5 animate-pulse rounded-full bg-fg-3" style={{ animationDelay: `${i * 150}ms` }} />
                   ))}
                 </span>
-                <span>Composing an answer from the context…</span>
+                <span>{isDemo ? 'Composing an answer from the context…' : t.pending}</span>
               </li>
             )}
           </ol>
         )}
         {thread.status === 'error' && (
           <div role="alert" className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-danger/40 bg-danger-soft px-3 py-2 text-sm text-fg">
-            <span className="flex-1">The assistant could not answer: {userMessage(thread.error)}</span>
+            <span className="flex-1">{isDemo ? TEXT.en.failed : t.failed} {userMessage(thread.error)}</span>
             <Button size="sm" icon={RotateCw} onClick={thread.retry}>
-              Retry
+              {isDemo ? TEXT.en.retry : t.retry}
             </Button>
           </div>
         )}
@@ -222,6 +316,21 @@ function AssistantPanelBody({
             ))}
           </ul>
         )}
+        {!isDemo && thread.messages.length > 0 && !pending && (
+          <ul aria-label={t.suggestions} className="-mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 pb-1">
+            {ready.map((p) => (
+              <li key={p.label} className="shrink-0">
+                <button
+                  type="button"
+                  onClick={() => sendReady(p)}
+                  className="h-8 rounded-full border border-line px-3 text-xs whitespace-nowrap text-fg-2 hover:border-line-strong hover:bg-hover hover:text-fg"
+                >
+                  {p.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         <label htmlFor={inputId} className="sr-only">
           Ask the assistant
         </label>
@@ -229,6 +338,7 @@ function AssistantPanelBody({
           <textarea
             id={inputId}
             rows={1}
+            dir={draft || isDemo ? 'auto' : undefined}
             value={draft}
             maxLength={1000}
             onChange={(e) => setDraft(e.target.value)}
@@ -238,20 +348,22 @@ function AssistantPanelBody({
                 submit();
               }
             }}
-            placeholder={where ? `Ask about ${where}…` : 'Ask about an analysis, a term or your risk…'}
+            placeholder={!isDemo ? t.placeholder : where ? `Ask about ${where}…` : 'Ask about an analysis, a term or your risk…'}
             className="max-h-32 min-h-9 flex-1 resize-none bg-transparent px-2 py-2 text-sm text-fg placeholder:text-fg-3 focus:outline-none"
           />
           {thread.status === 'pending' ? (
             <Button size="md" shape="pill" icon={Square} onClick={thread.cancel} aria-label="Stop the answer">
-              Stop
+              {isDemo ? TEXT.en.stop : t.stop}
             </Button>
           ) : (
             <Button type="submit" size="md" shape="pill" variant="primary" icon={ArrowUp} disabled={!draft.trim()} aria-label="Send question">
-              Send
+              {isDemo ? TEXT.en.send : t.send}
             </Button>
           )}
         </div>
-        <p className="mt-1.5 px-1 text-xs text-fg-3">Analysis support only — never financial advice, and it cannot place trades. History is kept in this browser.</p>
+        <p className="mt-1.5 px-1 text-xs text-fg-3">
+          {isDemo ? 'Analysis support only — never financial advice, and it cannot place trades. History is kept in this browser.' : t.note}
+        </p>
       </form>
     </div>
   );

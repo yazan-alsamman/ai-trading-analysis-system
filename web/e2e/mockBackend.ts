@@ -412,6 +412,22 @@ export async function mockBackend(page: Page, opts: { nowMs?: number; role?: str
       return reply(route, 200, page_(recorded.map((s, i) => ({ ...s, instrument_id: i === 0 ? 'i-xau' : 'i-btc', price: i === 0 ? 2398.4 : s.price }))));
     }
 
+    // The signal engine (/apex): one open trade and one closed trade.
+    const apexSetup = {
+      advisory: 'x', setup_id: 'live_0', symbol: 'XAUUSD', pillar: 'P03_Round50_AI', pillar_title_en: 'Round $50 Level AI', pillar_title_ar: null, magic: 5103, direction: 'buy', state: 'open',
+      locked: false, entry_price: 2398, initial_sl: 2373, current_sl: 2373, sl_dist: 25, tp_price: null, partial_tp1_price: 2428, multi_tp: null, percentile_score: 0.89, threshold: 0.72, conviction_mult: 1,
+      sl_taper_applied: false, shap_why: null, explanation_ar: null, explanation_en: null, context: {}, updates: [], realized_r: null, net_pnl_usd: null, slippage_pts: null, exit_price: null, exit_reason: null,
+      opened_at: iso(nowMs), closed_at: null, created_at: iso(nowMs), updated_at: iso(nowMs), personal_plan: null,
+    };
+    const apexSummary = { trades: 1, wins: 0, losses: 1, win_rate_pct: 0, profit_factor: null, total_r: -1, mean_r: -1, net_pnl_usd: -25 };
+    if (method === 'GET' && path === '/apex/overview')
+      return reply(route, 200, { enabled: true, advisory: 'x', engine_version: '5.06.0', active_symbols: ['XAUUSD'], entitled: true, subscription_required: true, heartbeat_stale: false, last_heartbeat_at: iso(nowMs), heartbeat_age_seconds: 5, last_event_at: iso(nowMs), open_setups_count: 1, closed_summary: apexSummary, onboarding_completed: true });
+    if (method === 'GET' && path === '/apex/setups/open') return reply(route, 200, { advisory: 'x', entitled: true, subscription_required: true, ...page_([apexSetup]) });
+    if (method === 'GET' && path === '/apex/setups/closed')
+      return reply(route, 200, { advisory: 'x', summary: apexSummary, ...page_([{ ...apexSetup, setup_id: 'closed_0', state: 'closed', realized_r: -1, exit_price: 2373, exit_reason: 'sl', closed_at: iso(nowMs) }]) });
+    if (method === 'GET' && path === '/apex/radar') return reply(route, 200, { symbol: 'XAUUSD', ts: iso(nowMs), close_price: 2400, data: { near_misses: [] } });
+    if (method === 'GET' && path === '/ai/chat/suggestions') return reply(route, 200, { symbol: 'XAUUSD', language: 'ar', entitled: true, suggestions: [] });
+
     if (method === 'GET' && path === '/me/price-alerts') {
       const recorded = rec('alerts_list').items as Record<string, unknown>[];
       return reply(route, 200, page_(recorded.slice(0, 1).map((a) => ({ ...a, instrument: { id: 'i-xau', symbol: 'XAU/USD' }, condition: 'crosses_above', value: 2450 }))));

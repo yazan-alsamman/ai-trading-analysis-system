@@ -35,17 +35,30 @@ test('protected routes require sign-in; wrong credentials are reported; sign-in 
   expect(api.unexpected).toEqual([]);
 });
 
-test('signals: real strategy-engine signals are listed; the AI model output is honestly unavailable', async ({ page }) => {
+test('signals: the engine’s open signals, results and radar; a question carries the signal it is about', async ({ page }) => {
   const api = await mockBackend(page);
   await seedSession(page);
-  await page.goto('/signals');
-  const panel = page.getByRole('region', { name: 'Strategy-engine signals' });
-  await expect(panel).toBeVisible();
-  await expect(panel.getByText('RSI reversal').first()).toBeVisible();
-  await expect(panel.getByText('XAU/USD')).toBeVisible();
+  await page.goto('/apex'); // the engine's former page leads here
+  await expect(page).toHaveURL(/\/signals$/);
+  await expect(page.getByText('اختراق مستوى 50$').first()).toBeVisible();
+  await expect(page.getByText('Not available yet')).toHaveCount(0);
+  await page.getByRole('radio', { name: 'النتائج' }).click();
+  await expect(page.getByRole('table').getByText('−1.00R')).toBeVisible();
+  await page.getByRole('radio', { name: /المفتوحة/ }).click();
+  await page.getByRole('button', { name: 'اسأل عن هذه الإشارة' }).click();
+  await page.getByRole('button', { name: 'لماذا ظهرت هذه الإشارة؟' }).click();
+  await expect.poll(() => api.calls.filter((c) => c.method === 'POST' && c.path === '/ai/chat').length).toBe(1);
+  expect((api.calls.find((c) => c.path === '/ai/chat')?.body as { apex_setup_id: string }).apex_setup_id).toBe('live_0');
+  expect(api.unexpected).toEqual([]);
+});
+
+test('strategies: the signals of the user’s strategies are listed', async ({ page }) => {
+  const api = await mockBackend(page);
+  await seedSession(page);
+  await page.goto('/strategies');
+  const panel = page.getByRole('region', { name: 'Signals from your strategies' });
+  await expect(panel.getByText('Moving-average crossover').first()).toBeVisible();
   await expect(panel.getByText('BTC/USDT').first()).toBeVisible();
-  await expect(page.getByText('Not available yet').first()).toBeVisible();
-  await expect(page.getByText(/not exposed by the backend yet/).first()).toBeVisible();
   expect(api.unexpected).toEqual([]);
 });
 
@@ -488,7 +501,6 @@ test('assistant answers from the backend model; prediction history lists the AI 
   const api = await mockBackend(page);
   await seedSession(page);
   await page.goto('/assistant');
-  await expect(page.getByText('AI model').first()).toBeVisible();
   await page.getByRole('textbox').last().fill('What moves gold today?');
   await page.keyboard.press('Enter');
   await expect.poll(() => api.calls.filter((c) => c.method === 'POST' && c.path === '/ai/chat').length).toBe(1);

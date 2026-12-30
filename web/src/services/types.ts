@@ -551,6 +551,8 @@ export interface SignalDetectorService {
 }
 
 export interface ApexService {
+  /** Live pushes: a signal or trade changed, or a new radar snapshot arrived. Subscribers only (the server refuses others). */
+  subscribe(onEvent: (event: 'setup' | 'radar' | 'heartbeat') => void): Unsubscribe;
   overview(options?: CallOptions): Promise<ApexOverview>;
   openSetups(query?: { symbol?: string; pillar?: string; limit?: number; offset?: number }, options?: CallOptions): Promise<ApexOpenPage>;
   closedSetups(query?: { symbol?: string; pillar?: string; limit?: number; offset?: number }, options?: CallOptions): Promise<ApexClosedPage>;

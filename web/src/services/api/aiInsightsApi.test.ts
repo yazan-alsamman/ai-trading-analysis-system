@@ -52,6 +52,18 @@ describe('assistant → POST /ai/chat', () => {
     expect(reply.content).toContain(raw.disclaimer);
   });
 
+  it('sends the signal and the price a question is about, and names the engine data the server used', async () => {
+    const f = respond(200, {
+      ...(rec('ai_chat_ask') as object),
+      apex_context: { symbol: 'XAUUSD', entitled: true, open_setups_count: 2, near_misses_count: 1, what_if_price: 3652, triggered_pillars: [], focused_setup_id: 'live_0' },
+    });
+    vi.stubGlobal('fetch', f);
+    const asked: AssistantMessage = { ...msg('user', 'What if?'), focus: { apexSetupId: 'live_0', whatIfPrice: 3652 } };
+    const reply = await apiAssistantService(http(), () => Promise.resolve(GOLD_ID)).reply([asked], { ...EMPTY_CONTEXT, symbol: 'XAUUSD' });
+    expect(JSON.parse(String(lastInit(f).body))).toMatchObject({ apex_setup_id: 'live_0', what_if_price: 3652 });
+    expect(reply.contextUsed.slice(0, 4)).toEqual(['This signal', 'Open signals (2)', 'Signal radar', 'What-if at 3652']);
+  });
+
   it('falls back to the rule-based answer when the model is unavailable (503)', async () => {
     vi.stubGlobal('fetch', respond(503, { detail: { code: 'not_configured', message: 'x' } }));
     const reply = await apiAssistantService(http(), () => Promise.resolve(null)).reply([msg('user', 'Explain reward-to-risk in simple terms')], EMPTY_CONTEXT);

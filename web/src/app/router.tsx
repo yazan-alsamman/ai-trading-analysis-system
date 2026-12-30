@@ -18,6 +18,7 @@ const RiskDisclosurePage = lazy(() => import('@/marketing/pages/LegalPages').the
 const DataStoragePage = lazy(() => import('@/marketing/pages/LegalPages').then((m) => ({ default: m.DataStoragePage })));
 const WorkspacePage = lazy(() => import('@/features/workspace/WorkspacePage').then((m) => ({ default: m.WorkspacePage })));
 const SignalsPage = lazy(() => import('@/features/signals/SignalsPage').then((m) => ({ default: m.SignalsPage })));
+const ApexRedirect = lazy(() => import('@/features/signals/ApexRedirect').then((m) => ({ default: m.ApexRedirect })));
 const AlertsPage = lazy(() => import('@/features/alerts/AlertsPage').then((m) => ({ default: m.AlertsPage })));
 const InsightsPage = lazy(() => import('@/features/insights/InsightsPage').then((m) => ({ default: m.InsightsPage })));
 const CommunityLayout = lazy(() => import('@/features/community/CommunityLayout').then((m) => ({ default: m.CommunityLayout })));
@@ -37,7 +38,6 @@ const ExpertDetailPage = lazy(() => import('@/features/community/ExpertDetailPag
 const CheckoutReturnPage = lazy(() => import('@/features/subscriptions/CheckoutReturnPage').then((m) => ({ default: m.CheckoutReturnPage })));
 const ExpertStudioPage = lazy(() => import('@/features/expertStudio/ExpertStudioPage').then((m) => ({ default: m.ExpertStudioPage })));
 const AISetupsPage = lazy(() => import('@/features/aiSetups/AISetupsPage').then((m) => ({ default: m.AISetupsPage })));
-const ApexLivePage = lazy(() => import('@/features/apex/ApexLivePage').then((m) => ({ default: m.ApexLivePage })));
 const CoachPage = lazy(() => import('@/features/coach/CoachPage').then((m) => ({ default: m.CoachPage })));
 const CoachSessionPage = lazy(() => import('@/features/coach/CoachSessionPage').then((m) => ({ default: m.CoachSessionPage })));
 const AIInsightsPage = lazy(() => import('@/features/aiInsights/AIInsightsPage').then((m) => ({ default: m.AIInsightsPage })));
@@ -99,7 +99,7 @@ export const router = createBrowserRouter([
       { path: '/signals', element: page(<SignalsPage />) },
       { path: '/alerts', element: page(<AlertsPage />) },
       { path: '/insights', element: page(<InsightsPage />) },
-      { path: '/apex', element: page(<ApexLivePage />) },
+      { path: '/apex', element: page(<ApexRedirect />) },
       { path: '/ai-setups', element: page(<AISetupsPage />) },
       { path: '/ai-insights', element: page(<AIInsightsPage />) },
       { path: '/news-sentiment', element: page(<NewsSentimentPage />) },

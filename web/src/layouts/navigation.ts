@@ -51,7 +51,7 @@ export const OVERVIEW_NAV: NavItem = {
 };
 
 const WORKSPACE: NavItem = { to: '/workspace', label: 'Workspace', icon: CandlestickChart, description: 'Chart, watchlist and AI research panel', shortcut: 'g w' };
-const SIGNALS: NavItem = { to: '/signals', label: 'Signals', icon: Radar, description: 'Model outputs filtered by your profile and risk limits', shortcut: 'g s' };
+const SIGNALS: NavItem = { to: '/signals', label: 'Signals', icon: Radar, description: 'Open signals, results and what may come next', shortcut: 'g s' };
 const ASSISTANT: NavItem = { to: '/assistant', label: 'Assistant', icon: Bot, description: 'Ask about the analysis, its evidence and your risk', shortcut: 'g p' };
 const RISK: NavItem = { to: '/risk', label: 'Capital & risk', icon: Scale, description: 'Position size, money at risk and your limits', shortcut: 'g r' };
 const ALERTS: NavItem = { to: '/alerts', label: 'Alerts', icon: BellRing, description: 'Price alerts and opportunity notifications', shortcut: 'g a' };
@@ -71,14 +71,6 @@ const AI_SETUPS: NavItem = {
   icon: Crosshair,
   description: 'Follow instruments, see the setups the AI engine’s rules armed (v1, no trained model), size and record them',
   shortcut: 'g e',
-  backendOnly: true,
-};
-const GOLD_APEX: NavItem = {
-  to: '/apex',
-  label: 'GOLD APEX v5.06',
-  icon: Sparkles,
-  description: 'Live 17-pillar GOLD APEX signals, Fit Score, Multi-TP, TreeSHAP, Near-Miss Radar, What-If & AI Strategy Builder',
-  shortcut: 'g z',
   backendOnly: true,
 };
 const AI_INSIGHTS: NavItem = {
@@ -117,7 +109,7 @@ const BACKTESTS: NavItem = { to: '/backtests', label: 'Backtests', icon: FlaskCo
 
 /** Primary navigation, grouped by the research workflow. */
 export const NAV_GROUPS: readonly NavGroup[] = [
-  { label: 'Research', items: [GOLD_APEX, WORKSPACE, SIGNALS, AI_SETUPS, AI_INSIGHTS, NEWS_SENTIMENT, SIGNAL_DETECTOR, STRATEGIES, ASSISTANT] },
+  { label: 'Research', items: [SIGNALS, WORKSPACE, AI_SETUPS, AI_INSIGHTS, NEWS_SENTIMENT, SIGNAL_DETECTOR, STRATEGIES, ASSISTANT] },
   { label: 'Risk & monitoring', items: [RISK, ALERTS] },
   { label: 'Review', items: [BACKTESTS, COACH, INSIGHTS] },
   { label: 'Market intelligence', items: [CALENDAR, COMMUNITY] },
@@ -258,7 +250,7 @@ export const MODULES: readonly ProductModule[] = [
     summary: 'Model outputs filtered by your saved profile, with each preference and risk check shown.',
     to: '/signals?view=for-you',
     icon: Radar,
-    status: (s) => (s === 'demo' ? { state: 'simulated', label: 'Works on simulated outputs' } : { state: 'rules', label: 'Strategy-engine signals; model pending' }),
+    status: (s) => (s === 'demo' ? { state: 'simulated', label: 'Works on simulated outputs' } : { state: 'working', label: 'Live signal engine' }),
   },
   {
     n: '06',
@@ -276,6 +268,6 @@ export const MODULES: readonly ProductModule[] = [
     summary: 'Ask about the analysis, its invalidation and your risk — answered only from the data you can see.',
     to: '/assistant',
     icon: Bot,
-    status: (s) => (s === 'demo' ? { state: 'rules', label: 'Rule-based demo' } : { state: 'rules', label: 'Rule-based; no AI provider yet' }),
+    status: (s) => (s === 'demo' ? { state: 'rules', label: 'Rule-based demo' } : { state: 'working', label: 'AI model on the server' }),
   },
 ];

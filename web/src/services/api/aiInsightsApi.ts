@@ -45,11 +45,32 @@ const ChatResponse = z.object({
   model: z.string(),
   quota: ChatQuota,
   disclaimer: z.string(),
+  apex_context: z
+    .object({
+      entitled: z.boolean().optional().default(false),
+      open_setups_count: z.number().optional().default(0),
+      near_misses_count: z.number().optional().default(0),
+      what_if_price: z.number().nullable().optional().default(null),
+      focused_setup_id: z.string().nullable().optional().default(null),
+    })
+    .nullable()
+    .optional()
+    .catch(null),
 });
 const toQuota = (q: z.infer<typeof ChatQuota>): DailyQuota => ({ limit: q.limit, used: q.used, remaining: q.remaining, resetsAt: ms(q.resets_at) ?? 0 });
 
 /** What the backend adds to every question (docs/ai-chat.md, "Market context"). */
 const SERVER_CONTEXT = ['Latest price (server)', 'News sentiment and headlines', 'High-impact USD events (48 h)'];
+/** Which signal-engine data the server added to this answer. */
+function engineContext(apex: z.infer<typeof ChatResponse>['apex_context']): string[] {
+  if (!apex?.entitled) return [];
+  return [
+    ...(apex.focused_setup_id ? ['This signal'] : []),
+    ...(apex.open_setups_count > 0 ? [`Open signals (${apex.open_setups_count})`] : []),
+    ...(apex.near_misses_count > 0 ? ['Signal radar'] : []),
+    ...(apex.what_if_price !== null ? [`What-if at ${apex.what_if_price}`] : []),
+  ];
+}
 const MAX_TURNS = 20;
 const MAX_CHARS = 2000;
 
@@ -57,20 +78,22 @@ export const REMOTE_ASSISTANT: AssistantDescription = {
   provider: 'remote',
   label: 'AI model',
   description:
-    'Answers come from the platform’s language model on the server, which reads the latest price, news sentiment and upcoming USD events. Educational only, not financial advice. When the model is unavailable, a rule-based answer from the on-screen context is shown instead.',
+    'Answers come from the platform’s language model on the server, which reads the latest price, the signal engine, news sentiment, upcoming USD events and your risk profile. Educational only, not financial advice. When the model is unavailable, a rule-based answer from the on-screen context is shown instead.',
 };
 
 /** Fallback when the model cannot answer: say why, then the rule-based answer. */
 function ruleFallback(question: string, context: AssistantContext, why: string): AssistantReply {
   const local = composeReply(question, context, Date.now());
-  return { ...local, content: `_${why} This answer is rule-based, from the on-screen context._\n\n${local.content}` };
+  return { ...local, content: `*${why} This answer is rule-based, from the on-screen context.*\n\n${local.content}` };
 }
 
 export function apiAssistantService(http: HttpClient, instrumentId: (symbol: InstrumentSymbol) => Promise<string | null>): AssistantService {
   return {
     describe: () => REMOTE_ASSISTANT,
     async reply(messages: readonly AssistantMessage[], context: AssistantContext, options?: CallOptions): Promise<AssistantReply> {
-      const question = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
+      const asked = [...messages].reverse().find((m) => m.role === 'user');
+      const question = asked?.content ?? '';
+      const focus = asked?.focus;
       // The backend takes 1–20 turns of ≤ 2000 characters, the last one from the user.
       const turns = messages
         .filter((m) => m.content.trim())
@@ -80,17 +103,23 @@ export function apiAssistantService(http: HttpClient, instrumentId: (symbol: Ins
       const id = context.symbol ? await instrumentId(context.symbol).catch(() => null) : null;
       try {
         const res = await http.request('POST', endpoints.ai.chat, {
-          body: { messages: turns, language: detectLanguage(question), ...(id ? { instrument_id: id } : {}) },
+          body: {
+            messages: turns,
+            language: detectLanguage(question),
+            ...(id ? { instrument_id: id } : {}),
+            ...(focus?.apexSetupId ? { apex_setup_id: focus.apexSetupId } : {}),
+            ...(focus?.whatIfPrice ? { what_if_price: focus.whatIfPrice } : {}),
+          },
           schema: ChatResponse,
           timeoutMs: AI_TIMEOUT_MS,
           ...opt(options?.signal),
         });
         return {
           id: `ai-${Date.now()}`,
-          content: `${res.reply}\n\n_${res.disclaimer}_`,
+          content: `${res.reply}\n\n*${res.disclaimer}*`,
           createdAt: Date.now(),
           provider: 'remote',
-          contextUsed: id || !context.symbol ? SERVER_CONTEXT : SERVER_CONTEXT.slice(1),
+          contextUsed: [...engineContext(res.apex_context), ...(id || !context.symbol ? SERVER_CONTEXT : SERVER_CONTEXT.slice(1))],
         };
       } catch (e) {
         if (!isApiError(e)) throw e;

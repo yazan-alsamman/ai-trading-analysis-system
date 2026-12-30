@@ -23,7 +23,7 @@ export function Panel({ title, meta, actions, children, className, bodyClassName
           {title}
         </h2>
         {meta && <div className="flex min-w-0 items-center gap-2 text-xs text-fg-3">{meta}</div>}
-        {actions && <div className="ml-auto flex items-center gap-1.5">{actions}</div>}
+        {actions && <div className="ms-auto flex items-center gap-1.5">{actions}</div>}
       </header>
       <div className={cn('min-h-0 flex-1', !flush && 'p-4', bodyClassName)}>{children}</div>
     </section>

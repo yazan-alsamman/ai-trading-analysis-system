@@ -33,10 +33,10 @@ export interface MarketSocket {
   /** Server pushes on the user's own topic (notifications, price alerts…). */
   onUserEvent(type: string, handler: (msg: Record<string, unknown>) => void): () => void;
   /**
-   * Any other instrument topic (e.g. `ai_setups`): `topicKey` is the topic name the
+   * Any other topic (e.g. `ai_setups` of an instrument, or `apex`, which takes none): `topicKey` is the topic name the
    * server puts in its frames (`ai:setups:<id>`). Re-sent after every reconnect.
    */
-  subscribeTopic(topic: string, instrumentId: string, topicKey: string, handler: (msg: Record<string, unknown>) => void): () => void;
+  subscribeTopic(topic: string, instrumentId: string | null, topicKey: string, handler: (msg: Record<string, unknown>) => void): () => void;
   /** Number of open topic subscriptions (diagnostics and tests). */
   topicCount(): number;
 }
@@ -191,7 +191,7 @@ export function createMarketSocket(opts: MarketSocketOptions): MarketSocket {
     subscribeTopic(topic, instrumentId, key, handler) {
       let t = extraTopics.get(key);
       if (!t) {
-        t = { sub: { topic, instrument_id: instrumentId }, handlers: new Set() };
+        t = { sub: { topic, ...(instrumentId ? { instrument_id: instrumentId } : {}) }, handlers: new Set() };
         extraTopics.set(key, t);
         send({ op: 'subscribe', ...t.sub });
       }

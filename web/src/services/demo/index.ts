@@ -442,6 +442,7 @@ const demoCoach = (): CoachService => {
 const demoApex = (): ApexService => {
   const no = backendOnly('GOLD APEX v5.06');
   return {
+    subscribe: () => () => undefined,
     overview: no,
     openSetups: no,
     closedSetups: no,
