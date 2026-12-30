@@ -65,17 +65,25 @@ String _waitText(Duration? wait, String Function(String seconds) withSeconds, St
 String _rateLimitedText(AppLocalizations l10n, Duration? wait) =>
     wait == null || wait.inSeconds <= 0 ? l10n.apiErrRateLimited : l10n.apiErrRateLimitedIn(wait.inSeconds);
 
-/// نوع الحصة (النص بيختلف بس)
-enum QuotaKind { chart, chat }
+/// نوع الحصة (النص بيختلف بس). [signal]: فحص توصية، على حصة الشات نفسها
+enum QuotaKind { chart, chat, signal }
 
 String quotaText(AppLocalizations l10n, QuotaKind kind, UsageQuota quota, DateTime now) {
   if (quota.reached) {
     final reset = quotaResetText(l10n, quota.resetsAt, now);
-    return kind == QuotaKind.chart ? l10n.chartQuotaNone(reset) : l10n.chatQuotaNone(reset);
+    return switch (kind) {
+      QuotaKind.chart => l10n.chartQuotaNone(reset),
+      QuotaKind.chat => l10n.chatQuotaNone(reset),
+      QuotaKind.signal => l10n.sdQuotaNone(reset),
+    };
   }
   final remaining = '${quota.remaining}';
   final limit = '${quota.limit}';
-  return kind == QuotaKind.chart ? l10n.chartQuotaLeft(remaining, limit) : l10n.chatQuotaLeft(remaining, limit);
+  return switch (kind) {
+    QuotaKind.chart => l10n.chartQuotaLeft(remaining, limit),
+    QuotaKind.chat => l10n.chatQuotaLeft(remaining, limit),
+    QuotaKind.signal => l10n.sdQuotaLeft(remaining, limit),
+  };
 }
 
 /// سطر الحصة ("3 of 5 analyses left today"). [quota] null = الخادم ما قال →

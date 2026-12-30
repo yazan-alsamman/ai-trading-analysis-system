@@ -11,6 +11,8 @@ import '../../features/calendar/views/calendar_screen.dart';
 import '../../features/volatility/views/volatility_screen.dart';
 import '../../features/assistant/views/assistant_screen.dart';
 import '../../features/assistant/views/chart_analysis_screen.dart';
+import '../../features/signal_detector/views/signal_check_result_screen.dart';
+import '../../features/signal_detector/views/signal_detector_screen.dart';
 import '../../features/auth/auth_state.dart';
 import '../../features/auth/view_models/auth_view_models.dart' show OtpPurpose;
 import '../../features/auth/views/login_code_screen.dart';
@@ -308,6 +310,17 @@ List<RouteBase> _routes({required bool debugTools}) => [
                   GoRoute(
                     path: 'chart-analysis/:id',
                     builder: (context, state) => ChartAnalysisScreen(analysisId: state.pathParameters['id']!),
+                  ),
+                  // فحص مصداقية توصية + نتيجة فحص من الجلسة
+                  GoRoute(
+                    path: 'signal-check',
+                    builder: (context, state) => const SignalDetectorScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':id',
+                        builder: (context, state) => SignalCheckResultScreen(checkId: state.pathParameters['id']!),
+                      ),
+                    ],
                   ),
                 ],
               ),
