@@ -58,6 +58,19 @@ final class FakeCoachRepository implements CoachRepository {
   @override
   Future<CoachSession> start(String scenarioKey, String step) async => current;
 
+  /// `POST .../report`: [rewritten] (إذا مش null) بيصير الجلسة الحالية
+  CoachSession? rewritten;
+  int reportCalls = 0;
+  Object? reportError;
+
+  @override
+  Future<CoachSession> regenerateReport(String id) async {
+    reportCalls++;
+    if (reportError case final e?) throw e;
+    if (rewritten case final r?) current = r;
+    return current;
+  }
+
   @override
   Future<CoachSession> get(String id) async => current;
 

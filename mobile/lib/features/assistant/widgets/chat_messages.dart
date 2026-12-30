@@ -8,12 +8,14 @@ import '../../../core/data/low_data_mode.dart';
 import '../../../core/format/formatters.dart';
 import '../../../core/format/simple_markdown.dart';
 import '../../../core/format/text_direction.dart';
+import '../../../core/network/api_error_text.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/markdown_text.dart';
 import '../../../core/widgets/not_advice_notice.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/assistant_models.dart';
+import '../view_models/assistant_view_model.dart';
 import 'chart_result_parts.dart';
 import 'quota_line.dart';
 
@@ -256,13 +258,48 @@ class AssistantBubble extends StatelessWidget {
 
 /// نتيجة تحليل صورة بالمحادثة: مختصرة (الفكرة + الاتجاه + أول سطور الملخص)
 /// + "View analysis" للشاشة الكاملة. ما بتنبعت للشات.
-class ChartResultCard extends StatelessWidget {
+class ChartResultCard extends ConsumerWidget {
   const ChartResultCard({super.key, required this.message});
 
   final ChartResultMessage message;
 
+  /// "حذف" → تأكيد ("لا يمكن التراجع") → `DELETE`؛ الكرت بيروح من المحادثة.
+  /// الفشل = سبب الخادم بـ snackbar والكرت بيضل.
+  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await showDialog<bool>(
+          context: context,
+          animationStyle: context.reduceMotion ? AnimationStyle.noAnimation : null,
+          builder: (dialog) => AlertDialog(
+            title: Text(l10n.chartDeleteTitle),
+            content: Text(l10n.chartDeleteBody),
+            actions: [
+              TextButton(onPressed: () => Navigator.of(dialog).pop(false), child: Text(l10n.cancel)),
+              TextButton(
+                onPressed: () => Navigator.of(dialog).pop(true),
+                style: TextButton.styleFrom(foregroundColor: dialog.colors.danger),
+                child: Text(l10n.chartDelete),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    if (!ok) return;
+    String text;
+    try {
+      await ref.read(assistantViewModelProvider.notifier).deleteChartAnalysis(message.id);
+      text = l10n.chartDeleted;
+    } catch (error) {
+      text = apiErrorText(l10n, error);
+    }
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final text = context.textTheme;
     final l10n = AppLocalizations.of(context)!;
@@ -292,53 +329,68 @@ class ChartResultCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Semantics(
-                container: true,
-                label: spoken,
-                excludeSemantics: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const AssistantAvatar(),
-                        const SizedBox(width: AppSpacing.xs),
-                        Expanded(child: Text(heading, style: text.labelLarge!.copyWith(color: c.forecast))),
-                        Text(time, style: text.labelSmall!.copyWith(color: c.fg3)),
-                      ],
-                    ),
-                    if (idea != null || trend != null) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.xs,
-                        crossAxisAlignment: WrapCrossAlignment.center,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      container: true,
+                      label: spoken,
+                      excludeSemantics: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (idea != null) ChartBiasBadge(idea.action),
-                          if (trend != null) ChartTrendText(trend: trend, strength: result.trendStrength),
+                          Row(
+                            children: [
+                              const AssistantAvatar(),
+                              const SizedBox(width: AppSpacing.xs),
+                              Expanded(child: Text(heading, style: text.labelLarge!.copyWith(color: c.forecast))),
+                              Text(time, style: text.labelSmall!.copyWith(color: c.fg3)),
+                            ],
+                          ),
+                          if (idea != null || trend != null) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            Wrap(
+                              spacing: AppSpacing.sm,
+                              runSpacing: AppSpacing.xs,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                if (idea != null) ChartBiasBadge(idea.action),
+                                if (trend != null) ChartTrendText(trend: trend, strength: result.trendStrength),
+                              ],
+                            ),
+                          ],
+                          if (summary != null) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            Builder(builder: (context) {
+                              final plain = plainMarkdown(summary);
+                              final direction = textDirectionFor(plain, Directionality.of(context));
+                              return Text(
+                                isolateNumbersForRtl(plain, direction),
+                                style: text.bodyMedium,
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                textDirection: direction,
+                              );
+                            }),
+                          ],
+                          if (result.cached) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(l10n.chartStored, style: text.labelSmall!.copyWith(color: c.fg3)),
+                          ],
                         ],
                       ),
+                    ),
+                  ),
+                  PopupMenuButton<VoidCallback>(
+                    tooltip: l10n.chartMore,
+                    icon: Icon(Icons.more_vert_rounded, color: c.fg2),
+                    onSelected: (action) => action(),
+                    itemBuilder: (_) => [
+                      PopupMenuItem(value: () => _delete(context, ref), child: Text(l10n.chartDelete)),
                     ],
-                    if (summary != null) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      Builder(builder: (context) {
-                        final plain = plainMarkdown(summary);
-                        final direction = textDirectionFor(plain, Directionality.of(context));
-                        return Text(
-                          isolateNumbersForRtl(plain, direction),
-                          style: text.bodyMedium,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          textDirection: direction,
-                        );
-                      }),
-                    ],
-                    if (result.cached) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(l10n.chartStored, style: text.labelSmall!.copyWith(color: c.fg3)),
-                    ],
-                  ],
-                ),
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.sm),
               AppButton.secondary(

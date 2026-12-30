@@ -280,7 +280,7 @@ void main() {
           throwsStateError);
     });
 
-    test('pause / resume = PATCH is_active; delete = DELETE (404 is fine); no restore, no client firing', () async {
+    test('pause / resume = PATCH is_active; delete = DELETE (404 is fine); no client firing', () async {
       await repo.list();
       final paused = await repo.setActive('r1', active: false);
       expect(server.sent('PATCH', '/me/price-alerts/r1').single.data, {'is_active': false});
@@ -288,8 +288,12 @@ void main() {
       expect((await repo.delete('r2'))!.id, 'r2');
       expect(server.sent('DELETE', '/me/price-alerts/r2'), hasLength(1));
       expect(await repo.delete('missing'), isNull);
-      expect(repo.restorable('r0'), isFalse);
-      expect(() => repo.restore(paused), throwsUnsupportedError);
+      // no restore route: Undo re-creates ([restore] = POST, + PATCH when paused)
+      expect(repo.restorable('r0'), isTrue);
+      final restored = await repo.restore(paused);
+      expect(server.sent('POST', '/me/price-alerts'), hasLength(1));
+      expect(server.sent('PATCH', '/me/price-alerts/${restored.id}').single.data, {'is_active': false});
+      expect(restored.status, AlertStatus.paused);
     });
   });
 
@@ -312,41 +316,72 @@ void main() {
     });
   });
 
-  group('deferred delete for server alerts', () {
-    test('remove hides it and sends nothing; Undo cancels for good', () async {
-      final server = _Server([_remote('gold-1')]);
+  // prompt 18: no restore route → the DELETE goes at once; Undo re-creates the
+  // alert with the same fields (POST, + PATCH is_active=false when paused)
+  group('delete now, Undo re-creates', () {
+    test('remove sends DELETE at once; Undo POSTs the same fields and the row comes back', () async {
+      final server = _Server([_remote('gold-1', note: 'watch', expires: kTestNow.add(const Duration(days: 2)))]);
       final c = await _container(server);
       final removed = (await _vm(c).remove('gold-1'))!;
       expect(_alerts(c), isEmpty);
-      expect(_vm(c).isRemovalPending('gold-1'), isTrue);
-      await _vm(c).undoRemove(removed);
-      expect(_byId(c, 'gold-1').status, AlertStatus.active);
-      await _vm(c).commitPendingRemovals();
-      expect(server.sent('DELETE'), isEmpty);
-      expect(server.sent('POST'), isEmpty, reason: 'never re-created');
+      expect(server.sent('DELETE', '/gold-1'), hasLength(1));
+      expect(await _vm(c).undoRemove(removed), isTrue);
+      expect(server.sent('POST', '/me/price-alerts').single.data, {
+        'instrument_id': _goldId,
+        'condition': 'crosses_above',
+        'value': 2700.0,
+        'repeat': 'once',
+        'note': 'watch',
+        'expires_at': kTestNow.add(const Duration(days: 2)).toUtc().toIso8601String(),
+      });
+      expect(_alerts(c).single.status, AlertStatus.active);
+      expect(_alerts(c).single.note, 'watch');
     });
 
-    test('commit sends DELETE once; a failure brings the row back', () async {
+    test('a paused alert comes back paused; change window and repeat=every are kept', () async {
+      final server = _Server([
+        _remote('p', active: false),
+        _remote('w', condition: 'change_pct', value: 1.5, window: 60),
+        _remote('e', repeat: 'every'),
+      ]);
+      final c = await _container(server);
+      for (final id in ['p', 'w', 'e']) {
+        final removed = (await _vm(c).remove(id))!;
+        expect(await _vm(c).undoRemove(removed), isTrue);
+      }
+      final posts = [for (final r in server.sent('POST', '/me/price-alerts')) r.data as Map];
+      expect(posts[1]['window_minutes'], 60);
+      expect(posts[2]['repeat'], 'every');
+      expect(posts[2]['cooldown_minutes'], 60);
+      final paused = server.sent('PATCH').single;
+      expect(paused.data, {'is_active': false});
+      expect(_alerts(c).where((a) => a.status == AlertStatus.paused), hasLength(1));
+    });
+
+    test('triggered or expired: nothing is re-created and Undo says so (false)', () async {
+      final server = _Server([
+        _remote('t', active: false, count: 1, lastTriggered: kTestNow.subtract(const Duration(hours: 1))),
+        _remote('x', active: false, expires: kTestNow.subtract(const Duration(minutes: 1))),
+      ]);
+      final c = await _container(server);
+      for (final id in ['t', 'x']) {
+        final removed = (await _vm(c).remove(id))!;
+        expect(await _vm(c).undoRemove(removed), isFalse);
+      }
+      expect(server.sent('POST'), isEmpty);
+      expect(_alerts(c), isEmpty);
+    });
+
+    test('a DELETE failure brings the row back; a failed re-create reaches the caller', () async {
       final server = _Server([_remote('gold-1'), _remote('gold-2')]);
       final c = await _container(server);
-      await _vm(c).remove('gold-1');
-      await _vm(c).commitRemove('gold-1');
-      await _vm(c).commitRemove('gold-1');
-      expect(server.sent('DELETE', '/gold-1'), hasLength(1));
       server.fail = (o) => o.method == 'DELETE' ? const FakeReply(500, {'detail': 'x'}) : null;
-      await _vm(c).remove('gold-2');
-      await expectLater(_vm(c).commitRemove('gold-2'), throwsA(isA<ApiException>()));
-      expect(_alerts(c).single.id, 'gold-2');
-    });
-
-    test('background commits the pending delete', () async {
-      final server = _Server([_remote('gold-1')]);
-      final c = await _container(server);
-      await _vm(c).remove('gold-1');
-      expect(_vm(c).isRemovalPending('gold-1'), isTrue);
-      (c.read(appActiveProvider.notifier) as _Active).set(false);
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-      expect(server.sent('DELETE', '/gold-1'), hasLength(1));
+      await expectLater(_vm(c).remove('gold-1'), throwsA(isA<ApiException>()));
+      expect(_alerts(c).map((a) => a.id), contains('gold-1'));
+      server.fail = (o) => o.method == 'POST' ? const FakeReply(400, {'detail': 'limit'}) : null;
+      final removed = (await _vm(c).remove('gold-2'))!;
+      await expectLater(_vm(c).undoRemove(removed), throwsA(isA<ApiException>()));
+      expect(_alerts(c).map((a) => a.id), isNot(contains('gold-2')));
     });
 
     test('offline: alerts need a connection (nothing changes, nothing sent)', () async {
@@ -477,22 +512,34 @@ void main() {
       });
     }
 
-    testWidgets('swipe a server alert: Undo = no DELETE; leaving the screen commits a second delete', (tester) async {
+    testWidgets('swipe a server alert: DELETE at once; Undo re-creates it (POST)', (tester) async {
       final server = _Server([_remote('gold-1')]);
       await _pumpNotificationsAlerts(tester, server);
       await tester.drag(find.byType(AlertRow), const Offset(-500, 0));
       await tester.pumpAndSettle();
       expect(find.byType(AlertRow), findsNothing);
+      expect(server.sent('DELETE', '/me/price-alerts/gold-1'), hasLength(1));
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertRow), findsOneWidget);
-      expect(server.sent('DELETE'), isEmpty);
-
-      await tester.drag(find.byType(AlertRow), const Offset(-500, 0));
-      await tester.pumpAndSettle();
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpAndSettle();
-      expect(server.sent('DELETE', '/me/price-alerts/gold-1'), hasLength(1));
+      expect(server.sent('POST', '/me/price-alerts'), hasLength(1));
+      expect(find.text("Couldn't restore the alert as it was."), findsNothing);
     });
+
+    for (final (locale, text) in [('en', "Couldn't restore the alert as it was."), ('ar', 'تعذّرت استعادة التنبيه كما كان.')]) {
+      testWidgets('swipe a triggered alert ($locale): Undo says it can\'t come back as it was', (tester) async {
+        final server = _Server([
+          _remote('t', active: false, count: 1, lastTriggered: kTestNow.subtract(const Duration(hours: 1))),
+        ]);
+        await _pumpNotificationsAlerts(tester, server, locale: locale);
+        await tester.drag(find.byType(AlertRow), const Offset(-500, 0));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(locale == 'en' ? 'Undo' : AppLocalizations(const Locale('ar')).undo));
+        await tester.pumpAndSettle();
+        expect(find.text(text), findsOneWidget);
+        expect(find.byType(AlertRow), findsNothing);
+        expect(server.sent('POST'), isEmpty);
+      });
+    }
   });
 }
