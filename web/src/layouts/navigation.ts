@@ -21,6 +21,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
+import type { UiLang } from '@/features/apex/apexText';
 import type { DataSource } from '@/services/config';
 
 export interface NavItem {
@@ -38,6 +39,8 @@ export interface NavItem {
   expertOnly?: boolean;
   /** Pages of this section, shown as tabs above the page. The section's own page is the first one. */
   pages?: readonly NavItem[];
+  /** Belongs to the section but opened from one of its pages, not from a tab. */
+  linked?: boolean;
 }
 
 export interface NavGroup {
@@ -127,12 +130,42 @@ export const LIVE_NAV: readonly NavItem[] = [
       CALENDAR,
       { ...COMMUNITY, to: '/community/posts', label: 'Posts', description: 'Posts from other traders', shortcut: 'g f' },
       { ...COMMUNITY, to: '/community/experts', label: 'Experts', icon: BadgeCheck, description: 'Experts, their plans and conversations', shortcut: 'g u' },
-      { ...COMMUNITY, to: '/community/people', label: 'People', icon: Users, description: 'Follow other traders', shortcut: 'g q' },
-      { ...NEWS_SENTIMENT, label: 'Headline check' },
+      { ...COMMUNITY, to: '/community/people', label: 'People', linked: true, icon: Users, description: 'Follow other traders', shortcut: 'g q' },
+      { ...NEWS_SENTIMENT, label: 'Headline check', linked: true },
     ],
   },
   { ...COACH, label: 'Coach' },
 ];
+
+const NAV_AR: Record<string, string> = {
+  Today: 'اليوم',
+  Signals: 'الإشارات',
+  Chart: 'الشارت',
+  Assistant: 'المساعد',
+  Chat: 'المحادثة',
+  'Check a signal': 'افحص إشارة',
+  'Chart image': 'صورة شارت',
+  Strategies: 'الاستراتيجيات',
+  Backtests: 'الاختبار على الماضي',
+  Capital: 'رأس المال',
+  News: 'الأخبار',
+  'Economic calendar': 'التقويم الاقتصادي',
+  Posts: 'المنشورات',
+  Experts: 'الخبراء',
+  People: 'الأشخاص',
+  'Headline check': 'افحص عنواناً',
+  Coach: 'المدرب',
+  Alerts: 'التنبيهات',
+  Settings: 'الإعدادات',
+  Admin: 'الإدارة',
+  'Expert studio': 'استوديو الخبير',
+  Result: 'النتيجة',
+  Profile: 'الملف',
+  Article: 'المقال',
+};
+
+/** A menu, tab or breadcrumb name in the site's language. The demo is English only. */
+export const navLabel = (label: string, lang: UiLang, source: DataSource): string => (source === 'api' && lang === 'ar' ? (NAV_AR[label] ?? label) : label);
 
 const isAt = (to: string, pathname: string) => pathname === to || pathname.startsWith(`${to}/`);
 

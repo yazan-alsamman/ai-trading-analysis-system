@@ -2,7 +2,7 @@ import { usePreferences } from '@/app/contexts';
 import { EmptyState, ErrorState, Loading, OfflineState, Skeleton } from '@/components/ui/StateViews';
 import type { Instrument } from '@/domain/instruments';
 import type { Opportunity } from '@/domain/opportunity';
-import { PriceChart } from '@/features/chart/PriceChart';
+import { PriceChart, type ChartLevel } from '@/features/chart/PriceChart';
 import { useOnlineStatus } from '@/hooks/useEnvironment';
 import type { LiveCandles } from '@/hooks/useMarketData';
 
@@ -11,10 +11,11 @@ interface Props {
   live: LiveCandles;
   opportunity?: Opportunity | null;
   showForecast?: boolean;
+  levels?: readonly ChartLevel[];
 }
 
 /** The chart of the active workspace, or why there is none (loading, offline, failed, no history). */
-export function ChartArea({ instrument, live, opportunity = null, showForecast = false }: Props) {
+export function ChartArea({ instrument, live, opportunity = null, showForecast = false, levels }: Props) {
   const { activeWorkspace: ws, resolvedTheme, timeZone } = usePreferences();
   const online = useOnlineStatus();
   const series = live.resource.data;
@@ -45,6 +46,7 @@ export function ChartArea({ instrument, live, opportunity = null, showForecast =
       indicators={ws.indicators}
       opportunity={opportunity}
       showForecast={showForecast}
+      {...(levels ? { levels } : {})}
       timeZone={timeZone}
       theme={resolvedTheme}
       volumeKind={series?.volumeKind ?? 'tick'}

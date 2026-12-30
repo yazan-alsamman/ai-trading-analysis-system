@@ -9,6 +9,7 @@ import { SourceTag } from '@/components/ui/SourceTag';
 import { INSTRUMENTS, type InstrumentSymbol } from '@/domain/instruments';
 import { ACCOUNT_CURRENCIES, validateRiskProfile, type AccountCurrency, type RiskProfile } from '@/domain/risk';
 import { numberError, parseDecimal } from './parse';
+import { SERVER_LIMITS } from './serverProfile';
 
 type Draft = Record<
   'capital' | 'maxRiskPerTradePct' | 'dailyLossLimitPct' | 'maxOpenRiskPct' | 'maxOpenPositions' | 'openRisk' | 'realisedLossToday' | 'openPositions' | 'volumeStep',
@@ -35,7 +36,7 @@ function toDraft(p: RiskProfile): Draft {
 
 type Errors = Partial<Record<keyof Draft | `cs_${InstrumentSymbol}`, string>>;
 
-function fromDraft(d: Draft): { profile: RiskProfile | null; errors: Errors } {
+function fromDraft(d: Draft, server: boolean): { profile: RiskProfile | null; errors: Errors } {
   const errors: Errors = {};
   const num = (key: keyof Draft, label: string, o: { required?: boolean; min?: number; max?: number; integer?: boolean } = {}) => {
     const v = parseDecimal(d[key] as string);
@@ -44,8 +45,8 @@ function fromDraft(d: Draft): { profile: RiskProfile | null; errors: Errors } {
     return v;
   };
   const capital = num('capital', 'your capital', { min: 0 });
-  const perTrade = num('maxRiskPerTradePct', 'risk per trade', { required: true, max: 100 });
-  const daily = num('dailyLossLimitPct', 'the daily loss limit', { required: true, max: 100 });
+  const perTrade = num('maxRiskPerTradePct', 'risk per trade', { required: true, ...(server ? SERVER_LIMITS.riskPct : { max: 100 }) });
+  const daily = num('dailyLossLimitPct', 'the daily loss limit', { required: true, ...(server ? SERVER_LIMITS.dailyLossPct : { max: 100 }) });
   const open = num('maxOpenRiskPct', 'the open-risk limit', { required: true, max: 100 });
   const maxPos = num('maxOpenPositions', 'maximum positions', { required: true, integer: true, min: 1, max: 50 });
   const openRisk = num('openRisk', 'open risk', { min: 0 });
@@ -91,13 +92,14 @@ function Group({ title, tag, description, children }: { title: string; tag?: Rea
   );
 }
 
-export function ProfileForm() {
-  const { prefs, setRiskProfile } = usePreferences();
+export function ProfileForm({ onSave }: { onSave: (profile: RiskProfile) => Promise<void> }) {
+  const { prefs } = usePreferences();
   const services = useServices();
   const { notify } = useToast();
   const saved = prefs.riskProfile;
   const [draft, setDraft] = useState<Draft>(() => toDraft(saved));
   const [errors, setErrors] = useState<Errors>({});
+  const [saving, setSaving] = useState(false);
   useEffect(() => setDraft(toDraft(saved)), [saved]);
 
   const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(toDraft(saved)), [draft, saved]);
@@ -122,26 +124,23 @@ export function ProfileForm() {
     </Field>
   );
 
-  const save = (e: { preventDefault: () => void }) => {
+  const save = async (e: { preventDefault: () => void }) => {
     e.preventDefault();
-    const { profile, errors: errs } = fromDraft(draft);
+    const { profile, errors: errs } = fromDraft(draft, services.source === 'api');
     setErrors(errs);
     if (!profile) {
       notify('Some fields need attention.', 'warning');
       return;
     }
-    setRiskProfile(profile);
-    if (services.source !== 'api' || profile.capital === null) {
-      notify('Risk profile saved in this browser.', 'success');
-      return;
+    setSaving(true);
+    try {
+      await onSave(profile);
+      notify(services.source === 'api' && profile.capital !== null ? 'Saved. Signals and the assistant use these values too.' : 'Risk profile saved in this browser.', 'success');
+    } catch (err) {
+      notify(`Not saved: ${userMessage(err)}`, 'danger');
+    } finally {
+      setSaving(false);
     }
-    // Backend mode: the overlapping fields are also saved to the server profile (the rest of its config is preserved).
-    services.riskProfile
-      .save({ capital: profile.capital, currency: profile.currency, riskPerTradePct: profile.maxRiskPerTradePct, dailyLossLimitPct: profile.dailyLossLimitPct })
-      .then(
-        () => notify('Risk profile saved here and to your server profile.', 'success'),
-        (err: unknown) => notify(`Saved in this browser only — the server profile was not updated: ${userMessage(err)}`, 'warning'),
-      );
   };
 
   return (
@@ -225,7 +224,7 @@ export function ProfileForm() {
         >
           Discard
         </Button>
-        <Button type="submit" variant="primary" icon={Save} disabled={!dirty}>
+        <Button type="submit" variant="primary" icon={Save} disabled={!dirty} loading={saving}>
           Save profile
         </Button>
       </div>

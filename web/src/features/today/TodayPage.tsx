@@ -11,7 +11,7 @@ import { EmptyState, ErrorState, Skeleton, SkeletonRows } from '@/components/ui/
 import type { ApexChatSuggestion } from '@/domain/apex';
 import { getInstrument } from '@/domain/instruments';
 import type { UiLang } from '@/features/apex/apexText';
-import { LanguageSwitch, Num } from '@/features/apex/apexUi';
+import { Num } from '@/features/apex/apexUi';
 import { ExperimentalNotice } from '@/features/apex/ExperimentalNotice';
 import { OpenSignalsList } from '@/features/apex/OpenSignalsList';
 import { useOpenSignals } from '@/features/apex/useOpenSignals';
@@ -190,14 +190,14 @@ function NextEvents({ lang }: { lang: UiLang }) {
 /** The first page after sign-in: what matters now, each part one click from its full page. */
 export function TodayPage() {
   usePageTitle('Today');
-  const [lang, setLang] = useUiLang();
+  const [lang] = useUiLang();
   const ar = lang === 'ar';
   const { open, overview } = useOpenSignals();
 
   return (
     <Page>
       <div dir={ar ? 'rtl' : 'ltr'} className="flex flex-col gap-5">
-        <PageHeader title={ar ? 'اليوم' : 'Today'} actions={<LanguageSwitch lang={lang} onChange={setLang} />} />
+        <PageHeader title={ar ? 'اليوم' : 'Today'} />
         <GoldPrice lang={lang} />
         <div className="grid items-start gap-5 lg:grid-cols-2">
           <Panel

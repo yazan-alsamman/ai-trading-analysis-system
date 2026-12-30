@@ -1,5 +1,5 @@
 import { Bot } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { usePreferences, useServices } from '@/app/contexts';
 import { Button } from '@/components/ui/Button';
 import { SideSheet } from '@/components/ui/SideSheet';
@@ -7,6 +7,7 @@ import { EMPTY_CONTEXT } from '@/domain/assistant';
 import { getInstrument, INSTRUMENT_SYMBOLS, type InstrumentSymbol } from '@/domain/instruments';
 import type { Timeframe } from '@/domain/market';
 import { OpenSignalsList } from '@/features/apex/OpenSignalsList';
+import { signalLevels } from '@/features/apex/signalLevels';
 import { useOpenSignals } from '@/features/apex/useOpenSignals';
 import { useUiLang } from '@/features/apex/useUiLang';
 import { AssistantPanel } from '@/features/assistant/AssistantPanel';
@@ -38,6 +39,7 @@ export function LiveWorkspacePage() {
   const [lang] = useUiLang();
   const ar = lang === 'ar';
   const { open, overview } = useOpenSignals();
+  const levels = useMemo(() => signalLevels(open.data?.items ?? [], ws.symbol, lang), [open.data, ws.symbol, lang]);
   const range = useTypicalRange(ws.symbol);
   const [sideTab, setSideTab] = useState<SideTab>('signals');
   const [askOpen, setAskOpen] = useState(false);
@@ -111,7 +113,7 @@ export function LiveWorkspacePage() {
           </aside>
         )}
         <section aria-label="Price chart" className="relative h-[420px] min-w-0 bg-surface sm:h-[480px] lg:h-auto lg:flex-1">
-          <ChartArea instrument={instrument} live={live} />
+          <ChartArea instrument={instrument} live={live} levels={levels} />
         </section>
         <div className="flex min-h-0 flex-col border-t border-line lg:w-[300px] lg:shrink-0 lg:border-t-0 lg:border-l">
           {wide ? (

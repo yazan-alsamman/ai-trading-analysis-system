@@ -66,6 +66,11 @@ export function NewsPage() {
             </option>
           ))}
         </Select>
+        {api && (
+          <Link to="/news-sentiment" className="text-sm font-medium text-fg underline underline-offset-2">
+            Check a headline
+          </Link>
+        )}
         <span className="ml-auto text-xs text-fg-3" aria-live="polite">
           {items.length} of {res.data.length} items
         </span>

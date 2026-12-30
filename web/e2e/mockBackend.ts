@@ -464,6 +464,9 @@ export async function mockBackend(page: Page, opts: { nowMs?: number; role?: str
     if (method === 'POST' && path === '/conversations') return reply(route, 200, rec('chat_open'));
     if (method === 'GET' && /^\/conversations\/[^/]+\/messages$/.test(path)) return reply(route, 200, rec('chat_history'));
 
+    const trader = { style: 'intraday_balanced', tp_preference: 'balanced', risk_tolerance: 'medium', risk_pct: 0.5, daily_loss_limit_pct: 3, max_net_dir_risk_pct: 4.5, max_sl_pct_accept: 1.6, notify_mode: 'all', notify_open_updates: true, min_fit_score: 65, preferred_pillars: [], onboarding_completed: false, account_size: 10000, quote_currency: 'USDT', leverage: 100, is_micro_account: false, micro_graduation_pct: 100, updated_at: null };
+    if (method === 'GET' && path === '/apex/trader-profile') return reply(route, 200, trader);
+    if (method === 'PUT' && path === '/apex/trader-profile') return reply(route, 200, { ...trader, ...b });
     if (method === 'GET' && path === '/me/risk-profile') return reply(route, 200, rec('risk_profile_get'));
     if (method === 'PUT' && path === '/me/risk-profile') return reply(route, 200, { ...rec('risk_profile_get'), ...b });
     if (method === 'POST' && path === '/risk/position-size') return reply(route, 200, rec('risk_position_size'));

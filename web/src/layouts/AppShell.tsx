@@ -5,6 +5,8 @@ import { z } from 'zod';
 import { useAuth, usePreferences, useServices } from '@/app/contexts';
 import { IconButton } from '@/components/ui/Button';
 import { AlertMonitor } from '@/features/alerts/AlertMonitor';
+import { useUiLang } from '@/features/apex/useUiLang';
+import { RiskProfileSync } from '@/features/risk/useServerRiskProfile';
 import { ServerInboxSync } from '@/features/notifications/ServerInboxSync';
 import { RouteTabs } from '@/components/ui/Tabs';
 import { useNoIndex } from '@/hooks/useDocumentMeta';
@@ -13,7 +15,7 @@ import { useHotkeys } from '@/hooks/useHotkeys';
 import { readStored, writeStored } from '@/lib/storage';
 import { CommandPalette } from './CommandPalette';
 import { DataHealthBanner } from './DataHealthBanner';
-import { navShortcutsFor, sectionPagesFor } from './navigation';
+import { navLabel, navShortcutsFor, sectionPagesFor } from './navigation';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
@@ -93,7 +95,9 @@ function readSessionFlag(key: string): boolean {
 
 export function AppShell() {
   const { source } = useServices();
-  const role = useAuth().session?.user.role;
+  const { session } = useAuth();
+  const role = session?.user.role;
+  const [lang] = useUiLang();
   const { resolvedTheme, setTheme } = usePreferences();
   const online = useOnlineStatus();
   const navigate = useNavigate();
@@ -170,9 +174,10 @@ export function AppShell() {
           <TopBar onOpenMenu={() => setDrawerOpen(true)} onOpenSearch={() => setSearchOpen(true)} onShowShortcuts={() => setShortcutsOpen(true)} />
           <main id="main" ref={mainRef} tabIndex={-1} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto outline-none">
             {source === 'api' && <DataHealthBanner />}
+            {source === 'api' && session && <RiskProfileSync key={session.user.id} />}
             {section?.pages && (
               <div className="shrink-0 px-4 pt-2 sm:px-6">
-                <RouteTabs label={`${section.label} pages`} tabs={section.pages.map((p) => ({ to: p.to, label: p.label, end: false }))} />
+                <RouteTabs label={`${section.label} pages`} tabs={section.pages.filter((p) => !p.linked).map((p) => ({ to: p.to, label: navLabel(p.label, lang, source), end: false }))} />
               </div>
             )}
             <Outlet />

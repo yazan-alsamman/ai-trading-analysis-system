@@ -11,7 +11,7 @@ import { EmptyState, ErrorState, Loading, SkeletonRows } from '@/components/ui/S
 import { EMPTY_CONTEXT } from '@/domain/assistant';
 import type { ApexOverview, ApexSetup } from '@/domain/apex';
 import { strategyTitle, type UiLang } from '@/features/apex/apexText';
-import { LanguageSwitch, SubscriptionNotice } from '@/features/apex/apexUi';
+import { SubscriptionNotice } from '@/features/apex/apexUi';
 import { ExperimentalNotice } from '@/features/apex/ExperimentalNotice';
 import { RadarSection } from '@/features/apex/RadarSection';
 import { ResultsSection } from '@/features/apex/ResultsSection';
@@ -79,7 +79,7 @@ export function LiveSignalsPage() {
   const services = useServices();
   const { timeZone } = usePreferences();
   const [params, setParams] = useSearchParams();
-  const [lang, setLang] = useUiLang();
+  const [lang] = useUiLang();
   const [ask, setAsk] = useState<Ask | null>(null);
   const ar = lang === 'ar';
   const wanted = params.get('tab');
@@ -148,7 +148,6 @@ export function LiveSignalsPage() {
           meta={overview.data && <EngineStatus overview={overview.data} lang={lang} timeZone={timeZone} />}
           actions={
             <>
-              <LanguageSwitch lang={lang} onChange={setLang} />
               <Button size="sm" icon={BellRing} onClick={() => setTab('settings')}>
                 {ar ? 'التنبيهات' : 'Notifications'}
               </Button>

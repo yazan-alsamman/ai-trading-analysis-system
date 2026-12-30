@@ -16,8 +16,8 @@ import { LimitMeter } from './LimitMeter';
 import { STATUS_META } from './limitStatus';
 import { parseDecimal } from './parse';
 import { ProfileForm } from './ProfileForm';
-import { ServerCrossCheck, ServerProfileBanner } from './ServerRisk';
-import { ServerRiskTemplates } from './ServerRiskTemplates';
+import { ServerCrossCheck, ProfileConflict } from './ServerRisk';
+import { useServerRiskProfile } from './useServerRiskProfile';
 import { TradePlanner, type PlannerState } from './TradePlanner';
 
 const BINDING_LABEL: Record<LimitId, string> = {
@@ -73,6 +73,7 @@ export function RiskPage() {
   const services = useServices();
   const { prefs, activeWorkspace } = usePreferences();
   const profile = prefs.riskProfile;
+  const { conflict, useServer, save } = useServerRiskProfile();
   const [state, update] = usePlannerState(profile.maxRiskPerTradePct, activeWorkspace.symbol);
   const instrument = getInstrument(state.symbol);
   const [modelLoading, setModelLoading] = useState(false);
@@ -124,7 +125,7 @@ export function RiskPage() {
       <PageHeader
         {...(services.source === 'demo' ? { eyebrow: '04 · Risk management' } : {})}
         title="Capital & risk"
-        meta={<SourceTag kind="user" label="Your inputs · saved in this browser" />}
+        meta={<SourceTag kind="user" label={services.source === 'api' ? 'Your inputs · saved to your account' : 'Your inputs · saved in this browser'} />}
         description="Turn a plan into money: position size from your capital and stop-loss, and every limit checked before you decide. Nothing here places an order."
         actions={
           <Link to={assistantHref} className={buttonClasses({ variant: 'secondary' })}>
@@ -167,7 +168,7 @@ export function RiskPage() {
         </Cell>
       </dl>
 
-      {services.source === 'api' && <ServerProfileBanner />}
+      {conflict && <ProfileConflict local={profile} server={conflict} onUseServer={useServer} onKeepLocal={() => save(profile)} />}
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
         <div className="flex min-w-0 flex-col gap-5">
@@ -224,11 +225,9 @@ export function RiskPage() {
           <h2 id="profile-title" className="mb-4 text-md font-semibold text-fg">
             Your risk profile
           </h2>
-          <ProfileForm />
+          <ProfileForm onSave={save} />
         </section>
       </div>
-
-      {services.source === 'api' && <ServerRiskTemplates />}
 
       <p className="flex items-start gap-2 text-xs text-fg-3">
         <ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0" />

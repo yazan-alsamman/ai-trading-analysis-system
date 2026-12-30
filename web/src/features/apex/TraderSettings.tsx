@@ -1,15 +1,18 @@
 import { AlertTriangle, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { useServices, useToast } from '@/app/contexts';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Field, Input, Select, Switch } from '@/components/ui/Form';
+import { Field, Input, Select } from '@/components/ui/Form';
 import { Panel } from '@/components/ui/Panel';
-import type { ApexDirection, ApexNotifyMode, ApexRiskPreview, ApexRiskTolerance, ApexTpChoice, ApexTraderProfileUpdate, ApexTraderStyle } from '@/domain/apex';
+import type { ApexDirection, ApexRiskPreview, ApexRiskTolerance, ApexTpChoice, ApexTraderProfileUpdate, ApexTraderStyle } from '@/domain/apex';
+import { traderUpdate } from '@/domain/apex';
 import { useResource } from '@/hooks/useResource';
 import { formatNumber } from '@/lib/format';
 import { userMessage } from '@/services/errors';
 import { fitText, type UiLang } from './apexText';
+import { Num } from './apexUi';
 import { FIT_TONE } from './tones';
 
 /** Account, risk and notification choices the server uses to size every signal, plus a one-off sizing check. */
@@ -34,6 +37,7 @@ export function TraderSettings({ lang, lastPrice, onSaved }: { lang: UiLang; las
     account_size: 10000,
     leverage: 100,
   });
+  const balanceUnset = traderProfile.data ? !traderProfile.data.onboarding_completed && traderProfile.data.account_size === 10_000 : false;
   const [dnaSaving, setDnaSaving] = useState(false);
   const [previewEntry, setPreviewEntry] = useState('');
   const [previewSl, setPreviewSl] = useState('');
@@ -44,22 +48,7 @@ export function TraderSettings({ lang, lastPrice, onSaved }: { lang: UiLang; las
   useEffect(() => {
     const p = traderProfile.data;
     if (!p) return;
-    setDnaForm({
-      style: p.style,
-      tp_preference: p.tp_preference,
-      risk_tolerance: p.risk_tolerance,
-      risk_pct: p.risk_pct,
-      daily_loss_limit_pct: p.daily_loss_limit_pct,
-      max_net_dir_risk_pct: p.max_net_dir_risk_pct,
-      max_sl_pct_accept: p.max_sl_pct_accept,
-      notify_mode: p.notify_mode,
-      notify_open_updates: p.notify_open_updates,
-      min_fit_score: p.min_fit_score,
-      preferred_pillars: p.preferred_pillars,
-      onboarding_completed: true,
-      account_size: p.account_size,
-      leverage: p.leverage,
-    });
+    setDnaForm({ ...traderUpdate(p), onboarding_completed: true });
   }, [traderProfile.data]);
 
   // Start the sizing check at the market, not at a made-up price.
@@ -72,7 +61,10 @@ export function TraderSettings({ lang, lastPrice, onSaved }: { lang: UiLang; las
   const saveDna = async () => {
     setDnaSaving(true);
     try {
-      const saved = await services.apex.saveTraderProfile(dnaForm);
+      // Read again first: balance, risk and alert choices are edited on their own pages.
+      const latest = traderUpdate(await services.apex.getTraderProfile());
+      const { style, tp_preference, risk_tolerance, leverage } = dnaForm;
+      const saved = await services.apex.saveTraderProfile({ ...latest, style, tp_preference, risk_tolerance, leverage: leverage ?? null });
       traderProfile.setData(() => saved);
       onSaved();
       notify(isAr ? 'تم الحفظ.' : 'Saved.', 'success');
@@ -113,22 +105,24 @@ export function TraderSettings({ lang, lastPrice, onSaved }: { lang: UiLang; las
   return (
           <div className="grid gap-5 lg:grid-cols-2">
             <Panel
-              title={isAr ? 'حسابك وتنبيهاتك' : 'Your account and notifications'}
+              title={isAr ? 'حسابك' : 'Your account'}
             >
               <div className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-line bg-inset px-3 py-2 text-sm text-fg-2">
+                  <span>
+                    {balanceUnset ? (isAr ? 'رصيد افتراضي' : 'Default balance') : isAr ? 'الرصيد' : 'Balance'} <Num className="font-semibold text-fg">${formatNumber(dnaForm.account_size ?? 0, 0)}</Num>
+                  </span>
+                  <span>
+                    {isAr ? 'المخاطرة بالصفقة' : 'Risk per trade'} <Num className="font-semibold text-fg">{formatNumber(dnaForm.risk_pct, 2)}%</Num>
+                  </span>
+                  <span>
+                    {isAr ? 'حد الخسارة اليومي' : 'Daily loss limit'} <Num className="font-semibold text-fg">{formatNumber(dnaForm.daily_loss_limit_pct, 1)}%</Num>
+                  </span>
+                  <Link to="/risk" className="ms-auto font-medium text-fg underline underline-offset-2">
+                    {isAr ? 'عدّلها في صفحة رأس المال' : 'Change in Capital'}
+                  </Link>
+                </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label={isAr ? 'رصيد الحساب ($)' : 'Account balance ($)'}>
-                    {({ id }) => (
-                      <Input
-                        id={id}
-                        type="number"
-                        min="100"
-                        step="100"
-                        value={dnaForm.account_size ?? 10000}
-                        onChange={(e) => setDnaForm((f) => ({ ...f, account_size: Number(e.target.value) }))}
-                      />
-                    )}
-                  </Field>
                   <Field label={isAr ? 'الرافعة المالية' : 'Leverage'}>
                     {({ id }) => (
                       <Input
@@ -139,6 +133,21 @@ export function TraderSettings({ lang, lastPrice, onSaved }: { lang: UiLang; las
                         value={dnaForm.leverage ?? 100}
                         onChange={(e) => setDnaForm((f) => ({ ...f, leverage: Number(e.target.value) }))}
                       />
+                    )}
+                  </Field>
+                  <Field label={isAr ? 'تحمّل المخاطرة' : 'Risk tolerance'}>
+                    {({ id }) => (
+                      <Select
+                        id={id}
+                        value={dnaForm.risk_tolerance}
+                        onChange={(e) =>
+                          setDnaForm((f) => ({ ...f, risk_tolerance: e.target.value as ApexRiskTolerance }))
+                        }
+                      >
+                        <option value="low">{isAr ? 'منخفض' : 'Low'}</option>
+                        <option value="medium">{isAr ? 'متوسط' : 'Medium'}</option>
+                        <option value="high">{isAr ? 'مرتفع' : 'High'}</option>
+                      </Select>
                     )}
                   </Field>
                 </div>
@@ -183,84 +192,9 @@ export function TraderSettings({ lang, lastPrice, onSaved }: { lang: UiLang; las
                   </Field>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <Field label={isAr ? 'المخاطرة %' : 'Risk %'}>
-                    {({ id }) => (
-                      <Input
-                        id={id}
-                        type="number"
-                        step="0.1"
-                        min="0.1"
-                        max="5"
-                        value={dnaForm.risk_pct}
-                        onChange={(e) => setDnaForm((f) => ({ ...f, risk_pct: Number(e.target.value) }))}
-                      />
-                    )}
-                  </Field>
-                  <Field label={isAr ? 'حد الخسارة اليومي %' : 'Daily loss limit %'}>
-                    {({ id }) => (
-                      <Input
-                        id={id}
-                        type="number"
-                        step="0.5"
-                        min="0.5"
-                        max="20"
-                        value={dnaForm.daily_loss_limit_pct}
-                        onChange={(e) => setDnaForm((f) => ({ ...f, daily_loss_limit_pct: Number(e.target.value) }))}
-                      />
-                    )}
-                  </Field>
-                  <Field label={isAr ? 'تحمّل المخاطرة' : 'Risk tolerance'}>
-                    {({ id }) => (
-                      <Select
-                        id={id}
-                        value={dnaForm.risk_tolerance}
-                        onChange={(e) =>
-                          setDnaForm((f) => ({ ...f, risk_tolerance: e.target.value as ApexRiskTolerance }))
-                        }
-                      >
-                        <option value="low">{isAr ? 'منخفض' : 'Low'}</option>
-                        <option value="medium">{isAr ? 'متوسط' : 'Medium'}</option>
-                        <option value="high">{isAr ? 'مرتفع' : 'High'}</option>
-                      </Select>
-                    )}
-                  </Field>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <Field label={isAr ? 'أي إشارات تصلك' : 'Which signals to send me'}>
-                    {({ id }) => (
-                      <Select
-                        id={id}
-                        value={dnaForm.notify_mode}
-                        onChange={(e) =>
-                          setDnaForm((f) => ({ ...f, notify_mode: e.target.value as ApexNotifyMode }))
-                        }
-                      >
-                        <option value="all">{isAr ? 'كل الإشارات' : 'All signals'}</option>
-                        <option value="matched_only">{isAr ? 'المناسبة لي فقط' : 'Only those that fit me'}</option>
-                      </Select>
-                    )}
-                  </Field>
-                  <Field label={isAr ? 'أقل درجة تناسب (0 إلى 100)' : 'Lowest fit score (0–100)'}>
-                    {({ id }) => (
-                      <Input
-                        id={id}
-                        type="number"
-                        min="0"
-                        max="100"
-                        value={dnaForm.min_fit_score}
-                        onChange={(e) => setDnaForm((f) => ({ ...f, min_fit_score: Number(e.target.value) }))}
-                      />
-                    )}
-                  </Field>
-                </div>
-
-                <Switch
-                  checked={dnaForm.notify_open_updates}
-                  onChange={(v) => setDnaForm((f) => ({ ...f, notify_open_updates: v }))}
-                  label={isAr ? 'أرسل تحديثات الصفقات المفتوحة' : 'Send updates on open trades'}
-                />
+                <Link to="/alerts" className="text-sm font-medium text-fg underline underline-offset-2">
+                  {isAr ? 'اختر الإشارات التي تصلك تنبيهاتها' : 'Choose which signals send you an alert'}
+                </Link>
 
                 <Button loading={dnaSaving} onClick={saveDna}>
                   {isAr ? 'حفظ' : 'Save'}

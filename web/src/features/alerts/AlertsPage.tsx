@@ -1,6 +1,5 @@
 import { BellPlus, Pause, Pencil, Play, RotateCcw, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router';
 import { usePreferences, useServices, useToast } from '@/app/contexts';
 import { appEvents } from '@/app/events';
 import { Badge, DemoBadge } from '@/components/ui/Badge';
@@ -20,6 +19,7 @@ import { userMessage } from '@/services/errors';
 import { AlertHistoryPanel } from './AlertHistoryPanel';
 import { OldEngineAlerts } from './OldEngineAlerts';
 import { OpportunityNotifications } from './OpportunityNotifications';
+import { SignalAlertSettings } from './SignalAlertSettings';
 import { PriceAlertDialog } from './PriceAlertDialog';
 
 const STATUS_TONE = { active: 'accent', paused: 'neutral', triggered: 'info' } as const;
@@ -102,7 +102,7 @@ export function AlertsPage() {
         description={
           isDemo
             ? 'Get notified when a pair reaches a price level, or when the AI detects an opportunity matching your criteria. Alerts notify only — they never open or close trades.'
-            : 'Get notified when a pair reaches a price you choose.'
+            : 'Signals from the engine and prices you choose.'
         }
         actions={
           <Button variant="primary" icon={BellPlus} onClick={openNew}>
@@ -110,6 +110,8 @@ export function AlertsPage() {
           </Button>
         }
       />
+
+      {!isDemo && <SignalAlertSettings />}
 
       <Panel title="Price alerts" meta={alerts.data && <span>{alerts.data.length} total</span>} flush>
         {alerts.status === 'loading' ? (
@@ -211,16 +213,7 @@ export function AlertsPage() {
       {isDemo ? (
         <OpportunityNotifications />
       ) : (
-        <>
-          <OldEngineAlerts />
-          <p className="text-sm text-fg-2">
-          Alerts for new signals are in{' '}
-          <Link to="/signals?tab=settings" className="font-medium text-fg underline underline-offset-2">
-            your signal settings
-          </Link>
-          .
-          </p>
-        </>
+        <OldEngineAlerts />
       )}
 
       <PriceAlertDialog

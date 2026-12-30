@@ -21,7 +21,7 @@ const summary = { trades: 1, wins: 0, losses: 1, win_rate_pct: 0, profit_factor:
 
 function services() {
   const base = createDemoServices(() => null);
-  let push: (e: 'setup' | 'radar' | 'heartbeat') => void = () => undefined;
+  let push: ((e: 'setup' | 'radar' | 'heartbeat') => void) | null = null;
   const open = vi.fn().mockResolvedValue({ advisory: '', entitled: true, subscription_required: true, items: [setup()], total: 1, limit: 50, offset: 0 });
   const reply = vi.fn().mockImplementation(() => Promise.resolve({ id: String(Math.random()), content: 'ok', createdAt: 0, provider: 'remote', contextUsed: [] }));
   const svc: Services = {
@@ -40,7 +40,7 @@ function services() {
       radar: vi.fn().mockRejectedValue(new ApiError('forbidden', 'Active signals subscription required', { status: 403 })),
     },
   };
-  return { svc, open, reply, push: () => push('setup') };
+  return { svc, open, reply, subscribed: () => push !== null, push: () => push?.('setup') };
 }
 
 describe('Signals (backend mode)', () => {
@@ -53,6 +53,8 @@ describe('Signals (backend mode)', () => {
     expect(screen.getByText('تحقق الهدف الأول والوقف عند الدخول')).toBeInTheDocument();
     expect(screen.getByRole('note')).toHaveTextContent('إشارات تجريبية');
     expect(container.textContent).not.toMatch(/P03_|partial_be|tp1_partial_closed/);
+    // The page subscribes only once the server has said the reader is entitled.
+    await waitFor(() => expect(s.subscribed()).toBe(true));
     const before = s.open.mock.calls.length;
     act(() => s.push());
     await waitFor(() => expect(s.open.mock.calls.length).toBe(before + 1));
