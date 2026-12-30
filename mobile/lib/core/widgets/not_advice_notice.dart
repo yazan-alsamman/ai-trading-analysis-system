@@ -7,8 +7,13 @@ import '../theme/theme_context.dart';
 /// نفس الويدجت ونفس النص بكل مكان بيطلع فيه إشارة أو قراءة نموذج:
 /// قائمة الإشارات، تفاصيل الإشارة، الـ Home، قراءة النموذج بشاشة السوق،
 /// إشعارات الفرص، وأجوبة المساعد.
+///
+/// [text]: نص بديل لنفس السطر (مثلًا "تقدير من نموذج لغوي، وليس نصيحة
+/// استثمارية" بفحص العناوين)؛ null = النص الثابت.
 class NotAdviceNotice extends StatelessWidget {
-  const NotAdviceNotice({super.key});
+  const NotAdviceNotice({super.key, this.text});
+
+  final String? text;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +28,7 @@ class NotAdviceNotice extends StatelessWidget {
         const SizedBox(width: AppSpacing.xs),
         Expanded(
           child: Text(
-            AppLocalizations.of(context)!.notAdviceNotice,
+            text ?? AppLocalizations.of(context)!.notAdviceNotice,
             style: context.textTheme.bodySmall!.copyWith(color: c.fg2),
           ),
         ),

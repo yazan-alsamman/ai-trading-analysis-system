@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:trading_app/features/assistant/data/headline_check_repository.dart';
 import 'package:trading_app/features/calendar/data/calendar_repository.dart';
 import 'package:trading_app/features/calendar/view_models/calendar_view_models.dart';
 import 'package:trading_app/features/pre_release/data/pre_release_repository.dart';
@@ -54,6 +55,7 @@ import 'package:trading_app/l10n/app_localizations.dart';
 import 'package:trading_app/models/user_model.dart';
 import 'package:trading_app/providers/locale_provider.dart';
 
+import 'fake_headline_check.dart';
 import 'fake_ai_setups.dart';
 import 'fake_alerts.dart';
 import 'fake_follows.dart';
@@ -257,6 +259,8 @@ Future<ProviderScope> testScope(
       assistantRepositoryProvider.overrideWith((ref) => FakeAssistantRepository()),
       chartAnalysisRepositoryProvider.overrideWith((ref) => FakeChartAnalysisRepository()),
       chartImagePickerProvider.overrideWith((ref) => FakeChartImagePicker()),
+      // فحص العناوين (`/news/sentiment/classify`) بالذاكرة
+      headlineCheckRepositoryProvider.overrideWith((ref) => FakeHeadlineCheck()),
       // C1: المدرّب حقيقي دايمًا؛ الافتراضي مطفي (كرت Signals مخفي، ولا شبكة)
       coachRepositoryProvider.overrideWith((ref) => FakeCoachServer.off()),
       // R9: حدود المخاطرة على خادم بالذاكرة (الافتراضي = "مش محدد"، ولا مرة الشبكة)

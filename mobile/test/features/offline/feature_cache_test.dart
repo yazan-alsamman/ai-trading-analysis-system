@@ -50,8 +50,8 @@ final class _SwitchableNews implements NewsRepository {
 
   // R6a-news: الكاش بيقرأ أول صفحة
   @override
-  Future<NewsPage> page({required String languageCode, required int offset}) =>
-      _go(() => inner.page(languageCode: languageCode, offset: offset));
+  Future<NewsPage> page({required String languageCode, required int offset, String? source}) =>
+      _go(() => inner.page(languageCode: languageCode, offset: offset, source: source));
   @override
   Future<MarketMood> mood() => _go(inner.mood);
   @override
