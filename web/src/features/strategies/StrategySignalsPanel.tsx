@@ -23,7 +23,7 @@ export function StrategySignalsPanel() {
 
   return (
     <Panel
-      title="Strategy-engine signals"
+      title="Signals from your strategies"
       actions={
         <>
           <SourceTag kind="live" />
@@ -31,10 +31,6 @@ export function StrategySignalsPanel() {
         </>
       }
     >
-      <p className="mb-3 text-xs text-fg-3">
-        Rule-based signals from the backend (RSI reversal, moving-average crossover, …): a rule fired on a closed bar. They carry no probability, entry zone or
-        target, and are not the AI model’s output.
-      </p>
       {res.status === 'loading' ? (
         <Loading label="Loading strategy signals">
           <SkeletonRows rows={4} />
@@ -45,7 +41,6 @@ export function StrategySignalsPanel() {
         <EmptyState title="No strategy signals yet" description="Signals appear when an activated strategy fires on a closed bar." compact />
       ) : (
         <TableRegion label="Strategy signals">
-          <table className="w-full text-sm">
             <thead>
               <tr>
                 <Th>Bar time</Th>
@@ -82,7 +77,6 @@ export function StrategySignalsPanel() {
                 );
               })}
             </tbody>
-          </table>
         </TableRegion>
       )}
     </Panel>

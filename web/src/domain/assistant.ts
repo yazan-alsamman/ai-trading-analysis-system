@@ -20,12 +20,20 @@ export type AssistantRole = 'user' | 'assistant';
  */
 export type ReplyKind = 'explain' | 'invalidate' | 'risk' | 'compare' | 'evidence' | 'missing' | 'glossary' | 'unknown';
 
+/** What a question is about, sent with it so the server adds that signal or works out that price. */
+export interface QuestionFocus {
+  apexSetupId?: string;
+  whatIfPrice?: number;
+}
+
 export interface AssistantMessage {
   id: string;
   role: AssistantRole;
   /** Markdown (assistant) or plain text (user). */
   content: string;
   createdAt: number;
+  /** User questions only. */
+  focus?: QuestionFocus;
   /** Assistant replies only: which context items the answer drew on. */
   contextUsed?: string[];
   /** Assistant replies only: what produced the answer. */

@@ -25,7 +25,8 @@ export interface PlannerState {
 interface Props {
   state: PlannerState;
   onChange: (patch: Partial<PlannerState>) => void;
-  onUseModel: () => void;
+  /** Loads the demo model's plan; left out where there is no such model. */
+  onUseModel?: () => void;
   modelLoading: boolean;
   modelMessage: string | null;
   instrument: Instrument;
@@ -128,19 +129,23 @@ export function TradePlanner({ state, onChange, onUseModel, modelLoading, modelM
             </Select>
           )}
         </Field>
-        <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-fg">Model timeframe</span>
-          <SegmentedControl
-            label="Timeframe for the model plan"
-            value={state.timeframe}
-            options={TIMEFRAMES.map((t) => ({ value: t.id, label: t.label }))}
-            onChange={(timeframe) => onChange({ timeframe })}
-            size="md"
-          />
-        </div>
-        <Button icon={Sparkles} onClick={onUseModel} loading={modelLoading} className="sm:ml-auto">
-          Use model plan
-        </Button>
+        {onUseModel && (
+          <>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-sm font-medium text-fg">Model timeframe</span>
+              <SegmentedControl
+                label="Timeframe for the model plan"
+                value={state.timeframe}
+                options={TIMEFRAMES.map((t) => ({ value: t.id, label: t.label }))}
+                onChange={(timeframe) => onChange({ timeframe })}
+                size="md"
+              />
+            </div>
+            <Button icon={Sparkles} onClick={onUseModel} loading={modelLoading} className="sm:ml-auto">
+              Use model plan
+            </Button>
+          </>
+        )}
       </div>
       {modelMessage && <p className="-mt-2 text-xs text-fg-3">{modelMessage}</p>}
 

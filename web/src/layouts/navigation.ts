@@ -3,13 +3,14 @@ import {
   BellRing,
   Bot,
   CalendarDays,
-  Crosshair,
   CandlestickChart,
   FlaskConical,
   GraduationCap,
   Workflow,
   Compass,
+  Sun,
   Gauge,
+  ImageUp,
   MessagesSquare,
   Newspaper,
   Radar,
@@ -17,7 +18,7 @@ import {
   ScanSearch,
   Settings,
   ShieldCheck,
-  Sparkles,
+  Users,
   type LucideIcon,
 } from 'lucide-react';
 import type { DataSource } from '@/services/config';
@@ -35,6 +36,8 @@ export interface NavItem {
   adminOnly?: boolean;
   /** Shown to experts only (the server refuses the expert studio to every other role, admins included). */
   expertOnly?: boolean;
+  /** Pages of this section, shown as tabs above the page. The section's own page is the first one. */
+  pages?: readonly NavItem[];
 }
 
 export interface NavGroup {
@@ -51,7 +54,7 @@ export const OVERVIEW_NAV: NavItem = {
 };
 
 const WORKSPACE: NavItem = { to: '/workspace', label: 'Workspace', icon: CandlestickChart, description: 'Chart, watchlist and AI research panel', shortcut: 'g w' };
-const SIGNALS: NavItem = { to: '/signals', label: 'Signals', icon: Radar, description: 'Model outputs filtered by your profile and risk limits', shortcut: 'g s' };
+const SIGNALS: NavItem = { to: '/signals', label: 'Signals', icon: Radar, description: 'Open signals, results and what may come next', shortcut: 'g s' };
 const ASSISTANT: NavItem = { to: '/assistant', label: 'Assistant', icon: Bot, description: 'Ask about the analysis, its evidence and your risk', shortcut: 'g p' };
 const RISK: NavItem = { to: '/risk', label: 'Capital & risk', icon: Scale, description: 'Position size, money at risk and your limits', shortcut: 'g r' };
 const ALERTS: NavItem = { to: '/alerts', label: 'Alerts', icon: BellRing, description: 'Price alerts and opportunity notifications', shortcut: 'g a' };
@@ -65,27 +68,11 @@ const STRATEGIES: NavItem = {
   shortcut: 'g t',
   backendOnly: true,
 };
-const AI_SETUPS: NavItem = {
-  to: '/ai-setups',
-  label: 'Rule-based setups',
-  icon: Crosshair,
-  description: 'Follow instruments, see the setups the AI engine’s rules armed (v1, no trained model), size and record them',
-  shortcut: 'g e',
-  backendOnly: true,
-};
-const GOLD_APEX: NavItem = {
-  to: '/apex',
-  label: 'GOLD APEX v5.06',
-  icon: Sparkles,
-  description: 'Live 17-pillar GOLD APEX signals, Fit Score, Multi-TP, TreeSHAP, Near-Miss Radar, What-If & AI Strategy Builder',
-  shortcut: 'g z',
-  backendOnly: true,
-};
-const AI_INSIGHTS: NavItem = {
-  to: '/ai-insights',
-  label: 'AI insights',
-  icon: Sparkles,
-  description: 'Today’s typical range, recommendations and chart-image analysis',
+const CHART_IMAGE: NavItem = {
+  to: '/chart-image',
+  label: 'Chart image',
+  icon: ImageUp,
+  description: 'Upload a chart screenshot and get its trend, patterns and levels read',
   shortcut: 'g x',
   backendOnly: true,
 };
@@ -115,17 +102,54 @@ const COACH: NavItem = {
 };
 const BACKTESTS: NavItem = { to: '/backtests', label: 'Backtests', icon: FlaskConical, description: 'Replay a strategy on historical candles', shortcut: 'g b', backendOnly: true };
 
-/** Primary navigation, grouped by the research workflow. */
+/** The demo's navigation, grouped by the research workflow. */
 export const NAV_GROUPS: readonly NavGroup[] = [
-  { label: 'Research', items: [GOLD_APEX, WORKSPACE, SIGNALS, AI_SETUPS, AI_INSIGHTS, NEWS_SENTIMENT, SIGNAL_DETECTOR, STRATEGIES, ASSISTANT] },
+  { label: 'Research', items: [SIGNALS, WORKSPACE, SIGNAL_DETECTOR, ASSISTANT] },
   { label: 'Risk & monitoring', items: [RISK, ALERTS] },
-  { label: 'Review', items: [BACKTESTS, COACH, INSIGHTS] },
-  { label: 'Market intelligence', items: [CALENDAR, COMMUNITY] },
+  { label: 'Review', items: [INSIGHTS] },
+  { label: 'Market intelligence', items: [COMMUNITY] },
 ];
 
-/** The groups shown for a data source (backend-only pages are hidden in demo mode). */
+/** Backend mode: eight sections; related pages are tabs inside their section. */
+export const LIVE_NAV: readonly NavItem[] = [
+  { ...OVERVIEW_NAV, label: 'Today', icon: Sun, description: 'Price, open signals, the next event and the assistant' },
+  SIGNALS,
+  { ...WORKSPACE, label: 'Chart', description: 'Live chart with indicators, the watchlist and the open signals' },
+  { ...ASSISTANT, pages: [{ ...ASSISTANT, label: 'Chat' }, { ...SIGNAL_DETECTOR, label: 'Check a signal' }, CHART_IMAGE] },
+  { ...STRATEGIES, pages: [{ ...STRATEGIES, label: 'Strategies' }, BACKTESTS] },
+  { ...RISK, label: 'Capital' },
+  {
+    ...COMMUNITY,
+    label: 'News',
+    icon: Newspaper,
+    pages: [
+      { ...COMMUNITY, to: '/community/news', label: 'News', icon: Newspaper, description: 'Market news with discussion' },
+      CALENDAR,
+      { ...COMMUNITY, to: '/community/posts', label: 'Posts', description: 'Posts from other traders', shortcut: 'g f' },
+      { ...COMMUNITY, to: '/community/experts', label: 'Experts', icon: BadgeCheck, description: 'Experts, their plans and conversations', shortcut: 'g u' },
+      { ...COMMUNITY, to: '/community/people', label: 'People', icon: Users, description: 'Follow other traders', shortcut: 'g q' },
+      { ...NEWS_SENTIMENT, label: 'Headline check' },
+    ],
+  },
+  { ...COACH, label: 'Coach' },
+];
+
+const isAt = (to: string, pathname: string) => pathname === to || pathname.startsWith(`${to}/`);
+
+/** Whether a menu entry covers the current page, its own or one of its tabs. */
+export function isNavActive(item: NavItem, pathname: string): boolean {
+  return isAt(item.to, pathname) || (item.pages?.some((p) => isAt(p.to, pathname)) ?? false);
+}
+
+/** The tabs to show above the current page: those of its section, in backend mode only. */
+export function sectionPagesFor(source: DataSource, pathname: string): NavItem | null {
+  if (source !== 'api') return null;
+  return LIVE_NAV.find((n) => n.pages && isNavActive(n, pathname)) ?? null;
+}
+
+/** The menu for a data source. A group without a label has no heading. */
 export function navGroupsFor(source: DataSource): NavGroup[] {
-  return NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => source === 'api' || !i.backendOnly) })).filter((g) => g.items.length > 0);
+  return source === 'api' ? [{ label: '', items: LIVE_NAV }] : [{ label: '', items: [OVERVIEW_NAV] }, ...NAV_GROUPS];
 }
 
 export const SETTINGS_NAV: NavItem = {
@@ -156,11 +180,14 @@ export const EXPERT_STUDIO_NAV: NavItem = {
   expertOnly: true,
 };
 
-export const ALL_NAV: readonly NavItem[] = [OVERVIEW_NAV, ...NAV_GROUPS.flatMap((g) => g.items), EXPERT_STUDIO_NAV, SETTINGS_NAV, ADMIN_NAV];
+const ACCOUNT_NAV: readonly NavItem[] = [EXPERT_STUDIO_NAV, SETTINGS_NAV, ADMIN_NAV];
+export const ALL_NAV: readonly NavItem[] = [OVERVIEW_NAV, ...NAV_GROUPS.flatMap((g) => g.items), ...ACCOUNT_NAV];
+/** Every page a search or shortcut can open in backend mode. Alerts has no menu entry: the bell opens it. */
+const ALL_LIVE_NAV: readonly NavItem[] = [...LIVE_NAV.flatMap((n) => n.pages ?? [n]), ALERTS, ...ACCOUNT_NAV];
 
 /** What a viewer may open: backend-only pages need api mode, admin pages the admin role, the expert studio the expert role. */
 export function allNavFor(source: DataSource, role?: string | null): NavItem[] {
-  return ALL_NAV.filter((n) => (source === 'api' || !n.backendOnly) && (!n.adminOnly || role === 'admin') && (!n.expertOnly || role === 'expert'));
+  return (source === 'api' ? ALL_LIVE_NAV : ALL_NAV).filter((n) => (source === 'api' || !n.backendOnly) && (!n.adminOnly || role === 'admin') && (!n.expertOnly || role === 'expert'));
 }
 
 const SUB_PAGES: Record<string, string> = {
@@ -177,20 +204,26 @@ const SUB_PAGES: Record<string, string> = {
   '/admin/access': 'API access',
 };
 
-/** Breadcrumb for the top bar: group › page (› sub-page). */
-export function breadcrumbFor(pathname: string): string[] {
+/** Breadcrumb for the top bar: group or section › page (› sub-page). */
+export function breadcrumbFor(pathname: string, source: DataSource = 'api'): string[] {
   if (/^\/workspaces\/shared\/[^/]+$/.test(pathname)) return ['Shared workspace'];
-  const item = ALL_NAV.find((n) => pathname === n.to || pathname.startsWith(`${n.to}/`));
-  if (!item) return ['Not found'];
-  const group = NAV_GROUPS.find((g) => g.items.includes(item))?.label;
-  const crumbs = [...(group ? [group] : []), item.label];
+  const crumbs: string[] = [];
+  if (source === 'api') {
+    const section = LIVE_NAV.find((n) => isNavActive(n, pathname));
+    const page = section?.pages?.find((p) => isAt(p.to, pathname));
+    const other = [ALERTS, ...ACCOUNT_NAV].find((n) => isAt(n.to, pathname));
+    crumbs.push(...[section?.label, page?.label, other?.label].filter((l) => l !== undefined));
+  } else {
+    const item = ALL_NAV.find((n) => isAt(n.to, pathname));
+    const group = item && NAV_GROUPS.find((g) => g.items.includes(item))?.label;
+    crumbs.push(...[group, item?.label].filter((l) => l !== undefined));
+  }
+  if (crumbs.length === 0) return ['Not found'];
   const sub = SUB_PAGES[pathname] ?? (/^\/backtests\/[^/]+$/.test(pathname) ? 'Result' : /^\/community\/(experts|people)\/[^/]+$/.test(pathname) ? 'Profile' : /^\/community\/news\/[^/]+$/.test(pathname) ? 'Article' : undefined);
-  return sub ? [...crumbs, sub] : crumbs;
+  return [...new Set(sub ? [...crumbs, sub] : crumbs)];
 }
 
 /** Shortcut-key → path, for the global hotkey handler. */
-export const NAV_SHORTCUTS: Record<string, string> = Object.fromEntries(ALL_NAV.map((n) => [n.shortcut, n.to]));
-
 export function navShortcutsFor(source: DataSource, role?: string | null): Record<string, string> {
   return Object.fromEntries(allNavFor(source, role).map((n) => [n.shortcut, n.to]));
 }
@@ -258,7 +291,7 @@ export const MODULES: readonly ProductModule[] = [
     summary: 'Model outputs filtered by your saved profile, with each preference and risk check shown.',
     to: '/signals?view=for-you',
     icon: Radar,
-    status: (s) => (s === 'demo' ? { state: 'simulated', label: 'Works on simulated outputs' } : { state: 'rules', label: 'Strategy-engine signals; model pending' }),
+    status: (s) => (s === 'demo' ? { state: 'simulated', label: 'Works on simulated outputs' } : { state: 'working', label: 'Live signal engine' }),
   },
   {
     n: '06',
@@ -276,6 +309,6 @@ export const MODULES: readonly ProductModule[] = [
     summary: 'Ask about the analysis, its invalidation and your risk — answered only from the data you can see.',
     to: '/assistant',
     icon: Bot,
-    status: (s) => (s === 'demo' ? { state: 'rules', label: 'Rule-based demo' } : { state: 'rules', label: 'Rule-based; no AI provider yet' }),
+    status: (s) => (s === 'demo' ? { state: 'rules', label: 'Rule-based demo' } : { state: 'working', label: 'AI model on the server' }),
   },
 ];

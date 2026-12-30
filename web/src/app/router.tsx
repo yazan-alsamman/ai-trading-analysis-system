@@ -18,6 +18,7 @@ const RiskDisclosurePage = lazy(() => import('@/marketing/pages/LegalPages').the
 const DataStoragePage = lazy(() => import('@/marketing/pages/LegalPages').then((m) => ({ default: m.DataStoragePage })));
 const WorkspacePage = lazy(() => import('@/features/workspace/WorkspacePage').then((m) => ({ default: m.WorkspacePage })));
 const SignalsPage = lazy(() => import('@/features/signals/SignalsPage').then((m) => ({ default: m.SignalsPage })));
+const ApexRedirect = lazy(() => import('@/features/signals/ApexRedirect').then((m) => ({ default: m.ApexRedirect })));
 const AlertsPage = lazy(() => import('@/features/alerts/AlertsPage').then((m) => ({ default: m.AlertsPage })));
 const InsightsPage = lazy(() => import('@/features/insights/InsightsPage').then((m) => ({ default: m.InsightsPage })));
 const CommunityLayout = lazy(() => import('@/features/community/CommunityLayout').then((m) => ({ default: m.CommunityLayout })));
@@ -36,11 +37,9 @@ const ProfilePage = lazy(() => import('@/features/community/ProfilePage').then((
 const ExpertDetailPage = lazy(() => import('@/features/community/ExpertDetailPage').then((m) => ({ default: m.ExpertDetailPage })));
 const CheckoutReturnPage = lazy(() => import('@/features/subscriptions/CheckoutReturnPage').then((m) => ({ default: m.CheckoutReturnPage })));
 const ExpertStudioPage = lazy(() => import('@/features/expertStudio/ExpertStudioPage').then((m) => ({ default: m.ExpertStudioPage })));
-const AISetupsPage = lazy(() => import('@/features/aiSetups/AISetupsPage').then((m) => ({ default: m.AISetupsPage })));
-const ApexLivePage = lazy(() => import('@/features/apex/ApexLivePage').then((m) => ({ default: m.ApexLivePage })));
 const CoachPage = lazy(() => import('@/features/coach/CoachPage').then((m) => ({ default: m.CoachPage })));
 const CoachSessionPage = lazy(() => import('@/features/coach/CoachSessionPage').then((m) => ({ default: m.CoachSessionPage })));
-const AIInsightsPage = lazy(() => import('@/features/aiInsights/AIInsightsPage').then((m) => ({ default: m.AIInsightsPage })));
+const ChartImagePage = lazy(() => import('@/features/chartImage/ChartImagePage').then((m) => ({ default: m.ChartImagePage })));
 const NewsSentimentPage = lazy(() => import('@/features/newsSentiment/NewsSentimentPage').then((m) => ({ default: m.NewsSentimentPage })));
 const SignalDetectorPage = lazy(() => import('@/features/signalDetector/SignalDetectorPage').then((m) => ({ default: m.SignalDetectorPage })));
 const CalendarPage = lazy(() => import('@/features/calendar/CalendarPage').then((m) => ({ default: m.CalendarPage })));
@@ -99,9 +98,11 @@ export const router = createBrowserRouter([
       { path: '/signals', element: page(<SignalsPage />) },
       { path: '/alerts', element: page(<AlertsPage />) },
       { path: '/insights', element: page(<InsightsPage />) },
-      { path: '/apex', element: page(<ApexLivePage />) },
-      { path: '/ai-setups', element: page(<AISetupsPage />) },
-      { path: '/ai-insights', element: page(<AIInsightsPage />) },
+      { path: '/apex', element: page(<ApexRedirect />) },
+      // Former pages of older engines: their links lead to what replaced them.
+      { path: '/ai-setups', element: <Navigate to="/signals" replace /> },
+      { path: '/ai-insights', element: <Navigate to="/chart-image" replace /> },
+      { path: '/chart-image', element: page(<ChartImagePage />) },
       { path: '/news-sentiment', element: page(<NewsSentimentPage />) },
       { path: '/signal-detector', element: page(<SignalDetectorPage />) },
       { path: '/calendar', element: page(<CalendarPage />) },

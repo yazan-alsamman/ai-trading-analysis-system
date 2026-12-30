@@ -16,7 +16,8 @@ import { NotificationCenter } from './NotificationCenter';
 
 function Breadcrumb() {
   const { pathname } = useLocation();
-  const crumbs = breadcrumbFor(pathname);
+  const { source } = useServices();
+  const crumbs = breadcrumbFor(pathname, source);
   return (
     <nav aria-label="Breadcrumb" className="hidden min-w-0 md:block">
       <ol className="flex items-center gap-1 text-sm">

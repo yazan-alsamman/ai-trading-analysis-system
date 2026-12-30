@@ -180,7 +180,7 @@ export function toNotification(n: NotificationRead): AppNotification {
 }
 
 const NOTIFICATION_HREF: Record<string, string> = {
-  ai_setup: '/ai-setups',
+  apex_signal: '/signals',
   price_alert: '/alerts',
   backtest_completed: '/backtests',
   backtest_failed: '/backtests',

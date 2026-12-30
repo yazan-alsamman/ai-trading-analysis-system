@@ -1,21 +1,18 @@
-import { ImageUp, RotateCw, ShieldAlert } from 'lucide-react';
+import { ImageUp, ShieldAlert } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePreferences, useServices } from '@/app/contexts';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Field, FormError, Input, Select } from '@/components/ui/Form';
 import { Page, PageHeader, Panel, Stat } from '@/components/ui/Panel';
-import { EmptyState, ErrorState, Loading, SkeletonRows } from '@/components/ui/StateViews';
-import { TableRegion, Td, Th } from '@/components/ui/Table';
-import { VOLATILITY_PENDING_TEXT, type ChartAnalysis, type DailyQuota, type Quantiles, type VolatilityToday } from '@/domain/aiInsights';
-import type { BackendInstrument } from '@/domain/strategies';
+import { EmptyState, Loading, SkeletonRows } from '@/components/ui/StateViews';
+import type { ChartAnalysis, DailyQuota } from '@/domain/aiInsights';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useResource } from '@/hooks/useResource';
 import { formatDateTime, formatNumber, formatPercent } from '@/lib/format';
 import { isApiError, userMessage } from '@/services/errors';
 import { ChartAnnotations } from './ChartAnnotations';
 import { TriadChartReading } from './TriadChartReading';
-import { TriadPanel } from './TriadPanel';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
@@ -27,201 +24,16 @@ function aiErrorMessage(e: unknown): string {
   return userMessage(e);
 }
 
-const pct = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${formatNumber(v, 2)}%`);
-/** p20–p80: where about 60% of past days' ranges fell. Not a target, not an expected high/low. */
-const typical = (q: Quantiles | null, fmt: (v: number | null) => string) => (q ? `${fmt(q.p20)} – ${fmt(q.p80)}` : '—');
-
-/**
- * AI outputs the backend serves next to AI setups: today's expected move,
- * personal recommendations and chart-image analysis. Values are shown as the
- * backend sends them. Nothing here is financial advice.
- */
-export function AIInsightsPage() {
-  usePageTitle('AI insights');
-  const services = useServices();
-  const instruments = useResource('instruments:all', (signal) => services.instruments.list({ signal }));
-
+/** Upload a chart screenshot and get the platform's reading of it. Educational information, not financial advice. */
+export function ChartImagePage() {
+  usePageTitle('Chart image');
   return (
     <Page>
-      <PageHeader
-        eyebrow="Research · AI"
-        title="AI insights"
-        description="What the platform’s AI engine and models publish today. Educational information, not financial advice: every figure is an estimate and none is guaranteed."
-      />
-      <div className="grid gap-5 xl:grid-cols-2">
-        <VolatilityPanel instruments={instruments.data ?? []} />
-        <RecommendationsPanel />
-      </div>
+      <PageHeader title="Chart image" description="Upload a chart screenshot to get its trend, patterns and levels. For learning, not financial advice." />
       <ChartAnalysisPanel />
-      <TriadPanel />
     </Page>
   );
 }
-
-/* ------------------------------------------------------- expected move */
-
-function VolatilityPanel({ instruments }: { instruments: BackendInstrument[] }) {
-  const services = useServices();
-  const { timeZone } = usePreferences();
-  const active = instruments.filter((i) => i.isActive);
-  const gold = active.find((i) => i.symbol.replace('/', '').toUpperCase() === 'XAUUSD');
-  const [picked, setPicked] = useState('');
-  const instrumentId = picked || gold?.id || active[0]?.id || '';
-  const res = useResource(`ai:volatility:${instrumentId}`, (signal) =>
-    instrumentId ? services.aiInsights.volatilityToday(instrumentId, { signal }) : Promise.resolve(null),
-  );
-
-  return (
-    <Panel
-      title="Today’s typical range"
-      meta={<span>New York trading day, 02:00–16:45</span>}
-      actions={
-        active.length > 1 && (
-          <Select aria-label="Instrument" value={instrumentId} onChange={(e) => setPicked(e.target.value)} className="w-36">
-            {active.map((i) => (
-              <option key={i.id} value={i.id}>
-                {i.symbol}
-              </option>
-            ))}
-          </Select>
-        )
-      }
-    >
-      {res.status === 'loading' ? (
-        <Loading label="Loading today’s typical range">
-          <SkeletonRows rows={3} />
-        </Loading>
-      ) : res.status === 'error' && !res.data ? (
-        <ErrorState error={res.error} onRetry={res.reload} compact />
-      ) : !res.data ? (
-        <EmptyState title="No instrument" description="No active instrument on the backend yet." compact />
-      ) : (
-        <VolatilityCard v={res.data} timeZone={timeZone} />
-      )}
-    </Panel>
-  );
-}
-
-function VolatilityCard({ v, timeZone }: { v: VolatilityToday; timeZone: string }) {
-  if (v.status !== 'ok') {
-    return (
-      <EmptyState
-        title={`Not published yet for ${v.day}`}
-        description={v.reason ? VOLATILITY_PENDING_TEXT[v.reason] : 'The AI engine has not published today’s typical range.'}
-        compact
-      />
-    );
-  }
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        {v.levelLabel && (
-          <Badge tone="neutral" title="Describes how active the day may be. No direction, no trade.">
-            {v.levelLabel.en} · <span dir="rtl">{v.levelLabel.ar}</span>
-          </Badge>
-        )}
-        <span className="text-xs text-fg-3">
-          {v.day} · model {v.model ?? '—'} · published {formatDateTime(v.createdAt, timeZone)}
-        </span>
-      </div>
-      <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Stat label="Typical move size" value={<span className="num">{pct(v.expectedMovePct)}</span>} hint="Size of the day’s range, not its direction" />
-        <Stat label="Typical range % (p20–p80)" value={<span className="num text-sm">{typical(v.rangePct, pct)}</span>} hint={`median ${pct(v.rangePct?.p50)}`} />
-        <Stat
-          label="Typical range USD (p20–p80)"
-          value={<span className="num text-sm">{typical(v.rangeUsd, (x) => formatNumber(x, 2))}</span>}
-          hint={`median ${formatNumber(v.rangeUsd?.p50, 2)}`}
-        />
-      </dl>
-      <p className="text-xs text-fg-3">
-        The typical range is where the day’s high-to-low range fell on about 60% of past days. It is not a target and not an expected high or low. The
-        activity label (quiet, normal, lively, very lively) is a description only: it implies no direction and no trade.
-      </p>
-    </div>
-  );
-}
-
-/* ----------------------------------------------------- recommendations */
-
-function RecommendationsPanel() {
-  const services = useServices();
-  const { timeZone } = usePreferences();
-  const res = useResource('ai:recommendations', (signal) => services.aiInsights.recommendations(10, { signal }));
-  const items = res.data ?? [];
-
-  return (
-    <Panel
-      title="Recommended for you"
-      meta={<span>Ranked by track record · advisory only</span>}
-      actions={<Button size="sm" icon={RotateCw} onClick={res.reload} loading={res.isRefreshing} disabled={res.status === 'loading'} aria-label="Refresh recommendations" />}
-      flush
-    >
-      {res.status === 'loading' ? (
-        <Loading label="Loading recommendations">
-          <SkeletonRows rows={4} className="p-4" />
-        </Loading>
-      ) : res.status === 'error' && !res.data ? (
-        <ErrorState error={res.error} onRetry={res.reload} compact />
-      ) : items.length === 0 ? (
-        <EmptyState
-          title="Nothing actionable right now"
-          description="Recommendations come from the rule-based setups of instruments you follow (Rule-based setups page) and the strategies you activated."
-          compact
-        />
-      ) : (
-        <TableRegion label="Recommendations">
-          <thead>
-            <tr>
-              <Th>Market</Th>
-              <Th>Source</Th>
-              <Th>Side</Th>
-              <Th numeric>Score</Th>
-              <Th numeric>Track record</Th>
-              <Th>Why</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((r) => (
-              <tr key={r.id} className="hover:bg-hover">
-                <Td className="font-medium">
-                  {r.symbol} <span className="text-fg-3">{r.timeframe}</span>
-                  <div className="text-xs font-normal text-fg-3">{formatDateTime(r.generatedAt, timeZone)}</div>
-                </Td>
-                <Td className="text-fg-2">{r.source === 'ai' ? `Rule-based setup · ${r.strategyKey}` : r.strategyKey}</Td>
-                <Td>
-                  <Badge tone={r.direction === 'buy' ? 'up' : 'down'}>{r.direction === 'buy' ? 'Buy' : 'Sell'}</Badge>
-                </Td>
-                {r.source === 'ai' ? (
-                  // v1 setups are rule-based and unvalidated: no score and no win rate next to them
-                  <>
-                    <Td numeric className="text-fg-3">—</Td>
-                    <Td numeric className="text-fg-3">—</Td>
-                    <Td className="text-xs text-fg-2">Rule-based setup, not validated: no score or win rate is shown.</Td>
-                  </>
-                ) : (
-                  <>
-                    <Td numeric className="text-forecast">
-                      {formatPercent(r.score)}
-                    </Td>
-                    <Td numeric className="text-fg-2">
-                      {r.trackRecord.decided > 0 ? `${formatPercent(r.trackRecord.hitRate)} of ${r.trackRecord.decided}` : 'No history'}
-                    </Td>
-                    <Td className="text-xs text-fg-2">{r.scoreReasons.join(' · ') || '—'}</Td>
-                  </>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </TableRegion>
-      )}
-      <p className="border-t border-line px-4 py-2 text-xs text-fg-3">
-        The score ranks your strategies’ open signals by their past results. It is not a probability of profit and not a promise.
-      </p>
-    </Panel>
-  );
-}
-
-/* ------------------------------------------------------ chart analysis */
 
 function QuotaText({ quota }: { quota: DailyQuota | undefined }) {
   if (!quota) return null;
@@ -283,7 +95,7 @@ function ChartAnalysisPanel() {
   };
 
   return (
-    <Panel title="Chart image analysis" meta={<QuotaText quota={quota.data} />}>
+    <Panel title="Analysis" meta={<QuotaText quota={quota.data} />}>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
         <form
           className="flex flex-col gap-3"

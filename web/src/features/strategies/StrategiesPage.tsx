@@ -15,12 +15,16 @@ import { CustomSection } from './CustomSection';
 import { PreviewDialog, type PreviewTarget } from './PreviewDialog';
 import { PublicSection } from './PublicSection';
 import { errorText } from './strategyUtils';
+import { RecommendationsPanel } from './RecommendationsPanel';
 import { SignalPlansSection } from './SignalPlansSection';
+import { StrategySignalsPanel } from './StrategySignalsPanel';
+import { StrategyFromText } from '@/features/apex/StrategyFromText';
 
 const SECTIONS = [
   { value: 'mine', label: 'My strategies' },
   { value: 'catalog', label: 'Catalog' },
   { value: 'custom', label: 'Custom' },
+  { value: 'describe', label: 'Describe with AI' },
   { value: 'community', label: 'Community' },
   { value: 'plans', label: 'Signal plans' },
   { value: 'indicators', label: 'Indicators' },
@@ -103,6 +107,9 @@ export function StrategiesPage() {
       {section === 'mine' && (
         <ActivationsSection activations={activations} catalog={catalogList} custom={customList} instruments={instruments.data} onActivate={() => openActivate(null)} />
       )}
+      {section === 'mine' && <RecommendationsPanel />}
+      {section === 'mine' && <StrategySignalsPanel />}
+      {section === 'describe' && <StrategyFromText onSaved={custom.reload} />}
       {section === 'catalog' && (
         <CatalogSection
           catalog={catalog}

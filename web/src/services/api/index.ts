@@ -441,7 +441,7 @@ export function createApiServices(cfg: AppConfig, store: SessionStore, onUnautho
     social: apiSocialService(http),
     expertStudio: apiExpertStudio(http),
     apiKeys: apiKeyService(http),
-    apex: apiApexService(http),
+    apex: apiApexService(http, socket),
   };
 }
 

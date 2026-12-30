@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 import { useServices } from '@/app/contexts';
-import type { AssistantContext, AssistantMessage } from '@/domain/assistant';
+import type { AssistantContext, AssistantMessage, QuestionFocus } from '@/domain/assistant';
 import type { AssistantService } from '@/services/types';
 import { localId } from '@/lib/cn';
 import { readStored, removeStored, writeStored } from '@/lib/storage';
@@ -15,6 +15,7 @@ const MessageSchema = z.object({
   role: z.enum(['user', 'assistant']),
   content: z.string(),
   createdAt: z.number(),
+  focus: z.object({ apexSetupId: z.string().optional(), whatIfPrice: z.number().optional() }).optional(),
   contextUsed: z.array(z.string()).optional(),
   provider: z.enum(['demo-rules', 'remote']).optional(),
   kind: z.enum(['explain', 'invalidate', 'risk', 'compare', 'evidence', 'missing', 'glossary', 'unknown']).optional(),
@@ -85,10 +86,10 @@ export function useAssistantThread(context: AssistantContext, options: ThreadOpt
   );
 
   const send = useCallback(
-    (text: string) => {
+    (text: string, focus?: QuestionFocus | null) => {
       const content = text.trim();
       if (!content || status === 'pending') return;
-      const next: AssistantMessage[] = [...messages, { id: localId('msg'), role: 'user', content, createdAt: Date.now() }];
+      const next: AssistantMessage[] = [...messages, { id: localId('msg'), role: 'user', content, createdAt: Date.now(), ...(focus ? { focus } : {}) }];
       setMessages(next);
       void request(next);
     },

@@ -17,7 +17,7 @@ This guide covers deploying the isolated **GOLD APEX v5.06** platform vertical a
   ├── ai-service (FastAPI + /v1/apex/* TreeSHAP, Multi-TP, What-If, Retraining & .mqh export)
   ├── worker / beat (Celery notifications + daily 22:15 UTC Pillar Health Monitor)
   ├── telegram-bot (Personal per-user Telegram alerts with lot, $ risk, Fit Score & Multi-TP)
-  └── web (React /apex & /admin/apex) + mobile (Flutter /signals/apex)
+  └── web (React /signals & /admin/apex) + mobile (Flutter /signals/apex)
 ```
 
 - **Zero disruption to legacy code**: Legacy `TRIAD` routes remain untouched (set `TRIAD_ENABLED=false` when operating purely on GOLD APEX).

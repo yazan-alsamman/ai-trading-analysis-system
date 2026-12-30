@@ -24,7 +24,7 @@ export function Th({ className, numeric, children, ...rest }: ThHTMLAttributes<H
       scope="col"
       className={cn(
         'sticky top-0 z-[1] h-9 border-b border-line bg-surface px-3 text-xs font-medium whitespace-nowrap text-fg-3',
-        numeric ? 'text-right' : 'text-left',
+        numeric ? 'text-end' : 'text-start',
         className,
       )}
       {...rest}
@@ -70,5 +70,5 @@ export function SortableTh<K extends string>({
 }
 
 export function Td({ className, numeric, ...rest }: TdHTMLAttributes<HTMLTableCellElement> & { numeric?: boolean }) {
-  return <td className={cn('h-row border-b border-line px-3 py-1.5 whitespace-nowrap text-fg', numeric && 'num text-right', className)} {...rest} />;
+  return <td className={cn('h-row border-b border-line px-3 py-1.5 whitespace-nowrap text-fg', numeric && 'num text-end', className)} {...rest} />;
 }

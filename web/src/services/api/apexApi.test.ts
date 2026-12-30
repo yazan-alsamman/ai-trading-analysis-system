@@ -53,4 +53,19 @@ describe('apiApexService', () => {
       `POST ${endpoints.apex.adminChallengerPromote('challenger-1')}`,
     ]);
   });
+
+  it('subscribes to the live topic without an instrument and maps its frames', () => {
+    let push: (m: Record<string, unknown>) => void = () => undefined;
+    const subscribeTopic = vi.fn((_t: string, _i: string | null, _k: string, h: typeof push) => {
+      push = h;
+      return () => undefined;
+    });
+    const seen: string[] = [];
+    apiApexService({ request: vi.fn() } as unknown as HttpClient, { subscribeTopic }).subscribe((e) => seen.push(e));
+    expect(subscribeTopic).toHaveBeenCalledWith('apex', null, 'apex:live', expect.any(Function));
+    push({ type: 'apex_setup' });
+    push({ type: 'apex_radar' });
+    push({ type: 'something_else' });
+    expect(seen).toEqual(['setup', 'radar']);
+  });
 });

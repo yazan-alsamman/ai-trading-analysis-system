@@ -18,6 +18,7 @@ import type {
 import type { ApexService, CallOptions } from '../types';
 import { endpoints } from './endpoints';
 import type { HttpClient } from './http';
+import type { MarketSocket } from './marketSocket';
 
 const AnyJson = z.custom<unknown>(() => true);
 const opt = (signal?: AbortSignal): { signal?: AbortSignal } => (signal ? { signal } : {});
@@ -26,8 +27,17 @@ const opt = (signal?: AbortSignal): { signal?: AbortSignal } => (signal ? { sign
  * Backend REST adapter for the GOLD APEX v5.06+ vertical, Backtest Audit,
  * AI Strategy Builder, contextual AI chat suggestions, and Admin governance.
  */
-export function apiApexService(http: HttpClient): ApexService {
+export function apiApexService(http: HttpClient, socket?: Pick<MarketSocket, 'subscribeTopic'>): ApexService {
   return {
+    subscribe(onEvent) {
+      if (!socket) return () => undefined;
+      return socket.subscribeTopic('apex', null, 'apex:live', (msg) => {
+        if (msg.type === 'apex_setup') onEvent('setup');
+        else if (msg.type === 'apex_radar') onEvent('radar');
+        else if (msg.type === 'apex_heartbeat') onEvent('heartbeat');
+      });
+    },
+
     overview: (o?: CallOptions) =>
       http.request('GET', endpoints.apex.overview, {
         schema: AnyJson as z.ZodType<ApexOverview>,

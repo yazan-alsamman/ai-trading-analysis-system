@@ -35,17 +35,30 @@ test('protected routes require sign-in; wrong credentials are reported; sign-in 
   expect(api.unexpected).toEqual([]);
 });
 
-test('signals: real strategy-engine signals are listed; the AI model output is honestly unavailable', async ({ page }) => {
+test('signals: the engine’s open signals, results and radar; a question carries the signal it is about', async ({ page }) => {
   const api = await mockBackend(page);
   await seedSession(page);
-  await page.goto('/signals');
-  const panel = page.getByRole('region', { name: 'Strategy-engine signals' });
-  await expect(panel).toBeVisible();
-  await expect(panel.getByText('RSI reversal').first()).toBeVisible();
-  await expect(panel.getByText('XAU/USD')).toBeVisible();
+  await page.goto('/apex'); // the engine's former page leads here
+  await expect(page).toHaveURL(/\/signals$/);
+  await expect(page.getByText('اختراق مستوى 50$').first()).toBeVisible();
+  await expect(page.getByText('Not available yet')).toHaveCount(0);
+  await page.getByRole('radio', { name: 'النتائج' }).click();
+  await expect(page.getByRole('table').getByText('−1.00R')).toBeVisible();
+  await page.getByRole('radio', { name: /المفتوحة/ }).click();
+  await page.getByRole('button', { name: 'اسأل عن هذه الإشارة' }).click();
+  await page.getByRole('button', { name: 'لماذا ظهرت هذه الإشارة؟' }).click();
+  await expect.poll(() => api.calls.filter((c) => c.method === 'POST' && c.path === '/ai/chat').length).toBe(1);
+  expect((api.calls.find((c) => c.path === '/ai/chat')?.body as { apex_setup_id: string }).apex_setup_id).toBe('live_0');
+  expect(api.unexpected).toEqual([]);
+});
+
+test('strategies: the signals of the user’s strategies are listed', async ({ page }) => {
+  const api = await mockBackend(page);
+  await seedSession(page);
+  await page.goto('/strategies');
+  const panel = page.getByRole('region', { name: 'Signals from your strategies' });
+  await expect(panel.getByText('Moving-average crossover').first()).toBeVisible();
   await expect(panel.getByText('BTC/USDT').first()).toBeVisible();
-  await expect(page.getByText('Not available yet').first()).toBeVisible();
-  await expect(page.getByText(/not exposed by the backend yet/).first()).toBeVisible();
   expect(api.unexpected).toEqual([]);
 });
 
@@ -262,55 +275,71 @@ test('alerts: the server trigger history is shown', async ({ page }) => {
   expect(api.unexpected).toEqual([]);
 });
 
-test('AI setups: follow, setups from notifications and live frames, server size and explanation, record as taken; no model values invented', async ({ page }) => {
+test('the menu has eight sections; related pages are tabs; former pages lead to what replaced them', async ({ page }) => {
   const api = await mockBackend(page);
   await seedSession(page);
-  await page.goto('/ai-setups');
-  await expect(page.getByRole('heading', { name: 'Rule-based setups', level: 1 })).toBeVisible();
-  await expect(page.getByText(/no trained model/).first()).toBeVisible();
+  await page.goto('/overview');
+  const menu = page.getByRole('navigation', { name: 'Primary' });
+  await expect(menu.getByRole('link')).toHaveText([/^Today/, /^Signals/, /^Chart/, /^Assistant/, /^Strategies/, /^Capital/, /^News/, /^Coach/, /^Settings/]);
+  await menu.getByRole('link', { name: 'News' }).click();
+  await expect(page).toHaveURL(/\/community\/news$/);
+  await page.getByRole('navigation', { name: 'News pages' }).getByRole('link', { name: 'Economic calendar' }).click();
+  await expect(page).toHaveURL(/\/calendar$/);
+  await expect(menu.getByRole('link', { name: 'News' })).toHaveAttribute('aria-current', 'page');
 
-  // Follow: the backend contract, and the honest warning about grades in v1.
-  await page.getByLabel('Instrument', { exact: true }).selectOption({ label: 'EUR/USD' });
-  await page.getByLabel('Minimum grade').selectOption('B');
-  await expect(page.getByRole('note').filter({ hasText: /assigns no grades/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Follow', exact: true }).click();
-  await expect.poll(() => api.calls.find((c) => c.method === 'PUT' && /^\/me\/ai\/follows\/i-eur\/intraday$/.test(c.path))?.body).toEqual({ min_grade: 'B' });
-  await expect(page.getByRole('list', { name: 'Your follows' }).getByText('EUR/USD', { exact: true })).toBeVisible();
-
-  // The setup the server told the user about (ai_setup notification).
-  const table = page.getByRole('region', { name: 'Rule-based setups' });
-  await expect(table.getByText('XAU/USD')).toBeVisible();
-  await expect(table.getByText('Armed: entry valid')).toBeVisible();
-  await expect(table.getByText('2,400.00')).toBeVisible();
-
-  // A live state change on a followed instrument updates the row.
-  await expect.poll(() => api.wsSent.some((m) => m.op === 'subscribe' && m.topic === 'ai_setups' && m.instrument_id === 'i-xau')).toBe(true);
-  api.ws?.send(
-    JSON.stringify({
-      type: 'ai_setup',
-      topic: 'ai:setups:i-xau',
-      setup: { setup_id: 'live-setup-1', state: 'ARMED', direction: 'sell', entry: 2420, sl: 2425, tp: 2410, r_multiple: 2, probability: null, ev_r: null, grade: null, valid_until: null },
-      transition: { setup_id: 'live-setup-1', from: 'DEVELOPING', to: 'ARMED', at: new Date().toISOString(), reason: 'rules', realized_r: null },
-    }),
-  );
-  await expect(table.getByText('2,420.00')).toBeVisible();
-
-  // Details: the server's size and explanation; nothing the model would provide is shown as a number.
-  await table.getByRole('row').filter({ hasText: '2,400.00' }).getByRole('button', { name: 'Details' }).click();
-  const dialog = page.getByRole('dialog');
-  await expect(dialog.getByText('Size for your account')).toBeVisible();
-  await expect(dialog.getByText('0.09')).toBeVisible();
-  await expect(dialog.getByText(/ai-service is unavailable; sized by the backend/)).toBeVisible();
-  await expect(dialog.getByText('Not provided').first()).toBeVisible();
-  await dialog.getByRole('radio', { name: 'العربية' }).click();
-  await expect(dialog.locator('p[lang="ar"]')).toBeVisible();
-  await dialog.getByLabel(/Your entry price/).fill('2400.5');
-  await dialog.getByRole('button', { name: 'I took this trade' }).click();
-  await expect.poll(() => api.calls.find((c) => c.method === 'POST' && /^\/ai\/setups\/[^/]+\/take$/.test(c.path))?.body).toEqual({ entry_price: 2400.5 });
-  await dialog.getByRole('button', { name: 'Close' }).last().click();
-
-  await expect(page.getByRole('region', { name: 'Setups you took' }).getByText('Active: entry reached')).toBeVisible();
+  for (const [from, to] of [
+    ['/ai-setups', /\/signals$/],
+    ['/insights', /\/signals\?tab=results$/],
+    ['/ai-insights', /\/chart-image$/],
+  ] as const) {
+    await page.goto(from);
+    await expect(page).toHaveURL(to);
+  }
   expect(api.unexpected).toEqual([]);
+});
+
+test('today: the gold price, the open signal, and a question that opens in the assistant', async ({ page }) => {
+  const api = await mockBackend(page);
+  await seedSession(page);
+  await page.goto('/overview');
+  await expect(page.getByRole('heading', { name: 'اليوم', level: 1 })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'سعر الذهب' }).getByText('XAU/USD')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'الإشارات المفتوحة' }).getByText('اختراق مستوى 50$')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'أخبار الدولار القادمة' })).toBeVisible();
+  await page.getByLabel('سؤالك').fill('ماذا لو وصل الذهب إلى 2450؟');
+  await page.getByRole('button', { name: 'إرسال' }).click();
+  await expect(page).toHaveURL(/\/assistant/);
+  await expect.poll(() => api.calls.filter((c) => c.method === 'POST' && c.path === '/ai/chat').length).toBe(1);
+  expect(api.unexpected).toEqual([]);
+});
+
+test('no page asks for the demo model’s output: the chart shows the engine’s signals, risk and alerts drop the empty parts', async ({ page }) => {
+  const api = await mockBackend(page);
+  await seedSession(page);
+  await page.goto('/workspace');
+  await expect(page.getByRole('region', { name: 'إشارات هذه الأداة' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Forecast' })).toHaveCount(0);
+  await page.goto('/risk');
+  await expect(page.getByRole('heading', { name: 'Plan a trade' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Use model plan' })).toHaveCount(0);
+  await page.goto('/alerts');
+  await expect(page.getByRole('link', { name: 'your signal settings' })).toBeVisible();
+  await expect(page.getByText(/Not available/)).toHaveCount(0);
+  expect(api.unexpected).toEqual([]);
+});
+
+test('alerts: someone who followed the older engine can still stop its alerts', async ({ page }) => {
+  const api = await mockBackend(page);
+  await seedSession(page);
+  let follows = [{ instrument_id: 'i-xau', profile: 'intraday', min_grade: null, created_at: new Date().toISOString() }];
+  await page.route('**/api/v1/me/ai/follows', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(follows) }));
+  await page.goto('/alerts');
+  const panel = page.getByRole('region', { name: 'Alerts from the older engine' });
+  await expect(panel).toBeVisible();
+  follows = [];
+  await panel.getByRole('button', { name: 'Stop them' }).click();
+  await expect.poll(() => api.calls.some((c) => c.method === 'DELETE' && c.path === '/me/ai/follows/i-xau/intraday')).toBe(true);
+  await expect(panel).toHaveCount(0);
 });
 
 test('admin console: hidden from non-admins; every section loads from the backend; moderation and broadcast send the contract', async ({ page }) => {
@@ -430,43 +459,17 @@ test('economic calendar: week of events with impact filter and revision history'
   expect(api.unexpected).toEqual([]);
 });
 
-test('AI insights: typical range, recommendations and a chart-image analysis come from the backend', async ({ page }) => {
+test('chart image: a screenshot is analysed by the backend', async ({ page }) => {
   const api = await mockBackend(page);
   await seedSession(page);
-  await page.goto('/ai-insights');
-  await expect(page.getByRole('heading', { name: 'AI insights', level: 1 })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Today’s typical range' })).toBeVisible();
-  await expect.poll(() => api.calls.some((c) => c.path === '/ai/volatility/today')).toBe(true);
-  await expect(page.getByRole('region', { name: 'Recommended for you' })).toBeVisible();
+  await page.goto('/chart-image');
+  await expect(page.getByRole('heading', { name: 'Chart image', level: 1 })).toBeVisible();
   await expect(page.getByText(/not financial advice/).first()).toBeVisible();
 
   const png = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000', 'hex');
   await page.getByLabel('Chart screenshot').setInputFiles({ name: 'chart.png', mimeType: 'image/png', buffer: png });
   await page.getByRole('button', { name: 'Analyse chart' }).click();
   await expect.poll(() => api.calls.filter((c) => c.method === 'POST' && c.path === '/analysis/chart-image').length).toBe(1);
-  expect(api.unexpected).toEqual([]);
-});
-
-test('TRIAD: demo-account signals with their SHAP factors, explained by the assistant on request', async ({ page }) => {
-  const api = await mockBackend(page);
-  await seedSession(page);
-  const closedRequest = page.waitForRequest((r) => r.url().includes('/triad/setups/closed'));
-  await page.goto('/ai-insights');
-  const triad = page.getByRole('region', { name: 'TRIAD (demo forward test)' });
-  await expect(triad).toBeVisible();
-  await expect(triad.getByText(/Advisory only, not financial advice/)).toBeVisible();
-  // the closed list and its summary are the demo account's, never the paper tracker's
-  expect(new URL((await closedRequest).url()).searchParams.get('source')).toBe('demo_account');
-  await expect(triad.getByText('+1.30 R').first()).toBeVisible();
-
-  await triad.getByRole('button', { name: 'Why?' }).first().click();
-  const why = triad.getByLabel('Top factors');
-  await expect(why.getByText('yesterday’s move ÷ daily ATR (trade-relative)')).toBeVisible();
-  await expect(why.getByText('Against')).toBeVisible();
-  await expect(why.getByText('rng_15')).toHaveCount(0); // only the top factors
-  await triad.getByRole('button', { name: 'Explain with the assistant' }).click();
-  await expect.poll(() => api.calls.filter((c) => c.method === 'POST' && c.path === '/ai/chat').length).toBe(1);
-  expect((api.calls.find((c) => c.path === '/ai/chat')?.body as { triad_setup_id: string }).triad_setup_id).toBe('triad-trend-open');
   expect(api.unexpected).toEqual([]);
 });
 
@@ -484,11 +487,10 @@ test('news sentiment: a typed headline is classified by the backend and only the
   expect(api.unexpected).toEqual([]);
 });
 
-test('assistant answers from the backend model; prediction history lists the AI engine’s setups', async ({ page }) => {
+test('assistant answers from the backend model', async ({ page }) => {
   const api = await mockBackend(page);
   await seedSession(page);
   await page.goto('/assistant');
-  await expect(page.getByText('AI model').first()).toBeVisible();
   await page.getByRole('textbox').last().fill('What moves gold today?');
   await page.keyboard.press('Enter');
   await expect.poll(() => api.calls.filter((c) => c.method === 'POST' && c.path === '/ai/chat').length).toBe(1);
@@ -496,14 +498,6 @@ test('assistant answers from the backend model; prediction history lists the AI 
   expect(sent.messages.at(-1)?.role).toBe('user');
   expect(sent.language).toBe('en');
 
-  await page.goto('/insights');
-  await expect.poll(() => api.calls.some((c) => c.path === '/predictions')).toBe(true);
-  // a setup without a probability shows "—"; one with a probability shows it
-  await expect(page.getByRole('row', { name: /XAU\/USD 15m Long — Stop reached/ })).toBeVisible();
-  await expect(page.getByRole('row', { name: /XAU\/USD 15m .* 55%/ }).first()).toBeVisible();
-  // too few decided setups with a probability: no hit rate, calibration or Brier yet
-  await expect(page.getByText(/appear after 100 decided setups/)).toBeVisible();
-  await expect(page.getByRole('term').filter({ hasText: /^(Hit rate|Brier score)$/ })).toHaveCount(0);
   expect(api.unexpected).toEqual([]);
 });
 

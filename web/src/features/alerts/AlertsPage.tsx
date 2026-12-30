@@ -1,5 +1,6 @@
 import { BellPlus, Pause, Pencil, Play, RotateCcw, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { usePreferences, useServices, useToast } from '@/app/contexts';
 import { appEvents } from '@/app/events';
 import { Badge, DemoBadge } from '@/components/ui/Badge';
@@ -17,6 +18,7 @@ import { useResource } from '@/hooks/useResource';
 import { formatDate, formatPips, formatPrice } from '@/lib/format';
 import { userMessage } from '@/services/errors';
 import { AlertHistoryPanel } from './AlertHistoryPanel';
+import { OldEngineAlerts } from './OldEngineAlerts';
 import { OpportunityNotifications } from './OpportunityNotifications';
 import { PriceAlertDialog } from './PriceAlertDialog';
 
@@ -97,7 +99,11 @@ export function AlertsPage() {
       <PageHeader
         title="Alerts"
         meta={isDemo && <DemoBadge label="Stored locally" detail="Demo: alerts are kept in this browser. Delivery needs the backend notification service." />}
-        description="Get notified when a pair reaches a price level, or when the AI detects an opportunity matching your criteria. Alerts notify only — they never open or close trades."
+        description={
+          isDemo
+            ? 'Get notified when a pair reaches a price level, or when the AI detects an opportunity matching your criteria. Alerts notify only — they never open or close trades.'
+            : 'Get notified when a pair reaches a price you choose.'
+        }
         actions={
           <Button variant="primary" icon={BellPlus} onClick={openNew}>
             New price alert
@@ -202,7 +208,20 @@ export function AlertsPage() {
 
       {!isDemo && <AlertHistoryPanel />}
 
-      <OpportunityNotifications />
+      {isDemo ? (
+        <OpportunityNotifications />
+      ) : (
+        <>
+          <OldEngineAlerts />
+          <p className="text-sm text-fg-2">
+          Alerts for new signals are in{' '}
+          <Link to="/signals?tab=settings" className="font-medium text-fg underline underline-offset-2">
+            your signal settings
+          </Link>
+          .
+          </p>
+        </>
+      )}
 
       <PriceAlertDialog
         open={dialogOpen}

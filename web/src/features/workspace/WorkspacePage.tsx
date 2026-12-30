@@ -2,16 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { usePreferences, useServices } from '@/app/contexts';
 import { SideSheet } from '@/components/ui/SideSheet';
-import { EmptyState, ErrorState, Loading, OfflineState, Skeleton } from '@/components/ui/StateViews';
 import type { AssistantContext } from '@/domain/assistant';
 import { getInstrument, INSTRUMENT_SYMBOLS, type InstrumentSymbol } from '@/domain/instruments';
 import type { Timeframe } from '@/domain/market';
 import type { Opportunity } from '@/domain/opportunity';
 import { AssistantPanel } from '@/features/assistant/AssistantPanel';
 import { useShareRisk } from '@/features/assistant/useAssistantContext';
-import { PriceChart } from '@/features/chart/PriceChart';
 import { OpportunityPanel } from '@/features/opportunity/OpportunityPanel';
-import { useMediaQuery, useNow, useOnlineStatus } from '@/hooks/useEnvironment';
+import { useMediaQuery, useNow } from '@/hooks/useEnvironment';
 import { useHotkeys } from '@/hooks/useHotkeys';
 import { useLiveCandles, useLiveQuotes } from '@/hooks/useMarketData';
 import { usePageTitle } from '@/hooks/usePageTitle';
@@ -19,11 +17,19 @@ import { useResource } from '@/hooks/useResource';
 import { useDemoMembership } from '@/app/membershipStore';
 import { getPlan, planIncludes } from '@/domain/membership';
 import { cn } from '@/lib/cn';
+import { ChartArea } from './ChartArea';
 import { ChartToolbar } from './ChartToolbar';
 import { InstrumentHeader } from './InstrumentHeader';
+import { LiveWorkspacePage } from './LiveWorkspacePage';
 import { Watchlist } from './Watchlist';
 
 type SideTab = 'opportunity' | 'watchlist';
+
+/** Backend mode has its own page: its side panel shows the engine's signals, not the demo's simulated model. */
+export function WorkspacePage() {
+  const { source } = useServices();
+  return source === 'api' ? <LiveWorkspacePage /> : <DemoWorkspacePage />;
+}
 
 /**
  * Primary trading workspace (SF3, SF4, SF5, SF8, SF9, SF18 + AI Feature 12).
@@ -32,15 +38,14 @@ type SideTab = 'opportunity' | 'watchlist';
  *   1024+    chart | tabbed side panel (AI / watchlist) — keeps the chart wide
  *   <1024    stacked: chart, then tabbed panel; page scrolls
  */
-export function WorkspacePage() {
+function DemoWorkspacePage() {
   const services = useServices();
-  const { activeWorkspace: ws, updateWorkspace, resolvedTheme, timeZone, prefs } = usePreferences();
+  const { activeWorkspace: ws, updateWorkspace, timeZone, prefs } = usePreferences();
   const instrument = getInstrument(ws.symbol);
   usePageTitle(`${instrument.display} ${ws.timeframe} · Workspace`);
   const live = useLiveCandles(ws.symbol, ws.timeframe);
   const quotes = useLiveQuotes();
   const now = useNow(1000);
-  const online = useOnlineStatus();
   const wide = useMediaQuery('(min-width: 90rem)');
   const [sideTab, setSideTab] = useState<SideTab>('opportunity');
   const [askOpen, setAskOpen] = useState(false);
@@ -99,41 +104,9 @@ export function WorkspacePage() {
   });
   const series = live.resource.data;
 
-  let chartArea: React.ReactNode;
-  if (live.resource.status === 'loading') {
-    chartArea = (
-      <Loading label={`Loading ${instrument.display} ${ws.timeframe} chart`}>
-        <div className="flex h-full flex-col gap-3 p-4">
-          <Skeleton className="h-4 w-64" />
-          <Skeleton className="w-full flex-1" />
-        </div>
-      </Loading>
-    );
-  } else if (live.resource.status === 'error' && !series) {
-    chartArea = !online ? (
-      <OfflineState />
-    ) : (
-      <ErrorState error={live.resource.error} onRetry={live.resource.reload} title={`Could not load ${instrument.display} ${ws.timeframe} candles`} />
-    );
-  } else if (live.candles.length === 0) {
-    chartArea = <EmptyState title="No price history" description={`No candles are available for ${instrument.display} on ${ws.timeframe}.`} />;
-  } else {
-    chartArea = (
-      <PriceChart
-        instrument={instrument}
-        timeframe={ws.timeframe}
-        candles={live.candles}
-        chartType={ws.chartType}
-        indicators={ws.indicators}
-        opportunity={ws.showOpportunityOverlay ? (opportunity.data ?? null) : null}
-        showForecast={ws.showForecast}
-        timeZone={timeZone}
-        theme={resolvedTheme}
-        volumeKind={series?.volumeKind ?? 'tick'}
-        provenance={series?.provenance ?? 'demo'}
-      />
-    );
-  }
+  const chartArea = (
+    <ChartArea instrument={instrument} live={live} opportunity={ws.showOpportunityOverlay ? (opportunity.data ?? null) : null} showForecast={ws.showForecast} />
+  );
 
   // Exactly what the assistant may use: the data already on this screen.
   const assistantContext: AssistantContext = {
@@ -167,8 +140,7 @@ export function WorkspacePage() {
       active={ws.symbol}
       onSelect={(symbol) => updateWorkspace({ symbol })}
       sparks={sparks}
-      signals={signalMap}
-      timeframe={ws.timeframe}
+      model={{ signals: signalMap, timeframe: ws.timeframe }}
     />
   );
 
@@ -184,9 +156,7 @@ export function WorkspacePage() {
         timeZone={timeZone}
         now={now}
         loading={live.resource.status === 'loading'}
-        timeframe={ws.timeframe}
-        opportunity={opportunity.data}
-        confluence={confluence.data}
+        model={{ timeframe: ws.timeframe, opportunity: opportunity.data, confluence: confluence.data }}
       />
       {outsidePlan && demoPlan && (
         <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-demo/40 bg-demo-soft px-4 py-2 text-xs text-fg">
@@ -205,13 +175,15 @@ export function WorkspacePage() {
         timeframe={ws.timeframe}
         chartType={ws.chartType}
         indicators={ws.indicators}
-        showOverlay={ws.showOpportunityOverlay}
-        showForecast={ws.showForecast}
         onTimeframe={setTimeframe}
         onChartType={(chartType) => updateWorkspace({ chartType })}
         onIndicators={(indicators) => updateWorkspace({ indicators })}
-        onShowOverlay={(showOpportunityOverlay) => updateWorkspace({ showOpportunityOverlay })}
-        onShowForecast={(showForecast) => updateWorkspace({ showForecast })}
+        aiLayer={{
+          showOverlay: ws.showOpportunityOverlay,
+          showForecast: ws.showForecast,
+          onShowOverlay: (showOpportunityOverlay) => updateWorkspace({ showOpportunityOverlay }),
+          onShowForecast: (showForecast) => updateWorkspace({ showForecast }),
+        }}
       />
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">

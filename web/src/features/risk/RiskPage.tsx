@@ -122,7 +122,7 @@ export function RiskPage() {
   return (
     <Page>
       <PageHeader
-        eyebrow="04 · Risk management"
+        {...(services.source === 'demo' ? { eyebrow: '04 · Risk management' } : {})}
         title="Capital & risk"
         meta={<SourceTag kind="user" label="Your inputs · saved in this browser" />}
         description="Turn a plan into money: position size from your capital and stop-loss, and every limit checked before you decide. Nothing here places an order."
@@ -178,7 +178,7 @@ export function RiskPage() {
             <TradePlanner
               state={state}
               onChange={update}
-              onUseModel={useModel}
+              {...(services.source === 'demo' ? { onUseModel: useModel } : {})}
               modelLoading={modelLoading}
               modelMessage={modelMessage}
               instrument={instrument}

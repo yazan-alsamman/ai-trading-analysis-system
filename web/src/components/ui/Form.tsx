@@ -132,7 +132,7 @@ export function Switch({ checked, onChange, label, description, disabled = false
           checked ? 'border-accent bg-accent' : 'border-line-strong bg-hover',
         )}
       >
-        <span className={cn('inline-block size-3.5 rounded-full bg-white shadow transition-transform duration-150', checked ? 'translate-x-[18px]' : 'translate-x-[2px]')} />
+        <span className={cn('inline-block size-3.5 rounded-full bg-white shadow transition-transform duration-150', checked ? 'translate-x-[18px] rtl:-translate-x-[18px]' : 'translate-x-[2px] rtl:-translate-x-[2px]')} />
       </button>
     </div>
   );

@@ -19,9 +19,8 @@ interface Props {
   timeZone: string;
   now: number;
   loading: boolean;
-  timeframe: Timeframe;
-  opportunity: Opportunity | undefined;
-  confluence: Opportunity[] | undefined;
+  /** The demo model's verdict; left out where there is no such model. */
+  model?: { timeframe: Timeframe; opportunity: Opportunity | undefined; confluence: Opportunity[] | undefined };
 }
 
 function Divider() {
@@ -30,11 +29,11 @@ function Divider() {
 
 /** Ticker strip: identity, price, 24h position, session, AI verdict and data freshness in one line. */
 export function InstrumentHeader(props: Props) {
-  const { instrument, candles, quote, feedStatus, lastUpdateMs, timeZone, now, loading, timeframe, opportunity, confluence } = props;
+  const { instrument, candles, quote, feedStatus, lastUpdateMs, timeZone, now, loading, model } = props;
   const stats = dayStats(candles, quote);
   const p = instrument.pricePrecision;
-  const agree = confluence ? confluenceSummary(confluence) : null;
-  const detected = opportunity?.status === 'detected' ? opportunity : null;
+  const agree = model?.confluence ? confluenceSummary(model.confluence) : null;
+  const detected = model?.opportunity?.status === 'detected' ? model.opportunity : null;
 
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line bg-surface px-4 py-2">
@@ -81,24 +80,26 @@ export function InstrumentHeader(props: Props) {
             <p className="text-fg-3">Session</p>
             <p className="text-fg-2">{sessionSummary(now).replace(/ session$/, '')}</p>
           </div>
-          <div className="text-xs">
-            <p className="text-fg-3">AI · {timeframe}</p>
-            <p className="num">
-              {detected ? (
-                <>
-                  <span className={detected.direction === 'long' ? 'text-up' : 'text-down'}>{detected.direction === 'long' ? 'Long' : 'Short'}</span>{' '}
-                  <span className="text-forecast">{formatPercent(detected.probability)}</span>
-                </>
-              ) : (
-                <span className="text-fg-2">{opportunity ? 'No signal' : '—'}</span>
-              )}
-              {agree?.direction && (
-                <span className="ml-1.5 font-sans text-fg-3">
-                  · {agree.agree}/3 timeframes {agree.direction}
-                </span>
-              )}
-            </p>
-          </div>
+          {model && (
+            <div className="text-xs">
+              <p className="text-fg-3">AI · {model.timeframe}</p>
+              <p className="num">
+                {detected ? (
+                  <>
+                    <span className={detected.direction === 'long' ? 'text-up' : 'text-down'}>{detected.direction === 'long' ? 'Long' : 'Short'}</span>{' '}
+                    <span className="text-forecast">{formatPercent(detected.probability)}</span>
+                  </>
+                ) : (
+                  <span className="text-fg-2">{model.opportunity ? 'No signal' : '—'}</span>
+                )}
+                {agree?.direction && (
+                  <span className="ml-1.5 font-sans text-fg-3">
+                    · {agree.agree}/3 timeframes {agree.direction}
+                  </span>
+                )}
+              </p>
+            </div>
+          )}
         </>
       )}
 

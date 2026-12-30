@@ -6,13 +6,14 @@ import { useAuth, usePreferences, useServices } from '@/app/contexts';
 import { IconButton } from '@/components/ui/Button';
 import { AlertMonitor } from '@/features/alerts/AlertMonitor';
 import { ServerInboxSync } from '@/features/notifications/ServerInboxSync';
+import { RouteTabs } from '@/components/ui/Tabs';
 import { useNoIndex } from '@/hooks/useDocumentMeta';
 import { useOnlineStatus } from '@/hooks/useEnvironment';
 import { useHotkeys } from '@/hooks/useHotkeys';
 import { readStored, writeStored } from '@/lib/storage';
 import { CommandPalette } from './CommandPalette';
 import { DataHealthBanner } from './DataHealthBanner';
-import { navShortcutsFor } from './navigation';
+import { navShortcutsFor, sectionPagesFor } from './navigation';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
@@ -102,6 +103,7 @@ export function AppShell() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [bannerHidden, setBannerHidden] = useState(() => readSessionFlag(BANNER_KEY));
   const location = useLocation();
+  const section = sectionPagesFor(source, location.pathname);
   useNoIndex();
 
   useEffect(() => writeStored(COLLAPSE_KEY, collapsed), [collapsed]);
@@ -166,8 +168,13 @@ export function AppShell() {
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
           <TopBar onOpenMenu={() => setDrawerOpen(true)} onOpenSearch={() => setSearchOpen(true)} onShowShortcuts={() => setShortcutsOpen(true)} />
-          <main id="main" ref={mainRef} tabIndex={-1} className="relative min-h-0 flex-1 overflow-y-auto outline-none">
+          <main id="main" ref={mainRef} tabIndex={-1} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto outline-none">
             {source === 'api' && <DataHealthBanner />}
+            {section?.pages && (
+              <div className="shrink-0 px-4 pt-2 sm:px-6">
+                <RouteTabs label={`${section.label} pages`} tabs={section.pages.map((p) => ({ to: p.to, label: p.label, end: false }))} />
+              </div>
+            )}
             <Outlet />
           </main>
         </div>
