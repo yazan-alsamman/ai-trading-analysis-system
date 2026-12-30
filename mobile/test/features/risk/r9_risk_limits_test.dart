@@ -747,7 +747,8 @@ void main() {
       // جملة وحدة للقارئ
       expect(
         find.bySemanticsLabel(
-          'Position size estimate: 0.07 lots, 33.25 USD at risk. 1% of 10,000 USD, stop 4.5 USD away. '
+          'Position size estimate: 0.07 lots, 33.25 USD at risk. Calculated on the server. '
+          '1% of 10,000 USD, stop 4.5 USD away. '
           'Estimate from your risk limits, not advice',
         ),
         findsOneWidget,

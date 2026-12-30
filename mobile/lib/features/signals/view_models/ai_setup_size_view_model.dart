@@ -16,6 +16,10 @@ import 'ai_setups_view_model.dart';
 // - متصل: رقم الخادم (`GET /ai/setups/{id}/size`) دايمًا؛ ما جاوب (409 / 5xx /
 //   خطأ) = نفس معادلة الخادم على الجهاز إذا في مواصفات.
 // - بلا اتصال: آخر حدود انحمّلت + نفس المعادلة (ولا طلب).
+// - MOBILE-16 (USER DECISION 2026-12-30): رقم الجهاز معاينة فورية بدل "Loading"
+//   (مع مؤشّر صغير) لحد ما يجاوب الخادم؛ الرقم الأخير دايمًا من
+//   `GET /ai/setups/{id}/size` (مش `/risk/position-size`: هيداك بلا حدود الخسارة
+//   اليومية / التراجع وبرسوم القواعد، فبيختلف عن حجم الـ setup بالخادم).
 // ═══════════════════════════════════════════════════════════
 
 /// مفتاح القسم: الـ setup بالأسعار يلي بتلزم (record = مساواة بالقيم)
@@ -47,6 +51,18 @@ final class SetupSizeFailed extends SetupSizeView {
   final bool canRetry;
 }
 
+/// مصدر الرقم المعروض
+enum SetupSizeSource {
+  /// `GET /ai/setups/{id}/size`
+  server,
+
+  /// نفس المعادلة على الجهاز، بلا اتصال
+  offline,
+
+  /// نفس المعادلة على الجهاز: الخادم لسّا ما جاوب ([SetupSizeShown.pending]) أو ما قدر
+  device,
+}
+
 /// الحجم + المدخلات يلي انحسب فيها
 @immutable
 final class SetupSizeShown extends SetupSizeView {
@@ -58,7 +74,8 @@ final class SetupSizeShown extends SetupSizeView {
     required this.riskPct,
     required this.stopDistance,
     required this.feasible,
-    required this.fromServer,
+    required this.source,
+    this.pending = false,
     this.belowMinimum = false,
     this.dailyLossReached = false,
     this.drawdownReached = false,
@@ -77,8 +94,13 @@ final class SetupSizeShown extends SetupSizeView {
   final bool dailyLossReached;
   final bool drawdownReached;
 
+  final SetupSizeSource source;
+
+  /// معاينة الجهاز والخادم لسّا عم يحسب (الرقم رح يتبدّل)
+  final bool pending;
+
   /// رقم الخادم (وإلا محسوب على الجهاز بنفس المعادلة)
-  final bool fromServer;
+  bool get fromServer => source == SetupSizeSource.server;
 }
 
 String _display(String? currency) {
@@ -103,7 +125,7 @@ final setupSizeViewProvider = Provider.autoDispose.family<SetupSizeView, SetupSi
   if (!profile.isSet) return const SetupSizeNeedsLimits();
 
   final stopDistance = (entry - stop).abs();
-  SetupSizeView local({required bool offline}) {
+  SetupSizeView local({required bool offline, bool pending = false}) {
     final spec = ref.watch(goldInstrumentProvider).valueOrNull?.spec;
     final estimate = spec == null
         ? null
@@ -116,7 +138,9 @@ final setupSizeViewProvider = Provider.autoDispose.family<SetupSizeView, SetupSi
             entry: entry,
             stop: stop,
           );
-    if (estimate == null) return SetupSizeFailed(offline: offline, canRetry: !offline);
+    if (estimate == null) {
+      return pending ? const SetupSizeLoading() : SetupSizeFailed(offline: offline, canRetry: !offline);
+    }
     return SetupSizeShown(
       lots: estimate.lots,
       riskAmount: estimate.riskAmount,
@@ -126,7 +150,8 @@ final setupSizeViewProvider = Provider.autoDispose.family<SetupSizeView, SetupSi
       stopDistance: stopDistance,
       feasible: estimate.feasible,
       belowMinimum: estimate.belowMinimum,
-      fromServer: false,
+      source: offline ? SetupSizeSource.offline : SetupSizeSource.device,
+      pending: pending,
     );
   }
 
@@ -135,7 +160,7 @@ final setupSizeViewProvider = Provider.autoDispose.family<SetupSizeView, SetupSi
   final server = ref.watch(aiSetupSizeProvider(key.setupId));
   return server.when(
     skipLoadingOnRefresh: true,
-    loading: () => const SetupSizeLoading(),
+    loading: () => local(offline: false, pending: true),
     error: (error, _) => local(offline: error is ApiException && error.isOffline),
     data: (result) => switch (result) {
       AiSizeReady(:final size) => SetupSizeShown(
@@ -149,7 +174,7 @@ final setupSizeViewProvider = Provider.autoDispose.family<SetupSizeView, SetupSi
           belowMinimum: size.belowMinimum,
           dailyLossReached: size.dailyLossReached,
           drawdownReached: size.drawdownReached,
-          fromServer: true,
+          source: SetupSizeSource.server,
         ),
       // 422: الخادم ما بيقدر يستعمل الملف = متل "مش محدد"
       AiSizeUnavailable(needsRiskProfile: true) => const SetupSizeNeedsLimits(),

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../core/data/json.dart';
+import 'risk_templates.dart';
 
 // ═══════════════════════════════════════════════════════════
 // R9: حدود المخاطرة من الخادم (`GET / PUT /me/risk-profile`، docs/risk-management.md).
@@ -197,8 +198,19 @@ final class RiskLimitsInput {
 
   /// جسم `PUT /me/risk-profile`: الحساب + القواعد كاملة من [base] مع الحجم
   /// (`sizing` وضع risk) والحدّين بس معدّلين. لازم يكون صالح ([validateRiskLimits]).
-  Map<String, Object?> toPutBody(RiskProfile base) {
-    final config = Map<String, Object?>.of(base.config);
+  ///
+  /// MOBILE-16: [template] = قالب انطبّق: القيم متل القالب = `{template}` (الخادم
+  /// بيحفظ القالب باسمه)؛ معدّلة = قواعد القالب كاملة مع الحقول المعدّلة.
+  Map<String, Object?> toPutBody(RiskProfile base, {RiskTemplate? template}) {
+    if (template != null && matches(template)) {
+      return {
+        'account_size': accountSize,
+        'quote_currency': kRiskAccountCurrency,
+        'leverage': leverage,
+        'template': template.name,
+      };
+    }
+    final config = Map<String, Object?>.of(template?.config ?? base.config);
     final oldSizing = RiskProfile._map(config['sizing']) ?? const {};
     config['sizing'] = {
       'mode': 'risk',
@@ -219,6 +231,21 @@ final class RiskLimitsInput {
       'config': config,
     };
   }
+
+  /// نسبة الصفقة والحدّين متل [template] (الحساب والرافعة مش من القالب)
+  bool matches(RiskTemplate template) =>
+      riskPerTradePct == template.riskPerTradePct &&
+      dailyLossLimitPct == template.dailyLossLimitPct &&
+      maxDrawdownPct == template.maxDrawdownPct;
+
+  /// القالب بالحقول التلاتة؛ الحساب والرافعة بيضلّوا متل ما هنن
+  RiskLimitsInput withTemplate(RiskTemplate template) => RiskLimitsInput(
+        accountSize: accountSize,
+        riskPerTradePct: template.riskPerTradePct,
+        dailyLossLimitPct: template.dailyLossLimitPct,
+        maxDrawdownPct: template.maxDrawdownPct,
+        leverage: leverage,
+      );
 
   @override
   bool operator ==(Object other) =>
