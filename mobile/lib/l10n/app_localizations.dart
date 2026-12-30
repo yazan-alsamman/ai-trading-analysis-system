@@ -1402,6 +1402,31 @@ class AppLocalizations {
       'labStatAvgTradeSpoken': 'Average per trade {value}',
       'labStatDrawdownSpoken': 'Maximum drawdown {value}',
       'labStatProfitFactorSpoken': 'Profit factor {value}',
+      'labCompare': 'Compare',
+      'labCompareSelected': '{count} of {max} selected',
+      'labCompareGo': 'Compare',
+      'labCompareHint': 'Choose 2 to 6 completed backtests.',
+      'labCompareOnlyCompleted': 'Only completed backtests can be compared',
+      'labCompareSelectedSpoken': 'Selected for comparison',
+      'labCompareTitle': 'Compare backtests',
+      'labCompareMetric': 'Metric',
+      'labCompareStrategy': 'Strategy',
+      'labCompareSettings': 'Settings',
+      'labComparePeriod': 'Period',
+      'labCompareBest': 'best in this row',
+      'labCompareBestNote': '★ Best value in each row. Past results are not a promise of future results.',
+      'labCompareChartTitle': 'Equity, starting at 100',
+      'labCompareChartHint': 'Each line starts at 100, so different account sizes compare fairly.',
+      'labCompareChartSpoken': 'Equity chart with {count} lines, each starting at 100. {lines}',
+      'labCompareLineSpoken': '{name} ends at {value}',
+      'labCompareNotCompleted': 'One of these backtests is not completed yet. Please choose completed ones only.',
+      'labCompareNotFound': 'One of these backtests is no longer available.',
+      'labCompareError': 'The comparison could not be loaded.',
+      'labFeatureOff': 'Backtests are not available on the server right now.',
+      'labExportCsv': 'Export trades (CSV)',
+      'labExportOffline': 'Connect to the internet to export the trades.',
+      'labExportNotFound': 'This backtest is no longer available.',
+      'labExportFailed': 'The trades could not be exported. Please try again.',
       'labEquity': 'Equity curve',
       'labEquitySpoken': 'Equity from {start} on {startDate} to {end} on {endDate}. Lowest {low} on {lowDate}, highest {high} on {highDate}.',
       'labEquityStart': 'Start {value}',
@@ -2542,31 +2567,6 @@ class AppLocalizations {
       'paperEntryExit': '{entry} → {exit}',
       'paperOpenPnlSpoken': 'open P/L {value}',
       'paperResultSpoken': 'result {value}',
-      'labCompare': 'Compare',
-      'labCompareSelected': '{count} of {max} selected',
-      'labCompareGo': 'Compare',
-      'labCompareHint': 'Choose 2 to 6 completed backtests.',
-      'labCompareOnlyCompleted': 'Only completed backtests can be compared',
-      'labCompareSelectedSpoken': 'Selected for comparison',
-      'labCompareTitle': 'Compare backtests',
-      'labCompareMetric': 'Metric',
-      'labCompareStrategy': 'Strategy',
-      'labCompareSettings': 'Settings',
-      'labComparePeriod': 'Period',
-      'labCompareBest': 'best in this row',
-      'labCompareBestNote': '★ Best value in each row. Past results are not a promise of future results.',
-      'labCompareChartTitle': 'Equity, starting at 100',
-      'labCompareChartHint': 'Each line starts at 100, so different account sizes compare fairly.',
-      'labCompareChartSpoken': 'Equity chart with {count} lines, each starting at 100. {lines}',
-      'labCompareLineSpoken': '{name} ends at {value}',
-      'labCompareNotCompleted': 'One of these backtests is not completed yet. Please choose completed ones only.',
-      'labCompareNotFound': 'One of these backtests is no longer available.',
-      'labCompareError': 'The comparison could not be loaded.',
-      'labFeatureOff': 'Backtests are not available on the server right now.',
-      'labExportCsv': 'Export trades (CSV)',
-      'labExportOffline': 'Connect to the internet to export the trades.',
-      'labExportNotFound': 'This backtest is no longer available.',
-      'labExportFailed': 'The trades could not be exported. Please try again.',
     },
     'ar': {
       // Common
@@ -3926,6 +3926,31 @@ class AppLocalizations {
       'labStatAvgTradeSpoken': 'المتوسط لكل صفقة {value}',
       'labStatDrawdownSpoken': 'أكبر تراجع {value}',
       'labStatProfitFactorSpoken': 'معامل الربح {value}',
+      'labCompare': 'مقارنة',
+      'labCompareSelected': 'تم اختيار {count} من {max}',
+      'labCompareGo': 'قارن',
+      'labCompareHint': 'يُرجى اختيار من 2 إلى 6 اختبارات مكتملة.',
+      'labCompareOnlyCompleted': 'يمكن مقارنة الاختبارات المكتملة فقط',
+      'labCompareSelectedSpoken': 'مُختار للمقارنة',
+      'labCompareTitle': 'مقارنة الاختبارات',
+      'labCompareMetric': 'المقياس',
+      'labCompareStrategy': 'الاستراتيجية',
+      'labCompareSettings': 'الإعدادات',
+      'labComparePeriod': 'الفترة',
+      'labCompareBest': 'الأفضل في هذا الصف',
+      'labCompareBestNote': '★ أفضل قيمة في كل صف. النتائج السابقة لا تَعِد بنتائج مستقبلية.',
+      'labCompareChartTitle': 'رأس المال، بدءًا من 100',
+      'labCompareChartHint': 'يبدأ كل خط من 100، لتكون المقارنة عادلة مهما اختلف حجم الحساب.',
+      'labCompareChartSpoken': 'رسم رأس المال فيه {count} خطوط، يبدأ كلٌّ منها من 100. {lines}',
+      'labCompareLineSpoken': '{name} ينتهي عند {value}',
+      'labCompareNotCompleted': 'أحد هذه الاختبارات لم يكتمل بعد. يُرجى اختيار اختبارات مكتملة فقط.',
+      'labCompareNotFound': 'أحد هذه الاختبارات لم يعد متاحًا.',
+      'labCompareError': 'تعذّر تحميل المقارنة.',
+      'labFeatureOff': 'الاختبارات غير متاحة على الخادم حاليًا.',
+      'labExportCsv': 'تصدير الصفقات (CSV)',
+      'labExportOffline': 'يُرجى الاتصال بالإنترنت لتصدير الصفقات.',
+      'labExportNotFound': 'هذا الاختبار لم يعد متاحًا.',
+      'labExportFailed': 'تعذّر تصدير الصفقات. يُرجى المحاولة مجددًا.',
       'labEquity': 'منحنى رأس المال',
       'labEquitySpoken': 'رأس المال من {start} في {startDate} إلى {end} في {endDate}. الأدنى {low} في {lowDate}، الأعلى {high} في {highDate}.',
       'labEquityStart': 'البداية {value}',
@@ -5066,31 +5091,6 @@ class AppLocalizations {
       'paperEntryExit': '{entry} ← {exit}',
       'paperOpenPnlSpoken': 'الربح المفتوح {value}',
       'paperResultSpoken': 'النتيجة {value}',
-      'labCompare': 'مقارنة',
-      'labCompareSelected': 'تم اختيار {count} من {max}',
-      'labCompareGo': 'قارن',
-      'labCompareHint': 'يُرجى اختيار من 2 إلى 6 اختبارات مكتملة.',
-      'labCompareOnlyCompleted': 'يمكن مقارنة الاختبارات المكتملة فقط',
-      'labCompareSelectedSpoken': 'مُختار للمقارنة',
-      'labCompareTitle': 'مقارنة الاختبارات',
-      'labCompareMetric': 'المقياس',
-      'labCompareStrategy': 'الاستراتيجية',
-      'labCompareSettings': 'الإعدادات',
-      'labComparePeriod': 'الفترة',
-      'labCompareBest': 'الأفضل في هذا الصف',
-      'labCompareBestNote': '★ أفضل قيمة في كل صف. النتائج السابقة لا تَعِد بنتائج مستقبلية.',
-      'labCompareChartTitle': 'رأس المال، بدءًا من 100',
-      'labCompareChartHint': 'يبدأ كل خط من 100، لتكون المقارنة عادلة مهما اختلف حجم الحساب.',
-      'labCompareChartSpoken': 'رسم رأس المال فيه {count} خطوط، يبدأ كلٌّ منها من 100. {lines}',
-      'labCompareLineSpoken': '{name} ينتهي عند {value}',
-      'labCompareNotCompleted': 'أحد هذه الاختبارات لم يكتمل بعد. يُرجى اختيار اختبارات مكتملة فقط.',
-      'labCompareNotFound': 'أحد هذه الاختبارات لم يعد متاحًا.',
-      'labCompareError': 'تعذّر تحميل المقارنة.',
-      'labFeatureOff': 'الاختبارات غير متاحة على الخادم حاليًا.',
-      'labExportCsv': 'تصدير الصفقات (CSV)',
-      'labExportOffline': 'يُرجى الاتصال بالإنترنت لتصدير الصفقات.',
-      'labExportNotFound': 'هذا الاختبار لم يعد متاحًا.',
-      'labExportFailed': 'تعذّر تصدير الصفقات. يُرجى المحاولة مجددًا.',
     },
   };
 
@@ -6497,6 +6497,31 @@ class AppLocalizations {
   String labStatAvgTradeSpoken(String value) => _f('labStatAvgTradeSpoken', {'value': value});
   String labStatDrawdownSpoken(String value) => _f('labStatDrawdownSpoken', {'value': value});
   String labStatProfitFactorSpoken(String value) => _f('labStatProfitFactorSpoken', {'value': value});
+  String get labCompare => _v('labCompare');
+  String labCompareSelected(String count, String max) => _f('labCompareSelected', {'count': count, 'max': max});
+  String get labCompareGo => _v('labCompareGo');
+  String get labCompareHint => _v('labCompareHint');
+  String get labCompareOnlyCompleted => _v('labCompareOnlyCompleted');
+  String get labCompareSelectedSpoken => _v('labCompareSelectedSpoken');
+  String get labCompareTitle => _v('labCompareTitle');
+  String get labCompareMetric => _v('labCompareMetric');
+  String get labCompareStrategy => _v('labCompareStrategy');
+  String get labCompareSettings => _v('labCompareSettings');
+  String get labComparePeriod => _v('labComparePeriod');
+  String get labCompareBest => _v('labCompareBest');
+  String get labCompareBestNote => _v('labCompareBestNote');
+  String get labCompareChartTitle => _v('labCompareChartTitle');
+  String get labCompareChartHint => _v('labCompareChartHint');
+  String labCompareChartSpoken(String count, String lines) => _f('labCompareChartSpoken', {'count': count, 'lines': lines});
+  String labCompareLineSpoken(String name, String value) => _f('labCompareLineSpoken', {'name': name, 'value': value});
+  String get labCompareNotCompleted => _v('labCompareNotCompleted');
+  String get labCompareNotFound => _v('labCompareNotFound');
+  String get labCompareError => _v('labCompareError');
+  String get labFeatureOff => _v('labFeatureOff');
+  String get labExportCsv => _v('labExportCsv');
+  String get labExportOffline => _v('labExportOffline');
+  String get labExportNotFound => _v('labExportNotFound');
+  String get labExportFailed => _v('labExportFailed');
   String get labEquity => _v('labEquity');
   String labEquitySpoken({required String start, required String startDate, required String end, required String endDate, required String low, required String lowDate, required String high, required String highDate}) =>
       _f('labEquitySpoken', {'start': start, 'startDate': startDate, 'end': end, 'endDate': endDate, 'low': low, 'lowDate': lowDate, 'high': high, 'highDate': highDate});
@@ -6741,31 +6766,6 @@ class AppLocalizations {
   String get sizeDrawdownReached => _v('sizeDrawdownReached');
   String sizeSpoken(String lots, String risk) => _f('sizeSpoken', {'lots': lots, 'risk': risk});
   String get sizeOfflineNoSpec => _v('sizeOfflineNoSpec');
-  String get labCompare => _v('labCompare');
-  String labCompareSelected(String count, String max) => _f('labCompareSelected', {'count': count, 'max': max});
-  String get labCompareGo => _v('labCompareGo');
-  String get labCompareHint => _v('labCompareHint');
-  String get labCompareOnlyCompleted => _v('labCompareOnlyCompleted');
-  String get labCompareSelectedSpoken => _v('labCompareSelectedSpoken');
-  String get labCompareTitle => _v('labCompareTitle');
-  String get labCompareMetric => _v('labCompareMetric');
-  String get labCompareStrategy => _v('labCompareStrategy');
-  String get labCompareSettings => _v('labCompareSettings');
-  String get labComparePeriod => _v('labComparePeriod');
-  String get labCompareBest => _v('labCompareBest');
-  String get labCompareBestNote => _v('labCompareBestNote');
-  String get labCompareChartTitle => _v('labCompareChartTitle');
-  String get labCompareChartHint => _v('labCompareChartHint');
-  String labCompareChartSpoken(String count, String lines) => _f('labCompareChartSpoken', {'count': count, 'lines': lines});
-  String labCompareLineSpoken(String name, String value) => _f('labCompareLineSpoken', {'name': name, 'value': value});
-  String get labCompareNotCompleted => _v('labCompareNotCompleted');
-  String get labCompareNotFound => _v('labCompareNotFound');
-  String get labCompareError => _v('labCompareError');
-  String get labFeatureOff => _v('labFeatureOff');
-  String get labExportCsv => _v('labExportCsv');
-  String get labExportOffline => _v('labExportOffline');
-  String get labExportNotFound => _v('labExportNotFound');
-  String get labExportFailed => _v('labExportFailed');
 
   // R9b: رقم + وحدة (بتنستعمل من UnitText بس)
   String unitUsd(String amount) => _f('unitUsd', {'amount': amount});
