@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
+import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/not_advice_notice.dart';
 import '../../../core/widgets/page_header.dart';
@@ -12,6 +13,7 @@ import '../../markets/data/instrument_resolver.dart';
 import '../../markets/data/market_status.dart';
 import '../models/strategy_lab_models.dart';
 import '../view_models/strategy_lab_providers.dart';
+import '../widgets/backtest_compare_widgets.dart';
 import '../widgets/my_strategies_section.dart';
 import '../widgets/strategy_lab_text.dart';
 import '../widgets/strategy_lab_widgets.dart';
@@ -31,6 +33,24 @@ class _BacktestResultScreenState extends ConsumerState<BacktestResultScreen> {
   bool _cancelling = false;
   BacktestRun? _last;
   BacktestQueueWait _wait = BacktestQueueWait.none;
+  bool _exporting = false;
+
+  /// MOBILE-14: «تصدير الصفقات (CSV)» → قائمة المشاركة؛ الخطأ = سطر هادي
+  Future<void> _export() async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _exporting = true);
+    try {
+      await exportTradesCsv(ref, widget.backtestId);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(exportErrorText(l10n, error))));
+      }
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
 
   Future<void> _cancel() async {
     final l10n = AppLocalizations.of(context)!;
@@ -101,11 +121,24 @@ class _BacktestResultScreenState extends ConsumerState<BacktestResultScreen> {
           wait: _wait,
           onKeepWaiting: () => ref.read(backtestQueueWaitProvider(widget.backtestId).notifier).keepWaiting(),
         ),
-        if (run.status == BacktestStatus.completed)
+        if (run.status == BacktestStatus.completed) ...[
+          SliverPadding(
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            sliver: SliverToBoxAdapter(
+              child: AppButton.secondary(
+                label: l10n.labExportCsv,
+                icon: Icons.ios_share_rounded,
+                expand: true,
+                loading: _exporting,
+                onPressed: _exporting ? null : _export,
+              ),
+            ),
+          ),
           SliverPadding(
             padding: const EdgeInsets.only(top: AppSpacing.md),
             sliver: SliverToBoxAdapter(child: BacktestAuditCard(backtestId: widget.backtestId)),
           ),
+        ],
       ];
     } else if (job?.hasError ?? false) {
       final error = job!.error!;

@@ -20,6 +20,7 @@ import '../../markets/view_models/market_view_model.dart';
 import '../../markets/widgets/price_chart.dart';
 import '../../strategy_signals/widgets/live_activation_section.dart';
 import '../data/strategy_lab_repository.dart';
+import '../models/backtest_compare.dart';
 import '../models/custom_strategy_models.dart';
 import '../models/strategy_lab_models.dart';
 import '../view_models/custom_strategies_providers.dart';
@@ -54,6 +55,15 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
   /// آخر حالة ظاهرة للاختبار الشغّال (لما الشاشة مخفية / عم تعيد التحميل)
   ({String id, BacktestRun run})? _lastRun;
 
+  /// MOBILE-14: وضع المقارنة (مربعات اختيار) والمختار بترتيبه
+  bool _comparing = false;
+  Set<String> _picked = const {};
+
+  void _setComparing(bool on) => setState(() {
+        _comparing = on;
+        _picked = const {};
+      });
+
   /// آخر شموع الرسم الصغير
   ({(String, Timeframe) key, List<Candle> candles})? _lastCandles;
 
@@ -74,7 +84,8 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
     _controllers
       ..clear()
       ..addAll({
-        for (final p in sel.strategy.params) p.name: TextEditingController(text: p.format(sel.values[p.name] ?? p.defaultValue)),
+        for (final p in sel.strategy.params)
+          p.name: TextEditingController(text: p.format(sel.values[p.name] ?? p.defaultValue)),
       });
     _controllersFor = sel.strategy.key;
     _errors = const {};
@@ -147,7 +158,8 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
     } catch (error) {
       if (mounted) {
         final now = ref.read(marketNowProvider)();
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(backtestErrorText(context, l10n, error, now))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(backtestErrorText(context, l10n, error, now))));
       }
     } finally {
       if (mounted) setState(() => _cancelling = false);
@@ -225,34 +237,50 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
       slivers = _content(context, gold.value!, visible);
     }
 
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            PageHeader(title: l10n.labTitle, back: const PageBackButton(), icon: Icons.science_outlined),
-            Expanded(
-              child: RefreshIndicator(
-                onRefresh: _refresh,
-                color: context.colors.accent,
-                child: CustomScrollView(
-                  controller: _scroll,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    SliverPadding(
-                      padding: EdgeInsets.fromLTRB(gutter, 0, gutter, 0),
-                      sliver: SliverMainAxisGroup(slivers: slivers),
-                    ),
-                    SliverPadding(
-                      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.lg, gutter, AppSpacing.xxl),
-                      sliver: const SliverToBoxAdapter(child: NotAdviceNotice()),
-                    ),
-                  ],
+    final online = ref.watch(labConnectionProvider.select((c) => c.online));
+    return PopScope(
+      // الرجوع بوضع المقارنة = طلوع من الوضع بس
+      canPop: !_comparing,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _comparing) _setComparing(false);
+      },
+      child: Scaffold(
+        bottomNavigationBar: _comparing
+            ? _CompareBar(
+                count: _picked.length,
+                onCancel: () => _setComparing(false),
+                onCompare:
+                    online && canCompare(_picked.length) ? () => context.pushBacktestCompare(_picked.toList()) : null,
+              )
+            : null,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PageHeader(title: l10n.labTitle, back: const PageBackButton(), icon: Icons.science_outlined),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: _refresh,
+                  color: context.colors.accent,
+                  child: CustomScrollView(
+                    controller: _scroll,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      SliverPadding(
+                        padding: EdgeInsets.symmetric(horizontal: gutter),
+                        sliver: SliverMainAxisGroup(slivers: slivers),
+                      ),
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(gutter, AppSpacing.lg, gutter, AppSpacing.xxl),
+                        sliver: const SliverToBoxAdapter(child: NotAdviceNotice()),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -343,7 +371,8 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
                 for (final p in strategy.params) _paramField(context, selected, p),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: AppButton.ghost(label: l10n.labResetDefaults, compact: true, onPressed: () => _resetParams(selected)),
+                  child: AppButton.ghost(
+                      label: l10n.labResetDefaults, compact: true, onPressed: () => _resetParams(selected)),
                 ),
               ],
             ),
@@ -587,11 +616,34 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
 
   List<Widget> _past(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final past = ref.watch(pastBacktestsProvider);
-    final title = _box(LabSectionTitle(l10n.labPastBacktests), top: AppSpacing.lg);
+    // MOBILE-14: وضع المقارنة = قائمة أطول (حتى يوصل الاختيار لـ 6)
+    final past = ref.watch(_comparing ? compareCandidatesProvider : pastBacktestsProvider);
+    final online = ref.watch(labConnectionProvider.select((c) => c.online));
+    final list = past.valueOrNull;
+    final completed = list?.items.where(canPickForCompare).length ?? 0;
+    final showCompare =
+        !_comparing && online && list != null && (completed >= kCompareMin || list.total > list.items.length);
+    final title = _box(
+      Row(
+        children: [
+          Expanded(child: LabSectionTitle(l10n.labPastBacktests)),
+          if (showCompare)
+            AppButton.ghost(
+              label: l10n.labCompare,
+              icon: Icons.compare_arrows_rounded,
+              compact: true,
+              onPressed: () => _setComparing(true),
+            ),
+        ],
+      ),
+      top: AppSpacing.lg,
+    );
     return past.when(
       skipLoadingOnRefresh: true,
-      loading: () => [title, _box(const LoadingRegion(child: Skeleton(height: AppSpacing.huge * 2, radius: AppRadii.card)), top: 0)],
+      loading: () => [
+        title,
+        _box(const LoadingRegion(child: Skeleton(height: AppSpacing.huge * 2, radius: AppRadii.card)), top: 0)
+      ],
       error: (error, _) => [
         title,
         // R7c3: بلا اتصال = سطر هادي بلا زر (بتنحمّل لحالها لما يرجع الاتصال)
@@ -602,7 +654,8 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
             Row(
               children: [
                 Expanded(child: Text(l10n.labPastError, style: context.textTheme.bodyMedium)),
-                AppButton.ghost(label: l10n.tryAgain, compact: true, onPressed: () => ref.invalidate(pastBacktestsProvider)),
+                AppButton.ghost(
+                    label: l10n.tryAgain, compact: true, onPressed: () => ref.invalidate(pastBacktestsProvider)),
               ],
             ),
             top: 0,
@@ -610,14 +663,30 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
       ],
       data: (list) => [
         title,
+        if (_comparing) _box(Text(l10n.labCompareHint, style: context.textTheme.bodyMedium), top: 0),
         _box(
           list.items.isEmpty
               ? Text(l10n.labPastEmpty, style: context.textTheme.bodyMedium)
               : AppCard(
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
-                  child: Column(children: [for (final run in list.items) PastBacktestRow(run: run)]),
+                  child: Column(
+                    children: [
+                      for (final run in list.items)
+                        PastBacktestRow(
+                          run: run,
+                          selection: _comparing
+                              ? (
+                                  selected: _picked.contains(run.id),
+                                  enabled: _picked.contains(run.id) ||
+                                      (canPickForCompare(run) && _picked.length < kCompareMax),
+                                  onToggle: () => setState(() => _picked = toggleCompare(_picked, run)),
+                                )
+                              : null,
+                        ),
+                    ],
+                  ),
                 ),
-          top: 0,
+          top: _comparing ? AppSpacing.xs : 0,
         ),
       ],
     );
@@ -626,9 +695,12 @@ class _StrategyLabScreenState extends ConsumerState<StrategyLabScreen> {
 
 /// اختبار سابق (صف واحد = زر واحد يفتح النتيجة)
 class PastBacktestRow extends ConsumerWidget {
-  const PastBacktestRow({super.key, required this.run});
+  const PastBacktestRow({super.key, required this.run, this.selection});
 
   final BacktestRun run;
+
+  /// MOBILE-14: وضع المقارنة (null = صف عادي يفتح النتيجة)
+  final ({bool selected, bool enabled, VoidCallback onToggle})? selection;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -641,7 +713,9 @@ class PastBacktestRow extends ConsumerWidget {
     ].join(' · ');
     final ret = run.metrics?.totalReturnPct;
     final status = statusText(l10n, run);
-    final trailing = UnitText.join([status, if (ret != null) '${l10n.labStatReturn} ${UnitText(l10n).signedPercent(ret)}']);
+    final trailing =
+        UnitText.join([status, if (ret != null) '${l10n.labStatReturn} ${UnitText(l10n).signedPercent(ret)}']);
+    if (selection case final pick?) return _selectable(context, l10n, title, period, trailing, pick);
     return Semantics(
       container: true,
       button: true,
@@ -670,6 +744,120 @@ class PastBacktestRow extends ConsumerWidget {
                 Icon(Icons.chevron_right_rounded, size: AppSizes.iconMd, color: c.fg3),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+extension on PastBacktestRow {
+  /// صف بمربع اختيار: الضغطة بتختار (مش بتفتح). غير المكتمل معطّل مع السبب.
+  Widget _selectable(
+    BuildContext context,
+    AppLocalizations l10n,
+    String title,
+    String period,
+    String trailing,
+    ({bool selected, bool enabled, VoidCallback onToggle}) pick,
+  ) {
+    final c = context.colors;
+    final completed = canPickForCompare(run);
+    final onTap = pick.enabled ? pick.onToggle : null;
+    final muted = !pick.enabled;
+    return Semantics(
+      container: true,
+      checked: pick.selected,
+      enabled: pick.enabled,
+      label: stripBidiIsolates([
+        title,
+        period,
+        trailing,
+        if (!completed) l10n.labCompareOnlyCompleted,
+      ].where((s) => s.isNotEmpty).join(', ')),
+      onTap: onTap,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSizes.minTap),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: Row(
+              children: [
+                Checkbox(value: pick.selected, onChanged: onTap == null ? null : (_) => onTap()),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: context.textTheme.titleSmall!.copyWith(color: muted ? c.fgDisabled : null)),
+                      if (period.isNotEmpty)
+                        Text(period, style: context.textTheme.bodySmall!.copyWith(color: muted ? c.fgDisabled : null)),
+                      Text(trailing, style: context.textTheme.bodySmall!.copyWith(color: muted ? c.fgDisabled : c.fg2)),
+                      if (!completed)
+                        Text(l10n.labCompareOnlyCompleted, style: context.textTheme.bodySmall!.copyWith(color: c.fg3)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// MOBILE-14: شريط وضع المقارنة: «تم اختيار N من 6» + «إلغاء» + «قارن» (2–6)
+class _CompareBar extends StatelessWidget {
+  const _CompareBar({required this.count, required this.onCancel, required this.onCompare});
+
+  final int count;
+  final VoidCallback onCancel;
+  final VoidCallback? onCompare;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final c = context.colors;
+    final gutter = AppSpacing.gutter(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.sheet,
+        border: Border(top: BorderSide(color: c.hairline, width: AppSizes.hairline)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: gutter, vertical: AppSpacing.sm),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  l10n.labCompareSelected('$count', '$kCompareMax'),
+                  style: context.textTheme.bodyMedium,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Row(
+                children: [
+                  Expanded(child: AppButton.secondary(label: l10n.cancel, expand: true, onPressed: onCancel)),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: AppButton(
+                      label: l10n.labCompareGo,
+                      icon: Icons.compare_arrows_rounded,
+                      expand: true,
+                      onPressed: onCompare,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
@@ -707,9 +895,10 @@ class _StrategySheet extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                     title: Text(strategyPlainName(l10n, s.key, serverTitle: s.title)),
                     subtitle: Text(
-                      [if (strategyCategory(l10n, s) case final cat when cat.isNotEmpty) cat, strategyDescription(l10n, s)]
-                          .where((t) => t.isNotEmpty)
-                          .join(' · '),
+                      [
+                        if (strategyCategory(l10n, s) case final cat when cat.isNotEmpty) cat,
+                        strategyDescription(l10n, s)
+                      ].where((t) => t.isNotEmpty).join(' · '),
                     ),
                   ),
                 if (mine.isNotEmpty) ...[
@@ -756,7 +945,9 @@ class _CustomRulesCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final line in sentences) Padding(padding: const EdgeInsets.only(bottom: AppSpacing.xxs), child: Text(line, style: text.bodyMedium)),
+            for (final line in sentences)
+              Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xxs), child: Text(line, style: text.bodyMedium)),
           ],
         ),
       );
@@ -774,7 +965,8 @@ class _CustomRulesCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           rules,
-          if (detail.valueOrNull?.valid == false) Text(l10n.myStrategyCantRun, style: text.bodySmall!.copyWith(color: context.colors.danger)),
+          if (detail.valueOrNull?.valid == false)
+            Text(l10n.myStrategyCantRun, style: text.bodySmall!.copyWith(color: context.colors.danger)),
           if (def != null && !def.editable) Text(l10n.myStrategyNotEditable, style: text.bodySmall),
           if (editable)
             Align(

@@ -34,6 +34,7 @@ import '../../features/coach/views/coach_session_screen.dart';
 import '../../features/paper/views/paper_screen.dart';
 import '../../features/triad/views/triad_screen.dart';
 import '../../features/triad/views/triad_setup_screen.dart';
+import '../../features/strategy_lab/views/backtest_compare_screen.dart';
 import '../../features/strategy_lab/views/backtest_result_screen.dart';
 import '../../features/strategy_lab/views/custom_strategy_editor_screen.dart';
 import '../../features/strategy_lab/views/strategy_lab_screen.dart';
@@ -264,6 +265,12 @@ List<RouteBase> _routes({required bool debugTools}) => [
                     path: 'strategy-lab',
                     builder: (context, state) => const StrategyLabScreen(),
                     routes: [
+                      GoRoute(
+                        path: 'compare',
+                        builder: (context, state) => BacktestCompareScreen(
+                          ids: (state.uri.queryParameters['ids'] ?? '').split(',').where((id) => id.isNotEmpty).toList(),
+                        ),
+                      ),
                       GoRoute(
                         path: 'backtests/:backtestId',
                         builder: (context, state) => BacktestResultScreen(backtestId: state.pathParameters['backtestId']!),

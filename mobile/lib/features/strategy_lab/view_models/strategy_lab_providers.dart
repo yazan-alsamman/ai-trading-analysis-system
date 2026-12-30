@@ -14,6 +14,7 @@ import '../../markets/data/instrument_resolver.dart';
 import '../../markets/data/market_status.dart';
 import '../../markets/models/market_models.dart';
 import '../data/strategy_lab_repository.dart';
+import '../data/trades_csv_sharer.dart';
 import '../models/custom_strategy_models.dart';
 import '../models/strategy_lab_models.dart';
 import 'custom_strategies_providers.dart';
@@ -339,6 +340,31 @@ final pastBacktestsProvider = FutureProvider.autoDispose<BacktestList>((ref) asy
   if (gold == null) throw const GoldUnavailableException();
   return ref.watch(strategyLabRepositoryProvider).backtests(instrumentId: gold.id);
 });
+
+/// MOBILE-14: الاختبارات بوضع المقارنة (نفس القائمة، [kCompareCandidatesShown])
+final compareCandidatesProvider = FutureProvider.autoDispose<BacktestList>((ref) async {
+  ref.watch(cacheOwnerProvider);
+  ref.watch(labConnectionProvider.select((c) => c.epoch));
+  if (!_labOnline(ref)) throw _labOffline;
+  final gold = await ref.watch(goldInstrumentProvider.future);
+  if (gold == null) throw const GoldUnavailableException();
+  return ref.watch(strategyLabRepositoryProvider).backtests(instrumentId: gold.id, limit: kCompareCandidatesShown);
+});
+
+/// MOBILE-14: المقارنة لمعرّفات مفصولة بفاصلة (بترتيب الاختيار). بلا اتصال = بلا طلب.
+final backtestCompareProvider = FutureProvider.autoDispose.family<List<BacktestRun>, String>((ref, ids) {
+  ref.watch(cacheOwnerProvider);
+  if (!_labOnline(ref)) throw _labOffline;
+  return ref.watch(strategyLabRepositoryProvider).compare(ids.split(',').where((id) => id.isNotEmpty).toList());
+});
+
+/// MOBILE-14: "تصدير الصفقات (CSV)": تحميل البايتات + المشاركة. بلا اتصال =
+/// خطأ offline بلا طلب؛ أخطاء الخادم بترجع [ApiException].
+Future<void> exportTradesCsv(WidgetRef ref, String backtestId) async {
+  if (!ref.read(labConnectionProvider).online) throw _labOffline;
+  final bytes = await ref.read(strategyLabRepositoryProvider).tradesCsv(backtestId);
+  await ref.read(tradesCsvSharerProvider).share(fileName: tradesCsvFileName(backtestId), bytes: bytes);
+}
 
 /// آخر اختبار مكتمل للاستراتيجية (لكرت تبويب Signals) - null = ما في
 final lastCompletedBacktestProvider = Provider.autoDispose.family<BacktestRun?, String>((ref, strategyKey) {

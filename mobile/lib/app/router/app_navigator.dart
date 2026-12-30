@@ -127,6 +127,12 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.backtestResult(backtestId));
   }
 
+  /// MOBILE-14: «مقارنة الاختبارات» (2–6 مكتملة، بترتيب الاختيار)
+  Future<void> pushBacktestCompare(List<String> ids) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.backtestCompareOf(ids));
+  }
+
   /// R7d: إنشاء استراتيجية ([strategyId] null) أو تعديل قواعدها - نفس حماية الضغطة المزدوجة
   Future<void> pushCustomStrategyEditor({String? strategyId}) async {
     if (!_claimPush()) return;

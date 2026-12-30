@@ -1,0 +1,423 @@
+// MOBILE-14: compare backtests (selection mode in the lab, compare screen) and export trades
+// as CSV. In-memory repository or FakeApiAdapter only; the share sheet is a fake.
+
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:trading_app/app/router/app_routes.dart';
+import 'package:trading_app/core/data/network_status.dart';
+import 'package:trading_app/core/network/api_exception.dart';
+import 'package:trading_app/core/theme/theme_mode_provider.dart';
+import 'package:trading_app/features/strategy_lab/data/strategy_lab_repository.dart';
+import 'package:trading_app/features/strategy_lab/data/trades_csv_sharer.dart';
+import 'package:trading_app/features/strategy_lab/models/backtest_compare.dart';
+import 'package:trading_app/features/strategy_lab/models/strategy_lab_models.dart';
+import 'package:trading_app/features/strategy_lab/views/backtest_compare_screen.dart';
+import 'package:trading_app/features/strategy_lab/views/strategy_lab_screen.dart';
+import 'package:trading_app/features/strategy_lab/widgets/backtest_compare_widgets.dart';
+
+import '../../helpers/fake_ai_setups.dart';
+import '../../helpers/fake_api.dart';
+import '../../helpers/fake_strategy_lab.dart';
+import '../../helpers/test_app.dart';
+
+final _t0 = DateTime.utc(2026, 9, 14, 9);
+
+Map<String, Object?> _run(String id, {String status = 'completed', double ret = 12.3, double dd = -8.1, double win = 38.3, String key = 'ma_crossover'}) =>
+    backtestJson(
+      id: id,
+      status: status,
+      progress: status == 'completed' ? 100 : 40,
+      strategyKey: key,
+      headline: status == 'completed'
+          ? {'total_return_pct': ret, 'max_drawdown_pct': dd, 'trades': 47, 'win_rate_pct': win}
+          : null,
+      metrics: status == 'completed'
+          ? {...fullMetrics, 'total_return_pct': ret, 'max_drawdown_pct': dd, 'win_rate_pct': win}
+          : null,
+      equity: [
+        (_t0, 10000.0),
+        (_t0.add(const Duration(days: 30)), 10000 * (1 + ret / 200)),
+        (_t0.add(const Duration(days: 60)), 10000 * (1 + ret / 100)),
+      ],
+    );
+
+BacktestRun _parsed(Map<String, Object?> json) => BacktestRun.fromJson(json)!;
+
+FakeStrategyLabRepository _repo(List<Map<String, Object?>> runs) => FakeStrategyLabRepository(
+      list: runs,
+      runs: {for (final r in runs) r['id']! as String: [r]},
+    );
+
+Future<FakeStrategyLabRepository> _pump(
+  WidgetTester tester,
+  String route, {
+  required FakeStrategyLabRepository repo,
+  FakeTradesCsvSharer? sharer,
+  FakeConnectivitySource? net,
+  String locale = 'en',
+  String theme = 'light',
+  double height = 4200,
+}) async {
+  usePhoneSize(tester, height: height);
+  await tester.pumpWidget(await testScope(
+    TestApp(initialRoute: route),
+    locale: locale,
+    prefs: {themeModeStorageKey: theme},
+    overrides: [
+      ...aiSetupsOverrides(FakeAiSetupsServer(), real: const {'XAU/USD': kTestGoldId}),
+      ...strategyLabOverrides(repo, sharer: sharer),
+      if (net != null) connectivityOverride(net),
+    ],
+  ));
+  await tester.pumpAndSettle();
+  return repo;
+}
+
+ButtonStyleButton _button(WidgetTester tester, String label) => tester.widget<ButtonStyleButton>(
+    find.ancestor(of: find.text(label), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton)).last);
+
+Future<void> _enterCompare(WidgetTester tester) async {
+  await tester.ensureVisible(find.text('Compare').first);
+  await tester.tap(find.text('Compare').first);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  group('selection rules', () {
+    final done = [for (var i = 0; i < 7; i++) _parsed(_run('bt-$i'))];
+    final running = _parsed(_run('bt-run', status: 'running'));
+
+    test('only completed are picked; at most 6; tapping again removes; order kept', () {
+      var picked = <String>{};
+      picked = toggleCompare(picked, running);
+      expect(picked, isEmpty);
+      for (final r in done) {
+        picked = toggleCompare(picked, r);
+      }
+      expect(picked.length, kCompareMax);
+      expect(picked.contains('bt-6'), isFalse, reason: 'a 7th is refused');
+      picked = toggleCompare(picked, done[2]);
+      expect(picked.toList(), ['bt-0', 'bt-1', 'bt-3', 'bt-4', 'bt-5']);
+    });
+
+    test('Compare is enabled for 2–6 only', () {
+      expect([for (final n in [0, 1, 2, 6, 7]) canCompare(n)], [false, false, true, true, false]);
+    });
+
+    test('best per row: higher wins, drawdown closest to 0 wins, ties all win, equal / one value / trades = none', () {
+      expect(bestIndexes([1, 3, 2], higherIsBetter: true), {1});
+      expect(bestIndexes([8.1, 3.0, 20], higherIsBetter: false), {1});
+      expect(bestIndexes([3, 1, 3], higherIsBetter: true), {0, 2});
+      expect(bestIndexes([2, 2], higherIsBetter: true), isEmpty);
+      expect(bestIndexes([null, 4], higherIsBetter: true), isEmpty);
+      expect(bestIndexes([1, 9], higherIsBetter: null), isEmpty);
+      final runs = [_parsed(_run('a', dd: -20)), _parsed(_run('b', dd: -5))];
+      expect(bestOf(CompareMetric.maxDrawdown, runs), {1});
+      expect(bestOf(CompareMetric.trades, runs), isEmpty);
+    });
+  });
+
+  group('POST /backtests/compare + GET trades.csv', () {
+    test('compare: exact body and path; items in the request order with equity from 100', () async {
+      final a = compareItemJson(_run('a', ret: 10));
+      final b = compareItemJson(_run('b', ret: -5));
+      final adapter = FakeApiAdapter((o) => FakeReply(200, {'items': [b, a]}));
+      final repo = ApiStrategyLabRepository(fakeApiClient(adapter));
+      final runs = await repo.compare(['b', 'a']);
+      final req = adapter.requests.single;
+      expect((req.method, req.uri.path.endsWith('/api/v1/backtests/compare')), ('POST', true));
+      expect(req.data, {
+        'ids': ['b', 'a'],
+      });
+      expect(runs.map((r) => r.id), ['b', 'a']);
+      expect(runs.every((r) => r.status == BacktestStatus.completed), isTrue);
+      expect(runs.last.equity.first.value, 100);
+      expect(runs.last.equity.last.value, closeTo(110, 1e-9));
+      expect(runs.first.metrics!.totalReturnPct, -5);
+    });
+
+    test('compare errors keep their status (403, 404, 422, 429 with Retry-After, 503); fewer than 2 items is unreadable',
+        () async {
+      var reply = const FakeReply(404, {'detail': 'Backtest(s) not found: x'});
+      final repo = ApiStrategyLabRepository(fakeApiClient(FakeApiAdapter((_) => reply)));
+      Future<ApiException> fails() =>
+          repo.compare(['a', 'b']).then<ApiException>((_) => throw StateError('no error'), onError: (Object e) => e as ApiException);
+      for (final status in [403, 404, 422, 503]) {
+        reply = FakeReply(status, const {'detail': 'x'});
+        expect((await fails()).statusCode, status);
+      }
+      reply = const FakeReply(429, {'detail': 'slow down'}, {'retry-after': '12'});
+      expect((await fails()).retryAfter, const Duration(seconds: 12));
+      reply = FakeReply(200, {'items': [compareItemJson(_run('a'))]});
+      expect((await fails()).kind, ApiErrorKind.server);
+    });
+
+    test('trades.csv: GET as bytes with Accept text/csv; the bytes come back unchanged', () async {
+      final csv = utf8.encode(kTestTradesCsv);
+      final adapter = FakeApiAdapter((o) => const FakeReply(200, kTestTradesCsv, {'content-type': 'text/csv; charset=utf-8'}));
+      final repo = ApiStrategyLabRepository(fakeApiClient(adapter));
+      final bytes = await repo.tradesCsv('bt-1');
+      final req = adapter.requests.single;
+      expect(req.uri.path, endsWith('/api/v1/backtests/bt-1/trades.csv'));
+      expect(req.responseType, ResponseType.bytes);
+      expect(req.headers['Accept'] ?? req.headers['accept'], 'text/csv');
+      expect(bytes, csv);
+      expect(utf8.decode(bytes), contains('2026-10-01T09:00:00+00:00'));
+    });
+
+    test('trades.csv errors: 404 / 403 / 429 / 503 keep their status', () async {
+      for (final status in [403, 404, 429, 503]) {
+        final repo = ApiStrategyLabRepository(fakeApiClient(FakeApiAdapter((_) => FakeReply(status, const {'detail': 'x'}))));
+        final e = await repo.tradesCsv('bt-1').then<ApiException>((_) => throw StateError('no error'), onError: (Object e) => e as ApiException);
+        expect(e.statusCode, status);
+      }
+    });
+
+    test('file name: backtest-<id>-trades.csv, unsafe characters replaced', () {
+      expect(tradesCsvFileName('4b1f-9c'), 'backtest-4b1f-9c-trades.csv');
+      expect(tradesCsvFileName('a/b c'), 'backtest-a_b_c-trades.csv');
+    });
+  });
+
+  group('lab: Compare mode', () {
+    testWidgets('Compare → checkboxes; running ones disabled; bar "N of 6"; Compare enabled at 2; Cancel leaves',
+        (tester) async {
+      final repo = await _pump(
+        tester,
+        AppRoutes.strategyLab,
+        repo: _repo([_run('bt-1'), _run('bt-2', ret: -3, key: 'rsi_reversal'), _run('bt-3', status: 'running')]),
+      );
+      expect(find.byType(Checkbox), findsNothing);
+      await _enterCompare(tester);
+      expect(repo.listLimits.last, kCompareCandidatesShown, reason: 'a longer list in compare mode');
+      expect(find.byType(Checkbox), findsNWidgets(3));
+      expect(find.text('0 of 6 selected'), findsOneWidget);
+      expect(find.text('Choose 2 to 6 completed backtests.'), findsOneWidget);
+      expect(find.text('Only completed backtests can be compared'), findsOneWidget);
+      expect(_button(tester, 'Compare').enabled, isFalse);
+
+      // the running one cannot be picked
+      final runningBox = find.descendant(of: find.byType(PastBacktestRow).at(2), matching: find.byType(Checkbox));
+      expect(tester.widget<Checkbox>(runningBox).onChanged, isNull);
+
+      await tester.tap(find.byType(PastBacktestRow).at(0));
+      await tester.pump();
+      expect(find.text('1 of 6 selected'), findsOneWidget);
+      expect(_button(tester, 'Compare').enabled, isFalse);
+      await tester.tap(find.byType(PastBacktestRow).at(1));
+      await tester.pump();
+      expect(find.text('2 of 6 selected'), findsOneWidget);
+      expect(_button(tester, 'Compare').enabled, isTrue);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.byType(Checkbox), findsNothing);
+      expect(find.text('2 of 6 selected'), findsNothing);
+      expect(repo.calls.where((c) => c == 'compare'), isEmpty);
+    });
+
+    testWidgets('a 7th completed cannot be picked once 6 are chosen', (tester) async {
+      await _pump(tester, AppRoutes.strategyLab, repo: _repo([for (var i = 0; i < 7; i++) _run('bt-$i', ret: i.toDouble())]));
+      await _enterCompare(tester);
+      for (var i = 0; i < 6; i++) {
+        await tester.ensureVisible(find.byType(PastBacktestRow).at(i));
+        await tester.tap(find.byType(PastBacktestRow).at(i));
+        await tester.pump();
+      }
+      expect(find.text('6 of 6 selected'), findsOneWidget);
+      final seventh = find.descendant(of: find.byType(PastBacktestRow).at(6), matching: find.byType(Checkbox));
+      expect(tester.widget<Checkbox>(seventh).onChanged, isNull);
+      expect(_button(tester, 'Compare').enabled, isTrue);
+    });
+
+    testWidgets('Compare opens «Compare backtests» with both, in the order picked; back keeps the mode', (tester) async {
+      final repo = await _pump(
+        tester,
+        AppRoutes.strategyLab,
+        repo: _repo([_run('bt-1', ret: 4), _run('bt-2', ret: 9, key: 'rsi_reversal')]),
+      );
+      await _enterCompare(tester);
+      await tester.tap(find.byType(PastBacktestRow).at(1));
+      await tester.tap(find.byType(PastBacktestRow).at(0));
+      await tester.pump();
+      await tester.tap(find.text('Compare').last);
+      await tester.pumpAndSettle();
+      expect(find.byType(BacktestCompareScreen), findsOneWidget);
+      expect(repo.compared.single, ['bt-2', 'bt-1']);
+      expect(find.text('Compare backtests'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('2 of 6 selected'), findsOneWidget);
+    });
+
+    testWidgets('the system back in compare mode leaves the mode, not the lab', (tester) async {
+      await _pump(tester, AppRoutes.strategyLab, repo: _repo([_run('bt-1'), _run('bt-2')]));
+      await _enterCompare(tester);
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator).last);
+      await navigator.maybePop();
+      await tester.pumpAndSettle();
+      expect(find.byType(StrategyLabScreen), findsOneWidget);
+      expect(find.byType(Checkbox), findsNothing);
+    });
+
+    testWidgets('offline: no Compare action', (tester) async {
+      final net = FakeConnectivitySource();
+      await _pump(tester, AppRoutes.strategyLab, repo: _repo([_run('bt-1'), _run('bt-2')]), net: net);
+      expect(find.text('Compare'), findsOneWidget);
+      net.emit(NetworkStatus.offline);
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Compare'), findsNothing);
+    });
+  });
+
+  group('Compare screen', () {
+    String route(List<String> ids) => AppRoutes.backtestCompareOf(ids);
+
+    testWidgets('chart with one line per backtest + legend; table with the best value marked (icon + bold)', (tester) async {
+      await _pump(
+        tester,
+        route(['bt-1', 'bt-2']),
+        repo: _repo([_run('bt-1', ret: 4, dd: -20, win: 50), _run('bt-2', ret: 9, dd: -5, win: 40, key: 'rsi_reversal')]),
+      );
+      expect(find.byType(CompareEquityChart), findsOneWidget);
+      expect(find.byType(CompareSwatch), findsNWidgets(4), reason: 'legend + column headers');
+      expect(find.text('+9.0%'), findsOneWidget);
+      expect(find.text('+4.0%'), findsOneWidget);
+      // best: return bt-2, drawdown bt-2, win rate bt-1, (trades: none)
+      expect(find.byIcon(Icons.star_rounded), findsNWidgets(3));
+      expect(find.bySemanticsLabel(RegExp(r'^Total return, .*: \+9\.0%, best in this row$')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^Total return, .*: \+4\.0%$')), findsOneWidget);
+      final bold = tester.widget<Text>(find.text('+9.0%'));
+      expect(bold.style!.fontWeight, FontWeight.w700);
+      expect(find.text('Settings'), findsOneWidget);
+      expect(find.text('Period'), findsOneWidget);
+    });
+
+    for (final (status, message, retry) in [
+      (422, 'One of these backtests is not completed yet. Please choose completed ones only.', false),
+      (404, 'One of these backtests is no longer available.', false),
+      (403, 'One of these backtests is no longer available.', false),
+      (503, 'Backtests are not available on the server right now.', true),
+      (500, 'The comparison could not be loaded.', true),
+    ]) {
+      testWidgets('$status: a calm message${retry ? ' with Try again' : ''}', (tester) async {
+        final repo = _repo([_run('bt-1'), _run('bt-2')])..compareError = ApiException(ApiErrorKind.server, statusCode: status);
+        await _pump(tester, route(['bt-1', 'bt-2']), repo: repo);
+        expect(find.text(message), findsOneWidget);
+        expect(find.text('Try again'), retry ? findsOneWidget : findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('429: the wait is shown; Try again re-asks', (tester) async {
+      final repo = _repo([_run('bt-1'), _run('bt-2')])
+        ..compareError = const ApiException(ApiErrorKind.rateLimited, statusCode: 429, retryAfter: Duration(seconds: 30));
+      await _pump(tester, route(['bt-1', 'bt-2']), repo: repo);
+      expect(find.textContaining('30'), findsWidgets);
+      repo.compareError = null;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CompareMetricsTable), findsOneWidget);
+    });
+
+    testWidgets('connection lost: the calm offline state with Try again (no red error)', (tester) async {
+      final repo = _repo([_run('bt-1'), _run('bt-2')])..compareError = const ApiException(ApiErrorKind.network);
+      await _pump(tester, route(['bt-1', 'bt-2']), repo: repo);
+      expect(find.byIcon(Icons.cloud_off_rounded), findsOneWidget);
+      repo.compareError = null;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CompareMetricsTable), findsOneWidget);
+    });
+
+    for (final locale in ['en', 'ar']) {
+      for (final theme in ['light', 'dark']) {
+        testWidgets('text scale 2.0 ($locale, $theme): chart, legend, table fit; long names ellipsize; RTL', (tester) async {
+          useLargeText(tester);
+          await _pump(
+            tester,
+            route(['bt-1', 'bt-2', 'bt-3', 'bt-4', 'bt-5', 'bt-6']),
+            repo: _repo([for (var i = 1; i <= 6; i++) _run('bt-$i', ret: i * 1.5, key: i.isEven ? 'rsi_reversal' : 'ma_crossover')]),
+            locale: locale,
+            theme: theme,
+            height: 3200,
+          );
+          expect(tester.takeException(), isNull);
+          expect(find.byType(CompareSwatch), findsNWidgets(12));
+          await tester.drag(find.byType(SingleChildScrollView).last, const Offset(-600, 0));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          if (locale == 'ar') {
+            expect(find.text('مقارنة الاختبارات'), findsOneWidget);
+            expect(Directionality.of(tester.element(find.byType(CompareMetricsTable))), TextDirection.rtl);
+          }
+        });
+      }
+    }
+  });
+
+  group('result screen: Export trades (CSV)', () {
+    testWidgets('downloads the bytes and shares them as backtest-<id>-trades.csv, unchanged', (tester) async {
+      final sharer = FakeTradesCsvSharer();
+      final repo = await _pump(tester, AppRoutes.backtestResult('bt-1'), repo: _repo([_run('bt-1')]), sharer: sharer);
+      await tester.ensureVisible(find.text('Export trades (CSV)'));
+      await tester.tap(find.text('Export trades (CSV)'));
+      await tester.pumpAndSettle();
+      expect(repo.calls, contains('csv:bt-1'));
+      expect(sharer.shared.single.fileName, 'backtest-bt-1-trades.csv');
+      expect(utf8.decode(sharer.shared.single.bytes), kTestTradesCsv);
+    });
+
+    testWidgets('not shown while a backtest is still running', (tester) async {
+      await _pump(tester, AppRoutes.backtestResult('bt-1'), repo: _repo([_run('bt-1', status: 'running')]));
+      expect(find.text('Export trades (CSV)'), findsNothing);
+    });
+
+    for (final (error, message) in [
+      (const ApiException(ApiErrorKind.notFound, statusCode: 404), 'This backtest is no longer available.'),
+      (const ApiException(ApiErrorKind.forbidden, statusCode: 403), 'This backtest is no longer available.'),
+      (const ApiException(ApiErrorKind.server, statusCode: 503), 'Backtests are not available on the server right now.'),
+      (const ApiException(ApiErrorKind.server, statusCode: 500), 'The trades could not be exported. Please try again.'),
+      (const ApiException(ApiErrorKind.network), 'Connect to the internet to export the trades.'),
+    ]) {
+      testWidgets('${error.statusCode ?? 'offline'}: a calm snackbar, nothing shared', (tester) async {
+        final sharer = FakeTradesCsvSharer();
+        final repo = _repo([_run('bt-1')])..csvError = error;
+        await _pump(tester, AppRoutes.backtestResult('bt-1'), repo: repo, sharer: sharer);
+        await tester.ensureVisible(find.text('Export trades (CSV)'));
+        await tester.tap(find.text('Export trades (CSV)'));
+        await tester.pumpAndSettle();
+        expect(find.text(message), findsOneWidget);
+        expect(sharer.shared, isEmpty);
+      });
+    }
+
+    testWidgets('429: the wait in the message', (tester) async {
+      final repo = _repo([_run('bt-1')])
+        ..csvError = const ApiException(ApiErrorKind.rateLimited, statusCode: 429, retryAfter: Duration(seconds: 45));
+      await _pump(tester, AppRoutes.backtestResult('bt-1'), repo: repo);
+      await tester.ensureVisible(find.text('Export trades (CSV)'));
+      await tester.tap(find.text('Export trades (CSV)'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('45'), findsWidgets);
+    });
+
+    testWidgets('offline: the offline line and no request', (tester) async {
+      final net = FakeConnectivitySource();
+      final repo = await _pump(tester, AppRoutes.backtestResult('bt-1'), repo: _repo([_run('bt-1')]), net: net);
+      net.emit(NetworkStatus.offline);
+      await tester.pump();
+      await tester.pump();
+      await tester.ensureVisible(find.text('Export trades (CSV)'));
+      await tester.tap(find.text('Export trades (CSV)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Connect to the internet to export the trades.'), findsOneWidget);
+      expect(repo.calls.where((c) => c.startsWith('csv:')), isEmpty);
+    });
+  });
+}

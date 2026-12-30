@@ -152,6 +152,11 @@ abstract final class AppRoutes {
   static const String strategyLab = '$signals/strategy-lab';
   static String backtestResult(String backtestId) => '$strategyLab/backtests/${_segment(backtestId)}';
 
+  /// MOBILE-14: مقارنة 2–6 اختبارات (`?ids=a,b,c` بترتيب الاختيار)
+  static const String backtestCompare = '$strategyLab/compare';
+  static String backtestCompareOf(List<String> ids) =>
+      Uri(path: backtestCompare, queryParameters: {'ids': ids.join(',')}).toString();
+
   /// R7d: إنشاء استراتيجية / تعديل قواعد استراتيجية للمستخدم
   static const String customStrategyNew = '$strategyLab/custom/new';
   static String customStrategyEdit(String strategyId) => '$strategyLab/custom/${_segment(strategyId)}/edit';
