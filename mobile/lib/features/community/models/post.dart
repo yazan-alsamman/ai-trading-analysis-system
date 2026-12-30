@@ -24,6 +24,10 @@ final class Post {
     this.symbol,
     this.locked = false,
     this.reportedByMe = false,
+    this.instrumentId,
+    this.visibility = PostVisibility.public,
+    this.canEdit = false,
+    this.editedAt,
   });
 
   final String id;
@@ -57,6 +61,24 @@ final class Post {
   /// بلّغت عنه بهالجلسة (محلي - `PostRead` ما فيه هالحقل)
   final bool reportedByMe;
 
+  /// `instrument.id` كما رجع (حتى لو برّا الكاتالوج) - التعديل بيقارن فيه
+  final String? instrumentId;
+
+  /// `visibility` كما رجعت
+  final PostVisibility visibility;
+
+  /// `can_edit` من الخادم (الكاتب خلال [kPostEditWindow]؛ الأدمن دايمًا)
+  final bool canEdit;
+
+  /// `edited_at` - في قيمة = "(edited)" جنب الوقت
+  final DateTime? editedAt;
+
+  bool get isEdited => editedAt != null;
+
+  /// "Edit" بالقائمة: منشورك، الخادم سامح، ولسّا ضمن أول 24 ساعة من النشر.
+  /// بعدها البند ما بيبيّن أبدًا (والخادم بيرجّع 403 لو وصل طلب).
+  bool canEditAt(DateTime now) => isOwn && canEdit && !locked && now.difference(createdAt) < kPostEditWindow;
+
   /// العنوان بينعرض لحاله إلا إذا النص بيبلّش فيه (منشور من التطبيق)
   bool get showsTitle {
     final t = title.trim();
@@ -65,7 +87,7 @@ final class Post {
     return !(firstLine == t || (t.endsWith('…') && firstLine.startsWith(t.substring(0, t.length - 1))));
   }
 
-  Post copyWith({int? likesCount, bool? likedByMe, int? commentsCount, bool? reportedByMe}) => Post(
+  Post copyWith({int? likesCount, bool? likedByMe, int? commentsCount, bool? reportedByMe, bool? canEdit}) => Post(
         id: id,
         authorId: authorId,
         authorName: authorName,
@@ -80,7 +102,34 @@ final class Post {
         isOwn: isOwn,
         locked: locked,
         reportedByMe: reportedByMe ?? this.reportedByMe,
+        instrumentId: instrumentId,
+        visibility: visibility,
+        canEdit: canEdit ?? this.canEdit,
+        editedAt: editedAt,
       );
+}
+
+/// التعديل: بس الحقول يلي تغيّرت (`PostUpdate` بالخادم بيقبل غياب أي حقل).
+/// [instrumentChanged] لأنو `instrument_id: null` = شيل الأداة (مسموح)، مش "ما تغيّر".
+@immutable
+final class PostChanges {
+  const PostChanges({this.title, this.body, this.instrumentChanged = false, this.instrumentId, this.visibility});
+
+  final String? title;
+  final String? body;
+  final bool instrumentChanged;
+  final String? instrumentId;
+  final PostVisibility? visibility;
+
+  bool get isEmpty => title == null && body == null && !instrumentChanged && visibility == null;
+
+  /// جسم الـ PATCH
+  Map<String, Object?> toJson() => {
+        if (title != null) 'title': title,
+        if (body != null) 'body': body,
+        if (instrumentChanged) 'instrument_id': instrumentId,
+        if (visibility != null) 'visibility': visibility!.api,
+      };
 }
 
 /// Markdown → نص عادي (بدون حزمة، بدون HTML، والروابط ما بتنضغط): الصورة →
@@ -113,6 +162,10 @@ enum PostVisibility {
   const PostVisibility(this.api);
 
   final String api;
+
+  /// قيمة مش معروفة = عام
+  static PostVisibility fromApi(String? value) =>
+      value == PostVisibility.subscribers.api ? PostVisibility.subscribers : PostVisibility.public;
 }
 
 /// سبب البلاغ - بينبعت كـ `reason` بـ `ReportCreate` (نص حر 3-500 حرف بالـ
@@ -136,6 +189,9 @@ typedef LikeState = ({bool liked, int likesCount});
 
 /// أطول منشور بالموبايل (الخادم بيقبل لحد 20000 - الموبايل للأفكار القصيرة)
 const int kPostMaxLength = 500;
+
+/// مدة تعديل الكاتب لمنشوره (`POST_EDIT_WINDOW_HOURS` بالخادم = 24)
+const Duration kPostEditWindow = Duration(hours: 24);
 
 /// أطول عنوان (`PostCreate.title`: 1-140، سطر واحد)
 const int kPostTitleMaxLength = 140;

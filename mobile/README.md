@@ -56,6 +56,6 @@ App id: `blog.triad.trading`
 - Push uses token methods that `firebase_messaging` 17 marks as deprecated. They are kept on purpose.
 - There is no iOS build yet.
 - The release signing key is not created yet.
-- New posts do not appear live (pull to refresh), and posts cannot be edited.
+- New posts do not appear live (pull to refresh).
 - Number fields accept Western digits (0-9) only.
 - Some accessibility gaps remain: a few text boxes are named only by their hint, some server errors show only as a short message at the bottom, and the price alert and risk sheets have no close button.

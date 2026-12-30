@@ -28,6 +28,7 @@ class PostCard extends ConsumerWidget {
     required this.onLike,
     required this.onComments,
     this.onSymbol,
+    this.onEdit,
     this.onDelete,
     this.onReport,
   });
@@ -36,6 +37,9 @@ class PostCard extends ConsumerWidget {
   final VoidCallback onLike;
   final VoidCallback onComments;
   final ValueChanged<String>? onSymbol;
+
+  /// null = مش منشورك. "Edit" بيبيّن بس خلال أول 24 ساعة ([Post.canEditAt])
+  final VoidCallback? onEdit;
 
   /// null = مش منشورك
   final VoidCallback? onDelete;
@@ -50,6 +54,7 @@ class PostCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final now = ref.watch(clockProvider).valueOrNull ?? DateTime.now();
     final author = post.isOwn ? l10n.commentAuthorYou : post.authorName;
+    final edit = post.canEditAt(now) ? onEdit : null;
 
     return Semantics(
       container: true,
@@ -96,17 +101,33 @@ class PostCard extends ConsumerWidget {
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              Text(relativeTime(l10n, post.createdAt, now), style: text.bodySmall),
+                              Text(
+                                post.isEdited
+                                    ? '${relativeTime(l10n, post.createdAt, now)} ${l10n.postEdited}'
+                                    : relativeTime(l10n, post.createdAt, now),
+                                style: text.bodySmall,
+                              ),
                             ],
                           ),
                         ),
-                        if (onDelete != null || onReport != null)
+                        if (edit != null || onDelete != null || onReport != null)
                           PopupMenuButton<VoidCallback>(
                             useRootNavigator: true,
                             tooltip: l10n.postOptions,
                             icon: Icon(Icons.more_vert_rounded, color: c.fg3),
                             onSelected: (action) => action(),
                             itemBuilder: (context) => [
+                              if (edit != null)
+                                PopupMenuItem(
+                                  value: edit,
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.edit_outlined, size: AppSizes.iconMd, color: c.fg2),
+                                      const SizedBox(width: AppSpacing.sm),
+                                      Flexible(child: Text(l10n.postEdit)),
+                                    ],
+                                  ),
+                                ),
                               if (onDelete case final delete?)
                                 PopupMenuItem(
                                   value: delete,

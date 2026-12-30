@@ -691,6 +691,16 @@ class AppLocalizations {
       'postRejected': 'This post can’t be shared as written. Check the text and links, then try again.',
       'postGone': 'This post no longer exists.',
       'postNotAllowed': 'You can’t do that with this post.',
+      'postEdit': 'Edit post',
+      'editPostTitle': 'Edit post',
+      'postSaveChanges': 'Save changes',
+      'postEdited': '(edited)',
+      'postEditSaved': 'Changes saved',
+      'postEditExpired': 'The editing period for this post has ended',
+      'postEditRejected': 'This change can’t be saved as written. Check the text and links, then try again.',
+      'postEditOffline': 'You’re offline. Your changes were not saved.',
+      'postDiscardEditsTitle': 'Discard changes?',
+      'postDiscardEditsBody': 'Your changes to this post will be lost.',
       'postsLoadMoreError': 'More posts could not be loaded.',
       'expertMarketForex': 'Forex',
       'expertMarketGold': 'Gold',
@@ -3190,6 +3200,16 @@ class AppLocalizations {
       'postRejected': 'لا يمكن نشر هذا المنشور كما هو. راجع النص والروابط ثم حاول مجددًا.',
       'postGone': 'لم يعد هذا المنشور موجودًا.',
       'postNotAllowed': 'لا يمكنك تنفيذ ذلك على هذا المنشور.',
+      'postEdit': 'تعديل',
+      'editPostTitle': 'تعديل المنشور',
+      'postSaveChanges': 'حفظ التعديلات',
+      'postEdited': '(مُعدَّل)',
+      'postEditSaved': 'تم حفظ التعديلات',
+      'postEditExpired': 'انتهت مدة التعديل المتاحة لهذا المنشور',
+      'postEditRejected': 'يتعذّر حفظ هذا التعديل كما هو. يُرجى مراجعة النص والروابط ثم المحاولة مجددًا.',
+      'postEditOffline': 'لا يوجد اتصال. لم تُحفَظ التعديلات.',
+      'postDiscardEditsTitle': 'تجاهل التعديلات؟',
+      'postDiscardEditsBody': 'ستُفقَد التعديلات التي أُجريت على هذا المنشور.',
       'postsLoadMoreError': 'تعذّر تحميل المزيد من المنشورات.',
       'expertMarketForex': 'فوركس',
       'expertMarketGold': 'ذهب',
@@ -5695,6 +5715,16 @@ class AppLocalizations {
   String get postRejected => _v('postRejected');
   String get postGone => _v('postGone');
   String get postNotAllowed => _v('postNotAllowed');
+  String get postEdit => _v('postEdit');
+  String get editPostTitle => _v('editPostTitle');
+  String get postSaveChanges => _v('postSaveChanges');
+  String get postEdited => _v('postEdited');
+  String get postEditSaved => _v('postEditSaved');
+  String get postEditExpired => _v('postEditExpired');
+  String get postEditRejected => _v('postEditRejected');
+  String get postEditOffline => _v('postEditOffline');
+  String get postDiscardEditsTitle => _v('postDiscardEditsTitle');
+  String get postDiscardEditsBody => _v('postDiscardEditsBody');
   String get postsLoadMoreError => _v('postsLoadMoreError');
   String get expertMarketForex => _v('expertMarketForex');
   String get expertMarketGold => _v('expertMarketGold');
