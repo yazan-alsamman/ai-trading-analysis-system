@@ -22,14 +22,19 @@ const String kNewsFallbackLanguage = 'en';
 /// - سحب للتحديث مرتين ورا بعض: نتيجة الطلب الأقدم بتنرمى (عدّاد أجيال).
 /// - R6a-news: صفحات ("Show more" → [loadMore])، بدون polling؛ طلب صفحة وحدة
 ///   بالمرة (ضغطة تانية وهو شغّال بتنتجاهل).
+///
+/// فلتر المصدر ([newsSourceFilterProvider]): تغييره بيعيد التحميل؛ القائمة
+/// المفلترة ما بتنحفظ بالكاش (كل المصادر بس).
 class NewsViewModel extends AsyncNotifier<NewsFeed> {
   var _generation = 0;
   bool _loadingMore = false;
+  String? _source;
 
   @override
   Future<NewsFeed> build() {
     final language = ref.watch(localeProvider.select((l) => l.languageCode));
     final repo = ref.watch(newsRepositoryProvider);
+    _source = ref.watch(newsSourceFilterProvider);
     // H5b: رجع الاتصال وإحنا على نسخة محفوظة أو حالة الـ offline → تحميل من
     // جديد (بالـ Low data mode بيستنّى لحد ما تبويب Community يبيّن)
     reloadWhenBackOnline(
@@ -51,7 +56,7 @@ class NewsViewModel extends AsyncNotifier<NewsFeed> {
 
   Future<NewsFeed> _load(String language) async {
     final repo = ref.read(newsRepositoryProvider);
-    final (page, served) = await _firstPage(repo, language);
+    final (page, served) = await _firstPage(repo, language, _source);
     return NewsFeed(
       articles: page.items,
       hasMore: page.hasMore,
@@ -62,17 +67,20 @@ class NewsViewModel extends AsyncNotifier<NewsFeed> {
 
   /// أول صفحة بلغة الواجهة؛ فاضية (أو بدون اتصال وما في نسخة محفوظة بهاللغة)
   /// ولغة غير الإنجليزي → الإنجليزي مرة وحدة
-  static Future<(NewsPage, String)> _firstPage(NewsRepository repo, String language) async {
+  static Future<(NewsPage, String)> _firstPage(NewsRepository repo, String language, String? source) async {
     if (language == kNewsFallbackLanguage) {
-      return (await repo.page(languageCode: language, offset: 0), language);
+      return (await repo.page(languageCode: language, offset: 0, source: source), language);
     }
     try {
-      final page = await repo.page(languageCode: language, offset: 0);
+      final page = await repo.page(languageCode: language, offset: 0, source: source);
       if (page.items.isNotEmpty) return (page, language);
     } on NoSavedDataException {
       // بدون اتصال وما في نسخة بلغة الواجهة: منجرّب الإنجليزي المحفوظ
     }
-    return (await repo.page(languageCode: kNewsFallbackLanguage, offset: 0), kNewsFallbackLanguage);
+    return (
+      await repo.page(languageCode: kNewsFallbackLanguage, offset: 0, source: source),
+      kNewsFallbackLanguage,
+    );
   }
 
   /// بدون اتصال (H5b، فوق الكاش) ما في شي يتحدّث: الشاشة بتقول ليش
@@ -98,7 +106,9 @@ class NewsViewModel extends AsyncNotifier<NewsFeed> {
     _loadingMore = true;
     final generation = _generation;
     try {
-      final page = await ref.read(newsRepositoryProvider).page(languageCode: feed.language, offset: feed.nextOffset);
+      final page = await ref
+          .read(newsRepositoryProvider)
+          .page(languageCode: feed.language, offset: feed.nextOffset, source: _source);
       final current = state.valueOrNull;
       if (generation != _generation || current == null) return;
       final ids = {for (final a in current.articles) a.id};
@@ -123,6 +133,15 @@ class NewsViewModel extends AsyncNotifier<NewsFeed> {
 }
 
 final newsViewModelProvider = AsyncNotifierProvider<NewsViewModel, NewsFeed>(NewsViewModel.new);
+
+/// فلتر المصدر بقائمة News: مفتاح المصدر (`SourceRead.key`)، null = كل
+/// المصادر. بالذاكرة لهالجلسة بس (ما بينحفظ على الجهاز).
+final newsSourceFilterProvider = StateProvider<String?>((ref) => null);
+
+/// المصادر المفعّلة لشرائح الفلتر. فشل أو فاضي = ما في شرائح (القائمة بتضل).
+final newsSourcesProvider = FutureProvider<List<NewsSourceOption>>(
+  (ref) => ref.watch(newsRepositoryProvider).sources(),
+);
 
 /// N1: مزاج السوق (24 ساعة) لحاله: القائمة ما بتستنّاه، وفشله بيخفي السطر
 /// بس (قبل كانت القائمة كلها بتستنّى `/news/sentiment` وبتفشل معه). بيتحدّث

@@ -19,6 +19,16 @@ class FakeNewsRepository implements NewsRepository {
   /// اللغات يلي طلبتها الاختبارات (`page`)
   final requestedLanguages = <String>[];
 
+  /// فلتر المصدر بكل طلب `page` (null = كل المصادر)
+  final requestedSources = <String?>[];
+
+  /// جواب `sources()`؛ [sourcesError] مش null = بيفشل
+  List<NewsSourceOption> sourceOptions = const [
+    NewsSourceOption(key: 'forexlive', name: 'ForexLive'),
+    NewsSourceOption(key: 'kitco news', name: 'Kitco News'),
+  ];
+  Object? sourcesError;
+
   /// تعليقات المستخدم لكل خبر (الأحدث أول)
   final Map<String, List<Map<String, Object?>>> _own = {};
 
@@ -77,10 +87,19 @@ class FakeNewsRepository implements NewsRepository {
 
   /// كل الأخبار بصفحة وحدة
   @override
-  Future<NewsPage> page({required String languageCode, required int offset}) async {
+  Future<NewsPage> page({required String languageCode, required int offset, String? source}) async {
     requestedLanguages.add(languageCode);
-    final items = offset > 0 ? const <NewsArticle>[] : await _list(languageCode);
+    requestedSources.add(source);
+    final all = offset > 0 ? const <NewsArticle>[] : await _list(languageCode);
+    final items = source == null ? all : [for (final a in all) if (a.source.toLowerCase() == source) a];
     return NewsPage(items: items, hasMore: false, nextOffset: items.length);
+  }
+
+  @override
+  Future<List<NewsSourceOption>> sources() async {
+    await _wait();
+    if (sourcesError case final error?) throw error;
+    return sourceOptions;
   }
 
   @override

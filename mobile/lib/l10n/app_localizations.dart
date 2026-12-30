@@ -476,6 +476,24 @@ class AppLocalizations {
       'sentimentNote': 'The tone tag is a model’s reading of the text, not a price forecast.',
       'newsEmpty': 'No news right now',
       'newsEmptyBody': 'Pull down to check again.',
+      'newsAllSources': 'All sources',
+      'newsSourcesFilter': 'News source',
+      'newsSourceEmpty': 'No news from this source right now. Choose another source or pull down to check again.',
+      'headlineTitle': 'Headline impact on gold',
+      'headlineHint': 'Paste one or more headlines to see their likely impact on gold',
+      'headlineFieldLabel': 'Headlines, one per line',
+      'headlineCounter': 'Headlines: {count}/{max}',
+      'headlineTooMany': 'Up to {max} headlines at a time.',
+      'headlineTooLong': 'Line {line} is longer than {max} characters.',
+      'headlineCheck': 'Check impact',
+      'headlineClear': 'Clear',
+      'headlinePositive': 'Positive for gold',
+      'headlineNegative': 'Negative for gold',
+      'headlineNeutral': 'Neutral',
+      'headlineModel': 'Model: {model}',
+      'headlineModelNote': 'Estimate from a language model, not investment advice.',
+      'headlineUnavailable': 'Headline check isn\'t available right now.',
+      'headlineResults': 'Results',
       'newsLoadError': 'News could not be loaded.',
       'newsNotFound': 'This story is no longer available.',
       'comments': 'Comments',
@@ -2975,6 +2993,24 @@ class AppLocalizations {
       'sentimentNote': 'وسم النبرة قراءة نموذج للنص، وليس توقعًا للسعر.',
       'newsEmpty': 'لا توجد أخبار حاليًا',
       'newsEmptyBody': 'اسحب للأسفل للتحقق مجددًا.',
+      'newsAllSources': 'كل المصادر',
+      'newsSourcesFilter': 'مصدر الأخبار',
+      'newsSourceEmpty': 'لا توجد أخبار من هذا المصدر حاليًا. يُرجى اختيار مصدر آخر أو السحب للأسفل للتحقق مجددًا.',
+      'headlineTitle': 'أثر عنوان على الذهب',
+      'headlineHint': 'الصق عنوانًا أو أكثر لمعرفة أثره المحتمل على الذهب',
+      'headlineFieldLabel': 'العناوين، عنوان واحد في كل سطر',
+      'headlineCounter': 'العناوين: {count}/{max}',
+      'headlineTooMany': 'الحد الأقصى {max} عنوانًا في كل مرة.',
+      'headlineTooLong': 'السطر {line} أطول من الحد المسموح ({max} حرف).',
+      'headlineCheck': 'فحص الأثر',
+      'headlineClear': 'مسح',
+      'headlinePositive': 'إيجابي للذهب',
+      'headlineNegative': 'سلبي للذهب',
+      'headlineNeutral': 'محايد',
+      'headlineModel': 'النموذج: {model}',
+      'headlineModelNote': 'تقدير من نموذج لغوي، وليس نصيحة استثمارية.',
+      'headlineUnavailable': 'فحص العناوين غير متاح حاليًا.',
+      'headlineResults': 'النتائج',
       'newsLoadError': 'تعذّر تحميل الأخبار.',
       'newsNotFound': 'هذا الخبر لم يعد متاحًا.',
       'comments': 'التعليقات',
@@ -5478,6 +5514,24 @@ class AppLocalizations {
   String get sentimentNote => _v('sentimentNote');
   String get newsEmpty => _v('newsEmpty');
   String get newsEmptyBody => _v('newsEmptyBody');
+  String get newsAllSources => _v('newsAllSources');
+  String get newsSourcesFilter => _v('newsSourcesFilter');
+  String get newsSourceEmpty => _v('newsSourceEmpty');
+  String get headlineTitle => _v('headlineTitle');
+  String get headlineHint => _v('headlineHint');
+  String get headlineFieldLabel => _v('headlineFieldLabel');
+  String headlineCounter(String count, String max) => _f('headlineCounter', {'count': count, 'max': max});
+  String headlineTooMany(String max) => _f('headlineTooMany', {'max': max});
+  String headlineTooLong(String line, String max) => _f('headlineTooLong', {'line': line, 'max': max});
+  String get headlineCheck => _v('headlineCheck');
+  String get headlineClear => _v('headlineClear');
+  String get headlinePositive => _v('headlinePositive');
+  String get headlineNegative => _v('headlineNegative');
+  String get headlineNeutral => _v('headlineNeutral');
+  String headlineModel(String model) => _f('headlineModel', {'model': model});
+  String get headlineModelNote => _v('headlineModelNote');
+  String get headlineUnavailable => _v('headlineUnavailable');
+  String get headlineResults => _v('headlineResults');
   String get newsLoadError => _v('newsLoadError');
   String get newsNotFound => _v('newsNotFound');
   String get comments => _v('comments');

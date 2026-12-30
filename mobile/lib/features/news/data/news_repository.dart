@@ -82,6 +82,21 @@ CommentsPage parseCommentsPage(Object? raw, {required int requestedOffset}) {
   );
 }
 
+/// `list[SourceRead]` → المصادر المفعّلة بس (`is_active`)، بترتيب الخادم.
+/// عنصر بلا `key` أو `name` بينرمى، والمفتاح المكرّر كمان. جسم مش قائمة →
+/// [FormatException] (خطأ خادم).
+List<NewsSourceOption> parseNewsSources(Object? raw) {
+  if (raw is! List) throw const FormatException('Not a list');
+  final seen = <String>{};
+  return [
+    for (final item in raw)
+      if (Json.from(item) case final json?)
+        if ((json.string('key')?.trim(), json.string('name')?.trim(), json.boolean('is_active'))
+            case (final key?, final name?, true) when key.isNotEmpty && name.isNotEmpty && seen.add(key))
+          NewsSourceOption(key: key, name: name),
+  ];
+}
+
 /// `SentimentAggregate.overall` → domain (null لو ناقص أو غير منطقي)
 MarketMood? marketMoodFromJson(Json json) {
   final overall = json.object('overall');
@@ -105,8 +120,12 @@ MarketMood? marketMoodFromJson(Json json) {
 /// `/news`, `/news/{id}`, `/news/sentiment`؛ التعليقات: [ThreadedCommentsSource]
 /// - `/news/{id}/comments`). الاختبارات: `test/helpers/fake_news_repository.dart`.
 abstract interface class NewsRepository implements ThreadedCommentsSource {
-  /// صفحة من الأخبار بلغة [languageCode] (الأحدث أول)
-  Future<NewsPage> page({required String languageCode, required int offset});
+  /// صفحة من الأخبار بلغة [languageCode] (الأحدث أول). [source] = مفتاح
+  /// مصدر واحد (`GET /news?source=`)، null = كل المصادر
+  Future<NewsPage> page({required String languageCode, required int offset, String? source});
+
+  /// المصادر المفعّلة (`GET /news/sources`) لفلتر القائمة
+  Future<List<NewsSourceOption>> sources();
 
   /// خبر واحد - null = مش موجود (404)
   Future<NewsArticle?> article(String id, {required String languageCode});
@@ -152,7 +171,8 @@ final newsSavedAtProvider = Provider.family<DateTime?, String>((ref, key) {
 // docs/news-comments.md؛ بيربحوا على BACKEND_GUIDE)
 // ═══════════════════════════════════════════════════════════
 //
-//   GET    /news?language=&limit=&offset=       → Page[ArticleRead]، الأحدث أول
+//   GET    /news?language=&limit=&offset=&source=  → Page[ArticleRead]، الأحدث أول
+//   GET    /news/sources                        → list[SourceRead] (الفلتر: المفعّلة بس)
 //   GET    /news/{id}                           → ArticleRead (404 = مش موجود)
 //   GET    /news/sentiment?window=24h           → SentimentAggregate
 //   GET    /news/{id}/comments?limit=&offset=   → Page[NewsCommentRead] (الأحدث أول، مع الردود)
@@ -184,14 +204,31 @@ class ApiNewsRepository implements NewsRepository {
   int get maxCommentLength => 2000;
 
   @override
-  Future<NewsPage> page({required String languageCode, required int offset}) {
+  Future<NewsPage> page({required String languageCode, required int offset, String? source}) {
     final from = offset < 0 ? 0 : offset;
     return _client.get<NewsPage>(
       '/news',
-      query: {'language': languageCode, 'limit': pageSize, 'offset': from},
+      query: {
+        'language': languageCode,
+        'limit': pageSize,
+        'offset': from,
+        if (source != null && source.isNotEmpty) 'source': source,
+      },
       decode: (raw) => parseNewsPage(raw, requestedOffset: from),
     );
   }
+
+  @override
+  Future<List<NewsSourceOption>> sources() => _client.get<List<NewsSourceOption>>(
+        '/news/sources',
+        decode: (raw) {
+          try {
+            return parseNewsSources(raw);
+          } on FormatException {
+            throw const ApiException(ApiErrorKind.server, message: 'Sources response not a list');
+          }
+        },
+      );
 
   /// 404 (أو معرّف مش UUID: 422) = مش موجود
   @override

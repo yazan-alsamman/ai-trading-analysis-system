@@ -13,9 +13,11 @@ import '../../apex/view_models/apex_providers.dart';
 import '../models/assistant_models.dart';
 import '../view_models/assistant_view_model.dart';
 import '../view_models/chart_quota_view_model.dart';
+import '../view_models/headline_check_view_model.dart';
 import '../widgets/chart_analyze_panel.dart';
 import '../widgets/chat_messages.dart';
 import '../widgets/context_chip.dart';
+import '../widgets/headline_check_card.dart';
 import '../widgets/quota_line.dart';
 
 /// R7b2: كم بيضل "Conversation will be cleared" + Undo قبل ما تنمسح المحادثة
@@ -141,6 +143,8 @@ class _EmptyState extends ConsumerWidget {
       padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
       children: [
         const ChartAnalyzePanel(),
+        // أدوات المساعد: كرت لكل أداة، مرة وحدة (503 = كرت العناوين بيختفي مع مسافته)
+        const _HeadlineCheckSlot(child: HeadlineCheckCard()),
         const SizedBox(height: AppSpacing.lg),
         Text(l10n.chartOrAsk, style: text.labelLarge!.copyWith(color: c.fg2)),
         const SizedBox(height: AppSpacing.sm),
@@ -228,6 +232,19 @@ class _EmptyState extends ConsumerWidget {
         ],
       ],
     );
+  }
+}
+
+/// كرت أداة تحت كرت تحليل الشارت، مع مسافة فوقه بس لما الأداة متاحة
+class _HeadlineCheckSlot extends ConsumerWidget {
+  const _HeadlineCheckSlot({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(headlineCheckAvailableProvider)) return const SizedBox.shrink();
+    return Padding(padding: const EdgeInsets.only(top: AppSpacing.md), child: child);
   }
 }
 

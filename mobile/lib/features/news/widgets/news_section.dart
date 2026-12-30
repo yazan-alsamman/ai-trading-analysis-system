@@ -69,6 +69,15 @@ class NewsSection extends ConsumerWidget {
     final language = feed.valueOrNull?.language ?? Localizations.localeOf(context).languageCode;
     final savedAt = ref.watch(newsSavedAtProvider(CachingNewsRepository.articlesKey(language)));
     final padding = EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xxl);
+    final filtered = ref.watch(newsSourceFilterProvider) != null;
+    // المصدر المختار ما عاد مفعّل (أو ما عاد موجود) → كل المصادر
+    ref.listen(newsSourcesProvider, (_, next) {
+      final selected = ref.read(newsSourceFilterProvider);
+      final options = next.valueOrNull;
+      if (selected != null && options != null && !options.any((o) => o.key == selected)) {
+        ref.read(newsSourceFilterProvider.notifier).state = null;
+      }
+    });
 
     Widget refreshable(Widget list) => RefreshIndicator(
           color: context.colors.accent,
@@ -86,6 +95,7 @@ class NewsSection extends ConsumerWidget {
     return feed.when(
       skipLoadingOnRefresh: true,
       loading: () => scroll([
+        const NewsSourceChips(),
         const LoadingRegion(child: Skeleton(height: AppSpacing.huge, radius: AppRadii.card)),
         for (var i = 0; i < 3; i++) ...[
           const SizedBox(height: AppSpacing.md),
@@ -94,6 +104,7 @@ class NewsSection extends ConsumerWidget {
       ]),
       // H5b: بدون اتصال وما في أخبار محفوظة → السبب (بتتحمّل لحالها لما يرجع الاتصال)
       error: (error, __) => scroll([
+        const NewsSourceChips(),
         if (error is NoSavedDataException)
           EmptyState(
             illustrated: true,
@@ -107,14 +118,18 @@ class NewsSection extends ConsumerWidget {
             onRetry: () {
               ref.invalidate(newsViewModelProvider);
               ref.invalidate(newsMoodProvider);
+              ref.invalidate(newsSourcesProvider);
             },
           ),
       ]),
       data: (data) {
         if (data.articles.isEmpty) {
           return scroll([
+            const NewsSourceChips(),
             SavedDataStatus(updatedAt: savedAt),
-            EmptyState(icon: Icons.newspaper_rounded, title: l10n.newsEmpty, message: l10n.newsEmptyBody),
+            filtered
+                ? EmptyState(icon: Icons.newspaper_rounded, title: l10n.newsEmpty, message: l10n.newsSourceEmpty)
+                : EmptyState(icon: Icons.newspaper_rounded, title: l10n.newsEmpty, message: l10n.newsEmptyBody),
           ]);
         }
         final articles = data.articles;
@@ -135,6 +150,7 @@ class NewsSection extends ConsumerWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const NewsSourceChips(),
                   // H5b: أخبار محفوظة (بدون اتصال / المصدر فشل) → الشارة + "Last updated"
                   SavedDataStatus(updatedAt: savedAt),
                   const _Mood(),
@@ -164,6 +180,57 @@ class NewsSection extends ConsumerWidget {
           },
         ));
       },
+    );
+  }
+}
+
+/// شرائح فلتر المصدر: "All sources" + مصدر لكل مصدر مفعّل (الاسم كما رجع من
+/// الخادم). نفس شكل فلاتر الإشعارات (سكرول أفقي حتى بالخط الكبير). المصادر
+/// لسّا عم تتحمّل، فشلت، أو مصدر واحد بس → ولا شي.
+class NewsSourceChips extends ConsumerWidget {
+  const NewsSourceChips({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final sources = ref.watch(newsSourcesProvider).valueOrNull ?? const <NewsSourceOption>[];
+    final selected = ref.watch(newsSourceFilterProvider);
+    if (sources.length < 2 && selected == null) return const SizedBox.shrink();
+    final options = <(String?, String)>[
+      (null, l10n.newsAllSources),
+      for (final s in sources) (s.key, s.name),
+    ];
+    void select(String? key) {
+      if (selected == key) return;
+      AppHaptics.selection();
+      ref.read(newsSourceFilterProvider.notifier).state = key;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      child: Semantics(
+        container: true,
+        label: l10n.newsSourcesFilter,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          child: Row(
+            children: [
+              for (final (i, (key, label)) in options.indexed) ...[
+                if (i > 0) const SizedBox(width: AppSpacing.xs),
+                ChoiceChip(
+                  key: ValueKey<String>('news-source-${key ?? '*'}'),
+                  label: Text(label),
+                  selected: selected == key,
+                  showCheckmark: false,
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  onSelected: (_) => select(key),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
