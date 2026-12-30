@@ -114,4 +114,18 @@ final class FakeCoachServer implements CoachRepository {
 
   @override
   Future<CoachSession> abandon(String id) => _act();
+
+  /// `POST .../report`: [rewritten] (إذا مش null) بيصير الجلسة الحالية
+  CoachSession? rewritten;
+  int reportCalls = 0;
+  Completer<void>? reportHold;
+
+  @override
+  Future<CoachSession> regenerateReport(String id) async {
+    reportCalls++;
+    if (reportHold case final h?) await h.future;
+    if (actionError case final e?) throw e;
+    if (rewritten case final r?) current = r;
+    return _session();
+  }
 }

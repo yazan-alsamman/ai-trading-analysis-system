@@ -11,6 +11,7 @@ import '../../../core/widgets/markdown_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/coach_models.dart';
 import '../data/coach_repository.dart';
+import '../data/coach_session_controller.dart';
 import 'coach_format.dart';
 
 /// نتيجة جلسة منتهية: الدرجة من 100 والتقدير، المحاور الأربعة، تقرير المدرّب
@@ -39,6 +40,31 @@ Widget _markdown(String text, TextStyle? style) {
 
 class _CoachReportViewState extends ConsumerState<CoachReportView> {
   bool _restarting = false;
+  bool _rewriting = false;
+
+  /// "إعادة كتابة التقرير" (التقرير من القالب بس): الجلسة الجديدة بتوصل من
+  /// [CoachSessionController]؛ لسّا قالب = النموذج ما ردّ (سطر هادي).
+  Future<void> _rewrite() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final id = widget.session.id;
+    setState(() => _rewriting = true);
+    final error = await ref
+        .read(coachSessionControllerProvider(id).notifier)
+        .run((repo, id) => repo.regenerateReport(id));
+    if (!mounted) return;
+    setState(() => _rewriting = false);
+    final report = ref.read(coachSessionControllerProvider(id)).valueOrNull?.session.report;
+    final message = error != null
+        ? coachReportErrorText(l10n, error)
+        : (report != null && !report.fromModel)
+            ? l10n.coachReportStillTemplate
+            : null;
+    if (message == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
 
   Future<void> _again() async {
     final l10n = AppLocalizations.of(context)!;
@@ -184,6 +210,16 @@ class _CoachReportViewState extends ConsumerState<CoachReportView> {
               ].join(' · '),
               style: context.textTheme.labelSmall!.copyWith(color: c.fg3),
             ),
+            if (!report.fromModel) ...[
+              const SizedBox(height: AppSpacing.sm),
+              AppButton.secondary(
+                label: l10n.coachReportRewrite,
+                icon: Icons.auto_awesome_outlined,
+                expand: true,
+                loading: _rewriting,
+                onPressed: _rewriting ? null : _rewrite,
+              ),
+            ],
           ]),
           if (report.strengths.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),

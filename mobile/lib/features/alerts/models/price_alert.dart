@@ -96,6 +96,7 @@ final class PriceAlert {
     this.armed = true,
     this.remote = false,
     this.windowMinutes,
+    this.cooldownMinutes,
   });
 
   final String id;
@@ -125,6 +126,10 @@ final class PriceAlert {
 
   /// `change_pct` بس: النافذة بالدقايق (تنبيه انعمل من الويب)
   final int? windowMinutes;
+
+  /// `repeat: every` (تنبيه انعمل من الويب): الدقايق بين مرّة ومرّة. null =
+  /// `repeat: once` (كل تنبيهات التطبيق)
+  final int? cooldownMinutes;
 
   bool get isActive => status == AlertStatus.active;
 
@@ -177,6 +182,7 @@ final class PriceAlert {
         armed: armed ?? this.armed,
         remote: remote,
         windowMinutes: windowMinutes,
+        cooldownMinutes: cooldownMinutes,
       );
 
   @override
@@ -194,11 +200,13 @@ final class PriceAlert {
       other.triggeredPrice == triggeredPrice &&
       other.armed == armed &&
       other.remote == remote &&
-      other.windowMinutes == windowMinutes;
+      other.windowMinutes == windowMinutes &&
+      other.cooldownMinutes == cooldownMinutes;
 
   @override
   int get hashCode => Object.hash(
-      id, symbol, condition, value, status, note, createdAt, expiresAt, lastTriggeredAt, triggeredPrice, armed, remote, windowMinutes);
+      id, symbol, condition, value, status, note, createdAt, expiresAt, lastTriggeredAt, triggeredPrice, armed, remote,
+      windowMinutes, cooldownMinutes);
 }
 
 /// القسمين بالقائمة: "Active" (نشطة + موقوفة، الأحدث إنشاءً أول) و "History"
@@ -358,3 +366,10 @@ AlertValueError? validateAlertValue(String text, {required double current, requi
   }
   return null;
 }
+
+/// Undo بعد الحذف: الخادم ما عندو restore، فالتنبيه بينعمل من جديد بنفس الحقول
+/// (`POST`، ومعه `PATCH is_active=false` إذا كان موقوف). بينفع بس لتنبيه Active
+/// أو Paused ما انتهت مدته؛ يلي اشتغل أو انتهى ما بيرجع متل ما كان.
+bool alertRecreatable(PriceAlert alert, DateTime now) =>
+    (alert.status == AlertStatus.active || alert.status == AlertStatus.paused) &&
+    (alert.expiresAt == null || alert.expiresAt!.isAfter(now));

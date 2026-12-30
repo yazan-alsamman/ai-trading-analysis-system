@@ -16,7 +16,10 @@ import 'alerts_repository.dart';
 //   GET    /me/price-alerts/history?limit=     → Page[PriceAlertTrigger] (السعر يلي اشتغل عليه)
 // الخادم بيفحص الأسعار (شموع 1m مسكّرة) وبينهي المدة وبيعمل إشعار `price_alert`؛
 // التطبيق ما بيشغّل ولا بينهي تنبيه خادم أبدًا. الحد: trader 20 نشط. ما في
-// restore: الحذف بيتأجّل لحد ما تتسكّر الـ snackbar (DeferredCommits).
+// restore route: الحذف بينبعت فورًا، والـ Undo بيعمل التنبيه من جديد
+// (`POST` بنفس الحقول + `PATCH is_active=false` إذا كان موقوف). يلي اشتغل أو
+// انتهى ما بيرجع ([alertRecreatable]).
+
 
 /// `PriceAlertRead` / `PriceAlertCreated` → domain ([PriceAlert.remote] = true).
 ///
@@ -60,6 +63,7 @@ PriceAlert? remoteAlertFromJson(Json json, {required DateTime now, Map<String, d
     triggeredPrice: status == AlertStatus.triggered ? triggerPrices[id] : null,
     remote: true,
     windowMinutes: condition == AlertCondition.changePct ? json.integer('window_minutes') : null,
+    cooldownMinutes: repeatsEvery ? json.integer('cooldown_minutes') : null,
   );
 }
 
@@ -107,8 +111,9 @@ class ApiAlertsRepository implements AlertsRepository {
     return alert;
   }
 
+  /// الحذف فوري: الـ Undo بيعمل التنبيه من جديد ([restore])
   @override
-  bool restorable(String id) => false;
+  bool restorable(String id) => true;
 
   /// كل الصفحات (الحد 20 نشط للـ trader، بس المطفية كمان بترجع) + السجل
   @override
@@ -167,7 +172,32 @@ class ApiAlertsRepository implements AlertsRepository {
     return _known.remove(id);
   }
 
-  /// ما في route: الحذف بيتأجّل (Undo بيلغيه قبل ما ينبعت)
+  /// Undo: ما في restore route، فـ `POST /me/price-alerts` بنفس الحقول (الشرط،
+  /// القيمة، النافذة، التكرار، الملاحظة، الانتهاء)، وبعدها `PATCH is_active=false`
+  /// إذا كان موقوف. المعرّف ووقت الإنشاء بيكونوا جداد (من الخادم). [AlertNotRecreatable]
+  /// = اشتغل أو انتهى (ما بينعمل شي).
   @override
-  Future<PriceAlert> restore(PriceAlert alert) async => throw UnsupportedError('The server has no restore route');
+  Future<PriceAlert> restore(PriceAlert alert) async {
+    if (!alertRecreatable(alert, _now)) throw const AlertNotRecreatable();
+    final id = await _instrumentId(alert.symbol);
+    if (id == null) throw StateError('${alert.symbol} is not a real instrument');
+    final body = {
+      ...PriceAlertDto.createBody(
+        AlertDraft(
+          symbol: alert.symbol,
+          condition: alert.condition,
+          value: alert.value,
+          note: alert.note,
+          expiresAt: alert.expiresAt,
+        ),
+        instrumentId: id,
+      ),
+      if (alert.condition == AlertCondition.changePct && alert.windowMinutes != null)
+        'window_minutes': alert.windowMinutes,
+      if (alert.cooldownMinutes != null) ...{'repeat': 'every', 'cooldown_minutes': alert.cooldownMinutes},
+    };
+    final created = await _client.post('/me/price-alerts', body: body, decode: _decode);
+    if (alert.status != AlertStatus.paused) return created;
+    return setActive(created.id, active: false);
+  }
 }

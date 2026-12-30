@@ -156,8 +156,8 @@ class AlertRow extends ConsumerWidget {
       messenger.hideCurrentSnackBar();
       final snack = messenger.showSnackBar(SnackBar(
         content: Text(l10n.alertDeleted),
-        // بيرجع بحالته المحفوظة (اشتغل / انتهى / موقوف...)، مش Active جديد
-        action: SnackBarAction(label: l10n.undo, onPressed: () => vm.undoRemove(removed)),
+        // بيرجع بنفس حقوله وحالته (Active / موقوف)؛ يلي اشتغل أو انتهى ما بيرجع
+        action: SnackBarAction(label: l10n.undo, onPressed: () => _undo(messenger, l10n, vm, removed)),
       ));
       // R6a: تنبيه خادم: بدون Undo → الـ DELETE هلق (المحلي: ما في شي مأجّل)
       snack.closed.then((reason) async {
@@ -173,6 +173,26 @@ class AlertRow extends ConsumerWidget {
     } catch (error) {
       if (context.mounted) _failed(context, error);
     }
+  }
+
+  /// Undo: الخادم ما عندو restore، فالتنبيه بينعمل من جديد. ما رجع متل ما
+  /// كان (اشتغل / انتهى) أو الطلب فشل → سطر بالـ snackbar
+  static Future<void> _undo(
+    ScaffoldMessengerState messenger,
+    AppLocalizations l10n,
+    AlertsViewModel vm,
+    PriceAlert removed,
+  ) async {
+    String? message;
+    try {
+      if (!await vm.undoRemove(removed)) message = l10n.alertRestoreInexact;
+    } catch (error) {
+      message = alertErrorText(l10n, error, fallback: l10n.alertActionFailed);
+    }
+    if (message == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _setAgain(BuildContext context, WidgetRef ref) async {

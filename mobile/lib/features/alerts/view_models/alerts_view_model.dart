@@ -172,16 +172,23 @@ class AlertsViewModel extends AsyncNotifier<List<PriceAlert>> {
   /// R6a: الشاشة انسكّرت / التطبيق بالخلفية → كل حذف مأجّل بينبعت
   Future<void> commitPendingRemovals() => _pendingDeletes.commitAll();
 
-  Future<void> undoRemove(PriceAlert alert) async {
-    // R6a: لسّا ما انبعت → ما انحذف شي، الصف بيرجع بس
+  /// Undo. true = رجع متل ما كان؛ false = اشتغل أو انتهى، ما رجع شي (الشاشة
+  /// بتقول "تعذّرت استعادة التنبيه كما كان"). فشل الطلب بيوصل للمنادي.
+  Future<bool> undoRemove(PriceAlert alert) async {
+    // لسّا ما انبعت → ما انحذف شي، الصف بيرجع بس
     if (_pendingDeletes.cancel(alert.id)) {
       _insert(alert);
-      return;
+      return true;
     }
-    // تنبيه خادم انحذف فعلًا: ما في استرجاع (ولا منعيد إنشاءه)
-    if (alert.remote) return;
-    final restored = await _serial(() => _repo.restore(alert));
-    _insert(restored);
+    if (!alertRecreatable(alert, _now())) return false;
+    _requireOnline(remote: alert.remote);
+    try {
+      final restored = await _serial(() => _repo.restore(alert));
+      _insert(restored);
+      return true;
+    } on AlertNotRecreatable {
+      return false;
+    }
   }
 
   Future<void> setActive(String id, {required bool active}) async {

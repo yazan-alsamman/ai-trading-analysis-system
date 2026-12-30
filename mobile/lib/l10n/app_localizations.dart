@@ -289,6 +289,7 @@ class AppLocalizations {
       'alertResume': 'Resume',
       'alertDelete': 'Delete',
       'alertDeleted': 'Alert deleted',
+      'alertRestoreInexact': 'Couldn\'t restore the alert as it was.',
       'alertActionFailed': 'That did not work. Try again.',
       'undo': 'Undo',
       'alertRowRises': 'Rises to {price}',
@@ -590,6 +591,11 @@ class AppLocalizations {
       'chartStored': 'Same image within 24 hours: saved result, not counted',
       'chartResultTitle': 'Chart analysis',
       'chartViewAnalysis': 'View analysis',
+      'chartMore': 'More options',
+      'chartDelete': 'Delete',
+      'chartDeleteTitle': 'Delete this analysis?',
+      'chartDeleteBody': 'This can\'t be undone.',
+      'chartDeleted': 'Analysis deleted.',
       'chartAnalysedAt': 'Analysed {time}',
       'chartActionWait': 'Wait',
       'chartIdeaTitle': 'The AI’s idea',
@@ -1245,6 +1251,9 @@ class AppLocalizations {
       'coachReport': 'Coach’s report',
       'coachReportByModel': 'Written by the AI model from your score.',
       'coachReportByTemplate': 'Written from your score (template).',
+      'coachReportRewrite': 'Write the report again',
+      'coachReportStillTemplate': 'The AI model didn\'t answer, so the report still comes from the template. Try again later.',
+      'coachReportLimited': 'The report can\'t be rewritten right now. Please try again in a little while.',
       'coachStrengths': 'What went well',
       'coachMistakes': 'What to fix',
       'coachDrills': 'Practice next',
@@ -2788,6 +2797,7 @@ class AppLocalizations {
       'alertResume': 'استئناف',
       'alertDelete': 'حذف',
       'alertDeleted': 'تم حذف التنبيه',
+      'alertRestoreInexact': 'تعذّرت استعادة التنبيه كما كان.',
       'alertActionFailed': 'لم تنجح العملية. حاول مجددًا.',
       'undo': 'تراجع',
       'alertRowRises': 'يرتفع إلى {price}',
@@ -3089,6 +3099,11 @@ class AppLocalizations {
       'chartStored': 'الصورة نفسها خلال 24 ساعة: نتيجة محفوظة لم تُحتسب',
       'chartResultTitle': 'تحليل الرسم',
       'chartViewAnalysis': 'عرض التحليل',
+      'chartMore': 'خيارات إضافية',
+      'chartDelete': 'حذف',
+      'chartDeleteTitle': 'حذف هذا التحليل؟',
+      'chartDeleteBody': 'لا يمكن التراجع.',
+      'chartDeleted': 'تم حذف التحليل.',
       'chartAnalysedAt': 'حُلّل {time}',
       'chartActionWait': 'انتظار',
       'chartIdeaTitle': 'فكرة الذكاء الاصطناعي',
@@ -3744,6 +3759,9 @@ class AppLocalizations {
       'coachReport': 'تقرير المدرّب',
       'coachReportByModel': 'كتبه نموذج الذكاء الاصطناعي من درجتك.',
       'coachReportByTemplate': 'مكتوب من درجتك (قالب).',
+      'coachReportRewrite': 'إعادة كتابة التقرير',
+      'coachReportStillTemplate': 'لم يستجب النموذج، لذا ما زال التقرير مكتوبًا من القالب. يُرجى المحاولة لاحقًا.',
+      'coachReportLimited': 'تعذّرت إعادة كتابة التقرير الآن. يُرجى المحاولة بعد قليل.',
       'coachStrengths': 'شو مشي منيح',
       'coachMistakes': 'شو لازم تصلّح',
       'coachDrills': 'تمارين للمرة الجاية',
@@ -5285,6 +5303,7 @@ class AppLocalizations {
   String get alertResume => _v('alertResume');
   String get alertDelete => _v('alertDelete');
   String get alertDeleted => _v('alertDeleted');
+  String get alertRestoreInexact => _v('alertRestoreInexact');
   String get alertActionFailed => _v('alertActionFailed');
   String get undo => _v('undo');
   String alertRowRises(String price) => _f('alertRowRises', {'price': price});
@@ -5595,6 +5614,11 @@ class AppLocalizations {
   String get chartStored => _v('chartStored');
   String get chartResultTitle => _v('chartResultTitle');
   String get chartViewAnalysis => _v('chartViewAnalysis');
+  String get chartMore => _v('chartMore');
+  String get chartDelete => _v('chartDelete');
+  String get chartDeleteTitle => _v('chartDeleteTitle');
+  String get chartDeleteBody => _v('chartDeleteBody');
+  String get chartDeleted => _v('chartDeleted');
   String chartAnalysedAt(String time) => _f('chartAnalysedAt', {'time': time});
   String get chartActionWait => _v('chartActionWait');
   String get chartIdeaTitle => _v('chartIdeaTitle');
@@ -6284,6 +6308,9 @@ class AppLocalizations {
   String get coachReport => _v('coachReport');
   String get coachReportByModel => _v('coachReportByModel');
   String get coachReportByTemplate => _v('coachReportByTemplate');
+  String get coachReportRewrite => _v('coachReportRewrite');
+  String get coachReportStillTemplate => _v('coachReportStillTemplate');
+  String get coachReportLimited => _v('coachReportLimited');
   String get coachStrengths => _v('coachStrengths');
   String get coachMistakes => _v('coachMistakes');
   String get coachDrills => _v('coachDrills');

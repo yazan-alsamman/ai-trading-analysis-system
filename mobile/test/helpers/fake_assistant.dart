@@ -234,6 +234,17 @@ final class FakeChartAnalysisRepository implements ChartAnalysisRepository {
     return q;
   }
 
+  /// `DELETE /{id}`: المعرّفات يلي انحذفت؛ [deleteError] مش null = بيفشل
+  final List<String> deleted = [];
+  Object? deleteError;
+
+  @override
+  Future<void> delete(String id) async {
+    if (deleteError case final error?) throw error;
+    deleted.add(id);
+    stored.remove(id);
+  }
+
   /// Y2: `GET /analysis/chart-image` (الأحدث أول)؛ null = السجل بيفشل
   List<ChartAnalysisResult>? history = const [];
   int historyCalls = 0;

@@ -190,6 +190,19 @@ class AssistantViewModel extends Notifier<AssistantState> {
     }
   }
 
+  /// "حذف" على كرت نتيجة تحليل: `DELETE` بالخادم، وبعدين الكرت (والصورة يلي
+  /// قبله) بيروحوا من المحادثة. الفشل بيوصل للمنادي والكرت بيضل.
+  Future<void> deleteChartAnalysis(String messageId) async {
+    final message = state.messages.whereType<ChartResultMessage>().where((m) => m.id == messageId).firstOrNull;
+    if (message == null) return;
+    await ref.read(chartAnalysisRepositoryProvider).delete(message.result.id);
+    final messages = state.messages;
+    final index = messages.indexWhere((m) => m.id == messageId);
+    if (index < 0) return;
+    final drop = {messageId, if (index > 0 && messages[index - 1] is UserImage) messages[index - 1].id};
+    state = state.copyWith(messages: [for (final m in messages) if (!drop.contains(m.id)) m]);
+  }
+
   void restore(List<ChatMessage> messages) {
     if (state.messages.isNotEmpty || state.replying) return;
     state = state.copyWith(messages: messages);
