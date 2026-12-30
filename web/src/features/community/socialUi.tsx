@@ -8,6 +8,7 @@ import { Field, FormError, Input, Select, Textarea } from '@/components/ui/Form'
 import type { Post } from '@/domain/community';
 import type { PostDirection, PostVisibility, ReportTarget } from '@/domain/social';
 import { canPostToSubscribers, ROLE_LABELS, type UserRole } from '@/domain/user';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { userMessage } from '@/services/errors';
 import { POST_MAX } from './schemas';
@@ -36,7 +37,7 @@ export function RoleBadge({ role }: { role: UserRole }) {
   return (
     <Badge tone={badge.tone} title={badge.title}>
       <Icon aria-hidden className="size-3" />
-      {ROLE_LABELS[role]}
+      {tr(ROLE_LABELS[role])}
     </Badge>
   );
 }
@@ -68,7 +69,7 @@ export function LikeButton({ post, onChange }: { post: Post; onChange: (state: {
     <button
       type="button"
       aria-pressed={liked}
-      aria-label={liked ? `Unlike (${likes} likes)` : `Like (${likes} likes)`}
+      aria-label={liked ? tr('Unlike ({0} likes)', [likes]) : tr('Like ({0} likes)', [likes])}
       onClick={() => void toggle()}
       disabled={busy || post.status === 'hidden'}
       className={cn(
@@ -99,13 +100,13 @@ export function ReportDialog({ target, targetId, open, onClose }: { target: Repo
 
   const submit = async () => {
     const text = reason.trim();
-    if (text.length < 3 || text.length > 500) return setError('Describe the problem in 3 to 500 characters.');
+    if (text.length < 3 || text.length > 500) return setError(tr('Describe the problem in 3 to 500 characters.'));
     if (!targetId) return;
     setBusy(true);
     setError(null);
     try {
       await services.social.report(target, targetId, text);
-      notify('Report sent to the moderators. Thank you.', 'success');
+      notify(tr('Report sent to the moderators. Thank you.'), 'success');
       close();
     } catch (e) {
       setError(userMessage(e));
@@ -118,17 +119,13 @@ export function ReportDialog({ target, targetId, open, onClose }: { target: Repo
     <Dialog
       open={open}
       onClose={close}
-      title={`Report ${target}`}
-      description="Moderators review every report. Reporting the same content twice keeps your first report."
+      title={tr('Report {0}', [target])}
+      description={tr('Moderators review every report. Reporting the same content twice keeps your first report.')}
       size="sm"
       footer={
         <>
-          <Button onClick={close} disabled={busy}>
-            Cancel
-          </Button>
-          <Button variant="primary" type="submit" form={formId} loading={busy}>
-            Send report
-          </Button>
+          <Button onClick={close} disabled={busy}>{tr('Cancel')}</Button>
+          <Button variant="primary" type="submit" form={formId} loading={busy}>{tr('Send report')}</Button>
         </>
       }
     >
@@ -142,7 +139,7 @@ export function ReportDialog({ target, targetId, open, onClose }: { target: Repo
         className="flex flex-col gap-3"
       >
         <FormError message={error} />
-        <Field label="Reason" hint="For example: spam, pump and dump, abusive language.">
+        <Field label={tr('Reason')} hint={tr('For example: spam, pump and dump, abusive language.')}>
           {({ id, describedBy, invalid }) => (
             <Textarea id={id} aria-describedby={describedBy} invalid={invalid} rows={3} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
           )}
@@ -171,15 +168,15 @@ export function EditPostDialog({ post, onClose, onSaved }: { post: Post | null; 
     if (!post) return;
     const title = draft.title.trim();
     const body = draft.body.trim();
-    if (!title || title.length > 140) return setError('The title needs 1 to 140 characters.');
-    if (body.length < 10 || body.length > POST_MAX) return setError(`The post needs 10 to ${POST_MAX} characters.`);
+    if (!title || title.length > 140) return setError(tr('The title needs 1 to 140 characters.'));
+    if (body.length < 10 || body.length > POST_MAX) return setError(tr('The post needs 10 to {0} characters.', [POST_MAX]));
     setBusy(true);
     setError(null);
     try {
       // Visibility is sent only when changed: the server re-checks it against the author's current role.
       const visibility = draft.visibility !== (post.visibility ?? 'public') ? { visibility: draft.visibility } : {};
       onSaved(await services.social.updatePost(post.id, { title, body, direction: draft.direction || null, ...visibility }));
-      notify('Post updated.', 'success');
+      notify(tr('Post updated.'), 'success');
       onClose();
     } catch (e) {
       setError(userMessage(e));
@@ -192,16 +189,12 @@ export function EditPostDialog({ post, onClose, onSaved }: { post: Post | null; 
     <Dialog
       open={post !== null}
       onClose={onClose}
-      title="Edit post"
-      description="Posts can be edited within 24 hours of publishing."
+      title={tr('Edit post')}
+      description={tr('Posts can be edited within 24 hours of publishing.')}
       footer={
         <>
-          <Button onClick={onClose} disabled={busy}>
-            Cancel
-          </Button>
-          <Button variant="primary" type="submit" form="edit-post-form" loading={busy}>
-            Save changes
-          </Button>
+          <Button onClick={onClose} disabled={busy}>{tr('Cancel')}</Button>
+          <Button variant="primary" type="submit" form="edit-post-form" loading={busy}>{tr('Save changes')}</Button>
         </>
       }
     >
@@ -215,31 +208,31 @@ export function EditPostDialog({ post, onClose, onSaved }: { post: Post | null; 
         className="flex flex-col gap-4"
       >
         <FormError message={error} />
-        <Field label="Title">
+        <Field label={tr('Title')}>
           {({ id, describedBy }) => <Input id={id} aria-describedby={describedBy} maxLength={140} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />}
         </Field>
-        <Field label="Post">
+        <Field label={tr('Post')}>
           {({ id, describedBy }) => <Textarea id={id} aria-describedby={describedBy} rows={5} value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} />}
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Direction" optional>
+          <Field label={tr('Direction')} optional>
             {({ id, describedBy }) => (
               <Select id={id} aria-describedby={describedBy} value={draft.direction} onChange={(e) => setDraft({ ...draft, direction: e.target.value as PostDirection | '' })}>
-                <option value="">None</option>
+                <option value="">{tr('None')}</option>
                 {(Object.keys(DIRECTION_LABELS) as PostDirection[]).map((d) => (
                   <option key={d} value={d}>
-                    {DIRECTION_LABELS[d]}
+                    {tr(DIRECTION_LABELS[d])}
                   </option>
                 ))}
               </Select>
             )}
           </Field>
-          <Field label="Visibility" {...(post && canPostToSubscribers(post.author.role) ? { hint: 'Subscribers only: people subscribed to one of the author’s plans.' } : {})}>
+          <Field label={tr('Visibility')} {...(post && canPostToSubscribers(post.author.role) ? { hint: tr('Subscribers only: people subscribed to one of the author’s plans.') } : {})}>
             {({ id, describedBy }) => (
               <Select id={id} aria-describedby={describedBy} value={draft.visibility} onChange={(e) => setDraft({ ...draft, visibility: e.target.value as PostVisibility })}>
                 {visibilityOptions(post?.author.role, post?.visibility).map((v) => (
                   <option key={v} value={v}>
-                    {VISIBILITY_LABELS[v]}
+                    {tr(VISIBILITY_LABELS[v])}
                   </option>
                 ))}
               </Select>

@@ -37,7 +37,7 @@ function StaticVersion() {
         <p className="eyebrow mb-3">01 · The problem</p>
         <RevealText as="h2" className="display text-d3 text-fg sm:text-d2" lines={['Too many inputs.', <em key="e">No structure.</em>]} />
         <Reveal as="p" delay={120} className="mt-4 max-w-xl text-md text-fg-2">
-          A tip in a chat group, three tabs that disagree, a model score with no explanation, a position size guessed at the last minute. Most trading research is a pile of
+          A tip in a chat group, three tabs that disagree, a score with no explanation, a position size guessed at the last minute. Most trading research is a pile of
           fragments.
         </Reveal>
       </div>
@@ -152,7 +152,7 @@ export function ProblemSequence() {
                 Too many inputs. <em>No structure.</em>
               </p>
               <p className="mt-4 max-w-lg text-md text-fg-2">
-                A tip in a chat group, three tabs that disagree, a model score with no explanation, a position size guessed at the last minute. Most trading research is a
+                A tip in a chat group, three tabs that disagree, a score with no explanation, a position size guessed at the last minute. Most trading research is a
                 pile of fragments.
               </p>
             </div>
@@ -161,7 +161,7 @@ export function ProblemSequence() {
                 One workflow. <em>Every input in its place.</em>
               </p>
               <p className="mt-4 max-w-lg text-md text-fg-2">
-                The platform puts each fragment where it belongs — context, chart, model, evidence, risk, review — and labels where every number came from.
+                The platform puts each fragment where it belongs — news, chart, signal, reasons, risk, results — and labels where every number came from.
               </p>
             </div>
           </div>

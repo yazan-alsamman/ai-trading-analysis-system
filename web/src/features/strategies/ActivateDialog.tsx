@@ -13,6 +13,7 @@ import {
   type StrategyDefinition,
   type StrategyParams,
 } from '@/domain/strategies';
+import { tr } from '@/lib/i18n';
 import { ParamFields } from './ParamFields';
 import { defaultInstrument, errorText, paramDraft, parseParams, type ParamDraft } from './strategyUtils';
 
@@ -74,8 +75,8 @@ export function ActivateDialog({ open, preset, catalog, custom, instruments, onC
 
   const submit = async () => {
     setError(null);
-    if (!strategyKey) return setError('Choose a strategy.');
-    if (!instrumentId) return setError('Choose an instrument.');
+    if (!strategyKey) return setError(tr('Choose a strategy.'));
+    if (!instrumentId) return setError(tr('Choose an instrument.'));
     const { params, errors } = parseParams(specs, draft);
     setParamErrors(errors);
     if (Object.keys(errors).length) return;
@@ -102,16 +103,12 @@ export function ActivateDialog({ open, preset, catalog, custom, instruments, onC
     <Dialog
       open={open}
       onClose={onClose}
-      title="Activate strategy"
-      description="The server evaluates the strategy on every closed bar and records a signal when its rules hold. It never places a trade."
+      title={tr('Activate strategy')}
+      description={tr('The server evaluates the strategy on every closed bar and records a signal when its rules hold. It never places a trade.')}
       footer={
         <>
-          <Button onClick={onClose} disabled={busy}>
-            Cancel
-          </Button>
-          <Button variant="primary" type="submit" form="activate-strategy-form" loading={busy}>
-            Activate
-          </Button>
+          <Button onClick={onClose} disabled={busy}>{tr('Cancel')}</Button>
+          <Button variant="primary" type="submit" form="activate-strategy-form" loading={busy}>{tr('Activate')}</Button>
         </>
       }
     >
@@ -125,18 +122,18 @@ export function ActivateDialog({ open, preset, catalog, custom, instruments, onC
         }}
       >
         <FormError message={error} />
-        <Field label="Strategy">
+        <Field label={tr('Strategy')}>
           {({ id, describedBy }) => (
             <Select id={id} aria-describedby={describedBy} value={strategyKey} onChange={(e) => changeStrategy(e.target.value)}>
-              <optgroup label="Platform strategies">
+              <optgroup label={tr('Platform strategies')}>
                 {catalog.map((s) => (
                   <option key={s.key} value={s.key}>
-                    {s.title}
+                    {tr(s.title)}
                   </option>
                 ))}
               </optgroup>
               {custom.length > 0 && (
-                <optgroup label="Your custom strategies">
+                <optgroup label={tr('Your custom strategies')}>
                   {custom.map((s) => (
                     <option key={s.key} value={s.key}>
                       {s.name}
@@ -148,7 +145,7 @@ export function ActivateDialog({ open, preset, catalog, custom, instruments, onC
           )}
         </Field>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Instrument">
+          <Field label={tr('Instrument')}>
             {({ id, describedBy }) => (
               <Select id={id} aria-describedby={describedBy} value={instrumentId} onChange={(e) => setInstrumentId(e.target.value)}>
                 {activeInstruments.map((i) => (
@@ -159,7 +156,7 @@ export function ActivateDialog({ open, preset, catalog, custom, instruments, onC
               </Select>
             )}
           </Field>
-          <Field label="Timeframe">
+          <Field label={tr('Timeframe')}>
             {({ id, describedBy }) => (
               <Select
                 id={id}
@@ -179,17 +176,17 @@ export function ActivateDialog({ open, preset, catalog, custom, instruments, onC
           </Field>
         </div>
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-medium text-fg">Parameters</legend>
+          <legend className="mb-2 text-sm font-medium text-fg">{tr('Parameters')}</legend>
           {strategyKey.startsWith('custom:') ? (
-            <p className="text-sm text-fg-3">Custom strategies carry their rules in their definition and take no parameters here.</p>
+            <p className="text-sm text-fg-3">{tr('Custom strategies carry their rules in their definition and take no parameters here.')}</p>
           ) : (
             <ParamFields specs={specs} draft={draft} errors={paramErrors} onChange={setDraft} />
           )}
         </fieldset>
-        <Field label="Name" optional hint="Shown in your list and in notifications.">
+        <Field label={tr('Name')} optional hint={tr('Shown in your list and in notifications.')}>
           {({ id, describedBy }) => <Input id={id} aria-describedby={describedBy} maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />}
         </Field>
-        <Checkbox label="Notify me when it signals" description="Delivered according to your notification preferences." checked={notify} onChange={(e) => setNotify(e.target.checked)} />
+        <Checkbox label={tr('Notify me when it signals')} description={tr('Delivered according to your notification preferences.')} checked={notify} onChange={(e) => setNotify(e.target.checked)} />
       </form>
     </Dialog>
   );

@@ -9,6 +9,7 @@ import { Panel, Stat } from '@/components/ui/Panel';
 import { EmptyState, ErrorState, Loading, SkeletonRows } from '@/components/ui/StateViews';
 import { TableRegion, Td, Th } from '@/components/ui/Table';
 import { EXPERT_LANGUAGES, EXPERT_MARKETS, type ExpertPlan, type ExpertProfile, type PlanInput, type PlanInterval, type PlanPerks } from '@/domain/social';
+import { tr } from '@/lib/i18n';
 import { useResource } from '@/hooks/useResource';
 import { formatDate, formatPct, MISSING } from '@/lib/format';
 import { userMessage } from '@/services/errors';
@@ -38,7 +39,7 @@ function ProfileForm({ initial, exists, onSaved }: { initial: ExpertProfile; exi
     try {
       const saved = await services.expertStudio.saveProfile({ ...draft, headline });
       onSaved(saved);
-      notify(exists ? 'Expert profile saved.' : 'Expert profile created.', 'success');
+      notify(exists ? tr('Expert profile saved.') : tr('Expert profile created.'), 'success');
     } catch (e) {
       setError(userMessage(e));
     } finally {
@@ -49,25 +50,25 @@ function ProfileForm({ initial, exists, onSaved }: { initial: ExpertProfile; exi
   return (
     <form
       noValidate
-      aria-label="Expert profile"
+      aria-label={tr('Expert profile')}
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
         void save();
       }}
     >
-      {!exists && <p className="text-sm text-fg-2">Create your expert profile to appear in the experts directory and offer subscription plans.</p>}
-      <Field label="Headline" error={headlineError} hint="One line, e.g. “Gold swing trader, 10 years”.">
+      {!exists && <p className="text-sm text-fg-2">{tr('Create your expert profile to appear in the experts directory and offer subscription plans.')}</p>}
+      <Field label={tr('Headline')} error={headlineError} hint={tr('One line, e.g. “Gold swing trader, 10 years”.')}>
         {({ id, describedBy, invalid }) => (
           <Input id={id} aria-describedby={describedBy} invalid={invalid} maxLength={120} value={draft.headline} onChange={(e) => setDraft((d) => ({ ...d, headline: e.target.value }))} />
         )}
       </Field>
-      <Field label="Bio" optional hint="Up to 5,000 characters. Describe your approach; do not promise returns.">
+      <Field label={tr('Bio')} optional hint={tr('Up to 5,000 characters. Describe your approach; do not promise returns.')}>
         {({ id, describedBy }) => <Textarea id={id} aria-describedby={describedBy} rows={4} maxLength={5000} value={draft.bio} onChange={(e) => setDraft((d) => ({ ...d, bio: e.target.value }))} />}
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <fieldset>
-          <legend className="mb-2 text-sm font-medium text-fg">Markets</legend>
+          <legend className="mb-2 text-sm font-medium text-fg">{tr('Markets')}</legend>
           <div className="grid grid-cols-2 gap-2">
             {EXPERT_MARKETS.map((m) => (
               <Checkbox key={m} label={m.charAt(0).toUpperCase() + m.slice(1)} checked={draft.markets.includes(m)} onChange={(e) => setDraft((d) => ({ ...d, markets: toggleIn(d.markets, m, e.target.checked) }))} />
@@ -75,7 +76,7 @@ function ProfileForm({ initial, exists, onSaved }: { initial: ExpertProfile; exi
           </div>
         </fieldset>
         <fieldset>
-          <legend className="mb-2 text-sm font-medium text-fg">Languages</legend>
+          <legend className="mb-2 text-sm font-medium text-fg">{tr('Languages')}</legend>
           <div className="grid grid-cols-2 gap-2">
             {EXPERT_LANGUAGES.map((l) => (
               <Checkbox key={l} label={LANGUAGE_LABELS[l] ?? l} checked={draft.languages.includes(l)} onChange={(e) => setDraft((d) => ({ ...d, languages: toggleIn(d.languages, l, e.target.checked) }))} />
@@ -83,16 +84,16 @@ function ProfileForm({ initial, exists, onSaved }: { initial: ExpertProfile; exi
           </div>
         </fieldset>
       </div>
-      <Switch checked={draft.chatEnabled} onChange={(v) => setDraft((d) => ({ ...d, chatEnabled: v }))} label="Accept chat" description="Subscribers whose plan includes chat can message you." />
-      <Field label="Usual response time" optional hint="Shown to subscribers, e.g. “within a few hours”.">
+      <Switch checked={draft.chatEnabled} onChange={(v) => setDraft((d) => ({ ...d, chatEnabled: v }))} label={tr('Accept chat')} description={tr('Subscribers whose plan includes chat can message you.')} />
+      <Field label={tr('Usual response time')} optional hint={tr('Shown to subscribers, e.g. “within a few hours”.')}>
         {({ id, describedBy }) => (
           <Input id={id} aria-describedby={describedBy} maxLength={60} value={draft.responseTimeHint ?? ''} onChange={(e) => setDraft((d) => ({ ...d, responseTimeHint: e.target.value || null }))} />
         )}
       </Field>
-      <Switch checked={draft.isListed} onChange={(v) => setDraft((d) => ({ ...d, isListed: v }))} label="Listed in the experts directory" description="Unlisted profiles keep their subscribers but are hidden from the directory." />
+      <Switch checked={draft.isListed} onChange={(v) => setDraft((d) => ({ ...d, isListed: v }))} label={tr('Listed in the experts directory')} description={tr('Unlisted profiles keep their subscribers but are hidden from the directory.')} />
       <FormError message={error} />
       <Button type="submit" variant="primary" icon={Save} className="self-start" loading={saving} disabled={exists && !dirty}>
-        {exists ? 'Save profile' : 'Create expert profile'}
+        {exists ? tr('Save profile') : tr('Create expert profile')}
       </Button>
     </form>
   );
@@ -173,15 +174,13 @@ function PlanDialog({ open, editing, onClose, onSaved }: { open: boolean; editin
     <Dialog
       open={open}
       onClose={onClose}
-      title={editing ? `Edit “${editing.name}”` : 'New subscription plan'}
-      description={editing ? 'A new price applies to new subscriptions and renewals only.' : 'Payments on this server are simulated (demo): no real money moves.'}
+      title={editing ? tr('Edit “{0}”', [editing.name]) : tr('New subscription plan')}
+      description={editing ? tr('A new price applies to new subscriptions and renewals only.') : tr('Payments on this server are simulated (demo): no real money moves.')}
       footer={
         <>
-          <Button onClick={onClose} disabled={busy}>
-            Cancel
-          </Button>
+          <Button onClick={onClose} disabled={busy}>{tr('Cancel')}</Button>
           <Button variant="primary" type="submit" form="plan-form" loading={busy}>
-            {editing ? 'Save plan' : 'Create plan'}
+            {editing ? tr('Save plan') : tr('Create plan')}
           </Button>
         </>
       }
@@ -196,49 +195,49 @@ function PlanDialog({ open, editing, onClose, onSaved }: { open: boolean; editin
         }}
       >
         <FormError message={formError} />
-        <Field label="Name" error={errors.name}>
+        <Field label={tr('Name')} error={errors.name}>
           {({ id, describedBy, invalid }) => <Input id={id} aria-describedby={describedBy} invalid={invalid} maxLength={60} value={draft.name} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} />}
         </Field>
-        <Field label="Description" optional>
+        <Field label={tr('Description')} optional>
           {({ id, describedBy }) => (
             <Textarea id={id} aria-describedby={describedBy} rows={3} maxLength={1000} value={draft.description} onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))} />
           )}
         </Field>
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="Price" error={errors.price}>
+          <Field label={tr('Price')} error={errors.price}>
             {({ id, describedBy, invalid }) => (
               <Input id={id} aria-describedby={describedBy} invalid={invalid} inputMode="decimal" placeholder="19.00" value={draft.price} onChange={(e) => setDraft((d) => ({ ...d, price: e.target.value.trim() }))} />
             )}
           </Field>
-          <Field label="Currency" hint={editing ? 'Fixed after creation.' : undefined}>
+          <Field label={tr('Currency')} hint={editing ? tr('Fixed after creation.') : undefined}>
             {({ id, describedBy }) => (
               <Select id={id} aria-describedby={describedBy} disabled={!!editing} value={draft.currency} onChange={(e) => setDraft((d) => ({ ...d, currency: e.target.value === 'EUR' ? 'EUR' : 'USD' }))}>
-                <option value="USD">USD</option>
-                <option value="EUR">EUR</option>
+                <option value="USD">{tr('USD')}</option>
+                <option value="EUR">{tr('EUR')}</option>
               </Select>
             )}
           </Field>
-          <Field label="Billing" hint={editing ? 'Fixed after creation.' : undefined}>
+          <Field label={tr('Billing')} hint={editing ? tr('Fixed after creation.') : undefined}>
             {({ id, describedBy }) => (
               <Select id={id} aria-describedby={describedBy} disabled={!!editing} value={draft.interval} onChange={(e) => setDraft((d) => ({ ...d, interval: e.target.value as PlanInterval }))}>
-                <option value="month">Monthly</option>
-                <option value="year">Yearly</option>
+                <option value="month">{tr('Monthly')}</option>
+                <option value="year">{tr('Yearly')}</option>
               </Select>
             )}
           </Field>
         </div>
-        <Field label="Free trial (days)" error={errors.trial} className="max-w-40">
+        <Field label={tr('Free trial (days)')} error={errors.trial} className="max-w-40">
           {({ id, describedBy, invalid }) => (
             <Input id={id} aria-describedby={describedBy} invalid={invalid} type="number" min={0} max={30} value={draft.trialDays} onChange={(e) => setDraft((d) => ({ ...d, trialDays: Math.round(Number(e.target.value) || 0) }))} />
           )}
         </Field>
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-sm font-medium text-fg">Included</legend>
-          <Checkbox label="Premium posts" checked={draft.perks.premiumPosts} onChange={(e) => setPerk('premiumPosts', e.target.checked)} />
-          <Checkbox label="Chat with you" checked={draft.perks.chat} onChange={(e) => setPerk('chat', e.target.checked)} />
-          <Checkbox label="Your signal feed" checked={draft.perks.signalsFeed} onChange={(e) => setPerk('signalsFeed', e.target.checked)} />
+          <legend className="mb-1 text-sm font-medium text-fg">{tr('Included')}</legend>
+          <Checkbox label={tr('Premium posts')} checked={draft.perks.premiumPosts} onChange={(e) => setPerk('premiumPosts', e.target.checked)} />
+          <Checkbox label={tr('Chat with you')} checked={draft.perks.chat} onChange={(e) => setPerk('chat', e.target.checked)} />
+          <Checkbox label={tr('Your signal feed')} checked={draft.perks.signalsFeed} onChange={(e) => setPerk('signalsFeed', e.target.checked)} />
         </fieldset>
-        <Switch checked={draft.isActive} onChange={(v) => setDraft((d) => ({ ...d, isActive: v }))} label="Open for new subscribers" />
+        <Switch checked={draft.isActive} onChange={(v) => setDraft((d) => ({ ...d, isActive: v }))} label={tr('Open for new subscribers')} />
       </form>
     </Dialog>
   );
@@ -258,7 +257,7 @@ function PlansPanel() {
     try {
       await services.expertStudio.deactivatePlan(deactivating.id);
       plans.reload();
-      notify(`Plan “${deactivating.name}” closed to new subscribers.`, 'info');
+      notify(tr('Plan “{0}” closed to new subscribers.', [deactivating.name]), 'info');
       setDeactivating(null);
     } catch (e) {
       notify(userMessage(e), 'danger');
@@ -270,34 +269,32 @@ function PlansPanel() {
   return (
     <div>
       <div className="mb-2 flex items-center gap-2">
-        <h3 className="text-sm font-medium text-fg">Subscription plans</h3>
-        <Button size="sm" icon={Plus} className="ml-auto" onClick={() => setDialog({ editing: null })}>
-          New plan
-        </Button>
+        <h3 className="text-sm font-medium text-fg">{tr('Subscription plans')}</h3>
+        <Button size="sm" icon={Plus} className="ml-auto" onClick={() => setDialog({ editing: null })}>{tr('New plan')}</Button>
       </div>
       {plans.status === 'loading' ? (
-        <Loading label="Loading plans">
+        <Loading label={tr('Loading plans')}>
           <SkeletonRows rows={2} />
         </Loading>
       ) : plans.status === 'error' && !plans.data ? (
         <ErrorState error={plans.error} onRetry={plans.reload} compact />
       ) : (plans.data?.length ?? 0) === 0 ? (
-        <EmptyState compact title="No plans yet" description="Create a plan so traders can subscribe to you." />
+        <EmptyState compact title={tr('No plans yet')} description={tr('Create a plan so traders can subscribe to you.')} />
       ) : (
         <ul className="divide-y divide-line rounded-md border border-line">
           {(plans.data ?? []).map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-3 px-3 py-2.5">
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-2 text-sm font-medium text-fg">
-                  {p.name} {p.isActive ? <Badge tone="up">Open</Badge> : <Badge>Closed</Badge>}
+                  {p.name} {p.isActive ? <Badge tone="up">{tr('Open')}</Badge> : <Badge>{tr('Closed')}</Badge>}
                 </p>
                 <p className="num text-xs text-fg-3">
                   {priceText(p.price, p.currency, p.interval)}
-                  {p.trialDays > 0 && ` · ${p.trialDays}-day trial`} · {perksText(p.perks)}
+                  {p.trialDays > 0 && tr(' · {0}-day trial', [p.trialDays])} · {perksText(p.perks)}
                 </p>
               </div>
-              <IconButton icon={Pencil} label={`Edit ${p.name}`} size="sm" onClick={() => setDialog({ editing: p })} tooltipSide="left" />
-              {p.isActive && <IconButton icon={Trash2} label={`Close ${p.name} to new subscribers`} size="sm" onClick={() => setDeactivating(p)} tooltipSide="left" />}
+              <IconButton icon={Pencil} label={tr('Edit {0}', [p.name])} size="sm" onClick={() => setDialog({ editing: p })} tooltipSide="left" />
+              {p.isActive && <IconButton icon={Trash2} label={tr('Close {0} to new subscribers', [p.name])} size="sm" onClick={() => setDeactivating(p)} tooltipSide="left" />}
             </li>
           ))}
         </ul>
@@ -311,15 +308,15 @@ function PlansPanel() {
             const current = list ?? [];
             return current.some((x) => x.id === plan.id) ? current.map((x) => (x.id === plan.id ? plan : x)) : [...current, plan];
           });
-          notify(dialog?.editing ? 'Plan saved.' : 'Plan created.', 'success');
+          notify(dialog?.editing ? tr('Plan saved.') : tr('Plan created.'), 'success');
           setDialog(null);
         }}
       />
       <ConfirmDialog
         open={deactivating !== null}
-        title="Close this plan?"
-        description={`“${deactivating?.name ?? ''}” will no longer accept new subscribers. Existing subscribers keep it until they cancel.`}
-        confirmLabel="Close plan"
+        title={tr('Close this plan?')}
+        description={tr('“{0}” will no longer accept new subscribers. Existing subscribers keep it until they cancel.', [deactivating?.name ?? ''])}
+        confirmLabel={tr('Close plan')}
         busy={busy}
         onConfirm={deactivate}
         onCancel={() => setDeactivating(null)}
@@ -336,9 +333,9 @@ function EarningsPanel() {
 
   return (
     <div>
-      <h3 className="mb-2 text-sm font-medium text-fg">Earnings</h3>
+      <h3 className="mb-2 text-sm font-medium text-fg">{tr('Earnings')}</h3>
       {earnings.status === 'loading' ? (
-        <Loading label="Loading earnings">
+        <Loading label={tr('Loading earnings')}>
           <SkeletonRows rows={3} />
         </Loading>
       ) : !e ? (
@@ -346,21 +343,21 @@ function EarningsPanel() {
       ) : (
         <div className="flex flex-col gap-4">
           <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <Stat label="Active subscribers" value={<span className="num">{e.activeSubscribers}</span>} />
-            <Stat label="Monthly recurring" value={<span className="num">{`${e.mrr} ${e.currency}`}</span>} />
-            <Stat label="Churn (30 days)" value={<span className="num">{formatPct(e.churn30dPct, 1)}</span>} />
-            <Stat label="Platform fee" value={<span className="num">{formatPct(e.platformFeePct, 1)}</span>} />
+            <Stat label={tr('Active subscribers')} value={<span className="num">{e.activeSubscribers}</span>} />
+            <Stat label={tr('Monthly recurring')} value={<span className="num">{`${e.mrr} ${e.currency}`}</span>} />
+            <Stat label={tr('Churn (30 days)')} value={<span className="num">{formatPct(e.churn30dPct, 1)}</span>} />
+            <Stat label={tr('Platform fee')} value={<span className="num">{formatPct(e.platformFeePct, 1)}</span>} />
           </dl>
           {e.months.length > 0 && (
-            <TableRegion label="Earnings per month" className="rounded-md border border-line">
+            <TableRegion label={tr('Earnings per month')} className="rounded-md border border-line">
               <thead>
                 <tr>
-                  <Th>Month</Th>
-                  <Th numeric>Gross</Th>
-                  <Th numeric>Platform fee</Th>
-                  <Th numeric>Net</Th>
-                  <Th numeric>Refunded</Th>
-                  <Th numeric>Invoices</Th>
+                  <Th>{tr('Month')}</Th>
+                  <Th numeric>{tr('Gross')}</Th>
+                  <Th numeric>{tr('Platform fee')}</Th>
+                  <Th numeric>{tr('Net')}</Th>
+                  <Th numeric>{tr('Refunded')}</Th>
+                  <Th numeric>{tr('Invoices')}</Th>
                 </tr>
               </thead>
               <tbody>
@@ -382,15 +379,15 @@ function EarningsPanel() {
             </TableRegion>
           )}
           {e.recentInvoices.length > 0 && (
-            <TableRegion label="Recent invoices" className="rounded-md border border-line">
+            <TableRegion label={tr('Recent invoices')} className="rounded-md border border-line">
               <thead>
                 <tr>
-                  <Th>Invoice</Th>
-                  <Th>Subscriber</Th>
-                  <Th>Plan</Th>
-                  <Th numeric>Amount</Th>
-                  <Th>Status</Th>
-                  <Th>Paid</Th>
+                  <Th>{tr('Invoice')}</Th>
+                  <Th>{tr('Subscriber')}</Th>
+                  <Th>{tr('Plan')}</Th>
+                  <Th numeric>{tr('Amount')}</Th>
+                  <Th>{tr('Status')}</Th>
+                  <Th>{tr('Paid')}</Th>
                 </tr>
               </thead>
               <tbody>
@@ -422,9 +419,9 @@ export function ExpertStudioSection() {
 
   return (
     <div id="expert" className="scroll-mt-4">
-      <Panel title="Profile, plans and earnings" meta={<DemoBadge label="Demo payments" detail="Subscriptions are paid through the backend's demo provider: no real money moves." />}>
+      <Panel title={tr('Profile, plans and earnings')} meta={<DemoBadge label={tr('Demo payments')} detail={tr('Subscriptions are paid through the backend\'s demo provider: no real money moves.')} />}>
         {profile.status === 'loading' ? (
-          <Loading label="Loading expert profile">
+          <Loading label={tr('Loading expert profile')}>
             <SkeletonRows rows={4} />
           </Loading>
         ) : profile.status === 'error' ? (

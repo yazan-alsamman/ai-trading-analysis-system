@@ -10,6 +10,7 @@ import { EmptyState, ErrorState, Loading, Skeleton } from '@/components/ui/State
 import { TableRegion, Td, Th } from '@/components/ui/Table';
 import { BACKEND_TIMEFRAMES, isBackendTimeframe, type BackendInstrument, type BackendTimeframe, type ParamSpec, type StrategyParams } from '@/domain/strategies';
 import { SeriesChart, type SeriesLine } from '@/features/chart/SeriesChart';
+import { tr } from '@/lib/i18n';
 import { useResource } from '@/hooks/useResource';
 import { formatDateTime, formatNumber, formatPercent, formatPrice } from '@/lib/format';
 import { ParamFields } from './ParamFields';
@@ -57,9 +58,9 @@ export function PreviewDialog({ target, instruments, onClose }: { target: Previe
       open={target !== null}
       onClose={onClose}
       size="lg"
-      title={target ? `Preview: ${target.title}` : 'Preview'}
-      description="Rule-based signals on past closed bars of the backend's data. This is not AI output, not a forecast and not advice."
-      footer={<Button onClick={onClose}>Close</Button>}
+      title={target ? tr('Preview: {0}', [tr(target.title)]) : tr('Preview')}
+      description={tr('Rule-based signals on past closed bars of the backend\'s data. This is not AI output, not a forecast and not advice.')}
+      footer={<Button onClick={onClose}>{tr('Close')}</Button>}
     >
       {target && (
         <div className="flex flex-col gap-4">
@@ -72,7 +73,7 @@ export function PreviewDialog({ target, instruments, onClose }: { target: Previe
             }}
           >
             <div className="grid gap-3 sm:grid-cols-[1fr_140px_auto] sm:items-end">
-              <Field label="Instrument">
+              <Field label={tr('Instrument')}>
                 {({ id, describedBy }) => (
                   <Select id={id} aria-describedby={describedBy} value={instrumentId} onChange={(e) => setInstrumentId(e.target.value)}>
                     {instruments
@@ -85,7 +86,7 @@ export function PreviewDialog({ target, instruments, onClose }: { target: Previe
                   </Select>
                 )}
               </Field>
-              <Field label="Timeframe">
+              <Field label={tr('Timeframe')}>
                 {({ id, describedBy }) => (
                   <Select
                     id={id}
@@ -103,13 +104,11 @@ export function PreviewDialog({ target, instruments, onClose }: { target: Previe
                   </Select>
                 )}
               </Field>
-              <Button type="submit" variant="primary" icon={Play}>
-                Run preview
-              </Button>
+              <Button type="submit" variant="primary" icon={Play}>{tr('Run preview')}</Button>
             </div>
             {target.params.length > 0 && (
               <details className="rounded-md border border-line px-3 py-2">
-                <summary className="cursor-pointer text-sm font-medium text-fg">Parameters</summary>
+                <summary className="cursor-pointer text-sm font-medium text-fg">{tr('Parameters')}</summary>
                 <div className="pt-3">
                   <ParamFields specs={target.params} draft={draft} errors={paramErrors} onChange={setDraft} />
                 </div>
@@ -153,11 +152,11 @@ function PreviewResult({ strategyKey, request, instruments }: { strategyKey: str
 
   if (res.status === 'loading')
     return (
-      <Loading label="Running preview">
+      <Loading label={tr('Running preview')}>
         <Skeleton className="h-80 w-full" />
       </Loading>
     );
-  if (res.status === 'error' || !res.data) return <ErrorState error={res.error} onRetry={res.reload} title="Could not run the preview" compact />;
+  if (res.status === 'error' || !res.data) return <ErrorState error={res.error} onRetry={res.reload} title={tr('Could not run the preview')} compact />;
   const { preview } = res.data;
 
   return (
@@ -165,31 +164,30 @@ function PreviewResult({ strategyKey, request, instruments }: { strategyKey: str
       <div className="flex flex-wrap items-center gap-2 text-xs text-fg-3">
         <SourceTag kind="historical" />
         <span>
-          {instrument?.symbol ?? 'Instrument'} · {request.timeframe} · {formatNumber(preview.bars)} bars · {preview.signals.length} signals
-        </span>
+          {tr('{0} · {1} · {2} bars · {3} signals', [instrument?.symbol ?? tr('Instrument'), request.timeframe, formatNumber(preview.bars), preview.signals.length])}</span>
       </div>
       {candles && candles.length > 0 ? (
         <SeriesChart
-          label={`${instrument?.symbol ?? 'Instrument'} ${request.timeframe} candles with ${preview.signals.length} strategy signals marked`}
+          label={tr('{0} {1} candles with {2} strategy signals marked', [instrument?.symbol ?? tr('Instrument'), request.timeframe, preview.signals.length])}
           candles={candles}
           lines={lines}
           {...(markers ? { markers } : {})}
           precision={precision}
         />
       ) : (
-        <EmptyState compact title="No candles" description="The backend has no candles for this instrument and timeframe yet." />
+        <EmptyState compact title={tr('No candles')} description={tr('The backend has no candles for this instrument and timeframe yet.')} />
       )}
       {preview.signals.length === 0 ? (
-        <p className="text-sm text-fg-3">The rules did not fire on these bars.</p>
+        <p className="text-sm text-fg-3">{tr('The rules did not fire on these bars.')}</p>
       ) : (
-        <TableRegion label="Preview signals" className="max-h-64 overflow-y-auto rounded-md border border-line">
+        <TableRegion label={tr('Preview signals')} className="max-h-64 overflow-y-auto rounded-md border border-line">
           <thead>
             <tr>
-              <Th>Bar (close)</Th>
-              <Th>Side</Th>
-              <Th numeric>Price</Th>
-              <Th numeric>Strength</Th>
-              <Th>Reason</Th>
+              <Th>{tr('Bar (close)')}</Th>
+              <Th>{tr('Side')}</Th>
+              <Th numeric>{tr('Price')}</Th>
+              <Th numeric>{tr('Strength')}</Th>
+              <Th>{tr('Reason')}</Th>
             </tr>
           </thead>
           <tbody>
@@ -197,7 +195,7 @@ function PreviewResult({ strategyKey, request, instruments }: { strategyKey: str
               <tr key={`${s.time}-${s.side}`}>
                 <Td className="num">{formatDateTime(s.time * 1000, timeZone)}</Td>
                 <Td>
-                  <Badge tone={s.side === 'buy' ? 'up' : 'down'}>{s.side === 'buy' ? 'Buy' : 'Sell'}</Badge>
+                  <Badge tone={s.side === 'buy' ? 'up' : 'down'}>{s.side === 'buy' ? tr('Buy') : tr('Sell')}</Badge>
                 </Td>
                 <Td numeric>{formatPrice(s.price, precision)}</Td>
                 <Td numeric>{formatPercent(s.strength)}</Td>

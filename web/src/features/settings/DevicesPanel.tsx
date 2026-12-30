@@ -7,6 +7,7 @@ import { ConfirmDialog } from '@/components/ui/Dialog';
 import { EmptyState, ErrorState, Loading, SkeletonRows } from '@/components/ui/StateViews';
 import { TableRegion, Td, Th } from '@/components/ui/Table';
 import type { PushDevice } from '@/domain/notificationSettings';
+import { tr } from '@/lib/i18n';
 import { useResource } from '@/hooks/useResource';
 import { formatDateTime, formatRelative, MISSING } from '@/lib/format';
 import { userMessage } from '@/services/errors';
@@ -32,7 +33,7 @@ export function DevicesPanel() {
     try {
       await services.notificationSettings.removeDevice(removing.id);
       res.setData((list) => (list ?? []).filter((d) => d.id !== removing.id));
-      notify('Device removed. It gets no more push notifications unless the app registers it again.', 'info');
+      notify(tr('Device removed. It gets no more push notifications unless the app registers it again.'), 'info');
       setRemoving(null);
     } catch (e) {
       notify(userMessage(e), 'danger');
@@ -43,27 +44,27 @@ export function DevicesPanel() {
 
   return (
     <div>
-      <h3 className="mb-1 text-sm font-medium text-fg">Push devices</h3>
-      <p className="mb-2 text-xs text-fg-3">Devices are registered by the mobile app. This website does not register for push notifications.</p>
+      <h3 className="mb-1 text-sm font-medium text-fg">{tr('Push devices')}</h3>
+      <p className="mb-2 text-xs text-fg-3">{tr('Devices are registered by the mobile app. This website does not register for push notifications.')}</p>
       {res.status === 'loading' ? (
-        <Loading label="Loading devices">
+        <Loading label={tr('Loading devices')}>
           <SkeletonRows rows={2} />
         </Loading>
       ) : res.status === 'error' && !res.data ? (
         <ErrorState error={res.error} onRetry={res.reload} compact />
       ) : !res.data?.length ? (
-        <EmptyState compact icon={Smartphone} title="No devices" description="Sign in to the mobile app to receive push notifications there." />
+        <EmptyState compact icon={Smartphone} title={tr('No devices')} description={tr('Sign in to the mobile app to receive push notifications there.')} />
       ) : (
-        <TableRegion label="Push devices" className="rounded-md border border-line">
+        <TableRegion label={tr('Push devices')} className="rounded-md border border-line">
           <thead>
             <tr>
-              <Th>Platform</Th>
-              <Th>Token</Th>
-              <Th>App version</Th>
-              <Th>Locale</Th>
-              <Th>Last seen</Th>
+              <Th>{tr('Platform')}</Th>
+              <Th>{tr('Token')}</Th>
+              <Th>{tr('App version')}</Th>
+              <Th>{tr('Locale')}</Th>
+              <Th>{tr('Last seen')}</Th>
               <Th>
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">{tr('Actions')}</span>
               </Th>
             </tr>
           </thead>
@@ -78,7 +79,7 @@ export function DevicesPanel() {
                 <Td>{d.locale ?? MISSING}</Td>
                 <Td title={formatDateTime(d.lastSeenAt, timeZone)}>{formatRelative(d.lastSeenAt)}</Td>
                 <Td>
-                  <IconButton icon={Trash2} size="sm" label={`Remove ${PLATFORM[d.platform]} device …${d.tokenSuffix}`} onClick={() => setRemoving(d)} tooltipSide="left" />
+                  <IconButton icon={Trash2} size="sm" label={tr('Remove {0} device …{1}', [PLATFORM[d.platform], d.tokenSuffix])} onClick={() => setRemoving(d)} tooltipSide="left" />
                 </Td>
               </tr>
             ))}
@@ -87,9 +88,9 @@ export function DevicesPanel() {
       )}
       <ConfirmDialog
         open={removing !== null}
-        title="Remove this device?"
-        description="It stops receiving push notifications. The mobile app registers it again the next time it starts while you are signed in."
-        confirmLabel="Remove device"
+        title={tr('Remove this device?')}
+        description={tr('It stops receiving push notifications. The mobile app registers it again the next time it starts while you are signed in.')}
+        confirmLabel={tr('Remove device')}
         busy={busy}
         onConfirm={() => void remove()}
         onCancel={() => setRemoving(null)}

@@ -11,6 +11,7 @@ import { EmptyState, ErrorState, Loading, Skeleton, SkeletonRows } from '@/compo
 import { TableRegion, Td, Th } from '@/components/ui/Table';
 import { METRIC_LABELS, metricNumber, type BacktestResult } from '@/domain/backtests';
 import { SeriesChart, type SeriesLine } from '@/features/chart/SeriesChart';
+import { tr } from '@/lib/i18n';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useResource } from '@/hooks/useResource';
 import { formatDateTime, formatNumber, formatPct, formatR } from '@/lib/format';
@@ -57,39 +58,37 @@ function TradesPanel({ backtest, currency }: { backtest: BacktestResult; currenc
 
   return (
     <Panel
-      title="Trades"
-      meta={trades.data && <span>{formatNumber(total)} closed</span>}
+      title={tr('Trades')}
+      meta={trades.data && <span>{tr('{0} closed', [formatNumber(total)])}</span>}
       actions={
-        <Button size="sm" icon={Download} loading={exporting} disabled={total === 0} onClick={exportCsv}>
-          Export CSV
-        </Button>
+        <Button size="sm" icon={Download} loading={exporting} disabled={total === 0} onClick={exportCsv}>{tr('Export CSV')}</Button>
       }
       flush
     >
       {trades.status === 'loading' ? (
-        <Loading label="Loading trades">
+        <Loading label={tr('Loading trades')}>
           <SkeletonRows rows={5} className="p-4" />
         </Loading>
       ) : trades.status === 'error' && !trades.data ? (
         <ErrorState error={trades.error} onRetry={trades.reload} compact />
       ) : !trades.data?.items.length ? (
-        <EmptyState title="No trades" description="The strategy did not open a position in this window." compact />
+        <EmptyState title={tr('No trades')} description={tr('The strategy did not open a position in this window.')} compact />
       ) : (
         <>
-          <TableRegion label="Backtest trades">
+          <TableRegion label={tr('Backtest trades')}>
             <thead>
               <tr>
                 <Th numeric>#</Th>
-                <Th>Side</Th>
-                <Th>Entry</Th>
-                <Th numeric>Entry price</Th>
-                <Th>Exit</Th>
-                <Th numeric>Exit price</Th>
-                <Th numeric>Qty</Th>
-                <Th numeric>Net P&amp;L</Th>
-                <Th numeric>Return</Th>
-                <Th numeric>Bars</Th>
-                <Th>Exit reason</Th>
+                <Th>{tr('Side')}</Th>
+                <Th>{tr('Entry')}</Th>
+                <Th numeric>{tr('Entry price')}</Th>
+                <Th>{tr('Exit')}</Th>
+                <Th numeric>{tr('Exit price')}</Th>
+                <Th numeric>{tr('Qty')}</Th>
+                <Th numeric>{tr('Net P&L')}</Th>
+                <Th numeric>{tr('Return')}</Th>
+                <Th numeric>{tr('Bars')}</Th>
+                <Th>{tr('Exit reason')}</Th>
                 <Th numeric>R</Th>
               </tr>
             </thead>
@@ -119,15 +118,11 @@ function TradesPanel({ backtest, currency }: { backtest: BacktestResult; currenc
           {total > TRADES_PAGE && (
             <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5 text-sm text-fg-2">
               <span className="num">
-                {offset + 1}–{Math.min(offset + TRADES_PAGE, total)} of {formatNumber(total)}
+                {tr('{0}–{1} of {2}', [offset + 1, Math.min(offset + TRADES_PAGE, total), formatNumber(total)])}
               </span>
               <div className="flex gap-1.5">
-                <Button size="sm" icon={ChevronLeft} disabled={offset === 0} onClick={() => setOffset((o) => Math.max(0, o - TRADES_PAGE))}>
-                  Previous
-                </Button>
-                <Button size="sm" trailingIcon={ChevronRight} disabled={offset + TRADES_PAGE >= total} onClick={() => setOffset((o) => o + TRADES_PAGE)}>
-                  Next
-                </Button>
+                <Button size="sm" icon={ChevronLeft} disabled={offset === 0} onClick={() => setOffset((o) => Math.max(0, o - TRADES_PAGE))}>{tr('Previous')}</Button>
+                <Button size="sm" trailingIcon={ChevronRight} disabled={offset + TRADES_PAGE >= total} onClick={() => setOffset((o) => o + TRADES_PAGE)}>{tr('Next')}</Button>
               </div>
             </div>
           )}
@@ -141,8 +136,8 @@ function Results({ backtest }: { backtest: BacktestResult }) {
   const currency = backtestCurrency(backtest.config, backtest.instrument.symbol);
   const lines = useMemo<SeriesLine[]>(
     () => [
-      { name: 'Equity', points: backtest.equity, color: 'accent', pane: 0 },
-      { name: 'Drawdown %', points: backtest.drawdown, color: 'down', pane: 1 },
+      { name: tr('Equity'), points: backtest.equity, color: 'accent', pane: 0 },
+      { name: tr('Drawdown %'), points: backtest.drawdown, color: 'down', pane: 1 },
     ],
     [backtest.equity, backtest.drawdown],
   );
@@ -150,15 +145,15 @@ function Results({ backtest }: { backtest: BacktestResult }) {
 
   return (
     <>
-      <Panel title="Metrics" meta={<span>Amounts in {currency}</span>}>
+      <Panel title={tr('Metrics')} meta={<span>{tr('Amounts in {0}', [currency])}</span>}>
         {metrics.length === 0 ? (
-          <p className="text-sm text-fg-2">The server returned no metrics for this backtest.</p>
+          <p className="text-sm text-fg-2">{tr('The server returned no metrics for this backtest.')}</p>
         ) : (
           <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
             {metrics.map((m) => (
               <Stat
                 key={m.key}
-                label={<span title={m.hint}>{m.label}</span>}
+                label={<span title={m.hint && tr(m.hint)}>{tr(m.label)}</span>}
                 value={<span className="num">{formatMetric(m.kind, metricNumber(backtest.metrics, m.key), currency)}</span>}
               />
             ))}
@@ -166,12 +161,12 @@ function Results({ backtest }: { backtest: BacktestResult }) {
         )}
       </Panel>
 
-      <Panel title="Equity and drawdown" meta={<span>Markers show entries and exits</span>} flush>
+      <Panel title={tr('Equity and drawdown')} meta={<span>{tr('Markers show entries and exits')}</span>} flush>
         {backtest.equity.length === 0 ? (
-          <EmptyState title="No equity curve" description="The server returned no equity points for this backtest." compact />
+          <EmptyState title={tr('No equity curve')} description={tr('The server returned no equity points for this backtest.')} compact />
         ) : (
           <SeriesChart
-            label={`Equity curve and drawdown of the backtest, ${backtest.equity.length} points, with trade markers`}
+            label={tr('Equity curve and drawdown of the backtest, {0} points, with trade markers', [backtest.equity.length])}
             lines={lines}
             markers={backtest.markers}
             height={420}
@@ -222,10 +217,10 @@ export function BacktestDetailPage() {
       await services.backtests.remove(backtest.id);
       setRemoving(false);
       if (active) {
-        notify('Backtest cancelled.', 'info');
+        notify(tr('Backtest cancelled.'), 'info');
         reload();
       } else {
-        notify('Backtest deleted.', 'info');
+        notify(tr('Backtest deleted.'), 'info');
         navigate('/backtests');
       }
     } catch (e) {
@@ -237,16 +232,14 @@ export function BacktestDetailPage() {
 
   const back = (
     <Link to="/backtests" className={buttonClasses({ variant: 'ghost', size: 'sm', className: 'self-start' })}>
-      <ArrowLeft aria-hidden className="size-4" />
-      All backtests
-    </Link>
+      <ArrowLeft aria-hidden className="size-4" />{tr('All backtests')}</Link>
   );
 
   if (res.status === 'loading')
     return (
       <Page>
         {back}
-        <Loading label="Loading backtest">
+        <Loading label={tr('Loading backtest')}>
           <Skeleton className="h-8 w-64" />
           <Skeleton className="mt-4 h-80 w-full" />
         </Loading>
@@ -257,7 +250,7 @@ export function BacktestDetailPage() {
     return (
       <Page>
         {back}
-        <ErrorState error={res.error} onRetry={res.reload} title="Could not load this backtest" />
+        <ErrorState error={res.error} onRetry={res.reload} title={tr('Could not load this backtest')} />
       </Page>
     );
 
@@ -277,12 +270,12 @@ export function BacktestDetailPage() {
         description={
           <>
             {backtest.instrument.symbol} · {backtest.timeframe} · {formatWindow(backtest.start, backtest.end, timeZone)}
-            {backtest.bars !== null && <> · {formatNumber(backtest.bars)} bars</>}
+            {backtest.bars !== null && <>{' '}{tr('· {0} bars', [formatNumber(backtest.bars)])}</>}
           </>
         }
         actions={
           <Button variant={active ? 'secondary' : 'danger'} icon={active ? X : Trash2} onClick={() => setRemoving(true)}>
-            {active ? 'Cancel backtest' : 'Delete'}
+            {active ? tr('Cancel backtest') : tr('Delete')}
           </Button>
         }
       />
@@ -297,31 +290,29 @@ export function BacktestDetailPage() {
         </p>
       )}
 
-      {res.status === 'error' && <ErrorState error={res.error} onRetry={res.reload} title="Could not refresh this backtest" compact />}
+      {res.status === 'error' && <ErrorState error={res.error} onRetry={res.reload} title={tr('Could not refresh this backtest')} compact />}
 
       {active && (
-        <Panel title={backtest.status === 'queued' ? 'Waiting for a worker' : 'Running'}>
+        <Panel title={backtest.status === 'queued' ? tr('Waiting for a worker') : tr('Running')}>
           <div className="flex flex-col gap-2">
-            <ProgressBar value={backtest.progress} label={`Backtest progress: ${backtest.progress}%`} />
+            <ProgressBar value={backtest.progress} label={tr('Backtest progress: {0}%', [backtest.progress])} />
             <p className="text-sm text-fg-2" aria-live="polite">
-              {backtest.progress}% — {backtest.progress >= 80 ? 'saving results' : backtest.progress >= 30 ? 'computing' : backtest.progress >= 5 ? 'loading candles' : 'queued'}.
-              This page updates when it finishes.
-            </p>
+              {tr('{0}% — {1}. This page updates when it finishes.', [backtest.progress, backtest.progress >= 80 ? tr('saving results') : backtest.progress >= 30 ? 'computing' : backtest.progress >= 5 ? tr('loading candles') : 'queued'])}</p>
           </div>
         </Panel>
       )}
 
       {backtest.status === 'failed' && (
-        <Panel title="Backtest failed">
+        <Panel title={tr('Backtest failed')}>
           <p role="alert" className="text-sm text-danger">
-            {backtest.error ?? 'The server did not give a reason.'}
+            {backtest.error ?? tr('The server did not give a reason.')}
           </p>
         </Panel>
       )}
 
       {backtest.status === 'cancelled' && (
-        <Panel title="Cancelled">
-          <p className="text-sm text-fg-2">This backtest was cancelled before it finished. Nothing was stored.</p>
+        <Panel title={tr('Cancelled')}>
+          <p className="text-sm text-fg-2">{tr('This backtest was cancelled before it finished. Nothing was stored.')}</p>
         </Panel>
       )}
 
@@ -331,9 +322,9 @@ export function BacktestDetailPage() {
 
       <ConfirmDialog
         open={removing}
-        title={active ? 'Cancel backtest?' : 'Delete backtest?'}
-        description={active ? 'The run stops and nothing is stored.' : 'The backtest, its metrics and its trades are permanently deleted.'}
-        confirmLabel={active ? 'Cancel backtest' : 'Delete backtest'}
+        title={active ? tr('Cancel backtest?') : tr('Delete backtest?')}
+        description={active ? tr('The run stops and nothing is stored.') : tr('The backtest, its metrics and its trades are permanently deleted.')}
+        confirmLabel={active ? tr('Cancel backtest') : tr('Delete backtest')}
         onConfirm={confirmRemove}
         onCancel={() => setRemoving(false)}
         busy={busy}

@@ -1,5 +1,6 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { ChartAnalysisResult } from '@/domain/aiInsights';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { formatNumber, formatPercent } from '@/lib/format';
 import { useEffect, useRef, useState } from 'react';
@@ -107,7 +108,7 @@ export function ChartAnnotations({ r, imageUrl }: { r: ChartAnalysisResult; imag
   return (
     <figure className="flex flex-col gap-2" data-testid="chart-annotations">
       <div ref={box} className={cn('relative overflow-hidden rounded-md border border-line', onImage ? 'bg-inset' : 'h-64 bg-inset')} dir="ltr">
-        {onImage && <img src={imageUrl} alt="Your chart with the model’s levels drawn on it" className="block h-auto w-full" />}
+        {onImage && <img src={imageUrl} alt={tr('Your chart with the model’s levels drawn on it')} className="block h-auto w-full" />}
         {toY && (
           <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             {ladder?.ticks.map((t) => (
@@ -158,7 +159,7 @@ export function ChartAnnotations({ r, imageUrl }: { r: ChartAnalysisResult; imag
           </svg>
         )}
         {ladder?.ticks.map((t) => (
-          <span key={t} className="num absolute right-1 -translate-y-1/2 text-[10px] text-fg-3" style={{ top: pct(ladder.toY(t)) }}>
+          <span key={t} className="num absolute end-1 -translate-y-1/2 text-[10px] text-fg-3" style={{ top: pct(ladder.toY(t)) }}>
             {formatNumber(t, 2)}
           </span>
         ))}
@@ -166,7 +167,7 @@ export function ChartAnnotations({ r, imageUrl }: { r: ChartAnalysisResult; imag
           visible.map((l, i) => (
             <span
               key={`chip-${l.kind}-${l.price}`}
-              className={cn('num absolute left-1 -translate-y-1/2 rounded-sm px-1 text-[10px] whitespace-nowrap leading-4 font-medium shadow-sm', CHIP[l.kind])}
+              className={cn('num absolute start-1 -translate-y-1/2 rounded-sm px-1 text-[10px] whitespace-nowrap leading-4 font-medium shadow-sm', CHIP[l.kind])}
               style={{ top: pct(chipY[i] ?? 0.5) }}
             >
               {l.label} {formatNumber(l.price, 2)}
@@ -178,12 +179,12 @@ export function ChartAnnotations({ r, imageUrl }: { r: ChartAnalysisResult; imag
             .map((b) => (
               <span
                 key="entry-zone"
-                className="num absolute left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-sm whitespace-nowrap bg-accent px-1 text-[10px] leading-4 font-medium text-accent-fg shadow-sm"
+                className="num absolute start-1/2 -translate-x-1/2 -translate-y-1/2 rounded-sm whitespace-nowrap bg-accent px-1 text-[10px] leading-4 font-medium text-accent-fg shadow-sm"
                 style={{
                   top: pct(Math.max(0.02, Math.min(0.98, (toY(b.low) + toY(b.high)) / 2))),
                 }}
               >
-                {r.idea?.action === 'wait' ? 'Zone to watch' : 'Entry zone'}
+                {r.idea?.action === 'wait' ? tr('Zone to watch') : tr('Entry zone')}
                 <span className="hidden sm:inline">
                   {' '}
                   {formatNumber(b.low, 2)} – {formatNumber(b.high, 2)}
@@ -191,7 +192,7 @@ export function ChartAnnotations({ r, imageUrl }: { r: ChartAnalysisResult; imag
               </span>
             ))}
         {(trend || r.patterns.length > 0) && (
-          <div className="absolute top-1 right-1 flex max-w-[70%] flex-wrap justify-end gap-1">
+          <div className="absolute top-1 end-1 flex max-w-[70%] flex-wrap justify-end gap-1">
             {trend && (
               <span className={cn('inline-flex items-center gap-0.5 rounded-sm px-1.5 text-[11px] leading-5 font-medium shadow-sm', trend.tone)}>
                 <trend.icon className="size-3.5" aria-hidden="true" />
@@ -210,12 +211,12 @@ export function ChartAnnotations({ r, imageUrl }: { r: ChartAnalysisResult; imag
       <figcaption className="text-xs text-fg-3">
         {note}{' '}
         {r.engine
-          ? 'The levels and the zone are computed by the platform’s rule-based engine from real candles and drawn where the model read the price axis. Not a trading signal.'
-          : 'The levels and the entry zone are the model’s own reading of the image, not a trading signal.'}
+          ? tr('The levels and the zone are computed by the platform’s rule-based engine from real candles and drawn where the model read the price axis. Not a trading signal.')
+          : tr('The levels and the entry zone are the model’s own reading of the image, not a trading signal.')}
         {r.triad &&
-          ` Dotted lines are TRIAD’s own levels (demo / forward test)${r.triad.verdict === 'SIGNAL' ? ', and the solid TRIAD line is the level whose close-through triggers its signal' : ''}.`}
-        {levels.length === 0 && bands.length === 0 && ' The model gave no price levels for this image; analyse it again or crop it closer to the price axis.'}
-        {outside.length > 0 && ` Outside the visible area: ${outside.map((l) => `${l.label} ${formatNumber(l.price, 2)}`).join(', ')}.`}
+          tr(' Dotted lines are TRIAD’s own levels (demo / forward test){0}.', [r.triad.verdict === 'SIGNAL' ? tr(', and the solid TRIAD line is the level whose close-through triggers its signal') : ''])}
+        {levels.length === 0 && bands.length === 0 && tr(' The model gave no price levels for this image; analyse it again or crop it closer to the price axis.')}
+        {outside.length > 0 && tr(' Outside the visible area: {0}.', [outside.map((l) => `${l.label} ${formatNumber(l.price, 2)}`).join(', ')])}
       </figcaption>
     </figure>
   );

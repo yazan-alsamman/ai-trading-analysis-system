@@ -20,6 +20,7 @@ import {
   type TestDelivery,
 } from '@/domain/notificationSettings';
 import { TIME_ZONE_OPTIONS } from '@/domain/preferences';
+import { tr, trx } from '@/lib/i18n';
 import { useNow } from '@/hooks/useEnvironment';
 import { useResource } from '@/hooks/useResource';
 import { userMessage } from '@/services/errors';
@@ -56,11 +57,11 @@ function zoneOptions(current: string | undefined): string[] {
 }
 
 function channelSummary(id: TestChannel, info: ChannelInfo): string {
-  if (!info.enabledOnServer) return 'Not configured on this server';
-  if (id === 'in_app') return 'Always on: every notification is stored in your inbox';
-  if (id === 'telegram') return info.linked ? `Linked${info.username ? ` as @${info.username}` : ''}` : 'Not linked yet';
-  if (id === 'email') return info.address ? `Sent to ${info.address}` : 'Sent to your account email';
-  return info.devices ? `${info.devices} registered device${info.devices === 1 ? '' : 's'}` : 'No device registered (use the mobile app)';
+  if (!info.enabledOnServer) return tr('Not configured on this server');
+  if (id === 'in_app') return tr('Always on');
+  if (id === 'telegram') return info.linked ? (info.username ? tr('Linked as @{0}', [info.username]) : tr('Linked')) : tr('Not linked yet');
+  if (id === 'email') return info.address ? tr('Sent to {0}', [info.address]) : tr('Sent to your account email');
+  return info.devices ? tr('Registered devices: {0}', [info.devices]) : tr('No device registered (use the mobile app)');
 }
 
 function TelegramLinker({ info, onChanged }: { info: ChannelInfo; onChanged: () => void }) {
@@ -87,7 +88,7 @@ function TelegramLinker({ info, onChanged }: { info: ChannelInfo; onChanged: () 
     setBusy(true);
     try {
       await services.notificationSettings.unlinkTelegram();
-      notify('Telegram unlinked.', 'info');
+      notify(tr('Telegram unlinked.'), 'info');
       setConfirmUnlink(false);
       onChanged();
     } catch (e) {
@@ -101,14 +102,12 @@ function TelegramLinker({ info, onChanged }: { info: ChannelInfo; onChanged: () 
   if (info.linked)
     return (
       <>
-        <Button size="sm" variant="ghost" icon={Unlink} onClick={() => setConfirmUnlink(true)}>
-          Unlink
-        </Button>
+        <Button size="sm" variant="ghost" icon={Unlink} onClick={() => setConfirmUnlink(true)}>{tr('Unlink')}</Button>
         <ConfirmDialog
           open={confirmUnlink}
-          title="Unlink Telegram?"
-          description="Notifications will no longer be sent to your Telegram chat. You can link it again at any time."
-          confirmLabel="Unlink Telegram"
+          title={tr('Unlink Telegram?')}
+          description={tr('Notifications will no longer be sent to your Telegram chat. You can link it again at any time.')}
+          confirmLabel={tr('Unlink Telegram')}
           busy={busy}
           onConfirm={unlink}
           onCancel={() => setConfirmUnlink(false)}
@@ -118,19 +117,15 @@ function TelegramLinker({ info, onChanged }: { info: ChannelInfo; onChanged: () 
   if (!link || left === 0)
     return (
       <Button size="sm" icon={Link2} loading={busy} onClick={start}>
-        {link ? 'Get a new code' : 'Link Telegram'}
+        {link ? tr('Get a new code') : tr('Link Telegram')}
       </Button>
     );
   return (
     <div className="flex w-full flex-col gap-2 rounded-md border border-line bg-inset p-3 text-sm">
-      <p className="text-fg-2">
-        Open the bot{link.botUsername ? ` @${link.botUsername}` : ''} and send it this code, or use the link. The code expires in{' '}
-        <span className="num text-fg">
+      <p className="text-fg-2">{trx('Open the bot{0} and send it this code, or use the link. The code expires in {1}.', [link.botUsername ? ` @${link.botUsername}` : '', <span className="num text-fg">
           {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
-        </span>
-        .
-      </p>
-      <p className="num text-lg font-semibold tracking-widest text-fg" aria-label={`Link code ${link.code}`}>
+        </span>])}</p>
+      <p className="num text-lg font-semibold tracking-widest text-fg" aria-label={tr('Link code {0}', [link.code])}>
         {link.code}
       </p>
       <div className="flex flex-wrap gap-2">
@@ -140,9 +135,8 @@ function TelegramLinker({ info, onChanged }: { info: ChannelInfo; onChanged: () 
             target="_blank"
             rel="noreferrer"
             className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line px-3 text-sm text-fg hover:bg-hover"
-          >
-            Open Telegram <ExternalLink aria-hidden className="size-3.5" />
-            <span className="sr-only">(opens in a new tab)</span>
+          >{tr('Open Telegram')}{' '}<ExternalLink aria-hidden className="size-3.5" />
+            <span className="sr-only">{tr('(opens in a new tab)')}</span>
           </a>
         )}
         <Button
@@ -152,9 +146,7 @@ function TelegramLinker({ info, onChanged }: { info: ChannelInfo; onChanged: () 
             setLink(null);
             onChanged();
           }}
-        >
-          I’ve linked it — refresh
-        </Button>
+        >{tr('I’ve linked it — refresh')}</Button>
       </div>
     </div>
   );
@@ -172,7 +164,7 @@ function ChannelsPanel({ channels, onChanged }: { channels: ChannelStatus; onCha
       const deliveries = await services.notificationSettings.sendTest(channel);
       setResults((r) => ({ ...r, [channel]: deliveries }));
       // in-app has no delivery row: the notification itself (and its toast) is the result
-      if (deliveries.length === 0 && channel !== 'in_app') notify(`No ${CHANNEL_LABELS[channel]} target to send to.`, 'warning');
+      if (deliveries.length === 0 && channel !== 'in_app') notify(tr('No {0} target to send to.', [tr(CHANNEL_LABELS[channel])]), 'warning');
     } catch (e) {
       notify(userMessage(e), 'danger');
     } finally {
@@ -190,22 +182,20 @@ function ChannelsPanel({ channels, onChanged }: { channels: ChannelStatus; onCha
           <li key={id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
             <div className="min-w-0 flex-1">
               <p className="flex items-center gap-2 text-sm font-medium text-fg">
-                {CHANNEL_LABELS[id]}
+                {tr(CHANNEL_LABELS[id])}
                 {!info.enabledOnServer ? (
-                  <Badge tone="warning">Not available</Badge>
+                  <Badge tone="warning">{tr('Not available')}</Badge>
                 ) : id === 'telegram' && !info.linked ? (
-                  <Badge>Not linked</Badge>
+                  <Badge>{tr('Not linked')}</Badge>
                 ) : (
-                  <Badge tone="up">Ready</Badge>
+                  <Badge tone="up">{tr('Ready')}</Badge>
                 )}
               </p>
               <p className="text-xs text-fg-3">{channelSummary(id, info)}</p>
               {delivered && delivered.length > 0 && (
                 <ul className="mt-1 text-xs text-fg-2" aria-live="polite">
                   {delivered.map((d, i) => (
-                    <li key={`${d.target}-${i}`}>
-                      Test to {d.target}: <span className={d.status === 'failed' ? 'text-danger' : 'text-fg'}>{d.status}</span>
-                      {d.lastError && <span className="text-danger"> — {d.lastError}</span>}
+                    <li key={`${d.target}-${i}`}>{trx('Test to {0}: {1}{2}', [d.target, <span className={d.status === 'failed' ? 'text-danger' : 'text-fg'}>{d.status}</span>, d.lastError && <span className="text-danger"> — {d.lastError}</span>])}
                     </li>
                   ))}
                 </ul>
@@ -213,9 +203,7 @@ function ChannelsPanel({ channels, onChanged }: { channels: ChannelStatus; onCha
             </div>
             {id === 'telegram' && <TelegramLinker info={info} onChanged={onChanged} />}
             {info.enabledOnServer && (id !== 'telegram' || info.linked) && (
-              <Button size="sm" variant="ghost" icon={Send} loading={testing === id} disabled={testing !== null && testing !== id} onClick={() => sendTest(id)}>
-                Send test
-              </Button>
+              <Button size="sm" variant="ghost" icon={Send} loading={testing === id} disabled={testing !== null && testing !== id} onClick={() => sendTest(id)}>{tr('Send test')}</Button>
             )}
           </li>
         );
@@ -239,7 +227,7 @@ function PreferencesForm({ initial, channels, onSaved }: { initial: Notification
     setDraft((d) => ({ ...d, matrix: { ...d.matrix, [event]: { ...d.matrix[event], [channel]: on } } }));
 
   const save = async () => {
-    if (quietInvalid) return setError('Quiet hours need a start and end time as HH:MM (24-hour).');
+    if (quietInvalid) return setError(tr('Quiet hours need a start and end time as HH:MM (24-hour).'));
     setError(null);
     setSaving(true);
     try {
@@ -248,7 +236,7 @@ function PreferencesForm({ initial, channels, onSaved }: { initial: Notification
       setDraft(next);
       setBase(JSON.stringify(next));
       onSaved(saved);
-      notify('Notification preferences saved on the server.', 'success');
+      notify(tr('Notification preferences saved on the server.'), 'success');
     } catch (e) {
       setError(userMessage(e));
     } finally {
@@ -259,7 +247,7 @@ function PreferencesForm({ initial, channels, onSaved }: { initial: Notification
   return (
     <form
       noValidate
-      aria-label="Notification preferences"
+      aria-label={tr('Notification preferences')}
       className="flex flex-col gap-5"
       onSubmit={(e) => {
         e.preventDefault();
@@ -267,21 +255,21 @@ function PreferencesForm({ initial, channels, onSaved }: { initial: Notification
       }}
     >
       <div>
-        <h3 className="mb-1 text-sm font-medium text-fg">What is sent where</h3>
-        <p className="mb-2 text-xs text-fg-3">The in-app inbox always receives everything. These switches control the external channels only.</p>
-        <TableRegion label="Notification channels per event" className="rounded-md border border-line">
+        <h3 className="mb-1 text-sm font-medium text-fg">{tr('What is sent where')}</h3>
+        <p className="mb-2 text-xs text-fg-3">{tr('The in-app inbox always receives everything. These switches control the external channels only.')}</p>
+        <TableRegion label={tr('Notification channels per event')} className="rounded-md border border-line">
           <thead>
             <tr>
-              <Th>Event</Th>
+              <Th>{tr('Event')}</Th>
               {EXTERNAL_CHANNELS.map((c) => (
-                <Th key={c}>{CHANNEL_LABELS[c]}</Th>
+                <Th key={c}>{tr(CHANNEL_LABELS[c])}</Th>
               ))}
             </tr>
           </thead>
           <tbody>
             {NOTIFICATION_EVENTS.map((ev) => (
               <tr key={ev.type} className="hover:bg-hover">
-                <Td className="whitespace-normal">{ev.label}</Td>
+                <Td className="whitespace-normal">{tr(ev.label)}</Td>
                 {EXTERNAL_CHANNELS.map((c) => {
                   const available = channels[c].enabledOnServer;
                   return (
@@ -289,7 +277,7 @@ function PreferencesForm({ initial, channels, onSaved }: { initial: Notification
                       <input
                         type="checkbox"
                         className="size-4 cursor-pointer accent-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
-                        aria-label={`${ev.label} by ${CHANNEL_LABELS[c]}${available ? '' : ' (not configured on this server)'}`}
+                        aria-label={tr('{0} by {1}{2}', [tr(ev.label), tr(CHANNEL_LABELS[c]), available ? '' : tr(' (not configured on this server)')])}
                         checked={draft.matrix[ev.type]?.[c] ?? false}
                         disabled={!available}
                         onChange={(e) => toggle(ev.type, c, e.target.checked)}
@@ -304,7 +292,7 @@ function PreferencesForm({ initial, channels, onSaved }: { initial: Notification
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Minimum signal strength" hint="0 sends every signal; 1 sends only the strongest. Applies to external channels.">
+        <Field label={tr('Minimum signal strength')} hint={tr('0 sends every signal; 1 sends only the strongest. Applies to external channels.')}>
           {({ id, describedBy }) => (
             <Input
               id={id}
@@ -318,19 +306,19 @@ function PreferencesForm({ initial, channels, onSaved }: { initial: Notification
             />
           )}
         </Field>
-        <Field label="Language of notification texts">
+        <Field label={tr('Language of notification texts')}>
           {({ id, describedBy }) => (
             <Select id={id} aria-describedby={describedBy} value={draft.language} onChange={(e) => setDraft((d) => ({ ...d, language: e.target.value === 'en' ? 'en' : 'ar' }))}>
-              <option value="ar">Arabic</option>
-              <option value="en">English</option>
+              <option value="ar">{tr('Arabic')}</option>
+              <option value="en">{tr('English')}</option>
             </Select>
           )}
         </Field>
       </div>
 
       <Checkbox
-        label="Only signals with a valid trade plan"
-        description="Skip signals whose plan the risk engine marked invalid (for example, a stop that does not fit your limits)."
+        label={tr('Only signals with a valid trade plan')}
+        description={tr('Skip signals whose plan the risk engine marked invalid (for example, a stop that does not fit your limits).')}
         checked={draft.onlyValidPlans}
         onChange={(e) => setDraft((d) => ({ ...d, onlyValidPlans: e.target.checked }))}
       />
@@ -339,22 +327,22 @@ function PreferencesForm({ initial, channels, onSaved }: { initial: Notification
         <Switch
           checked={quiet !== null}
           onChange={(on) => setDraft((d) => ({ ...d, quietHours: on ? { start: '23:00', end: '07:00', tz: browserZone() } : null }))}
-          label="Quiet hours"
-          description="External deliveries are held during these hours and sent as one digest afterwards. Security lockout alerts are never held."
+          label={tr('Quiet hours')}
+          description={tr('External deliveries are held during these hours and sent as one digest afterwards. Security lockout alerts are never held.')}
         />
         {quiet && (
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="From" error={HHMM.test(quiet.start) ? undefined : 'Use HH:MM'}>
+            <Field label={tr('From')} error={HHMM.test(quiet.start) ? undefined : 'Use HH:MM'}>
               {({ id, describedBy, invalid }) => (
                 <Input id={id} type="time" aria-describedby={describedBy} invalid={invalid} value={quiet.start} onChange={(e) => setDraft((d) => ({ ...d, quietHours: { ...quiet, start: e.target.value } }))} />
               )}
             </Field>
-            <Field label="Until" error={HHMM.test(quiet.end) ? undefined : 'Use HH:MM'}>
+            <Field label={tr('Until')} error={HHMM.test(quiet.end) ? undefined : 'Use HH:MM'}>
               {({ id, describedBy, invalid }) => (
                 <Input id={id} type="time" aria-describedby={describedBy} invalid={invalid} value={quiet.end} onChange={(e) => setDraft((d) => ({ ...d, quietHours: { ...quiet, end: e.target.value } }))} />
               )}
             </Field>
-            <Field label="Time zone">
+            <Field label={tr('Time zone')}>
               {({ id, describedBy }) => (
                 <Select id={id} aria-describedby={describedBy} value={quiet.tz} onChange={(e) => setDraft((d) => ({ ...d, quietHours: { ...quiet, tz: e.target.value } }))}>
                   {zoneOptions(quiet.tz).map((z) => (
@@ -370,11 +358,11 @@ function PreferencesForm({ initial, channels, onSaved }: { initial: Notification
       </div>
 
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-fg">Hourly limit per channel</legend>
-        <p className="mb-2 text-xs text-fg-3">Beyond the limit, deliveries wait for the next hour and are sent as one digest (1–1000).</p>
+        <legend className="mb-2 text-sm font-medium text-fg">{tr('Hourly limit per channel')}</legend>
+        <p className="mb-2 text-xs text-fg-3">{tr('Beyond the limit, deliveries wait for the next hour and are sent as one digest (1–1000).')}</p>
         <div className="grid gap-4 sm:grid-cols-3">
           {EXTERNAL_CHANNELS.map((c) => (
-            <Field key={c} label={CHANNEL_LABELS[c]}>
+            <Field key={c} label={tr(CHANNEL_LABELS[c])}>
               {({ id, describedBy }) => (
                 <Input
                   id={id}
@@ -397,9 +385,7 @@ function PreferencesForm({ initial, channels, onSaved }: { initial: Notification
 
       <FormError message={error} />
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" variant="primary" icon={Save} loading={saving} disabled={!dirty}>
-          Save preferences
-        </Button>
+        <Button type="submit" variant="primary" icon={Save} loading={saving} disabled={!dirty}>{tr('Save preferences')}</Button>
         {dirty && (
           <Button
             onClick={() => {
@@ -407,9 +393,7 @@ function PreferencesForm({ initial, channels, onSaved }: { initial: Notification
               setError(null);
             }}
             disabled={saving}
-          >
-            Discard changes
-          </Button>
+          >{tr('Discard changes')}</Button>
         )}
       </div>
     </form>
@@ -428,9 +412,9 @@ export function NotificationSettingsSection() {
   return (
     <div id="notifications" className="scroll-mt-4">
       <div id="channels" className="scroll-mt-4">
-        <Panel title="Notifications" meta={<span>Saved on the server, shared with the mobile app</span>}>
+        <Panel title={tr('Notifications')} meta={<span>{tr('Saved on the server, shared with the mobile app')}</span>}>
           {prefs.status === 'loading' || channels.status === 'loading' ? (
-            <Loading label="Loading notification settings">
+            <Loading label={tr('Loading notification settings')}>
               <SkeletonRows rows={5} />
             </Loading>
           ) : !channels.data ? (
@@ -438,7 +422,7 @@ export function NotificationSettingsSection() {
           ) : (
             <div className="flex flex-col gap-6">
               <div>
-                <h3 className="mb-2 text-sm font-medium text-fg">Delivery channels</h3>
+                <h3 className="mb-2 text-sm font-medium text-fg">{tr('Delivery channels')}</h3>
                 <ChannelsPanel channels={channels.data} onChanged={channels.reload} />
               </div>
               {!prefs.data ? (

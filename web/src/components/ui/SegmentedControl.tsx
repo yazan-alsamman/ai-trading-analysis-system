@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { useRef, type KeyboardEvent } from 'react';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 
 export interface SegmentOption<T extends string> {
@@ -37,7 +38,7 @@ export function SegmentedControl<T extends string>({ label, value, options, onCh
   };
 
   return (
-    <div role="radiogroup" aria-label={label} className={cn('inline-flex rounded-md border border-line bg-inset p-0.5', className)}>
+    <div role="radiogroup" aria-label={tr(label)} className={cn('inline-flex rounded-md border border-line bg-inset p-0.5', className)}>
       {options.map((option, index) => {
         const selected = option.value === value;
         const Icon = option.icon;
@@ -50,8 +51,8 @@ export function SegmentedControl<T extends string>({ label, value, options, onCh
             type="button"
             role="radio"
             aria-checked={selected}
-            aria-label={option.iconOnly ? option.label : undefined}
-            title={option.title ?? (option.iconOnly ? option.label : undefined)}
+            aria-label={option.iconOnly ? tr(option.label) : undefined}
+            title={(option.title && tr(option.title)) ?? (option.iconOnly ? tr(option.label) : undefined)}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(option.value)}
             onKeyDown={(e) => onKeyDown(e, index)}
@@ -62,7 +63,7 @@ export function SegmentedControl<T extends string>({ label, value, options, onCh
             )}
           >
             {Icon && <Icon aria-hidden className="size-4" />}
-            {!option.iconOnly && <span>{option.label}</span>}
+            {!option.iconOnly && <span>{tr(option.label)}</span>}
           </button>
         );
       })}

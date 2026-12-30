@@ -11,7 +11,7 @@ test('public landing explains the platform before any sign-in', async ({ page })
   await settle(page);
   await expect(page.getByRole('heading', { level: 1, name: /every gold idea/i })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Site' }).first()).toContainText('Membership');
-  for (const id of ['problem', 'workspace', 'platform', 'how-it-works', 'risk', 'signals', 'assistant', 'methodology', 'membership', 'faq']) {
+  for (const id of ['problem', 'workspace', 'platform', 'how-it-works', 'risk', 'assistant', 'methodology', 'membership', 'faq']) {
     await expect(page.locator(`#${id}`)).toHaveCount(1);
   }
   // Honest results: simulated data is labelled and no live results are claimed.
@@ -26,15 +26,15 @@ test('scroll storytelling: the platform sequence follows scroll and its tabs sta
   await scrollSequence(page, 'platform', 0.05);
   await expect(page.getByRole('tab', { name: /Market intelligence/ })).toHaveAttribute('aria-selected', 'true');
   await scrollSequence(page, 'platform', 0.62);
-  await expect(page.getByRole('tab', { name: /Personalised signals/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: /Alerts/ })).toHaveAttribute('aria-selected', 'true');
   // Clicking a tab scrolls to its step (scroll stays the single source of truth).
   await page.getByRole('tab', { name: /AI assistant/ }).click();
   await expect(page.getByRole('tab', { name: /AI assistant/ })).toHaveAttribute('aria-selected', 'true', { timeout: 5000 });
-  // Sequence C reveals the risk plan only at its step (seven steps since round 5).
+  // Sequence C reveals the risk plan only at its step .
   await scrollSequence(page, 'how-it-works', 0.1);
-  await expect(page.getByText('Step 1 of 7')).toBeVisible();
+  await expect(page.getByText('Step 1 of 6')).toBeVisible();
   await scrollSequence(page, 'how-it-works', 0.75);
-  await expect(page.getByText('Step 6 of 7')).toBeVisible();
+  await expect(page.getByText('Step 5 of 6')).toBeVisible();
 });
 
 test('reduced motion: no pinning, no running animations, hero readable immediately', async ({ browser }) => {

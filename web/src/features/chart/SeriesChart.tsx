@@ -116,7 +116,7 @@ export function SeriesChart({ label, candles, lines = NO_LINES, markers = NO_MAR
   }, [candles, lines, markers, resolvedTheme, timeZone, precision]);
 
   return (
-    <figure className={cn('m-0', className)}>
+    <figure dir="ltr" className={cn('m-0', className)}>
       <div ref={ref} role="img" aria-label={label} style={{ height }} className="w-full" />
       <figcaption className="sr-only">{label}</figcaption>
     </figure>

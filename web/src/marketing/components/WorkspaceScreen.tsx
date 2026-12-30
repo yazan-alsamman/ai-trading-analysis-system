@@ -3,7 +3,7 @@ import { SourceTag } from '@/components/ui/SourceTag';
 import { getInstrument } from '@/domain/instruments';
 import { ALL_NAV } from '@/layouts/navigation';
 import { cn } from '@/lib/cn';
-import { formatMoney, formatPct, formatPercent, formatProbabilityBand, formatRiskReward, formatUnits } from '@/lib/format';
+import { formatMoney, formatPct, formatPrice, formatRiskReward, formatUnits } from '@/lib/format';
 import { buildShowcase, SHOWCASE_SYMBOL, SHOWCASE_TIMEFRAME } from '../showcase';
 import { ShowcaseChart } from './ShowcaseChart';
 
@@ -11,7 +11,7 @@ const OTHER_SYMBOLS = ['EURUSD', 'GBPUSD', 'USDJPY'] as const;
 
 /**
  * The research workspace as it appears inside the 3D laptop: the app's
- * navigation, chart, model output, evidence and risk plan, rendered with the
+ * navigation, chart, signal, reasons and risk plan, rendered with the
  * application's own components and the showcase (simulated) data.
  * Authored at 1000 × 625 px and scaled to the screen.
  */
@@ -65,15 +65,12 @@ export function WorkspaceScreen() {
               precision={inst.pricePrecision}
               variant="candles"
               mode="steps"
-              label={`Simulated ${inst.display} ${SHOWCASE_TIMEFRAME} candles with the demo model's levels and projection.`}
+              label={`Simulated ${inst.display} ${SHOWCASE_TIMEFRAME} candles with the example signal's levels.`}
             />
           </div>
           <div className="flex gap-4 border-t border-line px-4 py-2 text-xs text-fg-3">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-0.5 w-4 rounded-full bg-accent" /> Observed (simulated)
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-4 border-t-2 border-dashed border-forecast" /> Model projection
             </span>
           </div>
         </div>
@@ -82,14 +79,21 @@ export function WorkspaceScreen() {
         <div className="flex min-h-0 flex-col gap-3 overflow-hidden bg-surface/40 p-3">
           <div className="rounded-xl border border-line bg-surface p-3">
             <div className="flex items-center gap-2">
-              <p className="eyebrow">Model output</p>
+              <p className="eyebrow">Signal</p>
               <DirectionBadge direction={o.direction} className="ml-auto" />
             </div>
-            <p className="num mt-2 text-[2rem] leading-none text-forecast">{formatPercent(o.probability)}</p>
-            <p className="mt-1 text-xs text-fg-3">target before stop · band {formatProbabilityBand(o.confidenceBand)} · {formatRiskReward(o.riskReward)}</p>
+            <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+              <dt className="text-fg-3">Entry</dt>
+              <dd className="num text-right text-accent">{formatPrice(s.plan.entry, inst.pricePrecision)}</dd>
+              <dt className="text-fg-3">Stop</dt>
+              <dd className="num text-right text-down">{formatPrice(s.plan.stop, inst.pricePrecision)}</dd>
+              <dt className="text-fg-3">Target</dt>
+              <dd className="num text-right text-up">{formatPrice(s.plan.target, inst.pricePrecision)}</dd>
+            </dl>
+            <p className="mt-2 text-xs text-fg-3">Reward : risk {formatRiskReward(o.riskReward)}</p>
           </div>
           <div className="rounded-xl border border-line bg-surface p-3">
-            <p className="eyebrow">Evidence</p>
+            <p className="eyebrow">Reasons</p>
             <ul className="mt-2 flex flex-col gap-2">
               {factors.map((f) => (
                 <li key={f.id}>

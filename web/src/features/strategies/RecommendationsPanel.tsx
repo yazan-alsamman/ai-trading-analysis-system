@@ -6,6 +6,7 @@ import { Panel } from '@/components/ui/Panel';
 import { ErrorState } from '@/components/ui/StateViews';
 import { TableRegion, Td, Th } from '@/components/ui/Table';
 import { strategyName } from '@/domain/strategySignals';
+import { tr } from '@/lib/i18n';
 import { useResource } from '@/hooks/useResource';
 import { formatDateTime, formatPercent } from '@/lib/format';
 
@@ -20,23 +21,23 @@ export function RecommendationsPanel() {
 
   return (
     <Panel
-      title="Best track record right now"
-      meta={<span>Open signals of your strategies</span>}
-      actions={<Button size="sm" icon={RotateCw} onClick={res.reload} loading={res.isRefreshing} disabled={res.status === 'loading'} aria-label="Refresh recommendations" />}
+      title={tr('Best track record right now')}
+      meta={<span>{tr('Open signals of your strategies')}</span>}
+      actions={<Button size="sm" icon={RotateCw} onClick={res.reload} loading={res.isRefreshing} disabled={res.status === 'loading'} aria-label={tr('Refresh recommendations')} />}
       flush
     >
       {res.status === 'error' && !res.data ? (
         <ErrorState error={res.error} onRetry={res.reload} compact />
       ) : (
-        <TableRegion label="Recommendations">
+        <TableRegion label={tr('Recommendations')}>
           <thead>
             <tr>
-              <Th>Market</Th>
-              <Th>Source</Th>
-              <Th>Side</Th>
-              <Th numeric>Score</Th>
-              <Th numeric>Track record</Th>
-              <Th>Why</Th>
+              <Th>{tr('Market')}</Th>
+              <Th>{tr('Source')}</Th>
+              <Th>{tr('Side')}</Th>
+              <Th numeric>{tr('Score')}</Th>
+              <Th numeric>{tr('Track record')}</Th>
+              <Th>{tr('Why')}</Th>
             </tr>
           </thead>
           <tbody>
@@ -48,13 +49,13 @@ export function RecommendationsPanel() {
                 </Td>
                 <Td className="text-fg-2">{strategyName(r.strategyKey)}</Td>
                 <Td>
-                  <Badge tone={r.direction === 'buy' ? 'up' : 'down'}>{r.direction === 'buy' ? 'Buy' : 'Sell'}</Badge>
+                  <Badge tone={r.direction === 'buy' ? 'up' : 'down'}>{r.direction === 'buy' ? tr('Buy') : tr('Sell')}</Badge>
                 </Td>
                 <Td numeric className="text-forecast">
                   {formatPercent(r.score)}
                 </Td>
                 <Td numeric className="text-fg-2">
-                  {r.trackRecord.decided > 0 ? `${formatPercent(r.trackRecord.hitRate)} of ${r.trackRecord.decided}` : 'No history'}
+                  {r.trackRecord.decided > 0 ? tr('{0} of {1}', [formatPercent(r.trackRecord.hitRate), r.trackRecord.decided]) : tr('No history')}
                 </Td>
                 <Td className="text-xs text-fg-2">{r.scoreReasons.join(' · ') || '—'}</Td>
               </tr>
@@ -62,9 +63,7 @@ export function RecommendationsPanel() {
           </tbody>
         </TableRegion>
       )}
-      <p className="border-t border-line px-4 py-2 text-xs text-fg-3">
-        The score ranks your strategies’ open signals by their past results. It is not a probability of profit and not a promise.
-      </p>
+      <p className="border-t border-line px-4 py-2 text-xs text-fg-3">{tr('The score ranks your strategies’ open signals by their past results. It is not a probability of profit and not a promise.')}</p>
     </Panel>
   );
 }

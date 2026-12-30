@@ -124,7 +124,7 @@ export function PublicFooter() {
               Research first. <em>Then decide.</em>
             </p>
             <p className="max-w-lg text-sm leading-6 text-fg-2">
-              A research platform for gold and FX: charts, a model’s assessment with its evidence, and position sizing against your own limits — every number labelled
+              A research platform for gold and FX: signals with their reasons, an AI assistant, and position sizing against your own limits — every number labelled
               for where it came from. Analysis only; it never trades for you.
             </p>
             <div className="flex flex-wrap gap-3">
@@ -180,7 +180,7 @@ export function PublicFooter() {
           <p>
             <strong className="font-semibold text-fg-2">Risk disclaimer.</strong> Trading gold and foreign exchange carries a high level of risk and may not be suitable for
             everyone; you can lose more than you expect. AI Trading Assistance provides analysis and decision support only. It is not financial advice, it is not a broker,
-            and it never places, modifies or closes trades. Model outputs are probabilistic estimates that can be wrong. Past or simulated results do not guarantee future
+            and it never places, modifies or closes trades. Signals can be wrong. Past or simulated results do not guarantee future
             results.{' '}
             <Link to="/legal/risk-disclosure" className="text-fg-2 underline underline-offset-2 hover:text-fg">
               Read the full risk disclosure

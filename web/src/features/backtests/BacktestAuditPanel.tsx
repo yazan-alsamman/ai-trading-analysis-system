@@ -5,6 +5,7 @@ import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Panel, Stat } from '@/components/ui/Panel';
 import type { BacktestAudit } from '@/domain/apex';
+import { tr } from '@/lib/i18n';
 import { formatNumber } from '@/lib/format';
 import { userMessage } from '@/services/errors';
 
@@ -36,33 +37,28 @@ export function BacktestAuditPanel({ backtestId }: { backtestId: string }) {
 
   return (
     <Panel
-      title="Strategy Audit & GOLD APEX Benchmark"
-      meta={<span>Statistical t-stat, overfitting risk, FxPro 40pt cost erosion & v5.06 benchmark</span>}
+      title={tr('Strategy Audit & GOLD APEX Benchmark')}
+      meta={<span>{tr('Statistical t-stat, overfitting risk, FxPro 40pt cost erosion & v5.06 benchmark')}</span>}
       actions={
         <Button size="sm" icon={Sparkles} loading={loading} onClick={runAudit}>
-          {audit ? 'Re-run Audit' : 'Audit Strategy'}
+          {audit ? tr('Re-run Audit') : tr('Audit Strategy')}
         </Button>
       }
     >
       {!audit ? (
-        <p className="text-sm text-fg-2">
-          Run an institutional audit to test statistical significance (t-stat / p-value), overfitting risk, realistic FxPro spread erosion, and compare side-by-side with GOLD APEX v5.06.
-        </p>
+        <p className="text-sm text-fg-2">{tr('Run an institutional audit to test statistical significance (t-stat / p-value), overfitting risk, realistic FxPro spread erosion, and compare side-by-side with GOLD APEX v5.06.')}</p>
       ) : (
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={VERDICT_TONE[audit.verdict]}>
-              <ShieldCheck className="size-3" />
-              Verdict: {audit.verdict.replace('_', ' ')}
+              <ShieldCheck className="size-3" />{tr('Verdict: {0}', [audit.verdict.replace('_', ' ')])}
             </Badge>
-            <Badge tone={audit.overfitting_risk_score >= 65 ? 'danger' : audit.overfitting_risk_score >= 40 ? 'warning' : 'up'}>
-              Overfitting Risk: {audit.overfitting_risk_score}/100
-            </Badge>
+            <Badge tone={audit.overfitting_risk_score >= 65 ? 'danger' : audit.overfitting_risk_score >= 40 ? 'warning' : 'up'}>{tr('Overfitting Risk: {0}/100', [audit.overfitting_risk_score])}</Badge>
           </div>
 
           <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <Stat
-              label="t-stat / p-value"
+              label={tr('t-stat / p-value')}
               value={
                 <span className="num">
                   {formatNumber(Number(audit.statistics.t_stat ?? 0), 2)} (p=
@@ -71,20 +67,18 @@ export function BacktestAuditPanel({ backtestId }: { backtestId: string }) {
               }
             />
             <Stat
-              label="FxPro 40pt Stress PF"
+              label={tr('FxPro 40pt Stress PF')}
               value={<span className="num">{formatNumber(Number(audit.fxpro_cost_audit.stress_profit_factor ?? 0), 2)}</span>}
             />
             <Stat
-              label="Top-3 Profit Share"
+              label={tr('Top-3 Profit Share')}
               value={<span className="num">{formatNumber(Number(audit.statistics.top3_profit_share_pct ?? 0), 1)}%</span>}
             />
             <Stat
-              label="vs GOLD APEX v5.06 PF"
+              label={tr('vs GOLD APEX v5.06 PF')}
               value={
                 <span className="num">
-                  {Number(audit.apex_benchmark.pf_delta ?? 0) >= 0 ? '+' : ''}
-                  {formatNumber(Number(audit.apex_benchmark.pf_delta ?? 0), 2)} (ref 1.36)
-                </span>
+                  {tr('{0}{1} (ref 1.36)', [Number(audit.apex_benchmark.pf_delta ?? 0) >= 0 ? '+' : '', formatNumber(Number(audit.apex_benchmark.pf_delta ?? 0), 2)])}</span>
               }
             />
           </dl>
@@ -95,7 +89,7 @@ export function BacktestAuditPanel({ backtestId }: { backtestId: string }) {
               <p>{audit.summary_ar}</p>
             </div>
             <div className="rounded-lg border border-line bg-inset p-3 text-sm text-fg-2">
-              <p className="mb-1 text-xs font-semibold text-fg">English Audit Summary</p>
+              <p className="mb-1 text-xs font-semibold text-fg">{tr('English Audit Summary')}</p>
               <p>{audit.summary_en}</p>
             </div>
           </div>

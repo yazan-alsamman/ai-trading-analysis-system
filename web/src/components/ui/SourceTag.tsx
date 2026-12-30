@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { FlaskConical, History, PlugZap, Radio, SlidersHorizontal, Sparkles, type LucideIcon } from 'lucide-react';
 import { Badge, type BadgeTone } from './Badge';
 
@@ -22,9 +23,9 @@ export function SourceTag({ kind, label, detail, className }: { kind: SourceKind
   const s = SOURCES[kind];
   const Icon = s.icon;
   return (
-    <Badge tone={s.tone} title={detail ?? s.detail} {...(className ? { className } : {})}>
+    <Badge tone={s.tone} title={tr(detail ?? s.detail)} {...(className ? { className } : {})}>
       <Icon aria-hidden className="size-3" />
-      <span>{label ?? s.label}</span>
+      <span>{tr(label ?? s.label)}</span>
     </Badge>
   );
 }

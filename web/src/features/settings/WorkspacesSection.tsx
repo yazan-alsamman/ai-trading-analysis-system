@@ -8,6 +8,7 @@ import { Field, Input } from '@/components/ui/Form';
 import { Panel } from '@/components/ui/Panel';
 import { getInstrument } from '@/domain/instruments';
 import type { Workspace } from '@/domain/preferences';
+import { tr } from '@/lib/i18n';
 import { workspaceNameSchema } from './schemas';
 
 function NameDialog({ open, title, initial, onSave, onClose }: { open: boolean; title: string; initial: string; onSave: (name: string) => void; onClose: () => void }) {
@@ -32,10 +33,8 @@ function NameDialog({ open, title, initial, onSave, onClose }: { open: boolean; 
       size="sm"
       footer={
         <>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" type="submit" form="workspace-name-form">
-            Save
-          </Button>
+          <Button onClick={onClose}>{tr('Cancel')}</Button>
+          <Button variant="primary" type="submit" form="workspace-name-form">{tr('Save')}</Button>
         </>
       }
     >
@@ -47,7 +46,7 @@ function NameDialog({ open, title, initial, onSave, onClose }: { open: boolean; 
           submit();
         }}
       >
-        <Field label="Workspace name" error={error}>
+        <Field label={tr('Workspace name')} error={error}>
           {({ id, describedBy, invalid }) => (
             <Input id={id} aria-describedby={describedBy} invalid={invalid} value={name} autoFocus maxLength={60} onChange={(e) => setName(e.target.value)} />
           )}
@@ -68,12 +67,10 @@ export function WorkspacesSection({ persistenceNote }: { persistenceNote: string
 
   return (
     <Panel
-      title="Workspaces"
-      meta={<span>Each workspace remembers its instrument, timeframe, chart type, indicators and AI layers</span>}
+      title={tr('Workspaces')}
+      meta={<span>{tr('Each workspace remembers its instrument, timeframe, chart type, indicators and AI layers')}</span>}
       actions={
-        <Button size="sm" icon={Plus} onClick={() => setCreating(true)}>
-          New workspace
-        </Button>
+        <Button size="sm" icon={Plus} onClick={() => setCreating(true)}>{tr('New workspace')}</Button>
       }
       flush
     >
@@ -84,21 +81,18 @@ export function WorkspacesSection({ persistenceNote }: { persistenceNote: string
             <li key={w.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-2 text-sm font-medium text-fg">
-                  {w.name} {active && <Badge tone="accent">Active</Badge>}
+                  {w.name} {active && <Badge tone="accent">{tr('Active')}</Badge>}
                 </p>
                 <p className="text-xs text-fg-3">
-                  {getInstrument(w.symbol).display} · {w.timeframe} · {w.chartType} · {w.indicators.length} indicators
-                </p>
+                  {tr('{0} · {1} · {2} · {3} indicators', [getInstrument(w.symbol).display, w.timeframe, w.chartType, w.indicators.length])}</p>
               </div>
               {!active && (
-                <Button size="sm" variant="ghost" icon={Check} onClick={() => setActiveWorkspace(w.id)}>
-                  Make active
-                </Button>
+                <Button size="sm" variant="ghost" icon={Check} onClick={() => setActiveWorkspace(w.id)}>{tr('Make active')}</Button>
               )}
-              <IconButton icon={Pencil} label={`Rename ${w.name}`} size="sm" onClick={() => setRenaming(w)} tooltipSide="left" />
+              <IconButton icon={Pencil} label={tr('Rename {0}', [w.name])} size="sm" onClick={() => setRenaming(w)} tooltipSide="left" />
               <IconButton
                 icon={Trash2}
-                label={onlyOne ? 'At least one workspace is required' : `Delete ${w.name}`}
+                label={onlyOne ? tr('At least one workspace is required') : tr('Delete {0}', [w.name])}
                 size="sm"
                 disabled={onlyOne}
                 onClick={() => setDeleting(w)}
@@ -112,18 +106,18 @@ export function WorkspacesSection({ persistenceNote }: { persistenceNote: string
 
       <NameDialog
         open={creating}
-        title="New workspace"
+        title={tr('New workspace')}
         initial={`Workspace ${prefs.workspaces.length + 1}`}
         onClose={() => setCreating(false)}
         onSave={(name) => {
           createWorkspace(name);
           setCreating(false);
-          notify(`Workspace “${name}” created and activated.`, 'success');
+          notify(tr('Workspace “{0}” created and activated.', [name]), 'success');
         }}
       />
       <NameDialog
         open={renaming !== null}
-        title="Rename workspace"
+        title={tr('Rename workspace')}
         initial={renaming?.name ?? ''}
         onClose={() => setRenaming(null)}
         onSave={(name) => {
@@ -133,9 +127,9 @@ export function WorkspacesSection({ persistenceNote }: { persistenceNote: string
       />
       <ConfirmDialog
         open={deleting !== null}
-        title="Delete workspace?"
-        description={`“${deleting?.name ?? ''}” and its layout will be removed. Alerts and other data are not affected.`}
-        confirmLabel="Delete workspace"
+        title={tr('Delete workspace?')}
+        description={tr('“{0}” and its layout will be removed. Alerts and other data are not affected.', [deleting?.name ?? ''])}
+        confirmLabel={tr('Delete workspace')}
         onConfirm={() => {
           if (deleting) deleteWorkspace(deleting.id);
           setDeleting(null);

@@ -1,5 +1,6 @@
 import { CloudOff, Inbox, OctagonAlert, PlugZap, RotateCw, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { tr, trNode } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { isApiError, userMessage } from '@/services/errors';
 import { Button } from './Button';
@@ -18,8 +19,8 @@ function StateView({ title, description, icon: Icon = Inbox, action, className, 
     <div className={cn('flex flex-col items-center justify-center text-center', compact ? 'gap-2 px-4 py-6' : 'gap-3 px-6 py-12', className)}>
       <Icon aria-hidden className={cn(compact ? 'size-5' : 'size-6', tone === 'danger' ? 'text-danger' : 'text-fg-3')} />
       <div className="max-w-sm">
-        <p className="text-sm font-medium text-fg">{title}</p>
-        {description && <p className="mt-1 text-sm text-fg-2">{description}</p>}
+        <p className="text-sm font-medium text-fg">{tr(title)}</p>
+        {description && <p className="mt-1 text-sm text-fg-2">{trNode(description)}</p>}
       </div>
       {action}
     </div>
@@ -36,7 +37,7 @@ export function ErrorState({ error, onRetry, title = 'Could not load data', comp
   if (isApiError(error) && error.kind === 'not_available')
     return (
       <div role="status">
-        <StateView icon={PlugZap} title="Not available yet" description={userMessage(error)} compact={compact ?? false} {...(className ? { className } : {})} />
+        <StateView icon={PlugZap} title={tr('Not available yet')} description={userMessage(error)} compact={compact ?? false} {...(className ? { className } : {})} />
       </div>
     );
   return (
@@ -50,9 +51,7 @@ export function ErrorState({ error, onRetry, title = 'Could not load data', comp
         {...(className ? { className } : {})}
         action={
           onRetry && (
-            <Button size="sm" icon={RotateCw} onClick={onRetry}>
-              Try again
-            </Button>
+            <Button size="sm" icon={RotateCw} onClick={onRetry}>{tr('Try again')}</Button>
           )
         }
       />
@@ -61,7 +60,7 @@ export function ErrorState({ error, onRetry, title = 'Could not load data', comp
 }
 
 export function OfflineState({ compact }: { compact?: boolean }) {
-  return <StateView icon={CloudOff} title="You are offline" description="Reconnect to load this data. Nothing has been lost." compact={compact ?? false} />;
+  return <StateView icon={CloudOff} title={tr('You are offline')} description={tr('Reconnect to load this data. Nothing has been lost.')} compact={compact ?? false} />;
 }
 
 /** Shimmer-free skeleton block (respects reduced motion by not animating at all). */
@@ -73,7 +72,7 @@ export function Skeleton({ className }: { className?: string }) {
 export function Loading({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div role="status" aria-live="polite" aria-busy="true">
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{tr(label)}</span>
       {children}
     </div>
   );

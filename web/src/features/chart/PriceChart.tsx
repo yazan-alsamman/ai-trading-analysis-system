@@ -24,6 +24,7 @@ import type { IndicatorId } from '@/domain/indicators';
 import type { Instrument } from '@/domain/instruments';
 import { CHART_TYPES, type Candle, type ChartType, type Provenance, type Timeframe, type VolumeKind } from '@/domain/market';
 import { zoneMid, type Opportunity } from '@/domain/opportunity';
+import { tr } from '@/lib/i18n';
 import { formatClock, formatDate, formatDateTime, formatPercent, formatPrice, timeZoneLabel } from '@/lib/format';
 import { computeIndicatorData, toMainPoint, toVolumePoint, ts, type IndicatorData } from './chartData';
 import { ChartLegend, type HoverInfo } from './ChartLegend';
@@ -467,7 +468,7 @@ function PriceChartImpl(props: PriceChartProps) {
   return (
     // A labelled group, not role="img": the canvas area contains the library's
     // attribution link, and interactive content must not sit inside an image.
-    <div role="group" aria-label="Price chart" aria-describedby={summaryId} className="relative h-full min-h-0 w-full">
+    <div role="group" aria-label={tr('Price chart')} aria-describedby={summaryId} className="relative h-full min-h-0 w-full">
       <p id={summaryId} className="sr-only">
         {summary}
       </p>
@@ -486,9 +487,9 @@ function PriceChartImpl(props: PriceChartProps) {
         hasForecast={Boolean(opportunity?.status === 'detected' && showForecast && opportunity.forecast?.length)}
       />
       <div className="absolute top-2 right-[72px] z-10 flex gap-0.5 rounded-md border border-line bg-surface/90 p-0.5">
-        <IconButton icon={ZoomIn} label="Zoom in" size="sm" onClick={() => zoom(0.7)} />
-        <IconButton icon={ZoomOut} label="Zoom out" size="sm" onClick={() => zoom(1.4)} />
-        <IconButton icon={Maximize2} label="Reset view to latest" size="sm" onClick={resetView} tooltipSide="left" />
+        <IconButton icon={ZoomIn} label={tr('Zoom in')} size="sm" onClick={() => zoom(0.7)} />
+        <IconButton icon={ZoomOut} label={tr('Zoom out')} size="sm" onClick={() => zoom(1.4)} />
+        <IconButton icon={Maximize2} label={tr('Reset view to latest')} size="sm" onClick={resetView} tooltipSide="left" />
       </div>
     </div>
   );

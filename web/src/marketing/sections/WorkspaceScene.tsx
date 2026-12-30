@@ -1,7 +1,7 @@
 import { CircleCheck, Scale, Sparkles } from 'lucide-react';
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { getInstrument } from '@/domain/instruments';
-import { formatMoney, formatPct, formatPercent } from '@/lib/format';
+import { formatMoney, formatPct, formatRiskReward } from '@/lib/format';
 import { Reveal, RevealText } from '@/motion/Reveal';
 import { useCinematic, useScrollProgress } from '@/motion/runtime';
 import { easeInOut, easeOut, lerp, segment } from '@/motion/tokens';
@@ -73,7 +73,6 @@ export function WorkspaceScene() {
     cinematic,
   );
 
-  const checksPassed = s.evaluation.checks.filter((c) => c.status === 'pass').length;
   const device = (
     <div className="laptop-scene mx-auto w-full" aria-hidden>
       <div ref={laptop} className="laptop mx-auto w-[min(860px,100%)]" data-testid="laptop">
@@ -92,13 +91,12 @@ export function WorkspaceScene() {
                 panels.current[0] = n;
               }}
               icon={<Sparkles className="size-3.5 text-forecast" />}
-              title="Model output"
+              title="Signal"
               className="absolute top-[10%] -left-[9%] opacity-0"
               depth={0}
             >
-              <p className="num text-lg text-forecast">
-                {formatPercent(s.opportunity.probability)} <span className="text-sm text-fg-2">{s.opportunity.direction}</span>
-              </p>
+              <p className="text-lg text-fg capitalize">{s.opportunity.direction}</p>
+              <p className="num text-xs text-fg-3">reward : risk {formatRiskReward(s.opportunity.riskReward)}</p>
             </Panel>
             <Panel
               panelRef={(n) => {
@@ -117,12 +115,12 @@ export function WorkspaceScene() {
                 panels.current[2] = n;
               }}
               icon={<CircleCheck className="size-3.5 text-accent" />}
-              title="Your checks"
+              title="Reasons"
               className="absolute top-[66%] -left-[6%] opacity-0"
               depth={0}
             >
               <p className="text-sm text-fg">
-                <span className="num">{checksPassed}</span> of <span className="num">{s.evaluation.checks.length}</span> pass
+                <span className="num">{s.opportunity.factors.length}</span> behind this signal
               </p>
             </Panel>
           </>
@@ -136,14 +134,14 @@ export function WorkspaceScene() {
       <p className="eyebrow mb-3">02 · The workspace</p>
       <RevealText as="h2" id="workspace-title" className="display text-d3 text-fg sm:text-d2" lines={['Close the tabs.', <em key="e">Open one desk.</em>]} />
       <Reveal as="p" delay={150} className="mx-auto mt-4 max-w-xl text-md text-fg-2">
-        Chart, model output, evidence and risk side by side — the actual research workspace, shown with simulated demo data.
+        Chart, signal, reasons and risk side by side, shown here with example data.
       </Reveal>
     </div>
   );
   const description = (
     <p className="sr-only">
-      Illustration: the research workspace on a laptop. It shows simulated {inst.display} candles with the demo model’s levels, its output (
-      {formatPercent(s.opportunity.probability)}, {s.opportunity.direction}), the strongest evidence and a risk plan losing {formatMoney(s.risk.monetaryRisk, 'USD')} at the
+      Illustration: the research workspace on a laptop. It shows simulated {inst.display} candles with an example {s.opportunity.direction} signal and its
+      levels, the strongest reasons and a risk plan losing {formatMoney(s.risk.monetaryRisk, 'USD')} at the
       stop on an example $25,000 account.
     </p>
   );

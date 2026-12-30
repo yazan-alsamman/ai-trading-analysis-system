@@ -3,6 +3,8 @@
  * Locale is fixed to en-US so that figures stay consistent across machines.
  */
 
+import { shownLang, tr } from './i18n';
+
 export const MISSING = '—';
 /** True minus sign (U+2212) — same width as "+" in tabular figures. */
 export const MINUS = '−';
@@ -66,7 +68,7 @@ export function formatProbabilityBand(band: { low: number; high: number } | unde
 export function formatPips(distance: number | null | undefined, pipSize: number): string {
   if (!isFiniteNumber(distance)) return MISSING;
   const pips = Math.abs(distance) / pipSize;
-  return `${numberFormat(1, 1).format(pips)} pips`;
+  return tr('{0} pips', [numberFormat(1, 1).format(pips)]);
 }
 
 /** Expected value / realised result in R multiples: "+0.36R". */
@@ -129,14 +131,18 @@ export function resolveTimeZone(pref: string): string {
 
 const dateFormatters = new Map<string, Intl.DateTimeFormat>();
 function dateFormat(timeZone: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
-  const key = `${timeZone}|${JSON.stringify(options)}`;
+  const locale = shownLang() === 'ar' ? 'ar-SY-u-nu-latn' : 'en-GB';
+  const key = `${locale}|${timeZone}|${JSON.stringify(options)}`;
   let f = dateFormatters.get(key);
   if (!f) {
-    f = new Intl.DateTimeFormat('en-GB', { timeZone, hourCycle: 'h23', ...options });
+    f = new Intl.DateTimeFormat(locale, { timeZone, hourCycle: 'h23', ...options });
     dateFormatters.set(key, f);
   }
   return f;
 }
+
+/** Arabic month names read right to left, also when the date sits in a left-to-right figure. */
+const dated = (text: string): string => (shownLang() === 'ar' ? `\u2067${text}\u2069` : text);
 
 /** Short zone label: "UTC", "GMT+3". */
 export function timeZoneLabel(timeZone: string, at = Date.now()): string {
@@ -156,27 +162,27 @@ export function formatClock(epochMs: number | null | undefined, timeZone: string
 /** "15 Oct 14:30" in the chosen zone. */
 export function formatDateTime(epochMs: number | null | undefined, timeZone: string): string {
   if (!isFiniteNumber(epochMs)) return MISSING;
-  return dateFormat(timeZone, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).format(epochMs);
+  return dated(dateFormat(timeZone, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).format(epochMs));
 }
 
 /** "15 Oct 2026" in the chosen zone. */
 export function formatDate(epochMs: number | null | undefined, timeZone: string): string {
   if (!isFiniteNumber(epochMs)) return MISSING;
-  return dateFormat(timeZone, { day: '2-digit', month: 'short', year: 'numeric' }).format(epochMs);
+  return dated(dateFormat(timeZone, { day: '2-digit', month: 'short', year: 'numeric' }).format(epochMs));
 }
 
 /** "just now", "42s ago", "5m ago", "3h ago", "2d ago". */
 export function formatRelative(epochMs: number | null | undefined, nowMs: number = Date.now()): string {
   if (!isFiniteNumber(epochMs)) return MISSING;
   const s = Math.round((nowMs - epochMs) / 1000);
-  if (s < 0) return 'in the future';
-  if (s < 5) return 'just now';
-  if (s < 60) return `${s}s ago`;
+  if (s < 0) return tr('in the future');
+  if (s < 5) return tr('just now');
+  if (s < 60) return tr('{0}s ago', [s]);
   const m = Math.floor(s / 60);
-  if (m < 60) return `${m}m ago`;
+  if (m < 60) return tr('{0}m ago', [m]);
   const h = Math.floor(m / 60);
-  if (h < 48) return `${h}h ago`;
-  return `${Math.floor(h / 24)}d ago`;
+  if (h < 48) return tr('{0}h ago', [h]);
+  return tr('{0}d ago', [Math.floor(h / 24)]);
 }
 
 /** Direction of a change, used to choose the up/down token AND the arrow. */

@@ -3,6 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useAuth, usePreferences } from '@/app/contexts';
 import { INSTRUMENTS, matchesInstrument } from '@/domain/instruments';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { useServices } from '@/app/contexts';
 import { useUiLang } from '@/features/apex/useUiLang';
@@ -65,7 +66,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   return (
     <dialog
       ref={ref}
-      aria-label="Quick search"
+      aria-label={tr('Quick search')}
       onCancel={(e) => {
         e.preventDefault();
         onClose();
@@ -83,8 +84,8 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               aria-expanded="true"
               aria-controls={listId}
               aria-activedescendant={items[active]?.id}
-              aria-label="Search instruments and pages"
-              placeholder="Search instruments and pages…"
+              aria-label={tr('Search instruments and pages')}
+              placeholder={tr('Search instruments and pages…')}
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
@@ -104,10 +105,10 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               }}
               className="h-11 flex-1 bg-transparent text-base outline-none placeholder:text-fg-3"
             />
-            <kbd className="rounded-sm border border-line px-1.5 text-xs text-fg-3">Esc</kbd>
+            <kbd className="rounded-sm border border-line px-1.5 text-xs text-fg-3">{tr('Esc')}</kbd>
           </div>
-          <ul id={listId} role="listbox" aria-label="Results" className="max-h-80 overflow-y-auto p-1.5">
-            {items.length === 0 && <li className="px-3 py-6 text-center text-sm text-fg-2">No matches for “{query}”.</li>}
+          <ul id={listId} role="listbox" aria-label={tr('Results')} className="max-h-80 overflow-y-auto p-1.5">
+            {items.length === 0 && <li className="px-3 py-6 text-center text-sm text-fg-2">{tr('No matches for “{0}”.', [query])}</li>}
             {items.map((item, index) => (
               <li
                 key={item.id}
@@ -118,7 +119,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                 onClick={() => choose(item)}
                 className={cn('flex cursor-pointer items-center gap-3 rounded-md px-3 py-2', index === active && 'bg-selected')}
               >
-                <span className="w-24 shrink-0 text-xs text-fg-3">{item.group === 'Instruments' ? 'Instrument' : 'Page'}</span>
+                <span className="w-24 shrink-0 text-xs text-fg-3">{item.group === 'Instruments' ? tr('Instrument') : tr('Page')}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium text-fg">{item.label}</span>
                   <span className="block truncate text-xs text-fg-3">{item.hint}</span>

@@ -5,10 +5,10 @@ import { z } from 'zod';
 import { useAuth, usePreferences, useServices } from '@/app/contexts';
 import { IconButton } from '@/components/ui/Button';
 import { AlertMonitor } from '@/features/alerts/AlertMonitor';
-import { useUiLang } from '@/features/apex/useUiLang';
 import { RiskProfileSync } from '@/features/risk/useServerRiskProfile';
 import { ServerInboxSync } from '@/features/notifications/ServerInboxSync';
 import { RouteTabs } from '@/components/ui/Tabs';
+import { activeLang, tr, useTranslationsReady, useUiLang } from '@/lib/i18n';
 import { useNoIndex } from '@/hooks/useDocumentMeta';
 import { useOnlineStatus } from '@/hooks/useEnvironment';
 import { useHotkeys } from '@/hooks/useHotkeys';
@@ -33,14 +33,11 @@ function DemoBanner({ onDismiss }: { onDismiss: () => void }) {
     <div className="relative flex min-h-7 shrink-0 items-center justify-center gap-2 border-b border-demo/25 bg-demo-soft px-10 py-1 text-center text-xs text-fg-2">
       <FlaskConical aria-hidden className="size-3.5 shrink-0 text-demo" />
       <p>
-        <strong className="font-semibold text-demo">Demo mode.</strong> Prices, AI opportunities and statistics are simulated.
-        <span className="hidden md:inline"> Analysis only — not financial advice; this platform never executes trades.</span>{' '}
-        <Link to="/settings#data-source" className="underline underline-offset-2 hover:text-fg">
-          Details
-        </Link>
+        <strong className="font-semibold text-demo">{tr('Demo mode.')}</strong>{' '}{tr('Prices, AI opportunities and statistics are simulated.')}<span className="hidden md:inline">{' '}{tr('Analysis only — not financial advice; this platform never executes trades.')}</span>{' '}
+        <Link to="/settings#data-source" className="underline underline-offset-2 hover:text-fg">{tr('Details')}</Link>
       </p>
-      <div className="absolute right-2">
-        <IconButton icon={X} label="Hide demo notice for this session" size="sm" onClick={onDismiss} tooltipSide="left" />
+      <div className="absolute end-2">
+        <IconButton icon={X} label={tr('Hide demo notice for this session')} size="sm" onClick={onDismiss} tooltipSide="left" />
       </div>
     </div>
   );
@@ -49,9 +46,7 @@ function DemoBanner({ onDismiss }: { onDismiss: () => void }) {
 function OfflineBanner() {
   return (
     <div role="status" className="flex shrink-0 items-center justify-center gap-2 border-b border-danger/40 bg-danger-soft px-4 py-1.5 text-xs text-fg">
-      <WifiOff aria-hidden className="size-3.5 text-danger" />
-      You are offline. Showing the last received data; values may be out of date.
-    </div>
+      <WifiOff aria-hidden className="size-3.5 text-danger" />{tr('You are offline. Showing the last received data; values may be out of date.')}</div>
   );
 }
 
@@ -67,17 +62,17 @@ function NavDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
     <dialog
       ref={ref}
-      aria-label="Navigation"
+      aria-label={tr('Navigation')}
       onCancel={(e) => {
         e.preventDefault();
         onClose();
       }}
       onClick={(e) => e.target === ref.current && onClose()}
-      className="m-0 h-dvh max-h-dvh w-[min(280px,85vw)] max-w-none border-r border-line bg-surface p-0 backdrop:bg-overlay"
+      className="m-0 h-dvh max-h-dvh w-[min(280px,85vw)] max-w-none border-e border-line bg-surface p-0 backdrop:bg-overlay"
     >
       <div className="relative h-full">
-        <div className="absolute top-2.5 right-2 z-10">
-          <IconButton icon={X} label="Close navigation" size="sm" onClick={onClose} tooltipSide="left" />
+        <div className="absolute top-2.5 end-2 z-10">
+          <IconButton icon={X} label={tr('Close navigation')} size="sm" onClick={onClose} tooltipSide="left" />
         </div>
         <Sidebar collapsed={false} onNavigate={onClose} />
       </div>
@@ -93,7 +88,14 @@ function readSessionFlag(key: string): boolean {
   }
 }
 
+/** Mounts the pages again when the language changes, so every text is read in the new one. */
 export function AppShell() {
+  const [lang] = useUiLang();
+  const ready = useTranslationsReady();
+  return ready ? <Shell key={lang} /> : <div className="h-dvh bg-canvas" />;
+}
+
+function Shell() {
   const { source } = useServices();
   const { session } = useAuth();
   const role = session?.user.role;
@@ -157,27 +159,25 @@ export function AppShell() {
     <div className="flex h-dvh flex-col overflow-hidden bg-canvas">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg"
-      >
-        Skip to main content
-      </a>
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-[100] focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg"
+      >{tr('Skip to main content')}</a>
       {source === 'demo' && !bannerHidden && <DemoBanner onDismiss={dismissBanner} />}
       {!online && <OfflineBanner />}
       <div className="flex min-h-0 flex-1">
         <aside
-          className="hidden shrink-0 border-r border-line lg:block"
+          className="hidden shrink-0 border-e border-line lg:block"
           style={{ width: collapsed ? 'var(--sidebar-w-collapsed)' : 'var(--sidebar-w)' }}
         >
           <Sidebar collapsed={collapsed} onToggleCollapsed={() => setCollapsed((c) => !c)} />
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
           <TopBar onOpenMenu={() => setDrawerOpen(true)} onOpenSearch={() => setSearchOpen(true)} onShowShortcuts={() => setShortcutsOpen(true)} />
-          <main id="main" ref={mainRef} tabIndex={-1} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto outline-none">
+          <main id="main" dir={activeLang() === 'ar' ? 'rtl' : 'ltr'} lang={activeLang()} ref={mainRef} tabIndex={-1} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto outline-none">
             {source === 'api' && <DataHealthBanner />}
             {source === 'api' && session && <RiskProfileSync key={session.user.id} />}
             {section?.pages && (
               <div className="shrink-0 px-4 pt-2 sm:px-6">
-                <RouteTabs label={`${section.label} pages`} tabs={section.pages.filter((p) => !p.linked).map((p) => ({ to: p.to, label: navLabel(p.label, lang, source), end: false }))} />
+                <RouteTabs label={tr('{0} pages', [navLabel(section.label, lang, source)])} tabs={section.pages.filter((p) => !p.linked).map((p) => ({ to: p.to, label: navLabel(p.label, lang, source), end: false }))} />
               </div>
             )}
             <Outlet />

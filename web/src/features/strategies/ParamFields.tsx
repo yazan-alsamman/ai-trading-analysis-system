@@ -1,5 +1,6 @@
 import { Checkbox, Field, Input } from '@/components/ui/Form';
 import type { ParamSpec } from '@/domain/strategies';
+import { tr } from '@/lib/i18n';
 import { isBool, type ParamDraft } from './strategyUtils';
 
 function rangeHint(p: ParamSpec): string | undefined {
@@ -20,7 +21,7 @@ export function ParamFields({
   errors: Record<string, string>;
   onChange: (draft: ParamDraft) => void;
 }) {
-  if (specs.length === 0) return <p className="text-sm text-fg-3">This strategy has no parameters.</p>;
+  if (specs.length === 0) return <p className="text-sm text-fg-3">{tr('This strategy has no parameters.')}</p>;
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {specs.map((p) =>

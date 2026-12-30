@@ -15,6 +15,7 @@ import { getInstrument, INSTRUMENTS } from '@/domain/instruments';
 import { TIMEFRAMES, type Timeframe } from '@/domain/market';
 import type { PostDirection, PostVisibility } from '@/domain/social';
 import { canPostToSubscribers } from '@/domain/user';
+import { tr } from '@/lib/i18n';
 import { useResource } from '@/hooks/useResource';
 import { cn } from '@/lib/cn';
 import { formatRelative } from '@/lib/format';
@@ -61,7 +62,7 @@ function Composer({ onPublished }: { onPublished: (post: Post) => void }) {
       );
       form.reset();
       setExtras(NO_EXTRAS);
-      notify('Post published.', 'success');
+      notify(tr('Post published.'), 'success');
     } catch (e) {
       setError(userMessage(e));
     }
@@ -71,19 +72,19 @@ function Composer({ onPublished }: { onPublished: (post: Post) => void }) {
     <form onSubmit={submit} noValidate className="rounded-lg border border-line bg-surface p-4">
       <FormError message={error} />
       {isApi && (
-        <Field label="Title" optional hint="Defaults to the first line of your post." className="mb-3">
+        <Field label={tr('Title')} optional hint={tr('Defaults to the first line of your post.')} className="mb-3">
           {({ id, describedBy }) => (
             <Input id={id} aria-describedby={describedBy} maxLength={140} value={extras.title} onChange={(e) => setExtras({ ...extras, title: e.target.value })} />
           )}
         </Field>
       )}
-      <Field label="New post" error={form.formState.errors.body?.message} hint="Share analysis or questions. Do not share personal data or solicit investments.">
+      <Field label={tr('New post')} error={form.formState.errors.body?.message} hint={tr('Share analysis or questions. Do not share personal data or solicit investments.')}>
         {({ id, describedBy, invalid }) => (
-          <Textarea id={id} aria-describedby={describedBy} invalid={invalid} rows={3} placeholder="What are you watching?" {...form.register('body')} />
+          <Textarea id={id} aria-describedby={describedBy} invalid={invalid} rows={3} placeholder={tr('What are you watching?')} {...form.register('body')} />
         )}
       </Field>
       <fieldset className="mt-3">
-        <legend className="mb-2 text-xs font-medium text-fg-3">Tag instruments (up to 4)</legend>
+        <legend className="mb-2 text-xs font-medium text-fg-3">{tr('Tag instruments (up to 4)')}</legend>
         <Controller
           control={form.control}
           name="symbols"
@@ -113,22 +114,22 @@ function Composer({ onPublished }: { onPublished: (post: Post) => void }) {
       </fieldset>
       {isApi && (
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          <Field label="Direction" optional>
+          <Field label={tr('Direction')} optional>
             {({ id, describedBy }) => (
               <Select id={id} aria-describedby={describedBy} value={extras.direction} onChange={(e) => setExtras({ ...extras, direction: e.target.value as PostDirection | '' })}>
-                <option value="">None</option>
+                <option value="">{tr('None')}</option>
                 {(Object.keys(DIRECTION_LABELS) as PostDirection[]).map((d) => (
                   <option key={d} value={d}>
-                    {DIRECTION_LABELS[d]}
+                    {tr(DIRECTION_LABELS[d])}
                   </option>
                 ))}
               </Select>
             )}
           </Field>
-          <Field label="Timeframe" optional>
+          <Field label={tr('Timeframe')} optional>
             {({ id, describedBy }) => (
               <Select id={id} aria-describedby={describedBy} value={extras.timeframe} onChange={(e) => setExtras({ ...extras, timeframe: e.target.value as Timeframe | '' })}>
-                <option value="">None</option>
+                <option value="">{tr('None')}</option>
                 {TIMEFRAMES.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.id}
@@ -137,12 +138,12 @@ function Composer({ onPublished }: { onPublished: (post: Post) => void }) {
               </Select>
             )}
           </Field>
-          <Field label="Visibility" {...(canPostToSubscribers(role) ? { hint: 'Subscribers only: people subscribed to one of your plans.' } : {})}>
+          <Field label={tr('Visibility')} {...(canPostToSubscribers(role) ? { hint: tr('Subscribers only: people subscribed to one of your plans.') } : {})}>
             {({ id, describedBy }) => (
               <Select id={id} aria-describedby={describedBy} value={extras.visibility} onChange={(e) => setExtras({ ...extras, visibility: e.target.value as PostVisibility })}>
                 {visibilityOptions(role).map((v) => (
                   <option key={v} value={v}>
-                    {VISIBILITY_LABELS[v]}
+                    {tr(VISIBILITY_LABELS[v])}
                   </option>
                 ))}
               </Select>
@@ -154,9 +155,7 @@ function Composer({ onPublished }: { onPublished: (post: Post) => void }) {
         <span className={cn('num text-xs', length > POST_MAX ? 'text-danger' : 'text-fg-3')} aria-live="polite">
           {length}/{POST_MAX}
         </span>
-        <Button type="submit" variant="primary" icon={Send} loading={form.formState.isSubmitting}>
-          Publish
-        </Button>
+        <Button type="submit" variant="primary" icon={Send} loading={form.formState.isSubmitting}>{tr('Publish')}</Button>
       </div>
     </form>
   );
@@ -183,17 +182,15 @@ function PostCard({ post: p, actions }: { post: Post; actions: PostActions | nul
         )}
         <RoleBadge role={p.author.role} />
         <span className="text-xs text-fg-3">{formatRelative(p.createdAt)}</span>
-        {p.editedAt ? <span className="text-xs text-fg-3">· edited</span> : null}
+        {p.editedAt ? <span className="text-xs text-fg-3">{tr('· edited')}</span> : null}
         {p.visibility && p.visibility !== 'public' && <Badge tone="info">{VISIBILITY_LABELS[p.visibility]}</Badge>}
       </div>
       {p.status === 'hidden' && (
         <p className="mt-2 flex items-center gap-1.5 rounded-md bg-warning-soft px-2.5 py-1.5 text-xs text-fg">
-          <EyeOff aria-hidden className="size-3.5 shrink-0 text-warning" />
-          Hidden by moderation. Only you can see this post.
-        </p>
+          <EyeOff aria-hidden className="size-3.5 shrink-0 text-warning" />{tr('Hidden by moderation. Only you can see this post.')}</p>
       )}
       {p.title && <h3 className="mt-2 text-sm font-semibold text-fg">{p.title}</h3>}
-      <p className={cn('text-sm whitespace-pre-line text-fg', p.title ? 'mt-1' : 'mt-2')}>{p.body}</p>
+      <p dir="auto" className={cn('text-sm whitespace-pre-line text-fg', p.title ? 'mt-1' : 'mt-2')}>{p.body}</p>
       {(p.symbols.length > 0 || p.instrumentLabel || p.direction || p.timeframe) && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {p.symbols.map((s) => (
@@ -216,16 +213,16 @@ function PostCard({ post: p, actions }: { post: Post; actions: PostActions | nul
               className={cn('inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium hover:bg-hover', commentsOpen ? 'text-fg' : 'text-fg-2')}
             >
               <MessageSquare aria-hidden className="size-4" />
-              {p.commentCount} {p.commentCount === 1 ? 'comment' : 'comments'}
+              {p.commentCount === 1 ? tr('1 comment') : tr('{0} comments', [p.commentCount])}
             </button>
-            <span className="ml-auto flex items-center gap-1">
+            <span className="ms-auto flex items-center gap-1">
               {p.canEdit && (
                 <>
-                  <IconButton icon={Pencil} label="Edit post" size="sm" onClick={() => actions.onEdit(p)} tooltipSide="top" />
-                  <IconButton icon={Trash2} label="Delete post" size="sm" onClick={() => actions.onDelete(p)} tooltipSide="top" />
+                  <IconButton icon={Pencil} label={tr('Edit post')} size="sm" onClick={() => actions.onEdit(p)} tooltipSide="top" />
+                  <IconButton icon={Trash2} label={tr('Delete post')} size="sm" onClick={() => actions.onDelete(p)} tooltipSide="top" />
                 </>
               )}
-              <IconButton icon={Flag} label="Report post" size="sm" onClick={() => actions.onReport(p)} tooltipSide="top" />
+              <IconButton icon={Flag} label={tr('Report post')} size="sm" onClick={() => actions.onReport(p)} tooltipSide="top" />
             </span>
           </div>
           {commentsOpen && (
@@ -259,7 +256,7 @@ export function PostsPage() {
     try {
       await services.social.deletePost(deleting.id);
       res.setData((list) => (list ?? []).filter((x) => x.id !== deleting.id));
-      notify('Post deleted.', 'info');
+      notify(tr('Post deleted.'), 'info');
       setDeleting(null);
     } catch (e) {
       notify(userMessage(e), 'danger');
@@ -272,32 +269,30 @@ export function PostsPage() {
     <div className="flex flex-col gap-4">
       <Composer onPublished={(post) => res.setData((list) => [post, ...(list ?? [])])} />
       {isApi && (
-        <Link to="/community/people" className="self-start text-sm font-medium text-fg underline underline-offset-2">
-          Find people to follow
-        </Link>
+        <Link to="/community/people" className="self-start text-sm font-medium text-fg underline underline-offset-2">{tr('Find people to follow')}</Link>
       )}
       {isApi && (
         <SegmentedControl
-          label="Show posts from"
+          label={tr('Show posts from')}
           value={scope}
           onChange={setScope}
           options={[
-            { value: 'all', label: 'All' },
-            { value: 'following', label: 'Following' },
+            { value: 'all', label: tr('All') },
+            { value: 'following', label: tr('Following') },
           ]}
         />
       )}
       {res.status === 'loading' ? (
-        <Loading label="Loading posts">
+        <Loading label={tr('Loading posts')}>
           <Skeleton className="h-24 w-full" />
         </Loading>
       ) : res.status === 'error' && !res.data ? (
-        <ErrorState error={res.error} onRetry={res.reload} title="Could not load posts" />
+        <ErrorState error={res.error} onRetry={res.reload} title={tr('Could not load posts')} />
       ) : !res.data?.length ? (
         scope === 'following' ? (
-          <EmptyState title="No posts from people you follow" description="Follow analysts and experts from their profile to see their posts here." />
+          <EmptyState title={tr('No posts from people you follow')} description={tr('Follow analysts and experts from their profile to see their posts here.')} />
         ) : (
-          <EmptyState title="No posts yet" description="Be the first to share an analysis." />
+          <EmptyState title={tr('No posts yet')} description={tr('Be the first to share an analysis.')} />
         )
       ) : (
         <ul className="flex flex-col gap-3">
@@ -314,9 +309,9 @@ export function PostsPage() {
           <EditPostDialog post={editing} onClose={() => setEditing(null)} onSaved={replace} />
           <ConfirmDialog
             open={deleting !== null}
-            title="Delete post?"
-            description="The post and its discussion disappear for everyone. Deleting does not refill your daily posting limit."
-            confirmLabel="Delete post"
+            title={tr('Delete post?')}
+            description={tr('The post and its discussion disappear for everyone. Deleting does not refill your daily posting limit.')}
+            confirmLabel={tr('Delete post')}
             busy={deleteBusy}
             onConfirm={() => void confirmDelete()}
             onCancel={() => setDeleting(null)}

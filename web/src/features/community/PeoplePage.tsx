@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Panel';
 import { EmptyState, ErrorState, Loading, SkeletonRows } from '@/components/ui/StateViews';
 import type { FollowEntry } from '@/domain/social';
+import { tr, trx } from '@/lib/i18n';
 import { useResource, type Resource } from '@/hooks/useResource';
 import { formatDate } from '@/lib/format';
 import { userMessage } from '@/services/errors';
@@ -30,7 +31,7 @@ function FollowList({
   return (
     <Panel title={title} meta={res.data && <span>{res.data.length}</span>} flush>
       {res.status === 'loading' ? (
-        <Loading label={`Loading ${title.toLowerCase()}`}>
+        <Loading label={tr('Loading {0}', [title.toLowerCase()])}>
           <SkeletonRows rows={3} className="p-4" />
         </Loading>
       ) : res.status === 'error' && !res.data ? (
@@ -49,7 +50,7 @@ function FollowList({
                   <RoleBadge role={entry.user.role} />
                 </p>
                 <p className="text-xs text-fg-3">
-                  {sinceLabel} {formatDate(entry.since, timeZone)}
+                  {tr(sinceLabel)} {formatDate(entry.since, timeZone)}
                 </p>
               </div>
               {onUnfollow && (
@@ -62,9 +63,7 @@ function FollowList({
                     setBusyId(entry.user.id);
                     void onUnfollow(entry).finally(() => setBusyId(null));
                   }}
-                >
-                  Unfollow
-                </Button>
+                >{tr('Unfollow')}</Button>
               )}
             </li>
           ))}
@@ -85,7 +84,7 @@ export function PeoplePage() {
     try {
       await services.social.unfollow(entry.user.id);
       following.setData((list) => (list ?? []).filter((x) => x.user.id !== entry.user.id));
-      notify(`You no longer follow ${entry.user.name}.`, 'info');
+      notify(tr('You no longer follow {0}.', [entry.user.name]), 'info');
     } catch (e) {
       notify(userMessage(e), 'danger');
     }
@@ -93,22 +92,20 @@ export function PeoplePage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-fg-2">
-        Follow analysts and experts from their profile to see their posts under <span className="text-fg">Posts → Following</span> and be notified when they publish.
-      </p>
+      <p className="text-sm text-fg-2">{trx('Follow analysts and experts from their profile to see their posts under {0} and be notified when they publish.', [<span className="text-fg">{tr('Posts → Following')}</span>])}</p>
       <div className="grid gap-4 lg:grid-cols-2">
         <FollowList
-          title="Following"
+          title={tr('Following')}
           res={following}
           sinceLabel="Following since"
-          empty={{ title: 'You do not follow anyone yet', description: 'Open an author’s name on a post to see their profile and follow them.' }}
+          empty={{ title: tr('You do not follow anyone yet'), description: tr('Open an author’s name on a post to see their profile and follow them.') }}
           onUnfollow={unfollow}
         />
         <FollowList
-          title="Followers"
+          title={tr('Followers')}
           res={followers}
           sinceLabel="Follows you since"
-          empty={{ title: 'No followers yet', description: 'Analysts and experts can be followed by other members.' }}
+          empty={{ title: tr('No followers yet'), description: tr('Analysts and experts can be followed by other members.') }}
         />
       </div>
     </div>

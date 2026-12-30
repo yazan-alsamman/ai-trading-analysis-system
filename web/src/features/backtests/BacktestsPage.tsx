@@ -9,6 +9,7 @@ import { SourceTag } from '@/components/ui/SourceTag';
 import { EmptyState, ErrorState, Loading, SkeletonRows } from '@/components/ui/StateViews';
 import { TableRegion, Td, Th } from '@/components/ui/Table';
 import { metricNumber, type BacktestSummary } from '@/domain/backtests';
+import { tr } from '@/lib/i18n';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useResource } from '@/hooks/useResource';
 import { cn } from '@/lib/cn';
@@ -26,7 +27,7 @@ const MAX_COMPARE = 6;
 const signedTone = (v: number | null) => (v === null ? '' : v > 0 ? 'text-up' : v < 0 ? 'text-down' : '');
 
 export function BacktestsPage() {
-  usePageTitle('Backtests');
+  usePageTitle(tr('Backtests'));
   const services = useServices();
   const { timeZone } = usePreferences();
   const { notify } = useToast();
@@ -59,7 +60,7 @@ export function BacktestsPage() {
 
   const onCreated = async (id: string) => {
     setCreating(false);
-    notify('Backtest queued. Progress updates live.', 'success');
+    notify(tr('Backtest queued. Progress updates live.'), 'success');
     if (offset !== 0) {
       setOffset(0);
       return;
@@ -80,11 +81,11 @@ export function BacktestsPage() {
       await services.backtests.remove(removing.id);
       if (cancelling) {
         setData((prev) => ({ items: (prev?.items ?? []).map((b) => (b.id === removing.id ? { ...b, status: 'cancelled' as const } : b)), total: prev?.total ?? 0 }));
-        notify('Backtest cancelled.', 'info');
+        notify(tr('Backtest cancelled.'), 'info');
       } else {
         setData((prev) => ({ items: (prev?.items ?? []).filter((b) => b.id !== removing.id), total: Math.max(0, (prev?.total ?? 1) - 1) }));
         setSelected((s) => s.filter((id) => id !== removing.id));
-        notify('Backtest deleted.', 'info');
+        notify(tr('Backtest deleted.'), 'info');
       }
       setRemoving(null);
     } catch (e) {
@@ -103,36 +104,31 @@ export function BacktestsPage() {
   return (
     <Page>
       <PageHeader
-        title="Backtests"
+        title={tr('Backtests')}
         meta={<SourceTag kind="historical" />}
-        description="Replay a strategy over historical candles from the backend, with fees and slippage, and review its metrics, equity curve and trades."
+        description={tr('Replay a strategy over historical candles from the backend, with fees and slippage, and review its metrics, equity curve and trades.')}
         actions={
           <>
-            <Button icon={GitCompare} disabled={selected.length < 2} onClick={() => setComparing(true)}>
-              Compare{selected.length > 0 ? ` (${selected.length})` : ''}
+            <Button icon={GitCompare} disabled={selected.length < 2} onClick={() => setComparing(true)}>{tr('Compare{0}', [selected.length > 0 ? ` (${selected.length})` : ''])}
             </Button>
-            <Button variant="primary" icon={Plus} disabled={!canCreate} onClick={() => setCreating(true)}>
-              New backtest
-            </Button>
+            <Button variant="primary" icon={Plus} disabled={!canCreate} onClick={() => setCreating(true)}>{tr('New backtest')}</Button>
           </>
         }
       />
-      {names.res.status === 'error' && <ErrorState error={names.res.error} onRetry={names.res.reload} title="Could not load the strategy catalog" compact />}
+      {names.res.status === 'error' && <ErrorState error={names.res.error} onRetry={names.res.reload} title={tr('Could not load the strategy catalog')} compact />}
 
       <Panel
-        title="Your backtests"
-        meta={list.data && <span>{formatNumber(total)} total</span>}
+        title={tr('Your backtests')}
+        meta={list.data && <span>{tr('{0} total', [formatNumber(total)])}</span>}
         actions={
           selected.length > 0 && (
-            <Button size="sm" variant="ghost" icon={X} onClick={() => setSelected([])}>
-              Clear selection
-            </Button>
+            <Button size="sm" variant="ghost" icon={X} onClick={() => setSelected([])}>{tr('Clear selection')}</Button>
           )
         }
         flush
       >
         {list.status === 'loading' ? (
-          <Loading label="Loading backtests">
+          <Loading label={tr('Loading backtests')}>
             <SkeletonRows rows={5} className="p-4" />
           </Loading>
         ) : list.status === 'error' && !list.data ? (
@@ -140,35 +136,33 @@ export function BacktestsPage() {
         ) : items.length === 0 ? (
           <EmptyState
             icon={FlaskConical}
-            title="No backtests yet"
-            description="Run a strategy over a historical window to see how it would have behaved."
+            title={tr('No backtests yet')}
+            description={tr('Run a strategy over a historical window to see how it would have behaved.')}
             action={
               canCreate && (
-                <Button size="sm" icon={Plus} onClick={() => setCreating(true)}>
-                  New backtest
-                </Button>
+                <Button size="sm" icon={Plus} onClick={() => setCreating(true)}>{tr('New backtest')}</Button>
               )
             }
           />
         ) : (
           <>
-            <TableRegion label="Backtests">
+            <TableRegion label={tr('Backtests')}>
               <thead>
                 <tr>
                   <Th className="w-10">
-                    <span className="sr-only">Select to compare</span>
+                    <span className="sr-only">{tr('Select to compare')}</span>
                   </Th>
-                  <Th>Status</Th>
-                  <Th>Strategy</Th>
-                  <Th>Instrument</Th>
-                  <Th>Window</Th>
-                  <Th numeric>Return</Th>
-                  <Th numeric>Max DD</Th>
-                  <Th numeric>Trades</Th>
-                  <Th numeric>Win rate</Th>
-                  <Th>Created</Th>
+                  <Th>{tr('Status')}</Th>
+                  <Th>{tr('Strategy')}</Th>
+                  <Th>{tr('Instrument')}</Th>
+                  <Th>{tr('Window')}</Th>
+                  <Th numeric>{tr('Return')}</Th>
+                  <Th numeric>{tr('Max DD')}</Th>
+                  <Th numeric>{tr('Trades')}</Th>
+                  <Th numeric>{tr('Win rate')}</Th>
+                  <Th>{tr('Created')}</Th>
                   <Th>
-                    <span className="sr-only">Actions</span>
+                    <span className="sr-only">{tr('Actions')}</span>
                   </Th>
                 </tr>
               </thead>
@@ -185,7 +179,7 @@ export function BacktestsPage() {
                         <input
                           type="checkbox"
                           className="size-4 cursor-pointer accent-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-40"
-                          aria-label={`Compare ${name} on ${b.instrument.symbol}`}
+                          aria-label={tr('Compare {0} on {1}', [name, b.instrument.symbol])}
                           checked={isSelected}
                           disabled={b.status !== 'completed' || (!isSelected && selected.length >= MAX_COMPARE)}
                           onChange={() => toggleSelected(b.id)}
@@ -194,7 +188,7 @@ export function BacktestsPage() {
                       <Td>
                         <div className="flex min-w-24 flex-col gap-1">
                           <StatusBadge status={b.status} />
-                          {active && <ProgressBar value={b.progress} label={`${name}: ${b.progress}% done`} />}
+                          {active && <ProgressBar value={b.progress} label={tr('{0}: {1}% done', [name, b.progress])} />}
                         </div>
                       </Td>
                       <Td>
@@ -217,7 +211,7 @@ export function BacktestsPage() {
                         <IconButton
                           icon={active ? X : Trash2}
                           size="sm"
-                          label={active ? `Cancel ${name}` : `Delete ${name}`}
+                          label={active ? tr('Cancel {0}', [name]) : tr('Delete {0}', [name])}
                           tooltipSide="left"
                           onClick={() => setRemoving(b)}
                         />
@@ -230,15 +224,11 @@ export function BacktestsPage() {
             {total > PAGE_SIZE && (
               <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5 text-sm text-fg-2">
                 <span className="num">
-                  {offset + 1}–{Math.min(offset + PAGE_SIZE, total)} of {formatNumber(total)}
+                  {tr('{0}–{1} of {2}', [offset + 1, Math.min(offset + PAGE_SIZE, total), formatNumber(total)])}
                 </span>
                 <div className="flex gap-1.5">
-                  <Button size="sm" icon={ChevronLeft} disabled={offset === 0} onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))}>
-                    Newer
-                  </Button>
-                  <Button size="sm" trailingIcon={ChevronRight} disabled={offset + PAGE_SIZE >= total} onClick={() => setOffset((o) => o + PAGE_SIZE)}>
-                    Older
-                  </Button>
+                  <Button size="sm" icon={ChevronLeft} disabled={offset === 0} onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))}>{tr('Newer')}</Button>
+                  <Button size="sm" trailingIcon={ChevronRight} disabled={offset + PAGE_SIZE >= total} onClick={() => setOffset((o) => o + PAGE_SIZE)}>{tr('Older')}</Button>
                 </div>
               </div>
             )}
@@ -246,15 +236,15 @@ export function BacktestsPage() {
         )}
         <div className="border-t border-line px-4 py-2.5">
           <BacktestDisclaimer />
-          {selected.length > 0 && <p className="mt-1.5 text-xs text-fg-3">Select 2–{MAX_COMPARE} completed backtests to compare them.</p>}
+          {selected.length > 0 && <p className="mt-1.5 text-xs text-fg-3">{tr('Select 2–{0} completed backtests to compare them.', [MAX_COMPARE])}</p>}
         </div>
       </Panel>
 
       <Dialog
         open={creating}
         onClose={() => setCreating(false)}
-        title="New backtest"
-        description="The backtest is queued on the server and runs in the background. Each run counts toward your daily quota."
+        title={tr('New backtest')}
+        description={tr('The backtest is queued on the server and runs in the background. Each run counts toward your daily quota.')}
         size="lg"
       >
         <NewBacktestForm catalog={names.catalog} custom={names.custom} onCreated={onCreated} onCancel={() => setCreating(false)} />
@@ -264,13 +254,13 @@ export function BacktestsPage() {
 
       <ConfirmDialog
         open={removing !== null}
-        title={removing && isActiveStatus(removing.status) ? 'Cancel backtest?' : 'Delete backtest?'}
+        title={removing && isActiveStatus(removing.status) ? tr('Cancel backtest?') : tr('Delete backtest?')}
         description={
           removing && isActiveStatus(removing.status)
-            ? 'The run stops and nothing is stored. It stays in your list as cancelled.'
-            : 'The backtest, its metrics and its trades are permanently deleted.'
+            ? tr('The run stops and nothing is stored. It stays in your list as cancelled.')
+            : tr('The backtest, its metrics and its trades are permanently deleted.')
         }
-        confirmLabel={removing && isActiveStatus(removing.status) ? 'Cancel backtest' : 'Delete backtest'}
+        confirmLabel={removing && isActiveStatus(removing.status) ? tr('Cancel backtest') : tr('Delete backtest')}
         onConfirm={confirmRemove}
         onCancel={() => setRemoving(null)}
         busy={busy}

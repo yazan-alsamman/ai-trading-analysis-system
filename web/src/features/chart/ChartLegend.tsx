@@ -3,6 +3,7 @@ import { SourceTag } from '@/components/ui/SourceTag';
 import type { IndicatorId } from '@/domain/indicators';
 import type { Instrument } from '@/domain/instruments';
 import type { Candle, Provenance, Timeframe, VolumeKind } from '@/domain/market';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { formatCompact, formatDateTime, formatNumber, formatPercentChange, formatPrice, timeZoneLabel, trendOf } from '@/lib/format';
 import type { IndicatorData } from './chartData';
@@ -50,19 +51,19 @@ export function ChartLegend({ instrument, timeframe, candles, hover, indicatorDa
   const valueOf = (key: keyof IndicatorData) => (hover ? hover.values[key] : lastValue(indicatorData[key]));
 
   const items: { key: string; label: string; color: string | undefined; value: string }[] = [];
-  if (indicators.includes('sma20')) items.push({ key: 'sma20', label: 'SMA 20', color: palette?.ind1, value: formatPrice(valueOf('sma20'), p) });
-  if (indicators.includes('ema50')) items.push({ key: 'ema50', label: 'EMA 50', color: palette?.ind2, value: formatPrice(valueOf('ema50'), p) });
+  if (indicators.includes('sma20')) items.push({ key: 'sma20', label: tr('SMA 20'), color: palette?.ind1, value: formatPrice(valueOf('sma20'), p) });
+  if (indicators.includes('ema50')) items.push({ key: 'ema50', label: tr('EMA 50'), color: palette?.ind2, value: formatPrice(valueOf('ema50'), p) });
   if (indicators.includes('bb20'))
     items.push({
       key: 'bb20',
-      label: 'BB 20,2',
+      label: tr('BB 20,2'),
       color: palette?.ind3,
       value: `${formatPrice(valueOf('bbUpper'), p)} / ${formatPrice(valueOf('bbLower'), p)}`,
     });
-  if (indicators.includes('rsi14')) items.push({ key: 'rsi14', label: 'RSI 14', color: palette?.ind1, value: formatNumber(valueOf('rsi14'), 1) });
+  if (indicators.includes('rsi14')) items.push({ key: 'rsi14', label: tr('RSI 14'), color: palette?.ind1, value: formatNumber(valueOf('rsi14'), 1) });
 
   return (
-    <div aria-hidden className="pointer-events-none absolute top-2 left-3 z-10 flex max-w-[calc(100%-200px)] sm:max-w-[calc(100%-180px)] flex-col gap-1 text-xs">
+    <div aria-hidden className="pointer-events-none absolute top-2 start-3 z-10 flex max-w-[calc(100%-200px)] sm:max-w-[calc(100%-180px)] flex-col gap-1 text-xs">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="font-semibold text-fg">{instrument.display}</span>
         <span className="text-fg-3">{timeframe}</span>
@@ -73,7 +74,7 @@ export function ChartLegend({ instrument, timeframe, candles, hover, indicatorDa
 
       {inForecast ? (
         <div className="flex flex-wrap items-center gap-x-2 rounded-sm bg-forecast-soft px-1.5 py-0.5 font-medium text-forecast">
-          <span>AI forecast{provenance === 'demo' ? ' (simulated)' : ''} — not an observed price</span>
+          <span>{tr('AI forecast{0} — not an observed price', [provenance === 'demo' ? tr(' (simulated)') : ''])}</span>
           <span className="num">{formatPrice(hover.forecastValue, p)}</span>
         </div>
       ) : candle ? (
@@ -93,7 +94,7 @@ export function ChartLegend({ instrument, timeframe, candles, hover, indicatorDa
           <span className={cn(trend === 'up' ? 'text-up' : trend === 'down' ? 'text-down' : 'text-fg-2')}>{formatPercentChange(change)}</span>
           {indicators.includes('volume') && (
             <span>
-              {volumeKind === 'tick' ? 'Tick vol' : 'Vol'} <span className="text-fg">{formatCompact(candle.volume)}</span>
+              {volumeKind === 'tick' ? tr('Tick vol') : tr('Vol')} <span className="text-fg">{formatCompact(candle.volume)}</span>
             </span>
           )}
         </div>
@@ -114,7 +115,7 @@ export function ChartLegend({ instrument, timeframe, candles, hover, indicatorDa
       {hasForecast && !inForecast && (
         <div className="hidden items-center gap-1.5 text-fg-3 sm:flex">
           <span className="inline-block w-4 border-t-2 border-dashed border-forecast" />
-          <span>Dashed violet = AI forecast{provenance === 'demo' ? ' (simulated)' : ''}, right of “NOW”</span>
+          <span>{tr('Dashed violet = AI forecast{0}, right of “NOW”', [provenance === 'demo' ? tr(' (simulated)') : ''])}</span>
         </div>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 
 /** "snake_case_key" → "Snake case key". */
@@ -8,7 +9,7 @@ function humanize(key: string): string {
 
 function Scalar({ value }: { value: unknown }) {
   if (value === null || value === undefined || value === '') return <span className="text-fg-3">—</span>;
-  if (typeof value === 'boolean') return <span className={value ? 'text-up' : 'text-fg-2'}>{value ? 'Yes' : 'No'}</span>;
+  if (typeof value === 'boolean') return <span className={value ? 'text-up' : 'text-fg-2'}>{value ? tr('Yes') : tr('No')}</span>;
   if (typeof value === 'number') return <span className="num">{Number.isInteger(value) ? value.toLocaleString('en-US') : value.toLocaleString('en-US', { maximumFractionDigits: 4 })}</span>;
   return <span className="break-all">{String(value)}</span>;
 }
@@ -20,7 +21,7 @@ function Scalar({ value }: { value: unknown }) {
  */
 export function JsonView({ value, depth = 0, className }: { value: unknown; depth?: number; className?: string }) {
   if (Array.isArray(value)) {
-    if (value.length === 0) return <span className="text-fg-3">None</span>;
+    if (value.length === 0) return <span className="text-fg-3">{tr('None')}</span>;
     if (value.every((v) => typeof v !== 'object' || v === null))
       return (
         <span className="break-all">
@@ -44,7 +45,7 @@ export function JsonView({ value, depth = 0, className }: { value: unknown; dept
   }
   if (value && typeof value === 'object') {
     const entries = Object.entries(value as Record<string, unknown>);
-    if (entries.length === 0) return <span className="text-fg-3">None</span>;
+    if (entries.length === 0) return <span className="text-fg-3">{tr('None')}</span>;
     return (
       <dl className={cn('grid gap-x-4 gap-y-1.5 text-sm sm:grid-cols-[minmax(140px,max-content)_1fr]', className)}>
         {entries.map(([k, v]) => (

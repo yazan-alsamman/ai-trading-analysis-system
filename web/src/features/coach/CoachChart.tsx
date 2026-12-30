@@ -15,6 +15,7 @@ import {
 import { useEffect, useRef } from 'react';
 import { usePreferences } from '@/app/contexts';
 import type { CoachBar, CoachOrder, CoachPosition, CoachTrade } from '@/domain/coach';
+import { tr } from '@/lib/i18n';
 import { formatDateTime } from '@/lib/format';
 import { readChartPalette } from '../chart/chartTheme';
 
@@ -200,8 +201,8 @@ export function CoachChart({ bars, barSeconds, positions, orders, trades, eventT
   }, [bars, barSeconds, positions, orders, trades, eventTimes, resolvedTheme, timeZone, precision]);
 
   return (
-    <figure className="m-0">
-      <div ref={host} role="img" aria-label="Replay chart: bars revealed so far, your entries, exits, stops and targets" style={{ height }} className="w-full" />
+    <figure dir="ltr" className="m-0">
+      <div ref={host} role="img" aria-label={tr('Replay chart: bars revealed so far, your entries, exits, stops and targets')} style={{ height }} className="w-full" />
     </figure>
   );
 }

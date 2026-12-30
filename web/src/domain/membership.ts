@@ -12,6 +12,7 @@
  *  - Professional adds breadth (FX majors) and personalisation.
  *  - Elite adds the assistant and research history.
  */
+import { config } from '@/services/config';
 
 export const PLAN_IDS = ['essential', 'professional', 'elite'] as const;
 export type PlanId = (typeof PLAN_IDS)[number];
@@ -60,23 +61,32 @@ export interface Feature {
   detail: string;
 }
 
-export const FEATURES: readonly Feature[] = [
-  { id: 'workspace', label: 'Market workspace', group: 'Research', status: 'demo', detail: 'Candles, indicators, NOW boundary and the model’s levels on one chart.' },
-  { id: 'instruments', label: 'Instruments', group: 'Research', status: 'demo', detail: 'Gold (XAU/USD) and the seven FX majors supported by the model.' },
+/** Statuses as they are in the demo; `FEATURES` corrects them for the real site. */
+const DEMO_FEATURES: readonly Feature[] = [
+  { id: 'workspace', label: 'Market workspace', group: 'Research', status: 'demo', detail: 'Candles, indicators, and the signal’s levels on one chart.' },
+  { id: 'instruments', label: 'Instruments', group: 'Research', status: 'demo', detail: 'Gold (XAU/USD) and the seven FX majors available on the charts.' },
   { id: 'timeframes', label: 'Chart timeframes', group: 'Research', status: 'demo', detail: '15-minute, 1-hour and 4-hour analysis.' },
-  { id: 'ai_analysis', label: 'AI analysis', group: 'Research', status: 'demo', detail: 'Direction, probability (target before stop), zones and reward : risk.' },
-  { id: 'explanations', label: 'Research explanations', group: 'Research', status: 'demo', detail: 'Contributing factors, what could invalidate it, and what is missing.' },
-  { id: 'tf_alignment', label: 'Multi-timeframe alignment', group: 'Research', status: 'demo', detail: '15m, 1h and 4h model outputs compared side by side.' },
-  { id: 'signal_filters', label: 'Personalised signal filters', group: 'Personalisation', status: 'demo', detail: 'Your saved profile applied to every model output, with each check shown.' },
-  { id: 'watchlist', label: 'Watchlist', group: 'Personalisation', status: 'demo', detail: 'Prices, intraday shape and model status per instrument.' },
+  { id: 'ai_analysis', label: 'Signals', group: 'Research', status: 'demo', detail: 'Direction, entry, stop, target and reward : risk.' },
+  { id: 'explanations', label: 'Research explanations', group: 'Research', status: 'demo', detail: 'Why a signal appeared and what would cancel it.' },
+  { id: 'tf_alignment', label: 'Multi-timeframe alignment', group: 'Research', status: 'demo', detail: '15m, 1h and 4h compared side by side.' },
+  { id: 'signal_filters', label: 'Personalised signal filters', group: 'Personalisation', status: 'demo', detail: 'Your saved rules applied to every signal.' },
+  { id: 'watchlist', label: 'Watchlist', group: 'Personalisation', status: 'demo', detail: 'Prices and the day’s move per instrument.' },
   { id: 'risk_tools', label: 'Capital & risk tools', group: 'Risk & review', status: 'available', detail: 'Position size, money at risk and limit checks from your own capital.' },
-  { id: 'analytics', label: 'Model analytics', group: 'Risk & review', status: 'demo', detail: 'Hit rate, Brier score and calibration, with every metric defined.' },
+  { id: 'analytics', label: 'Past results', group: 'Risk & review', status: 'demo', detail: 'Every closed signal and how it ended.' },
   { id: 'alerts', label: 'Price alerts', group: 'Risk & review', status: 'demo', detail: 'Alerts that fire in the app while it is open.' },
-  { id: 'alert_delivery', label: 'Email & Telegram delivery', group: 'Risk & review', status: 'backend', detail: 'Alerts delivered when the app is closed.' },
-  { id: 'assistant', label: 'AI assistant', group: 'Assistant & workflow', status: 'demo', detail: 'Ask about the analysis and your risk; answers use only the data on screen. Rule-based demo today.' },
+  { id: 'alert_delivery', label: 'Telegram delivery', group: 'Risk & review', status: 'backend', detail: 'Alerts delivered when the app is closed.' },
+  { id: 'assistant', label: 'AI assistant', group: 'Assistant & workflow', status: 'demo', detail: 'Ask about a signal, a price or your risk.' },
   { id: 'research_history', label: 'Research history', group: 'Assistant & workflow', status: 'planned', detail: 'Saved analyses and conversations across devices.' },
   { id: 'saved_workspaces', label: 'Saved workspaces', group: 'Assistant & workflow', status: 'available', detail: 'Named chart layouts, stored in this browser.' },
 ];
+
+/** Exist only as a demo so far. */
+const NOT_ON_THE_SITE: readonly FeatureId[] = ['tf_alignment', 'signal_filters'];
+
+export const FEATURES: readonly Feature[] =
+  config.dataSource === 'api'
+    ? DEMO_FEATURES.map((f) => (NOT_ON_THE_SITE.includes(f.id) ? { ...f, status: 'planned' } : f.status === 'planned' ? f : { ...f, status: 'available' }))
+    : DEMO_FEATURES;
 
 /** `true` = included, `false` = not included, string = included with this scope. */
 export type Access = boolean | string;
@@ -106,7 +116,7 @@ export const PLANS: readonly Plan[] = [
     name: 'Essential',
     tagline: 'Gold research, done properly.',
     audience: 'Traders focused on gold who want structured analysis and disciplined position sizing.',
-    highlights: ['Gold workspace with the model’s levels', 'Evidence, invalidation and missing data', 'Capital & risk tools', 'Model analytics for full transparency'],
+    highlights: ['Gold chart with the signal’s levels', 'Reasons behind each signal', 'Capital & risk tools', 'Past results'],
     access: {
       workspace: true,
       instruments: GOLD,
@@ -133,7 +143,7 @@ export const PLANS: readonly Plan[] = [
     name: 'Professional',
     tagline: 'Personalised research across gold and FX.',
     audience: 'Active traders who follow several instruments and want setups filtered by their own rules.',
-    highlights: ['Gold and the seven FX majors', 'Personalised signals with every check shown', 'Multi-timeframe alignment', 'Alert delivery by email & Telegram'],
+    highlights: ['Gold and the seven FX majors', 'Personalised signals with every check shown', 'Multi-timeframe alignment', 'Alerts on Telegram'],
     access: {
       workspace: true,
       instruments: ALL_INSTRUMENTS,
@@ -160,7 +170,7 @@ export const PLANS: readonly Plan[] = [
     name: 'Elite',
     tagline: 'The complete research desk.',
     audience: 'Traders who want every module, including the assistant to question the evidence.',
-    highlights: ['Everything in Professional', 'AI assistant in every module', 'Research history (planned)', 'Every future research view'],
+    highlights: ['Everything in Professional', 'AI assistant in every module', 'Research history (planned)'],
     access: {
       workspace: true,
       instruments: ALL_INSTRUMENTS,

@@ -5,6 +5,7 @@ import { ErrorState, Loading, SkeletonRows } from '@/components/ui/StateViews';
 import { TableRegion, Td, Th } from '@/components/ui/Table';
 import { METRIC_LABELS, metricNumber, type BacktestComparison } from '@/domain/backtests';
 import { SeriesChart, type SeriesLine } from '@/features/chart/SeriesChart';
+import { tr } from '@/lib/i18n';
 import { useResource } from '@/hooks/useResource';
 import { formatMetric, formatWindow } from './backtestFormat';
 import { BacktestDisclaimer } from './backtestParts';
@@ -38,19 +39,19 @@ function CompareBody({ ids, label }: { ids: string[]; label: (key: string) => st
 
   if (res.status === 'loading')
     return (
-      <Loading label="Comparing backtests">
+      <Loading label={tr('Comparing backtests')}>
         <SkeletonRows rows={6} />
       </Loading>
     );
-  if (res.status === 'error' && !res.data) return <ErrorState error={res.error} onRetry={res.reload} title="Could not compare these backtests" compact />;
+  if (res.status === 'error' && !res.data) return <ErrorState error={res.error} onRetry={res.reload} title={tr('Could not compare these backtests')} compact />;
 
   return (
     <div className="flex flex-col gap-4">
-      <SeriesChart label={`Equity of ${items.length} backtests, normalised to 100 at each start`} lines={lines} height={260} />
-      <TableRegion label="Metrics side by side">
+      <SeriesChart label={tr('Equity of {0} backtests, normalised to 100 at each start', [items.length])} lines={lines} height={260} />
+      <TableRegion label={tr('Metrics side by side')}>
         <thead>
           <tr>
-            <Th>Metric</Th>
+            <Th>{tr('Metric')}</Th>
             {items.map((it, i) => (
               <Th key={it.id} numeric>
                 #{i + 1}
@@ -60,25 +61,25 @@ function CompareBody({ ids, label }: { ids: string[]; label: (key: string) => st
         </thead>
         <tbody>
           <tr>
-            <Td className="text-fg-3">Strategy</Td>
+            <Td className="text-fg-3">{tr('Strategy')}</Td>
             {items.map((it) => (
-              <Td key={it.id} className="text-right">
+              <Td key={it.id} className="text-end">
                 {label(it.strategyKey)}
               </Td>
             ))}
           </tr>
           <tr>
-            <Td className="text-fg-3">Instrument</Td>
+            <Td className="text-fg-3">{tr('Instrument')}</Td>
             {items.map((it) => (
-              <Td key={it.id} className="text-right">
+              <Td key={it.id} className="text-end">
                 {it.instrument.symbol} · {it.timeframe}
               </Td>
             ))}
           </tr>
           <tr>
-            <Td className="text-fg-3">Window</Td>
+            <Td className="text-fg-3">{tr('Window')}</Td>
             {items.map((it) => (
-              <Td key={it.id} className="text-right text-fg-2">
+              <Td key={it.id} className="text-end text-fg-2">
                 {formatWindow(it.start, it.end, timeZone)}
               </Td>
             ))}
@@ -86,7 +87,7 @@ function CompareBody({ ids, label }: { ids: string[]; label: (key: string) => st
           {COMPARE_METRICS.map((m) => (
             <tr key={m.key}>
               <Td className="text-fg-3" title={m.hint}>
-                {m.label}
+                {tr(m.label)}
               </Td>
               {items.map((it) => (
                 <Td key={it.id} numeric>
@@ -105,7 +106,7 @@ function CompareBody({ ids, label }: { ids: string[]; label: (key: string) => st
 /** POST /backtests/compare: metrics side by side and equity normalised to 100. */
 export function CompareDialog({ ids, open, onClose, label }: { ids: string[]; open: boolean; onClose: () => void; label: (key: string) => string }) {
   return (
-    <Dialog open={open} onClose={onClose} title="Compare backtests" description="Completed backtests side by side. Equity curves start at 100." size="lg">
+    <Dialog open={open} onClose={onClose} title={tr('Compare backtests')} description={tr('Completed backtests side by side. Equity curves start at 100.')} size="lg">
       <CompareBody ids={ids} label={label} />
     </Dialog>
   );

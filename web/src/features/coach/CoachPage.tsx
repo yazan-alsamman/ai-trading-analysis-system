@@ -9,6 +9,7 @@ import { Page, PageHeader, Panel } from '@/components/ui/Panel';
 import { EmptyState, ErrorState, SkeletonRows } from '@/components/ui/StateViews';
 import { TableRegion, Td, Th } from '@/components/ui/Table';
 import { COACH_STEPS, DIFFICULTY_LABEL, type CoachDifficulty, type CoachScenario, type CoachStep } from '@/domain/coach';
+import { tr } from '@/lib/i18n';
 import { STATUS_TONE } from './coachFormat';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useResource } from '@/hooks/useResource';
@@ -22,7 +23,7 @@ const DIFFICULTY_TONE: Record<CoachDifficulty, BadgeTone> = {
 };
 
 export function CoachPage() {
-  usePageTitle('Trading coach');
+  usePageTitle(tr('Trading coach'));
   const services = useServices();
   const { timeZone } = usePreferences();
   const scenarios = useResource('coach:scenarios', (signal) => services.coach.scenarios({ signal }));
@@ -31,9 +32,9 @@ export function CoachPage() {
   return (
     <Page>
       <PageHeader
-        eyebrow="Practice"
-        title="Trading coach"
-        description="Trade a historical gold market bar by bar on a virtual account. You only ever see the past; at the end you get a score out of 100 for risk, execution and discipline, and a coaching report. Training only: no real money, no advice for today’s market."
+        eyebrow={tr('Practice')}
+        title={tr('Trading coach')}
+        description={tr('Trade a historical gold market bar by bar on a virtual account. You only ever see the past; at the end you get a score out of 100 for risk, execution and discipline, and a coaching report. Training only: no real money, no advice for today’s market.')}
       />
       {scenarios.status === 'loading' && <SkeletonRows rows={4} />}
       {scenarios.status === 'error' && <ErrorState error={scenarios.error} onRetry={scenarios.reload} />}
@@ -44,19 +45,19 @@ export function CoachPage() {
           ))}
         </div>
       )}
-      <Panel title="Your sessions" flush>
+      <Panel title={tr('Your sessions')} flush>
         {sessions.status === 'loading' && <SkeletonRows rows={3} className="p-4" />}
         {sessions.status === 'error' && <ErrorState error={sessions.error} onRetry={sessions.reload} compact />}
-        {sessions.data?.length === 0 && <EmptyState compact icon={GraduationCap} title="No sessions yet" description="Pick a scenario above to start." />}
+        {sessions.data?.length === 0 && <EmptyState compact icon={GraduationCap} title={tr('No sessions yet')} description={tr('Pick a scenario above to start.')} />}
         {sessions.data && sessions.data.length > 0 && (
-          <TableRegion label="Your coach sessions">
+          <TableRegion label={tr('Your coach sessions')}>
             <thead>
               <tr>
-                <Th>Scenario</Th>
-                <Th>Status</Th>
-                <Th numeric>Score</Th>
-                <Th numeric>Return</Th>
-                <Th>Started</Th>
+                <Th>{tr('Scenario')}</Th>
+                <Th>{tr('Status')}</Th>
+                <Th numeric>{tr('Score')}</Th>
+                <Th numeric>{tr('Return')}</Th>
+                <Th>{tr('Started')}</Th>
               </tr>
             </thead>
             <tbody>
@@ -104,8 +105,7 @@ function ScenarioCard({ scenario: s, timeZone }: { scenario: CoachScenario; time
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={DIFFICULTY_TONE[s.difficulty]}>{DIFFICULTY_LABEL[s.difficulty]}</Badge>
         <span className="text-xs text-fg-3">
-          {s.symbol} · {formatDate(s.start, timeZone)} → {formatDate(s.end, timeZone)} · {s.days} days
-        </span>
+          {tr('{0} · {1} → {2} · {3} days', [s.symbol, formatDate(s.start, timeZone), formatDate(s.end, timeZone), s.days])}</span>
       </div>
       <div dir="rtl" lang="ar" className="flex flex-col gap-1.5">
         <h2 className="text-base font-semibold text-fg">{s.titleAr}</h2>
@@ -120,9 +120,7 @@ function ScenarioCard({ scenario: s, timeZone }: { scenario: CoachScenario; time
         {s.titleEn} · {formatMoney(s.initialBalance, 'USD')} · 1:{s.leverage}
       </p>
       <div className="mt-auto flex items-center gap-2">
-        <label className="flex items-center gap-2 text-xs text-fg-3">
-          Step
-          <Select value={step} onChange={(e) => setStep(e.target.value as CoachStep)} aria-label="Replay step" className="w-20">
+        <label className="flex items-center gap-2 text-xs text-fg-3">{tr('Step')}<Select value={step} onChange={(e) => setStep(e.target.value as CoachStep)} aria-label={tr('Replay step')} className="w-20">
             {COACH_STEPS.map((v) => (
               <option key={v} value={v}>
                 {v}
@@ -130,11 +128,9 @@ function ScenarioCard({ scenario: s, timeZone }: { scenario: CoachScenario; time
             ))}
           </Select>
         </label>
-        <Button variant="primary" icon={Play} onClick={start} loading={busy} disabled={!s.available} className="ml-auto">
-          Start
-        </Button>
+        <Button variant="primary" icon={Play} onClick={start} loading={busy} disabled={!s.available} className="ms-auto">{tr('Start')}</Button>
       </div>
-      {!s.available && <p className="text-xs text-warning">The bars of this scenario are not imported on the server yet.</p>}
+      {!s.available && <p className="text-xs text-warning">{tr('The bars of this scenario are not imported on the server yet.')}</p>}
     </section>
   );
 }

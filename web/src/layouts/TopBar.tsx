@@ -8,6 +8,7 @@ import { IconButton } from '@/components/ui/Button';
 import { Popover } from '@/components/ui/Popover';
 import { sessionSummary } from '@/domain/sessions';
 import { ROLE_LABELS } from '@/domain/user';
+import { tr } from '@/lib/i18n';
 import { useNow, useOnlineStatus } from '@/hooks/useEnvironment';
 import { cn } from '@/lib/cn';
 import { formatClock } from '@/lib/format';
@@ -22,7 +23,7 @@ function Breadcrumb() {
   const [lang] = useUiLang();
   const crumbs = breadcrumbFor(pathname, source).map((c) => navLabel(c, lang, source));
   return (
-    <nav aria-label="Breadcrumb" className="hidden min-w-0 md:block">
+    <nav aria-label={tr('Breadcrumb')} className="hidden min-w-0 md:block">
       <ol className="flex items-center gap-1 text-sm">
         {crumbs.map((c, i) => {
           const last = i === crumbs.length - 1;
@@ -48,21 +49,19 @@ function MarketStatus() {
   const summary = sessionSummary(now);
   const closed = summary.startsWith('Market closed');
   return (
-    <div className="hidden items-center gap-3 rounded-md border border-line bg-inset px-2.5 py-1 text-xs whitespace-nowrap 2xl:flex" aria-label="Market status">
+    <div className="hidden items-center gap-3 rounded-md border border-line bg-inset px-2.5 py-1 text-xs whitespace-nowrap 2xl:flex" aria-label={tr('Market status')}>
       <span className="flex items-center gap-1.5">
         <span aria-hidden className={cn('size-1.5 rounded-full', !online ? 'bg-danger' : closed ? 'bg-fg-3' : 'bg-accent')} />
-        <span className="text-fg-2">{!online ? 'Offline' : summary}</span>
+        <span className="text-fg-2">{!online ? tr('Offline') : tr(summary)}</span>
       </span>
       <span aria-hidden className="h-3 w-px bg-line-strong" />
-      <span className="num text-fg" title="Coordinated Universal Time — the reference for all market data">
-        {formatClock(now, 'UTC')} <span className="text-fg-3">UTC</span>
+      <span className="num text-fg" title={tr('Coordinated Universal Time — the reference for all market data')}>
+        {formatClock(now, 'UTC')} <span className="text-fg-3">{tr('UTC')}</span>
       </span>
       {source === 'demo' && (
         <>
           <span aria-hidden className="h-3 w-px bg-line-strong" />
-          <span className="font-medium text-demo" title="All market data, AI output and statistics are simulated in the browser.">
-            Demo data
-          </span>
+          <span className="font-medium text-demo" title={tr('All market data, AI output and statistics are simulated in the browser.')}>{tr('Demo data')}</span>
         </>
       )}
     </div>
@@ -75,11 +74,9 @@ function DemoPill() {
   if (source !== 'demo') return null;
   return (
     <span
-      title="All market data, AI output and statistics are simulated in the browser."
+      title={tr('All market data, AI output and statistics are simulated in the browser.')}
       className="hidden h-7 items-center rounded-md border border-dashed border-demo/50 bg-demo-soft px-2 text-xs font-medium whitespace-nowrap text-demo sm:inline-flex 2xl:hidden"
-    >
-      Demo data
-    </span>
+    >{tr('Demo data')}</span>
   );
 }
 
@@ -88,9 +85,7 @@ function WorkspaceSwitcher() {
   const id = useId();
   return (
     <div className="flex min-w-0 items-center">
-      <label htmlFor={id} className="sr-only">
-        Active workspace
-      </label>
+      <label htmlFor={id} className="sr-only">{tr('Active workspace')}</label>
       <select
         id={id}
         value={prefs.activeWorkspaceId}
@@ -99,7 +94,7 @@ function WorkspaceSwitcher() {
       >
         {prefs.workspaces.map((w) => (
           <option key={w.id} value={w.id}>
-            {w.name}
+            {tr(w.name)}
           </option>
         ))}
       </select>
@@ -116,7 +111,7 @@ function UserMenu({ onShowShortcuts }: { onShowShortcuts: () => void }) {
     return (
       <Link to="/login" className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-fg-2 hover:bg-hover hover:text-fg">
         <LogIn aria-hidden className="size-4" />
-        <span className="sr-only xl:not-sr-only">Sign in</span>
+        <span className="sr-only xl:not-sr-only">{tr('Sign in')}</span>
       </Link>
     );
   }
@@ -130,13 +125,13 @@ function UserMenu({ onShowShortcuts }: { onShowShortcuts: () => void }) {
 
   return (
     <Popover
-      label="Account"
+      label={tr('Account')}
       align="end"
       trigger={(t) => (
         <button
           type="button"
           {...t}
-          aria-label={`Account menu for ${session.user.name}`}
+          aria-label={tr('Account menu for {0}', [session.user.name])}
           className="inline-flex size-8 items-center justify-center rounded-full bg-selected text-xs font-semibold text-fg ring-1 ring-line-strong hover:ring-accent"
         >
           {initials || <UserRound aria-hidden className="size-4" />}
@@ -149,8 +144,8 @@ function UserMenu({ onShowShortcuts }: { onShowShortcuts: () => void }) {
             <p className="truncate text-sm font-medium text-fg">{session.user.name}</p>
             <p className="truncate text-xs text-fg-3">{session.user.email}</p>
             <div className="mt-2 flex gap-1.5">
-              <Badge>{ROLE_LABELS[session.user.role]}</Badge>
-              {session.isDemo && <Badge tone="demo">Demo session</Badge>}
+              <Badge>{tr(ROLE_LABELS[session.user.role])}</Badge>
+              {session.isDemo && <Badge tone="demo">{tr('Demo session')}</Badge>}
             </div>
           </div>
           <div className="mt-1 flex flex-col">
@@ -162,20 +157,18 @@ function UserMenu({ onShowShortcuts }: { onShowShortcuts: () => void }) {
               }}
               className="flex h-9 items-center gap-2 rounded-md px-2.5 text-sm text-fg-2 hover:bg-hover hover:text-fg"
             >
-              <Keyboard aria-hidden className="size-4" /> Keyboard shortcuts
-            </button>
+              <Keyboard aria-hidden className="size-4" />{' '}{tr('Keyboard shortcuts')}</button>
             <button
               type="button"
               onClick={async () => {
                 close();
                 await logout();
-                notify('Signed out.', 'info');
+                notify(tr('Signed out.'), 'info');
                 navigate('/login');
               }}
               className="flex h-9 items-center gap-2 rounded-md px-2.5 text-sm text-fg-2 hover:bg-hover hover:text-fg"
             >
-              <LogOut aria-hidden className="size-4" /> Sign out
-            </button>
+              <LogOut aria-hidden className="size-4" />{' '}{tr('Sign out')}</button>
           </div>
         </div>
       )}
@@ -193,7 +186,7 @@ export function TopBar({ onOpenMenu, onOpenSearch, onShowShortcuts }: { onOpenMe
     <header className="flex h-[var(--topbar-h)] shrink-0 items-center gap-2 border-b border-line bg-surface px-3 sm:gap-3 sm:px-4">
       {/* Wrappers own responsive display so it never fights a component's own display class. */}
       <div className="lg:hidden">
-        <IconButton icon={Menu} label="Open navigation" onClick={onOpenMenu} tooltipSide="right" />
+        <IconButton icon={Menu} label={tr('Open navigation')} onClick={onOpenMenu} tooltipSide="right" />
       </div>
       <div className="hidden sm:block lg:hidden">
         <BrandGlyph className="size-7" />
@@ -202,7 +195,7 @@ export function TopBar({ onOpenMenu, onOpenSearch, onShowShortcuts }: { onOpenMe
       <span aria-hidden className="hidden h-5 w-px bg-line md:block" />
       <WorkspaceSwitcher />
 
-      <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
+      <div className="ms-auto flex items-center gap-1 sm:gap-1.5">
         <div className="hidden md:block">
           <button
             type="button"
@@ -211,12 +204,12 @@ export function TopBar({ onOpenMenu, onOpenSearch, onShowShortcuts }: { onOpenMe
             className="inline-flex h-8 w-52 items-center gap-2 rounded-md border border-line bg-inset px-2.5 text-sm text-fg-3 hover:border-line-strong hover:text-fg-2"
           >
             <Search aria-hidden className="size-4" />
-            <span className="flex-1 text-left">Search…</span>
-            <kbd className="num rounded-sm border border-line px-1 text-xs">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+            <span className="flex-1 text-start">{tr('Search…')}</span>
+            <kbd className="num rounded-sm border border-line px-1 text-xs">{isMac ? '⌘K' : tr('Ctrl K')}</kbd>
           </button>
         </div>
         <div className="md:hidden">
-          <IconButton icon={Search} label="Search instruments and pages" onClick={onOpenSearch} />
+          <IconButton icon={Search} label={tr('Search instruments and pages')} onClick={onOpenSearch} />
         </div>
         <MarketStatus />
         <DemoPill />
@@ -224,7 +217,7 @@ export function TopBar({ onOpenMenu, onOpenSearch, onShowShortcuts }: { onOpenMe
         <NotificationCenter />
         <IconButton
           icon={resolvedTheme === 'dark' ? Sun : Moon}
-          label={resolvedTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          label={resolvedTheme === 'dark' ? tr('Switch to light theme') : tr('Switch to dark theme')}
           onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
           tooltipSide="left"
         />

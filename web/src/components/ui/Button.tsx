@@ -1,5 +1,6 @@
 import { Loader2, type LucideIcon } from 'lucide-react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { tr, trNode } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 
 import { buttonClasses, type ButtonShape as Shape, type ButtonSize as Size, type ButtonVariant as Variant } from './buttonClasses';
@@ -27,7 +28,7 @@ export function Button({ variant = 'secondary', size = 'md', shape = 'rect', ico
       {...rest}
     >
       {loading ? <Loader2 aria-hidden className="size-4 animate-spin" /> : Icon ? <Icon aria-hidden className="size-4" /> : null}
-      {children}
+      {trNode(children)}
       {Trailing && !loading && <Trailing aria-hidden className="size-4" />}
     </button>
   );
@@ -45,15 +46,15 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
 const TOOLTIP_SIDE = {
   top: 'bottom-full left-1/2 mb-1.5 -translate-x-1/2',
   bottom: 'top-full left-1/2 mt-1.5 -translate-x-1/2',
-  left: 'right-full top-1/2 mr-1.5 -translate-y-1/2',
-  right: 'left-full top-1/2 ml-1.5 -translate-y-1/2',
+  left: 'right-full top-1/2 me-1.5 -translate-y-1/2',
+  right: 'left-full top-1/2 ms-1.5 -translate-y-1/2',
 } as const;
 
 export function IconButton({ icon: Icon, label, size = 'md', active = false, tooltipSide = 'bottom', className, type = 'button', ...rest }: IconButtonProps) {
   return (
     <button
       type={type}
-      aria-label={label}
+      aria-label={tr(label)}
       className={cn(
         'group relative inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-fg-2 transition-colors duration-150',
         'hover:bg-hover hover:text-fg disabled:cursor-not-allowed disabled:opacity-50',
@@ -72,7 +73,7 @@ export function IconButton({ icon: Icon, label, size = 'md', active = false, too
           TOOLTIP_SIDE[tooltipSide],
         )}
       >
-        {label}
+        {tr(label)}
       </span>
     </button>
   );

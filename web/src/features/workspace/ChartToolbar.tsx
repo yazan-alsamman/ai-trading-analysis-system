@@ -4,6 +4,7 @@ import { Checkbox } from '@/components/ui/Form';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { INDICATORS, type IndicatorId } from '@/domain/indicators';
 import { CHART_TYPES, TIMEFRAMES, type ChartType, type Timeframe } from '@/domain/market';
+import { tr, trx } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 
 interface Props {
@@ -43,29 +44,27 @@ export function ChartToolbar(props: Props) {
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface px-3 py-2">
       <SegmentedControl
-        label="Timeframe"
+        label={tr('Timeframe')}
         value={timeframe}
         onChange={props.onTimeframe}
-        options={TIMEFRAMES.map((t) => ({ value: t.id, label: t.label, title: `${t.label} — ${t.description}` }))}
+        options={TIMEFRAMES.map((t) => ({ value: t.id, label: t.label, title: `${t.label} — ${tr(t.description)}` }))}
       />
-      <SegmentedControl label="Chart type" value={chartType} onChange={props.onChartType} options={CHART_TYPES.map((c) => ({ value: c.id, label: c.label }))} />
+      <SegmentedControl label={tr('Chart type')} value={chartType} onChange={props.onChartType} options={CHART_TYPES.map((c) => ({ value: c.id, label: c.label }))} />
 
       <Popover
-        label="Indicators"
+        label={tr('Indicators')}
         trigger={(t) => (
           <button
             type="button"
             {...t}
             className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-sm font-medium text-fg-2 hover:bg-hover hover:text-fg"
           >
-            <SlidersHorizontal aria-hidden className="size-4" />
-            Indicators
-            {indicators.length > 0 && <span className="num rounded-sm bg-selected px-1 text-xs text-fg">{indicators.length}</span>}
+            <SlidersHorizontal aria-hidden className="size-4" />{trx('Indicators{0}', [indicators.length > 0 && <span className="num rounded-sm bg-selected px-1 text-xs text-fg">{indicators.length}</span>])}
           </button>
         )}
       >
         <fieldset className="flex flex-col gap-2.5 p-2">
-          <legend className="mb-1 text-xs font-medium text-fg-3">Technical indicators</legend>
+          <legend className="mb-1 text-xs font-medium text-fg-3">{tr('Technical indicators')}</legend>
           {INDICATORS.map((ind) => (
             <Checkbox
               key={ind.id}
@@ -79,16 +78,12 @@ export function ChartToolbar(props: Props) {
       </Popover>
 
       {aiLayer && (
-        <div className="ml-auto flex items-center gap-2">
-          <span className="hidden text-xs text-fg-3 xl:inline">AI layer</span>
-          <Toggle pressed={aiLayer.showOverlay} onClick={() => aiLayer.onShowOverlay(!aiLayer.showOverlay)} label="Show AI entry, stop-loss and take-profit zones on the chart">
-            <Layers aria-hidden className="size-4" />
-            Zones
-          </Toggle>
-          <Toggle pressed={aiLayer.showForecast} onClick={() => aiLayer.onShowForecast(!aiLayer.showForecast)} label="Show the AI forecast path on the chart">
-            <Sparkles aria-hidden className="size-4" />
-            Forecast
-          </Toggle>
+        <div className="ms-auto flex items-center gap-2">
+          <span className="hidden text-xs text-fg-3 xl:inline">{tr('AI layer')}</span>
+          <Toggle pressed={aiLayer.showOverlay} onClick={() => aiLayer.onShowOverlay(!aiLayer.showOverlay)} label={tr('Show AI entry, stop-loss and take-profit zones on the chart')}>
+            <Layers aria-hidden className="size-4" />{tr('Zones')}</Toggle>
+          <Toggle pressed={aiLayer.showForecast} onClick={() => aiLayer.onShowForecast(!aiLayer.showForecast)} label={tr('Show the AI forecast path on the chart')}>
+            <Sparkles aria-hidden className="size-4" />{tr('Forecast')}</Toggle>
         </div>
       )}
     </div>

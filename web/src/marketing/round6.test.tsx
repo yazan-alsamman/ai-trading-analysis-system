@@ -140,9 +140,8 @@ describe('about and legal pages', () => {
       // Capability status uses the shared vocabulary; nothing planned is presented as working.
       expect(screen.getAllByText('Demo data').length).toBeGreaterThan(0);
       expect(screen.getByText('Works now')).toBeInTheDocument();
-      expect(screen.getByText('Needs backend')).toBeInTheDocument();
-      expect(screen.getByText(/rule-based demo, and it says so/)).toBeInTheDocument();
-      expect(screen.getByText(/No verified live results exist yet/)).toBeInTheDocument();
+      expect(screen.getByText(/The engine is still experimental/)).toBeInTheDocument();
+      expect(screen.getAllByText(/No verified live results exist yet/).length).toBeGreaterThan(0);
       expect(document.body.textContent).not.toMatch(/testimonial|founded in|award|regulated by|win rate of \d/i);
       for (const name of ['Explore the platform', 'View membership', 'Create an account']) expect(screen.getAllByRole('link', { name: new RegExp(name) }).length).toBeGreaterThan(0);
     } finally {

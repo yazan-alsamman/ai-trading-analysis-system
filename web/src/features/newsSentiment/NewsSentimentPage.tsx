@@ -7,6 +7,7 @@ import { Field, FormError, Textarea } from '@/components/ui/Form';
 import { Page, PageHeader, Panel } from '@/components/ui/Panel';
 import { EmptyState } from '@/components/ui/StateViews';
 import { HEADLINE_MAX_CHARS, type ClassifiedHeadline, type HeadlineLabel } from '@/domain/aiInsights';
+import { tr } from '@/lib/i18n';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { isApiError, userMessage } from '@/services/errors';
 
@@ -41,7 +42,7 @@ interface Tried extends ClassifiedHeadline {
  * shown: the model's probabilities are overconfident. Nothing is stored.
  */
 export function NewsSentimentPage() {
-  usePageTitle('News sentiment');
+  usePageTitle(tr('News sentiment'));
   const services = useServices();
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -70,12 +71,12 @@ export function NewsSentimentPage() {
   return (
     <Page>
       <PageHeader
-        eyebrow="Research · AI"
-        title="News sentiment"
-        description="Type a news headline and the platform’s news model tells you whether it reads as positive, negative or neutral for gold. Educational information, not financial advice: a headline’s tone is not a price forecast."
+        eyebrow={tr('Research · AI')}
+        title={tr('News sentiment')}
+        description={tr('Type a news headline and the platform’s news model tells you whether it reads as positive, negative or neutral for gold. Educational information, not financial advice: a headline’s tone is not a price forecast.')}
       />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
-        <Panel title="Try a headline" meta={<span>English headlines work best</span>}>
+        <Panel title={tr('Try a headline')} meta={<span>{tr('English headlines work best')}</span>}>
           <form
             className="flex flex-col gap-3"
             onSubmit={(e) => {
@@ -84,8 +85,8 @@ export function NewsSentimentPage() {
             }}
           >
             <Field
-              label="Headline"
-              hint={`One headline, up to ${HEADLINE_MAX_CHARS} characters. It is not stored.`}
+              label={tr('Headline')}
+              hint={tr('One headline, up to {0} characters. It is not stored.', [HEADLINE_MAX_CHARS])}
               error={tooLong ? `Keep it under ${HEADLINE_MAX_CHARS} characters.` : undefined}
             >
               {({ id, describedBy, invalid }) => (
@@ -95,7 +96,7 @@ export function NewsSentimentPage() {
                   value={text}
                   invalid={invalid}
                   aria-describedby={describedBy}
-                  placeholder="e.g. Gold climbs as inflation fears boost hedging demand"
+                  placeholder={tr('e.g. Gold climbs as inflation fears boost hedging demand')}
                   onChange={(e) => setText(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
@@ -108,24 +109,20 @@ export function NewsSentimentPage() {
             </Field>
             <FormError message={error} />
             <div className="flex flex-wrap items-center gap-2">
-              <Button type="submit" variant="primary" icon={ScanText} loading={busy} disabled={!trimmed || tooLong || busy}>
-                Classify headline
-              </Button>
+              <Button type="submit" variant="primary" icon={ScanText} loading={busy} disabled={!trimmed || tooLong || busy}>{tr('Classify headline')}</Button>
               {text && (
-                <Button type="button" variant="ghost" icon={RotateCcw} onClick={() => setText('')} disabled={busy}>
-                  Clear
-                </Button>
+                <Button type="button" variant="ghost" icon={RotateCcw} onClick={() => setText('')} disabled={busy}>{tr('Clear')}</Button>
               )}
             </div>
             <div className="flex flex-col gap-1.5 border-t border-line pt-3">
-              <span className="text-xs text-fg-3">Or try an example:</span>
+              <span className="text-xs text-fg-3">{tr('Or try an example:')}</span>
               <div className="flex flex-wrap gap-1.5">
                 {EXAMPLES.map((ex) => (
                   <button
                     key={ex}
                     type="button"
                     disabled={busy}
-                    className="rounded border border-line px-2 py-0.5 text-left text-xs text-fg-2 hover:bg-hover disabled:opacity-50"
+                    className="rounded border border-line px-2 py-0.5 text-start text-xs text-fg-2 hover:bg-hover disabled:opacity-50"
                     onClick={() => {
                       setText(ex);
                       void classify(ex);
@@ -139,13 +136,13 @@ export function NewsSentimentPage() {
           </form>
         </Panel>
 
-        <Panel title="Result" meta={latest ? <span>model {latest.model}</span> : undefined}>
+        <Panel title={tr('Result')} meta={latest ? <span>{tr('model {0}', [latest.model])}</span> : undefined}>
           {latest ? (
             <div className="flex flex-col gap-4" aria-live="polite">
               <ResultView r={latest} />
               {tried.length > 1 && (
                 <div className="flex flex-col gap-2 border-t border-line pt-3">
-                  <span className="text-xs text-fg-3">Earlier in this session</span>
+                  <span className="text-xs text-fg-3">{tr('Earlier in this session')}</span>
                   <ul className="flex flex-col gap-1.5">
                     {tried.slice(1).map((t) => (
                       <li key={t.id} className="flex min-w-0 items-center gap-2 text-sm">
@@ -162,15 +159,11 @@ export function NewsSentimentPage() {
               )}
             </div>
           ) : (
-            <EmptyState icon={Newspaper} title="No headline yet" description="Type a headline or pick an example to see how the model reads it for gold." compact />
+            <EmptyState icon={Newspaper} title={tr('No headline yet')} description={tr('Type a headline or pick an example to see how the model reads it for gold.')} compact />
           )}
         </Panel>
       </div>
-      <p className="text-xs text-fg-3">
-        The model is FinBERT fine-tuned on gold-market headlines (finbert-gold-v1). On headlines it had never seen it labelled about 9 in 10 the same way
-        as a human. It judges the wording of one headline only: it does not know the price, the time, or other news. Only the label is shown, because the
-        model’s own confidence numbers are not reliable enough to display.
-      </p>
+      <p className="text-xs text-fg-3">{tr('The model is FinBERT fine-tuned on gold-market headlines (finbert-gold-v1). On headlines it had never seen it labelled about 9 in 10 the same way as a human. It judges the wording of one headline only: it does not know the price, the time, or other news. Only the label is shown, because the model’s own confidence numbers are not reliable enough to display.')}</p>
     </Page>
   );
 }

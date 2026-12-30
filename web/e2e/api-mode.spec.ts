@@ -16,6 +16,7 @@ test.beforeEach(async ({ page }) => {
 
 test('protected routes require sign-in; wrong credentials are reported; sign-in returns to the requested page', async ({ page }) => {
   const api = await mockBackend(page);
+  await page.addInitScript(() => localStorage.setItem('ata.signals.lang.v1', JSON.stringify('en')));
   await page.goto('/signals');
   await expect(page).toHaveURL(/\/login$/);
   await page.getByLabel('Email').fill(USER.email);
@@ -37,7 +38,7 @@ test('protected routes require sign-in; wrong credentials are reported; sign-in 
 
 test('signals: the engine’s open signals, results and radar; a question carries the signal it is about', async ({ page }) => {
   const api = await mockBackend(page);
-  await seedSession(page);
+  await seedSession(page, { lang: 'ar' });
   await page.goto('/apex'); // the engine's former page leads here
   await expect(page).toHaveURL(/\/signals$/);
   await expect(page.getByText('اختراق مستوى 50$').first()).toBeVisible();
@@ -277,13 +278,13 @@ test('alerts: the server trigger history is shown', async ({ page }) => {
 
 test('the menu has eight sections; related pages are tabs; former pages lead to what replaced them', async ({ page }) => {
   const api = await mockBackend(page);
-  await seedSession(page);
+  await seedSession(page, { lang: 'ar' });
   await page.goto('/overview');
-  const menu = page.getByRole('navigation', { name: 'Primary' });
+  const menu = page.getByRole('navigation', { name: 'القائمة الرئيسية' });
   await expect(menu.getByRole('link')).toHaveText([/^اليوم/, /^الإشارات/, /^الشارت/, /^المساعد/, /^الاستراتيجيات/, /^رأس المال/, /^الأخبار/, /^المدرب/, /^الإعدادات/]);
   await menu.getByRole('link', { name: 'الأخبار' }).click();
   await expect(page).toHaveURL(/\/community\/news$/);
-  await page.getByRole('navigation', { name: 'News pages' }).getByRole('link', { name: 'التقويم الاقتصادي' }).click();
+  await page.getByRole('navigation', { name: 'صفحات الأخبار' }).getByRole('link', { name: 'التقويم الاقتصادي' }).click();
   await expect(page).toHaveURL(/\/calendar$/);
   await expect(menu.getByRole('link', { name: 'الأخبار' })).toHaveAttribute('aria-current', 'page');
 
@@ -300,7 +301,7 @@ test('the menu has eight sections; related pages are tabs; former pages lead to 
 
 test('today: the gold price, the open signal, and a question that opens in the assistant', async ({ page }) => {
   const api = await mockBackend(page);
-  await seedSession(page);
+  await seedSession(page, { lang: 'ar' });
   await page.goto('/overview');
   await expect(page.getByRole('heading', { name: 'اليوم', level: 1 })).toBeVisible();
   await expect(page.getByRole('region', { name: 'سعر الذهب' }).getByText('XAU/USD')).toBeVisible();
@@ -317,13 +318,13 @@ test('no page asks for the demo model’s output: the chart shows the engine’s
   const api = await mockBackend(page);
   await seedSession(page);
   await page.goto('/workspace');
-  await expect(page.getByRole('region', { name: 'إشارات هذه الأداة' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Signals on this instrument' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Forecast' })).toHaveCount(0);
   await page.goto('/risk');
   await expect(page.getByRole('heading', { name: 'Plan a trade' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Use model plan' })).toHaveCount(0);
   await page.goto('/alerts');
-  await expect(page.getByRole('combobox', { name: 'أي إشارات تصلك' })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Which signals to send me' })).toBeVisible();
   await expect(page.getByText(/Not available/)).toHaveCount(0);
   expect(api.unexpected).toEqual([]);
 });
@@ -540,7 +541,7 @@ test('roles, expert: subscribers-only posts, strategy publishing, and the expert
   await expect(page.getByRole('dialog').getByRole('combobox', { name: 'Visibility' })).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
 
-  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'استوديو الخبير' }).click();
+  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Expert studio' }).click();
   await expect(page).toHaveURL(/\/expert-studio$/);
   await expect(page.getByRole('heading', { name: 'Expert studio', level: 1 })).toBeVisible();
   await expect(page.getByLabel('Headline')).toHaveValue(/Swing trader/);
@@ -569,7 +570,7 @@ test('capital: one risk profile, saved to the account the signals are sized from
 
 test('language: one switch in the top bar changes the menu and the pages', async ({ page }) => {
   const api = await mockBackend(page);
-  await seedSession(page);
+  await seedSession(page, { lang: 'ar' });
   await page.goto('/signals');
   await expect(page.getByRole('heading', { level: 1, name: 'الإشارات' })).toBeVisible();
   await page.getByRole('banner').getByRole('button', { name: 'English' }).click();
@@ -579,3 +580,29 @@ test('language: one switch in the top bar changes the menu and the pages', async
   await expect(page.getByRole('heading', { level: 1, name: 'Signals' })).toBeVisible();
   expect(api.unexpected).toEqual([]);
 });
+
+/** Every signed-in page, in the language the app opens in. */
+const ARABIC_PAGES: [string, string][] = [
+  ['/risk', 'رأس المال والمخاطرة'],
+  ['/alerts', 'التنبيهات'],
+  ['/strategies', 'الاستراتيجيات'],
+  ['/backtests', 'الاختبار على الماضي'],
+  ['/calendar', 'التقويم الاقتصادي'],
+  ['/community/posts', 'المجتمع'],
+  ['/coach', 'مدرب التداول'],
+  ['/signal-detector', 'افحص إشارة'],
+  ['/settings', 'الإعدادات'],
+];
+for (const width of [1440, 390]) {
+  test(`Arabic pages read right to left and fit the screen (${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await mockBackend(page);
+    await seedSession(page, { lang: 'ar' });
+    for (const [path, title] of ARABIC_PAGES) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+      await expect(page.locator('main')).toHaveAttribute('dir', 'rtl');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
+    }
+  });
+}

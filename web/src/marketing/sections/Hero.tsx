@@ -6,7 +6,7 @@ import { buttonClasses } from '@/components/ui/buttonClasses';
 import { DirectionBadge } from '@/components/ui/Market';
 import { SourceTag } from '@/components/ui/SourceTag';
 import { getInstrument } from '@/domain/instruments';
-import { formatMoney, formatPct, formatPercent, formatProbabilityBand, formatRiskReward, formatUnits } from '@/lib/format';
+import { formatMoney, formatPct, formatPrice, formatRiskReward, formatUnits } from '@/lib/format';
 import { CinematicVideo } from '@/motion/CinematicVideo';
 import { RevealText } from '@/motion/Reveal';
 import { useFinePointer, usePointerParallax, useReducedMotion, useSingleColumn } from '@/motion/runtime';
@@ -14,7 +14,7 @@ import { ShowcaseChart } from '../components/ShowcaseChart';
 import { FOOTAGE } from '../media';
 import { buildShowcase, SHOWCASE_PROFILE, SHOWCASE_SYMBOL, SHOWCASE_TIMEFRAME } from '../showcase';
 
-const PRINCIPLES = ['Observed ≠ projected', 'Every number sourced', 'Risk sized to your limits', 'Never executes trades'];
+const PRINCIPLES = ['Entry, stop and target', 'Reasons shown', 'Risk sized to your limits', 'Never executes trades'];
 const at = (ms: number) => ({ '--at': `${ms}ms` }) as CSSProperties;
 
 /** Small glass card floating over the product stage. */
@@ -31,8 +31,7 @@ function StageCard({ children, className, delay, depth }: { children: React.Reac
 /**
  * Hero: real footage of a trading desk (licensed, muted loop) dissolves in
  * behind the editorial headline; the platform's chart then builds itself over
- * it (grid and axis → history line → swing points → NOW → levels →
- * projection) and the product cards float in. Afterwards a crosshair steps
+ * it (grid and axis → history line → swing points → NOW → levels) and the product cards float in. Afterwards a crosshair steps
  * through the simulated history. Video, crosshair and glow pause off-screen;
  * reduced motion and Save-Data get the poster and the finished chart.
  */
@@ -87,7 +86,7 @@ export function Hero() {
         <div className="flex flex-col gap-7">
           <p className="eyebrow m-in flex items-center gap-2" style={at(0)}>
             <span aria-hidden className="size-1.5 rounded-full bg-accent" />
-            Gold &amp; FX research platform
+            Gold trading assistant
           </p>
           <RevealText
             as="h1"
@@ -98,8 +97,8 @@ export function Hero() {
             lines={['Every gold idea,', 'researched, sized', <em key="em">and sourced.</em>]}
           />
           <p className="m-in-blur max-w-xl text-md text-fg-2 sm:text-[1.0625rem] sm:leading-7" style={at(520)}>
-            See the chart, question the model and size the risk against your own limits — one workflow where every number says where it came from. Analysis only: it
-            never trades for you.
+            See a signal with its entry, stop and target, ask what could happen at any price, and size the trade to your own limits. Analysis only: it never trades for
+            you.
           </p>
           <div className="m-in flex flex-wrap items-center gap-3" style={at(1100)}>
             <Link to="/membership#plans" viewTransition className={buttonClasses({ variant: 'primary', size: 'lg', shape: 'pill' })}>
@@ -136,15 +135,7 @@ export function Hero() {
                 </span>
                 <span className="ml-2 text-sm font-semibold text-fg">{inst.display}</span>
                 <span className="text-sm text-fg-3">· {SHOWCASE_TIMEFRAME}</span>
-                <SourceTag kind="demo" className="ml-1" detail="Simulated demo data from the platform's fixtures — not a live market feed or the trained model." />
-              </div>
-              <div className="flex gap-x-4 gap-y-1 px-4 pt-3 text-xs text-fg-3">
-                <span className="inline-flex items-center gap-1.5">
-                  <span aria-hidden className="h-0.5 w-4 rounded-full bg-accent" /> Observed (simulated)
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span aria-hidden className="w-4 border-t-2 border-dashed border-forecast" /> Model projection
-                </span>
+                <SourceTag kind="demo" className="ml-1" detail="Simulated demo data from the platform's fixtures — not a live market feed or a real signal." />
               </div>
               <div className="px-2 pt-3 pb-1">
                 <ShowcaseChart
@@ -155,7 +146,7 @@ export function Hero() {
                   variant="line"
                   mode="intro"
                   scan={visible && !reduced}
-                  label={`Simulated ${inst.display} ${SHOWCASE_TIMEFRAME} price history up to the NOW line, then the demo model's levels and its projected path, drawn dashed to the right of NOW.`}
+                  label={`Simulated ${inst.display} ${SHOWCASE_TIMEFRAME} price history up to the NOW line, then the example signal's entry, stop and target.`}
                 />
               </div>
               <div className="h-10 border-t border-line lg:h-14" aria-hidden />
@@ -164,12 +155,18 @@ export function Hero() {
 
           {/* Floating evidence: model output, risk plan */}
           <StageCard className="mt-4 lg:absolute lg:-top-8 lg:-right-6 lg:mt-0 lg:w-56" delay={2700} depth={0.9}>
-            <p className="eyebrow">Model output</p>
+            <p className="eyebrow">Signal</p>
             <div className="mt-2 flex items-center gap-2">
               <DirectionBadge direction={o.direction} />
-              <span className="num text-xl text-forecast">{formatPercent(o.probability)}</span>
             </div>
-            <p className="mt-1 text-xs text-fg-3">probability the target is reached before the stop · band {formatProbabilityBand(o.confidenceBand)}</p>
+            <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+              <dt className="text-fg-3">Entry</dt>
+              <dd className="num text-right text-accent">{formatPrice(s.plan.entry, inst.pricePrecision)}</dd>
+              <dt className="text-fg-3">Stop</dt>
+              <dd className="num text-right text-down">{formatPrice(s.plan.stop, inst.pricePrecision)}</dd>
+              <dt className="text-fg-3">Target</dt>
+              <dd className="num text-right text-up">{formatPrice(s.plan.target, inst.pricePrecision)}</dd>
+            </dl>
           </StageCard>
           <StageCard className="mt-3 lg:absolute lg:-bottom-10 lg:-left-10 lg:mt-0 lg:w-64" delay={2850} depth={1}>
             <p className="eyebrow">Risk plan</p>
@@ -186,7 +183,7 @@ export function Hero() {
             </dl>
           </StageCard>
           <StageCard className="mt-3 lg:absolute lg:right-2 lg:-bottom-16 lg:mt-0 lg:w-60" delay={3000} depth={0.7}>
-            <p className="eyebrow">Evidence</p>
+            <p className="eyebrow">Reasons</p>
             <ul className="mt-2 flex flex-col gap-1 text-xs text-fg-2">
               {top.map((f) => (
                 <li key={f.id} className="flex justify-between gap-2">

@@ -2,6 +2,7 @@ import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 import { BrandMark } from '@/components/brand/BrandMark';
 import { IconButton } from '@/components/ui/Button';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { DemoPlanChip } from '@/features/membership/PlanGate';
 import { MarketSessions } from './MarketSessions';
@@ -66,7 +67,7 @@ export function Sidebar({ collapsed, onToggleCollapsed, onNavigate, className }:
       <div className={cn('flex h-[var(--topbar-h)] shrink-0 items-center border-b border-line', collapsed ? 'justify-center' : 'px-3.5')}>
         <BrandMark collapsed={collapsed} />
       </div>
-      <nav aria-label="Primary" className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 py-3">
+      <nav aria-label={tr('Primary')} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 py-3">
         {navGroupsFor(source).map((group) => (
           <div key={group.label} className="mb-4">
             {!group.label ? null : collapsed ? (
@@ -93,7 +94,7 @@ export function Sidebar({ collapsed, onToggleCollapsed, onNavigate, className }:
             <div className={cn('flex', collapsed ? 'justify-center' : 'justify-end')}>
               <IconButton
                 icon={collapsed ? PanelLeftOpen : PanelLeftClose}
-                label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                label={collapsed ? tr('Expand sidebar') : tr('Collapse sidebar')}
                 size="sm"
                 onClick={onToggleCollapsed}
                 tooltipSide="right"

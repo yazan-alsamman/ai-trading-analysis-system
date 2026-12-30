@@ -12,9 +12,9 @@ import { MEMBERSHIP_FAQ } from '../content';
 import { Faq } from '../sections/Closing';
 
 const WHY = [
-  ['One honest workflow', 'Market context, the model’s assessment, its evidence and your risk in one place — with every number sourced.'],
-  ['Transparency in every plan', 'Model analytics and the full risk toolkit are never paywalled.'],
-  ['Clear about what is real', 'Each feature says whether it works now, runs on demo data, needs the backend or is still planned.'],
+  ['One honest workflow', 'News, signals, their reasons and your risk in one place.'],
+  ['Transparency in every plan', 'Past results and the full risk toolkit are in every plan.'],
+  ['Clear about what is real', 'Each feature says whether it works now or is still planned.'],
 ] as const;
 
 export function MembershipPage() {
@@ -47,8 +47,7 @@ export function MembershipPage() {
           </p>
           <RevealText as="h1" id="mem-title" trigger="mount" delay={60} className="display max-w-4xl text-d2 text-fg sm:text-d1" lines={['One research desk.', <em key="e">Three ways in.</em>]} />
           <p className="m-in-blur mt-6 max-w-2xl text-md text-fg-2" style={{ '--at': '450ms' } as React.CSSProperties}>
-            Choose the breadth you need. Every plan is honest about what runs today: some modules use demo data until the backend is connected, and no plan can be paid for
-            yet.
+            Choose what you need. No plan can be paid for yet.
           </p>
           <ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
             {WHY.map(([t, d], i) => (

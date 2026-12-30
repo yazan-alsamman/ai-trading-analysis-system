@@ -5,6 +5,7 @@ import { Page, PageHeader } from '@/components/ui/Panel';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { SourceTag } from '@/components/ui/SourceTag';
 import type { CustomStrategySummary } from '@/domain/strategies';
+import { tr } from '@/lib/i18n';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useResource } from '@/hooks/useResource';
 import { ActivateDialog, type ActivatePreset } from './ActivateDialog';
@@ -39,7 +40,7 @@ const sectionFor = (v: string | null): Section => SECTIONS.find((s) => s.value =
  * places a trade.
  */
 export function StrategiesPage() {
-  usePageTitle('Strategies');
+  usePageTitle(tr('Strategies'));
   const services = useServices();
   const { notify } = useToast();
   const [params, setParams] = useSearchParams();
@@ -59,7 +60,7 @@ export function StrategiesPage() {
 
   const instrumentsReady = () => {
     if (instruments.data) return true;
-    notify(instruments.status === 'error' ? errorText(instruments.error) : 'Instruments are still loading. Try again in a moment.', 'warning');
+    notify(instruments.status === 'error' ? errorText(instruments.error) : tr('Instruments are still loading. Try again in a moment.'), 'warning');
     return false;
   };
   const openActivate = (preset: ActivatePreset | null) => {
@@ -80,13 +81,13 @@ export function StrategiesPage() {
   return (
     <Page>
       <PageHeader
-        title="Strategies"
+        title={tr('Strategies')}
         meta={services.source === 'api' && <SourceTag kind="live" />}
-        description="Fixed rules checked on every closed bar. They notify you; they never place trades."
+        description={tr('Fixed rules checked on every closed bar. They notify you; they never place trades.')}
       />
       <div className="overflow-x-auto">
         <SegmentedControl
-          label="Strategy sections"
+          label={tr('Strategy sections')}
           size="md"
           value={section}
           options={SECTIONS}
@@ -154,7 +155,7 @@ export function StrategiesPage() {
           onActivated={(a) => {
             activations.setData((list = []) => [a, ...list]);
             setActivate(null);
-            notify('Strategy activated. The server evaluates it on every closed bar.', 'success');
+            notify(tr('Strategy activated. The server evaluates it on every closed bar.'), 'success');
             if (section !== 'mine') setParams({}, { replace: true });
           }}
         />

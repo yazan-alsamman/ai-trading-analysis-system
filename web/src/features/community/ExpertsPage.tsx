@@ -9,6 +9,7 @@ import { FormError, Textarea } from '@/components/ui/Form';
 import { EmptyState, ErrorState, Loading, Skeleton, SkeletonRows } from '@/components/ui/StateViews';
 import type { Expert, ExpertAvailability } from '@/domain/community';
 import { getInstrument } from '@/domain/instruments';
+import { tr, trx } from '@/lib/i18n';
 import { useResource } from '@/hooks/useResource';
 import { cn } from '@/lib/cn';
 import { formatRelative } from '@/lib/format';
@@ -55,25 +56,20 @@ function Conversation({ expert, chatAvailable }: { expert: Expert; chatAvailable
   };
 
   return (
-    <section aria-label={`Conversation with ${expert.name}`} className="flex min-h-[420px] flex-col rounded-lg border border-line bg-surface">
+    <section aria-label={tr('Conversation with {0}', [expert.name])} className="flex min-h-[420px] flex-col rounded-lg border border-line bg-surface">
       <header className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3">
         <h2 className="text-sm font-semibold text-fg">{expert.name}</h2>
         <ExpertStatus expert={expert} />
         {expert.isSubscribed ? (
-          <Badge tone="accent" className="ml-auto">
-            Subscribed
-          </Badge>
+          <Badge tone="accent" className="ms-auto">{tr('Subscribed')}</Badge>
         ) : (
-          <span className="ml-auto flex items-center gap-2">
+          <span className="ms-auto flex items-center gap-2">
             {expert.cheapestPlan && (
-              <span className="text-xs text-fg-3">
-                From <span className="num text-fg-2">{expert.cheapestPlan.price} {expert.cheapestPlan.currency}</span> / {expert.cheapestPlan.interval}
+              <span className="text-xs text-fg-3">{trx('From {0} / {1}', [<span className="num text-fg-2">{expert.cheapestPlan.price} {expert.cheapestPlan.currency}</span>, tr(expert.cheapestPlan.interval)])}
               </span>
             )}
             {services.source === 'api' ? (
-              <Link to={`/community/experts/${expert.id}`} className={buttonClasses({ variant: 'primary', size: 'sm' })}>
-                View plans
-                <ArrowRight aria-hidden className="size-4" />
+              <Link to={`/community/experts/${expert.id}`} className={buttonClasses({ variant: 'primary', size: 'sm' })}>{tr('View plans')}<ArrowRight aria-hidden className="size-4" />
               </Link>
             ) : (
               <Button
@@ -81,10 +77,8 @@ function Conversation({ expert, chatAvailable }: { expert: Expert; chatAvailable
                 variant="primary"
                 icon={Lock}
                 disabled
-                title="Subscribing is not available in the web client yet (the backend's checkout uses demo payments only)."
-              >
-                Subscribe to chat
-              </Button>
+                title={tr('Subscribing is not available in the web client yet (the backend\'s checkout uses demo payments only).')}
+              >{tr('Subscribe to chat')}</Button>
             )}
           </span>
         )}
@@ -93,10 +87,7 @@ function Conversation({ expert, chatAvailable }: { expert: Expert; chatAvailable
       {!chatAvailable && (
         <div className="flex items-start gap-2 border-b border-line bg-warning-soft px-4 py-2.5 text-xs text-fg">
           <Unplug aria-hidden className="mt-0.5 size-3.5 shrink-0 text-warning" />
-          <p>
-            Live expert chat and subscriptions need the backend realtime and subscription services, which are not connected yet. The transcript below is
-            sample content; sending is disabled so no message is silently lost.
-          </p>
+          <p>{tr('Live expert chat and subscriptions need the backend realtime and subscription services, which are not connected yet. The transcript below is sample content; sending is disabled so no message is silently lost.')}</p>
         </div>
       )}
 
@@ -104,21 +95,21 @@ function Conversation({ expert, chatAvailable }: { expert: Expert; chatAvailable
 
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
         {res.status === 'loading' ? (
-          <Loading label="Loading conversation">
+          <Loading label={tr('Loading conversation')}>
             <SkeletonRows rows={3} />
           </Loading>
         ) : res.status === 'error' && !res.data ? (
           <ErrorState error={res.error} onRetry={res.reload} compact />
         ) : !res.data?.length ? (
-          <EmptyState title="No messages yet" description={`Your conversation with ${expert.name} will appear here.`} compact />
+          <EmptyState title={tr('No messages yet')} description={tr('Your conversation with {0} will appear here.', [expert.name])} compact />
         ) : (
           <ol className="flex flex-col gap-3">
             {res.data.map((m) => (
               <li key={m.id} className={cn('flex flex-col', m.from === 'user' ? 'items-end' : 'items-start')}>
-                <p className={cn('max-w-[85%] rounded-lg px-3 py-2 text-sm', m.from === 'user' ? 'bg-selected text-fg' : 'bg-hover text-fg')}>{m.body}</p>
+                <p dir="auto" className={cn('max-w-[85%] rounded-lg px-3 py-2 text-sm', m.from === 'user' ? 'bg-selected text-fg' : 'bg-hover text-fg')}>{m.body}</p>
                 <span className="mt-1 flex items-center gap-1 text-xs text-fg-3">
-                  {m.from === 'user' ? 'You' : expert.name} · {formatRelative(m.sentAt)}
-                  {m.editedAt !== undefined && ' · edited'}
+                  {m.from === 'user' ? tr('You') : expert.name} · {formatRelative(m.sentAt)}
+                  {m.editedAt !== undefined && tr(' · edited')}
                   {api && m.from === 'user' && (
                     <OwnMessageActions
                       message={m}
@@ -146,19 +137,18 @@ function Conversation({ expert, chatAvailable }: { expert: Expert; chatAvailable
           void send();
         }}
       >
-        <label className="sr-only" htmlFor="chat-message">
-          Message {expert.name}
+        <label className="sr-only" htmlFor="chat-message">{tr('Message {0}', [expert.name])}
         </label>
         <Textarea
           id="chat-message"
           rows={1}
           className="min-h-9"
-          placeholder={canSend ? `Message ${expert.name}` : chatAvailable ? 'This conversation is read-only' : 'Messaging unavailable until the chat service is connected'}
+          placeholder={canSend ? tr('Message {0}', [expert.name]) : chatAvailable ? tr('This conversation is read-only') : tr('Messaging unavailable until the chat service is connected')}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           disabled={!canSend}
         />
-        <Button type="submit" variant="primary" icon={Send} loading={sending} disabled={!canSend || draft.trim().length === 0} aria-label="Send message" />
+        <Button type="submit" variant="primary" icon={Send} loading={sending} disabled={!canSend || draft.trim().length === 0} aria-label={tr('Send message')} />
       </form>
     </section>
   );
@@ -175,7 +165,7 @@ function ExpertStatus({ expert, className }: { expert: Expert; className?: strin
   if (expert.chatEnabled === undefined) return null;
   return (
     <Badge tone={expert.chatEnabled ? 'accent' : 'neutral'} {...(className ? { className } : {})}>
-      {expert.chatEnabled ? 'Chat open' : 'No chat'}
+      {expert.chatEnabled ? tr('Chat open') : tr('No chat')}
     </Badge>
   );
 }
@@ -189,21 +179,21 @@ export function ExpertsPage() {
 
   if (res.status === 'loading')
     return (
-      <Loading label="Loading experts">
+      <Loading label={tr('Loading experts')}>
         <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
           <Skeleton className="h-64" />
           <Skeleton className="h-96" />
         </div>
       </Loading>
     );
-  if (res.status === 'error' && !res.data) return <ErrorState error={res.error} onRetry={res.reload} title="Could not load experts" />;
-  if (!res.data?.length) return <EmptyState title="No experts listed" description="Human trading experts will appear here once they join." />;
+  if (res.status === 'error' && !res.data) return <ErrorState error={res.error} onRetry={res.reload} title={tr('Could not load experts')} />;
+  if (!res.data?.length) return <EmptyState title={tr('No experts listed')} description={tr('Human trading experts will appear here once they join.')} />;
 
   const selected = res.data.find((e) => e.id === selectedId) ?? res.data[0];
 
   return (
     <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
-      <ul aria-label="Experts" className="flex flex-col gap-2">
+      <ul aria-label={tr('Experts')} className="flex flex-col gap-2">
         {res.data.map((e) => {
           const active = e.id === selected?.id;
           return (
@@ -212,22 +202,22 @@ export function ExpertsPage() {
                 type="button"
                 aria-current={active ? 'true' : undefined}
                 onClick={() => setSelectedId(e.id)}
-                className={cn('w-full rounded-lg border p-3 text-left transition-colors', active ? 'border-accent/60 bg-selected' : 'border-line bg-surface hover:bg-hover')}
+                className={cn('w-full rounded-lg border p-3 text-start transition-colors', active ? 'border-accent/60 bg-selected' : 'border-line bg-surface hover:bg-hover')}
               >
                 <span className="flex items-center gap-2">
                   <span className="text-sm font-semibold text-fg">{e.name}</span>
-                  <ExpertStatus expert={e} className="ml-auto" />
+                  <ExpertStatus expert={e} className="ms-auto" />
                 </span>
                 <span className="mt-0.5 block text-sm text-fg-2">{e.headline}</span>
                 <span className="mt-2 block text-xs text-fg-3">
                   {[...e.specialties, ...(e.marketCategories ?? [])].join(' · ')} · {e.languages.join(', ')}
-                  {e.responseTimeHint ? ` · replies ${e.responseTimeHint}` : ''}
+                  {e.responseTimeHint ? tr(' · replies {0}', [e.responseTimeHint]) : ''}
                 </span>
                 <span className="mt-2 flex flex-wrap gap-1">
                   {e.markets.map((s) => (
                     <Badge key={s}>{getInstrument(s).display}</Badge>
                   ))}
-                  {e.isSubscribed && <Badge tone="accent">Subscribed</Badge>}
+                  {e.isSubscribed && <Badge tone="accent">{tr('Subscribed')}</Badge>}
                 </span>
               </button>
               {services.source === 'api' && (
@@ -235,8 +225,8 @@ export function ExpertsPage() {
                   to={`/community/experts/${e.id}`}
                   className="mt-1 inline-flex items-center gap-1 px-1 text-xs font-medium text-accent underline-offset-2 hover:underline"
                 >
-                  {e.cheapestPlan ? `View plans · from ${e.cheapestPlan.price} ${e.cheapestPlan.currency} / ${e.cheapestPlan.interval}` : 'View profile & plans'}
-                  <span className="sr-only"> for {e.name}</span>
+                  {e.cheapestPlan ? tr('View plans · from {0} {1} / {2}', [e.cheapestPlan.price, e.cheapestPlan.currency, tr(e.cheapestPlan.interval)]) : tr('View profile & plans')}
+                  <span className="sr-only">{' '}{tr('for {0}', [e.name])}</span>
                 </Link>
               )}
             </li>

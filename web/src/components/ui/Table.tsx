@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import type { ReactNode, TdHTMLAttributes, ThHTMLAttributes } from 'react';
+import { tr, trNode } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import type { SortState } from '@/lib/sort';
 
@@ -12,7 +13,7 @@ export function TableRegion({ label, children, className }: { label: string; chi
     // tabIndex: a scrollable region must be keyboard reachable (WCAG 2.1.1).
     // `relative` makes this the containing block for visually-hidden (absolute)
     // text in cells, so it is clipped here instead of widening the page.
-    <div role="region" aria-label={label} tabIndex={0} className={cn('relative w-full overflow-x-auto', className)}>
+    <div role="region" aria-label={tr(label)} tabIndex={0} className={cn('relative w-full overflow-x-auto', className)}>
       <table className="w-full border-collapse text-sm">{children}</table>
     </div>
   );
@@ -24,12 +25,12 @@ export function Th({ className, numeric, children, ...rest }: ThHTMLAttributes<H
       scope="col"
       className={cn(
         'sticky top-0 z-[1] h-9 border-b border-line bg-surface px-3 text-xs font-medium whitespace-nowrap text-fg-3',
-        numeric ? 'text-end' : 'text-start',
+        numeric ? 'text-right rtl:text-left' : 'text-start',
         className,
       )}
       {...rest}
     >
-      {children}
+      {trNode(children)}
     </th>
   );
 }
@@ -62,13 +63,13 @@ export function SortableTh<K extends string>({
           active && 'text-fg',
         )}
       >
-        {children}
+        {trNode(children)}
         <Icon aria-hidden className={cn('size-3.5', !active && 'opacity-50')} />
       </button>
     </Th>
   );
 }
 
-export function Td({ className, numeric, ...rest }: TdHTMLAttributes<HTMLTableCellElement> & { numeric?: boolean }) {
-  return <td className={cn('h-row border-b border-line px-3 py-1.5 whitespace-nowrap text-fg', numeric && 'num text-end', className)} {...rest} />;
+export function Td({ className, numeric, children, ...rest }: TdHTMLAttributes<HTMLTableCellElement> & { numeric?: boolean }) {
+  return <td className={cn('h-row border-b border-line px-3 py-1.5 whitespace-nowrap text-fg', numeric && 'num text-right rtl:text-left', className)} {...rest}>{trNode(children)}</td>;
 }

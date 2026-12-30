@@ -6,6 +6,7 @@ import { Checkbox, Field, Input } from '@/components/ui/Form';
 import { Panel } from '@/components/ui/Panel';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { COACH_TAGS, plannedRisk, type CoachOrderInput, type CoachOrderType, type CoachPosition, type CoachSession, type CoachSide, type CoachTag } from '@/domain/coach';
+import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { halfLots } from './coachFormat';
 import { formatDateTime, formatMoney, formatPct, formatPrice } from '@/lib/format';
@@ -52,52 +53,52 @@ export function OrderTicket({ session, busy, onSubmit }: { session: CoachSession
     setPrice('');
   };
   return (
-    <Panel title="New order">
+    <Panel title={tr('New order')}>
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap gap-2">
           <SegmentedControl
-            label="Side"
+            label={tr('Side')}
             value={side}
             onChange={setSide}
             options={[
-              { value: 'buy', label: 'Buy' },
-              { value: 'sell', label: 'Sell' },
+              { value: 'buy', label: tr('Buy') },
+              { value: 'sell', label: tr('Sell') },
             ]}
           />
           <SegmentedControl
-            label="Order type"
+            label={tr('Order type')}
             value={type}
             onChange={setType}
             options={[
-              { value: 'market', label: 'Market' },
-              { value: 'limit', label: 'Limit' },
-              { value: 'stop', label: 'Stop' },
+              { value: 'market', label: tr('Market') },
+              { value: 'limit', label: tr('Limit') },
+              { value: 'stop', label: tr('Stop') },
             ]}
           />
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <Field label={`Lots (${sc.minLot}–${sc.maxLot})`}>{({ id }) => <Input id={id} inputMode="decimal" value={lots} onChange={(e) => setLots(e.target.value)} />}</Field>
+          <Field label={tr('Lots ({0}–{1})', [sc.minLot, sc.maxLot])}>{({ id }) => <Input id={id} inputMode="decimal" value={lots} onChange={(e) => setLots(e.target.value)} />}</Field>
           {type !== 'market' ? (
-            <Field label="Order price">
+            <Field label={tr('Order price')}>
               {({ id }) => <Input id={id} inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} placeholder={formatPrice(last, sc.precision)} />}
             </Field>
           ) : (
-            <Field label="Fills at">{({ id }) => <Input id={id} value={formatPrice(last, sc.precision)} readOnly />}</Field>
+            <Field label={tr('Fills at')}>{({ id }) => <Input id={id} value={formatPrice(last, sc.precision)} readOnly />}</Field>
           )}
-          <Field label="Stop loss" optional>
+          <Field label={tr('Stop loss')} optional>
             {({ id }) => <Input id={id} inputMode="decimal" value={stop} onChange={(e) => setStop(e.target.value)} />}
           </Field>
-          <Field label="Take profit" optional>
+          <Field label={tr('Take profit')} optional>
             {({ id }) => <Input id={id} inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} />}
           </Field>
         </div>
         <p className={cn('text-xs', riskPct === null ? 'text-warning' : riskPct > 2 ? 'text-down' : 'text-fg-3')}>
           {riskPct === null
-            ? 'No stop loss: the risk of this trade has no limit.'
-            : `Risk at the stop: ${formatMoney(risk, 'USD')} (${formatPct(riskPct)} of equity)${rr !== null ? ` · reward:risk ${rr.toFixed(2)}` : ''}`}
+            ? tr('No stop loss: the risk of this trade has no limit.')
+            : tr('Risk at the stop: {0} ({1} of equity){2}', [formatMoney(risk, 'USD'), formatPct(riskPct), rr !== null ? tr(' · reward:risk {0}', [rr.toFixed(2)]) : ''])}
         </p>
         <fieldset className="flex flex-wrap gap-x-3 gap-y-1">
-          <legend className="mb-1 text-xs text-fg-3">Why this trade? (kept in your decision log)</legend>
+          <legend className="mb-1 text-xs text-fg-3">{tr('Why this trade? (kept in your decision log)')}</legend>
           {COACH_TAGS.map((t) => (
             <Checkbox
               key={t.value}
@@ -107,7 +108,7 @@ export function OrderTicket({ session, busy, onSubmit }: { session: CoachSession
             />
           ))}
         </fieldset>
-        <Input value={note} maxLength={280} onChange={(e) => setNote(e.target.value)} placeholder="Note (optional)" aria-label="Note" />
+        <Input value={note} maxLength={280} onChange={(e) => setNote(e.target.value)} placeholder={tr('Note (optional)')} aria-label={tr('Note')} />
         <Button
           variant="primary"
           onClick={submit}
@@ -115,7 +116,7 @@ export function OrderTicket({ session, busy, onSubmit }: { session: CoachSession
           disabled={lotsN <= 0 || (type !== 'market' && parse(price) === null)}
           className={side === 'sell' ? 'bg-down' : ''}
         >
-          {side === 'buy' ? 'Buy' : 'Sell'} {lotsN || ''} {type === 'market' ? 'at market' : `${type} at ${price || '—'}`}
+          {side === 'buy' ? tr('Buy') : tr('Sell')} {lotsN || ''} {type === 'market' ? tr('at market') : tr('{0} at {1}', [type, price || '—'])}
         </Button>
       </div>
     </Panel>
@@ -139,10 +140,10 @@ function LevelsEditor({
   const [tp, setTp] = useState(position.takeProfit?.toFixed(precision) ?? '');
   return (
     <div className="mt-2 flex items-end gap-2">
-      <Field label="SL">{({ id }) => <Input id={id} inputMode="decimal" value={sl} onChange={(e) => setSl(e.target.value)} />}</Field>
-      <Field label="TP">{({ id }) => <Input id={id} inputMode="decimal" value={tp} onChange={(e) => setTp(e.target.value)} />}</Field>
-      <IconButton icon={Check} label="Save levels" size="sm" disabled={busy} onClick={() => onSave({ stopLoss: parse(sl), takeProfit: parse(tp) })} />
-      <IconButton icon={X} label="Cancel" size="sm" onClick={onCancel} />
+      <Field label={tr('SL')}>{({ id }) => <Input id={id} inputMode="decimal" value={sl} onChange={(e) => setSl(e.target.value)} />}</Field>
+      <Field label={tr('TP')}>{({ id }) => <Input id={id} inputMode="decimal" value={tp} onChange={(e) => setTp(e.target.value)} />}</Field>
+      <IconButton icon={Check} label={tr('Save levels')} size="sm" disabled={busy} onClick={() => onSave({ stopLoss: parse(sl), takeProfit: parse(tp) })} />
+      <IconButton icon={X} label={tr('Cancel')} size="sm" onClick={onCancel} />
     </div>
   );
 }
@@ -168,13 +169,11 @@ function PartialClose({
   return (
     <div className="mt-2 flex flex-col gap-1">
       <div className="flex items-end gap-2">
-        <Field label={`Lots to close (of ${position.lots})`}>{({ id }) => <Input id={id} inputMode="decimal" value={lots} onChange={(e) => setLots(e.target.value)} />}</Field>
-        <Button size="sm" disabled={busy || !ok} onClick={() => n !== null && onClose(n)}>
-          Close part
-        </Button>
-        <IconButton icon={X} label="Cancel" size="sm" onClick={onCancel} />
+        <Field label={tr('Lots to close (of {0})', [position.lots])}>{({ id }) => <Input id={id} inputMode="decimal" value={lots} onChange={(e) => setLots(e.target.value)} />}</Field>
+        <Button size="sm" disabled={busy || !ok} onClick={() => n !== null && onClose(n)}>{tr('Close part')}</Button>
+        <IconButton icon={X} label={tr('Cancel')} size="sm" onClick={onCancel} />
       </div>
-      <p className="text-xs text-fg-3">Securing part of a winner at 1R or more, or moving the stop to your entry, is scored under trade management.</p>
+      <p className="text-xs text-fg-3">{tr('Securing part of a winner at 1R or more, or moving the stop to your entry, is scored under trade management.')}</p>
     </div>
   );
 }
@@ -199,7 +198,7 @@ export function PositionsPanel({
   const active = session.status === 'active';
   if (session.positions.length === 0 && session.orders.length === 0) return null;
   return (
-    <Panel title="Open positions & orders">
+    <Panel title={tr('Open positions & orders')}>
       <ul className="flex flex-col gap-3 text-sm">
         {session.positions.map((pos) => (
           <li key={pos.id} className="rounded-md border border-line p-2">
@@ -208,15 +207,14 @@ export function PositionsPanel({
                 #{pos.id} {pos.side} {pos.lots}
               </Badge>
               <span className="tabular-nums">@ {formatPrice(pos.entryPrice, p)}</span>
-              <span className={cn('ml-auto tabular-nums', pos.openPnl > 0 && 'text-up', pos.openPnl < 0 && 'text-down')}>{formatMoney(pos.openPnl, 'USD', { signed: true })}</span>
+              <span className={cn('ms-auto tabular-nums', pos.openPnl > 0 && 'text-up', pos.openPnl < 0 && 'text-down')}>{formatMoney(pos.openPnl, 'USD', { signed: true })}</span>
             </div>
-            <div className="mt-1 flex items-center gap-2 text-xs text-fg-3">
-              SL {formatPrice(pos.stopLoss, p)} · TP {formatPrice(pos.takeProfit, p)}
+            <div className="mt-1 flex items-center gap-2 text-xs text-fg-3">{tr('SL {0} · TP {1}', [formatPrice(pos.stopLoss, p), formatPrice(pos.takeProfit, p)])}
               {active && (
-                <span className="ml-auto flex gap-1">
+                <span className="ms-auto flex gap-1">
                   <IconButton
                     icon={Pencil}
-                    label="Edit stop and target"
+                    label={tr('Edit stop and target')}
                     size="sm"
                     onClick={() => {
                       setParting(null);
@@ -226,7 +224,7 @@ export function PositionsPanel({
                   {halfLots(pos.lots, sc.lotStep, sc.minLot) !== null && (
                     <IconButton
                       icon={Scissors}
-                      label="Close part of the position"
+                      label={tr('Close part of the position')}
                       size="sm"
                       onClick={() => {
                         setEditing(null);
@@ -234,9 +232,7 @@ export function PositionsPanel({
                       }}
                     />
                   )}
-                  <Button size="sm" onClick={() => onClose(pos.id)} disabled={busy}>
-                    Close
-                  </Button>
+                  <Button size="sm" onClick={() => onClose(pos.id)} disabled={busy}>{tr('Close')}</Button>
                 </span>
               )}
             </div>
@@ -273,7 +269,7 @@ export function PositionsPanel({
               #{o.id} {o.type} {o.side} {o.lots}
             </Badge>
             <span className="tabular-nums">@ {formatPrice(o.price, p)}</span>
-            {active && <IconButton icon={X} label={`Cancel order #${o.id}`} size="sm" className="ml-auto" onClick={() => onCancel(o.id)} disabled={busy} />}
+            {active && <IconButton icon={X} label={tr('Cancel order #{0}', [o.id])} size="sm" className="ms-auto" onClick={() => onCancel(o.id)} disabled={busy} />}
           </li>
         ))}
       </ul>
@@ -294,9 +290,9 @@ const KIND_LABEL: Record<string, string> = {
 export function DecisionLog({ session, timeZone }: { session: CoachSession; timeZone: string }) {
   const p = session.scenario.precision;
   return (
-    <Panel title="Decision log" meta={`${session.trades.length} closed trades`}>
+    <Panel title={tr('Decision log')} meta={tr('{0} closed trades', [session.trades.length])}>
       {session.log.length === 0 ? (
-        <p className="text-sm text-fg-3">Nothing yet. Every order, fill, stop change and exit is recorded here and scored at the end.</p>
+        <p className="text-sm text-fg-3">{tr('Nothing yet. Every order, fill, stop change and exit is recorded here and scored at the end.')}</p>
       ) : (
         <ol className="flex max-h-64 flex-col gap-1 overflow-auto text-xs">
           {[...session.log].reverse().map((e) => {
@@ -316,7 +312,7 @@ export function DecisionLog({ session, timeZone }: { session: CoachSession; time
                 <span className="w-24 shrink-0 font-medium">{KIND_LABEL[e.kind] ?? e.kind}</span>
                 <span className="tabular-nums">{e.price !== null ? formatPrice(e.price, p) : ''}</span>
                 <span className="text-fg-2">
-                  {e.positionId !== null ? `#${e.positionId} ` : e.orderId !== null ? `order #${e.orderId} ` : ''}
+                  {e.positionId !== null ? `#${e.positionId} ` : e.orderId !== null ? tr('order #{0} ', [e.orderId]) : ''}
                   {detail}
                 </span>
               </li>

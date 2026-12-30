@@ -1,4 +1,5 @@
 import type { LimitCheck } from '@/domain/risk';
+import { tr, trx } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/format';
 import { STATUS_META } from './limitStatus';
@@ -20,21 +21,21 @@ export function LimitMeter({ check, currency, showTrade = true }: { check: Limit
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-sm font-medium text-fg">{check.label}</p>
+        <p className="text-sm font-medium text-fg">{tr(check.label)}</p>
         <p className={cn('inline-flex items-center gap-1 text-xs font-medium', meta.text)}>
           <Icon aria-hidden className="size-3.5" />
-          {meta.label}
+          {tr(meta.label)}
         </p>
       </div>
       <div
         role="meter"
-        aria-label={`${check.label}: ${fmt(showTrade ? check.after : check.used)} of ${fmt(check.limit)}`}
+        aria-label={tr('{0}: {1} of {2}', [check.label, fmt(showTrade ? check.after : check.used), fmt(check.limit)])}
         aria-valuemin={0}
         aria-valuemax={check.limit}
         aria-valuenow={showTrade ? check.after : check.used}
         className="relative h-2 overflow-hidden rounded-full bg-hover"
       >
-        <span className={cn('absolute inset-y-0 left-0 rounded-l-full', check.status === 'ok' ? 'bg-fg-3/70' : meta.bar)} style={{ width: `${usedPct}%` }} />
+        <span className={cn('absolute inset-y-0 start-0 rounded-l-full', check.status === 'ok' ? 'bg-fg-3/70' : meta.bar)} style={{ width: `${usedPct}%` }} />
         {showTrade && addPct > 0 && (
           <span
             className={cn('absolute inset-y-0', check.status === 'ok' ? 'bg-accent' : meta.bar)}
@@ -49,16 +50,14 @@ export function LimitMeter({ check, currency, showTrade = true }: { check: Limit
       </div>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-fg-3">
         <span className="num">
-          {fmt(check.used)}
-          {showTrade && check.after !== check.used && (
+          {trx('{0}{1} of {2}', [fmt(check.used), showTrade && check.after !== check.used && (
             <>
               {' '}
               → <span className="text-fg">{fmt(check.after)}</span>
             </>
-          )}{' '}
-          of {fmt(check.limit)}
+          ), fmt(check.limit)])}
         </span>
-        <span className="num">{check.status === 'breach' ? `over by ${fmt(check.after - check.limit)}` : `${fmt(check.remaining)} left`}</span>
+        <span className="num">{check.status === 'breach' ? tr('over by {0}', [fmt(check.after - check.limit)]) : tr('{0} left', [fmt(check.remaining)])}</span>
       </div>
       <p className="text-xs text-fg-3">{check.rule}</p>
     </div>

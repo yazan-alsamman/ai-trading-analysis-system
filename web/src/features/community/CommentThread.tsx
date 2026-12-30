@@ -8,6 +8,7 @@ import { ConfirmDialog } from '@/components/ui/Dialog';
 import { Field, FormError, Textarea } from '@/components/ui/Form';
 import { ErrorState, Loading, SkeletonRows } from '@/components/ui/StateViews';
 import type { Comment } from '@/domain/community';
+import { tr } from '@/lib/i18n';
 import { useResource } from '@/hooks/useResource';
 import { formatRelative } from '@/lib/format';
 import { userMessage } from '@/services/errors';
@@ -22,7 +23,7 @@ function InlineCommentForm({ label, initial, submitLabel, onSubmit, onCancel }: 
 
   const submit = async () => {
     const parsed = commentSchema.safeParse({ body });
-    if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? 'Check the comment.');
+    if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? tr('Check the comment.'));
     setBusy(true);
     setError(null);
     try {
@@ -47,9 +48,7 @@ function InlineCommentForm({ label, initial, submitLabel, onSubmit, onCancel }: 
         {({ id, describedBy }) => <Textarea id={id} aria-describedby={describedBy} rows={2} className="min-h-16" autoFocus value={body} onChange={(e) => setBody(e.target.value)} />}
       </Field>
       <div className="flex justify-end gap-2">
-        <Button size="sm" onClick={onCancel} disabled={busy}>
-          Cancel
-        </Button>
+        <Button size="sm" onClick={onCancel} disabled={busy}>{tr('Cancel')}</Button>
         <Button size="sm" variant="primary" type="submit" loading={busy}>
           {submitLabel}
         </Button>
@@ -78,30 +77,30 @@ function CommentItem({ comment: c, replies, actions }: { comment: Comment; repli
         <span className="font-medium text-fg">{c.author.name}</span>
         <RoleBadge role={c.author.role} />
         <span className="text-xs text-fg-3">{formatRelative(c.createdAt)}</span>
-        {c.editedAt ? <span className="text-xs text-fg-3">· edited</span> : null}
+        {c.editedAt ? <span className="text-xs text-fg-3">{tr('· edited')}</span> : null}
         {actions && !editing && (
-          <span className="ml-auto flex items-center gap-0.5">
-            <IconButton icon={Reply} label={`Reply to ${c.author.name}`} size="sm" onClick={() => actions.setReplyingTo(c.id)} tooltipSide="top" />
+          <span className="ms-auto flex items-center gap-0.5">
+            <IconButton icon={Reply} label={tr('Reply to {0}', [c.author.name])} size="sm" onClick={() => actions.setReplyingTo(c.id)} tooltipSide="top" />
             {c.canEdit && (
               <>
-                <IconButton icon={Pencil} label="Edit comment" size="sm" onClick={() => actions.setEditingId(c.id)} tooltipSide="top" />
-                <IconButton icon={Trash2} label="Delete comment" size="sm" onClick={() => actions.onDelete(c)} tooltipSide="top" />
+                <IconButton icon={Pencil} label={tr('Edit comment')} size="sm" onClick={() => actions.setEditingId(c.id)} tooltipSide="top" />
+                <IconButton icon={Trash2} label={tr('Delete comment')} size="sm" onClick={() => actions.onDelete(c)} tooltipSide="top" />
               </>
             )}
-            <IconButton icon={Flag} label="Report comment" size="sm" onClick={() => actions.onReport(c)} tooltipSide="top" />
+            <IconButton icon={Flag} label={tr('Report comment')} size="sm" onClick={() => actions.onReport(c)} tooltipSide="top" />
           </span>
         )}
       </div>
       {editing && actions ? (
-        <InlineCommentForm label="Edit comment" initial={c.body} submitLabel="Save" onSubmit={(body) => actions.edit(c, body)} onCancel={() => actions.setEditingId(null)} />
+        <InlineCommentForm label={tr('Edit comment')} initial={c.body} submitLabel="Save" onSubmit={(body) => actions.edit(c, body)} onCancel={() => actions.setEditingId(null)} />
       ) : (
-        <p className="mt-0.5 text-fg-2">{c.body}</p>
+        <p dir="auto" className="mt-0.5 text-fg-2">{c.body}</p>
       )}
       {actions?.replyingTo === c.id && (
-        <InlineCommentForm label={`Reply to ${c.author.name}`} initial="" submitLabel="Reply" onSubmit={(body) => actions.reply(c, body)} onCancel={() => actions.setReplyingTo(null)} />
+        <InlineCommentForm label={tr('Reply to {0}', [c.author.name])} initial="" submitLabel="Reply" onSubmit={(body) => actions.reply(c, body)} onCancel={() => actions.setReplyingTo(null)} />
       )}
       {children.length > 0 && (
-        <ul aria-label={`Replies to ${c.author.name}`} className="mt-3 ml-3 flex flex-col gap-3 border-l border-line pl-3">
+        <ul aria-label={tr('Replies to {0}', [c.author.name])} className="mt-3 ms-3 flex flex-col gap-3 border-s border-line ps-3">
           {children.map((r) => (
             <CommentItem key={r.id} comment={r} replies={replies} actions={actions} />
           ))}
@@ -158,7 +157,7 @@ export function CommentThread({ threadId, onAdded }: { threadId: string; onAdded
           await services.social.updateComment(comment.id, body);
           res.setData((list) => (list ?? []).map((x) => (x.id === comment.id ? { ...x, body, editedAt: Date.now() } : x)));
           setEditingId(null);
-          notify('Comment updated.', 'success');
+          notify(tr('Comment updated.'), 'success');
         },
         onDelete: setDeleting,
         onReport: setReporting,
@@ -171,7 +170,7 @@ export function CommentThread({ threadId, onAdded }: { threadId: string; onAdded
     try {
       await services.social.deleteComment(deleting.id);
       res.setData((list) => (list ?? []).filter((x) => x.id !== deleting.id));
-      notify('Comment deleted.', 'info');
+      notify(tr('Comment deleted.'), 'info');
       setDeleting(null);
     } catch (e) {
       notify(userMessage(e), 'danger');
@@ -193,14 +192,14 @@ export function CommentThread({ threadId, onAdded }: { threadId: string; onAdded
   return (
     <div className="mt-3 border-t border-line pt-3">
       {res.status === 'loading' ? (
-        <Loading label="Loading comments">
+        <Loading label={tr('Loading comments')}>
           <SkeletonRows rows={2} />
         </Loading>
       ) : res.status === 'error' && !res.data ? (
-        <ErrorState error={res.error} onRetry={res.reload} compact title="Could not load comments" />
+        <ErrorState error={res.error} onRetry={res.reload} compact title={tr('Could not load comments')} />
       ) : (
         <ul className="flex flex-col gap-3">
-          {comments.length === 0 && <li className="text-sm text-fg-3">No comments yet. Start the discussion.</li>}
+          {comments.length === 0 && <li className="text-sm text-fg-3">{tr('No comments yet. Start the discussion.')}</li>}
           {roots.map((c) => (
             <CommentItem key={c.id} comment={c} replies={replies} actions={actions} />
           ))}
@@ -209,14 +208,12 @@ export function CommentThread({ threadId, onAdded }: { threadId: string; onAdded
 
       <form onSubmit={submit} noValidate className="mt-3 flex flex-col gap-2">
         <FormError message={error} />
-        <Field label="Add a comment" error={form.formState.errors.body?.message}>
+        <Field label={tr('Add a comment')} error={form.formState.errors.body?.message}>
           {({ id, describedBy, invalid }) => <Textarea id={id} aria-describedby={describedBy} invalid={invalid} rows={2} className="min-h-16" {...form.register('body')} />}
         </Field>
         <div className="flex items-center justify-between gap-3">
-          <p className="text-xs text-fg-3">{services.source === 'demo' ? 'Demo: your comment is kept for this session only.' : 'Be respectful. No investment solicitations.'}</p>
-          <Button type="submit" size="sm" variant="primary" loading={form.formState.isSubmitting}>
-            Comment
-          </Button>
+          <p className="text-xs text-fg-3">{services.source === 'demo' ? tr('Demo: your comment is kept for this session only.') : tr('Be respectful. No investment solicitations.')}</p>
+          <Button type="submit" size="sm" variant="primary" loading={form.formState.isSubmitting}>{tr('Comment')}</Button>
         </div>
       </form>
 
@@ -224,9 +221,9 @@ export function CommentThread({ threadId, onAdded }: { threadId: string; onAdded
         <>
           <ConfirmDialog
             open={deleting !== null}
-            title="Delete comment?"
-            description="The comment is removed from the discussion for everyone."
-            confirmLabel="Delete comment"
+            title={tr('Delete comment?')}
+            description={tr('The comment is removed from the discussion for everyone.')}
+            confirmLabel={tr('Delete comment')}
             busy={deleteBusy}
             onConfirm={() => void confirmDelete()}
             onCancel={() => setDeleting(null)}
