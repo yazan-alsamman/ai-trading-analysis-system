@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/json.dart';
@@ -6,6 +7,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/network/api_providers.dart';
 import '../../../core/network/api_time.dart';
 import '../../markets/models/market_models.dart';
+import '../models/backtest_compare.dart';
 import '../models/strategy_lab_models.dart';
 
 // R7c: الطرق كلها عالخادم (§6f B3). الكلفة بميزانية الطلبات (60 / دقيقة): الكتالوج
@@ -39,7 +41,17 @@ abstract interface class StrategyLabRepository {
 
   /// `GET /backtests?instrument_id&limit` (الأحدث أولًا)
   Future<BacktestList> backtests({String? instrumentId, int limit = kPastBacktestsShown});
+
+  /// MOBILE-14: `POST /backtests/compare` `{ids}` (2–6 مكتملة) → بنفس الترتيب
+  Future<List<BacktestRun>> compare(List<String> ids);
+
+  /// MOBILE-14: `GET /backtests/{id}/trades.csv` → البايتات متل ما هي (`text/csv`)
+  Future<List<int>> tradesCsv(String id);
 }
+
+/// MOBILE-14: كم اختبار بينعرض بوضع المقارنة (أكتر من [kPastBacktestsShown] حتى
+/// يوصل الاختيار لـ [kCompareMax])
+const int kCompareCandidatesShown = 20;
 
 /// كم صفقة بالصفحة (الخادم ≤ 500)
 const int kBacktestTradesPage = 50;
@@ -115,6 +127,17 @@ final class ApiStrategyLabRepository implements StrategyLabRepository {
         '/backtests',
         query: {'limit': limit, if (instrumentId != null) 'instrument_id': instrumentId},
         decode: BacktestList.fromJson,
+      );
+
+  @override
+  Future<List<BacktestRun>> compare(List<String> ids) =>
+      _client.post('/backtests/compare', body: {'ids': ids}, decode: parseCompareResponse);
+
+  @override
+  Future<List<int>> tradesCsv(String id) => _client.get(
+        '${_path(id)}/trades.csv',
+        options: Options(responseType: ResponseType.bytes, headers: const {Headers.acceptHeader: 'text/csv'}),
+        decode: (raw) => raw is List<int> ? raw : (throw const ApiException(ApiErrorKind.server, message: 'CSV not readable')),
       );
 }
 

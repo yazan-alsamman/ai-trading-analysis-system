@@ -41,11 +41,17 @@ final class FakeApiAdapter implements HttpClientAdapter {
     requests.add(options);
     final reply = await handler(options);
     if (reply.error case final error?) throw error(options);
+    // MOBILE-14: a String body with a `text/...` content-type goes out as is (CSV)
+    final type = reply.headers.entries
+        .where((h) => h.key.toLowerCase() == Headers.contentTypeHeader)
+        .map((h) => h.value)
+        .firstOrNull;
+    final raw = reply.body is String && (type?.startsWith('text/') ?? false);
     return ResponseBody.fromString(
-      reply.body == null ? '' : jsonEncode(reply.body),
+      reply.body == null ? '' : (raw ? reply.body! as String : jsonEncode(reply.body)),
       reply.status,
       headers: {
-        if (reply.body != null) Headers.contentTypeHeader: [Headers.jsonContentType],
+        if (reply.body != null && !raw) Headers.contentTypeHeader: [Headers.jsonContentType],
         for (final h in reply.headers.entries) h.key.toLowerCase(): [h.value],
       },
     );

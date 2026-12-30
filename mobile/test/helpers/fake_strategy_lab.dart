@@ -1,9 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trading_app/core/data/json.dart';
 import 'package:trading_app/core/network/api_exception.dart';
 import 'package:trading_app/features/markets/models/market_models.dart';
 import 'package:trading_app/features/strategy_lab/data/custom_strategies_repository.dart';
 import 'package:trading_app/features/strategy_lab/data/strategy_lab_repository.dart';
+import 'package:trading_app/features/strategy_lab/data/trades_csv_sharer.dart';
+import 'package:trading_app/features/strategy_lab/models/backtest_compare.dart';
 import 'package:trading_app/features/strategy_lab/models/strategy_lab_models.dart';
 
 import 'fake_custom_strategies.dart';
@@ -161,6 +165,10 @@ class FakeStrategyLabRepository implements StrategyLabRepository {
     this.quota,
     this.createError,
     this.tradesTotal = 3,
+    this.compareReply,
+    this.compareError,
+    this.csvBytes,
+    this.csvError,
   })  : catalogJson = catalogJson ?? serverCatalogJson(),
         runs = runs ?? {},
         list = list ?? [];
@@ -176,6 +184,18 @@ class FakeStrategyLabRepository implements StrategyLabRepository {
   Map<String, Object?>? quota;
   Object? createError;
   int tradesTotal;
+
+  /// MOBILE-14: `CompareResponse` (null = من [runs]: آخر حالة لكل معرّف)
+  Map<String, Object?>? compareReply;
+  Object? compareError;
+  final List<List<String>> compared = [];
+
+  /// `limit` of every list read (5 normally, 20 in compare mode)
+  final List<int> listLimits = [];
+
+  /// MOBILE-14: `trades.csv` (null = 3 صفقات بشكل الخادم)
+  List<int>? csvBytes;
+  Object? csvError;
 
   final List<String> calls = [];
   final List<BacktestRequest> created = [];
@@ -253,8 +273,30 @@ class FakeStrategyLabRepository implements StrategyLabRepository {
   }
 
   @override
+  Future<List<BacktestRun>> compare(List<String> ids) async {
+    calls.add('compare');
+    compared.add(ids);
+    if (compareError case final e?) throw e;
+    return parseCompareResponse(compareReply ??
+        {
+          'items': [
+            for (final id in ids)
+              if (runs[id]?.last case final run?) compareItemJson(run),
+          ],
+        });
+  }
+
+  @override
+  Future<List<int>> tradesCsv(String id) async {
+    calls.add('csv:$id');
+    if (csvError case final e?) throw e;
+    return csvBytes ?? utf8.encode(kTestTradesCsv);
+  }
+
+  @override
   Future<BacktestList> backtests({String? instrumentId, int limit = kPastBacktestsShown}) async {
     calls.add('list');
+    listLimits.add(limit);
     return BacktestList.fromJson({'items': list, 'total': list.length, 'limit': limit, 'offset': 0, if (quota != null) 'quota': quota});
   }
 }
@@ -266,9 +308,49 @@ List<Override> strategyLabOverrides(
   FakeStrategyLabRepository repo, {
   FakeCustomStrategiesRepository? custom,
   FakeStrategySignalsServer? live,
+  FakeTradesCsvSharer? sharer,
 }) =>
     [
       strategyLabRepositoryProvider.overrideWithValue(repo),
+      tradesCsvSharerProvider.overrideWithValue(sharer ?? FakeTradesCsvSharer()),
       customStrategiesRepositoryProvider.overrideWithValue(custom ?? FakeCustomStrategiesRepository()),
       ...strategySignalsOverrides(live ?? FakeStrategySignalsServer()),
     ];
+
+// ── MOBILE-14: compare + CSV ────────────────────────────────────
+
+/// `CompareItem` from a backtest JSON (equity normalised to 100 at the start)
+Map<String, Object?> compareItemJson(Map<String, Object?> run) {
+  final equity = [for (final p in (run['equity'] as List? ?? const [])) Map<String, Object?>.from(p as Map)];
+  final first = equity.isEmpty ? null : (equity.first['value'] as num).toDouble();
+  return {
+    'id': run['id'],
+    'instrument': run['instrument'],
+    'timeframe': run['timeframe'],
+    'strategy_key': run['strategy_key'],
+    'params': run['params'],
+    'config': run['config'] ?? const {'initial_capital': 10000.0},
+    'start': run['start'],
+    'end': run['end'],
+    'metrics': run['metrics'] ?? run['headline'] ?? const <String, Object?>{},
+    'equity': [
+      for (final p in equity) {'time': p['time'], 'value': first == null || first == 0 ? p['value'] : (p['value'] as num) / first * 100},
+    ],
+  };
+}
+
+/// The server's CSV (header + ISO 8601 UTC times)
+const String kTestTradesCsv = 'entry_time,exit_time,side,entry_price,exit_price,quantity,net_pnl\n'
+    '2026-10-01T09:00:00+00:00,2026-10-01T13:00:00+00:00,long,2400.5,2410.0,1.0,9.25\n';
+
+/// Records shares; never opens the system sheet
+class FakeTradesCsvSharer implements TradesCsvSharer {
+  final List<({String fileName, List<int> bytes})> shared = [];
+  Object? error;
+
+  @override
+  Future<void> share({required String fileName, required List<int> bytes}) async {
+    if (error case final e?) throw e;
+    shared.add((fileName: fileName, bytes: bytes));
+  }
+}
