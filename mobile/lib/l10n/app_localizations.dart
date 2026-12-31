@@ -2981,15 +2981,17 @@ class AppLocalizations {
       'apiKeyNotFound': 'This key no longer exists.',
       'apiKeyAlreadyRevoked': 'This key has already been revoked.',
       'apiKeyForbidden': 'This scope can’t be granted on your account.',
-      'apiScopeMarketRead': 'Market data',
-      'apiScopeIndicatorsRead': 'Indicators',
+      'apiScopeMarketRead': 'Market data (prices and candles)',
+      'apiScopeIndicatorsRead': 'Technical indicators',
       'apiScopeStrategiesRead': 'Strategies and previews',
       'apiScopeSignalsRead': 'Signals',
-      'apiScopeStream': 'Live stream (WebSocket)',
+      'apiScopeStream': 'Live price stream',
       'apiScopeBacktestsRead': 'Your backtests',
       'apiScopeNewsRead': 'News',
-      'apiScopeNewsWrite': 'News ingestion',
-      'apiScopeTriadWrite': 'TRIAD events',
+      'apiScopeNewsWrite': 'Add news (admins only)',
+      'apiScopeTriadWrite': 'Send TRIAD events (admins only)',
+      'apiScopeApexWrite': 'Send GOLD APEX events (admins only)',
+      'apiScopeOther': 'Other permission',
       'apiKeyUsageRejectedShort': 'Rejected',
     },
     'ar': {
@@ -5906,7 +5908,7 @@ class AppLocalizations {
       'apiKeyNameRequired': 'يُرجى إدخال اسم.',
       'apiKeyScopesTitle': 'ما يمكن للمفتاح الوصول إليه',
       'apiKeyScopesRequired': 'يُرجى اختيار صلاحية واحدة على الأقل.',
-      'apiKeyScopeAdminOnly': 'للمشرفين فقط',
+      'apiKeyScopeAdminOnly': 'للمسؤولين فقط',
       'apiKeyScopesError': 'تعذّر تحميل الصلاحيات.',
       'apiKeyExpiry': 'مدة الصلاحية',
       'apiKeyExpiryDays': '{days} يومًا',
@@ -5929,15 +5931,17 @@ class AppLocalizations {
       'apiKeyNotFound': 'لم يعد هذا المفتاح موجودًا.',
       'apiKeyAlreadyRevoked': 'تم إلغاء هذا المفتاح مسبقًا.',
       'apiKeyForbidden': 'لا يمكن منح هذه الصلاحية لحسابك.',
-      'apiScopeMarketRead': 'بيانات السوق',
-      'apiScopeIndicatorsRead': 'المؤشرات',
+      'apiScopeMarketRead': 'بيانات السوق (الأسعار والشموع)',
+      'apiScopeIndicatorsRead': 'المؤشرات الفنية',
       'apiScopeStrategiesRead': 'الاستراتيجيات ومعايناتها',
       'apiScopeSignalsRead': 'الإشارات',
-      'apiScopeStream': 'البث المباشر (WebSocket)',
+      'apiScopeStream': 'بث الأسعار المباشر',
       'apiScopeBacktestsRead': 'اختباراتك التاريخية',
       'apiScopeNewsRead': 'الأخبار',
-      'apiScopeNewsWrite': 'إدخال الأخبار',
-      'apiScopeTriadWrite': 'أحداث TRIAD',
+      'apiScopeNewsWrite': 'إدخال الأخبار (للمسؤولين فقط)',
+      'apiScopeTriadWrite': 'إرسال أحداث TRIAD (للمسؤولين فقط)',
+      'apiScopeApexWrite': 'إرسال أحداث GOLD APEX (للمسؤولين فقط)',
+      'apiScopeOther': 'صلاحية أخرى',
       'apiKeyUsageRejectedShort': 'المرفوضة',
     },
   };
@@ -8864,6 +8868,8 @@ class AppLocalizations {
   String get apiScopeNewsRead => _v('apiScopeNewsRead');
   String get apiScopeNewsWrite => _v('apiScopeNewsWrite');
   String get apiScopeTriadWrite => _v('apiScopeTriadWrite');
+  String get apiScopeApexWrite => _v('apiScopeApexWrite');
+  String get apiScopeOther => _v('apiScopeOther');
 
   String get apiKeyUsageRejectedShort => _v('apiKeyUsageRejectedShort');
 

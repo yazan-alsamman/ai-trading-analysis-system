@@ -174,7 +174,7 @@ void main() {
       expect(find.text('Analysis bot'), findsOneWidget);
       expect(find.text('Active'), findsOneWidget);
       expect(find.text('tk_ab12cd34_…'), findsNWidgets(3));
-      expect(find.text('Market data · Signals'), findsNWidgets(3));
+      expect(find.text('Market data (prices and candles) · Signals'), findsNWidgets(3));
       expect(find.textContaining('Last used '), findsNWidgets(2));
       expect(find.text('Never used'), findsOneWidget);
       expect(find.textContaining('Expires '), findsOneWidget);
@@ -215,10 +215,10 @@ void main() {
       final repo = await _pump(tester, repo: FakeApiKeysRepository());
       await _openCreate(tester);
       expect(repo.calls, contains('scopes'));
-      expect(find.byType(CheckboxListTile), findsNWidgets(9));
-      final newsWrite = find.widgetWithText(CheckboxListTile, 'News ingestion');
+      expect(find.byType(CheckboxListTile), findsNWidgets(10));
+      final newsWrite = find.widgetWithText(CheckboxListTile, 'Add news (admins only)');
       expect(tester.widget<CheckboxListTile>(newsWrite).onChanged, isNull);
-      expect(find.textContaining('Admins only'), findsNWidgets(2));
+      expect(find.textContaining('(admins only)'), findsNWidgets(3));
 
       await scrollTo(tester, find.widgetWithText(AppButton, 'Create key').last);
       await tester.tap(find.widgetWithText(AppButton, 'Create key').last);
@@ -229,7 +229,7 @@ void main() {
 
       await tester.enterText(find.widgetWithText(TextField, 'Name'), '  Colab  ');
       await tester.tap(find.widgetWithText(CheckboxListTile, 'Signals'));
-      await tester.tap(find.widgetWithText(CheckboxListTile, 'Market data'));
+      await tester.tap(find.widgetWithText(CheckboxListTile, 'Market data (prices and candles)'));
       await tester.tap(find.widgetWithText(ChoiceChip, 'No expiry'));
       await tester.pumpAndSettle();
       _mockClipboard(tester);
@@ -245,7 +245,7 @@ void main() {
       final repo = await _pump(tester, repo: FakeApiKeysRepository());
       await _openCreate(tester);
       await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Bot');
-      await tester.tap(find.widgetWithText(CheckboxListTile, 'Market data'));
+      await tester.tap(find.widgetWithText(CheckboxListTile, 'Market data (prices and candles)'));
       await scrollTo(tester, find.widgetWithText(AppButton, 'Create key').last);
       await tester.tap(find.widgetWithText(AppButton, 'Create key').last);
       await tester.pumpAndSettle();
@@ -285,7 +285,7 @@ void main() {
       await _pump(tester, repo: FakeApiKeysRepository());
       await _openCreate(tester);
       await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Bot');
-      await tester.tap(find.widgetWithText(CheckboxListTile, 'Market data'));
+      await tester.tap(find.widgetWithText(CheckboxListTile, 'Market data (prices and candles)'));
       await scrollTo(tester, find.widgetWithText(AppButton, 'Create key').last);
       await tester.tap(find.widgetWithText(AppButton, 'Create key').last);
       await tester.pumpAndSettle();
@@ -313,7 +313,7 @@ void main() {
       await _pump(tester, repo: repo);
       await _openCreate(tester);
       await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Bot');
-      await tester.tap(find.widgetWithText(CheckboxListTile, 'Market data'));
+      await tester.tap(find.widgetWithText(CheckboxListTile, 'Market data (prices and candles)'));
       await scrollTo(tester, find.widgetWithText(AppButton, 'Create key').last);
       await tester.tap(find.widgetWithText(AppButton, 'Create key').last);
       await tester.pumpAndSettle();
@@ -389,7 +389,7 @@ void main() {
       await _pump(tester, locale: 'ar', theme: 'dark');
       expect(find.text('مفاتيح API'), findsOneWidget);
       expect(find.text('فعّال'), findsOneWidget);
-      expect(find.text('بيانات السوق · الإشارات'), findsOneWidget);
+      expect(find.text('بيانات السوق (الأسعار والشموع) · الإشارات'), findsOneWidget);
       expect(Directionality.of(tester.element(find.text('Analysis bot'))), TextDirection.rtl);
       final lines = tester.widgetList<Text>(find.byType(Text)).map((t) => t.data ?? '').join();
       expect(RegExp('[٠-٩]').hasMatch(lines), isFalse, reason: 'Western digits');
@@ -398,7 +398,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('مفتاح API جديد'), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'بوت');
-      await tester.tap(find.widgetWithText(CheckboxListTile, 'بيانات السوق'));
+      await tester.tap(find.widgetWithText(CheckboxListTile, 'بيانات السوق (الأسعار والشموع)'));
       await scrollTo(tester, find.widgetWithText(AppButton, 'إنشاء مفتاح').last);
       await tester.tap(find.widgetWithText(AppButton, 'إنشاء مفتاح').last);
       await tester.pumpAndSettle();

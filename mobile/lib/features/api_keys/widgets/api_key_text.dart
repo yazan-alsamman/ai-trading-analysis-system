@@ -6,8 +6,25 @@ import '../../../l10n/app_localizations.dart';
 import '../../calendar/widgets/calendar_labels.dart';
 import '../models/api_key_models.dart';
 
-/// اسم نطاق مترجم؛ نطاق جديد مش معروف = وصف الخادم، وإلا الرمز نفسه
-String apiScopeLabel(AppLocalizations l10n, String scope, {String description = ''}) => switch (scope) {
+/// FINAL-SCOPES: كل صلاحيات الخادم اليوم (`backend/app/models/api_key.py` Scope)
+const kKnownApiScopes = [
+  'market:read',
+  'indicators:read',
+  'strategies:read',
+  'signals:read',
+  'stream',
+  'backtests:read',
+  'news:read',
+  'news:write',
+  'triad:write',
+  'apex:write',
+];
+
+/// اسم صلاحية واضح بلغة التطبيق. ولا رمز خام (`market:read`) ولا وصف الخادم
+/// الإنجليزي أبدًا: صلاحية جديدة مش معروفة = «صلاحية أخرى».
+bool isKnownApiScope(String scope) => kKnownApiScopes.contains(scope);
+
+String apiScopeLabel(AppLocalizations l10n, String scope) => switch (scope) {
       'market:read' => l10n.apiScopeMarketRead,
       'indicators:read' => l10n.apiScopeIndicatorsRead,
       'strategies:read' => l10n.apiScopeStrategiesRead,
@@ -17,7 +34,8 @@ String apiScopeLabel(AppLocalizations l10n, String scope, {String description = 
       'news:read' => l10n.apiScopeNewsRead,
       'news:write' => l10n.apiScopeNewsWrite,
       'triad:write' => l10n.apiScopeTriadWrite,
-      _ => description.isNotEmpty ? description : scope,
+      'apex:write' => l10n.apiScopeApexWrite,
+      _ => l10n.apiScopeOther,
     };
 
 /// تاريخ قصير بتوقيت الجهاز، أرقام غربية

@@ -44,6 +44,7 @@ List<Map<String, Object?>> scopesJson({bool admin = false}) => [
         ('news:read', false),
         ('news:write', true),
         ('triad:write', true),
+        ('apex:write', true),
       ])
         {'scope': scope, 'description': 'Server text for $scope', 'admin_only': adminOnly, 'grantable': !adminOnly || admin},
     ];

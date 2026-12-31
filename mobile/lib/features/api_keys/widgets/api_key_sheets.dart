@@ -93,13 +93,10 @@ class _CreateApiKeySheetState extends ConsumerState<CreateApiKeySheet> {
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
               value: _scopes.contains(s.scope),
-              title: Text(apiScopeLabel(l10n, s.scope, description: s.description)),
-              subtitle: Text(
-                s.adminOnly ? '${s.scope} · ${l10n.apiKeyScopeAdminOnly}' : s.scope,
-                style: context.type.numSmall,
-                textDirection: TextDirection.ltr,
-                textAlign: TextAlign.start,
-              ),
+              title: Text(apiScopeLabel(l10n, s.scope)),
+              // FINAL-SCOPES: بلا رمز خام؛ «للمسؤولين فقط» بس لصلاحية مش معروفة
+              // (المعروفة بتقولها باسمها)
+              subtitle: s.adminOnly && !isKnownApiScope(s.scope) ? Text(l10n.apiKeyScopeAdminOnly) : null,
               onChanged: !s.grantable || _busy
                   ? null
                   : (on) => setState(() => on == true ? _scopes.add(s.scope) : _scopes.remove(s.scope)),
