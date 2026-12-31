@@ -257,6 +257,10 @@ class AppLocalizations {
       'indMacd': 'MACD (12, 26, 9)',
       'indMacdHint': 'Trend momentum, in a panel under the chart',
       'indicatorsNote': 'Calculated from the prices shown on the chart.',
+      'workspaceLabel': 'Workspace: {name}',
+      'workspacePickerTitle': 'Workspaces',
+      'workspacePickerNote': 'Synced with your workspaces on the web. Only the timeframe, chart type and indicators this chart can show are used.',
+      'workspaceDefault': 'Default',
       'done': 'Done',
       'chartEmpty': 'No price history for this timeframe yet.',
       'chartError': 'The chart could not be loaded.',
@@ -3011,6 +3015,10 @@ class AppLocalizations {
       'indMacd': 'MACD (12، 26، 9)',
       'indMacdHint': 'زخم الاتجاه، في لوحة أسفل الرسم',
       'indicatorsNote': 'تُحسب من الأسعار المعروضة على الرسم.',
+      'workspaceLabel': 'مساحة العمل: {name}',
+      'workspacePickerTitle': 'مساحات العمل',
+      'workspacePickerNote': 'تُزامَن مع مساحات العمل على الويب، ويُستخدم منها فقط الإطار الزمني ونوع الرسم والمؤشرات التي يعرضها هذا الرسم.',
+      'workspaceDefault': 'الافتراضية',
       'done': 'تم',
       'chartEmpty': 'لا يوجد سجل أسعار لهذا الإطار الزمني بعد.',
       'chartError': 'تعذّر تحميل الرسم البياني.',
@@ -5810,6 +5818,10 @@ class AppLocalizations {
   String get indMacd => _v('indMacd');
   String get indMacdHint => _v('indMacdHint');
   String get indicatorsNote => _v('indicatorsNote');
+  String workspaceLabel(String name) => _f('workspaceLabel', {'name': name});
+  String get workspacePickerTitle => _v('workspacePickerTitle');
+  String get workspacePickerNote => _v('workspacePickerNote');
+  String get workspaceDefault => _v('workspaceDefault');
   String get done => _v('done');
   String get chartEmpty => _v('chartEmpty');
   String get chartError => _v('chartError');
