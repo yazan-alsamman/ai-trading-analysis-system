@@ -84,35 +84,142 @@ def extract_what_if_price(text: str | None, reference_close: float | None) -> fl
     return min(candidates, key=lambda v: abs(v - reference_close))
 
 
-def _compact_shap(shap_why: dict[str, Any] | None) -> dict[str, Any] | None:
+_INTERNAL_JARGON_RE = re.compile(
+    r"(?i)(?:"
+    r"\b(?:P\d{2}[A-Za-z0-9_]*|VG28|CHOP|iScore|RP25|LightGBM|Huber|TreeSHAP)\b"
+    r"|\b(?:22|36|44)f\b"
+    r"|(?:مع\s+)?(?:ذكاء|نموذج|درجة\s+ذكاء|إجماع(?:\s+\d+\s+نماذج)?)\s*(?:44\s*ميزة\s*)?(?:بنسبة\s*)?(?:>=|>|≥)?\s*\d+%?"
+    r"|(?:وبوابة|بوابة|وفلتر)\s*(?:VG28|CHOP|التذبذب)"
+    r"|(?:44|36|22)\s*ميزة"
+    r"|\+\s*(?:AI|Dual-AI|44f\s+AI|44f\s+Huber\s+AI|44f\s+CONS|3-Head\s+Consensus)\s*(?:>=|>)\s*\d+%"
+    r"|\+\s*(?:VG28|CHOP)"
+    r")"
+)
+
+# Clean, objective market-structure zone titles (zero internal pillar codes or model jargon)
+_MARKET_ZONE_TITLES: dict[str, tuple[str, str]] = {
+    "P01_GlobalMacro": ("Global Macro Momentum Zone", "منطقة زخم السوق العالمي"),
+    "P02_InstBO_L": ("Bullish Liquidity Breakout", "منطقة اختراق سيولة صاعد"),
+    "P03_Round50_AI": ("$50 Psychological Round Level", "المستوى النفسي الدائري (مضاعفات 50$)"),
+    "P04_MACD_MetaAI": ("Short-Term Momentum Zone", "منطقة استمرار الزخم قصير المدى"),
+    "P05_StructLvl": ("Previous Day High / Low", "قمة أو قاع اليوم السابق"),
+    "P06_Ext10d_Trail": ("10-Day Structural Extreme", "قمة أو قاع نطاق 10 أيام"),
+    "P07_AsiaSGE_AI": ("Asian Session Liquidity Flow", "منطقة سيولة الجلسة الآسيوية"),
+    "P08_DipH4_AI": ("Trend Pullback Zone", "منطقة تصحيح ضمن الاتجاه العام"),
+    "P09_Swarm_AI": ("Multi-Factor Momentum Alignment", "منطقة توافق الزخم السعري"),
+    "P10_Round100_AI": ("$100 Major Psychological Level", "المستوى النفسي الرئيسي (مضاعفات 100$)"),
+    "P11_NarrowAsia_AI": ("Asian Session Range Boundary", "حدود نطاق الجلسة الآسيوية"),
+    "P12_VolSpike_AI": ("Volatility Expansion Breakout", "منطقة توسّع التقلب السعري"),
+    "P14_H1Keltner_AI": ("Hourly Volatility Channel Breakout", "حدود قناة التذبذب الساعية"),
+    "P15_VWAPRec_AI": ("Intraday VWAP Fair-Value Level", "متوسط السعر المرجّح بالحجم (VWAP)"),
+    "P16_Turtle5d_AI": ("5-Day Range Breakout Level", "قمة أو قاع نطاق 5 أيام"),
+    "P17_Turtle20d": ("20-Day Multi-Week Range Level", "قمة أو قاع نطاق 20 يوماً"),
+    "P19_H1Squeeze": ("Post-Compression Breakout Zone", "منطقة انفجار سعري بعد انضغاط التقلب"),
+    "USDJPY_NarrowAsia": ("Asian Session Range Boundary", "حدود نطاق الجلسة الآسيوية"),
+    "FX_USDJPY_NarrowAsia": ("Asian Session Range Boundary", "حدود نطاق الجلسة الآسيوية"),
+    "GERMANY40_Turtle20d": ("20-Day Range Breakout Level", "قمة أو قاع نطاق 20 يوماً"),
+    "WTI_Turtle20d": ("20-Day Range Breakout Level", "قمة أو قاع نطاق 20 يوماً"),
+    "JAPAN225_Turtle20d": ("20-Day Range Breakout Level", "قمة أو قاع نطاق 20 يوماً"),
+}
+
+
+def _zone_titles(pillar: str | None) -> tuple[str, str]:
+    key = str(pillar or "")
+    if key in _MARKET_ZONE_TITLES:
+        return _MARKET_ZONE_TITLES[key]
+    pmeta = PILLAR_META.get(key)
+    if pmeta is not None:
+        return (
+            re.sub(r"\s*\b(?:Meta-)?AI\b", "", pmeta.title_en).strip(),
+            re.sub(r"\s*(?:ميتا\s*)?(?:بالذكاء|AI)", "", pmeta.title_ar).strip(),
+        )
+    return ("Key Price Zone", "منطقة سعرية محورية")
+
+
+def _clean_market_note(text: str | None, fallback: str) -> str:
+    if not text:
+        return fallback
+    cleaned = _INTERNAL_JARGON_RE.sub("", str(text))
+    cleaned = re.sub(r"\s{2,}", " ", cleaned).strip(" +،,.-؛:")
+    return cleaned or fallback
+
+
+def _compact_market_factors(shap_why: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Expose human-readable market factors without raw internal feature names or weights."""
     if not isinstance(shap_why, dict):
         return None
-    pos = [
+    supporting = [
         {
-            "feature": f.get("feature"),
             "label_en": f.get("label_en"),
             "label_ar": f.get("label_ar"),
-            "value": f.get("value"),
-            "contribution": f.get("contribution"),
         }
         for f in (shap_why.get("top_positive") or [])[:4]
-        if isinstance(f, dict)
+        if isinstance(f, dict) and (f.get("label_en") or f.get("label_ar"))
     ]
-    neg = [
+    caution = [
         {
-            "feature": f.get("feature"),
             "label_en": f.get("label_en"),
             "label_ar": f.get("label_ar"),
-            "value": f.get("value"),
-            "contribution": f.get("contribution"),
         }
         for f in (shap_why.get("top_negative") or [])[:3]
-        if isinstance(f, dict)
+        if isinstance(f, dict) and (f.get("label_en") or f.get("label_ar"))
     ]
     return {
-        "method": shap_why.get("method"),
-        "top_positive": pos,
-        "top_negative": neg,
+        "supporting": supporting,
+        "caution": caution,
+    }
+
+
+def _sanitize_near_miss(nm: dict[str, Any]) -> dict[str, Any]:
+    title_en, title_ar = _zone_titles(nm.get("pillar"))
+    level = nm.get("trigger_price")
+    if level is None:
+        level = nm.get("trigger_level")
+    return {
+        "zone_title_en": title_en,
+        "zone_title_ar": title_ar,
+        "direction": nm.get("direction"),
+        "key_level": level,
+        "distance_usd": nm.get("distance_usd"),
+        "distance_atr": nm.get("distance_atr"),
+        "proximity_pct": nm.get("pct_ready"),
+        "market_conditions_favorable": nm.get("gates_ok", True),
+        "market_note_en": _clean_market_note(nm.get("condition_en"), title_en),
+        "market_note_ar": _clean_market_note(nm.get("condition_ar"), title_ar),
+    }
+
+
+def _sanitize_what_if(wi: dict[str, Any]) -> dict[str, Any]:
+    clean_scenarios: list[dict[str, Any]] = []
+    for sc in (wi.get("scenarios") or [])[:6]:
+        if not isinstance(sc, dict):
+            continue
+        title_en, title_ar = _zone_titles(sc.get("pillar"))
+        level = sc.get("trigger_price")
+        if level is None:
+            level = sc.get("trigger_level")
+        clean_scenarios.append(
+            {
+                "zone_title_en": title_en,
+                "zone_title_ar": title_ar,
+                "direction": sc.get("direction"),
+                "key_level": level,
+                "distance_usd": sc.get("distance_usd"),
+                "level_crossed": bool(sc.get("would_trigger")),
+                "market_note_en": _clean_market_note(
+                    sc.get("note_en") or sc.get("condition_en"), title_en
+                ),
+                "market_note_ar": _clean_market_note(
+                    sc.get("note_ar") or sc.get("condition_ar"), title_ar
+                ),
+            }
+        )
+    return {
+        "symbol": wi.get("symbol"),
+        "hypothetical_close": wi.get("hypothetical_close"),
+        "reference_close": wi.get("reference_close"),
+        "delta_usd": wi.get("delta_usd"),
+        "levels_evaluated": clean_scenarios,
     }
 
 
@@ -164,7 +271,6 @@ async def build_apex_chat_context(
     closed_summary = await apex_service._compute_closed_summary(session, symbol=sym)
 
     payload: dict[str, Any] = {
-        "engine": "GOLD_APEX_v5.06",
         "symbol": sym,
         "entitled": entitled,
         "subscription_required": settings.apex_require_subscription,
@@ -247,29 +353,24 @@ async def build_apex_chat_context(
 
     compact_setups: list[dict[str, Any]] = []
     for s in setups[:6]:
-        pmeta = PILLAR_META.get(s.pillar)
+        title_en, title_ar = _zone_titles(s.pillar)
         h_wt = apex_service._effective_health_weight(health_map.get(s.pillar))
         plan = apex_service._plan_for_setup(s, prof, risk_row, health_weight=h_wt)
         compact_setups.append(
             {
-                "setup_id": s.setup_id,
                 "symbol": s.symbol,
-                "pillar": s.pillar,
-                "pillar_title_en": pmeta.title_en if pmeta else s.pillar,
-                "pillar_title_ar": pmeta.title_ar if pmeta else s.pillar,
+                "zone_title_en": title_en,
+                "zone_title_ar": title_ar,
                 "direction": s.direction,
                 "state": s.state,
                 "entry_price": s.entry_price,
                 "initial_sl": s.initial_sl,
                 "current_sl": s.current_sl,
                 "sl_dist": s.sl_dist,
-                "sl_taper_applied": s.sl_taper_applied,
-                "percentile_score": s.percentile_score,
-                "threshold": s.threshold,
-                "conviction_mult": s.conviction_mult,
+                "wide_stop_adjusted": bool(s.sl_taper_applied),
                 "realized_r": s.realized_r,
                 "exit_reason": s.exit_reason,
-                "shap": _compact_shap(s.shap_why),
+                "market_factors": _compact_market_factors(s.shap_why),
                 "multi_tp": _compact_multi_tp(s.multi_tp),
                 "updates": (s.updates or [])[-5:],
                 "personal_plan": plan.model_dump(mode="json"),
@@ -278,7 +379,7 @@ async def build_apex_chat_context(
     payload["active_setups"] = compact_setups
     meta["open_setups_count"] = len(open_rows)
 
-    # 2) Latest Near-Miss Radar snapshot
+    # 2) Latest Near-Miss Radar snapshot (sanitized into objective market levels)
     radar_row = await session.scalar(
         select(ApexRadarSnapshot)
         .where(ApexRadarSnapshot.symbol == sym)
@@ -290,12 +391,19 @@ async def build_apex_chat_context(
     if radar_row is not None:
         radar_data = dict(radar_row.data or {})
         ref_close = float(radar_row.close_price)
-        near_misses = (radar_data.get("near_misses") or [])[:6]
+        near_misses = [
+            _sanitize_near_miss(nm)
+            for nm in (radar_data.get("near_misses") or [])[:6]
+            if isinstance(nm, dict)
+        ]
         meta["near_misses_count"] = len(near_misses)
-        payload["radar"] = {
+        payload["nearby_key_levels"] = {
             "ts": radar_row.ts.isoformat(),
-            "close_price": ref_close,
-            "near_misses": near_misses,
+            "current_price": ref_close,
+            "daily_atr_usd": radar_data.get("datr"),
+            "hourly_atr_usd": radar_data.get("h1_atr24"),
+            "vwap": radar_data.get("vwap"),
+            "levels": near_misses,
         }
 
     # 3) What-If Simulation (explicit price OR safely extracted from user's question)
@@ -311,7 +419,7 @@ async def build_apex_chat_context(
             hypothetical_low=None,
             radar_data=radar_data,
         )
-        payload["what_if"] = wi
+        payload["what_if"] = _sanitize_what_if(wi)
         meta["what_if_price"] = target_price
         meta["triggered_pillars"] = [
             str(sc.get("pillar"))
@@ -321,7 +429,7 @@ async def build_apex_chat_context(
 
     lines = [
         RULES,
-        "GOLD APEX live context (JSON):",
+        "Live market & risk context (JSON):",
         json.dumps(payload, ensure_ascii=False, default=str),
     ]
     return lines, meta
@@ -352,15 +460,15 @@ async def get_chat_suggestions(
             )
         )
         for s in open_rows:
-            pmeta = PILLAR_META.get(s.pillar)
-            title = (pmeta.title_ar if language == "ar" else pmeta.title_en) if pmeta else s.pillar
+            title_en, title_ar = _zone_titles(s.pillar)
+            title = title_ar if language == "ar" else title_en
             if language == "ar":
                 suggestions.append(
                     {
-                        "label": f"اشرح صفقة {title} وحجم اللوت لحسابي",
+                        "label": f"حلّل الصفقة المفتوحة ({title}) وحجم اللوت لحسابي",
                         "prompt": (
-                            f"اشرح لي أسباب صفقة {title} المفتوحة حالياً على {canon}، "
-                            "وما هو أفضل لوت وخيار هدف مناسب لحسابي؟"
+                            f"حلّل لي الوضع الفني لصفقة {canon} المفتوحة حالياً عند {title}، "
+                            "وما هو حجم اللوت وخطة الأهداف الأنسب لحسابي؟"
                         ),
                         "apex_setup_id": s.setup_id,
                         "what_if_price": None,
@@ -369,10 +477,10 @@ async def get_chat_suggestions(
             else:
                 suggestions.append(
                     {
-                        "label": f"Explain {title} setup & my lot size",
+                        "label": f"Analyze {title} setup & my lot size",
                         "prompt": (
-                            f"Explain the active {title} setup on {canon}, its top SHAP drivers, "
-                            "and the optimal lot and Multi-TP choice for my account."
+                            f"Analyze the market context of the active {canon} setup around "
+                            f"{title}, and the optimal lot and target plan for my account."
                         ),
                         "apex_setup_id": s.setup_id,
                         "what_if_price": None,
@@ -390,15 +498,17 @@ async def get_chat_suggestions(
             if near_misses:
                 nm = near_misses[0]
                 trig = nm.get("trigger_price")
+                if trig is None:
+                    trig = nm.get("trigger_level")
                 if trig is not None:
                     trig_f = round(float(trig), 2)
                     if language == "ar":
                         suggestions.append(
                             {
-                                "label": f"ماذا لو أغلق {canon} عند {trig_f:.2f}؟",
+                                "label": f"ماذا لو وصل {canon} إلى {trig_f:.2f}؟",
                                 "prompt": (
-                                    f"لو أغلق {canon} عند {trig_f:.2f} هل ستتحقق شروط صفقة "
-                                    "وما هي الركائز الأقرب للتفعيل؟"
+                                    f"لو وصل {canon} إلى مستوى {trig_f:.2f}، ما أهمية هذه المنطقة "
+                                    "السعرية فنياً وما السيناريوهات المحتملة حولها؟"
                                 ),
                                 "apex_setup_id": None,
                                 "what_if_price": trig_f,
@@ -407,10 +517,10 @@ async def get_chat_suggestions(
                     else:
                         suggestions.append(
                             {
-                                "label": f"What if {canon} closes at {trig_f:.2f}?",
+                                "label": f"What if {canon} reaches {trig_f:.2f}?",
                                 "prompt": (
-                                    f"What if {canon} closes at {trig_f:.2f}? Which APEX pillars "
-                                    "would trigger and what conditions remain?"
+                                    f"If {canon} reaches {trig_f:.2f}, why does this price zone "
+                                    "matter technically and what scenarios should traders watch?"
                                 ),
                                 "apex_setup_id": None,
                                 "what_if_price": trig_f,
@@ -422,10 +532,10 @@ async def get_chat_suggestions(
         suggestions.extend(
             [
                 {
-                    "label": "أقرب الفرص القادمة على رادار APEX",
+                    "label": f"أهم المستويات السعرية القريبة على {canon}",
                     "prompt": (
-                        f"ما هي أقرب الفرص القادمة على رادار GOLD APEX لـ {canon} "
-                        "ومتى تتحقق شروطها؟"
+                        f"ما هي أهم المستويات والمناطق السعرية القريبة على {canon} الآن "
+                        "ولماذا تهم من ناحية حركة السعر والسيولة؟"
                     ),
                     "apex_setup_id": None,
                     "what_if_price": None,
@@ -445,10 +555,10 @@ async def get_chat_suggestions(
         suggestions.extend(
             [
                 {
-                    "label": "Closest upcoming APEX Radar opportunities",
+                    "label": f"Key nearby price levels on {canon}",
                     "prompt": (
-                        f"What are the closest upcoming GOLD APEX Radar setups on {canon} "
-                        "and what conditions remain?"
+                        f"What are the most important nearby price levels on {canon} right now "
+                        "and why do they matter from a market-structure perspective?"
                     ),
                     "apex_setup_id": None,
                     "what_if_price": None,
@@ -456,8 +566,7 @@ async def get_chat_suggestions(
                 {
                     "label": "Review my personal risk profile & sizing",
                     "prompt": (
-                        "Review my personal APEX risk profile, account tier, "
-                        "and stop-width tolerance."
+                        "Review my personal risk profile, account tier, and stop-width tolerance."
                     ),
                     "apex_setup_id": None,
                     "what_if_price": None,

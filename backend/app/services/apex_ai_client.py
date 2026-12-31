@@ -33,51 +33,55 @@ def _fallback_explanation(
     meta = PILLAR_META.get(pillar)
     top_pos = (shap_why or {}).get("top_positive") or []
     top_neg = (shap_why or {}).get("top_negative") or []
-    pct_txt = f"{percentile_score * 100:.0f}%" if percentile_score is not None else "n/a"
+    _ = percentile_score  # Never expose internal model thresholds/percentiles in user prose
 
     if lang == "ar":
         side = "شراء" if direction == "buy" else "بيع"
-        title = meta.title_ar if meta else pillar
-        score_txt = f"مئين AI {pct_txt}" if percentile_score is not None else "قاعدة نقية (بدون AI)"
+        title = meta.title_ar if meta else "منطقة سعرية محورية"
         parts = [
-            f"إشارة {side} من ركيزة {title} على {symbol} عند {entry_price:.2f} "
-            f"(وقف {sl_price:.2f} بمسافة {sl_dist:.2f}$، {score_txt})."
+            f"إعداد {side} على {symbol} ({title}) قرب {entry_price:.2f} "
+            f"(وقف الخسارة {sl_price:.2f} بمسافة {sl_dist:.2f}$)."
         ]
         if top_pos:
             drivers = "، ".join(
-                f"{f.get('label_ar') or f.get('feature')} ({f.get('contribution', 0):+.2f})"
+                str(f.get("label_ar") or f.get("label_en"))
                 for f in top_pos[:3]
+                if f.get("label_ar") or f.get("label_en")
             )
-            parts.append(f"أبرز العوامل الداعمة: {drivers}.")
+            if drivers:
+                parts.append(f"أبرز العوامل السوقية الداعمة: {drivers}.")
         if top_neg:
             risks = "، ".join(
-                f"{f.get('label_ar') or f.get('feature')} ({f.get('contribution', 0):+.2f})"
+                str(f.get("label_ar") or f.get("label_en"))
                 for f in top_neg[:2]
+                if f.get("label_ar") or f.get("label_en")
             )
-            parts.append(f"عوامل الحذر: {risks}.")
+            if risks:
+                parts.append(f"عوامل تستدعي الحذر: {risks}.")
         return " ".join(parts)
 
     side_en = "BUY" if direction == "buy" else "SELL"
-    title_en = meta.title_en if meta else pillar
-    score_txt_en = (
-        f"AI percentile {pct_txt}" if percentile_score is not None else "Pure Rule (no AI)"
-    )
+    title_en = meta.title_en if meta else "Key Market Zone"
     parts_en = [
-        f"{side_en} setup from {title_en} on {symbol} at {entry_price:.2f} "
-        f"(stop {sl_price:.2f}, width ${sl_dist:.2f}, {score_txt_en})."
+        f"{side_en} setup on {symbol} ({title_en}) near {entry_price:.2f} "
+        f"(stop loss {sl_price:.2f}, distance ${sl_dist:.2f})."
     ]
     if top_pos:
         drivers_en = ", ".join(
-            f"{f.get('label_en') or f.get('feature')} ({f.get('contribution', 0):+.2f})"
+            str(f.get("label_en") or f.get("label_ar"))
             for f in top_pos[:3]
+            if f.get("label_en") or f.get("label_ar")
         )
-        parts_en.append(f"Top positive drivers: {drivers_en}.")
+        if drivers_en:
+            parts_en.append(f"Key supporting market factors: {drivers_en}.")
     if top_neg:
         risks_en = ", ".join(
-            f"{f.get('label_en') or f.get('feature')} ({f.get('contribution', 0):+.2f})"
+            str(f.get("label_en") or f.get("label_ar"))
             for f in top_neg[:2]
+            if f.get("label_en") or f.get("label_ar")
         )
-        parts_en.append(f"Watch factors: {risks_en}.")
+        if risks_en:
+            parts_en.append(f"Watch factors: {risks_en}.")
     return " ".join(parts_en)
 
 
@@ -203,6 +207,8 @@ async def simulate_what_if(
         if not scenarios:
             for nm in (radar_data.get("near_misses") or [])[:5]:
                 trig = nm.get("trigger_price")
+                if trig is None:
+                    trig = nm.get("trigger_level")
                 dist = (
                     round(float(trig) - hypothetical_close, 2)
                     if trig is not None
@@ -227,23 +233,34 @@ async def simulate_what_if(
 
     triggered = [s for s in scenarios if s.get("would_trigger")]
     if triggered:
-        pillars_txt = ", ".join(str(s.get("pillar")) for s in triggered[:4])
+        titles_ar = "، ".join(
+            PILLAR_META[str(s.get("pillar"))].title_ar
+            if str(s.get("pillar")) in PILLAR_META
+            else "منطقة سعرية رئيسية"
+            for s in triggered[:4]
+        )
+        titles_en = ", ".join(
+            PILLAR_META[str(s.get("pillar"))].title_en
+            if str(s.get("pillar")) in PILLAR_META
+            else "key price zone"
+            for s in triggered[:4]
+        )
         summary_ar = (
-            f"عند إغلاق افتراضي {hypothetical_close:.2f} على {canon}، ستقترب أو تتفعّل "
-            f"شروط الركائز: {pillars_txt}."
+            f"عند وصول السعر افتراضياً إلى {hypothetical_close:.2f} على {canon}، "
+            f"سيختبر أو يتجاوز السعر مناطق فنية مهمة: {titles_ar}."
         )
         summary_en = (
-            f"At a hypothetical close of {hypothetical_close:.2f} on {canon}, trigger conditions "
-            f"would activate for: {pillars_txt}."
+            f"At a hypothetical level of {hypothetical_close:.2f} on {canon}, price would "
+            f"test or cross key technical zones: {titles_en}."
         )
     else:
         summary_ar = (
-            f"عند إغلاق افتراضي {hypothetical_close:.2f} على {canon}، لا توجد ركيزة تتفعّل فوراً "
-            "بناءً على آخر لقطة رادار متاحة."
+            f"عند إغلاق افتراضي {hypothetical_close:.2f} على {canon}، يبقى السعر ضمن النطاق "
+            "الحالي دون تجاوز فوري لأقرب المستويات الهيكلية المرصودة."
         )
         summary_en = (
-            f"At a hypothetical close of {hypothetical_close:.2f} on {canon}, no pillar triggers "
-            "immediately based on the latest radar snapshot."
+            f"At a hypothetical close of {hypothetical_close:.2f} on {canon}, price remains "
+            "inside the current range without crossing the nearest key structural levels."
         )
 
     return {
