@@ -31,7 +31,7 @@ class SignalsScreen extends ConsumerWidget {
     // C1: كرت المدرّب بس لما الخادم يقول الميزة شغّالة (مطفية / مش معروفة = مخفي)
     final coachOn = ref.watch(coachAvailableProvider).valueOrNull ?? false;
     final apexOn = ref.watch(apexAvailableProvider).valueOrNull ?? false;
-    // MOBILE-TRADER-REPORT: TRADER_REPORT_ENABLED أو نسخة debug (مخفي بالـ release لحد ما يشتغل المسار)
+    // MOBILE-TRADER-REPORT: ظاهر بالـ release افتراضيًا؛ TRADER_REPORT_ENABLED=false بيخفيه (debug دايمًا ظاهر)
     final traderReportOn = ref.watch(traderReportEnabledProvider);
 
     return Scaffold(

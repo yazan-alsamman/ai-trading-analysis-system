@@ -145,10 +145,8 @@ class _ScoreCard extends StatelessWidget {
       details = [
         if (grade != null) CoachPill(text: l10n.trGrade(u.iso(grade)), color: gradeColor(c, grade)),
         const SizedBox(height: AppSpacing.xs),
-        Text(
-          finalScore.hasBand ? l10n.trBand(scoreText(u, finalScore.bandLow!), scoreText(u, finalScore.bandHigh!)) : l10n.trNoBand,
-          style: context.textTheme.bodySmall,
-        ),
+        // سطرين عن شيئين مختلفين: نطاق الثقة (أيام التداول)، وعدد الصفقات (rule_score.confidence)
+        Text(bandText(l10n, finalScore), style: context.textTheme.bodySmall),
         Text(report.lowConfidence ? lowConfidenceText(l10n) : l10n.trConfidenceFull, style: context.textTheme.bodySmall),
       ];
     } else {
@@ -513,12 +511,13 @@ class _WeakPointTile extends StatelessWidget {
               Text(l10n.trSkipTitle, style: context.textTheme.labelLarge),
               if (skip.hasBalance)
                 Text(
-                  l10n.trBalanceChange(moneyText(u, skip.balanceBefore!, currency), moneyText(u, skip.balanceAfter!, currency)),
+                  // after = من دون هالصفقات (السيناريو)، before = الفعلي
+                  l10n.trBalanceChange(after: moneyText(u, skip.balanceAfter!, currency), before: moneyText(u, skip.balanceBefore!, currency)),
                   style: context.textTheme.bodySmall,
                 ),
               if (skip.hasDrawdown)
                 Text(
-                  l10n.trDrawdownChange(shareText(u, skip.drawdownBefore!), shareText(u, skip.drawdownAfter!)),
+                  l10n.trDrawdownChange(after: shareText(u, skip.drawdownAfter!), before: shareText(u, skip.drawdownBefore!)),
                   style: context.textTheme.bodySmall,
                 ),
             ] else if (w.skipReason == 'trades_profitable')
@@ -614,11 +613,15 @@ class _WhatIfCard extends StatelessWidget {
                 if (w.isComputed) ...[
                   if (w.netBefore != null && w.netAfter != null)
                     Text(
-                      l10n.trNetChange(moneyText(u, w.netBefore!, currency, signed: true), moneyText(u, w.netAfter!, currency, signed: true)),
+                      // المحرّك: `net_pnl_after` = السيناريو، `net_pnl_before` = الفعلي
+                      l10n.trNetChange(after: moneyText(u, w.netAfter!, currency, signed: true), before: moneyText(u, w.netBefore!, currency, signed: true)),
                       style: context.textTheme.bodySmall,
                     ),
                   if (w.drawdownBefore != null && w.drawdownAfter != null)
-                    Text(l10n.trDrawdownChange(shareText(u, w.drawdownBefore!), shareText(u, w.drawdownAfter!)), style: context.textTheme.bodySmall),
+                    Text(
+                      l10n.trDrawdownChange(after: shareText(u, w.drawdownAfter!), before: shareText(u, w.drawdownBefore!)),
+                      style: context.textTheme.bodySmall,
+                    ),
                   if (w.tradesAffected != null) Text(l10n.trTradesAffected(u.iso('${w.tradesAffected}')), style: context.textTheme.bodySmall),
                 ] else
                   Text(
@@ -655,7 +658,16 @@ class _WarningsCard extends StatelessWidget {
     final lines = <Widget>[
       if (coverage != null) _IconLine(icon: Icons.candlestick_chart_outlined, color: c.warning, text: l10n.trPriceCoverage(shareText(u, coverage))),
       if (w.otherSymbols > 0) _IconLine(icon: Icons.filter_alt_outlined, text: l10n.trOtherSymbols(u.iso('${w.otherSymbols}'), u.symbol('XAUUSD'))),
-      if (w.insufficientEvidence > 0)
+      // الأسباب لكل مجموعة لما المحرّك بيبعتها (`status` / `needed`)، وإلا السطر العام
+      if (w.insufficientEvidence > 0 && w.gapsBySource.isNotEmpty)
+        _IconLine(
+          icon: Icons.hourglass_empty_rounded,
+          text: [
+            l10n.trInsufficientEvidenceTitle(u.iso('${w.insufficientEvidence}')),
+            for (final e in w.gapsBySource.entries) evidenceGroupText(l10n, e.key, e.value),
+          ].join('\n'),
+        )
+      else if (w.insufficientEvidence > 0)
         _IconLine(
           icon: Icons.hourglass_empty_rounded,
           text: l10n.trInsufficientEvidence(

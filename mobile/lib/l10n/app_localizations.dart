@@ -1806,9 +1806,10 @@ class AppLocalizations {
       'trFinalScoreSpoken': '{score} out of 100, grade {grade}',
       'trRuleScoreSpoken': '{score} out of 100',
       'trBand': 'Confidence band {low} to {high}',
-      'trNoBand': 'No confidence band for this history',
-      'trConfidenceLow': 'Low confidence: fewer than {n} closed trades',
-      'trConfidenceFull': 'Full confidence',
+      'trNoBand': 'Couldn\'t calculate a confidence band for this history',
+      'trNoBandFewDays': 'Couldn\'t calculate a confidence band: it needs at least {n} trading days',
+      'trConfidenceLow': 'Fewer than {n} closed trades, so confidence in the score is low',
+      'trConfidenceFull': 'Enough closed trades for the score',
       'trWithheldTitle': 'Final score withheld',
       'trWithheldBody': 'Price data was missing for part of this history, so the outcome and final scores aren\'t given. The rule score is still valid.',
       'trPriceCoverage': 'Trades with price data: {pct}',
@@ -1880,6 +1881,18 @@ class AppLocalizations {
       'trNoWarnings': 'No data problems were found.',
       'trOtherSymbols': '{n} trades on instruments other than {symbol} were not analysed.',
       'trInsufficientEvidence': '{n} items couldn\'t be assessed ({sources}).',
+      'trInsufficientEvidenceTitle': '{n} items couldn\'t be assessed:',
+      'trInsufficientGroup': '{group}: {reasons}.',
+      'trGapPrices': 'not enough price data for this period',
+      'trGapDays': 'it needs more trading days',
+      'trGapTrades': 'it needs more trades',
+      'trGapSpread': 'no spread data for these trades',
+      'trGapClock': 'the report\'s time couldn\'t be matched to market time',
+      'trGapCalendar': 'the news calendar doesn\'t cover this period',
+      'trGapStop': 'some trades have no stop loss',
+      'trGapCurrency': 'the account isn\'t in US dollars',
+      'trGapOpen': 'some positions are still open',
+      'trGapData': 'some data it needs isn\'t in the file',
       'trListSeparator': ', ',
       'trSourceProfile': 'trading profile',
       'trSourceRules': 'rules',
@@ -4560,9 +4573,10 @@ class AppLocalizations {
       'trFinalScoreSpoken': '{score} من 100، التقدير {grade}',
       'trRuleScoreSpoken': '{score} من 100',
       'trBand': 'نطاق الثقة من {low} إلى {high}',
-      'trNoBand': 'لا يوجد نطاق ثقة لهذا السجل',
-      'trConfidenceLow': 'ثقة منخفضة: أقل من {n} من الصفقات المغلقة',
-      'trConfidenceFull': 'ثقة كاملة',
+      'trNoBand': 'تعذّر حساب نطاق الثقة لهذا السجل',
+      'trNoBandFewDays': 'تعذّر حساب نطاق الثقة: يلزم {n} أيام تداول على الأقل',
+      'trConfidenceLow': 'عدد الصفقات المغلقة أقل من {n}، لذا الثقة بالدرجة منخفضة',
+      'trConfidenceFull': 'عدد الصفقات المغلقة كافٍ للتقييم',
       'trWithheldTitle': 'الدرجة النهائية محجوبة',
       'trWithheldBody': 'كانت بيانات الأسعار ناقصة لجزء من هذا السجل، لذلك لا تُعطى درجة النتائج ولا الدرجة النهائية. تبقى درجة القواعد صالحة.',
       'trPriceCoverage': 'الصفقات التي لها بيانات أسعار: {pct}',
@@ -4634,6 +4648,18 @@ class AppLocalizations {
       'trNoWarnings': 'لم يُعثر على مشكلات في البيانات.',
       'trOtherSymbols': 'لم تُحلَّل {n} من الصفقات لأنها على أدوات غير {symbol}.',
       'trInsufficientEvidence': 'تعذّر تقييم {n} من العناصر ({sources}).',
+      'trInsufficientEvidenceTitle': 'تعذّر تقييم {n} من العناصر:',
+      'trInsufficientGroup': '{group}: {reasons}.',
+      'trGapPrices': 'لم تتوفّر بيانات أسعار كافية لهذه الفترة',
+      'trGapDays': 'يلزم عدد أكبر من أيام التداول',
+      'trGapTrades': 'يلزم عدد أكبر من الصفقات',
+      'trGapSpread': 'لم تتوفّر بيانات فرق السعر (السبريد) لهذه الصفقات',
+      'trGapClock': 'تعذّرت مطابقة توقيت التقرير مع توقيت السوق',
+      'trGapCalendar': 'تقويم الأخبار لا يغطي هذه الفترة',
+      'trGapStop': 'بعض الصفقات بلا وقف خسارة',
+      'trGapCurrency': 'عملة الحساب ليست الدولار الأمريكي',
+      'trGapOpen': 'بعض المراكز ما زالت مفتوحة',
+      'trGapData': 'بعض البيانات اللازمة غير موجودة في الملف',
       'trListSeparator': '، ',
       'trSourceProfile': 'نمط التداول',
       'trSourceRules': 'القواعد',
@@ -7444,6 +7470,7 @@ class AppLocalizations {
   String trRuleScoreSpoken(String score) => _f('trRuleScoreSpoken', {'score': score});
   String trBand(String low, String high) => _f('trBand', {'low': low, 'high': high});
   String get trNoBand => _v('trNoBand');
+  String trNoBandFewDays(String n) => _f('trNoBandFewDays', {'n': n});
   String trConfidenceLow(String n) => _f('trConfidenceLow', {'n': n});
   String get trConfidenceFull => _v('trConfidenceFull');
   String get trWithheldTitle => _v('trWithheldTitle');
@@ -7482,8 +7509,10 @@ class AppLocalizations {
   String trMeanR(String r, String rest) => _f('trMeanR', {'r': r, 'rest': rest});
   String trModelPoints(String points) => _f('trModelPoints', {'points': points});
   String get trSkipTitle => _v('trSkipTitle');
-  String trBalanceChange(String after, String before) => _f('trBalanceChange', {'after': after, 'before': before});
-  String trDrawdownChange(String after, String before) => _f('trDrawdownChange', {'after': after, 'before': before});
+  /// [after] = قيمة السيناريو، [before] = القيمة الفعلية ("{after} بدلًا من {before}")
+  String trBalanceChange({required String after, required String before}) => _f('trBalanceChange', {'after': after, 'before': before});
+  /// [after] = قيمة السيناريو، [before] = القيمة الفعلية ("{after} بدلًا من {before}")
+  String trDrawdownChange({required String after, required String before}) => _f('trDrawdownChange', {'after': after, 'before': before});
   String get trSkipProfitable => _v('trSkipProfitable');
   String get trSkipNoBalance => _v('trSkipNoBalance');
   String get trHindsightNote => _v('trHindsightNote');
@@ -7508,7 +7537,8 @@ class AppLocalizations {
   String get trFallbackRejected => _v('trFallbackRejected');
   String get trNarrativeDisclosure => _v('trNarrativeDisclosure');
   String get trWhatIfTitle => _v('trWhatIfTitle');
-  String trNetChange(String after, String before) => _f('trNetChange', {'after': after, 'before': before});
+  /// [after] = قيمة السيناريو، [before] = القيمة الفعلية ("{after} بدلًا من {before}")
+  String trNetChange({required String after, required String before}) => _f('trNetChange', {'after': after, 'before': before});
   String trTradesAffected(String n) => _f('trTradesAffected', {'n': n});
   String get trWhatIfTooFew => _v('trWhatIfTooFew');
   String get trWhatIfUnavailable => _v('trWhatIfUnavailable');
@@ -7518,6 +7548,18 @@ class AppLocalizations {
   String trOtherSymbols(String n, String symbol) => _f('trOtherSymbols', {'n': n, 'symbol': symbol});
   String trInsufficientEvidence(String n, String sources) => _f('trInsufficientEvidence', {'n': n, 'sources': sources});
   String get trListSeparator => _v('trListSeparator');
+  String trInsufficientEvidenceTitle(String n) => _f('trInsufficientEvidenceTitle', {'n': n});
+  String trInsufficientGroup(String group, String reasons) => _f('trInsufficientGroup', {'group': group, 'reasons': reasons});
+  String get trGapPrices => _v('trGapPrices');
+  String get trGapDays => _v('trGapDays');
+  String get trGapTrades => _v('trGapTrades');
+  String get trGapSpread => _v('trGapSpread');
+  String get trGapClock => _v('trGapClock');
+  String get trGapCalendar => _v('trGapCalendar');
+  String get trGapStop => _v('trGapStop');
+  String get trGapCurrency => _v('trGapCurrency');
+  String get trGapOpen => _v('trGapOpen');
+  String get trGapData => _v('trGapData');
   String get trSourceProfile => _v('trSourceProfile');
   String get trSourceRules => _v('trSourceRules');
   String get trSourceContext => _v('trSourceContext');

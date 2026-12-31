@@ -143,12 +143,13 @@ void main() {
       expect(find.byType(MyTradesScreen), findsOneWidget);
     });
 
-    // release: مخفي افتراضيًا؛ ظاهر بس مع --dart-define=TRADER_REPORT_ENABLED=true
+    // release: ظاهر افتراضيًا؛ مخفي بس مع --dart-define=TRADER_REPORT_ENABLED=false
     // (الملف نفسه بينفع مع الـ define وبلاه)
-    testWidgets('release build: hidden by default, shown only with the dart-define', (tester) async {
+    testWidgets('release build: shown by default, hidden only with the dart-define', (tester) async {
       await _pump(tester, const SignalsScreen(), overrides: [debugToolsEnabledProvider.overrideWithValue(false)]);
       expect(find.byType(TraderReportLink), kTraderReportFlag ? findsOneWidget : findsNothing,
           reason: 'TRADER_REPORT_ENABLED is ${kTraderReportFlag ? 'on' : 'off'}');
+      if (!const bool.hasEnvironment('TRADER_REPORT_ENABLED')) expect(find.byType(TraderReportLink), findsOneWidget);
     });
   });
 
