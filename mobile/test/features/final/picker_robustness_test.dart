@@ -2,7 +2,6 @@
 // التطبيقات عند Huawei قطع المنتقي) بيرجّع الحالة جاهزة لمحاولة جديدة، نقرة
 // تانية وهو شغّال مهملة، والزر ما بيضل يلفّ أبدًا.
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
