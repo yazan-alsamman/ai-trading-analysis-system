@@ -50,15 +50,18 @@ class SignalsScreen extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverToBoxAdapter(child: TabHeader(title: l10n.navSignals)),
-              if (apexOn)
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
-                  sliver: const SliverToBoxAdapter(child: _ApexHubLink()),
-                ),
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
-                sliver: const AiSetupsSection(
-                  afterPerformance: [
+                sliver: AiSetupsSection(
+                  // FINAL-APEX: كرت GOLD APEX تحت كرت الذهب مباشرة (الكرت نفسه ما تغيّر)
+                  afterHeader: [
+                    if (apexOn)
+                      const SliverPadding(
+                        padding: EdgeInsets.only(top: AppSpacing.md),
+                        sliver: SliverToBoxAdapter(child: _ApexHubLink(key: ValueKey('apex-hub-link'))),
+                      ),
+                  ],
+                  afterPerformance: const [
                     // MOBILE-08: «مقترحات لك» مباشرة بعد "AI performance" وقبل Strategy lab
                     SliverToBoxAdapter(
                       child: Padding(padding: EdgeInsets.only(top: AppSpacing.lg), child: RecommendationsSection()),
@@ -128,7 +131,7 @@ class CoachLink extends StatelessWidget {
 
 /// مدخل GOLD APEX v5.06 — الإشارات الحية، اللوت الشخصي، Multi-TP، والرادار
 class _ApexHubLink extends StatelessWidget {
-  const _ApexHubLink();
+  const _ApexHubLink({super.key});
 
   @override
   Widget build(BuildContext context) {
