@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 
+import '../../../core/format/western_digits.dart';
 import '../../../core/format/formatters.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/direction_text.dart';
@@ -584,7 +585,7 @@ class _CandleReadout extends StatelessWidget {
     final c = context.colors;
     final l10n = AppLocalizations.of(context)!;
     final local = candle.time.toLocal();
-    final when = '${MaterialLocalizations.of(context).formatShortDate(local)} ${Formatters.clock(local)}';
+    final when = westernDigits('${MaterialLocalizations.of(context).formatShortDate(local)} ${Formatters.clock(local)}');
     Widget row(String label, double value) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [

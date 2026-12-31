@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/format/unit_text.dart';
+import '../../../core/format/western_digits.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../coach/widgets/coach_format.dart' show CoachPill;
 import '../models/calendar_models.dart';
+
+// FINAL-DIGITS: المساعد صار بـ core/format؛ منصدّره من هون للملفات القديمة
+export '../../../core/format/western_digits.dart' show westernDigits;
 
 // نصوص وألوان التقويم المشتركة بين القائمة والتفاصيل وكرت الـ Home.
 
@@ -44,17 +48,6 @@ class ImpactChip extends StatelessWidget {
     );
   }
 }
-
-/// الأرقام دايمًا لاتينية بالتطبيق (متل Formatters): MaterialLocalizations
-/// بالعربي بيكتب التاريخ بأرقام هندية (٢٨)، فمنرجّعها 0–9. أسماء الأشهر بتضل
-/// من لغة الهاتف.
-String westernDigits(String text) => text.replaceAllMapped(
-      RegExp('[\u0660-\u0669\u06F0-\u06F9]'),
-      (m) {
-        final code = m[0]!.codeUnitAt(0);
-        return String.fromCharCode(0x30 + code - (code >= 0x06F0 ? 0x06F0 : 0x0660));
-      },
-    );
 
 /// ساعة محلية بصيغة الهاتف (12 / 24)، بأرقام لاتينية
 String calendarClock(BuildContext context, DateTime utc) => keepClockTogether(westernDigits(MaterialLocalizations.of(context).formatTimeOfDay(

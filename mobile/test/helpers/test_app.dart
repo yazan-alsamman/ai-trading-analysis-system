@@ -24,6 +24,7 @@ import 'package:trading_app/app/router/app_routes.dart';
 import 'package:trading_app/app/router/navigator_key.dart';
 import 'package:trading_app/core/storage/preferences_provider.dart';
 import 'package:trading_app/core/theme/app_theme.dart';
+import 'package:trading_app/core/format/western_digits.dart';
 import 'package:trading_app/core/data/clock.dart';
 import 'package:trading_app/core/data/network_status.dart';
 import 'package:trading_app/core/database/app_database_holder.dart';
@@ -481,7 +482,7 @@ class _TestAppState extends ConsumerState<TestApp> {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
+        WesternDigitsMaterialLocalizationsDelegate(),
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],

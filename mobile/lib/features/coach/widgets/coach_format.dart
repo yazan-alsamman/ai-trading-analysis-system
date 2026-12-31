@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/format/western_digits.dart';
 import '../../../core/format/formatters.dart';
 import '../../../core/format/text_direction.dart';
 import '../../../core/network/api_error_text.dart';
@@ -21,7 +22,7 @@ DateTime _utcDay(DateTime t) {
 }
 
 /// تاريخ السيناريو (UTC) بصيغة التطبيق: "Mar 9, 2020"
-String coachDate(BuildContext context, DateTime t) => MaterialLocalizations.of(context).formatShortDate(_utcDay(t));
+String coachDate(BuildContext context, DateTime t) => westernDigits(MaterialLocalizations.of(context).formatShortDate(_utcDay(t)));
 
 /// مدى السيناريو: "Mar 9, 2020 → Mar 27, 2020"؛ يوم واحد = تاريخ واحد بس.
 /// السهم بيتبع اتجاه الشاشة (بالعربي ←)
@@ -45,7 +46,7 @@ String coachScenarioTime(BuildContext context, DateTime t) {
 /// وقت حقيقي من الخادم (إنشاء / انتهاء الجلسة) بتوقيت الجهاز ولغة التطبيق
 String coachLocalDateTime(BuildContext context, DateTime t) {
   final local = t.toLocal();
-  return '${MaterialLocalizations.of(context).formatShortDate(local)} ${ltr(Formatters.clock(local))}';
+  return westernDigits('${MaterialLocalizations.of(context).formatShortDate(local)} ${ltr(Formatters.clock(local))}');
 }
 
 String coachMoney(double v) => '\$${Formatters.grouped(v, decimals: 2)}';

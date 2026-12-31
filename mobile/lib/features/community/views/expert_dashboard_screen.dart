@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/app_navigator.dart';
+import '../../../core/format/western_digits.dart';
 import '../../../core/database/user_cache_guard.dart';
 import '../../../core/format/formatters.dart';
 import '../../../core/network/api_exception.dart';
@@ -44,7 +45,7 @@ String conversationTime(BuildContext context, DateTime at, DateTime now) {
   if (local.year == today.year && local.month == today.month && local.day == today.day) {
     return Formatters.clock(local);
   }
-  return MaterialLocalizations.of(context).formatShortDate(local);
+  return westernDigits(MaterialLocalizations.of(context).formatShortDate(local));
 }
 
 bool _offline(Object? error) => error is ApiException && error.isOffline;
