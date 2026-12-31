@@ -2,6 +2,7 @@ import type { ApexRadar, ApexSetup } from '@/domain/apex';
 import type { ChartLevel, TradeEntryMarker, TradeZoneOverlay } from '@/features/chart/PriceChart';
 import { formatNumber, formatR } from '@/lib/format';
 import { strategyTitle, type UiLang } from './apexText';
+import { nearMissPrice } from './radarUtils';
 import { computeLiveTradeMetrics } from './tradeMetrics';
 
 /** More signals than this would bury the candles under lines; the list beside the chart has them all. */
@@ -210,12 +211,13 @@ export function buildRadarLevels(
 
   for (const n of near) {
     if (out.length >= limit) break;
-    if (n.trigger_price == null || !Number.isFinite(n.trigger_price)) continue;
-    const key = n.trigger_price.toFixed(2);
+    const trig = nearMissPrice(n);
+    if (trig == null) continue;
+    const key = trig.toFixed(2);
     if (seen.has(key)) continue;
     seen.add(key);
     out.push({
-      price: n.trigger_price,
+      price: trig,
       kind: 'radar',
       title: `${ar ? 'رادار' : 'Radar'} · ${strategyTitle(n.pillar, lang)}`,
       lineStyle: 'dotted',

@@ -455,3 +455,42 @@ async def test_stateless_apex_chat_context_entitlements_and_suggestions(
     finally:
         app.dependency_overrides.clear()
         get_settings.cache_clear()
+
+
+def test_sanitize_radar_data_normalizes_trigger_level_and_strips_legacy_phrases() -> None:
+    from app.services.apex_service import sanitize_radar_data
+
+    raw = {
+        "close_price": 3583.41,
+        "near_misses": [
+            {
+                "pillar": "P03_Round50_AI",
+                "direction": "buy",
+                "trigger_level": 3600.0,
+                "distance_usd": 16.59,
+                "condition_ar": "اختراق مستوى $3600.00 النفسي مع درجة ذكاء >= 45%",
+                "condition_en": "Break $3600.00 with AI >= 45%",
+                "blocking_gate": "VG28",
+            },
+            {
+                "pillar": "P15_VWAPRec_AI",
+                "direction": "sell",
+                "trigger_level": 3557.36,
+                "distance_usd": 26.05,
+                "condition_ar": "استعادة شمعة M5 لمستوى ($3557.36) VWAP مع اتجاه H4 وإجماع >= 70%",
+                "condition_en": "M5 VWAP reclaim ($3557.36) with H4 trend & consensus >= 70%",
+            },
+        ],
+    }
+    cleaned = sanitize_radar_data(raw)
+    nm = cleaned["near_misses"]
+    assert nm[0]["trigger_price"] == 3600.0
+    assert nm[0]["trigger_level"] == 3600.0
+    assert "blocking_gate" not in nm[0]
+    assert "درجة ذكاء" not in nm[0]["condition_ar"]
+    assert "45%" not in nm[0]["condition_ar"]
+    assert "AI >=" not in nm[0]["condition_en"]
+    assert nm[1]["trigger_price"] == 3557.36
+    assert "إجماع" not in nm[1]["condition_ar"]
+    assert "70%" not in nm[1]["condition_ar"]
+    assert "VWAP" in nm[1]["condition_ar"]

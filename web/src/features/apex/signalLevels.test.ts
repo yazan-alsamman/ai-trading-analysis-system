@@ -62,9 +62,9 @@ describe('signalLevels & live chart overlays', () => {
       close_price: 3575,
       data: {
         near_misses: [
-          { pillar: 'P03_Round50_AI', direction: 'buy', trigger_price: 3600, distance_usd: 25 },
+          { pillar: 'P03_Round50_AI', direction: 'buy', trigger_level: 3600, distance_usd: 25 },
           { pillar: 'P10_Round100_AI', direction: 'buy', trigger_price: 3600, distance_usd: 25 },
-          { pillar: 'P15_VWAPRec_AI', direction: 'sell', trigger_price: 3541.56, distance_usd: -33.44 },
+          { pillar: 'P15_VWAPRec_AI', direction: 'sell', trigger_level: 3541.56, distance_usd: 33.44 },
         ],
       },
     };
@@ -72,5 +72,6 @@ describe('signalLevels & live chart overlays', () => {
     expect(lv).toHaveLength(2);
     expect(lv[0]).toMatchObject({ price: 3600, kind: 'radar', lineStyle: 'dotted' });
     expect(lv[0]!.title).not.toContain('P03_');
+    expect(lv[1]).toMatchObject({ price: 3541.56, kind: 'radar', lineStyle: 'dotted' });
   });
 });
