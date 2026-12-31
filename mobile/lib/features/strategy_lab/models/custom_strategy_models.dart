@@ -381,6 +381,7 @@ final class CustomStrategySummary {
     required this.kind,
     required this.version,
     this.description = '',
+    this.visibility = kVisibilityPrivate,
     this.updatedAt,
     this.createdAt,
   });
@@ -395,18 +396,24 @@ final class CustomStrategySummary {
   final String kind;
   final int version;
   final String description;
+
+  /// `private` | `public` (Prompt 15: المشاركة مع المجتمع)
+  final String visibility;
   final DateTime? updatedAt;
   final DateTime? createdAt;
 
   bool get isBuilder => kind == 'builder';
 
-  CustomStrategySummary copyWith({String? name, int? version, DateTime? updatedAt}) => CustomStrategySummary(
+  bool get isPublic => visibility == kVisibilityPublic;
+
+  CustomStrategySummary copyWith({String? name, int? version, String? visibility, DateTime? updatedAt}) => CustomStrategySummary(
         id: id,
         key: key,
         name: name ?? this.name,
         kind: kind,
         version: version ?? this.version,
         description: description,
+        visibility: visibility ?? this.visibility,
         updatedAt: updatedAt ?? this.updatedAt,
         createdAt: createdAt,
       );
@@ -424,6 +431,7 @@ final class CustomStrategySummary {
       kind: j.string('kind') ?? 'builder',
       version: j.integer('version') ?? 1,
       description: j.string('description') ?? '',
+      visibility: j.string('visibility') == kVisibilityPublic ? kVisibilityPublic : kVisibilityPrivate,
       updatedAt: fromIsoUtc(j.raw['updated_at']),
       createdAt: fromIsoUtc(j.raw['created_at']),
     );
@@ -437,11 +445,16 @@ final class CustomStrategySummary {
       other.name == name &&
       other.kind == kind &&
       other.version == version &&
+      other.visibility == visibility &&
       other.updatedAt == updatedAt;
 
   @override
-  int get hashCode => Object.hash(id, key, name, kind, version, updatedAt);
+  int get hashCode => Object.hash(id, key, name, kind, version, visibility, updatedAt);
 }
+
+/// `Visibility` بالخادم (`app.models.custom_strategy`)
+const String kVisibilityPrivate = 'private';
+const String kVisibilityPublic = 'public';
 
 /// `CustomStrategyRead`: الملخّص + التعريف + بيشتغل؟
 @immutable
@@ -783,3 +796,174 @@ bool isVersionConflict(Object error) =>
 /// 409 مستعملة بتركيبة (composite)
 bool isUsedByCompositeError(Object error) =>
     error is ApiException && error.statusCode == 409 && (error.message ?? '').toLowerCase().contains('composite');
+
+
+// ── Prompt 15: معرض المجتمع (`GET /custom-strategies/public`) ──────────
+
+/// `Author`: الاسم المعروض والدور (بلا معرّف مستخدم)
+@immutable
+final class StrategyAuthor {
+  const StrategyAuthor({required this.displayName, required this.role});
+
+  final String displayName;
+
+  /// `trader` | `analyst` | `expert` | `admin` (كما يرسله الخادم)
+  final String role;
+}
+
+/// `PublicCustomStrategy`: استراتيجية عامة كما يراها الآخرون
+@immutable
+final class PublicStrategy {
+  const PublicStrategy({
+    required this.id,
+    required this.key,
+    required this.name,
+    required this.kind,
+    required this.author,
+    this.description = '',
+    this.version = 1,
+    this.definition,
+    this.memberCount = 0,
+    this.updatedAt,
+  });
+
+  final String id;
+  final String key;
+  final String name;
+  final String kind;
+  final String description;
+  final int version;
+  final StrategyAuthor author;
+
+  /// Builder فقط (composite = null)
+  final BuilderDefinition? definition;
+
+  /// composite: عدد الأعضاء (للملخّص)
+  final int memberCount;
+  final DateTime? updatedAt;
+
+  bool get isBuilder => kind == 'builder';
+
+  static PublicStrategy? fromJson(Object? raw) {
+    final j = Json.from(raw);
+    if (j == null) return null;
+    final id = j.string('id'), name = j.string('name');
+    if (id == null || id.isEmpty || name == null) return null;
+    final author = j.object('author');
+    final kind = j.string('kind') ?? 'builder';
+    final def = Json.from(j.raw['definition']);
+    final key = j.string('key');
+    return PublicStrategy(
+      id: id,
+      key: key != null && isCustomStrategyKey(key) ? key : '$kCustomKeyPrefix$id',
+      name: name,
+      kind: kind,
+      description: j.string('description') ?? '',
+      version: j.integer('version') ?? 1,
+      author: StrategyAuthor(displayName: author?.string('display_name') ?? '', role: author?.string('role') ?? 'trader'),
+      definition: kind == 'builder' ? BuilderDefinition.fromJson(j.raw['definition']) : null,
+      memberCount: kind == 'composite' ? (def?.raw['members'] is List ? (def!.raw['members'] as List).length : 0) : 0,
+      updatedAt: fromIsoUtc(j.raw['updated_at']),
+    );
+  }
+}
+
+/// `Page[PublicCustomStrategy]`
+@immutable
+final class PublicStrategyPage {
+  const PublicStrategyPage({required this.items, required this.total, required this.offset, required this.received});
+
+  final List<PublicStrategy> items;
+  final int total;
+  final int offset;
+
+  /// عدد العناصر المستلمة (حتى غير المقروءة) لحساب الصفحة التالية
+  final int received;
+
+  int get nextOffset => offset + received;
+  bool get hasMore => received > 0 && nextOffset < total;
+
+  static PublicStrategyPage fromJson(Object? raw) {
+    final j = Json.from(raw) ?? const Json({});
+    final rawItems = j.objects('items');
+    final items = mapValid(rawItems.map((o) => o.raw), PublicStrategy.fromJson);
+    return PublicStrategyPage(
+      items: items,
+      total: j.integer('total') ?? items.length,
+      offset: j.integer('offset') ?? 0,
+      received: rawItems.length,
+    );
+  }
+}
+
+/// `ValidateResponse`: `{valid, errors[], history, ...}` (دائمًا 200)
+@immutable
+final class StrategyValidation {
+  const StrategyValidation({required this.valid, this.errors = const {}, this.history});
+
+  final bool valid;
+
+  /// المسار (`buy.all[2].right.params.length`) → خطأ الخادم بنصّه
+  final Map<String, RuleFieldError> errors;
+  final int? history;
+
+  static StrategyValidation fromJson(Object? raw) {
+    final j = Json.from(raw);
+    if (j == null) throw const ApiException(ApiErrorKind.server, message: 'bad validation');
+    final errors = <String, RuleFieldError>{};
+    for (final e in j.objects('errors')) {
+      final path = e.string('path') ?? '';
+      // أول خطأ لكل مسار (الخادم يرتّبها: البنية أولًا)
+      errors.putIfAbsent(path, () => RuleFieldError(RuleErrorKind.server, message: e.string('message')));
+    }
+    final valid = j.boolean('valid') ?? errors.isEmpty;
+    return StrategyValidation(valid: valid && errors.isEmpty, errors: errors, history: j.integer('history'));
+  }
+}
+
+/// تعذّر الوصول إلى `/validate` (بلا اتصال، مهلة، 5xx، 429): الحفظ بالفحص المحلي
+bool isValidationUnreachable(Object error) =>
+    error is! ApiException ||
+    error.isOffline ||
+    error.kind == ApiErrorKind.server ||
+    error.kind == ApiErrorKind.rateLimited ||
+    error.kind == ApiErrorKind.unknown;
+
+/// أخطاء `/validate` بالمكان يلي بينعرض: مسار تحت شرط موجود (`buy.all[2]…`)
+/// بيضل متل ما هو (الصف + الحقل بالورقة)؛ `name` / `category` / `buy` / `sell` /
+/// `''` متل ما هي؛ مسار تاني تحت جهة (`buy.all`، شرط مش موجود) = خطأ الجهة؛
+/// والباقي (`strength`، `schema_version`…) = الخطأ العام (`''`). أكتر من خطأ
+/// بنفس المكان = النصوص مع بعض.
+Map<String, RuleFieldError> placeValidationErrors(Map<String, RuleFieldError> errors, BuilderDefinition definition) {
+  final placed = <String, RuleFieldError>{};
+  void add(String key, RuleFieldError e) {
+    final prev = placed[key];
+    placed[key] = prev == null || prev.message == null || e.message == null || prev.message == e.message
+        ? (prev ?? e)
+        : RuleFieldError(RuleErrorKind.server, message: '${prev.message}\n${e.message}');
+  }
+
+  final condition = RegExp(r'^(buy|sell)\.(all|any)\[(\d+)\]');
+  for (final MapEntry(key: path, value: e) in errors.entries) {
+    if (const {'', 'name', 'category', 'buy', 'sell'}.contains(path)) {
+      add(path, e);
+      continue;
+    }
+    if (condition.firstMatch(path) case final m?) {
+      final group = m.group(1) == 'buy' ? definition.buy : definition.sell;
+      final index = int.parse(m.group(3)!);
+      if (group != null && group.join.name == m.group(2) && index < group.children.length) {
+        add(path, e);
+        continue;
+      }
+    }
+    if (path.startsWith('buy.') || path.startsWith('buy[')) {
+      add('buy', e);
+    } else if (path.startsWith('sell.') || path.startsWith('sell[')) {
+      add('sell', e);
+    } else {
+      add('', e);
+    }
+  }
+  return placed;
+}

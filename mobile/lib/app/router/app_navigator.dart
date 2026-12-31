@@ -151,6 +151,12 @@ extension AppNavigator on BuildContext {
     await _router.push<Object?>(strategyId == null ? AppRoutes.customStrategyNew : AppRoutes.customStrategyEdit(strategyId));
   }
 
+  /// Prompt 15: «استراتيجيات المجتمع» (من «استراتيجياتي» بالمختبر)
+  Future<void> pushCommunityStrategies() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.communityStrategies);
+  }
+
   /// MOBILE-07: «استراتيجياتي المفعّلة» (من المختبر)
   Future<void> pushActiveStrategies() async {
     if (!_claimPush()) return;

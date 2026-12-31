@@ -41,6 +41,7 @@ import '../../features/triad/views/triad_screen.dart';
 import '../../features/triad/views/triad_setup_screen.dart';
 import '../../features/strategy_lab/views/backtest_compare_screen.dart';
 import '../../features/strategy_lab/views/backtest_result_screen.dart';
+import '../../features/strategy_lab/views/community_strategies_screen.dart';
 import '../../features/strategy_lab/views/custom_strategy_editor_screen.dart';
 import '../../features/strategy_lab/views/strategy_lab_screen.dart';
 import '../../features/strategy_signals/views/active_strategies_screen.dart';
@@ -287,6 +288,11 @@ List<RouteBase> _routes({required bool debugTools}) => [
                       GoRoute(
                         path: 'custom/:strategyId/edit',
                         builder: (context, state) => CustomStrategyEditorScreen(strategyId: state.pathParameters['strategyId']!),
+                      ),
+                      // Prompt 15: معرض المجتمع
+                      GoRoute(
+                        path: 'community',
+                        builder: (context, state) => const CommunityStrategiesScreen(),
                       ),
                       // MOBILE-07: التفعيلات وإشاراتها
                       GoRoute(
