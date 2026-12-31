@@ -4,7 +4,8 @@
   unclear and out-of-distribution decisions: on made-up inputs always, and on every training and
   validation trader when the private folder is configured;
 - the run-time path (app/trader and the route) imports neither lightgbm nor scikit-learn;
-- the team's core dependencies and Dockerfile are as they were before step E4a;
+- the team's core dependencies and Dockerfile are as they were before step E4a, apart from the
+  GOLD APEX additions recorded in docs/trader/freeze_E8.md;
 - the E4a files are unchanged, and the export tool never opens the test split.
 """
 
@@ -24,6 +25,18 @@ from app.trader import classifier as rt
 ROOT = Path(__file__).resolve().parents[2]
 BEFORE_E4A = "ce6a40f~1"  # the commit before step E4a's first commit
 TOLERANCE = 1e-9
+# Added to the core dependencies and the Dockerfile by GOLD APEX v5.06 (commit 9c88a949,
+# 2026-12-29), not by the trader engine; recorded in docs/trader/freeze_E8.md. The trader
+# run-time path still imports neither library (test_the_run_time_path_imports_neither_...).
+APEX_DEPENDENCIES = ("lightgbm>=4.5", "httpx>=0.27")
+APEX_DOCKERFILE_ANCHOR = "COPY pyproject.toml ./\n"
+APEX_DOCKERFILE_BLOCK = (
+    "# libgomp1 is required at runtime by LightGBM (GOLD APEX v5.06 19-pillar TreeSHAP engine)\n"
+    "RUN apt-get update \\\n"
+    "    && apt-get install -y --no-install-recommends libgomp1 \\\n"
+    "    && rm -rf /var/lib/apt/lists/*\n"
+    "\n"
+)
 
 
 def library():
@@ -131,10 +144,18 @@ def test_core_dependencies_and_dockerfile_are_as_before_e4a():
     if before is None:
         pytest.skip("git history not available")
     now = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert now["project"]["dependencies"] == tomllib.loads(before)["project"]["dependencies"]
+    # the trader engine adds nothing; GOLD APEX (commit 9c88a949, docs/trader/freeze_E8.md
+    # "After the test: GOLD APEX dependencies") adds exactly these two, used only by /v1/apex
+    expected = tomllib.loads(before)["project"]["dependencies"] + list(APEX_DEPENDENCIES)
+    assert now["project"]["dependencies"] == expected
     dockerfile = git("show", f"{BEFORE_E4A}:ai-service/Dockerfile")
     assert dockerfile is not None
-    assert (ROOT / "Dockerfile").read_text(encoding="utf-8").replace("\r\n", "\n") == dockerfile
+    expected_dockerfile = dockerfile.replace("\r\n", "\n").replace(
+        APEX_DOCKERFILE_ANCHOR, APEX_DOCKERFILE_BLOCK + APEX_DOCKERFILE_ANCHOR, 1
+    )
+    assert (ROOT / "Dockerfile").read_text(encoding="utf-8").replace("\r\n", "\n") == (
+        expected_dockerfile
+    )
     assert "lightgbm>=4.5" in now["project"]["optional-dependencies"]["trader-train"]
 
 
