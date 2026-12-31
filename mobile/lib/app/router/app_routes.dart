@@ -225,6 +225,9 @@ abstract final class AppRoutes {
 
   static const String editProfile = '$profile/edit';
   static const String security = '$profile/security';
+  /// Prompt 22: مفاتيح API (من «كلمة المرور والأمان») + استخدام مفتاح
+  static const String apiKeys = '$security/api-keys';
+  static String apiKeyUsage(String keyId) => '$apiKeys/${_segment(keyId)}/usage';
   static const String appSettings = '$profile/settings';
   /// R9: مجموعة "Trading" بـ Profile (حدود المخاطرة + تفضيلات الإشعارات)
   static const String notificationPreferences = '$profile/notifications';

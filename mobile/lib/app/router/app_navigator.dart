@@ -357,6 +357,17 @@ extension AppNavigator on BuildContext {
 
   Future<void> pushSecurity() => _router.push<void>(AppRoutes.security);
 
+  /// Prompt 22: «مفاتيح API» (من «كلمة المرور والأمان») + استخدام مفتاح
+  Future<void> pushApiKeys() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.apiKeys);
+  }
+
+  Future<void> pushApiKeyUsage(String keyId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.apiKeyUsage(keyId));
+  }
+
   Future<void> pushNotificationPreferences() => _router.push<void>(AppRoutes.notificationPreferences);
 
   /// R9: حدود المخاطرة (Profile → Trading)

@@ -56,6 +56,8 @@ import '../../features/notifications/widgets/push_registration_scope.dart';
 import '../../features/profile/views/edit_profile_screen.dart';
 import '../../features/profile/views/profile_screen.dart';
 import '../../features/profile/views/security_screen.dart';
+import '../../features/api_keys/views/api_key_usage_screen.dart';
+import '../../features/api_keys/views/api_keys_screen.dart';
 import '../../features/risk/views/risk_limits_screen.dart';
 import '../../features/settings/views/settings_screen.dart';
 import '../../features/signals/views/ai_setup_detail_screen.dart';
@@ -390,7 +392,23 @@ List<RouteBase> _routes({required bool debugTools}) => [
                 builder: (context, state) => const ProfileScreen(),
                 routes: [
                   GoRoute(path: 'edit', builder: (context, state) => const EditProfileScreen()),
-                  GoRoute(path: 'security', builder: (context, state) => const SecurityScreen()),
+                  GoRoute(
+                    path: 'security',
+                    builder: (context, state) => const SecurityScreen(),
+                    routes: [
+                      // Prompt 22: مفاتيح API + استخدام مفتاح
+                      GoRoute(
+                        path: 'api-keys',
+                        builder: (context, state) => const ApiKeysScreen(),
+                        routes: [
+                          GoRoute(
+                            path: ':keyId/usage',
+                            builder: (context, state) => ApiKeyUsageScreen(keyId: state.pathParameters['keyId']!),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                   // Prompt 11: ملف عام + "أتابعهم" / "يتابعونني"
                   _userProfileRoute(),
                   GoRoute(
