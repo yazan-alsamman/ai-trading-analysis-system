@@ -1,0 +1,125 @@
+{
+  "step": "E8b",
+  "price_source": "hybrid (fxpro export + team backend)",
+  "narrative": "template",
+  "accounts": {
+    "revenge": {
+      "final_score": 39.61,
+      "grade": "D",
+      "band_low": null,
+      "band_high": null,
+      "band_reason": "too_few_trading_days",
+      "rule_score": 40,
+      "outcome_score": 39.22,
+      "top_type": "revenge",
+      "top_probability": 0.448268,
+      "probabilities": {
+        "conservative": 0.11699,
+        "disciplined": 0.066521,
+        "aggressive": 0.024473,
+        "gambler": 0.042248,
+        "revenge": 0.448268,
+        "martingale": 0.050512,
+        "overtrader": 0.242878,
+        "novice": 0.008111
+      },
+      "sub_scores": {
+        "risk": 98.98,
+        "discipline": 68.24,
+        "psychology": 41.3,
+        "entry_quality": 59.36,
+        "performance": 22.56
+      },
+      "trades": 40,
+      "trading_days": 1,
+      "calendar_days": 1,
+      "not_assessed": 17,
+      "not_assessed_reasons": {
+        "context: not_assessable_too_short": 2,
+        "profile: insufficient": 10,
+        "profile: insufficient_evidence": 4,
+        "rules: insufficient_evidence": 1
+      },
+      "engine_version": "trader-eval/0.7"
+    },
+    "disciplined": {
+      "final_score": 71.89,
+      "grade": "B",
+      "band_low": 55.48,
+      "band_high": 84.76,
+      "band_reason": null,
+      "rule_score": 79.93,
+      "outcome_score": 63.85,
+      "top_type": "disciplined",
+      "top_probability": 0.901616,
+      "probabilities": {
+        "conservative": 0.042997,
+        "disciplined": 0.901616,
+        "aggressive": 0.021722,
+        "gambler": 0.004981,
+        "revenge": 0.008141,
+        "martingale": 0.009855,
+        "overtrader": 0.004981,
+        "novice": 0.005707
+      },
+      "sub_scores": {
+        "risk": 98.14,
+        "discipline": 91.32,
+        "psychology": 82.4,
+        "entry_quality": 60.75,
+        "performance": 44.21
+      },
+      "trades": 26,
+      "trading_days": 5,
+      "calendar_days": 8,
+      "not_assessed": 19,
+      "not_assessed_reasons": {
+        "profile: insufficient": 10,
+        "profile: insufficient_evidence": 8,
+        "rules: insufficient_evidence": 1
+      },
+      "engine_version": "trader-eval/0.7",
+      "cautious_detectors_fired": 0
+    }
+  },
+  "live_server": {
+    "revenge": {
+      "final_score": 39.5,
+      "grade": "D",
+      "band_low": null,
+      "band_high": null,
+      "top_type": "revenge",
+      "top_probability": 0.453,
+      "rule_score": 40.0,
+      "outcome_score": 39.1,
+      "sub_scores": {
+        "risk": 99.0,
+        "discipline": 68.2,
+        "psychology": 41.3,
+        "entry_quality": 59.3,
+        "performance": 22.6
+      },
+      "trades": 40,
+      "trading_days": 1
+    },
+    "disciplined": {
+      "final_score": 71.9,
+      "grade": "B",
+      "band_low": 55.5,
+      "band_high": 84.8,
+      "top_type": "disciplined",
+      "top_probability": 0.902,
+      "rule_score": 79.9,
+      "outcome_score": 63.9,
+      "sub_scores": {
+        "risk": 98.1,
+        "discipline": 91.3,
+        "psychology": 82.4,
+        "entry_quality": 60.8,
+        "performance": 44.2
+      },
+      "trades": 26,
+      "calendar_days": 8
+    }
+  }
+}
