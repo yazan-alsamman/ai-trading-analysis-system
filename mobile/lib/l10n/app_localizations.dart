@@ -5996,9 +5996,79 @@ class AppLocalizations {
   /// fieldRequired: '{field} is required')
   String _f(String key, Map<String, String> args) {
     var result = _v(key);
+    if (locale.languageCode == 'ar') result = _arAgree(key, result, args);
     args.forEach((k, v) {
       result = result.replaceAll('{$k}', v);
     });
+    return result;
+  }
+
+  // FINAL-AR-COUNT: مطابقة العدد والمعدود بالعربي (قواعد CLDR): 0–2 و100، 200…
+  // = مفرد مجرور («2 دولار»، «100 دولار»)، 3–10 = جمع («5 دولارات»)، 11–99 =
+  // تمييز منصوب («37 دولارًا»)؛ رقم عشري = مفرد («2.5 دولار»). المفتاح →
+  // (المتغيّر، الكلمة بالنص، مفرد، جمع، منصوب).
+  static const _arCounted = <String, List<(String, String, String, String, String)>>{
+    'unitUsd': [('amount', 'دولار', 'دولار', 'دولارات', 'دولارًا')],
+    'goldPriceSpoken': [('price', 'دولار أمريكي', 'دولار أمريكي', 'دولارات أمريكية', 'دولارًا أمريكيًا')],
+    'unitMinutes': [('n', 'دقائق', 'دقيقة', 'دقائق', 'دقيقة')],
+    'alertRowMovesWithin': [('minutes', 'دقيقة', 'دقيقة', 'دقائق', 'دقيقة')],
+    'telegramValidMinutes': [('minutes', 'دقيقة', 'دقيقة', 'دقائق', 'دقيقة')],
+    'tr.label.whatif_no_trade_30min_after_loss': [('minutes', 'دقيقة', 'دقيقة', 'دقائق', 'دقيقة')],
+    'tr.advice.whatif_no_trade_30min_after_loss': [('minutes', 'دقيقة', 'دقيقة', 'دقائق', 'دقيقة')],
+    'unitDays': [('n', 'أيام', 'يوم', 'أيام', 'يومًا')],
+    'trNoBandFewDays': [('n', 'أيام', 'يوم', 'أيام', 'يومًا')],
+    'dashPlanTrial': [('count', 'أيام', 'يوم', 'أيام', 'يومًا')],
+    'apiKeyExpiryDays': [('days', 'يومًا', 'يوم', 'أيام', 'يومًا')],
+    'unitSeconds': [('n', 'ثانية', 'ثانية', 'ثوانٍ', 'ثانية')],
+    'labStatTradesSpoken': [('value', 'صفقات', 'صفقة', 'صفقات', 'صفقة')],
+    'trTradesCount': [('n', 'صفقة', 'صفقة', 'صفقات', 'صفقة')],
+    'trEvidenceTrades': [('n', 'صفقة', 'صفقة', 'صفقات', 'صفقة')],
+    'trTradesAffected': [('n', 'صفقة', 'صفقة', 'صفقات', 'صفقة')],
+    'labMarkersSpoken': [('count', 'إشارات', 'إشارة', 'إشارات', 'إشارة')],
+    'stratOutcomeRight': [('bars', 'شموع', 'شمعة', 'شموع', 'شمعة')],
+    'stratOutcomeWrong': [('bars', 'شموع', 'شمعة', 'شموع', 'شمعة')],
+    'chartLevelsReaderCandles': [('count', 'شمعة', 'شمعة', 'شموع', 'شمعة')],
+    'riskTemplateStopAtr': [('length', 'شمعة', 'شمعة', 'شموع', 'شمعة')],
+    'riskTemplateStopSwing': [('count', 'شمعة', 'شمعة', 'شموع', 'شمعة')],
+    'sdPoints': [('n', 'نقطة', 'نقطة', 'نقاط', 'نقطة')],
+    'sdPenaltySpoken': [('points', 'نقطة', 'نقطة', 'نقاط', 'نقطة')],
+    'sdRuleWideStop': [('points', 'نقطة', 'نقطة', 'نقاط', 'نقطة')],
+    'sdRuleHype': [('max', 'نقطة', 'نقطة', 'نقاط', 'نقطة')],
+    'trModelPoints': [('points', 'نقطة', 'نقطة', 'نقاط', 'نقطة')],
+    'sdPointScale': [('points', 'نقطة صغيرة', 'نقطة صغيرة', 'نقاط صغيرة', 'نقطة صغيرة'), ('pips', 'نقاط', 'نقطة', 'نقاط', 'نقطة')],
+    'headlineTooLong': [('max', 'حرف', 'حرف', 'أحرف', 'حرفًا')],
+    'sdCounterSpoken': [('max', 'حرف', 'حرف', 'أحرف', 'حرفًا')],
+    'sdTooLong': [('max', 'حرف', 'حرف', 'أحرف', 'حرفًا')],
+    'chatCount': [('max', 'حرفًا', 'حرف', 'أحرف', 'حرفًا')],
+    'studioCounterSpoken': [('max', 'حرفًا', 'حرف', 'أحرف', 'حرفًا')],
+    'ruleErrTooLong': [('max', 'حرفًا', 'حرف', 'أحرف', 'حرفًا')],
+  };
+
+  /// 0 = مفرد، 1 = جمع (3–10)، 2 = منصوب (11–99)؛ null = مش رقم
+  static int? arCountForm(String value) {
+    final cleaned = value.replaceAll(RegExp(r'[^0-9.]'), '');
+    if (!RegExp(r'[0-9]').hasMatch(cleaned)) return null;
+    final dot = cleaned.indexOf('.');
+    if (dot >= 0 && RegExp(r'[1-9]').hasMatch(cleaned.substring(dot + 1))) return 0;
+    final whole = int.tryParse(dot >= 0 ? cleaned.substring(0, dot) : cleaned);
+    if (whole == null) return null;
+    final m = whole % 100;
+    if (m >= 3 && m <= 10) return 1;
+    if (m >= 11) return 2;
+    return 0;
+  }
+
+  static String _arAgree(String key, String template, Map<String, String> args) {
+    final rules = _arCounted[key];
+    if (rules == null) return template;
+    var result = template;
+    for (final (arg, word, one, few, many) in rules) {
+      final value = args[arg];
+      if (value == null) continue;
+      final form = switch (arCountForm(value)) { 0 => one, 1 => few, 2 => many, _ => null };
+      if (form == null) continue;
+      result = result.replaceFirst('{$arg} $word', '{$arg} $form');
+    }
     return result;
   }
 

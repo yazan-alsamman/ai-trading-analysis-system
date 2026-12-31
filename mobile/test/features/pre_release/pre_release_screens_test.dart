@@ -277,7 +277,7 @@ void main() {
       await _pump(tester, FakePreReleaseRepository(preReleaseJson()), locale: 'ar');
       final text = _banner(tester);
       expect(text, contains('Core CPI m/m الساعة '));
-      expect(text, contains('يتحرك الذهب عادةً بين 8.4 و21 دولار خلال الساعة التالية للخبر (المعتاد 13 دولار).'));
+      expect(text, contains('يتحرك الذهب عادةً بين 8.4 و21 دولارًا خلال الساعة التالية للخبر (المعتاد 13 دولارًا).'));
       expect(text, contains('دون تحديد الاتجاه.'));
       expect(RegExp('[\u0660-\u0669\u06F0-\u06F9]').hasMatch(text), isFalse);
     });
