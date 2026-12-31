@@ -16,27 +16,28 @@ const TRIAD_SKIPPED: Record<string, string> = {
   bad_response: 'TRIAD’s answer could not be read.',
 };
 
+/** Objective, IP-safe reading of a chart signal: no internal brain codes, thresholds, or raw SHAP weights. */
 function SignalLine({ s, lang }: { s: TriadChartSignal; lang: 'ar' | 'en' }) {
+  const cleanFactors = s.factors
+    .map((f) => ({
+      key: f.feature,
+      effect: f.effect,
+      text: (lang === 'ar' ? f.meaningAr : f.meaning) ?? f.meaning ?? null,
+    }))
+    .filter((f): f is { key: string; effect: 'for' | 'against'; text: string } => Boolean(f.text && !/^[a-z0-9]+_[a-z0-9_]+$/i.test(f.text)));
+
   return (
     <li className="space-y-1">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium text-fg">{s.brain}</span>
         {s.side && <Badge tone={s.side === 'buy' ? 'up' : 'down'}>{s.side === 'buy' ? tr('Buy') : tr('Sell')}</Badge>}
         {s.timeNy && <span className="text-fg-3">{tr('{0} New York', [s.timeNy])}</span>}
-        {s.score !== null && s.threshold !== null && (
-          <span className="num text-fg-3">{tr('score {0} vs threshold {1}', [formatNumber(s.score, 3), formatNumber(s.threshold, 3)])}
-          </span>
-        )}
       </div>
-      {s.factors.length > 0 && (
-        <ul className="ms-4 space-y-0.5" aria-label={tr('{0} factors', [s.brain])}>
-          {s.factors.map((f) => (
-            <li key={f.feature} className="flex items-baseline gap-2">
+      {cleanFactors.length > 0 && (
+        <ul className="ms-4 space-y-0.5" aria-label={tr('Market factors')}>
+          {cleanFactors.map((f) => (
+            <li key={f.key} className="flex items-baseline gap-2">
               <Badge tone={f.effect === 'for' ? 'up' : 'down'}>{f.effect === 'for' ? tr('For') : tr('Against')}</Badge>
-              <span dir={lang === 'ar' && f.meaningAr ? 'rtl' : undefined}>
-                {(lang === 'ar' ? f.meaningAr : f.meaning) ?? f.meaning ?? f.feature}
-              </span>
-              <span className="num ms-auto text-fg-3">{`${f.shap > 0 ? '+' : ''}${formatNumber(f.shap, 3)}`}</span>
+              <span dir={lang === 'ar' ? 'rtl' : undefined}>{f.text}</span>
             </li>
           ))}
         </ul>
@@ -46,8 +47,8 @@ function SignalLine({ s, lang }: { s: TriadChartSignal; lang: 'ar' | 'en' }) {
 }
 
 /**
- * TRIAD's reading of the same chart (triad-explain/0.1): Fadi's engine on a demo account, asked
- * with our matched candle. On NO_TRADE the backend sends no trigger conditions, so none are shown.
+ * TRIAD's reading of the same chart: keeps market factors and levels objective without leaking
+ * internal engine names, score thresholds, or raw SHAP contributions.
  */
 export function TriadChartReading({
   r,
@@ -65,7 +66,7 @@ export function TriadChartReading({
     return (
       <p className="flex flex-wrap items-center gap-2 text-xs text-fg-3">
         <Badge tone="demo">{tr('TRIAD')}</Badge>
-        {why}
+        {tr(why)}
       </p>
     );
   }
@@ -95,13 +96,14 @@ export function TriadChartReading({
           {t.session && <p className="text-xs text-fg-2">{tr('Session: {0}', [t.session])}</p>}
           {t.signalsNow.length > 0 && (
             <ul className="space-y-2" aria-label={tr('TRIAD signals now')}>
-              {t.signalsNow.map((s) => (
-                <SignalLine key={`${s.brain}-${s.timeNy}`} s={s} lang={lang} />
+              {t.signalsNow.map((s, idx) => (
+                <SignalLine key={`${s.timeNy ?? ''}-${idx}`} s={s} lang={lang} />
               ))}
             </ul>
           )}
           {t.levels.length > 0 && (
-            <p className="text-xs text-fg-2">{tr('Levels:')}{' '}
+            <p className="text-xs text-fg-2">
+              {tr('Levels:')}{' '}
               <span className="num">
                 {t.levels
                   .map((l) => `${l.name} ${formatNumber(l.price, 2)}${l.distanceUsd !== null ? ` (${formatNumber(l.distanceUsd, 1)} $ ${l.where ?? ''})` : ''}`)
@@ -115,7 +117,7 @@ export function TriadChartReading({
               <p className="text-xs text-fg-2">{tr('Signals on this chart’s range ({0})', [t.rangeSignals.length])}</p>
               <ul className="mt-2 space-y-2">
                 {t.rangeSignals.map((s, i) => (
-                  <SignalLine key={`${s.brain}-${s.timeNy}-${i}`} s={s} lang={lang} />
+                  <SignalLine key={`${s.timeNy ?? ''}-${i}`} s={s} lang={lang} />
                 ))}
               </ul>
             </div>
@@ -125,7 +127,7 @@ export function TriadChartReading({
               <p className="text-xs text-fg-2">{tr('Near misses ({0})', [t.nearMisses.length])}</p>
               <ul className="mt-2 space-y-2">
                 {t.nearMisses.map((s, i) => (
-                  <SignalLine key={`${s.brain}-${s.timeNy}-${i}`} s={s} lang={lang} />
+                  <SignalLine key={`${s.timeNy ?? ''}-${i}`} s={s} lang={lang} />
                 ))}
               </ul>
             </div>

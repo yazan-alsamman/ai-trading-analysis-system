@@ -2,7 +2,7 @@ import { usePreferences } from '@/app/contexts';
 import { EmptyState, ErrorState, Loading, OfflineState, Skeleton } from '@/components/ui/StateViews';
 import type { Instrument } from '@/domain/instruments';
 import type { Opportunity } from '@/domain/opportunity';
-import { PriceChart, type ChartLevel } from '@/features/chart/PriceChart';
+import { PriceChart, type ChartLevel, type TradeEntryMarker, type TradeZoneOverlay } from '@/features/chart/PriceChart';
 import { tr } from '@/lib/i18n';
 import { useOnlineStatus } from '@/hooks/useEnvironment';
 import type { LiveCandles } from '@/hooks/useMarketData';
@@ -13,10 +13,22 @@ interface Props {
   opportunity?: Opportunity | null;
   showForecast?: boolean;
   levels?: readonly ChartLevel[];
+  tradeZones?: TradeZoneOverlay | null;
+  tradeMarkers?: readonly TradeEntryMarker[];
+  includeLevelsInScale?: boolean;
 }
 
 /** The chart of the active workspace, or why there is none (loading, offline, failed, no history). */
-export function ChartArea({ instrument, live, opportunity = null, showForecast = false, levels }: Props) {
+export function ChartArea({
+  instrument,
+  live,
+  opportunity = null,
+  showForecast = false,
+  levels,
+  tradeZones,
+  tradeMarkers,
+  includeLevelsInScale,
+}: Props) {
   const { activeWorkspace: ws, resolvedTheme, timeZone } = usePreferences();
   const online = useOnlineStatus();
   const series = live.resource.data;
@@ -42,18 +54,21 @@ export function ChartArea({ instrument, live, opportunity = null, showForecast =
     // Time runs left to right on a chart in every language.
     <div dir="ltr" className="h-full">
       <PriceChart
-      instrument={instrument}
-      timeframe={ws.timeframe}
-      candles={live.candles}
-      chartType={ws.chartType}
-      indicators={ws.indicators}
-      opportunity={opportunity}
-      showForecast={showForecast}
-      {...(levels ? { levels } : {})}
-      timeZone={timeZone}
-      theme={resolvedTheme}
-      volumeKind={series?.volumeKind ?? 'tick'}
-      provenance={series?.provenance ?? 'demo'}
+        instrument={instrument}
+        timeframe={ws.timeframe}
+        candles={live.candles}
+        chartType={ws.chartType}
+        indicators={ws.indicators}
+        opportunity={opportunity}
+        showForecast={showForecast}
+        {...(levels ? { levels } : {})}
+        {...(tradeZones !== undefined ? { tradeZones } : {})}
+        {...(tradeMarkers ? { tradeMarkers } : {})}
+        {...(includeLevelsInScale !== undefined ? { includeLevelsInScale } : {})}
+        timeZone={timeZone}
+        theme={resolvedTheme}
+        volumeKind={series?.volumeKind ?? 'tick'}
+        provenance={series?.provenance ?? 'demo'}
       />
     </div>
   );

@@ -1,4 +1,4 @@
-import { ImageUp, ShieldAlert } from 'lucide-react';
+import { ImageUp, ShieldAlert, Upload } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePreferences, useServices } from '@/app/contexts';
 import { Badge } from '@/components/ui/Badge';
@@ -20,8 +20,8 @@ const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
 /** A 503 from a Gemini feature means the server has it switched off or the model is busy. */
 function aiErrorMessage(e: unknown): string {
-  if (isApiError(e) && e.status === 503) return 'This AI feature is not available on the server right now (switched off or busy). Try again later.';
-  if (isApiError(e) && e.kind === 'rate_limited') return 'You have used today’s quota for this feature. It resets at 00:00 UTC.';
+  if (isApiError(e) && e.status === 503) return tr('This AI feature is not available on the server right now (switched off or busy). Try again later.');
+  if (isApiError(e) && e.kind === 'rate_limited') return tr('You have used today’s quota for this feature. It resets at 00:00 UTC.');
   return userMessage(e);
 }
 
@@ -50,6 +50,8 @@ function ChartAnalysisPanel() {
   const quota = useResource('ai:chart-quota', (signal) => services.aiInsights.chartQuota({ signal }));
   const history = useResource('ai:chart-history', (signal) => services.aiInsights.chartHistory(5, { signal }));
   const [file, setFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
   const [symbol, setSymbol] = useState('');
   const [timeframe, setTimeframe] = useState('');
   const [language, setLanguage] = useState<'' | 'ar' | 'en'>('');
@@ -60,12 +62,44 @@ function ChartAnalysisPanel() {
   const [images, setImages] = useState<Record<string, string>>({});
   const imageUrls = useRef<string[]>([]);
   useEffect(() => () => imageUrls.current.forEach((u) => URL.revokeObjectURL(u)), []);
+
+  // Keep a local preview URL for the selected/pasted screenshot.
+  useEffect(() => {
+    if (!file) {
+      setPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  // Allow pasting a screenshot directly with Ctrl+V anywhere on the page.
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.kind === 'file' && IMAGE_TYPES.includes(item.type)) {
+          const pasted = item.getAsFile();
+          if (pasted) {
+            setFile(pasted);
+            setError(null);
+            break;
+          }
+        }
+      }
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, []);
+
   const latest = shown ?? history.data?.[0] ?? null;
 
   const fileError = useMemo(() => {
     if (!file) return null;
-    if (!IMAGE_TYPES.includes(file.type)) return 'Use a PNG, JPEG or WebP image.';
-    if (file.size > MAX_IMAGE_BYTES) return 'The image must be 5 MB or smaller.';
+    if (!IMAGE_TYPES.includes(file.type)) return tr('Use a PNG, JPEG or WebP image.');
+    if (file.size > MAX_IMAGE_BYTES) return tr('The image must be 5 MB or smaller.');
     return null;
   }, [file]);
 
@@ -104,16 +138,38 @@ function ChartAnalysisPanel() {
             void analyse();
           }}
         >
-          <Field label={tr('Chart screenshot')} hint={tr('PNG, JPEG or WebP, up to 5 MB. The image itself is not stored.')} error={fileError ?? undefined}>
+          <Field label={tr('Chart screenshot')} hint={tr('PNG, JPEG or WebP, up to 5 MB. Paste with Ctrl+V or drop an image here. The image itself is not stored.')} error={fileError ?? undefined}>
             {({ id, describedBy, invalid }) => (
-              <Input
-                id={id}
-                type="file"
-                accept={IMAGE_TYPES.join(',')}
-                aria-describedby={describedBy}
-                invalid={invalid}
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              />
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragging(true);
+                }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragging(false);
+                  const dropped = e.dataTransfer.files?.[0];
+                  if (dropped) setFile(dropped);
+                }}
+                className={`flex flex-col gap-2 rounded-lg border border-dashed p-3 transition-colors ${dragging ? 'border-accent bg-accent/5' : 'border-line bg-inset/50'}`}
+              >
+                <div className="flex items-center gap-2 text-xs text-fg-2">
+                  <Upload aria-hidden className="size-4 shrink-0 text-fg-3" />
+                  <span>{tr('Drop screenshot, paste (Ctrl+V), or choose a file')}</span>
+                </div>
+                <Input
+                  id={id}
+                  type="file"
+                  accept={IMAGE_TYPES.join(',')}
+                  aria-describedby={describedBy}
+                  invalid={invalid}
+                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                />
+                {previewUrl && !fileError && (
+                  <img src={previewUrl} alt={tr('Selected chart preview')} className="max-h-36 w-full rounded border border-line object-contain bg-surface" />
+                )}
+              </div>
             )}
           </Field>
           <div className="grid grid-cols-2 gap-3">
@@ -207,7 +263,7 @@ export function ChartAnalysisView({ a, timeZone, imageUrl = null }: { a: ChartAn
       <TriadChartReading r={r} timeZone={timeZone} lang={a.language} />
       <ChartAnnotations r={r} imageUrl={imageUrl} />
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <Stat label={tr('Trend')} value={r.trend ? TREND_LABEL[r.trend] : '—'} hint={r.trendStrength !== null ? tr('strength {0}', [formatPercent(r.trendStrength)]) : undefined} />
+        <Stat label={tr('Trend')} value={r.trend ? tr(TREND_LABEL[r.trend]) : '—'} hint={r.trendStrength !== null ? tr('strength {0}', [formatPercent(r.trendStrength)]) : undefined} />
         <Stat label={tr('Seen as')} value={[r.symbolGuess, r.timeframeGuess].filter(Boolean).join(' ') || '—'} />
         <Stat label={tr('Support')} value={<span className="num text-sm">{r.supportLevels.map((x) => formatNumber(x, 2)).join(' · ') || '—'}</span>} />
         <Stat label={tr('Resistance')} value={<span className="num text-sm">{r.resistanceLevels.map((x) => formatNumber(x, 2)).join(' · ') || '—'}</span>} />
@@ -215,9 +271,9 @@ export function ChartAnalysisView({ a, timeZone, imageUrl = null }: { a: ChartAn
       {r.idea && (
         <div className="rounded-md border border-line bg-inset p-3">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge tone={r.idea.action === 'buy' ? 'up' : r.idea.action === 'sell' ? 'down' : 'neutral'}>{ACTION_LABEL[r.idea.action]}</Badge>
+            <Badge tone={r.idea.action === 'buy' ? 'up' : r.idea.action === 'sell' ? 'down' : 'neutral'}>{tr(ACTION_LABEL[r.idea.action])}</Badge>
             {r.engine ? (
-              <span className="text-xs text-fg-3">{ENGINE_IDEA[r.engine.setupSource]}</span>
+              <span className="text-xs text-fg-3">{tr(ENGINE_IDEA[r.engine.setupSource])}</span>
             ) : (
               r.idea.confidence !== null && (
                 <span className="text-xs text-fg-3">{tr('model confidence {0} (the model’s own estimate, not a probability of profit)', [formatPercent(r.idea.confidence)])}</span>
@@ -284,7 +340,7 @@ export function ChartAnalysisView({ a, timeZone, imageUrl = null }: { a: ChartAn
           <summary className="cursor-pointer text-xs text-fg-3">{tr('What the vision model read from the image')}</summary>
           <div className="mt-2 flex flex-col gap-1 text-fg-2">
             {r.modelReading.summary && <p dir={textDir}>{r.modelReading.summary}</p>}
-            <p className="num text-xs">{tr('Trend {0} · Support {1} · Resistance {2}', [r.modelReading.trend ? TREND_LABEL[r.modelReading.trend] : '—', r.modelReading.supportLevels.map((x) => formatNumber(x, 2)).join(' · ') || '—', r.modelReading.resistanceLevels.map((x) => formatNumber(x, 2)).join(' · ') || '—'])}
+            <p className="num text-xs">{tr('Trend {0} · Support {1} · Resistance {2}', [r.modelReading.trend ? tr(TREND_LABEL[r.modelReading.trend]) : '—', r.modelReading.supportLevels.map((x) => formatNumber(x, 2)).join(' · ') || '—', r.modelReading.resistanceLevels.map((x) => formatNumber(x, 2)).join(' · ') || '—'])}
             </p>
           </div>
         </details>
@@ -308,7 +364,7 @@ function LevelsSource({ r, timeZone }: { r: NonNullable<ChartAnalysis['result']>
     return (
       <p className="flex flex-wrap items-center gap-2 text-xs text-fg-3">
         <Badge tone="neutral">{tr('Levels read by the model')}</Badge>
-        {SKIPPED[r.engineSkipped ?? 'not_covered']}
+        {tr(SKIPPED[r.engineSkipped ?? 'not_covered'])}
       </p>
     );
   }

@@ -4,6 +4,7 @@ import {
   CandlestickSeries,
   ColorType,
   createChart,
+  createSeriesMarkers,
   CrosshairMode,
   HistogramSeries,
   LineSeries,
@@ -13,9 +14,12 @@ import {
   type IChartApi,
   type IPriceLine,
   type ISeriesApi,
+  type ISeriesMarkersPluginApi,
   type MouseEventParams,
+  type SeriesMarker,
   type SeriesType,
   type Time,
+  type UTCTimestamp,
 } from 'lightweight-charts';
 import { Maximize2, ZoomIn, ZoomOut } from 'lucide-react';
 import { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -38,14 +42,30 @@ const RIGHT_SPACE = 16;
 type LineKey = Exclude<keyof IndicatorData, never>;
 type IndicatorSeriesMap = Partial<Record<'volume' | LineKey, ISeriesApi<SeriesType>>>;
 
-/** A price to mark on the chart, such as a signal's entry, stop or target. */
+/** A price to mark on the chart, such as a signal's entry, stop, target, or radar level. */
 export interface ChartLevel {
   price: number;
-  kind: 'entry' | 'stop' | 'target';
+  kind: 'entry' | 'stop' | 'stopSafe' | 'initialStop' | 'target' | 'target2' | 'radar';
   title: string;
+  lineStyle?: 'solid' | 'dashed' | 'dotted';
+  lineWidth?: 1 | 2;
+}
+
+/** Optional risk/reward shaded zones for a live focused trade, starting from its entry candle. */
+export interface TradeZoneOverlay {
+  fromTime: number | null;
+  zones: readonly { low: number; high: number; kind: 'tp' | 'sl' | 'entry' }[];
+}
+
+/** Entry arrow marker placed on the candle where a live trade opened. */
+export interface TradeEntryMarker {
+  time: number;
+  direction: 'buy' | 'sell';
+  text: string;
 }
 
 const NO_LEVELS: readonly ChartLevel[] = [];
+const NO_MARKERS: readonly TradeEntryMarker[] = [];
 
 export interface PriceChartProps {
   instrument: Instrument;
@@ -56,8 +76,14 @@ export interface PriceChartProps {
   /** Detected opportunity to draw (zones + levels). */
   opportunity: Opportunity | null;
   showForecast: boolean;
-  /** Prices of open signals. Keep the array stable between renders. */
+  /** Prices of open signals & radar levels. Keep the array stable between renders. */
   levels?: readonly ChartLevel[];
+  /** Shaded risk/reward zones for the focused live trade. */
+  tradeZones?: TradeZoneOverlay | null;
+  /** Entry markers for live open trades. */
+  tradeMarkers?: readonly TradeEntryMarker[];
+  /** Include price levels in vertical autoscale range (default true). */
+  includeLevelsInScale?: boolean;
   timeZone: string;
   theme: 'dark' | 'light';
   volumeKind: VolumeKind;
@@ -84,6 +110,33 @@ function findCandle(candles: readonly Candle[], time: number): Candle | undefine
   return undefined;
 }
 
+/** Snap an arbitrary Unix timestamp (seconds) to the candle that holds it (or the earliest visible candle). */
+function snapToCandleTime(candles: readonly Candle[], sec: number | null): number | null {
+  const first = candles[0];
+  const last = candles[candles.length - 1];
+  if (!first || !last) return null;
+  if (sec === null) return candles[Math.max(0, candles.length - 24)]?.time ?? first.time;
+  if (sec <= first.time) return first.time;
+  if (sec >= last.time) return last.time;
+  let lo = 0;
+  let hi = candles.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const c = candles[mid];
+    if (!c) break;
+    if (c.time === sec) return c.time;
+    if (c.time < sec) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  return candles[Math.max(0, hi)]?.time ?? first.time;
+}
+
+function toLineStyle(style: ChartLevel['lineStyle']): LineStyle {
+  if (style === 'solid') return LineStyle.Solid;
+  if (style === 'dotted') return LineStyle.Dotted;
+  return LineStyle.Dashed;
+}
+
 function tickFormatter(timeZone: string) {
   return (time: Time, type: TickMarkType): string => {
     const ms = (time as number) * 1000;
@@ -103,18 +156,37 @@ function tickFormatter(timeZone: string) {
 }
 
 function PriceChartImpl(props: PriceChartProps) {
-  const { instrument, timeframe, candles, chartType, indicators, opportunity, showForecast, timeZone, theme, volumeKind, provenance, levels = NO_LEVELS } = props;
+  const {
+    instrument,
+    timeframe,
+    candles,
+    chartType,
+    indicators,
+    opportunity,
+    showForecast,
+    timeZone,
+    theme,
+    volumeKind,
+    provenance,
+    levels = NO_LEVELS,
+    tradeZones = null,
+    tradeMarkers = NO_MARKERS,
+    includeLevelsInScale = true,
+  } = props;
   const precision = instrument.pricePrecision;
 
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const mainRef = useRef<ISeriesApi<SeriesType> | null>(null);
+  const markersRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
   const seriesRef = useRef<IndicatorSeriesMap>({});
   const forecastRef = useRef<ISeriesApi<'Line'> | null>(null);
   const priceLinesRef = useRef<{ series: ISeriesApi<SeriesType>; lines: IPriceLine[] } | null>(null);
   const [overlay] = useState(() => new OpportunityOverlay());
   const levelsRef = useRef(levels);
   levelsRef.current = levels;
+  const includeScaleRef = useRef(includeLevelsInScale);
+  includeScaleRef.current = includeLevelsInScale;
   const extraRangeRef = useRef<{ min: number; max: number } | null>(null);
   const fullSyncRef = useRef(true);
   const syncedRef = useRef({ key: '', length: 0, rangeKey: '' });
@@ -171,6 +243,7 @@ function PriceChartImpl(props: PriceChartProps) {
       chart.remove();
       chartRef.current = null;
       mainRef.current = null;
+      markersRef.current = null;
       seriesRef.current = {};
       forecastRef.current = null;
       priceLinesRef.current = null;
@@ -218,15 +291,25 @@ function PriceChartImpl(props: PriceChartProps) {
       mainRef.current.detachPrimitive(overlay);
       chart.removeSeries(mainRef.current);
       priceLinesRef.current = null;
+      markersRef.current = null;
     }
     const priceFormat = { type: 'price' as const, precision, minMove: 10 ** -precision };
     const autoscaleInfoProvider = (original: () => AutoscaleInfo | null): AutoscaleInfo | null => {
       const res = original();
       const extra = extraRangeRef.current;
-      // Keep the plan and the open signals' stop and target in view, not only the candles.
-      const prices = [...(extra ? [extra.min, extra.max] : []), ...levelsRef.current.map((l) => l.price)];
+      // Keep the plan and (when enabled) open trade levels in view alongside candles.
+      const levelPrices = includeScaleRef.current
+        ? levelsRef.current.filter((l) => l.kind !== 'radar').map((l) => l.price)
+        : [];
+      const prices = [...(extra ? [extra.min, extra.max] : []), ...levelPrices];
       if (!res?.priceRange || prices.length === 0) return res;
-      return { ...res, priceRange: { minValue: Math.min(res.priceRange.minValue, ...prices), maxValue: Math.max(res.priceRange.maxValue, ...prices) } };
+      return {
+        ...res,
+        priceRange: {
+          minValue: Math.min(res.priceRange.minValue, ...prices),
+          maxValue: Math.max(res.priceRange.maxValue, ...prices),
+        },
+      };
     };
     const common = { priceFormat, autoscaleInfoProvider, title: '' };
 
@@ -255,6 +338,7 @@ function PriceChartImpl(props: PriceChartProps) {
       });
     }
     series.attachPrimitive(overlay);
+    markersRef.current = createSeriesMarkers(series, []);
     mainRef.current = series;
     fullSyncRef.current = true;
   }, [chartType, palette, precision, overlay]);
@@ -353,7 +437,7 @@ function PriceChartImpl(props: PriceChartProps) {
     syncedRef.current = { ...synced, key, length: candles.length };
   }, [candles, indicatorData, chartType, palette, instrument.symbol, timeframe]);
 
-  /* ---------------------------------------- opportunity + forecast layer */
+  /* ---------------------------------------- opportunity + live zones layer */
   const lastTime = candles[candles.length - 1]?.time ?? null;
   useEffect(() => {
     const chart = chartRef.current;
@@ -392,6 +476,17 @@ function PriceChartImpl(props: PriceChartProps) {
         nowColor: palette.muted,
         forecastTint: forecast.length ? palette.forecastRegion : null,
       });
+    } else if (tradeZones && tradeZones.zones.length > 0) {
+      const fillByKind = { tp: palette.zoneTp, sl: palette.zoneSl, entry: palette.zoneEntry };
+      const snappedFrom = snapToCandleTime(candlesRef.current, tradeZones.fromTime);
+      extraRangeRef.current = null;
+      overlay.setState({
+        fromTime: snappedFrom,
+        zones: tradeZones.zones.map((z) => ({ low: z.low, high: z.high, fill: fillByKind[z.kind] })),
+        nowTime: null,
+        nowColor: palette.muted,
+        forecastTint: null,
+      });
     } else {
       extraRangeRef.current = null;
       overlay.setState({ fromTime: null, zones: [], nowTime: lastTime, nowColor: palette.muted, forecastTint: null });
@@ -418,21 +513,62 @@ function PriceChartImpl(props: PriceChartProps) {
       chart.removeSeries(forecastRef.current);
       forecastRef.current = null;
     }
-  }, [opportunity, showForecast, palette, lastTime, overlay, precision, chartType]);
+  }, [opportunity, showForecast, tradeZones, palette, lastTime, overlay, precision, chartType]);
 
-  /* ------------------------------------------------ open signal levels */
+  /* ------------------------------------------------ open signal & radar levels */
   useEffect(() => {
     const main = mainRef.current;
     if (!main || !palette) return;
-    const color = { entry: palette.accent, stop: palette.down, target: palette.up };
+    const color: Record<ChartLevel['kind'], string> = {
+      entry: palette.accent,
+      stop: palette.down,
+      stopSafe: palette.up,
+      initialStop: palette.muted,
+      target: palette.up,
+      target2: palette.up,
+      radar: palette.forecast,
+    };
     const lines = levels.map((l) =>
-      main.createPriceLine({ price: l.price, color: color[l.kind], title: l.title, lineStyle: LineStyle.Dashed, lineWidth: 1, axisLabelVisible: true }),
+      main.createPriceLine({
+        price: l.price,
+        color: color[l.kind],
+        title: l.title,
+        lineStyle: toLineStyle(l.lineStyle),
+        lineWidth: l.lineWidth ?? 1,
+        axisLabelVisible: true,
+      }),
     );
+    // Re-trigger price scale auto-fit when scale inclusion toggles.
+    main.priceScale().applyOptions({ autoScale: true });
     return () => {
       // The series may already be gone (chart type or theme changed); its lines went with it.
       if (mainRef.current === main) for (const l of lines) main.removePriceLine(l);
     };
-  }, [levels, palette, precision, chartType]);
+  }, [levels, includeLevelsInScale, palette, precision, chartType]);
+
+  /* ------------------------------------------------ live trade entry markers */
+  useEffect(() => {
+    const plugin = markersRef.current;
+    if (!plugin || !palette) return;
+    if (tradeMarkers.length === 0 || candles.length === 0) {
+      plugin.setMarkers([]);
+      return;
+    }
+    const resolved: SeriesMarker<Time>[] = [];
+    for (const m of tradeMarkers) {
+      const snapped = snapToCandleTime(candles, m.time);
+      if (snapped === null) continue;
+      resolved.push({
+        time: snapped as UTCTimestamp,
+        position: m.direction === 'buy' ? 'belowBar' : 'aboveBar',
+        shape: m.direction === 'buy' ? 'arrowUp' : 'arrowDown',
+        color: m.direction === 'buy' ? palette.up : palette.down,
+        text: m.text,
+      });
+    }
+    resolved.sort((a, b) => (a.time as number) - (b.time as number));
+    plugin.setMarkers(resolved);
+  }, [tradeMarkers, candles, palette, chartType]);
 
   /* ------------------------------------------------------ view controls */
   const zoom = (factor: number) => {

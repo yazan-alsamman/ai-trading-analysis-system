@@ -5,6 +5,7 @@ import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Panel, Stat } from '@/components/ui/Panel';
 import type { BacktestAudit } from '@/domain/apex';
+import { useUiLang } from '@/features/apex/useUiLang';
 import { tr } from '@/lib/i18n';
 import { formatNumber } from '@/lib/format';
 import { userMessage } from '@/services/errors';
@@ -15,12 +16,20 @@ const VERDICT_TONE: Record<BacktestAudit['verdict'], BadgeTone> = {
   high_risk: 'danger',
 };
 
+const VERDICT_LABEL: Record<BacktestAudit['verdict'], { ar: string; en: string }> = {
+  robust: { ar: 'متينة إحصائياً', en: 'Robust' },
+  moderate: { ar: 'مقبولة بحذر', en: 'Moderate' },
+  high_risk: { ar: 'خطر حفظ مرتفع', en: 'High risk' },
+};
+
 /**
- * Institutional Strategy Audit & GOLD APEX v5.06 Benchmark panel mounted inside BacktestDetailPage.
+ * Institutional Strategy Audit & TRIAD v2 Benchmark panel mounted inside BacktestDetailPage.
  */
 export function BacktestAuditPanel({ backtestId }: { backtestId: string }) {
   const services = useServices();
   const { notify } = useToast();
+  const [lang] = useUiLang();
+  const ar = lang === 'ar';
   const [loading, setLoading] = useState(false);
   const [audit, setAudit] = useState<BacktestAudit | null>(null);
 
@@ -51,9 +60,18 @@ export function BacktestAuditPanel({ backtestId }: { backtestId: string }) {
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={VERDICT_TONE[audit.verdict]}>
-              <ShieldCheck className="size-3" />{tr('Verdict: {0}', [audit.verdict.replace('_', ' ')])}
+              <ShieldCheck className="size-3" />
+              {ar ? `الحكم: ${VERDICT_LABEL[audit.verdict].ar}` : tr('Verdict: {0}', [VERDICT_LABEL[audit.verdict].en])}
             </Badge>
-            <Badge tone={audit.overfitting_risk_score >= 65 ? 'danger' : audit.overfitting_risk_score >= 40 ? 'warning' : 'up'}>{tr('Overfitting Risk: {0}/100', [audit.overfitting_risk_score])}</Badge>
+            <Badge tone={audit.overfitting_risk_score >= 65 ? 'danger' : audit.overfitting_risk_score >= 40 ? 'warning' : 'up'}>
+              {tr('Overfitting Risk: {0}/100', [audit.overfitting_risk_score])}
+            </Badge>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-inset" aria-hidden>
+            <div
+              className={`h-full rounded-full ${audit.overfitting_risk_score >= 65 ? 'bg-down' : audit.overfitting_risk_score >= 40 ? 'bg-warning' : 'bg-up'}`}
+              style={{ width: `${Math.min(100, Math.max(4, audit.overfitting_risk_score))}%` }}
+            />
           </div>
 
           <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -83,20 +101,14 @@ export function BacktestAuditPanel({ backtestId }: { backtestId: string }) {
             />
           </dl>
 
-          <div className="grid gap-3 md:grid-cols-2">
-            <div dir="rtl" className="rounded-lg border border-line bg-inset p-3 text-sm text-fg-2">
-              <p className="mb-1 text-xs font-semibold text-fg">التقييم بالعربية</p>
-              <p>{audit.summary_ar}</p>
-            </div>
-            <div className="rounded-lg border border-line bg-inset p-3 text-sm text-fg-2">
-              <p className="mb-1 text-xs font-semibold text-fg">{tr('English Audit Summary')}</p>
-              <p>{audit.summary_en}</p>
-            </div>
+          <div dir={ar ? 'rtl' : 'ltr'} className="rounded-lg border border-line bg-inset p-3 text-sm leading-relaxed text-fg-2">
+            <p className="mb-1 text-xs font-semibold text-fg">{ar ? 'ملخّص التقييم الإحصائي' : tr('Audit summary')}</p>
+            <p>{ar ? audit.summary_ar || audit.summary_en : audit.summary_en || audit.summary_ar}</p>
           </div>
 
-          {audit.flags_en.length > 0 && (
-            <ul className="flex flex-col gap-1.5 text-xs text-fg-2">
-              {audit.flags_en.map((f) => (
+          {((ar ? audit.flags_ar : audit.flags_en).length > 0 || audit.flags_en.length > 0) && (
+            <ul dir={ar ? 'rtl' : 'ltr'} className="flex flex-col gap-1.5 text-xs text-fg-2">
+              {(ar && audit.flags_ar.length > 0 ? audit.flags_ar : audit.flags_en).map((f) => (
                 <li key={f} className="flex items-start gap-1.5">
                   <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-warning" />
                   <span>{f}</span>

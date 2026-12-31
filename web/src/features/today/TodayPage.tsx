@@ -193,11 +193,21 @@ export function TodayPage() {
   const [lang] = useUiLang();
   const ar = lang === 'ar';
   const { open, overview } = useOpenSignals();
+  const goldQuote = useLiveQuotes().quotes.get(GOLD)?.price ?? null;
 
   return (
     <Page>
       <div dir={ar ? 'rtl' : 'ltr'} className="flex flex-col gap-5">
-        <PageHeader title={ar ? 'اليوم' : 'Today'} />
+        <PageHeader
+          title={ar ? 'اليوم' : 'Today'}
+          meta={
+            overview.data && (
+              <Badge tone={overview.data.heartbeat_stale ? 'warning' : 'up'}>
+                {overview.data.heartbeat_stale ? (ar ? 'المحرك غير متصل' : 'Engine offline') : ar ? 'المحرك مباشر' : 'Engine live'}
+              </Badge>
+            )
+          }
+        />
         <GoldPrice lang={lang} />
         <div className="grid items-start gap-5 lg:grid-cols-2">
           <Panel
@@ -210,7 +220,7 @@ export function TodayPage() {
             }
             flush
           >
-            <OpenSignalsList open={open} overview={overview} lang={lang} />
+            <OpenSignalsList open={open} overview={overview} lang={lang} livePrice={goldQuote} />
           </Panel>
           <div className="flex min-w-0 flex-col gap-5">
             <AskAssistant lang={lang} />
