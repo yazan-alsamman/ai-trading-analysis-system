@@ -10,6 +10,7 @@ import '../data/caching_market_data_repository.dart';
 import '../data/market_providers.dart';
 import '../models/market_models.dart';
 import '../view_models/market_view_model.dart';
+import '../../workspaces/view_models/workspace_sync_view_model.dart';
 import 'indicators_sheet.dart';
 import 'price_chart.dart';
 
@@ -31,6 +32,9 @@ class ChartControls extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final view = ref.watch(marketViewModelProvider(symbol));
     final vm = ref.read(marketViewModelProvider(symbol).notifier);
+    // MOBILE-WORKSPACES: مزامنة الإطار / النوع / المؤشرات مع مساحة العمل الافتراضية
+    // (بتضل شغّالة طول ما الأدوات ظاهرة؛ بلا حساب / اتصال = الإعدادات المحلية)
+    ref.watch(workspaceSyncProvider(symbol));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
