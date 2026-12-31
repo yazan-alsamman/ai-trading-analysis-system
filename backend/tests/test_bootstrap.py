@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.pool import NullPool
 
 import app.main as main_module
-from app.cli import create_admin
+from app.cli import create_admin, promote_admin
 from app.core.config import Settings
 from app.core.security import verify_password
 from app.models.user import User, UserRole
@@ -47,6 +47,26 @@ async def test_cli_rejects_invalid_input(session_factory, session, capsys) -> No
     assert await create_admin("not-an-email", "Admin12345", session_factory) == 2
     assert "Invalid input" in capsys.readouterr().err
     assert await _users(session, "bad@example.com") == []
+
+
+async def test_cli_promote_admin_keeps_the_password(
+    session_factory, session, make_user, capsys
+) -> None:
+    await make_user("owner@example.com", role=UserRole.trader, is_active=False)
+    [before] = await _users(session, "owner@example.com")
+    hashed = before.hashed_password
+    assert await promote_admin(" Owner@Example.com\n", session_factory) == 0
+    out = capsys.readouterr().out
+    assert "admin" in out and "example.com" not in out  # the workflow log is public
+    [user] = await _users(session, "owner@example.com")
+    assert (user.role, user.is_active, user.hashed_password) == (UserRole.admin, True, hashed)
+
+
+async def test_cli_promote_admin_never_creates_an_account(session_factory, session, capsys) -> None:
+    assert await promote_admin("nobody@example.com", session_factory) == 3
+    assert await promote_admin("not-an-email", session_factory) == 2
+    assert "nobody@" not in capsys.readouterr().err
+    assert await _users(session, "nobody@example.com") == []
 
 
 @pytest.fixture

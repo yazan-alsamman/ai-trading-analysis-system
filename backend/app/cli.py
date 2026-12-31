@@ -1,6 +1,7 @@
 """Management commands.
 
 python -m app.cli create-admin --email admin@example.com --password 'Secret123'
+echo "$EMAIL" | python -m app.cli promote-admin      # existing account only, password unchanged
 python -m app.cli seed-instruments
 python -m app.cli seed-demo-candles --symbol BTC/USDT --source binance --days 30
 python -m app.cli simulate-live --symbol BTC/USDT --source binance --interval 2
@@ -23,6 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from app.core.config import get_settings
 from app.core.redis import close_redis
 from app.models.candle import Timeframe
+from app.models.user import UserRole
 from app.schemas.market import CandleIn
 from app.schemas.user import NormalizedEmail, Password
 from app.services import market_events, market_service, seed_service, user_service
@@ -52,6 +54,30 @@ async def create_admin(
         print(f"Created admin {user.email}")
     else:
         print(f"User {user.email} already exists; ensured role=admin (password unchanged)")
+    return 0
+
+
+async def promote_admin(
+    email: str, session_factory: async_sessionmaker[AsyncSession] | None = None
+) -> int:
+    """Make an existing account an admin; never creates one. The e-mail is not printed: this runs
+    from a GitHub Actions workflow whose log is public."""
+    try:
+        email = TypeAdapter(NormalizedEmail).validate_python(email.strip())
+    except ValidationError:
+        print("Invalid e-mail address; nothing changed", file=sys.stderr)
+        return 2
+    session_factory = session_factory or _default_session_factory()
+    async with session_factory() as session:
+        user = await user_service.get_by_email(session, email)
+        if user is None:
+            print("No account with this e-mail; sign up on the site first", file=sys.stderr)
+            return 3
+        user.role = UserRole.admin
+        user.is_active = True
+        await session.commit()
+        await session.refresh(user)
+        print(f"Account role is now {user.role.value} (password unchanged)")
     return 0
 
 
@@ -289,6 +315,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--email", required=True)
     p.add_argument("--password", required=True)
 
+    sub.add_parser(
+        "promote-admin", help="Make an existing account an admin (its e-mail is read from stdin)"
+    )
+
     sub.add_parser("seed-instruments", help="Create the default instruments (idempotent)")
 
     p = sub.add_parser(
@@ -358,6 +388,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return asyncio.run(sim_seed_demo(args.symbol, args.seed))
     if args.command == "create-admin":
         return asyncio.run(create_admin(args.email, args.password))
+    if args.command == "promote-admin":
+        return asyncio.run(promote_admin(sys.stdin.readline()))
     if args.command == "seed-instruments":
         return asyncio.run(seed_instruments())
     if args.command == "seed-demo-candles":
