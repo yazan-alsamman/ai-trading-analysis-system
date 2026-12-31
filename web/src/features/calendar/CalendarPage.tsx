@@ -25,10 +25,10 @@ const DEFAULT_CURRENCIES = ['USD', 'EUR', 'GBP', 'JPY'];
 /** "in 5 min", "in 3 h 20 min", "in 2 days". */
 function until(ms: number): string {
   const min = Math.max(1, Math.round(ms / 60_000));
-  if (min < 60) return `in ${min} min`;
+  if (min < 60) return tr('in {0} min', [min]);
   const h = Math.floor(min / 60);
-  if (h < 48) return `in ${h} h${min % 60 ? ` ${min % 60} min` : ''}`;
-  return `in ${Math.round(h / 24)} days`;
+  if (h < 48) return min % 60 ? tr('in {0} h {1} min', [h, min % 60]) : tr('in {0} h', [h]);
+  return tr('in {0} days', [Math.round(h / 24)]);
 }
 
 /** Monday 00:00 UTC of the week containing `t`. */

@@ -85,7 +85,7 @@ export function NewsPage() {
                   tone={n.sentiment.label === 'positive' ? 'up' : n.sentiment.label === 'negative' ? 'down' : 'neutral'}
                   title={tr('Sentiment scored by the backend\'s language model (FinBERT). An automated reading of the text, not advice.')}
                 >
-                  {tr('{0} sentiment{1}', [tr(n.sentiment.label), n.sentiment.score !== null ? ` · ${n.sentiment.score.toFixed(2)}` : ''])}
+                  {tr('{0} sentiment', [tr(n.sentiment.label)])}
                 </Badge>
               )}
               <span>{n.source}</span>

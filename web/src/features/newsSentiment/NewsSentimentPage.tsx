@@ -27,7 +27,7 @@ const HISTORY = 8;
 
 /** A 503 means the classifier is switched off on the server or its model is not loaded. */
 function classifyError(e: unknown): string {
-  if (isApiError(e) && e.status === 503) return 'The news classifier is not available on the server right now. Try again later.';
+  if (isApiError(e) && e.status === 503) return tr('The news classifier is not available on the server right now. Try again later.');
   return userMessage(e);
 }
 
@@ -87,7 +87,7 @@ export function NewsSentimentPage() {
             <Field
               label={tr('Headline')}
               hint={tr('One headline, up to {0} characters. It is not stored.', [HEADLINE_MAX_CHARS])}
-              error={tooLong ? `Keep it under ${HEADLINE_MAX_CHARS} characters.` : undefined}
+              error={tooLong ? tr('Keep it under {0} characters.', [HEADLINE_MAX_CHARS]) : undefined}
             >
               {({ id, describedBy, invalid }) => (
                 <Textarea
@@ -147,7 +147,7 @@ export function NewsSentimentPage() {
                     {tried.slice(1).map((t) => (
                       <li key={t.id} className="flex min-w-0 items-center gap-2 text-sm">
                         <Badge tone={LABEL[t.label].tone} className="w-36 justify-center">
-                          {LABEL[t.label].text}
+                          {tr(LABEL[t.label].text)}
                         </Badge>
                         <span dir="auto" className="min-w-0 truncate text-fg-2" title={t.text}>
                           {t.text}
@@ -177,13 +177,15 @@ function ResultView({ r }: { r: Tried }) {
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={l.tone} className="h-7 px-2.5 text-sm">
-          {l.text}
+          {tr(l.text)}
         </Badge>
-        <span dir="rtl" className="text-sm text-fg-2">
-          {l.ar}
-        </span>
+        {tr(l.text) !== l.ar && (
+          <span dir="rtl" className="text-sm text-fg-2">
+            {l.ar}
+          </span>
+        )}
       </div>
-      <p className="text-xs text-fg-3">{l.meaning}</p>
+      <p className="text-xs text-fg-3">{tr(l.meaning)}</p>
     </div>
   );
 }

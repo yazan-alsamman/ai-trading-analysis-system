@@ -84,4 +84,31 @@ describe('Signals (backend mode)', () => {
     const thread = s.reply.mock.calls.at(-1)?.[0] as AssistantMessage[];
     expect(thread.at(-1)).toMatchObject({ role: 'user', focus: { apexSetupId: 'live_0' } });
   });
+
+  it('shows open exposure summary, hides unmapped raw feature codes, and exposes MT5 copy button', async () => {
+    const s = services();
+    s.open.mockResolvedValue({
+      advisory: '',
+      entitled: true,
+      subscription_required: true,
+      items: [
+        setup({
+          shap_why: {
+            top_positive: [
+              { feature: 'ret_15m', label_ar: 'الزخم قصير المدى', contribution: 0.2 },
+              { feature: 'xyz_internal_secret_gate', contribution: 0.15 },
+            ],
+            top_negative: [],
+          },
+        }),
+      ],
+      total: 1,
+      limit: 50,
+      offset: 0,
+    });
+    const { container } = renderWithProviders(<SignalsPage />, { services: s.svc, route: '/signals' });
+    expect(await screen.findByRole('region', { name: 'ملخص الصفقات المفتوحة' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'نسخ لـ MT5' })).toBeInTheDocument();
+    expect(container.textContent).not.toContain('xyz_internal_secret_gate');
+  });
 });

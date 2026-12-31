@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Eye, EyeOff } from 'lucide-react';
 import type { ChartAnalysisResult } from '@/domain/aiInsights';
 import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
@@ -81,6 +81,7 @@ export function ChartAnnotations({ r, imageUrl }: { r: ChartAnalysisResult; imag
   const trend = r.trend ? TREND[r.trend] : null;
   const box = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(256);
+  const [showOverlay, setShowOverlay] = useState(true);
   useEffect(() => {
     const el = box.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
@@ -100,16 +101,28 @@ export function ChartAnnotations({ r, imageUrl }: { r: ChartAnalysisResult; imag
       )
     : [];
   const note = onImage
-    ? 'Placed on your image by the model’s reading of the price axis: positions are approximate.'
+    ? tr('Placed on your image by the model’s reading of the price axis: positions are approximate.')
     : imageUrl
-      ? 'The model could not read the price axis well enough to place levels on your image, so they are shown on a plain price scale.'
-      : 'The screenshot is not stored, so the levels are shown on a plain price scale.';
+      ? tr('The model could not read the price axis well enough to place levels on your image, so they are shown on a plain price scale.')
+      : tr('The screenshot is not stored, so the levels are shown on a plain price scale.');
 
   return (
     <figure className="flex flex-col gap-2" data-testid="chart-annotations">
+      {onImage && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => setShowOverlay((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1 text-xs font-medium text-fg-2 hover:bg-hover hover:text-fg"
+          >
+            {showOverlay ? <EyeOff className="size-3.5" aria-hidden /> : <Eye className="size-3.5" aria-hidden />}
+            {showOverlay ? tr('Hide levels overlay') : tr('Show levels overlay')}
+          </button>
+        </div>
+      )}
       <div ref={box} className={cn('relative overflow-hidden rounded-md border border-line', onImage ? 'bg-inset' : 'h-64 bg-inset')} dir="ltr">
         {onImage && <img src={imageUrl} alt={tr('Your chart with the model’s levels drawn on it')} className="block h-auto w-full" />}
-        {toY && (
+        {toY && (!onImage || showOverlay) && (
           <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             {ladder?.ticks.map((t) => (
               <line
@@ -164,6 +177,7 @@ export function ChartAnnotations({ r, imageUrl }: { r: ChartAnalysisResult; imag
           </span>
         ))}
         {toY &&
+          (!onImage || showOverlay) &&
           visible.map((l, i) => (
             <span
               key={`chip-${l.kind}-${l.price}`}
@@ -174,6 +188,7 @@ export function ChartAnnotations({ r, imageUrl }: { r: ChartAnalysisResult; imag
             </span>
           ))}
         {toY &&
+          (!onImage || showOverlay) &&
           bands
             .filter((b) => b.kind === 'entry')
             .map((b) => (
@@ -191,12 +206,12 @@ export function ChartAnnotations({ r, imageUrl }: { r: ChartAnalysisResult; imag
                 </span>
               </span>
             ))}
-        {(trend || r.patterns.length > 0) && (
+        {(!onImage || showOverlay) && (trend || r.patterns.length > 0) && (
           <div className="absolute top-1 end-1 flex max-w-[70%] flex-wrap justify-end gap-1">
             {trend && (
               <span className={cn('inline-flex items-center gap-0.5 rounded-sm px-1.5 text-[11px] leading-5 font-medium shadow-sm', trend.tone)}>
                 <trend.icon className="size-3.5" aria-hidden="true" />
-                {trend.text}
+                {tr(trend.text)}
                 {r.trendStrength !== null && ` · ${formatPercent(r.trendStrength)}`}
               </span>
             )}
