@@ -2797,6 +2797,71 @@ class AppLocalizations {
       'sdErrBusy': 'The checker is busy right now. Please try again in a moment.',
       'sdErrServer': 'Something went wrong on the server. Please try again.',
       'sdErrGeneric': 'The signal couldn’t be checked. Please try again.',
+      'apiKeys': 'API keys',
+      'apiKeysEntrySubtitle': 'Keys for your own programs and scripts',
+      'apiKeysIntro': 'API keys let your own programs read market data, indicators and signals without your password. Analysis only: a key can’t place orders or move money.',
+      'apiKeysCreate': 'Create key',
+      'apiKeysEmptyTitle': 'No API keys yet',
+      'apiKeysEmptyBody': 'Create a key to connect a script or notebook, and choose what it can read.',
+      'apiKeysLoadError': 'Couldn’t load your API keys.',
+      'apiKeysOffline': 'Your API keys will load when you’re back online.',
+      'apiKeysUnavailableTitle': 'Temporarily unavailable',
+      'apiKeysUnavailableBody': 'API keys are paused for a moment. Please try again shortly.',
+      'apiKeyPrefix': 'Prefix',
+      'apiKeyLastUsed': 'Last used {time}',
+      'apiKeyNeverUsed': 'Never used',
+      'apiKeyExpires': 'Expires {date}',
+      'apiKeyNoExpiry': 'Never expires',
+      'apiKeyExpired': 'Expired',
+      'apiKeyRevoked': 'Revoked',
+      'apiKeyActive': 'Active',
+      'apiKeyMore': 'More actions',
+      'apiKeyRename': 'Rename',
+      'apiKeyRevoke': 'Revoke key',
+      'apiKeyUsage': 'Usage',
+      'apiKeyRenameTitle': 'Rename key',
+      'apiKeyRenamed': 'Name saved',
+      'apiKeyRevokeBody': 'Revoke this key? Every program using it will stop working immediately.',
+      'apiKeyKeep': 'Keep key',
+      'apiKeyRevokedDone': 'Key revoked',
+      'apiKeyName': 'Name',
+      'apiKeyNameHelp': 'Only for you, e.g. “Analysis bot”. Up to 100 characters.',
+      'apiKeyNameRequired': 'Enter a name.',
+      'apiKeyScopesTitle': 'What the key can read',
+      'apiKeyScopesRequired': 'Choose at least one scope.',
+      'apiKeyScopeAdminOnly': 'Admins only',
+      'apiKeyScopesError': 'Couldn’t load the scopes.',
+      'apiKeyExpiry': 'Expiry',
+      'apiKeyExpiryDays': '{days} days',
+      'apiKeyExpiryNever': 'No expiry',
+      'apiKeyCreateTitle': 'New API key',
+      'apiKeyLimitReached': 'You’ve reached the maximum of {limit} active keys. Revoke one to create another.',
+      'apiKeyNeedsConnection': 'Managing keys needs a connection.',
+      'apiKeySecretTitle': 'Your new API key',
+      'apiKeySecretWarning': 'This key won’t be shown again. Copy it and keep it somewhere safe.',
+      'apiKeySecretCopy': 'Copy key',
+      'apiKeySecretCopied': 'Copied',
+      'apiKeySecretDone': 'Got it',
+      'apiKeyUsageTitle': 'Key usage',
+      'apiKeyUsageIntro': 'Requests per day (UTC) over the last 7 days.',
+      'apiKeyUsageRequests': 'Requests',
+      'apiKeyUsageRejected': 'Rejected (rate limit)',
+      'apiKeyUsageEmpty': 'No requests in the last 7 days.',
+      'apiKeyUsageError': 'Couldn’t load the usage.',
+      'apiKeyUsageDay': '{date}: {requests} requests, {rejected} rejected',
+      'apiKeyNotFound': 'This key no longer exists.',
+      'apiKeyAlreadyRevoked': 'This key has already been revoked.',
+      'apiKeyForbidden': 'This scope can’t be granted on your account.',
+      'apiScopeMarketRead': 'Market data',
+      'apiScopeIndicatorsRead': 'Indicators',
+      'apiScopeStrategiesRead': 'Strategies and previews',
+      'apiScopeSignalsRead': 'Signals',
+      'apiScopeStream': 'Live stream (WebSocket)',
+      'apiScopeBacktestsRead': 'Your backtests',
+      'apiScopeNewsRead': 'News',
+      'apiScopeNewsWrite': 'News ingestion',
+      'apiScopeTriadWrite': 'TRIAD events',
+      'apiKeyUsageRejectedShort': 'Rejected',
     },
     'ar': {
       // Common
@@ -5551,6 +5616,71 @@ class AppLocalizations {
       'sdErrBusy': 'خدمة الفحص مشغولة الآن. يُرجى المحاولة بعد قليل.',
       'sdErrServer': 'حدث خطأ في الخادم. يُرجى إعادة المحاولة.',
       'sdErrGeneric': 'تعذّر فحص التوصية. يُرجى إعادة المحاولة.',
+      'apiKeys': 'مفاتيح API',
+      'apiKeysEntrySubtitle': 'مفاتيح لبرامجك ونصوصك البرمجية',
+      'apiKeysIntro': 'تتيح مفاتيح API لبرامجك قراءة بيانات السوق والمؤشرات والإشارات دون كلمة المرور. للتحليل فقط: لا يمكن تنفيذ أوامر أو تحريك أموال بالمفتاح.',
+      'apiKeysCreate': 'إنشاء مفتاح',
+      'apiKeysEmptyTitle': 'لا توجد مفاتيح API بعد',
+      'apiKeysEmptyBody': 'يُرجى إنشاء مفتاح لربط نص برمجي أو دفتر ملاحظات، مع تحديد ما يمكنه قراءته.',
+      'apiKeysLoadError': 'تعذّر تحميل مفاتيح API.',
+      'apiKeysOffline': 'ستُحمَّل مفاتيح API عند عودة الاتصال.',
+      'apiKeysUnavailableTitle': 'غير متاح مؤقتًا',
+      'apiKeysUnavailableBody': 'إدارة مفاتيح API متوقفة مؤقتًا. يُرجى المحاولة بعد قليل.',
+      'apiKeyPrefix': 'البادئة',
+      'apiKeyLastUsed': 'آخر استخدام: {time}',
+      'apiKeyNeverUsed': 'لم يُستخدم بعد',
+      'apiKeyExpires': 'ينتهي في {date}',
+      'apiKeyNoExpiry': 'بلا تاريخ انتهاء',
+      'apiKeyExpired': 'منتهي الصلاحية',
+      'apiKeyRevoked': 'ملغى',
+      'apiKeyActive': 'فعّال',
+      'apiKeyMore': 'مزيد من الإجراءات',
+      'apiKeyRename': 'إعادة التسمية',
+      'apiKeyRevoke': 'إلغاء المفتاح',
+      'apiKeyUsage': 'الاستخدام',
+      'apiKeyRenameTitle': 'إعادة تسمية المفتاح',
+      'apiKeyRenamed': 'تم حفظ الاسم',
+      'apiKeyRevokeBody': 'إلغاء هذا المفتاح؟ ستتوقف كل البرامج التي تستخدمه فورًا.',
+      'apiKeyKeep': 'الإبقاء على المفتاح',
+      'apiKeyRevokedDone': 'تم إلغاء المفتاح',
+      'apiKeyName': 'الاسم',
+      'apiKeyNameHelp': 'للتمييز فقط، مثل «بوت التحليل». حتى 100 حرف.',
+      'apiKeyNameRequired': 'يُرجى إدخال اسم.',
+      'apiKeyScopesTitle': 'ما يمكن للمفتاح الوصول إليه',
+      'apiKeyScopesRequired': 'يُرجى اختيار صلاحية واحدة على الأقل.',
+      'apiKeyScopeAdminOnly': 'للمشرفين فقط',
+      'apiKeyScopesError': 'تعذّر تحميل الصلاحيات.',
+      'apiKeyExpiry': 'مدة الصلاحية',
+      'apiKeyExpiryDays': '{days} يومًا',
+      'apiKeyExpiryNever': 'بلا انتهاء',
+      'apiKeyCreateTitle': 'مفتاح API جديد',
+      'apiKeyLimitReached': 'تم بلوغ الحد الأقصى للمفاتيح الفعّالة ({limit}). يُرجى إلغاء مفتاح لإنشاء آخر.',
+      'apiKeyNeedsConnection': 'تتطلّب إدارة المفاتيح اتصالًا بالإنترنت.',
+      'apiKeySecretTitle': 'مفتاح API الجديد',
+      'apiKeySecretWarning': 'لن يُعرض هذا المفتاح مرة أخرى. يُرجى نسخه وحفظه في مكان آمن.',
+      'apiKeySecretCopy': 'نسخ المفتاح',
+      'apiKeySecretCopied': 'تم النسخ',
+      'apiKeySecretDone': 'فهمت',
+      'apiKeyUsageTitle': 'استخدام المفتاح',
+      'apiKeyUsageIntro': 'الطلبات يوميًا بتوقيت UTC خلال آخر 7 أيام.',
+      'apiKeyUsageRequests': 'الطلبات',
+      'apiKeyUsageRejected': 'المرفوضة (تجاوز الحد)',
+      'apiKeyUsageEmpty': 'لا توجد طلبات خلال آخر 7 أيام.',
+      'apiKeyUsageError': 'تعذّر تحميل الاستخدام.',
+      'apiKeyUsageDay': '{date}: الطلبات {requests}، المرفوضة {rejected}',
+      'apiKeyNotFound': 'لم يعد هذا المفتاح موجودًا.',
+      'apiKeyAlreadyRevoked': 'تم إلغاء هذا المفتاح مسبقًا.',
+      'apiKeyForbidden': 'لا يمكن منح هذه الصلاحية لحسابك.',
+      'apiScopeMarketRead': 'بيانات السوق',
+      'apiScopeIndicatorsRead': 'المؤشرات',
+      'apiScopeStrategiesRead': 'الاستراتيجيات ومعايناتها',
+      'apiScopeSignalsRead': 'الإشارات',
+      'apiScopeStream': 'البث المباشر (WebSocket)',
+      'apiScopeBacktestsRead': 'اختباراتك التاريخية',
+      'apiScopeNewsRead': 'الأخبار',
+      'apiScopeNewsWrite': 'إدخال الأخبار',
+      'apiScopeTriadWrite': 'أحداث TRIAD',
+      'apiKeyUsageRejectedShort': 'المرفوضة',
     },
   };
 
@@ -8209,6 +8339,73 @@ class AppLocalizations {
   String get sdErrBusy => _v('sdErrBusy');
   String get sdErrServer => _v('sdErrServer');
   String get sdErrGeneric => _v('sdErrGeneric');
+
+  String get apiKeys => _v('apiKeys');
+  String get apiKeysEntrySubtitle => _v('apiKeysEntrySubtitle');
+  String get apiKeysIntro => _v('apiKeysIntro');
+  String get apiKeysCreate => _v('apiKeysCreate');
+  String get apiKeysEmptyTitle => _v('apiKeysEmptyTitle');
+  String get apiKeysEmptyBody => _v('apiKeysEmptyBody');
+  String get apiKeysLoadError => _v('apiKeysLoadError');
+  String get apiKeysOffline => _v('apiKeysOffline');
+  String get apiKeysUnavailableTitle => _v('apiKeysUnavailableTitle');
+  String get apiKeysUnavailableBody => _v('apiKeysUnavailableBody');
+  String get apiKeyPrefix => _v('apiKeyPrefix');
+  String apiKeyLastUsed(String time) => _f('apiKeyLastUsed', {'time': time});
+  String get apiKeyNeverUsed => _v('apiKeyNeverUsed');
+  String apiKeyExpires(String date) => _f('apiKeyExpires', {'date': date});
+  String get apiKeyNoExpiry => _v('apiKeyNoExpiry');
+  String get apiKeyExpired => _v('apiKeyExpired');
+  String get apiKeyRevoked => _v('apiKeyRevoked');
+  String get apiKeyActive => _v('apiKeyActive');
+  String get apiKeyMore => _v('apiKeyMore');
+  String get apiKeyRename => _v('apiKeyRename');
+  String get apiKeyRevoke => _v('apiKeyRevoke');
+  String get apiKeyUsage => _v('apiKeyUsage');
+  String get apiKeyRenameTitle => _v('apiKeyRenameTitle');
+  String get apiKeyRenamed => _v('apiKeyRenamed');
+  String get apiKeyRevokeBody => _v('apiKeyRevokeBody');
+  String get apiKeyKeep => _v('apiKeyKeep');
+  String get apiKeyRevokedDone => _v('apiKeyRevokedDone');
+  String get apiKeyName => _v('apiKeyName');
+  String get apiKeyNameHelp => _v('apiKeyNameHelp');
+  String get apiKeyNameRequired => _v('apiKeyNameRequired');
+  String get apiKeyScopesTitle => _v('apiKeyScopesTitle');
+  String get apiKeyScopesRequired => _v('apiKeyScopesRequired');
+  String get apiKeyScopeAdminOnly => _v('apiKeyScopeAdminOnly');
+  String get apiKeyScopesError => _v('apiKeyScopesError');
+  String get apiKeyExpiry => _v('apiKeyExpiry');
+  String apiKeyExpiryDays(String days) => _f('apiKeyExpiryDays', {'days': days});
+  String get apiKeyExpiryNever => _v('apiKeyExpiryNever');
+  String get apiKeyCreateTitle => _v('apiKeyCreateTitle');
+  String apiKeyLimitReached(String limit) => _f('apiKeyLimitReached', {'limit': limit});
+  String get apiKeyNeedsConnection => _v('apiKeyNeedsConnection');
+  String get apiKeySecretTitle => _v('apiKeySecretTitle');
+  String get apiKeySecretWarning => _v('apiKeySecretWarning');
+  String get apiKeySecretCopy => _v('apiKeySecretCopy');
+  String get apiKeySecretCopied => _v('apiKeySecretCopied');
+  String get apiKeySecretDone => _v('apiKeySecretDone');
+  String get apiKeyUsageTitle => _v('apiKeyUsageTitle');
+  String get apiKeyUsageIntro => _v('apiKeyUsageIntro');
+  String get apiKeyUsageRequests => _v('apiKeyUsageRequests');
+  String get apiKeyUsageRejected => _v('apiKeyUsageRejected');
+  String get apiKeyUsageEmpty => _v('apiKeyUsageEmpty');
+  String get apiKeyUsageError => _v('apiKeyUsageError');
+  String apiKeyUsageDay(String date, String requests, String rejected) => _f('apiKeyUsageDay', {'date': date, 'requests': requests, 'rejected': rejected});
+  String get apiKeyNotFound => _v('apiKeyNotFound');
+  String get apiKeyAlreadyRevoked => _v('apiKeyAlreadyRevoked');
+  String get apiKeyForbidden => _v('apiKeyForbidden');
+  String get apiScopeMarketRead => _v('apiScopeMarketRead');
+  String get apiScopeIndicatorsRead => _v('apiScopeIndicatorsRead');
+  String get apiScopeStrategiesRead => _v('apiScopeStrategiesRead');
+  String get apiScopeSignalsRead => _v('apiScopeSignalsRead');
+  String get apiScopeStream => _v('apiScopeStream');
+  String get apiScopeBacktestsRead => _v('apiScopeBacktestsRead');
+  String get apiScopeNewsRead => _v('apiScopeNewsRead');
+  String get apiScopeNewsWrite => _v('apiScopeNewsWrite');
+  String get apiScopeTriadWrite => _v('apiScopeTriadWrite');
+
+  String get apiKeyUsageRejectedShort => _v('apiKeyUsageRejectedShort');
 
   /// MOBILE-TRADER-REPORT: نص مفتاح من محرّك تقرير المتداول (`tr.<مجموعة>.<مفتاح>`)
   /// مع متغيّراته؛ null = مفتاح مش معروف (المتّصل بيعرض نص عام، ولا مرة المفتاح).
