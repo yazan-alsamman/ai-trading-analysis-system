@@ -1,15 +1,19 @@
-import { X } from 'lucide-react';
+import { Radio, X } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import { usePreferences, useServices } from '@/app/contexts';
+import { Badge } from '@/components/ui/Badge';
 import { IconButton } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/Panel';
 import { EMPTY_CONTEXT, type QuestionFocus } from '@/domain/assistant';
 import { isInstrumentSymbol, type InstrumentSymbol } from '@/domain/instruments';
 import { strategyTitle } from '@/features/apex/apexText';
+import { useOpenSignals } from '@/features/apex/useOpenSignals';
 import { useUiLang } from '@/features/apex/useUiLang';
+import { useLiveQuotes } from '@/hooks/useMarketData';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useResource } from '@/hooks/useResource';
+import { formatNumber } from '@/lib/format';
 import { AssistantPanel, type PromptSuggestion } from './AssistantPanel';
 
 /** The chat with the server's language model. A link can bring a question, a signal and a price. */
@@ -27,6 +31,8 @@ export function LiveAssistantPage() {
 
   const suggestions = useResource(`apex:chat:suggestions:${lang}`, (signal) => services.apex.chatSuggestions({ symbol: 'XAUUSD', language: lang }, { signal }));
   const setup = useResource(`assistant:setup:${setupId ?? ''}`, (signal) => (setupId ? services.apex.setup(setupId, { signal }) : Promise.resolve(null)));
+  const { open, overview } = useOpenSignals();
+  const goldPrice = useLiveQuotes().quotes.get('XAUUSD')?.price ?? null;
 
   const focus = useMemo<QuestionFocus | null>(() => {
     const f: QuestionFocus = { ...(setupId ? { apexSetupId: setupId } : {}), ...(Number.isFinite(price) && price > 0 ? { whatIfPrice: price } : {}) };
@@ -61,6 +67,24 @@ export function LiveAssistantPage() {
     <div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col gap-4 px-4 py-5 sm:px-6">
       <div dir={ar ? 'rtl' : 'ltr'} className="flex flex-col gap-3">
         <PageHeader title={ar ? 'المساعد' : 'Assistant'} />
+        <div className="flex flex-wrap items-center gap-1.5 text-xs text-fg-3">
+          <span className="inline-flex items-center gap-1 font-medium text-fg-2">
+            <Radio className="size-3.5 text-up" aria-hidden />
+            {ar ? 'متصل بالبيانات الحية:' : 'Connected to live data:'}
+          </span>
+          {goldPrice != null && (
+            <Badge tone="neutral">
+              XAU/USD <span dir="ltr" className="num">{formatNumber(goldPrice, 2)}</span>
+            </Badge>
+          )}
+          {open.data && (
+            <Badge tone={open.data.total > 0 ? 'accent' : 'neutral'}>
+              {ar ? `الصفقات المفتوحة (${open.data.total})` : `Open trades (${open.data.total})`}
+            </Badge>
+          )}
+          {overview.data?.entitled && <Badge tone="neutral">{ar ? 'الرادار' : 'Radar'}</Badge>}
+          <Badge tone="neutral">{ar ? 'الأخبار والتقويم' : 'News & calendar'}</Badge>
+        </div>
         {setup.data && (
           <p className="flex items-center gap-2 text-sm text-fg-2">
             {ar ? 'السؤال عن:' : 'Asking about:'}

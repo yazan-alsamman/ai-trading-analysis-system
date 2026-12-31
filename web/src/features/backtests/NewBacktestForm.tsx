@@ -64,21 +64,31 @@ function parseParam(spec: ParamSpec, raw: string | boolean | undefined): { value
 interface Props {
   catalog: StrategyDefinition[];
   custom: CustomStrategySummary[];
+  initialStrategyKey?: string;
+  initialTimeframe?: string;
   onCreated: (id: string) => void;
   onCancel?: () => void;
 }
 
 /** Queues a backtest (POST /backtests). Validation mirrors the server; the server remains the authority. */
-export function NewBacktestForm({ catalog, custom, onCreated, onCancel }: Props) {
+export function NewBacktestForm({ catalog, custom, initialStrategyKey, initialTimeframe, onCreated, onCancel }: Props) {
   const services = useServices();
   const instruments = useResource('backtest-instruments', (signal) => services.instruments.list({ signal }));
   const activeInstruments = useMemo(() => (instruments.data ?? []).filter((i) => i.isActive), [instruments.data]);
 
   const today = isoDate(Date.now());
-  const [strategyKey, setStrategyKey] = useState(catalog[0]?.key ?? custom[0]?.key ?? '');
-  const [params, setParams] = useState<Record<string, string | boolean>>(() => paramInitial(catalog[0]));
+  const defaultStrategy =
+    (initialStrategyKey && (catalog.some((s) => s.key === initialStrategyKey) || custom.some((s) => s.key === initialStrategyKey))
+      ? initialStrategyKey
+      : undefined) ??
+    catalog[0]?.key ??
+    custom[0]?.key ??
+    '';
+  const defaultTf: BackendTimeframe = initialTimeframe && isBackendTimeframe(initialTimeframe) ? initialTimeframe : '1h';
+  const [strategyKey, setStrategyKey] = useState(defaultStrategy);
+  const [params, setParams] = useState<Record<string, string | boolean>>(() => paramInitial(catalog.find((s) => s.key === defaultStrategy)));
   const [instrumentId, setInstrumentId] = useState('');
-  const [timeframe, setTimeframe] = useState<BackendTimeframe>('1h');
+  const [timeframe, setTimeframe] = useState<BackendTimeframe>(defaultTf);
   const [start, setStart] = useState(isoDate(Date.now() - 90 * DAY));
   const [end, setEnd] = useState(today);
   const [config, setConfig] = useState<ConfigFields>(EMPTY_CONFIG);

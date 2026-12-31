@@ -14,6 +14,7 @@ import type {
   ApexChatSuggestionsResponse,
   ApexClosedPage,
   ApexDirection,
+  ApexEventsPage,
   ApexOpenPage,
   ApexOverview,
   ApexPillarHealth,
@@ -577,6 +578,10 @@ export interface ApexService {
   chatSuggestions(query?: { symbol?: string; language?: 'ar' | 'en' }, options?: CallOptions): Promise<ApexChatSuggestionsResponse>;
   auditBacktest(backtestId: string): Promise<BacktestAudit>;
   strategyFromText(input: { prompt: string; name?: string | null; save?: boolean }): Promise<StrategyFromTextResult>;
+  adminEvents(
+    query?: { type?: string; symbol?: string; setup_id?: string; limit?: number; offset?: number },
+    options?: CallOptions,
+  ): Promise<ApexEventsPage>;
   adminPillarHealth(options?: CallOptions): Promise<ApexPillarHealth[]>;
   adminEvaluateHealth(): Promise<ApexPillarHealth[]>;
   adminOverrideHealth(

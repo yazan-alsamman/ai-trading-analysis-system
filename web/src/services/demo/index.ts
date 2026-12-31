@@ -455,6 +455,7 @@ const demoApex = (): ApexService => {
     chatSuggestions: no,
     auditBacktest: no,
     strategyFromText: no,
+    adminEvents: no,
     adminPillarHealth: no,
     adminEvaluateHealth: no,
     adminOverrideHealth: no,

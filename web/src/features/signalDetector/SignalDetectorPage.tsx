@@ -1,12 +1,15 @@
 import { shownLang, tr } from '@/lib/i18n';
-import { AlertTriangle, CheckCircle2, Info, Radio, ScanSearch, ShieldAlert } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { usePreferences, useServices } from '@/app/contexts';
+import { AlertTriangle, Bot, CandlestickChart, CheckCircle2, ClipboardPaste, Info, Radar, Radio, Scale, ScanSearch, ShieldAlert } from 'lucide-react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
+import { usePreferences, useServices, useToast } from '@/app/contexts';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { buttonClasses } from '@/components/ui/buttonClasses';
 import { Field, FormError, Textarea } from '@/components/ui/Form';
 import { Page, PageHeader, Panel } from '@/components/ui/Panel';
 import { EmptyState } from '@/components/ui/StateViews';
+import type { ApexRadar, ApexSetup } from '@/domain/apex';
 import {
   PIPS_PER_USD,
   POINTS_PER_USD,
@@ -21,10 +24,12 @@ import {
 } from '@/domain/signalDetector';
 import { useLiveQuotes } from '@/hooks/useMarketData';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useResource } from '@/hooks/useResource';
 import { cn } from '@/lib/cn';
 import { formatDateTime, formatNumber, formatPrice, timeZoneLabel } from '@/lib/format';
 import { isAbort, isApiError, userMessage } from '@/services/errors';
 import type { SignalAuditResult, SignalDetectorMeta } from '@/services/types';
+import { crossCheckSignalWithEngine, type EngineCrossCheck } from './crossCheck';
 
 type Lang = 'en' | 'ar';
 
@@ -117,6 +122,7 @@ export function SignalDetectorPage() {
   usePageTitle(tr('Signal detector'));
   const services = useServices();
   const { timeZone } = usePreferences();
+  const { notify } = useToast();
   const { quotes, status: quoteStatus } = useLiveQuotes();
   const live = quotes.get('XAUUSD')?.price ?? null;
   // Quick-test presets are anchored to the live XAU/USD price so stale-entry checks stay accurate.
@@ -127,9 +133,28 @@ export function SignalDetectorPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<SignalAuditResult | null>(null);
+  const [history, setHistory] = useState<{ id: number; text: string; result: SignalAuditResult }[]>([]);
   const abortRef = useRef<AbortController | null>(null);
   const trimmed = text.trim();
   const tooLong = trimmed.length > SIGNAL_MAX_CHARS;
+
+  // Optional live engine context in API mode for automatic TRIAD v2 cross-checking.
+  const engineContext = useResource(
+    services.source === 'api' ? 'detector:apex-context' : 'detector:apex-context:off',
+    async (signal): Promise<{ open: ApexSetup[]; radar: ApexRadar | null } | null> => {
+      if (services.source !== 'api') return null;
+      try {
+        const [openPage, radarRes] = await Promise.all([
+          services.apex.openSetups({ symbol: 'XAUUSD', limit: 20 }, { signal }).catch(() => null),
+          services.apex.radar('XAUUSD', { signal }).catch(() => null),
+        ]);
+        if (!openPage && !radarRes) return null;
+        return { open: openPage?.items ?? [], radar: radarRes };
+      } catch {
+        return null;
+      }
+    },
+  );
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -148,13 +173,40 @@ export function SignalDetectorPage() {
         signal: ctrl.signal,
         livePrice: services.signalDetector.reader === 'rules' ? live : null,
       });
-      if (!ctrl.signal.aborted) setResult(res);
+      if (!ctrl.signal.aborted) {
+        setResult(res);
+        setHistory((prev) => [{ id: Date.now(), text: m, result: res }, ...prev.filter((h) => h.text !== m)].slice(0, 5));
+      }
     } catch (e) {
       if (!isAbort(e)) setError(errorForDisplay(e));
     } finally {
       if (!ctrl.signal.aborted) setBusy(false);
     }
   };
+
+  const pasteClipboard = async () => {
+    try {
+      const clip = await navigator.clipboard.readText();
+      if (!clip.trim()) {
+        notify(lang === 'ar' ? 'الحافظة فارغة.' : 'Clipboard is empty.', 'warning');
+        return;
+      }
+      setText(clip.slice(0, SIGNAL_MAX_CHARS));
+    } catch {
+      notify(lang === 'ar' ? 'تعذّرت قراءة الحافظة في هذا المتصفح.' : 'Could not read clipboard in this browser.', 'warning');
+    }
+  };
+
+  const crossCheck = useMemo<EngineCrossCheck | null>(() => {
+    if (!result || !engineContext.data) return null;
+    return crossCheckSignalWithEngine(
+      result.audit.extraction,
+      result.audit.metrics.entryReference,
+      engineContext.data.open,
+      engineContext.data.radar,
+      lang,
+    );
+  }, [result, engineContext.data, lang]);
 
   const runSample = (key: SamplePreset) => {
     const s = samples[key];
@@ -209,7 +261,31 @@ export function SignalDetectorPage() {
               <Button type="submit" variant="primary" icon={ScanSearch} loading={busy} disabled={!trimmed || tooLong}>
                 {tr('Check signal')}
               </Button>
+              <Button type="button" size="sm" variant="ghost" icon={ClipboardPaste} onClick={() => void pasteClipboard()} disabled={busy}>
+                {tr('Paste')}
+              </Button>
             </div>
+            {history.length > 1 && (
+              <div className="flex flex-col gap-1.5 border-t border-line pt-3">
+                <p className="text-xs text-fg-3">{tr('Recent checks')}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {history.map((h) => (
+                    <button
+                      key={h.id}
+                      type="button"
+                      onClick={() => {
+                        setText(h.text);
+                        setResult(h.result);
+                      }}
+                      className="max-w-44 truncate rounded border border-line px-2 py-0.5 text-xs text-fg-2 hover:bg-hover hover:text-fg"
+                      title={h.text}
+                    >
+                      {h.result.audit.credibilityScore}/100 · {h.text.slice(0, 24)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div role="group" aria-label={tr('Examples')} className="flex flex-col gap-2 border-t border-line pt-3">
               <p className="text-xs text-fg-3">{tr('Examples')}</p>
               <div className="flex flex-wrap gap-2">
@@ -236,10 +312,9 @@ export function SignalDetectorPage() {
           </form>
         </Panel>
 
-        <Panel
-          title="Result">
+        <Panel title="Result">
           {result ? (
-            <Result result={result} lang={lang} timeZone={timeZone} />
+            <Result result={result} lang={lang} timeZone={timeZone} crossCheck={crossCheck} />
           ) : (
             <EmptyState icon={ScanSearch} title="No signal checked yet" description="Paste a signal, or try an example." />
           )}
@@ -263,9 +338,28 @@ function formatLivePriceSource(meta: SignalDetectorMeta, lang: Lang, timeZone: s
   return t.priceSourceNone;
 }
 
-function Result({ result, lang, timeZone }: { result: SignalAuditResult; lang: Lang; timeZone: string }) {
+const CROSS_TONE: Record<EngineCrossCheck['status'], BadgeTone> = {
+  aligned: 'up',
+  radar_near: 'accent',
+  conflicting: 'danger',
+  mixed: 'warning',
+  neutral: 'neutral',
+};
+
+function Result({
+  result,
+  lang,
+  timeZone,
+  crossCheck,
+}: {
+  result: SignalAuditResult;
+  lang: Lang;
+  timeZone: string;
+  crossCheck: EngineCrossCheck | null;
+}) {
   const { audit, meta, disclaimer } = result;
   const t = T[lang];
+  const ar = lang === 'ar';
   const v = VERDICT_STYLE[audit.verdict];
   const Icon = v.icon;
   const m = audit.metrics;
@@ -279,6 +373,16 @@ function Result({ result, lang, timeZone }: { result: SignalAuditResult; lang: L
         : t.readByModel
       : t.readByRules;
   const priceSourceText = formatLivePriceSource(meta, lang, timeZone);
+
+  const canSize = m.entryReference !== null && e.stop_loss !== null && e.stop_loss !== m.entryReference;
+  const riskHref = canSize
+    ? `/risk?symbol=XAUUSD&entry=${encodeURIComponent(String(m.entryReference))}&stop=${encodeURIComponent(String(e.stop_loss))}${e.take_profits[0] != null ? `&target=${encodeURIComponent(String(e.take_profits[0]))}` : ''}`
+    : null;
+  const assistantHref = `/assistant?symbol=XAUUSD&q=${encodeURIComponent(
+    ar
+      ? `فحصت توصية ${e.direction === 'SELL' ? 'بيع' : 'شراء'} على الذهب بدخول ${m.entryReference ?? 'غير محدد'} ووقف ${e.stop_loss ?? 'غير محدد'} (درجة المصداقية ${audit.credibilityScore}/100). ما تقييمك الموضوعي للمخاطرة ومستويات السوق الآن؟`
+      : `I audited a ${e.direction} gold signal with entry ${m.entryReference ?? 'n/a'} and stop ${e.stop_loss ?? 'n/a'} (credibility ${audit.credibilityScore}/100). What is the objective market risk context right now?`,
+  )}`;
 
   return (
     <div lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} className="flex flex-col gap-5">
@@ -374,6 +478,39 @@ function Result({ result, lang, timeZone }: { result: SignalAuditResult; lang: L
         <h3 className="text-sm font-semibold text-fg">{t.explanation}</h3>
         <p className="text-sm leading-relaxed text-fg-2">{audit.explanation[lang]}</p>
       </section>
+
+      {crossCheck && (
+        <section
+          aria-label={ar ? 'مقارنة مع محرك المنصة' : 'Comparison with platform engine'}
+          className="flex flex-col gap-1.5 rounded-lg border border-line bg-inset p-3 text-sm"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <Radar className="size-4 text-accent" aria-hidden />
+            <span className="font-semibold text-fg">{ar ? 'مقارنة مع TRIAD v2' : 'TRIAD v2 cross-check'}</span>
+            <Badge tone={CROSS_TONE[crossCheck.status]}>{ar ? crossCheck.titleAr : crossCheck.titleEn}</Badge>
+          </div>
+          <p className="text-xs leading-relaxed text-fg-2">{ar ? crossCheck.detailAr : crossCheck.detailEn}</p>
+        </section>
+      )}
+
+      {!e.is_pure_advertisement && (
+        <div className="flex flex-wrap items-center gap-2">
+          {riskHref && (
+            <Link to={riskHref} className={buttonClasses({ variant: 'primary', size: 'sm' })}>
+              <Scale className="size-3.5" aria-hidden />
+              {ar ? 'احسب الحجم لحسابي' : 'Size for my account'}
+            </Link>
+          )}
+          <Link to="/workspace?symbol=XAUUSD" className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
+            <CandlestickChart className="size-3.5" aria-hidden />
+            {ar ? 'افتح الشارت' : 'Open chart'}
+          </Link>
+          <Link to={assistantHref} className={buttonClasses({ variant: 'ghost', size: 'sm' })}>
+            <Bot className="size-3.5" aria-hidden />
+            {ar ? 'اسأل المساعد' : 'Ask assistant'}
+          </Link>
+        </div>
+      )}
 
       <div className="flex flex-col gap-1 text-xs text-fg-3">
         <p>

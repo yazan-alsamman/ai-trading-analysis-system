@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, FlaskConical, GitCompare, Plus, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { usePreferences, useServices, useToast } from '@/app/contexts';
 import { Button, IconButton } from '@/components/ui/Button';
 import { ConfirmDialog, Dialog } from '@/components/ui/Dialog';
@@ -31,14 +31,35 @@ export function BacktestsPage() {
   const services = useServices();
   const { timeZone } = usePreferences();
   const { notify } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
   const names = useStrategyNames();
   const [offset, setOffset] = useState(0);
   const list = useResource(`backtests:${offset}`, (signal) => services.backtests.list({ limit: PAGE_SIZE, offset }, { signal }));
   const [creating, setCreating] = useState(false);
+  const [prefill, setPrefill] = useState<{ strategy?: string; tf?: string } | null>(null);
   const [removing, setRemoving] = useState<BacktestSummary | null>(null);
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [comparing, setComparing] = useState(false);
+
+  // Open prefilled backtest modal when arriving from StrategyFromText ("Run backtest now").
+  useEffect(() => {
+    if (searchParams.get('new') !== '1' || names.res.status !== 'success') return;
+    const strategy = searchParams.get('strategy') ?? undefined;
+    const tf = searchParams.get('tf') ?? undefined;
+    setPrefill({ ...(strategy ? { strategy } : {}), ...(tf ? { tf } : {}) });
+    setCreating(true);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete('new');
+        next.delete('strategy');
+        next.delete('tf');
+        return next;
+      },
+      { replace: true },
+    );
+  }, [searchParams, names.res.status, setSearchParams]);
 
   // Progress pushed on the user's WebSocket topic; a finished run is re-read for its headline metrics.
   const { setData, reload } = list;
@@ -242,12 +263,28 @@ export function BacktestsPage() {
 
       <Dialog
         open={creating}
-        onClose={() => setCreating(false)}
+        onClose={() => {
+          setCreating(false);
+          setPrefill(null);
+        }}
         title={tr('New backtest')}
         description={tr('The backtest is queued on the server and runs in the background. Each run counts toward your daily quota.')}
         size="lg"
       >
-        <NewBacktestForm catalog={names.catalog} custom={names.custom} onCreated={onCreated} onCancel={() => setCreating(false)} />
+        <NewBacktestForm
+          catalog={names.catalog}
+          custom={names.custom}
+          {...(prefill?.strategy ? { initialStrategyKey: prefill.strategy } : {})}
+          {...(prefill?.tf ? { initialTimeframe: prefill.tf } : {})}
+          onCreated={(id) => {
+            setPrefill(null);
+            void onCreated(id);
+          }}
+          onCancel={() => {
+            setCreating(false);
+            setPrefill(null);
+          }}
+        />
       </Dialog>
 
       <CompareDialog ids={selected} open={comparing} onClose={() => setComparing(false)} label={names.label} />

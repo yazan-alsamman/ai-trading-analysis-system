@@ -27,7 +27,12 @@ const SECONDS: Record<CoachChartTimeframe, number> = {
   '1h': 3600,
   '4h': 14_400,
 };
-const PLAY_MS = 900;
+const SPEEDS = [
+  { value: '1x', label: '1x', ms: 900 },
+  { value: '2x', label: '2x', ms: 450 },
+  { value: '4x', label: '4x', ms: 220 },
+] as const;
+type ReplaySpeed = (typeof SPEEDS)[number]['value'];
 
 export function CoachSessionPage() {
   const { sessionId = '' } = useParams();
@@ -64,7 +69,10 @@ function Replay({ initial }: { initial: CoachSession }) {
   const [busy, setBusy] = useState(false);
   const [acting, setActing] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState<ReplaySpeed>('1x');
+  const [focusTime, setFocusTime] = useState<number | null>(null);
   const [confirm, setConfirm] = useState<'finish' | 'abandon' | null>(null);
+  const chartHostRef = useRef<HTMLDivElement>(null);
   const busyRef = useRef(false);
   const actingRef = useRef(false);
   const stepRef = useRef<Promise<void> | null>(null);
@@ -136,12 +144,31 @@ function Replay({ initial }: { initial: CoachSession }) {
     [id, services, timeframe, notify, session.cursor],
   );
 
-  // play: one step at a time while nothing else runs
+  // play: one step at a time while nothing else runs, at the selected speed
+  const playMs = SPEEDS.find((s) => s.value === speed)?.ms ?? 900;
   useEffect(() => {
     if (!playing || !active) return;
-    const timer = window.setInterval(() => void advance({ steps: 1 }), PLAY_MS);
+    const timer = window.setInterval(() => void advance({ steps: 1 }), playMs);
     return () => window.clearInterval(timer);
-  }, [playing, active, advance]);
+  }, [playing, active, advance, playMs]);
+
+  // Keyboard shortcuts during active replay: Space = play/pause, ArrowRight = next bar.
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        setPlaying((p) => !p);
+      } else if (e.key === 'ArrowRight' && !playing && !busyRef.current && !actingRef.current) {
+        e.preventDefault();
+        void advance({ steps: 1 });
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [active, playing, advance]);
 
   const released = useMemo(
     () =>
@@ -173,10 +200,20 @@ function Replay({ initial }: { initial: CoachSession }) {
         }
       />
 
-      {session.status === 'finished' && <CoachReportView session={session} onRegenerate={() => run(() => services.coach.regenerateReport(id))} busy={acting} />}
+      {session.status === 'finished' && (
+        <CoachReportView
+          session={session}
+          onRegenerate={() => run(() => services.coach.regenerateReport(id))}
+          onJumpToTrade={(entryTimeMs) => {
+            setFocusTime(Math.floor(entryTimeMs / 1000));
+            chartHostRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }}
+          busy={acting}
+        />
+      )}
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="flex min-w-0 flex-col gap-4">
+        <div ref={chartHostRef} className="flex min-w-0 flex-col gap-4">
           <Panel
             title={`${sc.symbol} · ${formatDateTime(session.cursor, timeZone)}`}
             meta={<span className="tabular-nums">{formatPrice(a.lastPrice, sc.precision)}</span>}
@@ -190,6 +227,7 @@ function Replay({ initial }: { initial: CoachSession }) {
               orders={session.orders}
               trades={session.trades}
               eventTimes={released}
+              focusTime={focusTime}
               precision={sc.precision}
             />
             <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-2">
@@ -198,6 +236,12 @@ function Replay({ initial }: { initial: CoachSession }) {
               <Button size="sm" icon={playing ? Pause : Play} onClick={() => setPlaying((p) => !p)} disabled={!active}>
                 {playing ? tr('Pause') : tr('Play')}
               </Button>
+              <SegmentedControl
+                label={tr('Replay speed')}
+                value={speed}
+                onChange={setSpeed}
+                options={SPEEDS.map((s) => ({ value: s.value, label: s.label }))}
+              />
               <Button
                 size="sm"
                 icon={SkipForward}

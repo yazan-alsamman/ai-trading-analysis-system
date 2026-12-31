@@ -282,6 +282,35 @@ export interface ApexChallenger {
   created_at: string;
 }
 
+export type ApexEventType =
+  | 'signal_detected'
+  | 'trade_opened'
+  | 'trade_updated'
+  | 'trade_closed'
+  | 'radar_snapshot'
+  | 'heartbeat';
+
+export interface ApexEventItem {
+  id: number;
+  event_id: string;
+  schema?: string;
+  engine_version: string;
+  type: ApexEventType | string;
+  symbol: string;
+  pillar: string | null;
+  setup_id: string | null;
+  ts: string;
+  data: Record<string, unknown>;
+  received_at: string;
+}
+
+export interface ApexEventsPage {
+  items: ApexEventItem[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
 export interface BacktestAudit {
   backtest_id: string;
   symbol: string;

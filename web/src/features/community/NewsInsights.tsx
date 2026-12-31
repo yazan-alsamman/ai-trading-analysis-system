@@ -6,6 +6,7 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { ErrorState, Loading, SkeletonRows } from '@/components/ui/StateViews';
 import { TableRegion, Td, Th } from '@/components/ui/Table';
 import type { SentimentBucket } from '@/domain/marketExtras';
+import { useUiLang } from '@/features/apex/useUiLang';
 import { tr } from '@/lib/i18n';
 import { useResource } from '@/hooks/useResource';
 import { formatDateTime, formatNumber, formatRelative, MISSING } from '@/lib/format';
@@ -35,15 +36,66 @@ function Counts({ b }: { b: SentimentBucket }) {
   );
 }
 
+function SentimentGauge({ bucket, title, lang }: { bucket: SentimentBucket; title: string; lang: 'ar' | 'en' }) {
+  const ar = lang === 'ar';
+  if (bucket.articles <= 0) return null;
+  const posPct = Math.round((bucket.positive / bucket.articles) * 100);
+  const neuPct = Math.round((bucket.neutral / bucket.articles) * 100);
+  const negPct = Math.max(0, 100 - posPct - neuPct);
+  const mood =
+    posPct >= negPct + 12
+      ? { tone: 'up' as const, label: ar ? 'مزاج إيجابي للذهب' : 'Positive tone' }
+      : negPct >= posPct + 12
+        ? { tone: 'down' as const, label: ar ? 'مزاج سلبي للذهب' : 'Negative tone' }
+        : { tone: 'neutral' as const, label: ar ? 'مزاج محايد / متوازن' : 'Neutral / balanced tone' };
+
+  return (
+    <div dir={ar ? 'rtl' : 'ltr'} className="flex flex-col gap-2 border-b border-line bg-inset/40 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="font-semibold text-fg">{title}</span>
+        <Badge tone={mood.tone}>{mood.label}</Badge>
+      </div>
+      <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-surface" role="img" aria-label={`${posPct}% positive, ${neuPct}% neutral, ${negPct}% negative`}>
+        {posPct > 0 && <div className="bg-up transition-all" style={{ width: `${posPct}%` }} />}
+        {neuPct > 0 && <div className="bg-fg-3/35 transition-all" style={{ width: `${neuPct}%` }} />}
+        {negPct > 0 && <div className="bg-down transition-all" style={{ width: `${negPct}%` }} />}
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fg-2">
+        <span className="text-up">
+          {ar ? 'إيجابي' : 'Positive'}: <strong className="num">{posPct}%</strong> ({bucket.positive})
+        </span>
+        <span className="text-fg-3">
+          {ar ? 'محايد' : 'Neutral'}: <strong className="num">{neuPct}%</strong> ({bucket.neutral})
+        </span>
+        <span className="text-down">
+          {ar ? 'سلبي' : 'Negative'}: <strong className="num">{negPct}%</strong> ({bucket.negative})
+        </span>
+      </div>
+    </div>
+  );
+}
+
 /**
- * Backend news sentiment per instrument (GET /news/sentiment): counts of the
- * labels the backend's language model gave each article in the window, and
- * the mean score (−1 … +1). An automated reading of headlines, not advice.
+ * Backend news sentiment per instrument (GET /news/sentiment): visual gauge + counts
+ * from the FinBERT classifier. An automated reading of headlines, not advice.
  */
 export function NewsSentimentPanel() {
   const services = useServices();
+  const [lang] = useUiLang();
+  const ar = lang === 'ar';
   const [win, setWin] = useState<SentimentWindow>('24h');
   const res = useResource(`news-sentiment:${win}`, (signal) => services.marketContext.sentiment(win, null, { signal }));
+  const goldBucket = res.data?.instruments.find((i) => i.symbol.replace('/', '').toUpperCase() === 'XAUUSD');
+  const gaugeBucket = goldBucket && goldBucket.articles > 0 ? goldBucket : res.data?.overall;
+  const gaugeTitle =
+    goldBucket && goldBucket.articles > 0
+      ? ar
+        ? 'المزاج الإخباري العام للذهب (XAU/USD)'
+        : 'Overall Gold (XAU/USD) news sentiment'
+      : ar
+        ? 'المزاج الإخباري العام لكل الأخبار'
+        : 'Overall market news sentiment';
+
   return (
     <Panel
       title={tr('News sentiment')}
@@ -58,30 +110,33 @@ export function NewsSentimentPanel() {
       ) : res.status === 'error' && !res.data ? (
         <ErrorState error={res.error} onRetry={res.reload} compact />
       ) : res.data ? (
-        <TableRegion label={tr('News sentiment by instrument')}>
-          <thead>
-            <tr>
-              <Th>{tr('Instrument')}</Th>
-              <Th numeric>{tr('Articles')}</Th>
-              <Th numeric>{tr('Positive')}</Th>
-              <Th numeric>{tr('Neutral')}</Th>
-              <Th numeric>{tr('Negative')}</Th>
-              <Th numeric>{tr('Mean score')}</Th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <Td className="font-medium">{tr('All news')}</Td>
-              <Counts b={res.data.overall} />
-            </tr>
-            {res.data.instruments.map((i) => (
-              <tr key={i.instrumentId}>
-                <Td>{i.symbol}</Td>
-                <Counts b={i} />
+        <>
+          {gaugeBucket && <SentimentGauge bucket={gaugeBucket} title={gaugeTitle} lang={lang} />}
+          <TableRegion label={tr('News sentiment by instrument')}>
+            <thead>
+              <tr>
+                <Th>{tr('Instrument')}</Th>
+                <Th numeric>{tr('Articles')}</Th>
+                <Th numeric>{tr('Positive')}</Th>
+                <Th numeric>{tr('Neutral')}</Th>
+                <Th numeric>{tr('Negative')}</Th>
+                <Th numeric>{tr('Mean score')}</Th>
               </tr>
-            ))}
-          </tbody>
-        </TableRegion>
+            </thead>
+            <tbody>
+              <tr>
+                <Td className="font-medium">{tr('All news')}</Td>
+                <Counts b={res.data.overall} />
+              </tr>
+              {res.data.instruments.map((i) => (
+                <tr key={i.instrumentId}>
+                  <Td>{i.symbol}</Td>
+                  <Counts b={i} />
+                </tr>
+              ))}
+            </tbody>
+          </TableRegion>
+        </>
       ) : null}
     </Panel>
   );
