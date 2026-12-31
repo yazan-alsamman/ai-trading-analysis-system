@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/data/network_status.dart';
 import '../../../core/data/sha256.dart';
 import '../../../core/database/user_cache_guard.dart';
+import '../../../core/platform/single_pick.dart';
 import '../../../providers/locale_provider.dart';
 import '../../markets/data/instrument_resolver.dart';
 import '../data/assistant_repository.dart';
@@ -102,7 +103,8 @@ class AssistantViewModel extends Notifier<AssistantState> {
   var _generation = 0;
   var _chartGeneration = 0;
   var _seq = 0;
-  var _picking = false;
+  /// FINAL-PICKER: اختيار واحد بنفس الوقت، وما بيعلق لو المنتقي ضاع
+  final _pick = SinglePick();
 
   /// Y2: مؤقّت "Still analysing" + قطع طلب التحليل + وقت / بايتات المحاولة
   /// (لـ "Check result")
@@ -118,6 +120,7 @@ class AssistantViewModel extends Notifier<AssistantState> {
     ref.onDispose(() {
       _slowTimer?.cancel();
       _chartCancel?.cancel();
+      _pick.dispose();
     });
     return const AssistantState();
   }
@@ -280,31 +283,32 @@ class AssistantViewModel extends Notifier<AssistantState> {
   /// اختيار صورة → معاينة (مع سبب الرفض إذا في، قبل أي إرسال).
   /// false = الاختيار فشل (الشاشة بتقول "ما انفتحت الصورة").
   Future<bool> pickChart(ChartImageSource source) async {
-    if (state.analyzing || _picking) return true;
-    _picking = true;
+    if (state.analyzing || _pick.busy) return true;
+    final ChartPick? pick;
     try {
-      final pick = await ref.read(chartImagePickerProvider).pick(source);
-      switch (pick) {
-        case ChartPickCancelled():
-          return true;
-        case ChartPickFailed():
-          return false;
-        case ChartPicked(:final path, :final bytes, :final sizeBytes):
-          if (state.analyzing) return true;
-          state = state.copyWith(
-            draft: () => ChartDraft(
-              path: path,
-              bytes: bytes,
-              sizeBytes: sizeBytes,
-              problem: validateChartImage(sizeBytes: sizeBytes, bytes: bytes),
-            ),
-            chartStatus: ChartStatus.idle,
-            chartFailure: () => null,
-          );
-          return true;
-      }
-    } finally {
-      _picking = false;
+      pick = await _pick.run(() => ref.read(chartImagePickerProvider).pick(source));
+    } on PickerAlreadyActive {
+      return false;
+    }
+    switch (pick) {
+      // null = المنتقي ضاع بعد رجوع التطبيق (الحالة رجعت جاهزة)
+      case null || ChartPickCancelled():
+        return true;
+      case ChartPickFailed():
+        return false;
+      case ChartPicked(:final path, :final bytes, :final sizeBytes):
+        if (state.analyzing) return true;
+        state = state.copyWith(
+          draft: () => ChartDraft(
+            path: path,
+            bytes: bytes,
+            sizeBytes: sizeBytes,
+            problem: validateChartImage(sizeBytes: sizeBytes, bytes: bytes),
+          ),
+          chartStatus: ChartStatus.idle,
+          chartFailure: () => null,
+        );
+        return true;
     }
   }
 

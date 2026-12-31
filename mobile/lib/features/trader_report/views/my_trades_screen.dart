@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/app_navigator.dart';
 import '../../../core/format/unit_text.dart';
+import '../../../core/platform/single_pick.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
@@ -29,21 +30,44 @@ class MyTradesScreen extends ConsumerStatefulWidget {
 class _MyTradesScreenState extends ConsumerState<MyTradesScreen> {
   bool _picking = false;
 
-  /// اختيار → فحص → تأكيد → شاشة التحليل. "اختر ملفًا آخر" من شاشة الخطأ بيرجع هون.
+  /// FINAL-PICKER: نقرة تانية وهو شغّال = مهملة؛ already_active أو منتقي ضايع
+  /// (مثلًا قفل التطبيقات قطعه) = الزر بيرجع جاهز لمحاولة جديدة
+  final _pick = SinglePick();
+
+  @override
+  void dispose() {
+    _pick.dispose();
+    super.dispose();
+  }
+
+  /// اختيار → فحص → تأكيد → شاشة التحليل. "اختيار ملف آخر" من شاشة الخطأ بيرجع هون.
   Future<void> _analyseNew() async {
-    if (_picking) return;
+    if (_picking || _pick.busy) return;
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _picking = true);
     ReportUpload? upload;
     try {
-      upload = await ref.read(reportFilePickerProvider).pick();
+      upload = await _pick.run(
+        () => ref.read(reportFilePickerProvider).pick(),
+        onLate: (late) {
+          if (mounted && !_picking) _confirmAndAnalyse(late);
+        },
+      );
+    } on PickerAlreadyActive {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.pickerInterrupted)));
     } on ReportFileException catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(fileProblemText(l10n, e.problem))));
+    } on Object {
+      messenger.showSnackBar(SnackBar(content: Text(fileProblemText(l10n, ReportFileProblem.unreadable))));
     } finally {
       if (mounted) setState(() => _picking = false);
     }
     if (upload == null || !mounted) return;
+    await _confirmAndAnalyse(upload);
+  }
+
+  Future<void> _confirmAndAnalyse(ReportUpload upload) async {
     if (!await showConfirmUploadSheet(context, upload) || !mounted) return;
     ref.read(pendingReportUploadProvider.notifier).state = upload;
     final again = await context.pushTraderAnalysis();

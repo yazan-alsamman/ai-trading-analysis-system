@@ -336,6 +336,7 @@ class AppLocalizations {
       'directionDown': 'Down',
       'directionFlat': 'Unchanged',
       'tryAgain': 'Try again',
+      'pickerInterrupted': 'The last file or photo picker didn’t finish. Please try again.',
       'somethingWentWrong': 'Something went wrong',
       'loading': 'Loading',
       'showPassword': 'Show password',
@@ -3283,6 +3284,7 @@ class AppLocalizations {
       'directionDown': 'هبوط',
       'directionFlat': 'دون تغيير',
       'tryAgain': 'إعادة المحاولة',
+      'pickerInterrupted': 'لم يكتمل اختيار الملف أو الصورة في المرة السابقة. يُرجى المحاولة مجددًا.',
       'somethingWentWrong': 'حدث خطأ ما',
       'loading': 'جارٍ التحميل',
       'showPassword': 'إظهار كلمة المرور',
@@ -6348,6 +6350,7 @@ class AppLocalizations {
   String get directionDown => _v('directionDown');
   String get directionFlat => _v('directionFlat');
   String get tryAgain => _v('tryAgain');
+  String get pickerInterrupted => _v('pickerInterrupted');
   String get somethingWentWrong => _v('somethingWentWrong');
   String get loading => _v('loading');
   String get showPassword => _v('showPassword');

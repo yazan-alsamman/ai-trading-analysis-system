@@ -2,7 +2,10 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/platform/single_pick.dart';
 
 // ═══════════════════════════════════════════════════════════
 // ملف تقرير MT5 قبل الرفع: الاختيار والفحص
@@ -114,6 +117,10 @@ final class DeviceReportFilePicker implements ReportFilePicker {
         withData: kIsWeb,
         allowMultiple: false,
       );
+    } on PlatformException catch (e) {
+      // FINAL-PICKER: SinglePick بيحوّلها لـ PickerAlreadyActive (رسالة + محاولة جديدة)
+      if (isPickerAlreadyActive(e)) rethrow;
+      throw const ReportFileException(ReportFileProblem.unreadable);
     } on Object {
       throw const ReportFileException(ReportFileProblem.unreadable);
     }

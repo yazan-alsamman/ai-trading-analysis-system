@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../core/network/token_store.dart';
+import '../core/platform/single_pick.dart';
 import '../features/auth/data/auth_api.dart';
 import '../features/auth/data/session_store.dart';
 import '../models/user_model.dart';
@@ -55,6 +56,7 @@ final class AuthController extends ChangeNotifier {
 
   /// أداة اختيار الصور (لصورة البروفايل)
   final ImagePicker _picker;
+  final _avatarPick = SinglePick();
 
   /// الجلسة المحفوظة على الجهاز - null = بالذاكرة بس (بدون حفظ)
   final SessionStore? _sessionStore;
@@ -237,9 +239,12 @@ final class AuthController extends ChangeNotifier {
 
   /// صورة البروفايل: على الجهاز بس (ما في API للصورة)
   Future<void> pickAvatar({required ImageSource source}) async {
-    if (_currentUser == null) return;
+    if (_currentUser == null || _avatarPick.busy) return;
     try {
-      final picked = await _picker.pickImage(source: source, maxWidth: 512, maxHeight: 512, imageQuality: 85);
+      // FINAL-PICKER: نقرة تانية مهملة؛ already_active / منتقي ضايع ما بيعلّق الحالة
+      final picked = await _avatarPick.run(
+        () => _picker.pickImage(source: source, maxWidth: 512, maxHeight: 512, imageQuality: 85),
+      );
       if (picked == null) return;
       _currentUser = _currentUser!.copyWith(avatarUrl: picked.path);
       notifyListeners();
