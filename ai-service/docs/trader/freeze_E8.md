@@ -252,3 +252,23 @@ the 27 rows of this table.
 
 **Price-source manifest hash:** `584fc3b698190d16616c8e9c91cf0ee1d4132907070dd949e18ac650a314bb5c`. It is computed the same way as the others, over the 28
 rows of this table.
+
+### After the test: GOLD APEX dependencies (2026-12-29, recorded 2026-12-31)
+
+**This is not a trader-engine change.** The five manifests above stay as they were, and every
+served file still matches the price-source manifest.
+
+- **What:** commit `9c88a949` (GOLD APEX v5.06, Fadi Elias, 2026-12-29) added `lightgbm>=4.5`
+  and `httpx>=0.27` to ai-service's core dependencies, and a `libgomp1` install to its
+  Dockerfile. They serve the separate `/v1/apex/*` routes.
+- **Effect on the trader engine:** none. No file under `app/trader/` changed after PR #150. The
+  trader run-time path still imports neither LightGBM nor scikit-learn (tested). Run from the
+  freeze commit `6e7f8b8` and from `main` at `bd6f6618` on the committed scenario reports
+  (`tests/trader/fixtures/mt5_reports`, 10 files), with synthetic candles through each report's
+  own fill prices, the reports were identical in every field apart from the narrative and the
+  version labels: scores, grade, band, sub-scores, type probabilities, detectors, weak points
+  and what-ifs. Without prices the freeze commit scores the reports and `main` withholds the
+  scores, which is the E8a2 guard above.
+- **The guard:** `test_core_dependencies_and_dockerfile_are_as_before_e4a` now expects the
+  dependencies from before step E4a plus exactly these two, and the Dockerfile from before step
+  E4a plus exactly the `libgomp1` block. Any other change still fails it.
