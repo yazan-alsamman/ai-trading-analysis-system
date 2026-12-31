@@ -83,10 +83,10 @@ docker compose exec backend curl -fsS http://ai-service:8001/v1/apex/health
 
 ## 4. Create the Admin `apex:write` API Key for the Windows VPS
 
-Log in as an Admin user (Web UI or API) and issue a dedicated API key with scope `apex:write`:
+Log in as an Admin user (Web UI at `https://triad.blog/settings#api-keys` -> **New key**, or via API) and issue a dedicated API key with scope `apex:write`:
 
 ```bash
-curl -X POST https://triad.blog/api/v1/api-keys \
+curl -X POST https://triad.blog/api/v1/me/api-keys \
   -H "Authorization: Bearer <ADMIN_JWT>" \
   -H "Content-Type: application/json" \
   -d '{"name": "windows-vps-apex-v506", "scopes": ["apex:write"]}'
@@ -104,9 +104,9 @@ Save the returned `key` value once — it is placed into `ai-service\apex_vps\.e
 
 ```powershell
 cd C:\apex-live\ai-service
-python -m venv .venv
-.\.venv\Scripts\pip.exe install --upgrade pip
-.\.venv\Scripts\pip.exe install -e . MetaTrader5
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -e . MetaTrader5
 ```
 
 3. Copy `ai-service\apex_vps\.env.example` to `ai-service\apex_vps\.env` and fill in:

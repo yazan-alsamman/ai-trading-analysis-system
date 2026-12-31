@@ -75,19 +75,19 @@ if (-not (Test-Path $Mt5TerminalPath)) {
 
 # 3. Prompt securely for apex:write API key if not supplied via parameter
 if ([string]::IsNullOrWhiteSpace($ApiKey)) {
-    $ApiKey = Read-Host "Enter your Admin 'apex:write' API Key (from POST $BackendUrl/api/v1/api-keys)"
+    $ApiKey = Read-Host "Enter your Admin 'apex:write' API Key (from $BackendUrl/settings#api-keys or POST $BackendUrl/api/v1/me/api-keys)"
 }
 $ApiKey = $ApiKey.Trim()
 if ([string]::IsNullOrWhiteSpace($ApiKey)) {
     Write-Error "APEX_API_KEY cannot be empty."
 }
 
-# 4. Find Python 3.12+
+# 4. Find Python 3.12+ (matches ai-service/pyproject.toml requires-python >=3.12)
 $pyCmd = $null
-foreach ($cand in @("py -3.12", "python", "py -3.13", "py -3.11")) {
+foreach ($cand in @("py -3.12", "python", "py -3.13")) {
     try {
         $ver = Invoke-Expression "$cand --version" 2>$null
-        if ($ver -match "Python 3\.(12|13|11)") {
+        if ($ver -match "Python 3\.(12|13)") {
             $pyCmd = $cand
             Write-Host "[OK] Using $ver ($cand)" -ForegroundColor Green
             break
@@ -95,7 +95,7 @@ foreach ($cand in @("py -3.12", "python", "py -3.13", "py -3.11")) {
     } catch {}
 }
 if (-not $pyCmd) {
-    Write-Error "Python 3.11+ not found. Install Python 3.12 (64-bit) from python.org first."
+    Write-Error "Python 3.12+ not found. Install Python 3.12 (64-bit) from python.org first (side-by-side with 3.11 is fine)."
 }
 
 # 5. Create/Update virtual environment & install dependencies
@@ -108,8 +108,8 @@ try {
         Invoke-Expression "$pyCmd -m venv .venv"
     }
     Write-Host "[STEP] Installing ai-service + MetaTrader5 read-only bridge ..." -ForegroundColor Yellow
-    & $venvPip install --upgrade pip
-    & $venvPip install -e . MetaTrader5
+    & $venvPy -m pip install --upgrade pip
+    & $venvPy -m pip install -e . MetaTrader5
 
     # 6. Write apex_vps\.env cleanly (no quotes around paths so start_apex_vps.bat parses cleanly!)
     $outboxDir = Split-Path -Parent $OutboxPath

@@ -15,6 +15,7 @@ Verifies:
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -450,6 +451,10 @@ def test_vps_lifecycle_watcher_outbox_and_mock_runner(tmp_path: Path) -> None:
     status_seq = [500, 422, 200]
 
     def _handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        # Backend ApexPushRequest uses extra="forbid" with only the "events" top-level field
+        assert set(body.keys()) == {"events"}
+        assert body["events"][0]["schema"] == "apex-push/1.0"
         calls.append({"url": str(request.url), "key": request.headers.get("X-API-Key")})
         code = status_seq.pop(0)
         return httpx.Response(code, json={"ok": code == 200})
