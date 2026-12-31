@@ -96,6 +96,8 @@ class MyStrategiesSection extends ConsumerWidget {
           expand: true,
           onPressed: offline || full ? null : () => context.pushCustomStrategyEditor(),
         ),
+        const SizedBox(height: AppSpacing.sm),
+        const CommunityStrategiesEntry(),
       ];
     } else if (mine.hasError && !mine.isLoading) {
       final error = mine.error;
@@ -117,6 +119,42 @@ class MyStrategiesSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [LabSectionTitle(l10n.myStrategies), ...children],
+    );
+  }
+}
+
+/// Prompt 15: المدخل الوحيد لـ «استراتيجيات المجتمع» (صف تحت «إنشاء استراتيجية»)
+class CommunityStrategiesEntry extends StatelessWidget {
+  const CommunityStrategiesEntry({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final c = context.colors;
+    final text = context.textTheme;
+    return AppCard(
+      onTap: () => context.pushCommunityStrategies(),
+      semanticLabel: '${l10n.communityStrategies}. ${l10n.communityEntryBody}',
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      child: ExcludeSemantics(
+        child: Row(
+          children: [
+            Icon(Icons.groups_outlined, color: c.accent, size: AppSizes.iconLg),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.communityStrategies, style: text.titleSmall),
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text(l10n.communityEntryBody, style: text.bodySmall!.copyWith(color: c.fg2)),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: c.fg3, size: AppSizes.iconLg),
+          ],
+        ),
+      ),
     );
   }
 }

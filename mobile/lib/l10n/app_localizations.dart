@@ -2810,6 +2810,33 @@ class AppLocalizations {
       'sdErrBusy': 'The checker is busy right now. Please try again in a moment.',
       'sdErrServer': 'Something went wrong on the server. Please try again.',
       'sdErrGeneric': 'The signal couldn’t be checked. Please try again.',
+      'communityStrategies': 'Community strategies',
+      'communityEntryBody': 'Browse strategies other users share and copy one to your list.',
+      'communityIntro': 'Rules shared by analysts and experts. Copying one adds a private copy to My strategies.',
+      'communityCopy': 'Copy to my strategies',
+      'communityCopying': 'Copying…',
+      'communityCopied': 'Strategy copied to your strategies',
+      'communityOpen': 'Open',
+      'communityLimitReached': 'You’ve reached the maximum number of strategies',
+      'communityAuthor': 'By {name}',
+      'communityComposite': 'Combined strategy ({count} members)',
+      'communityRulesUnavailable': 'The rules summary isn’t available.',
+      'communityEmptyTitle': 'No community strategies yet',
+      'communityEmptyBody': 'Strategies appear here once analysts and experts share them.',
+      'communityLoadError': 'Couldn’t load community strategies.',
+      'communityLoadMoreError': 'Couldn’t load more strategies.',
+      'communityOffline': 'Community strategies will load when you’re back online.',
+      'communityUnavailableTitle': 'Temporarily unavailable',
+      'communityUnavailableBody': 'Community strategies are paused for a moment. Please try again shortly.',
+      'communityGone': 'This strategy is no longer shared.',
+      'communityCopyNeedsConnection': 'Copying needs a connection.',
+      'communityUpdated': 'Updated {time}',
+      'ruleValidating': 'Checking on the server…',
+      'ruleServerUnreachable': 'Couldn’t check on the server; the local check was used.',
+      'ruleServerInvalid': 'The server check found problems. Fix the highlighted fields to save.',
+      'ruleShareCommunity': 'Share with the community',
+      'ruleShareCommunityNote': 'Other users can see and copy this strategy.',
+      'ruleShareFailed': 'The strategy was saved, but the sharing setting couldn’t be updated.',
     },
     'ar': {
       // Common
@@ -5577,6 +5604,33 @@ class AppLocalizations {
       'sdErrBusy': 'خدمة الفحص مشغولة الآن. يُرجى المحاولة بعد قليل.',
       'sdErrServer': 'حدث خطأ في الخادم. يُرجى إعادة المحاولة.',
       'sdErrGeneric': 'تعذّر فحص التوصية. يُرجى إعادة المحاولة.',
+      'communityStrategies': 'استراتيجيات المجتمع',
+      'communityEntryBody': 'استعراض الاستراتيجيات التي يشاركها مستخدمون آخرون ونسخها إلى قائمتك.',
+      'communityIntro': 'قواعد يشاركها المحللون والخبراء. يضيف النسخ نسخةً خاصة إلى «استراتيجياتي».',
+      'communityCopy': 'نسخ إلى استراتيجياتي',
+      'communityCopying': 'جارٍ النسخ…',
+      'communityCopied': 'تم نسخ الاستراتيجية إلى استراتيجياتك',
+      'communityOpen': 'فتح',
+      'communityLimitReached': 'تم بلوغ الحد الأقصى لعدد الاستراتيجيات',
+      'communityAuthor': 'من {name}',
+      'communityComposite': 'استراتيجية مركّبة (عدد الأعضاء: {count})',
+      'communityRulesUnavailable': 'ملخّص القواعد غير متاح.',
+      'communityEmptyTitle': 'لا توجد استراتيجيات مشتركة بعد',
+      'communityEmptyBody': 'تظهر الاستراتيجيات هنا عند مشاركتها من المحللين والخبراء.',
+      'communityLoadError': 'تعذّر تحميل استراتيجيات المجتمع.',
+      'communityLoadMoreError': 'تعذّر تحميل مزيد من الاستراتيجيات.',
+      'communityOffline': 'ستُحمَّل استراتيجيات المجتمع عند عودة الاتصال.',
+      'communityUnavailableTitle': 'غير متاح مؤقتًا',
+      'communityUnavailableBody': 'استراتيجيات المجتمع متوقفة مؤقتًا. يُرجى المحاولة بعد قليل.',
+      'communityGone': 'لم تعد هذه الاستراتيجية مشتركة.',
+      'communityCopyNeedsConnection': 'يتطلّب النسخ اتصالًا بالإنترنت.',
+      'communityUpdated': 'آخر تحديث {time}',
+      'ruleValidating': 'جارٍ التحقق على الخادم…',
+      'ruleServerUnreachable': 'تعذّر التحقق على الخادم، تم الاعتماد على الفحص المحلي',
+      'ruleServerInvalid': 'كشف التحقق على الخادم عن مشكلات. يُرجى تصحيح الحقول المظلّلة لإتاحة الحفظ.',
+      'ruleShareCommunity': 'مشاركة مع المجتمع',
+      'ruleShareCommunityNote': 'يمكن للمستخدمين الآخرين رؤية هذه الاستراتيجية ونسخها.',
+      'ruleShareFailed': 'تم حفظ الاستراتيجية، لكن تعذّر تحديث إعداد المشاركة.',
     },
   };
 
@@ -8251,6 +8305,34 @@ class AppLocalizations {
   String get sdErrBusy => _v('sdErrBusy');
   String get sdErrServer => _v('sdErrServer');
   String get sdErrGeneric => _v('sdErrGeneric');
+
+  String get communityStrategies => _v('communityStrategies');
+  String get communityEntryBody => _v('communityEntryBody');
+  String get communityIntro => _v('communityIntro');
+  String get communityCopy => _v('communityCopy');
+  String get communityCopying => _v('communityCopying');
+  String get communityCopied => _v('communityCopied');
+  String get communityOpen => _v('communityOpen');
+  String get communityLimitReached => _v('communityLimitReached');
+  String communityAuthor(String name) => _f('communityAuthor', {'name': name});
+  String communityComposite(String count) => _f('communityComposite', {'count': count});
+  String get communityRulesUnavailable => _v('communityRulesUnavailable');
+  String get communityEmptyTitle => _v('communityEmptyTitle');
+  String get communityEmptyBody => _v('communityEmptyBody');
+  String get communityLoadError => _v('communityLoadError');
+  String get communityLoadMoreError => _v('communityLoadMoreError');
+  String get communityOffline => _v('communityOffline');
+  String get communityUnavailableTitle => _v('communityUnavailableTitle');
+  String get communityUnavailableBody => _v('communityUnavailableBody');
+  String get communityGone => _v('communityGone');
+  String get communityCopyNeedsConnection => _v('communityCopyNeedsConnection');
+  String communityUpdated(String time) => _f('communityUpdated', {'time': time});
+  String get ruleValidating => _v('ruleValidating');
+  String get ruleServerUnreachable => _v('ruleServerUnreachable');
+  String get ruleServerInvalid => _v('ruleServerInvalid');
+  String get ruleShareCommunity => _v('ruleShareCommunity');
+  String get ruleShareCommunityNote => _v('ruleShareCommunityNote');
+  String get ruleShareFailed => _v('ruleShareFailed');
 
   /// MOBILE-TRADER-REPORT: نص مفتاح من محرّك تقرير المتداول (`tr.<مجموعة>.<مفتاح>`)
   /// مع متغيّراته؛ null = مفتاح مش معروف (المتّصل بيعرض نص عام، ولا مرة المفتاح).

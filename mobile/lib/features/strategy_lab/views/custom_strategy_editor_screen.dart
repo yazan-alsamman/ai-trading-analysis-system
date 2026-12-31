@@ -11,6 +11,8 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/feedback_states.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../models/user_model.dart';
+import '../../auth/auth_state.dart';
 import '../data/custom_strategies_repository.dart';
 import '../models/custom_strategy_models.dart';
 import '../view_models/custom_strategies_providers.dart';
@@ -21,8 +23,10 @@ import '../widgets/strategy_lab_widgets.dart';
 
 /// R7d: إنشاء / تعديل استراتيجية (باني القواعد). من فوق لتحت: الملخّص، الاسم،
 /// النوع، الإشارات (شراء / بيع / كلاهما)، ولكل جهة: و / أو + الشروط (جملة لكل
-/// شرط، تعديل / نقل / إزالة). الحفظ = `POST` أو `PUT` (بالنسخة)؛ 422 = الخطأ
-/// تحت الحقل نفسه. رجوع بتغييرات = "تجاهل التغييرات؟".
+/// شرط، تعديل / نقل / إزالة). الحفظ: الفحص المحلي أولًا، ثم `/validate` (Prompt
+/// 15: كل خطأ بمساره تحت الشرط / الحقل، والحفظ معطّل لحد ما يتغيّر التعريف
+/// المرفوض؛ الخادم ما بيرد = الفحص المحلي بس مع سطر)، ثم `POST` أو `PUT`
+/// (بالنسخة)؛ 422 = الخطأ تحت الحقل نفسه. رجوع بتغييرات = "تجاهل التغييرات؟".
 class CustomStrategyEditorScreen extends ConsumerStatefulWidget {
   const CustomStrategyEditorScreen({super.key, this.strategyId});
 
@@ -33,7 +37,10 @@ class CustomStrategyEditorScreen extends ConsumerStatefulWidget {
   ConsumerState<CustomStrategyEditorScreen> createState() => _CustomStrategyEditorScreenState();
 }
 
-enum _Banner { fixErrors, conflict, limit, offline, failed }
+enum _Banner { fixErrors, serverInvalid, conflict, limit, offline, failed }
+
+/// الأدوار يلي بيقدر الخادم ينشر استراتيجياتها (`PUBLISH_ROLES`؛ المتداول = 403)
+bool canPublishStrategies(UserRole? role) => role == UserRole.analyst || role == UserRole.expert || role == UserRole.admin;
 
 class _CustomStrategyEditorScreenState extends ConsumerState<CustomStrategyEditorScreen> {
   final TextEditingController _name = TextEditingController();
@@ -46,6 +53,15 @@ class _CustomStrategyEditorScreenState extends ConsumerState<CustomStrategyEdito
   List<RuleCondition> _sell = const [];
   String _strength = 'fixed';
   int? _version;
+
+  /// Prompt 15: `private` | `public` (افتراضي الخادم: خاصة)
+  String _visibility = kVisibilityPrivate;
+  String _initialVisibility = kVisibilityPrivate;
+
+  /// `/validate`: ماشي، آخر تعريف رفضه الخادم وأخطاؤه
+  bool _validating = false;
+  BuilderDefinition? _rejected;
+  Map<String, RuleFieldError> _serverErrors = const {};
 
   /// الحالة يلي انحفظت / انحمّلت (للمقارنة: في تغييرات؟)
   String _initialName = '';
@@ -71,7 +87,11 @@ class _CustomStrategyEditorScreenState extends ConsumerState<CustomStrategyEdito
         strength: _strength,
       );
 
-  bool get _dirty => _name.text.trim() != _initialName.trim() || _definition != _initial;
+  bool get _dirty =>
+      _name.text.trim() != _initialName.trim() || _definition != _initial || _visibility != _initialVisibility;
+
+  /// الخادم رفض هالتعريف بالذات = الحفظ معطّل لحد ما يتغيّر
+  bool get _serverRejected => _rejected != null && _rejected == _definition;
 
   @override
   void initState() {
@@ -121,6 +141,10 @@ class _CustomStrategyEditorScreenState extends ConsumerState<CustomStrategyEdito
       _version = detail.summary.version;
       _name.text = detail.summary.name;
       _initialName = detail.summary.name;
+      _visibility = detail.summary.visibility;
+      _initialVisibility = detail.summary.visibility;
+      _rejected = null;
+      _serverErrors = const {};
       if (d == null || !d.editable) {
         _notEditable = true;
         return;
@@ -148,6 +172,11 @@ class _CustomStrategyEditorScreenState extends ConsumerState<CustomStrategyEdito
     final catalog = ref.read(builderCatalogProvider).valueOrNull;
     if (catalog == null) return;
     _errors = validateCustomStrategy(name: _name.text, definition: _definition, catalog: catalog, takenNames: _takenNames);
+    if (_serverRejected) {
+      _errors = {..._serverErrors, ..._errors};
+    } else if (_banner == _Banner.serverInvalid) {
+      _banner = null;
+    }
     if (_errors.isEmpty && _banner == _Banner.fixErrors) _banner = null;
   }
 
@@ -201,7 +230,7 @@ class _CustomStrategyEditorScreenState extends ConsumerState<CustomStrategyEdito
 
   Future<void> _save() async {
     final catalog = ref.read(builderCatalogProvider).valueOrNull;
-    if (catalog == null || _saving) return;
+    if (catalog == null || _saving || _validating) return;
     setState(() {
       _submitted = true;
       _revalidate();
@@ -212,27 +241,72 @@ class _CustomStrategyEditorScreenState extends ConsumerState<CustomStrategyEdito
       setState(() => _banner = _Banner.offline);
       return;
     }
-    setState(() => _saving = true);
     final notifier = ref.read(myStrategiesProvider.notifier);
     final repo = ref.read(customStrategiesRepositoryProvider);
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final definition = _definition;
+
+    // ── التحقق على الخادم (Prompt 15) ──
+    setState(() {
+      _validating = true;
+      _banner = null;
+    });
+    var unreachable = false;
+    try {
+      final result = await repo.validate(definition, id: widget.strategyId);
+      if (!mounted) return;
+      if (!result.valid) {
+        setState(() {
+          _serverErrors = placeValidationErrors(result.errors, definition);
+          _rejected = definition;
+          _errors = {..._serverErrors, ..._errors};
+          _banner = _Banner.serverInvalid;
+        });
+        return;
+      }
+    } catch (error) {
+      if (!mounted) return;
+      if (!isValidationUnreachable(error)) {
+        setState(() => _onSaveError(error));
+        return;
+      }
+      unreachable = true;
+    } finally {
+      if (mounted) setState(() => _validating = false);
+    }
+
+    setState(() => _saving = true);
     try {
       // حذف مأجّل لسّا بينعدّ عالخادم: بيتبعت أول (الحد)
       await notifier.commitPendingRemovals();
       final name = _name.text.trim();
-      final saved = _isNew
-          ? await repo.create(name: name, definition: _definition)
-          : await repo.replace(widget.strategyId!, version: _version ?? 1, name: name, definition: _definition);
+      final publish = _visibility == kVisibilityPublic;
+      var saved = _isNew
+          ? await repo.create(name: name, definition: definition, visibility: publish ? kVisibilityPublic : null)
+          : await repo.replace(widget.strategyId!, version: _version ?? 1, name: name, definition: definition);
+      var shareFailed = false;
+      if (!_isNew && _visibility != saved.summary.visibility) {
+        try {
+          saved = await repo.setVisibility(saved.summary.id, _visibility);
+        } catch (_) {
+          shareFailed = true;
+        }
+      }
       if (!mounted) return;
       notifier.upsert(saved.summary);
       // جديدة = بتصير المختارة بالمختبر (إشارتها + Run فورًا)
       if (_isNew) ref.read(strategyLabSettingsProvider.notifier).selectStrategy(saved.summary.key);
       _initialName = name;
-      _initial = _definition;
+      _initial = definition;
+      _initialVisibility = _visibility;
+      final message = [
+        if (shareFailed) l10n.ruleShareFailed else l10n.myStrategySaved,
+        if (unreachable) l10n.ruleServerUnreachable,
+      ].join('\n');
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.myStrategySaved)));
+        ..showSnackBar(SnackBar(content: Text(message)));
       Navigator.of(context).pop(saved.summary);
     } catch (error) {
       if (!mounted) return;
@@ -313,6 +387,7 @@ class _CustomStrategyEditorScreenState extends ConsumerState<CustomStrategyEdito
         if (await _confirmDiscard() && context.mounted) {
           _initialName = _name.text;
           _initial = _definition;
+          _initialVisibility = _visibility;
           Navigator.of(context).pop();
         }
       },
@@ -439,6 +514,20 @@ class _CustomStrategyEditorScreenState extends ConsumerState<CustomStrategyEdito
         if (_sides.hasBuy) _side(context, catalog, buy: true),
         if (_sides.hasSell) _side(context, catalog, buy: false),
         if (globalError != null) _ErrorLine(ruleErrorText(l10n, globalError)),
+        // ── المشاركة (Prompt 15): بس للأدوار يلي بتقدر تنشر، أو إذا هي عامة أصلًا ──
+        if (canPublishStrategies(ref.watch(currentUserRoleProvider)) || _initialVisibility == kVisibilityPublic) ...[
+          const SizedBox(height: AppSpacing.md),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            secondary: Icon(Icons.groups_outlined, color: c.fg2),
+            title: Text(l10n.ruleShareCommunity),
+            subtitle: Text(l10n.ruleShareCommunityNote),
+            value: _visibility == kVisibilityPublic,
+            onChanged: _saving || _validating
+                ? null
+                : (on) => setState(() => _visibility = on ? kVisibilityPublic : kVisibilityPrivate),
+          ),
+        ],
         const SizedBox(height: AppSpacing.lg),
         if (_bannerFor(l10n) case final message?)
           Padding(
@@ -463,12 +552,17 @@ class _CustomStrategyEditorScreenState extends ConsumerState<CustomStrategyEdito
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: Text(l10n.ruleEditorOffline, style: text.bodySmall),
           ),
+        if (_validating)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Semantics(liveRegion: true, child: Text(l10n.ruleValidating, style: text.bodySmall)),
+          ),
         AppButton(
           label: l10n.ruleSave,
           icon: Icons.check_rounded,
           expand: true,
-          loading: _saving,
-          onPressed: offline || _saving ? null : _save,
+          loading: _saving || _validating,
+          onPressed: offline || _saving || _validating || _serverRejected ? null : _save,
         ),
       ],
     );
@@ -477,6 +571,7 @@ class _CustomStrategyEditorScreenState extends ConsumerState<CustomStrategyEdito
   String? _bannerFor(AppLocalizations l10n) => switch (_banner) {
         null => null,
         _Banner.fixErrors => l10n.ruleFixErrors,
+        _Banner.serverInvalid => l10n.ruleServerInvalid,
         _Banner.conflict => l10n.ruleVersionConflict,
         _Banner.limit => l10n.myStrategiesLimitReached('${ref.read(customStrategyLimitProvider)}'),
         _Banner.offline => l10n.ruleEditorOffline,

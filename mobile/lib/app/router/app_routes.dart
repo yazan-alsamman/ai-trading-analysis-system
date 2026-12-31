@@ -165,6 +165,9 @@ abstract final class AppRoutes {
   static const String customStrategyNew = '$strategyLab/custom/new';
   static String customStrategyEdit(String strategyId) => '$strategyLab/custom/${_segment(strategyId)}/edit';
 
+  /// Prompt 15: «استراتيجيات المجتمع» (المعرض العام)
+  static const String communityStrategies = '$strategyLab/community';
+
   /// MOBILE-07: «استراتيجياتي المفعّلة» و«إشارات استراتيجياتي» (`?signal=` = الإشارة
   /// من الإشعار، بتتميّز بالقائمة)
   static const String activeStrategies = '$strategyLab/active';
