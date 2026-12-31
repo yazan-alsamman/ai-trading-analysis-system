@@ -184,7 +184,7 @@ class ApexBackendPusher:
                 resp = self._http().post(
                     self.endpoint,
                     headers=headers,
-                    json={"schema": APEX_SCHEMA_VERSION, "events": batch},
+                    json={"events": batch},
                 )
             except Exception as exc:
                 self._consecutive_failures += 1
