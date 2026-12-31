@@ -1,0 +1,2 @@
+The five rule sub-scores (0-100) of the revenge and the disciplined persona accounts; the largest gaps are psychology and discipline.
+Two MT5 demo accounts traded by persona robots (revenge 23 Dec 2026, 40 trades; disciplined 24-31 Dec 2026, 26 trades), run locally in hybrid price mode; aggregates only.

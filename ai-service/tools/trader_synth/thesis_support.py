@@ -39,6 +39,7 @@ RESULTS = {
     "paired bootstrap": "Q2c_paired_bootstrap.json",
     "explanation offline check": "E6_offline.json",
     "explanation live run": "E6b_live.json",
+    "persona checks": "E8b_aggregates.json",
 }
 
 FIGURES = {
@@ -111,6 +112,7 @@ FIGURES = {
     "final test final score by type": ("E8", "final_score_by_archetype"),
     "final test detectors": ("E8", "detector_confusion"),
     "with and without prices": ("E8", "with_vs_without_prices"),
+    "persona sub-scores": ("E8b", "persona_sub_scores"),
     # calibration comparison and the fresh test
     "reliability, no calibration": ("Q2", "reliability_none"),
     "reliability, isotonic": ("Q2", "reliability_isotonic"),
