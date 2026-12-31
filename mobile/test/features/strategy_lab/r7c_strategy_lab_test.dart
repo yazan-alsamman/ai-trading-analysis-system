@@ -796,7 +796,7 @@ void main() {
             backtestJson(metrics: fullMetrics, equity: [(DateTime.utc(2026, 9, 14), 10000), (DateTime.utc(2026, 12, 1), 11230)]),
           ];
         await _pump(tester, AppRoutes.strategyLab, repo: repo, locale: locale, theme: theme, height: 9000);
-        await tester.tap(find.text(locale == 'ar' ? 'شغّل الاختبار' : 'Run backtest'));
+        await tester.tap(find.text(locale == 'ar' ? 'تشغيل الاختبار' : 'Run backtest'));
         await tester.pumpAndSettle();
         expect(find.byType(EquityCurve), findsOneWidget);
         expect(tester.takeException(), isNull);

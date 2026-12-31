@@ -362,9 +362,9 @@ void main() {
       // R9c: السعر الكبير كمان "دولار" (كان "9.99 USD")
       expect(find.text('${lri}9.99$pdi دولار / شهر'), findsOneWidget);
       expect(find.text('7 أيام مجانًا'), findsOneWidget);
-      expect(find.text('ابدأ التجربة المجانية (7 أيام)'), findsOneWidget);
+      expect(find.text('بدء التجربة المجانية (7 أيام)'), findsOneWidget);
       // R9b: بالنص الجاري (الزر) = "دولار"
-      expect(find.text('اشترك · ${lri}9.99$pdi دولار / شهر'), findsOneWidget);
+      expect(find.text('الاشتراك · ${lri}9.99$pdi دولار / شهر'), findsOneWidget);
       expect(find.textContaining('USD 9.99'), findsNothing);
     });
   });
@@ -460,7 +460,7 @@ void main() {
           expect(tester.takeException(), isNull);
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-          final trial = find.text(locale == 'en' ? 'Start 7-day free trial' : 'ابدأ التجربة المجانية (7 أيام)');
+          final trial = find.text(locale == 'en' ? 'Start 7-day free trial' : 'بدء التجربة المجانية (7 أيام)');
           await scrollTo(tester, trial);
           await tester.tap(trial);
           await tester.pumpAndSettle();

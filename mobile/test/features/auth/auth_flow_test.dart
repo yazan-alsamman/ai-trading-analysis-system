@@ -231,7 +231,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, -3000));
       await tester.pumpAndSettle();
-      expect(find.text('أدخل اسمك الكامل.'), findsOneWidget);
+      expect(find.text('يُرجى إدخال اسمك الكامل.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

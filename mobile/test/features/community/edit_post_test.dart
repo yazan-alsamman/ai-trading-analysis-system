@@ -311,7 +311,7 @@ void main() {
       await tester.tap(find.byTooltip('خيارات المنشور').first);
       await tester.pumpAndSettle();
       expect(find.text('تعديل'), findsOneWidget);
-      expect(find.text('احذف المنشور'), findsOneWidget);
+      expect(find.text('حذف المنشور'), findsOneWidget);
       await tester.tap(find.text('تعديل'));
       await tester.pumpAndSettle();
       expect(find.text('تعديل المنشور'), findsOneWidget);

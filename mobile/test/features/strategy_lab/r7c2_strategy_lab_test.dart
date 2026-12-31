@@ -454,7 +454,7 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
       }
       expect(find.text('بانتظار أن يبدأ الخادم هذا الاختبار…'), findsOneWidget);
-      expect(find.text('تابع الانتظار'), findsOneWidget);
+      expect(find.text('متابعة الانتظار'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

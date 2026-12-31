@@ -441,8 +441,8 @@ void main() {
           findsOneWidget,
         );
         expect(find.descendant(of: locked, matching: find.byIcon(Icons.mode_comment_outlined)), findsNothing);
-        expect(find.textContaining(en ? 'Subscribe' : 'اشترك'), findsNothing);
-        expect(find.descendant(of: locked, matching: find.text(en ? 'Read more' : 'اقرأ المزيد')), findsNothing);
+        expect(find.textContaining(en ? 'Subscribe' : 'الاشتراك'), findsNothing);
+        expect(find.descendant(of: locked, matching: find.text(en ? 'Read more' : 'قراءة المزيد')), findsNothing);
         // غير مقفول: عادي (زر التعليقات موجود)
         final open = find.ancestor(of: find.text('Open post'), matching: find.byType(PostCard));
         expect(find.descendant(of: open, matching: find.byIcon(Icons.mode_comment_outlined)), findsOneWidget);
@@ -504,10 +504,10 @@ void main() {
       ('403', const ApiException(ApiErrorKind.forbidden, statusCode: 403),
           'You can’t post from this account right now. Your text is kept.', 'لا يمكنك النشر من هذا الحساب الآن. نصّك محفوظ.'),
       ('429', const ApiException(ApiErrorKind.rateLimited, statusCode: 429, retryAfter: Duration(minutes: 90)),
-          'You’ve reached today’s post limit. Try again in 2 h.', 'بلغت حدّ المنشورات اليوم. حاول مجددًا بعد 2 س.'),
+          'You’ve reached today’s post limit. Try again in 2 h.', 'بلغت حدّ المنشورات اليوم. يُرجى المحاولة مجددًا بعد 2 س.'),
       ('422', const ApiException(ApiErrorKind.validation, statusCode: 422),
           'This post can’t be shared as written. Check the text and links, then try again.',
-          'لا يمكن نشر هذا المنشور كما هو. راجع النص والروابط ثم حاول مجددًا.'),
+          'لا يمكن نشر هذا المنشور كما هو. يُرجى مراجعة النص والروابط ثم المحاولة مجددًا.'),
       ('offline', const ApiException(ApiErrorKind.network), 'You’re offline. Your post was not sent.',
           'أنت غير متصل. لم يُرسَل منشورك.'),
     ];
