@@ -4,6 +4,7 @@ import '../../../core/format/formatters.dart';
 import '../../../core/format/unit_text.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../calendar/widgets/calendar_labels.dart' show westernDigits;
 import '../data/report_file.dart';
 import '../models/trader_report.dart';
 import '../models/trader_report_failure.dart';
@@ -74,6 +75,32 @@ String evidenceSourceText(AppLocalizations l10n, String source) => switch (sourc
       _ => l10n.trSourceOther,
     };
 
+/// سبب عدم التقييم بكلام بسيط
+String evidenceGapText(AppLocalizations l10n, EvidenceGap gap) => switch (gap) {
+      EvidenceGap.prices => l10n.trGapPrices,
+      EvidenceGap.days => l10n.trGapDays,
+      EvidenceGap.trades => l10n.trGapTrades,
+      EvidenceGap.spread => l10n.trGapSpread,
+      EvidenceGap.clock => l10n.trGapClock,
+      EvidenceGap.calendar => l10n.trGapCalendar,
+      EvidenceGap.stop => l10n.trGapStop,
+      EvidenceGap.currency => l10n.trGapCurrency,
+      EvidenceGap.open => l10n.trGapOpen,
+      EvidenceGap.data => l10n.trGapData,
+    };
+
+/// "سياق السوق: لم تتوفّر بيانات أسعار كافية لهذه الفترة."
+String evidenceGroupText(AppLocalizations l10n, String source, List<EvidenceGap> gaps) =>
+    l10n.trInsufficientGroup(evidenceSourceText(l10n, source), [for (final g in gaps) evidenceGapText(l10n, g)].join(l10n.trListSeparator));
+
+/// سطر نطاق الثقة: النطاق، أو ليش تعذّر حسابه
+String bandText(AppLocalizations l10n, FinalScore score) {
+  final u = UnitText(l10n);
+  if (score.hasBand) return l10n.trBand(scoreText(u, score.bandLow!), scoreText(u, score.bandHigh!));
+  if (score.bandReason == kTooFewTradingDays) return l10n.trNoBandFewDays(u.iso('$kTraderMinBandDays'));
+  return l10n.trNoBand;
+}
+
 /// المتغيّرات بنص النصيحة (`{session}`، `{weekday}`، `{risk_pct}`، `{minutes}`)
 Map<String, String> _adviceArgs(AppLocalizations l10n, String adviceKey, String? segmentValue) {
   final u = UnitText(l10n);
@@ -121,19 +148,26 @@ String signedShareText(UnitText u, double share) => u.signedPercent(share * 100)
 /// R بإشارة ("−0.42R")
 String rText(UnitText u, double r) => u.iso('${r > 0 ? '+' : r < 0 ? '−' : ''}${Formatters.trimZeros(r.abs().toStringAsFixed(2))}R');
 
-/// مبلغ بعملة الحساب (USD = "دولار" بالعربي)
-String moneyText(UnitText u, double amount, String? currency, {bool signed = false}) => u.money(amount, currency ?? 'USD', decimals: 2, signed: signed);
+/// مبلغ بعملة الحساب (USD = "دولار" بالعربي). الإشارة "−" الحقيقية جوّا عزل الرقم
+/// (LTR)، والرقم والوحدة بمسافة ما بتنكسر: "−103.91 دولار" ما بيتفرّق على سطرين.
+String moneyText(UnitText u, double amount, String? currency, {bool signed = false}) =>
+    u.money(amount, currency ?? 'USD', decimals: 2, signed: signed).replaceAll(' ', kNoBreakSpace);
+
+/// مسافة ما بتنكسر (U+00A0) بين الرقم والوحدة
+const String kNoBreakSpace = '\u00A0';
 
 /// حجم ملف بالميغابايت ("1.2 MB")
 String fileSizeText(UnitText u, int bytes) => u.megabytes(bytes / 1000000);
 
-/// تاريخ (يوم UTC) بلغة التطبيق
-String reportDate(BuildContext context, DateTime day) => MaterialLocalizations.of(context).formatMediumDate(DateTime(day.year, day.month, day.day));
+/// تاريخ (يوم UTC) بلغة التطبيق، بأرقام لاتينية دايمًا ([westernDigits])
+String reportDate(BuildContext context, DateTime day) =>
+    westernDigits(MaterialLocalizations.of(context).formatMediumDate(DateTime(day.year, day.month, day.day)));
 
-/// "١ آذار – ٣٠ تشرين الثاني" أو سطر "فترة غير معروفة"
+/// "1 آذار – 30 تشرين الثاني"؛ نفس اليوم = تاريخ واحد؛ أو سطر "فترة غير معروفة"
 String periodText(BuildContext context, DateTime? from, DateTime? to) {
   final l10n = AppLocalizations.of(context)!;
   if (from == null || to == null) return l10n.trPeriodUnknown;
+  if (DateUtils.isSameDay(from, to)) return reportDate(context, from);
   return l10n.trPeriod(reportDate(context, from), reportDate(context, to));
 }
 

@@ -139,13 +139,15 @@ void main() {
       expect(make(debug: false).read(traderReportRepositoryProvider), isA<ApiTraderReportRepository>());
     });
 
-    test('release gate: hidden by default, on in debug, the dart-define wins', () {
-      // الافتراضي مطفي لحد ما يصير مسار الخادم شغّال
-      expect(kTraderReportEnabledByDefault, isFalse);
+    test('release gate: on by default, on in debug, the dart-define wins', () {
+      // مسار الخادم شغّال: الكرت ظاهر بنسخ release
+      expect(kTraderReportEnabledByDefault, isTrue);
       const defined = bool.hasEnvironment('TRADER_REPORT_ENABLED');
       expect(kTraderReportFlag, defined ? const bool.fromEnvironment('TRADER_REPORT_ENABLED') : kTraderReportEnabledByDefault);
       expect(make(debug: true).read(traderReportEnabledProvider), isTrue);
       expect(make(debug: false).read(traderReportEnabledProvider), kTraderReportFlag);
+      // بلا dart-define: ظاهر بنسخة release كمان
+      if (!defined) expect(make(debug: false).read(traderReportEnabledProvider), isTrue);
     });
   });
 
