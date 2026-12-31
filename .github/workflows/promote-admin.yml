@@ -1,0 +1,41 @@
+name: Promote admin
+
+# Makes an existing account of the live site an admin (docs/deployment.md). Run by hand only.
+# It never creates an account and never changes a password. The repository is public, so the
+# e-mail is masked, read from the event file (an env: value would be printed) and sent on stdin.
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: E-mail of an account that already exists on the site
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promote-admin
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Mask the e-mail
+        run: echo "::add-mask::$(jq -r '.inputs.email' "$GITHUB_EVENT_PATH")"
+      - name: Configure SSH
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "${{ secrets.VPS_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Promote the account
+        run: >-
+          jq -r '.inputs.email' "$GITHUB_EVENT_PATH" |
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+          -p "${{ secrets.VPS_PORT }}" "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}"
+          'cd /opt/trading && docker compose -f docker-compose.yml --env-file .env
+          --env-file image.env exec -T backend python -m app.cli promote-admin'
