@@ -111,106 +111,138 @@ def _extract_level_candidates(
             "P03_Round50_AI",
             "buy",
             r50_up,
-            f"M1 high/close crosses ${r50_up:.2f} + AI score >= 45%",
-            f"اختراق مستوى ${r50_up:.2f} النفسي مع درجة ذكاء >= 45%",
+            (
+                f"Approaching psychological round level (${r50_up:.2f}); "
+                "sustained move above reflects bullish momentum"
+            ),
+            (
+                f"اقتراب من المستوى النفسي الدائري (${r50_up:.2f})؛ "
+                "تجاوزه بثبات يعكس زخماً صاعداً وسيولة شرائية"
+            ),
         )
         add_item(
             "P03_Round50_AI",
             "sell",
             r50_dn,
-            f"M1 low/close breaks below ${r50_dn:.2f} + AI score >= 45%",
-            f"كسر مستوى ${r50_dn:.2f} النفسي مع درجة ذكاء >= 45%",
+            (
+                f"Approaching psychological round level (${r50_dn:.2f}); "
+                "sustained break below reflects selling pressure"
+            ),
+            (
+                f"اقتراب من المستوى النفسي الدائري (${r50_dn:.2f})؛ "
+                "كسره بثبات يعكس ضغطاً بيعياً وزخماً هابطاً"
+            ),
         )
         add_item(
             "P10_Round100_AI",
             "buy",
             r100_up,
-            f"M1 close crosses ${r100_up:.2f} + 3-Head Consensus >= 60% + CHOP",
-            f"إغلاق فوق مستوى الخيارات ${r100_up:.2f} مع إجماع 3 نماذج >= 60%",
+            (
+                f"Major psychological $100 level (${r100_up:.2f}); "
+                "key upper liquidity and breakout zone"
+            ),
+            f"مستوى نفسي رئيسي (مضاعفات 100$) عند ${r100_up:.2f}؛ منطقة تمركز سيولة وأوامر كبرى",
             req_chop=True,
         )
         add_item(
             "P10_Round100_AI",
             "sell",
             r100_dn,
-            f"M1 close breaks below ${r100_dn:.2f} + 3-Head Consensus >= 60% + CHOP",
-            f"إغلاق تحت مستوى الخيارات ${r100_dn:.2f} مع إجماع 3 نماذج >= 60%",
+            (
+                f"Major psychological $100 level (${r100_dn:.2f}); "
+                "key lower liquidity and breakdown zone"
+            ),
+            f"مستوى نفسي رئيسي (مضاعفات 100$) عند ${r100_dn:.2f}؛ منطقة تمركز سيولة وأوامر كبرى",
             req_chop=True,
         )
         add_item(
             "P05_StructLvl",
             "buy",
             pdh,
-            f"M1 close breaks above PDH (${pdh:.2f}) + Dual-AI >= 80%" if pdh else "",
-            f"إغلاق فوق قمة اليوم السابق (${pdh:.2f}) مع ذكاء مزدوج >= 80%" if pdh else "",
+            f"Previous day's high (${pdh:.2f}); key daily resistance and liquidity reference"
+            if pdh
+            else "",
+            f"قمة اليوم السابق (${pdh:.2f})؛ مقاومة يومية محورية ومنطقة اختبار للسيولة الشرائية"
+            if pdh
+            else "",
         )
         add_item(
             "P05_StructLvl",
             "sell",
             pdl,
-            f"M1 close breaks below PDL (${pdl:.2f}) + Dual-AI >= 80%" if pdl else "",
-            f"إغلاق تحت قاع اليوم السابق (${pdl:.2f}) مع ذكاء مزدوج >= 80%" if pdl else "",
+            f"Previous day's low (${pdl:.2f}); key daily support and liquidity reference"
+            if pdl
+            else "",
+            f"قاع اليوم السابق (${pdl:.2f})؛ دعم يومي محوري ومنطقة اختبار للضغط البيعي"
+            if pdl
+            else "",
         )
         add_item(
             "P11_NarrowAsia_AI",
             "buy",
             (asia_high + 0.08 * atr) if asia_high else None,
-            "London/NY close breaks above Asia High + 44f AI >= 75% + VG28",
-            "اختراق قمة آسيا في لندن/نيويورك مع ذكاء 44 ميزة >= 75% وبوابة VG28",
+            (
+                "Upper boundary of the Asian session range; "
+                "breakout in active sessions signals upside expansion"
+            ),
+            "قمة نطاق الجلسة الآسيوية؛ تجاوزها خلال سيولة لندن أو نيويورك يشير إلى توسّع سعري صاعد",
             req_vg28=True,
         )
         add_item(
             "P11_NarrowAsia_AI",
             "sell",
             (asia_low - 0.08 * atr) if asia_low else None,
-            "London/NY close breaks below Asia Low + 44f AI >= 75% + VG28",
-            "كسر قاع آسيا في لندن/نيويورك مع ذكاء 44 ميزة >= 75% وبوابة VG28",
+            (
+                "Lower boundary of the Asian session range; "
+                "breakdown in active sessions signals downside expansion"
+            ),
+            "قاع نطاق الجلسة الآسيوية؛ كسره خلال سيولة لندن أو نيويورك يشير إلى توسّع سعري هابط",
             req_vg28=True,
         )
         add_item(
             "P16_Turtle5d_AI",
             "buy",
             d5_high,
-            "Breakout above 5-day high + 44f Huber AI >= 65% + CHOP",
-            "اختراق قمة 5 أيام مع نموذج 44 ميزة >= 65% وفلتر التذبذب",
+            "5-day range high; short-term swing breakout zone",
+            "قمة نطاق 5 أيام؛ منطقة اختراق للزخم قصير المدى",
             req_chop=True,
         )
         add_item(
             "P16_Turtle5d_AI",
             "sell",
             d5_low,
-            "Breakdown below 5-day low + 44f Huber AI >= 65% + CHOP",
-            "كسر قاع 5 أيام مع نموذج 44 ميزة >= 65% وفلتر التذبذب",
+            "5-day range low; short-term swing breakdown zone",
+            "قاع نطاق 5 أيام؛ منطقة كسر للزخم قصير المدى",
             req_chop=True,
         )
         add_item(
             "P06_Ext10d_Trail",
             "buy",
             d10_high,
-            "Pure-rule breakout above 10-day NY high",
-            "اختراق نقي لقمة 10 أيام بدون شروط ML إضافية",
+            "10-day range high; medium-term structural resistance and breakout zone",
+            "قمة نطاق 10 أيام؛ مستوى هيكلي مهم لتأكيد امتداد الاتجاه الصاعد",
         )
         add_item(
             "P06_Ext10d_Trail",
             "sell",
             d10_low,
-            "Pure-rule breakdown below 10-day NY low",
-            "كسر نقي لقاع 10 أيام بدون شروط ML إضافية",
+            "10-day range low; medium-term structural support and breakdown zone",
+            "قاع نطاق 10 أيام؛ مستوى هيكلي مهم لتأكيد امتداد الاتجاه الهابط",
         )
         add_item(
             "P17_Turtle20d",
             "buy",
             d20_high,
-            "Pure-rule Sovereign 20-day high breakout + CHOP",
-            "اختراق نقي لقمة السلحفاة السيادية 20 يوماً + فلتر التذبذب",
+            "20-day range high; major multi-week trend breakout zone",
+            "قمة نطاق 20 يوماً؛ مستوى اختراق رئيسي على المدى المتوسط",
             req_chop=True,
         )
         add_item(
             "P17_Turtle20d",
             "sell",
             d20_low,
-            "Pure-rule Sovereign 20-day low breakdown + CHOP",
-            "كسر نقي لقاع السلحفاة السيادية 20 يوماً + فلتر التذبذب",
+            "20-day range low; major multi-week trend breakdown zone",
+            "قاع نطاق 20 يوماً؛ مستوى كسر رئيسي على المدى المتوسط",
             req_chop=True,
         )
         if vwap > 0:
@@ -219,8 +251,14 @@ def _extract_level_candidates(
                 "P15_VWAPRec_AI",
                 vw_dir,
                 vwap,
-                f"M5 candle reclaims NY VWAP (${vwap:.2f}) in H4 trend + 44f CONS >= 70%",
-                f"استعادة شمعة M5 لمستوى VWAP (${vwap:.2f}) مع اتجاه H4 وإجماع >= 70%",
+                (
+                    f"Intraday volume-weighted average price (VWAP at ${vwap:.2f}); "
+                    "key institutional fair-value pivot"
+                ),
+                (
+                    f"متوسط السعر المرجّح بالحجم اليومي (VWAP عند ${vwap:.2f})؛ "
+                    "نقطة توازن محورية لحركة السعر"
+                ),
                 req_vg28=True,
             )
     else:
@@ -448,35 +486,43 @@ def simulate_what_if(req: WhatIfRequest) -> WhatIfResponse:
         else:
             untriggered.append(item)
 
+    def _title_for(pid: str, lang: str) -> str:
+        ps = ALL_PILLARS.get(pid)
+        if ps is not None:
+            return ps.title_ar if lang == "ar" else ps.title_en
+        return "منطقة سعرية محورية" if lang == "ar" else "key price zone"
+
     if triggered:
-        names = ", ".join(t["pillar"] for t in triggered)
+        names_ar = "، ".join(_title_for(t["pillar"], "ar") for t in triggered)
+        names_en = ", ".join(_title_for(t["pillar"], "en") for t in triggered)
         summary_ar = (
-            f"إذا أغلق {canon} عند {tgt:.{spec.digits}f} ({delta:+.{spec.digits}f} عن السعر الحالي "
-            f"{cur:.{spec.digits}f})، فسيتم تفعيل {len(triggered)} ركيزة محتملة: {names}."
+            f"إذا وصل {canon} إلى {tgt:.{spec.digits}f} ({delta:+.{spec.digits}f} عن السعر الحالي "
+            f"{cur:.{spec.digits}f})، فسيختبر أو يتجاوز {len(triggered)} منطقة فنية مهمة: "
+            f"{names_ar}."
         )
         summary_en = (
-            f"If {canon} closes at {tgt:.{spec.digits}f} "
+            f"If {canon} reaches {tgt:.{spec.digits}f} "
             f"({delta:+.{spec.digits}f} from {cur:.{spec.digits}f}), "
-            f"{len(triggered)} candidate pillar(s) would trigger: {names}."
+            f"price would test or cross {len(triggered)} key technical zone(s): {names_en}."
         )
     else:
         nxt = untriggered[0] if untriggered else None
         if nxt:
+            nxt_ar = _title_for(nxt.pillar, "ar")
+            nxt_en = _title_for(nxt.pillar, "en")
             summary_ar = (
-                f"الإغلاق عند {tgt:.{spec.digits}f} لا يفعّل أي ركيزة بعد؛ أقرب مستوى هو "
-                f"{nxt.pillar} عند {nxt.trigger_level:.{spec.digits}f} "
+                f"الوصول إلى {tgt:.{spec.digits}f} يبقى ضمن النطاق الحالي؛ أقرب منطقة فنية هي "
+                f"{nxt_ar} عند {nxt.trigger_level:.{spec.digits}f} "
                 f"(المتبقي {nxt.distance_usd:.{spec.digits}f})."
             )
             summary_en = (
-                f"Closing at {tgt:.{spec.digits}f} does not trigger any pillar yet; "
-                f"nearest level is {nxt.pillar} at {nxt.trigger_level:.{spec.digits}f} "
+                f"Reaching {tgt:.{spec.digits}f} remains within the current range; "
+                f"nearest key level is {nxt_en} at {nxt.trigger_level:.{spec.digits}f} "
                 f"({nxt.distance_usd:.{spec.digits}f} away)."
             )
         else:
-            summary_ar = f"لا توجد مستويات اختراق قريبة حول السعر {tgt:.{spec.digits}f} حالياً."
-            summary_en = (
-                f"No nearby breakout trigger levels around {tgt:.{spec.digits}f} currently."
-            )
+            summary_ar = f"لا توجد مستويات فنية قريبة حول السعر {tgt:.{spec.digits}f} حالياً."
+            summary_en = f"No nearby key technical levels around {tgt:.{spec.digits}f} currently."
 
     return WhatIfResponse(
         symbol=canon,

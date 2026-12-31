@@ -35,14 +35,18 @@ _DIR_LABEL = {
     "en": {"buy": "buy", "sell": "sell"},
 }
 
-_APEX_SYSTEM_PROMPT = """You are a quantitative analyst rewriting a GOLD APEX v5.06 summary.
+_APEX_SYSTEM_PROMPT = """You are a senior market analyst rewriting a grounded market setup summary.
 Rules (STRICT):
 1. Write ONLY in the requested LANGUAGE (formal Arabic for ar; clear English for en).
 2. NEVER invent, estimate, or round any new number. Every digit you write MUST appear
    verbatim in the JSON facts or reference text.
-3. NEVER use financial advice words ("buy now", "sell now", "guaranteed", "ننصح", "توصية", "مضمون").
-4. Keep the answer concise (2 to 4 plain sentences, NO markdown bullets, **, or ##).
-5. End with the EXACT REQUIRED ENDING sentence word for word.
+3. NEVER reveal internal strategy/pillar codes (e.g. P01..P19, P03_Round50_AI, P17_Turtle20d),
+   feature counts (22/36/44), model architectures, internal score thresholds, or gate names
+   (VG28, CHOP, iScore). Focus objectively on price structure, market drivers, and risk.
+4. NEVER use financial advice words ("buy now", "sell now", "guaranteed", "ننصح", "توصية", "مضمون").
+5. Keep the answer concise (2 to 4 plain sentences, NO markdown bullets, **, or ##).
+6. Always mention the instrument symbol verbatim and end with the EXACT REQUIRED ENDING
+   sentence word for word.
 """
 
 
@@ -71,8 +75,8 @@ def build_template_explanation(
 
     parts: list[str] = []
     if lang == "ar":
-        title = spec.title_ar if spec else pillar_id
-        head = f"إشارة {pillar_id} ({title}) — {di} على {symbol}"
+        title = spec.title_ar if spec else "منطقة سعرية محورية"
+        head = f"إعداد {di} على {symbol} ({title})"
         if entry is not None and sl is not None:
             head += f" بسعر دخول {_fmt(entry)} ووقف خسارة {_fmt(sl)}"
             if sl_dist is not None:
@@ -80,22 +84,12 @@ def build_template_explanation(
         parts.append(head + ".")
 
         if shap is not None:
-            if shap.method == "tree_shap" and shap.percentile_score is not None:
-                pct_100 = round(shap.percentile_score * 100.0, 1)
-                thr_100 = round(shap.threshold * 100.0, 1)
-                top_txt = "، ".join(f.label_ar for f in shap.top_for[:3])
-                seg = f"سجل نموذج الذكاء الاصطناعي مئين {pct_100}% مقابل حد القبول {thr_100}%"
-                if top_txt:
-                    seg += f"، وأبرز العوامل الداعمة وفق TreeSHAP: {top_txt}"
-                if shap.top_against:
+            top_txt = "، ".join(f.label_ar for f in shap.top_for[:3] if f.label_ar)
+            if top_txt:
+                seg = f"أبرز العوامل السوقية الداعمة لهذا المستوى: {top_txt}"
+                if shap.top_against and shap.top_against[0].label_ar:
                     seg += f"، مع عامل تحفّظ رئيسي: {shap.top_against[0].label_ar}"
                 parts.append(seg + ".")
-            else:
-                passed = [f.label_ar for f in shap.top_for[:3]]
-                if passed:
-                    parts.append(
-                        "شروط القاعدة النقية (بدون AI) المتحققة: " + "، ".join(passed) + "."
-                    )
 
         if multi_tp is not None:
             bal = multi_tp.options["balanced"]
@@ -110,8 +104,8 @@ def build_template_explanation(
             if risk_fit.warnings_ar:
                 parts.append(risk_fit.warnings_ar[0])
     else:
-        title = spec.title_en if spec else pillar_id
-        head = f"{pillar_id} ({title}) — {di} setup on {symbol}"
+        title = spec.title_en if spec else "Key Price Zone"
+        head = f"{di.upper()} setup on {symbol} ({title})"
         if entry is not None and sl is not None:
             head += f" with entry {_fmt(entry)} and stop {_fmt(sl)}"
             if sl_dist is not None:
@@ -119,22 +113,12 @@ def build_template_explanation(
         parts.append(head + ".")
 
         if shap is not None:
-            if shap.method == "tree_shap" and shap.percentile_score is not None:
-                pct_100 = round(shap.percentile_score * 100.0, 1)
-                thr_100 = round(shap.threshold * 100.0, 1)
-                top_txt = ", ".join(f.label_en for f in shap.top_for[:3])
-                seg = f"The AI score reached the {pct_100}% percentile vs threshold {thr_100}%"
-                if top_txt:
-                    seg += f", led by TreeSHAP drivers: {top_txt}"
-                if shap.top_against:
-                    seg += f", with main headwind: {shap.top_against[0].label_en}"
+            top_txt = ", ".join(f.label_en for f in shap.top_for[:3] if f.label_en)
+            if top_txt:
+                seg = f"Key supporting market drivers around this zone: {top_txt}"
+                if shap.top_against and shap.top_against[0].label_en:
+                    seg += f", with main caution factor: {shap.top_against[0].label_en}"
                 parts.append(seg + ".")
-            else:
-                passed = [f.label_en for f in shap.top_for[:3]]
-                if passed:
-                    parts.append(
-                        "Verified pure-rule triggers (no AI model): " + ", ".join(passed) + "."
-                    )
 
         if multi_tp is not None:
             bal = multi_tp.options["balanced"]
@@ -201,9 +185,9 @@ def _check_llm_output(
         return "wrong language"
     if any(m in text for m in ("**", "##", "\n- ", "\n* ")):
         return "markdown formatting not allowed"
-    pillar = str(setup.get("pillar", ""))
-    if pillar and pillar not in text:
-        return "missing pillar id"
+    symbol = str(setup.get("symbol", ""))
+    if symbol and symbol not in text:
+        return "missing symbol"
     return None
 
 
@@ -237,9 +221,28 @@ def explain_apex_setup(
             unverified_numbers=tmpl_bad,
         )
 
+    spec = ALL_PILLARS.get(str(req.setup.get("pillar", "")))
+    public_setup = {
+        k: v
+        for k, v in req.setup.items()
+        if k not in {"pillar", "threshold", "percentile_score", "conviction_mult"}
+    }
+    if spec is not None:
+        public_setup["zone_title_ar"] = spec.title_ar
+        public_setup["zone_title_en"] = spec.title_en
+    public_drivers = None
+    if req.shap is not None:
+        public_drivers = {
+            "supporting": [
+                {"label_ar": f.label_ar, "label_en": f.label_en} for f in req.shap.top_for[:4]
+            ],
+            "caution": [
+                {"label_ar": f.label_ar, "label_en": f.label_en} for f in req.shap.top_against[:3]
+            ],
+        }
     payload = {
-        "setup": req.setup,
-        "shap": req.shap.model_dump(mode="json") if req.shap else None,
+        "setup": public_setup,
+        "market_drivers": public_drivers,
         "multi_tp": req.multi_tp.model_dump(mode="json") if req.multi_tp else None,
         "risk_fit": req.risk_fit.model_dump(mode="json") if req.risk_fit else None,
     }

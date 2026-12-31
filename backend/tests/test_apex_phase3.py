@@ -383,13 +383,24 @@ async def test_stateless_apex_chat_context_entitlements_and_suggestions(
             assert "P05_StructLvl" in body["apex_context"]["triggered_pillars"]
 
             ctx_sent = fake_gemini.calls[-1]["contents"][0].parts[0].text
-            assert "GOLD_APEX_v5.06" in ctx_sent
+            # Grounded market prices, human drivers, lifecycle, and personal sizing are included
             assert "3550.25" in ctx_sent
-            assert "ret_15m" in ctx_sent
+            assert "15m Momentum" in ctx_sent
             assert "tp1_partial_closed" in ctx_sent
-            assert "P05_StructLvl" in ctx_sent
+            assert "Previous Day High / Low" in ctx_sent
             assert "3565.0" in ctx_sent
             assert "recommended_lots" in ctx_sent
+            # Internal strategy codes, feature names, and thresholds are stripped from LLM JSON
+            json_block = ctx_sent.split("Live market & risk context (JSON):", 1)[1]
+            for secret in (
+                "P03_Round50_AI",
+                "P05_StructLvl",
+                "ret_15m",
+                '"threshold"',
+                '"percentile_score"',
+                "VG28",
+            ):
+                assert secret not in json_block
 
             # 2) $1K micro subscriber focusing on wide-SL setup -> micro guard injected
             active_user["user"] = micro_sub

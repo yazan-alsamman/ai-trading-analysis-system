@@ -292,7 +292,7 @@ def test_grounded_explainer_rejects_hallucinated_numbers_and_falls_back() -> Non
         ),
     )
 
-    # 1) Template-only mode (AR + EN) is 100% verified
+    # 1) Template-only mode (AR + EN) is 100% verified and hides internal pillar codes
     for lang in ("ar", "en"):
         res = explain_apex_setup(
             ExplainApexRequest(
@@ -302,11 +302,12 @@ def test_grounded_explainer_rejects_hallucinated_numbers_and_falls_back() -> Non
         assert res.verified is True
         assert res.template_used is True
         assert res.unverified_numbers == []
+        assert "P17_Turtle20d" not in res.text
         assert res.text.endswith(NOT_ADVICE[lang])
 
     # 2) LLM inventing fake number 9999.99 is REJECTED and falls back safely to template!
     hallucinating_llm = _StubLLM(
-        f"إشارة P17_Turtle20d شراء على XAUUSD عند 3642.50 بهدف مضمون 9999.99. {NOT_ADVICE['ar']}"
+        f"إعداد شراء على XAUUSD عند 3642.50 بهدف مضمون 9999.99. {NOT_ADVICE['ar']}"
     )
     res_bad = explain_apex_setup(
         ExplainApexRequest(
@@ -318,9 +319,9 @@ def test_grounded_explainer_rejects_hallucinated_numbers_and_falls_back() -> Non
     assert res_bad.verified is True
     assert "9999.99" not in res_bad.text
 
-    # 3) Clean grounded LLM text using ONLY verified numbers is ACCEPTED!
+    # 3) Clean grounded objective LLM text using ONLY verified numbers is ACCEPTED!
     good_ar = (
-        "سجلت ركيزة P17_Turtle20d إشارة شراء على XAUUSD عند سعر 3642.50 مع وقف خسارة 3601.20 "
+        "تشكّل إعداد شراء على XAUUSD عند سعر 3642.50 مع وقف خسارة 3601.20 "
         "بمسافة 41.30 دولار بعد اختراق قمة 20 يوماً فوق 3640.00. "
         f"{NOT_ADVICE['ar']}"
     )
@@ -349,6 +350,11 @@ def test_radar_snapshot_and_what_if_simulator() -> None:
     assert snap.datr > 0
     assert len(snap.near_misses) > 0
     assert len(snap.what_if_grid) == 4
+    # Radar conditions must remain objective (no internal gates, feature counts, or thresholds)
+    for nm in snap.near_misses:
+        for secret_tok in ("VG28", "CHOP", "44f", "44 ميزة", ">= 75%", ">= 60%", ">= 45%"):
+            assert secret_tok not in nm.condition_en
+            assert secret_tok not in nm.condition_ar
 
     # Simulate price closing strongly above nearest upside trigger
     target = snap.close_price + max(snap.h1_atr24 * 3.0, 60.0)
@@ -360,6 +366,7 @@ def test_radar_snapshot_and_what_if_simulator() -> None:
     assert len(wi.triggered_pillars) >= 1
     assert len(wi.personal_preview) == len(wi.triggered_pillars)
     assert wi.summary_ar.strip() and wi.summary_en.strip()
+    assert "P03_" not in wi.summary_ar and "P11_" not in wi.summary_ar
 
 
 def test_vps_lifecycle_watcher_outbox_and_mock_runner(tmp_path: Path) -> None:
