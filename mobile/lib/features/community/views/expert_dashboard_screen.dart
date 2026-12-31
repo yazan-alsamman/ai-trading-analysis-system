@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/router/app_navigator.dart';
 import '../../../core/database/user_cache_guard.dart';
 import '../../../core/format/formatters.dart';
-import '../../../core/links/external_link_launcher.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
@@ -186,7 +185,6 @@ class _ExpertDashboardScreenState extends ConsumerState<ExpertDashboardScreen> {
   List<Widget> _plans(BuildContext context, AsyncValue<List<ExpertPlan>> plans) {
     final l10n = AppLocalizations.of(context)!;
     final list = plans.valueOrNull;
-    final link = ref.watch(expertStudioWebUriProvider);
     final rows = <Widget>[];
     if (list == null) {
       rows.add(plans.hasError
@@ -204,32 +202,20 @@ class _ExpertDashboardScreenState extends ConsumerState<ExpertDashboardScreen> {
         rows.add(_PlanRow(plan: p));
       }
     }
-    if (link != null) {
-      rows.add(const SizedBox(height: AppSpacing.xs));
-      rows.add(Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: Semantics(
-          hint: l10n.dashEditOnWebHint,
-          child: TextButton.icon(
-            style: TextButton.styleFrom(
-              minimumSize: const Size(AppSizes.minTap, AppSizes.minTap),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-            ),
-            onPressed: () async {
-              final messenger = ScaffoldMessenger.of(context);
-              final opened = await ref.read(externalLinkLauncherProvider).openExternal(link);
-              if (!opened) {
-                messenger
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(SnackBar(content: Text(l10n.dashLinkFailed)));
-              }
-            },
-            icon: const Icon(Icons.open_in_new_rounded),
-            label: Text(l10n.dashEditOnWeb),
-          ),
+    // MOBILE-EXPERT-STUDIO: التعديل صار بالاستوديو جوّا التطبيق (رابط الويب جوّاه)
+    rows.add(const SizedBox(height: AppSpacing.xs));
+    rows.add(Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(AppSizes.minTap, AppSizes.minTap),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
         ),
-      ));
-    }
+        onPressed: context.pushExpertStudio,
+        icon: const Icon(Icons.edit_outlined),
+        label: Text(l10n.studioEditInStudio),
+      ),
+    ));
     return rows;
   }
 }

@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:trading_app/features/expert_studio/views/expert_studio_screen.dart';
 import 'package:trading_app/app/router/app_routes.dart';
 import 'package:trading_app/core/data/json.dart';
 import 'package:trading_app/core/links/external_link_launcher.dart';
@@ -259,10 +260,16 @@ void main() {
       expect(find.text('Pro desk'), findsOneWidget);
       expect(find.text('Paused'), findsOneWidget);
       expect(find.text('Subscribe'), findsNothing, reason: 'read-only');
-      await tester.tap(find.text('Edit your profile and plans on the web'));
+      // MOBILE-EXPERT-STUDIO: the edit button opens the native studio; "Open on web" stays inside it
+      await tester.tap(find.text('Edit your profile and plans'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExpertStudioScreen), findsOneWidget);
+      await tester.tap(find.text('Open on web'));
       await tester.pumpAndSettle();
       expect(launcher.opened.single.path, '/expert-studio');
       expect(launcher.opened.single.scheme, 'https');
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
 
       await tester.tap(find.text('View all'));
       await tester.pumpAndSettle();

@@ -5,6 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../core/debug_tools.dart';
 import '../../core/theme/theme_context.dart';
 import '../../dev/design_system_screen.dart';
+import '../../features/expert_studio/views/expert_studio_screen.dart';
+import '../../features/expert_studio/views/studio_earnings_screen.dart';
+import '../../features/expert_studio/views/studio_plans_screen.dart';
+import '../../features/expert_studio/views/studio_profile_screen.dart';
 import '../../features/apex/views/apex_hub_screen.dart';
 import '../../features/calendar/views/calendar_event_screen.dart';
 import '../../features/calendar/views/calendar_screen.dart';
@@ -379,6 +383,7 @@ List<RouteBase> _routes({required bool debugTools}) => [
                   ),
                   // R6c: الخبير بيفتح ملفه من Experts → لوحته
                   _expertDashboardRoute(),
+                  _expertStudioRoute(),
                   // Prompt 11: ملف عام
                   _userProfileRoute(),
                 ],
@@ -420,6 +425,7 @@ List<RouteBase> _routes({required bool debugTools}) => [
                     },
                   ),
                   _expertDashboardRoute(),
+                  _expertStudioRoute(),
                   // R9: مجموعة "Trading" بـ Profile (USER DECISION 2026-12-13)
                   GoRoute(path: 'risk-limits', builder: (context, state) => const RiskLimitsScreen()),
                   _aiTradesRoute(),
@@ -471,6 +477,34 @@ GoRoute _expertDashboardRoute() => GoRoute(
             builder: (context, ref, _) => ExpertDetailScreen(expertId: ref.watch(cacheOwnerProvider)),
           ),
         ),
+      ],
+    );
+
+/// MOBILE-EXPERT-STUDIO: استوديو الخبير (الملف، الخطط، الأرباح). لغير الخبير
+/// المسار بيرجع لجذر التبويب (نفس حارس لوحة الخبير).
+GoRoute _expertStudioRoute() => GoRoute(
+      path: 'expert-studio',
+      redirect: (context, state) {
+        final auth = ProviderScope.containerOf(context, listen: false).read(authStateProvider);
+        final expert = auth is SignedIn && auth.user.role == UserRole.expert;
+        if (expert) return null;
+        return AppRoutes.tab(AppRoutes.tabOf(state.uri.path) ?? ShellTab.profile);
+      },
+      builder: (context, state) => const ExpertStudioScreen(),
+      routes: [
+        GoRoute(path: 'profile', builder: (context, state) => const StudioProfileScreen()),
+        GoRoute(
+          path: 'plans',
+          builder: (context, state) => const StudioPlansScreen(),
+          routes: [
+            GoRoute(path: 'new', builder: (context, state) => const StudioPlanEditorScreen()),
+            GoRoute(
+              path: ':id',
+              builder: (context, state) => StudioPlanEditorScreen(planId: state.pathParameters['id']),
+            ),
+          ],
+        ),
+        GoRoute(path: 'earnings', builder: (context, state) => const StudioEarningsScreen()),
       ],
     );
 

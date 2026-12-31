@@ -249,6 +249,14 @@ class _ExpertDashboardGroup extends ConsumerWidget {
             ],
           ),
         ),
+        // MOBILE-EXPERT-STUDIO: الملف والخطط والأرباح جوّا التطبيق (كان رابط ويب)
+        SettingsTile(
+          icon: Icons.design_services_outlined,
+          title: l10n.studioTitle,
+          subtitle: l10n.studioSubtitle,
+          onTap: context.pushExpertStudio,
+          trailing: ExcludeSemantics(child: Icon(Icons.chevron_right_rounded, color: c.fg3, size: AppSizes.iconLg)),
+        ),
       ],
     );
   }

@@ -959,6 +959,90 @@ class AppLocalizations {
       'dashProfileError': 'Your expert profile couldn’t be loaded.',
       'dashNoProfile': 'You don’t have an expert profile yet. Set it up on the web.',
       'dashOfflineSection': 'You’re offline. This loads when you’re back online.',
+      'studioTitle': 'Expert studio',
+      'studioSubtitle': 'Your profile, plans and earnings',
+      'studioProfile': 'Profile',
+      'studioProfileHint': 'What traders see on your page',
+      'studioPlans': 'Subscription plans',
+      'studioPlansHint': 'Up to 3 active plans',
+      'studioEarnings': 'Earnings',
+      'studioEarningsHint': 'Summary of demo payments',
+      'studioOpenWeb': 'Open on web',
+      'studioOpenWebHint': 'Opens Expert Studio in your browser app',
+      'studioDemoBadge': 'Demo payments',
+      'studioDemoNote': 'Payments are demo only. No real money is charged or paid out.',
+      'studioCreateProfile': 'Create profile',
+      'studioNoProfileTitle': 'No expert profile yet',
+      'studioNoProfileBody': 'Create it so traders can find you and subscribe to your plans.',
+      'studioHeadline': 'Headline',
+      'studioHeadlineHint': 'One line about your trading',
+      'studioCounter': '{count} / {max}',
+      'studioCounterSpoken': '{count} of {max} characters',
+      'studioBio': 'Bio',
+      'studioBioHint': 'Markdown is supported',
+      'studioPreview': 'Preview',
+      'studioEditText': 'Edit',
+      'studioBioEmpty': 'Nothing to preview yet.',
+      'studioMarkets': 'Markets',
+      'studioLanguages': 'Languages',
+      'studioChatEnabled': 'Chat with subscribers',
+      'studioChatEnabledHint': 'Subscribers on plans with chat can message you',
+      'studioResponseHint': 'Usual reply time',
+      'studioResponseHintHint': 'For example: within a few hours',
+      'studioListed': 'Show the profile in the experts list',
+      'studioListedHint': 'When off, your page is hidden from the experts list.',
+      'studioSave': 'Save',
+      'studioSaved': 'Saved.',
+      'studioHeadlineRequired': 'Enter a headline.',
+      'studioTooLong': 'Too long (at most {max}).',
+      'studioDiscardBody': 'Your changes here will be lost.',
+      'studioNewPlan': 'New plan',
+      'studioEditPlan': 'Edit plan',
+      'studioNoPlans': 'No plans yet',
+      'studioNoPlansBody': 'Add a plan so traders can subscribe.',
+      'studioActiveCount': '{count} of 3 active',
+      'studioPlanLimit': 'At most 3 plans can be active.',
+      'studioPlanName': 'Plan name',
+      'studioPlanNameRequired': 'Enter a plan name.',
+      'studioPlanDescription': 'Description (optional)',
+      'studioPlanPrice': 'Price',
+      'studioPlanPriceInvalid': 'Enter a price from 0 to 100,000 with up to 2 decimals.',
+      'studioPlanCurrency': 'Currency',
+      'studioPlanInterval': 'Billing period',
+      'studioMonthly': 'Monthly',
+      'studioYearly': 'Yearly',
+      'studioLockedAfterCreate': 'Currency and billing period can’t be changed after the plan is created.',
+      'studioTrialDays': 'Free trial (days)',
+      'studioTrialInvalid': 'From 0 to 30 days.',
+      'studioPerks': 'Included in the plan',
+      'studioPlanActiveToggle': 'Plan is active',
+      'studioPlanActiveToggleHint': 'Traders can subscribe to active plans',
+      'studioStopPlan': 'Stop plan',
+      'studioStopPlanTitle': 'Stop this plan?',
+      'studioStopPlanBody': 'New traders can’t subscribe to it. Current subscriptions keep renewing at their price.',
+      'studioPlanStopped': 'Plan stopped.',
+      'studioPlanSaved': 'Plan saved.',
+      'studioPriceChangeNote': 'A new price applies to new subscriptions and to each subscription from its next renewal.',
+      'studioNeedProfileFirst': 'Create your expert profile first.',
+      'studioPlanNotFound': 'This plan no longer exists.',
+      'studioNotExpert': 'Expert studio is for expert accounts only.',
+      'studioCheckFields': 'Some details weren’t accepted. Please check them.',
+      'studioLoadError': 'This couldn’t be loaded.',
+      'studioMrr': 'Monthly recurring revenue',
+      'studioActiveSubscribers': 'Active subscribers',
+      'studioChurn': 'Ended in the last 30 days',
+      'studioChurnValue': '{pct} ({count})',
+      'studioPlatformFee': 'Platform fee: {pct}',
+      'studioMonths': 'By month',
+      'studioMonthLine': 'Gross {gross} · Net {net} · Invoices: {count}',
+      'studioRecentInvoices': 'Recent invoices',
+      'studioNoEarnings': 'No payments yet',
+      'studioNoEarningsBody': 'Demo payments from your subscribers show here.',
+      'studioInvoicePaid': 'Paid',
+      'studioInvoiceRefunded': 'Refunded',
+      'studioInvoiceFailed': 'Failed',
+      'studioInvoicePending': 'Pending',
+      'studioEditInStudio': 'Edit your profile and plans',
       // Model forecast on the Market chart (H1)
       // Telegram link + notification permission (H4b)
       'telegramNotConnected': 'Not linked',
@@ -3822,6 +3906,90 @@ class AppLocalizations {
       'dashProfileError': 'تعذّر تحميل ملفك كخبير.',
       'dashNoProfile': 'ليس لديك ملف خبير بعد. أنشئه على الويب.',
       'dashOfflineSection': 'أنت غير متصل. يظهر هذا عند عودة الاتصال.',
+      'studioTitle': 'استوديو الخبير',
+      'studioSubtitle': 'الملف التعريفي والخطط والأرباح',
+      'studioProfile': 'الملف التعريفي',
+      'studioProfileHint': 'ما يظهر للمتداولين في صفحتك',
+      'studioPlans': 'خطط الاشتراك',
+      'studioPlansHint': 'حتى 3 خطط مفعّلة',
+      'studioEarnings': 'الأرباح',
+      'studioEarningsHint': 'ملخّص المدفوعات التجريبية',
+      'studioOpenWeb': 'فتح على الويب',
+      'studioOpenWebHint': 'يفتح استوديو الخبير في المتصفح',
+      'studioDemoBadge': 'مدفوعات تجريبية',
+      'studioDemoNote': 'المدفوعات تجريبية فقط، ولا تُحصَّل أي أموال حقيقية ولا تُدفَع.',
+      'studioCreateProfile': 'إنشاء الملف التعريفي',
+      'studioNoProfileTitle': 'لا يوجد ملف تعريفي بعد',
+      'studioNoProfileBody': 'يُرجى إنشاؤه ليتمكّن المتداولون من العثور على صفحتك والاشتراك في خططك.',
+      'studioHeadline': 'العنوان التعريفي',
+      'studioHeadlineHint': 'سطر واحد عن أسلوب التداول',
+      'studioCounter': '{count} / {max}',
+      'studioCounterSpoken': '{count} من {max} حرفًا',
+      'studioBio': 'النبذة',
+      'studioBioHint': 'يدعم تنسيق Markdown',
+      'studioPreview': 'معاينة',
+      'studioEditText': 'تحرير',
+      'studioBioEmpty': 'لا يوجد ما يُعرض بعد.',
+      'studioMarkets': 'الأسواق',
+      'studioLanguages': 'اللغات',
+      'studioChatEnabled': 'المحادثة مع المشتركين',
+      'studioChatEnabledHint': 'يمكن لمشتركي الخطط التي تشمل المحادثة إرسال الرسائل',
+      'studioResponseHint': 'مدة الرد المعتادة',
+      'studioResponseHintHint': 'مثال: خلال بضع ساعات',
+      'studioListed': 'إظهار الملف في قائمة الخبراء',
+      'studioListedHint': 'عند الإيقاف، تُخفى الصفحة من قائمة الخبراء.',
+      'studioSave': 'حفظ',
+      'studioSaved': 'تم الحفظ.',
+      'studioHeadlineRequired': 'يُرجى إدخال العنوان التعريفي.',
+      'studioTooLong': 'النص طويل جدًا (الحد الأقصى {max}).',
+      'studioDiscardBody': 'ستضيع التغييرات التي أُجريت هنا.',
+      'studioNewPlan': 'خطة جديدة',
+      'studioEditPlan': 'تعديل الخطة',
+      'studioNoPlans': 'لا توجد خطط بعد',
+      'studioNoPlansBody': 'يُرجى إضافة خطة ليتمكّن المتداولون من الاشتراك.',
+      'studioActiveCount': 'المفعّلة: {count} من 3',
+      'studioPlanLimit': 'يمكن تفعيل 3 خطط كحد أقصى',
+      'studioPlanName': 'اسم الخطة',
+      'studioPlanNameRequired': 'يُرجى إدخال اسم الخطة.',
+      'studioPlanDescription': 'الوصف (اختياري)',
+      'studioPlanPrice': 'السعر',
+      'studioPlanPriceInvalid': 'يُرجى إدخال سعر بين 0 و100,000 بمنزلتين عشريتين كحد أقصى.',
+      'studioPlanCurrency': 'العملة',
+      'studioPlanInterval': 'مدة الدفع',
+      'studioMonthly': 'شهري',
+      'studioYearly': 'سنوي',
+      'studioLockedAfterCreate': 'لا يمكن تغيير العملة ومدة الدفع بعد إنشاء الخطة.',
+      'studioTrialDays': 'التجربة المجانية (بالأيام)',
+      'studioTrialInvalid': 'من 0 إلى 30 يومًا.',
+      'studioPerks': 'ما تشمله الخطة',
+      'studioPlanActiveToggle': 'الخطة مفعّلة',
+      'studioPlanActiveToggleHint': 'يمكن للمتداولين الاشتراك في الخطط المفعّلة',
+      'studioStopPlan': 'إيقاف الخطة',
+      'studioStopPlanTitle': 'إيقاف هذه الخطة؟',
+      'studioStopPlanBody': 'لن يتمكّن متداولون جدد من الاشتراك فيها، وتستمر الاشتراكات الحالية في التجدد بسعرها.',
+      'studioPlanStopped': 'تم إيقاف الخطة.',
+      'studioPlanSaved': 'تم حفظ الخطة.',
+      'studioPriceChangeNote': 'يسري السعر الجديد على الاشتراكات الجديدة، وعلى كل اشتراك عند تجديده التالي.',
+      'studioNeedProfileFirst': 'يُرجى إنشاء الملف التعريفي أولًا.',
+      'studioPlanNotFound': 'لم تعد هذه الخطة موجودة.',
+      'studioNotExpert': 'استوديو الخبير متاح لحسابات الخبراء فقط.',
+      'studioCheckFields': 'لم تُقبل بعض البيانات، يُرجى مراجعتها.',
+      'studioLoadError': 'تعذّر التحميل.',
+      'studioMrr': 'الإيراد الشهري المتكرر',
+      'studioActiveSubscribers': 'المشتركون الفعّالون',
+      'studioChurn': 'انتهت خلال آخر 30 يومًا',
+      'studioChurnValue': '{pct} ({count})',
+      'studioPlatformFee': 'رسوم المنصة: {pct}',
+      'studioMonths': 'حسب الشهر',
+      'studioMonthLine': 'الإجمالي {gross} · الصافي {net} · الفواتير: {count}',
+      'studioRecentInvoices': 'أحدث الفواتير',
+      'studioNoEarnings': 'لا توجد مدفوعات بعد',
+      'studioNoEarningsBody': 'تظهر هنا المدفوعات التجريبية من المشتركين.',
+      'studioInvoicePaid': 'مدفوعة',
+      'studioInvoiceRefunded': 'مستردّة',
+      'studioInvoiceFailed': 'فشلت',
+      'studioInvoicePending': 'قيد الانتظار',
+      'studioEditInStudio': 'تعديل الملف والخطط',
       // توقّع النموذج على رسم الأداة (H1)
       // ربط تيليغرام وإذن الإشعارات (H4b)
       'telegramNotConnected': 'غير مربوط',
@@ -6831,6 +6999,90 @@ class AppLocalizations {
   String get dashProfileError => _v('dashProfileError');
   String get dashNoProfile => _v('dashNoProfile');
   String get dashOfflineSection => _v('dashOfflineSection');
+  String get studioTitle => _v('studioTitle');
+  String get studioSubtitle => _v('studioSubtitle');
+  String get studioProfile => _v('studioProfile');
+  String get studioProfileHint => _v('studioProfileHint');
+  String get studioPlans => _v('studioPlans');
+  String get studioPlansHint => _v('studioPlansHint');
+  String get studioEarnings => _v('studioEarnings');
+  String get studioEarningsHint => _v('studioEarningsHint');
+  String get studioOpenWeb => _v('studioOpenWeb');
+  String get studioOpenWebHint => _v('studioOpenWebHint');
+  String get studioDemoBadge => _v('studioDemoBadge');
+  String get studioDemoNote => _v('studioDemoNote');
+  String get studioCreateProfile => _v('studioCreateProfile');
+  String get studioNoProfileTitle => _v('studioNoProfileTitle');
+  String get studioNoProfileBody => _v('studioNoProfileBody');
+  String get studioHeadline => _v('studioHeadline');
+  String get studioHeadlineHint => _v('studioHeadlineHint');
+  String studioCounter(String count, String max) => _f('studioCounter', {'count': count, 'max': max});
+  String studioCounterSpoken(String count, String max) => _f('studioCounterSpoken', {'count': count, 'max': max});
+  String get studioBio => _v('studioBio');
+  String get studioBioHint => _v('studioBioHint');
+  String get studioPreview => _v('studioPreview');
+  String get studioEditText => _v('studioEditText');
+  String get studioBioEmpty => _v('studioBioEmpty');
+  String get studioMarkets => _v('studioMarkets');
+  String get studioLanguages => _v('studioLanguages');
+  String get studioChatEnabled => _v('studioChatEnabled');
+  String get studioChatEnabledHint => _v('studioChatEnabledHint');
+  String get studioResponseHint => _v('studioResponseHint');
+  String get studioResponseHintHint => _v('studioResponseHintHint');
+  String get studioListed => _v('studioListed');
+  String get studioListedHint => _v('studioListedHint');
+  String get studioSave => _v('studioSave');
+  String get studioSaved => _v('studioSaved');
+  String get studioHeadlineRequired => _v('studioHeadlineRequired');
+  String studioTooLong(String max) => _f('studioTooLong', {'max': max});
+  String get studioDiscardBody => _v('studioDiscardBody');
+  String get studioNewPlan => _v('studioNewPlan');
+  String get studioEditPlan => _v('studioEditPlan');
+  String get studioNoPlans => _v('studioNoPlans');
+  String get studioNoPlansBody => _v('studioNoPlansBody');
+  String studioActiveCount(String count) => _f('studioActiveCount', {'count': count});
+  String get studioPlanLimit => _v('studioPlanLimit');
+  String get studioPlanName => _v('studioPlanName');
+  String get studioPlanNameRequired => _v('studioPlanNameRequired');
+  String get studioPlanDescription => _v('studioPlanDescription');
+  String get studioPlanPrice => _v('studioPlanPrice');
+  String get studioPlanPriceInvalid => _v('studioPlanPriceInvalid');
+  String get studioPlanCurrency => _v('studioPlanCurrency');
+  String get studioPlanInterval => _v('studioPlanInterval');
+  String get studioMonthly => _v('studioMonthly');
+  String get studioYearly => _v('studioYearly');
+  String get studioLockedAfterCreate => _v('studioLockedAfterCreate');
+  String get studioTrialDays => _v('studioTrialDays');
+  String get studioTrialInvalid => _v('studioTrialInvalid');
+  String get studioPerks => _v('studioPerks');
+  String get studioPlanActiveToggle => _v('studioPlanActiveToggle');
+  String get studioPlanActiveToggleHint => _v('studioPlanActiveToggleHint');
+  String get studioStopPlan => _v('studioStopPlan');
+  String get studioStopPlanTitle => _v('studioStopPlanTitle');
+  String get studioStopPlanBody => _v('studioStopPlanBody');
+  String get studioPlanStopped => _v('studioPlanStopped');
+  String get studioPlanSaved => _v('studioPlanSaved');
+  String get studioPriceChangeNote => _v('studioPriceChangeNote');
+  String get studioNeedProfileFirst => _v('studioNeedProfileFirst');
+  String get studioPlanNotFound => _v('studioPlanNotFound');
+  String get studioNotExpert => _v('studioNotExpert');
+  String get studioCheckFields => _v('studioCheckFields');
+  String get studioLoadError => _v('studioLoadError');
+  String get studioMrr => _v('studioMrr');
+  String get studioActiveSubscribers => _v('studioActiveSubscribers');
+  String get studioChurn => _v('studioChurn');
+  String studioChurnValue(String pct, String count) => _f('studioChurnValue', {'pct': pct, 'count': count});
+  String studioPlatformFee(String pct) => _f('studioPlatformFee', {'pct': pct});
+  String get studioMonths => _v('studioMonths');
+  String studioMonthLine(String gross, String net, String count) => _f('studioMonthLine', {'gross': gross, 'net': net, 'count': count});
+  String get studioRecentInvoices => _v('studioRecentInvoices');
+  String get studioNoEarnings => _v('studioNoEarnings');
+  String get studioNoEarningsBody => _v('studioNoEarningsBody');
+  String get studioInvoicePaid => _v('studioInvoicePaid');
+  String get studioInvoiceRefunded => _v('studioInvoiceRefunded');
+  String get studioInvoiceFailed => _v('studioInvoiceFailed');
+  String get studioInvoicePending => _v('studioInvoicePending');
+  String get studioEditInStudio => _v('studioEditInStudio');
 
   // Model forecast on the Market chart (H1)
   // H4b

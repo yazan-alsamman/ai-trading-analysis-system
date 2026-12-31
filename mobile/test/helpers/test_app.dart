@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:trading_app/features/workspaces/data/workspaces_repository.dart';
+import 'package:trading_app/features/expert_studio/data/studio_repository.dart';
 import 'package:trading_app/features/assistant/data/headline_check_repository.dart';
 import 'package:trading_app/features/calendar/data/calendar_repository.dart';
 import 'package:trading_app/features/calendar/view_models/calendar_view_models.dart';
@@ -57,6 +58,7 @@ import 'package:trading_app/models/user_model.dart';
 import 'package:trading_app/providers/locale_provider.dart';
 
 import 'fake_workspaces.dart';
+import 'fake_studio.dart';
 import 'fake_headline_check.dart';
 import 'fake_ai_setups.dart';
 import 'fake_alerts.dart';
@@ -290,6 +292,8 @@ Future<ProviderScope> testScope(
       followsRepositoryProvider.overrideWith((ref) => FakeFollowsRepository()),
       // MOBILE-WORKSPACES: مطفية (503) = الرسم بالإعدادات المحلية متل قبل
       workspacesRepositoryProvider.overrideWith((ref) => FakeWorkspacesServer.off()),
+      // MOBILE-EXPERT-STUDIO: استوديو بالذاكرة (ما في ملف لسّا)
+      studioRepositoryProvider.overrideWith((ref) => FakeStudioServer()),
       ...overrides,
     ],
     child: child,
