@@ -151,6 +151,12 @@ extension AppNavigator on BuildContext {
     await _router.push<Object?>(strategyId == null ? AppRoutes.customStrategyNew : AppRoutes.customStrategyEdit(strategyId));
   }
 
+  /// Prompt 15: «استراتيجيات المجتمع» (من «استراتيجياتي» بالمختبر)
+  Future<void> pushCommunityStrategies() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.communityStrategies);
+  }
+
   /// MOBILE-07: «استراتيجياتي المفعّلة» (من المختبر)
   Future<void> pushActiveStrategies() async {
     if (!_claimPush()) return;
@@ -311,6 +317,33 @@ extension AppNavigator on BuildContext {
     await _router.push<void>(AppRoutes.expertDashboardPreview(tab: _currentTab));
   }
 
+  /// MOBILE-EXPERT-STUDIO: الاستوديو وشاشاته، بنفس التبويب
+  Future<void> pushExpertStudio() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.expertStudio(tab: _currentTab));
+  }
+
+  Future<void> pushStudioProfile() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.studioProfile(tab: _currentTab));
+  }
+
+  Future<void> pushStudioPlans() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.studioPlans(tab: _currentTab));
+  }
+
+  /// [planId] null = خطة جديدة
+  Future<void> pushStudioPlanEditor([String? planId]) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.studioPlanEditor(planId: planId, tab: _currentTab));
+  }
+
+  Future<void> pushStudioEarnings() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.studioEarnings(tab: _currentTab));
+  }
+
   // ── News ──────────────────────────────────────────────────
 
   Future<void> pushNewsDetail(String articleId) => _router.push<void>(AppRoutes.newsDetail(articleId));
@@ -350,6 +383,17 @@ extension AppNavigator on BuildContext {
   Future<void> pushEditProfile() => _router.push<void>(AppRoutes.editProfile);
 
   Future<void> pushSecurity() => _router.push<void>(AppRoutes.security);
+
+  /// Prompt 22: «مفاتيح API» (من «كلمة المرور والأمان») + استخدام مفتاح
+  Future<void> pushApiKeys() async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.apiKeys);
+  }
+
+  Future<void> pushApiKeyUsage(String keyId) async {
+    if (!_claimPush()) return;
+    await _router.push<void>(AppRoutes.apiKeyUsage(keyId));
+  }
 
   Future<void> pushNotificationPreferences() => _router.push<void>(AppRoutes.notificationPreferences);
 

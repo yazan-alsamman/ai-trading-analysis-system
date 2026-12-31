@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/format/western_digits.dart';
 import '../../../core/data/clock.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../l10n/app_localizations.dart';
@@ -28,7 +29,7 @@ class LastUpdatedLine extends ConsumerWidget {
       alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
     );
     final sameDay = local.year == today.year && local.month == today.month && local.day == today.day;
-    return sameDay ? clock : '${ml.formatShortMonthDay(local)} $clock';
+    return westernDigits(sameDay ? clock : '${ml.formatShortMonthDay(local)} $clock');
   }
 
   @override

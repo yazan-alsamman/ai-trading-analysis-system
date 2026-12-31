@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/format/western_digits.dart';
 import '../../../core/format/formatters.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
@@ -255,7 +256,7 @@ class ExpertSignalRow extends StatelessWidget {
     final text = context.textTheme;
     final s = signal;
     final local = s.time.toLocal();
-    final time = '${MaterialLocalizations.of(context).formatShortDate(local)} ${Formatters.clock(local)}';
+    final time = westernDigits('${MaterialLocalizations.of(context).formatShortDate(local)} ${Formatters.clock(local)}');
     final name = l10n.instrumentName(s.symbol);
     final price = expertSignalPrice(s.symbol, s.price);
     final plan = s.plan;

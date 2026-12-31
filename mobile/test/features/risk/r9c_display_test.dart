@@ -225,14 +225,14 @@ void main() {
       await _pumpPlans(tester, 'ar');
       // الكبير
       expect(find.text('${_i('9.99')} دولار / شهر'), findsOneWidget);
-      expect(find.text('${_i('29')} دولار / شهر'), findsOneWidget);
+      expect(find.text('${_i('29')} دولارًا / شهر'), findsOneWidget);
       expect(find.text('${_i('1,200.50')} ${_i('EUR')} / سنة'), findsOneWidget);
       // الصغير (زر الاشتراك)
-      expect(find.text('اشترك · ${_i('9.99')} دولار / شهر'), findsOneWidget);
-      expect(find.text('اشترك · ${_i('29')} دولار / شهر'), findsOneWidget);
+      expect(find.text('الاشتراك · ${_i('9.99')} دولار / شهر'), findsOneWidget);
+      expect(find.text('الاشتراك · ${_i('29')} دولارًا / شهر'), findsOneWidget);
       expect(find.textContaining('USD'), findsNothing);
-      _readsRightToLeft('${_i('29')} دولار / شهر', ['29', 'دولار', 'شهر']);
-      _readsRightToLeft('اشترك · ${_i('9.99')} دولار / شهر', ['اشترك', '9.99', 'دولار', 'شهر']);
+      _readsRightToLeft('${_i('29')} دولارًا / شهر', ['29', 'دولار', 'شهر']);
+      _readsRightToLeft('الاشتراك · ${_i('9.99')} دولار / شهر', ['الاشتراك', '9.99', 'دولار', 'شهر']);
       expect(tester.takeException(), isNull);
     });
 
@@ -253,7 +253,7 @@ void main() {
     });
 
     test('AR running-text prices (trial, From) use "دولار"; tiles keep "USD"', () {
-      expect(_ar.planFrom(priceLine(_ar, 29, 'USD', PlanInterval.month)), contains('${_i('29')} دولار / شهر'));
+      expect(_ar.planFrom(priceLine(_ar, 29, 'USD', PlanInterval.month)), contains('${_i('29')} دولارًا / شهر'));
       expect(_ar.planTrialThen(7, priceLine(_ar, 9.99, 'USD', PlanInterval.month)), contains('${_i('9.99')} دولار'));
       // مربعات المختبر الصغيرة بتضل بالرمز (قرار R9b)
       expect(_uAr.moneyCode(-46.19, 'USD'), _i('−46.19 USD'));

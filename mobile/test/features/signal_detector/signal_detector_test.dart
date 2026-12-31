@@ -674,7 +674,7 @@ void main() {
 
     test('Arabic entry wording', () {
       expect(_ar.sdToolTitle, 'فحص توصية');
-      expect(_ar.sdToolHint, 'الصق توصية من قناة لمعرفة مدى مصداقيتها');
+      expect(_ar.sdToolHint, 'لصق توصية من قناة لمعرفة مدى مصداقيتها');
       expect(_ar.sdTitle, 'فحص مصداقية توصية');
       expect(_ar.sdCheck, 'افحص التوصية');
       expect(_ar.sdPaste, 'لصق');

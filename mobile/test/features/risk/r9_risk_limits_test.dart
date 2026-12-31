@@ -665,7 +665,7 @@ void main() {
           await tester.tap(find.text(locale == 'en' ? 'Risk limits' : 'حدود المخاطرة'));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
-          await tester.tap(find.text(locale == 'en' ? 'Set my limits' : 'حدّد حدودي'));
+          await tester.tap(find.text(locale == 'en' ? 'Set my limits' : 'تحديد حدودي'));
           await tester.pumpAndSettle();
           await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
           await tester.pumpAndSettle();
@@ -861,7 +861,7 @@ void main() {
           expect(
             find.text(locale == 'en'
                 ? 'Set your risk limits to see a position size for this setup · Set'
-                : 'حدّد حدود المخاطرة لترى حجم الصفقة لهذه الفرصة · تحديد'),
+                : 'يظهر حجم الصفقة لهذه الفرصة بعد تحديد حدود المخاطرة · تحديد'),
             findsOneWidget,
           );
         });

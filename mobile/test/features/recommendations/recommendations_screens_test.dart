@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trading_app/app/router/app_routes.dart';
 import 'package:trading_app/core/theme/theme_mode_provider.dart';
 import 'package:trading_app/core/widgets/not_advice_notice.dart';
+import 'package:trading_app/features/apex/view_models/apex_providers.dart';
 import 'package:trading_app/features/coach/data/coach_repository.dart';
 import 'package:trading_app/features/recommendations/views/recommendations_screen.dart';
 import 'package:trading_app/features/recommendations/widgets/recommendation_card.dart';
@@ -55,6 +56,7 @@ Future<void> _pump(
   FakeAiSetupsServer? ai,
   FakeStrategySignalsServer? live,
   bool settle = true,
+  bool apex = false,
 }) async {
   usePhoneSize(tester, height: height);
   await tester.pumpWidget(await testScope(
@@ -67,6 +69,8 @@ Future<void> _pump(
       ...recommendationsOverrides(server),
       // the coach link is on, so the tab's last link row is there for the order check
       coachAvailableProvider.overrideWith((ref) async => true),
+      // FINAL-APEX: كرت GOLD APEX (مخفي إلا لما الخادم يقول شغّال)
+      if (apex) apexAvailableProvider.overrideWith((ref) async => true),
     ],
   ));
   if (settle) {
@@ -233,10 +237,28 @@ void main() {
       expect(find.text(_en.recoSizeNow), findsNothing);
     });
 
-    testWidgets('order: gold card → AI performance → «مقترحات لك» → Strategy lab (one entry) → past setups '
-        '→ coach link → notice', (tester) async {
-      await _pump(tester, AppRoutes.signals, _full(), ai: _aiWithPrices());
+    testWidgets('order: gold card → GOLD APEX → current setup → AI performance → «مقترحات لك» → Strategy lab '
+        '(one entry) → past setups → coach link → notice', (tester) async {
+      await _pump(tester, AppRoutes.signals, _full(), ai: _aiWithPrices(), apex: true);
       final gold = await _top(tester, find.text(_en.aiFollowGold));
+      // FINAL-APEX: GOLD APEX مباشرة تحت كرت الذهب (تحت «أعلمني بفرص الذهب الجديدة»)، قبل الـ setup الحالي
+      final apexCard = find.byKey(const ValueKey('apex-hub-link'));
+      final goldCard = find.byWidgetPredicate(
+        (w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('ai-header-'),
+      );
+      final apexTop = await _top(tester, apexCard);
+      final goldBottom = tester.getBottomLeft(goldCard).dy +
+          tester.state<ScrollableState>(find.byType(Scrollable).first).position.pixels;
+      final current = await _top(
+        tester,
+        find.byWidgetPredicate(
+          (w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('ai-current-'),
+        ),
+      );
+      expect(find.text('GOLD APEX v5.06'), findsOneWidget);
+      expect(gold, lessThan(apexTop));
+      expect(goldBottom, lessThanOrEqualTo(apexTop));
+      expect(apexTop, lessThan(current));
       // the AI performance block, by its key: no stats in this fake, so it is there with zero height (not scrolled to)
       final perfBlock = find.byWidgetPredicate(
         (w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('ai-performance-'),

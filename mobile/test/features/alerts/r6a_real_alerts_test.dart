@@ -469,7 +469,7 @@ void main() {
       await tester.enterText(find.byType(TextField).last, 'ملاحظة');
       await tester.tap(find.byIcon(Icons.add_alert_outlined).last);
       await tester.pumpAndSettle();
-      expect(find.textContaining('الحد الأقصى للتنبيهات النشطة'), findsOneWidget);
+      expect(find.textContaining('عدد التنبيهات النشطة الحد الأقصى'), findsOneWidget);
       expect(find.text('ملاحظة'), findsOneWidget);
     });
 

@@ -10,6 +10,8 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  # FINAL-DIGITS: نفس النسخة اللي مثبّتها flutter_localizations (أرقام لاتينية بالتواريخ)
+  intl: any
   flutter_riverpod: ^2.6.1
   flutter_animate: ^4.5.0
   image_picker: ^1.1.2

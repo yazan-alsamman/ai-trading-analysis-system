@@ -6,6 +6,7 @@ import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/page_header.dart';
+import '../../../core/widgets/settings_group.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/app_providers.dart';
 import '../../../utils/validators.dart';
@@ -131,6 +132,20 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
             Padding(
               padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xxl, gutter, 0),
               child: const _WhatsAppSection(),
+            ),
+            // Prompt 22: مفاتيح API (تحت واتساب، بلا تحريك الباقي)
+            Padding(
+              padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xl, gutter, 0),
+              child: SettingsGroup(
+                children: [
+                  SettingsTile(
+                    icon: Icons.key_outlined,
+                    title: l10n.apiKeys,
+                    subtitle: l10n.apiKeysEntrySubtitle,
+                    onTap: context.pushApiKeys,
+                  ),
+                ],
+              ),
             ),
           ],
         ),

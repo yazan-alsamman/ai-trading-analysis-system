@@ -46,6 +46,20 @@ class MarketViewModel extends AutoDisposeFamilyNotifier<MarketViewState, String>
     if (type != state.chartType) state = state.copyWith(chartType: type);
   }
 
+  /// MOBILE-WORKSPACES: إعداد من مساحة العمل دفعة وحدة (null = بيضل المحلي)
+  void applySetup({Timeframe? timeframe, ChartType? chartType, Set<ChartIndicator>? indicators}) {
+    final next = state.copyWith(
+      timeframe: timeframe,
+      chartType: chartType,
+      indicators: indicators == null ? null : Set.unmodifiable(indicators),
+    );
+    if (next.timeframe != state.timeframe ||
+        next.chartType != state.chartType ||
+        !setEquals(next.indicators, state.indicators)) {
+      state = next;
+    }
+  }
+
   void toggleIndicator(ChartIndicator indicator) {
     final next = {...state.indicators};
     if (!next.remove(indicator)) next.add(indicator);

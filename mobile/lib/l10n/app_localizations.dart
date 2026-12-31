@@ -257,6 +257,10 @@ class AppLocalizations {
       'indMacd': 'MACD (12, 26, 9)',
       'indMacdHint': 'Trend momentum, in a panel under the chart',
       'indicatorsNote': 'Calculated from the prices shown on the chart.',
+      'workspaceLabel': 'Workspace: {name}',
+      'workspacePickerTitle': 'Workspaces',
+      'workspacePickerNote': 'Synced with your workspaces on the web. Only the timeframe, chart type and indicators this chart can show are used.',
+      'workspaceDefault': 'Default',
       'done': 'Done',
       'chartEmpty': 'No price history for this timeframe yet.',
       'chartError': 'The chart could not be loaded.',
@@ -332,6 +336,7 @@ class AppLocalizations {
       'directionDown': 'Down',
       'directionFlat': 'Unchanged',
       'tryAgain': 'Try again',
+      'pickerInterrupted': 'The last file or photo picker didn’t finish. Please try again.',
       'somethingWentWrong': 'Something went wrong',
       'loading': 'Loading',
       'showPassword': 'Show password',
@@ -955,6 +960,90 @@ class AppLocalizations {
       'dashProfileError': 'Your expert profile couldn’t be loaded.',
       'dashNoProfile': 'You don’t have an expert profile yet. Set it up on the web.',
       'dashOfflineSection': 'You’re offline. This loads when you’re back online.',
+      'studioTitle': 'Expert studio',
+      'studioSubtitle': 'Your profile, plans and earnings',
+      'studioProfile': 'Profile',
+      'studioProfileHint': 'What traders see on your page',
+      'studioPlans': 'Subscription plans',
+      'studioPlansHint': 'Up to 3 active plans',
+      'studioEarnings': 'Earnings',
+      'studioEarningsHint': 'Summary of demo payments',
+      'studioOpenWeb': 'Open on web',
+      'studioOpenWebHint': 'Opens Expert Studio in your browser app',
+      'studioDemoBadge': 'Demo payments',
+      'studioDemoNote': 'Payments are demo only. No real money is charged or paid out.',
+      'studioCreateProfile': 'Create profile',
+      'studioNoProfileTitle': 'No expert profile yet',
+      'studioNoProfileBody': 'Create it so traders can find you and subscribe to your plans.',
+      'studioHeadline': 'Headline',
+      'studioHeadlineHint': 'One line about your trading',
+      'studioCounter': '{count} / {max}',
+      'studioCounterSpoken': '{count} of {max} characters',
+      'studioBio': 'Bio',
+      'studioBioHint': 'Markdown is supported',
+      'studioPreview': 'Preview',
+      'studioEditText': 'Edit',
+      'studioBioEmpty': 'Nothing to preview yet.',
+      'studioMarkets': 'Markets',
+      'studioLanguages': 'Languages',
+      'studioChatEnabled': 'Chat with subscribers',
+      'studioChatEnabledHint': 'Subscribers on plans with chat can message you',
+      'studioResponseHint': 'Usual reply time',
+      'studioResponseHintHint': 'For example: within a few hours',
+      'studioListed': 'Show the profile in the experts list',
+      'studioListedHint': 'When off, your page is hidden from the experts list.',
+      'studioSave': 'Save',
+      'studioSaved': 'Saved.',
+      'studioHeadlineRequired': 'Enter a headline.',
+      'studioTooLong': 'Too long (at most {max}).',
+      'studioDiscardBody': 'Your changes here will be lost.',
+      'studioNewPlan': 'New plan',
+      'studioEditPlan': 'Edit plan',
+      'studioNoPlans': 'No plans yet',
+      'studioNoPlansBody': 'Add a plan so traders can subscribe.',
+      'studioActiveCount': '{count} of 3 active',
+      'studioPlanLimit': 'At most 3 plans can be active.',
+      'studioPlanName': 'Plan name',
+      'studioPlanNameRequired': 'Enter a plan name.',
+      'studioPlanDescription': 'Description (optional)',
+      'studioPlanPrice': 'Price',
+      'studioPlanPriceInvalid': 'Enter a price from 0 to 100,000 with up to 2 decimals.',
+      'studioPlanCurrency': 'Currency',
+      'studioPlanInterval': 'Billing period',
+      'studioMonthly': 'Monthly',
+      'studioYearly': 'Yearly',
+      'studioLockedAfterCreate': 'Currency and billing period can’t be changed after the plan is created.',
+      'studioTrialDays': 'Free trial (days)',
+      'studioTrialInvalid': 'From 0 to 30 days.',
+      'studioPerks': 'Included in the plan',
+      'studioPlanActiveToggle': 'Plan is active',
+      'studioPlanActiveToggleHint': 'Traders can subscribe to active plans',
+      'studioStopPlan': 'Stop plan',
+      'studioStopPlanTitle': 'Stop this plan?',
+      'studioStopPlanBody': 'New traders can’t subscribe to it. Current subscriptions keep renewing at their price.',
+      'studioPlanStopped': 'Plan stopped.',
+      'studioPlanSaved': 'Plan saved.',
+      'studioPriceChangeNote': 'A new price applies to new subscriptions and to each subscription from its next renewal.',
+      'studioNeedProfileFirst': 'Create your expert profile first.',
+      'studioPlanNotFound': 'This plan no longer exists.',
+      'studioNotExpert': 'Expert studio is for expert accounts only.',
+      'studioCheckFields': 'Some details weren’t accepted. Please check them.',
+      'studioLoadError': 'This couldn’t be loaded.',
+      'studioMrr': 'Monthly recurring revenue',
+      'studioActiveSubscribers': 'Active subscribers',
+      'studioChurn': 'Ended in the last 30 days',
+      'studioChurnValue': '{pct} ({count})',
+      'studioPlatformFee': 'Platform fee: {pct}',
+      'studioMonths': 'By month',
+      'studioMonthLine': 'Gross {gross} · Net {net} · Invoices: {count}',
+      'studioRecentInvoices': 'Recent invoices',
+      'studioNoEarnings': 'No payments yet',
+      'studioNoEarningsBody': 'Demo payments from your subscribers show here.',
+      'studioInvoicePaid': 'Paid',
+      'studioInvoiceRefunded': 'Refunded',
+      'studioInvoiceFailed': 'Failed',
+      'studioInvoicePending': 'Pending',
+      'studioEditInStudio': 'Edit your profile and plans',
       // Model forecast on the Market chart (H1)
       // Telegram link + notification permission (H4b)
       'telegramNotConnected': 'Not linked',
@@ -1806,9 +1895,10 @@ class AppLocalizations {
       'trFinalScoreSpoken': '{score} out of 100, grade {grade}',
       'trRuleScoreSpoken': '{score} out of 100',
       'trBand': 'Confidence band {low} to {high}',
-      'trNoBand': 'No confidence band for this history',
-      'trConfidenceLow': 'Low confidence: fewer than {n} closed trades',
-      'trConfidenceFull': 'Full confidence',
+      'trNoBand': 'Couldn\'t calculate a confidence band for this history',
+      'trNoBandFewDays': 'Couldn\'t calculate a confidence band: it needs at least {n} trading days',
+      'trConfidenceLow': 'Fewer than {n} closed trades, so confidence in the score is low',
+      'trConfidenceFull': 'Enough closed trades for the score',
       'trWithheldTitle': 'Final score withheld',
       'trWithheldBody': 'Price data was missing for part of this history, so the outcome and final scores aren\'t given. The rule score is still valid.',
       'trPriceCoverage': 'Trades with price data: {pct}',
@@ -1880,6 +1970,18 @@ class AppLocalizations {
       'trNoWarnings': 'No data problems were found.',
       'trOtherSymbols': '{n} trades on instruments other than {symbol} were not analysed.',
       'trInsufficientEvidence': '{n} items couldn\'t be assessed ({sources}).',
+      'trInsufficientEvidenceTitle': '{n} items couldn\'t be assessed:',
+      'trInsufficientGroup': '{group}: {reasons}.',
+      'trGapPrices': 'not enough price data for this period',
+      'trGapDays': 'it needs more trading days',
+      'trGapTrades': 'it needs more trades',
+      'trGapSpread': 'no spread data for these trades',
+      'trGapClock': 'the report\'s time couldn\'t be matched to market time',
+      'trGapCalendar': 'the news calendar doesn\'t cover this period',
+      'trGapStop': 'some trades have no stop loss',
+      'trGapCurrency': 'the account isn\'t in US dollars',
+      'trGapOpen': 'some positions are still open',
+      'trGapData': 'some data it needs isn\'t in the file',
       'trListSeparator': ', ',
       'trSourceProfile': 'trading profile',
       'trSourceRules': 'rules',
@@ -2797,6 +2899,100 @@ class AppLocalizations {
       'sdErrBusy': 'The checker is busy right now. Please try again in a moment.',
       'sdErrServer': 'Something went wrong on the server. Please try again.',
       'sdErrGeneric': 'The signal couldn’t be checked. Please try again.',
+      'communityStrategies': 'Community strategies',
+      'communityEntryBody': 'Browse strategies other users share and copy one to your list.',
+      'communityIntro': 'Rules shared by analysts and experts. Copying one adds a private copy to My strategies.',
+      'communityCopy': 'Copy to my strategies',
+      'communityCopying': 'Copying…',
+      'communityCopied': 'Strategy copied to your strategies',
+      'communityOpen': 'Open',
+      'communityLimitReached': 'You’ve reached the maximum number of strategies',
+      'communityAuthor': 'By {name}',
+      'communityComposite': 'Combined strategy ({count} members)',
+      'communityRulesUnavailable': 'The rules summary isn’t available.',
+      'communityEmptyTitle': 'No community strategies yet',
+      'communityEmptyBody': 'Strategies appear here once analysts and experts share them.',
+      'communityLoadError': 'Couldn’t load community strategies.',
+      'communityLoadMoreError': 'Couldn’t load more strategies.',
+      'communityOffline': 'Community strategies will load when you’re back online.',
+      'communityUnavailableTitle': 'Temporarily unavailable',
+      'communityUnavailableBody': 'Community strategies are paused for a moment. Please try again shortly.',
+      'communityGone': 'This strategy is no longer shared.',
+      'communityCopyNeedsConnection': 'Copying needs a connection.',
+      'communityUpdated': 'Updated {time}',
+      'ruleValidating': 'Checking on the server…',
+      'ruleServerUnreachable': 'Couldn’t check on the server; the local check was used.',
+      'ruleServerInvalid': 'The server check found problems. Fix the highlighted fields to save.',
+      'ruleShareCommunity': 'Share with the community',
+      'ruleShareCommunityNote': 'Other users can see and copy this strategy.',
+      'ruleShareFailed': 'The strategy was saved, but the sharing setting couldn’t be updated.',
+      'apiKeys': 'API keys',
+      'apiKeysEntrySubtitle': 'Keys for your own programs and scripts',
+      'apiKeysIntro': 'API keys let your own programs read market data, indicators and signals without your password. Analysis only: a key can’t place orders or move money.',
+      'apiKeysCreate': 'Create key',
+      'apiKeysEmptyTitle': 'No API keys yet',
+      'apiKeysEmptyBody': 'Create a key to connect a script or notebook, and choose what it can read.',
+      'apiKeysLoadError': 'Couldn’t load your API keys.',
+      'apiKeysOffline': 'Your API keys will load when you’re back online.',
+      'apiKeysUnavailableTitle': 'Temporarily unavailable',
+      'apiKeysUnavailableBody': 'API keys are paused for a moment. Please try again shortly.',
+      'apiKeyPrefix': 'Prefix',
+      'apiKeyLastUsed': 'Last used {time}',
+      'apiKeyNeverUsed': 'Never used',
+      'apiKeyExpires': 'Expires {date}',
+      'apiKeyNoExpiry': 'Never expires',
+      'apiKeyExpired': 'Expired',
+      'apiKeyRevoked': 'Revoked',
+      'apiKeyActive': 'Active',
+      'apiKeyMore': 'More actions',
+      'apiKeyRename': 'Rename',
+      'apiKeyRevoke': 'Revoke key',
+      'apiKeyUsage': 'Usage',
+      'apiKeyRenameTitle': 'Rename key',
+      'apiKeyRenamed': 'Name saved',
+      'apiKeyRevokeBody': 'Revoke this key? Every program using it will stop working immediately.',
+      'apiKeyKeep': 'Keep key',
+      'apiKeyRevokedDone': 'Key revoked',
+      'apiKeyName': 'Name',
+      'apiKeyNameHelp': 'Only for you, e.g. “Analysis bot”. Up to 100 characters.',
+      'apiKeyNameRequired': 'Enter a name.',
+      'apiKeyScopesTitle': 'What the key can read',
+      'apiKeyScopesRequired': 'Choose at least one scope.',
+      'apiKeyScopeAdminOnly': 'Admins only',
+      'apiKeyScopesError': 'Couldn’t load the scopes.',
+      'apiKeyExpiry': 'Expiry',
+      'apiKeyExpiryDays': '{days} days',
+      'apiKeyExpiryNever': 'No expiry',
+      'apiKeyCreateTitle': 'New API key',
+      'apiKeyLimitReached': 'You’ve reached the maximum of {limit} active keys. Revoke one to create another.',
+      'apiKeyNeedsConnection': 'Managing keys needs a connection.',
+      'apiKeySecretTitle': 'Your new API key',
+      'apiKeySecretWarning': 'This key won’t be shown again. Copy it and keep it somewhere safe.',
+      'apiKeySecretCopy': 'Copy key',
+      'apiKeySecretCopied': 'Copied',
+      'apiKeySecretDone': 'Got it',
+      'apiKeyUsageTitle': 'Key usage',
+      'apiKeyUsageIntro': 'Requests per day (UTC) over the last 7 days.',
+      'apiKeyUsageRequests': 'Requests',
+      'apiKeyUsageRejected': 'Rejected (rate limit)',
+      'apiKeyUsageEmpty': 'No requests in the last 7 days.',
+      'apiKeyUsageError': 'Couldn’t load the usage.',
+      'apiKeyUsageDay': '{date}: {requests} requests, {rejected} rejected',
+      'apiKeyNotFound': 'This key no longer exists.',
+      'apiKeyAlreadyRevoked': 'This key has already been revoked.',
+      'apiKeyForbidden': 'This scope can’t be granted on your account.',
+      'apiScopeMarketRead': 'Market data (prices and candles)',
+      'apiScopeIndicatorsRead': 'Technical indicators',
+      'apiScopeStrategiesRead': 'Strategies and previews',
+      'apiScopeSignalsRead': 'Signals',
+      'apiScopeStream': 'Live price stream',
+      'apiScopeBacktestsRead': 'Your backtests',
+      'apiScopeNewsRead': 'News',
+      'apiScopeNewsWrite': 'Add news (admins only)',
+      'apiScopeTriadWrite': 'Send TRIAD events (admins only)',
+      'apiScopeApexWrite': 'Send GOLD APEX events (admins only)',
+      'apiScopeOther': 'Other permission',
+      'apiKeyUsageRejectedShort': 'Rejected',
     },
     'ar': {
       // Common
@@ -2811,14 +3007,14 @@ class AppLocalizations {
       'confirmPassword': 'تأكيد كلمة المرور',
 
       // OTP
-      'verify': 'تحقق',
+      'verify': 'التحقق',
 
       // Validators
       'emailRequired': 'البريد الإلكتروني مطلوب',
-      'enterValidEmail': 'أدخل بريدًا إلكترونيًا صحيحًا',
+      'enterValidEmail': 'يُرجى إدخال بريد إلكتروني صحيح',
       'passwordRequired': 'كلمة المرور مطلوبة',
       'passwordMinChars': '8 أحرف على الأقل',
-      'passwordNeedsNumber': 'أضف رقمًا واحدًا على الأقل',
+      'passwordNeedsNumber': 'يُرجى إضافة رقم واحد على الأقل',
       'passwordRequirementsHint':
           'من 8 إلى 128 حرفًا، مع حرف واحد ورقم واحد على الأقل',
       'pleaseConfirmPassword': 'الرجاء تأكيد كلمة المرور',
@@ -2831,12 +3027,12 @@ class AppLocalizations {
 
       // Profile
       'notificationPreferences': 'تفضيلات الإشعارات',
-      'chooseAlerts': 'اختر التنبيهات التي تريد استلامها',
+      'chooseAlerts': 'اختيار التنبيهات المراد استلامها',
       'logOut': 'تسجيل الخروج',
       'confirmLogOut': 'هل أنت متأكد أنك تريد تسجيل الخروج؟',
       'guestEmail': 'guest@example.com',
       'language': 'اللغة',
-      'chooseAppLanguage': 'اختر لغة التطبيق',
+      'chooseAppLanguage': 'اختيار لغة التطبيق',
       'english': 'English',
       'arabic': 'العربية',
 
@@ -2856,8 +3052,8 @@ class AppLocalizations {
       'chooseFromGallery': 'اختيار من المعرض',
       'removeCurrentPhoto': 'إزالة الصورة الحالية',
       'displayName': 'الاسم المعروض',
-      'enterYourName': 'أدخل اسمك',
-      'enterYourEmail': 'أدخل بريدك الإلكتروني',
+      'enterYourName': 'يُرجى إدخال اسمك',
+      'enterYourEmail': 'يُرجى إدخال بريدك الإلكتروني',
       'saveChanges': 'حفظ التغييرات',
       'name': 'الاسم',
 
@@ -2940,7 +3136,7 @@ class AppLocalizations {
       'ohlcLow': 'أدنى',
       'ohlcClose': 'إغلاق',
       'watchlistEmpty': 'الذهب غير متاح حاليًا',
-      'watchlistEmptyBody': 'لم يُدرج الخادم أداة الذهب. حاول مرة أخرى بعد قليل.',
+      'watchlistEmptyBody': 'لم يُدرج الخادم أداة الذهب. يُرجى المحاولة مرة أخرى بعد قليل.',
       'watchlistError': 'تعذّر تحميل الأسعار.',
       'openChartHint': 'يفتح الرسم البياني',
       'notificationsUnread': 'الإشعارات، {count} غير مقروءة',
@@ -2971,7 +3167,7 @@ class AppLocalizations {
       'clearMarketCache': 'مسح بيانات السوق المحفوظة',
       'clearMarketCacheSubtitle': 'الأسعار والرسوم والإشارات والأخبار والإشعارات المحفوظة للاستخدام دون اتصال',
       'marketCacheCleared': 'مُسحت بيانات السوق المحفوظة.',
-      'marketCacheClearFailed': 'تعذّر مسح بيانات السوق المحفوظة. حاول مجددًا.',
+      'marketCacheClearFailed': 'تعذّر مسح بيانات السوق المحفوظة. يُرجى المحاولة مجددًا.',
       // H5b
       'newsOfflineNoCache': 'لم تُحفظ الأخبار على هذا الهاتف بعد. ستظهر تلقائيًا عندما تعود متصلًا.',
       'newsRefreshOffline': 'أنت غير متصل، لذا لا يمكن تحديث الأخبار. ستتحدّث تلقائيًا عندما تعود متصلًا.',
@@ -3011,6 +3207,10 @@ class AppLocalizations {
       'indMacd': 'MACD (12، 26، 9)',
       'indMacdHint': 'زخم الاتجاه، في لوحة أسفل الرسم',
       'indicatorsNote': 'تُحسب من الأسعار المعروضة على الرسم.',
+      'workspaceLabel': 'مساحة العمل: {name}',
+      'workspacePickerTitle': 'مساحات العمل',
+      'workspacePickerNote': 'تُزامَن مع مساحات العمل على الويب، ويُستخدم منها فقط الإطار الزمني ونوع الرسم والمؤشرات التي يعرضها هذا الرسم.',
+      'workspaceDefault': 'الافتراضية',
       'done': 'تم',
       'chartEmpty': 'لا يوجد سجل أسعار لهذا الإطار الزمني بعد.',
       'chartError': 'تعذّر تحميل الرسم البياني.',
@@ -3031,11 +3231,11 @@ class AppLocalizations {
       'alertCreate': 'إنشاء التنبيه',
       'alertCreated': 'تم ضبط التنبيه: {symbol} عند {price}',
       'alertDelivery': 'يصلك كإشعار.',
-      'alertErrorEmpty': 'أدخل سعرًا',
-      'alertErrorInvalid': 'أدخل رقمًا صحيحًا',
+      'alertErrorEmpty': 'يُرجى إدخال سعر',
+      'alertErrorInvalid': 'يُرجى إدخال رقم صحيح',
       'alertErrorPositive': 'يجب أن يكون السعر أكبر من صفر',
       'alertErrorCurrent': 'هذا هو السعر الحالي',
-      'alertCreateFailed': 'تعذّر حفظ التنبيه. حاول مجددًا.',
+      'alertCreateFailed': 'تعذّر حفظ التنبيه. يُرجى المحاولة مجددًا.',
       'alertActive': 'نشط',
       'alertPaused': 'متوقف',
       'alertTriggered': 'تم التنبيه',
@@ -3044,16 +3244,16 @@ class AppLocalizations {
       'alertDelete': 'حذف',
       'alertDeleted': 'تم حذف التنبيه',
       'alertRestoreInexact': 'تعذّرت استعادة التنبيه كما كان.',
-      'alertActionFailed': 'لم تنجح العملية. حاول مجددًا.',
+      'alertActionFailed': 'لم تنجح العملية. يُرجى المحاولة مجددًا.',
       'undo': 'تراجع',
       'alertRowRises': 'يرتفع إلى {price}',
       'alertRowFalls': 'ينخفض إلى {price}',
       'alertRowMoves': 'يتحرك ±{pct}%',
       'alertRowMovesWithin': 'يتحرك ±{pct}% خلال {minutes} دقيقة',
-      'alertLimitReached': 'وصلت إلى الحد الأقصى للتنبيهات النشطة. أوقف تنبيهًا أو احذفه ثم حاول مجددًا.',
-      'alertRejected': 'لم يقبل الخادم هذا التنبيه. تحقّق من المستوى ومدة الصلاحية ثم حاول مجددًا.',
-      'alertGone': 'لم يعد هذا التنبيه موجودًا. اسحب لتحديث القائمة.',
-      'alertRowLabel': '{rule}، {state}. اسحب للحذف.',
+      'alertLimitReached': 'بلغ عدد التنبيهات النشطة الحد الأقصى. يُرجى إيقاف تنبيه أو حذفه ثم المحاولة مجددًا.',
+      'alertRejected': 'لم يقبل الخادم هذا التنبيه. يُرجى التحقق من المستوى ومدة الصلاحية ثم المحاولة مجددًا.',
+      'alertGone': 'لم يعد هذا التنبيه موجودًا. يُرجى السحب لتحديث القائمة.',
+      'alertRowLabel': '{rule}، {state}. يمكن السحب للحذف.',
       // H4a: alert states + workspace undo/redo
       'alertExpired': 'منتهي',
       'alertTriggeredAt': 'تم التنبيه عند {price}',
@@ -3085,20 +3285,21 @@ class AppLocalizations {
       'directionUp': 'صعود',
       'directionDown': 'هبوط',
       'directionFlat': 'دون تغيير',
-      'tryAgain': 'حاول مجددًا',
+      'tryAgain': 'إعادة المحاولة',
+      'pickerInterrupted': 'لم يكتمل اختيار الملف أو الصورة في المرة السابقة. يُرجى المحاولة مجددًا.',
       'somethingWentWrong': 'حدث خطأ ما',
       'loading': 'جارٍ التحميل',
       'showPassword': 'إظهار كلمة المرور',
       'hidePassword': 'إخفاء كلمة المرور',
       // Profile + Settings (redesign 2026-10, stage B)
       'passwordAndSecurity': 'كلمة المرور والأمان',
-      'passwordAndSecuritySubtitle': 'غيّر كلمة المرور',
+      'passwordAndSecuritySubtitle': 'تغيير كلمة المرور',
       'settings': 'الإعدادات',
       'settingsSubtitle': 'المظهر، اللغة، وضع البيانات المنخفضة',
       // AUD1a
       'secureConnectionFailedTitle': 'تعذّر الاتصال الآمن',
-      'checkDeviceDateTimeHint': 'تحقّق من تاريخ ووقت هاتفك، ثم حاول مرة أخرى.',
-      'apiErrCertificate': 'تعذّر الاتصال الآمن. تحقّق من تاريخ ووقت هاتفك، ثم حاول مرة أخرى.',
+      'checkDeviceDateTimeHint': 'يُرجى التحقق من تاريخ ووقت هاتفك، ثم المحاولة مرة أخرى.',
+      'apiErrCertificate': 'تعذّر الاتصال الآمن. يُرجى التحقق من تاريخ ووقت هاتفك، ثم المحاولة مرة أخرى.',
       'webViewOldHint': 'قد لا تظهر الصفحات بشكل صحيح. حدّث Android System WebView من Google Play.',
       'webViewUpdate': 'تحديث',
       'webViewHintDismiss': 'إغلاق',
@@ -3112,7 +3313,7 @@ class AppLocalizations {
       'discardChangesBody': 'ستضيع التعديلات التي أجريتها على ملفك.',
       'discard': 'تجاهل',
       'keepEditing': 'متابعة التعديل',
-      'changePasswordIntro': 'أدخل كلمة المرور الحالية، ثم اختر كلمة جديدة.',
+      'changePasswordIntro': 'يُرجى إدخال كلمة المرور الحالية، ثم اختيار كلمة جديدة.',
       'riskLimits': 'حدود المخاطرة',
       'riskPerTradeLabel': 'المخاطرة لكل صفقة',
       'riskDailyLabel': 'حد الخسارة اليومي',
@@ -3160,7 +3361,7 @@ class AppLocalizations {
       'expertsIntro': 'متداولون ذوو خبرة يمكنك الاشتراك معهم لقراءة منشوراتهم المميزة. آراؤهم خاصة بهم، وليست نصيحة مالية.',
       'expertsEmpty': 'لا يوجد خبراء بعد',
       'expertMarkets': 'الأسواق: {markets}',
-      'expertSubscribe': 'اشترك',
+      'expertSubscribe': 'الاشتراك',
       'sizeTrade': 'احسب حجم الصفقة',
       // Auth, Assistant, Notifications, News (redesign 2026-10, stage C)
       'welcomeBody': 'رسوم بيانية واحتمالات نموذج وحدود مخاطرك الخاصة للذهب والعملات، وكل قرار يبقى لك.',
@@ -3168,28 +3369,28 @@ class AppLocalizations {
       'logIn': 'تسجيل الدخول',
       'haveAccount': 'لديك حساب؟',
       'noAccount': 'جديد هنا؟',
-      'registerTitle': 'أنشئ حسابك',
+      'registerTitle': 'إنشاء حساب',
       'fullName': 'الاسم الكامل',
-      'fullNameRequired': 'أدخل اسمك الكامل.',
-      'fullNameTooLong': 'اجعل الاسم أقل من 60 حرفًا.',
+      'fullNameRequired': 'يُرجى إدخال اسمك الكامل.',
+      'fullNameTooLong': 'يُرجى أن يكون الاسم أقل من 60 حرفًا.',
       'confirmPasswordLabel': 'تأكيد كلمة المرور',
       'passwordCheckLength': '8 أحرف أو أكثر',
       'passwordCheckLetter': 'حرف',
       'passwordCheckNumber': 'رقم',
-      'passwordMaxChars': 'استخدم 128 حرفًا كحد أقصى',
-      'passwordNeedsLetter': 'أضف حرفًا واحدًا على الأقل',
+      'passwordMaxChars': '128 حرفًا كحد أقصى',
+      'passwordNeedsLetter': 'يُرجى إضافة حرف واحد على الأقل',
       'checkMet': 'متحقق',
       'checkNotMet': 'غير متحقق',
       'registerAdviceAck': 'أفهم أن هذا ليس نصيحة مالية.',
       'registerAdviceRequired': 'يُرجى تأكيد أنك تفهم أن التطبيق لا يقدّم نصيحة مالية.',
-      'registerFailed': 'تعذّر إنشاء حسابك. حاول مجددًا.',
+      'registerFailed': 'تعذّر إنشاء حسابك. يُرجى المحاولة مجددًا.',
       'loginTitle': 'أهلًا بعودتك',
-      'loginFailed': 'تعذّر تسجيل دخولك. حاول مجددًا.',
-      'otpTitle': 'تحقّق من رقم واتساب',
-      'otpBody': 'أدخل الرمز المكوّن من 5 أرقام الذي أرسلناه عبر واتساب إلى',
+      'loginFailed': 'تعذّر تسجيل دخولك. يُرجى المحاولة مجددًا.',
+      'otpTitle': 'التحقق من رقم واتساب',
+      'otpBody': 'يُرجى إدخال الرمز المكوّن من 5 أرقام الذي أُرسل عبر واتساب إلى',
       'otpLabel': 'رمز التحقق',
-      'otpIncomplete': 'أدخل الأرقام الخمسة كلها.',
-      'otpVerify': 'تحقّق',
+      'otpIncomplete': 'يُرجى إدخال الأرقام الخمسة كلها.',
+      'otpVerify': 'التحقق',
       'otpResendIn': 'إعادة إرسال الرمز بعد {time}',
       'otpResend': 'إعادة إرسال الرمز',
       'otpResent': 'رمز جديد في الطريق إليك عبر واتساب.',
@@ -3208,14 +3409,14 @@ class AppLocalizations {
       'notifDeleted': 'تم حذف الإشعار',
       'notifShowMore': 'عرض المزيد',
       'notifUnread': 'غير مقروء',
-      'notifActionFailed': 'لم ينجح ذلك. حاول مجددًا.',
+      'notifActionFailed': 'لم ينجح ذلك. يُرجى المحاولة مجددًا.',
       'notifLoadError': 'تعذّر تحميل الإشعارات.',
       'notifEmptyTitle': 'لا جديد لديك',
       'notifEmptyBody': 'ستظهر هنا تنبيهات الأسعار وفرص النموذج وإشعارات الحساب.',
       'notifFilterEmpty': 'لا شيء ضمن «{kind}»',
       'alertsEmptyTitle': 'لا توجد تنبيهات أسعار',
-      'alertsEmptyBody': 'افتح أداة من الرئيسية واضغط «ضبط تنبيه» ليصلك إشعار عندما يبلغ السعر مستوى تحدده.',
-      'alertsHint': 'اسحب الصف لحذفه، واضغط عليه لفتح الأداة.',
+      'alertsEmptyBody': 'يُرجى فتح أداة من الرئيسية والضغط على «ضبط تنبيه» لتلقّي إشعار عندما يبلغ السعر مستوى محددًا.',
+      'alertsHint': 'يُحذف الصف بسحبه، ويفتح الضغط عليه الأداة.',
       'moodTitle': 'مزاج السوق · 24 ساعة',
       'moodPositive': 'يميل للإيجابية',
       'moodNegative': 'يميل للسلبية',
@@ -3230,12 +3431,12 @@ class AppLocalizations {
       'sentimentLabel': 'نبرة الخبر: {label}',
       'sentimentNote': 'وسم النبرة قراءة نموذج للنص، وليس توقعًا للسعر.',
       'newsEmpty': 'لا توجد أخبار حاليًا',
-      'newsEmptyBody': 'اسحب للأسفل للتحقق مجددًا.',
+      'newsEmptyBody': 'يُرجى السحب للأسفل للتحقق مجددًا.',
       'newsAllSources': 'كل المصادر',
       'newsSourcesFilter': 'مصدر الأخبار',
       'newsSourceEmpty': 'لا توجد أخبار من هذا المصدر حاليًا. يُرجى اختيار مصدر آخر أو السحب للأسفل للتحقق مجددًا.',
       'headlineTitle': 'أثر عنوان على الذهب',
-      'headlineHint': 'الصق عنوانًا أو أكثر لمعرفة أثره المحتمل على الذهب',
+      'headlineHint': 'يُرجى لصق عنوان أو أكثر لمعرفة أثره المحتمل على الذهب',
       'headlineFieldLabel': 'العناوين، عنوان واحد في كل سطر',
       'headlineCounter': 'العناوين: {count}/{max}',
       'headlineTooMany': 'الحد الأقصى {max} عنوانًا في كل مرة.',
@@ -3254,22 +3455,22 @@ class AppLocalizations {
       'comments': 'التعليقات',
       'commentsTitle': 'التعليقات · {count}',
       'commentsEmpty': 'لا توجد تعليقات بعد',
-      'commentsEmptyBody': 'كن أول من يشارك رأيه في هذا الخبر.',
-      'commentHint': 'أضف تعليقًا',
+      'commentsEmptyBody': 'لم يشارك أحد رأيه في هذا الخبر بعد.',
+      'commentHint': 'إضافة تعليق',
       'commentSend': 'نشر التعليق',
       'commentDelete': 'حذف التعليق',
       'commentDeleted': 'تم حذف التعليق',
-      'commentActionFailed': 'لم ينجح ذلك. حاول مجددًا.',
+      'commentActionFailed': 'لم ينجح ذلك. يُرجى المحاولة مجددًا.',
       'newsOpenOriginal': 'فتح المقال الأصلي',
       'newsOpenOriginalHint': 'يفتح المقال كاملًا داخل التطبيق',
-      'newsOpenOriginalFailed': 'تعذّر فتح المقال. حاول مرة أخرى.',
+      'newsOpenOriginalFailed': 'تعذّر فتح المقال. يُرجى المحاولة مرة أخرى.',
       'newsNoSummary': 'لا يوجد ملخص لهذا الخبر.',
       'readerBack': 'العودة إلى الخبر',
       'readerOpenInBrowser': 'فتح في المتصفح',
       'readerOpenInBrowserHint': 'يفتح هذه الصفحة في تطبيق المتصفح',
       'readerLoadingPage': 'جارٍ تحميل المقال',
       'readerErrorTitle': 'تعذّر تحميل الصفحة',
-      'readerErrorBody': 'قد يكون الموقع بطيئًا أو غير متاح. حاول مجددًا أو افتحه في المتصفح.',
+      'readerErrorBody': 'قد يكون الموقع بطيئًا أو غير متاح. يُرجى المحاولة مجددًا أو فتحه في المتصفح.',
       'newsShowMore': 'عرض المزيد من الأخبار',
       'sentimentNotAnalysed': 'لم يُحلَّل بعد',
       'commentsShowMore': 'عرض المزيد من التعليقات',
@@ -3291,7 +3492,7 @@ class AppLocalizations {
       'asstContextLabel': 'السياق: {value}',
       'asstContextHint': 'يغيّر الأداة',
       'asstContextTitle': 'ما يطّلع عليه المساعد',
-      'asstContextBody': 'اختر أداة. يقرأ المساعد سعرها الحي وتغيّرها خلال 24 ساعة، إضافةً إلى آخر الأخبار وأحداث الدولار القادمة.',
+      'asstContextBody': 'يُرجى اختيار أداة. يقرأ المساعد سعرها الحي وتغيّرها خلال 24 ساعة، إضافةً إلى آخر الأخبار وأحداث الدولار القادمة.',
       'asstContextNone': 'بلا أداة',
       'asstContextNoneHint': 'أسئلة عامة',
       'asstEmptyTitle': 'اسأل عن {symbol}',
@@ -3327,16 +3528,16 @@ class AppLocalizations {
       'quotaResetsTomorrow': 'يتجدّد غدًا الساعة {time}.',
       'chartLimitChat': 'ما زال بإمكانك طرح الأسئلة في المحادثة.',
       'chatErrQuota': 'استخدمت كل أسئلتك لهذا اليوم.',
-      'chatErrInvalid': 'تعذّر إرسال هذه المحادثة. ابدأ محادثة جديدة وحاول مرة أخرى.',
-      'chatErrUnavailable': 'المساعد غير متاح الآن. حاول لاحقًا.',
-      'chatErrBusy': 'المساعد مشغول الآن. حاول بعد قليل.',
-      'chatErrBusyIn': 'المساعد مشغول الآن. حاول بعد {seconds} ث.',
-      'chatErrUnknownInstrument': 'لا يستطيع المساعد استخدام هذه الأداة. اختر أداة أخرى من «السياق».',
-      'chatErrTimeout': 'استغرق المساعد وقتًا طويلًا. حاول مرة أخرى.',
+      'chatErrInvalid': 'تعذّر إرسال هذه المحادثة. يُرجى بدء محادثة جديدة ثم المحاولة مرة أخرى.',
+      'chatErrUnavailable': 'المساعد غير متاح الآن. يُرجى المحاولة لاحقًا.',
+      'chatErrBusy': 'المساعد مشغول الآن. يُرجى المحاولة بعد قليل.',
+      'chatErrBusyIn': 'المساعد مشغول الآن. يُرجى المحاولة بعد {seconds} ث.',
+      'chatErrUnknownInstrument': 'لا يستطيع المساعد استخدام هذه الأداة. يُرجى اختيار أداة أخرى من «السياق».',
+      'chatErrTimeout': 'استغرق المساعد وقتًا طويلًا. يُرجى المحاولة مرة أخرى.',
       'chatErrOffline': 'أنت غير متصل. لم يُرسَل.',
       'chatErrStopped': 'أُوقف قبل الإجابة.',
       'chartActionTitle': 'حلّل صورة رسم بياني',
-      'chartActionBody': 'أرسل لقطة شاشة لرسم أسعار. يقرأ الذكاء الاصطناعي الاتجاه والمستويات الرئيسية والأشكال الفنية.',
+      'chartActionBody': 'يُرجى إرسال لقطة شاشة لرسم أسعار. يقرأ الذكاء الاصطناعي الاتجاه والمستويات الرئيسية والأشكال الفنية.',
       'chartPreviewLabel': 'صورة الرسم البياني للتحليل',
       'chartFileSize': '{type} · {size} ميغابايت',
       'chartFileSizeUnknownType': '{size} ميغابايت',
@@ -3346,20 +3547,20 @@ class AppLocalizations {
       'chartOffline': 'أنت غير متصل. لم يُرسَل أي شيء.',
       'chartOrAsk': 'أو اطرح سؤالًا',
       'chartErrQuota': 'استخدمت كل تحليلات الرسوم لهذا اليوم.',
-      'chartErrTooLarge': 'هذه الصورة أكبر من 5 ميغابايت. اختر صورة أصغر أو اقتصّها.',
-      'chartErrWrongType': 'استخدم صورة PNG أو JPEG أو WebP.',
-      'chartErrTooSmall': 'الصورة صغيرة جدًا. استخدم 200 × 200 بكسل على الأقل.',
-      'chartErrTooManyPixels': 'عدد بكسلات الصورة كبير جدًا. استخدم لقطة شاشة عادية.',
+      'chartErrTooLarge': 'هذه الصورة أكبر من 5 ميغابايت. يُرجى اختيار صورة أصغر أو قصّها.',
+      'chartErrWrongType': 'يُرجى استخدام صورة PNG أو JPEG أو WebP.',
+      'chartErrTooSmall': 'الصورة صغيرة جدًا. يُرجى استخدام 200 × 200 بكسل على الأقل.',
+      'chartErrTooManyPixels': 'عدد بكسلات الصورة كبير جدًا. يُرجى استخدام لقطة شاشة عادية.',
       'chartErrInvalid': 'تعذّرت قراءة هذا الملف كصورة.',
       'chartErrNotChart': 'لا تبدو هذه الصورة رسمًا بيانيًا للأسعار، وقد احتُسب لها تحليل.',
-      'chartErrCouldNot': 'تعذّر تحليل الصورة واحتُسب لها تحليل. جرّب صورة أخرى.',
-      'chartErrBusy': 'خدمة التحليل مشغولة الآن. حاول بعد قليل.',
-      'chartErrBusyIn': 'خدمة التحليل مشغولة الآن. حاول بعد {seconds} ث.',
-      'chartErrUnavailable': 'تحليل الرسوم غير متاح الآن. حاول لاحقًا.',
-      'chartErrTimeout': 'استغرق التحليل وقتًا طويلًا. حاول مرة أخرى.',
+      'chartErrCouldNot': 'تعذّر تحليل الصورة واحتُسب لها تحليل. يُرجى تجربة صورة أخرى.',
+      'chartErrBusy': 'خدمة التحليل مشغولة الآن. يُرجى المحاولة بعد قليل.',
+      'chartErrBusyIn': 'خدمة التحليل مشغولة الآن. يُرجى المحاولة بعد {seconds} ث.',
+      'chartErrUnavailable': 'تحليل الرسوم غير متاح الآن. يُرجى المحاولة لاحقًا.',
+      'chartErrTimeout': 'استغرق التحليل وقتًا طويلًا. يُرجى المحاولة مرة أخرى.',
       'chartStillAnalysing': 'ما زال التحليل جاريًا، قد يستغرق حتى {duration}',
       'chartTakingLong': 'يستغرق هذا وقتًا أطول من المتوقع',
-      'chartCheckResult': 'تحقّق من النتيجة',
+      'chartCheckResult': 'التحقق من النتيجة',
       'chartStored': 'الصورة نفسها خلال 24 ساعة: نتيجة محفوظة لم تُحتسب',
       'chartResultTitle': 'تحليل الرسم',
       'chartViewAnalysis': 'عرض التحليل',
@@ -3414,9 +3615,9 @@ class AppLocalizations {
       'chartResultNotChart': 'لم تكن هذه الصورة رسمًا للأسعار.',
       'chartResultError': 'تعذّر تحميل التحليل.',
       'chartBackToAssistant': 'العودة إلى المساعد',
-      'authOffline': 'أنت غير متصل. اتصل بالإنترنت وحاول مجددًا.',
+      'authOffline': 'أنت غير متصل. يُرجى الاتصال بالإنترنت ثم المحاولة مجددًا.',
       'welcomeTitle': 'طريقة أوضح لقراءة الأسواق.',
-      'loginSubtitle': 'سجّل الدخول لمتابعة أبحاثك.',
+      'loginSubtitle': 'يُرجى تسجيل الدخول لمتابعة الأبحاث.',
       'registerSubtitle': 'يستغرق الأمر دقيقة، ثم تؤكّد بريدك.',
       'authDisclaimer': 'للتحليل ودعم القرار فقط. ليس نصيحة مالية، وليس وسيطًا.',
       'notAdviceNotice': 'الإشارات لأغراض تعليمية وليست نصيحة استثمارية.',
@@ -3424,7 +3625,7 @@ class AppLocalizations {
       'communityPosts': 'المنشورات',
       'postsIntro': 'أفكار يشاركها أعضاء المجتمع. ليست نصيحة مالية.',
       'postsEmptyTitle': 'لا منشورات بعد',
-      'postsEmptyBody': 'شارك ما تراقبه في الذهب أو العملات.',
+      'postsEmptyBody': 'يمكن هنا مشاركة ما تجري مراقبته في الذهب أو العملات.',
       'postsLoadError': 'تعذّر تحميل المنشورات.',
       'newPost': 'منشور جديد',
       'newPostTitle': 'منشور جديد',
@@ -3432,18 +3633,18 @@ class AppLocalizations {
       'newPostLabel': 'منشورك',
       'newPostHint': 'ماذا تراقب في الذهب أو العملات؟',
       'newPostInstrument': 'الأداة (اختياري)',
-      'newPostNote': 'المنشورات علنية لكل من في المجتمع. شارك تحليلًا، لا تعليمات تداول.',
+      'newPostNote': 'المنشورات علنية لكل من في المجتمع. يُرجى مشاركة التحليل، لا تعليمات التداول.',
       'newPostNotAdvice': 'الآراء المشاركة ليست نصيحة مالية.',
-      'postAction': 'انشر',
+      'postAction': 'نشر',
       'postShared': 'تم نشر المنشور',
-      'postFailed': 'لم يُنشر منشورك. تحقّق من اتصالك وحاول مجددًا.',
+      'postFailed': 'لم يُنشر المنشور. يُرجى التحقق من الاتصال ثم المحاولة مجددًا.',
       'postOffline': 'أنت غير متصل. لم يُرسَل منشورك.',
       'postOptions': 'خيارات المنشور',
-      'postDelete': 'احذف المنشور',
+      'postDelete': 'حذف المنشور',
       'postDeleted': 'تم حذف المنشور',
-      'postActionFailed': 'لم ينجح ذلك. حاول مجددًا.',
+      'postActionFailed': 'لم ينجح ذلك. يُرجى المحاولة مجددًا.',
       'postLikes': 'إعجاب، {count}',
-      'postOpenInstrument': 'افتح {symbol}',
+      'postOpenInstrument': 'فتح {symbol}',
       'postReport': 'الإبلاغ عن المنشور',
       'postReported': 'تم الإبلاغ',
       'reportTitle': 'الإبلاغ عن هذا المنشور',
@@ -3452,21 +3653,21 @@ class AppLocalizations {
       'reportMisleading': 'مضلّل أو يعد بأرباح',
       'reportAbusive': 'مسيء أو يحضّ على الكراهية',
       'reportOther': 'سبب آخر',
-      'reportSend': 'أرسل البلاغ',
+      'reportSend': 'إرسال البلاغ',
       'reportSent': 'شكرًا. سيراجع مشرف هذا المنشور.',
       // R6b: الأدوار + المنشورات الحقيقية
       'postAuthorWithRole': '{name}، {role}',
       'postLockedNote': 'للمشتركين',
       'postCommentsLocked': 'التعليقات للمشتركين',
-      'postReadMore': 'اقرأ المزيد',
+      'postReadMore': 'قراءة المزيد',
       'postShowLess': 'عرض أقل',
       'newPostSubscribersOnly': 'للمشتركين فقط',
       'newPostSubscribersOnlyHint': 'يقرأ المنشور كاملًا مشتركوك فقط، ويرى غيرهم مقتطفًا قصيرًا.',
       'postForbidden': 'لا يمكنك النشر من هذا الحساب الآن. نصّك محفوظ.',
-      'postDailyLimit': 'بلغت حدّ المنشورات اليوم. حاول مجددًا بعد {wait}.',
-      'postDailyLimitLater': 'بلغت حدّ المنشورات اليوم. حاول مجددًا لاحقًا.',
+      'postDailyLimit': 'بلغت حدّ المنشورات اليوم. يُرجى المحاولة مجددًا بعد {wait}.',
+      'postDailyLimitLater': 'بلغت حدّ المنشورات اليوم. يُرجى المحاولة مجددًا لاحقًا.',
       'waitHours': '{n} س',
-      'postRejected': 'لا يمكن نشر هذا المنشور كما هو. راجع النص والروابط ثم حاول مجددًا.',
+      'postRejected': 'لا يمكن نشر هذا المنشور كما هو. يُرجى مراجعة النص والروابط ثم المحاولة مجددًا.',
       'postGone': 'لم يعد هذا المنشور موجودًا.',
       'postNotAllowed': 'لا يمكنك تنفيذ ذلك على هذا المنشور.',
       'postEdit': 'تعديل',
@@ -3494,18 +3695,18 @@ class AppLocalizations {
       'langNameTurkish': 'التركية',
       'expertLanguages': 'اللغات: {languages}',
       'expertResponseTime': 'الرد: {hint}',
-      'expertOpenProfile': '{name}، خبير. افتح الملف',
-      'expertSubscribeToPlan': 'اشترك مع {name}، خطة {plan}',
+      'expertOpenProfile': '{name}، خبير. فتح الملف',
+      'expertSubscribeToPlan': 'الاشتراك مع {name}، خطة {plan}',
       'subscribeDemoPayments': 'لا أموال حقيقية: مدفوعات تجريبية. تُدخل بطاقة تجريبية في الصفحة التالية، وليس في التطبيق.',
       'subscribeContinue': 'متابعة إلى الدفع',
       'checkoutAlreadySubscribed': 'أنت مشترك أصلًا مع {name}.',
       'checkoutPlanUnavailable': 'هذه الخطة لم تعد متاحة. لم يُسحب أي مبلغ.',
       'checkoutOwnPlan': 'لا يمكنك الاشتراك في خطتك أنت.',
-      'checkoutSignedOut': 'انتهت جلستك. سجّل الدخول من جديد للاشتراك.',
-      'checkoutRateLimited': 'محاولات كثيرة. حاول بعد قليل.',
-      'checkoutRateLimitedIn': 'محاولات كثيرة. حاول بعد {wait}.',
+      'checkoutSignedOut': 'انتهت الجلسة. يُرجى تسجيل الدخول من جديد للاشتراك.',
+      'checkoutRateLimited': 'محاولات كثيرة. يُرجى المحاولة بعد قليل.',
+      'checkoutRateLimitedIn': 'محاولات كثيرة. يُرجى المحاولة بعد {wait}.',
       'checkoutFailed': 'فشل الدفع. لم يُسحب أي مبلغ.',
-      'checkoutPending': 'جارٍ تأكيد الدفع. اسحب للتحديث بعد قليل.',
+      'checkoutPending': 'جارٍ تأكيد الدفع. يُرجى السحب للتحديث بعد قليل.',
       'checkoutExpired': 'انتهت صلاحية صفحة الدفع. لم يتغيّر شيء.',
       'checkoutNothingChanged': 'أُغلقت صفحة الدفع. لم يتغيّر شيء.',
       'checkoutOffline': 'ستُفتح صفحة الدفع عند عودة الاتصال. لم يُسحب أي مبلغ.',
@@ -3513,7 +3714,7 @@ class AppLocalizations {
       'checkoutClose': 'إغلاق صفحة الدفع',
       'checkoutTitle': 'الدفع',
       'checkoutErrorTitle': 'لم تُحمَّل صفحة الدفع',
-      'checkoutErrorBody': 'لم يُسحب أي مبلغ. تحقّق من اتصالك وحاول مجددًا.',
+      'checkoutErrorBody': 'لم يُسحب أي مبلغ. يُرجى التحقق من الاتصال ثم المحاولة مجددًا.',
       'subscriptionChangedOnServer': 'تغيّر هذا الاشتراك مسبقًا. حالته محدّثة الآن.',
       'subscriptionEndsOn': 'ينتهي في {date}',
       'subscriptionTrialUntil': 'تنتهي التجربة في {date}',
@@ -3546,9 +3747,9 @@ class AppLocalizations {
       'dayCountMany': '{count} يومًا',
       'planTrialPill': '{days} مجانًا',
       'planTrialShort': 'تجربة مجانية: {days}',
-      'planStartTrial': 'ابدأ التجربة المجانية ({days})',
+      'planStartTrial': 'بدء التجربة المجانية ({days})',
       'planTrialThen': '{days} مجانًا، ثم {price}',
-      'planSubscribeFor': 'اشترك · {price}',
+      'planSubscribeFor': 'الاشتراك · {price}',
       'planFrom': 'ابتداءً من {price}',
       'planYourPlan': 'خطتك',
       'planWhatYouGet': 'ما تحصل عليه',
@@ -3568,10 +3769,10 @@ class AppLocalizations {
       'postSubscribeHint': 'عرض خطط {name}',
       'postsOfflineTitle': 'أنت غير متصل',
       'postsOfflineBody': 'ستظهر المنشورات عند عودة الاتصال.',
-      'postsOfflineAction': 'أنت غير متصل. حاول مجددًا عند الاتصال.',
+      'postsOfflineAction': 'أنت غير متصل. يُرجى المحاولة مجددًا عند الاتصال.',
       // Signals list + detail (stage D1)
       'signalsListTitle': 'الفرص',
-      'signalsOfflineAction': 'أنت غير متصل. حاول مجددًا عند الاتصال.',
+      'signalsOfflineAction': 'أنت غير متصل. يُرجى المحاولة مجددًا عند الاتصال.',
       'signalPlanTitle': 'الخطة',
       // الاستراتيجية (A3): أسباب الطرق، درجة التأثير، طلب التحليل
       // واجهة الاستراتيجية (A3b): قسم الطريقة، سطر البطاقة، طلب التحليل
@@ -3595,12 +3796,12 @@ class AppLocalizations {
       'expertSubscribeTo': 'الاشتراك مع {name}',
       'expertSubscribedSnack': 'اشتركت مع {name}.',
       'expertOffline': 'أنت غير متصل. لم يتغيّر شيء.',
-      'expertActionFailed': 'لم ينجح ذلك ولم يتغيّر شيء. حاول مجددًا.',
+      'expertActionFailed': 'لم ينجح ذلك ولم يتغيّر شيء. يُرجى المحاولة مجددًا.',
       'subscribeNote': 'هذه نصيحة من شخص يشارك رأيه الخاص. ليست نصيحة مالية، وهذا التطبيق ليس وسيطًا.',
-      'subscribeOffline': 'أنت غير متصل. لم يُرسل شيء. حاول مجددًا عند الاتصال.',
-      'subscribeFailed': 'لم يكتمل الاشتراك ولم يُحتسب أي مبلغ. حاول مجددًا.',
+      'subscribeOffline': 'أنت غير متصل. لم يُرسل شيء. يُرجى المحاولة مجددًا عند الاتصال.',
+      'subscribeFailed': 'لم يكتمل الاشتراك ولم يُحتسب أي مبلغ. يُرجى المحاولة مجددًا.',
       'chatDisclaimer': 'الخبراء يشاركون آراءهم، وليست نصيحة مالية. لسنا وسيطًا.',
-      'chatEmptyTitle': 'ابدأ المحادثة',
+      'chatEmptyTitle': 'بدء المحادثة',
       'chatEmptyBody': 'اسأل {name} عن قراءة زوج ما أو عن إدارة المخاطر.',
       'chatHint': 'رسالة إلى {name}',
       'chatSend': 'إرسال',
@@ -3638,7 +3839,7 @@ class AppLocalizations {
       'chatDeleteTitle': 'حذف هذه الرسالة؟',
       'chatDeleteBody': 'ستُحذف لديكما معًا. لا يمكن التراجع عن ذلك.',
       'chatEditExpired': 'لم يعد بالإمكان تعديل هذه الرسالة.',
-      'chatActionFailed': 'لم ينجح ذلك. حاول مجددًا.',
+      'chatActionFailed': 'لم ينجح ذلك. يُرجى المحاولة مجددًا.',
       'chatOptions': 'خيارات المحادثة',
       'chatBlock': 'حظر المحادثة',
       'chatUnblock': 'إلغاء الحظر',
@@ -3651,7 +3852,7 @@ class AppLocalizations {
       'chatBlockedDone': 'تم حظر المحادثة',
       'chatUnblockedDone': 'تم إلغاء الحظر',
       'chatUnblockNotAllowed': 'لا يُلغى الحظر إلا من الطرف الذي فعّله.',
-      'chatActionOffline': 'أنت غير متصل. حاول مجددًا عند عودة الاتصال.',
+      'chatActionOffline': 'أنت غير متصل. يُرجى المحاولة مجددًا عند عودة الاتصال.',
       'chatMessageOptions': 'خيارات الرسالة',
       'chatSubscriberFallback': 'مشترك',
       // Expert signals tab (R6c)
@@ -3702,17 +3903,101 @@ class AppLocalizations {
       'dashPlanTrial': '{count} أيام مجانًا',
       'dashNoPlans': 'ليس لديك خطط بعد.',
       'dashPlansError': 'تعذّر تحميل خططك.',
-      'dashEditOnWeb': 'عدّل ملفك وخططك على الويب',
+      'dashEditOnWeb': 'تعديل الملف والخطط على الويب',
       'dashEditOnWebHint': 'يفتح استوديو الخبير في متصفحك',
-      'dashLinkFailed': 'تعذّر فتح الصفحة. حاول مجددًا.',
+      'dashLinkFailed': 'تعذّر فتح الصفحة. يُرجى المحاولة مجددًا.',
       'dashSeeAsTraders': 'شاهد صفحتك كما يراها المتداولون',
       'dashProfileError': 'تعذّر تحميل ملفك كخبير.',
       'dashNoProfile': 'ليس لديك ملف خبير بعد. أنشئه على الويب.',
       'dashOfflineSection': 'أنت غير متصل. يظهر هذا عند عودة الاتصال.',
+      'studioTitle': 'استوديو الخبير',
+      'studioSubtitle': 'الملف التعريفي والخطط والأرباح',
+      'studioProfile': 'الملف التعريفي',
+      'studioProfileHint': 'ما يظهر للمتداولين في صفحتك',
+      'studioPlans': 'خطط الاشتراك',
+      'studioPlansHint': 'حتى 3 خطط مفعّلة',
+      'studioEarnings': 'الأرباح',
+      'studioEarningsHint': 'ملخّص المدفوعات التجريبية',
+      'studioOpenWeb': 'فتح على الويب',
+      'studioOpenWebHint': 'يفتح استوديو الخبير في المتصفح',
+      'studioDemoBadge': 'مدفوعات تجريبية',
+      'studioDemoNote': 'المدفوعات تجريبية فقط، ولا تُحصَّل أي أموال حقيقية ولا تُدفَع.',
+      'studioCreateProfile': 'إنشاء الملف التعريفي',
+      'studioNoProfileTitle': 'لا يوجد ملف تعريفي بعد',
+      'studioNoProfileBody': 'يُرجى إنشاؤه ليتمكّن المتداولون من العثور على صفحتك والاشتراك في خططك.',
+      'studioHeadline': 'العنوان التعريفي',
+      'studioHeadlineHint': 'سطر واحد عن أسلوب التداول',
+      'studioCounter': '{count} / {max}',
+      'studioCounterSpoken': '{count} من {max} حرفًا',
+      'studioBio': 'النبذة',
+      'studioBioHint': 'يدعم تنسيق Markdown',
+      'studioPreview': 'معاينة',
+      'studioEditText': 'تحرير',
+      'studioBioEmpty': 'لا يوجد ما يُعرض بعد.',
+      'studioMarkets': 'الأسواق',
+      'studioLanguages': 'اللغات',
+      'studioChatEnabled': 'المحادثة مع المشتركين',
+      'studioChatEnabledHint': 'يمكن لمشتركي الخطط التي تشمل المحادثة إرسال الرسائل',
+      'studioResponseHint': 'مدة الرد المعتادة',
+      'studioResponseHintHint': 'مثال: خلال بضع ساعات',
+      'studioListed': 'إظهار الملف في قائمة الخبراء',
+      'studioListedHint': 'عند الإيقاف، تُخفى الصفحة من قائمة الخبراء.',
+      'studioSave': 'حفظ',
+      'studioSaved': 'تم الحفظ.',
+      'studioHeadlineRequired': 'يُرجى إدخال العنوان التعريفي.',
+      'studioTooLong': 'النص طويل جدًا (الحد الأقصى {max}).',
+      'studioDiscardBody': 'ستضيع التغييرات التي أُجريت هنا.',
+      'studioNewPlan': 'خطة جديدة',
+      'studioEditPlan': 'تعديل الخطة',
+      'studioNoPlans': 'لا توجد خطط بعد',
+      'studioNoPlansBody': 'يُرجى إضافة خطة ليتمكّن المتداولون من الاشتراك.',
+      'studioActiveCount': 'المفعّلة: {count} من 3',
+      'studioPlanLimit': 'يمكن تفعيل 3 خطط كحد أقصى',
+      'studioPlanName': 'اسم الخطة',
+      'studioPlanNameRequired': 'يُرجى إدخال اسم الخطة.',
+      'studioPlanDescription': 'الوصف (اختياري)',
+      'studioPlanPrice': 'السعر',
+      'studioPlanPriceInvalid': 'يُرجى إدخال سعر بين 0 و100,000 بمنزلتين عشريتين كحد أقصى.',
+      'studioPlanCurrency': 'العملة',
+      'studioPlanInterval': 'مدة الدفع',
+      'studioMonthly': 'شهري',
+      'studioYearly': 'سنوي',
+      'studioLockedAfterCreate': 'لا يمكن تغيير العملة ومدة الدفع بعد إنشاء الخطة.',
+      'studioTrialDays': 'التجربة المجانية (بالأيام)',
+      'studioTrialInvalid': 'من 0 إلى 30 يومًا.',
+      'studioPerks': 'ما تشمله الخطة',
+      'studioPlanActiveToggle': 'الخطة مفعّلة',
+      'studioPlanActiveToggleHint': 'يمكن للمتداولين الاشتراك في الخطط المفعّلة',
+      'studioStopPlan': 'إيقاف الخطة',
+      'studioStopPlanTitle': 'إيقاف هذه الخطة؟',
+      'studioStopPlanBody': 'لن يتمكّن متداولون جدد من الاشتراك فيها، وتستمر الاشتراكات الحالية في التجدد بسعرها.',
+      'studioPlanStopped': 'تم إيقاف الخطة.',
+      'studioPlanSaved': 'تم حفظ الخطة.',
+      'studioPriceChangeNote': 'يسري السعر الجديد على الاشتراكات الجديدة، وعلى كل اشتراك عند تجديده التالي.',
+      'studioNeedProfileFirst': 'يُرجى إنشاء الملف التعريفي أولًا.',
+      'studioPlanNotFound': 'لم تعد هذه الخطة موجودة.',
+      'studioNotExpert': 'استوديو الخبير متاح لحسابات الخبراء فقط.',
+      'studioCheckFields': 'لم تُقبل بعض البيانات، يُرجى مراجعتها.',
+      'studioLoadError': 'تعذّر التحميل.',
+      'studioMrr': 'الإيراد الشهري المتكرر',
+      'studioActiveSubscribers': 'المشتركون الفعّالون',
+      'studioChurn': 'انتهت خلال آخر 30 يومًا',
+      'studioChurnValue': '{pct} ({count})',
+      'studioPlatformFee': 'رسوم المنصة: {pct}',
+      'studioMonths': 'حسب الشهر',
+      'studioMonthLine': 'الإجمالي {gross} · الصافي {net} · الفواتير: {count}',
+      'studioRecentInvoices': 'أحدث الفواتير',
+      'studioNoEarnings': 'لا توجد مدفوعات بعد',
+      'studioNoEarningsBody': 'تظهر هنا المدفوعات التجريبية من المشتركين.',
+      'studioInvoicePaid': 'مدفوعة',
+      'studioInvoiceRefunded': 'مستردّة',
+      'studioInvoiceFailed': 'فشلت',
+      'studioInvoicePending': 'قيد الانتظار',
+      'studioEditInStudio': 'تعديل الملف والخطط',
       // توقّع النموذج على رسم الأداة (H1)
       // ربط تيليغرام وإذن الإشعارات (H4b)
       'telegramNotConnected': 'غير مربوط',
-      'telegramConnectFirst': 'اربط تيليغرام أولًا لتشغيل هذه القناة.',
+      'telegramConnectFirst': 'يُرجى ربط تيليغرام أولًا لتشغيل هذه القناة.',
       'telegramConnected': 'مربوط',
       'telegramConnectedAs': 'مربوط بالحساب {handle}',
       'telegramConnect': 'ربط تيليغرام',
@@ -3720,13 +4005,13 @@ class AppLocalizations {
       'telegramDisconnectLabel': 'فك ربط تيليغرام',
       'telegramDisconnectedSnack': 'تم فك ربط تيليغرام',
       'telegramConnectedSnack': 'تم ربط تيليغرام',
-      'telegramOffline': 'أنت غير متصل، لذلك لم يُرسل شيء. حاول مجددًا عند عودة الاتصال.',
+      'telegramOffline': 'أنت غير متصل، لذلك لم يُرسل شيء. يُرجى المحاولة مجددًا عند عودة الاتصال.',
       'telegramStatusError': 'تعذّر التحقق من ربط تيليغرام.',
       'telegramStatusLoading': 'جارٍ التحقق من ربط تيليغرام',
-      'telegramSheetIntro': 'افتح البوت في تيليغرام واضغط «ابدأ» (Start). هذا يربط تيليغرام بهذا الحساب لتصلك الإشعارات هناك.',
-      'telegramStepBot': '1. افتح البوت في تيليغرام',
-      'telegramStepCode': '2. اضغط «ابدأ» (Start)، أو أرسل له هذه الرسالة',
-      'telegramStepCheck': '3. عُد إلى هنا وتحقّق من الربط',
+      'telegramSheetIntro': 'يُرجى فتح البوت في تيليغرام والضغط على «ابدأ» (Start). هذا يربط تيليغرام بهذا الحساب لتصل الإشعارات هناك.',
+      'telegramStepBot': '1. فتح البوت في تيليغرام',
+      'telegramStepCode': '2. الضغط على «ابدأ» (Start)، أو إرسال هذه الرسالة إليه',
+      'telegramStepCheck': '3. العودة إلى هنا والتحقق من الربط',
       'telegramBotLabel': 'بوت تيليغرام {name}',
       'telegramCodeLabel': 'الرمز لمرة واحدة {code}',
       'telegramValidFor': 'صالح لمدة {time}',
@@ -3741,14 +4026,14 @@ class AppLocalizations {
       'telegramBotCopied': 'تم نسخ اسم البوت',
       'telegramCheck': 'التحقق من الربط',
       'telegramCodeExpired': 'انتهت صلاحية الرمز',
-      'telegramCodeExpiredBody': 'لم يعد بالإمكان استخدام هذا الرمز. حاول مجددًا للحصول على رمز جديد.',
+      'telegramCodeExpiredBody': 'لم يعد بالإمكان استخدام هذا الرمز. يُرجى المحاولة مجددًا للحصول على رمز جديد.',
       'telegramNewCode': 'الحصول على رمز جديد',
-      'telegramNotYet': 'لم يتم الربط بعد. أرسل الرمز إلى البوت، ثم تحقّق مجددًا.',
-      'telegramFailed': 'حدث خطأ ما. حاول مجددًا.',
+      'telegramNotYet': 'لم يتم الربط بعد. يُرجى إرسال الرمز إلى البوت، ثم التحقق مجددًا.',
+      'telegramFailed': 'حدث خطأ ما. يُرجى المحاولة مجددًا.',
       'telegramGettingCode': 'جارٍ تجهيز الرمز',
       'telegramSheetNote': 'يمكنك فك الربط في أي وقت من تفضيلات الإشعارات.',
-      'telegramOpen': 'افتح تيليغرام',
-      'telegramOpenFailed': 'لم يُفتح تيليغرام. انسخ الرابط وافتحه على جهاز فيه تيليغرام، أو أرسل الرسالة أدناه إلى البوت.',
+      'telegramOpen': 'فتح تيليغرام',
+      'telegramOpenFailed': 'لم يُفتح تيليغرام. يُرجى نسخ الرابط وفتحه على جهاز فيه تيليغرام، أو إرسال الرسالة أدناه إلى البوت.',
       'telegramDisconnectTitle': 'فصل تيليغرام؟',
       'telegramDisconnectBody': 'ستتوقف الإشعارات عن الوصول إلى تيليغرام. لإعادة الربط ستحتاج إلى رمز جديد.',
       'emailNotAvailable': 'البريد الإلكتروني غير متاح',
@@ -3759,15 +4044,15 @@ class AppLocalizations {
       'pushWhyAlerts': 'تنبيهات السعر عند الوصول إلى المستوى',
       'pushWhyOpportunities': 'فرص الذكاء الاصطناعي الجديدة لما تتابعه',
       'pushWhyControl': 'تختار الأنواع من هنا ويمكنك إيقاف الإشعارات الفورية في أي وقت.',
-      'pushWhyNote': 'قد تتأخر الإشعارات أو لا تصل، لذلك راجع التطبيق لمعرفة الأحدث.',
+      'pushWhyNote': 'قد تتأخر الإشعارات أو لا تصل، لذلك يُرجى مراجعة التطبيق لمعرفة الأحدث.',
       'pushWhyContinue': 'متابعة',
       'pushWhyNotNow': 'ليس الآن',
       'pushTurnedOn': 'الإشعارات الفورية مفعّلة',
-      'pushAllowHint': 'اسمح بالإشعارات لتصلك على هذا الهاتف.',
+      'pushAllowHint': 'يُرجى السماح بالإشعارات لتلقّيها على هذا الهاتف.',
       'pushAllow': 'السماح',
       'pushDeniedHint': 'الإشعارات متوقفة لهذا التطبيق على هذا الهاتف.',
       'pushOpenSettings': 'فتح الإعدادات',
-      'pushOpenSettingsFailed': 'تعذّر فتح الإعدادات. فعّل إشعارات هذا التطبيق من إعدادات هاتفك.',
+      'pushOpenSettingsFailed': 'تعذّر فتح الإعدادات. يُرجى تفعيل إشعارات هذا التطبيق من إعدادات هاتفك.',
       'notifSendTestPush': 'إرسال إشعار تجريبي إلى هذا الهاتف',
       'notifTestSentPush': 'أُرسلت التجربة. ستظهر على هذا الهاتف بعد لحظات.',
       'pushTestArrived': 'وصل الإشعار التجريبي إلى هذا الهاتف.',
@@ -3777,9 +4062,9 @@ class AppLocalizations {
       'aiSetupsTitle': 'فرص الذكاء الاصطناعي · {symbol} · {timeframe}',
       'aiGoldName': 'الذهب',
       'aiFollowGold': 'أعلمني بفرص الذهب الجديدة',
-      'aiFollowHint': 'تابع لتصلك الفرص الجديدة عندما يجد الذكاء الاصطناعي واحدة.',
+      'aiFollowHint': 'المتابعة لتلقّي الفرص الجديدة عندما يجد الذكاء الاصطناعي واحدة.',
       'aiFollowOffline': 'المتابعة تحتاج إلى اتصال.',
-      'aiFollowFailed': 'تعذّر تغيير ذلك. حاول مجددًا.',
+      'aiFollowFailed': 'تعذّر تغيير ذلك. يُرجى المحاولة مجددًا.',
       'aiFollowError': 'تعذّر تحميل إعداد المتابعة.',
       'aiSetupsEmpty': 'يفحص الذكاء الاصطناعي {name} كل 15 دقيقة أثناء فتح السوق. الفرص نادرة، وسيصلك إشعار عند ظهور واحدة.',
       'aiSetupsLoadError': 'تعذّر تحميل فرص الذكاء الاصطناعي.',
@@ -3884,41 +4169,41 @@ class AppLocalizations {
       'aiUnavailableBody': 'تظهر هنا فرص الذهب التي يجدها الذكاء الاصطناعي في المنصّة عند اتصال الخدمة.',
       'exitTime': 'الوقت',
       // R2: أخطاء الـ API (api_error_text.dart)
-      'apiErrOffline': 'أنت غير متصل. تحقّق من الاتصال وحاول مرة أخرى.',
-      'apiErrTimeout': 'استغرق الطلب وقتًا طويلًا. حاول مرة أخرى.',
-      'apiErrRateLimited': 'طلبات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.',
-      'apiErrRateLimitedIn': 'طلبات كثيرة. حاول مرة أخرى بعد {seconds} ث.',
-      'apiErrGeneric': 'حدث خطأ. حاول مرة أخرى.',
+      'apiErrOffline': 'أنت غير متصل. يُرجى التحقق من الاتصال ثم المحاولة مرة أخرى.',
+      'apiErrTimeout': 'استغرق الطلب وقتًا طويلًا. يُرجى المحاولة مرة أخرى.',
+      'apiErrRateLimited': 'طلبات كثيرة. يُرجى الانتظار قليلًا ثم المحاولة مرة أخرى.',
+      'apiErrRateLimitedIn': 'طلبات كثيرة. يُرجى المحاولة مرة أخرى بعد {seconds} ث.',
+      'apiErrGeneric': 'حدث خطأ. يُرجى المحاولة مرة أخرى.',
       'apiErrInvalidCode': 'الرمز غير صحيح أو انتهت صلاحيته.',
       'apiErrPhoneTaken': 'هذا الرقم موثّق مسبقًا في حساب آخر.',
-      'apiErrInvalidPhone': 'لا يمكن الوصول إلى هذا الرقم عبر واتساب. تحقّق منه وحاول مرة أخرى.',
-      'apiErrOtpResendWait': 'انتظر قليلًا قبل طلب رمز جديد.',
-      'apiErrOtpTooMany': 'طلبت رموزًا كثيرة لهذا الرقم. حاول لاحقًا.',
-      'apiErrBusy': 'الخدمة مشغولة الآن. حاول بعد قليل.',
-      'apiErrServiceUnavailable': 'هذه الخدمة غير متاحة الآن. حاول لاحقًا.',
+      'apiErrInvalidPhone': 'لا يمكن الوصول إلى هذا الرقم عبر واتساب. يُرجى التحقق منه ثم المحاولة مرة أخرى.',
+      'apiErrOtpResendWait': 'يُرجى الانتظار قليلًا قبل طلب رمز جديد.',
+      'apiErrOtpTooMany': 'طُلبت رموز كثيرة لهذا الرقم. يُرجى المحاولة لاحقًا.',
+      'apiErrBusy': 'الخدمة مشغولة الآن. يُرجى المحاولة بعد قليل.',
+      'apiErrServiceUnavailable': 'هذه الخدمة غير متاحة الآن. يُرجى المحاولة لاحقًا.',
       'apiErrImageTooLarge': 'الصورة كبيرة جدًا. الحد الأقصى 5 ميغابايت.',
-      'apiErrUnsupportedImage': 'استخدم صورة PNG أو JPEG أو WebP.',
+      'apiErrUnsupportedImage': 'يُرجى استخدام صورة PNG أو JPEG أو WebP.',
       'apiErrImageTooSmall': 'الصورة صغيرة جدًا ولا يمكن قراءتها.',
       'apiErrInvalidImage': 'تعذّرت قراءة هذا الملف كصورة.',
       'apiErrNotAChart': 'لا تبدو هذه الصورة رسمًا بيانيًا للأسعار.',
-      'apiErrBlocked': 'لا يمكن الرد على هذا الطلب. جرّب صياغته بشكل آخر.',
-      'apiErrCouldNotAnalyse': 'تعذّر تحليل الصورة. جرّب صورة أخرى.',
+      'apiErrBlocked': 'لا يمكن الرد على هذا الطلب. يُرجى تجربة صياغته بشكل آخر.',
+      'apiErrCouldNotAnalyse': 'تعذّر تحليل الصورة. يُرجى تجربة صورة أخرى.',
       'apiErrQuotaExceeded': 'استخدمت الحد المتاح لليوم. يتجدد غدًا.',
-      'apiErrRephrase': 'لم نحصل على جواب هذه المرة. جرّب صياغة السؤال بشكل آخر.',
+      'apiErrRephrase': 'لم نحصل على جواب هذه المرة. يُرجى تجربة صياغة السؤال بشكل آخر.',
       // R3: الدخول على الخادم الحقيقي
       'authErrWrongCredentials': 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
-      'authErrEmailTaken': 'يوجد حساب بهذا البريد الإلكتروني. سجّل الدخول بدلًا من ذلك.',
+      'authErrEmailTaken': 'يوجد حساب بهذا البريد الإلكتروني. يُرجى تسجيل الدخول بدلًا من ذلك.',
       'authErrInactive': 'هذا الحساب معطّل.',
-      'authErrTooManyAttempts': 'محاولات دخول كثيرة. حاول مرة أخرى بعد {wait}.',
-      'authErrTooManyAttemptsLater': 'محاولات دخول كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.',
+      'authErrTooManyAttempts': 'محاولات دخول كثيرة. يُرجى المحاولة مرة أخرى بعد {wait}.',
+      'authErrTooManyAttemptsLater': 'محاولات دخول كثيرة. يُرجى الانتظار بضع دقائق ثم المحاولة مرة أخرى.',
       'authWaitSeconds': '{n} ث',
       'authWaitMinutes': '{n} د',
-      'authErrCheckDetails': 'تحقّق من البيانات وحاول مرة أخرى.',
+      'authErrCheckDetails': 'يُرجى التحقق من البيانات ثم المحاولة مرة أخرى.',
       'authErrCurrentPassword': 'كلمة المرور الحالية غير صحيحة.',
-      'authErrWeakPassword': 'اختر كلمة مرور أقوى: من 8 إلى 128 حرفًا، فيها حرف ورقم.',
+      'authErrWeakPassword': 'يُرجى اختيار كلمة مرور أقوى: من 8 إلى 128 حرفًا، فيها حرف ورقم.',
       'phoneLabel': 'رقم واتساب (اختياري)',
       'phoneHelper': 'مع رمز الدولة، مثل ‎+963 944 123 456‎',
-      'phoneInvalid': 'أدخل الرقم مع رمز الدولة، مثل ‎+963944123456‎.',
+      'phoneInvalid': 'يُرجى إدخال الرقم مع رمز الدولة، مثل ‎+963944123456‎.',
       'otpSkip': 'تخطَّ الآن',
       'otpSending': 'جارٍ إرسال الرمز عبر واتساب…',
       'otpNotSent': 'لم يُرسَل الرمز.',
@@ -3930,10 +4215,10 @@ class AppLocalizations {
       'loginCodeSend': 'إرسال الرمز',
       'loginCodeSendIn': 'إرسال الرمز بعد {time}',
       'loginCodeUsePassword': 'الدخول بالبريد الإلكتروني وكلمة المرور',
-      'otpLoginCodeTitle': 'أدخل رمز الدخول',
+      'otpLoginCodeTitle': 'إدخال رمز الدخول',
       'otpLoginChangeNumber': 'تغيير الرقم',
       'otpLoginNote': 'لا يصل الرمز عبر واتساب إلا إذا كان هذا الرقم موثّقًا في حساب.',
-      'otpLoginUnavailable': 'الدخول برمز واتساب غير متاح الآن. سجّل الدخول بالبريد الإلكتروني وكلمة المرور.',
+      'otpLoginUnavailable': 'الدخول برمز واتساب غير متاح الآن. يُرجى تسجيل الدخول بالبريد الإلكتروني وكلمة المرور.',
       'whatsappTitle': 'رقم واتساب',
       'whatsappIntro': 'اختياري. الرقم الموثّق يتيح للتطبيق إرسال الرموز إليك عبر واتساب.',
       'whatsappNotAdded': 'غير مضاف',
@@ -3945,21 +4230,21 @@ class AppLocalizations {
       'whatsappRemoveBody': 'يمكنك إضافة رقم مرة أخرى في أي وقت.',
       'whatsappRemoved': 'تمت إزالة رقم واتساب.',
       'whatsappSendCode': 'إرسال الرمز',
-      'whatsappCouldNotRemove': 'تعذّرت إزالة الرقم. حاول مرة أخرى.',
-      'passwordChangedLogInAgain': 'تم تحديث كلمة المرور. سجّل الدخول مجددًا بكلمة المرور الجديدة.',
+      'whatsappCouldNotRemove': 'تعذّرت إزالة الرقم. يُرجى المحاولة مرة أخرى.',
+      'passwordChangedLogInAgain': 'تم تحديث كلمة المرور. يُرجى تسجيل الدخول مجددًا بكلمة المرور الجديدة.',
       'emailCannotChange': 'لا يمكن تغيير البريد الإلكتروني من التطبيق.',
       // Coach simulator
       'coachTitle': 'المدرّب التدريبي',
-      'coachOpen': 'افتح المدرّب التدريبي',
+      'coachOpen': 'فتح المدرّب التدريبي',
       'coachLinkHint': 'تداول على أزمات تاريخية حقيقية بحساب تجريبي وخود درجة',
-      'coachIntro': 'عيد مواقف صعبة على الذهب شمعة بشمعة، بحساب تجريبي فيه 10,000 دولار. بتشوف الماضي بس، والدرجة بتقيّم إدارة المخاطرة والانضباط أكتر من الربح.',
+      'coachIntro': 'إعادة مواقف صعبة على الذهب شمعة بشمعة، بحساب تجريبي فيه 10,000 دولار. يُعرض الماضي فقط، وتقيّم الدرجة إدارة المخاطرة والانضباط أكثر من الربح.',
       'coachOffTitle': 'المدرّب مش متاح هلق',
       'coachOffBody': 'رح يفتح أول ما تصير البيانات التاريخية عالسيرفر.',
       'coachYourSessions': 'جلساتك',
       'coachBeginner': 'مبتدئ',
       'coachIntermediate': 'متوسط',
       'coachAdvanced': 'متقدّم',
-      'coachStart': 'ابدأ',
+      'coachStart': 'البدء',
       'coachAccountLine': 'الحساب {balance} · رافعة {leverage}',
       'coachStepTitle': 'خطوة الإعادة',
       'coachStepHint': 'كل "التالي" بيكشف شمعة وحدة من هالحجم. الأصغر أبطأ بس أقرب للتداول الحقيقي.',
@@ -3967,12 +4252,12 @@ class AppLocalizations {
       'coachStatusAbandoned': 'متروكة',
       'coachNoScore': 'بلا درجة',
       'coachMore': 'المزيد',
-      'coachFinish': 'أنهِ وقيّم',
+      'coachFinish': 'الإنهاء والتقييم',
       'coachFinishBody': 'الصفقات المفتوحة بتتسكّر على آخر سعر، وبعدين بتاخد درجتك وتقريرك.',
-      'coachAbandon': 'اترك الجلسة',
+      'coachAbandon': 'ترك الجلسة',
       'coachAbandonBody': 'الجلسة بتنتهي بلا درجة.',
       'coachAbandonedTitle': 'الجلسة متروكة',
-      'coachAbandonedBody': 'انتهت بلا درجة. ابدأ السيناريو من جديد من المدرّب.',
+      'coachAbandonedBody': 'انتهت بلا درجة. يُرجى بدء السيناريو من جديد من المدرّب.',
       'coachNoBars': 'ما في شموع لسّا',
       'coachProgress': 'التقدّم بالسيناريو',
       'coachNextEvent': 'الخبر الجاي: {title}',
@@ -3991,7 +4276,7 @@ class AppLocalizations {
       'coachStopValue': 'الوقف {value}',
       'coachTargetValue': 'الهدف {value}',
       'coachRiskValue': 'المخاطرة {value}',
-      'coachEditLevels': 'عدّل الوقف والهدف',
+      'coachEditLevels': 'تعديل الوقف والهدف',
       'coachClose': 'سكّر',
       'coachClosePart': 'سكّر جزء',
       'coachClosePartHint': 'تأمين جزء من صفقة رابحة عند 1R أو أكتر، أو نقل الوقف لسعر الدخول، بينحسب لك بتقييم إدارة الصفقة.',
@@ -4024,14 +4309,14 @@ class AppLocalizations {
       'coachPlaceBuy': 'نفّذ الشراء',
       'coachPlaceSell': 'نفّذ البيع',
       'coachWidenWarning': 'تبعيد الوقف لتهرب من الخسارة بينقّص من نقاط الانضباط.',
-      'coachSave': 'احفظ',
+      'coachSave': 'حفظ',
       'coachErrMargin': 'الهامش الحر ما بيكفي لهالحجم.',
-      'coachErrLots': 'تأكّد من الحجم (اللوت).',
-      'coachErrPrice': 'تأكّد من سعر الأمر: شراء حد تحت السعر، وشراء إيقاف فوقه.',
+      'coachErrLots': 'يُرجى التأكد من الحجم (اللوت).',
+      'coachErrPrice': 'يُرجى التأكد من سعر الأمر: شراء حد تحت السعر، وشراء إيقاف فوقه.',
       'coachErrStop': 'وقف الخسارة بالجهة الغلط من السعر.',
       'coachErrTarget': 'الهدف بالجهة الغلط من السعر.',
       'coachErrNotAvailable': 'بيانات هالسيناريو مش عالسيرفر لسّا.',
-      'coachErrTooMany': 'أنهِ أو اترك وحدة من جلساتك المفتوحة أول.',
+      'coachErrTooMany': 'يُرجى إنهاء إحدى الجلسات المفتوحة أو تركها أولًا.',
       'coachErrFinished': 'هالجلسة انتهت.',
       'coachScore': 'درجتك',
       'coachScoreSpoken': 'الدرجة {value} من 100',
@@ -4053,7 +4338,7 @@ class AppLocalizations {
       'coachDrills': 'تمارين للمرة الجاية',
       'coachRules': 'كل القواعد',
       'coachHindsight': 'إعادة تدريبية للماضي، مش نصيحة: وقتها ما حدا كان بيعرف شو رح يصير.',
-      'coachTryAgain': 'جرّب السيناريو مرة تانية',
+      'coachTryAgain': 'إعادة تجربة السيناريو',
       'coachEmptyTitle': 'ما في سيناريوهات هلق',
       'coachEmptyBody': 'السيناريوهات الجديدة بتطلع هون لما تجهز.',
       'coachPracticeLabel': 'حساب افتراضي · تدريب',
@@ -4117,7 +4402,7 @@ class AppLocalizations {
       'subsEmptyExpired': 'لا توجد اشتراكات منتهية',
       'subsEmptyAll': 'لا يوجد مشتركون بعد',
       'subsEmptyAllBody': 'عندما يشترك المتداولون في خططك يظهرون هنا.',
-      'subsEmptyFilterBody': 'جرّب فلترًا آخر.',
+      'subsEmptyFilterBody': 'يُرجى تجربة فلتر آخر.',
       'subsOfflineTitle': 'أنت غير متصل',
       'subsLoadError': 'تعذّر تحميل مشتركيك.',
       'subsLoading': 'جارٍ تحميل المشتركين',
@@ -4134,24 +4419,24 @@ class AppLocalizations {
       'notifSendTest': 'إرسال تجربة',
       'notifSendTestTelegram': 'إرسال رسالة تجريبية إلى تيليغرام',
       'notifSendTestEmail': 'إرسال بريد تجريبي',
-      'notifTestSentTelegram': 'أُرسلت التجربة. تحقّق من تيليغرام.',
-      'notifTestSentEmail': 'أُرسلت التجربة. تحقّق من بريدك.',
-      'notifTestLinkFirst': 'اربط تيليغرام أولًا.',
-      'notifTestUnavailable': 'لا يمكن الإرسال عبر هذه القناة الآن. حاول لاحقًا.',
-      'notifTestFailed': 'تعذّر إرسال التجربة. حاول بعد قليل.',
+      'notifTestSentTelegram': 'أُرسلت التجربة. يُرجى التحقق من تيليغرام.',
+      'notifTestSentEmail': 'أُرسلت التجربة. يُرجى التحقق من بريدك.',
+      'notifTestLinkFirst': 'يُرجى ربط تيليغرام أولًا.',
+      'notifTestUnavailable': 'لا يمكن الإرسال عبر هذه القناة الآن. يُرجى المحاولة لاحقًا.',
+      'notifTestFailed': 'تعذّر إرسال التجربة. يُرجى المحاولة بعد قليل.',
       'notifTestWait': 'متاح مجددًا بعد 30 ثانية',
       'labTitle': 'مختبر الاستراتيجيات',
       'labRuleBased': 'قواعد ثابتة · ليس ذكاءً اصطناعيًا',
-      'labOpen': 'افتح مختبر الاستراتيجيات',
-      'labIntro': 'جرّب قواعد الخادم الجاهزة على شموع الذهب السابقة. الخادم يحدّد كل إشارة ويشغّل كل اختبار.',
+      'labOpen': 'فتح مختبر الاستراتيجيات',
+      'labIntro': 'اختبار قواعد الخادم الجاهزة على شموع الذهب السابقة. يحدّد الخادم كل إشارة ويشغّل كل اختبار.',
       'labStrategy': 'الاستراتيجية',
-      'labChooseStrategy': 'اختر استراتيجية',
-      'labChangeStrategy': 'غيّر الاستراتيجية',
+      'labChooseStrategy': 'اختيار استراتيجية',
+      'labChangeStrategy': 'تغيير الاستراتيجية',
       'labParameters': 'الإعدادات',
       'labResetDefaults': 'الرجوع إلى الافتراضي',
       'labParamRange': 'بين {min} و{max}',
-      'labParamErrNumber': 'أدخل رقمًا',
-      'labParamErrInteger': 'أدخل رقمًا صحيحًا',
+      'labParamErrNumber': 'يُرجى إدخال رقم',
+      'labParamErrInteger': 'يُرجى إدخال رقم صحيح',
       'labParamErrRange': 'يجب أن يكون بين {min} و{max}',
       'labParamErrFastSlow': 'يجب أن يكون السريع أصغر من البطيء',
       'labParamErrOversold': 'يجب أن يكون مستوى التشبّع البيعي أقل من الشرائي',
@@ -4174,7 +4459,7 @@ class AppLocalizations {
       'labRangeNotOn1m': '{range}: غير متاحة على شموع الدقيقة الواحدة',
       'labRangeSwitched': 'مدة {from} غير متاحة على شموع الدقيقة الواحدة، لذلك أصبحت المدة {to}.',
       'labGoldDataStarts': 'تبدأ بيانات الذهب في {date}',
-      'labRun': 'شغّل الاختبار',
+      'labRun': 'تشغيل الاختبار',
       'labQuota': 'تبقّى {left} من {limit} اختبارًا اليوم',
       'labRules': 'التنفيذ عند افتتاح الشمعة التالية؛ إذا لُمس الوقف والهدف في الشمعة نفسها يُحتسب الوقف؛ تكلفة الذهب {cost} لكل وحدة.',
       'labPastNotPromise': 'نتائج سابقة، وليست وعدًا',
@@ -4182,15 +4467,15 @@ class AppLocalizations {
       'labRunning': 'قيد التشغيل · {progress}',
       'labRunningHint': 'الخادم يختبر الآن. يمكنك مغادرة هذه الشاشة؛ الاختبار يستمر.',
       'labQueueLong': 'بانتظار أن يبدأ الخادم هذا الاختبار…',
-      'labKeepWaiting': 'تابع الانتظار',
-      'labQueueGaveUp': 'لم يبدأ الخادم هذا الاختبار بعد. حاول لاحقًا.',
+      'labKeepWaiting': 'متابعة الانتظار',
+      'labQueueGaveUp': 'لم يبدأ الخادم هذا الاختبار بعد. يُرجى المحاولة لاحقًا.',
       'labQueueGaveUpHint': 'يبقى في الاختبارات السابقة.',
       'labCancel': 'إلغاء الاختبار',
       'labCancelled': 'أُلغي الاختبار',
       'labFailed': 'فشل الاختبار.',
-      'labLimitRunning': 'لديك {count} اختبارات قيد التشغيل. انتظر انتهاء أحدها أو ألغِه.',
-      'labLimitDaily': 'بلغت الحد اليومي ({limit} اختبارًا). حاول مجددًا بعد {time}.',
-      'labLimitDailyShort': 'بلغت الحد اليومي للاختبارات. حاول مجددًا بعد {time}.',
+      'labLimitRunning': 'لديك {count} اختبارات قيد التشغيل. يُرجى انتظار انتهاء أحدها أو إلغاؤه.',
+      'labLimitDaily': 'بلغت الحد اليومي ({limit} اختبارًا). يُرجى المحاولة مجددًا بعد {time}.',
+      'labLimitDailyShort': 'بلغت الحد اليومي للاختبارات. يُرجى المحاولة مجددًا بعد {time}.',
       'labOffline': 'أنت غير متصل. الاختبارات تحتاج إلى اتصال.',
       'labResults': 'النتائج',
       'labStatTrades': 'الصفقات',
@@ -4207,7 +4492,7 @@ class AppLocalizations {
       'labStatProfitFactorSpoken': 'معامل الربح {value}',
       'labCompare': 'مقارنة',
       'labCompareSelected': 'تم اختيار {count} من {max}',
-      'labCompareGo': 'قارن',
+      'labCompareGo': 'مقارنة',
       'labCompareHint': 'يُرجى اختيار من 2 إلى 6 اختبارات مكتملة.',
       'labCompareOnlyCompleted': 'يمكن مقارنة الاختبارات المكتملة فقط',
       'labCompareSelectedSpoken': 'مُختار للمقارنة',
@@ -4324,7 +4609,7 @@ class AppLocalizations {
       'myStrategiesEmptyTitle': 'لا استراتيجيات خاصة بك بعد',
       'myStrategiesEmptyBody': 'ابنِ قواعدك من المؤشرات، مثل «RSI 14 أدنى من 30»، ثم اختبرها على أسعار الذهب السابقة.',
       'myStrategiesCreate': 'إنشاء استراتيجية',
-      'myStrategiesLimitReached': 'وصلت إلى الحد ({limit} استراتيجيات). احذف واحدة لإنشاء أخرى.',
+      'myStrategiesLimitReached': 'تم بلوغ الحد ({limit} استراتيجيات). يُرجى حذف واحدة لإنشاء أخرى.',
       'myStrategiesError': 'تعذّر تحميل استراتيجياتك.',
       'myStrategiesOffline': 'أنت غير متصل. ستظهر استراتيجياتك عند عودة الاتصال.',
       'myStrategiesNeedConnection': 'أنت غير متصل. إنشاء الاستراتيجيات وتعديلها وحذفها يحتاج إلى اتصال.',
@@ -4340,7 +4625,7 @@ class AppLocalizations {
       'myStrategyDuplicated': 'تم إنشاء نسخة: {name}',
       'myStrategyRenamed': 'تم حفظ الاسم',
       'myStrategySaved': 'تم حفظ الاستراتيجية',
-      'myStrategyActionFailed': 'تعذّر تنفيذ ذلك. حاول مجددًا.',
+      'myStrategyActionFailed': 'تعذّر تنفيذ ذلك. يُرجى المحاولة مجددًا.',
       'myStrategyUsedByComposite': 'هذه الاستراتيجية جزء من استراتيجية مركّبة لديك، لذا لا يمكن حذفها.',
       'myStrategyNotEditable': 'تستخدم هذه الاستراتيجية مجموعات متداخلة أو تجمع استراتيجيات، لذا تُعدَّل على الويب فقط. ما زال بإمكانك اختبارها هنا.',
       'myStrategyCantRun': 'لا يمكن تشغيل هذه الاستراتيجية حاليًا.',
@@ -4364,9 +4649,9 @@ class AppLocalizations {
       'ruleJoinAll': 'كلها صحيحة (و)',
       'ruleJoinAny': 'أيٌّ منها صحيح (أو)',
       'ruleAddCondition': 'إضافة شرط',
-      'ruleNoConditions': 'أضف شرطًا واحدًا على الأقل.',
+      'ruleNoConditions': 'يُرجى إضافة شرط واحد على الأقل.',
       'ruleSummaryTitle': 'الملخّص',
-      'ruleSummaryEmpty': 'أضف شروطًا لترى القاعدة كاملة هنا.',
+      'ruleSummaryEmpty': 'تظهر القاعدة كاملة هنا بعد إضافة الشروط.',
       'ruleSave': 'حفظ الاستراتيجية',
       'ruleMoveUp': 'نقل للأعلى',
       'ruleMoveDown': 'نقل للأسفل',
@@ -4375,8 +4660,8 @@ class AppLocalizations {
       'ruleNewCondition': 'شرط جديد',
       'ruleConditionN': 'الشرط {n}',
       'ruleSaveFailed': 'تعذّر حفظ الاستراتيجية.',
-      'ruleFixErrors': 'راجع الحقول المحدّدة.',
-      'ruleVersionConflict': 'تم تغيير هذه الاستراتيجية من جهاز آخر. أعد تحميلها ثم طبّق تغييرك مجددًا.',
+      'ruleFixErrors': 'يُرجى مراجعة الحقول المحدّدة.',
+      'ruleVersionConflict': 'تم تغيير هذه الاستراتيجية من جهاز آخر. يُرجى إعادة تحميلها ثم تطبيق التغيير مجددًا.',
       'ruleReload': 'إعادة التحميل',
       'ruleSchemaError': 'تعذّر تحميل منشئ الاستراتيجيات.',
       'ruleEditorOffline': 'أنت غير متصل. الحفظ يحتاج إلى اتصال، وتبقى تغييراتك هنا.',
@@ -4426,20 +4711,20 @@ class AppLocalizations {
       'ruleTimes': '{m} × {x}',
       'ruleAgo': '{x} قبل {n}',
       'ruleErrRequired': 'مطلوب',
-      'ruleErrChooseType': 'اختر نوعًا.',
+      'ruleErrChooseType': 'يُرجى اختيار نوع.',
       'ruleErrNameTaken': 'لديك استراتيجية بهذا الاسم.',
       'ruleErrTooLong': 'بحد أقصى {max} حرفًا',
       'ruleErrTooMany': 'بحد أقصى {max} شرطًا في الاستراتيجية الواحدة.',
       'ruleErrUnknownIndicator': 'هذا المؤشر غير متاح.',
-      'ruleErrOutput': 'اختر خطًا.',
+      'ruleErrOutput': 'يُرجى اختيار خط.',
       'ruleErrLowerUpper': 'يجب ألا تكون «من» أعلى من «إلى».',
       'ruleErrRow': 'صحّح هذا الشرط.',
       'tradingGroup': 'التداول',
       'riskLimitsRowHint': 'حجم الحساب والمخاطرة لكل صفقة',
       'riskLimitsNotSet': 'غير محددة بعد',
-      'riskIntroTitle': 'حدّد حدود المخاطرة',
+      'riskIntroTitle': 'تحديد حدود المخاطرة',
       'riskIntroBody': 'أخبرنا بحجم حسابك وبالقدر الذي تقبل أن تخاطر به منه. نستخدمها لتقدير حجم الصفقة في فرص الذكاء الاصطناعي. لا نتصل بحسابك لدى الوسيط أبدًا.',
-      'riskSetMine': 'حدّد حدودي',
+      'riskSetMine': 'تحديد حدودي',
       'riskFormIntro': 'تُحفظ في حسابك وتُستخدم لتقدير حجم الصفقة في فرص الذكاء الاصطناعي.',
       'riskAccountLabel': 'حجم الحساب',
       'riskAccountHelper': 'الرصيد الذي تتداول به، بعملة {currency}. لا نتصل بوسيطك أبدًا.',
@@ -4449,16 +4734,16 @@ class AppLocalizations {
       'riskDrawdownUnit': '% من الحساب تحت أعلى نقطة وصلها',
       'riskLeverageLabel': 'الرافعة المالية',
       'riskLeverageUnit': 'تُستخدم لحساب الهامش في فرص الذكاء الاصطناعي. {ratio} = {n}.',
-      'riskErrRequired': 'أدخل رقمًا',
-      'riskErrRange': 'أدخل رقمًا أكبر من 0 وحتى {max}',
-      'riskErrServer': 'لم تُقبل بعض القيم. راجعها وحاول مجددًا.',
-      'riskSaveFailed': 'تعذّر حفظ حدودك. حاول مجددًا.',
+      'riskErrRequired': 'يُرجى إدخال رقم',
+      'riskErrRange': 'يُرجى إدخال رقم أكبر من 0 وحتى {max}',
+      'riskErrServer': 'لم تُقبل بعض القيم. يُرجى مراجعتها ثم المحاولة مجددًا.',
+      'riskSaveFailed': 'تعذّر حفظ حدودك. يُرجى المحاولة مجددًا.',
       'riskOfflineLine': 'أنت غير متصل. هذه آخر حدود تم تحميلها.',
       'riskOfflineSave': 'حفظ حدود المخاطرة يحتاج إلى اتصال.',
       'riskOfflineNoData': 'ستُحمَّل حدود المخاطرة عند عودة الاتصال.',
       'riskLoadError': 'تعذّر تحميل حدود المخاطرة.',
       'riskFooter': 'تُستخدم لتقدير حجم الصفقة فقط. التطبيق لا ينفّذ أي صفقة.',
-      'sizeSetLimitsLine': 'حدّد حدود المخاطرة لترى حجم الصفقة لهذه الفرصة',
+      'sizeSetLimitsLine': 'يظهر حجم الصفقة لهذه الفرصة بعد تحديد حدود المخاطرة',
       'sizeSetAction': 'تحديد',
       'sizeInputs': '{pct} من {balance}، والوقف على بُعد {distance}',
       'sizeEstimateNote': 'تقدير من حدود المخاطرة الخاصة بك، وليس نصيحة',
@@ -4467,7 +4752,7 @@ class AppLocalizations {
       'sizeDailyReached': 'وصلت إلى حد الخسارة اليومي. لا صفقات جديدة اليوم.',
       'sizeDrawdownReached': 'وصلت إلى أقصى تراجع. لا صفقات جديدة حاليًا.',
       'sizeSpoken': 'تقدير حجم الصفقة: {lots} لوت، والمخاطرة {risk}',
-      'sizeOfflineNoSpec': 'اتصل بالإنترنت لترى الحجم لهذه الفرصة.',
+      'sizeOfflineNoSpec': 'يلزم الاتصال بالإنترنت لعرض الحجم لهذه الفرصة.',
       // R9b: قوالب رقم + وحدة (الرقم معزول LRI … PDI من UnitText)
       'unitUsd': '{amount} دولار',
       'unitMoney': '{amount} {code}',
@@ -4483,18 +4768,18 @@ class AppLocalizations {
       'unitPricePerYear': '{amount} / سنة',
       // MOBILE-TRADER-REPORT l10n (engine labels from ai-service/app/trader/config/narrative_v1.toml)
       'trTitle': 'تحليل صفقاتي',
-      'trLinkHint': 'ارفع تقرير السجل من MT5 واعرف أسلوب تداولك',
+      'trLinkHint': 'رفع تقرير السجل من MT5 لمعرفة أسلوب التداول',
       'trLinkOpen': 'تحليل صفقاتي. يفتح تقاريرك المحفوظة',
       'trListTitle': 'صفقاتي',
-      'trListIntro': 'ارفع تقرير السجل الذي تصدّره من MT5، فنحلّل صفقات الذهب ونعرض لك تقرير المتداول. تُحفظ التقارير على هذا الهاتف فقط.',
+      'trListIntro': 'يُرجى رفع تقرير السجل المُصدَّر من MT5، فنحلّل صفقات الذهب ونعرض تقرير المتداول. تُحفظ التقارير على هذا الهاتف فقط.',
       'trNewAnalysis': 'تحليل تقرير جديد',
       'trHowToExport': 'كيف أصدّر التقرير من MT5',
       'trSavedReports': 'محفوظة على هذا الهاتف',
-      'trSwipeHint': 'اسحب التقرير لحذفه.',
+      'trSwipeHint': 'يُحذف التقرير بسحبه.',
       'trDeleteAction': 'حذف التقرير',
       'trDeleted': 'حُذف التقرير',
       'trEmptyTitle': 'لا توجد تقارير بعد',
-      'trEmptyBody': 'صدّر تقرير السجل من MT5 ثم حلّله هنا.',
+      'trEmptyBody': 'يُرجى تصدير تقرير السجل من MT5 ثم تحليله هنا.',
       'trListError': 'تعذّرت قراءة تقاريرك المحفوظة.',
       'trAnalysedOn': 'حُلّل في {date}',
       'trWithheld': 'محجوبة',
@@ -4505,19 +4790,19 @@ class AppLocalizations {
       'trHelpTitle': 'تصدير تقرير السجل',
       'trHelpIntro': 'يحتاج التحليل إلى ملف تقرير السجل من ميتاتريدر 5، بصيغة HTML أو Excel (.xlsx).',
       'trHelpDesktopTitle': 'على الكمبيوتر (MT5 لسطح المكتب)',
-      'trHelpDesktop1': 'افتح نافذة صندوق الأدوات (Ctrl+T) واختر تبويب السجل (History).',
-      'trHelpDesktop2': 'انقر بالزر الأيمن على القائمة واختر المراكز (Positions).',
-      'trHelpDesktop3': 'انقر بالزر الأيمن مرة أخرى واختر الفترة، مثل كل السجل (All History).',
-      'trHelpDesktop4': 'انقر بالزر الأيمن واختر التقرير (Report)، ثم HTML أو Open XML (MS Office Excel 2007).',
-      'trHelpDesktop5': 'احفظ الملف وانقله إلى هاتفك، مثلًا بالبريد أو التخزين السحابي.',
+      'trHelpDesktop1': 'فتح نافذة صندوق الأدوات (Ctrl+T) واختيار تبويب السجل (History).',
+      'trHelpDesktop2': 'النقر بالزر الأيمن على القائمة واختيار المراكز (Positions).',
+      'trHelpDesktop3': 'النقر بالزر الأيمن مرة أخرى واختيار الفترة، مثل كل السجل (All History).',
+      'trHelpDesktop4': 'النقر بالزر الأيمن واختيار التقرير (Report)، ثم HTML أو Open XML (MS Office Excel 2007).',
+      'trHelpDesktop5': 'حفظ الملف ونقله إلى الهاتف، مثلًا بالبريد أو التخزين السحابي.',
       'trHelpMobileTitle': 'على هذا الهاتف',
-      'trHelpMobile1': 'تطبيق MT5 للهاتف لا يحفظ هذا التقرير كملف. صدّره من الكمبيوتر، أو اطلب ملف تقرير السجل من وسيطك.',
-      'trHelpMobile2': 'احفظ الملف في الملفات أو التنزيلات أو التخزين السحابي.',
-      'trHelpMobile3': 'اضغط «تحليل تقرير جديد» واختر الملف.',
+      'trHelpMobile1': 'تطبيق MT5 للهاتف لا يحفظ هذا التقرير كملف. يُرجى تصديره من الكمبيوتر، أو طلب ملف تقرير السجل من الوسيط.',
+      'trHelpMobile2': 'حفظ الملف في الملفات أو التنزيلات أو التخزين السحابي.',
+      'trHelpMobile3': 'الضغط على «تحليل تقرير جديد» واختيار الملف.',
       'trHelpNote': 'الملفات حتى {size}. تُحلَّل صفقات الذهب فقط، ولا يُحفظ الملف على خوادمنا.',
-      'trFileWrongType': 'اختر ملف ‎.html أو ‎.htm أو ‎.xlsx مصدَّرًا من MT5.',
+      'trFileWrongType': 'يُرجى اختيار ملف ‎.html أو ‎.htm أو ‎.xlsx مُصدَّر من MT5.',
       'trFileNotReport': 'لا يبدو هذا الملف تقريرًا من MT5.',
-      'trFileUnreadable': 'تعذّرت قراءة الملف. حاول مجددًا أو اختر ملفًا آخر.',
+      'trFileUnreadable': 'تعذّرت قراءة الملف. يُرجى المحاولة مجددًا أو اختيار ملف آخر.',
       'trConfirmTitle': 'تحليل هذا التقرير؟',
       'trConfirmNotStored': 'لا يُحفظ تقريرك على خوادمنا.',
       'trConfirmSavedHere': 'تُحفظ النتيجة على هذا الهاتف فقط.',
@@ -4529,7 +4814,7 @@ class AppLocalizations {
       'trStepAnalysing': 'جارٍ التحليل، قد يستغرق حتى دقيقة',
       'trAnalysingNote': 'يمكنك الإلغاء في أي وقت. لا يُحفظ شيء قبل أن يجهز التقرير.',
       'trNoFileTitle': 'لم يُختر ملف',
-      'trPickAnother': 'اختر ملفًا آخر',
+      'trPickAnother': 'اختيار ملف آخر',
       'trBackToList': 'العودة إلى صفقاتي',
       'trSaveFailed': 'حُلّل التقرير لكن تعذّر حفظه على هذا الهاتف.',
       'trErrTitle': 'تعذّر التحليل',
@@ -4538,17 +4823,17 @@ class AppLocalizations {
       'trErrUnavailableTitle': 'التحليل غير متاح',
       'trErrBusyTitle': 'الخدمة مشغولة',
       'trErrNotConfigured': 'تحليل الصفقات غير متاح حاليًا.',
-      'trErrInvalid': 'لم يُقبل الرفع. اختر الملف مرة أخرى.',
+      'trErrInvalid': 'لم يُقبل الرفع. يُرجى اختيار الملف مرة أخرى.',
       'trErrTooLarge': 'الملف كبير جدًا. الحد الأقصى {size}.',
       'trErrUnsupported': 'هذا ليس تقرير سجل MT5 قابلًا للقراءة (‎.html أو ‎.htm أو ‎.xlsx).',
-      'trErrBusy': 'كل مواقع التحليل مشغولة. حاول مجددًا بعد قليل.',
-      'trErrBusyWait': 'كل مواقع التحليل مشغولة. حاول مجددًا بعد {time}.',
-      'trErrAnalysisTimeout': 'استغرق التحليل وقتًا طويلًا. حاول مجددًا لاحقًا.',
+      'trErrBusy': 'كل مواقع التحليل مشغولة. يُرجى المحاولة مجددًا بعد قليل.',
+      'trErrBusyWait': 'كل مواقع التحليل مشغولة. يُرجى المحاولة مجددًا بعد {time}.',
+      'trErrAnalysisTimeout': 'استغرق التحليل وقتًا طويلًا. يُرجى المحاولة مجددًا لاحقًا.',
       'trErrFailed': 'تعذّر تحليل التقرير.',
       'trErrUnavailable': 'تعذّر الوصول إلى خدمة التحليل حاليًا.',
-      'trErrSession': 'انتهت جلستك. سجّل الدخول مجددًا.',
+      'trErrSession': 'انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.',
       'trErrForbidden': 'لا يمكن لحسابك استخدام هذه الميزة.',
-      'trErrOffline': 'لم يُرسل شيء. اتصل بالإنترنت وحاول مجددًا.',
+      'trErrOffline': 'لم يُرسل شيء. يُرجى الاتصال بالإنترنت ثم المحاولة مجددًا.',
       'trErrTimeout': 'استغرق الاتصال وقتًا طويلًا.',
       'trErrGeneric': 'حدث خطأ ما.',
       'trReportTitle': 'تقرير المتداول',
@@ -4560,9 +4845,10 @@ class AppLocalizations {
       'trFinalScoreSpoken': '{score} من 100، التقدير {grade}',
       'trRuleScoreSpoken': '{score} من 100',
       'trBand': 'نطاق الثقة من {low} إلى {high}',
-      'trNoBand': 'لا يوجد نطاق ثقة لهذا السجل',
-      'trConfidenceLow': 'ثقة منخفضة: أقل من {n} من الصفقات المغلقة',
-      'trConfidenceFull': 'ثقة كاملة',
+      'trNoBand': 'تعذّر حساب نطاق الثقة لهذا السجل',
+      'trNoBandFewDays': 'تعذّر حساب نطاق الثقة: يلزم {n} أيام تداول على الأقل',
+      'trConfidenceLow': 'عدد الصفقات المغلقة أقل من {n}، لذا الثقة بالدرجة منخفضة',
+      'trConfidenceFull': 'عدد الصفقات المغلقة كافٍ للتقييم',
       'trWithheldTitle': 'الدرجة النهائية محجوبة',
       'trWithheldBody': 'كانت بيانات الأسعار ناقصة لجزء من هذا السجل، لذلك لا تُعطى درجة النتائج ولا الدرجة النهائية. تبقى درجة القواعد صالحة.',
       'trPriceCoverage': 'الصفقات التي لها بيانات أسعار: {pct}',
@@ -4634,6 +4920,18 @@ class AppLocalizations {
       'trNoWarnings': 'لم يُعثر على مشكلات في البيانات.',
       'trOtherSymbols': 'لم تُحلَّل {n} من الصفقات لأنها على أدوات غير {symbol}.',
       'trInsufficientEvidence': 'تعذّر تقييم {n} من العناصر ({sources}).',
+      'trInsufficientEvidenceTitle': 'تعذّر تقييم {n} من العناصر:',
+      'trInsufficientGroup': '{group}: {reasons}.',
+      'trGapPrices': 'لم تتوفّر بيانات أسعار كافية لهذه الفترة',
+      'trGapDays': 'يلزم عدد أكبر من أيام التداول',
+      'trGapTrades': 'يلزم عدد أكبر من الصفقات',
+      'trGapSpread': 'لم تتوفّر بيانات فرق السعر (السبريد) لهذه الصفقات',
+      'trGapClock': 'تعذّرت مطابقة توقيت التقرير مع توقيت السوق',
+      'trGapCalendar': 'تقويم الأخبار لا يغطي هذه الفترة',
+      'trGapStop': 'بعض الصفقات بلا وقف خسارة',
+      'trGapCurrency': 'عملة الحساب ليست الدولار الأمريكي',
+      'trGapOpen': 'بعض المراكز ما زالت مفتوحة',
+      'trGapData': 'بعض البيانات اللازمة غير موجودة في الملف',
       'trListSeparator': '، ',
       'trSourceProfile': 'نمط التداول',
       'trSourceRules': 'القواعد',
@@ -4681,87 +4979,87 @@ class AppLocalizations {
       'tr.detector.no_stop': 'التداول من دون وقف خسارة',
       'tr.detector.stop_moved_away': 'إبعاد وقف الخسارة بعد فتح الصفقة',
       'tr.label.seg_session': 'الصفقات في {session}',
-      'tr.advice.seg_session': 'راجع صفقاتك في {session} وفكر في تقليل التداول خلالها.',
+      'tr.advice.seg_session': 'يُستحسن مراجعة صفقاتك في {session} والتفكير في تقليل التداول خلالها.',
       'tr.label.seg_weekday': 'صفقات يوم {weekday}',
-      'tr.advice.seg_weekday': 'راجع صفقاتك يوم {weekday} وفكر في تقليل التداول في ذلك اليوم.',
+      'tr.advice.seg_weekday': 'يُستحسن مراجعة صفقاتك يوم {weekday} والتفكير في تقليل التداول في ذلك اليوم.',
       'tr.label.seg_direction_long': 'صفقات الشراء',
-      'tr.advice.seg_direction_long': 'راجع صفقات الشراء لديك على حدة وتحقق من أنها تتبع خطة تداولك.',
+      'tr.advice.seg_direction_long': 'يُستحسن مراجعة صفقات الشراء على حدة والتحقق من أنها تتبع خطة التداول.',
       'tr.label.seg_direction_short': 'صفقات البيع',
-      'tr.advice.seg_direction_short': 'راجع صفقات البيع لديك على حدة وتحقق من أنها تتبع خطة تداولك.',
+      'tr.advice.seg_direction_short': 'يُستحسن مراجعة صفقات البيع على حدة والتحقق من أنها تتبع خطة التداول.',
       'tr.label.seg_after_loss': 'الصفقات المفتوحة بعد خسارة بوقت قصير',
-      'tr.advice.seg_after_loss': 'خذ استراحة بعد الخسارة قبل فتح الصفقة التالية.',
+      'tr.advice.seg_after_loss': 'يُستحسن أخذ استراحة بعد الخسارة قبل فتح الصفقة التالية.',
       'tr.label.seg_news': 'الصفقات المفتوحة حول صدور الأخبار',
-      'tr.advice.seg_news': 'تجنب فتح الصفقات في الدقائق المحيطة بصدور الأخبار المهمة.',
+      'tr.advice.seg_news': 'يُستحسن تجنب فتح الصفقات في الدقائق المحيطة بصدور الأخبار المهمة.',
       'tr.label.seg_trend_aligned': 'الصفقات مع الاتجاه الأخير',
-      'tr.advice.seg_trend_aligned': 'راجع توقيت صفقاتك التي تسير مع الاتجاه الأخير.',
+      'tr.advice.seg_trend_aligned': 'يُستحسن مراجعة توقيت الصفقات التي تسير مع الاتجاه الأخير.',
       'tr.label.seg_trend_counter': 'الصفقات عكس الاتجاه الأخير',
-      'tr.advice.seg_trend_counter': 'كن أكثر انتقائية في الصفقات التي تسير عكس الاتجاه الأخير.',
+      'tr.advice.seg_trend_counter': 'يُستحسن مزيد من الانتقائية في الصفقات التي تسير عكس الاتجاه الأخير.',
       'tr.label.seg_hold_scalper': 'الصفقات القصيرة جدا',
-      'tr.advice.seg_hold_scalper': 'راجع صفقاتك القصيرة جدا؛ فالتكاليف تثقل عليها أكثر.',
+      'tr.advice.seg_hold_scalper': 'يُستحسن مراجعة الصفقات القصيرة جدًا؛ فالتكاليف تثقل عليها أكثر.',
       'tr.label.seg_hold_intraday': 'الصفقات المحتفظ بها خلال اليوم',
-      'tr.advice.seg_hold_intraday': 'راجع صفقاتك المحتفظ بها خلال اليوم وتحقق من خطة الخروج منها.',
+      'tr.advice.seg_hold_intraday': 'يُستحسن مراجعة الصفقات المحتفظ بها خلال اليوم والتحقق من خطة الخروج منها.',
       'tr.label.seg_hold_swing': 'الصفقات المحتفظ بها عدة أيام',
-      'tr.advice.seg_hold_swing': 'راجع الصفقات التي تحتفظ بها عدة أيام، بما في ذلك تكاليف إبقائها ليلا.',
+      'tr.advice.seg_hold_swing': 'يُستحسن مراجعة الصفقات المحتفظ بها عدة أيام، بما في ذلك تكاليف إبقائها ليلًا.',
       'tr.label.seg_volume_above_median': 'الصفقات الأكبر من حجمك المعتاد',
       'tr.advice.seg_volume_above_median': 'حافظ على حجم صفقاتك قريبا من حجمك المعتاد.',
       'tr.label.seg_volume_at_or_below_median': 'الصفقات بحجمك المعتاد أو أقل',
-      'tr.advice.seg_volume_at_or_below_median': 'راجع صفقاتك الأصغر وتحقق من أنها تتبع خطة تداولك.',
+      'tr.advice.seg_volume_at_or_below_median': 'يُستحسن مراجعة الصفقات الأصغر والتحقق من أنها تتبع خطة التداول.',
       'tr.label.seg_day_after_large_loss': 'الصفقات في اليوم التالي لخسارة كبيرة',
-      'tr.advice.seg_day_after_large_loss': 'بعد خسارة كبيرة، قلل التداول في اليوم التالي أو خذ ذلك اليوم استراحة.',
+      'tr.advice.seg_day_after_large_loss': 'بعد خسارة كبيرة، يُستحسن تقليل التداول في اليوم التالي أو أخذ ذلك اليوم استراحة.',
       'tr.label.seg_weekend_hold': 'الصفقات المحتفظ بها خلال عطلة نهاية الأسبوع',
       'tr.advice.seg_weekend_hold': 'قرر مسبقا ما إذا كنت ستحتفظ بالصفقات خلال عطلة نهاية الأسبوع.',
       'tr.label.seg_with_initial_stop': 'الصفقات ذات وقف الخسارة الأولي',
-      'tr.advice.seg_with_initial_stop': 'راجع موضع وقف الخسارة لديك حتى لا يكون ضيقا جدا على الحركة المعتادة.',
+      'tr.advice.seg_with_initial_stop': 'يُستحسن مراجعة موضع وقف الخسارة حتى لا يكون ضيقًا جدًا على الحركة المعتادة.',
       'tr.label.seg_no_initial_stop': 'الصفقات من دون وقف خسارة أولي',
-      'tr.advice.seg_no_initial_stop': 'ضع وقف خسارة لكل صفقة عند فتحها.',
+      'tr.advice.seg_no_initial_stop': 'يُستحسن وضع وقف خسارة لكل صفقة عند فتحها.',
       'tr.label.det_emotional_burst': 'اندفاعات تداول متسرعة بعد الخسائر',
       'tr.advice.det_emotional_burst': 'بعد الخسارة، توقف قليلا قبل الصفقة التالية والتزم بحجمك المعتاد.',
       'tr.label.det_martingale': 'رفع حجم الصفقات بعد الخسائر',
       'tr.advice.det_martingale': 'لا ترفع حجم صفقاتك لتعويض خسائر سابقة.',
       'tr.label.det_grid': 'تكديس الصفقات على شكل شبكة',
-      'tr.advice.det_grid': 'تجنب إضافة صفقات على خطوات ثابتة بينما الصفقات السابقة خاسرة.',
+      'tr.advice.det_grid': 'يُستحسن تجنب إضافة صفقات على خطوات ثابتة بينما الصفقات السابقة خاسرة.',
       'tr.label.det_overtrading': 'التداول بوتيرة تفوق المعتاد كثيرا',
-      'tr.advice.det_overtrading': 'ضع حدا يوميا لعدد الصفقات والتزم به.',
+      'tr.advice.det_overtrading': 'يُستحسن وضع حد يومي لعدد الصفقات والالتزام به.',
       'tr.label.det_no_stop': 'التداول من دون وقف خسارة',
-      'tr.advice.det_no_stop': 'ضع وقف خسارة لكل صفقة عند فتحها.',
+      'tr.advice.det_no_stop': 'يُستحسن وضع وقف خسارة لكل صفقة عند فتحها.',
       'tr.label.det_stop_moved_away': 'إبعاد وقف الخسارة بعد فتح الصفقة',
       'tr.advice.det_stop_moved_away': 'لا تبعد وقف الخسارة بعد فتح الصفقة.',
       'tr.label.whatif_fixed_1pct_risk': 'مخاطرة ثابتة بنسبة {risk_pct} لكل صفقة',
       'tr.advice.whatif_fixed_1pct_risk': 'خاطر بنسبة ثابتة قدرها {risk_pct} من رصيدك في كل صفقة.',
       'tr.label.whatif_no_trade_30min_after_loss': 'عدم فتح صفقة جديدة خلال {minutes} دقيقة بعد الخسارة',
-      'tr.advice.whatif_no_trade_30min_after_loss': 'انتظر {minutes} دقيقة بعد الخسارة قبل فتح صفقة جديدة.',
+      'tr.advice.whatif_no_trade_30min_after_loss': 'يُستحسن الانتظار {minutes} دقيقة بعد الخسارة قبل فتح صفقة جديدة.',
       'tr.featureLabel.no_sl_rate': 'الصفقات من دون وقف خسارة',
-      'tr.featureAdvice.no_sl_rate': 'ضع وقف خسارة لكل صفقة عند فتحها.',
+      'tr.featureAdvice.no_sl_rate': 'يُستحسن وضع وقف خسارة لكل صفقة عند فتحها.',
       'tr.featureLabel.risk_pct_median': 'المخاطرة في الصفقة المعتادة',
       'tr.featureAdvice.risk_pct_median': 'خفض نسبة رصيدك التي تخاطر بها في الصفقة المعتادة.',
       'tr.featureLabel.risk_pct_p95': 'المخاطرة في أكبر صفقاتك',
       'tr.featureAdvice.risk_pct_p95': 'أبق أكبر صفقاتك ضمن حد المخاطرة نفسه الذي تلتزم به في بقية الصفقات.',
       'tr.featureLabel.max_loss_pct': 'أكبر خسارة في صفقة واحدة',
-      'tr.featureAdvice.max_loss_pct': 'ضع حدا لأقصى ما يمكن أن تخسره في صفقة واحدة والتزم به.',
+      'tr.featureAdvice.max_loss_pct': 'يُستحسن وضع حد لأقصى خسارة ممكنة في صفقة واحدة والالتزام به.',
       'tr.featureLabel.loss_beyond_sl_rate': 'خسائر تتجاوز وقف الخسارة المخطط',
-      'tr.featureAdvice.loss_beyond_sl_rate': 'تحقق من سبب تجاوز بعض الخسائر وقف الخسارة المخطط وعالج السبب.',
+      'tr.featureAdvice.loss_beyond_sl_rate': 'يُستحسن التحقق من سبب تجاوز بعض الخسائر وقف الخسارة المخطط ومعالجة السبب.',
       'tr.featureLabel.max_drawdown': 'أكبر تراجع في الرصيد',
       'tr.featureAdvice.max_drawdown': 'خفض المخاطرة لكل صفقة حتى لا تقتطع سلاسل الخسائر جزءا كبيرا من رصيدك.',
       'tr.featureLabel.exposure_peak': 'ذروة الانكشاف المفتوح',
-      'tr.featureAdvice.exposure_peak': 'حدد عدد الصفقات وحجمها الذي تبقيه مفتوحا في الوقت نفسه.',
+      'tr.featureAdvice.exposure_peak': 'يُستحسن تحديد عدد الصفقات المفتوحة في الوقت نفسه وحجمها.',
       'tr.featureLabel.leverage_used_p95': 'الرافعة المالية في أكبر صفقاتك',
-      'tr.featureAdvice.leverage_used_p95': 'استخدم رافعة مالية أقل في أكبر صفقاتك.',
+      'tr.featureAdvice.leverage_used_p95': 'يُستحسن استخدام رافعة مالية أقل في أكبر الصفقات.',
       'tr.featureLabel.risk_cv': 'تفاوت المخاطرة من صفقة إلى أخرى',
-      'tr.featureAdvice.risk_cv': 'اجعل المخاطرة لكل صفقة أكثر ثباتا من صفقة إلى أخرى.',
+      'tr.featureAdvice.risk_cv': 'يُستحسن جعل المخاطرة لكل صفقة أكثر ثباتًا من صفقة إلى أخرى.',
       'tr.featureLabel.trades_per_day_cv': 'تفاوت عدد الصفقات اليومية',
-      'tr.featureAdvice.trades_per_day_cv': 'اجعل عدد صفقاتك اليومية أكثر انتظاما وتجنب الأيام المزدحمة جدا.',
+      'tr.featureAdvice.trades_per_day_cv': 'يُستحسن جعل عدد الصفقات اليومية أكثر انتظامًا وتجنب الأيام المزدحمة جدًا.',
       'tr.featureLabel.disposition_ratio': 'الاحتفاظ بالصفقات الخاسرة أطول من الرابحة',
       'tr.featureAdvice.disposition_ratio': 'لا تحتفظ بالصفقات الخاسرة أطول من الرابحة، والتزم بخطة الخروج في الحالتين.',
       'tr.featureLabel.hour_entropy': 'التداول في ساعات متفرقة',
       'tr.featureAdvice.hour_entropy': 'تداول في أوقات مخططة من اليوم بدلا من الساعات المتفرقة.',
       'tr.featureLabel.early_close_rate': 'إغلاق الصفقات مبكرا',
-      'tr.featureAdvice.early_close_rate': 'اترك الصفقات تصل إلى نقطة الخروج المخططة بدلا من إغلاقها مبكرا.',
+      'tr.featureAdvice.early_close_rate': 'يُستحسن ترك الصفقات تصل إلى نقطة الخروج المخططة بدلًا من إغلاقها مبكرًا.',
       'tr.featureLabel.weekend_hold_rate': 'الاحتفاظ بالصفقات خلال عطلة نهاية الأسبوع',
       'tr.featureAdvice.weekend_hold_rate': 'قرر مسبقا ما إذا كنت ستحتفظ بالصفقات خلال عطلة نهاية الأسبوع.',
       'tr.featureLabel.size_after_loss': 'حجم أكبر بعد الخسارة',
       'tr.featureAdvice.size_after_loss': 'حافظ على حجم صفقتك نفسه بعد الخسارة.',
       'tr.featureLabel.reentry_gap_after_loss': 'العودة السريعة إلى التداول بعد الخسارة',
-      'tr.featureAdvice.reentry_gap_after_loss': 'خذ استراحة بعد الخسارة قبل فتح الصفقة التالية.',
+      'tr.featureAdvice.reentry_gap_after_loss': 'يُستحسن أخذ استراحة بعد الخسارة قبل فتح الصفقة التالية.',
       'tr.featureLabel.martingale_index': 'رفع الحجم لتعويض الخسائر',
       'tr.featureAdvice.martingale_index': 'لا ترفع حجم صفقاتك لتعويض خسائر سابقة.',
       'tr.featureLabel.tilt_score': 'علامات التداول الانفعالي بعد الخسائر',
@@ -4771,27 +5069,27 @@ class AppLocalizations {
       'tr.featureLabel.pnl_after_loss': 'نتائج الصفقات بعد الخسارة',
       'tr.featureAdvice.pnl_after_loss': 'طبق قواعد الدخول المعتادة على الصفقات التي تفتحها بعد الخسارة.',
       'tr.featureLabel.same_side_reentry': 'إعادة الدخول في الاتجاه نفسه بعد الخسارة',
-      'tr.featureAdvice.same_side_reentry': 'لا تعد فتح صفقة في الاتجاه نفسه مباشرة بعد الخسارة؛ راجع خطتك أولا.',
+      'tr.featureAdvice.same_side_reentry': 'يُستحسن عدم إعادة فتح صفقة في الاتجاه نفسه مباشرة بعد الخسارة، ومراجعة الخطة أولًا.',
       'tr.featureLabel.mae_r': 'مدى تحرك الصفقات ضدك',
-      'tr.featureAdvice.mae_r': 'تحقق من أن موضع وقف الخسارة يناسب المدى الذي تتحركه صفقاتك ضدك عادة.',
+      'tr.featureAdvice.mae_r': 'يُستحسن التحقق من أن موضع وقف الخسارة يناسب المدى الذي تتحركه الصفقات عكسيًا عادةً.',
       'tr.featureLabel.entry_efficiency': 'توقيت الدخول',
       'tr.featureAdvice.entry_efficiency': 'خطط لنقاط دخولك مسبقا بدلا من الدخول بعد بدء الحركة.',
       'tr.featureLabel.exit_efficiency': 'توقيت الخروج',
       'tr.featureAdvice.exit_efficiency': 'خطط لنقاط خروجك مسبقا والتزم بها.',
       'tr.featureLabel.news_entry_rate': 'الدخول حول صدور الأخبار',
-      'tr.featureAdvice.news_entry_rate': 'تجنب فتح الصفقات في الدقائق المحيطة بصدور الأخبار المهمة.',
+      'tr.featureAdvice.news_entry_rate': 'يُستحسن تجنب فتح الصفقات في الدقائق المحيطة بصدور الأخبار المهمة.',
       'tr.featureLabel.spread_cost_r': 'تكلفة فرق السعر مقارنة بوقف الخسارة',
       'tr.featureAdvice.spread_cost_r': 'تداول عندما تكون التكاليف صغيرة مقارنة بوقف الخسارة والهدف.',
       'tr.featureLabel.chase_rate': 'الدخول بعد حركة حادة',
-      'tr.featureAdvice.chase_rate': 'تجنب الدخول بعد وقوع حركة حادة بالفعل.',
+      'tr.featureAdvice.chase_rate': 'يُستحسن تجنب الدخول بعد وقوع حركة حادة بالفعل.',
       'tr.featureLabel.profit_factor': 'خسائر تفوق الأرباح',
-      'tr.featureAdvice.profit_factor': 'راجع صفقاتك الخاسرة التي تفوق في مجموعها صفقاتك الرابحة.',
+      'tr.featureAdvice.profit_factor': 'يُستحسن مراجعة الصفقات الخاسرة التي تفوق في مجموعها الصفقات الرابحة.',
       'tr.featureLabel.expectancy_r': 'متوسط نتيجة الصفقة مقارنة بالمخاطرة',
-      'tr.featureAdvice.expectancy_r': 'راجع خطة تداولك: فالصفقة تخسر في المتوسط مقارنة بالمخاطرة المتخذة.',
+      'tr.featureAdvice.expectancy_r': 'يُستحسن مراجعة خطة التداول: فالصفقة تخسر في المتوسط مقارنة بالمخاطرة المتخذة.',
       'tr.featureLabel.sharpe_trade': 'تفاوت النتائج من صفقة إلى أخرى',
       'tr.featureAdvice.sharpe_trade': 'اسع إلى نتائج أكثر ثباتا من صفقة إلى أخرى.',
       'tr.featureLabel.skill_vs_random': 'الدخول مقارنة بالتوقيت العشوائي',
-      'tr.featureAdvice.skill_vs_random': 'تحقق مما إذا كانت نقاط دخولك أفضل من التوقيت العشوائي وراجع قواعد الدخول.',
+      'tr.featureAdvice.skill_vs_random': 'يُستحسن التحقق مما إذا كانت نقاط الدخول أفضل من التوقيت العشوائي ومراجعة قواعد الدخول.',
       'tr.issue.balance_chain_not_applicable': 'تعذّر التحقق من الرصيد في هذا التقرير.',
       'tr.issue.balance_mismatch': 'رصيد التقرير لا يتطابق تمامًا مع مجموع صفقاته.',
       'tr.issue.balance_summary_mismatch': 'ملخّص التقرير لا يطابق صفقاته تمامًا.',
@@ -4832,7 +5130,7 @@ class AppLocalizations {
       'calNextWeek': 'الأسبوع القادم',
       'calCustomRange': 'تواريخ مخصّصة',
       'calRange': '{start} – {end}',
-      'calRangeTooLong': 'اختر مدة لا تزيد على 31 يومًا.',
+      'calRangeTooLong': 'يُرجى اختيار مدة لا تزيد على 31 يومًا.',
       'calImpact': 'الأثر',
       'calImpactHigh': 'مرتفع',
       'calImpactMedium': 'متوسط',
@@ -4864,16 +5162,16 @@ class AppLocalizations {
       'calInLine': 'مطابق للمتوقع',
       'calOutcomeNote': 'المقارنة بالأرقام فقط، وتقدير إن كانت النتيجة جيدة أو سيئة يعتمد على المؤشر.',
       'calEmptyTitle': 'لا أحداث في هذه الفترة',
-      'calEmptyBody': 'جرّب أسبوعًا آخر، أو أضف مستويات أثر أو عملات أخرى.',
+      'calEmptyBody': 'يُرجى تجربة أسبوع آخر، أو إضافة مستويات أثر أو عملات أخرى.',
       'calChangeFilters': 'تغيير التصفية',
       'calLoadError': 'تعذّر تحميل التقويم.',
-      'calOfflineNoCache': 'اتصل بالإنترنت لتحميل التقويم، وسيُحفظ بعدها على هذا الهاتف لتصفّحه دون اتصال.',
+      'calOfflineNoCache': 'يلزم الاتصال بالإنترنت لتحميل التقويم، وسيُحفظ بعدها على هذا الهاتف لتصفّحه دون اتصال.',
       'calUnavailableTitle': 'التقويم متوقف مؤقتًا',
       'calUnavailableBody': 'التقويم الاقتصادي متوقف على الخادم حاليًا. عُد إليه لاحقًا.',
-      'calErrSession': 'انتهت جلستك. سجّل الدخول مجددًا.',
+      'calErrSession': 'انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.',
       'calErrForbidden': 'لا يمكن لحسابك فتح التقويم.',
-      'calErrRange': 'تعذّر على الخادم استخدام هذه التواريخ. اختر مدة لا تزيد على 31 يومًا.',
-      'calErrConflict': 'تغيّر التقويم أثناء التحميل. حاول مجددًا.',
+      'calErrRange': 'تعذّر على الخادم استخدام هذه التواريخ. يُرجى اختيار مدة لا تزيد على 31 يومًا.',
+      'calErrConflict': 'تغيّر التقويم أثناء التحميل. يُرجى المحاولة مجددًا.',
       'calNotFoundTitle': 'الحدث غير موجود',
       'calNotFoundBody': 'ربما أُزيل من التقويم.',
       'calEventTitle': 'تفاصيل الحدث',
@@ -5004,15 +5302,15 @@ class AppLocalizations {
       'volHomeOffline': 'يظهر عند عودة الاتصال.',
       'volHomeUnavailable': 'غير متاح حاليًا.',
       'volUnavailableTitle': 'توقع الحركة غير متاح',
-      'volUnavailableBody': 'هذه الميزة متوقفة على الخادم حاليًا. حاول مجددًا لاحقًا.',
+      'volUnavailableBody': 'هذه الميزة متوقفة على الخادم حاليًا. يُرجى المحاولة مجددًا لاحقًا.',
       'volOfflineNoCache': 'سيُحمَّل توقع اليوم عند عودة الاتصال.',
       'volLoadError': 'تعذّر تحميل توقع الحركة.',
       'volErrSession': 'انتهت جلستك. يُرجى تسجيل الدخول مجددًا.',
       'volErrForbidden': 'لا يمكن لحسابك عرض هذه البيانات حاليًا.',
       'volNotFoundTitle': 'الذهب غير متاح',
       'volNotFoundBody': 'الخادم لا يتعرّف على هذه الأداة حاليًا.',
-      'volErrConflict': 'تغيّر شيء على الخادم. حاول مجددًا.',
-      'volErrInvalid': 'رُفض الطلب. حاول مجددًا لاحقًا.',
+      'volErrConflict': 'تغيّر شيء على الخادم. يُرجى المحاولة مجددًا.',
+      'volErrInvalid': 'رُفض الطلب. يُرجى المحاولة مجددًا لاحقًا.',
       'volMoreFailed': 'تعذّر تحميل المزيد من الأيام.',
       'volLoadingMore': 'جارٍ تحميل المزيد من الأيام',
       'volRefreshOffline': 'أنت غير متصل. يُعرض التوقع المحفوظ.',
@@ -5025,7 +5323,7 @@ class AppLocalizations {
       'volLevelExplain': 'مستوى النشاط يلخّص حجم المدى المتوقع لهذا اليوم.',
       'volFixedExplain': 'التقدير ثابت طوال يوم التداول ولا يتغيّر مع حركة السعر.',
       'volHowMade': 'يُحسب مرة واحدة في بداية يوم التداول، اعتمادًا على سلوك سعر الذهب في الفترة الأخيرة وعلى البيانات الاقتصادية المجدولة لليوم.',
-      'volChartHint': 'اضغط على الرسم لعرض قيمة أي يوم.',
+      'volChartHint': 'الضغط على الرسم يعرض قيمة أي يوم.',
       // MOBILE-PRE-RELEASE
       'preRelTitle': 'حركة الذهب المتوقعة بعد الخبر',
       'preRelWhen': '{event} الساعة {time}',
@@ -5443,10 +5741,10 @@ class AppLocalizations {
       'riskTemplatesOffline': 'يُرجى الاتصال بالإنترنت لتحميل القوالب.',
       // فحص توصية (signal detector)
       'sdToolTitle': 'فحص توصية',
-      'sdToolHint': 'الصق توصية من قناة لمعرفة مدى مصداقيتها',
+      'sdToolHint': 'لصق توصية من قناة لمعرفة مدى مصداقيتها',
       'sdOpenHint': 'يفتح فحص التوصيات',
       'sdTitle': 'فحص مصداقية توصية',
-      'sdIntro': 'الصق توصية ذهب من تيليغرام. نفحص وقفها، وعائدها مقابل مخاطرتها، وبعدها عن السعر الحالي، وعبارات الاحتيال.',
+      'sdIntro': 'يُرجى لصق توصية ذهب من تيليغرام. نفحص وقفها، وعائدها مقابل مخاطرتها، وبعدها عن السعر الحالي، وعبارات الاحتيال.',
       'sdMethodNote': 'يقرأ الذكاء الاصطناعي الرسالة، والدرجة من قواعد ثابتة',
       'sdFieldLabel': 'نص التوصية',
       'sdFieldNote': 'عربي أو إنجليزي. لا نحفظ النص.',
@@ -5551,6 +5849,100 @@ class AppLocalizations {
       'sdErrBusy': 'خدمة الفحص مشغولة الآن. يُرجى المحاولة بعد قليل.',
       'sdErrServer': 'حدث خطأ في الخادم. يُرجى إعادة المحاولة.',
       'sdErrGeneric': 'تعذّر فحص التوصية. يُرجى إعادة المحاولة.',
+      'communityStrategies': 'استراتيجيات المجتمع',
+      'communityEntryBody': 'استعراض الاستراتيجيات التي يشاركها مستخدمون آخرون ونسخها إلى قائمتك.',
+      'communityIntro': 'قواعد يشاركها المحللون والخبراء. يضيف النسخ نسخةً خاصة إلى «استراتيجياتي».',
+      'communityCopy': 'نسخ إلى استراتيجياتي',
+      'communityCopying': 'جارٍ النسخ…',
+      'communityCopied': 'تم نسخ الاستراتيجية إلى استراتيجياتك',
+      'communityOpen': 'فتح',
+      'communityLimitReached': 'تم بلوغ الحد الأقصى لعدد الاستراتيجيات',
+      'communityAuthor': 'من {name}',
+      'communityComposite': 'استراتيجية مركّبة (عدد الأعضاء: {count})',
+      'communityRulesUnavailable': 'ملخّص القواعد غير متاح.',
+      'communityEmptyTitle': 'لا توجد استراتيجيات مشتركة بعد',
+      'communityEmptyBody': 'تظهر الاستراتيجيات هنا عند مشاركتها من المحللين والخبراء.',
+      'communityLoadError': 'تعذّر تحميل استراتيجيات المجتمع.',
+      'communityLoadMoreError': 'تعذّر تحميل مزيد من الاستراتيجيات.',
+      'communityOffline': 'ستُحمَّل استراتيجيات المجتمع عند عودة الاتصال.',
+      'communityUnavailableTitle': 'غير متاح مؤقتًا',
+      'communityUnavailableBody': 'استراتيجيات المجتمع متوقفة مؤقتًا. يُرجى المحاولة بعد قليل.',
+      'communityGone': 'لم تعد هذه الاستراتيجية مشتركة.',
+      'communityCopyNeedsConnection': 'يتطلّب النسخ اتصالًا بالإنترنت.',
+      'communityUpdated': 'آخر تحديث {time}',
+      'ruleValidating': 'جارٍ التحقق على الخادم…',
+      'ruleServerUnreachable': 'تعذّر التحقق على الخادم، تم الاعتماد على الفحص المحلي',
+      'ruleServerInvalid': 'كشف التحقق على الخادم عن مشكلات. يُرجى تصحيح الحقول المظلّلة لإتاحة الحفظ.',
+      'ruleShareCommunity': 'مشاركة مع المجتمع',
+      'ruleShareCommunityNote': 'يمكن للمستخدمين الآخرين رؤية هذه الاستراتيجية ونسخها.',
+      'ruleShareFailed': 'تم حفظ الاستراتيجية، لكن تعذّر تحديث إعداد المشاركة.',
+      'apiKeys': 'مفاتيح API',
+      'apiKeysEntrySubtitle': 'مفاتيح لبرامجك ونصوصك البرمجية',
+      'apiKeysIntro': 'تتيح مفاتيح API لبرامجك قراءة بيانات السوق والمؤشرات والإشارات دون كلمة المرور. للتحليل فقط: لا يمكن تنفيذ أوامر أو تحريك أموال بالمفتاح.',
+      'apiKeysCreate': 'إنشاء مفتاح',
+      'apiKeysEmptyTitle': 'لا توجد مفاتيح API بعد',
+      'apiKeysEmptyBody': 'يُرجى إنشاء مفتاح لربط نص برمجي أو دفتر ملاحظات، مع تحديد ما يمكنه قراءته.',
+      'apiKeysLoadError': 'تعذّر تحميل مفاتيح API.',
+      'apiKeysOffline': 'ستُحمَّل مفاتيح API عند عودة الاتصال.',
+      'apiKeysUnavailableTitle': 'غير متاح مؤقتًا',
+      'apiKeysUnavailableBody': 'إدارة مفاتيح API متوقفة مؤقتًا. يُرجى المحاولة بعد قليل.',
+      'apiKeyPrefix': 'البادئة',
+      'apiKeyLastUsed': 'آخر استخدام: {time}',
+      'apiKeyNeverUsed': 'لم يُستخدم بعد',
+      'apiKeyExpires': 'ينتهي في {date}',
+      'apiKeyNoExpiry': 'بلا تاريخ انتهاء',
+      'apiKeyExpired': 'منتهي الصلاحية',
+      'apiKeyRevoked': 'ملغى',
+      'apiKeyActive': 'فعّال',
+      'apiKeyMore': 'مزيد من الإجراءات',
+      'apiKeyRename': 'إعادة التسمية',
+      'apiKeyRevoke': 'إلغاء المفتاح',
+      'apiKeyUsage': 'الاستخدام',
+      'apiKeyRenameTitle': 'إعادة تسمية المفتاح',
+      'apiKeyRenamed': 'تم حفظ الاسم',
+      'apiKeyRevokeBody': 'إلغاء هذا المفتاح؟ ستتوقف كل البرامج التي تستخدمه فورًا.',
+      'apiKeyKeep': 'الإبقاء على المفتاح',
+      'apiKeyRevokedDone': 'تم إلغاء المفتاح',
+      'apiKeyName': 'الاسم',
+      'apiKeyNameHelp': 'للتمييز فقط، مثل «بوت التحليل». حتى 100 حرف.',
+      'apiKeyNameRequired': 'يُرجى إدخال اسم.',
+      'apiKeyScopesTitle': 'ما يمكن للمفتاح الوصول إليه',
+      'apiKeyScopesRequired': 'يُرجى اختيار صلاحية واحدة على الأقل.',
+      'apiKeyScopeAdminOnly': 'للمسؤولين فقط',
+      'apiKeyScopesError': 'تعذّر تحميل الصلاحيات.',
+      'apiKeyExpiry': 'مدة الصلاحية',
+      'apiKeyExpiryDays': '{days} يومًا',
+      'apiKeyExpiryNever': 'بلا انتهاء',
+      'apiKeyCreateTitle': 'مفتاح API جديد',
+      'apiKeyLimitReached': 'تم بلوغ الحد الأقصى للمفاتيح الفعّالة ({limit}). يُرجى إلغاء مفتاح لإنشاء آخر.',
+      'apiKeyNeedsConnection': 'تتطلّب إدارة المفاتيح اتصالًا بالإنترنت.',
+      'apiKeySecretTitle': 'مفتاح API الجديد',
+      'apiKeySecretWarning': 'لن يُعرض هذا المفتاح مرة أخرى. يُرجى نسخه وحفظه في مكان آمن.',
+      'apiKeySecretCopy': 'نسخ المفتاح',
+      'apiKeySecretCopied': 'تم النسخ',
+      'apiKeySecretDone': 'فهمت',
+      'apiKeyUsageTitle': 'استخدام المفتاح',
+      'apiKeyUsageIntro': 'الطلبات يوميًا بتوقيت UTC خلال آخر 7 أيام.',
+      'apiKeyUsageRequests': 'الطلبات',
+      'apiKeyUsageRejected': 'المرفوضة (تجاوز الحد)',
+      'apiKeyUsageEmpty': 'لا توجد طلبات خلال آخر 7 أيام.',
+      'apiKeyUsageError': 'تعذّر تحميل الاستخدام.',
+      'apiKeyUsageDay': '{date}: الطلبات {requests}، المرفوضة {rejected}',
+      'apiKeyNotFound': 'لم يعد هذا المفتاح موجودًا.',
+      'apiKeyAlreadyRevoked': 'تم إلغاء هذا المفتاح مسبقًا.',
+      'apiKeyForbidden': 'لا يمكن منح هذه الصلاحية لحسابك.',
+      'apiScopeMarketRead': 'بيانات السوق (الأسعار والشموع)',
+      'apiScopeIndicatorsRead': 'المؤشرات الفنية',
+      'apiScopeStrategiesRead': 'الاستراتيجيات ومعايناتها',
+      'apiScopeSignalsRead': 'الإشارات',
+      'apiScopeStream': 'بث الأسعار المباشر',
+      'apiScopeBacktestsRead': 'اختباراتك التاريخية',
+      'apiScopeNewsRead': 'الأخبار',
+      'apiScopeNewsWrite': 'إدخال الأخبار (للمسؤولين فقط)',
+      'apiScopeTriadWrite': 'إرسال أحداث TRIAD (للمسؤولين فقط)',
+      'apiScopeApexWrite': 'إرسال أحداث GOLD APEX (للمسؤولين فقط)',
+      'apiScopeOther': 'صلاحية أخرى',
+      'apiKeyUsageRejectedShort': 'المرفوضة',
     },
   };
 
@@ -5610,9 +6002,79 @@ class AppLocalizations {
   /// fieldRequired: '{field} is required')
   String _f(String key, Map<String, String> args) {
     var result = _v(key);
+    if (locale.languageCode == 'ar') result = _arAgree(key, result, args);
     args.forEach((k, v) {
       result = result.replaceAll('{$k}', v);
     });
+    return result;
+  }
+
+  // FINAL-AR-COUNT: مطابقة العدد والمعدود بالعربي (قواعد CLDR): 0–2 و100، 200…
+  // = مفرد مجرور («2 دولار»، «100 دولار»)، 3–10 = جمع («5 دولارات»)، 11–99 =
+  // تمييز منصوب («37 دولارًا»)؛ رقم عشري = مفرد («2.5 دولار»). المفتاح →
+  // (المتغيّر، الكلمة بالنص، مفرد، جمع، منصوب).
+  static const _arCounted = <String, List<(String, String, String, String, String)>>{
+    'unitUsd': [('amount', 'دولار', 'دولار', 'دولارات', 'دولارًا')],
+    'goldPriceSpoken': [('price', 'دولار أمريكي', 'دولار أمريكي', 'دولارات أمريكية', 'دولارًا أمريكيًا')],
+    'unitMinutes': [('n', 'دقائق', 'دقيقة', 'دقائق', 'دقيقة')],
+    'alertRowMovesWithin': [('minutes', 'دقيقة', 'دقيقة', 'دقائق', 'دقيقة')],
+    'telegramValidMinutes': [('minutes', 'دقيقة', 'دقيقة', 'دقائق', 'دقيقة')],
+    'tr.label.whatif_no_trade_30min_after_loss': [('minutes', 'دقيقة', 'دقيقة', 'دقائق', 'دقيقة')],
+    'tr.advice.whatif_no_trade_30min_after_loss': [('minutes', 'دقيقة', 'دقيقة', 'دقائق', 'دقيقة')],
+    'unitDays': [('n', 'أيام', 'يوم', 'أيام', 'يومًا')],
+    'trNoBandFewDays': [('n', 'أيام', 'يوم', 'أيام', 'يومًا')],
+    'dashPlanTrial': [('count', 'أيام', 'يوم', 'أيام', 'يومًا')],
+    'apiKeyExpiryDays': [('days', 'يومًا', 'يوم', 'أيام', 'يومًا')],
+    'unitSeconds': [('n', 'ثانية', 'ثانية', 'ثوانٍ', 'ثانية')],
+    'labStatTradesSpoken': [('value', 'صفقات', 'صفقة', 'صفقات', 'صفقة')],
+    'trTradesCount': [('n', 'صفقة', 'صفقة', 'صفقات', 'صفقة')],
+    'trEvidenceTrades': [('n', 'صفقة', 'صفقة', 'صفقات', 'صفقة')],
+    'trTradesAffected': [('n', 'صفقة', 'صفقة', 'صفقات', 'صفقة')],
+    'labMarkersSpoken': [('count', 'إشارات', 'إشارة', 'إشارات', 'إشارة')],
+    'stratOutcomeRight': [('bars', 'شموع', 'شمعة', 'شموع', 'شمعة')],
+    'stratOutcomeWrong': [('bars', 'شموع', 'شمعة', 'شموع', 'شمعة')],
+    'chartLevelsReaderCandles': [('count', 'شمعة', 'شمعة', 'شموع', 'شمعة')],
+    'riskTemplateStopAtr': [('length', 'شمعة', 'شمعة', 'شموع', 'شمعة')],
+    'riskTemplateStopSwing': [('count', 'شمعة', 'شمعة', 'شموع', 'شمعة')],
+    'sdPoints': [('n', 'نقطة', 'نقطة', 'نقاط', 'نقطة')],
+    'sdPenaltySpoken': [('points', 'نقطة', 'نقطة', 'نقاط', 'نقطة')],
+    'sdRuleWideStop': [('points', 'نقطة', 'نقطة', 'نقاط', 'نقطة')],
+    'sdRuleHype': [('max', 'نقطة', 'نقطة', 'نقاط', 'نقطة')],
+    'trModelPoints': [('points', 'نقطة', 'نقطة', 'نقاط', 'نقطة')],
+    'sdPointScale': [('points', 'نقطة صغيرة', 'نقطة صغيرة', 'نقاط صغيرة', 'نقطة صغيرة'), ('pips', 'نقاط', 'نقطة', 'نقاط', 'نقطة')],
+    'headlineTooLong': [('max', 'حرف', 'حرف', 'أحرف', 'حرفًا')],
+    'sdCounterSpoken': [('max', 'حرف', 'حرف', 'أحرف', 'حرفًا')],
+    'sdTooLong': [('max', 'حرف', 'حرف', 'أحرف', 'حرفًا')],
+    'chatCount': [('max', 'حرفًا', 'حرف', 'أحرف', 'حرفًا')],
+    'studioCounterSpoken': [('max', 'حرفًا', 'حرف', 'أحرف', 'حرفًا')],
+    'ruleErrTooLong': [('max', 'حرفًا', 'حرف', 'أحرف', 'حرفًا')],
+  };
+
+  /// 0 = مفرد، 1 = جمع (3–10)، 2 = منصوب (11–99)؛ null = مش رقم
+  static int? arCountForm(String value) {
+    final cleaned = value.replaceAll(RegExp(r'[^0-9.]'), '');
+    if (!RegExp(r'[0-9]').hasMatch(cleaned)) return null;
+    final dot = cleaned.indexOf('.');
+    if (dot >= 0 && RegExp(r'[1-9]').hasMatch(cleaned.substring(dot + 1))) return 0;
+    final whole = int.tryParse(dot >= 0 ? cleaned.substring(0, dot) : cleaned);
+    if (whole == null) return null;
+    final m = whole % 100;
+    if (m >= 3 && m <= 10) return 1;
+    if (m >= 11) return 2;
+    return 0;
+  }
+
+  static String _arAgree(String key, String template, Map<String, String> args) {
+    final rules = _arCounted[key];
+    if (rules == null) return template;
+    var result = template;
+    for (final (arg, word, one, few, many) in rules) {
+      final value = args[arg];
+      if (value == null) continue;
+      final form = switch (arCountForm(value)) { 0 => one, 1 => few, 2 => many, _ => null };
+      if (form == null) continue;
+      result = result.replaceFirst('{$arg} $word', '{$arg} $form');
+    }
     return result;
   }
 
@@ -5810,6 +6272,10 @@ class AppLocalizations {
   String get indMacd => _v('indMacd');
   String get indMacdHint => _v('indMacdHint');
   String get indicatorsNote => _v('indicatorsNote');
+  String workspaceLabel(String name) => _f('workspaceLabel', {'name': name});
+  String get workspacePickerTitle => _v('workspacePickerTitle');
+  String get workspacePickerNote => _v('workspacePickerNote');
+  String get workspaceDefault => _v('workspaceDefault');
   String get done => _v('done');
   String get chartEmpty => _v('chartEmpty');
   String get chartError => _v('chartError');
@@ -5888,6 +6354,7 @@ class AppLocalizations {
   String get directionDown => _v('directionDown');
   String get directionFlat => _v('directionFlat');
   String get tryAgain => _v('tryAgain');
+  String get pickerInterrupted => _v('pickerInterrupted');
   String get somethingWentWrong => _v('somethingWentWrong');
   String get loading => _v('loading');
   String get showPassword => _v('showPassword');
@@ -6609,6 +7076,90 @@ class AppLocalizations {
   String get dashProfileError => _v('dashProfileError');
   String get dashNoProfile => _v('dashNoProfile');
   String get dashOfflineSection => _v('dashOfflineSection');
+  String get studioTitle => _v('studioTitle');
+  String get studioSubtitle => _v('studioSubtitle');
+  String get studioProfile => _v('studioProfile');
+  String get studioProfileHint => _v('studioProfileHint');
+  String get studioPlans => _v('studioPlans');
+  String get studioPlansHint => _v('studioPlansHint');
+  String get studioEarnings => _v('studioEarnings');
+  String get studioEarningsHint => _v('studioEarningsHint');
+  String get studioOpenWeb => _v('studioOpenWeb');
+  String get studioOpenWebHint => _v('studioOpenWebHint');
+  String get studioDemoBadge => _v('studioDemoBadge');
+  String get studioDemoNote => _v('studioDemoNote');
+  String get studioCreateProfile => _v('studioCreateProfile');
+  String get studioNoProfileTitle => _v('studioNoProfileTitle');
+  String get studioNoProfileBody => _v('studioNoProfileBody');
+  String get studioHeadline => _v('studioHeadline');
+  String get studioHeadlineHint => _v('studioHeadlineHint');
+  String studioCounter(String count, String max) => _f('studioCounter', {'count': count, 'max': max});
+  String studioCounterSpoken(String count, String max) => _f('studioCounterSpoken', {'count': count, 'max': max});
+  String get studioBio => _v('studioBio');
+  String get studioBioHint => _v('studioBioHint');
+  String get studioPreview => _v('studioPreview');
+  String get studioEditText => _v('studioEditText');
+  String get studioBioEmpty => _v('studioBioEmpty');
+  String get studioMarkets => _v('studioMarkets');
+  String get studioLanguages => _v('studioLanguages');
+  String get studioChatEnabled => _v('studioChatEnabled');
+  String get studioChatEnabledHint => _v('studioChatEnabledHint');
+  String get studioResponseHint => _v('studioResponseHint');
+  String get studioResponseHintHint => _v('studioResponseHintHint');
+  String get studioListed => _v('studioListed');
+  String get studioListedHint => _v('studioListedHint');
+  String get studioSave => _v('studioSave');
+  String get studioSaved => _v('studioSaved');
+  String get studioHeadlineRequired => _v('studioHeadlineRequired');
+  String studioTooLong(String max) => _f('studioTooLong', {'max': max});
+  String get studioDiscardBody => _v('studioDiscardBody');
+  String get studioNewPlan => _v('studioNewPlan');
+  String get studioEditPlan => _v('studioEditPlan');
+  String get studioNoPlans => _v('studioNoPlans');
+  String get studioNoPlansBody => _v('studioNoPlansBody');
+  String studioActiveCount(String count) => _f('studioActiveCount', {'count': count});
+  String get studioPlanLimit => _v('studioPlanLimit');
+  String get studioPlanName => _v('studioPlanName');
+  String get studioPlanNameRequired => _v('studioPlanNameRequired');
+  String get studioPlanDescription => _v('studioPlanDescription');
+  String get studioPlanPrice => _v('studioPlanPrice');
+  String get studioPlanPriceInvalid => _v('studioPlanPriceInvalid');
+  String get studioPlanCurrency => _v('studioPlanCurrency');
+  String get studioPlanInterval => _v('studioPlanInterval');
+  String get studioMonthly => _v('studioMonthly');
+  String get studioYearly => _v('studioYearly');
+  String get studioLockedAfterCreate => _v('studioLockedAfterCreate');
+  String get studioTrialDays => _v('studioTrialDays');
+  String get studioTrialInvalid => _v('studioTrialInvalid');
+  String get studioPerks => _v('studioPerks');
+  String get studioPlanActiveToggle => _v('studioPlanActiveToggle');
+  String get studioPlanActiveToggleHint => _v('studioPlanActiveToggleHint');
+  String get studioStopPlan => _v('studioStopPlan');
+  String get studioStopPlanTitle => _v('studioStopPlanTitle');
+  String get studioStopPlanBody => _v('studioStopPlanBody');
+  String get studioPlanStopped => _v('studioPlanStopped');
+  String get studioPlanSaved => _v('studioPlanSaved');
+  String get studioPriceChangeNote => _v('studioPriceChangeNote');
+  String get studioNeedProfileFirst => _v('studioNeedProfileFirst');
+  String get studioPlanNotFound => _v('studioPlanNotFound');
+  String get studioNotExpert => _v('studioNotExpert');
+  String get studioCheckFields => _v('studioCheckFields');
+  String get studioLoadError => _v('studioLoadError');
+  String get studioMrr => _v('studioMrr');
+  String get studioActiveSubscribers => _v('studioActiveSubscribers');
+  String get studioChurn => _v('studioChurn');
+  String studioChurnValue(String pct, String count) => _f('studioChurnValue', {'pct': pct, 'count': count});
+  String studioPlatformFee(String pct) => _f('studioPlatformFee', {'pct': pct});
+  String get studioMonths => _v('studioMonths');
+  String studioMonthLine(String gross, String net, String count) => _f('studioMonthLine', {'gross': gross, 'net': net, 'count': count});
+  String get studioRecentInvoices => _v('studioRecentInvoices');
+  String get studioNoEarnings => _v('studioNoEarnings');
+  String get studioNoEarningsBody => _v('studioNoEarningsBody');
+  String get studioInvoicePaid => _v('studioInvoicePaid');
+  String get studioInvoiceRefunded => _v('studioInvoiceRefunded');
+  String get studioInvoiceFailed => _v('studioInvoiceFailed');
+  String get studioInvoicePending => _v('studioInvoicePending');
+  String get studioEditInStudio => _v('studioEditInStudio');
 
   // Model forecast on the Market chart (H1)
   // H4b
@@ -7444,6 +7995,7 @@ class AppLocalizations {
   String trRuleScoreSpoken(String score) => _f('trRuleScoreSpoken', {'score': score});
   String trBand(String low, String high) => _f('trBand', {'low': low, 'high': high});
   String get trNoBand => _v('trNoBand');
+  String trNoBandFewDays(String n) => _f('trNoBandFewDays', {'n': n});
   String trConfidenceLow(String n) => _f('trConfidenceLow', {'n': n});
   String get trConfidenceFull => _v('trConfidenceFull');
   String get trWithheldTitle => _v('trWithheldTitle');
@@ -7482,8 +8034,10 @@ class AppLocalizations {
   String trMeanR(String r, String rest) => _f('trMeanR', {'r': r, 'rest': rest});
   String trModelPoints(String points) => _f('trModelPoints', {'points': points});
   String get trSkipTitle => _v('trSkipTitle');
-  String trBalanceChange(String after, String before) => _f('trBalanceChange', {'after': after, 'before': before});
-  String trDrawdownChange(String after, String before) => _f('trDrawdownChange', {'after': after, 'before': before});
+  /// [after] = قيمة السيناريو، [before] = القيمة الفعلية ("{after} بدلًا من {before}")
+  String trBalanceChange({required String after, required String before}) => _f('trBalanceChange', {'after': after, 'before': before});
+  /// [after] = قيمة السيناريو، [before] = القيمة الفعلية ("{after} بدلًا من {before}")
+  String trDrawdownChange({required String after, required String before}) => _f('trDrawdownChange', {'after': after, 'before': before});
   String get trSkipProfitable => _v('trSkipProfitable');
   String get trSkipNoBalance => _v('trSkipNoBalance');
   String get trHindsightNote => _v('trHindsightNote');
@@ -7508,7 +8062,8 @@ class AppLocalizations {
   String get trFallbackRejected => _v('trFallbackRejected');
   String get trNarrativeDisclosure => _v('trNarrativeDisclosure');
   String get trWhatIfTitle => _v('trWhatIfTitle');
-  String trNetChange(String after, String before) => _f('trNetChange', {'after': after, 'before': before});
+  /// [after] = قيمة السيناريو، [before] = القيمة الفعلية ("{after} بدلًا من {before}")
+  String trNetChange({required String after, required String before}) => _f('trNetChange', {'after': after, 'before': before});
   String trTradesAffected(String n) => _f('trTradesAffected', {'n': n});
   String get trWhatIfTooFew => _v('trWhatIfTooFew');
   String get trWhatIfUnavailable => _v('trWhatIfUnavailable');
@@ -7518,6 +8073,18 @@ class AppLocalizations {
   String trOtherSymbols(String n, String symbol) => _f('trOtherSymbols', {'n': n, 'symbol': symbol});
   String trInsufficientEvidence(String n, String sources) => _f('trInsufficientEvidence', {'n': n, 'sources': sources});
   String get trListSeparator => _v('trListSeparator');
+  String trInsufficientEvidenceTitle(String n) => _f('trInsufficientEvidenceTitle', {'n': n});
+  String trInsufficientGroup(String group, String reasons) => _f('trInsufficientGroup', {'group': group, 'reasons': reasons});
+  String get trGapPrices => _v('trGapPrices');
+  String get trGapDays => _v('trGapDays');
+  String get trGapTrades => _v('trGapTrades');
+  String get trGapSpread => _v('trGapSpread');
+  String get trGapClock => _v('trGapClock');
+  String get trGapCalendar => _v('trGapCalendar');
+  String get trGapStop => _v('trGapStop');
+  String get trGapCurrency => _v('trGapCurrency');
+  String get trGapOpen => _v('trGapOpen');
+  String get trGapData => _v('trGapData');
   String get trSourceProfile => _v('trSourceProfile');
   String get trSourceRules => _v('trSourceRules');
   String get trSourceContext => _v('trSourceContext');
@@ -8209,6 +8776,102 @@ class AppLocalizations {
   String get sdErrBusy => _v('sdErrBusy');
   String get sdErrServer => _v('sdErrServer');
   String get sdErrGeneric => _v('sdErrGeneric');
+
+  String get communityStrategies => _v('communityStrategies');
+  String get communityEntryBody => _v('communityEntryBody');
+  String get communityIntro => _v('communityIntro');
+  String get communityCopy => _v('communityCopy');
+  String get communityCopying => _v('communityCopying');
+  String get communityCopied => _v('communityCopied');
+  String get communityOpen => _v('communityOpen');
+  String get communityLimitReached => _v('communityLimitReached');
+  String communityAuthor(String name) => _f('communityAuthor', {'name': name});
+  String communityComposite(String count) => _f('communityComposite', {'count': count});
+  String get communityRulesUnavailable => _v('communityRulesUnavailable');
+  String get communityEmptyTitle => _v('communityEmptyTitle');
+  String get communityEmptyBody => _v('communityEmptyBody');
+  String get communityLoadError => _v('communityLoadError');
+  String get communityLoadMoreError => _v('communityLoadMoreError');
+  String get communityOffline => _v('communityOffline');
+  String get communityUnavailableTitle => _v('communityUnavailableTitle');
+  String get communityUnavailableBody => _v('communityUnavailableBody');
+  String get communityGone => _v('communityGone');
+  String get communityCopyNeedsConnection => _v('communityCopyNeedsConnection');
+  String communityUpdated(String time) => _f('communityUpdated', {'time': time});
+  String get ruleValidating => _v('ruleValidating');
+  String get ruleServerUnreachable => _v('ruleServerUnreachable');
+  String get ruleServerInvalid => _v('ruleServerInvalid');
+  String get ruleShareCommunity => _v('ruleShareCommunity');
+  String get ruleShareCommunityNote => _v('ruleShareCommunityNote');
+  String get ruleShareFailed => _v('ruleShareFailed');
+  String get apiKeys => _v('apiKeys');
+  String get apiKeysEntrySubtitle => _v('apiKeysEntrySubtitle');
+  String get apiKeysIntro => _v('apiKeysIntro');
+  String get apiKeysCreate => _v('apiKeysCreate');
+  String get apiKeysEmptyTitle => _v('apiKeysEmptyTitle');
+  String get apiKeysEmptyBody => _v('apiKeysEmptyBody');
+  String get apiKeysLoadError => _v('apiKeysLoadError');
+  String get apiKeysOffline => _v('apiKeysOffline');
+  String get apiKeysUnavailableTitle => _v('apiKeysUnavailableTitle');
+  String get apiKeysUnavailableBody => _v('apiKeysUnavailableBody');
+  String get apiKeyPrefix => _v('apiKeyPrefix');
+  String apiKeyLastUsed(String time) => _f('apiKeyLastUsed', {'time': time});
+  String get apiKeyNeverUsed => _v('apiKeyNeverUsed');
+  String apiKeyExpires(String date) => _f('apiKeyExpires', {'date': date});
+  String get apiKeyNoExpiry => _v('apiKeyNoExpiry');
+  String get apiKeyExpired => _v('apiKeyExpired');
+  String get apiKeyRevoked => _v('apiKeyRevoked');
+  String get apiKeyActive => _v('apiKeyActive');
+  String get apiKeyMore => _v('apiKeyMore');
+  String get apiKeyRename => _v('apiKeyRename');
+  String get apiKeyRevoke => _v('apiKeyRevoke');
+  String get apiKeyUsage => _v('apiKeyUsage');
+  String get apiKeyRenameTitle => _v('apiKeyRenameTitle');
+  String get apiKeyRenamed => _v('apiKeyRenamed');
+  String get apiKeyRevokeBody => _v('apiKeyRevokeBody');
+  String get apiKeyKeep => _v('apiKeyKeep');
+  String get apiKeyRevokedDone => _v('apiKeyRevokedDone');
+  String get apiKeyName => _v('apiKeyName');
+  String get apiKeyNameHelp => _v('apiKeyNameHelp');
+  String get apiKeyNameRequired => _v('apiKeyNameRequired');
+  String get apiKeyScopesTitle => _v('apiKeyScopesTitle');
+  String get apiKeyScopesRequired => _v('apiKeyScopesRequired');
+  String get apiKeyScopeAdminOnly => _v('apiKeyScopeAdminOnly');
+  String get apiKeyScopesError => _v('apiKeyScopesError');
+  String get apiKeyExpiry => _v('apiKeyExpiry');
+  String apiKeyExpiryDays(String days) => _f('apiKeyExpiryDays', {'days': days});
+  String get apiKeyExpiryNever => _v('apiKeyExpiryNever');
+  String get apiKeyCreateTitle => _v('apiKeyCreateTitle');
+  String apiKeyLimitReached(String limit) => _f('apiKeyLimitReached', {'limit': limit});
+  String get apiKeyNeedsConnection => _v('apiKeyNeedsConnection');
+  String get apiKeySecretTitle => _v('apiKeySecretTitle');
+  String get apiKeySecretWarning => _v('apiKeySecretWarning');
+  String get apiKeySecretCopy => _v('apiKeySecretCopy');
+  String get apiKeySecretCopied => _v('apiKeySecretCopied');
+  String get apiKeySecretDone => _v('apiKeySecretDone');
+  String get apiKeyUsageTitle => _v('apiKeyUsageTitle');
+  String get apiKeyUsageIntro => _v('apiKeyUsageIntro');
+  String get apiKeyUsageRequests => _v('apiKeyUsageRequests');
+  String get apiKeyUsageRejected => _v('apiKeyUsageRejected');
+  String get apiKeyUsageEmpty => _v('apiKeyUsageEmpty');
+  String get apiKeyUsageError => _v('apiKeyUsageError');
+  String apiKeyUsageDay(String date, String requests, String rejected) => _f('apiKeyUsageDay', {'date': date, 'requests': requests, 'rejected': rejected});
+  String get apiKeyNotFound => _v('apiKeyNotFound');
+  String get apiKeyAlreadyRevoked => _v('apiKeyAlreadyRevoked');
+  String get apiKeyForbidden => _v('apiKeyForbidden');
+  String get apiScopeMarketRead => _v('apiScopeMarketRead');
+  String get apiScopeIndicatorsRead => _v('apiScopeIndicatorsRead');
+  String get apiScopeStrategiesRead => _v('apiScopeStrategiesRead');
+  String get apiScopeSignalsRead => _v('apiScopeSignalsRead');
+  String get apiScopeStream => _v('apiScopeStream');
+  String get apiScopeBacktestsRead => _v('apiScopeBacktestsRead');
+  String get apiScopeNewsRead => _v('apiScopeNewsRead');
+  String get apiScopeNewsWrite => _v('apiScopeNewsWrite');
+  String get apiScopeTriadWrite => _v('apiScopeTriadWrite');
+  String get apiScopeApexWrite => _v('apiScopeApexWrite');
+  String get apiScopeOther => _v('apiScopeOther');
+
+  String get apiKeyUsageRejectedShort => _v('apiKeyUsageRejectedShort');
 
   /// MOBILE-TRADER-REPORT: نص مفتاح من محرّك تقرير المتداول (`tr.<مجموعة>.<مفتاح>`)
   /// مع متغيّراته؛ null = مفتاح مش معروف (المتّصل بيعرض نص عام، ولا مرة المفتاح).

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/format/western_digits.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
@@ -11,7 +12,7 @@ import '../view_models/expert_subscriptions_view_model.dart';
 
 /// تاريخ قصير مع السنة حسب لغة الواجهة ("Jan 12, 2027" / "١٢ يناير ٢٠٢٧")
 String subscriptionDate(BuildContext context, DateTime date) =>
-    MaterialLocalizations.of(context).formatShortDate(date.toLocal());
+    westernDigits(MaterialLocalizations.of(context).formatShortDate(date.toLocal()));
 
 /// السطر تحت "Subscribed": "Trial until …" / "Renews on …" / "Ends on …"
 /// (`past_due`: ما في سطر، الملاحظة تحت بتحكي)
@@ -182,7 +183,7 @@ class _SubscriptionActionsState extends ConsumerState<SubscriptionActions> {
     final l10n = AppLocalizations.of(context)!;
     final c = context.colors;
     final material = MaterialLocalizations.of(context);
-    String date(DateTime d) => material.formatShortDate(d.toLocal());
+    String date(DateTime d) => westernDigits(material.formatShortDate(d.toLocal()));
     final until = date(widget.subscription.currentPeriodEnd);
     final confirmed = await showDialog<bool>(
       context: context,

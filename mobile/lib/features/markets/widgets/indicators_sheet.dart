@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../workspaces/widgets/workspace_picker.dart';
 import '../view_models/market_view_model.dart';
 
 Future<void> showIndicatorsSheet(BuildContext context, {required String symbol}) {
@@ -40,6 +41,8 @@ class IndicatorsSheet extends ConsumerWidget {
         children: [
           Semantics(header: true, child: Text(l10n.indicators, style: text.titleLarge)),
           const SizedBox(height: AppSpacing.xs),
+          // MOBILE-WORKSPACES: مخفي لما المزامنة مش شغّالة
+          WorkspacePickerTile(symbol: symbol),
           for (final indicator in ChartIndicator.values)
             SwitchListTile(
               contentPadding: EdgeInsets.zero,

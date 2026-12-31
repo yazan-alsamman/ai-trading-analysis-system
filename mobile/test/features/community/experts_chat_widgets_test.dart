@@ -133,8 +133,8 @@ Future<void> typeAndSend(WidgetTester tester, String text, {String send = 'Send'
   await tester.pump();
 }
 
-/// زر خطة بالملف: "Subscribe · …" / "Start …-day free trial" (EN) أو "اشترك · …" / "ابدأ …" (AR)
-final Finder planButton = find.textContaining(RegExp(r'^(Subscribe · |Start \d+-day|اشترك · |ابدأ )'));
+/// زر خطة بالملف: "Subscribe · …" / "Start …-day free trial" (EN) أو "الاشتراك · …" / "ابدأ …" (AR)
+final Finder planButton = find.textContaining(RegExp(r'^(Subscribe · |Start \d+-day|الاشتراك · |ابدأ )'));
 
 /// بطاقة [name] → الملف
 Future<void> openProfile(WidgetTester tester, [String name = 'Lina Haddad']) async {

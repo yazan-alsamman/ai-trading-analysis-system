@@ -377,7 +377,7 @@ void main() {
     test('messages EN + AR', () {
       for (final (locale, sentT, sentE, link) in [
         ('en', 'Test sent. Check Telegram.', 'Test sent. Check your email.', 'Link Telegram first.'),
-        ('ar', 'أُرسلت التجربة. تحقّق من تيليغرام.', 'أُرسلت التجربة. تحقّق من بريدك.', 'اربط تيليغرام أولًا.'),
+        ('ar', 'أُرسلت التجربة. يُرجى التحقق من تيليغرام.', 'أُرسلت التجربة. يُرجى التحقق من بريدك.', 'يُرجى ربط تيليغرام أولًا.'),
       ]) {
         final l10n = AppLocalizations(Locale(locale));
         expect(notificationTestMessage(l10n, const NotificationTestSent(NotificationChannel.telegram)), sentT);

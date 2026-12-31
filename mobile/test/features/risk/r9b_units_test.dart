@@ -242,7 +242,7 @@ void main() {
     test('price per interval (subscribers, plan buttons)', () {
       expect(_uEn.pricePer('29', 'USD', monthly: true), '29 USD / month');
       expect(_uEn.pricePer('1,200.50', 'EUR', monthly: false), '1,200.50 EUR / year');
-      expect(_uAr.pricePer('29', 'USD', monthly: true), '${_i('29')} دولار / شهر');
+      expect(_uAr.pricePer('29', 'USD', monthly: true), '${_i('29')} دولارًا / شهر');
       expect(_uAr.pricePer('1,200.50', 'EUR', monthly: false), '${_i('1,200.50')} ${_i('EUR')} / سنة');
       expect(priceLine(_ar, 9.99, 'USD', PlanInterval.month), '${_i('9.99')} دولار / شهر');
       expect(priceLine(_en, 9.99, 'USD', null), '9.99 USD');
@@ -459,7 +459,7 @@ void main() {
   group('subscribers prices', () {
     testWidgets('AR: price + currency + interval from one template; EN unchanged', (tester) async {
       await _openSubscribers(tester);
-      expect(find.text('${_i('29')} دولار / شهر'), findsOneWidget);
+      expect(find.text('${_i('29')} دولارًا / شهر'), findsOneWidget);
       expect(find.text('${_i('1,200.50')} ${_i('EUR')} / سنة'), findsOneWidget);
       await _openSubscribers(tester, locale: 'en');
       expect(find.text('29 USD / month'), findsOneWidget);

@@ -1,8 +1,10 @@
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+
+import '../../../core/platform/single_pick.dart';
 
 /// مصدر الصورة (كاميرا / معرض)
 enum ChartImageSource { camera, gallery }
@@ -61,6 +63,10 @@ class ChartImagePicker {
       final bytes = await picked.readAsBytes();
       if (bytes.isEmpty) return const ChartPickFailed();
       return ChartPicked(picked.path, bytes);
+    } on PlatformException catch (e) {
+      // FINAL-PICKER: SinglePick بيحوّلها لـ PickerAlreadyActive
+      if (isPickerAlreadyActive(e)) rethrow;
+      return const ChartPickFailed();
     } catch (_) {
       return const ChartPickFailed();
     }

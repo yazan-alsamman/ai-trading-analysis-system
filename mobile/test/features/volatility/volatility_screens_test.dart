@@ -255,7 +255,7 @@ void main() {
           );
       final spans = (hero.textSpan! as TextSpan).children!.cast<TextSpan>();
       expect(spans.where((s) => s.style != null).single.style!.fontFamily, context.type.numHero.fontFamily);
-      expect(spans.where((s) => s.style == null).map((s) => s.text).join(), contains('دولار اليوم'));
+      expect(spans.where((s) => s.style == null).map((s) => s.text).join(), contains('دولارًا اليوم'));
       // الأسطورة تحت الشريط: الأرقام بخطها والكلمة "دولار" بخط النص
       final legend = tester.widgetList<Text>(find.descendant(of: find.byType(MoveBandLegend), matching: find.byType(Text)))
           .where((t) => t.textSpan != null)

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/format/western_digits.dart';
 import '../../../core/format/formatters.dart';
 import '../../../core/format/unit_text.dart';
 import '../../../core/network/api_error_text.dart';
@@ -155,11 +156,11 @@ String signedPercent(double v) => '${v > 0 ? '+' : v < 0 ? '−' : ''}${v.abs().
 /// تاريخ + ساعة بتوقيت الجهاز ("Dec 7 14:00")
 String labDateTime(BuildContext context, DateTime time) {
   final local = time.toLocal();
-  return '${MaterialLocalizations.of(context).formatShortMonthDay(local)} ${Formatters.clock(local)}';
+  return westernDigits('${MaterialLocalizations.of(context).formatShortMonthDay(local)} ${Formatters.clock(local)}');
 }
 
 /// تاريخ بتوقيت الجهاز ("Dec 7, 2026")
-String labDate(BuildContext context, DateTime time) => MaterialLocalizations.of(context).formatShortDate(time.toLocal());
+String labDate(BuildContext context, DateTime time) => westernDigits(MaterialLocalizations.of(context).formatShortDate(time.toLocal()));
 
 /// Y2: "1 year: not available on 1-minute candles" (التلميح تحت الفترات، ونفس
 /// الجملة لـ 422 "شموع كتير")

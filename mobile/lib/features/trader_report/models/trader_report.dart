@@ -25,6 +25,13 @@ const int kTraderMinTrades = 10;
 /// تحت هالعدد الثقة منخفضة (`[minimum] low_confidence_below`, config/score_v3.toml)
 const int kTraderLowConfidenceBelow = 30;
 
+/// أقل عدد أيام تداول لنطاق الثقة (`MIN_TRADING_DAYS`، engine/bootstrap.py)؛
+/// أقل منه = `band.reason == too_few_trading_days`
+const int kTraderMinBandDays = 3;
+
+/// `band.reason` لما الأيام أقل من [kTraderMinBandDays]
+const String kTooFewTradingDays = 'too_few_trading_days';
+
 /// الأنماط التمانية بترتيب المحرّك (`trader_type.probabilities`)
 const List<String> kTraderTypes = [
   'conservative',
@@ -560,11 +567,34 @@ final class DataQualityIssue {
   final String severity;
 }
 
+/// ليش عنصر ما انقدر يتقيّم: من `status` و`needed` بكل عنصر من `insufficient_evidence`
+/// (analysis/sections.py). الترتيب = ترتيب العرض.
+enum EvidenceGap { prices, days, trades, spread, clock, calendar, stop, currency, open, data }
+
+/// سبب واحد من `status` المحرّك ونص `needed` (إنجليزي حر، مثلًا "needs 2 more complete
+/// active days"، "candles"، "grade B bars"، "a resolved time offset")
+EvidenceGap evidenceGapOf(String status, String needed) {
+  final st = status.toLowerCase();
+  final nd = needed.toLowerCase();
+  bool any(List<String> words) => words.any((w) => st.contains(w) || nd.contains(w));
+  if (any(['offset'])) return EvidenceGap.clock;
+  if (any(['calendar'])) return EvidenceGap.calendar;
+  if (any(['candle', 'pending_prices', 'context_grade']) || nd.contains('bars')) return EvidenceGap.prices;
+  if (nd.contains('day')) return EvidenceGap.days;
+  if (any(['spread'])) return EvidenceGap.spread;
+  if (any(['stop'])) return EvidenceGap.stop;
+  if (any(['non_usd', 'usd account'])) return EvidenceGap.currency;
+  if (any(['open_position'])) return EvidenceGap.open;
+  if (nd.contains('trade') || nd.contains('cycle') || nd.contains('episode') || nd.contains('close')) return EvidenceGap.trades;
+  return EvidenceGap.data;
+}
+
 @immutable
 final class ReportWarnings {
   const ReportWarnings({
     this.insufficientEvidence = 0,
     this.insufficientBySource = const {},
+    this.gapsBySource = const {},
     this.issues = const [],
     this.otherSymbols = 0,
     this.balanceMismatch = false,
@@ -575,6 +605,9 @@ final class ReportWarnings {
 
   /// `profile` / `rules` / `context` → عدد
   final Map<String, int> insufficientBySource;
+
+  /// `profile` / `rules` / `context` → الأسباب (بلا تكرار، بترتيب [EvidenceGap])
+  final Map<String, List<EvidenceGap>> gapsBySource;
   final List<DataQualityIssue> issues;
 
   /// صفقات على أدوات غير الذهب (ما انحسبت)
@@ -586,9 +619,20 @@ final class ReportWarnings {
   static ReportWarnings fromJson(Json root) {
     final missing = root.objects('insufficient_evidence');
     final bySource = <String, int>{};
+    final gaps = <String, Set<EvidenceGap>>{};
     for (final m in missing) {
       final source = m.string('source') ?? 'other';
       bySource[source] = (bySource[source] ?? 0) + 1;
+      final status = m.string('status') ?? '';
+      final needed = _strings(m.raw['needed']);
+      final set = gaps.putIfAbsent(source, () => <EvidenceGap>{});
+      if (needed.isEmpty) {
+        if (status.isNotEmpty) set.add(evidenceGapOf(status, ''));
+      } else {
+        for (final n in needed) {
+          set.add(evidenceGapOf(status, n));
+        }
+      }
     }
     final quality = root.object('data_quality');
     final issues = <DataQualityIssue>[];
@@ -604,6 +648,10 @@ final class ReportWarnings {
     return ReportWarnings(
       insufficientEvidence: missing.length,
       insufficientBySource: bySource,
+      gapsBySource: {
+        for (final e in gaps.entries)
+          if (e.value.isNotEmpty) e.key: (e.value.toList()..sort((a, b) => a.index.compareTo(b.index))),
+      },
       issues: issues,
       otherSymbols: (others is List ? others.length : null) ?? root.integer('other_symbols_count') ?? excluded ?? 0,
       balanceMismatch: quality?.object('balance_chain')?.string('status') == 'mismatch',

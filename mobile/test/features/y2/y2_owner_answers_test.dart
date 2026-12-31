@@ -400,7 +400,7 @@ void main() {
             greaterThanOrEqualTo(48));
         if (locale == 'ar') {
           expect(Directionality.of(tester.element(check)), TextDirection.rtl);
-          expect(l10n.chartStillAnalysing(UnitText(l10n).minutes(2)), contains('دقائق'));
+          expect(l10n.chartStillAnalysing(UnitText(l10n).minutes(2)), contains('دقيقة'));
         }
       });
     }

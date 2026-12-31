@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/format/western_digits.dart';
 import '../../../core/format/formatters.dart';
 import '../../../core/format/unit_text.dart';
 import '../../../core/theme/theme_context.dart';
@@ -238,7 +239,7 @@ class EquityCurve extends StatelessWidget {
 
   static String spokenSummary(AppLocalizations l10n, MaterialLocalizations dates, List<EquityPoint> points) {
     final (:low, :high) = extremes(points);
-    String day(DateTime t) => dates.formatShortMonthDay(t.toLocal());
+    String day(DateTime t) => westernDigits(dates.formatShortMonthDay(t.toLocal()));
     return l10n.labEquitySpoken(
       start: value(points.first.value),
       startDate: day(points.first.time),

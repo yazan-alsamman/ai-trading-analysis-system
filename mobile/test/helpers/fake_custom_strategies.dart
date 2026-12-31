@@ -142,6 +142,7 @@ Map<String, Object?> summaryJson({
   int version = 1,
   String updatedAt = '2026-12-13T10:05:00Z',
   String createdAt = '2026-12-10T08:00:00Z',
+  String visibility = 'private',
 }) =>
     {
       'id': id,
@@ -149,7 +150,7 @@ Map<String, Object?> summaryJson({
       'name': name,
       'description': '',
       'kind': kind,
-      'visibility': 'private',
+      'visibility': visibility,
       'version': version,
       'definition_hash': 'h$version',
       'cloned_from': null,
@@ -166,9 +167,10 @@ Map<String, Object?> readJson({
   bool valid = true,
   String kind = 'builder',
   String createdAt = '2026-12-10T08:00:00Z',
+  String visibility = 'private',
 }) =>
     {
-      ...summaryJson(id: id, name: name, version: version, kind: kind, createdAt: createdAt),
+      ...summaryJson(id: id, name: name, version: version, kind: kind, createdAt: createdAt, visibility: visibility),
       'definition': definition ?? rsiEmaDefinition(),
       'valid': valid,
       'errors': [],
@@ -176,9 +178,74 @@ Map<String, Object?> readJson({
       'usage': {'activations': 0, 'active_activations': 0, 'backtests': 0, 'composites': 0},
     };
 
+/// Prompt 15: `PublicCustomStrategy` (بلا معرّف المستخدم)
+Map<String, Object?> publicJson({
+  String id = 'pub-1',
+  String name = 'Gold dip',
+  String author = 'Lina Haddad',
+  String role = 'expert',
+  String kind = 'builder',
+  Map<String, Object?>? definition,
+  String updatedAt = '2026-12-20T09:30:00Z',
+}) =>
+    {
+      'id': id,
+      'key': 'custom:$id',
+      'name': name,
+      'description': '',
+      'kind': kind,
+      'definition': definition ??
+          (kind == 'builder'
+              ? rsiEmaDefinition()
+              : {
+                  'schema_version': 1,
+                  'mode': 'all',
+                  'members': [
+                    {'ref': 'rsi_reversal', 'weight': 1.0},
+                    {'ref': 'ma_crossover', 'weight': 1.0},
+                  ],
+                }),
+      'version': 1,
+      'author': {'display_name': author, 'role': role},
+      'created_at': '2026-12-01T08:00:00Z',
+      'updated_at': updatedAt,
+    };
+
+/// `ValidateResponse`
+Map<String, Object?> validateJson({List<(String, String)> errors = const [], int? history = 216}) => {
+      'valid': errors.isEmpty,
+      'errors': [
+        for (final (path, message) in errors) {'path': path, 'loc': path.split('.'), 'message': message},
+      ],
+      'history': errors.isEmpty ? history : null,
+      'definition': null,
+      'definition_hash': errors.isEmpty ? 'hash' : null,
+    };
+
 class FakeCustomStrategiesRepository implements CustomStrategiesRepository {
-  FakeCustomStrategiesRepository({List<Map<String, Object?>>? strategies, this.listError, this.schemaError})
-      : strategies = strategies ?? [];
+  FakeCustomStrategiesRepository({
+    List<Map<String, Object?>>? strategies,
+    this.listError,
+    this.schemaError,
+    List<Map<String, Object?>>? public,
+  })  : strategies = strategies ?? [],
+        public = public ?? [];
+
+  /// Prompt 15: المعرض العام (الأحدث أولًا)
+  final List<Map<String, Object?>> public;
+  Object? publicError;
+
+  /// فشل الصفحات بعد الأولى بس
+  Object? publicMoreError;
+  Object? cloneError;
+
+  /// رد `/validate` (null = صالح)، أو فشل الطلب
+  Map<String, Object?>? validateReply;
+  Object? validateError;
+  Object? visibilityError;
+  final List<({int limit, int offset})> publicPages = [];
+  final List<Map<String, Object?>> validated = [];
+  final List<({String id, String visibility})> visibilityChanges = [];
 
   /// `CustomStrategyRead` لكل استراتيجية (القائمة = ملخّصها)
   final List<Map<String, Object?>> strategies;
@@ -230,13 +297,19 @@ class FakeCustomStrategiesRepository implements CustomStrategiesRepository {
   }
 
   @override
-  Future<CustomStrategyDetail> create({required String name, required BuilderDefinition definition}) async {
+  Future<CustomStrategyDetail> create({required String name, required BuilderDefinition definition, String? visibility}) async {
     calls.add('create');
     if (saveError case final e?) throw e;
-    final body = {'name': name, 'kind': 'builder', 'definition': definition.toJson()};
+    final body = {'name': name, 'kind': 'builder', 'definition': definition.toJson(), if (visibility != null) 'visibility': visibility};
     created.add(body);
     final id = 'cs-${_next++}';
-    final read = readJson(id: id, name: name, definition: definition.toJson(), createdAt: '2026-12-13T12:00:00Z');
+    final read = readJson(
+      id: id,
+      name: name,
+      definition: definition.toJson(),
+      createdAt: '2026-12-13T12:00:00Z',
+      visibility: visibility ?? 'private',
+    );
     strategies.add(read);
     return CustomStrategyDetail.fromJson(read)!;
   }
@@ -247,7 +320,13 @@ class FakeCustomStrategiesRepository implements CustomStrategiesRepository {
     if (saveError case final e?) throw e;
     replaced.add((id: id, version: version, name: name, definition: definition.toJson()));
     final i = strategies.indexWhere((s) => s['id'] == id);
-    final read = readJson(id: id, name: name, version: version + 1, definition: definition.toJson());
+    final read = readJson(
+      id: id,
+      name: name,
+      version: version + 1,
+      definition: definition.toJson(),
+      visibility: i >= 0 ? (strategies[i]['visibility'] as String? ?? 'private') : 'private',
+    );
     if (i >= 0) strategies[i] = read;
     return CustomStrategyDetail.fromJson(read)!;
   }
@@ -277,6 +356,56 @@ class FakeCustomStrategiesRepository implements CustomStrategiesRepository {
     final copyId = 'cs-${_next++}';
     final read = {...source, 'id': copyId, 'key': 'custom:$copyId', 'name': '${source['name']} (copy)', 'cloned_from': id};
     strategies.add(read);
+    return CustomStrategyDetail.fromJson(read)!;
+  }
+
+  @override
+  Future<CustomStrategyDetail> setVisibility(String id, String visibility) async {
+    calls.add('visibility:$id');
+    if (visibilityError case final e?) throw e;
+    visibilityChanges.add((id: id, visibility: visibility));
+    final i = strategies.indexWhere((s) => s['id'] == id);
+    strategies[i] = {...strategies[i], 'visibility': visibility};
+    return CustomStrategyDetail.fromJson(strategies[i])!;
+  }
+
+  @override
+  Future<StrategyValidation> validate(BuilderDefinition definition, {String? id}) async {
+    calls.add('validate');
+    validated.add({'kind': 'builder', 'definition': definition.toJson(), if (id != null) 'id': id});
+    if (validateError case final e?) throw e;
+    return StrategyValidation.fromJson(validateReply ?? validateJson());
+  }
+
+  @override
+  Future<PublicStrategyPage> publicList({int limit = kPublicStrategiesPage, int offset = 0}) async {
+    calls.add('public:$offset');
+    publicPages.add((limit: limit, offset: offset));
+    if (publicError case final e?) throw e;
+    if (offset > 0 && publicMoreError != null) throw publicMoreError!;
+    final end = (offset + limit).clamp(0, public.length);
+    return PublicStrategyPage.fromJson({
+      'items': offset >= public.length ? [] : public.sublist(offset, end),
+      'total': public.length,
+      'limit': limit,
+      'offset': offset,
+    });
+  }
+
+  @override
+  Future<CustomStrategyDetail> clonePublic(String id) async {
+    calls.add('clonePublic:$id');
+    if (cloneError case final e?) throw e;
+    final source = public.firstWhere((p) => p['id'] == id);
+    final copyId = 'cs-${_next++}';
+    final read = readJson(
+      id: copyId,
+      name: source['name']! as String,
+      definition: source['kind'] == 'builder' ? Map<String, Object?>.from(source['definition']! as Map) : null,
+      kind: source['kind']! as String,
+      createdAt: '2026-12-21T10:00:00Z',
+    );
+    strategies.add({...read, 'cloned_from': id});
     return CustomStrategyDetail.fromJson(read)!;
   }
 }

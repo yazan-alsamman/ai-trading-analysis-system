@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/format/western_digits.dart';
 import '../../../core/data/clock.dart';
 import '../../../core/format/formatters.dart';
 import '../../../core/theme/theme_context.dart';
@@ -54,13 +55,13 @@ String aiTime(BuildContext context, DateTime time, {DateTime? now}) {
   final today = (now ?? DateTime.now()).toLocal();
   final sameDay = local.year == today.year && local.month == today.month && local.day == today.day;
   final clock = Formatters.clock(local);
-  return sameDay ? clock : '${MaterialLocalizations.of(context).formatShortDate(local)} $clock';
+  return westernDigits(sameDay ? clock : '${MaterialLocalizations.of(context).formatShortDate(local)} $clock');
 }
 
 /// تاريخ + ساعة دايمًا بتوقيت الجهاز ("Dec 7 14:00") - كروت الـ setups السابقة
 String aiDateTime(BuildContext context, DateTime time) {
   final local = time.toLocal();
-  return '${MaterialLocalizations.of(context).formatShortMonthDay(local)} ${Formatters.clock(local)}';
+  return westernDigits('${MaterialLocalizations.of(context).formatShortMonthDay(local)} ${Formatters.clock(local)}');
 }
 
 /// الوقت الباقي لـ `valid_until`: "Valid for 2 h 15 min" (بيتحدّث كل دقيقة مع الساعة)

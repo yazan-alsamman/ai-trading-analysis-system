@@ -68,9 +68,9 @@ final class ApiTraderReportRepository implements TraderReportRepository {
 /// دايمًا الخادم
 final traderReportRepositoryProvider = Provider<TraderReportRepository>((ref) => ApiTraderReportRepository(ref.watch(apiClientProvider)));
 
-/// MOBILE-TRADER-REPORT: بوابة الإصدار. مسار الخادم (`ai/trader-backend`) لسّا مش شغّال،
-/// فالكرت مخفي بنسخ release افتراضيًا. لما يصير شغّال: `true` هون (سطر واحد).
-const bool kTraderReportEnabledByDefault = false;
+/// MOBILE-TRADER-REPORT: بوابة الإصدار. مسار الخادم شغّال (تجربة حقيقية على الخادم
+/// رجّعت تقرير بدرجة)، فالكرت ظاهر بنسخ release. للإخفاء: `false` هون (سطر واحد).
+const bool kTraderReportEnabledByDefault = true;
 
 /// `--dart-define=TRADER_REPORT_ENABLED=true|false` بيغلب [kTraderReportEnabledByDefault]
 const bool kTraderReportFlag = bool.fromEnvironment('TRADER_REPORT_ENABLED', defaultValue: kTraderReportEnabledByDefault);

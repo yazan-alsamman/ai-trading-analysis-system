@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/format/western_digits.dart';
 import '../../../core/format/formatters.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../l10n/app_localizations.dart';
@@ -118,7 +119,7 @@ String alertRuleText(AppLocalizations l10n, PriceAlert alert, String Function(do
 /// وقت بالتنبيه: "Oct 21 14:05" (توقيت الجهاز)
 String alertTime(BuildContext context, DateTime time) {
   final local = time.toLocal();
-  return '${MaterialLocalizations.of(context).formatShortMonthDay(local)} ${Formatters.clock(local)}';
+  return westernDigits('${MaterialLocalizations.of(context).formatShortMonthDay(local)} ${Formatters.clock(local)}');
 }
 
 /// صف تنبيه واحد: القاعدة + الحالة (ووقتها)، سحب للحذف (مع Undo) من أي حالة،

@@ -42,9 +42,13 @@ import 'ai_setup_widgets.dart';
 /// [afterPerformance]: slivers التبويب اللي بتيجي مباشرة بعد "AI performance" وقبل
 /// "Past setups" (بالـ Signals: «مقترحات لك» ثم Strategy lab). بالحالات الفاضية /
 /// التحميل / الخطأ بتطلع تحت الحالة، حتى ما تختفي.
+///
+/// [afterHeader]: slivers مباشرة تحت كرت الذهب (أول أداة)، قبل الـ setup الحالي
+/// (بالـ Signals: كرت GOLD APEX). بلا أدوات بتطلع فوق الحالة.
 class AiSetupsSection extends ConsumerWidget {
-  const AiSetupsSection({super.key, this.afterPerformance = const []});
+  const AiSetupsSection({super.key, this.afterHeader = const [], this.afterPerformance = const []});
 
+  final List<Widget> afterHeader;
   final List<Widget> afterPerformance;
 
   /// السحب للتحديث: الحالي + التاريخ + المتابعة (فشل قسم بيضل بقسمه)
@@ -92,14 +96,16 @@ class AiSetupsSection extends ConsumerWidget {
       } else {
         state = const SliverToBoxAdapter(child: _Unavailable());
       }
-      if (afterPerformance.isEmpty) return state;
-      return SliverMainAxisGroup(slivers: [state, ...afterPerformance]);
+      if (afterHeader.isEmpty && afterPerformance.isEmpty) return state;
+      return SliverMainAxisGroup(slivers: [...afterHeader, state, ...afterPerformance]);
     }
     return SliverMainAxisGroup(
       slivers: [
         for (final (i, symbol) in symbols.indexed) ...[
           if (i > 0) const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           SliverToBoxAdapter(child: AiInstrumentHeaderCard(key: ValueKey('ai-header-$symbol'), symbol: symbol)),
+          // FINAL-APEX: اللي بيمرّقه التبويب تحت كرت الذهب مباشرة (مرة وحدة، مع أول أداة)
+          if (i == 0) ...afterHeader,
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
           SliverToBoxAdapter(child: _CurrentSetup(key: ValueKey('ai-current-$symbol'), symbol: symbol)),
           // MOBILE-AI-TRADES: رابط صغير لسجل الصفقات المأخوذة (مش كرت جديد)

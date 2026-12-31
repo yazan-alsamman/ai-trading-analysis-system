@@ -239,7 +239,7 @@ void main() {
     test('the user text carries the date-and-time hint (EN + AR)', () {
       const error = ApiException(ApiErrorKind.certificate);
       expect(apiErrorText(_en, error), 'Couldn’t connect securely. Check your phone’s date and time, then try again.');
-      expect(apiErrorText(_ar, error), 'تعذّر الاتصال الآمن. تحقّق من تاريخ ووقت هاتفك، ثم حاول مرة أخرى.');
+      expect(apiErrorText(_ar, error), 'تعذّر الاتصال الآمن. يُرجى التحقق من تاريخ ووقت هاتفك، ثم المحاولة مرة أخرى.');
     });
 
     test('the interceptor raises the flag on a TLS failure and clears it on the next server answer', () async {

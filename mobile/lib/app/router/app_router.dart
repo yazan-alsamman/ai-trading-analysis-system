@@ -5,6 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../core/debug_tools.dart';
 import '../../core/theme/theme_context.dart';
 import '../../dev/design_system_screen.dart';
+import '../../features/expert_studio/views/expert_studio_screen.dart';
+import '../../features/expert_studio/views/studio_earnings_screen.dart';
+import '../../features/expert_studio/views/studio_plans_screen.dart';
+import '../../features/expert_studio/views/studio_profile_screen.dart';
 import '../../features/apex/views/apex_hub_screen.dart';
 import '../../features/calendar/views/calendar_event_screen.dart';
 import '../../features/calendar/views/calendar_screen.dart';
@@ -41,6 +45,7 @@ import '../../features/triad/views/triad_screen.dart';
 import '../../features/triad/views/triad_setup_screen.dart';
 import '../../features/strategy_lab/views/backtest_compare_screen.dart';
 import '../../features/strategy_lab/views/backtest_result_screen.dart';
+import '../../features/strategy_lab/views/community_strategies_screen.dart';
 import '../../features/strategy_lab/views/custom_strategy_editor_screen.dart';
 import '../../features/strategy_lab/views/strategy_lab_screen.dart';
 import '../../features/strategy_signals/views/active_strategies_screen.dart';
@@ -55,6 +60,8 @@ import '../../features/notifications/widgets/push_registration_scope.dart';
 import '../../features/profile/views/edit_profile_screen.dart';
 import '../../features/profile/views/profile_screen.dart';
 import '../../features/profile/views/security_screen.dart';
+import '../../features/api_keys/views/api_key_usage_screen.dart';
+import '../../features/api_keys/views/api_keys_screen.dart';
 import '../../features/risk/views/risk_limits_screen.dart';
 import '../../features/settings/views/settings_screen.dart';
 import '../../features/signals/views/ai_setup_detail_screen.dart';
@@ -288,6 +295,11 @@ List<RouteBase> _routes({required bool debugTools}) => [
                         path: 'custom/:strategyId/edit',
                         builder: (context, state) => CustomStrategyEditorScreen(strategyId: state.pathParameters['strategyId']!),
                       ),
+                      // Prompt 15: معرض المجتمع
+                      GoRoute(
+                        path: 'community',
+                        builder: (context, state) => const CommunityStrategiesScreen(),
+                      ),
                       // MOBILE-07: التفعيلات وإشاراتها
                       GoRoute(
                         path: 'active',
@@ -371,6 +383,7 @@ List<RouteBase> _routes({required bool debugTools}) => [
                   ),
                   // R6c: الخبير بيفتح ملفه من Experts → لوحته
                   _expertDashboardRoute(),
+                  _expertStudioRoute(),
                   // Prompt 11: ملف عام
                   _userProfileRoute(),
                 ],
@@ -384,7 +397,23 @@ List<RouteBase> _routes({required bool debugTools}) => [
                 builder: (context, state) => const ProfileScreen(),
                 routes: [
                   GoRoute(path: 'edit', builder: (context, state) => const EditProfileScreen()),
-                  GoRoute(path: 'security', builder: (context, state) => const SecurityScreen()),
+                  GoRoute(
+                    path: 'security',
+                    builder: (context, state) => const SecurityScreen(),
+                    routes: [
+                      // Prompt 22: مفاتيح API + استخدام مفتاح
+                      GoRoute(
+                        path: 'api-keys',
+                        builder: (context, state) => const ApiKeysScreen(),
+                        routes: [
+                          GoRoute(
+                            path: ':keyId/usage',
+                            builder: (context, state) => ApiKeyUsageScreen(keyId: state.pathParameters['keyId']!),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                   // Prompt 11: ملف عام + "أتابعهم" / "يتابعونني"
                   _userProfileRoute(),
                   GoRoute(
@@ -396,6 +425,7 @@ List<RouteBase> _routes({required bool debugTools}) => [
                     },
                   ),
                   _expertDashboardRoute(),
+                  _expertStudioRoute(),
                   // R9: مجموعة "Trading" بـ Profile (USER DECISION 2026-12-13)
                   GoRoute(path: 'risk-limits', builder: (context, state) => const RiskLimitsScreen()),
                   _aiTradesRoute(),
@@ -447,6 +477,34 @@ GoRoute _expertDashboardRoute() => GoRoute(
             builder: (context, ref, _) => ExpertDetailScreen(expertId: ref.watch(cacheOwnerProvider)),
           ),
         ),
+      ],
+    );
+
+/// MOBILE-EXPERT-STUDIO: استوديو الخبير (الملف، الخطط، الأرباح). لغير الخبير
+/// المسار بيرجع لجذر التبويب (نفس حارس لوحة الخبير).
+GoRoute _expertStudioRoute() => GoRoute(
+      path: 'expert-studio',
+      redirect: (context, state) {
+        final auth = ProviderScope.containerOf(context, listen: false).read(authStateProvider);
+        final expert = auth is SignedIn && auth.user.role == UserRole.expert;
+        if (expert) return null;
+        return AppRoutes.tab(AppRoutes.tabOf(state.uri.path) ?? ShellTab.profile);
+      },
+      builder: (context, state) => const ExpertStudioScreen(),
+      routes: [
+        GoRoute(path: 'profile', builder: (context, state) => const StudioProfileScreen()),
+        GoRoute(
+          path: 'plans',
+          builder: (context, state) => const StudioPlansScreen(),
+          routes: [
+            GoRoute(path: 'new', builder: (context, state) => const StudioPlanEditorScreen()),
+            GoRoute(
+              path: ':id',
+              builder: (context, state) => StudioPlanEditorScreen(planId: state.pathParameters['id']),
+            ),
+          ],
+        ),
+        GoRoute(path: 'earnings', builder: (context, state) => const StudioEarningsScreen()),
       ],
     );
 

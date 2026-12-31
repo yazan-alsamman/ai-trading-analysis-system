@@ -165,6 +165,9 @@ abstract final class AppRoutes {
   static const String customStrategyNew = '$strategyLab/custom/new';
   static String customStrategyEdit(String strategyId) => '$strategyLab/custom/${_segment(strategyId)}/edit';
 
+  /// Prompt 15: «استراتيجيات المجتمع» (المعرض العام)
+  static const String communityStrategies = '$strategyLab/community';
+
   /// MOBILE-07: «استراتيجياتي المفعّلة» و«إشارات استراتيجياتي» (`?signal=` = الإشارة
   /// من الإشعار، بتتميّز بالقائمة)
   static const String activeStrategies = '$strategyLab/active';
@@ -220,8 +223,23 @@ abstract final class AppRoutes {
   /// "See your page as traders see it": ملفك متل ما بيشوفه المتداول
   static String expertDashboardPreview({ShellTab tab = ShellTab.profile}) => '${expertDashboard(tab: tab)}/preview';
 
+  /// MOBILE-EXPERT-STUDIO: استوديو الخبير جوّا التطبيق (للخبير بس) - من Profile،
+  /// أو من لوحة الخبير بتبويب Community
+  static String expertStudio({ShellTab tab = ShellTab.profile}) =>
+      '${AppRoutes.tab(tab == ShellTab.community ? ShellTab.community : ShellTab.profile)}/expert-studio';
+  static String studioProfile({ShellTab tab = ShellTab.profile}) => '${expertStudio(tab: tab)}/profile';
+  static String studioPlans({ShellTab tab = ShellTab.profile}) => '${expertStudio(tab: tab)}/plans';
+
+  /// [planId] null = خطة جديدة
+  static String studioPlanEditor({String? planId, ShellTab tab = ShellTab.profile}) =>
+      '${studioPlans(tab: tab)}/${planId == null ? 'new' : _segment(planId)}';
+  static String studioEarnings({ShellTab tab = ShellTab.profile}) => '${expertStudio(tab: tab)}/earnings';
+
   static const String editProfile = '$profile/edit';
   static const String security = '$profile/security';
+  /// Prompt 22: مفاتيح API (من «كلمة المرور والأمان») + استخدام مفتاح
+  static const String apiKeys = '$security/api-keys';
+  static String apiKeyUsage(String keyId) => '$apiKeys/${_segment(keyId)}/usage';
   static const String appSettings = '$profile/settings';
   /// R9: مجموعة "Trading" بـ Profile (حدود المخاطرة + تفضيلات الإشعارات)
   static const String notificationPreferences = '$profile/notifications';

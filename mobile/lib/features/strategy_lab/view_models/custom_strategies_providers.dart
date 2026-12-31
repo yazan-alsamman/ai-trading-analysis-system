@@ -113,6 +113,22 @@ class MyStrategiesNotifier extends AsyncNotifier<List<CustomStrategySummary>> {
     }
   }
 
+  /// Prompt 15: نسخ استراتيجية عامة (`POST /custom-strategies/public/{id}/clone`)؛
+  /// 400 = الحد (بيتحدّث الرقم)
+  Future<CustomStrategySummary> clonePublic(String publicId) async {
+    _requireOnline();
+    await commitPendingRemovals();
+    try {
+      final copy = await _repo.clonePublic(publicId);
+      // القائمة ما انحمّلت بعد = سؤال جديد (ولا قائمة فيها النسخة بس)
+      state.hasValue ? upsert(copy.summary) : ref.invalidateSelf();
+      return copy.summary;
+    } catch (error) {
+      noteLimitError(ref, error);
+      rethrow;
+    }
+  }
+
   /// الصف بيختفي هلق؛ الـ DELETE بيستنّى [commitRemove] (Undo = [undoRemove]).
   /// null = مش موجود.
   CustomStrategySummary? remove(String id) {

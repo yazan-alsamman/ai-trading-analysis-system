@@ -38,6 +38,11 @@ void main() {
       expect(_value('weak_points.py', 'RISK_PCT') * 100, kWhatIfRiskPct);
       expect(_value('weak_points.py', 'WHAT_IF_AFTER_LOSS_MINUTES'), kWhatIfWaitMinutes);
     });
+
+    test('confidence band minimum trading days (engine/bootstrap.py)', () {
+      expect(_value('engine/bootstrap.py', 'MIN_TRADING_DAYS'), kTraderMinBandDays);
+      expect(File('$_engine/engine/bootstrap.py').readAsStringSync(), contains('TOO_FEW_DAYS = "$kTooFewTradingDays"'));
+    });
   }, skip: skip);
 
   test('notes take their numbers from the constants, not the strings', () {
@@ -47,7 +52,8 @@ void main() {
         expect(text, contains('$kTraderMinTrades'));
       }
       expect(lowConfidenceText(l10n), contains('$kTraderLowConfidenceBelow'));
-      for (final key in ['trNotScoredBody', 'trTypeInsufficient', 'trWeakNotAssessed', 'trConfidenceLow']) {
+      expect(bandText(l10n, const FinalScore(status: 'scored', value: 40, bandReason: kTooFewTradingDays)), contains('$kTraderMinBandDays'));
+      for (final key in ['trNotScoredBody', 'trTypeInsufficient', 'trWeakNotAssessed', 'trConfidenceLow', 'trNoBandFewDays']) {
         final raw = l10n.engineText(key)!;
         expect(raw, contains('{n}'), reason: '$code $key');
         expect(raw, isNot(contains(RegExp(r'[0-9٠-٩]'))), reason: '$code $key');
