@@ -2,7 +2,7 @@
 """Automatic checker for the graduation report (Google Doc) against "Report Writing Standards".
 
 Usage:
-    python3 checker.py <read_doc.json> <out_dir>
+    python3 checker.py <read_doc.json> <out_dir> [--state=last.json --owners=owners.json]
 
 <read_doc.json> is the saved result of the Google Docs connector's read_doc (either the raw
 result {"content": {...}} or the document itself). Writes to <out_dir>:
@@ -643,8 +643,54 @@ def table_requests(rows, results):
     return reqs
 
 
+STANDARDS_URL = "https://docs.google.com/document/d/1frJVq8rbR5-4EPDeZmhi0TXCCzsXLflHHnY0hqUD76g/edit"
+REPORT_URL = "https://docs.google.com/document/d/1_UNYy48pip6_-NRLqXg_QOI66zdX-bisqYAYzF3A1BE/edit"
+
+
+def esc(t):
+    return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def new_violation_emails(results, state_path, owners_path):
+    """One email per owner listing the violations that were not in the previous run (state file).
+    Owners without an address in owners.json get no email. The first run only writes the state."""
+    prev = None
+    if state_path and os.path.exists(state_path):
+        prev = json.load(open(state_path))
+    emails = []
+    owners = json.load(open(owners_path)) if owners_path and os.path.exists(owners_path) else {}
+    if prev is not None:
+        old = {(sec, x["rule"], x["where"]) for sec, r in prev.items() for x in r.get("violations", [])}
+        by_owner = OrderedDict()
+        for sec, r in results.items():
+            for x in r["violations"]:
+                if (sec, x["rule"], x["where"]) not in old:
+                    by_owner.setdefault(r["owner"], []).append((sec, x["rule"], x["where"]))
+        for owner, items in by_owner.items():
+            to = owners.get(owner, {}).get("email")
+            if not to:
+                continue
+            name = owners[owner].get("name", owner)
+            rows = "".join(f"<tr><td>{esc(a)}</td><td><b>{esc(b)}</b></td><td>{esc(c)}</td></tr>"
+                           for a, b, c in items)
+            html = (f'<p dir="rtl">مرحبا {esc(name)}،</p>'
+                    f'<p dir="rtl">الفحص الآلي للريبورت لقى <b>{len(items)}</b> مخالفة جديدة للمعايير بأقسامك. '
+                    'القسم بيضل <b>REJECTED</b> وما بيدخل للريبورت النهائي لحتى تتصلح كل المخالفات.</p>'
+                    '<table border="1" cellpadding="4" style="border-collapse:collapse">'
+                    f'<tr><th>Section</th><th>Rule</th><th>Where</th></tr>{rows}</table>'
+                    f'<p dir="rtl">شرح كل قاعدة برقمها: <a href="{STANDARDS_URL}">Report Writing Standards</a><br>'
+                    f'ملف الريبورت: <a href="{REPORT_URL}">Graduation Report</a></p>'
+                    '<p dir="rtl">هاد إيميل آلي من فحص الريبورت.</p>')
+            emails.append({"owner": owner, "to": to,
+                           "subject": f"Report standards: {len(items)} new violation(s) in your sections",
+                           "html": html})
+    return emails
+
+
 def main():
-    src, out = sys.argv[1], sys.argv[2]
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--") and "=" in a)
+    src, out = args[0], args[1]
     os.makedirs(out, exist_ok=True)
     doc = load(src)
     ch = Checker(doc)
@@ -661,6 +707,10 @@ def main():
     if untracked:
         lines.append("untracked headings: " + " | ".join(untracked))
     lines.append(f"table edits: {len(reqs)} requests")
+    emails = new_violation_emails(results, opts.get("state"), opts.get("owners"))
+    json.dump(emails, open(os.path.join(out, "emails.json"), "w"), ensure_ascii=False, indent=1)
+    lines.append(f"emails: {len(emails)} (" + ", ".join(f"{e['owner']} {e['subject'].split(':')[1].split()[0]}"
+                                                       for e in emails) + ")")
     open(os.path.join(out, "summary.txt"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines[:400]))
 
