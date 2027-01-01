@@ -13,6 +13,11 @@ Checks the graduation report (Google Doc "Graduation Report – Working Draft") 
    `writeControl.requiredRevisionId` = the `revision` in `<out_dir>/result.json`.
    On a revision conflict, read again and start over.
 4. `<out_dir>/summary.txt` lists every violation by section.
+5. With `--state=state/last.json --owners=owners.json`, `<out_dir>/emails.json` holds one email per
+   section owner with the violations that are not in the state file (new since the last run).
+   The scheduled run sends them from Yazan's Gmail, then copies `sections` of result.json to
+   state/last.json. Owners without an address in owners.json (Yazan) get no email.
+   owners.json stays only in this folder, never in the public repository.
 
 Only the Status and Violations cells change. Nothing else in the report is touched.
 
