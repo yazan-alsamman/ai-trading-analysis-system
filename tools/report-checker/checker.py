@@ -82,6 +82,9 @@ def words_of(p, ns_text):
         for ch in tr["content"].replace("\n", ""):
             if ch == " ":
                 flush()
+            elif ch == "\x0b":      # manual line break: the line before it is not stretched
+                flush()
+                words.append(("\x0b", 0.0))
             elif ch == "\t":
                 return None
             elif pieces and pieces[-1][1:] == [size, bold, italic]:
@@ -101,6 +104,9 @@ def stretched_lines(p, line_width, first_indent, ns_text):
     space = width(" ", 12, False, False)
     out, line, lw, avail = [], [], 0.0, line_width - first_indent
     for w, ww in words:
+        if w == "\x0b":
+            line, lw, avail = [], 0.0, line_width
+            continue
         need = ww if not line else lw + space + ww
         if line and need > avail:
             gaps = len(line) - 1
