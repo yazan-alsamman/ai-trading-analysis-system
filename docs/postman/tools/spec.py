@@ -4832,8 +4832,11 @@ FOLDERS: list[Folder] = [
                 "/apex/radar",
                 "The latest Radar snapshot for a symbol: `ts`, `close_price` and `data` (the "
                 "`near_misses`: pillars close to triggering, with the price and the condition "
-                "they wait for). Entitled users only (403 otherwise); 404 when no snapshot has "
-                "arrived for the symbol.",
+                "they wait for). Each near miss carries the level as both `trigger_price` and "
+                "`trigger_level`, and `condition_ar` / `condition_en` are plain market wording: "
+                "text that names internal model scores, gates or pillar codes is replaced, and "
+                "`blocking_gate` is dropped. Entitled users only (403 otherwise); 404 when no "
+                "snapshot has arrived for the symbol.",
                 query=[("symbol", "XAUUSD", "An active symbol (default XAUUSD)")],
                 expect=[200, 403],
             ),
