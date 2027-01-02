@@ -170,7 +170,11 @@ export interface ApexNearMiss {
   pillar: string;
   direction: string;
   trigger_price?: number | null;
+  trigger_level?: number | null;
+  current_price?: number | null;
   distance_usd?: number | null;
+  distance_atr?: number | null;
+  pct_ready?: number | null;
   condition_ar?: string;
   condition_en?: string;
 }
@@ -191,6 +195,7 @@ export interface ApexWhatIfScenario {
   direction?: string;
   hypothetical_close?: number;
   trigger_price?: number | null;
+  trigger_level?: number | null;
   distance_usd?: number | null;
   would_trigger?: boolean;
   note_ar?: string;

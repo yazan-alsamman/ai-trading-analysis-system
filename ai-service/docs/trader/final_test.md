@@ -181,7 +181,7 @@ went through the portal mapper; the revenge persona used `<demo-persona-file>.ht
   - Revenge persona: 5 of 6 checks passed. The failure is the share-of-start check: the report rounds the share to
     4 decimals, and the pre-registered tolerance (1e-6) is tighter than that rounding. The gap is within the rounding.
     Nothing was changed.
-- **Disciplined persona (E8b):** its expectations D1-D3 are pre-registered and not run yet.
+- **Disciplined persona (E8b, 31 December 2026):** run locally in hybrid price mode, its expectations D1-D3 are all met: top type disciplined (0.902), none of martingale, grid or no_stop fired, final score 71.89 (grade B, band 55.5-84.8) above the revenge persona's 39.61. Aggregates only: `docs/trader/results/E8b_aggregates.json`, committee notebook 15.
 
 ## Validation reproduced
 
