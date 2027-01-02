@@ -248,6 +248,7 @@ export const endpoints = {
     traderProfile: '/apex/trader-profile',
     riskPreview: '/apex/risk-preview',
     whatIf: '/apex/what-if',
+    adminEvents: '/admin/apex/events',
     adminHealth: '/admin/apex/health',
     adminHealthEvaluate: '/admin/apex/health/evaluate',
     adminHealthOverride: (pillar: string) => `/admin/apex/health/${id(pillar)}`,

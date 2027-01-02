@@ -1,4 +1,6 @@
-import { ArrowRight, BookOpen, CircleDashed, FileSearch, FlaskConical, GitCompareArrows, HelpCircle, ListChecks, Scale, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BookOpen, CandlestickChart, Check, CircleDashed, Copy, FileSearch, FlaskConical, GitCompareArrows, HelpCircle, ListChecks, Radar, Scale, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router';
 import { Markdown } from '@/components/ui/Markdown';
 import { REPLY_KINDS, type AssistantMessage, type ReplyKind, type SuggestedPrompt } from '@/domain/assistant';
 import { formatClock } from '@/lib/format';
@@ -32,10 +34,24 @@ const sourceInArabic = (s: string) => SOURCES_AR.reduce((t, [en, ar]) => t.repla
  * on, and the research step that usually comes next.
  */
 export function ReplyCard({ message, timeZone, onFollowUp, followUpsEnabled, lang = 'en' }: { message: AssistantMessage; timeZone: string; onFollowUp: (p: SuggestedPrompt) => void; followUpsEnabled: boolean; lang?: 'ar' | 'en' }) {
+  const [copied, setCopied] = useState(false);
   const kind = message.kind;
   const meta = kind ? REPLY_KINDS[kind] : null;
   const Icon = kind ? KIND_ICON[kind] : null;
   const { body, note } = splitSimulatedNote(message.content);
+  const ar = lang === 'ar';
+  const isLive = message.provider !== 'demo-rules';
+  const usedRadar = Boolean(message.contextUsed?.some((s) => /radar|what-if/i.test(s)));
+
+  const copyReply = async () => {
+    try {
+      await navigator.clipboard.writeText(body);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      /* ignore clipboard refusal */
+    }
+  };
 
   return (
     <article className="reply-card m-in overflow-hidden rounded-2xl border border-line bg-surface" aria-label={meta ? `Assistant answer: ${meta.label}` : 'Assistant answer'}>
@@ -57,11 +73,35 @@ export function ReplyCard({ message, timeZone, onFollowUp, followUpsEnabled, lan
         )}
       </div>
       <footer className="flex flex-col gap-2 border-t border-line bg-inset/60 px-4 py-2.5">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-3">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-3">
           <span className="num">{formatClock(message.createdAt, timeZone, false)}</span>
           {message.provider === 'demo-rules' && <span>· rule-based, not a language model</span>}
-          {message.contextUsed && message.contextUsed.length > 0 && <span>· {lang === 'ar' ? `اعتمد على: ${message.contextUsed.map(sourceInArabic).join('، ')}` : `used: ${message.contextUsed.join(', ')}`}</span>}
-        </p>
+          {message.contextUsed && message.contextUsed.length > 0 && <span>· {ar ? `اعتمد على: ${message.contextUsed.map(sourceInArabic).join('، ')}` : `used: ${message.contextUsed.join(', ')}`}</span>}
+          <div className="ms-auto flex flex-wrap items-center gap-2">
+            {isLive && (
+              <>
+                <Link to="/workspace?symbol=XAUUSD" className="inline-flex items-center gap-1 text-fg-2 hover:text-fg">
+                  <CandlestickChart className="size-3.5" aria-hidden />
+                  {ar ? 'الشارت' : 'Chart'}
+                </Link>
+                {usedRadar && (
+                  <Link to="/signals?tab=radar" className="inline-flex items-center gap-1 text-fg-2 hover:text-fg">
+                    <Radar className="size-3.5" aria-hidden />
+                    {ar ? 'الرادار' : 'Radar'}
+                  </Link>
+                )}
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => void copyReply()}
+              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-fg-2 hover:bg-hover hover:text-fg"
+            >
+              {copied ? <Check className="size-3.5 text-up" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
+              {copied ? (ar ? 'تم النسخ' : 'Copied') : ar ? 'نسخ' : 'Copy'}
+            </button>
+          </div>
+        </div>
         {meta && followUpsEnabled && meta.next.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-xs text-fg-3">Next research step:</span>

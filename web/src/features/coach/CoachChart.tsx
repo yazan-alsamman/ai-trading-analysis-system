@@ -28,6 +28,8 @@ interface Props {
   trades: readonly CoachTrade[];
   /** High-impact events already reached (unix seconds), shown as small squares. */
   eventTimes?: readonly { time: number; title: string }[];
+  /** Jump/center chart on a trade timestamp (unix seconds) when clicked from the report. */
+  focusTime?: number | null;
   precision: number;
   height?: number;
 }
@@ -39,7 +41,7 @@ const bucket = (ms: number, seconds: number) => (Math.floor(ms / 1000 / seconds)
  * user's zoom and scroll survive every revealed bar. Open positions and pending orders are
  * price lines; entries and exits are markers.
  */
-export function CoachChart({ bars, barSeconds, positions, orders, trades, eventTimes = [], precision, height = 460 }: Props) {
+export function CoachChart({ bars, barSeconds, positions, orders, trades, eventTimes = [], focusTime = null, precision, height = 460 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null);
@@ -140,6 +142,17 @@ export function CoachChart({ bars, barSeconds, positions, orders, trades, eventT
     }
     shownRef.current = bars;
   }, [bars, resolvedTheme, timeZone, precision]);
+
+  // Center chart on a chosen trade candle when clicked in the post-session report.
+  useEffect(() => {
+    if (focusTime == null || bars.length === 0 || !chartRef.current) return;
+    const targetSec = Math.floor(focusTime / barSeconds) * barSeconds;
+    let idx = bars.findIndex((b) => b.time >= targetSec);
+    if (idx === -1) idx = bars.length - 1;
+    const from = Math.max(0, idx - 40);
+    const to = Math.min(bars.length + 6, idx + 40);
+    chartRef.current.timeScale().setVisibleLogicalRange({ from, to });
+  }, [focusTime, bars, barSeconds]);
 
   // levels and markers
   useEffect(() => {

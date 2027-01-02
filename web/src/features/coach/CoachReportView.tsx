@@ -1,4 +1,4 @@
-import { RefreshCw, Sparkles } from 'lucide-react';
+import { Crosshair, RefreshCw, Sparkles } from 'lucide-react';
 import { useMemo } from 'react';
 import { usePreferences } from '@/app/contexts';
 import { Badge } from '@/components/ui/Badge';
@@ -13,8 +13,18 @@ import { SeriesChart } from '../chart/SeriesChart';
 
 const AXES: CoachFinding['axis'][] = ['risk', 'execution', 'discipline', 'outcome'];
 
-/** The result of a finished session: the rule score, the AI report, the trades. */
-export function CoachReportView({ session, onRegenerate, busy }: { session: CoachSession; onRegenerate: () => void; busy: boolean }) {
+/** The result of a finished session: the rule score, the AI report, the trades (click a trade to jump on the chart). */
+export function CoachReportView({
+  session,
+  onRegenerate,
+  onJumpToTrade,
+  busy,
+}: {
+  session: CoachSession;
+  onRegenerate: () => void;
+  onJumpToTrade?: (entryTimeMs: number) => void;
+  busy: boolean;
+}) {
   const { timeZone } = usePreferences();
   const score = session.score;
   const report = session.report;
@@ -187,7 +197,11 @@ export function CoachReportView({ session, onRegenerate, busy }: { session: Coac
             </thead>
             <tbody>
               {session.trades.map((t) => (
-                <tr key={t.id} className="border-t border-line">
+                <tr
+                  key={t.id}
+                  onClick={onJumpToTrade ? () => onJumpToTrade(t.entryTime) : undefined}
+                  className={cn('border-t border-line', onJumpToTrade && 'cursor-pointer hover:bg-hover')}
+                >
                   <Td>
                     {t.partial && t.positionId !== null ? (
                       <span title={tr('part of position #{0}', [t.positionId])}>
@@ -197,7 +211,9 @@ export function CoachReportView({ session, onRegenerate, busy }: { session: Coac
                       t.id
                     )}
                   </Td>
-                  <Td>{t.side}</Td>
+                  <Td>
+                    <Badge tone={t.side === 'buy' ? 'up' : 'down'}>{t.side === 'buy' ? tr('Buy') : tr('Sell')}</Badge>
+                  </Td>
                   <Td numeric>{t.lots}</Td>
                   <Td>
                     {formatPrice(t.entryPrice, p)} <span className="text-xs text-fg-3">{formatDateTime(t.entryTime, timeZone)}</span>
@@ -205,9 +221,12 @@ export function CoachReportView({ session, onRegenerate, busy }: { session: Coac
                   <Td>
                     {formatPrice(t.exitPrice, p)} <span className="text-xs text-fg-3">{formatDateTime(t.exitTime, timeZone)}</span>
                   </Td>
-                  <Td>{t.reason.replace('_', ' ')}</Td>
+                  <Td>{tr(t.reason.replace('_', ' '))}</Td>
                   <Td numeric className={cn(t.pnl > 0 && 'text-up', t.pnl < 0 && 'text-down')}>
-                    {formatMoney(t.pnl, 'USD', { signed: true })}
+                    <span className="inline-flex items-center gap-1.5">
+                      {formatMoney(t.pnl, 'USD', { signed: true })}
+                      {onJumpToTrade && <Crosshair className="size-3.5 text-fg-3" aria-hidden />}
+                    </span>
                   </Td>
                 </tr>
               ))}

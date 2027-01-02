@@ -13,8 +13,8 @@ const TABS = [
   { to: '/admin/moderation', label: 'Moderation' },
   { to: '/admin/content', label: 'Content' },
   { to: '/admin/market-data', label: 'Market data' },
-  { to: '/admin/ai', label: 'AI engine' },
-  { to: '/admin/apex', label: 'GOLD APEX' },
+  { to: '/admin/ai', label: 'AI engine (Legacy)' },
+  { to: '/admin/apex', label: 'TRIAD v2 (Live)' },
   { to: '/admin/payments', label: 'Payments' },
   { to: '/admin/access', label: 'API access' },
 ] as const;

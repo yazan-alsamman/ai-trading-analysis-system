@@ -3,6 +3,7 @@ import type {
   ApexChallenger,
   ApexChatSuggestionsResponse,
   ApexClosedPage,
+  ApexEventsPage,
   ApexOpenPage,
   ApexOverview,
   ApexPillarHealth,
@@ -122,6 +123,19 @@ export function apiApexService(http: HttpClient, socket?: Pick<MarketSocket, 'su
       http.request('POST', endpoints.customStrategies.fromText, {
         body: input,
         schema: AnyJson as z.ZodType<StrategyFromTextResult>,
+      }),
+
+    adminEvents: (query, o?: CallOptions) =>
+      http.request('GET', endpoints.apex.adminEvents, {
+        query: {
+          type: query?.type,
+          symbol: query?.symbol,
+          setup_id: query?.setup_id,
+          limit: query?.limit ?? 30,
+          offset: query?.offset ?? 0,
+        },
+        schema: AnyJson as z.ZodType<ApexEventsPage>,
+        ...opt(o?.signal),
       }),
 
     adminPillarHealth: (o?: CallOptions) =>
