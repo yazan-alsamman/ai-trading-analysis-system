@@ -15,6 +15,7 @@ import { formatDateTime, formatNumber } from '@/lib/format';
 import { isApiError, userMessage } from '@/services/errors';
 import { strategyTitle, type UiLang } from './apexText';
 import { Num, SideBadge, SubscriptionNotice } from './apexUi';
+import { cleanRadarCondition, nearMissPrice, nearMissSignedDistance } from './radarUtils';
 
 /** Convert distance in USD into a 0–100 proximity fill (0 = far >= $60, 100 = right on level). */
 function proximityPct(distanceUsd: number | null): number {
@@ -73,21 +74,22 @@ export function RadarSection({
   };
 
   const quickAlert = async (n: ApexNearMiss, key: string) => {
-    if (n.trigger_price == null || !isInstrumentSymbol(symbol)) return;
+    const trig = nearMissPrice(n);
+    if (trig == null || !isInstrumentSymbol(symbol)) return;
     setAlertBusy(key);
     try {
-      const above = refPrice == null ? n.direction !== 'sell' : n.trigger_price >= refPrice;
+      const above = refPrice == null ? n.direction !== 'sell' : trig >= refPrice;
       await services.alerts.create({
         symbol,
         condition: above ? 'crosses_above' : 'crosses_below',
-        price: Number(n.trigger_price.toFixed(2)),
+        price: Number(trig.toFixed(2)),
         channels: ['app'],
-        note: `${strategyTitle(n.pillar, lang)} (${formatNumber(n.trigger_price, 2)})`,
+        note: `${strategyTitle(n.pillar, lang)} (${formatNumber(trig, 2)})`,
       });
       notify(
         ar
-          ? `تم ضبط تنبيه سعر عند ${formatNumber(n.trigger_price, 2)}.`
-          : `Price alert set at ${formatNumber(n.trigger_price, 2)}.`,
+          ? `تم ضبط تنبيه سعر عند ${formatNumber(trig, 2)}.`
+          : `Price alert set at ${formatNumber(trig, 2)}.`,
         'success',
       );
     } catch (e) {
@@ -135,10 +137,11 @@ export function RadarSection({
           <ul className="flex flex-col divide-y divide-line">
             {near.map((n, i) => {
               const rowKey = `${n.pillar}-${i}`;
-              const liveDist =
-                n.trigger_price != null && refPrice != null ? n.trigger_price - refPrice : (n.distance_usd ?? null);
+              const trig = nearMissPrice(n);
+              const liveDist = nearMissSignedDistance(n, refPrice);
               const pct = proximityPct(liveDist);
               const isAbove = liveDist != null ? liveDist >= 0 : n.direction !== 'sell';
+              const condText = cleanRadarCondition(ar ? n.condition_ar : n.condition_en, lang, n.pillar, n.direction, trig);
               return (
                 <li key={rowKey} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -149,10 +152,10 @@ export function RadarSection({
                         {isAbove ? (ar ? 'فوق السعر' : 'Above') : ar ? 'تحت السعر' : 'Below'}
                       </Badge>
                     )}
-                    {n.trigger_price != null && (
+                    {trig != null && (
                       <span className="ms-auto text-sm text-fg">
                         {ar ? 'عند ' : 'at '}
-                        <Num className="font-semibold">{formatNumber(n.trigger_price, 2)}</Num>
+                        <Num className="font-semibold">{formatNumber(trig, 2)}</Num>
                         {liveDist != null && (
                           <span className="text-xs text-fg-3">
                             {' '}
@@ -175,19 +178,15 @@ export function RadarSection({
                       />
                     </div>
                   )}
-                  {(ar ? n.condition_ar : n.condition_en) && (
-                    <p className="text-sm text-fg-2">{ar ? n.condition_ar : n.condition_en}</p>
-                  )}
-                  {n.trigger_price != null && (
+                  {condText && <p className="text-sm text-fg-2">{condText}</p>}
+                  {trig != null && (
                     <div className="flex flex-wrap items-center gap-2 pt-0.5">
                       <Button
                         size="sm"
                         variant="ghost"
                         onClick={() => {
-                          const p = n.trigger_price;
-                          if (p == null) return;
-                          setTyped(p.toFixed(2));
-                          void runFor(p);
+                          setTyped(trig.toFixed(2));
+                          void runFor(trig);
                         }}
                       >
                         {ar ? 'اختبر في «ماذا لو»' : 'Test in What-If'}
@@ -256,7 +255,8 @@ export function RadarSection({
               <p className="text-sm text-fg">{ar ? result.summary_ar : result.summary_en}</p>
               <ul className="flex flex-col divide-y divide-line">
                 {sortedScenarios.map((s, i) => {
-                  const note = ar ? s.note_ar : s.note_en;
+                  const trig = nearMissPrice(s);
+                  const note = cleanRadarCondition(ar ? s.note_ar : s.note_en, lang, s.pillar ?? '', s.direction ?? 'buy', trig);
                   return (
                     <li key={`${s.pillar ?? ''}-${i}`} className="flex flex-col gap-1 py-2 text-sm">
                       <div className="flex flex-wrap items-center gap-2">

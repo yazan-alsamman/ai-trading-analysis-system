@@ -12,6 +12,7 @@ Handles:
 from __future__ import annotations
 
 import logging
+import re
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -1306,6 +1307,109 @@ async def get_setup_detail(session: AsyncSession, user: User, setup_id: str) -> 
     return _setup_to_read(setup, entitled=entitled, personal_plan=plan)
 
 
+_RADAR_LEAK_RE = re.compile(
+    r"(?:درجة ذكاء|ذكاء\s*\d+|ميزة|إجماع|نماذج|بوابة\s*VG|VG28|CHOP|iScore"
+    r"|AI\s*>=|consensus\s*>=|\d+-feat|P\d{2}_[A-Za-z0-9_]+)",
+    re.IGNORECASE,
+)
+
+
+def _clean_radar_text(
+    raw: Any,
+    *,
+    lang: str,
+    pillar: str,
+    direction: str,
+    trig: float | None,
+) -> str:
+    text = str(raw or "").strip()
+    if text and not _RADAR_LEAK_RE.search(text):
+        return text
+    lvl = f"${trig:,.2f}" if trig is not None else ""
+    up = direction != "sell"
+    ar = lang == "ar"
+    if "Round100" in pillar:
+        return (
+            f"مستوى نفسي رئيسي (مضاعفات 100$){f' عند {lvl}' if lvl else ''}؛ "
+            "منطقة تمركز سيولة وأوامر كبرى."
+            if ar
+            else f"Major psychological $100 level{f' at {lvl}' if lvl else ''}; "
+            "key institutional liquidity zone."
+        )
+    if "Round50" in pillar:
+        return (
+            f"اقتراب من المستوى النفسي الدائري{f' ({lvl})' if lvl else ''}؛ "
+            + (
+                "تجاوزه بثبات يعكس زخماً صاعداً وسيولة شرائية."
+                if up
+                else "كسره بثبات يعكس ضغطاً بيعياً وزخماً هابطاً."
+            )
+            if ar
+            else f"Approaching psychological $50 level{f' ({lvl})' if lvl else ''}; "
+            + (
+                "sustained move above reflects bullish momentum."
+                if up
+                else "sustained break below reflects selling pressure."
+            )
+        )
+    if "VWAP" in pillar:
+        return (
+            f"تفاعل السعر مع متوسط السعر المرجّح بالحجم VWAP{f' ({lvl})' if lvl else ''}؛ "
+            "مرجع يومي لتوازن السيولة."
+            if ar
+            else f"Price interacting with intraday VWAP{f' ({lvl})' if lvl else ''}; "
+            "key session liquidity balance level."
+        )
+    if "Asia" in pillar:
+        return (
+            f"{'قمة' if up else 'قاع'} نطاق الجلسة الآسيوية{f' ({lvl})' if lvl else ''}؛ "
+            "تجاوزه خلال سيولة لندن أو نيويورك يعكس توسّعاً سعرياً."
+            if ar
+            else f"{'Upper' if up else 'Lower'} boundary of the Asian session range"
+            f"{f' ({lvl})' if lvl else ''}; breakout during active sessions signals expansion."
+        )
+    return (
+        f"منطقة سعرية محورية{f' عند {lvl}' if lvl else ''} يراقبها السوق حالياً."
+        if ar
+        else f"Key technical price zone{f' at {lvl}' if lvl else ''} monitored by the market."
+    )
+
+
+def sanitize_radar_data(raw_data: dict[str, Any] | None) -> dict[str, Any]:
+    """Normalize trigger_level/trigger_price and strip legacy internal AI/gate phrases."""
+    data = dict(raw_data or {})
+    cleaned_nm: list[dict[str, Any]] = []
+    for item in data.get("near_misses") or []:
+        if not isinstance(item, dict):
+            continue
+        nm = dict(item)
+        trig_raw = nm.get("trigger_price")
+        if trig_raw is None:
+            trig_raw = nm.get("trigger_level")
+        trig: float | None = None
+        if trig_raw is not None:
+            try:
+                trig = float(trig_raw)
+            except (TypeError, ValueError):
+                trig = None
+        if trig is not None:
+            nm["trigger_price"] = trig
+            nm["trigger_level"] = trig
+        pillar = str(nm.get("pillar") or "")
+        direction = str(nm.get("direction") or "buy")
+        nm["condition_ar"] = _clean_radar_text(
+            nm.get("condition_ar"), lang="ar", pillar=pillar, direction=direction, trig=trig
+        )
+        nm["condition_en"] = _clean_radar_text(
+            nm.get("condition_en"), lang="en", pillar=pillar, direction=direction, trig=trig
+        )
+        nm.pop("blocking_gate", None)
+        cleaned_nm.append(nm)
+    if "near_misses" in data or cleaned_nm:
+        data["near_misses"] = cleaned_nm
+    return data
+
+
 async def get_latest_radar(
     session: AsyncSession, user: User, *, symbol: str = "XAUUSD"
 ) -> ApexRadarRead:
@@ -1327,7 +1431,7 @@ async def get_latest_radar(
         symbol=row.symbol,
         ts=row.ts,
         close_price=float(row.close_price),
-        data=dict(row.data or {}),
+        data=sanitize_radar_data(row.data),
     )
 
 
@@ -1385,7 +1489,7 @@ async def run_what_if(session: AsyncSession, user: User, data: ApexWhatIfIn) -> 
         .order_by(ApexRadarSnapshot.ts.desc(), ApexRadarSnapshot.id.desc())
         .limit(1)
     )
-    radar_data = dict(row.data or {}) if row is not None else None
+    radar_data = sanitize_radar_data(row.data) if row is not None else None
     result = await apex_ai_client.simulate_what_if(
         symbol=canon,
         hypothetical_close=data.hypothetical_close,
